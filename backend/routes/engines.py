@@ -8,24 +8,42 @@ for `needs_auth`.
 `/engines/thinking` answers the second question the composer needs: which
 thinking levels this engine's model actually accepts, already translated into
 Duct's four rungs. It is computed here rather than mirrored in JavaScript
-because a picker offering a rung the API rejects is worse than no picker.
+because a picker offering a rung the API rejects is worse than no picker. It
+answers for the model the composer's tier runs on, on the caller's own keys and
+saved map: until 2026-12-10 it described the engine's default model, so the
+dial offered Gemini's rungs to somebody whose Heavy was Opus.
 """
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from agents.engines import (
     ENGINE_DEFAULT_PROVIDER,
     PROVIDER_CONFIG_ATTR,
     Engine,
     resolve_engine_model,
+    resolve_job_run,
 )
+from agents.models import model_label
+from agents.registry import AgentType
 from agents.thinking import describe_model
+from agents.tiers import Job
 from config import get_configs
+from models.auth import User
 from routes.schemas import EngineStatus, EngineStatusResponse
+from service.auth import get_current_user_optional, get_user_provider_keys
+from service.model_settings import get_model_settings
+from service.provider_keys import stored_keys_for
 
 router = APIRouter(tags=["engines"])
+
+# The job each agent's answer is, which is what Auto runs (agents/tiers.py).
+_AGENT_JOB: dict[str, Job] = {
+    AgentType.INSIGHTS: Job.ANALYSIS,
+    AgentType.SEO_AUDIT: Job.AUDIT,
+    AgentType.TIKTOK_STUDIO: Job.DRAFTING,
+}
 
 def _engine_status(engine: Engine, cfg) -> EngineStatus:
     """Whether this engine has credentials *configured on this instance*.
@@ -61,18 +79,38 @@ def engines_status() -> EngineStatusResponse:
 
 
 @router.get("/engines/thinking")
-def engine_thinking(engine: str = "") -> dict:
-    """The thinking levels available on the model this engine would use.
+def engine_thinking(
+    engine: str = "",
+    tier: str = "",
+    agent: str = "",
+    user: User | None = Depends(get_current_user_optional),
+    user_keys: dict = Depends(get_user_provider_keys),
+) -> dict:
+    """The model this tier runs on for this agent, and its thinking levels.
 
-    Resolved server-side because the model is: the engine's default provider
-    and its default model are config, not something the browser knows. An
-    unknown engine falls back to the default rather than 404-ing — the picker
-    degrading to "no dial" is a better failure than the composer erroring.
+    Resolved the way a run resolves it (``resolve_job_run``), so what the
+    composer names is what answers. A caller with no key yet gets the engine's
+    default model, and an unknown engine falls back rather than 404-ing: the
+    picker degrading is a better failure than the composer erroring.
     """
     try:
         resolved = Engine(engine) if engine else Engine.V1
     except ValueError:
         resolved = Engine.V1
-    provider = ENGINE_DEFAULT_PROVIDER[resolved]
-    model = resolve_engine_model(resolved, provider)
-    return {"engine": resolved.value, **describe_model(model)}
+    owner = getattr(user, "id", None)
+    saved = get_model_settings(owner)
+    try:
+        model = resolve_job_run(
+            _AGENT_JOB.get(agent, Job.ANALYSIS),
+            engine_override=resolved.value,
+            user_keys=user_keys,
+            stored_keys=stored_keys_for(owner),
+            tier_map=saved.tiers,
+            auto_fallback=saved.auto_fallback,
+            log_prefix="composer",
+            tier_override=tier,
+        ).model
+    except Exception:  # noqa: BLE001 — no key yet, or settings unavailable
+        model = resolve_engine_model(resolved, ENGINE_DEFAULT_PROVIDER[resolved])
+        return {"engine": resolved.value, "model_label": "", **describe_model(model)}
+    return {"engine": resolved.value, "model_label": model_label(model), **describe_model(model)}

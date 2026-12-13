@@ -4,6 +4,7 @@
     "builder": "RAILPACK",
     "watchPatterns": [
       "backend/**/*.py",
+      "backend/agents/**/*.md",
       "backend/pyproject.toml",
       "backend/poetry.lock",
       "backend/railpack.json",

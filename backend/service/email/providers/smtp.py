@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 NAME = "smtp"
 
-# Generous next to the invitation path, because lead reports carry a PDF.
+# Generous for an invitation, so a message with an attachment still fits.
 _TIMEOUT_SECONDS = 30.0
 
 SECURITY_STARTTLS = "starttls"

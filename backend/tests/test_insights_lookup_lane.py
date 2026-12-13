@@ -25,6 +25,7 @@ from agents.insights import data_tools
 from agents.insights.checks import CHECKS, coverage_block
 from agents.insights.prompts.autonomous import (
     CAPABILITIES_UNATTENDED,
+    CHAT_EXECUTION_CAPABILITY,
     EXECUTION_CAPABILITY,
     REPORT_CAPABILITY,
     SIZE_PROTOCOL,
@@ -120,8 +121,8 @@ def test_a_deferred_set_trades_its_section_for_a_line_in_the_index():
     assert LOAD_TOOLS in lazy and LOAD_TOOLS not in eager
     for name in ALL_SETS:
         assert f"`{name}`" in lazy
-    # What the index took out is what LoadTools gives back, word for word.
-    assert set(TOOLSET_GUIDANCE.values()) == {EXECUTION_CAPABILITY, REPORT_CAPABILITY, SPAWN_CAPABILITY}
+    # What the index took out is what LoadTools gives back, in a chat's words.
+    assert set(TOOLSET_GUIDANCE.values()) == {CHAT_EXECUTION_CAPABILITY, REPORT_CAPABILITY, SPAWN_CAPABILITY}
     # A set the session does not have is not offered.
     only_changes = build_insights_system_prompt(can_execute=True, deferred=(TOOLSET_CHANGES,))
     assert f"`{TOOLSET_REPORT}`" not in only_changes and f"`{TOOLSET_HELPERS}`" not in only_changes
@@ -386,3 +387,11 @@ async def test_the_live_list_carries_what_an_agent_adds_and_survives_it_failing(
 ])
 def test_what_a_brief_could_not_check_is_never_filed_as_what_it_found(title, section, gap):
     assert _is_gap(ArtifactFinding(kind="conclusion", title=title, section=section)) is gap
+
+
+def test_only_a_chat_is_told_that_a_yes_is_not_a_click():
+    """An unattended run has nobody to say yes, and reads what it always did."""
+    said = "**Proposed is not done.**"
+    assert said not in build_insights_system_prompt(can_execute=True)
+    assert said in build_insights_system_prompt(can_execute=True, sized=True)
+    assert said in TOOLSET_GUIDANCE["changes"]

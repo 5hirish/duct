@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CheckStatus, groupChecks, headlineCode, pagesListed, siteHost, tally } from "../quickCheck";
+import { CheckStatus, groupChecks, headlineCode, linkFacts, pagesListed, siteHost, tally, topFixes } from "../quickCheck";
 
 const check = (id, group, status, facts = {}) => ({ id, group, status, facts });
 
@@ -69,5 +69,46 @@ describe("siteHost", () => {
   it("says the address the way people do", () => {
     expect(siteHost("https://www.solobudget.app/")).toBe("solobudget.app");
     expect(siteHost("not a url")).toBe("not a url");
+  });
+});
+
+describe("topFixes", () => {
+  it("lists failures before warnings, each in the page's order", () => {
+    expect(topFixes(solo).map((c) => c.id)).toEqual(["description", "share", "heading"]);
+  });
+
+  it("leaves out checks that passed or have not answered", () => {
+    const waiting = solo.map((c) => (c.id === "share" ? { ...c, status: CheckStatus.PENDING } : c));
+    expect(topFixes(waiting, 10).map((c) => c.id)).toEqual(["description", "heading", "structured", "alt"]);
+  });
+
+  it("is empty for a clean site", () => {
+    expect(topFixes(solo.map((c) => ({ ...c, status: CheckStatus.PASS })))).toEqual([]);
+  });
+});
+
+describe("linkFacts", () => {
+  it("offers the share card's sentence when the page has no description", () => {
+    const facts = linkFacts(solo, { description: " Track income and set aside tax. " });
+    expect(facts.description.missing).toBe(true);
+    expect(facts.ownLine).toBe("Track income and set aside tax.");
+    expect(facts.title).toMatchObject({ text: "Solo", status: CheckStatus.PASS, length: 41 });
+  });
+
+  it("offers nothing when no sentence was written anywhere", () => {
+    expect(linkFacts(solo, {}).ownLine).toBe("");
+  });
+
+  it("shows a description that exists and never offers a second one", () => {
+    const written = solo.map((c) =>
+      c.id === "description" ? check("description", "understood", "warn", { text: "Budgeting.", length: 10, bound: "short" }) : c,
+    );
+    const facts = linkFacts(written, { description: "Budgeting." });
+    expect(facts.description).toMatchObject({ text: "Budgeting.", missing: false, bound: "short" });
+    expect(facts.ownLine).toBe("");
+  });
+
+  it("falls back to the site's title while the title check is missing", () => {
+    expect(linkFacts([], { title: "Solo" }).title.text).toBe("Solo");
   });
 });

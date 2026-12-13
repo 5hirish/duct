@@ -9,11 +9,8 @@ provider out of the copy entirely.
 from __future__ import annotations
 
 from service.email.templates.invitations import invitation_accepted, project_invitation
-from service.email.templates.lead import execution_interest, lead_report
 
 __all__ = [
-    "execution_interest",
     "invitation_accepted",
-    "lead_report",
     "project_invitation",
 ]

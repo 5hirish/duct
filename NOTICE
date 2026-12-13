@@ -54,7 +54,7 @@ MIT License permits, and this notice is kept with them.
 
 EXCEPTIONS
 
-The AGPL grant in LICENSE covers the code in this repository. Two categories
+The AGPL grant in LICENSE covers the code in this repository. Three categories
 of file in this repository are not ours to license, and are excluded from it.
 
 1. Third-party documentation — `docs/guides/`
@@ -72,6 +72,14 @@ of file in this repository are not ours to license, and are excluded from it.
    use to identify integrations) belong to their respective owners. The AGPL is
    a copyright licence and grants no rights in any of these names or marks. A
    fork may use the code; it may not present itself as Duct.
+
+3. Third-party model — `engine/matte/models/selfie_segmenter.tflite`
+
+   MediaPipe's selfie segmentation model, by Google, reproduced unchanged
+   under the Apache License 2.0 so that removing a camera background never
+   needs the network. Its source and model card are in
+   `engine/matte/models/README.md`. Rights remain with its authors; the grant
+   in LICENSE does not extend to that file.
 
 Dependencies retain their own licenses, which are not affected by this file.
 

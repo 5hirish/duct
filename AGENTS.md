@@ -36,6 +36,7 @@ an MCP config: this repository is public.
 | `site/` | Static HTML/CSS/JS, no build step | [`site/AGENTS.md`](site/AGENTS.md) |
 | `skills/` | User-facing Agent Skills (`npx skills add 5hirish/duct`) | [`docs/engineering/agent-setup.md`](docs/engineering/agent-setup.md) |
 | `cli/` | `getduct` npm CLI: the launch check's live checks and score card (Node 20+, no dependencies) | [`cli/AGENTS.md`](cli/AGENTS.md) |
+| `engine/` | Edit engine: a cut list to a finished video with ffmpeg, on the user's computer (Node, no dependencies; Bun for tests) | [`engine/AGENTS.md`](engine/AGENTS.md) |
 | `docs/` | Engineering plans and reference material | [`docs/README.md`](docs/README.md) |
 | `scripts/` | Deploy/env plumbing and repo hygiene | below |
 | `design/` | The app's canvas and design system (and the tools that capture them from the code), storyboards, the Remotion film | [`design/README.md`](design/README.md), [`design/motion/README.md`](design/motion/README.md) |

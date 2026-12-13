@@ -303,7 +303,11 @@ def _content_response(row: Artifact, *, as_attachment: bool) -> Response:
     data = get_private_bytes(row.storage_key)
     if data is None:
         raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail="Artifact content unavailable")
-    headers = {}
+    # A stored file is whatever someone attached or an agent wrote, HTML and
+    # SVG included. It is read by the app's fetch, never opened here, and if
+    # a browser ever is pointed at it, it is a sandbox that runs and loads
+    # nothing. The middleware would leave an HTML type its own loads.
+    headers = {"Content-Security-Policy": "default-src 'none'; sandbox; frame-ancestors 'none'"}
     if as_attachment:
         headers["Content-Disposition"] = f'attachment; filename="{row.filename or row.storage_key.rsplit("/", 1)[-1]}"'
     return Response(

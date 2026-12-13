@@ -470,7 +470,7 @@ def mock(c: dict, by_id: dict) -> str:
 <div class="ig-mock-panel" aria-hidden="true">
 <div class="ig-sources">{sources}</div>
 {flow_svg(len(hero['joins']))}
-<div class="ig-answer">{icon('sparkles')}<span>{e(hero['answer'])}</span></div>
+<div class="ig-answer">{icon('lightbulb')}<span>{e(hero['answer'])}</span></div>
 {change}</div>
 <figcaption>An example answer. Yours is read from your own accounts.</figcaption>
 </figure>"""

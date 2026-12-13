@@ -268,9 +268,7 @@ export async function generateReportStream(params, { onEvent, signal } = {}) {
 // operates at. Without it the backend saw an anonymous caller and those
 // features silently did nothing (the checks are all `if user_id`). The
 // remaining three carry it because a session belongs to whoever created it.
-//
-// A signed-out caller still works and still gets None: that is the lead-magnet
-// teaser audit, which owns no project and persists nothing.
+// Nobody starts a run signed out: `/start` mints a guest first.
 
 /** List all available agent types. */
 export async function listAgents() {
@@ -284,19 +282,37 @@ export async function listAgents() {
  * Returns { session_id, stream_url, agent_type }.
  * Then connect to openAgentStream(agentType, sessionId) for SSE events.
  */
+// What a session's create body gained after the first backends shipped: the
+// composer's dials, and the screen a session is on (the canvas agent).
+const NEWER_FIELDS = ["user_preferences", "screen"];
+
 export async function createAgentSession(agentType, params) {
   // The provider headers ride on session creation for every agent, not just
   // insights: the backend resolves the run's key here, and a request without
   // them is a request the hosted deployment has no key it is allowed to spend.
-  const res = await fetch(`${BASE}/api/agents/${encodeURIComponent(agentType)}/sessions`, {
-    method: "POST",
-    headers: {
-      ...backendAuthedHeaders({ "Content-Type": "application/json" }),
-      ...(await providerKeyHeaders()),
-    },
-    body: JSON.stringify(params),
-    signal: controlCallSignal(),
-  });
+  const headers = {
+    ...backendAuthedHeaders({ "Content-Type": "application/json" }),
+    ...(await providerKeyHeaders()),
+  };
+  const create = (body) =>
+    fetch(`${BASE}/api/agents/${encodeURIComponent(agentType)}/sessions`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+      signal: controlCallSignal(),
+    });
+  let res = await create(params);
+  // A backend from before one of these fields refuses it by name: this app
+  // deploys first, and someone's own server can be older still. A session at
+  // the default effort, or a canvas session that opens as an insights chat,
+  // beats none.
+  if (res.status === 422) {
+    const said = await res.clone().text();
+    const refused = NEWER_FIELDS.filter((field) => params?.[field] !== undefined && said.includes(field));
+    if (refused.length) {
+      res = await create(Object.fromEntries(Object.entries(params).filter(([field]) => !refused.includes(field))));
+    }
+  }
   if (!res.ok) {
     throw await sessionCreateError(res);
   }
@@ -360,8 +376,10 @@ export async function sendAgentMessage(agentType, sessionId, message) {
       method: "POST",
       headers: {
         ...backendAuthedHeaders({ "Content-Type": "application/json" }),
-        // A plan token is good for an hour; the session may be older.
-        ...(await planCredentialHeaders()),
+        // A plan token is good for an hour; the session may be older. A chat
+        // message carries the keys too: it may ask for a tier whose key was
+        // added since the session started.
+        ...(await (message?.type === "chat" ? providerKeyHeaders() : planCredentialHeaders())),
       },
       body: JSON.stringify(message),
       signal: controlCallSignal(),
@@ -502,56 +520,4 @@ export async function archiveAgentConversation(agentType, conversationId) {
   );
   if (!res.ok) throw new Error(`Archive conversation failed: ${res.status}`);
   return res.json();
-}
-
-// ---------------------------------------------------------------------------
-// Lead magnet
-// ---------------------------------------------------------------------------
-
-/**
- * Validate a lead magnet access token.
- * Token is sent in the POST body — not as a query param — to avoid it appearing
- * in server logs, browser history, or Referer headers.
- * Returns { website_url } or throws if the token is invalid / expired.
- */
-export async function validateLeadToken(token) {
-  const res = await fetch(`${BASE}/api/lead-magnet/validate`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ token }),
-  });
-  if (!res.ok) throw new Error("Invalid or expired lead token");
-  return res.json();
-}
-
-/**
- * Persist the completed audit report against a lead magnet record.
- * First write wins — 409 means it was already saved (silent success).
- * Never throws; failures are logged but don't disrupt the user's report view.
- */
-export async function saveLeadReport(token, report) {
-  try {
-    await fetch(`${BASE}/api/lead-magnet/report`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token, report }),
-    });
-  } catch {
-    // Fire-and-forget: network errors shouldn't interrupt the user experience
-  }
-}
-
-/**
- * Record a lead's interest in paid execution (demand-validation test).
- * `services` is an array of keys: "ai_ready_fixes" | "content_rewrites" | "translation".
- * Resolves true on success, throws on failure so the modal can show an error state.
- */
-export async function expressExecutionInterest(token, { services, findingIds = null, note = null }) {
-  const res = await fetch(`${BASE}/api/lead-magnet/execution-interest`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ token, services, finding_ids: findingIds, note }),
-  });
-  if (!res.ok) throw new Error("Could not record execution interest");
-  return true;
 }

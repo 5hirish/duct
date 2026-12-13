@@ -5,7 +5,7 @@ which left two ways in. A hostname the attacker controls can simply resolve to
 169.254.169.254 — name-based checks never see it. And the client follows up to
 five redirects, so a public URL answering ``302 -> http://127.0.0.1:8002/`` put
 an internal response body in the caller's hands; ``fetch_page_text`` hands that
-straight to a model, and the lead-magnet audit runs pre-auth.
+straight to a model, and the crawl prefetch runs before sign-in.
 
 Both close in the same place: a request hook that re-runs the address check on
 every hop. Nothing here touches the network — DNS is stubbed at the event loop.

@@ -1,10 +1,15 @@
+import { PlanStatus } from "./contentEnums";
+import { FILE_KIND } from "./filePreview";
+
 /**
  * What a frame on the canvas holds (components/canvas/CanvasBoard.jsx).
  *
  * A frame is a stored document of the session, and how it is drawn follows
  * from its stored type alone: a run of an artifact is drawn by that
  * artifact's layout, an HTML brief in a sandboxed frame, Markdown as text.
- * Anything else is sniffed from its bytes once they are loaded.
+ * A file (kind `file`: one attached or written for the board) is shown as
+ * itself, whatever its type (lib/filePreview.js). Anything else is sniffed
+ * from its bytes once they are loaded.
  */
 
 // backend service/artifact_store.py ARTIFACT_RUN_JSON
@@ -14,10 +19,12 @@ export const FrameFormat = Object.freeze({
   RUN: "run",
   HTML: "html",
   MARKDOWN: "markdown",
+  FILE: "file",
   OTHER: "",
 });
 
 export function frameFormat(doc) {
+  if (doc?.kind === FILE_KIND) return FrameFormat.FILE;
   const type = (doc?.content_type || "").toLowerCase();
   if (type === RUN_TYPE) return FrameFormat.RUN;
   if (type.includes("html")) return FrameFormat.HTML;
@@ -35,5 +42,29 @@ export function frameFormat(doc) {
  */
 export function liveCovered(docs, live) {
   if (!live) return true;
-  return (docs || []).some((doc) => frameFormat(doc) !== FrameFormat.RUN && (doc.version || 0) >= (live.version || 0));
+  // A run or a file is not the brief, whatever its version.
+  const brief = (doc) => frameFormat(doc) !== FrameFormat.RUN && frameFormat(doc) !== FrameFormat.FILE;
+  return (docs || []).some((doc) => brief(doc) && (doc.version || 0) >= (live.version || 0));
+}
+
+// What a canvas chat keeps beside its transcript (AgentConversation.meta):
+// backend agents/content/plan_proposal.py and agents/content/v1/writer.py.
+const HELD_PLAN_KEY = "plan_proposal";
+const BOARD_POSTS_KEY = "board_posts";
+const BOARD_MEDIA_KEY = "board_media";
+
+/** The plan still waiting for the person's answer, as the board draws one, or null. */
+export function heldPlan(meta) {
+  const held = meta?.[HELD_PLAN_KEY];
+  return held?.proposal_id ? { type: "plan", id: null, status: PlanStatus.PROPOSED, ...held } : null;
+}
+
+/** The posts this chat put on its board, newest first. */
+export function boardPostIds(meta) {
+  return [...(meta?.[BOARD_POSTS_KEY] || [])].reverse();
+}
+
+/** And its pictures and clips that are for no post, newest first. */
+export function boardMediaIds(meta) {
+  return [...(meta?.[BOARD_MEDIA_KEY] || [])].reverse();
 }

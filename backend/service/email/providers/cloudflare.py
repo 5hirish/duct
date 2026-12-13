@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 
 NAME = "cloudflare"
 
-# Generous next to the invitation path, because lead reports carry a PDF.
+# Generous for an invitation, so a message with an attachment still fits.
 _TIMEOUT_SECONDS = 30.0
 _ACCEPTED = (200, 201, 202)
 

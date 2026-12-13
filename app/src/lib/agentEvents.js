@@ -45,6 +45,9 @@ export const AgentEvent = Object.freeze({
   ARTIFACT_VERSION:    "artifact_version",
   PLAN_GENERATED:      "plan_generated",
   POST_DRAFT_UPDATED:  "post_draft_updated",
+  // A picture or clip that is for no post: it stands on the canvas's board.
+  MEDIA_ADDED:         "media_added",
+  VIDEO_ADDED:         "video_added",
   ARTIFACT_UPDATED:    "artifact_updated",
   PROJECT_DRAFT:       "project_draft",
   EXECUTION_PROPOSED:  "execution_proposed",
@@ -61,13 +64,20 @@ export const AgentEvent = Object.freeze({
   // attempt / max_attempts / code; the next token clears it.
   MODEL_RETRYING:      "model_retrying",
   // One model call's token bill (input/output/cached, the model's context
-  // window, scope thread|subagent|helper|compaction). The reducer keeps the running total.
+  // window, scope thread|subagent|helper|check|compaction). The reducer keeps the running total.
   TOKEN_USAGE:         "token_usage",
   // The harness is summarising old history to make room, then did.
   CONTEXT_COMPACTING:  "context_compacting",
   CONTEXT_COMPACTED:   "context_compacted",
   // A message sent mid-turn has reached the model; names the row's client id.
   USER_INPUT_CONSUMED: "user_input_consumed",
+  // A turn nobody typed has begun: the person applied a change on its card,
+  // and the agent is picking up from there.
+  TURN_STARTED:        "turn_started",
+  // The person moved the composer's tier or thinking: the turn about to run is
+  // the first on the new choice. Carries what PIPELINE_STARTED says about the
+  // model (provider, model, model_label, and a tier that stepped down).
+  MODEL_CHANGED:       "model_changed",
 
   LEGACY_REPORT_UPDATED: "report_updated",
   LEGACY_REPORT_CHUNK:   "report_chunk",
@@ -94,6 +104,9 @@ export const ActivityKind = Object.freeze({
   ACTION:     "action",
   // A tool on an MCP server the user connected, or the listing of them.
   CONNECTED_TOOL: "connected_tool",
+  // A report being written: its arguments so far, drawn as a frame on the
+  // canvas (lib/reportDraft.js), never a transcript row.
+  DRAFT: "draft",
 });
 
 /** The events that park a run. `pending` in the session state is one of these. */
@@ -120,6 +133,7 @@ export const ErrorCode = Object.freeze({
   CONTEXT_WINDOW:      "context_window",
   BAD_REQUEST:         "bad_request",
   MODEL_NOT_FOUND:     "model_not_found",
+  REFUSED:             "refused",
   CONNECTOR_EXPIRED:   "connector_expired",
   CONNECTOR_FORBIDDEN: "connector_forbidden",
   REFERENCE_UNAVAILABLE: "reference_unavailable",

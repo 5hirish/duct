@@ -7,10 +7,14 @@
 // asked the user to classify their problem before describing it and then
 // admitted it had nothing; both are gone.
 //
-// Six reads, issued together (lib/deskApi.js), arranged by one function
+// Seven reads, issued together (lib/deskApi.js), arranged by one function
 // (`arrangeDesk` in lib/desk.js) into a fixed shape: a headline picked from
-// the page's state, at most one lead item, a bounded queue, a few notes. The
-// page holds no rule of its own, because everything on it was written at run
+// the page's state, then three lists, one per tense. Needs you (the lead card
+// and up to four rows), Up next (what Duct does without you: running now,
+// scheduled runs, what it watches) and What's done (changes applied,
+// documents built, results measured). What Duct merely knows is on the
+// project's memory page, and the activity log is a link from What's done,
+// not a rail beside the page. The page holds no rule of its own, because everything on it was written at run
 // time and its count, length and age cannot be known when the page is drawn.
 // A single GET /projects/{id}/desk is the right end state once the shape
 // settles.
@@ -33,13 +37,12 @@ import { pageHidden, pollWhileVisible } from "@/lib/visibility";
 import { AUTONOMY_ASK } from "@/lib/projectsApi";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Reveal } from "@/components/ui/reveal";
-import { cn } from "@/lib/utils";
 import { Page, PageHeader } from "@/components/ui/page";
-import { DeskAllClear, DeskConnectFirst, DeskFreshLook } from "./desk/DeskCards";
-import { DeskFiled, DeskLead, DeskNotes, DeskRows, DeskWorking } from "./desk/DeskQueue";
+import { DeskConnectFirst, DeskFreshLook } from "./desk/DeskCards";
+import { DeskFiled, DeskNeeds } from "./desk/DeskQueue";
+import DeskNextDone from "./desk/DeskNextDone";
 import { useGreeting } from "./desk/useGreeting";
 import DeskLists from "./desk/DeskLists";
-import DeskActivity, { activityGridClass } from "./desk/DeskActivity";
 import DeskComposer from "./desk/DeskComposer";
 import DeskDayOne from "./desk/DeskDayOne";
 import DeskReports, { AUDIT_ASK, REPORT_COPY, useRotatingHint } from "./desk/DeskReports";
@@ -52,13 +55,8 @@ const DESK_POLL_MS = 30_000;
 // takes a minute or two; a quicker poll only spends requests.
 const REPORTS_POLL_MS = 15_000;
 
-// Whether the Activity rail is folded away, remembered per browser. A viewing
-// preference for one person on one machine, so localStorage rather than the
-// profile — nothing else needs to know, and the scheduled brief has no rail.
-const ACTIVITY_COLLAPSED_KEY = "duct_desk_activity_collapsed";
-
 const EMPTY = {
-  memories: [], conversations: [], artifacts: [], activity: [], changeSets: [], sourceCount: 0,
+  memories: [], conversations: [], artifacts: [], activity: [], changeSets: [], schedules: [], sourceCount: 0,
 };
 
 export default function Desk({
@@ -82,36 +80,11 @@ export default function Desk({
   const [data, setData] = useState(EMPTY);
   const [loading, setLoading] = useState(true);
   const [autonomy, setAutonomy] = useState(AUTONOMY_ASK);
-  // Expanded on both server and first client paint, then corrected from
-  // storage in an effect: reading localStorage during render is a hydration
-  // mismatch, and the rail is the half of the desk it is safe to be briefly
-  // wrong about.
-  const [activityCollapsed, setActivityCollapsed] = useState(false);
   const [reports, setReports] = useState({ audit: null, states: {} });
   const [reportsLoading, setReportsLoading] = useState(true);
   const [building, setBuilding] = useState({});
   const [buildErrors, setBuildErrors] = useState({});
   const [goalOptions, setGoalOptions] = useState([]);
-
-  useEffect(() => {
-    try {
-      setActivityCollapsed(window.localStorage.getItem(ACTIVITY_COLLAPSED_KEY) === "1");
-    } catch {
-      // Private mode or blocked storage: the default stands.
-    }
-  }, []);
-
-  const toggleActivity = useCallback(() => {
-    setActivityCollapsed((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem(ACTIVITY_COLLAPSED_KEY, next ? "1" : "0");
-      } catch {
-        // Not worth failing a click the user can simply repeat next visit.
-      }
-      return next;
-    });
-  }, []);
 
   // The active project can change from the sidebar switcher without a
   // navigation, so this listens rather than reading once.
@@ -241,7 +214,15 @@ export default function Desk({
     };
   }, [refresh, working]);
 
-  const desk = useMemo(() => arrangeDesk(data), [data]);
+  // The reports being written are Up next's "running now", beside the threads.
+  const writingReports = useMemo(
+    () =>
+      Object.entries(reports.states)
+        .filter(([, s]) => s?.generating)
+        .map(([template, s]) => ({ template, at: s.started_at || "" })),
+    [reports.states],
+  );
+  const desk = useMemo(() => arrangeDesk({ ...data, writing: writingReports }), [data, writingReports]);
   const { state } = desk;
 
   // Plain identifiers, so the catalogue names them ({waiting}) rather than
@@ -249,7 +230,6 @@ export default function Desk({
   const { waiting, sourceCount } = desk;
   const lastChecked = relative(desk.lookedAt);
   const since = elapsed(desk.lookedAt, { locale: i18n.locale });
-  const hasActivity = data.activity.length > 0;
   const greeting = useGreeting();
 
   const goal = project?.targets?.north_star_metric || "";
@@ -277,7 +257,8 @@ export default function Desk({
     !loading &&
     data.conversations.length === 0 &&
     data.artifacts.length === 0 &&
-    desk.notesTotal === 0 &&
+    desk.known === 0 &&
+    desk.done.length === 0 &&
     desk.waiting === 0 &&
     desk.filed.length === 0;
 
@@ -323,19 +304,22 @@ export default function Desk({
   );
 
   const reportRow = (
-    <DeskReports
-      audit={audit}
-      states={reports.states}
-      templates={templates}
-      goal={goal}
-      goals={goalOptions}
-      loading={reportsLoading}
-      building={building}
-      errors={reportErrors}
-      onPickGoal={pickGoal}
-      onBuild={buildReport}
-      onOpen={(report) => trackEvent("home_report_opened", { report })}
-    />
+    // An anchor: Up next's "Writing" row for a report points here.
+    <div id="home-reports" className="scroll-mt-20">
+      <DeskReports
+        audit={audit}
+        states={reports.states}
+        templates={templates}
+        goal={goal}
+        goals={goalOptions}
+        loading={reportsLoading}
+        building={building}
+        errors={reportErrors}
+        onPickGoal={pickGoal}
+        onBuild={buildReport}
+        onOpen={(report) => trackEvent("home_report_opened", { report })}
+      />
+    </div>
   );
 
   // Pins are optimistic: the row moves under the cursor that clicked it, and a
@@ -428,110 +412,88 @@ export default function Desk({
     // The skeleton above is a different subtree, not this one crossfading
     // with itself — Reveal just eases the swap in rather than popping.
     <Reveal className="flex min-h-[calc(100svh-160px)] flex-col">
-      {/* Sized off this region's own box, not the viewport (AGENTS.md). The
-          rail only exists once there is activity to show: an empty 288px
-          column of "Nothing yet" was what pushed the cards into one stacked
-          column at the desktop app's default width. */}
-      <div className={cn("grid flex-1 gap-y-10", hasActivity && activityGridClass(activityCollapsed))}>
-        {/* Its own container: once split, this column is narrower than
-            `.app-main`, and the cards size off that. The composer lives in
-            this column too, so it shares the content's left edge instead of
-            centring under the rail. */}
-        <div className="@container flex min-w-0 flex-col">
-          <Page className="flex-1">
-            {fresh ? (
-              <PageHeader
-                size="hero"
-                eyebrow={greeting}
-                title={audit ? <Trans>Your audit is ready.</Trans> : <Trans>Start with your site audit.</Trans>}
-                status={
-                  audit && problems ? (
-                    <Trans>
-                      <Plural value={problems} one="# problem found" other="# problems found" /> ·{" "}
-                      <Plural value={sourceCount} one="# source connected" other="# sources connected" />
-                    </Trans>
-                  ) : sourceCount ? (
+      {/* Its own container, sized off this region's box, not the viewport
+          (AGENTS.md). The composer lives in this column too, so it shares the
+          content's left edge. */}
+      <div className="@container flex min-w-0 flex-1 flex-col">
+        <Page className="flex-1">
+          {fresh ? (
+            <PageHeader
+              size="hero"
+              eyebrow={greeting}
+              title={audit ? <Trans>Your audit is ready.</Trans> : <Trans>Start with your site audit.</Trans>}
+              status={
+                audit && problems ? (
+                  <Trans>
+                    <Plural value={problems} one="# problem found" other="# problems found" /> ·{" "}
+                    <Plural value={sourceCount} one="# source connected" other="# sources connected" />
+                  </Trans>
+                ) : sourceCount ? (
+                  <Plural value={sourceCount} one="# source connected" other="# sources connected" />
+                ) : (
+                  <Trans>Nothing is connected yet.</Trans>
+                )
+              }
+            />
+          ) : (
+            <PageHeader
+              size="hero"
+              eyebrow={greeting}
+              title={<DeskHeadline state={state} waiting={waiting} since={since} />}
+              status={
+                state === DESK_STATE.STALE || !desk.hasRun ? (
+                  sourceCount ? (
                     <Plural value={sourceCount} one="# source connected" other="# sources connected" />
                   ) : (
                     <Trans>Nothing is connected yet.</Trans>
                   )
-                }
-                actions={desk.working.length ? <DeskWorking items={desk.working} /> : null}
-              />
-            ) : (
-              <PageHeader
-                size="hero"
-                eyebrow={greeting}
-                title={<DeskHeadline state={state} waiting={waiting} since={since} />}
-                status={
-                  state === DESK_STATE.STALE || !desk.hasRun ? (
-                    sourceCount ? (
-                      <Plural value={sourceCount} one="# source connected" other="# sources connected" />
-                    ) : (
-                      <Trans>Nothing is connected yet.</Trans>
-                    )
-                  ) : (
-                    <Trans>
-                      Last checked {lastChecked} ·{" "}
-                      <Plural value={sourceCount} one="# source connected" other="# sources connected" />
-                    </Trans>
-                  )
-                }
-                actions={desk.working.length ? <DeskWorking items={desk.working} /> : null}
-              />
-            )}
-
-            {/* A new project leads with its reports, and its connect asks are
-                on them; otherwise one lead a page, whichever state supplies it. */}
-            {fresh && reportRow}
-            {!fresh && state === DESK_STATE.CONNECT && (
-              // Findings an agent remembers name their thread, not their source,
-              // so threads and documents count as having had one too.
-              <DeskConnectFirst returning={desk.readSource || data.conversations.length > 0 || data.artifacts.length > 0} />
-            )}
-            {!fresh && state === DESK_STATE.STALE && <DeskFreshLook lookedAt={desk.lookedAt} onAsk={ask} />}
-            {!fresh && desk.lead && <DeskLead item={desk.lead} />}
-
-            {/* With the reports leading, the item that would have been the
-                lead is the first row. */}
-            {(fresh && desk.lead ? 1 : 0) + desk.rows.length + desk.more.length > 0 ? (
-              <DeskRows
-                rows={fresh && desk.lead ? [desk.lead, ...desk.rows] : desk.rows}
-                more={desk.more}
-                filed={desk.filed}
-                title={desk.lead && !fresh ? <Trans>Up next</Trans> : <Trans>Still open</Trans>}
-              />
-            ) : (
-              desk.filed.length > 0 && <DeskFiled items={desk.filed} />
-            )}
-
-            {!fresh && state === DESK_STATE.CLEAR && desk.notes.length === 0 && (
-              <DeskAllClear lastChecked={lastChecked} />
-            )}
-            {desk.notes.length > 0 && (
-              <DeskNotes notes={desk.notes} total={desk.notesTotal} projectId={projectId} />
-            )}
-
-            {/* Once there is work on the desk, the reports sit under it. */}
-            {!fresh && project && reportRow}
-
-            <DeskLists
-              conversations={data.conversations}
-              artifacts={data.artifacts}
-              onPinThread={togglePinThread}
-              onPinArtifact={togglePinArtifact}
+                ) : (
+                  <Trans>
+                    Last checked {lastChecked} ·{" "}
+                    <Plural value={sourceCount} one="# source connected" other="# sources connected" />
+                  </Trans>
+                )
+              }
             />
-          </Page>
-          {composer}
-        </div>
+          )}
 
-        {hasActivity && (
-          <DeskActivity
-            items={data.activity}
-            collapsed={activityCollapsed}
-            onToggle={toggleActivity}
+          {/* A new project leads with its reports, and its connect asks are
+              on them; otherwise one lead a page, whichever state supplies it. */}
+          {fresh && reportRow}
+          {!fresh && state === DESK_STATE.CONNECT && (
+            // Findings an agent remembers name their thread, not their source,
+            // so threads and documents count as having had one too.
+            <DeskConnectFirst returning={desk.readSource || data.conversations.length > 0 || data.artifacts.length > 0} />
+          )}
+          {!fresh && state === DESK_STATE.STALE && <DeskFreshLook lookedAt={desk.lookedAt} onAsk={ask} />}
+
+          {/* Needs you: gone when nothing waits, because the headline says so.
+              With the reports leading, the item that would have been the lead
+              is the first row. */}
+          {desk.waiting > 0 ? (
+            <DeskNeeds
+              lead={fresh ? null : desk.lead}
+              rows={fresh && desk.lead ? [desk.lead, ...desk.rows] : desk.rows}
+              more={desk.more}
+              filed={desk.filed}
+            />
+          ) : (
+            desk.filed.length > 0 && <DeskFiled items={desk.filed} />
+          )}
+
+          <DeskNextDone next={desk.next} done={desk.done} />
+
+          {/* Once there is work on the desk, the reports sit under it. */}
+          {!fresh && project && reportRow}
+
+          <DeskLists
+            conversations={data.conversations}
+            artifacts={data.artifacts}
+            onPinThread={togglePinThread}
+            onPinArtifact={togglePinArtifact}
           />
-        )}
+        </Page>
+        {composer}
       </div>
     </Reveal>
   );

@@ -245,8 +245,9 @@ def test_a_header_key_beats_a_saved_one(monkeypatch):
 
 
 def test_duct_pays_is_the_only_way_back_to_our_key_in_prod(monkeypatch):
-    """The lead-magnet teaser audit, and nothing else. Declared at the call site
-    rather than inferred, so it can be found by reading the code."""
+    """A run Duct funds on purpose (today the eval script), and nothing else.
+    Declared at the call site rather than inferred, so it can be found by
+    reading the code."""
     _patch_cfg(monkeypatch, duct_local=False, app_env="production",
                anthropic_api_key="sk-ant-ducts-own")
     resolved = resolve_provider_key(Provider.ANTHROPIC, {}, duct_pays=True)

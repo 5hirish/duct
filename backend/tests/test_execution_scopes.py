@@ -22,13 +22,16 @@ from models.auth import User
 from models.connector import ConnectorCredential, ProjectConnector
 from models.project import Project
 from service.connector_access import granted_scopes_for
+from service.connector_scopes import SCOPE_CATALOG
 from service.execution.registry import EXECUTOR_REGISTRY, missing_scopes_for
+from service.google.gtm import GTM_SCOPES
 from tests.conftest import make_sqlite_engine
 
 GA4_EDIT = "https://www.googleapis.com/auth/analytics.edit"
 GA4_READ = "https://www.googleapis.com/auth/analytics.readonly"
 GTM_PUBLISH = "https://www.googleapis.com/auth/tagmanager.publish"
 GTM_EDIT = "https://www.googleapis.com/auth/tagmanager.edit.containers"
+GTM_VERSION = "https://www.googleapis.com/auth/tagmanager.edit.containerversions"
 
 FERNET_KEY = Fernet.generate_key().decode()
 
@@ -121,13 +124,40 @@ def test_gtm_separates_editing_from_publishing():
     """GTM's consent screen splits them, so the gate has to as well: someone who
     grants edit but not publish can still have Duct stage a change for them."""
     assert EXECUTOR_REGISTRY["gtm.upsert_tag"].required_scopes == frozenset({GTM_EDIT})
-    assert EXECUTOR_REGISTRY["gtm.publish_version"].required_scopes == frozenset({GTM_PUBLISH})
 
     staged_only = [GTM_EDIT]
     assert missing_scopes_for(EXECUTOR_REGISTRY["gtm.upsert_tag"], staged_only) == []
-    assert missing_scopes_for(EXECUTOR_REGISTRY["gtm.publish_version"], staged_only) == [
-        GTM_PUBLISH
-    ]
+    assert GTM_PUBLISH in missing_scopes_for(EXECUTOR_REGISTRY["gtm.publish_version"], staged_only)
+
+
+def test_gtm_publish_needs_the_version_scope_and_rollback_does_not():
+    """Publishing saves the workspace as a version first, and Tag Manager takes
+    only `edit.containerversions` for that call. A connection made before Duct
+    asked for it holds `publish` alone: the gate has to name the missing scope
+    so the person is told to reconnect, instead of approving a 403. Republishing
+    an existing version never creates one, so a rollback stays possible."""
+    publish = EXECUTOR_REGISTRY["gtm.publish_version"]
+    assert publish.required_scopes == frozenset({GTM_PUBLISH, GTM_VERSION})
+
+    connected_before_the_fix = [GTM_EDIT, GTM_PUBLISH]
+    assert missing_scopes_for(publish, connected_before_the_fix) == [GTM_VERSION]
+    assert missing_scopes_for(publish, [*connected_before_the_fix, GTM_VERSION]) == []
+    assert (
+        missing_scopes_for(EXECUTOR_REGISTRY["gtm.rollback_to_version"], connected_before_the_fix)
+        == []
+    )
+
+
+def test_the_gtm_connector_asks_for_every_scope_its_executors_need():
+    """The bug this guards: an executor declared a scope the connector never
+    requested, so no consent could ever satisfy it. Declared-but-unrequested is
+    invisible until a publish fails; this makes it a red test instead."""
+    needed = set().union(
+        *(s.required_scopes for s in EXECUTOR_REGISTRY.values() if s.connector_type == "gtm")
+    )
+    assert needed <= set(GTM_SCOPES)
+    # And each one is explained in the connector dialog, not shown as a bare URL.
+    assert set(GTM_SCOPES) <= set(SCOPE_CATALOG)
 
 
 # --- reading the grant off the right row ----------------------------------

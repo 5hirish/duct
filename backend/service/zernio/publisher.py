@@ -12,6 +12,12 @@ Where Zernio differs from PostBridge, and why the spec says so:
   person turns them on for the account.
 - **Links.** Nothing is stripped from a post on X; a post with a link costs
   X's higher write fee instead, which Zernio passes through at cost.
+- **A finished video.** Zernio takes a file of up to 5 GB at a presigned URL
+  and carries it to YouTube with a title, a visibility and tags, so the
+  person's computer can send the file itself (``upload_ticket``). YouTube's
+  own cap for a channel that has not verified a phone number is 15 minutes;
+  Zernio cannot see which kind a channel is, so the limit here is the
+  verified one and the shorter one is the app's to mention.
 """
 
 from __future__ import annotations
@@ -36,6 +42,9 @@ from service.publishers.base import (
     ReportedPost,
     SocialAccount,
     Target,
+    UploadTicket,
+    VideoDetails,
+    VideoLimit,
 )
 from service.zernio.client import ZERNIO_KEY, ZernioAPIError, ZernioClient
 from service.zernio.schema import ZernioAnalyticsPost, ZernioPost
@@ -70,7 +79,13 @@ ZERNIO = PublisherSpec(
     },
     # A platform entry's `customMedia` replaces the post's media there.
     media_per_platform=True,
+    # docs.zernio.com/platforms/youtube, read 8 Dec 2026: 5 GB is Zernio's
+    # own upload cap, 12 hours YouTube's for a verified channel.
+    video={"youtube": VideoLimit(max_bytes=5 * 1024**3, max_seconds=12 * 3600)},
 )
+
+# YouTube's own limit on a title; Zernio refuses a longer one.
+_YOUTUBE_TITLE = 100
 
 # Duct's channel ids that Zernio spells differently.
 _TO_ZERNIO = {"google_business": "googlebusiness"}
@@ -150,11 +165,12 @@ def _media_item(ref: MediaRef) -> dict:
 
 
 def _platform_data(
-    platform: str, caption: str, replies: tuple[str, ...], media: list[dict], *, tiktok_draft: bool, made_with_ai: bool,
+    platform: str, caption: str, replies: tuple[str, ...], media: list[dict], *,
+    tiktok_draft: bool, made_with_ai: bool, video: VideoDetails | None = None,
 ) -> dict:
     """What one platform entry carries beyond the shared words: its replies,
-    the shape its platform takes them in, TikTok's draft switch and its
-    AI-generated label. The label goes on a video only: TikTok's business
+    the shape its platform takes them in, TikTok's draft switch, its
+    AI-generated label, and a YouTube video's title and who may see it. The label goes on a video only: TikTok's business
     photo endpoint has no such field and Zernio refuses a photo post that
     sends it, so a generated photo's label is set in the app."""
     said = [r for r in replies if r.strip()]
@@ -172,6 +188,11 @@ def _platform_data(
         data["draft"] = True
     if platform == "tiktok" and made_with_ai and any(m.get("type") == "video" for m in media):
         data["videoMadeWithAi"] = True
+    if platform == "youtube" and video is not None:
+        # Without a title Zernio uses the description's first line.
+        if video.title:
+            data["title"] = video.title[:_YOUTUBE_TITLE]
+        data["visibility"] = video.visibility.value
     return data
 
 
@@ -230,6 +251,15 @@ class ZernioPublisher:
             await self._z.put_file(presigned.upload_url, data, mime_type)
         return MediaRef(id=presigned.public_url, mime_type=mime_type)
 
+    async def upload_ticket(self, *, name: str, mime_type: str, size: int) -> UploadTicket:
+        with _vendor():
+            presigned = await self._z.presign(filename=name, content_type=mime_type, size=size)
+        return UploadTicket(
+            url=presigned.upload_url,
+            ref=MediaRef(id=presigned.public_url, mime_type=mime_type),
+            headers={"Content-Type": mime_type},
+        )
+
     async def create_post(self, post: Outgoing) -> RemotePost:
         media = [_media_item(m) for m in post.media]
         # The same slides at another frame, for the platforms whose feed
@@ -244,7 +274,7 @@ class ZernioPublisher:
                     **({"customMedia": own} if (own := sized.get(FRAME_FOR_PLATFORM.get(t.platform, ""))) else {}),
                     **({"platformSpecificData": data} if (data := _platform_data(
                         t.platform, post.caption, post.replies, media,
-                        tiktok_draft=post.tiktok_draft, made_with_ai=post.made_with_ai,
+                        tiktok_draft=post.tiktok_draft, made_with_ai=post.made_with_ai, video=post.video,
                     )) else {}),
                 }
                 for t in await self._targets(post.targets)
@@ -252,6 +282,8 @@ class ZernioPublisher:
         }
         if media:
             body["mediaItems"] = media
+        if post.video is not None and post.video.tags:
+            body["tags"] = list(post.video.tags)
         if post.scheduled_at is None:
             body["publishNow"] = True
         else:

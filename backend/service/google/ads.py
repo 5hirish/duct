@@ -14,6 +14,7 @@ from service.connectors import (
     CAP_CAMPAIGN_REPORT,
     ConnectorAuthContext,
     ConnectorMeta,
+    entity_facts,
     register_connector,
 )
 from service.google.constants import (
@@ -27,6 +28,14 @@ logger = logging.getLogger(__name__)
 
 def _norm_customer_id(customer_id: str) -> str:
     return customer_id.replace("-", "").strip()
+
+
+def _dashed(customer_id: str) -> str:
+    """``3135020397`` → ``313-502-0397``, the form the Ads UI shows."""
+    digits = _norm_customer_id(customer_id)
+    if len(digits) != 10 or not digits.isdigit():
+        return digits
+    return f"{digits[:3]}-{digits[3:6]}-{digits[6:]}"
 
 
 def list_accessible_accounts(
@@ -93,15 +102,7 @@ def list_accessible_accounts(
                     customer_id,
                 )
                 continue
-            results.append(
-                {
-                    "customer_id": str(row.customer.id),
-                    "descriptive_name": row.customer.descriptive_name or f"Customer {row.customer.id}",
-                    "currency_code": row.customer.currency_code or "USD",
-                    "time_zone": row.customer.time_zone or "",
-                    "manager": bool(row.customer.manager),
-                }
-            )
+            results.append(_account_row(row.customer))
         except Exception as exc:
             logger.warning(
                 "Google Ads account list skipped customer_id=%s: %s. "
@@ -119,8 +120,79 @@ def list_accessible_accounts(
             len(resource_names),
         )
 
-    results.sort(key=lambda item: item["descriptive_name"].lower())
-    return results
+    # Google lists only the accounts a person reaches directly. A client run
+    # through a manager (MCC) is reached through it and never listed, and the
+    # manager itself refuses every metric ("Metrics cannot be requested for a
+    # manager account"). So a manager stands for its clients: they are listed
+    # in its place, each carrying the manager to sign in through.
+    direct = {r["account_id"] for r in results if not r["manager"]}
+    readable = [r for r in results if not r["manager"]]
+    for manager in (r for r in results if r["manager"]):
+        for client_row in _manager_clients(creds, manager["account_id"]):
+            if client_row.manager or str(client_row.id) in direct:
+                continue
+            direct.add(str(client_row.id))
+            readable.append(_account_row(client_row, via=manager))
+
+    readable.sort(key=lambda item: item["account_name"].lower())
+    return readable
+
+
+_CLIENTS_QUERY = (
+    "SELECT customer_client.id, customer_client.descriptive_name, "
+    "customer_client.currency_code, customer_client.time_zone, customer_client.manager "
+    "FROM customer_client "
+    "WHERE customer_client.level = 1 AND customer_client.status = 'ENABLED'"
+)
+
+
+def _manager_clients(creds: dict[str, Any], manager_id: str) -> list[Any]:
+    """A manager's direct, enabled clients, asked as that manager.
+
+    Best-effort: a manager whose clients cannot be listed is left out, which
+    is what it was before (it was never readable).
+    """
+    try:
+        client = GoogleAdsClient.load_from_dict({**creds, "login_customer_id": manager_id})
+        service = client.get_service("GoogleAdsService")
+        return [
+            row.customer_client
+            for batch in service.search_stream(customer_id=manager_id, query=_CLIENTS_QUERY)
+            for row in batch.results
+        ]
+    except Exception as exc:  # noqa: BLE001 — the direct accounts still list
+        logger.warning("Google Ads: could not list the clients of manager %s: %s", manager_id, exc)
+        return []
+
+
+def _account_row(customer: Any, *, via: dict[str, Any] | None = None) -> dict[str, Any]:
+    """One listing row from a ``customer`` or ``customer_client`` message.
+
+    Canonical keys first (service/connectors.py): the picker and the chat's
+    SelectAccount read only those. Without them every Ads account listed as
+    id "" and was dropped, so the chat sent people to the Toolbox
+    (2026-12-09). ``via`` is the manager a client is reached through; its id
+    rides along as ``login_customer_id``, which a read of this client needs.
+    """
+    account = str(customer.id)
+    name = customer.descriptive_name or f"Customer {_dashed(account)}"
+    currency = customer.currency_code or "USD"
+    # The id as the Ads UI prints it, which is how people type it.
+    detail = _dashed(account) + (f" · via {via['account_name']}" if via else "")
+    row = {
+        "account_id": account,
+        "account_name": name,
+        "entity_detail": detail,
+        "entity_meta": entity_facts(("Currency", currency)),
+        "customer_id": account,
+        "descriptive_name": name,
+        "currency_code": currency,
+        "time_zone": customer.time_zone or "",
+        "manager": bool(customer.manager),
+    }
+    if via:
+        row[LOGIN_CUSTOMER_ID_KEY] = via["account_id"]
+    return row
 
 
 class GoogleAdsConnector:

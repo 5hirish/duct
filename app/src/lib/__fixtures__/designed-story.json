@@ -1,0 +1,708 @@
+{
+  "_comment": "A designed report of sections in the story shape (backend tests/test_designed_reports.py STORY_SECTIONS): a highlighted chart with an event mark, a highlighted ranking, folded lists.",
+  "sections": [
+    {
+      "id": "clicks",
+      "block": "Chart",
+      "title": "Google clicks fell 9% after one page lost its rank"
+    },
+    {
+      "id": "pages",
+      "block": "BarList",
+      "title": "The blog gets 55% of visits"
+    },
+    {
+      "id": "kpis",
+      "block": "KpiStrip",
+      "title": "Ads spend held steady"
+    },
+    {
+      "id": "watch",
+      "block": "SignalList",
+      "title": "Also worth knowing"
+    },
+    {
+      "id": "next",
+      "block": "ActionList",
+      "title": "Do these three first"
+    }
+  ],
+  "meta": {
+    "artifact_id": "duct/artifacts/runtime",
+    "artifact_version": "1.1.0",
+    "layout": {
+      "version": "1.0",
+      "catalogId": "https://getduct.ai/catalogs/report/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summary",
+            "clicks",
+            "pages",
+            "kpis",
+            "watch",
+            "next",
+            "sources"
+          ]
+        },
+        {
+          "id": "summary",
+          "component": "Summary",
+          "verdict": {
+            "@path": "/verdict"
+          },
+          "summary": {
+            "@path": "/summary"
+          },
+          "takeaway": {
+            "@path": "/takeaway"
+          },
+          "window": {
+            "@path": "/window"
+          }
+        },
+        {
+          "id": "clicks",
+          "title": "Google clicks fell 9% after one page lost its rank",
+          "component": "Chart",
+          "data": {
+            "@path": "/clicks/points"
+          },
+          "unit": {
+            "@path": "/clicks/unit"
+          },
+          "highlight": {
+            "@path": "/clicks/highlight"
+          },
+          "marks": {
+            "@path": "/clicks/marks"
+          },
+          "note": {
+            "@path": "/clicks/note"
+          },
+          "source": {
+            "@path": "/clicks/source"
+          },
+          "spec": {
+            "mark": "line",
+            "encoding": {
+              "x": {
+                "field": "date",
+                "type": "temporal"
+              },
+              "y": {
+                "field": "value",
+                "type": "quantitative"
+              }
+            }
+          },
+          "when": {
+            "@path": "/clicks/points"
+          }
+        },
+        {
+          "id": "pages",
+          "title": "The blog gets 55% of visits",
+          "component": "BarList",
+          "items": {
+            "@path": "/pages/items"
+          },
+          "unit": {
+            "@path": "/pages/unit"
+          },
+          "highlight": {
+            "@path": "/pages/highlight"
+          },
+          "note": {
+            "@path": "/pages/note"
+          },
+          "source": {
+            "@path": "/pages/source"
+          },
+          "when": {
+            "@path": "/pages/items"
+          },
+          "compare": "total"
+        },
+        {
+          "id": "kpis",
+          "title": "Ads spend held steady",
+          "component": "KpiStrip",
+          "items": {
+            "@path": "/kpis/items"
+          },
+          "when": {
+            "@path": "/kpis/items"
+          }
+        },
+        {
+          "id": "watch",
+          "title": "Also worth knowing",
+          "component": "SignalList",
+          "items": {
+            "@path": "/watch/items"
+          },
+          "when": {
+            "@path": "/watch/items"
+          },
+          "fold": 3
+        },
+        {
+          "id": "next",
+          "title": "Do these three first",
+          "component": "ActionList",
+          "items": {
+            "@path": "/next/items"
+          },
+          "when": {
+            "@path": "/next/items"
+          },
+          "fold": 3
+        },
+        {
+          "id": "sources",
+          "component": "Sources",
+          "sources": {
+            "@path": "/sources"
+          },
+          "gaps": {
+            "@path": "/could_not_check"
+          },
+          "method": {
+            "@path": "/method_note"
+          },
+          "fold": true
+        }
+      ]
+    },
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "A report Duct designed for one question",
+      "type": "object",
+      "required": [
+        "title",
+        "window",
+        "verdict"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "window": {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        },
+        "verdict": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 640
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1800
+        },
+        "takeaway": {
+          "type": "string",
+          "maxLength": 480
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "could_not_check": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "method_note": {
+          "type": "string",
+          "maxLength": 1800
+        },
+        "clicks": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "unit",
+            "points"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "unit": {
+              "type": "string",
+              "maxLength": 48
+            },
+            "points": {
+              "type": "array",
+              "maxItems": 120,
+              "items": {
+                "type": "object",
+                "required": [
+                  "date",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              },
+              "minItems": 2
+            },
+            "highlight": {
+              "type": "string",
+              "pattern": "^(last|\\d{4}-\\d{2}-\\d{2})$"
+            },
+            "marks": {
+              "type": "array",
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "required": [
+                  "date",
+                  "label"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "pages": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "unit": {
+              "type": "string",
+              "maxLength": 48
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "sub": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                }
+              }
+            },
+            "highlight": {
+              "type": "string",
+              "maxLength": 240
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "kpis": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "$ref": "#/$defs/kpi"
+              },
+              "minItems": 1
+            }
+          }
+        },
+        "watch": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "$ref": "#/$defs/signal"
+              }
+            }
+          }
+        },
+        "next": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "$ref": "#/$defs/action"
+              }
+            }
+          }
+        }
+      },
+      "$defs": {
+        "kpi": {
+          "type": "object",
+          "required": [
+            "label",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 48
+            },
+            "delta": {
+              "type": "string",
+              "maxLength": 96
+            },
+            "tone": {
+              "enum": [
+                "good",
+                "bad",
+                "neutral"
+              ]
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "now": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "before": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "signal": {
+          "type": "object",
+          "required": [
+            "kind",
+            "title"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "win",
+                "risk",
+                "watch"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "impact": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "action": {
+              "type": "string",
+              "maxLength": 640
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "action": {
+          "type": "object",
+          "required": [
+            "title"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 960
+            },
+            "size": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "effort": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "check": {
+              "type": "string",
+              "maxLength": 320
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "id",
+            "status"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "label": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "read",
+                "failed",
+                "skipped",
+                "empty"
+              ]
+            },
+            "window": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 480
+            }
+          }
+        }
+      }
+    }
+  },
+  "run": {
+    "title": "Where to start improving the site",
+    "window": {
+      "from": "2026-11-14",
+      "to": "2026-12-11"
+    },
+    "verdict": "Half your visitors read the blog, and almost none sign up.",
+    "clicks": {
+      "unit": "clicks a week",
+      "highlight": "last",
+      "marks": [
+        {
+          "date": "2026-11-23",
+          "label": "Tax guide drops, 28 Nov"
+        }
+      ],
+      "points": [
+        {
+          "date": "2026-11-16",
+          "value": 2644
+        },
+        {
+          "date": "2026-11-23",
+          "value": 2588
+        },
+        {
+          "date": "2026-11-30",
+          "value": 2404
+        }
+      ]
+    },
+    "pages": {
+      "items": [
+        {
+          "label": "Blog",
+          "value": 8849
+        },
+        {
+          "label": "Homepage",
+          "value": 3759
+        }
+      ],
+      "highlight": "Blog"
+    },
+    "kpis": {
+      "items": [
+        {
+          "label": "Spend",
+          "value": "EUR 3,635",
+          "source": "Google Ads"
+        }
+      ]
+    },
+    "watch": {
+      "items": [
+        {
+          "kind": "risk",
+          "title": "Paid homepage visits convert at a quarter of pricing's rate",
+          "impact": "682 paid visits at 1.5%, against 6% on pricing.",
+          "action": "Point the homepage ads at pricing"
+        },
+        {
+          "kind": "watch",
+          "title": "Performance Max takes 71% of ad spend",
+          "impact": "EUR 1.07 back per euro, against 2.75 on brand search.",
+          "action": "Compare it with brand search"
+        },
+        {
+          "kind": "win",
+          "title": "The sign-up page converts 25% of its visits",
+          "impact": "The same for paid, search and direct visitors."
+        },
+        {
+          "kind": "watch",
+          "title": "Google Ads sees 4,626 clicks, Analytics 2,047 visits",
+          "impact": "44% of clicks, where about 90% is normal.",
+          "action": "Check consent and click tagging"
+        }
+      ]
+    },
+    "next": {
+      "items": [
+        {
+          "title": "Check what the 900 counts",
+          "detail": "Compare new accounts with Analytics' 105 a week.",
+          "size": "Sets the size of the job",
+          "effort": "Under an hour"
+        },
+        {
+          "title": "Add a sign-up box to your two biggest posts",
+          "detail": "They bring 2,755 of 8,849 blog visits.",
+          "size": "About 88 sign-ups a month per point",
+          "effort": "A few hours",
+          "check": "Blog conversion rate in two weeks"
+        },
+        {
+          "title": "Point your homepage ads at pricing",
+          "size": "Up to about 30 sign-ups a month",
+          "effort": "30 minutes"
+        },
+        {
+          "title": "Close the tracking gap",
+          "effort": "One to two hours"
+        },
+        {
+          "title": "Pause new templated posts",
+          "effort": "None"
+        }
+      ]
+    },
+    "could_not_check": [
+      "Whether Analytics' conversions are exactly sign-ups.",
+      "Why the tax guide lost rank."
+    ],
+    "sources": [
+      {
+        "id": "ga4",
+        "label": "Google Analytics 4",
+        "status": "read"
+      },
+      {
+        "id": "gsc",
+        "label": "Google Search Console",
+        "status": "read"
+      }
+    ]
+  }
+}

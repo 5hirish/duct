@@ -1,5 +1,5 @@
 // A project's own voice for its text posts (issue #271): the caps and the
-// banned-word list's editing rules. Mirrors backend/agents/content/voice_rules.py,
+// banned-word list's editing rules. Mirrors backend/agents/brand/voice_rules.py,
 // whose route refuses anything past these caps, so the Brand tab stops a
 // person before the server has to.
 

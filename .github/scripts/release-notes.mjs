@@ -114,17 +114,14 @@ parts.push(
 parts.push(`
 ## Install
 
-Duct Desktop runs the backend locally as a sidecar. No account is required and
-no data leaves your machine — you bring your own model API key, stored in the
-OS keychain.
+Duct Desktop is a window onto [app.getduct.ai](https://app.getduct.ai), so you
+sign in with a free Duct account. A model API key you save on this computer is
+kept in its keychain. The video editor is inside the app, and the finished
+video is made on your computer.
 
-**macOS** (Apple silicon) — download the \`.dmg\`, then drag Duct to
-Applications. On first launch macOS may say the app cannot be verified; open it
-once with right-click → Open, or clear the quarantine flag:
-
-\`\`\`bash
-xattr -dr com.apple.quarantine /Applications/Duct.app
-\`\`\`
+**macOS** 13 or later (Apple silicon and Intel): download the \`.dmg\`, then
+drag Duct to Applications. It is signed and notarized by Apple, so it opens
+without a warning.
 
 **Windows** — download and run the \`.exe\` installer. SmartScreen may warn on a
 new signing identity; choose *More info* → *Run anyway*.

@@ -866,8 +866,7 @@ def render_page(slug: str, fm: dict[str, str], body: str, siblings: list[dict]) 
   letter-spacing: -.2px; margin-bottom: 6px;
 }}
 .post-author-bio {{ font-size: 14px; font-weight: 300; color: var(--navy-3); line-height: 1.7; }}
-.post-author-bio a {{ color: var(--orange); text-decoration: none; }}
-.post-author-bio a:hover {{ text-decoration: underline; text-underline-offset: 3px; }}
+.post-author-bio a {{ color: var(--orange-ink); text-decoration: underline; text-underline-offset: 3px; }}
 .post-author-links {{ display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; }}
 .post-author-links a {{
   font-size: 13px; font-weight: 500; color: var(--navy-2); text-decoration: none;

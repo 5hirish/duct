@@ -1,0 +1,291 @@
+"use client";
+
+// One video, from a recording to a file: the screen `/editor/:id` draws, with
+// the data and the steps handed in (`useEditorVideo`), so the preview can
+// show every state of it without a backend or a shell.
+//
+// The page has one primary button and it is always the next step: Apply
+// while a list waits for the person, Render once one is applied, and Render
+// straight away when no cut is on, since there is nothing to approve. Apply is
+// the approval: before it nothing is cut, and after it the original is
+// still untouched, because a cut is a list of ranges and the render is a new
+// file beside the recording.
+
+import { useEffect, useMemo, useState } from "react";
+import { Scissors } from "lucide-react";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { EditorPhase, TRANSCRIBE_STEP } from "@/hooks/useEditorVideo";
+import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
+import { useRecordingMedia } from "@/hooks/useRecordingMedia";
+import { useVideoName } from "@/hooks/useVideoName";
+import { addCut, appliedIsCurrent, clock, cutTotals, renderIsCurrent, setReason, toggleCut } from "@/lib/editor";
+import { CutLevel } from "@/lib/editorEnums";
+import { speechReady } from "@/lib/editorApi";
+import { EditorJob, JobCode, helperHas } from "@/lib/editorShell";
+import { createPlayhead, cutSpans } from "@/lib/recordingPlayer";
+import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
+import { Page, PageHeader } from "@/components/ui/page";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
+import CutItDown from "./CutItDown";
+import CutPanel, { ChapterList, ProposeAgain } from "./CutPanel";
+import CutTranscript from "./CutTranscript";
+import EditorProblemNotice from "./EditorProblemNotice";
+import FindingCuts from "./FindingCuts";
+import JobProgress from "./JobProgress";
+import PublishControls from "./PublishControls";
+import { KitDetails, RenderSteps, VideoFrame, VideoTitle, useKitForm } from "./PublishPanel";
+import RecordingPlayer from "./RecordingPlayer";
+
+const BACK = { href: "/editor" };
+// The steps the helper runs, which Cancel can stop.
+const STOPPABLE = [EditorPhase.TRANSCRIBING, EditorPhase.APPLYING, EditorPhase.RENDERING];
+// Steps with a card of their own, where they happen on the Publish tab.
+const OWN_CARD = [EditorPhase.WRITING_KIT, EditorPhase.UPLOADING, EditorPhase.PUBLISHING];
+
+/**
+ * @param video      The full video (`GET /editor/videos/:id`).
+ * @param canEdit    Whether this window has the editor (the desktop app, helper ready).
+ * @param phase, progress, startedAt, problem, outlets  From `useEditorVideo`.
+ * @param actions    `{ edit, correct, transcribe, propose, apply, render, cancel, writeKit, saveKit, loadOutlets, publish, dismissProblem }`.
+ * @param canUpload  Whether the helper here can send a file; read from the shell unless given (the preview gives it).
+ * @param glanceWith  `{ glance, can }` for the video's picture, in place of the shell's (the preview gives it).
+ * @param openWith   What to play, in place of the shell's (the preview gives it).
+ * @param askSpeech  Which of the person's keys can transcribe (`speechReady`); the preview gives its own.
+ * @param onReveal   Shows the recording in Finder; omit where nothing can.
+ * @param initialLevel, initialTab  For the preview; a person never sets them.
+ */
+export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, openWith, askSpeech = speechReady, onReveal, initialLevel, initialTab = "cut" }) {
+  const { t } = useLingui();
+  const { confirm, dialog } = useConfirm();
+  const [level, setLevel] = useState(initialLevel || video.cut?.level || CutLevel.MEDIUM);
+  const [tab, setTab] = useState(initialTab);
+
+  const words = video.transcript?.captions;
+  const cut = video.cut;
+  const applied = appliedIsCurrent(video);
+  const rendered = renderIsCurrent(video);
+  const busy = Boolean(phase);
+  const cuts = cutTotals(cut).on;
+  const kit = useKitForm(video, actions.saveKit);
+
+  // The Publish tab's picture: a frame of the rendered file once there is
+  // one, of the recording until then. Asked of the helper only where there
+  // is one, so a browser draws the tab without the box.
+  const grantId = video.folder?.grant_id;
+  const framePath = rendered ? video.render.out : video.path;
+  const framed = useMemo(() => [{ grantId, path: framePath }], [grantId, framePath]);
+  const glances = useRecordingGlances(framed, { enabled: canEdit && Boolean(video.applied), ...glanceWith });
+  const frame = glances && glances[glanceId(grantId, framePath)];
+  const source = clock(video.probe?.seconds);
+
+  // The recording itself, where this window can play it: a player on its left,
+  // and the transcript following along. `answer` is null where it cannot, and
+  // the page is laid out without one.
+  const answer = useRecordingMedia(canEdit ? grantId : null, video.path, openWith);
+  const player = canEdit && answer !== null;
+  const playhead = useMemo(() => createPlayhead(), []);
+  const spans = useMemo(() => cutSpans(cut, words), [cut, words]);
+  const [lit, setLit] = useState(null);
+  const name = useVideoName()(video);
+
+  // Whether a transcription could start. Unknown is taken as yes: pressing
+  // the button asks again, and says so if not.
+  const asksKey = canEdit && !cut && !words;
+  const [speech, setSpeech] = useState(null);
+  useEffect(() => {
+    if (!asksKey) return;
+    askSpeech().then(setSpeech, () => setSpeech(null));
+  }, [asksKey, askSpeech]);
+  const needsKey = asksKey && ((speech && !speech.provider) || problem?.code === JobCode.NO_KEY);
+
+  let status = [source, video.folder?.name].filter(Boolean).join(" · ");
+  if (applied) status = t`${clock(video.applied.compiled.seconds.cut)} from ${source}`;
+  else if (cut && cuts) status = t`${source} · not applied yet`;
+
+  async function proposeAgain() {
+    const edited = (cut?.cuts || []).some((c) => c.off || c.why === "yours");
+    if (edited) {
+      const ok = await confirm({
+        title: t`Replace this cut list?`,
+        description: t`A new proposal starts over. The cuts you switched off and the ones you made yourself are not carried across.`,
+        action: t`Propose again`,
+      });
+      if (!ok) return;
+    }
+    actions.propose(level);
+  }
+
+  function startRender() {
+    setTab("publish");
+    actions.render();
+  }
+
+  // No cut is on: the click that asks for the video is the only one there is to make.
+  async function renderAsItIs() {
+    if (await actions.apply()) startRender();
+  }
+
+  let primary = !cut && onReveal && answer?.code !== JobCode.NOT_FOUND ? <Button variant="outline" onClick={onReveal}><Trans>Show in Finder</Trans></Button> : null;
+  if (canEdit && cut && !applied && !cuts) {
+    primary = <Button onClick={renderAsItIs} disabled={busy}><Trans>Render the video</Trans></Button>;
+  } else if (canEdit && cut && !applied) {
+    primary = (
+      <Button onClick={actions.apply} disabled={busy}>
+        <Scissors aria-hidden="true" /> <Trans>Apply cuts</Trans>
+      </Button>
+    );
+  } else if (canEdit && applied && !rendered) {
+    primary = <Button onClick={startRender} disabled={busy}><Trans>Render</Trans></Button>;
+  }
+
+  const retry = {
+    [TRANSCRIBE_STEP]: () => actions.transcribe(level),
+    propose: () => actions.propose(level),
+    [EditorJob.CUT]: actions.apply,
+    [EditorJob.RENDER]: actions.render,
+    kit: actions.writeKit,
+  }[problem?.step];
+  // The kit's wait is its own button's and a send is the publish card's;
+  // every other step gets the card.
+  const progressCard = busy && !OWN_CARD.includes(phase) && (
+    <JobProgress phase={phase} progress={progress} startedAt={startedAt} onCancel={STOPPABLE.includes(phase) ? actions.cancel : undefined} />
+  );
+
+  const watch = (
+    <RecordingPlayer
+      key={video.path}
+      answer={answer}
+      path={video.path}
+      seconds={video.probe?.seconds}
+      width={video.probe?.width}
+      height={video.probe?.height}
+      cuts={spans}
+      lit={lit}
+      playhead={playhead}
+    />
+  );
+
+  return (
+    <Page className="@container">
+      <PageHeader title={name} status={status} back={{ ...BACK, label: t`Editor Studio` }} actions={primary} />
+      {dialog}
+      {/* A missing key is said on the card that needs it, beside the way to add one. */}
+      <EditorProblemNotice problem={needsKey && problem?.code === JobCode.NO_KEY ? null : problem} onRetry={canEdit ? retry : undefined} />
+      {!canEdit && (
+        <p className="text-sm text-muted-foreground">
+          <Trans>Open this video in Duct for desktop, on the computer the recording is on, to change the cut or render it.</Trans>
+        </p>
+      )}
+
+      {!cut ? (
+        <div className={cn("grid items-start gap-x-8 gap-y-6", player && "[--stage-max:max(14rem,calc(100svh-27rem))] @min-[52rem]:grid-cols-[minmax(0,1fr)_clamp(16rem,29cqw,20rem)] @min-[52rem]:[--stage-max:max(14rem,calc(100svh-17rem))]")}>
+          {player && watch}
+          <div className={cn("min-w-0", !player && "max-w-2xl")}>
+            {[EditorPhase.TRANSCRIBING, EditorPhase.PROPOSING].includes(phase) ? (
+              <FindingCuts phase={phase} progress={progress} onCancel={actions.cancel} />
+            ) : progressCard || (
+              <CutItDown
+                transcribed={Boolean(words)}
+                canEdit={canEdit}
+                needsKey={needsKey}
+                speech={speech}
+                level={level}
+                onLevel={setLevel}
+                onStart={() => (words ? actions.propose(level) : actions.transcribe(level))}
+              />
+            )}
+          </div>
+        </div>
+      ) : (
+        <Tabs value={tab} onValueChange={setTab} className="gap-6">
+          <TabsList>
+            <TabsTrigger value="cut"><Trans>Cut</Trans></TabsTrigger>
+            <TabsTrigger value="publish" disabled={!video.applied}><Trans>Publish</Trans></TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="cut">
+            {/* What will be cut on the left, kept in view beside the words it is cut from. Without a player that side is
+                only a few numbers, so it goes narrow and to the right. */}
+            <div
+              className={cn(
+                "grid items-start gap-x-8 gap-y-6 [--stage-max:max(13rem,calc(100svh-37rem))]",
+                player ? "@min-[52rem]:grid-cols-[minmax(0,13fr)_minmax(0,10fr)] @min-[52rem]:[--stage-max:max(13rem,calc(100svh-30rem))]" : "@4xl:grid-cols-[minmax(0,1fr)_20rem]",
+              )}
+            >
+              <div className={cn("flex min-w-0 flex-col gap-5", player ? "@min-[52rem]:sticky @min-[52rem]:top-18" : "@4xl:order-2")}>
+                {player && watch}
+                {progressCard}
+                <CutPanel
+                  video={video}
+                  applied={applied}
+                  onReason={(why, off) => actions.edit(setReason(cut, why, off))}
+                  onLight={player ? setLit : undefined}
+                  disabled={!canEdit || busy}
+                >
+                  {canEdit && <ProposeAgain level={level} onLevel={setLevel} onPropose={proposeAgain} disabled={busy} />}
+                </CutPanel>
+              </div>
+              <div className="flex min-w-0 max-w-3xl flex-col gap-6">
+                <CutTranscript
+                  words={words}
+                  cut={cut}
+                  readOnly={!canEdit || busy}
+                  onToggle={(at) => actions.edit(toggleCut(cut, at))}
+                  onAdd={(first, last) => actions.edit(addCut(cut, first, last, words))}
+                  onFix={actions.correct}
+                  playhead={player && answer?.media ? playhead : undefined}
+                />
+                <ChapterList video={video} applied={applied} />
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="publish" className="flex flex-col gap-4">
+            {!applied && (
+              <p className="text-sm text-muted-foreground">
+                <Trans>The cut list changed since it was applied. What is here belongs to the list applied before; apply again to bring it up to date.</Trans>
+              </p>
+            )}
+            {/* The video as it goes out on the left: its picture, its title and the one button. Its words on the right. */}
+            <div className="grid items-start gap-6 @4xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+              <div className="flex min-w-0 max-w-2xl flex-col gap-4">
+                {phase === EditorPhase.RENDERING ? (
+                  <JobProgress phase={phase} progress={progress} startedAt={startedAt} onCancel={actions.cancel}>
+                    <RenderSteps video={video} />
+                  </JobProgress>
+                ) : (
+                  <VideoFrame video={video} glance={frame} current={rendered} canRender={canEdit && applied} disabled={busy} onRender={actions.render} />
+                )}
+                <VideoTitle video={video} kit={kit} disabled={busy} />
+                <PublishControls
+                  video={video}
+                  outlets={outlets}
+                  phase={phase}
+                  progress={progress}
+                  startedAt={startedAt}
+                  canPublish={canEdit && applied}
+                  canUpload={canUpload ?? helperHas(EditorJob.UPLOAD)}
+                  quiet={!video.kit}
+                  disabled={busy}
+                  onLoad={actions.loadOutlets}
+                  onPublish={actions.publish}
+                  onCancel={actions.cancel}
+                />
+              </div>
+              <KitDetails
+                video={video}
+                kit={kit}
+                writing={phase === EditorPhase.WRITING_KIT}
+                disabled={busy}
+                first={canEdit && applied && rendered}
+                onWrite={actions.writeKit}
+              />
+            </div>
+          </TabsContent>
+        </Tabs>
+      )}
+    </Page>
+  );
+}

@@ -20,13 +20,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -67,6 +60,7 @@ import { LOGOS } from "@/components/connections/logos";
 import { relativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ShieldCheck } from "lucide-react";
+import ChangeSetSheet, { nothingApprovable } from "@/components/execution/ChangeSetSheet";
 
 // The status as a Badge tone: amber waits on someone, blue is moving, green
 // landed, red failed, grey is over.
@@ -121,13 +115,6 @@ const CONNECTOR_LABEL = {
 
 const GUARDRAIL_CONNECTORS = ["google_ads", "ga4", "gtm", "mixpanel"];
 
-// Proposed, and not one change a click could approve. The backend now hands
-// such a set back to whoever proposed it; the ones stored before that are not
-// waiting on anyone, so they must not read "Awaiting review".
-function nothingApprovable(cs) {
-  return cs.status === "proposed" && !(cs.changes || []).some(changeApprovable);
-}
-
 function Pill({ status, dead = false }) {
   const { i18n } = useLingui();
   if (dead) {
@@ -153,245 +140,6 @@ function ProvenanceBadges({ cs }) {
         </Badge>
       )}
     </>
-  );
-}
-
-function JsonDetails({ label, value }) {
-  if (!value || (typeof value === "object" && Object.keys(value).length === 0)) return null;
-  return (
-    <details style={{ fontSize: "var(--text-xs)" }}>
-      <summary className="app-subtle" style={{ cursor: "pointer", userSelect: "none" }}>
-        {label}
-      </summary>
-      <pre
-        style={{
-          margin: "4px 0 0",
-          padding: 8,
-          borderRadius: 6,
-          background: "var(--muted, rgba(128,128,128,0.08))",
-          overflowX: "auto",
-          fontSize: "var(--text-2xs)",
-        }}
-      >
-        {JSON.stringify(value, null, 2)}
-      </pre>
-    </details>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Detail drawer — full per-change review with subset approval
-// ---------------------------------------------------------------------------
-
-function changeApprovable(change) {
-  return (
-    ["proposed", "approved"].includes(change.status) && !(change.preview || {}).error
-  );
-}
-
-function DrawerChange({ change, destructive, selectable, checked, onToggle }) {
-  const { t } = useLingui();
-  const preview = change.preview || {};
-  const name = change.summary || change.op_type;
-  const previewError = preview.error;
-  const applyError = change.result?.error;
-  const rollbackError = change.result?.rollback_error;
-  return (
-    <div
-      style={{
-        borderTop: "1px solid var(--border, rgba(128,128,128,0.2))",
-        padding: "10px 0",
-        display: "grid",
-        gap: 5,
-      }}
-    >
-      <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-        {selectable && (
-          <input
-            type="checkbox"
-            checked={checked}
-            onChange={onToggle}
-            disabled={!changeApprovable(change)}
-            style={{ marginTop: 3 }}
-            aria-label={t`Include ${name}`}
-          />
-        )}
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
-            <strong style={{ fontSize: "var(--text-sm)" }}>
-              {change.summary || change.op_type}
-              {destructive && (
-                <span
-                  className="status-pill red"
-                  style={{ marginLeft: 8, fontSize: "var(--text-2xs)", verticalAlign: "middle" }}
-                >
-                  <Trans>destructive</Trans>
-                </span>
-              )}
-            </strong>
-            <Pill status={change.status} />
-          </div>
-          <p className="app-subtle" style={{ margin: "2px 0 0", fontSize: "var(--text-xs)" }}>{change.op_type}</p>
-        </div>
-      </div>
-
-      {preview.diff && <code style={{ fontSize: "var(--text-sm)", whiteSpace: "pre-wrap" }}>{preview.diff}</code>}
-      {(preview.warnings || []).map((warning) => (
-        <p key={warning} style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--warning)" }}>
-          ⚠ {warning}
-        </p>
-      ))}
-      {(change.guardrail_violations || []).map((rule) => (
-        <p key={rule} style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--destructive)" }}>
-          <Trans>⛔ Guardrail: {rule}</Trans>
-        </p>
-      ))}
-      {change.drift && (
-        <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--destructive)" }}>
-          <Trans>⛔ Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal.</Trans>
-        </p>
-      )}
-      {previewError && (
-        <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--destructive)" }}>
-          <Trans>Preview failed: {previewError}</Trans>
-        </p>
-      )}
-      {applyError && (
-        <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--destructive)" }}>
-          <Trans>Apply failed: {applyError}</Trans>
-        </p>
-      )}
-      {rollbackError && (
-        <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--destructive)" }}>
-          <Trans>Rollback failed: {rollbackError}</Trans>
-        </p>
-      )}
-
-      <JsonDetails label={t`Current state (snapshot before change)`} value={change.current} />
-      <JsonDetails label={t`Proposed target + payload`} value={{ target: change.target, payload: change.payload }} />
-      <JsonDetails label={t`Result`} value={change.result} />
-      <JsonDetails label={t`Rollback result`} value={change.rollback_result} />
-    </div>
-  );
-}
-
-function DetailDrawer({ cs, destructiveMap, busy, onClose, onAction, projectName }) {
-  // Subset approval: all approvable changes start selected.
-  const [selected, setSelected] = useState(() => new Set());
-  useEffect(() => {
-    if (cs) setSelected(new Set(cs.changes.filter(changeApprovable).map((c) => c.id)));
-  }, [cs?.id, cs?.status]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  if (!cs) return null;
-  const account = cs.account_name || cs.account_id;
-  const approvable = cs.changes.filter(changeApprovable);
-  const allSelected = selected.size === approvable.length;
-  const selectedCount = selected.size;
-  const approvableCount = approvable.length;
-
-  return (
-    <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="right" className="w-full sm:max-w-xl overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-            {cs.title} <Pill status={cs.status} dead={nothingApprovable(cs)} /> <ProvenanceBadges cs={cs} />
-          </SheetTitle>
-          <SheetDescription>
-            {CONNECTOR_LABEL[cs.connector_type] || cs.connector_type}
-            {account ? ` · ${account}` : ""}
-            {projectName ? ` · ${projectName}` : ""} · {new Date(cs.created_at).toLocaleString()}
-          </SheetDescription>
-        </SheetHeader>
-
-        <div style={{ padding: "0 16px 16px", display: "grid", gap: 10 }}>
-          {cs.context && (
-            <p className="app-subtle" style={{ margin: 0, fontSize: "var(--text-sm)" }}>{cs.context}</p>
-          )}
-
-          {cs.status === "proposed" && approvable.length > 1 && (
-            <button
-              type="button"
-              className="app-subtle"
-              style={{ fontSize: "var(--text-xs)", textAlign: "left", cursor: "pointer", background: "none", border: 0, padding: 0 }}
-              onClick={() =>
-                setSelected(allSelected ? new Set() : new Set(approvable.map((c) => c.id)))
-              }
-            >
-              {allSelected ? (
-                <Trans>Deselect all ({selectedCount}/{approvableCount} selected)</Trans>
-              ) : (
-                <Trans>Select all ({selectedCount}/{approvableCount} selected)</Trans>
-              )}
-            </button>
-          )}
-
-          <div>
-            {cs.changes.map((change) => (
-              <DrawerChange
-                key={change.id}
-                change={change}
-                destructive={!!destructiveMap[change.op_type]}
-                selectable={cs.status === "proposed"}
-                checked={selected.has(change.id)}
-                onToggle={() =>
-                  setSelected((prev) => {
-                    const next = new Set(prev);
-                    if (next.has(change.id)) next.delete(change.id);
-                    else next.add(change.id);
-                    return next;
-                  })
-                }
-              />
-            ))}
-          </div>
-
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", paddingTop: 4 }}>
-            {cs.status === "proposed" && (
-              <>
-                <Button
-                  size="sm"
-                  disabled={busy || selected.size === 0}
-                  onClick={() =>
-                    onAction("approve", cs, {
-                      changeIds: allSelected ? null : [...selected],
-                    })
-                  }
-                >
-                  {allSelected ? <Trans>Approve all</Trans> : <Trans>Approve {selectedCount} selected</Trans>}
-                </Button>
-                <Button size="sm" variant="outline" disabled={busy} onClick={() => onAction("reject", cs)}>
-                  <Trans>Reject</Trans>
-                </Button>
-              </>
-            )}
-            {cs.status === "approved" && (
-              <>
-                <Button size="sm" disabled={busy} onClick={() => onAction("apply", cs)}>
-                  <Trans>Apply now</Trans>
-                </Button>
-                <Button size="sm" variant="outline" disabled={busy} onClick={() => onAction("reject", cs)}>
-                  <Trans>Reject</Trans>
-                </Button>
-              </>
-            )}
-            {(cs.status === "applied" || cs.status === "partial") && (
-              <Button size="sm" variant="outline" disabled={busy} onClick={() => onAction("rollback", cs)}>
-                <Trans>Roll back</Trans>
-              </Button>
-            )}
-            {cs.status === "applying" && (
-              <span className="app-subtle" style={{ fontSize: "var(--text-sm)" }}>
-                <Spinner
-                  className="size-3"
-                  style={{ marginRight: 6, verticalAlign: "-2px" }}
-                />
-                <Trans>Applying changes…</Trans>
-              </span>
-            )}
-          </div>
-        </div>
-      </SheetContent>
-    </Sheet>
   );
 }
 
@@ -725,7 +473,8 @@ function GuardrailsPanel() {
 export default function ExecutePage() {
   const { t, i18n } = useLingui();
   const [changeSets, setChangeSets] = useState(null);
-  const [destructiveMap, setDestructiveMap] = useState({});
+  // The executors, by op_type: label, destructive, supports_rollback.
+  const [ops, setOps] = useState({});
   const [error, setError] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [statusFilter, setStatusFilter] = useState("");
@@ -759,9 +508,7 @@ export default function ExecutePage() {
   useEffect(() => {
     load();
     listOps()
-      .then((ops) =>
-        setDestructiveMap(Object.fromEntries(ops.map((op) => [op.op_type, op.destructive])))
-      )
+      .then((rows) => setOps(Object.fromEntries(rows.map((op) => [op.op_type, op]))))
       .catch(() => {});
     setActiveProject(getActiveProject());
     if (hasAuthToken()) {
@@ -824,6 +571,11 @@ export default function ExecutePage() {
       setAutonomySaving(false);
     }
   }
+
+  const destructiveMap = useMemo(
+    () => Object.fromEntries(Object.values(ops).map((op) => [op.op_type, op.destructive])),
+    [ops]
+  );
 
   const projectNames = useMemo(
     () => Object.fromEntries(remoteProjects.map((p) => [p.id, p.name])),
@@ -1019,9 +771,9 @@ export default function ExecutePage() {
 
       <GuardrailsPanel />
 
-      <DetailDrawer
+      <ChangeSetSheet
         cs={drawerCs}
-        destructiveMap={destructiveMap}
+        ops={ops}
         busy={busyId === drawerCs?.id}
         onClose={() => setDrawerId(null)}
         onAction={onAction}

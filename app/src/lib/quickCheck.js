@@ -92,6 +92,48 @@ export function headlineCode(checks = []) {
   return weakest?.id || "clean";
 }
 
+/**
+ * The checks worth fixing first: failures before warnings, each kept in the
+ * order the backend sends, which is the order the page asks its questions.
+ * No weights and no model: a rule a person can check against the full list.
+ */
+export function topFixes(checks = [], limit = 3) {
+  const withStatus = (status) => checks.filter((check) => check.status === status);
+  return [...withStatus(CheckStatus.FAIL), ...withStatus(CheckStatus.WARN)].slice(0, limit);
+}
+
+/**
+ * The person's link as a search result shows it, from facts the checks
+ * already carry: the title, and the description or the gap where one would
+ * be. `ownLine` is a sentence of theirs that could fill that gap: the
+ * prefetch's site card falls back to the share card's description when the
+ * page has none, so a missing description with a sentence on the site card
+ * means they wrote the line once already, for link previews.
+ */
+export function linkFacts(checks = [], site = {}) {
+  const by = (id) => checks.find((check) => check.id === id);
+  const title = by("title");
+  const description = by("description");
+  const written = description?.facts?.text || "";
+  const missing = description?.status === CheckStatus.FAIL && !written;
+  return {
+    title: {
+      text: title?.facts?.text || site?.title || "",
+      status: title?.status || null,
+      bound: title?.facts?.bound || null,
+      length: title?.facts?.length ?? 0,
+    },
+    description: {
+      text: written,
+      status: description?.status || null,
+      bound: description?.facts?.bound || null,
+      length: description?.facts?.length ?? 0,
+      missing,
+    },
+    ownLine: missing ? (site?.description || "").trim() : "",
+  };
+}
+
 /** How many pages the sitemap lists, or null while the crawl is still reading it. */
 export function pagesListed(checks = []) {
   const sitemap = checks.find((check) => check.id === "sitemap");

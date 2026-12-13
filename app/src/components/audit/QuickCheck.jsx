@@ -173,7 +173,7 @@ function useCountUp(target) {
   return value;
 }
 
-function Headline({ code, host }) {
+export function Headline({ code, host }) {
   switch (code) {
     case "found": return <Trans>Search engines may struggle to reach {host}.</Trans>;
     case "understood": return <Trans>Google can reach {host}, but can&apos;t quite read it yet.</Trans>;
@@ -252,7 +252,7 @@ export function QuickCheckScore({ result, host }) {
 }
 
 /** What one check found, in a sentence. */
-function useFoundWords() {
+export function useFoundWords() {
   const { t, i18n } = useLingui();
   return (check) => {
     const f = check.facts || {};
@@ -332,7 +332,7 @@ function useFoundWords() {
 }
 
 /** One sentence that fixes a check that warned or failed. */
-function useFixWords() {
+export function useFixWords() {
   const { t } = useLingui();
   return (check) => {
     const f = check.facts || {};

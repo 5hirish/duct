@@ -42,6 +42,7 @@ in `app/public/art/mosaic/`.
 | `cave-canem` | 403, no access | the Pompeii guard dog | `CAVE·CANEM` |
 | `otium` | all caught up | water running full, pigeon asleep | `OTIVM` |
 | `proba` | a check before something goes live (the site's launch-check page) | water held behind a closed sluice gate, a levelling table with plumb lines on the dry channel ahead, a pigeon on the gate | `PROBA` |
+| `infra` | listed but buried (the site's SEO check page, place four) | the aqueduct's arches half under a dune, a pigeon on the parapet | `INFRA` |
 
 `fons` and `salve` are both arrival panels because the arrival has two steps:
 the front door is the spring, `/start` is the threshold you cross a click later.

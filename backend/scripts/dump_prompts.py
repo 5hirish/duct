@@ -41,6 +41,7 @@ from __future__ import annotations
 import argparse
 import sys
 from datetime import date
+from difflib import unified_diff
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -188,7 +189,9 @@ def render_insights() -> str:
         build_insights_system_prompt,
         build_insights_user_prompt,
     )
+    from agents.content.prompts import planning_rules, post_rules, visual_rules
     from agents.insights.setup import render_data_sources
+    from agents.skills import CONTENT_PLANNER, POST_WRITER, VISUALS, builtin_skills, skill_guidance
 
     out = []
     # The chat: the lookup lane, and the three rare tool sets behind
@@ -203,6 +206,46 @@ def render_insights() -> str:
         "Cache-stable: identical for every account, so it is the shared prefix. The entity "
         "catalog is not in it: what a project can reach rides in its opening turn, below.\n\n"
         + fenced(system),
+    ))
+    # The canvas agent (/canvas): the same runner and thread, with
+    # instructions of its own (agents/insights/prompts/canvas.py).
+    canvas = build_insights_system_prompt(
+        can_execute=True, can_build_reports=True, can_spawn=True,
+        sized=True, deferred=(TOOLSET_CHANGES,), canvas=True,
+        web=True, can_search=True, skills=tuple(builtin_skills()),
+    )
+    out.append(section(
+        f"System prompt, the canvas agent · ~{approx_tokens(canvas):,} tokens",
+        "The chat's runner, tools and thread on `/canvas`, with instructions of its own: one "
+        "way of working for an answer, a job or a project, and a section only for what is "
+        "mounted. Shown with a project: the report tool, helpers, the open web and every skill.\n\n"
+        + fenced(canvas),
+    ))
+    for name, rules, opens in (
+        (CONTENT_PLANNER, planning_rules(), "The brand, the last plan and the numbers come from its first tool, open_plan."),
+        (POST_WRITER, post_rules(), "The brand, the channel's rules and a post's shape come from its first tool, open_post."),
+        (VISUALS, visual_rules(), "Pictures and clips are made on the person's own key, one at a time."),
+    ):
+        skill = builtin_skills()[name]
+        words = skill_guidance(skill, rules)
+        out.append(section(
+            f"Skill, the {skill.title.lower()} · ~{approx_tokens(words):,} tokens",
+            "What LoadTools answers when the canvas agent loads it. The steps are its own file "
+            f"(`backend/agents/skills/library/`); the rules after them are Content Studio's, unchanged. {opens}\n\n"
+            + fenced(words),
+        ))
+    # A second call, never part of the agent's own prompt: what reads a job
+    # the canvas agent finished, and what the agent is sent when it fails.
+    from agents.core import answer_check
+
+    note = answer_check.revision_note({"traced": "(one line for each criterion that failed)"})
+    out.append(section(
+        f"The answer check, for a job the canvas agent finished · ~{approx_tokens(answer_check.GRADER_PROMPT):,} tokens",
+        "A turn in which the canvas agent stated a goal is read once more before it ends, by a call "
+        "of its own on the verifier's model (`backend/agents/core/answer_check.py`). The grader's "
+        "instructions:\n\n" + fenced(answer_check.GRADER_PROMPT)
+        + "\n\nWhen a criterion fails the agent is sent this once, as Duct's note and never as the "
+        "person's message:\n\n" + fenced(note),
     ))
     # The unattended brief: the prompt as it was before the lookup lane, to
     # the byte. Nobody to ask, every connector's catalog, and every tool
@@ -238,12 +281,23 @@ def render_insights() -> str:
     # (agents/insights/spawn_tools.py); each helper gets the prompt below.
     from agents.insights.prompts.autonomous import SPAWN_CAPABILITY
     from agents.insights.spawn import helper_prompt
-    from agents.insights.spawn_tools import SPAWN_DESCRIPTION
+    from agents.insights.spawn_tools import (
+        BACKGROUND_NOTE,
+        SPAWN_DESCRIPTION,
+        STEER_DESCRIPTION,
+        STOP_DESCRIPTION,
+        WAIT_DESCRIPTION,
+    )
 
     out.append(section(
         f"Helpers addition · ~{approx_tokens(SPAWN_CAPABILITY):,} tokens",
         fenced(SPAWN_CAPABILITY)
         + "\n\nThe Spawn tool's description:\n\n" + fenced(SPAWN_DESCRIPTION)
+        # The canvas agent may also start one in the background and manage it.
+        + "\n\nOn the canvas Spawn's description goes on:\n\n" + fenced(BACKGROUND_NOTE.strip())
+        + "\n\nand three tools manage a helper started that way. WaitForHelpers:\n\n" + fenced(WAIT_DESCRIPTION)
+        + "\n\nSteerHelper:\n\n" + fenced(STEER_DESCRIPTION)
+        + "\n\nStopHelper:\n\n" + fenced(STOP_DESCRIPTION)
         + "\n\nA helper's system prompt (read_data, edit_report):\n\n"
         + fenced(helper_prompt(["read_data", "edit_report"], "r-1")),
     ))
@@ -333,11 +387,15 @@ def render_audit() -> str:
     ))
     # Appended to the system prompt only when the in-depth audit of a project
     # mounts FetchData (agents/audit/v1/runner.mounts_connected_data).
-    from agents.audit.prompts import _CONNECTED_DATA_SECTION
+    from agents.audit.prompts import _CONNECTED_DATA_SECTION, _CONNECTED_TOOLS_SECTION
 
     out.append(section(
         f"In-depth audit addition · ~{approx_tokens(_CONNECTED_DATA_SECTION):,} tokens",
         fenced(_CONNECTED_DATA_SECTION.rstrip()),
+    ))
+    out.append(section(
+        f"Connected MCP servers addition · ~{approx_tokens(_CONNECTED_TOOLS_SECTION):,} tokens",
+        "Only when that audit's user connected an MCP server.\n\n" + fenced(_CONNECTED_TOOLS_SECTION.strip()),
     ))
     turn = build_audit_user_prompt(
         CrawlResult(plan=CrawlPlan(root_url="https://northwind.example")),
@@ -345,6 +403,7 @@ def render_audit() -> str:
         UserPreferences(communication_style="executive", report_depth="summary"),
         extra_context=FIXTURE_MEMORY,
         profile=_profile(),
+        today=FIXTURE_TODAY,
     )
     # The crawl payload is this run's own data and dwarfs everything shared;
     # cutting it keeps the file about the part a reviewer can act on.
@@ -355,6 +414,28 @@ def render_audit() -> str:
         fenced(body.rstrip()),
     ))
     return "\n".join(out)
+
+
+def content_chat_difference(unattended: str, mode: str) -> str:
+    """A live chat's system prompt, as its difference from the scheduled
+    run's. The chat's is cut out of the other by ``agents/content/chat.py``, so
+    the difference is everything a reviewer has to read: twice the whole prompt
+    would hide it."""
+
+    from agents.content.prompts import build_orchestrator_system_prompt
+    from agents.content.schema import ContentBrandContext
+
+    chat = build_orchestrator_system_prompt(
+        ContentBrandContext(project_id="00000000-0000-0000-0000-000000000000"), mode, vision=True, chat=True,
+    )
+    diff = "\n".join(unified_diff(
+        unattended.splitlines(), chat.splitlines(), "a scheduled run", "a chat", lineterm="", n=1,
+    ))
+    return section(
+        f"System prompt, a chat · mode={mode} · ~{approx_tokens(chat):,} tokens",
+        "What a live chat reads instead. A line taken out for a tool set comes back, word for "
+        "word, when the agent loads the set.\n\n" + fenced(diff),
+    )
 
 
 def render_content() -> str:
@@ -375,8 +456,9 @@ def render_content() -> str:
             f"System prompt · mode={mode} · ~{approx_tokens(system):,} tokens",
             fenced(system),
         ))
+        out.append(content_chat_difference(system, mode))
     # A draft for a text channel runs on its own base (agents/content/text_prompts.py).
-    from agents.content.channels import TEXT_PLAYBOOKS, resolve
+    from agents.brand.channels import TEXT_PLAYBOOKS, resolve
     for playbook in sorted(TEXT_PLAYBOOKS):
         system = build_orchestrator_system_prompt(
             ContentBrandContext(project_id="00000000-0000-0000-0000-000000000000"),
@@ -481,6 +563,31 @@ def render_content_clone() -> str:
     return "\n".join(out)
 
 
+def render_editor() -> str:
+    """Editor Studio's two prompts. Not an agent: each is one structured call
+    whose whole input is this text, so the recording's words ride in it, fenced."""
+    from agents.tools.video.cuts import build_cut_prompt
+    from agents.editor.kit import build_kit_prompt
+    from agents.tools.video.cut_list import CutLevel
+
+    spoken = (
+        "So um today the hook, the quality of the hook is what decides it. "
+        "Actually let me show you. Thanks for watching. One more thing before we stop."
+    )
+    words, at = [], 0
+    for i, text in enumerate(spoken.split()):
+        at += 1400 if i in (14, 22) else 40
+        words.append({"text": text, "startMs": at, "endMs": at + 200})
+        at += 200
+    out = []
+    for level in CutLevel:
+        prompt = build_cut_prompt(words, level, 0, len(words))
+        out.append(section(f"Cut list · level={level.value} · ~{approx_tokens(prompt):,} tokens", fenced(prompt)))
+    kit = build_kit_prompt("Today the quality of the hook is what decides it. Let me show you.", ["0:00 Why the hook decides it"])
+    out.append(section(f"Publishing kit · ~{approx_tokens(kit):,} tokens", fenced(kit)))
+    return "\n".join(out)
+
+
 RENDERERS = {
     "insights": ("Growth Insights", render_insights),
     "audit_seo": ("SEO Audit", render_audit),
@@ -547,6 +654,9 @@ def build_document() -> str:
     for agent_type, (label, render) in sorted(RENDERERS.items()):
         parts.append(f"\n---\n\n## {label} (`{agent_type}`)\n")
         parts.append(render())
+
+    parts.append("\n---\n\n## Editor Studio (one structured call each, no agent)\n")
+    parts.append(render_editor())
 
     return "\n".join(parts).rstrip() + "\n"
 

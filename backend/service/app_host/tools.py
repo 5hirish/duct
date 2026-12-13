@@ -1,0 +1,422 @@
+"""One call from an app, run for a member on the app's project.
+
+``run_call`` is the whole surface: the route (``routes/app_host.py``) has
+already found the app and checked membership; this checks the call was
+declared, holds it to its limits and answers in MCP's ``CallToolResult``
+shape (``content``, ``structuredContent``, ``isError``). A refusal is a result
+with ``isError`` and a ``code``, as an MCP tool's failure is, so the app can
+show it and carry on; nothing here raises to the route but a bug.
+
+Limits, per member (``service/ratelimit.py``; the route adds one per member
+and one per address over every call):
+
+=================  ==========================  ==========================
+Tool               Limit                       Why
+=================  ==========================  ==========================
+fetch_data         30 a minute                 each one asks a vendor API
+web_search         10 in 10 minutes            billed per query, on a key
+web_fetch          30 in 10 minutes            a request to someone's site
+mcp/…              30 a minute                 the person's own service
+propose_change     10 an hour                  each is a card to review
+storage, db        60 writes a minute per app  a write is a row and a log
+=================  ==========================  ==========================
+
+A result past ``MAX_RESULT_BYTES`` is refused rather than cut, so an app never
+draws half a table as if it were whole.
+
+A member's own MCP tools need that member's yes, per app and server
+(``allow_server``, from a prompt the host draws outside the frame; the app
+cannot raise it), and are refused with ``needs_consent`` until then. Such an
+app keeps its storage per member and may not declare a tool that would carry
+what those tools returned to anyone else (``catalogue.NOT_WITH_PERSONAL``).
+
+Writes leave an ``activity_logs`` row (``app.data_saved``), one per member,
+app and tool in ten minutes: an app that saves as the person types would
+otherwise fill the feed. A proposal is logged by the execution service
+itself (``change_set.proposed``).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+from dataclasses import dataclass
+from typing import Any
+from uuid import UUID, uuid4
+
+from sqlmodel import Session
+
+from models.artifact import Artifact
+from models.auth import McpToken, User
+from models.project import Project
+from service.activity import log_activity
+from service.app_host import sqlite as app_sql
+from service.app_host.catalogue import CATALOGUE, MAX_DECLARED, MAX_ENTITIES, NOT_WITH_PERSONAL, mcp_parts, personal
+from service.app_host.store import (
+    DB_MAX_BYTES, KV_MAX_BYTES, StaleWrite, StorageRefused, store_for,
+)
+from service.mcp_server.protocol import Caller, ToolError, run_tool
+from service.ratelimit import RateLimit
+from utils.dates import utcnow
+
+logger = logging.getLogger(__name__)
+
+#: The most an answer may hold, as JSON.
+MAX_RESULT_BYTES = 256_000
+#: The text beside structuredContent is the JSON when it is this small, and a
+#: line saying where the result is otherwise: the app reads structuredContent.
+_TEXT_COPY_MAX = 16_000
+
+_FETCH_DATA = RateLimit(limit=30, window_seconds=60.0)
+_WEB_SEARCH = RateLimit(limit=10, window_seconds=600.0)
+_WEB_FETCH = RateLimit(limit=30, window_seconds=600.0)
+_MCP = RateLimit(limit=30, window_seconds=60.0)
+_PROPOSE = RateLimit(limit=10, window_seconds=3600.0)
+_WRITES = RateLimit(limit=60, window_seconds=60.0)
+#: One activity row per member, app and tool in this window.
+_LOGGED = RateLimit(limit=1, window_seconds=600.0)
+
+APP_SOURCE = "app"
+APP_AGENT_TYPE = "app"
+#: The scopes an app's calls to Duct's MCP server tools carry: reading the
+#: project, its sources and its memory. No write scope, whatever it declared.
+_APP_SCOPES = "projects data memory"
+
+
+@dataclass
+class AppCall:
+    """Who is calling, from which app, allowed what."""
+
+    session: Session
+    user: User
+    project: Project
+    app: Artifact
+    tools: frozenset[str]
+    entities: frozenset[str]
+
+    @property
+    def app_id(self) -> UUID:
+        return self.app.group_id
+
+    @property
+    def personal(self) -> bool:
+        """Calls a member's own MCP tools: its storage is then theirs alone."""
+        return personal(self.tools)
+
+    def store(self):
+        return store_for(self.session, self.project.id, self.app_id, viewer=self.user.id if self.personal else None)
+
+
+def declared(manifest: Any) -> tuple[frozenset[str], frozenset[str]]:
+    """(tools, entities) an app's stored manifest declares; nothing for a
+    manifest from before apps could call anything."""
+    caps = manifest.get("capabilities") if isinstance(manifest, dict) else None
+    if not isinstance(caps, dict):
+        return frozenset(), frozenset()
+    tools = [t for t in caps.get("tools") or [] if isinstance(t, str)][:MAX_DECLARED]
+    entities = [e for e in caps.get("entities") or [] if isinstance(e, str)][:MAX_ENTITIES]
+    return frozenset(tools), frozenset(entities)
+
+
+# -- the result shape --------------------------------------------------------------
+
+
+def ok(payload: dict[str, Any]) -> dict[str, Any]:
+    text = json.dumps(payload, ensure_ascii=False, default=str)
+    return {
+        "content": [{"type": "text", "text": text if len(text) <= _TEXT_COPY_MAX else f"A result of {len(text)} characters, in structuredContent."}],
+        "structuredContent": payload,
+        "isError": False,
+    }
+
+
+def refused(code: str, message: str, **extra: Any) -> dict[str, Any]:
+    payload = {"error": message, "code": code, **extra}
+    return {"content": [{"type": "text", "text": message}], "structuredContent": payload, "isError": True}
+
+
+def _limited(limit: RateLimit, key: str) -> dict | None:
+    allowed, retry = limit.allow(key)
+    if allowed:
+        return None
+    return refused("rate_limited", f"Too many calls; try again in {int(retry) + 1} seconds.", retry_after=int(retry) + 1)
+
+
+def _cap(result: dict) -> dict:
+    size = len(json.dumps(result.get("structuredContent"), ensure_ascii=False, default=str))
+    if size > MAX_RESULT_BYTES:
+        return refused("too_large", f"The answer was {size // 1000} KB, past the {MAX_RESULT_BYTES // 1000} KB an app may take at once. Ask for less: a shorter window, fewer rows, a summary.")
+    return result
+
+
+def _release(ctx: AppCall) -> None:
+    """Give the database connection back before waiting on the network: a
+    session holds one only inside a transaction, and takes one again when it
+    is next used. Read what the call needs after this off the rows first."""
+    ctx.session.commit()
+
+
+def _logged(ctx: AppCall, tool: str, summary: str, data: dict) -> None:
+    if _LOGGED.allow(f"{ctx.user.id}:{ctx.app_id}:{tool}")[0]:
+        log_activity(
+            ctx.session, category="project", action="app.data_saved", source=APP_SOURCE,
+            project_id=ctx.project.id, user_id=ctx.user.id, agent_type=APP_AGENT_TYPE,
+            target_type="artifact", target_id=str(ctx.app.id), summary=summary, data={"tool": tool, "app_id": str(ctx.app_id), **data},
+        )
+
+
+# -- Duct's own tools, through its MCP server ----------------------------------------
+
+
+@dataclass
+class AppCaller(Caller):
+    """A caller for Duct's MCP server tools from an app. ``inside_duct`` tells
+    the data tools the answer stays in Duct's page
+    (``tools_data._google_allowed``)."""
+
+    inside_duct: bool = True
+
+
+def _app_caller(ctx: AppCall) -> AppCaller:
+    """This member, this project only, read scopes only, never stored."""
+    token = McpToken(
+        id=uuid4(), user_id=ctx.user.id, name=f"the app “{(ctx.app.title or 'App')[:60]}”", token_hash="", hint="",
+        expires_at=utcnow(), scopes=_APP_SCOPES, project_ids=[str(ctx.project.id)],
+    )
+    return AppCaller(user=ctx.user, token=token, session=ctx.session)
+
+
+def _duct_tool(ctx: AppCall, name: str, arguments: dict) -> dict:
+    from service.mcp_server.tools import TOOLS
+
+    tool = TOOLS[CATALOGUE[name].mcp_server_tool]
+    args = {k: v for k, v in arguments.items() if k not in ("project_id", "context")}
+    if "project_id" in tool.args.model_fields:
+        # The host's project, never one the app names.
+        args["project_id"] = str(ctx.project.id)
+    if name == "fetch_data":
+        if (limit := _limited(_FETCH_DATA, str(ctx.user.id))) is not None:
+            return limit
+        entity = str(args.get("entity_id") or "").strip()
+        if entity not in ctx.entities:
+            return refused("not_declared", f"This app did not declare the data {entity!r}; it may read {', '.join(sorted(ctx.entities)) or 'none'}.")
+    return run_tool(tool, args, _app_caller(ctx))
+
+
+# -- storage -----------------------------------------------------------------------
+
+
+def _storage(ctx: AppCall, arguments: dict) -> dict:
+    store = ctx.store()
+    op = arguments.get("op")
+    key = arguments.get("key")
+    if op == "get":
+        value = store.kv_get(key)
+        return ok({"key": key, "value": value, "found": value is not None})
+    if op == "list":
+        prefix = arguments.get("prefix") or ""
+        keys, used = store.kv_usage()
+        return ok({"keys": store.kv_list(prefix if isinstance(prefix, str) else ""), "count": keys, "bytes": used, "limit_bytes": KV_MAX_BYTES})
+    if op not in ("set", "delete"):
+        return refused("bad_arguments", 'storage takes op "get", "set", "delete" or "list", with a key (and a value to set).')
+    if (limit := _limited(_WRITES, f"{ctx.user.id}:{ctx.app_id}")) is not None:
+        return limit
+    if op == "set":
+        if "value" not in arguments:
+            return refused("bad_arguments", "storage set needs a value.")
+        size = store.kv_set(key, arguments["value"], user_id=ctx.user.id)
+        _logged(ctx, "storage", f"“{ctx.app.title}” saved its data", {"op": "set"})
+        ctx.session.commit()
+        return ok({"key": key, "bytes": size, "saved": True})
+    gone = store.kv_delete(key)
+    _logged(ctx, "storage", f"“{ctx.app.title}” deleted some of its data", {"op": "delete"})
+    ctx.session.commit()
+    return ok({"key": key, "deleted": gone})
+
+
+def _db(ctx: AppCall, arguments: dict) -> dict:
+    statements = app_sql.statements_of(arguments)
+    store = ctx.store()
+    for attempt in (1, 2):
+        blob, version = store.db_read()
+        result = app_sql.run(blob, statements, max_bytes=DB_MAX_BYTES)
+        if result.blob is None:
+            return ok({"results": result.results})
+        if attempt == 1 and (limit := _limited(_WRITES, f"{ctx.user.id}:{ctx.app_id}")) is not None:
+            return limit
+        try:
+            store.db_write(result.blob, read_version=version, user_id=ctx.user.id)
+        except StaleWrite:
+            # Another member saved between the read and the write: run the
+            # statements again on what they saved, once.
+            ctx.session.rollback()
+            continue
+        _logged(ctx, "db", f"“{ctx.app.title}” saved its data", {"bytes": len(result.blob)})
+        ctx.session.commit()
+        return ok({"results": result.results, "bytes": len(result.blob), "limit_bytes": DB_MAX_BYTES})
+    return refused("busy", "Someone else saved this app's data at the same moment; try again.")
+
+
+# -- the web, by WebReach --------------------------------------------------------------
+
+
+def _reach(ctx: AppCall):
+    from agents.core.web_reach import WebReach
+
+    reach = WebReach(site=ctx.project.url or "", facts=json.dumps(ctx.project.competition or {}, ensure_ascii=False))
+    reach.found(store_for(ctx.session, ctx.project.id, ctx.app_id).web_found())
+    return reach
+
+
+def _web_fetch(ctx: AppCall, arguments: dict) -> dict:
+    from agents.core.third_party import label
+    from agents.core.web_tools import fetch_page_text
+
+    url = str(arguments.get("url") or "").strip()
+    if not url:
+        return refused("bad_arguments", "web_fetch needs a url.")
+    if (why := _reach(ctx).refuse(url)) is not None:
+        return refused("not_allowed", why)
+    if (limit := _limited(_WEB_FETCH, str(ctx.user.id))) is not None:
+        return limit
+    _release(ctx)
+    payload = asyncio.run(fetch_page_text(url))
+    if payload.get("status") != "ok":
+        return refused("fetch_failed", str(payload.get("message") or "The page could not be read."))
+    return ok(label(payload))
+
+
+def _web_search(ctx: AppCall, arguments: dict) -> dict:
+    from agents.core.third_party import label
+    from agents.engines import web_search_key
+    from service.google.gemini.search import search_web
+    from service.provider_keys import stored_provider_keys
+
+    query = str(arguments.get("query") or "").strip()[:400]
+    if not query:
+        return refused("bad_arguments", "web_search needs a query.")
+    # The project owner's own key, as every vendor key a request spends.
+    key = web_search_key({}, stored_provider_keys(ctx.session, ctx.project.user_id), billed_to_duct=False)
+    if not key:
+        return refused("no_search_key", "Searching needs a Google Gemini key saved by the project's owner (Settings, Providers).")
+    if (limit := _limited(_WEB_SEARCH, str(ctx.user.id))) is not None:
+        return limit
+    _release(ctx)
+    payload = asyncio.run(search_web(key, query))
+    urls = [str(s.get("url") or "") for s in payload.get("sources") or [] if isinstance(s, dict)]
+    if urls:
+        store_for(ctx.session, ctx.project.id, ctx.app_id).web_add(urls)
+        ctx.session.commit()
+    if payload.get("status") != "ok":
+        return refused("search_failed", str(payload.get("message") or "The search did not answer."))
+    return ok(label(payload))
+
+
+# -- proposals ---------------------------------------------------------------------------
+
+
+def _propose(ctx: AppCall, arguments: dict) -> dict:
+    from pydantic import ValidationError
+
+    from service.mcp_server.tools_work import ProposeArgs, propose_change_set
+
+    if (limit := _limited(_PROPOSE, str(ctx.user.id))) is not None:
+        return limit
+    try:
+        args = ProposeArgs.model_validate({**{k: v for k, v in arguments.items() if k != "project_id"}, "project_id": str(ctx.project.id)})
+    except ValidationError as exc:
+        return refused("bad_arguments", "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors()[:4]))
+    try:
+        card = propose_change_set(args, _app_caller(ctx), source=APP_SOURCE, agent_type=APP_AGENT_TYPE)
+    except ToolError as exc:
+        return refused(exc.code, str(exc))
+    ctx.session.commit()
+    card["next"] = "Waiting for the person to approve it in Duct. Nothing has changed yet."
+    return ok(card)
+
+
+# -- the person's MCP servers ---------------------------------------------------------------
+
+
+def _mcp(ctx: AppCall, server: str, tool: str, arguments: dict) -> dict:
+    from agents.core.mcp_tools import ConnectedTools
+
+    # The member's own connection: never used by an app they have not
+    # allowed, for this server, themselves (allow_server, from the host's
+    # prompt; the app cannot ask for it).
+    if not store_for(ctx.session, ctx.project.id, ctx.app_id).grant_has(ctx.user.id, server):
+        return refused(
+            "needs_consent", f"This app asks to use your {server} connection. Allow it in Duct, beside the app.", server=server,
+        )
+    if (limit := _limited(_MCP, str(ctx.user.id))) is not None:
+        return limit
+    _release(ctx)
+    # This member's servers, the vetted read-only tools alone: no call here
+    # can wait for a yes nobody is asked for (agents/core/mcp_tools.py).
+    answer = asyncio.run(ConnectedTools(ctx.user.id, trusted_only=True).call(server, tool, arguments))
+    if answer.get("status") != "ok":
+        return refused(str(answer.get("status") or "tool_error"), str(answer.get("message") or f"{server}/{tool} did not answer."))
+    return ok({k: v for k, v in answer.items() if k in ("written_by_outsiders", "server", "tool", "content", "structured")})
+
+
+def allow_server(ctx: AppCall, server: str) -> bool:
+    """The member allows this app to call their own ``server``, from the
+    host's prompt. Only a server the app declared; recorded and revocable."""
+    if not any((p := mcp_parts(t)) and p[0] == server for t in ctx.tools):
+        raise StorageRefused(f"This app does not use {server!r}.", code="not_declared")
+    added = store_for(ctx.session, ctx.project.id, ctx.app_id).grant_set(ctx.user.id, server)
+    if added:
+        log_activity(
+            ctx.session, category="project", action="app.mcp_allowed", source="user", project_id=ctx.project.id, user_id=ctx.user.id,
+            target_type="artifact", target_id=str(ctx.app.id), summary=f"Let “{ctx.app.title}” use your {server} connection",
+            data={"server": server, "app_id": str(ctx.app_id)},
+        )
+    ctx.session.commit()
+    return added
+
+
+def revoke_server(ctx: AppCall, server: str) -> bool:
+    gone = store_for(ctx.session, ctx.project.id, ctx.app_id).grant_drop(ctx.user.id, server)
+    if gone:
+        log_activity(
+            ctx.session, category="project", action="app.mcp_revoked", source="user", project_id=ctx.project.id, user_id=ctx.user.id,
+            target_type="artifact", target_id=str(ctx.app.id), summary=f"Stopped “{ctx.app.title}” using your {server} connection",
+            data={"server": server, "app_id": str(ctx.app_id)},
+        )
+    ctx.session.commit()
+    return gone
+
+
+# -- the one entry point ---------------------------------------------------------------------
+
+
+def run_call(ctx: AppCall, name: Any, arguments: Any) -> dict[str, Any]:
+    """One ``tools/call`` from an app, answered as a ``CallToolResult``."""
+    if not isinstance(name, str) or name not in ctx.tools:
+        return refused("not_declared", f"This app did not declare {name!r}. It may call: {', '.join(sorted(ctx.tools)) or 'nothing'}.")
+    if arguments is None:
+        arguments = {}
+    if not isinstance(arguments, dict):
+        return refused("bad_arguments", "arguments is a JSON object.")
+    if ctx.personal and name in NOT_WITH_PERSONAL:
+        # The build refuses the pair; a manifest from before the rule meets it here.
+        return refused("not_allowed", f"An app that calls your own tools cannot use {name}.")
+    try:
+        if parts := mcp_parts(name):
+            return _cap(_mcp(ctx, parts[0], parts[1], arguments))
+        if name not in CATALOGUE:
+            return refused("not_declared", f"{name!r} is not a tool an app can call.")
+        if CATALOGUE[name].mcp_server_tool:
+            return _cap(_duct_tool(ctx, name, arguments))
+        runner = {"storage": _storage, "db": _db, "web_fetch": _web_fetch, "web_search": _web_search, "propose_change": _propose}[name]
+        return _cap(runner(ctx, arguments))
+    except StorageRefused as exc:
+        ctx.session.rollback()
+        return refused(exc.code, str(exc))
+    except app_sql.SqlRefused as exc:
+        ctx.session.rollback()
+        return refused(exc.code, str(exc))
+
+
+__all__ = ["MAX_RESULT_BYTES", "AppCall", "allow_server", "declared", "ok", "refused", "revoke_server", "run_call"]

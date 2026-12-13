@@ -1,6 +1,6 @@
 # Release the desktop app
 
-A push to main that changes the desktop folder produces one GitHub Release:
+A push to main that raises the desktop version produces one GitHub Release:
 signed installers for three platforms and the manifest installed apps poll.
 Nothing is released from a branch or a laptop.
 
@@ -8,10 +8,10 @@ Nothing is released from a branch or a laptop.
 the Cargo manifest, and the release secrets must already be in GitHub
 ([versioning and secrets staging](AGENTS.md)).
 
-1. **Merge to main.** The workflow skips Markdown-only changes in the desktop
-   folder and runs for everything else there
-   ([release workflow](../.github/workflows/desktop-release.yml)). Pull
-   requests only compile-check
+1. **Merge to main with a new version.** If that version is already out, the
+   run builds nothing and stays green with a warning; the change ships with the
+   next version ([release workflow](../.github/workflows/desktop-release.yml)).
+   Pull requests only compile-check
    ([compile check](../.github/workflows/desktop-check.yml)).
 2. **Wait for three runners.** Each OS builds on its own, because Tauri
    bundles are not cross-compiled. macOS signs and notarizes in one Tauri
@@ -71,6 +71,7 @@ Both differences come from the size of a frozen Python tree.
 
 | You see | Do this |
 |---|---|
+| A green run, and no new release | The version is already out: bump it in the Tauri config and the Cargo manifest, and write its changelog section |
 | SmartScreen warns on Windows | Expected: Windows builds are not Authenticode-signed yet |
 | macOS missing from `latest.json` | Keep `app` in `--bundles` next to `dmg`; only `app` emits the update archive ([rules](AGENTS.md)) |
 | Windows missing from `latest.json` | The installer's signature is `*-setup.exe.sig`; the job checks for it explicitly |

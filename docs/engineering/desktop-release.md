@@ -1,6 +1,6 @@
 # Shipping the desktop app
 
-**Author:** Shirish Kadam · **Updated:** 2026-11-29
+**Author:** Shirish Kadam · **Updated:** 2026-12-11
 
 How a desktop release is signed, published and updated, and the traps that
 break one quietly. Read it before changing the release workflow, signing, the
@@ -10,6 +10,10 @@ updater or an installer name.
 
 - **One workflow ships every platform**, from main only: it builds macOS,
   Windows and Linux and publishes one GitHub release.
+- **No version bump, no release.** The run skips the builds and stays green
+  with a warning, so it never holds up a backend deploy.
+- **A release that has started finishes.** A merge behind it waits its turn,
+  then releases only if it brings a new version number.
 - **The updater key cannot be replaced.** Lose it and no installed copy ever
   accepts another update.
 - **Installer names are a contract with the site.** Six fixed names; renaming
@@ -42,8 +46,9 @@ cross-compile; a self-host build also freezes the backend per platform.
   a Developer ID Application certificate, which the notary also requires.
 - **The executable is named `desktop`**, after the Cargo package. Read it from
   the bundle's Info.plist rather than hardcode it.
-- **Entitlements are per build.** The official file is empty; the self-host
-  file holds the four exceptions embedded Python needs. Neither sandboxes.
+- **Entitlements are per build.** The official file holds two, the
+  microphone and the camera, for the recorder; the self-host file adds the
+  four exceptions embedded Python needs. Neither sandboxes.
 
 **Why split them:** trimming the one shared file kept thin builds green and
 broke every self-host build at launch. Each key is a hole in the hardened
@@ -68,6 +73,13 @@ public key. **The private key is not recoverable.**
 | macOS needs the app bundle listed beside the DMG | Updater archives come only from app, AppImage, MSI and NSIS bundles. DMG alone gave a notarized DMG, no archive, and exit 0: Macs would poll forever | The workflow builds `app,dmg,updater`, with the reason beside it. Nothing else catches a missing archive |
 | Windows signature file renamed | Tauri now signs the installer directly, not a zip. v0.4.0 uploaded only the zip's signature, and the upload's missing-file check passed because the installer matched | An explicit signature check in the Windows job; the manifest script accepts both names |
 | Updater archives in a dev build | `createUpdaterArtifacts` covers the app bundle too. With no signing key a dev build failed after writing the app; the archive alone costs about 85 s | The dev config turns it off |
+
+## The video editor comes inside every installer
+
+Its three programs (the engine, ffmpeg and ffprobe) are compiled by the
+`editor-programs` action before any signing key is on the machine, then signed
+with the app. [`engine/ffmpeg/README.md`](../../engine/ffmpeg/README.md) says
+how, and how to move to a new ffmpeg.
 
 ## Installer names are a contract with the site
 

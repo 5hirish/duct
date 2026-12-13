@@ -40,6 +40,15 @@ Three runners use it now (audit, insights, content). A V1 runner never talks to
   ``EventKind.COMPACTED`` row. deepagents summarises inside the ``model`` node,
   so ``is_summarization_call`` and ``compaction_summary`` read the
   ``lc_source: summarization`` tag rather than a node name.
+* ``billed``: who pays for the calls the stream does not show (a sub-agent's, a
+  one-shot call before or after a turn). ``UsageTracker`` reads the rest.
+  ``aside`` is the config for a call the harness itself makes inside a turn
+  (the answer check's grader): kept off the chat, billed once under its own
+  scope.
+* ``RefusalMiddleware``: a reply whose stop reason says the model declined
+  fails the turn as ``ErrorCode.REFUSED``. ``AnswerCheckMiddleware``: the
+  canvas agent's finished job is graded once before its turn ends
+  (``agents/core/answer_check.py`` holds what is asked and why).
 * The image middleware. Whether a model reads images is ``MODEL_SEES_IMAGES``
   (``agents/models.py``), per model, never per provider. Anthropic takes image
   blocks inside a tool result; the OpenAI chat API refuses them, so
@@ -58,23 +67,34 @@ import logging
 import random
 import re
 import time
-from collections.abc import Awaitable, Callable
-from typing import Any
+from collections.abc import Awaitable, Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+from typing import Any, Protocol
+from uuid import UUID
 
-from langchain.agents.middleware import AgentMiddleware, SummarizationMiddleware
+from langchain.agents.middleware import AgentMiddleware, SummarizationMiddleware, hook_config
 from langchain.chat_models import init_chat_model
 from langchain_anthropic import ChatAnthropic
 from langchain_anthropic.middleware import AnthropicPromptCachingMiddleware
+from langchain_core.callbacks import AsyncCallbackHandler
 from langchain_core.language_models.fake_chat_models import FakeListChatModel
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.runnables import ensure_config
 from langchain_core.tools import StructuredTool
+from langchain_core.tracers.context import register_configure_hook
 from langgraph.config import get_stream_writer
+from langgraph.constants import TAG_NOSTREAM
+from langgraph.errors import GraphBubbleUp
 from langgraph.types import Command, interrupt
 from pydantic import BaseModel, Field
 
+from agents.core import answer_check
 from agents.core.codex import build_codex_chat, is_subscription_credential
-from agents.core.errors import ErrorCode, classify_error, is_retryable, retry_after_seconds
+from agents.core.decisions import read_decision_notice, take_decision_notice, take_waiting_changes
+from agents.core.errors import ErrorCode, ModelRefused, classify_error, is_retryable, retry_after_seconds
 from agents.core.quota import note_exhausted
+from agents.core.refusal import refusal_of
 from agents.core.events import AgentEvent, StepStatus
 from agents.core.session import (
     take_client_id,
@@ -98,6 +118,7 @@ from agents.models import (
     is_compatible_model,
     is_ollama_model,
     langchain_provider,
+    model_is_blind,
     ollama_model_id,
     ollama_tag,
     takes_temperature,
@@ -201,7 +222,11 @@ def build_ask_user_tool(
                 "The user did not answer in time. Continue using the information "
                 "you already have; do not ask again."
             )
-        return "\n".join(f"{k}: {v}" for k, v in answers.items())
+        said = "\n".join(f"{k}: {v}" for k, v in answers.items())
+        # "Shall I apply it?" answered yes has applied nothing. The model has
+        # to read that beside the yes, or it reports a change nobody made.
+        waiting = await take_waiting_changes(session)
+        return f"{said}\n\n{waiting}".rstrip() if waiting else said
 
     return StructuredTool.from_function(
         coroutine=ask_user_question,
@@ -536,7 +561,8 @@ OPENROUTER_REPLY_TOKENS = 32_000
 
 
 def _bound_reply(llm: Any, provider: Provider) -> Any:
-    """A reply limit for OpenRouter, which reserves credit against it.
+    """A reply limit for OpenRouter, which reserves credit against it, and for
+    Anthropic, whose default reserves most of the window (below).
 
     ChatOpenRouter sends no ``max_tokens`` unless told, and OpenRouter then
     holds the account's balance against the model's whole output limit before
@@ -549,9 +575,20 @@ def _bound_reply(llm: Any, provider: Provider) -> Any:
     asking for more than a model can write is a 400 on some hosts. Other
     providers bill what was written and are left alone.
     """
-    if provider is not Provider.OPENROUTER or getattr(llm, "max_tokens", None):
-        return llm
     own = (getattr(llm, "profile", None) or {}).get("max_output_tokens")
+    if provider is Provider.ANTHROPIC:
+        # langchain-anthropic fills ``max_tokens`` with the model's whole output
+        # limit: 128,000 on Sonnet 5.5 and Haiku 5.5. deepagents reserves that
+        # much of the window for the reply, which left 62,000 tokens of a
+        # 200,000 window for the thread, and a canvas job on Sonnet died on
+        # "context remains above the input budget" at its ninth call with the
+        # window two thirds empty (2026-12-11). The same limit as OpenRouter's:
+        # thinking is adaptive here, so no budget has to fit under it.
+        current = getattr(llm, "max_tokens", None)
+        if not isinstance(current, int) or current <= OPENROUTER_REPLY_TOKENS:
+            return llm
+    elif provider is not Provider.OPENROUTER or getattr(llm, "max_tokens", None):
+        return llm
     limit = min(OPENROUTER_REPLY_TOKENS, own) if isinstance(own, int) and own > 0 else OPENROUTER_REPLY_TOKENS
     try:
         llm.max_tokens = limit
@@ -760,23 +797,142 @@ class UsageTracker:
         if self._pending is None:
             return None
         usage, self._pending = self._pending, None
-        model = usage["model"] or getattr(self.model, "value", self.model) or ""
-        return {
-            "event": AgentEvent.TOKEN_USAGE,
-            **usage,
-            "model": str(model),
-            "total_tokens": usage["input_tokens"] + usage["output_tokens"],
-            "context_window": duct_window(model),
-            # None for a model the price table does not know: the tooltip then
-            # shows tokens without a dollar figure rather than a made-up one.
-            "cost_usd": cost_usd(
-                model,
-                input_tokens=usage["input_tokens"],
-                output_tokens=usage["output_tokens"],
-                cache_read_tokens=usage["cache_read_tokens"],
-                cache_creation_tokens=usage["cache_creation_tokens"],
-            ),
-        }
+        return _usage_event(usage, usage["model"] or getattr(self.model, "value", self.model) or "")
+
+
+def _usage_event(usage: dict, model: Any) -> dict:
+    """One call's TOKEN_USAGE, priced by the model that answered."""
+    return {
+        "event": AgentEvent.TOKEN_USAGE,
+        **usage,
+        "model": str(model),
+        "total_tokens": usage["input_tokens"] + usage["output_tokens"],
+        "context_window": duct_window(model),
+        # None for a model the price table does not know: the tooltip then
+        # shows tokens without a dollar figure rather than a made-up one.
+        "cost_usd": cost_usd(
+            model,
+            input_tokens=usage["input_tokens"],
+            output_tokens=usage["output_tokens"],
+            cache_read_tokens=usage["cache_read_tokens"],
+            cache_creation_tokens=usage["cache_creation_tokens"],
+        ),
+    }
+
+
+# On the config of a turn ``stream_agent`` drives, so ``_Biller`` can tell the
+# calls that stream shows from the ones it leaves out.
+_STREAMED = "duct_streamed"
+_TRACKED_SCOPES = ("thread", "compaction")
+#: A call outside any graph the person is talking to: a research pass before
+#: the first turn, a report's summary after it.
+SCOPE_BACKGROUND = "background"
+#: The answer check's grader (``AnswerCheckMiddleware``): a call of the harness
+#: inside a turn, so what checking costs can be summed apart from the work.
+SCOPE_CHECK = "check"
+# On the config of a call that names its own scope (``aside``).
+_SCOPE = "duct_scope"
+
+
+class _Biller(AsyncCallbackHandler):
+    """Bills every model call that is not the agent's own.
+
+    ``UsageTracker`` reads the agent's calls off the graph's message stream.
+    LangGraph leaves a nested graph's messages out of that stream, so a
+    sub-agent's calls (the verifier's, on every brief) were on nobody's bill,
+    and neither was a one-shot call made beside a turn or still running after
+    it. LangChain reports every finished call here, at whatever depth. The
+    agent's own stay the tracker's: they drive the context gauge.
+    """
+
+    #: On the run's own loop and in order, so a row is written before the turn ends.
+    run_inline = True
+
+    def __init__(self, emit: Callable[[dict], Awaitable[None]]) -> None:
+        self._emit = emit
+        self._calls: dict[UUID, dict] = {}
+
+    async def on_chat_model_start(self, serialized, messages, *, run_id, metadata=None, **kwargs) -> None:  # noqa: ARG002
+        meta = metadata or {}
+        scope = meta.get(_SCOPE) or (_usage_scope(meta) if meta.get(_STREAMED) else SCOPE_BACKGROUND)
+        if scope not in _TRACKED_SCOPES:
+            self._calls[run_id] = {**meta, "scope": scope}
+
+    async def on_llm_error(self, error, *, run_id, **kwargs) -> None:  # noqa: ARG002
+        self._calls.pop(run_id, None)
+
+    async def on_llm_end(self, response, *, run_id, **kwargs) -> None:  # noqa: ARG002
+        meta = self._calls.pop(run_id, None)
+        message = next((getattr(g, "message", None) for gs in response.generations for g in gs), None)
+        used = getattr(message, "usage_metadata", None)
+        if meta is None or not used:
+            return
+        details = used.get("input_token_details") or {}
+        answered = (getattr(message, "response_metadata", None) or {}).get("model_name")
+        await self._emit(_usage_event(
+            {
+                "input_tokens": int(used.get("input_tokens") or 0),
+                "output_tokens": int(used.get("output_tokens") or 0),
+                "cache_read_tokens": int(details.get("cache_read") or 0),
+                "cache_creation_tokens": int(details.get("cache_creation") or 0),
+                "scope": meta["scope"],
+            },
+            _duct_model_id(answered or meta.get("ls_model_name"), meta),
+        ))
+
+
+def _duct_model_id(name: Any, meta: dict) -> str:
+    """The id Duct prices a call by, from what the call says of itself: a
+    server of the person's own names the model without Duct's prefix."""
+    name = str(name or "")
+    if name and meta.get(DUCT_PROVIDER_METADATA) == Provider.OPENAI_COMPATIBLE.value and not is_compatible_model(name):
+        return compatible_model_id(name)
+    if name and meta.get("ls_provider") == Provider.OLLAMA.value and not is_ollama_model(name):
+        return ollama_model_id(name)
+    return name
+
+
+_BILLER: ContextVar[_Biller | None] = ContextVar("duct_biller", default=None)
+register_configure_hook(_BILLER, inheritable=True)
+
+
+@contextmanager
+def billed(emit: Callable[[dict], Awaitable[None]]) -> Iterator[None]:
+    """Every model call made in here, by anything, is billed through ``emit``.
+
+    ``stream_agent`` opens one for its turn. Open one around a call made
+    outside a turn. A task started in here keeps the bill it was started under.
+    """
+    token = _BILLER.set(_Biller(emit))
+    try:
+        yield
+    finally:
+        _BILLER.reset(token)
+
+
+def stop_billing() -> None:
+    """In this context from here on: for a caller that counts its own calls."""
+    _BILLER.set(None)
+
+
+def aside(scope: str) -> dict:
+    """The config for a model call the harness makes inside a turn, which is
+    not the agent speaking: off the chat, and on the bill once.
+
+    A call made from a middleware node runs in the thread's own namespace, so
+    left alone it streams into the person's chat as the agent's words and is
+    counted as the thread's context. ``TAG_NOSTREAM`` keeps LangGraph from
+    putting it on the messages stream at all, which also means ``UsageTracker``
+    never sees it; naming a scope hands it to ``_Biller`` instead. (A call
+    inside a tool needs none of this: its namespace is nested, which already
+    reads as a sub-agent's.) Call it where the model call is made: it carries
+    the surrounding run's metadata and tags on.
+    """
+    inherited = ensure_config()
+    return {
+        "tags": [*(inherited.get("tags") or []), TAG_NOSTREAM],
+        "metadata": {**(inherited.get("metadata") or {}), _SCOPE: scope},
+    }
 
 
 def _usage_scope(meta: dict | None) -> str:
@@ -1314,6 +1470,118 @@ class ToolImagesInUserTurnMiddleware(AgentMiddleware):
         return handler(self._moved(request))
 
 
+# What each provider's LangChain class writes in ``response_metadata``. The two
+# OpenAI shapes share one class, so they share one name.
+_MESSAGE_PROVIDER: dict[Provider, str] = {
+    Provider.ANTHROPIC: "anthropic",
+    Provider.GOOGLE_GENAI: "google_genai",
+    Provider.OPENAI: "openai",
+    Provider.OPENAI_COMPATIBLE: "openai",
+    Provider.OPENROUTER: "openrouter",
+    Provider.XAI: "xai",
+    Provider.OLLAMA: "ollama",
+}
+
+UNSEEN_IMAGE_NOTE = "[an image was here; this model cannot see pictures]"
+_TOOL_CALL_ID_UNSAFE = re.compile(r"[^a-zA-Z0-9_-]")
+
+
+def portable_history(messages: list, provider: Provider, model: ModelName | str | None = None) -> list:
+    """A thread another provider wrote part of, as this one will accept it.
+
+    A chat can change provider between two turns: the person moved the dial
+    (``agents/core/dials.py``), or a tier stepped down since they last wrote.
+    What one provider's model leaves behind is not all portable. Gemini's
+    thinking has the same shape as Claude's, so it was sent to Claude under
+    Gemini's signature, which Claude refuses; and a gateway's call ids can hold
+    characters Claude refuses too. So a reply from elsewhere is carried as what
+    it said and what it called: the reasoning, which no other model can use,
+    stays in the thread and out of the request.
+
+    Pictures go too when the model is one Duct knows cannot see: a text-only
+    model refuses the whole request over one image three turns back. An id Duct
+    does not know keeps them, since the person's own endpoint may well see.
+
+    Only the request changes. The thread keeps every reply as written, so a
+    chat moved back finds its own reasoning where it left it.
+    """
+    ours = _MESSAGE_PROVIDER.get(provider, "")
+    blind = model is not None and model_is_blind(model)
+    out: list = []
+    renamed: dict[str, str] = {}
+    used: set[str] = set()
+    for message in messages:
+        if isinstance(message, AIMessage):
+            theirs = str((message.response_metadata or {}).get("model_provider") or "")
+            if theirs and ours and theirs != ours:
+                message, ids = _carried(message, used)
+                renamed |= ids
+                if message is None:
+                    continue
+            else:
+                for call in message.tool_calls:
+                    used.add(str(call.get("id") or ""))
+                    renamed.pop(str(call.get("id") or ""), None)
+        elif isinstance(message, ToolMessage) and message.tool_call_id in renamed:
+            message = message.model_copy(update={"tool_call_id": renamed[message.tool_call_id]})
+        if blind and isinstance(message.content, list) and any(_pictures(b) for b in message.content):
+            message = message.model_copy(update={"content": [
+                {"type": "text", "text": UNSEEN_IMAGE_NOTE} if _pictures(b) else b for b in message.content
+            ]})
+        out.append(message)
+    return out
+
+
+def _pictures(block: Any) -> bool:
+    return isinstance(block, dict) and block.get("type") in ("image", "image_url", "input_image")
+
+
+def _carried(message: AIMessage, used: set[str]) -> tuple[AIMessage | None, dict[str, str]]:
+    """Another provider's reply as words and calls, and its renamed call ids.
+    None for a reply that was only reasoning."""
+    words = [
+        {"type": "text", "text": block if isinstance(block, str) else block.get("text", "")}
+        for block in ([message.content] if isinstance(message.content, str) else message.content)
+        if isinstance(block, str) or (isinstance(block, dict) and block.get("type") == "text")
+    ]
+    words = [block for block in words if block["text"]]
+    ids: dict[str, str] = {}
+    calls = []
+    for call in message.tool_calls:
+        old = str(call.get("id") or "")
+        stem = _TOOL_CALL_ID_UNSAFE.sub("_", old)[:48] or "call"
+        new, n = stem, 1
+        while new in used:
+            n += 1
+            new = f"{stem}_{n}"
+        used.add(new)
+        ids[old] = new
+        calls.append({**call, "id": new})
+    if not words and not calls:
+        return None, ids
+    return AIMessage(content=words or "", tool_calls=calls, id=message.id, name=message.name), ids
+
+
+class PortableHistoryMiddleware(AgentMiddleware):
+    """``portable_history`` on every model call. A thread one provider wrote
+    throughout passes through untouched, so its cached prefix holds."""
+
+    def __init__(self, provider: Provider, model: ModelName | str | None = None) -> None:
+        super().__init__()
+        self.provider = provider
+        self.model = model
+
+    def _ported(self, request):
+        messages = portable_history(list(request.messages), self.provider, self.model)
+        return request.override(messages=messages) if messages != list(request.messages) else request
+
+    async def awrap_model_call(self, request, handler):  # type: ignore[override]
+        return await handler(self._ported(request))
+
+    def wrap_model_call(self, request, handler):  # type: ignore[override]
+        return handler(self._ported(request))
+
+
 class SteerMiddleware(AgentMiddleware):
     """Hand the model what the user typed while it was working.
 
@@ -1325,23 +1593,30 @@ class SteerMiddleware(AgentMiddleware):
 
     What arrives after the turn's last model call is not lost: the runner
     checks the queue when a turn ends and starts a follow-up with it.
+
+    A click on one of the thread's cards is handed over the same way, ahead of
+    anything typed (``agents/core/decisions.py``).
     """
 
     def __init__(self, session: Any) -> None:
         super().__init__()
         self.session = session
 
-    def _drain(self) -> dict | None:
-        messages = steer_messages(drain_steers(getattr(self.session, "steer_queue", None)))
+    def _drain(self, news: str) -> dict | None:
+        messages = [HumanMessage(content=news)] if news else []
+        messages += steer_messages(drain_steers(getattr(self.session, "steer_queue", None)))
         return {"messages": messages} if messages else None
+
+    def _has_news(self) -> bool:
+        return bool(getattr(self.session, "decision_news", ""))
 
     def before_model(self, state, runtime):  # type: ignore[override]
         del state, runtime
-        return self._drain()
+        return self._drain(read_decision_notice(self.session) if self._has_news() else "")
 
     async def abefore_model(self, state, runtime):  # type: ignore[override]
         del state, runtime
-        return self._drain()
+        return self._drain(await take_decision_notice(self.session) if self._has_news() else "")
 
 
 class ReportedRetryMiddleware(AgentMiddleware):
@@ -1455,6 +1730,255 @@ class ReportedRetryMiddleware(AgentMiddleware):
         raise AssertionError("unreachable")  # pragma: no cover
 
 
+class RefusalMiddleware(AgentMiddleware):
+    """A reply that is a refusal fails the call, as ``ModelRefused``.
+
+    A model that declines answers 200 with a stop reason and little or no
+    text (``agents/core/refusal.py``), so the loop took it for a finished
+    answer and the turn ended on an empty bubble. Raised here it is a failure
+    with a code (``ErrorCode.REFUSED``), and the person is told what to do.
+
+    Mounted outside the fallback and the retry, so neither ever sees it: the
+    same request gets the same answer, and the cheaper sibling would be billed
+    to say it again. In a sub-agent the raise leaves through the ``task`` tool,
+    where the parent's tool-error middleware turns it into a result
+    (``deep_session.tool_error_message``).
+    """
+
+    @staticmethod
+    def _checked(response: Any) -> Any:
+        reply = getattr(response, "model_response", response)
+        for message in getattr(reply, "result", None) or [reply]:
+            if reason := refusal_of(message):
+                raise ModelRefused(reason)
+        return response
+
+    async def awrap_model_call(self, request, handler):  # type: ignore[override]
+        return self._checked(await handler(request))
+
+    def wrap_model_call(self, request, handler):  # type: ignore[override]
+        return self._checked(handler(request))
+
+
+#: How long a finished answer waits for its grader. The person has read the
+#: answer by now and is watching "working", so a provider that hangs must not
+#: hold the turn open: past this the answer stands.
+ANSWER_CHECK_TIMEOUT_SECONDS = 60.0
+
+
+class AnswerCheckMiddleware(AgentMiddleware):
+    """Grade a finished job once before its turn ends, and send it back once.
+
+    What is graded, against what, and what the agent is sent are
+    ``agents/core/answer_check.py``; this is the harness half. An
+    ``after_agent`` hook, because that node runs once when the loop is about
+    to end and so costs a superstep a turn, where an ``after_model`` hook
+    costs one for every model call (``SUPERSTEPS_PER_MODEL_CALL``). A failed
+    check writes Duct's note to the thread and jumps back to the model; the
+    note is in the checkpoint, so a thread resumed mid-revision is not sent
+    back a second time.
+
+    Not ``deepagents.middleware.RubricMiddleware``, which is the same shape:
+    it grades whenever state carries a rubric (a lookup too), builds a graph
+    of its own for the grader outside the shared assembly, asks for the
+    verdict with a forced tool call where the model's profile promises no
+    structured output, sends the grader the last thirty messages as they are,
+    needs a second grader call to allow one revision, and files its feedback
+    as a plain user message.
+
+    A grader that fails, times out or answers nothing leaves the answer as it
+    is: the check is a second look, never a gate. ``on_verdict`` hears counts.
+    """
+
+    def __init__(
+        self,
+        llm: Any,
+        *,
+        run_limit: int = 0,
+        on_verdict: Callable[[dict], None] | None = None,
+        log_prefix: str = "agent",
+    ) -> None:
+        super().__init__()
+        self._llm = llm
+        # The run's model-call guard: with no call left there is nothing to
+        # send the agent back to, and the limit's own notice is not an answer.
+        self._run_limit = run_limit
+        self._on_verdict = on_verdict
+        self._log_prefix = log_prefix
+
+    @hook_config(can_jump_to=["model"])
+    def after_agent(self, state, runtime):  # type: ignore[override]
+        # The grader is an async call; a graph driven synchronously (nothing
+        # in Duct is) ends its turn as the model left it.
+        del state, runtime
+        return None
+
+    @hook_config(can_jump_to=["model"])
+    async def aafter_agent(self, state, runtime):  # type: ignore[override]
+        del runtime
+        try:
+            job = answer_check.read_job(state.get("messages") or [], server_tools=_server_tool_traffic)
+            if job is None:
+                return None
+            if self._run_limit and int(state.get("run_model_call_count") or 0) >= self._run_limit:
+                return None
+            verdict = await asyncio.wait_for(
+                structured_output(self._llm, answer_check.Verdict).ainvoke(
+                    [SystemMessage(content=answer_check.GRADER_PROMPT), HumanMessage(content=answer_check.grader_turn(job))],
+                    config=aside(SCOPE_CHECK),
+                ),
+                timeout=ANSWER_CHECK_TIMEOUT_SECONDS,
+            )
+            if not isinstance(verdict, answer_check.Verdict):
+                raise TypeError("the grader returned no verdict")
+        except GraphBubbleUp:
+            raise
+        except Exception as exc:  # noqa: BLE001 — a second look, never a gate: the answer stands
+            logger.warning("%s: answer check failed (%s); the answer stands", self._log_prefix, classify_error(exc), exc_info=True)
+            self._heard({"error": True, "failed": 0, "criteria": [], "revised": False})
+            return None
+        found = answer_check.gaps(verdict)
+        logger.info(
+            "%s: answer check, %d of %d failed%s", self._log_prefix, len(found), len(answer_check.RUBRIC),
+            f" ({', '.join(found)}): sent back once" if found else "",
+        )
+        self._heard({"error": False, "failed": len(found), "criteria": sorted(found), "revised": bool(found)})
+        if not found:
+            return None
+        # The correction streams into the bubble the answer is in, so it
+        # starts on a paragraph of its own.
+        emit_custom({"event": AgentEvent.AGENT_MESSAGE_CHUNK, "text": "\n\n"})
+        return {
+            "messages": [HumanMessage(
+                content=answer_check.revision_note(found), additional_kwargs={"lc_source": answer_check.SOURCE},
+            )],
+            "jump_to": "model",
+        }
+
+    def _heard(self, facts: dict) -> None:
+        if self._on_verdict is None:
+            return
+        try:
+            self._on_verdict(facts)
+        except Exception:  # noqa: BLE001 — a count, never the run
+            logger.debug("answer check: on_verdict failed", exc_info=True)
+
+
+class ToolDrafts(Protocol):
+    """Where a tool call's arguments go while the model is still writing them.
+
+    For a tool whose arguments are the deliverable (a report's page), the
+    person can watch it form instead of waiting minutes for the store. The
+    runner that mounts such a tool hands ``stream_agent`` one of these;
+    ``agents/insights/report_tools.ReportDrafts`` is the one there is.
+    ``partial`` gets the arguments parsed so far (``whole`` False) at most
+    every ``DRAFT_EVERY_S``, then once whole when the call is complete, and
+    ``result`` gets what the tool returned.
+    """
+
+    names: frozenset[str]
+
+    async def partial(self, call_id: str, name: str, args: dict, whole: bool) -> None: ...
+
+    async def result(self, call_id: str, name: str, result: Any, is_error: bool) -> None: ...
+
+
+# How often a streaming call's arguments are parsed and sent: a re-parse of
+# everything so far, so throttled, never per chunk. Past ``DRAFT_BIG_CHARS``
+# a frame is tens of kilobytes on the wire, and once a second still reads as
+# live (app/AGENTS.md: a stream that re-parses is throttled, not debounced).
+DRAFT_EVERY_S = 0.25
+DRAFT_BIG_EVERY_S = 1.0
+DRAFT_BIG_CHARS = 16_000
+
+
+def partial_arguments(text: str) -> dict:
+    """A tool call's arguments as far as they are written: ``{}`` when no
+    object can be read yet.
+
+    langchain-core's ``parse_partial_json`` (MIT, already locked) closes an
+    open string, array and object and drops a dangling key or a cut number,
+    which is what a cut-off argument stream needs.
+    """
+    from langchain_core.utils.json import parse_partial_json
+
+    if not text.strip():
+        return {}
+    try:
+        parsed = parse_partial_json(text)
+    except Exception:  # noqa: BLE001 — a draft that cannot be read waits for more
+        return {}
+    return parsed if isinstance(parsed, dict) else {}
+
+
+class ToolArgStream:
+    """Collects the argument deltas of the calls ``drafts`` watches, from the
+    lead's message stream, and hands them on parsed and throttled.
+
+    Anthropic streams a tool's input as JSON deltas (``tool_call_chunks``,
+    keyed by the block's index; only the first names the tool). OpenAI does
+    the same; Gemini sends the call whole in one chunk, which is simply the
+    first and only partial. Either way the complete arguments follow from
+    the updates stream (``whole``), so a provider that streams nothing still
+    reaches the final frame.
+    """
+
+    def __init__(self, drafts: ToolDrafts, *, clock: Callable[[], float] = time.monotonic) -> None:
+        self._drafts = drafts
+        self._clock = clock
+        # (message id, block index) → {"name", "id", "raw", "sent"}
+        self._calls: dict[tuple[str, Any], dict[str, Any]] = {}
+        self._last = 0.0
+
+    async def feed(self, message: Any) -> None:
+        for piece in getattr(message, "tool_call_chunks", None) or ():
+            if not isinstance(piece, dict):
+                continue
+            key = (str(getattr(message, "id", "") or ""), piece.get("index") if piece.get("index") is not None else piece.get("id"))
+            call = self._calls.get(key)
+            if call is None:
+                if not piece.get("name"):
+                    continue  # a continuation of a call this never saw open
+                call = self._calls[key] = {"name": piece["name"], "id": str(piece.get("id") or ""), "raw": "", "sent": -1}
+            if call["name"] not in self._drafts.names:
+                continue
+            call["id"] = call["id"] or str(piece.get("id") or "")
+            call["raw"] += str(piece.get("args") or "")
+            await self._maybe_send(call)
+
+    async def _maybe_send(self, call: dict[str, Any]) -> None:
+        raw = call["raw"]
+        if not call["id"] or len(raw) == call["sent"]:
+            return
+        now = self._clock()
+        every = DRAFT_BIG_EVERY_S if len(raw) > DRAFT_BIG_CHARS else DRAFT_EVERY_S
+        if call["sent"] >= 0 and now - self._last < every:
+            return
+        args = partial_arguments(raw)
+        if not args:
+            return
+        call["sent"], self._last = len(raw), now
+        await self._send(call["id"], call["name"], args, False)
+
+    async def whole(self, name: str, args: Any, call_id: str) -> None:
+        if name in self._drafts.names and isinstance(args, dict):
+            await self._send(call_id, name, args, True)
+
+    async def result(self, name: str, result: Any, call_id: str, is_error: bool) -> None:
+        if name not in self._drafts.names:
+            return
+        try:
+            await self._drafts.result(call_id, name, result, is_error)
+        except Exception:  # noqa: BLE001 — a frame, never the run
+            logger.debug("tool drafts: result failed", exc_info=True)
+
+    async def _send(self, call_id: str, name: str, args: dict, whole: bool) -> None:
+        try:
+            await self._drafts.partial(call_id, name, args, whole)
+        except Exception:  # noqa: BLE001 — a frame, never the run
+            logger.debug("tool drafts: partial failed", exc_info=True)
+
+
 class TurnClock:
     """Where one turn's wall-clock went, for the line logged at its end.
 
@@ -1514,6 +2038,7 @@ async def stream_agent(
     on_tool_use: Callable[[str, Any, str], Awaitable[None]] | None = None,
     on_tool_result: Callable[[str, Any, str, bool], Awaitable[None]] | None = None,
     on_pause: Callable[[list[dict]], Awaitable[None]] | None = None,
+    drafts: ToolDrafts | None = None,
 ) -> list[dict]:
     """Drive one agent turn and translate its stream into Duct's SSE vocabulary.
 
@@ -1540,6 +2065,10 @@ async def stream_agent(
     The optional ``on_todo`` / ``on_tool_*`` hooks read the ``updates`` stream.
     They default to ``None``, so a caller that wants only prose gets exactly the
     behaviour this had before they existed.
+
+    ``drafts`` receives the arguments of the tools it names while the lead
+    model writes them (``ToolArgStream``). ``None``, the default, streams
+    none: only an interactive chat that mounts such a tool passes one.
     """
     parser = DuctArtifactStreamParser(
         on_text=lambda text: emit({"event": AgentEvent.AGENT_MESSAGE_CHUNK, "text": text}),
@@ -1571,8 +2100,12 @@ async def stream_agent(
             return
         await _compacted(summary)
 
+    arg_stream = ToolArgStream(drafts) if drafts is not None else None
+
     async def _timed_tool_use(name: str, tool_input: Any, tool_use_id: str) -> None:
         clock.tool_started(name, tool_use_id)
+        if arg_stream is not None:
+            await arg_stream.whole(name, tool_input, tool_use_id)
         if on_tool_use is not None:
             await on_tool_use(name, tool_input, tool_use_id)
 
@@ -1580,8 +2113,11 @@ async def stream_agent(
         clock.tool_finished(name, tool_use_id)
         if on_tool_result is not None:
             await on_tool_result(name, result, tool_use_id, is_error)
+        if arg_stream is not None:
+            await arg_stream.result(name, result, tool_use_id, is_error)
 
     turn_config = dict(config or {})
+    turn_config["metadata"] = {**(turn_config.get("metadata") or {}), _STREAMED: True}
     if conversation_id:
         from service.analytics import langchain_callback
 
@@ -1592,7 +2128,7 @@ async def stream_agent(
         if callback is not None:
             turn_config["callbacks"] = [*(turn_config.get("callbacks") or []), callback]
 
-    with model_span(
+    with billed(emit), model_span(
         provider=(provider or Provider.ANTHROPIC).value,
         model=getattr(model, "value", model) or "unknown",
         operation=OP_INVOKE_AGENT,
@@ -1607,7 +2143,13 @@ async def stream_agent(
             stream_mode=["messages", "updates", "custom"],
         ):
             if mode == "custom":
-                if isinstance(chunk, dict) and chunk.get("event"):
+                if isinstance(chunk, dict) and chunk.get("event") == AgentEvent.AGENT_MESSAGE_CHUNK:
+                    # Words written from inside the graph join the agent's own
+                    # in order: the parser still holds the last characters of
+                    # what the model just said, and an event sent straight out
+                    # would land ahead of them.
+                    await parser.feed(str(chunk.get("text") or ""))
+                elif isinstance(chunk, dict) and chunk.get("event"):
                     await emit(dict(chunk))
                 continue
             if mode == "updates":
@@ -1651,9 +2193,8 @@ async def stream_agent(
                 # whose update arrives before any reply and announces it.)
                 announced += 1
                 await _compacted("".join(summary_parts).strip())
-            billed = usage.feed(message, meta)
-            if billed is not None:
-                await emit(billed)
+            if scope in _TRACKED_SCOPES and (counted := usage.feed(message, meta)) is not None:
+                await emit(counted)
             if scope == "compaction":
                 # The summariser's output is history, not a reply. It used to
                 # stream into the transcript as if the agent had said it.
@@ -1661,8 +2202,8 @@ async def stream_agent(
                 continue
             if scope == "subagent":
                 # A subagent's tokens are its report to the *agent*, which
-                # relays what matters; they are billed above and nothing
-                # else. Streamed as prose they read as the agent talking —
+                # relays what matters; ``_Biller`` counts them and nothing
+                # else happens. Streamed as prose they read as the agent talking —
                 # and a draft_post subagent's report is a whole PostDraft
                 # in JSON, which is how a raw payload landed in the chat.
                 continue
@@ -1671,6 +2212,8 @@ async def stream_agent(
                 await emit({"event": AgentEvent.THINKING_CHUNK, "text": thinking})
             if text:
                 await parser.feed(text)
+            if arg_stream is not None and scope == "thread":
+                await arg_stream.feed(message)
 
     # The parser holds back the last few characters of every chunk in case they
     # are a split `<duct_artifact>` open tag, so a turn's tail only reaches the
@@ -1678,9 +2221,8 @@ async def stream_agent(
     # not, which silently truncated every turn by up to 14 characters — visible
     # as a short chat reply vanishing entirely.
     await parser.flush()
-    billed = usage.flush()
-    if billed is not None:
-        await emit(billed)
+    if (counted := usage.flush()) is not None:
+        await emit(counted)
     if on_pause is not None:
         await on_pause(list(pauses))
     for pause in pauses:

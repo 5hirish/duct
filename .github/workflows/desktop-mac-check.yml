@@ -1,0 +1,58 @@
+name: desktop — recorder on a Mac
+
+# `desktop-check.yml` compiles the shell on Linux, where Duct's recorder
+# (desktop/src-tauri/src/recorder/, issue #701) is a stand-in that answers
+# "failed". The real one is Mac-only, so without this its first compile would
+# be the release, after the merge. This asks the one question that job cannot:
+# does the recorder build on a Mac, and do its tests pass there.
+#
+# Only for what can break it: the module and the dependencies it stands on.
+#
+# The tests that record a real screen or a real microphone are `#[ignore]`d:
+# a runner has neither, and macOS would ask someone to allow them.
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+    paths:
+      - 'desktop/src-tauri/src/recorder/**'
+      - 'desktop/src-tauri/Cargo.toml'
+      - 'desktop/src-tauri/Cargo.lock'
+      - 'desktop/src-tauri/build.rs'
+      - '.github/workflows/desktop-mac-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-mac-check-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The same pin as the two sibling desktop workflows; bump all three together.
+  RUST_TOOLCHAIN: "1.97.1"
+
+jobs:
+  recorder:
+    name: recorder tests (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # pinned by RUST_TOOLCHAIN
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: desktop/src-tauri
+          cache-on-failure: true
+
+      - name: cargo test (recorder)
+        working-directory: desktop/src-tauri
+        run: cargo test --lib --locked recorder

@@ -1,6 +1,7 @@
 "use client";
 
-// What the composer's thinking picker offers, asked of the server.
+// What the composer's thinking picker offers, and the model behind it, asked
+// of the server.
 //
 // The mapping from Duct's four rungs to each provider's own words lives in
 // backend/agents/thinking.py and is NOT mirrored here. It depends on the model
@@ -9,23 +10,26 @@
 
 import { BASE } from "./api";
 import { authedHeaders } from "./authFetch";
+import { providerKeyHeaders } from "./providerKeys";
 
 /** Nothing on offer — the shape a caller gets when the model has no dial. */
 export const NO_THINKING = Object.freeze({ supported: false, levels: [], dial: "" });
 
 /**
- * Levels available on the model this engine would use.
+ * The model this tier runs on for this agent (`model_label`, "" until there is
+ * a key to run it) and the levels it takes. Asked with the caller's own keys,
+ * because which model a tier means depends on them.
  * Never throws: the composer must render whether or not this resolves.
  */
-export async function fetchThinking(engineKey) {
+export async function fetchThinking(engineKey, { tier = "", agent = "" } = {}) {
   try {
-    const qs = engineKey ? `?engine=${encodeURIComponent(engineKey)}` : "";
-    const res = await fetch(`${BASE}/api/engines/thinking${qs}`, {
-      headers: authedHeaders(),
+    const qs = new URLSearchParams({ engine: engineKey || "", tier, agent });
+    const res = await fetch(`${BASE}/api/engines/thinking?${qs}`, {
+      headers: { ...authedHeaders(), ...(await providerKeyHeaders()) },
     });
     if (!res.ok) return NO_THINKING;
     const body = await res.json();
-    return body?.supported ? body : NO_THINKING;
+    return body?.supported ? body : { ...NO_THINKING, model_label: body?.model_label || "" };
   } catch {
     return NO_THINKING;
   }

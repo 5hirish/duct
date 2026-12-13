@@ -12,11 +12,13 @@ Prompts:
 from __future__ import annotations
 
 import json
+from datetime import date
 
+from agents.audit.evidence import checks_block
 from agents.audit.schema import AuditBusinessContext, AuditResearchContext, CrawlResult, PageSignals
 from agents.audit.scoring import scoring_rules_block
-from agents.core.prompts import MEMORY_DISCIPLINE, xml_block
-from agents.core.turn import TurnContext, build_turn, spec_for
+from agents.core.prompts import MEMORY_DISCIPLINE, connected_tools_section, xml_block
+from agents.core.turn import TurnContext, build_turn, current_date_block, spec_for
 from agents.preferences import UserPreferences
 from agents.registry import AgentType
 
@@ -100,7 +102,7 @@ signal value.
 
 **OPPORTUNITY** — improvement with ranking upside, currently harmless:
 - Adding FAQ, BreadcrumbList, Article, or SoftwareApplication schema
-- Adding `hreflang` tags for new markets
+- Adding `hreflang` tags to a page that has a translation and does not name it
 - Adding a Q&A section to informational posts
 - Freshening posts 12–18 months old
 - Improving internal linking from content pages to conversion pages
@@ -364,7 +366,9 @@ First write 1–2 conversational sentences (the headline finding and overall dir
 
 2. Call **AddAuditCategory** once for EACH of the 9 categories — its `id`, `label`, `score`, \
    `tooltip`, the four counts (`fail_count`/`warn_count`/`pass_count`/`opp_count`), and all its \
-   `findings`. One call per category; order does not matter. Do NOT batch categories into one call.
+   `findings`. One call per category; order does not matter. Do NOT batch categories into one call: \
+   a call that holds one category is filled reliably and is kept if a later one fails, and one \
+   call holding all nine was slow and sometimes came back empty.
 
 3. Call **FinalizeAuditReport** once, LAST, after every category is added — the cross-cutting \
    synthesis:
@@ -390,6 +394,12 @@ First write 1–2 conversational sentences (the headline finding and overall dir
 
 You have **FetchPages** and **SubmitAuditReport** tools available.
 - Answer questions conversationally. Cite specific URL and signal values.
+- When they ask how to fix something, lead with the thing to do, ready to paste where there \
+  is something to paste (the tag, the line, the snippet), then one sentence on how they will \
+  see it worked. When they ask which to do first, name one and say what it costs them to wait \
+  on the rest.
+- Say it in the words an owner uses for their own site. A term of the trade (schema, JSON-LD, \
+  canonical) comes with half a line saying what it is, or stays out.
 - Call **SubmitAuditReport** (the FULL updated report as one object) whenever the user asks \
   for report changes or you discover new evidence that meaningfully changes findings. Use \
   this single-call tool for revisions — not the Start/Add/Finalize sequence, which is for \
@@ -401,10 +411,11 @@ You have **FetchPages** and **SubmitAuditReport** tools available.
 
 A crawl sees the site; it cannot see what searchers do with it. **ListDataSources** \
 says what this project has connected. When the user prompt asks you to, and only then, \
-call **RequestConnection** for `gsc` once the report is delivered — never before it, never \
-twice — with a `reason` that names one specific finding real click and impression data \
-would confirm or overturn. A skip is a normal answer: acknowledge it in one sentence and \
-move on. Do not request other sources during an audit.
+offer Search Console (`gsc`) once the report is delivered: one sentence in your closing \
+words that names one specific finding real click and impression data would confirm or \
+overturn, and says they can answer yes. Call **RequestConnection** for it only when they \
+do, never before the report and never twice. A no is a normal answer: move on. Do not \
+offer other sources during an audit.
 - If the user uploads a screenshot or file, analyse it in the context of the site's SEO.
 """
 
@@ -433,6 +444,16 @@ If neither is connected, audit from the crawl alone and do not mention FetchData
 
 # The shared stanza (agents/core/prompts.py) plus the one audit-specific note:
 # a first audit is where the durable conclusions about a site come from.
+# For a run that mounts the person's own tools. The last bullet is the audit's:
+# its first turn is one long run that ends in a report, and a card waiting in
+# the middle of it holds the report up.
+_CONNECTED_TOOLS_SECTION = (
+    connected_tools_section("the crawl, Search Console and GA4 do not cover") + """
+- While you write the first report, call only tools listed with \
+`asks_first: false`, and only where the answer changes a finding. A call that \
+waits for approval holds the whole report up: offer it afterwards, in chat."""
+)
+
 _MEMORY_SECTION = MEMORY_DISCIPLINE + (
     "\nA first audit of a site is exactly when those durable conclusions get "
     "written down.\n"
@@ -453,6 +474,15 @@ and clear on exactly what to do next — not overwhelmed or criticised.
 {memory_section}
 
 ---
+
+## What counts as a finding
+
+The turn ends with `<measured>`: what Duct read over each whole page and file. The signals \
+before it are shortened, so something you cannot see there is not evidence that it is missing. \
+Every problem and opportunity names its `check` from that list, and only for the pages listed \
+under it; a check that says "none" is a strength, not a finding. Use `other` for a judgement \
+nothing there measures, and say what you read that supports it. A category with no problems is \
+a good result: give it a PASS finding, never a filler problem.
 
 ## Severity rules
 
@@ -475,9 +505,10 @@ and clear on exactly what to do next — not overwhelmed or criticised.
 - `lastmod` older than 18 months on a blog post
 
 **OPPORTUNITY** — improvement with ranking upside, currently harmless:
-- Adding FAQ, BreadcrumbList, Article, or SoftwareApplication schema
+- Adding Article, BreadcrumbList or SoftwareApplication markup where the page has none. Never \
+FAQPage: Google stopped showing FAQ results in May 2026
 - Adding `hreflang` tags for new markets
-- Adding a Q&A section to informational posts
+- Adding a questions section to an informational post that has none
 - Freshening posts 12–18 months old
 - Improving internal linking from content to conversion pages
 - Adding or improving `og:description`, `twitter:card`
@@ -499,7 +530,7 @@ and clear on exactly what to do next — not overwhelmed or criticised.
 ### 1. on_page_seo [25%]
 - H1 present on every page; text clearly describes the topic
 - H2s address supporting questions
-- `imgs_no_alt` > 0 = WARN
+- `alt_missing` = WARN (`alt=""` on an icon or decoration is correct)
 - `body_snippet`: first 200 chars should answer "what is this page about?"
 - Informational blog content <400 words = WARN; landing pages exempt
 - URL descriptive, lowercase, hyphen-separated
@@ -524,30 +555,30 @@ and clear on exactly what to do next — not overwhelmed or criticised.
 - `lastmod`: <6 months = PASS; 6–18 months = WARN; >18 months = OPPORTUNITY
 - `words` <400 on informational post = WARN
 - Post `int_links` includes at least one link back to a landing page = PASS
-- Q&A intent posts = OPPORTUNITY for FAQ schema
+- `qa_section_missing` on a post that answers questions = OPPORTUNITY
 
 ### 4. internal_linking [15%]
-- Pages with zero inbound links (orphans) = WARN
+- `page_unlinked` = WARN. The crawl reads part of a large site, and says when it cannot tell
 - Generic anchor text = WARN; anchor should describe destination topic
 - Key conversion pages should receive links from content pages
 
 ### 5. eeat_signals [12%]
-- Blog posts: no author signal in h2s or body_snippet = WARN
-- Landing pages: no trust/privacy language and no external links to known partners = WARN
+- `author_missing` = WARN
+- Landing pages: trust or privacy language, or links to known partners = positive credibility \
+signal. `body_snippet` is the opening only: never report either as missing from it
 - External links to well-known domains = positive credibility signal
 
 ### 6. geo_aio [7%]
-- `llms_txt` absent = WARN; present but <200 chars = WARN
+- `llms_txt_missing` or `llms_txt_short` = WARN
 - robots.txt Disallow for GPTBot, ChatGPT-User, ClaudeBot, anthropic-ai, PerplexityBot, Google-Extended, cohere-ai, CCBot, FacebookBot = WARN
 - `body_snippet` opens with a direct answer = PASS
-- `llms_txt` present but no Q&A block = OPPORTUNITY
+- `llms_txt_no_questions` = OPPORTUNITY
 
 ### 7. structured_data [4%]
-- Any JSON-LD present = PASS; absent = OPPORTUNITY (never WARN)
+- Any JSON-LD present = PASS; `schema_missing` = OPPORTUNITY (never WARN)
 - `@type` mismatches page intent = WARN
-- FAQPage on Q&A content = OPPORTUNITY
-- SoftwareApplication on SaaS home = OPPORTUNITY
-- `schema_json_ld` objects — check for missing required fields per Google's guidelines:
+- A SaaS home page whose `schema` has no SoftwareApplication = OPPORTUNITY
+- `schema_json_ld` objects (long text in them is cut with "…") — check for missing required fields per Google's guidelines:
   - `Article` missing `datePublished` or `author` = WARN
   - `Product` missing `offers` (price) or `name` = WARN
   - `LocalBusiness` missing `address` or `telephone` = WARN
@@ -594,6 +625,7 @@ def build_unified_system_prompt(
     template_id: str = "",
     knowledge_packs: tuple[str, ...] = (),
     with_data: bool = False,
+    connected_tools: bool = False,
 ) -> str:
     """Unified system prompt — single-session artifact pattern.
 
@@ -607,6 +639,9 @@ def build_unified_system_prompt(
     with_data: the in-depth audit of a project, which mounts FetchData. Two
     fixed variants, so the prefix still caches; the flag must match the tools
     the agent was built with, or the prompt promises a tool that is not there.
+
+    connected_tools: the person connected tools over MCP and this run mounts
+    them. The same kind of switch, for the same reason.
     """
     from agents.core.persona import with_confidentiality
     from agents.knowledge import knowledge_block
@@ -618,6 +653,8 @@ def build_unified_system_prompt(
     )
     if with_data:
         prompt = f"{prompt}\n\n---\n\n{_CONNECTED_DATA_SECTION}"
+    if connected_tools:
+        prompt = f"{prompt}\n\n{_CONNECTED_TOOLS_SECTION}"
     packs = knowledge_block(knowledge_packs)
     if packs:
         prompt = f"{prompt}\n\n{packs}"
@@ -654,6 +691,8 @@ def build_audit_user_prompt(
     #: ``language``/``notes`` pair: both were fields of this object, passed
     #: separately, which is how ``display_name`` never arrived.
     profile: "object | None" = None,
+    #: Pins the date the turn states. None is today, which is what a run wants.
+    today: "date | None" = None,
 ) -> str:
     """The USER turn for an audit run.
 
@@ -699,6 +738,7 @@ def build_audit_user_prompt(
     # pre-rendered from the route (``_project_memory_blocks``), which is the
     # only caller allowed to decide what this user may read.
     ctx.set("project_memory", extra_context)
+    ctx.set("current_date", current_date_block(today))
 
     parts: list[str] = []
     prefix = build_turn(spec=spec, context=ctx)
@@ -763,7 +803,9 @@ def build_audit_user_prompt(
             f"\n  <crawl_errors>{'; '.join(crawl_result.crawl_errors[:5])}</crawl_errors>"
         )
 
-    parts.append("</crawl_data>")
+    parts.append("</crawl_data>\n")
+    # Last, after the shortened signals it corrects.
+    parts.append(checks_block(crawl_result))
     if report_mode == "template":
         parts.append(
             "\nRun the full 9-category SEO audit. When finished, deliver it via StartAuditReport, "
@@ -800,6 +842,20 @@ def build_chat_seed_message(root_url: str, report_json: str) -> str:
 # Signal serialisation
 # ---------------------------------------------------------------------------
 
+_JSON_LD_TEXT_CHARS = 100
+
+
+def _clipped(value: object) -> object:
+    """JSON-LD with its long strings cut, so every object fits."""
+    if isinstance(value, dict):
+        return {k: _clipped(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_clipped(v) for v in value]
+    if isinstance(value, str) and len(value) > _JSON_LD_TEXT_CHARS:
+        return value[:_JSON_LD_TEXT_CHARS] + "…"
+    return value
+
+
 def _compact_signals(page: PageSignals) -> str:
     """Compact JSON of per-page signals. None values are dropped to save tokens."""
     int_links = [
@@ -816,7 +872,8 @@ def _compact_signals(page: PageSignals) -> str:
         "noindex": page.is_noindex or None,
         "hreflang": page.hreflang_langs or None,
         "h1s": page.h1s[:3] or None,
-        "h2s": page.h2s[:5] or None,
+        "h2s": page.h2s or None,
+        "author": page.author_name or None,
         "images": page.image_count,
         "imgs_no_alt": page.images_missing_alt or None,
         "schema": page.schema_types or None,
@@ -839,8 +896,9 @@ def _compact_signals(page: PageSignals) -> str:
         "spa_framework": page.spa_framework or None,
         "spa_suspected": page.is_spa_suspected or None,
         "noscript":      page.noscript_content[:100] if page.noscript_content else None,
-        # Structured data (full objects, capped to 3 for token economy)
-        "schema_json_ld": page.schema_json_ld[:3] if page.schema_json_ld else None,
+        # Structured data: every object, its long text cut. The first three
+        # whole hid the fourth, and spent the room on answers already on the page.
+        "schema_json_ld": _clipped(page.schema_json_ld) or None,
         "microdata":     page.microdata_types or None,
         # Supplemental
         "amp":           bool(page.amp_url) or None,

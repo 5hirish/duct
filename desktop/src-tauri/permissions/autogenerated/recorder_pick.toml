@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-recorder-pick"
+description = "Enables the recorder_pick command without any pre-configured scope."
+commands.allow = ["recorder_pick"]
+
+[[permission]]
+identifier = "deny-recorder-pick"
+description = "Denies the recorder_pick command without any pre-configured scope."
+commands.deny = ["recorder_pick"]

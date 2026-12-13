@@ -7,7 +7,7 @@
  * ContentChat) that had drifted a few hundred lines apart while rendering the
  * same thing, and a third, thinner one inside the insights workspace that had
  * none of the fixes the first two had accumulated. What differs per agent is
- * copy and a few slots; what is the same — phase header, todo strip, step
+ * copy and a few slots; what is the same — the working line, todo strip, step
  * ladder, bubbles, thinking, the pause card, send errors, reconnecting,
  * failure, scroll behaviour, the composer — is here once.
  *
@@ -24,7 +24,8 @@
  * Slots:
  *   renderSteps(steps)  — a richer step ladder (audit has per-step detail
  *                         panels); default is the plain StepProgress.
- *   headerExtra         — right-aligned header content.
+ *   notice              — a quiet line above the composer, for a condition
+ *                         this run is under; null when there is none.
  *   footer              — rendered between the transcript and the composer.
  *   readyHint           — shown once READY with an empty transcript.
  */
@@ -103,6 +104,7 @@ const WORKING_WORDS = [
   msg`Putting it together`,
 ];
 const WORKING_WORD_MS = 2400;
+const CLOCK_AFTER_SECONDS = 3;
 
 /**
  * The wait, said in words: the house spinner and a phrase that moves.
@@ -113,8 +115,11 @@ const WORKING_WORD_MS = 2400;
  * "Reconnecting" when the harness is doing that, and otherwise one of the
  * generic verbs, changed every couple of seconds — held still for a reader
  * who asked for reduced motion.
+ *
+ * The clock joins once a wait is long enough to wonder about. A reply that
+ * starts in two seconds never shows one.
  */
-export function WorkingIndicator({ label = "" }) {
+export function WorkingIndicator({ label = "", elapsed = 0 }) {
   const { i18n } = useLingui();
   const [index, setIndex] = useState(0);
   const [still, setStill] = useState(false);
@@ -138,6 +143,7 @@ export function WorkingIndicator({ label = "" }) {
       <LineIcon><Spinner className="size-3" /></LineIcon>
       {/* Keyed so the phrase fades in as it changes rather than snapping. */}
       <span key={word} className="animate-in fade-in-0 duration-300">{word}…</span>
+      {elapsed >= CLOCK_AFTER_SECONDS && <span className="numeric">{formatElapsed(elapsed)}</span>}
     </TranscriptBlock>
   );
 }
@@ -463,7 +469,7 @@ function FailedAction({ action, retryable, onRetry, retryLabel, onStartFresh }) 
 }
 
 // ---------------------------------------------------------------------------
-// Header status
+// Notices and state
 // ---------------------------------------------------------------------------
 
 /**
@@ -512,7 +518,7 @@ function NoticeRow({ msg: row }) {
 }
 
 /** The label of the step in progress, or "" when none is — the ladder's own
- *  words, so the indicator and the status row never disagree. */
+ *  words, so the ladder and the working line never disagree. */
 function runningStepLabel(steps, labels = {}) {
   const step = (steps || []).find((s) => s.status === StepStatus.RUNNING && !s.step_id?.startsWith("dispatch_subagent:"));
   return step ? step.label || labels[step.step_id] || "" : "";
@@ -560,12 +566,12 @@ function CompactedDivider({ label, summary = "" }) {
 }
 
 const PHASE_STATUS = {
-  [Phase.STARTING]:  { label: msg`Connecting…`,     pulse: true },
-  [Phase.PIPELINE]:  { label: msg`Working…`,        pulse: true },
-  [Phase.QUESTIONS]: { label: msg`Waiting for you`, pulse: false },
-  [Phase.READY]:     { label: msg`Ready`,           pulse: false },
-  [Phase.CHATTING]:  { label: msg`Thinking…`,       pulse: true },
-  [Phase.FAILED]:    { label: msg`Failed`,          pulse: false },
+  [Phase.STARTING]:  msg`Connecting…`,
+  [Phase.PIPELINE]:  msg`Working…`,
+  [Phase.QUESTIONS]: msg`Waiting for you`,
+  [Phase.READY]:     msg`Ready`,
+  [Phase.CHATTING]:  msg`Thinking…`,
+  [Phase.FAILED]:    msg`Failed`,
 };
 
 // ---------------------------------------------------------------------------
@@ -581,10 +587,12 @@ const PHASE_STATUS = {
  * a chip that confidently names the wrong tier is worse than a scruffy one.
  */
 function tierLabel(key, i18n) {
-  return TIERS.find((tier) => tier.key === key)?.label || key || i18n._(msg`a fallback model`);
+  const tier = TIERS.find((candidate) => candidate.key === key);
+  return tier ? i18n._(tier.label) : key || i18n._(msg`a fallback model`);
 }
 
 export default function AgentChat({
+  // Names the pane for a screen reader; nothing on screen repeats it.
   title,
   phase,
   steps = [],
@@ -595,7 +603,7 @@ export default function AgentChat({
   // The failure's ErrorCode and whether a retry can help (lib/agentEvents.js).
   errorCode = "",
   errorRetryable = true,
-  // A model call being waited out: { attempt, max }. Shown in the status row.
+  // A model call being waited out: { attempt, max }. Shown in the working line.
   retrying = null,
   // The run is not on the tier its owner picked, because that tier's provider
   // is out of quota: { ran, requested, detail, until }. A persistent chip, not
@@ -609,7 +617,7 @@ export default function AgentChat({
   // Tokens (lib/agentSession.js `usage`): the ring in the composer, the figures
   // in its tooltip. Null until the first model call has been billed.
   usage = null,
-  // History is being summarised to make room — the status row says so.
+  // History is being summarised to make room — the working line says so.
   compacting = false,
   isAgentTyping = false,
   isStreaming = false,
@@ -618,7 +626,7 @@ export default function AgentChat({
   // The pause card can be on screen before the session it answers to exists
   // (restored from the thread's state on open); keep its buttons off until then.
   answerDisabled = false,
-  // Memory is off for this run — the header says so, quietly.
+  // Memory is off for this run — the line above the composer says so, quietly.
   remembering = true,
   onAnswer,
   onSendMessage,
@@ -654,7 +662,7 @@ export default function AgentChat({
   failedTitle,
   retryLabel,
   readyHint = null,
-  headerExtra = null,
+  notice = null,
   footer = null,
 }) {
   const { t, i18n } = useLingui();
@@ -705,14 +713,15 @@ export default function AgentChat({
     }
   }, [messages.length]);
 
-  const status = PHASE_STATUS[phase] ?? PHASE_STATUS[Phase.STARTING];
   const isFailed = phase === Phase.FAILED;
   const waiting = phase === Phase.QUESTIONS && Boolean(pending);
   const working = phase === Phase.PIPELINE || phase === Phase.CHATTING;
   const elapsed = useElapsed(working);
-  // What it is doing right now, most specific first. Codex titles this row
-  // with the model's own words; we have the step it is in, which is enough.
-  const runningStep = steps.find((s) => s.status === StepStatus.RUNNING && !s.step_id?.includes(":"));
+  // A reply or a thought being written is its own sign of life; any other
+  // moment of a turn gets the working line, so no gap between two calls looks
+  // finished.
+  const tail = messages[messages.length - 1];
+  const replying = Boolean(tail?.streaming && (tail.text || tail.thinking));
   // The countdown re-reads the clock on every tick of the elapsed timer, so it
   // needs no timer of its own. `until` is on this client's clock (the reducer
   // anchors the backend's duration at receipt), so skew cannot show "in -3s".
@@ -724,19 +733,20 @@ export default function AgentChat({
     : 0;
   const attempt = retrying?.attempt;
   const attempts = retrying?.max;
+  // What it is doing right now, most specific first. A tool row that is still
+  // running names the work itself, so the line under it only keeps the clock:
+  // "Reading" under "Researching a pillar" is two answers to one question.
   const activity = retrying
     ? (retryIn > 0
       ? t`Reconnecting to the model (${attempt}/${attempts}) · retry in ${retryIn}s`
       : t`Reconnecting to the model (${attempt}/${attempts})`)
     : compacting
       ? t`Compacting context`
-      : runningStep?.label || "";
-  const phaseLabel = i18n._(status.label);
+      : runningStepLabel(steps, stepLabels)
+        || (tail?.activity?.status === StepStatus.RUNNING ? t`Working` : "");
   const statusLabel = reconnecting && !isFailed
     ? t`Reconnecting…`
-    : working
-      ? [phaseLabel.replace(/…$/, ""), formatElapsed(elapsed), activity].filter(Boolean).join(" · ")
-      : phaseLabel;
+    : i18n._(PHASE_STATUS[phase] ?? PHASE_STATUS[Phase.STARTING]);
   const contextUsed = usage?.last?.window ? (usage.last.input + usage.last.output) / usage.last.window : 0;
   // The box stays open while the agent works: say where a message goes.
   const placeholder = inputPlaceholder
@@ -756,66 +766,15 @@ export default function AgentChat({
   const requestedTier = tierStepDown ? tierLabel(tierStepDown.requested, i18n) : "";
 
   return (
-    <div className="flex flex-col h-full">
-      <div
-        className={`flex items-center gap-2 border-b px-4 py-2 shrink-0 transition-colors ${
-          waiting ? "border-warning/70 bg-warning/5" : "border-border/60"
-        }`}
-      >
-        <span className="shrink-0 text-sm font-medium">{titleText}</span>
-        {waiting && (
-          <span className="relative flex size-2" aria-hidden="true">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-warning opacity-75" />
-            <span className="relative inline-flex rounded-full size-2 bg-warning" />
-          </span>
-        )}
-        {/* role="status" so a screen reader hears the agent change state —
-            "Working…", "Waiting for you", "Ready", "Failed". This is the only
-            live region in the agent shell on purpose: announcing the streaming
-            tokens themselves, or the rotating subtitle in PipelineProgress,
-            would talk over the user continuously. State changes are the signal;
-            the prose is already readable on demand. */}
-        <span
-          role="status"
-          aria-live="polite"
-          className={`min-w-0 truncate text-xs ${
-            waiting ? "text-warning font-medium" : isFailed ? "text-destructive" : "text-muted-foreground"
-          } ${status.pulse && !waiting && !working ? "animate-pulse" : ""}`}
-        >
-          {statusLabel}
-        </span>
-        <span className="ml-auto flex shrink-0 items-center gap-2">
-          {headerExtra}
-          {tierStepDown && (
-            <span
-              className="inline-flex items-center gap-1 text-xs text-muted-foreground"
-              title={stepDownTitle}
-            >
-              <ArrowDownRight size={12} aria-hidden="true" />
-              <Trans>{ranTier} · {requestedTier} is rate limited</Trans>
-            </span>
-          )}
-          {!remembering && (
-            <span
-              className="inline-flex items-center gap-1 text-xs text-muted-foreground"
-              title={t`Nothing from project memory is read into this session, and nothing it concludes is written back.`}
-            >
-              <Brain size={12} aria-hidden="true" />
-              <Trans>Not remembering</Trans>
-            </span>
-          )}
-          {onStartFresh && canStartFresh && (
-            <button
-              type="button"
-              onClick={onStartFresh}
-              title={t`Abandon this conversation and start a new one (what it produced is kept)`}
-              className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            >
-              <Trans>↺ Start fresh</Trans>
-            </button>
-          )}
-        </span>
-      </div>
+    <section aria-label={titleText} className="relative flex flex-col h-full">
+      {/* The state, for a screen reader: "Working", "Waiting for you", "Ready".
+          It was a header bar on screen, and said in a corner what the pane
+          already shows in place (the line under the last row, the card, the
+          Stop button), with "Ready" for the rest of the day. This is the only
+          live region in the agent shell on purpose, and it carries no clock:
+          the streaming tokens, or a figure that changes every second, would
+          talk over the user continuously. */}
+      <p role="status" className="sr-only">{statusLabel}</p>
 
       <Todos todos={todos} />
 
@@ -850,16 +809,8 @@ export default function AgentChat({
               questionsTitle={questionsCopy?.title}
             />
 
-            {isAgentTyping && (
-              <WorkingIndicator
-                label={
-                  compacting
-                    ? t`Compacting context`
-                    : retrying
-                      ? t`Reconnecting to the model`
-                      : runningStepLabel(steps, stepLabels)
-                }
-              />
+            {(working || isAgentTyping) && !replying && !reconnecting && (
+              <WorkingIndicator label={activity} elapsed={elapsed} />
             )}
 
             {waiting && (
@@ -917,6 +868,27 @@ export default function AgentChat({
 
       {footer}
 
+      {(notice || tierStepDown || !remembering) && (
+        <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-xs text-muted-foreground">
+          {notice}
+          {tierStepDown && (
+            <span className="inline-flex items-center gap-1" title={stepDownTitle}>
+              <ArrowDownRight className="size-3" aria-hidden="true" />
+              <Trans>{ranTier} · {requestedTier} is rate limited</Trans>
+            </span>
+          )}
+          {!remembering && (
+            <span
+              className="inline-flex items-center gap-1"
+              title={t`Nothing from project memory is read into this session, and nothing it concludes is written back.`}
+            >
+              <Brain className="size-3" aria-hidden="true" />
+              <Trans>Not remembering</Trans>
+            </span>
+          )}
+        </div>
+      )}
+
       <ChatInput
         onSend={onSendMessage}
         disabled={inputDisabled}
@@ -931,7 +903,23 @@ export default function AgentChat({
         placeholder={placeholder}
         ariaLabel={inputAriaLabel}
         accept={inputAccept}
-        tools={composerTools}
+        tools={
+          <>
+            {composerTools}
+            {onStartFresh && canStartFresh && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                onClick={onStartFresh}
+                title={t`Abandon this conversation and start a new one (what it produced is kept)`}
+                className="text-muted-foreground"
+              >
+                <Trans>↺ Start fresh</Trans>
+              </Button>
+            )}
+          </>
+        }
         folders={composerFolders}
         // The ring lives beside Send, where the desk composer has it, and is
         // there from the first moment: an empty ring says "new thread" where
@@ -947,6 +935,6 @@ export default function AgentChat({
           </>
         }
       />
-    </div>
+    </section>
   );
 }

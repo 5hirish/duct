@@ -12,7 +12,7 @@
  * for rejection) report the flag false and never see the prompt.
  */
 
-import { getShellInfo, isDesktopShell } from "./shell.js";
+import { getShellInfo, isDesktopShell, isMac } from "./shell.js";
 
 /** Give the sidecar and the first render the machine to themselves for a moment. */
 const INITIAL_DELAY_MS = 20_000;
@@ -37,6 +37,36 @@ export async function checkForUpdate() {
   } catch {
     return null;
   }
+}
+
+// The releases that raised the oldest macOS Duct opens on. A shell from 0.10.0
+// on reads the minimum from the release itself and never reports an update its
+// Mac cannot open (`checked_macos` on what it answers). An older one reports
+// every release, and installing 0.10.0 on macOS 12 would leave an app that does
+// not start, so for those the page asks.
+const MACOS_MINIMUMS = [{ from: [0, 10, 0], macos: 13 }];
+
+const atLeast = (version, floor) => {
+  const parts = String(version).split(".").map(Number);
+  for (let i = 0; i < floor.length; i++) {
+    if ((parts[i] || 0) !== floor[i]) return (parts[i] || 0) > floor[i];
+  }
+  return true;
+};
+
+/**
+ * The macOS a person has to have for this update when nothing else has checked,
+ * or null when there is nothing to ask.
+ *
+ * A webview cannot read the macOS version: WebKit reports 10.15.7 on all of
+ * them. It can show it is new enough, because `URL.parse` came with Safari 18,
+ * which no Mac on macOS 12 has. A Mac that does not have it may still be on 13
+ * or later, so the answer there is a question, not a refusal.
+ */
+export function unverifiedMacos(update, { mac = isMac(), recentWebKit = typeof URL.parse === "function" } = {}) {
+  if (!mac || recentWebKit || !update || update.checked_macos) return null;
+  const raised = MACOS_MINIMUMS.filter(({ from }) => atLeast(update.version, from));
+  return raised.length ? raised.at(-1).macos : null;
 }
 
 /**

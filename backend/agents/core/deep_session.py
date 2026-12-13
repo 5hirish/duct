@@ -45,10 +45,12 @@ the client can drop the "queued" mark. There is no 409 for a busy session.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
 from deepagents import FilesystemMiddleware, create_deep_agent
@@ -64,21 +66,29 @@ from langchain.agents.middleware import (
     ToolCallLimitMiddleware,
     ToolErrorMiddleware,
 )
+from langchain_core.messages import HumanMessage, ToolMessage
 from langgraph.types import Command
 from langgraph.errors import GraphBubbleUp
 
+from agents.core.answer_check import is_check_note
 from agents.core.checkpoint import get_checkpointer
+from agents.core.decisions import NEWS_WAKE, WAKE_FOR_DECISION, take_decision_notice
 from agents.core.deferred_tools import LOAD_TOOLS
 from agents.core.device import FOLDERS_ROOT
+from agents.core.dials import NextRun, Rebuilt, take_next_run
 from agents.core.errors import ErrorCode, classify_error, error_payload, is_retryable, safe_excerpt
-from agents.core.events import AgentEvent, AgentStep, StepStatus
+from agents.core.events import AgentEvent, AgentStep, StepStatus, run_context
 from agents.core.tool_calls import executing_tool_call
 from agents.core.lc import (
+    AnswerCheckMiddleware,
+    PortableHistoryMiddleware,
+    RefusalMiddleware,
     ReportedRetryMiddleware,
     SeenImagePruneMiddleware,
     TOOL_RESULT_IMAGE_PROVIDERS,
     ToolImagesInUserTurnMiddleware,
     SteerMiddleware,
+    billed,
     chat_message_content,
     merge_chat_contents,
     compact_thread,
@@ -90,8 +100,10 @@ from agents.core.lc import (
     usage_from_messages,
 )
 from agents.core.session import BaseAgentSession, take_client_id
+from agents.core.turn import current_date_block, states_date
+from agents.core.web_tools import PROVIDER_SEARCH
 from agents.engines import Engine, resolve_fallback_models
-from agents.models import ModelName, Provider
+from agents.models import ModelName, Provider, run_model_fields
 
 logger = logging.getLogger(__name__)
 
@@ -321,6 +333,7 @@ def build_deep_session_agent(
     planning: bool = True,
     identity: str = "",
     provider: Provider | None = None,
+    model: ModelName | str | None = None,
     device: Any = None,
     middleware: list[Any] | None = None,
 ) -> Any:
@@ -343,7 +356,8 @@ def build_deep_session_agent(
     against the credential that hit it (``agents/core/quota.py``), so the next
     run resolves to a tier that can actually serve. A runner that injected its
     own model passes neither: there is no credential of ours to attribute the
-    limit to.
+    limit to. ``provider`` and ``model`` are also what a thread begun on another
+    provider is made readable for (``lc.portable_history``).
 
     ``middleware`` is what one runner adds for itself, built by this layer's
     factories (``task_brief_middleware``, ``deferred_tools``): a runner names
@@ -383,6 +397,7 @@ def build_deep_session_agent(
                 prune_seen_images=prune_seen_images,
                 identity=identity,
                 provider=provider,
+                model=model,
             ),
         ],
         # Continuity across turns, durable: the saver is opened once by the
@@ -402,6 +417,7 @@ def build_session_agent(
     checkpointer: Any = None,
     identity: str = "",
     provider: Provider | None = None,
+    model: ModelName | str | None = None,
 ) -> Any:
     """The same session on the ``create_agent`` rung.
 
@@ -431,6 +447,7 @@ def build_session_agent(
                 fallbacks=fallbacks,
                 identity=identity,
                 provider=provider,
+                model=model,
             ),
             *prompt_caching_middleware(),
         ],
@@ -449,11 +466,21 @@ def tool_error_message(exc: Exception, request: Any) -> str:
     do not retry the same call. Never `str(exc)` whole: `safe_excerpt` drops
     URLs and key-shaped tokens.
     """
-    name = ""
+    name, args = "", {}
     try:
         name = request.tool_call["name"]
+        args = request.tool_call.get("args") or {}
     except (AttributeError, KeyError, TypeError):
         pass
+    if classify_error(exc) is ErrorCode.REFUSED:
+        # A sub-agent whose model declined (``RefusalMiddleware``). It did no
+        # work, which is not what "failed" says, and sending the same task
+        # again gets the same answer.
+        who = f"The {args.get(TASK_SUBAGENT_ARG)} sub-agent's model" if name == TASK_TOOL else f"The model behind {name or 'the tool'}"
+        return (
+            f"{who} declined this task and did none of it. Do that part yourself or reword the task, "
+            "and if it stays undone say so plainly; do not send the same task again."
+        )
     return (
         f"{name or 'The tool'} failed ({type(exc).__name__}): {safe_excerpt(exc)}. "
         "Say what you could not do and carry on; do not retry the same call."
@@ -492,6 +519,12 @@ class _TaskBrief(AgentMiddleware):
         super().__init__()
         self._subagent = subagent
         self._brief = brief
+
+    @property
+    def name(self) -> str:
+        # LangChain refuses two middlewares of one name, and an agent may
+        # brief more than one of its sub-agents.
+        return f"{type(self).__name__}[{self._subagent}]"
 
     def wrap_tool_call(self, request, handler):
         # The brief is read off the event loop's database path; a graph driven
@@ -534,6 +567,109 @@ def task_brief_middleware(subagent: str, brief: Callable[[], Awaitable[str]]) ->
     return _TaskBrief(subagent, brief)
 
 
+class _ToolSources(AgentMiddleware):
+    """Hands what the thread has read to a tool about to run (``tool_sources_middleware``)."""
+
+    def __init__(self, tools: frozenset[str], receive: Callable[[list[tuple[str, str]]], None]) -> None:
+        super().__init__()
+        self._tools = tools
+        self._receive = receive
+
+    @property
+    def name(self) -> str:
+        """One per set of tools: a chat may hold pages to what it read and a
+        post to what it was told."""
+        return f"{type(self).__name__}[{','.join(sorted(self._tools))}]"
+
+    def wrap_tool_call(self, request, handler):
+        self._hand_over(request)
+        return handler(request)
+
+    async def awrap_tool_call(self, request, handler):
+        self._hand_over(request)
+        return await handler(request)
+
+    def _hand_over(self, request: Any) -> None:
+        try:
+            if request.tool_call.get("name") in self._tools:
+                self._receive(_heard(request.state["messages"]))
+        except Exception:  # noqa: BLE001 — the tool still runs, without the check it feeds
+            logger.warning("deep_session: could not read the thread for a tool", exc_info=True)
+
+
+def tool_sources_middleware(tools: Iterable[str], receive: Callable[[list[tuple[str, str]]], None]) -> Any:
+    """Before one of ``tools`` runs, give ``receive`` everything the thread was
+    told: ``(who, words)`` for each thing the person said and each tool result,
+    ``who`` being "person", the tool's name, or the sub-agent's for a task.
+    Claude's own search is heard too, as the addresses it found, and a
+    compacted thread's summary as "summary".
+
+    A writer that holds its input to its sources needs them, and the thread is
+    the one place they all are. The model's own messages are left out: what it
+    said is not where it got it.
+    """
+    return _ToolSources(frozenset(str(t) for t in tools), receive)
+
+
+def answer_check_middleware(
+    llm: Any,
+    limits: RunLimits,
+    *,
+    on_verdict: Callable[[dict], None] | None = None,
+    log_prefix: str = "agent",
+) -> Any:
+    """Grade a finished job once before its turn ends, on ``llm``, and send the
+    agent back once when something fails (``agents/core/answer_check.py``).
+
+    Inert until a turn states a goal with ``SayGoal``, so the runner that
+    mounts that tool is the one this is for: the canvas agent. Any failure of
+    the grader leaves the answer as it is. ``on_verdict`` hears counts only:
+    how many criteria failed, which, and whether the job went back.
+    """
+    return AnswerCheckMiddleware(
+        llm, run_limit=limits.model_calls_per_run, on_verdict=on_verdict, log_prefix=log_prefix,
+    )
+
+
+def _heard(messages: list[Any]) -> list[tuple[str, str]]:
+    subagents = {
+        call.get("id"): str((call.get("args") or {}).get(TASK_SUBAGENT_ARG) or TASK_TOOL)
+        for m in messages for call in (getattr(m, "tool_calls", None) or []) if call.get("name") == TASK_TOOL
+    }
+    heard = []
+    for m in messages:
+        if is_check_note(m):
+            # Duct's own note on a finished job (agents/core/answer_check.py):
+            # a user message to the provider, and nothing anybody said.
+            continue
+        if isinstance(m, HumanMessage):
+            # A compacted thread opens with the model's own summary, filed as a
+            # human message: nothing in it is the person's word for it.
+            summary = m.additional_kwargs.get("lc_source") == "summarization"
+            heard.append(("summary" if summary else "person", m.text))
+        elif isinstance(m, ToolMessage):
+            heard.append((subagents.get(m.tool_call_id) or m.name or "", m.text))
+        elif sources := _searched(m):
+            heard.append((PROVIDER_SEARCH, json.dumps({"sources": sources})))
+    return heard
+
+
+def _searched(message: Any) -> list[dict[str, str]]:
+    """The pages a provider's own search returned. Claude's comes back inside
+    the model's message and never through the tool node, so read as the
+    model's words it would be a source nobody heard."""
+    content = getattr(message, "content", None)
+    found = []
+    for block in content if isinstance(content, list) else ():
+        if isinstance(block, dict) and block.get("type") == "web_search_tool_result":
+            results = block.get("content")
+            found += [
+                {"title": str(r.get("title") or ""), "url": str(r["url"])}
+                for r in (results if isinstance(results, list) else ()) if isinstance(r, dict) and r.get("url")
+            ]
+    return found
+
+
 def _tool_call_id(request: Any) -> str:
     try:
         return str(request.tool_call.get("id") or "")
@@ -549,6 +685,7 @@ def build_helper_agent(
     limits: RunLimits,
     identity: str = "",
     provider: Provider | None = None,
+    steer: Any = None,
 ) -> Any:
     """A helper the model asked for at run time (``Spawn``,
     ``agents/insights/spawn.py``): its own instructions, only the tools its
@@ -559,12 +696,20 @@ def build_helper_agent(
     graph of its own. No thread and no checkpointer: a helper's run is one
     bounded loop inside one tool call, and it never pauses, because no tool
     it can be given pauses (``tests/test_spawn.py``).
+
+    ``steer`` is anything with a ``steer_queue``: what the lead sends a
+    background helper mid-run, handed over before its next model call the way
+    a person's own mid-turn message is.
     """
     return create_agent(
         model=llm,
         tools=tools,
         system_prompt=system_prompt,
-        middleware=subagent_middleware(limits, identity=identity, provider=provider),
+        middleware=[
+            *([SteerMiddleware(steer)] if steer is not None else []),
+            # Spawn reads a helper's refusal off its reply (spawn_tools.py).
+            *subagent_middleware(limits, identity=identity, provider=provider, raise_on_refusal=False),
+        ],
     )
 
 
@@ -585,6 +730,7 @@ def subagent_middleware(
     identity: str = "",
     provider: Provider | None = None,
     sees_images: bool = False,
+    raise_on_refusal: bool = True,
 ) -> list[Any]:
     """What every sub-agent mounts beside deepagents' own stack.
 
@@ -599,6 +745,11 @@ def subagent_middleware(
     review's ``see_opening``) handles them as the loop does. Without it, on a
     vision model outside Anthropic the stills stayed inside a tool message,
     which OpenAI's chat API refuses, and every later call re-sent them.
+
+    ``raise_on_refusal``: a sub-agent whose model declines raises, and the
+    parent's ``task`` call comes back saying so (``tool_error_message``); it
+    used to come back empty. Off for a helper, whose binder reads the refusal
+    off the reply itself.
     """
     return [
         *_image_middleware(sees_images, provider),
@@ -606,6 +757,7 @@ def subagent_middleware(
         tool_error_middleware(),
         ModelCallLimitMiddleware(run_limit=limits.model_calls_per_run, exit_behavior="end"),
         ToolCallLimitMiddleware(run_limit=limits.tool_calls_per_run, exit_behavior="continue"),
+        *([RefusalMiddleware()] if raise_on_refusal else []),
         ReportedRetryMiddleware(identity=identity, provider=provider),
     ]
 
@@ -618,6 +770,7 @@ def session_middleware(
     prune_seen_images: bool = False,
     identity: str = "",
     provider: Provider | None = None,
+    model: ModelName | str | None = None,
 ) -> list[Any]:
     """The loop's middleware, in the order the harness needs it.
 
@@ -641,6 +794,10 @@ def session_middleware(
             ],
         ),
         *_image_middleware(prune_seen_images, provider),
+        # A thread another provider wrote part of, as this one accepts it.
+        # After the pictures are moved, so one a blind model would be handed in
+        # a user message is caught as well as one in a tool result.
+        *([PortableHistoryMiddleware(provider, model)] if provider is not None else []),
         # Every tool body can name the call it runs in; the writers key on
         # it so a run continued from its checkpoint writes once.
         ToolCallBinder(),
@@ -661,6 +818,10 @@ def session_middleware(
             ToolCallLimitMiddleware(tool_name=name, run_limit=cap, exit_behavior="continue")
             for name, cap in limits.per_tool_run_limits
         ),
+        # A model that declined fails the turn with a code of its own, where
+        # it used to end on an empty bubble. Outside the fallback and the
+        # retry, so neither sends a refused request again.
+        RefusalMiddleware(),
         # Last of the guards, so it sits closest to the model call and the
         # limits above still count a fallback attempt as the call it is.
         *([ClassifiedFallbackMiddleware(*fallbacks)] if fallbacks else []),
@@ -784,6 +945,10 @@ class DeepSession:
       more; content's recovery nudge lives here.
     * ``on_resume(snapshot)`` — a resumed thread, before anything runs; content
       re-primes a conversation that predates the checkpoint.
+    * ``rebuild(next_run)`` — the runner's agent built again on another model,
+      for a person who moved the composer's dials (``agents/core/dials.py``).
+    * ``drafts`` — a ``ToolDrafts`` (``lc.py``) that sees a tool's arguments
+      while they are written; ``None`` for every run nobody watches.
     """
 
     def __init__(
@@ -805,8 +970,12 @@ class DeepSession:
         finish_payload: Callable[[], dict] | None = None,
         after_turn: Callable[[Pauses], Awaitable[Pauses]] | None = None,
         on_resume: Callable[[Any], Awaitable[None]] | None = None,
+        rebuild: Callable[[NextRun], Awaitable[Rebuilt]] | None = None,
+        drafts: Any = None,
     ) -> None:
         self.agent = agent
+        self._drafts = drafts
+        self._rebuild = rebuild
         self.session = session
         self.emit = emit
         self.thread_id = thread_id
@@ -829,6 +998,8 @@ class DeepSession:
             "recursion_limit": limits.recursion,
         }
         self.opened = False
+        # The last day this thread was told it is (``_dated``).
+        self._dated_on: date | None = None
 
     # -- one turn -------------------------------------------------------------
 
@@ -848,6 +1019,7 @@ class DeepSession:
             on_tool_use=self._on_tool_use,
             on_tool_result=self._on_tool_result,
             on_pause=self._on_pause,
+            drafts=self._drafts,
         )
 
     async def _on_pause(self, pauses: Pauses) -> None:
@@ -870,11 +1042,83 @@ class DeepSession:
                 raise
             logger.info("%s: request too long for %s; compacting once and retrying", self.log_prefix, self.thread_id)
             await self.emit({"event": AgentEvent.CONTEXT_COMPACTING})
-            summary = await compact_thread(self.agent, self.config, self._summariser)
+            with billed(self.emit):
+                summary = await compact_thread(self.agent, self.config, self._summariser)
             if summary is None:
                 raise
             await self.emit({"event": AgentEvent.CONTEXT_COMPACTED, "summary": summary})
             return await self._stream(None)
+
+    def _dated(self, text: str | list | Command | None) -> str | list | Command | None:
+        """``text``, with today's date when this thread has not heard it today.
+
+        Here rather than in a runner, so no agent can be built without it. An
+        opening turn from ``build_turn`` already carries the block and passes
+        through untouched. What this catches is every other way a day turns: a
+        conversation reopened with no question, and a chat open past midnight,
+        which would otherwise resolve "this week" against the day it began.
+        An answer to a card (``Command``) and a continued run (``None``) are
+        not a new message, so there is nothing to put it on.
+        """
+        if not isinstance(text, (str, list)) or not text:
+            return text
+        today = date.today()
+        if states_date(text):
+            self._dated_on = today
+            return text
+        if self._dated_on == today:
+            return text
+        self._dated_on = today
+        return merge_chat_contents([current_date_block(today), text])
+
+    async def _follow_dials(self) -> None:
+        """Move to the model the person chose since the last turn, if they did.
+
+        Only ahead of a new message: an answer to a card, or a run continued
+        from its checkpoint, finishes a tool call the old model made. A build
+        that fails keeps the agent there is, and gives the choice back so the
+        next message tries again: a chat on the old model beats none."""
+        if self.session is None or self._rebuild is None:
+            return
+        following = take_next_run(self.session)
+        if following is None:
+            return
+        try:
+            built = await self._rebuild(following)
+        except Exception:  # noqa: BLE001
+            logger.warning("%s: could not move %s to its new model", self.log_prefix, self.thread_id, exc_info=True)
+            self.session.dials = following.before
+            return
+        self.agent, self.provider, self.model = built.agent, built.provider, built.model
+        self._summariser = built.summariser
+        from agents.tiers import tier_fields
+
+        await self.emit({
+            "event": AgentEvent.MODEL_CHANGED,
+            **run_model_fields(built.provider, built.model, built.api_key),
+            **tier_fields(following.run),
+            # Insights steps its autonomy down for a model outside the allowlist.
+            **({"autonomy": level, "autonomy_configured": following.run.configured_autonomy}
+               if (level := getattr(following.run, "autonomy", "")) else {}),
+        })
+        # What a reload draws its divider from, and what a review of this
+        # session needs to know the model changed here.
+        recorder = getattr(self.session, "recorder", None)
+        if recorder is not None:
+            try:
+                await recorder.record_context(run_context(
+                    agent_type=self.session.agent_type,
+                    provider=built.provider,
+                    model=built.model,
+                    thinking=built.thinking,
+                    api_key=built.api_key,
+                    system_prompt=built.system_prompt,
+                    turn="",
+                    resume=True,
+                    blocks={"dials": f"{following.dials.tier or 'auto'} · {following.dials.thinking or 'default'}"},
+                ))
+            except Exception:  # noqa: BLE001
+                logger.warning("%s: CONTEXT row failed after a model change", self.log_prefix, exc_info=True)
 
     async def turn(self, text: str | list | Command | None) -> Pauses:
         """One exchange: stream it, then absorb any steers that missed it.
@@ -882,6 +1126,9 @@ class DeepSession:
         Returns the pauses the thread is parked on; empty means it ran to
         completion. ``after_turn`` runs on every completed turn.
         """
+        if isinstance(text, (str, list)) and text:
+            await self._follow_dials()
+        text = self._dated(text)
         if self.session is not None:
             self.session.turn_active = True
         try:
@@ -899,17 +1146,21 @@ class DeepSession:
     async def _leftover_steers(self, pauses: Pauses) -> Pauses:
         """A message that arrived after the turn's last model call never met
         the steer middleware. It becomes the next turn now, not a surprise at
-        the top of whatever the user asks next."""
+        the top of whatever the user asks next. So does an approval: people
+        click a card while the agent is still writing the sentence under it."""
         while not pauses and self.session is not None:
             items = drain_steers(self.session.steer_queue)
-            if not items:
+            wake = self.session.decision_news == NEWS_WAKE
+            news = await take_decision_notice(self.session) if wake else ""
+            if not items and not news:
                 return pauses
             for _, client_id in items:
                 if client_id:
                     await self.emit({"event": AgentEvent.USER_INPUT_CONSUMED, "client_message_id": client_id})
-            content = merge_chat_contents([chat_message_content(item) for item, _ in items])
+            content = merge_chat_contents([news, *(chat_message_content(item) for item, _ in items)])
             if not content:
                 return pauses
+            await self.emit({"event": AgentEvent.TURN_STARTED})
             pauses = await self.turn(content)
         return pauses
 
@@ -965,7 +1216,8 @@ class DeepSession:
         """Stay open for follow-ups until idle or closed.
 
         An answer to a parked card arrives as ``{"resume": {id: answer}}`` and
-        becomes a ``Command``; anything else is the next user turn. One bad
+        becomes a ``Command``; a card approved while idle arrives as
+        ``WAKE_FOR_DECISION``; anything else is the next user turn. One bad
         turn must not end the session — the user can rephrase — so a failure
         is a STEP_FAILED with its code, never an exception out of here.
         """
@@ -993,6 +1245,12 @@ class DeepSession:
             try:
                 if isinstance(chat_msg, dict) and "resume" in chat_msg:
                     pauses = await self.turn(Command(resume=chat_msg["resume"]))
+                elif chat_msg == WAKE_FOR_DECISION:
+                    news = await take_decision_notice(session)
+                    if not news:  # a message sent just after the click already said it
+                        continue
+                    await self.emit({"event": AgentEvent.TURN_STARTED})
+                    pauses = await self.turn(news)
                 else:
                     pauses = await self.turn(chat_message_content(chat_msg))
                 await self._finish_opening(pauses)
@@ -1046,6 +1304,7 @@ __all__ = [
     "TASK_TOOL",
     "DeepSession",
     "RunLimits",
+    "answer_check_middleware",
     "build_deep_session_agent",
     "build_helper_agent",
     "fallback_chain",

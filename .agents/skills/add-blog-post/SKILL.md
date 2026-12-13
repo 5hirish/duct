@@ -98,7 +98,7 @@ cluster's issue; the rules are:
 - **Spokes before the hub.** The pillar guide for a territory is written
   after its spokes exist and links every one of them; each spoke links the
   pillar and its nearest sibling. Until the pillar exists, spokes link each
-  other and the relevant `for-*` page.
+  other and the page for the job (`/seo-audit`, a job page from #147).
 - **A `/learn/` path, a nav entry or a tag page is earned, not planned.**
   Promote a territory out of the blog only when it holds five or more
   published guides *and* Search Console shows non-branded impressions on
@@ -318,7 +318,7 @@ Blog). For posts specifically:
   ("Anthropic's *Building effective agents*"), never "here" or "this post".
   Every outside link lands in the `BlogPosting`'s `citation` list.
 - **2–3 internal links**: another post, the relevant landing page
-  (`/for-organic-growth`, `/open-source`, `/doctrine`), the repo.
+  (`/seo-audit`, `/open-source`, `/doctrine`), the repo.
 - **Link out generously to primary sources.** A page that cites well is a page
   worth citing; outbound links cost nothing.
 

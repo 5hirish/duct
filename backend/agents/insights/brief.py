@@ -111,6 +111,11 @@ def sniff_format(body: str) -> str:
     return "html" if head.startswith(_HTML_OPENERS) else "markdown"
 
 
+def has_heading(body: str) -> bool:
+    """Whether a markdown body has a heading: a document, rather than notes."""
+    return _MD_HEADING.search(body) is not None
+
+
 def _derive_title(body: str, fmt: str) -> str:
     """A title from the document itself, when the front matter gave none."""
     if fmt == "html":

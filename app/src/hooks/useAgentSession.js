@@ -57,6 +57,8 @@ import { describeContent } from "../lib/attachments";
 import { Phase } from "../lib/agentPhase";
 import {
   Action,
+  PASSED_ON,
+  cardsPassedOn,
   friendlyErrorMessage,
   initialAgentState,
   reduceAgentSession,
@@ -66,6 +68,7 @@ import { answerDeviceCall } from "../lib/deviceBridge";
 import { forgetDetachedRun, rememberDetachedRun } from "../lib/liveRuns";
 import { RunMoment, announceRun, runMoment } from "../lib/starAsk";
 import { consumeSseStream } from "../lib/sse";
+import { messageDials } from "../lib/userPreferences";
 import { useAgentNotifications } from "./useAgentNotifications";
 
 const MAX_RECONNECT = 5;
@@ -470,12 +473,17 @@ export function useAgentSession({
         return;
       }
       try {
-        await sendAgentMessage(agentType, sessionIdRef.current, {
+        const sent = await sendAgentMessage(agentType, sessionIdRef.current, {
           type: "chat",
           content,
           client_message_id: clientId,
+          ...messageDials(),
           ...extra,
         });
+        // Typing past an offer to connect something is an answer to it.
+        for (const pause of cardsPassedOn(stateRef.current.pauses, sent)) {
+          dispatch({ type: Action.ANSWER_SENT, pause, answers: PASSED_ON, at: Date.now() });
+        }
       } catch (err) {
         dispatch({ type: Action.SEND_FAILED, error: err?.message, content, clientId });
       }

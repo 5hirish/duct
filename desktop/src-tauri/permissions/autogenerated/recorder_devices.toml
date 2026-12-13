@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-recorder-devices"
+description = "Enables the recorder_devices command without any pre-configured scope."
+commands.allow = ["recorder_devices"]
+
+[[permission]]
+identifier = "deny-recorder-devices"
+description = "Denies the recorder_devices command without any pre-configured scope."
+commands.deny = ["recorder_devices"]

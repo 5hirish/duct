@@ -67,6 +67,15 @@ def is_google_source(connector_id: str) -> bool:
     entry = registry().get(connector_id)
     return signs_in_with_google(entry[0].oauth_scope if entry else None) or connector_id.startswith("google")
 
+def _google_allowed(caller: Caller) -> bool:
+    """Whether Google data may be answered on this call. Off for an outside
+    agent until ``MCP_GOOGLE_DATA_ENABLED``; on for an app inside Duct
+    (``service/app_host``), whose result goes to a frame in Duct's own page
+    that sends nothing on and is read by no model: the person's own data,
+    shown to them in Duct, as every report shows it."""
+    return bool(getattr(caller, "inside_duct", False)) or get_configs().mcp_google_data_enabled
+
+
 # Rows a single fetch_data call may return. Enough to read a top-pages or
 # top-queries report; past it, the totals answer the question better than
 # more rows would, and the tail is what bloats an agent's context.
@@ -112,7 +121,7 @@ def list_data_sources(args: ProjectArg, caller: Caller) -> dict[str, Any]:
 
     project = member_project(args.project_id, caller)
     rows = [s.as_dict() for s in sources_for(caller.session, user_id=caller.user.id, project_id=project.id)]
-    google_off = not get_configs().mcp_google_data_enabled
+    google_off = not _google_allowed(caller)
     sources = []
     for row in rows:
         source = {k: row[k] for k in _SOURCE_FIELDS if k in row}
@@ -179,7 +188,7 @@ def fetch_data(args: FetchArgs, caller: Caller) -> dict[str, Any]:
         raise ToolError(
             f"No entity {entity_id!r}. Available: {', '.join(_known_entities())}.", code="validation"
         )
-    if is_google_source(spec.connector_id) and not get_configs().mcp_google_data_enabled:
+    if is_google_source(spec.connector_id) and not _google_allowed(caller):
         return {
             "status": "not_available_over_mcp",
             "entity_id": entity_id,

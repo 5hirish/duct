@@ -40,6 +40,8 @@
   Cache-Control: public, max-age=604800
 /assets/art/*
   Cache-Control: public, max-age=604800
+/assets/home/*
+  Cache-Control: public, max-age=604800
 /assets/og/*
   Cache-Control: public, max-age=604800
 /assets/icons/*

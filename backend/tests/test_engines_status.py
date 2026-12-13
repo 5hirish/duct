@@ -84,3 +84,25 @@ def test_the_removed_adk_engine_is_not_advertised(client_with_env):
     assert set(engines) == {"v1"}
 
 
+
+
+def test_the_composer_is_told_the_model_its_tier_runs_on(client_with_env):
+    """It described the engine's default model whatever the tier and the key, so
+    the panel offered Gemini's efforts to somebody running on Claude."""
+    client = client_with_env()
+    headers = {"X-API-Key": TEST_DUCT_API_KEY, "X-Provider-Anthropic": "sk-ant-api03-unused"}
+
+    def runs_on(**params):
+        body = client.get("/api/engines/thinking", params=params, headers=headers).json()
+        assert body["supported"] and body["levels"]
+        return body["model_label"]
+
+    assert runs_on(tier="light", agent="insights") == "Claude Haiku 5.5"
+    # Auto is Duct's pick for the job, and the agents' jobs differ.
+    assert runs_on(agent="insights") == runs_on(agent="audit_seo") == "Claude Opus 5.5"
+    assert runs_on(agent="tiktok_studio") == "Claude Sonnet 5.5"
+
+
+def test_the_composer_names_no_model_before_there_is_a_key(client_with_env):
+    body = client_with_env().get("/api/engines/thinking", headers={"X-API-Key": TEST_DUCT_API_KEY}).json()
+    assert body["model_label"] == "" and body["supported"]

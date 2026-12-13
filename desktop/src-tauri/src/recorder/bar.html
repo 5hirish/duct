@@ -1,0 +1,66 @@
+<!doctype html>
+<!--
+  The recorder's stop bar (issue #701): the shell's own window, on top of every
+  app while a recording runs. Compiled into the shell (`BAR_HTML` in mod.rs)
+  and served under its own scheme. One document with no subresources, like the
+  splash, and for the same reason: nothing here may wait on a network, and a
+  page cannot reach or restyle it.
+
+  It can call no command. Stop is a link, which the window's guard in Rust
+  (`bar_navigation`) turns into the stop. It opens counting down from `?count`,
+  with the dot hollow; when the recording has begun the shell calls
+  `recording()`, and the clock runs from then. A camera slower to wake than
+  the count leaves three dots until it has.
+
+  The only word is the button's name, for a screen reader, in English: a
+  catalogue would be the subresource this window exists to avoid.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duct</title>
+<style>
+  /* The brand's ink, paper and record red, copied by hand from site/assets/duct.css. */
+  :root { --ink: #1a1511; --paper: #fbf8f3; --red: #d93025; color-scheme: light dark; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: var(--ink); color: var(--paper); overflow: hidden; -webkit-user-select: none; user-select: none; cursor: default; }
+  body { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0 0.5rem 0 0.875rem; font: 600 0.9375rem/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+  .clock { display: flex; align-items: center; gap: 0.5rem; font-variant-numeric: tabular-nums; }
+  .dot { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--red); animation: pulse 1.6s ease-in-out infinite; }
+  .stop { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 1.75rem; border-radius: 0.5rem; background: var(--red); outline-offset: 2px; }
+  .stop:focus-visible { outline: 2px solid var(--paper); }
+  .stop span { width: 0.625rem; height: 0.625rem; border-radius: 0.125rem; background: var(--paper); }
+  .waiting .dot { background: none; border: 0.125rem solid var(--paper); animation: none; }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+</style>
+</head>
+<body class="waiting">
+  <div class="clock" role="timer" aria-live="off"><span class="dot" aria-hidden="true"></span><span id="time"></span></div>
+  <a class="stop" href="duct-recorder://localhost/stop" aria-label="Stop recording"><span aria-hidden="true"></span></a>
+  <script>
+    const time = document.getElementById("time");
+    const two = (n) => String(n).padStart(2, "0");
+
+    let left = Number(new URLSearchParams(location.search).get("count")) || 0;
+    const count = () => { time.textContent = left > 0 ? left-- : "\u2026"; };
+    count();
+    const counting = setInterval(count, 1000);
+
+    // Called by the shell, once (`BAR_RECORDING` in mod.rs).
+    function recording() {
+      clearInterval(counting);
+      document.body.classList.remove("waiting");
+      const began = Date.now();
+      const tick = () => {
+        const s = Math.floor((Date.now() - began) / 1000);
+        const h = Math.floor(s / 3600);
+        time.textContent = h ? `${h}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`;
+      };
+      tick();
+      setInterval(tick, 250);
+    }
+  </script>
+</body>
+</html>

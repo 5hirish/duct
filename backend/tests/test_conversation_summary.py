@@ -22,7 +22,7 @@ from uuid import uuid4
 
 import pytest
 
-from agents.content.persistence import summarize_conversation
+from agents.core.persistence import summarize_conversation
 from agents.models import Provider
 from models.content import AgentConversation, AgentEvent as AgentEventRow
 

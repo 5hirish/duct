@@ -21,6 +21,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import ContextCompressionCard from "@/components/ContextCompressionCard.jsx";
 import FrontDoor from "@/components/onboarding/FrontDoor";
+import Aqueduct, { STEP_TODO } from "@/components/onboarding/Aqueduct";
+import { MOSAIC } from "@/components/MosaicPanel";
+import SignInCard from "@/components/onboarding/SignInCard";
+import Threshold from "@/components/onboarding/Threshold";
 import DocumentPicker, { DocumentState } from "@/components/onboarding/DocumentPicker";
 import AgentAccess from "@/components/settings/AgentAccess";
 import AgentConsent, {
@@ -37,7 +41,8 @@ import ChatInput from "@/components/workspace/ChatInput";
 import { DropHint } from "@/components/workspace/Attachments";
 import { AUTONOMY_ASK } from "@/lib/projectsApi";
 import { CornerNotice } from "@/components/ui/corner-notice";
-import { CalendarPlus, FolderOpen, Plus, RefreshCw } from "lucide-react";
+import { UpdateNotice } from "@/components/UpdateToast";
+import { CalendarPlus, Circle, FolderOpen, Plus, RefreshCw, Square } from "lucide-react";
 import { CookieConsent } from "@/components/CookieConsent";
 import { StarAskNotice, StarAskView } from "@/components/StarAsk";
 import LoadError from "@/components/LoadError";
@@ -46,20 +51,51 @@ import FeedPlanDialog from "@/components/content/FeedPlanDialog";
 import { DEFAULT_FEED } from "@/lib/contentFeed";
 import FeedSummary from "@/components/content/FeedSummary";
 import ScheduleCard from "@/components/schedules/ScheduleCard";
+import EditorDesktopHero from "@/components/editor/EditorDesktopHero";
+import FirstVideo from "@/components/editor/FirstVideo";
+import EditorProblemNotice from "@/components/editor/EditorProblemNotice";
+import EditorWorkspace from "@/components/editor/EditorWorkspace";
+import JobProgress from "@/components/editor/JobProgress";
+import NewVideoDialog from "@/components/editor/NewVideoDialog";
+import PublishControls from "@/components/editor/PublishControls";
+import RecordingShelf from "@/components/editor/RecordingShelf";
+import RecordingThumb from "@/components/editor/RecordingThumb";
+import NewTakeNotice from "@/components/editor/NewTakeNotice";
+import RecordClicksAccess from "@/components/editor/RecordClicksAccess";
+import RecordDialog from "@/components/editor/RecordDialog";
+import RecordSetup from "@/components/editor/RecordSetup";
+import { useRecorder } from "@/hooks/useRecorder";
+import { clock } from "@/lib/editor";
+import { RecordCode, RecordPhase, SourceKind, Track } from "@/lib/recorder";
+import { ALL_ALLOWED, FIRST_TIME, MIC_DENIED, RECORDED_PATH, RECORDER_PICKS, standInRecorder } from "@/lib/__fixtures__/recorder.mjs";
+import VideoCard from "@/components/editor/VideoCard";
+import VideoHero from "@/components/editor/VideoHero";
+import { notEditedYet } from "@/lib/editor";
+import { glanceId } from "@/hooks/useRecordingGlances";
+import { EditorPhase, EditorProblem } from "@/hooks/useEditorVideo";
+import { JobCode } from "@/lib/editorShell";
+import {
+  EDITOR_FOLDER, EDITOR_GOING_UP, EDITOR_NEW, EDITOR_NO_CHANNEL, EDITOR_NO_SCHEDULER, EDITOR_OUTLETS, EDITOR_OUTLETS_SHORT, EDITOR_OUTLETS_TWO,
+  EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TAKE, EDITOR_TAKE_MEDIA, EDITOR_TALL_FRAME, editorFrame, editorGlance, editorStats, editorSummary,
+} from "@/lib/__fixtures__/editorStory.mjs";
 import CloneSourceNote from "@/components/content/CloneSourceNote";
 import { FormatCard, FormatDetailSheet, FormatEditorSheet } from "@/components/content/FormatLibrary";
 import { DeskConnectFirst } from "@/components/insights/desk/DeskCards";
 import FirstSourceCelebration from "@/components/connections/FirstSourceCelebration";
-import DeskActivity, { activityGridClass } from "@/components/insights/desk/DeskActivity";
 import SplitWorkspace from "@/components/workspace/SplitWorkspace";
 import { ArtifactPaneHeader, BriefPane, DataPane, DocumentFocus } from "@/components/insights/InsightsWorkspace";
 import CanvasBoard from "@/components/canvas/CanvasBoard";
+import { AssetLoader } from "@/components/media/AssetMedia";
 import CanvasStart from "@/components/canvas/CanvasStart";
+import CanvasWorkspace from "@/components/canvas/CanvasWorkspace";
 import CanvasTabs from "@/components/canvas/CanvasTabs";
 import { ActivityGroup, ActivityRow } from "@/components/workspace/ActivityRow";
 import { MemoryRecall } from "@/components/workspace/MemoryRows";
 import { activitiesFromEvents, contextActivity, dataSourceRollup } from "@/lib/toolActivity";
-import { briefFile } from "@/lib/brief";
+import { briefFile, sniffFormat } from "@/lib/brief";
+import { FrameFormat, frameFormat } from "@/lib/canvasFrames";
+import { fileFrame } from "@/lib/filePreview";
+import { foldDraft } from "@/lib/reportDraft";
 import { saveText } from "@/lib/download";
 import { ArtifactGallery } from "@/components/artifacts/ArtifactCards";
 import { ChartJsonView } from "@/components/artifacts/ArtifactRenderer";
@@ -80,6 +116,8 @@ import { NATIVE_SOURCE, mcpSource } from "@/lib/connectorSource";
 import BringAnyTool from "@/components/connections/BringAnyTool";
 import ConnectorBrowser, { NO_FILTERS } from "@/components/connections/ConnectorBrowser";
 import { FolderTile, folderTiles } from "@/components/connections/FolderTiles";
+import { SkillTile, skillTiles } from "@/components/connections/SkillTiles";
+import { SKILLS } from "@/lib/skills";
 import ToolboxHero from "@/components/connections/ToolboxHero";
 import { CATALOG_SCENARIOS, STARTERS as CATALOG_STARTERS, catalogScenario } from "@/lib/__fixtures__/connectorCatalogs.mjs";
 import { FIGMA_LISTINGS, GATEWAY_ONLY_LISTINGS, STRIPE_LISTINGS } from "@/lib/__fixtures__/mcpRegistry.mjs";
@@ -99,10 +137,18 @@ import TierCard from "@/components/models/TierCard";
 import AdvancedSettings from "@/components/models/AdvancedSettings";
 import { TelemetryPanel } from "@/components/TelemetryCard";
 import ChangeSetCard from "@/components/execution/ChangeSetCard";
+import ChangeSetSheet from "@/components/execution/ChangeSetSheet";
 import SiteHealthReport from "@/components/audit/SiteHealthReport";
 import PinLayer from "@/components/artifacts/PinLayer";
 import { markResolved, pinThreads, threadsOn } from "@/lib/pins";
 import DESIGNED_FIXTURE from "@/lib/__fixtures__/designed-report.json";
+import DESIGNED_STORY from "@/lib/__fixtures__/designed-story.json";
+import PAGE_REPORT from "@/lib/__fixtures__/page-report.json";
+import REPORT_DRAFT from "@/lib/__fixtures__/report-draft.json";
+import REPORT_DRAFT_STORED from "@/lib/__fixtures__/report-draft-stored.json";
+import REACT_APP from "@/lib/__fixtures__/react-app.json";
+import BUDGET_APP from "@/lib/__fixtures__/budget-app.json";
+import { AppHostContext } from "@/components/artifacts/host/AppView";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import SEARCH_GROWTH_SAMPLE from "@/artifacts/search-growth/sample.json";
 import SEARCH_GROWTH_QUIET from "@/artifacts/search-growth/tests/runs/nothing-moved.json";
@@ -156,7 +202,7 @@ import ActivityDays from "@/components/activity/ActivityDays";
 import WaitingChanges from "@/components/activity/WaitingChanges";
 import UndoEdit from "@/components/activity/UndoEdit";
 import { toEntries } from "@/lib/activityFeed";
-import { TranscriptRow, TranscriptRows, WorkingIndicator } from "@/components/workspace/AgentChat";
+import AgentChat, { TranscriptRow, TranscriptRows, WorkingIndicator } from "@/components/workspace/AgentChat";
 import WorkBurst from "@/components/workspace/WorkBurst";
 import BriefWriting from "@/components/insights/BriefWriting";
 import StepProgress from "@/components/workspace/StepProgress";
@@ -166,7 +212,10 @@ import VoiceSample from "@/components/profile/VoiceSample";
 import { UsageEmpty, UsageReport } from "@/components/models/UsagePanel";
 import { TIERS } from "@/lib/modelTiers";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { DeepAuditCard, QuickCheckGroups, QuickCheckQuestions, QuickCheckScan, QuickCheckScore } from "@/components/audit/QuickCheck";
+import QuickAnswer from "@/components/audit/QuickAnswer";
+import ProviderStep from "@/components/onboarding/ProviderStep";
 import { SOLO_QUICK_CHECK, SOLO_QUICK_CHECK_WAITING } from "@/lib/__fixtures__/quickCheck.mjs";
 import { AccountMenuItems, NotificationRow } from "@/components/AppSidebar";
 import { LanguageMenuItem } from "@/components/LanguageMenu";
@@ -195,7 +244,7 @@ const GTM_SCOPES = [
   {
     scope: "tagmanager.readonly",
     label: "Tag Manager",
-    why: "Reads containers, tags, triggers and variables to see how measurement is wired.",
+    why: "Reads your containers so you can pick one, and their tags and variables so a proposed change is shown beside what is there now.",
     access: "read",
     required: true,
     granted: true,
@@ -203,10 +252,18 @@ const GTM_SCOPES = [
   {
     scope: "tagmanager.edit.containers",
     label: "Tag Manager drafts",
-    why: "Stages measurement fixes in a container version. Staged only — nothing reaches your site until it is published.",
+    why: "Stages measurement fixes in a container workspace. Staged only — nothing reaches your site until it is published.",
     access: "write",
     required: false,
     granted: true,
+  },
+  {
+    scope: "tagmanager.edit.containerversions",
+    label: "Tag Manager versions",
+    why: "Saves a staged workspace as a container version, the step Tag Manager requires before anything can be published. A saved version is not live.",
+    access: "write",
+    required: false,
+    granted: false,
   },
   {
     scope: "tagmanager.publish",
@@ -367,6 +424,136 @@ function DesignedReportScene({ schedule = null }) {
   );
 }
 
+// One stored document, as the insights pane draws it, at whatever height it
+// needs. The QA agent's camera (scripts/shots/board.mjs) hands the row in as
+// `window.__qaArtifact` before the page loads and photographs the whole of
+// it; opened by hand, the scene shows the designed-report fixture.
+//
+// The format is read the way the workspace reads a stored row
+// (InsightsWorkspace, "The stored MIME type is authoritative"). A report and
+// a Markdown brief take their own height, so one picture holds all of it. An
+// HTML brief is a sealed frame nothing out here can measure: the camera reads
+// its height through the browser and sets `--qa-height`.
+const QA_FIXTURE_ROW = { ...DESIGNED_ROW, version: 1, content_type: "application/vnd.duct.artifact-run+json", content: "" };
+
+// A designed report drawn whole, as the QA camera draws it, from a fixture
+// row: the story shape in sections, or the same report written as a page.
+const STORY_ROW = {
+  id: "6c1f5d1e-story", group_id: "6c1f5d1e-story-g", title: DESIGNED_STORY.run.title, version: 1, content: "",
+  content_type: "application/vnd.duct.artifact-run+json", meta: DESIGNED_STORY.meta, structured_json: DESIGNED_STORY.run,
+};
+const PAGE_ROW = { ...PAGE_REPORT.row, content: "" };
+const APP_ROW = { ...REACT_APP.row, content: "" };
+const BUDGET_ROW = { ...BUDGET_APP.row, content: "" };
+
+// The host an app calls, faked: this month's spend from `fetch_data`, and a
+// storage that keeps what the app saves while the scene is open, starting
+// with two scenarios. The real one is POST /api/user/apps/{id}/call.
+function useFakeAppHost() {
+  const [kept] = useState(() => new Map([["scenarios", [
+    { name: "Cut Performance Max", budgets: { "Brand search": 600, "Performance Max": 900, "Freelance tax tools": 640 }, total: 2140, expected: 176, saved: "2026-12-10T09:00:00Z" },
+    { name: "As November", budgets: { "Brand search": 312.4, "Performance Max": 1840, "Freelance tax tools": 640 }, total: 2792.4, expected: 167, saved: "2026-12-09T09:00:00Z" },
+  ]]]));
+  return useCallback(async (_artifact, { name, arguments: args }) => {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    const answer = (structuredContent) => ({ content: [], structuredContent, isError: false });
+    if (name === "fetch_data") return answer({ status: "ok", entity_id: args.entity_id, totals: { spend: 1204.1, conversions: 71 } });
+    if (name === "storage" && args.op === "get") return answer({ key: args.key, value: kept.get(args.key) ?? null, found: kept.has(args.key) });
+    if (name === "storage" && args.op === "set") {
+      kept.set(args.key, args.value);
+      return answer({ key: args.key, saved: true });
+    }
+    return { content: [], structuredContent: { error: "not in this scene", code: "not_declared" }, isError: true };
+  }, [kept]);
+}
+
+// An app that reads the person's own OpenSEO (a vetted read-only MCP tool):
+// the first call is refused with needs_consent and AppView asks, outside the
+// frame; on Allow the call goes again and is answered.
+const CONSENT_SOURCE = `import { useTool } from "duct/host";
+export default function App({ data }) {
+  const volume = useTool("mcp/openseo/keyword_volume", { keyword: "budget app" });
+  return (
+    <main className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-6">
+      <h1 className="text-2xl font-bold leading-tight">{data.verdict}</h1>
+      <p className="rounded-xl bg-muted px-4 py-3">
+        {volume.loading ? "Asking your OpenSEO…" : volume.error ? "Not read: " + volume.error : "People search for budget app " + volume.data.structured.volume + " times a month (from your OpenSEO)."}
+      </p>
+    </main>
+  );
+}
+`;
+const CONSENT_ROW = {
+  ...BUDGET_ROW,
+  id: "5b1f7e2a-consent",
+  meta: {
+    ...BUDGET_ROW.meta,
+    app: { entry: "App.jsx", files: { "App.jsx": CONSENT_SOURCE } },
+    manifest: { ...BUDGET_ROW.meta.manifest, capabilities: { tools: ["mcp/openseo/keyword_volume"] } },
+  },
+};
+
+function AppConsentScene() {
+  const [asked] = useState(() => ({ once: false }));
+  const send = useCallback(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    if (!asked.once) {
+      asked.once = true;
+      return { content: [], structuredContent: { code: "needs_consent", server: "openseo", error: "asks" }, isError: true };
+    }
+    return { content: [], structuredContent: { structured: { volume: 1300 } }, isError: false };
+  }, [asked]);
+  return (
+    <AppHostContext.Provider value={send}>
+      <StoredReportScene row={CONSENT_ROW} />
+    </AppHostContext.Provider>
+  );
+}
+
+function AppHostScene() {
+  const send = useFakeAppHost();
+  return (
+    <AppHostContext.Provider value={send}>
+      <StoredReportScene row={BUDGET_ROW} />
+    </AppHostContext.Provider>
+  );
+}
+
+function StoredReportScene({ row }) {
+  const brief = { title: row.title, version: row.version, format: "run", content: "", row };
+  return (
+    <div className="@container flex flex-col overflow-hidden rounded-xl border border-border">
+      <ArtifactPaneHeader pane="brief" onPane={() => {}} title={brief.title} status={`v${brief.version}`} />
+      <BriefPane brief={brief} projectId="preview" schedule={null} />
+    </div>
+  );
+}
+
+function qaBrief(row) {
+  const stored = frameFormat(row);
+  const content = row.content || "";
+  const format = stored === FrameFormat.RUN ? "run" : stored === FrameFormat.HTML ? "html" : sniffFormat(content);
+  return { title: row.title || "", version: row.version || 1, format, content: format === "run" ? "" : content, row };
+}
+
+function QaArtifactScene() {
+  // Read after mount: the server renders this frame too, and has no window.
+  const [row, setRow] = useState(null);
+  useEffect(() => setRow(window.__qaArtifact || QA_FIXTURE_ROW), []);
+  if (!row) return null;
+  const brief = qaBrief(row);
+  return (
+    <div data-qa-artifact={brief.format} className="@container flex flex-col overflow-hidden rounded-xl border border-border">
+      <ArtifactPaneHeader pane="brief" onPane={() => {}} title={brief.title} status={`v${brief.version}`} />
+      <div data-qa-document style={brief.format === "html" ? { height: "var(--qa-height, 44rem)" } : undefined}>
+        {/* `schedule={null}` is "none yet", so the bar a designed report
+            carries is drawn and nothing is asked of a server. */}
+        <BriefPane brief={brief} projectId="qa" schedule={null} />
+      </div>
+    </div>
+  );
+}
+
 // The canvas (/canvas): a session's documents as frames, its sessions as tabs.
 // Fixtures stand in for the three fetches: the document list, each frame's
 // bytes and the conversation list.
@@ -374,6 +561,30 @@ const CANVAS_DOCS = [
   { id: DESIGNED_ROW.id, group_id: DESIGNED_ROW.group_id, title: DESIGNED_ROW.title, version: 2, has_content: false, content_type: "application/vnd.duct.artifact-run+json", created_at: "2026-12-05T09:10:00Z" },
   { id: "canvas-brief", group_id: "canvas-brief-g", title: "Why trials fell in November", version: 1, has_content: true, content_type: "text/markdown", created_at: "2026-12-05T08:40:00Z" },
 ];
+// A report on the board while it is written: one canvas job's stream
+// (lib/__fixtures__/report-draft.json), folded as far as `upTo` draft frames,
+// and the row it is stored as once its repair lands.
+const DRAFT_EVENTS = REPORT_DRAFT.filter((e) => e.kind === "draft");
+const DRAFT_STORED_ROW = { ...REPORT_DRAFT_STORED.row, content: "" };
+const DRAFT_STORED_DOC = {
+  id: DRAFT_STORED_ROW.id, group_id: DRAFT_STORED_ROW.group_id, title: DRAFT_STORED_ROW.title, version: 1, has_content: false,
+  content_type: DRAFT_STORED_ROW.content_type, created_at: "2026-12-12T09:20:00Z",
+};
+const draftAt = (upTo) => DRAFT_EVENTS.slice(0, upTo).reduce(foldDraft, null);
+// An app being built: its run's figures have arrived, its files are on their way.
+const APP_DRAFT = foldDraft(null, {
+  activity_id: "app-1", status: "running", meta: { whole: false, draft: {
+    title: "Search terms to explore",
+    run: {
+      verdict: "Eighteen terms on page two: filter by how often they show",
+      window: { from: "2026-11-14", to: "2026-12-11" },
+      page_two: { terms: 18, impressions: 41200, clicks: 96 },
+      queries: Array.from({ length: 23 }, (_, i) => ({ query: `term ${i + 1}`, impressions: 900 + i * 37 })),
+    },
+    app: { entry: "App.jsx", files: { "App.jsx": "import { useState } from \"react\";\nexport default function App({ data }) {\n  const [band" } },
+  } },
+});
+
 const CANVAS_CONVERSATIONS = [
   { id: "cv-1", title: "When to stop Google Ads", status: "active", run_status: "running", last_active_at: "2026-12-05T09:12:00Z" },
   { id: "cv-2", title: "Why trials fell in November", status: "active", run_status: "paused", last_active_at: "2026-12-05T08:41:00Z" },
@@ -390,12 +601,107 @@ const CANVAS_TABS = {
   active: "t1",
 };
 
+// Pictures and clips by id, and one nobody can load any more.
+const canvasMedia = (n, url, mime_type, params) => ({ id: `0b7e6c1a-1111-4222-8333-44445555666${n}`, url, mime_type, params });
+const CANVAS_MEDIA = [
+  canvasMedia(1, "/art/mosaic/otium.webp", "image/webp", { title: "The studio on a slow morning", aspect_ratio: "1:1" }),
+  canvasMedia(2, "/art/preview-clip.mp4", "video/mp4", { title: "Kettle coming to the boil", aspect_ratio: "9:16", duration_seconds: 3 }),
+];
+const loadCanvasAsset = async (id) => {
+  const found = CANVAS_MEDIA.find((m) => m.id === id);
+  if (!found) throw new Error("not found");
+  return fromHere(found);
+};
+// A stored address is relative to the API; the preview's files are the app's.
+const fromHere = (made) => ({ ...made, url: `${window.location.origin}${made.url}` });
+const MEDIA_SECTION = { type: ["object", "null"], required: ["items"], additionalProperties: false, properties: { items: { type: "array" }, note: { type: "string" } } };
+const MEDIA_ROW = {
+  ...DESIGNED_ROW,
+  id: "canvas-media-report",
+  structured_json: {
+    ...DESIGNED_FIXTURE.run,
+    look: { items: [{ asset: CANVAS_MEDIA[0].id, caption: "What the ad shows now" }, { asset: CANVAS_MEDIA[1].id, caption: "The clip to try next" }], note: "Both were generated." },
+  },
+  meta: {
+    ...DESIGNED_FIXTURE.meta,
+    schema: { ...DESIGNED_FIXTURE.meta.schema, properties: { ...DESIGNED_FIXTURE.meta.schema.properties, look: MEDIA_SECTION } },
+    layout: {
+      ...DESIGNED_FIXTURE.meta.layout,
+      components: [
+        { id: "root", component: "Column", children: ["summary", "look"] },
+        ...DESIGNED_FIXTURE.meta.layout.components.filter((c) => c.id === "summary"),
+        { id: "look", component: "Media", title: "What people see", items: { "@path": "/look/items" }, note: { "@path": "/look/note" } },
+      ],
+    },
+  },
+};
+const MEDIA_BRIEF = `# A picture in a brief
+
+The shot we agreed on, for the top of the landing page.
+
+![The studio on a slow morning](duct://assets/${CANVAS_MEDIA[0].id})
+
+One that was deleted since, and one at an address Duct does not hold:
+
+![Gone](duct://assets/0b7e6c1a-1111-4222-8333-444455556669)
+
+![A chart on another site](https://example.com/chart.png)
+`;
+
 async function loadCanvasFrame(doc) {
   if (doc.id === DESIGNED_ROW.id) return { format: "run", row: DESIGNED_ROW };
+  if (doc.id === DRAFT_STORED_ROW.id) return { format: "run", row: DRAFT_STORED_ROW };
+  if (doc.id === MEDIA_ROW.id) return { format: "run", row: MEDIA_ROW };
+  if (doc.id === "canvas-media-brief") return { format: "markdown", content: MEDIA_BRIEF };
   return { format: "markdown", content: BRIEF_MARKDOWN };
 }
 
-function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", loading = false }) {
+// Files on the board (lib/filePreview.js): what a person attached and what
+// the agent wrote, each a row of kind `file` whose bytes come from here.
+const fileDoc = (n, filename, content_type, size_bytes, created_at) => ({
+  id: `canvas-file-${n}`, group_id: `canvas-file-${n}-g`, kind: "file", title: filename, filename, content_type,
+  size_bytes, version: 1, has_content: true, created_at,
+});
+const CHANNELS = ["Google Ads", "Meta", "LinkedIn", "Newsletter", "Organic search"];
+const FILE_CSV = [
+  "date,campaign,channel,spend,clicks,signups",
+  ...Array.from({ length: 2400 }, (_, i) => {
+    const day = new Date(Date.UTC(2026, 10, 1) + (i % 30) * 864e5).toISOString().slice(0, 10);
+    const campaign = i % 7 === 0 ? '"Black Friday, early access"' : `Always-on ${1 + (i % 4)}`;
+    return [day, campaign, CHANNELS[i % 5], (12 + ((i * 37) % 400) + (i % 3) / 4).toFixed(2), 40 + ((i * 13) % 900), i % 11].join(",");
+  }),
+].join("\n");
+const FILE_JSON = JSON.stringify({
+  property: "acme.studio", window: { from: "2026-11-01", to: "2026-11-30" },
+  pages: [
+    { path: "/pricing", sessions: 4120, conversion_rate: 0.062, sources: { organic: 2210, paid: 1410, referral: 500 } },
+    { path: "/blog/launch-checklist", sessions: 2980, conversion_rate: 0.011, sources: { organic: 2770, paid: 0, referral: 210 } },
+    { path: "/", sessions: 8800, conversion_rate: 0.024, sources: { organic: 5100, paid: 2900, referral: 800 } },
+  ],
+  notes: null,
+}, null, 2);
+const FILE_DOCS = [
+  fileDoc(1, "november-spend.csv", "text/csv", FILE_CSV.length, "2026-12-12T09:00:00Z"),
+  fileDoc(2, "Q3 board pack.pdf", "application/pdf", 1337, "2026-12-12T09:01:00Z"),
+  fileDoc(3, "studio-morning.webp", "image/webp", 98304, "2026-12-12T09:02:00Z"),
+  fileDoc(4, "ga4-pages.json", "application/json", FILE_JSON.length, "2026-12-12T09:03:00Z"),
+  fileDoc(5, "Q4 forecast.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", 2_457_600, "2026-12-12T09:04:00Z"),
+];
+
+async function loadFileFrame(doc) {
+  if (doc.kind !== "file") return loadCanvasFrame(doc);
+  const fetched = async (path, type) => new Blob([await (await fetch(path)).arrayBuffer()], { type });
+  const blob = {
+    "canvas-file-1": () => new Blob([FILE_CSV], { type: "text/csv" }),
+    "canvas-file-2": () => fetched("/art/preview-board-pack.pdf", "application/pdf"),
+    "canvas-file-3": () => fetched("/art/mosaic/otium.webp", "image/webp"),
+    "canvas-file-4": () => new Blob([FILE_JSON], { type: "application/json" }),
+  }[doc.id];
+  return { format: FrameFormat.FILE, file: await fileFrame(doc, blob ? await blob() : null) };
+}
+
+function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", draft = null, loading = false, planStatus = "", posts = [], media = [], videos = [], openVideo, conversationId = "", tall = false, loadFrame = loadCanvasFrame }) {
+  const plan = useMemo(() => (planStatus ? planPayload({ scenario: "fresh", status: planStatus }) : null), [planStatus]);
   const [rows, setRows] = useState([]);
   const threads = useMemo(() => pinThreads(rows).filter((th) => !th.resolved), [rows]);
   const onSend = useCallback((text, pin) => {
@@ -404,16 +710,87 @@ function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", loading = false })
   }, []);
   const onResolve = useCallback((pin) => setRows((r) => markResolved(r, pin.thread_id)), []);
   return (
-    <div className="@container h-[46rem] max-w-3xl overflow-hidden rounded-xl border border-border">
+    <div className={`@container overflow-hidden rounded-xl border border-border ${tall ? "h-[calc(100dvh-2rem)] min-h-[32rem]" : "h-[46rem]"}`}>
       <CanvasBoard
+        conversationId={conversationId}
         docs={docs}
         writing={writing}
+        draft={draft}
         loading={loading}
         pins={{ threads, onSend, onResolve, disabled: false }}
-        loadFrame={loadCanvasFrame}
+        loadFrame={loadFrame}
         onOpen={() => {}}
+        plan={plan}
+        sessionId="preview"
+        onSendMessage={() => {}}
+        posts={posts}
+        media={media}
+        videos={videos}
+        openVideo={openVideo}
+        idle
       />
     </div>
+  );
+}
+
+/** The stream replayed: a frame lands at its verdict, the page grows, it is
+ *  refused and repaired, and the stored report takes its place. Starts again
+ *  a few seconds after it lands. */
+function CanvasDraftStreamScene() {
+  const [step, setStep] = useState(1);
+  const done = step > DRAFT_EVENTS.length;
+  useEffect(() => {
+    const timer = setTimeout(() => setStep((n) => (n > DRAFT_EVENTS.length ? 1 : n + 1)), done ? 4000 : 1400);
+    return () => clearTimeout(timer);
+  }, [step, done]);
+  const draft = draftAt(Math.min(step, DRAFT_EVENTS.length));
+  return <CanvasBoardScene docs={done ? [CANVAS_DOCS[1], DRAFT_STORED_DOC] : [CANVAS_DOCS[1]]} draft={draft} conversationId="preview-draft-stream" tall />;
+}
+
+function CanvasMediaScene() {
+  // After mount: the frame is rendered on the server first, with no origin.
+  const [media, setMedia] = useState([]);
+  useEffect(() => setMedia(CANVAS_MEDIA.map(fromHere)), []);
+  return (
+    <AssetLoader.Provider value={loadCanvasAsset}>
+      <CanvasBoardScene
+        media={media}
+        docs={[
+          { ...CANVAS_DOCS[0], id: MEDIA_ROW.id, group_id: "canvas-media-report-g" },
+          { ...CANVAS_DOCS[1], id: "canvas-media-brief", group_id: "canvas-media-brief-g", title: "A picture in a brief" },
+        ]}
+      />
+    </AssetLoader.Provider>
+  );
+}
+
+const noConversations = async () => [];
+const loadPreviewPost = async () => LINKEDIN_POST;
+// A 9:16 short Duct cut in a folder, and a recording whose cuts wait.
+const CANVAS_VIDEOS = [
+  { kind: "file", id: "grant-launch:launch-short.mp4", title: "Launch short", grant_id: "grant-launch", folder: "Launch", path: "launch-short.mp4", seconds: 28.4, width: 1080, height: 1920 },
+  { kind: "cuts", id: "video-1", title: "Founder interview, take 2", folder: "Launch", path: "Founder interview, take 2.mov", seconds: 1284, cuts: 37, level: "medium" },
+];
+const playHere = async () => ({ media: { video: { url: CLIP } } });
+const noPlayer = async () => null;
+
+/** The desk with five frames of four kinds: a report, a brief, a plan, a post
+ *  and a picture. Its layout is kept under a preview conversation, so a frame
+ *  moved here is where it was after a reload; "Arrange automatically" in the
+ *  Frames menu puts them back. */
+function CanvasDeskScene() {
+  const [media, setMedia] = useState([]);
+  useEffect(() => setMedia(CANVAS_MEDIA.slice(0, 1).map(fromHere)), []);
+  return (
+    <AssetLoader.Provider value={loadCanvasAsset}>
+      <CanvasBoardScene
+        tall
+        conversationId="preview-desk"
+        planStatus="proposed"
+        posts={[{ ...LINKEDIN_POST, status: "pending" }]}
+        media={media}
+      />
+    </AssetLoader.Provider>
   );
 }
 
@@ -435,18 +812,70 @@ function CanvasTabsScene() {
   );
 }
 
+/** A chat alone until "Write the brief" puts a document beside it. */
+function SplitArrives() {
+  const [written, setWritten] = useState(false);
+  return (
+    <div className="h-[26rem] overflow-hidden rounded-xl border border-border">
+      <SplitWorkspace
+        storageKey="preview_split_arrives"
+        leftLabel="Chat"
+        rightLabel="Artifact"
+        rightEmpty={!written}
+        rightStatus={written ? "ready" : "idle"}
+        left={
+          <div className="flex flex-col items-start gap-3 p-4 text-sm text-muted-foreground">
+            Spend was €1,240 over the last 12 months, for 3,180 clicks and 41 conversions.
+            <Button size="sm" variant="outline" onClick={() => setWritten((w) => !w)}>
+              {written ? "Close the brief" : "Write the brief"}
+            </Button>
+          </div>
+        }
+        right={
+          <BriefPane
+            brief={written ? { title: "Paid search, last 12 months", version: 1, format: "markdown", content: BRIEF_MARKDOWN } : null}
+            empty={!written}
+          />
+        }
+      />
+    </div>
+  );
+}
+
 function Row({ children }) {
   return <div className="flex flex-wrap items-center gap-4">{children}</div>;
 }
 
-/** The front door owns its field, so give the scene somewhere to type. The
- *  `.landing-start` wrapper is not decoration: it carries `--start-ground`, and
- *  a panel written for that ground says nothing useful on `--background`. */
-function FrontDoorScene({ error = "" }) {
+/** The front door as the page lays it out: the story column, then the stage
+ *  with the offer, "or" and the sign-in card. The frame is the unit to judge,
+ *  because the point of it is that `/start` stands on the same one. An ended
+ *  session puts the card first. */
+function FrontDoorScene({ error = "", expired = false, notice = null }) {
   const [url, setUrl] = useState("");
+  const [remember, setRemember] = useState(true);
+  const steps = [
+    { key: "answer", label: "Your answer", state: STEP_TODO },
+    { key: "ai", label: "Your AI", state: STEP_TODO },
+    { key: "audit", label: "The full audit", state: STEP_TODO },
+  ];
+  const offer = <FrontDoor key="offer" url={url} onUrlChange={setUrl} error={error} onSubmit={(e) => e.preventDefault()} />;
+  const or = <p key="or" className="start-or"><span>or</span></p>;
+  const signIn = (
+    <SignInCard key="signin" expired={expired} remember={remember} onRemember={setRemember} onSignIn={() => {}} notice={notice} />
+  );
   return (
-    <div className="landing-start">
-      <FrontDoor url={url} onUrlChange={setUrl} error={error} onSubmit={(e) => e.preventDefault()} />
+    <div className="start-frame">
+      <Threshold
+        panel={MOSAIC.fons}
+        className="front-threshold"
+        headline="See what Google sees."
+        lede="Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
+      >
+        <Aqueduct steps={steps} water={0} className="start-aqueduct" />
+      </Threshold>
+      <section className="start-stage">
+        <div className="start-stage-inner front-stage">{expired ? [signIn, or, offer] : [offer, or, signIn]}</div>
+      </section>
     </div>
   );
 }
@@ -582,26 +1011,24 @@ function AgentAccessScene({
 
 /** Autonomy is controlled from the parent in the real Desk — stub that here
  *  so picking an option actually round-trips back into the trigger's label. */
+// What GET /api/engines/thinking answers: the model a tier runs on, and the
+// efforts that model takes.
+const TIER_MODELS = { heavy: "Claude Opus 5.5", standard: "Claude Sonnet 5.5", light: "Claude Haiku 5.5" };
+const loadTierModel = async (_engine, { tier } = {}) => ({
+  supported: true,
+  dial: "effort",
+  model_label: TIER_MODELS[tier] || TIER_MODELS.heavy,
+  levels: [
+    { level: "quick", label: "Quick", blurb: "Answers fast. Best for a lookup or a number you already trust." },
+    { level: "balanced", label: "Balanced", blurb: "Thinks before it answers." },
+    { level: "deep", label: "Deep", blurb: "Takes its time." },
+    { level: "exhaustive", label: "Exhaustive", blurb: "Leaves nothing unchecked. Slowest." },
+  ],
+});
+
 function DialsScene() {
   const [autonomy, setAutonomy] = useState(AUTONOMY_ASK);
   return <ComposerDials projectId="p1" autonomy={autonomy} onAutonomyChange={setAutonomy} deferred />;
-}
-
-function DeskActivityCollapseScene() {
-  const [collapsed, setCollapsed] = useState(true);
-  return (
-    <div className={`grid gap-y-8 ${activityGridClass(collapsed)}`}>
-      <div className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
-        The content column. It takes the rail&rsquo;s width back when the rail folds, which is
-        the whole point of the control — so this stand-in is here to be watched, not read.
-      </div>
-      <DeskActivity
-        items={DESK_ACTIVITY}
-        collapsed={collapsed}
-        onToggle={() => setCollapsed((v) => !v)}
-      />
-    </div>
-  );
 }
 
 // The whole right pane, wired: the tabs switch, the shelf button opens the
@@ -1107,8 +1534,34 @@ const PUBLISH_APPROVAL = {
   ),
 };
 
-// The content agents' TikTok search (agents/content/discover.py): the same
+// The content agents' TikTok search (agents/tools/discover.py): the same
 // card, with the arguments Discover's policy built and its own words.
+// A folder the person attached (#603): the file is named inside its folder,
+// never by a path on the disk (agents/core/device_backend.py).
+const FOLDER_TRASH_APPROVAL = {
+  event: AgentEvent.TOOL_APPROVAL_REQUIRED,
+  interrupt_id: "preview-folder-trash",
+  server: "Exports",
+  server_name: "Exports",
+  tool: "q2/signups-old.csv",
+  tool_title: "signups-old.csv",
+  reason: "The Q3 export has every row this one has, and you asked to tidy the folder.",
+  why: "trashes_file",
+  arguments: "",
+};
+
+const FOLDER_EDIT_APPROVAL = {
+  event: AgentEvent.TOOL_APPROVAL_REQUIRED,
+  interrupt_id: "preview-folder-edit",
+  server: "Launch",
+  server_name: "Launch",
+  tool: "plan.md",
+  tool_title: "plan.md",
+  reason: "",
+  why: "edits_their_file",
+  arguments: "Where it says:\nSignups target: 900 a week\n\nIt will say:\nSignups target: 1,000 a week (Q3 ran 812 at best)",
+};
+
 const TIKTOK_APPROVAL = {
   event: AgentEvent.TOOL_APPROVAL_REQUIRED,
   interrupt_id: "preview-tiktok-approval",
@@ -1419,6 +1872,7 @@ function CatalogScenario({ id, initialFilters, folders = null, desktop = false }
           />
         )}
         extras={folderTiles(folders)}
+        skills={skillTiles()}
         trailing={
           <ConnectorTile
             key="add"
@@ -1589,14 +2043,11 @@ function PlanScenario({ id, view = PlanView.LIST, channel = null }) {
  * The same plan data the board scenes use, with the proposal fields the
  * backend adds on top.
  */
-function PlanViewportScene({ scenario, status, replaces = false, change = null }) {
-  const today = useMemo(() => startOfDay(new Date()), []);
-  const { plan } = useMemo(
-    () => (change ? { plan: planChangeScenario(change, today) } : planScenario(scenario, today)),
-    [scenario, change, today]
-  );
+function planPayload({ scenario, status, replaces = false, change = null }) {
+  const today = startOfDay(new Date());
+  const { plan } = change ? { plan: planChangeScenario(change, today) } : planScenario(scenario, today);
   const proposed = status === "proposed";
-  const payload = {
+  return {
     type: "plan",
     ...plan,
     id: proposed ? null : plan.id,
@@ -1604,6 +2055,13 @@ function PlanViewportScene({ scenario, status, replaces = false, change = null }
     proposal_id: proposed ? "proposal-preview" : null,
     replaces_plan_id: replaces ? "plan-live" : null,
   };
+}
+
+function PlanViewportScene({ scenario, status, replaces = false, change = null }) {
+  const payload = useMemo(
+    () => planPayload({ scenario, status, replaces, change }),
+    [scenario, status, replaces, change]
+  );
   return (
     <div style={{ height: 720, display: "flex" }} className="bg-background">
       <div className="flex-1 min-w-0">
@@ -2180,10 +2638,10 @@ const SCHEDULER_ACCOUNTS = [
   { id: "acc_x", publisher: "zernio", publisher_label: "Zernio", platform: "twitter", username: "solomoneyhq", needs_reconnect: true },
 ];
 // The guide the agent is given per channel, as GET /content/channels carries
-// it (backend agents/content/platform_guides.py), shortened to what a scene
+// it (backend agents/brand/platform_guides.py), shortened to what a scene
 // needs to show the shape: a cadence line, limit chips and three lists.
 const GUIDE_CHECKED = "2026-11";
-// The guides as the backend ships them (agents/content/platform_guides.py,
+// The guides as the backend ships them (agents/brand/platform_guides.py,
 // dumped by guide_payload), so the scene shows what the agent is told rather
 // than a paraphrase that drifts. Regenerate when that table changes.
 const CHANNEL_GUIDES = {
@@ -2317,7 +2775,7 @@ const METRICS_SYNCED_POST = {
 const METRICS_MANUAL_POST = { ...STORY_POSTS.post_2, publisher: "", publisher_post_id: "", perf: {} };
 
 // Text posts (X, LinkedIn). `channel` is what the backend sends with every
-// post (agents/content/channels.channel_payload); the editor counts against it.
+// post (agents/brand/channels.channel_payload); the editor counts against it.
 const X_CHANNEL = {
   id: "twitter", supported: true, playbook: "twitter", text_first: true, label: "Twitter / X",
   max_chars: 280, fold_chars: 0, publishable_replies: 1, requires_media: false, hashtags: false, synced_metrics: false,
@@ -2530,6 +2988,95 @@ function FormatEditorScene({ initial }) {
         onSaved={() => setOpen(false)}
         save={async () => {}}
       />
+    </div>
+  );
+}
+
+// The /execute review sheet's change sets, as routes/execution.py serialises
+// them: Solo's Performance Max week, each diff the line its executor writes.
+const SHEET_OPS = Object.fromEntries(
+  [
+    ["google_ads.pause_campaign", "Pause campaign", true],
+    ["google_ads.add_negative_keywords", "Add negative keywords", false],
+    ["google_ads.set_campaign_budget", "Set campaign daily budget", true],
+    ["ga4.create_key_event", "Register GA4 key event", false],
+    ["ga4.create_audience", "Create GA4 audience", false],
+  ].map(([op_type, label, destructive]) => [op_type, { op_type, label, destructive, supports_rollback: true }]),
+);
+const SHEET_NEGATIVES = ["free", "jobs", "login", "salary", "course", "template", "pdf", "reddit", "review", "vs", "alternative", "open source", "cheap", "discount"]
+  .map((text) => ({ text, match_type: "PHRASE" }));
+const SHEET_PAUSE = {
+  id: "sc-1", op_type: "google_ads.pause_campaign", summary: "Pause PMax · Freelancers", status: "proposed",
+  target: { customer_id: "1234567890", campaign_id: "1834" }, payload: {},
+  current: { status: "ENABLED" }, preview: { diff: "Campaign 1834: ENABLED → PAUSED", warnings: [] },
+};
+const SHEET_NEG = {
+  id: "sc-2", op_type: "google_ads.add_negative_keywords", summary: "Block 14 search terms on Brand search", status: "proposed",
+  target: { customer_id: "1234567890", campaign_id: "2207" }, payload: { keywords: SHEET_NEGATIVES },
+  current: { existing_negative_count: 31 },
+  preview: { diff: "Add 14 negative keyword(s) to campaign 2207: " + SHEET_NEGATIVES.map((k) => `[PHRASE] ${k.text}`).join(", "), warnings: [] },
+};
+const SHEET_BUDGET_HELD = {
+  id: "sc-3", op_type: "google_ads.set_campaign_budget", summary: "Raise Brand search’s budget", status: "blocked",
+  target: { customer_id: "1234567890", campaign_id: "2207" }, payload: { daily_budget: 60 },
+  guardrail_violations: ["Never raise a daily budget by more than 25% at once"],
+  preview: { diff: "Campaign 2207 (Brand search) daily budget: 40 → 60", warnings: [] },
+};
+const SHEET_BASE = {
+  id: "cs-sheet-1", connector_type: "google_ads", account_id: "1234567890", account_name: "Solo · EU",
+  title: "Pause Performance Max, keep brand search",
+  context: "PMax · Freelancers costs €19.40 a signup against your €12 target, and its Android signups leave within a week. Brand search costs €8.70, so it stays on.",
+  source: "agent", applied_by: "", created_at: agoIso(12), updated_at: agoIso(12),
+};
+const SHEET_WAITING = { ...SHEET_BASE, status: "proposed", changes: [SHEET_PAUSE, SHEET_NEG] };
+const SHEET_WAITING_HELD = { ...SHEET_BASE, status: "proposed", changes: [SHEET_PAUSE, SHEET_NEG, SHEET_BUDGET_HELD] };
+const SHEET_REJECTED = {
+  ...SHEET_BASE, status: "rejected", created_at: agoIso(60 * 26), updated_at: agoIso(12),
+  // A reject moves the set and not its changes: the bug this sheet fixes.
+  changes: [SHEET_PAUSE, SHEET_NEG, SHEET_BUDGET_HELD],
+};
+const SHEET_APPLIED = {
+  id: "cs-sheet-2", connector_type: "ga4", account_id: "properties/31415", account_name: "Solo web + app",
+  title: "Count bank links as a key event",
+  context: "41% of people who link a bank subscribe within 30 days, against 6% who don’t. As a key event it shows in every acquisition report.",
+  source: "agent", applied_by: "user", status: "applied", created_at: agoIso(60 * 30), applied_at: agoIso(60 * 29), updated_at: agoIso(60 * 29),
+  changes: [{
+    id: "sc-4", op_type: "ga4.create_key_event", summary: "Count connect_bank as a key event", status: "applied",
+    target: { property_id: "31415" }, payload: { event_name: "connect_bank", counting_method: "ONCE_PER_EVENT" },
+    preview: { diff: "Register 'connect_bank' as a key event (counting: ONCE_PER_EVENT) on property 31415", warnings: [] },
+    result: { name: "properties/31415/keyEvents/88" },
+  }],
+};
+const SHEET_PARTIAL = {
+  ...SHEET_BASE, status: "partial", applied_by: "user", applied_at: agoIso(40), updated_at: agoIso(40),
+  changes: [
+    { ...SHEET_PAUSE, status: "applied", result: { resource_name: "customers/1234567890/campaigns/1834" } },
+    { ...SHEET_NEG, status: "failed", result: { error: "RESOURCE_EXHAUSTED: Too many requests. Retry in 30 seconds." } },
+  ],
+};
+const SHEET_STUCK = {
+  id: "cs-sheet-3", connector_type: "ga4", account_id: "", account_name: "Solo web + app",
+  title: "Create a “Bank linked” audience",
+  context: "People who link a bank in their first week convert at seven times the rate of the rest. An audience lets your ads find more like them.",
+  source: "agent", applied_by: "", status: "proposed", created_at: agoIso(120), updated_at: agoIso(120),
+  changes: [{
+    id: "sc-5", op_type: "ga4.create_audience", summary: "Create the audience “Bank linked in week 1”", status: "proposed",
+    target: {}, payload: { display_name: "Bank linked in week 1" },
+    preview: { error: "change.target.property_id is required for ga4.create_audience" },
+  }],
+};
+const SHEET_LONG = {
+  ...SHEET_WAITING,
+  title: "Pause the Performance Max campaign for freelancers in Spain, Portugal and Italy while brand search keeps running at its current budget",
+  context: Array(5).fill(SHEET_BASE.context).join(" "),
+};
+
+function ChangeSetSheetScene({ cs }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div className="p-5">
+      <Button size="sm" onClick={() => setOpen(true)}>Open the change set</Button>
+      {open && <ChangeSetSheet cs={cs} ops={SHEET_OPS} onClose={() => setOpen(false)} onAction={() => {}} />}
     </div>
   );
 }
@@ -2803,6 +3350,206 @@ function StageStills({ artifact, run, values }) {
   );
 }
 
+// Editor Studio (#599). The workspace takes its video and its steps as props,
+// so a scene can hold a video in state and let the cut list be edited with no
+// backend and no shell: a click on a cut really toggles it here.
+const EDITOR_NOOP = { edit() {}, correct() {}, transcribe() {}, propose() {}, apply() {}, render() {}, cancel() {}, writeKit() {}, saveKit() {}, loadOutlets() {}, publish() {}, dismissProblem() {} };
+
+// What the shell would answer when asked to play the recording: the drawn
+// take, no player at all (a browser, an older app), or a file that went.
+const editorPlays = async () => ({ media: EDITOR_TAKE_MEDIA });
+const editorNoPlayer = async () => null;
+const editorLost = async () => ({ code: JobCode.NOT_FOUND });
+const editorUnplayable = async () => ({ code: JobCode.FAILED });
+const SPEECH_WORKS_WITH = ["OpenRouter", "Google Gemini", "xAI"];
+const editorHasKey = async () => ({ provider: "google_genai", label: "Google Gemini", works_with: SPEECH_WORKS_WITH });
+const editorNoKey = async () => ({ provider: null, label: null, works_with: SPEECH_WORKS_WITH });
+
+function EditorScene({ video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null, plays = editorPlays, hasKey = editorHasKey }) {
+  const [video, setVideo] = useState(initial);
+  const correct = (fixes) => setVideo((v) => ({ ...v, transcript: { ...v.transcript, captions: v.transcript.captions.map((w, n) => ({ ...w, text: fixes.find((f) => f.at === n)?.text ?? w.text })) } }));
+  const actions = { ...EDITOR_NOOP, correct, edit: (cut) => setVideo((v) => ({ ...v, cut })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
+  return (
+    <div className="app-main w-full bg-background p-6">
+      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} openWith={plays} askSpeech={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
+    </div>
+  );
+}
+
+// One state of the publish controls, named, as they sit under the video's picture and title.
+function PublishStateRow({ name, video = EDITOR_RENDERED, outlets = EDITOR_OUTLETS, canUpload = true, phase = null, progress = null }) {
+  return (
+    <div className="flex flex-col gap-3 py-5 first:pt-0 last:pb-0">
+      <p className="text-xs font-medium text-muted-foreground">{name}</p>
+      <PublishControls video={video} outlets={outlets} phase={phase} progress={progress} startedAt={0} canPublish canUpload={canUpload}
+        onLoad={EDITOR_NOOP.loadOutlets} onPublish={() => {}} onCancel={() => {}} />
+    </div>
+  );
+}
+
+// Stable across renders: the dialog lists the folder again whenever its
+// loader changes, so an inline function here would list it for ever.
+const editorListFiles = async () => ({ files: [...EDITOR_RECORDINGS], stats: editorStats(), truncated: false });
+const editorListNames = async () => ({ files: [...EDITOR_RECORDINGS], stats: {}, truncated: false });
+const editorProbe = async () => ({ seconds: 70.3 });
+// The helper's look at the folder, a moment late so the tiles shimmer first as they do in the app.
+const editorGlanceAll = (_grantId, items) =>
+  new Promise((resolve) => setTimeout(() => resolve(Object.fromEntries(items.map((item) => [item.path, editorGlance(item.path)]))), 400));
+const editorCanGlance = () => true;
+// The Publish tab's picture, from the story, where the app would ask the helper.
+const EDITOR_GLANCE_WITH = { glance: (grantId, items) => editorGlanceAll(grantId, items), can: () => true };
+const editorCannotGlance = () => false;
+
+function NewVideoScene({ pictures = true, folders = EDITOR_FOLDERS, speech = editorHasKey, record = true }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open New video</Button>
+      <NewVideoDialog open={open} onOpenChange={setOpen} projectId="solo" folders={folders} onCreated={() => setOpen(false)} onRecord={record ? () => setOpen(false) : undefined}
+        listFiles={pictures ? editorListFiles : editorListNames} glance={editorGlanceAll} canGlance={pictures ? editorCanGlance : editorCannotGlance}
+        probe={editorProbe} askSpeech={speech} />
+    </>
+  );
+}
+
+// The list page's three parts as the desktop app draws them: the video whose
+// cuts wait, the recordings nobody has edited, and the rest.
+// `pictures`: "seen" once the helper has looked, "looking" while it does, and
+// "none" where the helper is from before it could (names only, no dates).
+function EditorDeskScene({ adding = null, problem = null, pictures = "seen" }) {
+  const rows = [EDITOR_NEW, EDITOR_PROPOSED, { ...EDITOR_RENDERED, id: "rendered", title: "Tax pot walkthrough · short cut" }].map(editorSummary);
+  const stats = pictures === "none" ? {} : editorStats();
+  const recordings = notEditedYet(EDITOR_RECORDINGS, rows, EDITOR_FOLDER.grant_id, stats).map((path) => ({ grant: EDITOR_FOLDER, path, modified: stats[path]?.modified }));
+  const seen = Object.fromEntries(EDITOR_RECORDINGS.map((path) => [glanceId(EDITOR_FOLDER.grant_id, path), editorGlance(path)]));
+  const glances = { seen, looking: {}, none: null }[pictures];
+  const glanceOf = (video) => glances?.[glanceId(video.folder.grant_id, video.path)];
+  return (
+    <div className="app-main flex w-full flex-col gap-10 bg-background p-6">
+      <VideoHero video={rows[1]} thumb={Boolean(glances)} glance={glanceOf(rows[1])} />
+      <RecordingShelf recordings={recordings} total={recordings.length} adding={adding} problem={problem} glances={glances} onEdit={() => {}} onBrowse={() => {}} onRecord={() => {}} />
+      <div className="flex flex-col gap-3">
+        {[rows[0], rows[2]].map((video) => <VideoCard key={video.id} video={video} thumb={Boolean(glances)} glance={glanceOf(video)} onDelete={() => {}} />)}
+      </div>
+    </div>
+  );
+}
+
+const EDITOR_FOLDERS = { supported: true, grants: [{ ...EDITOR_FOLDER, available: true, last_used: 1 }], add: async () => null };
+const EDITOR_NO_FOLDERS = { ...EDITOR_FOLDERS, grants: [] };
+
+// The recorder's screens (#701) on the stand-in shell. The saved recording's
+// picture is the tax pot's, where the helper would take a frame from the file.
+const RECORDED = { grantId: EDITOR_FOLDER.grant_id, path: RECORDED_PATH, seconds: 768, tracks: [Track.SCREEN, Track.CAMERA, Track.MIC, Track.SOUND], modified: Date.now() };
+const RECORDED_GLANCE = {
+  glance: async (_grantId, items) => Object.fromEntries(items.map((item) => [item.path, { seconds: 768, image: editorFrame("takes/tax-pot-walkthrough.mov") }])),
+  can: () => true,
+};
+const noop = () => {};
+
+// One step of the dialog, held still: `recording` is what useRecorder would say.
+function RecordStepScene({ access = ALL_ALLOWED, folder = EDITOR_FOLDER, recording = { phase: RecordPhase.IDLE } }) {
+  const recorder = useMemo(() => standInRecorder({ access }), [access]);
+  const [open, setOpen] = useState(true);
+  const held = { start: async () => true, stop: noop, reset: noop, ...recording };
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open Record</Button>
+      <RecordDialog open={open} onOpenChange={setOpen} recorder={recorder} recording={held} folder={folder} onAttach={noop} onEdit={noop} glanceWith={RECORDED_GLANCE} />
+    </>
+  );
+}
+
+// The set-up with something already picked, held still. The dialog keeps the
+// pick itself, so a still of it mounts the screen on its own, with the
+// stand-in answering for macOS the way the dialog would read it.
+function RecordSetupScene({ pick = RECORDER_PICKS[SourceKind.WINDOW], access = ALL_ALLOWED, folder = EDITOR_FOLDER }) {
+  const recorder = useMemo(() => standInRecorder({ access, pick }), [access, pick]);
+  const [open, setOpen] = useState(true);
+  const [source, setSource] = useState(pick);
+  const [granted, setGranted] = useState(access);
+  const allow = useCallback(async (kind) => {
+    await recorder.allow(kind);
+    setGranted(await recorder.access());
+  }, [recorder]);
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open Record</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-2xl gap-5">
+          <RecordSetup recorder={recorder} access={granted} onAllow={allow} onClicks={noop} source={source} onSource={setSource} folder={folder}
+            starting={false} onStart={noop} onAttach={noop} onCancel={() => setOpen(false)} />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+// The way to switch clicks on, held still: in the app it opens from the Clicks pill.
+function RecordClicksScene() {
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open the clicks screen</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-xl gap-5">
+          <RecordClicksAccess onAllow={async () => {}} onBack={() => setOpen(false)} />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+// The whole walk, as /editor draws it: Record, the set-up with its picker,
+// Stop with its clock while it records, and the saved recording.
+function RecordFlowScene() {
+  const recorder = useMemo(() => standInRecorder({ access: FIRST_TIME }), []);
+  const recording = useRecorder(recorder);
+  const [open, setOpen] = useState(false);
+  const busy = recording.phase === RecordPhase.RECORDING || recording.phase === RecordPhase.SAVING;
+  useEffect(() => {
+    if (recording.phase === RecordPhase.SAVED || recording.phase === RecordPhase.FAILED) setOpen(true);
+  }, [recording.phase]);
+  return (
+    <div className="app-main flex w-full flex-col gap-4 bg-background p-6">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {busy ? (
+          <Button variant="destructive" onClick={recording.stop} disabled={recording.phase === RecordPhase.SAVING}>
+            <Square className="fill-current" aria-hidden="true" /> Stop <span className="tabular-nums">{clock(recording.seconds)}</span>
+          </Button>
+        ) : (
+          <Button variant="outline" onClick={() => setOpen(true)}>
+            <Circle className="fill-current text-destructive" aria-hidden="true" /> Record
+          </Button>
+        )}
+        <Button variant={busy ? "outline" : "default"}>New video</Button>
+      </div>
+      <RecordDialog open={open} onOpenChange={setOpen} recorder={recorder} recording={recording} folder={EDITOR_FOLDER} onAttach={noop}
+        onEdit={() => setOpen(false)} glanceWith={RECORDED_GLANCE} />
+    </div>
+  );
+}
+
+const FOLDER_IMPORTS = activitiesFromEvents([
+  use("import_from_folder", "f1", { path: "/folders/Launch shoot/kettle-hero.jpg", slide_id: "s1" }),
+  returned("import_from_folder", "f1", { status: "ok", kind: "picture", asset_id: "a1", attached_to: "s1" }),
+  use("import_from_folder", "f2", { path: "/folders/Launch shoot/demo.mov" }),
+  returned("import_from_folder", "f2", { status: "error", message: "demo.mov is not a file this can bring in." }),
+]);
+
+const PANE_ROWS = [
+  { role: "user", text: "Why did signups drop last week?" },
+  { role: "assistant", text: "Signups fell 18%, and all of it is the pricing page on organic search. Paid and direct are level." },
+];
+
+/** One agent's chat pane at a workspace's height, with no session behind it. */
+function ChatPaneScene(props) {
+  return (
+    <div className="h-96 overflow-hidden rounded-xl border border-border">
+      <AgentChat title="Insights" onSendMessage={() => {}} onStop={() => {}} inputPlaceholder="Ask about your growth data…" {...props} />
+    </div>
+  );
+}
+
 export const SCENES = [
   {
     id: "stage-carousel",
@@ -2987,16 +3734,40 @@ export const SCENES = [
     state: "default — signed out, nothing typed",
     group: "FrontDoor",
     title: "The signed-out front door",
-    note: "Check it in dark before anything else: this panel paints on `--start-ground`, which flips with the theme, and it previously used the fixed `--navy` brand hexes for ink — headline 1.05:1, body 2.94:1, both effectively invisible. Then drag the frame through 64rem: the mosaic should move from under the field into a second column beside it, and never sit between the headline and the button. The headline carries no accent colour on purpose — the submit button is the page's one accent.",
+    note: "The same two columns as `/start`: the story on the left, the stage on the right. Check three things. One filled button on the page, the offer's; Google's button is its light one so it does not outweigh it. Drag the frame under 64rem: the story column goes and the stage is the page, with no dry aqueduct above the headline. And dark: every colour here is a token, the story column on `--start-ground`.",
     render: () => <FrontDoorScene />,
   },
   {
     id: "front-door-error",
-    state: "submitted empty — the field's error replaces the reassurance line",
+    state: "submitted empty — the error takes the slot under the field",
     group: "FrontDoor",
     title: "The signed-out front door",
-    note: "One line does two jobs, so check the swap does not move the layout: the hint and the error are the same element, and the error takes `role=\"alert\"` plus `aria-describedby` off the input. The reassurance it replaces (\"Free, no account, and nothing else connected\") is the page's answer to the fear that pointing Duct at a site hands over an ad account, so it must come back the moment the error clears.",
+    note: "The slot under the field is the error's alone: it appears with `role=\"alert\"` and the input's `aria-describedby` moves to it from the eyebrow. \"Free · No account\" is above the headline, so it stays on screen while the error shows. Check that the card below moves down by one line and nothing else moves.",
     render: () => <FrontDoorScene error="Enter your website address." />,
+  },
+  {
+    id: "front-door-expired",
+    state: "an ended session — sign-in leads",
+    group: "FrontDoor",
+    title: "The signed-out front door",
+    note: "Someone bounced here by an expired session came back for one thing, so the card is first, in the DOM as well as on screen, and its line says why they are here. The offer stays under it: the page is still the front door for anyone else on that machine.",
+    render: () => <FrontDoorScene expired />,
+  },
+  {
+    id: "front-door-notice",
+    state: "the one notice slot, filled",
+    group: "FrontDoor",
+    title: "The signed-out front door",
+    note: "One slot under the checkbox, never a stack. Here it holds the longest notice the page has. The legal line stays last and the button does not move.",
+    render: () => (
+      <FrontDoorScene
+        notice={
+          <p className="front-signin-note">
+            Google will also ask to share Search Console and Analytics with Duct: read-only, and either box can be left unticked.
+          </p>
+        }
+      />
+    ),
   },
   {
     id: "document-picker",
@@ -3254,7 +4025,7 @@ export const SCENES = [
     state: "inside a running session — dials deferred, ring beside Send",
     group: "DeskComposer",
     title: "The session composer",
-    note: "The same card as the desk composer, in the chat shell: attach and the folded posture on the left; the tier, the context ring and Send on the right. `deferred` makes the tier panel say the choice lands at the next session and the posture tooltips say next message — check that line is there, that hovering the ring shows the token figures and the cost, and that the controls wrap under the text at phone width rather than pushing Send off the card. Type something and reload the frame: it is still there (`draftKey`). With the box focused the footer names Shift+Enter and Esc; Esc calls `onStop`.",
+    note: "The same card as the desk composer, in the chat shell: attach and the folded posture on the left; the tier, the context ring and Send on the right. `deferred` makes the tier panel name the model the next message runs on, and the posture tooltips say next message. Pick another tier and check that line changes with it, that hovering the ring shows the token figures and the cost, and that the controls wrap under the text at phone width rather than pushing Send off the card. Type something and reload the frame: it is still there (`draftKey`). With the box focused the footer names Shift+Enter and Esc; Esc calls `onStop`.",
     render: () => (
       <div className="max-w-[720px]">
         <ChatInput
@@ -3266,7 +4037,7 @@ export const SCENES = [
           tools={<DialsScene />}
           status={
             <>
-              <TierDial deferred />
+              <TierDial deferred load={loadTierModel} />
               <ContextRing
                 used={0.34}
                 details={{
@@ -3396,6 +4167,14 @@ export const SCENES = [
         </p>
       </CornerNotice>
     ),
+  },
+  {
+    id: "update-notice",
+    state: "a release this Mac might be too old to open",
+    group: "UpdateToast",
+    title: "An update that needs a newer macOS",
+    note: "UpdateToast asks the desktop shell, so it never appears in a browser. This is the prompt on a shell from before 0.10.0, on a Mac that cannot show it runs macOS 13: the update would replace a working app with one that does not open, so the button is the person's answer, not Restart to update. Check that the sentence is read before the button, and that the button still fits beside Later.",
+    render: () => <UpdateNotice update={{ version: "0.10.0", currentVersion: "0.8.1" }} askMacos={13} onInstall={() => {}} onDismiss={() => {}} />,
   },
   {
     id: "star-ask",
@@ -3963,6 +4742,19 @@ export const SCENES = [
     ),
   },
   {
+    id: "tool-approval-folder",
+    state: "moving a file to the Trash · changing a file Duct did not make",
+    group: "ToolApproval",
+    title: "Duct asks before it touches your files",
+    note: "The same card, for a folder attached to the chat. A folder mark where a server's logo goes, the file named inside its folder, never by a path. The Trash card says the file can be put back; the edit card opens on the change itself, because that is the decision. Keep it is a real answer: the agent leaves the file and carries on.",
+    render: () => (
+      <div className="max-w-xl">
+        <PauseCard pause={FOLDER_TRASH_APPROVAL} onAnswer={() => {}} />
+        <PauseCard pause={FOLDER_EDIT_APPROVAL} onAnswer={() => {}} />
+      </div>
+    ),
+  },
+  {
     id: "questions-direction",
     state: "one question · four options with descriptions · a disabled copy",
     group: "QuestionsCard",
@@ -4312,18 +5104,6 @@ export const SCENES = [
     render: () => <DeskRaceScene />,
   },
   {
-    id: "desk-activity-long-summary",
-    state: "content",
-    group: "Desk",
-    title: "Activity rail, a long entry",
-    note: "The right rail from the Organic Growth desk. It sizes off its own column, not the window — this scene is deliberately narrow to prove that.",
-    render: () => (
-      <div className="max-w-[288px]">
-        <DeskActivity items={DESK_ACTIVITY} />
-      </div>
-    ),
-  },
-  {
     id: "insights-panes-empty",
     state: "empty · empty with a CTA",
     group: "InsightsWorkspace",
@@ -4368,15 +5148,66 @@ export const SCENES = [
   },
   {
     id: "working-indicator",
-    state: "generic · on a step · compacting",
+    state: "generic · on a step · past three seconds, with the clock",
     group: "AgentChat",
     title: "The wait, in words",
-    note: "What sits at the bottom of the transcript while the agent works, in place of three bouncing dots that only ever said \"something, eventually\". With no better information the phrase rotates through a few generic verbs every couple of seconds (held still under reduced motion); when a step is running its own label takes the slot, and a compaction or a retry says so. The words are deliberately generic where the run's state is unknown — a verb naming a step the run is not on is a lie the reader can catch.",
+    note: "What sits at the bottom of the transcript while the agent works, in place of three bouncing dots that only ever said \"something, eventually\". With no better information the phrase rotates through a few generic verbs every couple of seconds (held still under reduced motion); when a step is running its own label takes the slot, and a compaction or a retry says so. The clock joins after three seconds, so a quick reply never shows one. The words are deliberately generic where the run's state is unknown — a verb naming a step the run is not on is a lie the reader can catch.",
     render: () => (
       <div className="max-w-xl space-y-3">
         <WorkingIndicator />
         <WorkingIndicator label="Collecting source data" />
-        <WorkingIndicator label="Compacting context" />
+        <WorkingIndicator label="Compacting context" elapsed={72} />
+      </div>
+    ),
+  },
+  {
+    id: "chat-pane",
+    state: "ready · working · reconnecting · with notices",
+    group: "AgentChat",
+    title: "The chat pane, whole",
+    note: "The pane has no header. It had one naming the page, the mode (the composer's dial says it) and the state, which read \"Ready\" whenever nothing was happening. Now the state shows where it matters and only while it does: the working line under the last row with its clock, the strip when the link drops, the card when it waits on the person. Idle shows nothing. A screen reader still hears each change from a live region. What used to sit at the header's right edge is above the composer, and only when it is true: a tier that is rate limited, a run that is not remembered.",
+    render: () => (
+      <div className="grid gap-4 @3xl:grid-cols-2">
+        <ChatPaneScene phase="ready" messages={PANE_ROWS} />
+        <ChatPaneScene phase="chatting" isStreaming messages={[...PANE_ROWS, { role: "user", text: "And on mobile?" }]} />
+        <ChatPaneScene phase="chatting" reconnecting messages={PANE_ROWS} />
+        <ChatPaneScene
+          phase="ready"
+          messages={PANE_ROWS}
+          remembering={false}
+          tierStepDown={{ ran: "standard", requested: "heavy", detail: "The heavy tier's provider is out of quota", until: Date.now() + 600000 }}
+          onStartFresh={() => {}}
+          canStartFresh
+        />
+      </div>
+    ),
+  },
+  {
+    id: "content-chat",
+    state: "a folder attached · a picture brought in · a clip that could not be",
+    group: "AgentChat",
+    title: "Content Studio's chat, with a folder",
+    note: "Content's composer carries what Insights' does: the folder chips with the paperclip's Folder item, and the tier and thinking dial on the right (Medium until someone moves it). There is no autonomy dial on the left, because nothing this agent does is staged for approval. A file brought out of a folder is a row naming the file, never its path, and one that could not be brought in says so rather than claiming it came.",
+    render: () => (
+      <div className="h-[32rem] max-w-xl overflow-hidden rounded-xl border border-border">
+        <AgentChat
+          title="Drafting post"
+          phase="ready"
+          onSendMessage={() => {}}
+          onStop={() => {}}
+          inputPlaceholder="Ask Duct to refine the plan or post…"
+          composerAside={<TierDial agent="tiktok_studio" deferred load={loadTierModel} />}
+          composerFolders={{
+            ...SCENE_FOLDERS, canAttach: true, canRemove: true, busy: false, error: "",
+            attached: [{ grant_id: "g1", name: "Launch shoot" }],
+            attach: () => {}, pick: () => {}, remove: () => {}, refreshGrants: () => {},
+          }}
+          messages={[
+            { role: "user", text: "Put the kettle photo on the first slide and use my demo clip." },
+            ...FOLDER_IMPORTS.map((activity) => ({ role: "activity", activity })),
+            { role: "assistant", text: "The kettle photo is on slide 1. Your demo is a MOV file; export it as MP4 and I'll bring it in." },
+          ]}
+        />
       </div>
     ),
   },
@@ -4530,7 +5361,7 @@ export const SCENES = [
     state: "mid-call",
     group: "AgentChat",
     title: "A tool call in flight",
-    note: "The running half of a card. The backend emits one event when a tool starts and another when it returns, both under the same id, and the row updates in place — so a slow pull says which source it is waiting on rather than leaving the status row to say \"Working\".",
+    note: "The running half of a card. The backend emits one event when a tool starts and another when it returns, both under the same id, and the row updates in place — so a slow pull says which source it is waiting on rather than leaving the working line to say \"Working\".",
     render: () => (
       <div className="max-w-xl">
         <ActivityGroup
@@ -4618,6 +5449,19 @@ export const SCENES = [
     render: () => <DesignSlideScene />,
   },
   {
+    id: "post-before-the-draft",
+    state: "waiting on the topic question · drafting",
+    group: "PostViewport",
+    title: "The pane before any draft",
+    note: "A new post nobody named opens on one question in the chat. Until it is answered nothing is being written, so the pane says what it waits on; once the writing starts the same box shows the spinner and its hints, and nothing moves.",
+    render: () => (
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="h-96 overflow-hidden rounded-xl border border-border"><PostViewport payload={null} channel="linkedin" asking /></div>
+        <div className="h-96 overflow-hidden rounded-xl border border-border"><PostViewport payload={null} channel="linkedin" /></div>
+      </div>
+    ),
+  },
+  {
     id: "post-progress",
     state: "mid-build, an earlier cover version · every slide ready",
     group: "PostViewport",
@@ -4675,11 +5519,67 @@ export const SCENES = [
     render: () => <DesignedReportScene schedule={{ id: "s6", job: "insights.refresh_report", weekday: 0, at_time: "09:00", enabled: true }} />,
   },
   {
+    id: "designed-report-story",
+    state: "a report of sections · story shape",
+    group: "InsightsWorkspace",
+    title: "A designed report in the story shape",
+    note: "The floor a model that cannot write a good page uses (issue 791): the verdict of 12 words set as the headline, a line whose event is marked and whose stretch after it is the one orange part, a ranking with one bar highlighted, findings and steps folded after three behind “See N more”, and what could not be checked folded behind its count. Signal tags are a word, a colour and a shape, the word in ink. Check: the fold button is 44pt tall below 56rem, and the old fixture above still draws every item (no fold in its layout).",
+    render: () => <StoredReportScene row={STORY_ROW} />,
+  },
+  {
+    id: "designed-report-page",
+    state: "a report written as a page",
+    group: "InsightsWorkspace",
+    title: "A report the agent wrote as a page",
+    note: "The default for a report (issue 791): a static artifact the agent wrote with the report and ui-ux skills, drawn in the own-block sandbox at the height the page reports, its colours from the host so it follows light and dark. Every figure on it comes from the run (Data tab), so a weekly refresh redraws the same page. Check: no inner scrollbar, no white canvas in dark, and a page that fails shows its verdict and one line instead of a blank box.",
+    render: () => <StoredReportScene row={PAGE_ROW} />,
+  },
+  {
+    id: "designed-report-app",
+    state: "an app the agent built",
+    group: "InsightsWorkspace",
+    title: "An app the agent built: a keyword explorer",
+    note: "When the person will explore rather than read one answer (issue 795): the agent wrote React source (App.jsx and Bars.jsx) and a run of Solo's 30 search terms; the app compiles it here with Sucrase and runs it in the own-block sandbox with the React runtime written into the page, so it loads nothing. Its state is its own: the band filter, the search box and the sort change the table and the chart together. Every figure is the run's (Data tab), so a weekly refresh redraws the same app. Check: DM Sans in the frame, light and dark from the host, 44pt controls, the table scrolls in its own box at 390, and a build that fails shows the verdict and one line.",
+    render: () => <StoredReportScene row={APP_ROW} />,
+  },
+  {
+    id: "designed-report-app-host",
+    state: "an app that calls its host: live numbers and saved scenarios",
+    group: "InsightsWorkspace",
+    title: "An app that reads live numbers and keeps its scenarios",
+    note: "A budget planner the agent could build: it declares fetch_data (campaign_performance) and storage in its manifest, so the line above it says what it uses, and it asks Duct for both through duct/host (MCP Apps tools/call over postMessage, held to the manifest and the limits by lib/appHost.js). Here the host is faked: this month's spend arrives after a moment, and two saved scenarios load from storage. Change a budget, name it and save: the list keeps it while the scene is open. Check: the Uses line, the live line filling in, Load and Delete with names, 44pt controls, 390 and dark.",
+    render: () => <AppHostScene />,
+  },
+  {
+    id: "designed-report-app-consent",
+    state: "an app asks to use the person's own MCP server",
+    group: "InsightsWorkspace",
+    title: "An app asks to use your own connection",
+    note: "An app that declares mcp/openseo/keyword_volume: its first call is refused with needs_consent, and the host (AppView), not the app, asks beside the frame. Allow sends the call again and the frame fills in; the line under Uses then says the connection is in use, with Stop. The yes is this person's, for this app, recorded and revocable (POST and DELETE /api/user/apps/{id}/grants); here it lives in memory. Check: the prompt is outside the frame, Allow and Not now are 44pt, the frame waits rather than failing.",
+    render: () => <AppConsentScene />,
+  },
+  {
+    id: "qa-artifact",
+    state: "the row the QA agent hands in · the designed-report fixture by hand",
+    group: "InsightsWorkspace",
+    title: "One document from a QA run, whole",
+    note: "What the QA agent photographs after a conversation (make qa, scripts/shots/board.mjs): each report and brief the run left, drawn by the pane's own header and BriefPane, so a report goes through StoredArtifactRun and ArtifactView, an HTML brief through the sealed frame and Markdown through MarkdownView. The camera sets window.__qaArtifact to the stored row and shoots 390, 820 and 1440 wide, and 1440 dark; here it shows the designed-report fixture. Unlike the pane in the app it has no height of its own: the document runs to its end so one picture holds it. No comment pins, which need a live session.",
+    render: () => <QaArtifactScene />,
+  },
+  {
+    id: "canvas-desk",
+    state: "five frames of four kinds, on the desk",
+    group: "Canvas",
+    title: "The canvas desk: pan, zoom and arrange a session's frames",
+    note: "The right pane of /canvas on a computer or tablet (issue 794). Every frame the session made sits on one desk, packed in the order it made them (the plan first) into a block the shape of the desk, and a new one lands in free space beside the last. The title bar shrinks with the zoom to a readable floor, holds the report’s Comment toggle, and shows a cut title whole on hover. Drag the empty desk or scroll to move; pinch, Ctrl or ⌘ and scroll, the toolbar or the keys (+, −, 0, 1) to zoom; the hand tool or a held Space pans over frames. A frame moves by its title bar, and its place is kept for this conversation in the browser: move one, reload, it is still there. Double-click a title bar, or pick it under Frames, to zoom to it; its corner button opens it alone with “Back to desk”. Comment pins on the report land on the part they name at any zoom. Below 768px of window the board is the phone's column instead. Check: a pin dropped at 50% sits on its block at 100%, and the toolbar is whole at 820.",
+    render: () => <CanvasDeskScene />,
+  },
+  {
     id: "canvas-board",
-    state: "a report and a brief, one page",
+    state: "a report and a brief",
     group: "Canvas",
     title: "The canvas board: everything a session wrote",
-    note: "The right pane of /canvas. Each document the session wrote is a frame at reading size, newest first, with a row of chips to jump between them once there are two. A report is drawn at its full height under comment pins: press Comment, click a part, and the reply lands on the pin (canned here). A Markdown brief is clipped to one screen with “Read all of it”. The corner control opens the workspace’s own document view: versions, download, the weekly refresh. Check: no frame scrolls inside the page except an HTML brief, and a pin’s popover is not cut by the frame’s edge.",
+    note: "The board with a report and a brief. On the desk a report is drawn at its full height under comment pins: press Comment, click a part, and the reply lands on the pin (canned here). A Markdown brief is clipped to one screen with “Read all of it”, which opens it alone over the desk. The clock control opens the workspace’s own document view: versions, download, the weekly refresh. At 390 this is the phone's column: newest first, with a row of chips to jump between frames. Check: no frame scrolls inside except an HTML brief, and a pin’s popover is not cut by the frame’s edge.",
     render: () => <CanvasBoardScene />,
   },
   {
@@ -4687,15 +5587,100 @@ export const SCENES = [
     state: "a brief arriving",
     group: "Canvas",
     title: "The canvas while a brief is being written",
-    note: "The live brief is the first frame, marked “being written”, above the documents already stored. When its closing tag lands it becomes a stored frame in the same place.",
+    note: "The live brief is a frame marked “being written”, beside the documents already stored (above them in the phone column). When its closing tag lands it becomes a stored frame in the same place.",
     render: () => <CanvasBoardScene docs={CANVAS_DOCS.slice(0, 1)} writing={"---\ntitle: Why trials fell in November\n---\n" + BRIEF_MARKDOWN.slice(0, 600)} />,
+  },
+  {
+    id: "canvas-board-draft-page",
+    state: "a report being written as a page",
+    group: "Canvas",
+    title: "The canvas while a report is written",
+    note: "BuildReport's arguments as they stream (lib/reportDraft.js): the frame lands once the title and verdict exist, the verdict in the report's headline style, then the page as far as it is written, static (no script runs until it is stored), in a frame that allows none. Check: the frame is a run's width, nothing in it moves while the page grows, and the status line is one line.",
+    render: () => <CanvasBoardScene docs={CANVAS_DOCS.slice(1)} draft={draftAt(4)} conversationId="preview-draft-page" />,
+  },
+  {
+    id: "canvas-board-draft-app",
+    state: "an app being built, its figures arrived",
+    group: "Canvas",
+    title: "The canvas while an app is built",
+    note: "An app's frame shows the figures its run holds so far (a number at the top or one level in, a list's row count) over the shape of its first screen. Its source is compiled once stored, never half-written. Check: the figures wrap to two columns in a narrow frame, and the skeleton keeps the stored app's opening height.",
+    render: () => <CanvasBoardScene docs={CANVAS_DOCS.slice(1)} draft={APP_DRAFT} conversationId="preview-draft-app" />,
+  },
+  {
+    id: "canvas-board-draft-fixing",
+    state: "a report refused, being fixed",
+    group: "Canvas",
+    title: "The canvas while a refused report is fixed",
+    note: "BuildReport refused the page: the frame keeps what it showed and says, in one line, how many lines the agent is fixing. The repair's edits are applied to the same frame once they are whole.",
+    render: () => <CanvasBoardScene docs={CANVAS_DOCS.slice(1)} draft={draftAt(7)} conversationId="preview-draft-fixing" />,
+  },
+  {
+    id: "canvas-board-draft-stream",
+    state: "a report streamed, refused, repaired and stored, on a loop",
+    group: "Canvas",
+    title: "A report forming on the canvas, start to finish",
+    note: "The fixture stream replayed, a frame every 1.4 s: the frame lands at its verdict, the page grows, it is refused (Fixing 2 lines), repaired, and the stored report takes its place on the desk. Check: the stored report lands where the draft stood.",
+    render: () => <CanvasDraftStreamScene />,
+  },
+  {
+    id: "canvas-board-plan",
+    state: "a plan waiting for an answer, above a report and a brief",
+    group: "Canvas",
+    title: "The canvas with a content plan on it",
+    note: "The content planner skill's plan, in Content Studio's own plan pane: Accept, Modify and Reject sit under its name, and nothing is saved until Accept. It is first whatever else the session wrote, because it waits on the person, and the desk brings it into view when it lands. Accept and Reject fail here (no backend), which shows the error line. Check: the bar is whole at 390px, the days scroll inside the frame, and the next frame is reachable under it.",
+    render: () => <CanvasBoardScene planStatus="proposed" />,
+  },
+  {
+    id: "canvas-board-posts",
+    state: "a LinkedIn post and a carousel mid-build, above a report",
+    group: "Canvas",
+    title: "The canvas with posts on it",
+    note: "What the post writer and visuals skills put up, in Content Studio's own post pane: Save keeps the draft, Publish opens the same dialog, and the words are edited in place. On the desk they follow the plan in the order they were written; in the phone column, newest first under it. Check: the header's buttons are whole at 390px, the post scrolls inside its frame, and the next frame is reachable under it.",
+    render: () => (
+      <CanvasBoardScene
+        docs={CANVAS_DOCS.slice(0, 1)}
+        posts={[{ ...LINKEDIN_POST, status: "pending" }, { ...previewPost([...DESIGN_SLIDES, OWED_SLIDE]), id: "canvas-carousel", status: "pending" }]}
+      />
+    ),
+  },
+  {
+    id: "canvas-board-media",
+    state: "a picture and a clip, then both inside a report, then one in a brief",
+    group: "Canvas",
+    title: "The canvas with pictures and clips on it",
+    note: "What the visuals skill makes for no post: each stands on the desk under its name (two side by side in the phone column). Below, the same two in a report (the Media section) and one in a Markdown brief. Everything names a picture by its id, so a deleted one says so and a picture at an outside address is a link, never drawn. Check: a tall clip stops at a screen's height, the download control is reachable at 390px, and a picture opens full screen from the board and the report.",
+    render: () => <CanvasMediaScene />,
+  },
+  {
+    id: "canvas-board-videos",
+    state: "a short cut on this computer, and cuts waiting for a yes",
+    group: "Canvas",
+    title: "The canvas with the person's own videos on it",
+    note: "What the video editor skill made. The first is a file in the attached folder, played from there by Editor Studio's own player; nothing was uploaded. The second is a cut list Duct proposed: one line, and the way to Editor Studio, where Apply is. Check: the tall video stops at a screen's height, the button stays whole at 390px, and the line under the player says which folder the file is in.",
+    render: () => <CanvasBoardScene docs={[]} videos={CANVAS_VIDEOS} openVideo={playHere} />,
+  },
+  {
+    id: "canvas-board-videos-browser",
+    state: "the same, in a browser",
+    group: "Canvas",
+    title: "A video on the canvas where there is no desktop app",
+    note: "A browser cannot open a file in someone's folder, so the frame says where the video is and what plays it. The cut list still has its button.",
+    render: () => <CanvasBoardScene docs={[]} videos={CANVAS_VIDEOS} openVideo={noPlayer} />,
+  },
+  {
+    id: "canvas-board-files",
+    state: "a CSV, a PDF, a picture, JSON and a spreadsheet nothing draws",
+    group: "Canvas",
+    title: "The canvas with files on it, each shown as itself",
+    note: "A file the person attaches to a canvas message, or a table or picture the agent writes, is a frame of its own (kind file, lib/filePreview.js), with no report around it. A CSV is a table: the header stays put, a column of numbers is right-aligned and sorts by value, a quoted comma stays in its cell, and the first 1,000 of 2,400 rows are drawn with the count said. A PDF is the browser’s own viewer from a blob (a card where the window has none). A picture is an <img>, JSON folds, and a spreadsheet is a card with its size and a download. Comment pins land on a row of the table or on a file as a whole; the title bar downloads it. Check: the header row stays on top while the table scrolls, numbers line up on the right at 390, and the PDF shows in WebKit.",
+    render: () => <CanvasBoardScene docs={FILE_DOCS} loadFrame={loadFileFrame} conversationId="preview-files" tall />,
   },
   {
     id: "canvas-board-empty",
     state: "nothing written yet",
     group: "Canvas",
     title: "The canvas before the session writes anything",
-    note: "No button, on purpose: what fills the board is the agent writing something, and the composer that asks for it is beside it. The copy says what will land here and the one thing to do with it.",
+    note: "No button, on purpose: what fills the desk is the agent making something, and the composer that asks for it is beside it. The copy, from the desk design, says what to tell Duct, what will land here and the one thing to do with it.",
     render: () => <CanvasBoardScene docs={[]} />,
   },
   {
@@ -4715,6 +5700,23 @@ export const SCENES = [
     render: () => (
       <div className="@container h-[40rem] max-w-3xl overflow-hidden rounded-xl border border-border">
         <CanvasStart recent={CANVAS_CONVERSATIONS} onStart={() => {}} onOpen={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "canvas-from-content-studio",
+    state: "New post pressed · a draft opened",
+    group: "Canvas",
+    title: "The canvas, opened from Content Studio",
+    note: "New plan, New post, a day of the plan and a draft all open here (lib/canvasLinks.js). The request is typed with the cursor at its end and nothing runs until Start. A draft is on the board before anything is asked, so it can be read, edited by hand and published without a session. Check: the post's buttons are whole, and on a phone the two panes are one tap apart.",
+    render: () => (
+      <div className="flex flex-col gap-6">
+        <div className="h-[26rem] overflow-hidden rounded-xl border border-border">
+          <CanvasWorkspace projectId="preview-new" loadConversations={noConversations} request={{ ask: "Write a LinkedIn post about " }} />
+        </div>
+        <div className="h-[44rem] overflow-hidden rounded-xl border border-border">
+          <CanvasWorkspace projectId="preview-post" loadConversations={noConversations} loadPost={loadPreviewPost} request={{ postId: LINKEDIN_POST.id }} />
+        </div>
       </div>
     ),
   },
@@ -4803,19 +5805,19 @@ export const SCENES = [
     ),
   },
   {
-    id: "desk-activity-collapsed",
-    state: "collapsed, with the real toggle",
-    group: "Desk",
-    title: "Activity rail, folded away",
-    note: "Click the strip to expand and the header control to fold it back — this is the desk's own control and its own grid, imported rather than retyped. Collapsing is @3xl-only: fold it, then drag this frame below 48rem and the rail comes back whole, because a 2.75rem strip in a stacked full-width column saves nothing.",
-    render: () => <DeskActivityCollapseScene />,
+    id: "split-workspace-arrives",
+    state: "chat alone · then a document arrives",
+    group: "SplitWorkspace",
+    title: "The viewport opens when there is something in it",
+    note: "Until a document exists the chat takes the whole width: a lookup that only pulled data answers in chat, and an empty \"Nothing written yet\" pane beside it was the emptiest thing on the screen. When one arrives the pane slides in over 200 ms and the chat eases to its width; the fold button gets the same motion. Off under reduced motion, and never while the divider is being dragged.",
+    render: () => <SplitArrives />,
   },
   {
     id: "context-ring-tones",
     state: "neutral · amber · destructive, each with usage details",
     group: "ContextRing",
     title: "Context ring, the three tones",
-    note: "The gauge beside every agent workspace's status row. Tab or hover each ring for the tooltip's per-call and per-session usage and cost — the third ring's last call is on a model with no price and says so with a dash. The ring is a gauge, not a button: nothing happens on click. This is also where a stray local TooltipProvider used to show up as a delay that didn't match the rest of the app.",
+    note: "The gauge in every agent workspace's composer. Tab or hover each ring for the tooltip's per-call and per-session usage and cost — the third ring's last call is on a model with no price and says so with a dash. The ring is a gauge, not a button: nothing happens on click. This is also where a stray local TooltipProvider used to show up as a delay that didn't match the rest of the app.",
     render: () => (
       <Row>
         {[
@@ -5036,6 +6038,62 @@ export const SCENES = [
     ),
   },
   {
+    id: "change-set-sheet-waiting",
+    state: "waiting · two changes",
+    group: "ChangeSetSheet",
+    title: "The review sheet, waiting",
+    note: "Title first, one line of where and when, then the changes, each with its fact as a picture (now → after, or the first blocked terms and +11 more). No status badge: while a set waits the buttons are the status. Why Duct suggests it is set apart in grey, because its figures are the model's and the chips are read from the account. One Technical details for the whole sheet. What to check: the whole row toggles its checkbox and is at least 44px tall; on a phone the two buttons share the width at 44px.",
+    render: () => <ChangeSetSheetScene cs={SHEET_WAITING} />,
+  },
+  {
+    id: "change-set-sheet-held",
+    state: "waiting · one change stopped by a guardrail",
+    group: "ChangeSetSheet",
+    title: "What Approve leaves out",
+    note: "The budget raise breaks the account's 25% guardrail, so it is under Not included with the rule in the person's own words, and Approve counts only what it will make. Untick a change and the button says Approve 1 change.",
+    render: () => <ChangeSetSheetScene cs={SHEET_WAITING_HELD} />,
+  },
+  {
+    id: "change-set-sheet-rejected",
+    state: "rejected",
+    group: "ChangeSetSheet",
+    title: "Rejected: one line says so",
+    note: "Before 2026-12-09 this sheet said Rejected in its title and Awaiting review on every change, because a reject moves the set's status and not its changes'. Now there is one status, a muted line, and each change reads as a record. No footer: nothing is left to do.",
+    render: () => <ChangeSetSheetScene cs={SHEET_REJECTED} />,
+  },
+  {
+    id: "change-set-sheet-applied",
+    state: "applied",
+    group: "ChangeSetSheet",
+    title: "Applied, then Roll back",
+    note: "A green line with when, the change with its mark, and Roll back with what it does beside it.",
+    render: () => <ChangeSetSheetScene cs={SHEET_APPLIED} />,
+  },
+  {
+    id: "change-set-sheet-partial",
+    state: "partly applied · one change failed",
+    group: "ChangeSetSheet",
+    title: "Partly applied",
+    note: "The amber line says how many landed; the change that did not says so in words, and its raw error is under Technical details.",
+    render: () => <ChangeSetSheetScene cs={SHEET_PARTIAL} />,
+  },
+  {
+    id: "change-set-sheet-stuck",
+    state: "nothing in it can be applied",
+    group: "ChangeSetSheet",
+    title: "Can’t be applied",
+    note: "Every preview failed, so there is no Approve: the line says what to do (ask Duct again) and Dismiss clears it. The executor's error is under Technical details, not in the reading path.",
+    render: () => <ChangeSetSheetScene cs={SHEET_STUCK} />,
+  },
+  {
+    id: "change-set-sheet-long",
+    state: "a long title and a long reason",
+    group: "ChangeSetSheet",
+    title: "Content it was not drawn for",
+    note: "The title wraps under the close button's column and the reason scrolls with the list; the footer stays pinned.",
+    render: () => <ChangeSetSheetScene cs={SHEET_LONG} />,
+  },
+  {
     id: "change-set-card-stuck",
     state: "nothing in it can be applied · approved, not applied yet · a click that will not go through · a click on a set decided elsewhere",
     group: "ChangeSetCard",
@@ -5074,6 +6132,18 @@ export const SCENES = [
         <FolderTile grant={SCENE_FOLDERS.grants[0]} onRevoke={async () => true} />
         <FolderTile grant={{ grant_id: "g4", name: "Campaign images", available: true, last_used: 0 }} onRevoke={async () => true} />
         <FolderTile grant={SCENE_FOLDERS.grants[2]} onRevoke={async () => true} />
+      </div>
+    ),
+  },
+  {
+    id: "skill-tiles",
+    state: "the skills Duct ships",
+    group: "Toolbox catalogue",
+    title: "Skill tiles",
+    note: "A skill is a job Duct knows how to do, so there is nothing to connect: the tile is the quiet one, its kind line says Skill and who publishes it, and the panel holds one sentence to ask for and what waits for the person. The only button that does anything opens the canvas.",
+    render: () => (
+      <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(22rem, 100%), 1fr))" }}>
+        {SKILLS.map((skill) => <SkillTile key={skill.name} skill={skill} />)}
       </div>
     ),
   },
@@ -5869,6 +6939,371 @@ export const SCENES = [
     ),
   },
   {
+    id: "editor-review",
+    state: "cuts proposed, one switched off, nothing applied",
+    group: "Editor Studio",
+    title: "Reviewing a cut list on the transcript",
+    note: "The screen /editor/:id opens on once Duct has proposed cuts. The recording plays on the left and the words follow it; each kind of cut has one colour, on the player's bar, in the list and around the struck words. Play it with Skip the cuts on to hear the edit before anything is cut. Struck words in a dashed box go; a dotted underline is a suggestion switched off. Click a time to play from there, a cut to keep it, two kept words to cut between them, or a kind's switch to keep all of it. What to check: the one filled button is Apply cuts; the counts and the bar follow every click; pointing at a kind fades the others on the bar; the player and the list stay in view while the words scroll; below 52rem they sit above the words.",
+    render: () => <EditorScene video={EDITOR_PROPOSED} />,
+  },
+  {
+    id: "editor-review-no-player",
+    state: "cuts proposed, in an app from before the player",
+    group: "Editor Studio",
+    title: "Reviewing a cut list with no player",
+    note: "The same screen where the shell cannot play a recording: the desktop app on Windows and Linux, and a Mac app from before 0.10.0. What to check: the words are wide and the list narrow beside them; no time is a button; nothing mentions a player.",
+    render: () => <EditorScene video={EDITOR_PROPOSED} plays={editorNoPlayer} />,
+  },
+  {
+    id: "editor-publish",
+    state: "applied and rendered, kit written",
+    group: "Editor Studio",
+    title: "The render and the publishing kit",
+    note: "The Publish tab after Apply. The file's place inside the attached folder (never a path on the disk), then three titles, a description and tags written from the words that are left, then the card that sends the file out. Every field is editable and has a Copy; the description copies with the chapter lines under it. What to check: Publish is the screen's one filled button once the render matches the list; the card shows the title that goes out and it follows Or use; Private is chosen until the person picks otherwise.",
+    render: () => <EditorScene video={EDITOR_RENDERED} tab="publish" outlets={EDITOR_OUTLETS} />,
+  },
+  {
+    id: "editor-publish-card",
+    state: "one channel, two accounts, too long, no scheduler, no channel, an older app, sending at 41%, going up, published, refused",
+    group: "Editor Studio",
+    title: "Sending the finished video out",
+    note: "Every state of the publish controls, as they sit under the video's picture and title on the Publish tab. The scheduler here is invented (Relay): the page names whichever one the backend says can carry the file. The file goes from this computer to the scheduler, never through Duct. What to check: each state is one decision and one button; an empty state says the one thing to do and links to it; a video too long for the account says both lengths and the button is off; a refusal is in the scheduler's own words; only a published video has a link.",
+    render: () => (
+      <div className="@container flex w-full max-w-xl flex-col divide-y bg-background p-4">
+        <PublishStateRow name="One channel" />
+        <PublishStateRow name="Two accounts" outlets={EDITOR_OUTLETS_TWO} />
+        <PublishStateRow name="Too long for the account" outlets={EDITOR_OUTLETS_SHORT} />
+        <PublishStateRow name="No scheduler connected" outlets={EDITOR_NO_SCHEDULER} />
+        <PublishStateRow name="No channel that takes a long video" outlets={EDITOR_NO_CHANNEL} />
+        <PublishStateRow name="An older desktop app" canUpload={false} />
+        <PublishStateRow name="Sending" phase={EditorPhase.UPLOADING} progress={{ stage: "upload", done: 25_174_000, total: 61_400_000 }} />
+        <PublishStateRow name="Going up" video={EDITOR_GOING_UP} />
+        <PublishStateRow name="Published" video={EDITOR_PUBLISHED} />
+        <PublishStateRow name="Refused by the scheduler" video={EDITOR_PUBLISH_FAILED} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-publish-tab",
+    state: "applied and not rendered, rendering at 62%, rendered with no kit, published, a browser",
+    group: "Editor Studio",
+    title: "The Publish tab, step by step",
+    note: "The whole tab at each step, top to bottom. It leads with a frame of the video and never with a paragraph. What to check: exactly one filled button at every step (Render in the header, then Write the kit, then Publish, then Open on YouTube); before a render the picture is the recording's with the length the cut will have; with no kit the page's heading is the only title; a browser has no frame (it never leaves the computer) and no button.",
+    render: () => (
+      <div className="flex w-full flex-col gap-10">
+        <EditorScene video={{ ...EDITOR_RENDERED, render: null, kit: null }} tab="publish" />
+        <EditorScene video={{ ...EDITOR_RENDERED, render: null }} tab="publish" phase={EditorPhase.RENDERING} progress={{ stage: "video", done: 1302, total: 2100 }} />
+        <EditorScene video={{ ...EDITOR_RENDERED, kit: null }} tab="publish" outlets={EDITOR_OUTLETS} />
+        <EditorScene video={EDITOR_PUBLISHED} tab="publish" outlets={EDITOR_OUTLETS} />
+        <EditorScene video={EDITOR_RENDERED} tab="publish" canEdit={false} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-start",
+    state: "added, not transcribed",
+    group: "Editor Studio",
+    title: "A video before anything is heard",
+    note: "What opens from a recording nobody has transcribed: the recording, ready to play, and one card that says what Duct does next. A take with no name of its own is called by when it was made. What to check: it plays, seeks and mutes before anything is asked of the person; the one filled button is the card's; the card says nothing is cut until Apply.",
+    render: () => <EditorScene video={EDITOR_TAKE} />,
+  },
+  {
+    id: "editor-start-key",
+    state: "added, and this computer has no key to transcribe with",
+    group: "Editor Studio",
+    title: "A video before anything is heard, with no key",
+    note: "Transcribing runs on the person's own OpenRouter key. Where there is none the card says so before anything is pressed, and its button is the way to add one. What to check: the recording still plays; the need is said once, with no banner over the page.",
+    render: () => <EditorScene video={EDITOR_TAKE} hasKey={editorNoKey} problem={{ step: "transcribe", code: JobCode.NO_KEY }} />,
+  },
+  {
+    id: "editor-start-waits",
+    state: "getting the audio, writing the words, reading them for cuts",
+    group: "Editor Studio",
+    title: "A video while Duct works on it",
+    note: "The three waits between pressing the button and seeing the cuts, beside the recording. What to check, at the desktop app's own width too: the card keeps one width and one height through all three, the title is never squeezed by the line about time, and the recording does not move.",
+    render: () => (
+      <div className="flex w-full flex-col gap-10">
+        <EditorScene video={EDITOR_TAKE} phase={EditorPhase.TRANSCRIBING} progress={{ stage: "audio", done: 0, total: 1 }} />
+        <EditorScene video={EDITOR_TAKE} phase={EditorPhase.TRANSCRIBING} progress={{ stage: "transcribe", done: 3, total: 8 }} />
+        <EditorScene video={EDITOR_TAKE} phase={EditorPhase.PROPOSING} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-nothing-to-cut",
+    state: "a clean, short recording: no cuts, no chapters",
+    group: "Editor Studio",
+    title: "A recording with nothing to cut",
+    note: "Good news, so it reads like it. There is nothing to approve, so the button asks for the video and does both steps. What to check: no zero is counted anywhere; the button is Render the video, never Apply cuts; chapters are left out under thirty seconds, because YouTube would take none. Click a word: it can be cut or its spelling fixed.",
+    render: () => <EditorScene video={{ ...EDITOR_PROPOSED, probe: { ...EDITOR_PROPOSED.probe, seconds: 11 }, cut: { ...EDITOR_PROPOSED.cut, cuts: [] } }} />,
+  },
+  {
+    id: "editor-start-states",
+    state: "transcribing, the file gone, a file that will not play, no player",
+    group: "Editor Studio",
+    title: "A video before its cuts, when something is different",
+    note: "Four pages, top to bottom. What to check: while it transcribes the card gives way to the progress and the recording still plays; a recording that was moved says so where the picture would be, with nothing to show in Finder; one that will not play can still be cut; with no player the card stands alone.",
+    render: () => (
+      <div className="flex w-full flex-col gap-10">
+        <EditorScene video={EDITOR_TAKE} phase={EditorPhase.TRANSCRIBING} progress={{ stage: "transcribe", done: 3, total: 8 }} />
+        <EditorScene video={EDITOR_NEW} plays={editorLost} />
+        <EditorScene video={EDITOR_NEW} plays={editorUnplayable} />
+        <EditorScene video={EDITOR_NEW} plays={editorNoPlayer} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-browser",
+    state: "a browser: read-only",
+    group: "Editor Studio",
+    title: "The same video where there is no editor",
+    note: "A browser can read the words and the list (they are the backend's) and cannot touch the recording. What to check: no Apply, no Render, no switches that work; one sentence says where to go.",
+    render: () => <EditorScene video={EDITOR_PROPOSED} canEdit={false} />,
+  },
+  {
+    id: "editor-steps",
+    state: "audio, transcribing, proposing, applying, rendering at 62%",
+    group: "Editor Studio",
+    title: "A step in progress",
+    note: "One card for every wait. The helper's steps carry a share and a Cancel; the model's carry neither, and say how long they take. Time left appears only once there is a pace to guess from. What to check: the title never wraps under the detail; Cancel render is the only button that names what it stops.",
+    render: () => (
+      <div className="flex w-full max-w-xl flex-col gap-3 bg-background p-4">
+        <JobProgress phase={EditorPhase.TRANSCRIBING} progress={{ stage: "audio", done: 2, total: 8 }} onCancel={() => {}} />
+        <JobProgress phase={EditorPhase.TRANSCRIBING} progress={{ stage: "transcribe", done: 3, total: 8 }} onCancel={() => {}} />
+        <JobProgress phase={EditorPhase.PROPOSING} />
+        <JobProgress phase={EditorPhase.APPLYING} onCancel={() => {}} />
+        <JobProgress phase={EditorPhase.RENDERING} progress={{ stage: "video", done: 1302, total: 2100 }} startedAt={0} now={290_000} onCancel={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-problems",
+    state: "no key, out of credit, recording moved, list changed, model failed, a send declined, the scheduler out of reach, a post refused",
+    group: "Editor Studio",
+    title: "A step that did not finish",
+    note: "The helper and the backend answer with a code; these are the sentences. A problem a key fixes links to the keys; one that trying again can fix offers that; the model's own words, when there are any, sit under ours in mono. What to check: every sentence says what to do next.",
+    render: () => (
+      <div className="flex w-full max-w-xl flex-col gap-3 bg-background p-4">
+        <EditorProblemNotice problem={{ step: "transcribe", code: JobCode.NO_KEY }} />
+        <EditorProblemNotice problem={{ step: "transcribe", code: JobCode.NO_CREDIT }} onRetry={() => {}} />
+        <EditorProblemNotice problem={{ step: "cut", code: JobCode.NOT_FOUND }} onRetry={() => {}} />
+        <EditorProblemNotice problem={{ step: "cut", code: "stale" }} onRetry={() => {}} />
+        <EditorProblemNotice problem={{ step: "propose", code: EditorProblem.MODEL_FAILED, message: "The provider is busy. Try again in a moment." }} onRetry={() => {}} />
+        <EditorProblemNotice problem={{ step: "publish", code: JobCode.DECLINED }} />
+        <EditorProblemNotice problem={{ step: "publish", code: EditorProblem.UPLOAD_OFFLINE }} />
+        <EditorProblemNotice problem={{ step: "publish", code: EditorProblem.SCHEDULER_REFUSED, message: "Daily upload limit reached for this channel." }} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-desk",
+    state: "cuts waiting, three recordings not edited, two other videos",
+    group: "Editor Studio",
+    title: "Editor Studio in the desktop app",
+    note: "The list page's parts. The hero is the video whose cuts wait: a frame of it, what Duct proposed in a few numbers, and the screen's one filled button. Before Apply only the talking that goes is known, so the bar says about, and the pauses are named beside it. The shelf is the recordings in this project's folders that are not a video yet, newest first, each with a frame, its length and when it was made; the frames are taken on this computer and never leave it. What to check: the hero's picture sits beside its words from 48rem and over them below; a voiceover has an icon, not an empty box; a shelf tile's Edit buttons share one line whatever the names' lengths; the last tile opens New video.",
+    render: () => <EditorDeskScene />,
+  },
+  {
+    id: "editor-desk-looking",
+    state: "the pictures are on their way",
+    group: "Editor Studio",
+    title: "Editor Studio while the helper looks at the recordings",
+    note: "The page draws at once from names and dates; the helper takes about a second a recording the first time and keeps what it made. What to check: every picture's box is already its final size, so nothing moves when the frames arrive; the length is missing only where no video row knows it.",
+    render: () => <EditorDeskScene pictures="looking" />,
+  },
+  {
+    id: "editor-desk-names",
+    state: "a helper from before pictures: names only",
+    group: "Editor Studio",
+    title: "Editor Studio with a helper that cannot look",
+    note: "An older helper has no thumbnail job and an older app lists no dates. The page then draws no picture boxes at all, rather than boxes that never fill. What to check: the hero's figures sit beside its title from 48rem and under it below; a shelf tile is a name, where it is, and Edit.",
+    render: () => <EditorDeskScene pictures="none" />,
+  },
+  {
+    id: "recording-thumb",
+    state: "looking, a frame, a tall recording, a voiceover, a frame that would not decode",
+    group: "Editor Studio",
+    title: "A recording's picture",
+    note: "The box is 16:9 whatever the recording is, so a row of tiles lines up, and a tall recording is shown whole inside it. What to check: the length sits in the corner on every state that knows it, readable over a light or a dark frame; an icon says video or sound where there is no frame.",
+    render: () => (
+      <div className="grid w-full grid-cols-2 gap-4 bg-background p-6 @2xl:grid-cols-5">
+        <RecordingThumb path="takes/onboarding-retake.mov" glance={undefined} />
+        <RecordingThumb path="takes/tax-pot-walkthrough.mov" glance={editorGlance("takes/tax-pot-walkthrough.mov")} />
+        <RecordingThumb path="shorts/tax-pot.mov" glance={{ seconds: 42, width: 1080, height: 1920, image: EDITOR_TALL_FRAME }} />
+        <RecordingThumb path="voiceover/pricing-page.m4a" glance={editorGlance("voiceover/pricing-page.m4a")} />
+        <RecordingThumb path="takes/damaged.mov" glance={{ seconds: 12.4, width: 1920, height: 1080, image: null }} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-new-take",
+    state: "a take that landed since the last look; a long name; while it is measured; no picture yet",
+    group: "Editor Studio",
+    title: "A new recording, offered",
+    note: "Whatever recorded it, a file written to an attached folder after the person last looked is offered here, one press from a proposed cut. The folder is read again when the window comes to the front, never on a timer. What to check: the button stays on the row from 28rem and goes under the picture below; a long name is cut to one line, never pushes the button; the close button never sits on the words.",
+    render: () => {
+      const take = (path) => ({ grant: EDITOR_FOLDER, path, modified: Date.now() });
+      return (
+        <div className="app-main flex w-full max-w-3xl flex-col gap-4 bg-background p-6">
+          <NewTakeNotice take={take("takes/tax-pot-walkthrough.mov")} glance={editorGlance("takes/tax-pot-walkthrough.mov")} onEdit={() => {}} onDismiss={() => {}} />
+          <NewTakeNotice take={take("Screen Recording 2026-12-09 at 14.02.11 with the client call about the September changelog.mov")} glance={{ image: null }} onEdit={() => {}} onDismiss={() => {}} />
+          <NewTakeNotice take={take("takes/pricing-page-tour.mov")} glance={editorGlance("takes/pricing-page-tour.mov")} adding onEdit={() => {}} onDismiss={() => {}} />
+          <NewTakeNotice take={take("phone/IMG_0042.MOV")} glance={undefined} onEdit={() => {}} onDismiss={() => {}} />
+        </div>
+      );
+    },
+  },
+  {
+    id: "editor-record-flow",
+    state: "interactive: Record, choose what to record, clicks, recording with Stop, saved",
+    group: "Editor Studio",
+    title: "Record in Duct, the whole walk",
+    note: "The stand-in shell answers like the desktop app will, on a Mac where Duct has never recorded: the mic and then the camera come on a moment after the set-up opens (as if macOS asked and the person said yes), Choose what to record hands back a Safari window half a second later (as if picked in Apple's picker), the Clicks pill leads to its screen and Turn on there allows at once, Start closes the dialog and the header's Record becomes Stop with a clock, and Stop saves after a moment and opens the saved recording. Nothing records. What to check: one filled button at every step; the pick survives the trip to the clicks screen and back; the clock never jumps width as it counts; the dialog comes back on its own when the recording is saved.",
+    render: () => <RecordFlowScene />,
+  },
+  {
+    id: "editor-record-setup",
+    state: "just opened: nothing picked yet, every permission allowed",
+    group: "Editor Studio",
+    title: "Record · set up, before choosing",
+    note: "What to record is chosen in Apple's own picker, so the set-up shows the three things a person can record and one filled button that opens it. Start recording is there but off and outlined, so the filled button is the only one. What to check: Choose is focused, so Record then Enter opens the picker; a press shows a spinner on it while the picker is up; the four pills sit on one row from 36rem and wrap below.",
+    render: () => <RecordStepScene />,
+  },
+  {
+    id: "editor-record-picked",
+    state: "a Safari window picked: its picture, Just the page, and whose sound",
+    group: "Editor Studio",
+    title: "Record · set up, ready to start",
+    note: "The pick as the shell names it, with Change beside it, and Start recording now the filled button and focused. A browser window offers Just the page. A window or an app carries only its own sound, which is how Apple's capture works, so one line says so while Computer sound is on; a screen carries everything and shows no line. Each pill turns its track on or off; Camera and Mic have a caret for the device, Mic a live level. What to check: a pill that is on carries a tick (the mic its level) and one switched off a crossed-out icon, so neither state is said by colour alone; the tracks are remembered when the dialog opens again; the sound line goes when Computer sound is switched off.",
+    render: () => <RecordSetupScene />,
+  },
+  {
+    id: "editor-record-picked-edges",
+    state: "edge: a long window title with no picture; the mic refused once; clicks never switched on",
+    group: "Editor Studio",
+    title: "Record · set up, with a mic macOS blocks",
+    note: "A pill shows what will really record, so a mic the person once refused reads as off however it was left, and so do clicks nobody has switched on. A take with no voice is the mistake found too late, so a line under the pills says the voice will not be recorded, and why. Pressing Mic allows it here (in the app it opens the pane in System Settings, since macOS will not ask twice). A pick with no picture shows its kind's mark, small, and a long title is cut to one line and never pushes Change off the row. What to check: Start recording is still on, since nothing here stops a recording; the voice line goes the moment Mic is on.",
+    render: () => <RecordSetupScene pick={RECORDER_PICKS.long} access={MIC_DENIED} />,
+  },
+  {
+    id: "editor-record-screen",
+    state: "a whole screen picked: every sound the Mac plays, so no line about sound",
+    group: "Editor Studio",
+    title: "Record · set up, a whole screen",
+    note: "A screen has no tabs to hide and carries all the sound, so neither Just the page nor the sound line shows. What to check: the dialog is the same height class as with a window picked, less those two lines.",
+    render: () => <RecordSetupScene pick={RECORDER_PICKS[SourceKind.SCREEN]} />,
+  },
+  {
+    id: "editor-record-screen-unnamed",
+    state: "edge: a screen as the desktop app hands it back, with no name and no picture",
+    group: "Editor Studio",
+    title: "Record · set up, a screen with no name",
+    note: "The desktop app holds no words of its own, so a screen arrives with its size and no name. The card says Screen in the reader's language, with the size under it, and never an empty line.",
+    render: () => <RecordSetupScene pick={RECORDER_PICKS.unnamed} />,
+  },
+  {
+    id: "editor-record-clicks",
+    state: "from the Clicks pill: the way to the switch in System Settings",
+    group: "Editor Studio",
+    title: "Record · let Duct see where you click",
+    note: "Clicks are the one permission macOS will not give from a prompt: the switch is in System Settings, under a name that mentions the keyboard, and macOS may restart Duct once it is on. So this is never shown unasked. The drawing is the pane the person lands in, with every other app's row blank; the last line says what Duct listens to. What to check: Turn on is the one filled button and focused; Record without clicks goes back to the set-up with the pick kept.",
+    render: () => <RecordClicksScene />,
+  },
+  {
+    id: "editor-record-no-folder",
+    state: "edge: something picked, no folder attached yet",
+    group: "Editor Studio",
+    title: "Record · set up with nowhere to save",
+    note: "A recording goes into a folder the person attached, never anywhere else. With none, Start recording waits and the dialog offers to attach one. What to check: the reason sits above the footer, and Start is off, not hidden.",
+    render: () => <RecordSetupScene folder={null} />,
+  },
+  {
+    id: "editor-record-saved",
+    state: "stopped: four tracks saved, with its picture and length",
+    group: "Editor Studio",
+    title: "Record · recording saved",
+    note: "Where the recording went, and the one thing to do next: Edit in Editor Studio, which opens it with its cuts on the way. What to check: the picture is the screen's own frame at 16:9; a long name is cut to one line and never pushes Show in Finder; Record again sits apart, on the left.",
+    render: () => <RecordStepScene recording={{ phase: RecordPhase.SAVED, file: RECORDED }} />,
+  },
+  {
+    id: "editor-record-failed",
+    state: "edge: the Mac ran out of space before Start",
+    group: "Editor Studio",
+    title: "Record · when it does not start",
+    note: "A recording that could not start says why and what to do, in one line, in Duct's words: no code or English from the shell reaches the screen. What to check: Record again leads back to the set-up, with nothing picked.",
+    render: () => <RecordStepScene recording={{ phase: RecordPhase.FAILED, code: RecordCode.NO_SPACE }} />,
+  },
+  {
+    id: "editor-record-stopped-early",
+    state: "edge: the window closed mid-recording, and the part before was saved",
+    group: "Editor Studio",
+    title: "Record · stopped early, part saved",
+    note: "A recording that stopped early but saved what it had shows that part, with the reason above it, and is as editable as any other. What to check: the description names only the tracks that were saved.",
+    render: () => <RecordStepScene recording={{ phase: RecordPhase.FAILED, code: RecordCode.SOURCE_GONE, file: { ...RECORDED, seconds: 192, tracks: [Track.SCREEN, Track.MIC] } }} />,
+  },
+  {
+    id: "editor-desk-measuring",
+    state: "a recording being measured, and one that could not be",
+    group: "Editor Studio",
+    title: "The shelf while a recording is opened",
+    note: "Edit measures the recording (a second or two) and opens it. What to check: only the pressed tile spins, every other way in is off meanwhile, and a recording that could not be read says so under the shelf.",
+    render: () => <EditorDeskScene adding={`${EDITOR_FOLDER.grant_id}/takes/pricing-page-tour.mov`} problem={{ step: "probe", code: JobCode.NOT_FOUND }} />,
+  },
+  {
+    id: "editor-list",
+    state: "the desktop hero over three videos",
+    group: "Editor Studio",
+    title: "Editor Studio in a browser",
+    note: "What /editor shows without the desktop app: what the editor does today (it promises no recording, zooms or posting, which are not built), one way to get it, the real transcript over a few invented sentences framed as an example, and the project's videos to read. What to check: the example sits beside the words from 56rem and under them below; a row's badge never wraps under its title; the length reads kept-from-source once a list is applied.",
+    render: () => (
+      <div className="app-main flex w-full flex-col gap-6 bg-background p-4">
+        <EditorDesktopHero />
+        <div className="flex flex-col gap-3">
+          {[EDITOR_NEW, EDITOR_PROPOSED, EDITOR_RENDERED].map((video, n) => (
+            <VideoCard key={n} video={editorSummary(video)} onDelete={() => {}} />
+          ))}
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: "editor-first",
+    state: "a Mac that can record, over a computer that cannot",
+    group: "Editor Studio",
+    title: "Editor Studio with nothing in it yet",
+    note: "The first visit: what it does, the ways in, and the transcript with its cuts as an example. Where Duct can record, Record leads and the folder is second; on Windows, Linux or an older macOS the folder is the one way in and is filled. The header has no buttons of its own here, because it would only repeat these. What to check: one filled button in each; the example sits beside the words from 56rem and under them below.",
+    render: () => (
+      <div className="app-main flex w-full flex-col gap-6 bg-background p-6">
+        <FirstVideo onRecord={() => {}} onAdd={() => {}} />
+        <FirstVideo onAdd={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-new-video-first",
+    state: "no folder yet, and no key that can transcribe",
+    group: "Editor Studio",
+    title: "New video before anything is attached",
+    note: "Two ways in and nothing to pick. The line about the key names every provider that would do, from the backend, so it never sends somebody to open an account they do not need.",
+    render: () => <NewVideoScene folders={EDITOR_NO_FOLDERS} speech={editorNoKey} />,
+  },
+  {
+    id: "editor-new-video",
+    state: "a folder attached, five recordings, newest first",
+    group: "Editor Studio",
+    title: "New video",
+    note: "Which recording and how hard to cut. The tiles are the attached folder's recordings, newest first, each with a frame, its length and when it was made; the page never holds a path on the disk. What to check: the tiles shimmer at their final size and then fill; Propose cuts is off until a recording is picked; the picked tile is told by its border and its ground, not colour alone; the line beside the buttons says what leaves the computer.",
+    render: () => <NewVideoScene />,
+  },
+  {
+    id: "editor-new-video-names",
+    state: "a helper from before pictures: names only",
+    group: "Editor Studio",
+    title: "New video with a helper that cannot look",
+    note: "The same dialog where the helper has no thumbnail job and the app lists no dates: a tile is a name and where it is, in the shorter list it had before.",
+    render: () => <NewVideoScene pictures={false} />,
+  },
+  {
     id: "plan-list-month",
     state: "a fresh 30-day plan, every post pending",
     group: "PlanList",
@@ -6143,6 +7578,104 @@ export const SCENES = [
     render: () => <QuickCheckGroups checks={SOLO_QUICK_CHECK_WAITING.checks} />,
   },
   {
+    id: "provider-step",
+    state: "in a browser, where the ChatGPT plan lives in the desktop app",
+    group: "ProviderStep",
+    title: "Step II on /start: how the full audit runs",
+    note: "Two ways, one card each, sharing a left edge. A browser cannot run the ChatGPT sign-in, so the first card says where it works and links the download; it shows only when the backend allows the plan at all. The second is the key: providers as chips, the line under the title changing with the chip. One filled button on the stage, and the way out keeps her answer.",
+    render: () => (
+      <div style={{ maxWidth: 520, padding: 24 }}>
+        <ProviderStep
+          onVerified={() => {}}
+          onSkip={() => {}}
+          startLabel="Start the full audit"
+          skipLabel="Not now, keep my answer"
+          loadProviders={async () => ({ providers: [], chatgptAuthEnabled: true })}
+        />
+      </div>
+    ),
+  },
+  {
+    id: "provider-step-key-only",
+    state: "the backend's ChatGPT switch is off",
+    group: "ProviderStep",
+    title: "Step II, a key only",
+    note: "With the plan switched off there is nothing to point at, so no first card and no divider: the key card alone, under the default labels the SEO page's card uses.",
+    render: () => (
+      <div style={{ maxWidth: 520, padding: 24 }}>
+        <ProviderStep onVerified={() => {}} onSkip={() => {}} loadProviders={async () => ({ providers: [], chatgptAuthEnabled: false })} />
+      </div>
+    ),
+  },
+  {
+    id: "quick-answer",
+    state: "no description, and a sentence on the share card",
+    group: "QuickAnswer",
+    title: "The first answer on /start",
+    note: "Her link the way a search result shows it. The description is missing and her share card has a sentence, so the dashed space fills with her own line and empties again, on a loop; with motion reduced it stays on Today. Nothing here is written by a model: check that every word in the result is in the fixture. Three fixes, failures first, in the page's order.",
+    render: () => (
+      <div style={{ maxWidth: 480, padding: 24 }}>
+        <QuickAnswer
+          result={SOLO_QUICK_CHECK}
+          site={{ url: "https://solobudget.app/", title: "Solo — budgeting for people who invoice", description: "Track income, set aside tax and see what you can spend, built for people who invoice.", favicon: "" }}
+          host="solobudget.app"
+          name="Solo"
+          pages={48}
+        />
+      </div>
+    ),
+  },
+  {
+    id: "quick-answer-gap",
+    state: "no description anywhere, a title too short, the crawl still reading",
+    group: "QuickAnswer",
+    title: "The first answer on /start",
+    note: "No sentence of hers to show, so the space stays empty and the caption says who fills it meanwhile. The title carries its tag in Duct's type on Google's picture. The last line says the crawl is still reading.",
+    render: () => (
+      <div style={{ maxWidth: 480, padding: 24 }}>
+        <QuickAnswer
+          result={{
+            ...SOLO_QUICK_CHECK,
+            checks: SOLO_QUICK_CHECK.checks.map((c) =>
+              c.id === "title" ? { ...c, status: "warn", facts: { text: "Solo", length: 4, bound: "short" } } : c,
+            ),
+          }}
+          site={{ url: "https://solobudget.app/", title: "Solo", description: "", favicon: "" }}
+          host="solobudget.app"
+          name="Solo"
+          pages={1}
+          reading
+        />
+      </div>
+    ),
+  },
+  {
+    id: "quick-answer-clean",
+    state: "every check passes",
+    group: "QuickAnswer",
+    title: "The first answer on /start",
+    note: "Nothing to fix: no list, no chip, the result as it is, and the count says twelve fine. The way on is still the full audit, offered by what it adds.",
+    render: () => (
+      <div style={{ maxWidth: 480, padding: 24 }}>
+        <QuickAnswer
+          result={{
+            ...SOLO_QUICK_CHECK,
+            score: 100,
+            checks: SOLO_QUICK_CHECK.checks.map((c) =>
+              c.id === "description"
+                ? { ...c, status: "pass", facts: { text: "Track income, set aside tax and see what you can spend. Solo is budgeting built for people who invoice.", length: 128 } }
+                : { ...c, status: "pass" },
+            ),
+          }}
+          site={{ url: "https://solobudget.app/", title: "Solo — budgeting for people who invoice", description: "", favicon: "" }}
+          host="solobudget.app"
+          name="Solo"
+          pages={48}
+        />
+      </div>
+    ),
+  },
+  {
     id: "quick-check-deep",
     group: "Audit",
     title: "The way on to the full audit",
@@ -6155,7 +7688,7 @@ export const SCENES = [
     group: "Audit",
     title: "The way on, no model yet",
     state: "no model — the provider list opened in the card",
-    note: "The key is asked for here, after the score, not before anything was shown. The list is /start's ProviderStep; in the desktop app it leads with Continue with ChatGPT.",
+    note: "The key is asked for here, after the score, not before anything was shown. The two cards are /start's ProviderStep; in the desktop app the first is Continue with ChatGPT.",
     render: () => <DeepAuditCard pages={48} competitors={[]} hasModel={false} defaultConnecting onRun={() => {}} />,
   },
   {
@@ -6207,14 +7740,6 @@ export const SCENES = [
     state: "no agent to ask: the cards have no button",
     note: "An audit with no conversation to return to. The cards still say what to do; they do not offer a button that could do nothing.",
     render: () => <SiteHealthReport data={STORY_AUDIT} />,
-  },
-  {
-    id: "site-health-report-lead",
-    group: "Audit",
-    title: "SEO report, on the free-audit page",
-    state: "the offer to have the fixes done sits under the report",
-    note: "The free-audit page passes a lead token, and the offer the old report carried in its middle now follows the report. The offer paints its own fixed colours, so check it dark.",
-    render: () => <SiteHealthReport data={STORY_AUDIT} leadToken="preview" email="maya@example.com" onFix={() => {}} />,
   },
   {
     id: "artifact-contract-failed",

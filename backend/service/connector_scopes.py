@@ -78,25 +78,39 @@ SCOPE_CATALOG: dict[str, ScopeInfo] = {
         access=READ,
     ),
     "https://www.googleapis.com/auth/analytics.edit": ScopeInfo(
-        label="Analytics key events",
+        label="Analytics settings",
         why=(
-            "Only used to mark a GA4 event as a key event when you approve that "
-            "change. Decline it and every report still works — Duct will just "
-            "hand you the change to make yourself."
+            "Applies the Analytics changes you approve: marking an event as a "
+            "key event, creating an audience, linking a Google Ads account. "
+            "Decline it and every report still works — Duct will just hand you "
+            "the change to make yourself."
         ),
         access=WRITE,
         required=False,
     ),
     "https://www.googleapis.com/auth/tagmanager.readonly": ScopeInfo(
         label="Tag Manager",
-        why="Reads containers, tags, triggers and variables to see how measurement is wired.",
+        why=(
+            "Reads your containers so you can pick one, and their tags and "
+            "variables so a proposed change is shown beside what is there now."
+        ),
         access=READ,
     ),
     "https://www.googleapis.com/auth/tagmanager.edit.containers": ScopeInfo(
         label="Tag Manager drafts",
         why=(
-            "Stages measurement fixes in a container version. Staged only — "
+            "Stages measurement fixes in a container workspace. Staged only — "
             "nothing reaches your site until it is published."
+        ),
+        access=WRITE,
+        required=False,
+    ),
+    "https://www.googleapis.com/auth/tagmanager.edit.containerversions": ScopeInfo(
+        label="Tag Manager versions",
+        why=(
+            "Saves a staged workspace as a container version, the step Tag "
+            "Manager requires before anything can be published. A saved "
+            "version is not live."
         ),
         access=WRITE,
         required=False,

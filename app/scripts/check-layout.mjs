@@ -75,6 +75,8 @@ const ROUTES = process.env.ROUTES
       "/artifacts", "/activity", "/usage", "/projects", `/project/${P}`,
       "/settings/models", "/settings/profile", "/settings/agents",
       "/memory", `/project/${P}/memory`,
+      // Editor Studio as a browser draws it: the list, and one video read-only.
+      "/editor", `/editor/${fixtures.SHOWCASE.editorVideoId}`,
     ];
 // The design canvas's sizes (design/tools/screens.mjs VARIANTS). WebKit runs
 // where WebKit ships: the phone and the iPad (Safari) and the desktop app's
@@ -90,6 +92,9 @@ const WIDTHS = [
   { width: 3840, height: 2160 },
 ];
 const PX = 1; // sub-pixel rounding
+// How long the top bar gets to take a scrolled-away title over. It takes a
+// frame; the ceiling is for a runner's first page in a cold engine.
+const HANDOVER_MS = 3000;
 
 const build = mkdtempSync(join(tmpdir(), "duct-layout-"));
 writeFileSync(join(build, "insights-pause.json"), JSON.stringify(fixtures.insightsFrames()));
@@ -166,17 +171,27 @@ try {
           // rest, and the bar takes over once the title scrolls under it.
           if (m.barRepeatsTitle) fail(where, `the top bar repeats the page title "${m.titleText}" while it is on screen`);
           if (m.scrollable) {
+            // The app scrolls smoothly (styles/theme.css), and one read 250ms
+            // after a smooth scroll lands inside the glide, just as the title
+            // goes under the bar and before its observer has told the bar. The
+            // first WebKit page failed that way on main and on two branches
+            // while the same commit passed beside it. So the scroll is instant,
+            // and the bar gets HANDOVER_MS to take the title, not one look.
             await page.evaluate(() => {
               const h1 = document.querySelector('[data-slot="page-header"] h1');
-              window.scrollTo(0, h1.getBoundingClientRect().bottom + window.scrollY + 40);
+              window.scrollTo({ top: h1.getBoundingClientRect().bottom + window.scrollY + 40, behavior: "instant" });
             });
-            await page.waitForTimeout(250);
-            const handover = await page.evaluate(() => {
+            const read = () => page.evaluate(() => {
               const h1 = document.querySelector('[data-slot="page-header"] h1');
               const bar = document.querySelector(".app-header nav")?.textContent.trim() || "";
               return { hidden: h1.getBoundingClientRect().bottom <= 60, bar, title: h1.textContent.trim() };
             });
-            if (handover.hidden && !handover.bar.includes(handover.title)) {
+            const waiting = (s) => s.hidden && !s.bar.includes(s.title);
+            let handover = await read();
+            for (const end = Date.now() + HANDOVER_MS; waiting(handover) && Date.now() < end; handover = await read()) {
+              await page.waitForTimeout(50);
+            }
+            if (waiting(handover)) {
               fail(where, `scrolled past "${handover.title}", the top bar does not take the title over`);
             }
             await page.evaluate(() => window.scrollTo(0, 0));
@@ -196,8 +211,8 @@ try {
             const d = await page.evaluate(measureDesk);
             if (d.leads > 1) fail(where, `${d.leads} lead items, expected at most one`);
             // Two lines where the desk's own column is phone-narrow: on an
-            // iPad portrait the activity rail takes 18rem beside it, and the
-            // column is a phone's width whatever the window is.
+            // iPad portrait the sidebar takes 16rem beside it, and the column
+            // is close to a phone's width whatever the window is.
             if (d.h1Lines > (viewport.width < 640 || d.columnRem < 32 ? 2 : 1)) fail(where, `the headline runs to ${d.h1Lines} lines`);
             if (d.overflow > PX) fail(where, `page is ${d.overflow}px wider than the window`);
             // A row is one line where it has room. Where its own container

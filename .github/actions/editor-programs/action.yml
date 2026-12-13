@@ -1,0 +1,86 @@
+name: Editor programs
+description: >-
+  Put the video editor's three programs (the engine, ffmpeg and ffprobe) where
+  `tauri build --config src-tauri/tauri.editor.conf.json` takes them from, and
+  render a video with them. ffmpeg is compiled from its own source once and
+  cached until engine/ffmpeg/build.sh changes.
+
+inputs:
+  target:
+    description: The Rust target triple, or universal-apple-darwin
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      with:
+        bun-version: '1.4.4'
+
+    # A pull request can read a cache `main` wrote, never the other way round,
+    # so what a release packs was compiled by a release or by `main` itself.
+    - name: ffmpeg compiled earlier
+      id: cache
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: desktop/src-tauri/binaries
+        key: editor-ffmpeg-${{ inputs.target }}-${{ hashFiles('engine/ffmpeg/build.sh') }}
+
+    - name: Build tools (macOS)
+      if: runner.os == 'macOS' && steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: brew install nasm meson ninja pkgconf
+
+    - name: Build tools (Linux)
+      if: runner.os == 'Linux' && steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends nasm meson ninja-build pkg-config zlib1g-dev
+
+    - name: Build tools (Windows)
+      if: runner.os == 'Windows' && steps.cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
+      with:
+        msystem: CLANG64
+        update: true
+        install: >-
+          git make diffutils tar xz
+          mingw-w64-clang-x86_64-clang
+          mingw-w64-clang-x86_64-meson
+          mingw-w64-clang-x86_64-nasm
+          mingw-w64-clang-x86_64-ninja
+          mingw-w64-clang-x86_64-pkgconf
+          mingw-w64-clang-x86_64-zlib
+
+    - name: Compile ffmpeg
+      if: runner.os != 'Windows' && steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+      run: |
+        set -euo pipefail
+        targets="$TARGET"
+        [ "$TARGET" != universal-apple-darwin ] || targets="aarch64-apple-darwin x86_64-apple-darwin"
+        for target in $targets; do engine/ffmpeg/build.sh "$target" desktop/src-tauri/binaries; done
+
+    - name: Compile ffmpeg (Windows)
+      if: runner.os == 'Windows' && steps.cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      env:
+        TARGET: ${{ inputs.target }}
+      run: engine/ffmpeg/build.sh "$TARGET" desktop/src-tauri/binaries
+
+    # Right after the compile, so a later step that fails does not cost it.
+    - name: Keep it for the next build
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: desktop/src-tauri/binaries
+        key: ${{ steps.cache.outputs.cache-primary-key }}
+
+    - name: Compile the engine
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+      run: node desktop/scripts/prepare-editor.mjs "$TARGET"

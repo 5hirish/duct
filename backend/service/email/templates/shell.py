@@ -3,10 +3,6 @@
 Table-based HTML with inline styles — the only layout most mail clients render
 predictably. Keep it boring: a duct email should read like a short note from a
 colleague, not a marketing blast.
-
-The lead-magnet audit report deliberately does not use this shell. It is a
-cold-audience marketing email with a different job, and forcing one layout to
-serve both would make each worse; see ``lead.py``.
 """
 
 from __future__ import annotations

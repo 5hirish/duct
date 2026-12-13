@@ -43,6 +43,9 @@ yarn-error.log*
 pnpm-debug.log*
 .pnpm-debug.log*
 
+# What `bun build --compile` leaves behind (engine/)
+*.bun-build
+
 # Playwright (site e2e; any package)
 **/playwright-report/
 **/test-results/

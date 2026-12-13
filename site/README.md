@@ -4,7 +4,7 @@ This directory contains the static marketing site for [getduct.ai](https://getdu
 
 ## What lives here
 
-- landing pages: `for-*.html`
+- job pages: one per job a visitor searches for, e.g. `seo-audit.html` (the `new-page` skill)
 - home page: `index.html`
 - blog: `blog/`
 - shared assets: `assets/`

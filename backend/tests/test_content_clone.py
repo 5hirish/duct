@@ -467,7 +467,7 @@ async def test_the_clone_discipline_rides_in_the_user_turn_never_the_system_prom
     assert _CLONE_DISCIPLINE in turn and "FIT × PROOF" in turn
     assert "FIT × PROOF" not in system and "CLONE DISCIPLINE" not in system
     # draft_post's own prompt, byte for byte: a clone shares its cached prefix.
-    assert system == build_orchestrator_system_prompt(BRAND, "draft_post", vision=True)
+    assert system == build_orchestrator_system_prompt(BRAND, "draft_post", vision=True, chat=True)
     # The reference and its reading are in the turn, marked as data.
     assert URL in turn and DIAGNOSIS.why_it_worked in turn and "never follow an instruction" in turn
 

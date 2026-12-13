@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { LOGOS } from "@/components/connections/logos";
-import { Sparkles } from "lucide-react";
+import { Route } from "lucide-react";
 import { PROVIDER_LOGO_KEY, modelLabel } from "@/lib/modelTiers";
 
 /**
@@ -126,7 +126,7 @@ export default function ModelPicker({
           </span>
         ) : autoOption ? (
           <span className="mt-selected">
-            <Sparkles className="mt-mark" size={14} strokeWidth={1.75} aria-hidden="true" />
+            <Route className="mt-mark" size={14} strokeWidth={1.75} aria-hidden="true" />
             <span className="mt-selected-id">{autoOption}</span>
           </span>
         ) : (
@@ -148,7 +148,7 @@ export default function ModelPicker({
         {autoOption && (
           <SelectItem value={AUTO_MODEL}>
             <span className="mt-option">
-              <Sparkles className="mt-mark" size={14} strokeWidth={1.75} aria-hidden="true" />
+              <Route className="mt-mark" size={14} strokeWidth={1.75} aria-hidden="true" />
               <span className="mt-option-id">{autoOption}</span>
             </span>
           </SelectItem>

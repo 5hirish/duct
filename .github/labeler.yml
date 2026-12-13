@@ -20,6 +20,10 @@ desktop:
   - changed-files:
       - any-glob-to-any-file: 'desktop/**'
 
+engine:
+  - changed-files:
+      - any-glob-to-any-file: 'engine/**'
+
 site:
   - changed-files:
       - any-glob-to-any-file: 'site/**'

@@ -27,9 +27,15 @@ from service.google.constants import (
 )
 
 _TOKEN_URI = "https://oauth2.googleapis.com/token"
+# Publishing takes two of these, not one. Tag Manager publishes a *version*,
+# and saving a workspace as a version (`workspaces.create_version`) accepts only
+# `edit.containerversions`; `publish` covers the `versions.publish` call that
+# follows. The list went out without the version scope until 2026-12-06, though
+# Google's reference names it as the only scope `create_version` accepts.
 GTM_SCOPES = (
     "https://www.googleapis.com/auth/tagmanager.readonly",
     "https://www.googleapis.com/auth/tagmanager.edit.containers",
+    "https://www.googleapis.com/auth/tagmanager.edit.containerversions",
     "https://www.googleapis.com/auth/tagmanager.publish",
 )
 

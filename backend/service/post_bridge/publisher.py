@@ -33,6 +33,7 @@ from service.publishers.base import (
     RemoteStatus,
     ReportedPost,
     SocialAccount,
+    UploadTicket,
 )
 
 logger = logging.getLogger(__name__)
@@ -48,6 +49,10 @@ POSTBRIDGE = PublisherSpec(
     # X charges more for a post with a link, so PostBridge deletes every link
     # from the post itself there, bare domains included, and says nothing.
     strips_links=frozenset({"twitter"}),
+    # No ``video``: PostBridge stops a video at 5 minutes and 500 MB
+    # (support.post-bridge.com, read 8 Dec 2026), and its field for a YouTube
+    # title is not in any page we could read. ``upload_ticket`` works; what is
+    # missing to list a platform here is that title and a limit worth having.
 )
 
 _STATUS = {
@@ -137,6 +142,15 @@ class PostBridgePublisher:
             upload = await self._pb.create_upload_url(name=name, mime_type=mime_type, size_bytes=len(data))
             await self._pb.upload_media(data, upload.upload_url, mime_type)
         return MediaRef(id=upload.media_id, mime_type=mime_type)
+
+    async def upload_ticket(self, *, name: str, mime_type: str, size: int) -> UploadTicket:
+        with _vendor():
+            upload = await self._pb.create_upload_url(name=name, mime_type=mime_type, size_bytes=size)
+        return UploadTicket(
+            url=upload.upload_url,
+            ref=MediaRef(id=upload.media_id, mime_type=mime_type),
+            headers={"Content-Type": mime_type},
+        )
 
     async def create_post(self, post: Outgoing) -> RemotePost:
         configs = dict(_reply_configs(post.replies) or {})

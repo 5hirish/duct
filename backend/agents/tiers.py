@@ -81,6 +81,7 @@ class Job(StrEnum):
     RESEARCH = "research"          # crawled pages, connector briefs
     MEMORY = "memory"              # background consolidation
     RECAP = "recap"                # conversation summaries and titles
+    EDITING = "editing"            # Editor Studio: the cut list and the publishing kit
 
 
 # Duct's assignment. Versioned here, shown read-only in the UI, and not
@@ -99,6 +100,9 @@ JOB_TIER: dict[Job, Tier] = {
     Job.RESEARCH:     Tier.LIGHT,
     Job.MEMORY:       Tier.LIGHT,
     Job.RECAP:        Tier.LIGHT,
+    # Deciding which of a person's own sentences go is judgement over a long
+    # context, and a wrong cut is heard by every viewer.
+    Job.EDITING:      Tier.HEAVY,
 }
 
 # Single-provider triples, one per vendor's own three rungs. Keyed by the

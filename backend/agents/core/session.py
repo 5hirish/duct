@@ -31,6 +31,7 @@ import logging
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, Protocol
 
 from agents.core.events import AgentEvent
@@ -56,6 +57,28 @@ class PauseFn(Protocol):
     async def __call__(
         self, event: str, payload: dict, *, timeout: float | None = None
     ) -> dict: ...
+
+
+@dataclass
+class Asked:
+    """The message a turn is answering, kept until the next one arrives."""
+
+    words: str = ""
+    has_file: bool = False
+    # The connectors whose card was held back for this message, each once.
+    held: set[str] = field(default_factory=set)
+    # The connectors whose card was then shown for it (a second call).
+    shown: set[str] = field(default_factory=set)
+    # The connectors offered in words for an earlier message and never shown:
+    # the person has heard the offer, so a few words from them may be its yes.
+    offered: frozenset[str] = frozenset()
+    # A run whose deliverable is the answer (an audit's report): a connection
+    # is offered in a sentence, and the card waits for a yes.
+    offer_in_words: bool = False
+
+    def after(self, words: str = "", *, has_file: bool = False) -> Asked:
+        """The next message, remembering what this one was offered."""
+        return Asked(words=words, has_file=has_file, offered=(self.offered | frozenset(self.held)) - self.shown)
 
 
 @dataclass(kw_only=True)
@@ -84,6 +107,10 @@ class BaseAgentSession:
     # so a client that reattaches after the frame went by can put the card
     # back. None once answered.
     parked_on: dict | None = None
+    # One card at a time on the Future bridge. It has one Future, and a model
+    # may call two pausing tools at once: the second card's Future would
+    # replace the first's, whose answer then reaches nobody.
+    pause_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     # Input that arrives while a turn is running. A harness that can inject a
     # message at its next model call (LangGraph, through SteerMiddleware in
     # agents/core/lc.py) sets this to a queue; the route steers into it. Left
@@ -106,6 +133,19 @@ class BaseAgentSession:
     # The folders the agent was last told about, so a turn announces a change
     # once rather than on every message.
     folders_announced: tuple = ()
+    # What the person last asked, which a connection card waits behind
+    # (agents/core/connector_tools.py). None on a run nobody typed into.
+    asked: Asked | None = None
+    # A decision made on one of this chat's cards that the agent has not read,
+    # and the time of the last one it has (agents/core/decisions.py).
+    decision_news: str = ""
+    decisions_read_at: datetime | None = None
+    # The composer's dials (agents/core/dials.py): what this session runs on,
+    # how to resolve another choice (None for a session that cannot be moved),
+    # and the resolved run waiting for the next turn.
+    dials: Any | None = None
+    resolve_run: Callable[..., Any] | None = None
+    next_run: Any | None = None
 
 
 CLIENT_MESSAGE_ID = "client_message_id"
@@ -143,11 +183,27 @@ def register_session(session: BaseAgentSession) -> BaseAgentSession:
     return session
 
 
+def latest_session_for(conversation_id: Any, user_id: Any) -> BaseAgentSession | None:
+    """This person's live session on a conversation, or None.
+
+    The most recently active one when two tabs hold the same thread: they share
+    a checkpoint, so only one may be given something to say.
+    """
+    if conversation_id is None or user_id is None:
+        return None
+    found = [
+        s for s in list(_sessions.values())
+        if str(getattr(s, "conversation_id", None)) == str(conversation_id)
+        and str(getattr(s, "user_id", None)) == str(user_id)
+    ]
+    return max(found, key=lambda s: s.last_activity, default=None)
+
+
 def live_session_count(user_id: Any) -> int:
     """How many registered sessions belong to ``user_id``.
 
     Ownership is the ``user_id`` routes/agents.py stamps at creation. A session
-    without one — the legacy content streams, the anonymous teaser — belongs to
+    without one — the legacy content streams — belongs to
     nobody and is never counted, and neither is anything for a None user.
     """
     if user_id is None:
@@ -176,6 +232,14 @@ def close_session(session_id: str) -> None:
     grace = session.grace_task
     if grace is not None and not grace.done():
         grace.cancel()
+    # Helpers started in the background are tasks of their own, so cancelling
+    # the turn does not reach them (agents/insights/spawn.Roster).
+    helpers = getattr(session, "helpers", None)
+    if helpers is not None:
+        try:
+            helpers.stop_all("the chat was closed")
+        except Exception:  # noqa: BLE001 — closing never fails on a helper
+            pass
     try:
         session.chat_queue.put_nowait(None)  # sentinel — stops the chat-queue loop
     except Exception:
@@ -222,19 +286,19 @@ async def bridge_user_input(
     is ``interrupt_pause`` in ``agents/core/lc.py``; the route and the frontend
     cannot tell them apart, which is the point (see ``agents/core/ports``).
     """
-    loop = asyncio.get_event_loop()
-    fut: asyncio.Future = loop.create_future()
-    session.answer_future = fut
-    session.parked_on = {"event": event, **payload}
-    await emit({"event": event, "session_id": session_id, **payload})
-    try:
-        return await asyncio.wait_for(asyncio.shield(fut), timeout=timeout)
-    except asyncio.TimeoutError:
-        logger.warning("%s: %s timed out for session %s", log_prefix, event, session_id)
-        return {}
-    finally:
-        session.answer_future = None
-        session.parked_on = None
+    async with session.pause_lock:
+        fut: asyncio.Future = asyncio.get_running_loop().create_future()
+        session.answer_future = fut
+        session.parked_on = {"event": event, **payload}
+        await emit({"event": event, "session_id": session_id, **payload})
+        try:
+            return await asyncio.wait_for(asyncio.shield(fut), timeout=timeout)
+        except asyncio.TimeoutError:
+            logger.warning("%s: %s timed out for session %s", log_prefix, event, session_id)
+            return {}
+        finally:
+            session.answer_future = None
+            session.parked_on = None
 
 
 def make_future_pause(

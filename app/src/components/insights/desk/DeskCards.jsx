@@ -19,29 +19,6 @@ import { LOGOS } from "@/components/connections/logos";
 import { formatDate } from "@/lib/format";
 
 /**
- * Nothing waiting, nothing found, nothing running, and Duct has looked: the
- * desk's inbox-zero. The one place on the daily path that earns the mosaic,
- * because it is the reward for an empty queue (DESIGN.md, delight where use is
- * rare), and it says when Duct last looked so the calm is trustworthy.
- */
-export function DeskAllClear({ lastChecked }) {
-  return (
-    <Card variant="quiet" size="lg" className="items-center gap-6 @2xl:flex-row">
-      <MosaicPanel name={MOSAIC.otium} size={240} className="shrink-0" />
-      <div className="flex flex-col gap-2 @2xl:max-w-sm">
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          {lastChecked ? (
-            <Trans>Duct last looked {lastChecked} and found nothing worth your time. Enjoy the quiet.</Trans>
-          ) : (
-            <Trans>Duct found nothing worth your time. Enjoy the quiet.</Trans>
-          )}
-        </p>
-      </div>
-    </Card>
-  );
-}
-
-/**
  * Back after a long gap. What is on the desk is old news, so the page leads
  * with the one useful act — ask Duct to look again — under the threshold
  * mosaic that greets an arrival (`salve`). Only a click starts a run: opening

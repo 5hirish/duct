@@ -27,6 +27,7 @@ class BusinessContext(BaseModel):
 
     # --- Identity / shared across all agents ---
     business_name: str = ""
+    website: str = ""
     business_description: str = ""
     industry: str = ""
     business_model: str = ""
@@ -69,6 +70,7 @@ class BusinessContext(BaseModel):
 # Field → human label, grouped. Only populated fields render.
 _SHARED_LABELS: list[tuple[str, str]] = [
     ("business_name", "Business"),
+    ("website", "Website"),
     ("business_description", "Description"),
     ("industry", "Industry"),
     ("business_model", "Business model"),

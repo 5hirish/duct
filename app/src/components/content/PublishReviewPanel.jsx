@@ -8,12 +8,12 @@ import {
   CircleX,
   Hand,
   MessageCircle,
+  PenLine,
   RefreshCw,
   Send,
-  Sparkles,
+  ThumbsUp,
   TriangleAlert,
   UserRound,
-  Wand2,
 } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Badge } from "@/components/ui/badge";
@@ -177,7 +177,7 @@ function FirstFixes({ assessment, onFix }) {
                     size="sm" variant="outline" className="mt-auto w-fit"
                     onClick={() => onFix(`From the review, fix the ${m.id.replaceAll("_", " ")}: ${m.fix} Change only what this needs.`)}
                   >
-                    <Wand2 aria-hidden="true" /> <Trans>Fix this</Trans>
+                    <PenLine aria-hidden="true" /> <Trans>Fix this</Trans>
                   </Button>
                 )}
               </Card>
@@ -345,7 +345,7 @@ function Openings({ assessment, onFix }) {
               <div className="min-w-0 flex-1 space-y-0.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-medium text-muted-foreground">{label}</span>
-                  {pick && <Badge variant="default"><Sparkles aria-hidden="true" /> <Trans>Audience pick</Trans></Badge>}
+                  {pick && <Badge variant="default"><ThumbsUp aria-hidden="true" /> <Trans>Audience pick</Trans></Badge>}
                 </div>
                 <p className="text-sm leading-snug">{hook}</p>
                 {pick && i > 0 && onFix && (

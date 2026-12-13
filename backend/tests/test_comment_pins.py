@@ -50,7 +50,7 @@ async def _post(rig, **fields) -> dict:  # noqa: F811 — the fixture's name
     return await agents_routes.send_message(
         "insights", rig.session.session_id,
         agents_routes.AgentMessage(**fields),
-        user=None, user_keys={},
+        user=rig.user, user_keys={},
     )
 
 

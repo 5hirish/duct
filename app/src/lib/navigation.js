@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import { CalendarClock, FileText, History, House, LayoutPanelTop, PenLine, Plug, Search, ShieldCheck } from "lucide-react";
+import { CalendarClock, Clapperboard, FileText, History, House, LayoutPanelTop, PenLine, Plug, Search, ShieldCheck } from "lucide-react";
 
 /**
  * Where you can go in the app — the single source of truth.
@@ -62,6 +62,16 @@ export const NAV_SECTIONS = [
         href: "/content",
         available: true,
         matchPrefix: "/content",
+      },
+      {
+        // Cutting a recording by its transcript (#599). Listed in a browser
+        // too: the page there says the desktop app does the editing.
+        key: "editor",
+        label: msg`Editor Studio`,
+        icon: Clapperboard,
+        href: "/editor",
+        available: true,
+        matchPrefix: "/editor",
       },
       {
         key: "changes",

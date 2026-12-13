@@ -54,3 +54,9 @@ def test_a_change_to_either_file_triggers_a_build():
     watched = _load("railway.json")["build"]["watchPatterns"]
     assert "backend/railway.json" in watched
     assert "backend/railpack.json" in watched
+
+
+def test_a_change_to_a_file_the_agents_read_triggers_a_build():
+    """The connector notes and the skills are Markdown: an edit to one that
+    builds nothing is a fix that never reaches anybody."""
+    assert "backend/agents/**/*.md" in _load("railway.json")["build"]["watchPatterns"]

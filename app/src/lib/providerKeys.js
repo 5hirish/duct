@@ -280,13 +280,15 @@ async function chatgptPlanHeaders() {
 }
 
 /**
- * The ChatGPT plan's headers alone, for a message into a running session.
+ * The ChatGPT plan's headers alone, for an answer to a card in a running
+ * session. A chat message sends every key (`providerKeyHeaders`): it may ask
+ * for a tier on another provider.
  *
  * A session keeps the credential it started with, and a plan token is good
  * for an hour: a question answered after lunch would otherwise run on a dead
  * one. The shell refreshes before answering, so this is always a live token,
  * and the backend swaps it into the session's models. Nothing else rides
- * along: a pasted key is not needed after the session starts, and an
+ * along: an answer goes on with the model the card's turn began on, and an
  * OpenAI key in the slot means the session never ran on the plan.
  */
 export async function planCredentialHeaders() {

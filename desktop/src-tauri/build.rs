@@ -18,6 +18,14 @@ fn main() {
         println!("cargo:rerun-if-env-changed={key}");
     }
 
+    // The recorder's capture crate (src/recorder/) carries a Swift bridge and
+    // sets the Swift runtime path for its own targets only. The app's binary
+    // needs the same line, or it stops at launch with "Library not loaded:
+    // @rpath/libswift_Concurrency.dylib" (found on a real Mac, #701).
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        println!("cargo:rustc-link-arg=-Wl,-rpath,/usr/lib/swift");
+    }
+
     // App-defined commands are allowed by default only for *local* content. The
     // window loads a remote origin (app.getduct.ai, or the Next dev server in a
     // dev build), and a capability can only grant permissions that exist — so
@@ -48,8 +56,23 @@ fn main() {
             "chatgpt_logout",
             "device_call",
             "folder_pick",
+            "folder_home",
             "folder_grants",
             "folder_revoke",
+            "editor_status",
+            "editor_start",
+            "editor_job",
+            "editor_cancel",
+            "recorder_access",
+            "recorder_allow",
+            "recorder_pick",
+            "recorder_devices",
+            "recorder_level",
+            "recorder_start",
+            "recorder_stop",
+            "recorder_status",
+            "recorder_reveal",
+            "recording_open",
         ])),
     )
     .expect("failed to run tauri-build");

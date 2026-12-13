@@ -1,6 +1,6 @@
 """discover_tiktok: the content agents search TikTok only after a yes.
 
-What the tool promises (agents/content/discover.py), each pinned here:
+What the tool promises (agents/tools/discover.py), each pinned here:
 
 * nothing is spent before the person approves: no key means no question, no
   pause means no run, and a skip sends nothing to Apify;
@@ -23,7 +23,7 @@ import httpx
 import pytest
 
 import service.apify.run_cache as run_cache
-from agents.content import discover
+from agents.tools import discover
 from agents.core.events import AgentEvent
 from service.apify import ApifyClient
 

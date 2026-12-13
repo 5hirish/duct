@@ -66,7 +66,7 @@ const REASONS = {
 };
 
 // A schedule with no name of its own is called by what it runs.
-const JOB_NAMES = {
+export const JOB_NAMES = {
   [JobKind.CONTENT_PLAN_FROM_WORK]: msg`Plan from your work`,
   [JobKind.INSIGHTS_REFRESH_REPORT]: msg`Report refresh`,
 };

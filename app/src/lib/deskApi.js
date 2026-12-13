@@ -2,8 +2,8 @@
 
 // What the desk loads, and the two things it writes.
 //
-// Six independent reads, issued together rather than in sequence: a page that
-// awaits each in turn spends six round-trips before it paints anything. When
+// Seven independent reads, issued together rather than in sequence: a page that
+// awaits each in turn spends seven round-trips before it paints anything. When
 // one source fails the rest still render — a project with no change sets, or a
 // user whose execution scope is missing, must not blank the whole page. A
 // single `GET /projects/{id}/desk` is the right end state; this keeps the
@@ -15,6 +15,7 @@ import { listActivity } from "./activityApi";
 import { listArtifacts } from "./artifactsApi";
 import { listChangeSets } from "./executionApi";
 import { listMemory } from "./memoryApi";
+import { listSchedules } from "./schedulesApi";
 import { countConnectedSources } from "./connectorsApi";
 import { generateAnalyticsReport, getAnalyticsReport } from "./contentApi";
 import { TEMPLATE_IDS } from "./homeReports";
@@ -52,9 +53,15 @@ async function orEmpty(promise, fallback) {
  * Everything the desk shows, in one await.
  *
  * Change sets come back user-scoped rather than project-scoped, so they are
- * filtered here; every other source is already asked for one project.
+ * filtered here; every other source is already asked for one project. The
+ * change-set read is every status, so the applied ones Home lists as done
+ * arrive with the proposed ones. Schedules feed Up next; a failed read leaves
+ * it empty rather than taking the page down.
  */
-export async function loadDesk({ projectId, activityLimit = 12, memoryLimit = 60 }) {
+// Home no longer lists the activity log (What's done says the top of it in
+// plain words, and /activity holds the rest), so only the newest entry is
+// read: it says when Duct last looked.
+export async function loadDesk({ projectId, activityLimit = 1, memoryLimit = 60 }) {
   // Asked before the project guard below, not inside it: someone who has
   // connected three sources but not yet created a project still has three
   // sources, and the checklist asks them to do those two things in that order —
@@ -69,16 +76,18 @@ export async function loadDesk({ projectId, activityLimit = 12, memoryLimit = 60
       artifacts: [],
       activity: [],
       changeSets: [],
+      schedules: [],
       sourceCount: await sources,
     };
   }
 
-  const [memory, conversations, artifacts, activity, changeSets, connected] = await Promise.all([
+  const [memory, conversations, artifacts, activity, changeSets, schedules, connected] = await Promise.all([
     orEmpty(listMemory({ projectId, limit: memoryLimit, includeSuperseded: false }), { items: [] }),
     orEmpty(listInsightsConversations(projectId), []),
     orEmpty(listArtifacts({ projectId, agentType: INSIGHTS_AGENT, limit: 50 }), []),
     orEmpty(listActivity({ projectId, limit: activityLimit }), { items: [] }),
     orEmpty(listChangeSets(), []),
+    orEmpty(listSchedules(projectId), []),
     sources,
   ]);
 
@@ -90,6 +99,7 @@ export async function loadDesk({ projectId, activityLimit = 12, memoryLimit = 60
     changeSets: (Array.isArray(changeSets) ? changeSets : []).filter(
       (c) => !c.project_id || c.project_id === projectId
     ),
+    schedules: Array.isArray(schedules) ? schedules : [],
     sourceCount: connected,
   };
 }

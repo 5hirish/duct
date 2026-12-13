@@ -67,16 +67,21 @@ from agents.core.deep_session import (
     SUMMARIZATION_FLOOR_TOKENS,
     DeepSession,
     RunLimits,
+    answer_check_middleware,
     build_deep_session_agent,
     fallback_chain,
     inspect_thread,
     recorder_tool_hooks,
     subagent_step_hooks,
+    TASK_TOOL,
     task_brief_middleware,
+    tool_sources_middleware,
 )
 from agents.core import device
-from agents.core.device_backend import DeviceBackend
+from agents.core.device_backend import DeviceBackend, build_trash_tool_lc
+from agents.core.dials import NextRun, Rebuilt, moving
 from agents.core.events import AgentEvent, StepStatus, run_context
+from agents.core.goal_tool import build_say_goal_tool_lc
 from agents.core.lc import (
     build_ask_user_tool,
     inspection_chat_model,
@@ -89,10 +94,14 @@ from agents.core.memory_tools import build_memory_tools_lc
 from agents.core.quota import credential_identity
 from agents.core.session import BaseAgentSession
 from agents.core.turn import current_date_block
+from agents.core.web_reach import WebReach
+from agents.core.web_tools import WEB_FETCH_TOOL, build_web_search_tool_lc, build_web_tools_lc
 from agents.insights.brief import DEFAULT_FORMAT, parse_brief
 from agents.insights.artifact_run import RUN_FORMAT, ParsedRun, parse_run
 from agents.insights.data_tools import build_data_tools_lc, build_skill_tools_lc
-from agents.insights.report_tools import build_report_tools_lc
+from agents.insights.report_tools import ReportDrafts, build_report_tools_lc
+from agents.insights.scratch_pages import ScratchPages
+from agents.insights.spawn import SPAWN_TOOL
 from agents.insights.setup import reachable_catalogs_block, verify_coverage_block
 from agents.insights.subagents import (
     VERIFY_SUBAGENT_NAME,
@@ -114,7 +123,7 @@ from agents.insights.prompts.autonomous import (
     deliverable_format_block,
 )
 from agents.tools.execution_tools import build_execution_tools_lc
-from agents.models import ModelName, Provider
+from agents.models import ModelName, Provider, model_sees_images
 from agents.registry import AgentType
 from models.execution import AUTONOMY_ASK
 
@@ -212,7 +221,27 @@ class AutonomousInsightsRunner:
         verify_provider: Provider | None = None,
         verify_model: ModelName | str | None = None,
         verify_api_key: str = "",
+        canvas: bool = False,
+        gemini_api_key: str = "",
+        website: str = "",
+        answer_check: bool = True,
     ) -> None:
+        # The canvas agent's finished job is read once more before its turn
+        # ends (agents/core/answer_check.py). Off only for an eval that
+        # measures the agent without it; it does nothing off the canvas.
+        self._answer_check = answer_check
+        # A chat on /canvas: the canvas agent (``prompts/canvas.py``). The chat's
+        # tools, events and thread, and the open web besides.
+        self._canvas = canvas
+        # Whether the agent built last mounts BuildReport on the canvas, so
+        # its arguments stream to the board (``ReportDrafts``).
+        self._drafted = False
+        # Backs Duct's own WebSearch where the model has none (web_tools.py).
+        self._gemini_api_key = gemini_api_key
+        # What the canvas agent may open pages of (agents/core/web_reach.py).
+        self._website = website
+        self._project_facts = ""
+        self._opening = ""
         self.provider = provider
         self.model = model
         self._api_key = api_key
@@ -409,6 +438,28 @@ class AutonomousInsightsRunner:
         if deliverable == DELIVERABLE_RUN:
             tools += build_skill_tools_lc(log_prefix="insights-v1")
 
+        if chat and self._canvas and emit is not None:
+            tools.append(build_say_goal_tool_lc(emit))
+
+        # The open web, for the canvas agent alone: it is the one whose job runs
+        # past the person's own accounts. Because it also holds those accounts,
+        # what it may open is decided in code (agents/core/web_reach.py). A
+        # helper never gets the provider's search, whose results the reach
+        # could not see; it gets Duct's where there is a key.
+        web_tools: list[Any] = []
+        helper_web: list[Any] = []
+        reach = WebReach(site=self._website, facts=self._project_facts, opening=self._opening)
+        if chat and self._canvas and replay is None:
+            web_tools = build_web_tools_lc(
+                self.provider, self.model, self._gemini_api_key,
+                fetch_redirect=reach.refuse, on_sources=reach.found,
+            )
+            helper_web = [t for t in web_tools if not isinstance(t, dict)]
+            if len(helper_web) < len(web_tools) and (
+                search := build_web_search_tool_lc(self._gemini_api_key, on_sources=reach.found)
+            ):
+                helper_web.append(search)
+
         # Acting. The agent proposes; whether a proposal applies without a
         # click is decided in service/execution/policy.py and never here —
         # there is deliberately no approve or apply tool to mount.
@@ -428,6 +479,19 @@ class AutonomousInsightsRunner:
             )
             tools += execution_tools
 
+        # Folders the person attached (issue #603): only a live chat has a
+        # desktop app on the other end to answer, and a replay reaches
+        # nothing outside its bundle. The same checkpointed pause as the
+        # questions: editing a file Duct did not make, and the Trash, wait
+        # for the person's yes on a card.
+        device_backend = (
+            DeviceBackend(session, emit, pause=interrupt_pause)
+            if interactive and session is not None and emit is not None and replay is None
+            else None
+        )
+        if device_backend is not None:
+            tools.append(build_trash_tool_lc(device_backend))
+
         # A report the agent designs for a question no shipped report answers
         # (agents/artifacts/runtime.py). A chat only: an unattended run fills
         # a shipped artifact, and the person is here to keep what it builds.
@@ -441,6 +505,11 @@ class AutonomousInsightsRunner:
 
                 capture_event("artifact_created", {"origin": "runtime", "agent": "insights", **facts})
 
+            # The last refused page or app, which a repair patches with edits:
+            # the session's, so a rebuilt agent (a new model mid-chat) keeps it.
+            kept = getattr(session, "report_drafts", None) if session is not None else None
+            if session is not None and kept is None:
+                kept = session.report_drafts = {}
             report_tools = build_report_tools_lc(
                 project_id,
                 user_id=user_id,
@@ -448,19 +517,33 @@ class AutonomousInsightsRunner:
                 agent_type=str(AgentType.INSIGHTS),
                 on_artifact=_on_report,
                 on_built=_on_built,
+                kept=kept,
+                # The canvas watches the report form (``ReportDrafts``).
+                stream_arguments=self._canvas,
             )
             tools += report_tools
+        # The canvas draws a report while it is written (``ReportDrafts``);
+        # read by the chat loop below, which streams nothing without it.
+        self._drafted = bool(report_tools) and self._canvas
 
         # Helpers the model describes itself (agents/insights/spawn.py): a
         # live chat only, where someone watches what they read. Built after
         # BuildReport so an edit_report helper can be given it, and before
         # AskUserQuestion, which no helper may have.
         spawn_tools: list[Any] = []
+        roster: Any = None
         if interactive and deliverable == DELIVERABLE_BRIEF and emit is not None and replay is None:
+            from agents.insights.spawn import Roster
             from agents.insights.spawn_tools import build_spawn_tool_lc
 
+            # The canvas agent may start a helper and carry on (``background``),
+            # so it also gets the tools that look at one, redirect it and stop
+            # it. The roster is the session's: it outlives a rebuilt agent.
+            if chat and self._canvas and session is not None:
+                roster = getattr(session, "helpers", None) or Roster()
+                session.helpers = roster
             spawn_tools = build_spawn_tool_lc(
-                tools=list(tools),
+                tools=[*tools, *helper_web],
                 llm=verify_llm or llm,
                 model=(self._verify[1] if verify_llm is not None and self._verify else self.model),
                 emit=emit,
@@ -469,8 +552,32 @@ class AutonomousInsightsRunner:
                 provider=None if injected_llm else self.provider,
                 on_done=_helper_finished,
                 prior_spend=_helper_spend(conversation_id),
+                roster=roster,
+                recorder=getattr(session, "recorder", None),
             )
             tools += spawn_tools
+
+        # The skills the canvas agent can load (agents/skills): what each works
+        # with is built here and hidden until it is asked for, so a chat that
+        # plans no posts pays a line for it. After Spawn, like the sets below:
+        # a helper is never handed one.
+        skills: Any = None
+        if chat and self._canvas and session is not None and project_id is not None and emit is not None and replay is None:
+            from agents.content.v1.skills import build_canvas_skills
+
+            skills = build_canvas_skills(
+                session, project_id, emit,
+                api_key=self._api_key, provider=self.provider, model=self.model, thinking=self._thinking,
+                gemini_api_key=self._gemini_api_key, web_tools=helper_web, llm=llm, injected_llm=injected_llm,
+                guards=subagent_middleware(
+                    LIMITS,
+                    identity="" if injected_llm else credential_identity(self._api_key),
+                    provider=None if injected_llm else self.provider,
+                    sees_images=model_sees_images(self.model),
+                ),
+            )
+            tools += skills.tools
+        skill_sets = skills.sets if skills else {}
 
         # The sets a chat loads on request (agents/core/deferred_tools.py):
         # changes, the designed report and helpers. Everything a lookup needs
@@ -485,9 +592,18 @@ class AutonomousInsightsRunner:
         deferred: tuple[str, ...] = ()
         own_middleware: list[Any] = []
         if chat:
+            # On the canvas a report is the common turn, not a rare one: a
+            # frame is where an analysis ends, so BuildReport stays mounted.
+            # Helpers too: behind a load they were asked for in none of 142
+            # saved runs, wide jobs included (2026-12-11).
+            if self._canvas:
+                toolsets.pop(TOOLSET_REPORT)
+                toolsets.pop(TOOLSET_HELPERS)
             load_tools, hide_unloaded = deferred_tools(
-                {name: (members, TOOLSET_GUIDANCE[name]) for name, members in toolsets.items()},
+                {name: (members, TOOLSET_GUIDANCE[name]) for name, members in toolsets.items()} | skill_sets,
                 log_prefix="insights-v1",
+                words_only=skills.words_only if skills else (),
+                companions=skills.companions if skills else None,
             )
             tools += load_tools
             own_middleware += hide_unloaded
@@ -499,8 +615,35 @@ class AutonomousInsightsRunner:
         async def _verify_coverage() -> str:
             return await asyncio.to_thread(verify_coverage_block, project_id, user_id)
 
+        helper_tools = pick_read_tools([*tools, *helper_web])
+        if web_tools:
+            tools += web_tools
+            # Before a page is opened, by this agent or a helper it sends.
+            own_middleware.append(
+                tool_sources_middleware((WEB_FETCH_TOOL, SPAWN_TOOL, TASK_TOOL), reach.hear)
+            )
+
+        if skills:
+            own_middleware += skills.middleware
+
+        if roster is not None:
+            from agents.insights.spawn_tools import helpers_end_with_the_turn
+
+            own_middleware.append(helpers_end_with_the_turn(roster))
+
         if chat:
             own_middleware.append(task_brief_middleware(VERIFY_SUBAGENT_NAME, _verify_coverage))
+
+        # Where SayGoal is mounted, and nowhere else: the canvas agent in a
+        # live chat. A lookup states no goal and is never graded; an
+        # unattended run and the insights chat never mount this. On the
+        # verifier's cheaper model when there is one. Last of this list, so it
+        # reads the job before anything else that waits for the turn to end.
+        if chat and self._canvas and self._answer_check and emit is not None:
+            own_middleware.append(answer_check_middleware(
+                verify_llm or llm, skills.limits(LIMITS) if skills else LIMITS,
+                on_verdict=_answer_checked, log_prefix="insights-v1",
+            ))
 
         if interactive and session is not None and emit is not None:
             tools.append(
@@ -547,6 +690,10 @@ class AutonomousInsightsRunner:
             deliverable=deliverable,
             sized=chat,
             deferred=deferred,
+            canvas=self._canvas,
+            web=bool(web_tools),
+            can_search=len(web_tools) > 1,
+            skills=tuple(skill_sets),
         )
         if on_system_prompt is not None:
             on_system_prompt(prompt_text)
@@ -564,12 +711,14 @@ class AutonomousInsightsRunner:
             # On the verifier's cheaper model when one was resolved.
             subagents=[
                 build_verify_subagent(data_tools, model=verify_llm, middleware=guards, chat=chat),
-                build_general_purpose_subagent(pick_read_tools(tools), model=verify_llm or llm, middleware=guards),
+                build_general_purpose_subagent(helper_tools, model=verify_llm or llm, middleware=guards),
+                *(skills.subagents if skills else ()),
             ],
             system_prompt=prompt_text,
-            limits=LIMITS,
+            limits=skills.limits(LIMITS) if skills else LIMITS,
             session=session,
             fallbacks=fallbacks,
+            prune_seen_images=bool(skills and skills.sees_images),
             planning=False,  # see the module docstring
             middleware=own_middleware,
             # Same condition as the fallback chain, for the same reason: a
@@ -577,14 +726,8 @@ class AutonomousInsightsRunner:
             # there is nobody to cool down when the provider says no.
             identity="" if injected_llm else credential_identity(self._api_key),
             provider=None if injected_llm else self.provider,
-            # Folders the person attached (issue #603): only a live chat has a
-            # desktop app on the other end to answer, and a replay reaches
-            # nothing outside its bundle.
-            device=(
-                DeviceBackend(session, emit)
-                if interactive and session is not None and emit is not None and replay is None
-                else None
-            ),
+            model=None if injected_llm else self.model,
+            device=device_backend,
         )
 
     # -----------------------------------------------------------------------
@@ -603,6 +746,7 @@ class AutonomousInsightsRunner:
         user_context: str = "",
         memory: str = "",
         data_sources: str = "",
+        about_post: str = "",
         project_id: UUID | None = None,
         user_id: UUID | None = None,
         conversation_id: UUID | None = None,
@@ -633,6 +777,11 @@ class AutonomousInsightsRunner:
         ``artifact_format`` is the user's declared preference and rides there
         for the same reason.
 
+        ``about_post`` names the post a canvas chat was started from. A block
+        of its own and never part of ``prompt``: an address in a post's words
+        is not one the person pasted, and only those may be opened
+        (``agents/core/web_reach.py``).
+
         ``start_version`` is the highest brief version already stored for this
         conversation, so a resumed session numbers its next brief v(n+1) rather
         than colliding with v1 — the artifact store's (group_id, version) pair
@@ -645,21 +794,42 @@ class AutonomousInsightsRunner:
         ``service/execution/policy.py`` at propose time, not from this string.
         """
         system_prompt_used = {"text": ""}
-        agent = self.build_agent(
-            llm=llm,
-            session=session,
-            session_id=session_id,
-            emit=emit,
-            project_id=project_id,
-            user_id=user_id,
-            conversation_id=conversation_id,
-            remember=remember,
-            compress=compress,
-            on_system_prompt=lambda text: system_prompt_used.update(text=text),
-            replay=replay,
-            interactive=interactive,
-            execute=execute,
-        )
+        self._project_facts, self._opening = business_context, prompt
+
+        def _build() -> Any:
+            return self.build_agent(
+                llm=llm,
+                session=session,
+                session_id=session_id,
+                emit=emit,
+                project_id=project_id,
+                user_id=user_id,
+                conversation_id=conversation_id,
+                remember=remember,
+                compress=compress,
+                on_system_prompt=lambda text: system_prompt_used.update(text=text),
+                replay=replay,
+                interactive=interactive,
+                execute=execute,
+            )
+
+        async def _rebuild(following: NextRun) -> Rebuilt:
+            with moving(self):
+                run = following.run
+                self.provider, self.model, self._api_key = run.provider, run.model, run.api_key
+                self._thinking = following.dials.thinking
+                self._verify = (
+                    (run.verify_provider, run.verify_model, run.verify_api_key or run.api_key)
+                    if run.verify_provider is not None and run.verify_model is not None
+                    else None
+                )
+                return Rebuilt(
+                    agent=_build(), provider=self.provider, model=self.model,
+                    summariser=self._summariser_model(llm), system_prompt=system_prompt_used["text"],
+                    thinking=self._thinking, api_key=self._api_key,
+                )
+
+        agent = _build()
 
         # Three jobs, one pair of hooks, wrapped outermost first: the recorder
         # writes the forensics, the sub-agent hooks move the ladder, and
@@ -678,9 +848,20 @@ class AutonomousInsightsRunner:
         # session (the route mints or resumes the group id); each closing tag
         # is the next version of it.
         version = {"n": start_version}
+        filed = ScratchPages()
 
         async def _on_artifact(raw: str, turn_text: str) -> None:
-            await _publish_brief(raw, emit, version)
+            if await _publish_brief(raw, emit, version) is not None:
+                filed.wrapped(raw)
+
+        # On the canvas a table or picture the agent wrote is a frame of the board.
+        board = _file_board(session, user_id) if interactive else None
+
+        async def _publish_filed(pauses: list[dict]) -> list[dict]:
+            # A turn parked on a card is not over: the page may still be wrapped.
+            if not pauses:
+                await _publish_scratch(loop.agent, loop.config, filed, emit, version, board=board)
+            return pauses
 
         loop = DeepSession(
             agent,
@@ -693,8 +874,11 @@ class AutonomousInsightsRunner:
             log_prefix="insights-v1",
             summariser=self._summariser_model(llm),
             on_artifact_close=_on_artifact,
-            on_tool_use=on_tool_use,
+            on_tool_use=_noting(filed, on_tool_use),
             on_tool_result=on_tool_result,
+            after_turn=_publish_filed,
+            rebuild=_rebuild,
+            drafts=ReportDrafts(emit) if self._drafted and emit is not None else None,
         )
         # A resumed thread takes the raw prompt as a follow-up (or nothing, which
         # is what opening a thread from the desk asks for); a fresh one takes the
@@ -705,7 +889,8 @@ class AutonomousInsightsRunner:
         # refused HTML twice after the default moved. The current preference
         # rides ahead of the follow-up; with no prompt the route restates it
         # at the first message instead (``_refresh_format``).
-        opening = _resumed_opening(prompt, artifact_format, memory) if is_resume else build_insights_user_prompt(
+        reports = self._canvas and project_id is not None
+        opening = _resumed_opening(prompt, artifact_format, memory, reports=reports) if is_resume else build_insights_user_prompt(
             prompt=prompt,
             business_context=business_context,
             user_context=user_context,
@@ -713,6 +898,9 @@ class AutonomousInsightsRunner:
             data_sources=data_sources,
             artifact_format=artifact_format,
             autonomy=autonomy,
+            about_post=about_post,
+            chat=True,
+            reports=reports,
         )
         # A reopened chat comes back with its folders (#603). An opening with
         # no words is no turn at all, so then the first message says it.
@@ -751,6 +939,10 @@ class AutonomousInsightsRunner:
                 },
             ),
         )
+        if is_resume and session is not None and getattr(session, "planner", None) is not None:
+            from agents.content.v1.skills import restore_board
+
+            await restore_board(session, emit)
         await loop.run(opening, resume=is_resume, chat_idle_timeout=chat_idle_timeout)
 
     def _summariser_model(self, llm: Any) -> Any:
@@ -835,13 +1027,19 @@ class AutonomousInsightsRunner:
         )
         written: list[dict] = []
         version = {"n": start_version}
+        filed = ScratchPages()
 
         async def _on_artifact(raw: str, turn_text: str) -> None:
             payload = await _publish_brief(raw, emit, version)
             if payload is not None:
+                filed.wrapped(raw)
                 written.append(payload)
 
         thread_id = str(conversation_id or uuid4())
+        config = {
+            "configurable": {"thread_id": thread_id},
+            "recursion_limit": LIMITS.recursion,
+        }
         await stream_agent(
             agent,
             build_insights_user_prompt(
@@ -855,16 +1053,15 @@ class AutonomousInsightsRunner:
             ),
             emit,
             on_artifact_close=_on_artifact,
+            on_tool_use=_noting(filed),
             log_prefix="insights-v1",
-            config={
-                "configurable": {"thread_id": thread_id},
-                "recursion_limit": LIMITS.recursion,
-            },
+            config=config,
             provider=self.provider,
             model=self.model,
             conversation_id=thread_id,
             user_id=str(user_id or ""),
         )
+        written += await _publish_scratch(agent, config, filed, emit, version)
         await emit({"event": AgentEvent.PIPELINE_FINISHED, "status": StepStatus.SUCCESS})
         # A run that reached no conclusion worth keeping is reported as such
         # rather than dressed up as an empty brief.
@@ -1010,6 +1207,14 @@ def _helper_spend(conversation_id: UUID | None) -> Callable | None:
     return _read
 
 
+def _answer_checked(facts: dict) -> None:
+    """One finished job was graded (agents/core/answer_check.py): counts only,
+    for the read on how often a job goes back and for which criterion."""
+    from service.analytics import capture_event
+
+    capture_event("answer_checked", {"agent": "insights", **facts})
+
+
 def _helper_finished(facts: dict) -> None:
     """One helper is done (agents/insights/spawn_tools.py): counts only, for
     the read on whether helpers get used and what a fan-out costs."""
@@ -1035,15 +1240,77 @@ def _repair_prompt(problems: list[str]) -> str:
 # Helpers
 # ---------------------------------------------------------------------------
 
-def _resumed_opening(prompt: str, artifact_format: str, memory: str = "") -> str:
+def _resumed_opening(prompt: str, artifact_format: str, memory: str = "", *, reports: bool = False) -> str:
     """The follow-up a resumed thread opens with: refreshed memory when the
     route found it stale, then the format preference, then the ask."""
     if not prompt:
         return ""
     # A thread reopened days later still believes the date its first turn
     # carried, so the date rides on every resume, after the cached thread.
-    parts = [memory.strip(), deliverable_format_block(artifact_format), current_date_block(), prompt]
+    parts = [memory.strip(), deliverable_format_block(artifact_format, reports=reports), current_date_block(), prompt]
     return "\n\n".join(p for p in parts if p)
+
+
+def _noting(filed: ScratchPages, then: Callable | None = None) -> Callable:
+    """The tool hook ``then``, with every call shown to ``filed`` first."""
+    async def _on_tool_use(name: str, args: Any, call_id: str) -> None:
+        filed.saw(name, args)
+        if then is not None:
+            await then(name, args, call_id)
+
+    return _on_tool_use
+
+
+async def _publish_scratch(
+    agent: Any, config: dict, filed: ScratchPages, emit: Callable, version: dict,
+    board: Callable | None = None,
+) -> list[dict]:
+    """The turn is over: publish the pages it filed and never showed
+    (``scratch_pages``), and on the canvas put the tables and pictures it
+    wrote on the board (``board``). Read from the thread, so a page edited
+    after it was written is published as it ended up."""
+    if not filed.waiting:
+        return []
+    try:
+        files = ((await agent.aget_state(config)).values or {}).get("files")
+    except Exception:  # noqa: BLE001 — the write's own text is still in hand
+        logger.warning("insights: could not read the scratch files", exc_info=True)
+        files = None
+    published = [await _publish_brief(page, emit, version) for page in filed.take(files)]
+    if published:
+        logger.info("insights: published %d page(s) the agent had only filed", len(published))
+    for path, content_type, text in filed.take_files(files):
+        card = await board(path, content_type, text) if board is not None else None
+        if card:
+            await emit({"event": AgentEvent.ARTIFACT_UPDATED, "artifact": card})
+    return [payload for payload in published if payload is not None]
+
+
+def _file_board(session: Any, user_id: UUID | None) -> Callable | None:
+    """How a file the agent wrote reaches the canvas's board, or None off the
+    canvas (an insights chat, a run with no project or no stored thread)."""
+    project_id = getattr(session, "artifact_project_id", None)
+    conversation_id = getattr(session, "conversation_id", None)
+    if not getattr(session, "reports_first", False) or project_id is None or conversation_id is None:
+        return None
+
+    async def _keep(path: str, content_type: str, text: str) -> dict | None:
+        from agents.core.artifact_tools import artifact_card
+        from service.artifact_store import FILE_WRITTEN, store_file
+
+        try:
+            row = await asyncio.to_thread(
+                store_file,
+                project_id=project_id, user_id=user_id, conversation_id=conversation_id,
+                agent_type=str(AgentType.INSIGHTS), name=path, content_type=content_type,
+                data=text.encode("utf-8"), source=FILE_WRITTEN,
+            )
+        except Exception:  # noqa: BLE001 — the file is still in the agent's scratch space
+            logger.warning("insights: could not put a written file on the board", exc_info=True)
+            return None
+        return artifact_card(row) if row is not None else None
+
+    return _keep
 
 
 async def _publish_brief(raw: str, emit: Callable, version: dict) -> dict | None:

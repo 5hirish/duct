@@ -237,6 +237,25 @@ def _with_account(target: dict[str, Any], connector_type: str, account_id: str) 
     return {**target, key: account_id.removeprefix("properties/")}
 
 
+#: Enough to name in a reminder. A thread with more than this waiting has the
+#: newest named, which are the ones being talked about.
+_UNAPPLIED_LIMIT = 5
+
+
+def unapplied_change_sets(db: Session, conversation_id: UUID) -> list[ExecutionChangeSet]:
+    """The sets a conversation proposed that nothing has applied, oldest first."""
+    rows = db.execute(
+        select(ExecutionChangeSet)
+        .where(
+            ExecutionChangeSet.conversation_id == conversation_id,
+            ExecutionChangeSet.status.in_(("proposed", "approved")),
+        )
+        .order_by(ExecutionChangeSet.created_at.desc())
+        .limit(_UNAPPLIED_LIMIT)
+    ).scalars().all()
+    return rows[::-1]
+
+
 def _problem(change: dict[str, Any], connector_type: str, account_id: str) -> dict[str, str]:
     """Why one change cannot be approved, and what its proposer should do next."""
     account_key = _ACCOUNT_TARGET_KEY.get(connector_type)

@@ -55,6 +55,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 from typing import Any, Callable
 from uuid import UUID
 
@@ -64,6 +65,7 @@ from agents.core.errors import ErrorCode, classify_error, safe_excerpt
 from agents.core.events import AgentEvent
 from agents.core.session import BaseAgentSession, PauseFn, make_future_pause
 from agents.core.telemetry import tool_span
+from service.google.constants import LOGIN_CUSTOMER_ID_KEY
 
 logger = logging.getLogger(__name__)
 
@@ -72,6 +74,8 @@ logger = logging.getLogger(__name__)
 CONNECT_TIMEOUT = 600.0
 # Picking from a list already on screen.
 SELECT_TIMEOUT = 300.0
+# An account id written in digits, however it is grouped: "313-502-0397".
+_DIGIT_ID = re.compile(r"[\d\s-]*\d[\d\s-]*")
 
 LIST_DESCRIPTION = (
     "List the data sources this project can reach, with the account each is pointed "
@@ -99,8 +103,33 @@ CONNECT_DESCRIPTION = (
     "They may decline: a 'skipped' result is a normal answer, not a failure. When they "
     "do, continue with what you have and state in your output which source was missing "
     "and what that leaves unverified. Never ask twice for the same connector in one "
-    "session."
+    "session. The card follows an answer, it never stands in for one: called before "
+    "the person has an answer to what they just asked, it comes back `not_shown`."
 )
+
+ANSWER_THE_FILE_FIRST = (
+    "No card was shown and they have not been asked. They gave you a file in this message: answer from it, and say in "
+    "one line at the end what connecting this would add. Call this again only if that message asked for the connection."
+)
+
+# The same card with no file in sight: mid-analysis, ahead of the first words
+# of an answer, and in one run twice (2026-12-10, flagged in 11 of 45 QA runs).
+# A pause raised before the answer is the first thing a person meets, whatever
+# the prompt says about offering it "in the same turn as your answer".
+ANSWER_FIRST = (
+    "No card was shown and they have not been asked. They asked something in this message and have no answer yet: "
+    "answer it from what you can reach. To offer this connection, call this again in the response that carries "
+    "that answer, after it. If nothing you can reach answers any part of what they asked, call it again now."
+)
+
+# An audit's offer to connect Search Console came up as a card in the same
+# response as the report, and her next question waited behind it (2026-12-10).
+OFFER_IN_WORDS = (
+    "No card was shown and they have not been asked. What you just delivered is what they came for: say in one "
+    "sentence what connecting this would add, and that they can say yes. Call this again only when they do."
+)
+# A reply this short, after an offer made in words, is an answer to the offer.
+REPLY_WORDS = 4
 
 
 # A chat outside any project has nothing to bind an account to and nothing to
@@ -174,6 +203,7 @@ def _bind_sync(
     *,
     user_id: UUID,
     project_id: UUID,
+    login_customer_id: str = "",
 ) -> dict:
     from db.session import get_session as db_session
     from service.connector_access import attach_account
@@ -186,6 +216,7 @@ def _bind_sync(
             connector_type=connector_id,
             account_id=account_id,
             account_name=account_name,
+            login_customer_id=login_customer_id,
         )
         if row is None:
             return {"status": "error", "message": (
@@ -343,6 +374,9 @@ def build_connector_tools_lc(
 
     async def request_connection(connector_id: str, reason: str) -> str:
         with tool_span(tool_name="RequestConnection", agent_name=log_prefix):
+            wait = _waits_for_answer(session, connector_id)
+            if wait:
+                return json.dumps({"status": "not_shown", "connector_id": connector_id, "message": wait})
             return json.dumps(
                 await _request_connection(
                     connector_id, reason,
@@ -385,14 +419,55 @@ class _NoArgs(BaseModel):
 # Tool bodies — harness-neutral, so a second binder needs no new logic
 # ---------------------------------------------------------------------------
 
+def _waits_for_answer(session: BaseAgentSession | None, connector_id: str) -> str:
+    """What the model is told in place of a connection card, or "" to show it.
+
+    Told twice in words and raised anyway (2026-12-10): the person handed over
+    a file, or asked a question, and met a card asking for an account. So the
+    first call for a connector after each message is held back, in code. Once,
+    so a connection worth interrupting for is one more call away, and not at
+    all when the message itself asked for it, or answers an offer made in
+    words. A run nobody typed into holds nothing, unless its session says the
+    offer is made in words (an audit, whose report is the answer).
+    """
+    asked = getattr(session, "asked", None)
+    if asked is None:
+        return ""
+    if connector_id in asked.held:
+        asked.shown.add(connector_id)
+        return ""
+    asked.held.add(connector_id)
+    if asked.has_file:
+        return ANSWER_THE_FILE_FIRST
+    if asked.offer_in_words:
+        return OFFER_IN_WORDS
+    # They were told what this would add and wrote back in a few words: if
+    # the model asks now, that was a yes.
+    if connector_id in asked.offered and len(asked.words.split()) <= REPLY_WORDS:
+        asked.shown.add(connector_id)
+        return ""
+    words = asked.words.lower()
+    label = _label(connector_id).lower()
+    names = {connector_id.lower(), connector_id.replace("_", " ").lower(), label, label.removeprefix("google ")}
+    if "connect" in words or any(name in words for name in names if name):
+        asked.shown.add(connector_id)
+        return ""
+    return ANSWER_FIRST
+
+
 def _account_key(value: str) -> str:
     """A name or id reduced to what a person would type: no scheme, no
-    ``sc-domain:``, no ``www.``, no trailing slash, any case."""
+    ``sc-domain:``, no ``www.``, no trailing slash, any case. An id of digits
+    loses its dashes and spaces: Google Ads prints ``313-502-0397`` for the
+    customer its API calls ``3135020397``."""
     key = value.strip().lower()
     for prefix in ("sc-domain:", "https://", "http://", "www."):
         if key.startswith(prefix):
             key = key[len(prefix):]
-    return key.rstrip("/")
+    key = key.rstrip("/")
+    if key and _DIGIT_ID.fullmatch(key):
+        key = re.sub(r"[\s-]", "", key)
+    return key
 
 
 def _match_account(wanted: str, candidates: list[dict]) -> dict | None:
@@ -479,17 +554,28 @@ async def _select_account(
         }
 
     candidates = [c for c in source.get("stored_accounts", []) if c.get("account_id")]
+    # A Google Ads client reached through a manager is read as that manager;
+    # the listing says which, and binding keeps it with the account.
+    via: dict[str, str] = {}
     if not candidates or (wanted and _match_account(wanted, candidates) is None):
         # Authorized but no account chosen, or one named that is not stored
         # yet: ask the provider what exists. The lookup the wizard's dropdown did.
+        listed = [
+            a for a in await _run(_live_accounts_sync, connector_id, user_id=user_id, project_id=project_id)
+            if isinstance(a, dict)
+        ]
         live = [
             {
                 "account_id": str(a.get("id") or a.get("account_id") or ""),
                 "account_name": str(a.get("name") or a.get("account_name") or ""),
             }
-            for a in await _run(_live_accounts_sync, connector_id, user_id=user_id, project_id=project_id)
-            if isinstance(a, dict)
+            for a in listed
         ]
+        via = {
+            c["account_id"]: str(a[LOGIN_CUSTOMER_ID_KEY])
+            for a, c in zip(listed, live)
+            if a.get(LOGIN_CUSTOMER_ID_KEY)
+        }
         known = {c["account_id"] for c in candidates}
         candidates += [c for c in live if c["account_id"] and c["account_id"] not in known]
 
@@ -502,7 +588,7 @@ async def _select_account(
         if match is not None:
             return await _run(
                 _bind_sync, connector_id, match["account_id"], match.get("account_name", ""),
-                user_id=user_id, project_id=project_id,
+                user_id=user_id, project_id=project_id, login_customer_id=via.get(match["account_id"], ""),
             )
         if not candidates:
             return {
@@ -526,7 +612,7 @@ async def _select_account(
         only = candidates[0]
         return await _run(
             _bind_sync, connector_id, only["account_id"], only.get("account_name", ""),
-            user_id=user_id, project_id=project_id,
+            user_id=user_id, project_id=project_id, login_customer_id=via.get(only["account_id"], ""),
         )
     if not candidates:
         return {
@@ -561,7 +647,7 @@ async def _select_account(
         }
     return await _run(
         _bind_sync, connector_id, chosen, str(answer.get("account_name") or ""),
-        user_id=user_id, project_id=project_id,
+        user_id=user_id, project_id=project_id, login_customer_id=via.get(chosen, ""),
     )
 
 

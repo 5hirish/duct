@@ -1,0 +1,136 @@
+import { expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { chapterLines, cutMarkdown, keptIntervals, quietest, removedWords, shortenGaps, shortPieces, subtractTrims } from "../lib/cut.mjs";
+import { hasFfmpeg, run } from "../lib/ffmpeg.mjs";
+import { cfrRate } from "../lib/matte.mjs";
+
+const w = (text, s, e) => ({ text, startMs: s * 1000, endMs: e * 1000 });
+const words = [w("So", 0.5, 0.8), w("um", 1.0, 1.3), w("the", 1.5, 1.7), w("the", 1.8, 2.0), w("idea.", 2.1, 2.6)];
+
+/** A loudness envelope (10 ms windows): loud while any word is spoken, quiet elsewhere. */
+function envFor(caps, seconds) {
+  const env = new Array(seconds * 100).fill(-70);
+  for (const c of caps) for (let i = c.startMs / 10; i < c.endMs / 10; i++) env[i] = -20;
+  return env;
+}
+
+test("fillers, manual cuts and the head/tail trim are removed, each with its reason", () => {
+  const why = removedWords(words, { from: 0, to: 4, cuts: [{ words: [2, 2], text: "the", why: "retake" }] });
+  expect([...why.entries()]).toEqual([
+    [1, "filler"],
+    [2, "retake"],
+  ]);
+});
+
+test("a cut must name the words it removes, inside the transcript, and match them", () => {
+  expect(() => removedWords(words, { cuts: [{ words: [2, 3], text: "the idea" }] })).toThrow(/expected "the idea"/);
+  expect(() => removedWords(words, { cuts: [{ words: [2, 2] }] })).toThrow(/missing "text"/);
+  expect(() => removedWords(words, { cuts: [{ words: [3, 9], text: "x" }] })).toThrow(/integers in 0–4/);
+  expect(() => removedWords(words, { cuts: [{ words: [1.5, 2], text: "x" }] })).toThrow(/integers/);
+  // Curly apostrophes and accents compare equal to their plain forms.
+  const caps = [w("I’d", 0, 0.2), w("café", 0.2, 0.5)];
+  expect(removedWords(caps, { fillers: false, cuts: [{ words: [0, 1], text: "I'd café" }] }).size).toBe(2);
+});
+
+test("joins land on the quietest point near the word boundary", () => {
+  const env = envFor(words, 3);
+  const t = quietest(env, 1.0, -0.15, 0.04);
+  expect(t).toBeGreaterThanOrEqual(0.85);
+  expect(t).toBeLessThan(1.0);
+});
+
+test("kept intervals skip the removed words", () => {
+  const env = envFor(words, 3);
+  const why = removedWords(words, { cuts: [{ words: [2, 2], text: "the", why: "retake" }] });
+  const kept = keptIntervals(words, why, env);
+  expect(kept.map((k) => k.words)).toEqual([[0, 0], [3, 4]]);
+  expect(kept[0].end).toBeLessThanOrEqual(1.0); // before "um"
+  expect(kept[1].start).toBeGreaterThanOrEqual(1.7); // after the cut "the"
+});
+
+test("a short filler between two words is never kept, even when the search windows would cross", () => {
+  // "your um brand" with no pauses: the filler is 160 ms and the old ±0.2 s windows met inside it.
+  const caps = [w("your", 10.14, 10.38), w("um", 10.38, 10.54), w("brand", 10.54, 10.9)];
+  const env = new Array(1200).fill(-20); // continuous voicing: no quiet point to save the cut
+  const kept = keptIntervals(caps, removedWords(caps, {}), env);
+  expect(kept).toHaveLength(2);
+  expect(kept[0].end).toBeLessThanOrEqual(10.38);
+  expect(kept[1].start).toBeGreaterThanOrEqual(10.52); // after the filler's end, within one window
+  expect(kept[1].start).toBeGreaterThanOrEqual(kept[0].end);
+});
+
+test("the last interval never runs past the end of the audio", () => {
+  const caps = [w("Bye.", 0.2, 0.9)];
+  const kept = keptIntervals(caps, new Map(), new Array(100).fill(-20)); // 1.0 s of audio
+  expect(kept[0].end).toBeCloseTo(1.0, 6);
+});
+
+test("a long silence shrinks to lead + tail, a short one is left alone", () => {
+  const env = new Array(400).fill(-70);
+  for (let i = 0; i < 50; i++) env[i] = -20; // speech 0–0.5 s
+  for (let i = 250; i < 300; i++) env[i] = -20; // 2 s pause, speech 2.5–3.0 s
+  for (let i = 330; i < 400; i++) env[i] = -20; // 0.3 s pause, speech 3.3–4.0 s
+  const out = shortenGaps([{ start: 0, end: 4 }], env, -40, { maxSec: 0.5, leadSec: 0.2, tailSec: 0.15 });
+  const total = out.reduce((s, r) => s + (r.end - r.start), 0);
+  expect(total).toBeCloseTo(4 - (2 - 0.35), 2);
+  expect(out.length).toBe(2);
+});
+
+test("a trim removes an untranscribed sound and snaps its edges to silence", () => {
+  const env = new Array(300).fill(-70);
+  for (let i = 100; i < 140; i++) env[i] = -20; // a word, 1.0–1.4 s
+  for (let i = 160; i < 190; i++) env[i] = -25; // an "uh" the ASR never heard, 1.6–1.9 s
+  for (let i = 210; i < 250; i++) env[i] = -20; // the next word, 2.1–2.5 s
+  const out = subtractTrims([{ start: 0.9, end: 2.6 }], [{ sec: [1.62, 1.88], text: "uh" }], env);
+  expect(out).toHaveLength(2);
+  expect(out[0].start).toBe(0.9);
+  expect(out[0].end).toBeLessThanOrEqual(1.6);
+  expect(out[1].start).toBeGreaterThanOrEqual(1.9);
+  expect(out[1].end).toBe(2.6);
+});
+
+test("a trim must say what it removes and land on kept audio", () => {
+  const env = new Array(300).fill(-70);
+  expect(() => subtractTrims([{ start: 0, end: 1 }], [{ sec: [0.2, 0.4] }], env)).toThrow(/missing "text"/);
+  expect(() => subtractTrims([{ start: 0, end: 1 }], [{ sec: [2, 2.2], text: "uh" }], env)).toThrow(/not inside kept audio/);
+  expect(() => subtractTrims([{ start: 0, end: 1 }], [{ sec: [0.4, 0.2], text: "uh" }], env)).toThrow(/needs "sec"/);
+});
+
+test("pieces too short to cut are reported with the words they held", () => {
+  const caps = [w("a", 5.0, 5.03), w("long", 6, 7)];
+  const { keep, dropped } = shortPieces([{ start: 4.99, end: 5.02 }, { start: 6, end: 7 }], caps, new Map(), 2 / 60);
+  expect(keep).toEqual([{ start: 6, end: 7 }]);
+  expect(dropped[0].words).toEqual([0]);
+});
+
+test("the review page strikes removed words and breaks long uncut stretches into paragraphs", () => {
+  expect(cutMarkdown(words, removedWords(words, {}))).toContain("~~um~~<sup>f</sup>");
+  const long = Array.from({ length: 200 }, (_, i) => w(i % 10 === 9 ? "end." : "word", i, i + 0.5));
+  const page = cutMarkdown(long, new Map());
+  expect(page.split("\n").filter((l) => l.startsWith("**")).length).toBeGreaterThan(2);
+});
+
+test("chapters map through the cut and must meet YouTube's rules", () => {
+  const caps = Array.from({ length: 100 }, (_, i) => w(`w${i}`, i, i + 0.5));
+  const toOut = (t) => (t >= 40 && t < 50 ? null : t); // 40–50 s was cut
+  expect(chapterLines([{ word: 0, title: "A" }, { word: 20, title: "B" }, { word: 60, title: "C" }], caps, toOut)).toEqual(["0:00 A", "0:20 B", "1:00 C"]);
+  // The first chapter is always 0:00, even when its word was trimmed.
+  expect(chapterLines([{ word: 45, title: "A" }, { word: 20, title: "B" }, { word: 60, title: "C" }], caps, toOut)[0]).toBe("0:00 A");
+  expect(() => chapterLines([{ word: 0, title: "A" }, { word: 20, title: "B" }], caps, toOut)).toThrow(/at least 3/);
+  expect(() => chapterLines([{ word: 0, title: "A" }, { word: 20, title: "B" }, { word: 25, title: "C" }], caps, toOut)).toThrow(/10 s apart/);
+  expect(() => chapterLines([{ word: 0, title: "A" }, { word: 20, title: "B" }, { word: 45, title: "C" }], caps, toOut)).toThrow(/cut word/);
+  expect(() => chapterLines([{ word: 0, title: "A" }, { word: 20, title: "B" }, { word: 500, title: "C" }], caps, toOut)).toThrow(/outside the transcript/);
+});
+
+test.skipIf(!hasFfmpeg())("the blur's constant frame rate comes from the average rate", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "edit-cut-"));
+  try {
+    const clip = path.join(dir, "cam.mp4");
+    run(["-f", "lavfi", "-i", "testsrc=size=64x64:rate=25:duration=1", "-pix_fmt", "yuv420p", clip]);
+    expect(cfrRate(clip)).toBe(25);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import asyncio
 import uuid
+from types import SimpleNamespace
 
 import pytest
 from sqlmodel import Session, select
 
-import agents.content.persistence as persistence
+import agents.core.persistence as persistence
 import routes.agents as agents_routes
-from agents.content.persistence import SEGMENT_FIELD, ConversationRecorder
+from agents.core.persistence import SEGMENT_FIELD, ConversationRecorder
 from agents.core.events import AgentEvent, EventKind
 from agents.core.session import BaseAgentSession, close_session, get_session, register_session
 from models.auth import User
@@ -125,6 +126,21 @@ async def test_a_fresh_stream_skips_nothing():
     assert len(await _frames(queue)) == 1
 
 
+async def test_a_quiet_stream_is_flushed_at_once_and_only_then_kept_alive(monkeypatch):
+    """WebKit shows a small last event only once more bytes follow it, so a few
+    pings go out right after the stream falls quiet, and the next waits its turn."""
+    monkeypatch.setattr(agents_routes, "_FLUSH_SECONDS", (0.01, 0.01))
+    monkeypatch.setattr(agents_routes, "_PING_SECONDS", 0.3)
+    queue: asyncio.Queue = asyncio.Queue()
+    queue.put_nowait({"event": "a"})
+    stream = agents_routes._sse_stream(queue)
+    assert '"event": "a"' in await anext(stream)
+    for _ in range(2):
+        assert await asyncio.wait_for(anext(stream), 0.2) == ": ping\n\n"
+    with pytest.raises(asyncio.TimeoutError):
+        await asyncio.wait_for(anext(stream), 0.1)
+
+
 # --- a detached run finishes; only Stop cancels it ---------------------------
 
 def _session(session_id: str, *, turn_active: bool) -> BaseAgentSession:
@@ -185,16 +201,18 @@ def test_the_pruner_leaves_a_running_turn_alone(monkeypatch):
 
 
 async def test_the_session_state_says_whether_a_turn_is_in_flight():
-    session = _session("anonymous-run", turn_active=True)
+    owner = SimpleNamespace(id=uuid.uuid4())
+    session = _session("owned-run", turn_active=True)
+    session.user_id = owner.id
     try:
-        state = await agents_routes.get_session_state("insights", "anonymous-run", user=None)
+        state = await agents_routes.get_session_state("insights", "owned-run", user=owner)
         assert state["running"] is True
         session.turn_active = False
-        state = await agents_routes.get_session_state("insights", "anonymous-run", user=None)
+        state = await agents_routes.get_session_state("insights", "owned-run", user=owner)
         assert state["running"] is False
         assert state["opened"] is False
         session.opened = True
-        state = await agents_routes.get_session_state("insights", "anonymous-run", user=None)
+        state = await agents_routes.get_session_state("insights", "owned-run", user=owner)
         assert state["opened"] is True
     finally:
-        close_session("anonymous-run")
+        close_session("owned-run")

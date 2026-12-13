@@ -67,6 +67,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlmodel import Session
 
+from agents.core.codex import is_plan_credential
 from agents.core.errors import error_payload
 from agents.core.events import AgentEvent
 from agents.insights.artifact_run import ARTIFACT_KIND, run_artifact_version
@@ -329,6 +330,7 @@ async def _generate(
             agent_type=str(AgentType.INSIGHTS),
             provider=getattr(run.provider, "value", str(run.provider)),
             tier=str(getattr(run, "tier", "") or ""),
+            on_plan=is_plan_credential(run.provider, run.api_key),
         )
         emit = persister.wrap_emit(usage.wrap_emit(_count))
         memory = await memory_blocks(run, user_id=user_id, query=tmpl.question, emit=emit)

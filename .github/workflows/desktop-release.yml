@@ -107,9 +107,13 @@ on:
         type: boolean
         default: false
 
+# One release at a time, and a release that has started finishes. The next merge
+# waits: cancelling instead stopped 0.10.0 halfway when another desktop change
+# landed behind it (2026-12-10). Only the newest merge waits, which is right,
+# since it contains the ones before it.
 concurrency:
   group: desktop-release-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -141,10 +145,20 @@ jobs:
   # the public changelog sat two releases behind the installer the download page
   # was handing out. Asking here costs ten seconds and happens before three
   # platforms build, so the fix is to write the section and push again.
+  #
+  # The second question is whether there is anything to release. A change under
+  # desktop/ that keeps the version (a test, a dependency bump) is normal: it
+  # ships with the next version. It used to build all three platforms and then
+  # fail at the end, and Railway waits on every check of a commit, so the red
+  # run also skipped the backend deploy: #731 and #735 both merged and neither
+  # reached production until a later push (2026-12-10). Now the builds are
+  # skipped, the run stays green, and a warning on it names the version to bump.
   preflight:
     name: release notes exist
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      build: ${{ steps.published.outputs.build }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -154,17 +168,39 @@ jobs:
           VERSION="$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")"
           python3 scripts/check_changelog_sync.py --version "$VERSION"
 
+      # Only a finished release counts. A draft is what a publish that died
+      # halfway leaves behind: that builds, and the publish job refuses it.
+      - name: Skip the builds when this version is already out
+        id: published
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OVERWRITE: ${{ inputs.allow_overwrite }}
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")"
+          TAG="desktop-v$VERSION"
+          DRAFT="$(gh release view "$TAG" --json isDraft --jq .isDraft || echo none)"
+          if [ "$DRAFT" = false ] && [ "$OVERWRITE" != true ]; then
+            NOTE="$TAG is already out, so nothing was built. To ship this change, bump the version in tauri.conf.json and Cargo.toml."
+            echo "::warning title=No desktop release::$NOTE"
+            echo "$NOTE" >> "$GITHUB_STEP_SUMMARY"
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
   # ---------------------------------------------------------------------------
   # macOS — Developer ID, notarized, DMG
   # ---------------------------------------------------------------------------
   macos:
     name: macOS (Developer ID DMG)
     needs: preflight
+    if: needs.preflight.outputs.build == 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22'
 
@@ -185,6 +221,12 @@ jobs:
       - name: Install npm dependencies
         working-directory: desktop
         run: npm ci
+
+      # Before the certificate is in the keychain: this compiles other projects'
+      # code, which has no business near it.
+      - uses: ./.github/actions/editor-programs
+        with:
+          target: universal-apple-darwin
 
       - name: Import Developer ID certificate
         env:
@@ -212,9 +254,9 @@ jobs:
       # build the .app, walk the sidecar signing hundreds of nested Mach-O files
       # innermost-first, re-seal the app, then notarize by hand with notarytool
       # because Tauri's own notarization ran before that re-signing. None of it
-      # is needed now that the bundle holds no nested binaries: Tauri signs the
-      # one executable it built and notarizes it itself when the notarization
-      # credentials below are present.
+      # is needed now: the only nested programs are the editor's three, which
+      # are `externalBin`, so Tauri signs them before the app around them and
+      # notarizes the lot when the notarization credentials below are present.
       #
       # `app` has to be listed explicitly even though the DMG is built from it.
       # Without it the bundler treats the .app as an intermediate, deletes it
@@ -266,7 +308,7 @@ jobs:
           # Ships crash reporting on by default. Set only here, so a
           # self-host build stays opt-in — see src-tauri/src/telemetry/mod.rs.
           DUCT_TELEMETRY_DEFAULT_ON: "1"
-        run: npm run tauri -- build --features crash-reporting --target universal-apple-darwin --bundles app,dmg,updater
+        run: npm run tauri -- build --config src-tauri/tauri.editor.conf.json --features crash-reporting --target universal-apple-darwin --bundles app,dmg,updater
 
       # A universal binary that is not actually universal still runs fine on the
       # runner, so nothing else here would catch it — and the people it fails for
@@ -284,6 +326,12 @@ jobs:
           lipo -archs "$BIN" | grep -q arm64
           xcrun stapler validate "$APP"
           codesign --verify --deep --strict --verbose=2 "$APP"
+          for program in duct-engine duct-ffmpeg duct-ffprobe; do
+            lipo "$APP/Contents/MacOS/$program" -verify_arch x86_64 arm64
+          done
+
+      - name: The editor in the bundle renders
+        run: node desktop/scripts/check-editor.mjs desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Duct.app/Contents/MacOS
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -313,6 +361,7 @@ jobs:
   linux:
     name: Linux ${{ matrix.arch }} (deb + AppImage)
     needs: preflight
+    if: needs.preflight.outputs.build == 'true'
     strategy:
       matrix:
         include:
@@ -327,7 +376,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22'
 
@@ -362,6 +411,10 @@ jobs:
         working-directory: desktop
         run: npm ci
 
+      - uses: ./.github/actions/editor-programs
+        with:
+          target: ${{ matrix.arch }}-unknown-linux-gnu
+
       - name: Build bundles
         working-directory: desktop
         env:
@@ -378,7 +431,27 @@ jobs:
           # Ships crash reporting on by default. Set only here, so a
           # self-host build stays opt-in — see src-tauri/src/telemetry/mod.rs.
           DUCT_TELEMETRY_DEFAULT_ON: "1"
-        run: npm run tauri -- build --features crash-reporting --bundles deb,appimage,updater
+        run: scripts/bundle-linux.sh deb,appimage,updater --config src-tauri/tauri.editor-linux.conf.json --features crash-reporting
+
+      # The AppImage's packager rewrites the programs it finds in bin and lib,
+      # which broke the ARM engine once, so its copy is the one to try.
+      - name: The editor in the AppImage renders
+        run: |
+          set -euo pipefail
+          APPIMAGE="$(ls "$PWD"/desktop/src-tauri/target/release/bundle/appimage/*.AppImage)"
+          cd "$RUNNER_TEMP"
+          "$APPIMAGE" --appimage-extract >/dev/null
+          node "$GITHUB_WORKSPACE/desktop/scripts/check-editor.mjs" squashfs-root/usr/libexec/duct
+
+      # The source of the ffmpeg in the installers, published beside them: that
+      # is how the GPL's offer is kept (engine/ffmpeg/NOTICE.txt says where).
+      # One platform's archives are everyone's.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: matrix.arch == 'x86_64'
+        with:
+          name: editor-sources
+          path: desktop/src-tauri/binaries/sources/*
+          if-no-files-found: error
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -399,11 +472,12 @@ jobs:
   windows:
     name: Windows (NSIS)
     needs: preflight
+    if: needs.preflight.outputs.build == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22'
 
@@ -419,6 +493,10 @@ jobs:
         working-directory: desktop
         run: npm ci
 
+      - uses: ./.github/actions/editor-programs
+        with:
+          target: x86_64-pc-windows-msvc
+
       - name: Build bundles
         working-directory: desktop
         env:
@@ -431,7 +509,12 @@ jobs:
           # Ships crash reporting on by default. Set only here, so a
           # self-host build stays opt-in — see src-tauri/src/telemetry/mod.rs.
           DUCT_TELEMETRY_DEFAULT_ON: "1"
-        run: npm run tauri -- build --features crash-reporting --bundles nsis,updater
+        run: npm run tauri -- build --config src-tauri/tauri.editor.conf.json --features crash-reporting --bundles nsis,updater
+
+      # What `externalBin` copies beside the built app is what the installer
+      # packs; editor-bundle.yml runs the installer itself.
+      - name: The editor beside the app renders
+        run: node desktop/scripts/check-editor.mjs desktop/src-tauri/target/release
 
       # v0.4.0 shipped with no Windows entry in latest.json, so every Windows
       # install polls forever and is never offered an update. Tauri signs the
@@ -499,10 +582,11 @@ jobs:
       # binary, and no installed copy updates because the version string never
       # moved. Two people who both "downloaded 0.4.0" would have different apps.
       #
-      # Failing loudly is the point — the fix is a version bump, and skipping
-      # quietly would train everyone to ignore a green run that published
-      # nothing. The escape hatch is a `workflow_dispatch` input rather than an
-      # env flag, so overwriting a public release is a deliberate click.
+      # Preflight already skips a version that is out, so reaching this means the
+      # release appeared while the platforms built, or a draft was left behind.
+      # Both need a person, so it fails. The escape hatch is a
+      # `workflow_dispatch` input rather than an env flag, so overwriting a
+      # public release is a deliberate click.
       - name: Refuse to overwrite a published version
         if: inputs.allow_overwrite != true
         env:

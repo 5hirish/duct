@@ -29,14 +29,12 @@ import routes.agents as agent_routes
 import routes.audit_prefetch as audit_prefetch
 import routes.auth as connector_auth
 import routes.chat as insight_chat
-import routes.lead_magnet as lead_magnet
 import routes.signin as signin
 import service.auth as auth_service
 from service.model_settings import DEFAULTS
 from service.ratelimit import RateLimit, client_address
 
 AUDIT = "audit_seo"
-LIVE_TOKEN = "live-lead-token"
 HOME = "81.2.69.142"
 ELSEWHERE = "81.2.69.160"
 
@@ -97,26 +95,6 @@ def test_a_caller_cannot_choose_its_own_address():
 # Public entry points, per address
 # ---------------------------------------------------------------------------
 
-def test_the_lead_magnet_router_shares_one_budget_per_address(monkeypatch):
-    monkeypatch.setattr(lead_magnet, "_LEAD_MAGNET_LIMIT", _small())
-    app = FastAPI()
-    app.include_router(lead_magnet.router, prefix="/api/lead-magnet")
-    client = TestClient(app, raise_server_exceptions=False)
-
-    def check(address):
-        # An internal address: refused by the SSRF guard, so nothing leaves.
-        return client.get(
-            "/api/lead-magnet/check-url", params={"url": "http://127.0.0.1/"}, headers=_at(address)
-        )
-
-    for _ in range(2):
-        assert check(HOME).json() == {"ok": False, "reason": "That doesn't look like a valid public URL."}
-    _assert_limited(check(HOME))
-    # The router holds the limit, so the other endpoints are spent with it.
-    _assert_limited(client.post("/api/lead-magnet/validate", json={"token": "t"}, headers=_at(HOME)))
-    assert check(ELSEWHERE).status_code == 200
-
-
 @pytest.mark.parametrize("module, limiter, path", [
     (signin, "_SIGNIN_START_LIMIT", "/auth/signin/google/authorize"),
     (connector_auth, "_CONNECT_START_LIMIT", "/auth/connectors/not-a-connector/oauth/authorize"),
@@ -168,20 +146,16 @@ def test_the_crawl_prefetch_is_limited_per_address_as_well_as_per_user(monkeypat
 def runs(monkeypatch):
     """Session creation with the pipeline stubbed out and every limiter fresh.
 
-    Yields a function that starts a run as ``user`` (None for the anonymous
-    teaser) from ``address``. Whatever the tests register is closed after.
+    Yields a function that starts a run as ``user`` (None for nobody signed
+    in) from ``address``. Whatever the tests register is closed after.
     """
-    for name in (
-        "_SESSION_STARTS_PER_USER", "_SESSION_STARTS_PER_ADDRESS", "_TEASER_RUNS_PER_TOKEN",
-        "_TEASER_RUNS_PER_ADDRESS", "_TEASER_FOLLOWUPS_PER_SESSION",
-    ):
+    for name in ("_SESSION_STARTS_PER_USER", "_SESSION_STARTS_PER_ADDRESS"):
         monkeypatch.setattr(agent_routes, name, _roomy())
 
     async def no_pipeline(*_a, **_k):
         return None
 
     monkeypatch.setattr(agent_routes, "_dispatch_start", no_pipeline)
-    monkeypatch.setattr(agent_routes, "lead_token_is_live", lambda token: token == LIVE_TOKEN)
 
     app = FastAPI()
     app.include_router(agent_routes.router, prefix="/api/agents")
@@ -190,12 +164,10 @@ def runs(monkeypatch):
         auth_service.get_current_user_optional, lambda: user
     )
 
-    def start(user, *, address=HOME, teaser_token=None):
+    def start(user, *, address=HOME, body=None):
         client.as_user(user)
-        body = {"url": "https://example.com"}
-        if teaser_token is not None:
-            body.update(lead_magnet=True, lead_token=teaser_token)
-        return client.post(f"/api/agents/{AUDIT}/sessions", json=body, headers=_at(address))
+        payload = {"url": "https://example.com", **(body or {})}
+        return client.post(f"/api/agents/{AUDIT}/sessions", json=payload, headers=_at(address))
 
     start.client = client
     before = set(_sessions)
@@ -210,7 +182,6 @@ def test_a_signed_in_user_starts_a_run_as_before(runs):
     assert res.status_code == 200, res.text
     session = get_session(res.json()["session_id"])
     assert session.user_id == user.id
-    assert session.duct_funded is False
 
 
 def test_run_starts_are_limited_per_user(runs, monkeypatch):
@@ -257,44 +228,17 @@ def test_a_failed_start_does_not_hold_a_slot(runs, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# The teaser: Duct's key, so held to the token and the address
+# No run without a caller
 # ---------------------------------------------------------------------------
 
-def test_teaser_runs_are_limited_per_lead_token(runs, monkeypatch):
-    monkeypatch.setattr(agent_routes, "_TEASER_RUNS_PER_TOKEN", _small())
-    for address in (HOME, ELSEWHERE):
-        assert runs(None, address=address, teaser_token=LIVE_TOKEN).status_code == 200
-    _assert_limited(runs(None, address="81.2.69.161", teaser_token=LIVE_TOKEN))
-
-
-def test_teaser_runs_are_limited_per_address(runs, monkeypatch):
-    monkeypatch.setattr(agent_routes, "_TEASER_RUNS_PER_ADDRESS", _small())
-    for _ in range(2):
-        assert runs(None, teaser_token=LIVE_TOKEN).status_code == 200
-    _assert_limited(runs(None, teaser_token=LIVE_TOKEN))
-    assert runs(None, address=ELSEWHERE, teaser_token=LIVE_TOKEN).status_code == 200
-
-
-def test_teaser_follow_ups_are_capped_but_a_users_own_run_is_not(runs, monkeypatch):
-    monkeypatch.setattr(agent_routes, "_TEASER_FOLLOWUPS_PER_SESSION", _small())
-
-    def ask(user, session_id):
-        runs.client.as_user(user)
-        return runs.client.post(
-            f"/api/agents/{AUDIT}/sessions/{session_id}/messages",
-            json={"type": "chat", "content": "and the title tags?"},
-        )
-
-    teaser = runs(None, teaser_token=LIVE_TOKEN).json()["session_id"]
-    assert get_session(teaser).duct_funded is True
-    for _ in range(2):
-        assert ask(None, teaser).status_code == 200
-    _assert_limited(ask(None, teaser))
-
-    user = _user()
-    own = runs(user).json()["session_id"]
-    for _ in range(3):
-        assert ask(user, own).status_code == 200
+def test_nobody_starts_a_run_signed_out(runs):
+    """The teaser audit was the one anonymous run, on Duct's key, and it is
+    gone (#123). What its page used to send starts nothing and leaves no
+    session behind."""
+    before = set(_sessions)
+    assert runs(None).status_code == 401
+    assert runs(None, body={"lead_magnet": True, "lead_token": "anything"}).status_code == 401
+    assert set(_sessions) == before
 
 
 # ---------------------------------------------------------------------------

@@ -107,3 +107,433 @@
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * The first answer (components/audit/QuickAnswer.jsx): the person's link the
+ * way a search result shows it, the fixes with a small picture each, and the
+ * count of the rest.
+ *
+ * The result is drawn in Google's own look, because the point is what Google
+ * shows her, not what Duct shows: its link blue, its greys, its sizes
+ * (20/14/12px), a system sans. Those are these seven values and nothing else
+ * on the page uses them. They flip with the theme like any token.
+ * ------------------------------------------------------------------------- */
+:root {
+  --gs-ground: #ffffff;
+  --gs-line: #dfe1e5;
+  --gs-ink: #202124;
+  --gs-soft: #4d5156;
+  --gs-faint: #9aa0a6;
+  --gs-link: #1a0dab;
+  --gs-chip: #f1f3f4;
+}
+
+.dark {
+  --gs-ground: #1f1f1f;
+  --gs-line: #3c4043;
+  --gs-ink: #e8eaed;
+  --gs-soft: #bdc1c6;
+  --gs-faint: #9aa0a6;
+  --gs-link: #99c3ff;
+  --gs-chip: #303134;
+}
+
+.qa {
+  display: grid;
+  gap: 0.875rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.5);
+  background: var(--card);
+}
+
+.qa-kicker {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tessera-ochre);
+}
+
+.qa-headline {
+  margin-top: -0.375rem;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.qa-link {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.qa-link-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem 0.75rem;
+  min-height: 1.5rem;
+}
+
+.qa-link-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* "Today", and the same pill in green while the line is shown. Two spans in
+   one grid cell so the wider label sets the width and nothing shifts. */
+.qa-chip {
+  display: inline-grid;
+  justify-items: end;
+}
+
+.qa-chip > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.5rem;
+  padding: 0 0.625rem;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.qa-chip > span::before {
+  content: "";
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.qa-chip-now {
+  background: color-mix(in oklch, var(--destructive) 10%, transparent);
+  color: var(--destructive);
+}
+
+.qa-chip-then {
+  background: color-mix(in oklch, var(--success) 14%, transparent);
+  color: var(--success);
+  opacity: 0;
+}
+
+.gs {
+  padding: 0.875rem 1rem 1rem;
+  border: 1px solid var(--gs-line);
+  border-radius: 0.75rem;
+  background: var(--gs-ground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.gs-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--gs-line);
+  border-radius: 1.125rem;
+  box-shadow: 0 1px 4px rgb(32 33 36 / 0.1);
+  font-size: 0.875rem;
+  color: var(--gs-ink);
+}
+
+.gs-bar svg {
+  flex-shrink: 0;
+  color: var(--gs-faint);
+}
+
+.gs-bar span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gs-result {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.875rem;
+}
+
+.gs-favicon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  overflow: hidden;
+  border: 1px solid var(--gs-line);
+  border-radius: 50%;
+  background: var(--gs-chip);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--gs-soft);
+}
+
+.gs-favicon img {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.gs-site,
+.gs-url {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gs-site {
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+  color: var(--gs-ink);
+}
+
+.gs-url {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--gs-soft);
+}
+
+.gs-title {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  margin: 0.5rem 0 0.125rem;
+  font-size: 1.25rem;
+  line-height: 1.625rem;
+  color: var(--gs-link);
+}
+
+.gs-title-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Duct's note on Google's picture, so it is in Duct's type, not Google's. */
+.gs-flag {
+  display: inline-flex;
+  align-items: center;
+  height: 1.25rem;
+  padding: 0 0.5rem;
+  border-radius: 100px;
+  font-family: var(--font-sans, inherit);
+  font-size: 0.75rem;
+  line-height: 1;
+  font-weight: 600;
+  white-space: nowrap;
+  background: color-mix(in oklch, var(--warning) 18%, transparent);
+  color: color-mix(in oklch, var(--warning) 50%, var(--foreground));
+}
+
+.gs-text,
+.gs-snippet {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  color: var(--gs-soft);
+}
+
+.gs-text .gs-flag {
+  margin-left: 0.5rem;
+  vertical-align: 0.0625rem;
+}
+
+/* Two lines tall, the height of a real snippet, whether it shows the gap or
+   the line: nothing below it moves when one gives way to the other. */
+.gs-snippet {
+  position: relative;
+  min-height: 2.75rem;
+}
+
+.gs-empty {
+  display: grid;
+  gap: 0.5625rem;
+  align-content: start;
+  padding-top: 0.3125rem;
+}
+
+.gs-empty i {
+  display: block;
+  height: 0.75rem;
+  border: 1.5px dashed color-mix(in oklch, var(--destructive) 60%, transparent);
+  border-radius: 0.25rem;
+  background: color-mix(in oklch, var(--destructive) 5%, transparent);
+}
+
+.gs-empty i + i {
+  width: 62%;
+}
+
+/* A sentence longer than a snippet is cut where Google would cut it. */
+.gs-fill {
+  position: absolute;
+  inset: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  opacity: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.gs-fill mark {
+  padding: 0.0625rem 0;
+  border-radius: 0.1875rem;
+  background: color-mix(in oklch, var(--success) 16%, transparent);
+  color: inherit;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Today, then her line wiped in from the left, held, and back. Whole, not a
+   word at a time: a translated sentence has no reason to break where the
+   English does. */
+@media (prefers-reduced-motion: no-preference) {
+  .gs[data-fills] .gs-empty,
+  .qa-chip[data-fills] .qa-chip-now {
+    animation: qa-today 9s ease-in-out infinite;
+  }
+
+  .gs[data-fills] .gs-fill {
+    animation: qa-fill 9s ease-in-out infinite;
+  }
+
+  .qa-chip[data-fills] .qa-chip-then {
+    animation: qa-then 9s ease-in-out infinite;
+  }
+}
+
+@keyframes qa-today {
+  0%, 32% { opacity: 1; }
+  38%, 92% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes qa-then {
+  0%, 36% { opacity: 0; }
+  42%, 90% { opacity: 1; }
+  96%, 100% { opacity: 0; }
+}
+
+@keyframes qa-fill {
+  0%, 36% { opacity: 1; clip-path: inset(0 100% 0 0); }
+  56%, 90% { opacity: 1; clip-path: inset(0 0 0 0); }
+  96%, 100% { opacity: 0; clip-path: inset(0 0 0 0); }
+}
+
+.qa-caption {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+
+.qa-caption b {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+/* Each fix shows where it bites, in place of a number. */
+.qa-fixes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-fixes li {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  column-gap: 0.875rem;
+  align-items: center;
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.qa-pic {
+  grid-row: 1 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.625rem;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.qa-pic-gap {
+  stroke: var(--destructive);
+}
+
+.qa-pic-link {
+  stroke: var(--gs-link);
+}
+
+.qa-fixes strong {
+  align-self: end;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+
+.qa-fixes li > span:last-child {
+  align-self: start;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--muted-foreground);
+}
+
+.qa-tally {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.qa-bar {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 0.1875rem;
+}
+
+.qa-bar i {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 0.1875rem 0.125rem 0.1875rem 0.125rem;
+  background: var(--success);
+}
+
+.qa-bar i[data-status="fail"] {
+  background: var(--destructive);
+}
+
+.qa-bar i[data-status="warn"] {
+  background: var(--warning);
+}
+
+.qa-all {
+  font-weight: 600;
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.qa-next {
+  padding: 0.875rem 1rem;
+  border-radius: 0.625rem;
+  background: color-mix(in oklch, var(--primary) 7%, transparent);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}

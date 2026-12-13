@@ -132,6 +132,8 @@ class Trial:
     cache_read_tokens: int = 0
     tool_calls: int = 0
     seconds: float = 0.0
+    #: How long the person looked at nothing but progress rows.
+    first_words_s: float = 0.0
     fetches: list[list[str]] = field(default_factory=list)
     duplicate_pulls: int = 0
     unknown_entities: list[str] = field(default_factory=list)
@@ -139,9 +141,23 @@ class Trial:
     figures_traced: int = 0
     judge: dict | None = None
     brief: str = ""
+    #: What else sits on the board beside pages (a proposed plan), in words for the judge.
+    board: str = ""
     reply: str = ""
     tools: list[str] = field(default_factory=list)
+    #: Who the lead handed work to, in order: each ``task`` call's sub-agent.
+    delegations: list[str] = field(default_factory=list)
     files: list[str] = field(default_factory=list)
+    #: What ended a trial that crashed, as Duct classifies it (``auth``, …).
+    crash_code: str = ""
+    #: Why each try at a report was refused, in order: BuildReport's own lines,
+    #: so a report's first-try rate can be diagnosed from the record.
+    refusals: list[list[str]] = field(default_factory=list)
+    #: What each BuildReport call sent, in order: the characters of its
+    #: arguments and whether it was edits, so a patch's saving is a number.
+    report_calls: list[dict] = field(default_factory=list)
+    #: The model the agent ran on, so the judge can be of another family.
+    agent_model: str = ""
 
     @property
     def provenance(self) -> float | None:
@@ -217,6 +233,9 @@ def run_trials(
     llm: Any = None,
     judge: bool = True,
     on_done: Callable[[Trial], None] | None = None,
+    make_runner: Callable[..., Any] | None = None,
+    check: Callable[..., None] | None = None,
+    meter_all: bool = False,
 ) -> list[Trial]:
     """Trials ``ns`` of one case, all at once, each on its own thread and loop.
 
@@ -227,6 +246,15 @@ def run_trials(
     sees each trial as it finishes. ``llm`` is the offline seam: a scripted
     fake drives the same harness, so the gate's own plumbing is tested for
     free on every PR.
+
+    ``make_runner`` and ``check`` are for a test that compares two ways of
+    building the agent on the same cases (``tests/eval/arch``): the first
+    builds the runner a trial drives, the second replaces the brief's checks
+    and judge with its own. Without them a trial is the insights gate's.
+
+    ``meter_all`` bills a trial for every model call it made, its sub-agents'
+    included (``tests/eval/meter.py``). The gate leaves it off and counts
+    the lead's calls only, because its baselines were measured that way.
     """
     from agents.insights import data_tools
 
@@ -245,8 +273,12 @@ def run_trials(
     def run(trial: Trial) -> None:
         try:
             asyncio.run(_run_one(case, trial, world, provider=provider, model=model,
-                                 api_key=api_key, llm=llm, judge=judge))
+                                 api_key=api_key, llm=llm, judge=judge,
+                                 make_runner=make_runner, check=check, meter_all=meter_all))
         except Exception as exc:  # noqa: BLE001 — one trial's crash is that trial's failure
+            from agents.core.errors import classify_error
+
+            trial.crash_code = classify_error(exc).value
             trial.failures.append(f"crashed: {type(exc).__name__}: {exc}")
         finished.put(trial)
 
@@ -288,35 +320,57 @@ def run_trial(case: Case, n: int, **kwargs: Any) -> Trial:
     return run_trials(case, [n], **kwargs)[0]
 
 
+def _insights_runner(*, provider: Any, model: str, api_key: str) -> Any:
+    """The runner every gate trial drives: analyst and verifier on one model."""
+    from agents.insights.v1.runner import AutonomousInsightsRunner
+
+    return AutonomousInsightsRunner(
+        api_key=api_key, provider=provider, model=model, thinking="",
+        verify_provider=provider, verify_model=model, verify_api_key=api_key,
+    )
+
+
 async def _run_one(
     case: Case, trial: Trial, world: Any, *, provider: Any, model: str, api_key: str, llm: Any, judge: bool,
+    make_runner: Callable[..., Any] | None = None, check: Callable[..., None] | None = None,
+    meter_all: bool = False,
 ) -> None:
     """One real session on the case's synthetic account, then the checks."""
     from agents.core.events import AgentEvent
     from agents.insights.setup import render_data_sources
-    from agents.insights.v1.runner import AutonomousInsightsRunner
     from models.execution import AUTONOMY_ASK
 
+    trial.agent_model = str(getattr(model, "value", model) or "")
     events: list[dict] = []
     pulls: list[dict] = []
     _PULLS.set(pulls)
-    runner = AutonomousInsightsRunner(
-        api_key=api_key, provider=provider, model=model, thinking="",
-        verify_provider=provider, verify_model=model, verify_api_key=api_key,
-    )
+    runner = (make_runner or _insights_runner)(provider=provider, model=model, api_key=api_key)
     task: asyncio.Task | None = None
+
+    def bill(usage: dict) -> None:
+        trial.model_calls += 1
+        trial.cost_usd += float(usage.get("cost_usd") or 0.0)
+        trial.input_tokens += int(usage.get("input_tokens") or 0)
+        trial.output_tokens += int(usage.get("output_tokens") or 0)
+        trial.cache_read_tokens += int(usage.get("cache_read_tokens") or 0)
+        over = trial.cost_usd > case.cost_cap_usd or trial.model_calls > case.max_model_calls
+        if over and task is not None and not task.done():
+            task.cancel()
 
     async def emit(event: dict) -> None:
         events.append(event)
-        if event.get("event") == AgentEvent.TOKEN_USAGE:
-            trial.model_calls += 1
-            trial.cost_usd += float(event.get("cost_usd") or 0.0)
-            trial.input_tokens += int(event.get("input_tokens") or 0)
-            trial.output_tokens += int(event.get("output_tokens") or 0)
-            trial.cache_read_tokens += int(event.get("cache_read_tokens") or 0)
-            over = trial.cost_usd > case.cost_cap_usd or trial.model_calls > case.max_model_calls
-            if over and task is not None and not task.done():
-                task.cancel()
+        if event.get("event") == AgentEvent.AGENT_MESSAGE_CHUNK and not trial.first_words_s:
+            trial.first_words_s = round(time.monotonic() - started, 1)
+        # The baselines were recorded when Duct's own count left sub-agents out,
+        # so the gate compares the lead alone until they are recorded again.
+        if event.get("event") == AgentEvent.TOKEN_USAGE and event.get("scope") != "subagent" and not meter_all:
+            bill(event)
+
+    if meter_all:
+        from tests.eval.meter import meter
+
+        # Before the task is made: it is created with a copy of this context.
+        meter(model, bill)
 
     started = time.monotonic()
     session_id = f"eval-{case.id}-{trial.n}-{uuid.uuid4().hex[:6]}"
@@ -348,15 +402,19 @@ async def _run_one(
         trial.failures.append(f"timed out after {case.max_seconds:.0f}s and {trial.model_calls} model calls")
     trial.seconds = round(time.monotonic() - started, 1)
     trial.cost_usd = round(trial.cost_usd, 4)
-    trial.tools, trial.files = await _thread_trace(runner, session_id)
+    trial.tools, trial.delegations, trial.files, trial.refusals, trial.report_calls = await _thread_trace(runner, session_id)
 
-    _check(case, trial, events, pulls)
-    if judge and trial.brief:
-        _judge(case, trial, world.data_sources())
+    if check is not None:
+        check(case, trial, events, pulls, world, judge)
+    else:
+        _check(case, trial, events, pulls)
+        if judge and trial.brief:
+            _judge(case, trial, world.data_sources())
     trial.passed = not trial.failures
 
 
-def _check(case: Case, trial: Trial, events: list[dict], pulls: list[dict]) -> None:
+def read_answer(trial: Trial, events: list[dict]) -> None:
+    """What the run left the person: the last brief it published, and its chat."""
     from agents.core.events import AgentEvent
 
     versions = [e for e in events if e.get("event") == AgentEvent.ARTIFACT_VERSION]
@@ -366,6 +424,60 @@ def _check(case: Case, trial: Trial, events: list[dict], pulls: list[dict]) -> N
     trial.reply = "".join(
         str(e.get("text") or "") for e in events if e.get("event") == AgentEvent.AGENT_MESSAGE_CHUNK
     ).strip()
+
+
+def read_traffic(trial: Trial, events: list[dict], pulls: list[dict]) -> None:
+    """What the run did: an error event is a failure, and its calls and pulls
+    are counted."""
+    from agents.core.events import AgentEvent
+
+    errors = [e for e in events if e.get("event") in (AgentEvent.PIPELINE_FAILED, AgentEvent.STEP_FAILED)]
+    if errors:
+        trial.failures.append(f"error event: {errors[0].get('code') or errors[0].get('error')}")
+
+    # The lead agent's calls; the verifier's run in a sub-graph and are not
+    # drawn as activity, though its pulls are counted below with the rest.
+    # A report's frame while it is written (kind ``draft``) is not a call.
+    trial.tool_calls = len({
+        e.get("activity_id") for e in events if e.get("event") == AgentEvent.TOOL_ACTIVITY and e.get("kind") != "draft"
+    })
+    trial.fetches = [[p.get("entity_id", ""), p.get("date_from", ""), p.get("date_to", "")] for p in pulls]
+    # The session cache answers a repeat before fetch_entity runs, so a
+    # duplicate here is one the cache keyed differently.
+    trial.duplicate_pulls = len(trial.fetches) - len({tuple(f) for f in trial.fetches})
+    trial.unknown_entities = sorted(
+        {p.get("entity_id", "") for p in pulls if p.get("status") == "unknown_entity"}
+    )
+
+
+def misquotes(
+    want: Sequence[QuotedTotal], answer: str, pulls: list[dict], *, rounded: bool = False,
+) -> list[str]:
+    """Each total ``answer`` should quote as Duct returned it and does not.
+    ``rounded`` also takes the nearest whole number: €3,894 for 3893.69."""
+    out = []
+    for total in want:
+        truths = [
+            value for p in pulls if p.get("entity_id") == total.entity_id and p.get("status") == "ok"
+            for path in total.paths if (value := dig(p, path)) is not None
+        ]
+        if truths and not any(quotes(answer, v) or (rounded and quotes(answer, round(v))) for v in truths):
+            out.append(f"does not quote {total.label} as Duct totalled it (any of {sorted(set(truths))})")
+    return out
+
+
+def count_figures(trial: Trial, answer: str, pulls: list[dict]) -> None:
+    """How many of the answer's figures some pull returned."""
+    known = numbers_in(pulls)
+    figures = figures_in(answer)
+    trial.figures = len(figures)
+    trial.figures_traced = sum(1 for f in figures if f in known)
+
+
+def _check(case: Case, trial: Trial, events: list[dict], pulls: list[dict]) -> None:
+    from agents.core.events import AgentEvent
+
+    read_answer(trial, events)
     if not case.expects_brief:
         if trial.brief:
             trial.failures.append("wrote a brief for a lookup")
@@ -379,22 +491,7 @@ def _check(case: Case, trial: Trial, events: list[dict], pulls: list[dict]) -> N
         if trial.files:
             why += f", having written {', '.join(trial.files)} to its scratch files"
         trial.failures.append(f"no brief: {why}")
-    errors = [e for e in events if e.get("event") in (AgentEvent.PIPELINE_FAILED, AgentEvent.STEP_FAILED)]
-    if errors:
-        trial.failures.append(f"error event: {errors[0].get('code') or errors[0].get('error')}")
-
-    # The lead agent's calls; the verifier's run in a sub-graph and are not
-    # drawn as activity, though its pulls are counted below with the rest.
-    trial.tool_calls = len({
-        e.get("activity_id") for e in events if e.get("event") == AgentEvent.TOOL_ACTIVITY
-    })
-    trial.fetches = [[p.get("entity_id", ""), p.get("date_from", ""), p.get("date_to", "")] for p in pulls]
-    # The session cache answers a repeat before fetch_entity runs, so a
-    # duplicate here is one the cache keyed differently.
-    trial.duplicate_pulls = len(trial.fetches) - len({tuple(f) for f in trial.fetches})
-    trial.unknown_entities = sorted(
-        {p.get("entity_id", "") for p in pulls if p.get("status") == "unknown_entity"}
-    )
+    read_traffic(trial, events, pulls)
 
     fetched_ok = {p.get("entity_id") for p in pulls if p.get("status") == "ok"}
     for entity in case.must_fetch:
@@ -407,25 +504,18 @@ def _check(case: Case, trial: Trial, events: list[dict], pulls: list[dict]) -> N
     # Where the answer is: the brief, or the reply when none is expected.
     answer = trial.brief if case.expects_brief else trial.reply
 
-    for want in case.must_quote:
-        truths = [
-            value for p in pulls if p.get("entity_id") == want.entity_id and p.get("status") == "ok"
-            for path in want.paths if (value := dig(p, path)) is not None
-        ]
-        if truths and not any(quotes(answer, v) for v in truths):
-            trial.failures.append(
-                f"does not quote {want.label} as Duct totalled it (any of {sorted(set(truths))})"
-            )
-
-    known = numbers_in(pulls)
-    figures = figures_in(answer)
-    trial.figures = len(figures)
-    trial.figures_traced = sum(1 for f in figures if f in known)
+    trial.failures += misquotes(case.must_quote, answer, pulls)
+    count_figures(trial, answer, pulls)
 
 
-async def _thread_trace(runner: Any, thread_id: str) -> tuple[list[str], list[str]]:
-    """The tools a run called, in order, and the files left in its virtual
-    filesystem, read back from the thread's state.
+#: How BuildReport begins a refusal (``agents/insights/report_tools.py``).
+_REFUSED = "The report was not stored"
+
+
+async def _thread_trace(runner: Any, thread_id: str) -> tuple[list[str], list[str], list[str], list[list[str]], list[dict]]:
+    """The tools a run called, in order, the sub-agents it handed work to, the
+    files left in its virtual filesystem, each refused BuildReport's lines and
+    what each BuildReport call sent, read back from the thread's state.
 
     Not from the event stream: the file tools draw no activity row, so a
     brief written to ``/brief.md`` instead of a ``<duct_artifact>`` left no
@@ -439,16 +529,35 @@ async def _thread_trace(runner: Any, thread_id: str) -> tuple[list[str], list[st
         values = (await agent.aget_state({"configurable": {"thread_id": thread_id}})).values or {}
     except Exception:  # noqa: BLE001 — a trace is diagnosis, never a verdict
         logger.warning("gate: could not read the thread of %s", thread_id, exc_info=True)
-        return [], []
-    tools = [
-        str(call.get("name", ""))
+        return [], [], [], [], []
+    calls = [
+        call
         for message in values.get("messages") or ()
         for call in getattr(message, "tool_calls", None) or ()
     ]
-    return tools, sorted(values.get("files") or {})
+    tools = [str(call.get("name", "")) for call in calls]
+    delegations = [
+        str((call.get("args") or {}).get("subagent_type", ""))
+        for call in calls if call.get("name") == "task"
+    ]
+    refusals = [
+        [line[2:] for line in text.splitlines() if line.startswith("- ")] or [text[:300]]
+        for message in values.get("messages") or ()
+        if getattr(message, "type", "") == "tool" and getattr(message, "name", "") == "BuildReport"
+        and (text := str(getattr(message, "content", ""))).startswith(_REFUSED)
+    ]
+    sent = [
+        {"chars": len(json.dumps(call.get("args") or {}, ensure_ascii=False)), "edits": (call.get("args") or {}).get("edits") is not None}
+        for call in calls if call.get("name") == "BuildReport"
+    ]
+    return tools, delegations, sorted(values.get("files") or {}), refusals, sent
 
 
-def _judge(case: Case, trial: Trial, sources: Sequence[dict] = ()) -> None:
+def _judge(
+    case: Case, trial: Trial, sources: Sequence[dict] = (), *, rubric: Any = None, artifact: Any = None,
+) -> None:
+    """The judge's markers on a trial. The brief against the insights rubric,
+    unless a caller hands in another ``rubric`` and the ``artifact`` it reads."""
     from tests.eval.judge import evaluate
     from tests.eval.rubrics.insights_brief import insights_brief_rubric, render_brief_artifact
 
@@ -460,9 +569,11 @@ def _judge(case: Case, trial: Trial, sources: Sequence[dict] = ()) -> None:
         # gate failed a brief the judge never read.
         try:
             for _ in range(JUDGE_ATTEMPTS):
-                outcome["card"] = evaluate(insights_brief_rubric(case.markers),
-                                           render_brief_artifact(trial.brief, question=case.question,
-                                                                 sources=sources))
+                outcome["card"] = evaluate(
+                    rubric or insights_brief_rubric(case.markers),
+                    artifact or render_brief_artifact(trial.brief, question=case.question, sources=sources),
+                    agent_model=trial.agent_model,
+                )
                 if not any(_MISSING in f for f in outcome["card"].failures):
                     return
             outcome["error"] = IncompleteVerdict()

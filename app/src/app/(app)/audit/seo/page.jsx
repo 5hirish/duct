@@ -14,7 +14,7 @@
  * Three phases, one at a time: `idle` (the centred field), `scanning` (the
  * stones filling in) and `result`.
  *
- * `/start`'s "Skip for now" lands here too (`seoCheckPath`): `?crawl=` is the
+ * `/start`'s "Not now, keep my answer" lands here too (`seoCheckPath`): `?crawl=` is the
  * crawl onboarding already made, so the scan plays without fetching the site
  * again, and `?session=` is the onboarding audit it parked, which the
  * full-audit card runs as stored (project draft, documents and all) once a
@@ -344,7 +344,7 @@ export default function SeoAuditPage() {
       adaptive_thinking: context.adaptiveThinking,
       remember: context.remember,
       user_preferences: loadPreferences(),
-      // Structured template report (matches the lead-magnet flow): the agent
+      // Structured template report: the agent
       // calls SubmitAuditReport instead of streaming freeform HTML.
       report_mode: ReportMode.TEMPLATE,
       template_id: DEFAULT_AUDIT_TEMPLATE_ID,

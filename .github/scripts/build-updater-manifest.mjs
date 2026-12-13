@@ -11,6 +11,12 @@
  *   node build-updater-manifest.mjs --version 0.3.0 --artifacts artifacts \
  *     --repo owner/name --out latest.json
  *
+ * `minimum_macos` is the oldest macOS this release opens on, read from the same
+ * `minimumSystemVersion` the bundle is built with. The updater knows nothing of
+ * it and would replace a working app with one macOS refuses to start, so the
+ * shell reads it and stays quiet there. Shells before 0.10.0 do not look; for
+ * them the web app's update prompt asks first (`app/src/lib/updater.js`).
+ *
  * Platform keys are Tauri's own (`darwin-aarch64`, `windows-x86_64`, …). A
  * platform missing from the manifest simply gets no update offered, which is
  * the right failure mode: better than pointing an installed app at an archive
@@ -33,6 +39,9 @@ const version = arg("version");
 const artifactsDir = arg("artifacts");
 const repo = arg("repo");
 const out = arg("out", "latest.json");
+const config = JSON.parse(readFileSync(new URL("../../desktop/src-tauri/tauri.conf.json", import.meta.url), "utf8"));
+const minimumMacos = config.bundle?.macOS?.minimumSystemVersion;
+if (!minimumMacos) throw new Error("tauri.conf.json names no bundle.macOS.minimumSystemVersion");
 
 /** Every file under the artifacts tree, recursively. */
 function walk(dir) {
@@ -108,6 +117,7 @@ writeFileSync(
       version,
       notes: `Duct Desktop ${version}`,
       pub_date: new Date().toISOString(),
+      minimum_macos: minimumMacos,
       platforms,
     },
     null,

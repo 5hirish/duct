@@ -5,7 +5,9 @@ import {
   Action,
   ErrorAction,
   Notice,
+  PASSED_ON,
   Row,
+  cardsPassedOn,
   errorAction,
   friendlyErrorMessage,
   initialAgentState,
@@ -96,6 +98,24 @@ describe("an insights run that pauses on a question", () => {
   it("merges thinking onto the turn it belongs to", () => {
     const turn = state.messages.find((m) => m.role === Row.ASSISTANT && m.thinking);
     expect(turn.thinking).toBe("The user asked about CPA; I should confirm the goal first.");
+  });
+});
+
+describe("a message typed while a card offers a connection", () => {
+  const card = { event: AgentEvent.CONNECTION_REQUIRED, interrupt_id: "card", connector_id: "gsc" };
+  const pick = { event: AgentEvent.ACCOUNT_SELECTION_REQUIRED, interrupt_id: "pick", connector_id: "ga4" };
+
+  it("passes on the offer and leaves what the run needs", () => {
+    expect(cardsPassedOn([card, pick], { skipped: ["card"] })).toEqual([card]);
+    expect(cardsPassedOn([card, pick], { status: "queued" })).toEqual([]);
+    expect(cardsPassedOn(undefined, { skipped: ["card"] })).toEqual([]);
+  });
+
+  it("settles the card in the transcript, where it was asked", () => {
+    const parked = [card, pick].reduce((state, event) => reduceAgentSession(state, { type: Action.EVENT, event }), initialAgentState);
+    const after = reduceAgentSession(parked, { type: Action.ANSWER_SENT, pause: card, answers: PASSED_ON, at: 1 });
+    expect(after.pauses).toEqual([pick]);
+    expect(after.messages.at(-1)).toMatchObject({ role: Row.PAUSE_ANSWER, pause: card, answers: { skipped: true } });
   });
 });
 
@@ -218,6 +238,19 @@ describe("dividers and the thinking clock", () => {
     const second = drive([started("gpt-6.1-sol", "GPT-6.1 Sol")], first.state);
     const notices = second.state.messages.filter((m) => m.role === Row.NOTICE);
     expect(notices).toEqual([{ role: Row.NOTICE, kind: Notice.MODEL, label: "GPT-6.1 Sol", model: "gpt-6.1-sol" }]);
+  });
+
+  it("draws the same divider when the dial moves mid-chat, and none when only the effort did", () => {
+    const changed = (model, label, more = {}) => ({ event: AgentEvent.MODEL_CHANGED, model, model_label: label, ...more });
+    const open = drive([{ ...started("claude-opus-5-5", "Claude Opus 5.5"), autonomy: "auto", autonomy_configured: "auto" }]).state;
+
+    const effort = drive([changed("claude-opus-5-5", "Claude Opus 5.5")], open).state;
+    expect(effort.messages.filter((m) => m.role === Row.NOTICE)).toHaveLength(0);
+
+    const moved = drive([changed("gemini-3.8-flash", "Gemini 3.8 Flash", { autonomy: "assisted", autonomy_configured: "auto" })], open).state;
+    expect(moved.messages.at(-1)).toEqual({ role: Row.NOTICE, kind: Notice.MODEL, label: "Gemini 3.8 Flash", model: "gemini-3.8-flash" });
+    expect(moved.started).toMatchObject({ autonomy: "assisted", autonomy_configured: "auto" });
+    expect(moved.phase).toBe(open.phase);
   });
 
   it("says once when the ChatGPT plan answers on another model than the one picked", () => {
@@ -683,6 +716,15 @@ describe("input while the agent is busy", () => {
     expect(s.phase).toBe(Phase.CHATTING);
     expect(s.isAgentTyping).toBe(true);
     expect(s.messages.at(-1).queued).toBe(false);
+  });
+
+  it("TURN_STARTED puts an idle chat back to work and leaves a busy one alone", () => {
+    const ready = replayEvents([{ event: AgentEvent.PIPELINE_FINISHED }], working);
+    const woken = replayEvents([{ event: AgentEvent.TURN_STARTED }], ready);
+    expect(woken.phase).toBe(Phase.CHATTING);
+    expect(woken.isAgentTyping).toBe(true);
+    expect(woken.messages).toEqual(ready.messages);
+    expect(replayEvents([{ event: AgentEvent.TURN_STARTED }], working)).toEqual(working);
   });
 
   it("a failed send hands the text back rather than leaving it looking sent", () => {

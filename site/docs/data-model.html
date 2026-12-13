@@ -18,7 +18,7 @@
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
-<meta property="article:modified_time" content="2026-11-25T00:00:00+00:00"/>
+<meta property="article:modified_time" content="2026-12-13T00:00:00+00:00"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Data model — Duct docs"/>
 <meta name="twitter:description" content="Every table the Duct backend owns, what it records, and which of the four stores answers where something is recorded: rows, events, logs or memories."/>
@@ -33,7 +33,7 @@
   "headline": "Data model",
   "description": "Every table the Duct backend owns, what it records, and which of the four stores answers where something is recorded: rows, events, logs or memories.",
   "url": "https://getduct.ai/docs/data-model",
-  "dateModified": "2026-11-25T00:00:00+00:00",
+  "dateModified": "2026-12-13T00:00:00+00:00",
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -147,41 +147,6 @@
 </div>
 <div class="nav-links">
 <div class="nav-dropdown">
-  <a href="/#use-cases" class="nav-link">Solutions</a>
-  <div class="dropdown-menu">
-  <div class="dropdown-menu-inner">
-    <a href="/for-product-intelligence" class="dm-item">
-      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chart-column"/></svg></span>
-      <span class="dm-text"><strong>PMs &amp; growth teams</strong><span>Why did signups drop? Read across analytics, ads and revenue</span></span>
-    </a>
-    <a href="/for-organic-growth" class="dm-item">
-      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#sprout"/></svg></span>
-      <span class="dm-text"><strong>SEO &amp; content teams</strong><span>Search Console, GA4 and the audit, in one place</span></span>
-    </a>
-    <a href="/for-paid-ads" class="dm-item">
-      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#megaphone"/></svg></span>
-      <span class="dm-text"><strong>Performance marketers</strong><span>Spend against retention and revenue, not ROAS alone</span></span>
-    </a>
-    <div class="dm-sep" aria-hidden="true"></div>
-    <span class="dm-item disabled" aria-disabled="true">
-      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#briefcase"/></svg></span>
-      <span class="dm-text"><strong>Sales / RevOps</strong><span>Pipeline &amp; revenue intelligence</span></span>
-      <span class="tag-soon">Soon</span>
-    </span>
-    <span class="dm-item disabled" aria-disabled="true">
-      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shopping-cart"/></svg></span>
-      <span class="dm-text"><strong>E-commerce / DTC</strong><span>ROAS, LTV &amp; retention synthesis</span></span>
-      <span class="tag-soon">Soon</span>
-    </span>
-    <span class="dm-item disabled" aria-disabled="true">
-      <span class="dm-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#handshake"/></svg></span>
-      <span class="dm-text"><strong>Customer Success</strong><span>Early churn &amp; health score signals</span></span>
-      <span class="tag-soon">Soon</span>
-    </span>
-  </div>
-  </div>
-</div>
-<div class="nav-dropdown">
   <a href="/tools/" class="nav-link">Free Tools</a>
   <div class="dropdown-menu">
   <div class="dropdown-menu-inner">
@@ -219,7 +184,7 @@
 <a href="https://github.com/5hirish/duct" class="nav-link nav-gh" target="_blank" rel="noopener" title="Duct on GitHub"><img src="/assets/icons/github.svg" width="18" height="18" alt="" aria-hidden="true"/><span class="nav-gh-label">GitHub</span></a>
 <a href="/download" class="btn btn-orange" style="padding:8px 18px;font-size:13px" data-duct-download data-duct-download-short>Download →</a>
 <div class="nav-lang" data-duct-lang-menu>
-<button type="button" class="nav-lang-btn" aria-expanded="false" aria-controls="nav-lang-list" aria-label="Language"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#globe"/></svg><span class="nav-lang-code" data-duct-lang-code>EN</span><svg class="ic nav-lang-caret" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></button>
+<button type="button" class="nav-lang-btn" aria-expanded="false" aria-controls="nav-lang-list"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#globe"/></svg><span class="sr-only">Language</span><span class="nav-lang-code" data-duct-lang-code>EN</span><svg class="ic nav-lang-caret" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></button>
 <div class="nav-lang-menu" id="nav-lang-list">
 <div class="dropdown-menu-inner">
 <a class="nav-lang-item" href="/" hreflang="en" lang="en" data-duct-lang-link="en" data-code="EN" aria-current="true">English</a>
@@ -239,7 +204,7 @@
 <p class="tag">Docs · Reference</p>
 <h1>Data model</h1>
 <div class="doc-meta">
-<span>Updated 2026-11-25</span>
+<span>Updated 2026-12-13</span>
 <span>Shirish Kadam, Claude</span>
 <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/data-model.md" rel="noopener">Source: docs/engineering/data-model.md</a>
 <a href="https://github.com/5hirish/duct/edit/main/docs/engineering/data-model.md" rel="noopener">Edit on GitHub</a>
@@ -299,11 +264,12 @@
 <div class="table-wrap" role="region" aria-label="Table: Table, Holds" tabindex="0"><table>
 <thead><tr><th scope="col">Table</th><th scope="col">Holds</th></tr></thead>
 <tbody>
-<tr><td><code>agent_conversations</code></td><td>one thread: agent type, project, run status, compaction summary, <code>seq</code> allocator, optional link to the artifact it edits; <code>meta</code> holds the memory watermark and a plan proposal waiting on the person</td></tr>
+<tr><td><code>agent_conversations</code></td><td>one thread: agent type, project, run status, compaction summary, <code>seq</code> allocator, optional link to the artifact it edits; <code>meta</code> holds the memory watermark and a plan proposal waiting on the person and the posts, pictures and clips on a canvas's board, and a card for each video there that is a file on the person's computer</td></tr>
 <tr><td><code>agent_events</code></td><td>the thread's transcript (see above). <code>kind</code> is free text: <code>user</code>, <code>assistant</code>, <code>thinking</code>, <code>tool_use</code>, <code>tool_result</code>, <code>question</code>, <code>answer</code>, <code>context</code>, <code>compacted</code>, <code>memory_*</code>, <code>failure</code>, <code>plan_decision</code>, <code>feed</code> (what a plan from shipped work read)</td></tr>
 <tr><td><code>activity_logs</code></td><td>see above. The project's audit trail: change-set transitions, GTM publishes, artifact versions, a scheduled post its scheduler failed to publish (whose reason the post's card reads back). Not a mirror of tool calls</td></tr>
 <tr><td><code>agent_contexts</code></td><td>per project and agent, a JSON blob of working notes the agent carries between runs</td></tr>
 <tr><td><code>artifacts</code></td><td>every version of every output (brief, report, image): <code>group_id</code> is the identity, one immutable row per version; bytes in object storage, never a public URL</td></tr>
+<tr><td><code>app_store_entries</code></td><td>what an app the agent built keeps between visits, per app (<code>app_id</code> is the artifact's <code>group_id</code>, so it survives a refresh and a new version) and project: a key-value pair (<code>kv</code>), its SQLite database as bytes (<code>db</code>), or the addresses a search returned to it (<code>web</code>). Capped and written only through the app's host (<code>service/app_host</code>); deleted with the app</td></tr>
 <tr><td><code>project_memories</code></td><td>see above. Scopes <code>user</code>, <code>project</code>, <code>artifact</code> in one table</td></tr>
 <tr><td><code>model_usage</code></td><td>one row per model call with tokens and cost, so a user can see their own bill</td></tr>
 </tbody>
@@ -328,19 +294,18 @@
 <thead><tr><th scope="col">Table</th><th scope="col">Holds</th></tr></thead>
 <tbody>
 <tr><td><code>content_plans</code></td><td>a content plan and its strategy (<code>strategy.feed</code>: the window a plan from shipped work read, where the next one starts, and <code>set_aside</code>, what it left out and why). A day planned from shipped work carries its <code>sources</code> and the <code>brief</code> its writer drafts from</td></tr>
-<tr><td><code>content_posts</code></td><td>one post, whatever platform it is bound for: type (slideshow, video, image, text), its words (<code>caption</code>), its own follow-ups under it (<code>replies</code>: an X reply, a LinkedIn first comment), slides (none for a text post), a video post's chosen clip (<code>video</code>), status, performance counts (<code>perf</code>: keys per <code>service/content_metrics.py</code>; typed-in ones listed in <code>manual_keys</code>, which no sync overwrites), its last pre-publish review (with each audience persona's reaction, the openings they chose between, and how the panel ranked the brand's past posts against their real numbers), and the TikTok it was cloned from (<code>clone_source</code>), and once sent, the scheduler holding it (<code>publisher</code>) with its ids there. What differs by platform is rules, not columns: <code>agents/content/channels.RULES</code></td></tr>
+<tr><td><code>content_posts</code></td><td>one post, whatever platform it is bound for: type (slideshow, video, image, text), its words (<code>caption</code>), its own follow-ups under it (<code>replies</code>: an X reply, a LinkedIn first comment), slides (none for a text post), a video post's chosen clip (<code>video</code>), status, performance counts (<code>perf</code>: keys per <code>service/content_metrics.py</code>; typed-in ones listed in <code>manual_keys</code>, which no sync overwrites), its last pre-publish review (with each audience persona's reaction, the openings they chose between, and how the panel ranked the brand's past posts against their real numbers), and the TikTok it was cloned from (<code>clone_source</code>), and once sent, the scheduler holding it (<code>publisher</code>) with its ids there. What differs by platform is rules, not columns: <code>agents/brand/channels.RULES</code></td></tr>
 <tr><td><code>content_assets</code></td><td>generated images and video clips (every take), uploads and references</td></tr>
 <tr><td><code>content_formats</code></td><td>a project's library of post formats</td></tr>
 <tr><td><code>content_avatars</code></td><td>a project's library of avatars</td></tr>
 <tr><td><code>content_social_links</code></td><td>social accounts linked for publishing, each at the scheduler that holds it (<code>publisher</code>: PostBridge, Zernio)</td></tr>
 </tbody>
 </table></div>
-<h3 id="growth-experiments">Growth experiments</h3>
+<h3 id="editor-studio">Editor studio</h3>
 <div class="table-wrap" role="region" aria-label="Table: Table, Holds" tabindex="0"><table>
 <thead><tr><th scope="col">Table</th><th scope="col">Holds</th></tr></thead>
 <tbody>
-<tr><td><code>lead_magnets</code></td><td>an email captured by a free audit, with its report once the audit finishes</td></tr>
-<tr><td><code>execution_interest</code></td><td>which done-for-you services a lead asked about</td></tr>
+<tr><td><code>editor_videos</code></td><td>one recording being edited (#599). The recording stays on the person's computer, so this is text only: the attached folder's name and grant id, the file's path inside it, the transcript's words, the cut list on screen, the list Apply was pressed on with the ranges their computer compiled, the publishing kit, where the render went, and where that file was published (the account, the scheduler's name for the file it was sent, the post and its link). Who pressed Apply and who published are <code>activity_logs</code> rows (category <code>editor</code>), never columns here</td></tr>
 </tbody>
 </table></div>
 </article>
@@ -359,13 +324,7 @@
 </div>
 <div class="footer-cols" role="navigation" aria-label="Footer navigation">
 <div class="footer-col">
-<h4>Use Cases</h4>
-<a href="/for-product-intelligence">Product Intelligence</a>
-<a href="/for-organic-growth">Organic Growth</a>
-<a href="/for-paid-ads">Paid Ads Intelligence</a>
-</div>
-<div class="footer-col">
-<h4>Free Tools</h4>
+<h3>Free Tools</h3>
 <a href="/tools/utm-builder">UTM Builder</a>
 <a href="/tools/ctr-calculator">CTR Calculator</a>
 <a href="/tools/cpc-calculator">CPC Calculator</a>
@@ -376,26 +335,24 @@
 <a href="/tools/">See all free tools →</a>
 </div>
 <div class="footer-col">
-<h4>Product</h4>
+<h3>Product</h3>
 <a href="/download">Download for Desktop</a>
 <a href="/seo-audit">Free SEO Audit</a>
 <a href="/integrations/">Integrations</a>
 <a href="/connect-agent">Use Duct from your agent</a>
 <a href="/skills">Agent skills</a>
 <a href="/mcp">Your MCP servers in Duct</a>
-<a href="/compare">Compare</a>
 <a href="/changelog/">Changelog</a>
 </div>
 <div class="footer-col">
-<h4>Resources</h4>
+<h3>Resources</h3>
 <a href="/blog/">Blog</a>
 <a href="/docs/">Docs</a>
-<a href="/doctrine">Doctrine</a>
 <a href="/open-source">Open source</a>
 <a href="/about">About</a>
 </div>
 <div class="footer-col">
-<h4>Community</h4>
+<h3>Community</h3>
 <a href="https://github.com/5hirish/duct" rel="noopener">GitHub repository</a>
 <a href="https://github.com/5hirish/duct/discussions" rel="noopener">Discussions</a>
 <a href="https://github.com/5hirish/duct/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>

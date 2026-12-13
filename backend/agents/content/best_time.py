@@ -30,7 +30,7 @@ from datetime import datetime, time, timedelta, timezone
 from enum import StrEnum
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from agents.content.channels import Platform
+from agents.brand.channels import Platform
 from service.content_metrics import metric_value
 
 # Enough posts with numbers to trust an hour over the default, and enough in

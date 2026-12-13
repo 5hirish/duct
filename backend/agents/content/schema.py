@@ -22,11 +22,12 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from agents.core.session import BaseAgentSession
 
-from agents.content.channels import Platform
+from agents.brand.channels import Platform
 from agents.content.feed import DayBrief, DaySource, FeedOptions, SetAside
 from agents.content.plan_period import MAX_PLAN_DAYS
-from agents.content.voice_rules import VoiceRules
+from agents.brand.voice_rules import VoiceRules
 from agents.models import AspectRatio, ImageModel, Provider
+from agents.preferences import UserPreferences
 
 
 # ---------------------------------------------------------------------------
@@ -202,7 +203,7 @@ class ContentBrandContext(BaseModel):
     # What they said about each channel they switched on: handle, bio, notes,
     # the media they want there (channel_config.ChannelProfile.words()).
     channel_profiles: dict[str, dict] = Field(default_factory=dict)
-    # The project's own voice (agents/content/voice_rules.py): posts it wrote,
+    # The project's own voice (agents/brand/voice_rules.py): posts it wrote,
     # for the writer to match, and the rules a text post keeps.
     writing_samples: list[str] = Field(default_factory=list)
     voice_rules: VoiceRules = Field(default_factory=VoiceRules)
@@ -276,6 +277,10 @@ class ContentSession(BaseAgentSession):
     mode: RunMode
     plan_id: UUID | None = None
     post_id: UUID | None = None
+    # The composer's dials this chat was opened with: the tier it starts on
+    # and how hard the model thinks (routes/content.py _runner_for). None on
+    # a scheduled run, which keeps Duct's tier and the model's own effort.
+    preferences: UserPreferences | None = None
     # The plan day this draft fills (with plan_id), so submit_post links the
     # post onto its slot the moment the post exists (plan_period.link_post_to_day).
     day_index: int | None = None
@@ -293,11 +298,20 @@ class ContentSession(BaseAgentSession):
     # direction was given: a turn that ends without a plan is then correct,
     # and the recovery nudge asks for a direction instead of a plan.
     review_opening: bool = False
+    # True while the opening turn asks what a new post is about ("New post"
+    # names a channel and nothing else): a turn that ends without a post is
+    # then correct, and no nudge drafts one on a topic nobody chose.
+    awaiting_topic: bool = False
     # A new draft waiting for its check: set when submit_post_draft writes a
     # post no review has scored, cleared by submit_assessment. A turn that
     # ends with it still set gets one nudge to check the draft before the
     # person sees it (agents/content/v1/runner.py).
     draft_check_due: bool = False
+    # What this session was told, as the writer needs it (claims.told_text):
+    # set just before a save, None when no harness is there to say. And the
+    # figures a save was already sent back for, so it is sent back once.
+    told: str | None = None
+    figures_raised: set[str] = field(default_factory=set)
     # The dates a plan run manages (agents/content/plan_period.py): set by the
     # runner before the opening turn, from the plan itself when the session is
     # bound to one. submit_plan holds every plan to it; 0 days means no run
@@ -314,9 +328,14 @@ class ContentSession(BaseAgentSession):
     # A run the scheduler started (service/schedules.py): nobody is watching,
     # so the agent mounts no question tool and decides what a person would.
     unattended: bool = False
+    # The planner or the post writer inside another agent's chat
+    # (agents/content/v1/planner.py, writer.py). No run opened it on a period
+    # or a post, so the agent does, and the writers refuse until it has:
+    # without dates a plan could cover any, twice.
+    as_skill: bool = False
     # Persisted-conversation linkage (session resume / chat history). Set by the
     # route layer when a session is created; the runner re-primes from the DB when
-    # resume is True. recorder persists each turn (agents/content/persistence.py).
+    # resume is True. recorder persists each turn (agents/core/persistence.py).
     conversation_id: UUID | None = None
     recorder: Any = None
     resume: bool = False
@@ -824,7 +843,7 @@ class PostDraft(BaseModel):
     title: str = ""                     # a platform's title field: TikTok photo post, YouTube, LinkedIn document
     image_prompts: list[ImagePrompt] = Field(default_factory=list)
     audio_note: str | None = None
-    bridge_text: str = ""               # slide-6 personal discovery bridge (first-person, "free app")
+    bridge_text: str = ""               # slide-6 bridge to what the brand made
     strategic_note: str = ""           # 1-2 sentences: why this post works in the broader strategy
     visual_brief: str = ""              # reference-study output: lighting/posture/skin/gesture arc/copy voice
     emotional_arc: str = ""             # 5-slide energy arc, one line per slide

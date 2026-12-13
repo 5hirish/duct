@@ -621,9 +621,10 @@ def test_only_the_first_review_of_a_new_draft_can_send_it_back(engine, emitted):
 
     first = _submit(session, emitted, {"markers": _wire(_scores(55))})
     assert first["draft_check"]["revise"] is True and session.draft_check_due is False
+    assert "reply" not in first              # it has a revision to make before it speaks
 
     second = _submit(session, emitted, {"markers": _wire(_scores(55))})
-    assert "draft_check" not in second
+    assert "draft_check" not in second and second["reply"]
 
 
 

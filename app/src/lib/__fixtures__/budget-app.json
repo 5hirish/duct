@@ -1,0 +1,348 @@
+{
+  "_comment": "A budget planner an app the agent built could be: it reads this month's live Google Ads spend through fetch_data and keeps the person's scenarios in its storage (duct/host, service/app_host). Stored by build_app_report from the run and source in backend/tests/test_app_host.py's fixture check. Drawn by /preview scene designed-report-app-host, whose host fakes both tools.",
+  "row": {
+    "id": "5b1f7e2a-budget",
+    "group_id": "5b1f7e2a-budget-g",
+    "title": "Plan next month's ad budget",
+    "version": 1,
+    "content_type": "application/vnd.duct.artifact-run+json",
+    "meta": {
+      "artifact_id": "duct/artifacts/runtime",
+      "artifact_version": "1.1.0",
+      "layout": null,
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "A report Duct's agent wrote as a page",
+        "type": "object",
+        "required": [
+          "title",
+          "window",
+          "verdict",
+          "currency",
+          "campaigns"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "window": {
+            "type": "object",
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            }
+          },
+          "verdict": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 640
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 1800
+          },
+          "takeaway": {
+            "type": "string",
+            "maxLength": 480
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/source"
+            }
+          },
+          "could_not_check": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "method_note": {
+            "type": "string",
+            "maxLength": 1800
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "campaigns": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "required": [
+                "campaign",
+                "spend",
+                "signups"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "campaign": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "spend": {
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "signups": {
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "$defs": {
+          "kpi": {
+            "type": "object",
+            "required": [
+              "label",
+              "value"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              },
+              "delta": {
+                "type": "string",
+                "maxLength": 96
+              },
+              "tone": {
+                "enum": [
+                  "good",
+                  "bad",
+                  "neutral"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "now": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "before": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "signal": {
+            "type": "object",
+            "required": [
+              "kind",
+              "title"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "win",
+                  "risk",
+                  "watch"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "impact": {
+                "type": "string",
+                "maxLength": 640
+              },
+              "action": {
+                "type": "string",
+                "maxLength": 640
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 160
+              }
+            }
+          },
+          "action": {
+            "type": "object",
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 960
+              },
+              "size": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "effort": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "check": {
+                "type": "string",
+                "maxLength": 320
+              }
+            }
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "id",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "read",
+                  "failed",
+                  "skipped",
+                  "empty"
+                ]
+              },
+              "window": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 480
+              }
+            }
+          }
+        }
+      },
+      "sections": [],
+      "app": {
+        "entry": "App.jsx",
+        "files": {
+          "App.jsx": "import { useMemo, useState } from \"react\";\nimport { useStored, useTool } from \"duct/host\";\nimport { Button, Input } from \"duct/ui\";\nimport Scenarios from \"./Scenarios\";\n\nconst SAVED_SHOWN = 10;\n\n// The first day of this month and today, for \"this month so far\".\nfunction thisMonth() {\n  const now = new Date();\n  const day = (d) => d.toISOString().slice(0, 10);\n  return { date_from: day(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))), date_to: day(now) };\n}\n\nexport default function App({ data, host }) {\n  const money = useMemo(() => new Intl.NumberFormat(host.locale, { style: \"currency\", currency: data.currency || \"EUR\", maximumFractionDigits: 0 }), [host.locale, data.currency]);\n  const count = useMemo(() => new Intl.NumberFormat(host.locale, { maximumFractionDigits: 0 }), [host.locale]);\n  const campaigns = data.campaigns || [];\n  const start = Object.fromEntries(campaigns.map((c) => [c.campaign, c.spend]));\n  const [budgets, setBudgets] = useState(start);\n  const [name, setName] = useState(\"\");\n  const [scenarios, setScenarios, kept] = useStored(\"scenarios\", []);\n  const live = useTool(\"fetch_data\", { entity_id: \"campaign_performance\", ...thisMonth() });\n\n  // A signup costs what it cost in the window; a budget buys signups at that price.\n  const rows = campaigns.map((c) => {\n    const cost = c.signups > 0 ? c.spend / c.signups : null;\n    const budget = Number(budgets[c.campaign] ?? c.spend) || 0;\n    return { ...c, cost, budget, expected: cost ? budget / cost : 0 };\n  });\n  const total = rows.reduce((sum, r) => sum + r.budget, 0);\n  const expected = rows.reduce((sum, r) => sum + r.expected, 0);\n  const before = campaigns.reduce((sum, c) => sum + c.signups, 0);\n\n  const save = () => {\n    const label = name.trim() || `Scenario ${scenarios.length + 1}`;\n    setScenarios([{ name: label, budgets, total, expected, saved: new Date().toISOString() }, ...scenarios.filter((s) => s.name !== label)]);\n    setName(\"\");\n  };\n  const shown = scenarios.slice(0, SAVED_SHOWN);\n  const totals = live.data?.totals;\n\n  return (\n    <main className=\"mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6\">\n      <header className=\"flex flex-col gap-2\">\n        <h1 className=\"text-2xl font-bold leading-tight md:text-3xl\">{data.verdict}</h1>\n        {data.summary && <p className=\"max-w-prose text-muted-foreground\">{data.summary}</p>}\n      </header>\n\n      <section aria-label=\"This month so far\" className=\"rounded-xl bg-muted px-4 py-3 text-sm\">\n        {live.loading ? \"Reading this month's spend…\" : totals\n          ? `This month so far: ${money.format(totals.spend || 0)} spent, ${count.format(totals.conversions || 0)} signups (live from Google Ads).`\n          : \"This month's live spend is not available here.\"}\n      </section>\n\n      <section className=\"flex flex-col gap-3\" aria-labelledby=\"plan\">\n        <h2 id=\"plan\" className=\"text-lg font-semibold\">Next month's budget</h2>\n        <ul className=\"flex flex-col gap-2\">\n          {rows.slice(0, SAVED_SHOWN).map((r) => (\n            <li key={r.campaign} className=\"flex flex-wrap items-center gap-3 rounded-xl border border-border p-3\">\n              <label htmlFor={`b-${r.campaign}`} className=\"min-w-40 flex-1 font-medium\">{r.campaign}</label>\n              <span className=\"text-sm text-muted-foreground\">{r.cost ? `${money.format(r.cost)} a signup` : \"no signups yet\"}</span>\n              <Input\n                id={`b-${r.campaign}`}\n                type=\"number\"\n                min=\"0\"\n                step=\"10\"\n                inputMode=\"decimal\"\n                className=\"h-11 w-32\"\n                value={budgets[r.campaign] ?? r.spend}\n                onChange={(e) => setBudgets({ ...budgets, [r.campaign]: e.target.value })}\n              />\n              <span className=\"w-28 text-right tabular-nums\">{count.format(r.expected)} signups</span>\n            </li>\n          ))}\n        </ul>\n        <p className=\"text-base\" aria-live=\"polite\">\n          <span className=\"font-semibold\">{money.format(total)}</span> for about <span className=\"font-semibold\">{count.format(expected)}</span> signups, against {count.format(before)} in the window.\n        </p>\n        <div className=\"flex flex-wrap items-center gap-2\">\n          <Input aria-label=\"Scenario name\" placeholder=\"Name this scenario\" className=\"h-11 max-w-xs\" value={name} onChange={(e) => setName(e.target.value)} />\n          <Button className=\"h-11\" onClick={save}>Save scenario</Button>\n          <Button variant=\"outline\" className=\"h-11\" onClick={() => setBudgets(start)}>Back to the window's spend</Button>\n          <span className=\"text-sm text-muted-foreground\" aria-live=\"polite\">{kept.saving ? \"Saving…\" : kept.error ? `Not saved: ${kept.error}` : kept.loaded ? \"\" : \"Loading saved scenarios…\"}</span>\n        </div>\n      </section>\n\n      <Scenarios scenarios={shown} more={scenarios.length - shown.length} money={money} count={count} onLoad={(s) => setBudgets(s.budgets)} onDelete={(s) => setScenarios(scenarios.filter((x) => x.name !== s.name))} />\n\n      <details className=\"text-sm text-muted-foreground\">\n        <summary className=\"cursor-pointer py-2\">What this can't tell you</summary>\n        <ul className=\"list-disc pl-5\">\n          {(data.could_not_check || []).slice(0, SAVED_SHOWN).map((line) => <li key={line}>{line}</li>)}\n        </ul>\n        {data.method_note && <p className=\"mt-2\">{data.method_note}</p>}\n      </details>\n    </main>\n  );\n}\n",
+          "Scenarios.jsx": "import { Button } from \"duct/ui\";\n\nexport default function Scenarios({ scenarios, more, money, count, onLoad, onDelete }) {\n  if (!scenarios.length) {\n    return <p className=\"text-sm text-muted-foreground\">No saved scenarios yet. Change a budget, name it and save it to compare later.</p>;\n  }\n  return (\n    <section className=\"flex flex-col gap-2\" aria-labelledby=\"saved\">\n      <h2 id=\"saved\" className=\"text-lg font-semibold\">Saved scenarios</h2>\n      <ul className=\"flex flex-col gap-2\">\n        {scenarios.slice(0, 10).map((s) => (\n          <li key={s.name} className=\"flex flex-wrap items-center gap-3 rounded-xl bg-muted p-3\">\n            <span className=\"flex-1 font-medium\">{s.name}</span>\n            <span className=\"tabular-nums\">{money.format(s.total)} · about {count.format(s.expected)} signups</span>\n            <span className=\"flex gap-2\">\n              <Button variant=\"outline\" className=\"h-11\" onClick={() => onLoad(s)}>Load</Button>\n              <Button variant=\"ghost\" className=\"h-11\" aria-label={`Delete ${s.name}`} onClick={() => onDelete(s)}>Delete</Button>\n            </span>\n          </li>\n        ))}\n      </ul>\n      {more > 0 && <p className=\"text-sm text-muted-foreground\">{more} older scenarios are kept too.</p>}\n    </section>\n  );\n}\n"
+        }
+      },
+      "manifest": {
+        "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+        "id": "duct/artifacts/runtime",
+        "version": "1.1.0",
+        "title": "Plan next month's ad budget",
+        "description": "Try next month's Google Ads budget per campaign, see the signups it buys at last month's cost, and keep the scenarios you like.",
+        "display": [
+          "page"
+        ],
+        "app": {
+          "kind": "react",
+          "source": "src/App.jsx",
+          "runtime": "react@18",
+          "entry": "index.html",
+          "data": "data.schema.json"
+        },
+        "capabilities": {
+          "tools": [
+            "fetch_data",
+            "storage"
+          ],
+          "entities": [
+            "campaign_performance"
+          ],
+          "sources": [
+            "Google Ads"
+          ]
+        }
+      }
+    },
+    "structured_json": {
+      "verdict": "Brand search wins signups four times cheaper than Performance Max",
+      "title": "Plan next month's ad budget",
+      "window": {
+        "from": "2026-11-01",
+        "to": "2026-11-30"
+      },
+      "summary": "Try budgets per campaign and see the signups each would buy at November's cost. Save the plans you like and compare them.",
+      "currency": "EUR",
+      "campaigns": [
+        {
+          "campaign": "Brand search",
+          "spend": 312.4,
+          "signups": 61
+        },
+        {
+          "campaign": "Performance Max",
+          "spend": 1840.0,
+          "signups": 92
+        },
+        {
+          "campaign": "Freelance tax tools",
+          "spend": 640.0,
+          "signups": 14
+        }
+      ],
+      "sources": [
+        {
+          "id": "google_ads",
+          "status": "read",
+          "window": "2026-11-01 to 2026-11-30"
+        }
+      ],
+      "could_not_check": [
+        "Whether a bigger budget keeps the same cost per signup: past a point it usually rises."
+      ],
+      "method_note": "Signups for a budget are the budget divided by the campaign's November cost per signup."
+    }
+  }
+}

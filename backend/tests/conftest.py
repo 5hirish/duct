@@ -160,6 +160,32 @@ def emitted():
 
 
 # ---------------------------------------------------------------------------
+# The QA agent: a paid scenario is a live test
+# ---------------------------------------------------------------------------
+
+
+def pytest_collection_modifyitems(config, items):
+    """A ``qa`` test spends real money, so it is ``live`` too: ``-m "not live"``
+    (the offline suite and CI) never selects one, and ``-m qa`` does."""
+    for item in items:
+        if item.get_closest_marker("qa") and not item.get_closest_marker("live"):
+            item.add_marker(pytest.mark.live)
+
+
+@pytest.fixture
+def qa_target(request, tmp_path):
+    """A target for the scenario the test's ``qa`` marker names, on a
+    throwaway database (``tests/eval/qa/pytest_qa.py``)."""
+    from tests.eval.qa.pytest_qa import session
+
+    marker = request.node.get_closest_marker("qa")
+    if marker is None:
+        pytest.fail("qa_target is for a test marked @pytest.mark.qa(scenario=...)")
+    with session(dict(marker.kwargs), tmp_path) as found:
+        yield found
+
+
+# ---------------------------------------------------------------------------
 # The offline suite stays offline
 # ---------------------------------------------------------------------------
 

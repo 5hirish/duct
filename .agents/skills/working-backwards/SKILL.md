@@ -224,7 +224,7 @@ that bullet's lead phrase. Beyond the changelog, pick **at most one**:
 | adds a connector | its integration page copy, which is the page that should own "<tool> + Duct" searches | `scripts/integrations/connectors.py`, `build_integrations.py` |
 | automates a job people already search for (Mode 1's demand check found the phrasing) | a **Growth** post that teaches the job, with the feature as the evidence | `add-blog-post`, category Growth |
 | changes what Duct is for someone deciding whether to install: a new class of capability, a new platform, a change to how models or pricing work | an **Announcement** post | `add-blog-post`, category Announcement |
-| sharpens the pitch to an audience that already has a page | a section or FAQ entry on that `for-*` page | `site/AGENTS.md`, "New landing page" |
+| sharpens the pitch for a job that already has a page | a section or FAQ entry on that page (the home page, `/seo-audit`, a job page) | `site/AGENTS.md`, "New landing page" |
 | none of the above | the changelog line, and the decision recorded | nothing else |
 
 A post is chosen only when all three hold:
@@ -248,7 +248,7 @@ A post is chosen only when all three hold:
 Record the decision on the issue in one line, so nobody re-asks:
 
 ```
-Launch: changelog only | post #<n> | integration page | for-<page> section, because <one line>
+Launch: changelog only | post #<n> | integration page | <page> section, because <one line>
 ```
 
 "Changelog only, because the feature has no search demand and no page owns

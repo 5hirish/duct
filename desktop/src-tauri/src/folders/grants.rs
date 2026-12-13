@@ -10,6 +10,10 @@
 //! `made` is the files Duct created in the folder. It is what `edit` is held
 //! to: Duct may change what it wrote, and a change to anything else is the
 //! person's call (issue #603, "Approval").
+//!
+//! `upload_hosts` is the addresses the person said this folder's videos may
+//! be sent to (issue #599): a host joins it only from the system's own
+//! question (`editor::consent`), so a page cannot add one.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -30,6 +34,9 @@ pub struct Grant {
     pub last_used: u64,
     #[serde(default)]
     pub made: BTreeSet<String>,
+    /// Hosts the person allowed a video from this folder to be sent to.
+    #[serde(default)]
+    pub upload_hosts: BTreeSet<String>,
 }
 
 /// What the page may see of a grant: never the path.
@@ -107,7 +114,7 @@ impl Store {
             .and_then(|n| n.to_str())
             .unwrap_or("Folder")
             .to_string();
-        let grant = Grant { id: new_id()?, path: canonical, name, last_used: now, made: BTreeSet::new() };
+        let grant = Grant { id: new_id()?, path: canonical, name, last_used: now, made: BTreeSet::new(), upload_hosts: BTreeSet::new() };
         grants.push(grant.clone());
         if grants.len() > MAX_GRANTS {
             grants.sort_by(|a, b| b.last_used.cmp(&a.last_used));
@@ -153,6 +160,17 @@ impl Store {
         if let Some(rel) = made {
             grant.made.insert(rel);
         }
+        self.save(&grants)
+    }
+
+    /// Remember that the person allowed this folder to send to `host`.
+    pub fn allow_upload(&self, id: &str, host: &str) -> Result<(), String> {
+        let _guard = LOCK.lock().unwrap_or_else(|p| p.into_inner());
+        let mut grants = self.load();
+        let Some(grant) = grants.iter_mut().find(|g| g.id == id) else {
+            return Ok(());
+        };
+        grant.upload_hosts.insert(host.to_string());
         self.save(&grants)
     }
 }
@@ -214,6 +232,23 @@ mod tests {
         let reloaded = Store::in_dir(data.path()).get(&grant.id).unwrap();
         assert!(reloaded.made.contains("chart.svg"));
         assert_eq!(reloaded.last_used, 2);
+    }
+
+    #[test]
+    fn an_allowed_host_is_remembered_for_its_folder_only_and_old_stores_have_none() {
+        let data = tempfile::tempdir().unwrap();
+        let (one, two) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        let store = Store::in_dir(data.path());
+        let first = store.grant(one.path(), 1).unwrap();
+        let second = store.grant(two.path(), 1).unwrap();
+        store.allow_upload(&first.id, "bucket.storage.example.com").unwrap();
+        let reloaded = Store::in_dir(data.path());
+        assert!(reloaded.get(&first.id).unwrap().upload_hosts.contains("bucket.storage.example.com"));
+        assert!(reloaded.get(&second.id).unwrap().upload_hosts.is_empty());
+        // A store written before uploads existed still loads, with nothing allowed.
+        let old = format!(r#"[{{"id":"{}","path":{:?},"name":"Old","last_used":1}}]"#, "a".repeat(32), one.path());
+        std::fs::write(data.path().join(FILE), old).unwrap();
+        assert!(reloaded.get(&"a".repeat(32)).unwrap().upload_hosts.is_empty());
     }
 
     #[test]

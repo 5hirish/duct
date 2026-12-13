@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils";
  * How a column's numbers are written. The run holds numbers, never text, so
  * two runs can be compared; the layout says how each column reads.
  *
- *   number   1,240
+ *   number   1,240: whole, because a count of people or visits has no
+ *            tenth (an attributed conversion of 56.3 reads as 56)
  *   change   +412, −38: signed, and coloured by direction. The column
  *            names two fields (`field` and `against`) and the app subtracts,
  *            because a run quotes what a source returned and never a figure
@@ -29,7 +30,7 @@ function cell(value, format, locale) {
     const sign = value > 0 ? "+" : value < 0 ? "−" : "±";
     return `${sign}${formatNumber(Math.abs(value), { locale })}`;
   }
-  return formatNumber(value, { locale });
+  return formatNumber(Math.round(value), { locale });
 }
 
 /** One number less another, or nothing when either is missing. */
@@ -44,7 +45,8 @@ const difference = (now, before) => (typeof now === "number" && typeof before ==
  * The first column is the thing each row is about (a query, a page) and may
  * be long, so it truncates and carries its whole text as a title; the rest
  * are numbers, right-aligned in tabular figures so a column can be read down.
- * On a narrow screen the table scrolls inside its card and the page does not.
+ * On a phone each row stacks as a card of its own, the name over its figures,
+ * so no column the point rests on is off the side of the screen.
  */
 export default function DataTable({ block, ctx }) {
   const { i18n } = useLingui();
@@ -63,7 +65,28 @@ export default function DataTable({ block, ctx }) {
         <h2 className="text-sm font-semibold">{block.title}</h2>
         {block.source && <p className="text-xs text-muted-foreground">{block.source}</p>}
       </div>
-      <div className="overflow-x-auto">
+      <ul className="flex flex-col divide-y divide-border/60 border-t border-border/60 @md:hidden">
+        {rows.map((row, i) => (
+          <li key={`${row[first.field]}-${i}`} className="flex flex-col gap-1.5 px-6 py-3">
+            <p className="text-sm font-medium">{cell(value(row, first), first.format === "text" ? "text" : undefined, i18n.locale)}</p>
+            <dl className="grid grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-x-3 gap-y-1">
+              {shownColumns.slice(1).map((c) => {
+                const cellValue = value(row, c);
+                const moved = c.format === "change" && typeof cellValue === "number";
+                return (
+                  <div key={c.title} className="flex flex-col">
+                    <dt className="text-2xs text-muted-foreground">{ctx.text(c.title)}</dt>
+                    <dd className={cn("text-sm tabular-nums", moved && cellValue > 0 && "text-success", moved && cellValue < 0 && "text-destructive")}>
+                      {cell(cellValue, c.format, i18n.locale)}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto @md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -78,14 +101,17 @@ export default function DataTable({ block, ctx }) {
                 {shownColumns.map((c) => {
                   const cellValue = value(row, c);
                   const moved = c.format === "change" && typeof cellValue === "number";
+                  // The first column names the row whatever its format: a
+                  // page name in grey read as less than the numbers beside it.
+                  const label = c === first;
                   return (
                     <TableCell
                       key={c.title}
-                      title={!c.format && typeof cellValue === "string" && cellValue.length > 18 ? cellValue : undefined}
+                      title={(label || !c.format) && typeof cellValue === "string" && cellValue.length > 18 ? cellValue : undefined}
                       className={cn(
                         "first:pl-6 last:pr-6",
                         // Narrow, the name gives way so the first two numbers stay on screen.
-                        numeric(c) ? "text-right tabular-nums" : c.format === "text" ? "min-w-[8rem] text-muted-foreground" : "max-w-[9rem] truncate font-medium @md:max-w-[18rem]",
+                        label ? "max-w-[18rem] truncate font-medium" : numeric(c) ? "text-right tabular-nums" : c.format === "text" ? "min-w-[8rem] text-muted-foreground" : "max-w-[18rem] truncate font-medium",
                         moved && cellValue > 0 && "text-success",
                         moved && cellValue < 0 && "text-destructive",
                       )}

@@ -6,15 +6,18 @@ import {
   closeTab,
   initialTabs,
   isBlank,
+  nameTab,
   normalizeTabs,
   openBlank,
   openConversation,
+  openRequest,
   recentToOpen,
   startTab,
   tabSession,
   tabStatus,
   tabTitle,
 } from "../canvasTabs";
+import { canvasHref, fromCanvasHref } from "../canvasLinks";
 import { FrameFormat, frameFormat, liveCovered } from "../canvasFrames";
 
 const started = (state, prompt) => startTab(state, state.active, prompt);
@@ -74,7 +77,7 @@ describe("the canvas's open sessions", () => {
     expect(normalizeTabs(null).tabs).toHaveLength(1);
     expect(normalizeTabs({ tabs: "x" }).tabs).toHaveLength(1);
     const kept = normalizeTabs({ tabs: [{ key: "a", conversationId: 7, prompt: "q", extra: 1 }, { nope: true }], active: "gone" });
-    expect(kept).toEqual({ tabs: [{ key: "a", conversationId: "", prompt: "q" }], active: "a" });
+    expect(kept).toEqual({ tabs: [{ key: "a", conversationId: "", prompt: "q", ask: "", postId: "", about: "" }], active: "a" });
   });
 
   it("names a tab by its conversation, else by its question", () => {
@@ -124,5 +127,46 @@ describe("what a canvas frame holds", () => {
     expect(liveCovered([run], { version: 1 })).toBe(false);
     expect(liveCovered([run, brief(1)], { version: 2 })).toBe(false);
     expect(liveCovered([run, brief(2)], { version: 2 })).toBe(true);
+  });
+});
+
+describe("a tab opened from another screen", () => {
+  const read = (href) => fromCanvasHref(new URLSearchParams(href.split("?")[1] || ""));
+
+  it("carries the words and the post, and a plain visit carries nothing", () => {
+    expect(read(canvasHref({ ask: "Write a LinkedIn post about ", postId: "p1" }))).toEqual({ ask: "Write a LinkedIn post about ", postId: "p1" });
+    expect(read(canvasHref())).toBe(null);
+  });
+
+  it("waits with the words typed, and has asked nothing", () => {
+    const state = openRequest(initialTabs(), { ask: "Plan our posts." });
+    expect(state.tabs).toHaveLength(1);
+    expect(isBlank(state.tabs[0])).toBe(true);
+    expect(tabTitle(state.tabs[0])).toBe("Plan our posts.");
+    // Pressed twice before Start, it is the same tab; a new session is another.
+    expect(openRequest(state, { ask: "Plan our posts." }).tabs).toHaveLength(1);
+    expect(openBlank(state).tabs).toHaveLength(2);
+  });
+
+  it("is a new session once the first has started, and the same tab for the same post", () => {
+    let state = openRequest(initialTabs(), { ask: "Plan our posts." });
+    state = startTab(state, state.active, "Plan our posts.");
+    state = openRequest(state, { ask: "Plan our posts." });
+    expect(state.tabs).toHaveLength(2);
+    state = openRequest(state, { postId: "p1" });
+    const onPost = state.active;
+    state = nameTab(state, "p1", "Split every invoice");
+    expect(tabTitle(state.tabs.at(-1))).toBe("Split every invoice");
+    state = startTab(state, onPost, "Shorter.");
+    expect(openRequest(openBlank(state), { postId: "p1" }).active).toBe(onPost);
+  });
+
+  it("still opens when the row is full, over the oldest tab behind it", () => {
+    let state = initialTabs();
+    for (let i = 0; i < MAX_TABS; i += 1) state = openConversation(state, `c-${i}`);
+    const next = openRequest(state, { ask: "Plan our posts." });
+    expect(next.tabs).toHaveLength(MAX_TABS);
+    expect(next.tabs.map((t) => t.conversationId)).not.toContain("c-0");
+    expect(next.tabs.at(-1).key).toBe(next.active);
   });
 });

@@ -1,6 +1,6 @@
 # App routes: what each screen does and why it is shaped that way
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-09
+**Author:** Shirish Kadam · **Updated:** 2026-12-13
 
 Every route in `app/src/app/`, with the decisions a change to it must keep.
 The route table in [`app/AGENTS.md`](../../app/AGENTS.md) is the index; this is
@@ -9,8 +9,8 @@ and not repeated.
 
 **At a glance**
 
-- Four route groups: `(start)` onboarding, `(auth)` the front door, `(app)`
-  the signed-in shell, `(public)` the token-gated lead-magnet audit.
+- Three route groups: `(start)` onboarding, `(auth)` the front door, `(app)`
+  the signed-in shell.
 - Three signed-out entry points sit outside every group: `invite/`,
   `authorize/`, `open/audit/`.
 - Every routable segment renders `LocalBackendGate`; `check:gate` holds it.
@@ -19,26 +19,37 @@ and not repeated.
 
 ## Onboarding is the audit (`(start)/start`)
 
-One field, then a model, then the live audit:
+One field, an answer, then a model, then the live audit. The order is the
+point: an answer before an ask (#750).
 
-1. **The URL.** The root page is read back in a second; the crawl keeps going
-   in the background through `/api/audit/prefetch`. Submitting mints a guest
-   (`lib/guest.js`), so everything the audit makes has an owner before anyone
-   signs in.
-2. **A model.** An API key verified by spending it, "Continue with ChatGPT"
-   on desktop, or skipped. `ProviderStep.jsx` is a radio-card list, OpenAI
-   first.
+1. **The URL, and the answer.** The root page is read back in a second; the
+   crawl keeps going in the background through `/api/audit/prefetch`.
+   Submitting mints a guest (`lib/guest.js`), so everything the audit makes
+   has an owner before anyone signs in. The same response carries the twelve
+   free checks, and this step shows them: the stones while they come in
+   (`QuickCheckScan`), then `components/audit/QuickAnswer.jsx`, which draws
+   the person's link the way a search result shows it, the three fixes to
+   make first and the count of the rest. No model runs here, so every word in
+   that picture is the person's own. The rules are `topFixes` and `linkFacts`
+   in `lib/quickCheck.js`.
+2. **The AI, as what it buys.** The heading is the next answer ("Find the
+   searches you could win"), and `ProviderStep.jsx` offers two ways to run
+   it, one card each. The ChatGPT plan: "Continue with ChatGPT" in the
+   desktop app; in a browser, where that sign-in cannot run, a card that
+   says so and links the download, shown only when the backend allows the
+   plan. And an API key, verified by spending it: the providers as chips,
+   OpenAI first. The way out is "Not now, keep my answer".
 3. **The session** at `/audit/seo/[sessionId]`, with `crawl_id` and
    `draft_project` set. Skipped, it lands on the SEO page's free score of the
    same crawl instead (`seoCheckPath` in `lib/auditSession.js`), with the
    session parked behind the full-audit card, which asks for the model and
    then runs it as stored: skipping still gets an answer.
 
-**Documents ride on the "Found it" card** (`components/onboarding/DocumentPicker.jsx`):
+**Documents ride on the model step** (`components/onboarding/DocumentPicker.jsx`):
 files are read on upload by `/api/audit/documents` and their ids sent as
-`document_ids`. They sit on that card, not beside the URL field, because the
-landing page's hand-off skips the field. A file being read is the only thing
-that blocks "continue".
+`document_ids`. They sit beside the button that starts the audit they feed,
+after the answer and not before it. The page leaves for the audit only once
+no file is still being read.
 
 **Nothing is written until the site card is confirmed.** For someone already
 signed in, the crawl's draft would otherwise land in whichever project was
@@ -48,7 +59,8 @@ again from the workspace, because that write happens while the person reads
 the report.
 
 **The layout is the threshold split**, with no `AuthGuard` and none of the app
-shell: the `salve` mosaic and the aqueduct strip
+shell: the story column (`components/onboarding/Threshold.jsx`, shared with
+the front door) with the `salve` mosaic and the aqueduct strip
 (`components/onboarding/Aqueduct.jsx`) on the left, the step on the right.
 The aqueduct is the progress indicator: water reaches an arch when that step's
 data does. Blue is water and nothing else on the page is blue. The six-stone
@@ -58,11 +70,16 @@ celebration (`TesseraBurst`) is made of them. Design and phases:
 
 ## The front door (`(auth)/`)
 
-A landing page before it is a login page. The decisions, including what was
-cut on purpose, are in the headers of `components/onboarding/FrontDoor.jsx`
-(the offer half) and `app/(auth)/page.js` (the sign-in half);
-`styles/signin.css` explains the one-row field. `(auth)/desktop-auth` relays
-the desktop app's browser OAuth codes back to the shell.
+A landing page before it is a login page, on the same two columns as
+`/start`: the story on the left (`components/onboarding/Threshold.jsx`), the
+stage on the right, so pressing "Check my site" changes only the stage. The
+stage holds the offer first (`FrontDoor.jsx`: an address and the page's one
+filled button), then the sign-in card (`SignInCard.jsx`). An ended session
+puts the card first. Below 64rem the story column goes and the stage is the
+page. The decisions, including what was cut on purpose, are in those three
+headers and `app/(auth)/page.js`; `styles/signin.css` explains the one-row
+field. `(auth)/desktop-auth` relays the desktop app's browser OAuth codes back
+to the shell.
 
 The onboarding sign-in bundle (`sources=onboarding`: Search Console and
 Analytics read scopes in the same consent) is armed only by the connector
@@ -74,14 +91,15 @@ stay identity-only.
 
 | Route | What it is |
 |---|---|
-| `insights/organic-growth/` + `[slug]/` + `generate/` | The Desk, stored insights, the generate entry. Home opens on three reports (#619): the site audit, then two report templates chosen by the project's North Star, each with its own connect ask (`desk/DeskReports.jsx`, rules in `lib/homeReports.js`). They lead a project with no insights work yet, in place of the old checklist and connect card, and sit under the queue once there is work. Reading them never starts a run; Build it does |
+| `insights/organic-growth/` + `[slug]/` + `generate/` | The Desk, stored insights, the generate entry. Home opens on three reports (#619): the site audit, then two report templates chosen by the project's North Star, each with its own connect ask (`desk/DeskReports.jsx`, rules in `lib/homeReports.js`). They lead a project with no insights work yet, in place of the old checklist and connect card, and sit under the three lists once there is work. Reading them never starts a run; Build it does. Under the headline Home has three lists, one per tense (`arrangeDesk` in `lib/desk.js`): Needs you (the lead card and up to four rows; past five, a last row "N more waiting · See all N" opens `/execute` when the rest are all change sets, and the rest in place otherwise), Up next (running now, scheduled runs soonest first, what Duct watches; three at most, link to `/scheduled`) and What's done (applied changes, documents built, measured results; three at most, link to `/activity`). Notes and the Activity rail left Home in December 2026: the memory page and `/activity` hold them |
 | `insights/session/` | The insights agent workspace |
 | `canvas/` | The canvas: the insights session with every document it wrote as frames on one board, several sessions in tabs. Below |
 | `audit/seo/` + `[sessionId]/` | SEO audit hub and live workspace. The hub opens on a free, no-model score: one centred field (`Page width="focus"`) reads the homepage through the onboarding prefetch, twelve checks fill in, then the score (`components/audit/QuickCheck.jsx`, the checks in `backend/agents/audit/quick_check.py`). The full audit is offered under it, reuses its `crawl_id`, and with no model connected its card opens `ProviderStep` in place The report in the workspace's right pane is the site-health artifact (#630): one screen that says what to do next, drawn from the stored audit by `SiteHealthReport`, with five fix cards whose "Fix it" sends that one fix to the agent in the same conversation. The same component draws a stored audit on `artifacts/[artifactId]`, where "Fix it" reopens the audit's conversation first. What an artifact is: [artifact-format.md](artifact-format.md). |
 | `content/` | Content Studio hub; `content/plan/` is the planner board on its own full-bleed route |
-| `content/posts/[postId]`, `posts/new`, `sessions/new` | The content agent workspace, over a post or a plan |
+| `content/posts/[postId]`, `posts/new`, `sessions/new` | A finished post's page. Making a post or a plan goes to the canvas with the request typed. The content agent's own workspace opens here only for what the canvas cannot do yet: cloning a TikTok, a plan from shipped work, a scheduled plan, and a chat that began before this |
 | `execute/` | Change-set review queue: diffs, approve, apply, roll back |
 | `scheduled/` | Runs nobody starts by hand |
+| `editor/` + `[videoId]/` | Editor Studio: a recording on this computer, a cut list a person approves, the render and the publishing kit. Below |
 | `connections/` | The Toolbox |
 | `artifacts/` + `[artifactId]/`, `activity/`, `usage/`, `memory/` | Library, cross-agent feed, usage, memory |
 | `settings/models/`, `settings/profile/`, `settings/agents/` | Tiers, providers and usage; profile; connect your AI agent |
@@ -91,9 +109,26 @@ stay identity-only.
 ### The canvas (`canvas/`)
 
 One session's whole job on one page: the chat on the left, and on the right
-every report and brief the session wrote, each a frame at reading size
-(`components/canvas/`). It is the insights workspace with `board` set, so
-there is one session hook, one chat and one set of events.
+a desk with every frame the session made on it (`components/canvas/`). It is
+the insights workspace with `board` set, so there is one session hook, one
+chat and one set of events.
+
+- **The board is a desk you pan, zoom and arrange**, like a design canvas
+  (#794): drag the empty desk or scroll to move, pinch or Ctrl/⌘ and scroll
+  to zoom, keys and a toolbar for the same. A frame moves by its title bar.
+  Double-click one to zoom to it; its corner button opens it alone with
+  "Back to desk".
+- **Where frames sit is the browser's, per conversation**
+  (`lib/canvasLayout.js`, versioned). A missing or broken layout falls back to
+  the automatic one: packed in the order the session made them into a block
+  the shape of the desk, and each new frame in free space beside the last.
+- **The scale is inside each frame, never on the desk.** The view is three
+  CSS variables placed in layout, and each frame's content is scaled in its
+  own box (`ZoomBox`). `PinLayer` measures two boxes to place a pin, so a pin
+  lands on the part it names at any zoom only while its own box is unscaled.
+- **A phone gets one column instead.** Below 768px of window pan and zoom
+  fight the page's own scrolling, so the board is today's column, newest
+  first, with a row of names to jump between frames.
 
 - **A tab is a conversation, and which are open is the browser's**
   (`lib/canvasTabs.js`, per project, at most eight). No table knows a tab
@@ -105,10 +140,63 @@ there is one session hook, one chat and one set of events.
   The other tabs' marks ("Needs you", working) are read from the conversation
   list's `run_status`, polled while the page is visible.
 - **A report frame takes comment pins**, the same `PinLayer` as the document
-  pane. Opening a frame is the workspace's own document view (versions,
-  download, the weekly refresh); the board draws no second one.
+  pane. A frame's versions are the workspace's own document view (versions,
+  download, the weekly refresh); the desk draws no second one. The refresh is
+  offered only for a report that read a connected source
+  ([why](artifact-format.md#a-report-the-agent-designs)).
 - **Approval cards stay in the chat.** A change set drawn twice would be two
   copies with their own state.
+- **The session here is the canvas agent.** The create body carries
+  `screen: "canvas"`, and the insights runner gives it instructions of its
+  own (`agents/insights/prompts/canvas.py`): an analysis ends in a report
+  frame, a brief is for a document the person asked for, and the report tool
+  and helpers are mounted from the start. Same agent type and thread, so a canvas
+  session still opens on the insights page, as an insights chat. Its
+  notifications say "Canvas".
+- **It says what the job is for first.** On anything larger than a lookup the
+  chat opens with the goal and what the person will have at the end, while the
+  first data loads, so a wrong reading is corrected before the wait.
+- **A finished job is read once more before the turn ends.** A turn that said
+  its goal is graded, and sent back at most once with Duct's note, which the
+  chat never shows (`backend/agents/core/answer_check.py`).
+- **It reads the open web**: competitors, news, the person's own pages. It
+  cannot open an address that would carry their figures out
+  (`backend/agents/core/web_reach.py`).
+- **It plans posts with a skill.** Asked what to post, it loads the content
+  planner (`backend/agents/skills`) and the plan lands first on the board, in
+  Content Studio's own plan pane: Accept, Modify and Reject included, and
+  nothing saved before Accept. The skills Duct ships are listed on the Toolbox
+  (`lib/skills.js`).
+- **It writes posts and makes their pictures with two more.** Each post is a
+  frame in Content Studio's own post pane, under the plan, so it is edited,
+  reviewed and published on the board as it is there; publishing is the
+  person's button, never the agent's. The slides the agent asks to see are
+  drawn by this browser (`lib/postStream.js`, shared with Content Studio).
+- **Content Studio's buttons open it.** New post, Plan ahead, a planned day and
+  Edit in chat land on a tab with the request typed, and a draft beside it
+  (`lib/canvasLinks.js`). Nothing runs until the person presses Start. The
+  create body then carries `post_id`, and the agent is told which post it is
+  (`start_on_post` in `backend/agents/content/v1/writer.py`).
+- **Pictures and clips need no post.** One made for the board is a frame of its
+  own; a report takes it in a Media section and a Markdown brief by its id
+  (`components/media/`). A picture at any outside address is drawn as a link.
+- **It edits the person's own videos.** A short it cut is a file in their
+  attached folder, played in its frame from there (`components/canvas/VideoFrame.jsx`);
+  in a browser the frame says where the file is. A cut list it proposed is one
+  line and a button to Editor Studio, where Apply is. The board keeps a card
+  about each video, never the video.
+- **A file shows as itself, with no report around it.** A file the person
+  attaches to a canvas message, and a CSV, TSV, JSON or SVG the agent writes
+  with `write_file`, is kept as an artifact of kind `file` and becomes a frame
+  of its own (`components/canvas/FilePreview.jsx`, `lib/filePreview.js`). It
+  is served only to a member, through the artifact routes. A CSV is a table
+  (fixed header, numbers on the right, sort, the first 1,000 rows with the
+  count said); a PDF is the browser's own viewer from a blob, or a card where
+  the window has none; a picture or SVG is an `<img>`; JSON folds; text is
+  text; Markdown and HTML use the brief renderers. Anything else is a card
+  with a download. A row of a table takes a comment pin.
+- **Plans, posts and pictures are rows, not transcript.** A reopened or reloaded canvas
+  reads them back from the conversation's `meta` (`lib/canvasFrames.js`).
 
 What it is for and what it measures:
 [2026-12-05-canvas-plan.md](2026-12-05-canvas-plan.md).
@@ -192,6 +280,173 @@ codes in `lib/schedules.js`.
 - This page and the feed surfaces share `styles/feed.css`: a source is a stone
   in its kind's mosaic colour (`FeedKind.jsx`), and a read is a sieve of kept
   against left-out stones.
+
+### Editor Studio (`editor/`, #599)
+
+A recording stays on the person's computer. The page is the go-between: the
+desktop shell's render helper does everything that touches the file
+(`lib/editorShell.js`), the backend holds the words and the cut list and
+writes the three things a model writes (`lib/editorApi.js`), and
+`hooks/useEditorVideo.js` is the steps in order.
+
+| Step | Who does it | What the page sends on |
+|---|---|---|
+| Transcribe | The helper takes the voice out; the backend asks the person's speech model (`lib/editorSpeech.js`, `backend/service/speech.py`) | Five minutes of voice at a time, then the words |
+| Propose cuts | One model call in the backend, on the person's key | Nothing: the list comes back |
+| Review | The person, on the transcript | Each edit, saved a moment later; a corrected word at once |
+| **Apply** | **The person's click**, then the helper compiles the list | The ranges and the list's id |
+| Render | The helper | Where the file is inside the folder |
+| Publishing kit | One model call in the backend | Nothing: the kit comes back |
+| **Publish** | **The person's click**, then the helper sends the file to their scheduler | The file's size, then the title, description, tags and who can see it |
+
+What each screen leads with:
+
+| Screen | Leads with | Then |
+|---|---|---|
+| The list, with nothing in it | What the editor does and the ways in (`FirstVideo`): Record where this computer can, then a folder | An example transcript with its cuts |
+| The list | The video whose cuts wait (`VideoHero`): a frame of it, and how much goes, by reason | Recordings not edited yet (`RecordingShelf`), newest first, then the other videos |
+| New video | Record a new one, then the recordings in the folder, newest first, as tiles with a frame | How hard to cut, on one row |
+| A recording with no cuts yet | The recording, ready to play (`RecordingPlayer`) | How hard to cut and one button beside it (`CutItDown`) |
+| Cut | The recording with the cuts on its bar, and the transcript beside it | Apply |
+| Publish | A frame of the rendered video (`VideoFrame`) with its title under it (`VideoTitle`) | Who can see it and one button (`PublishControls`); the description, chapters and tags beside it (`KitDetails`) |
+
+- **Any key that can do it transcribes**: OpenRouter, Google Gemini or xAI, on
+  this computer or saved to the account (`GET /editor/speech` says which). The
+  voice passes through the backend and is not kept; the video never leaves.
+- **A corrected word moves nothing** (`WordMenu`, `correct_words` in
+  `service/editor.py`): it keeps its place and its time, so what was applied
+  and rendered still stands. A spelling that is gone from the transcript is
+  also corrected in the chapters and the kit.
+- **With no cut on, the one button is Render the video**, which applies and
+  renders: there is nothing to approve.
+- **The list's title is the sentence that matters**: "11 cuts are ready to
+  review" while a list waits, the plain name otherwise. The hero's button is
+  then the one filled button and New video steps down to an outline.
+- **The hero reads a row, never a transcript.** `GET /editor/videos` counts
+  the cuts that are on, by reason, with the seconds of talk they remove
+  (`_cut_counts`), so the list needs no words to draw it.
+- **The shelf is what the person has not started**: recordings in the folders
+  this project's videos came from (two folders at most), minus the ones
+  already videos and Duct's own `.edited` files, newest first. Edit measures
+  the file and goes straight to the proposal.
+- **A recording is told apart by a frame, a length and a date**
+  (`RecordingThumb`), because a folder of screen recordings is a list of
+  names that differ by a timestamp. The helper's `thumbnail` job takes the
+  frame and the length (`glanceRecordings`, twelve recordings a job, kept for
+  the tab); the shell's glob gives the date when asked with `stat`.
+- **A frame never leaves the computer.** It goes from the helper to the page
+  as a `data:` URL and is never sent to the backend, so the browser's list
+  has no pictures. The helper keeps what it made in the folder's
+  `.duct/thumbs`.
+- **Pictures decorate; they never gate.** The page draws from names at once
+  and a picture's box is its final size while the frame is on its way. A
+  helper with no `thumbnail` job (`helperHas`) or a shell that lists no dates
+  gets the same screens without the boxes, never boxes that stay empty.
+- **Apply is the approval and only a click runs it.** Before it nothing is
+  cut. It sends the id of the list the computer compiled, so a list changed
+  in another tab is refused (`stale`) and shown again, never applied unseen.
+- **Gated on the shell's `editorStudio` capability and the helper's own
+  status**, never on `isDesktopShell()`. A browser, or a desktop app from
+  before 0.10.0, gets `EditorDesktopHero` and the project's videos to read.
+  The hero promises what this version does: it says nothing of recording,
+  zooms or posting until they exist. Its picture is the real `CutTranscript`
+  over four invented lines, in an `ExampleFrame` so it reads as an example.
+- **The page never holds a path on the disk.** A recording is a folder grant
+  and a name inside it (`lib/folders.js`); New video lists the folder through
+  the shell's `device_call` glob.
+- **How a word is drawn says what happens to it** (`CutTranscript.jsx`):
+  struck in a dashed box is Duct's suggestion, struck in a solid box is the
+  person's own cut, a dotted underline is a suggestion switched off. Struck
+  text goes and plain text stays, so colour never carries it alone.
+- **The recording plays on the page, and never leaves the computer** (#701).
+  The shell answers `recording_open` with addresses only its own window can
+  play (`lib/recordingPlayer.js`, the `playRecordings` capability, on a Mac
+  from 0.10.0). Anywhere else the answer is null and the screens are laid out
+  without a player, never with an empty one.
+- **A take of Duct's own is three files played as one.** The screen leads and
+  the voice and camera follow it, and whichever is ahead waits (`keepStep`).
+  The voice is never moved while it plays: each seek costs it up to half a
+  second of silence. WebKit's clock cannot be believed for about a second
+  after a start or a seek, so nothing is corrected before that (`SETTLE_MS`).
+- **"Skip the cuts" is the edit, heard before anything is cut.** It jumps by
+  the words' own times, with a short wait at each cut, so it is close to the
+  render and not equal to it.
+- **Each kind of cut has one colour** (`styles/editor.css`): on the player's
+  bar, beside its name and around the struck words. The six were picked with
+  a colour-blindness checker; change one and check all six again.
+- **A recording nobody named is called by when it was made** (`useVideoName`):
+  "Recorded Dec 9 at 11:18 PM", not the file's timestamp. The stored title is
+  not changed.
+- **A job outlives the page.** The shell runs it, so its id is kept for the
+  tab (`rememberJob`) with what its answer is for. Leaving a render and
+  coming back picks it up; quitting the app stops it, and the card says to
+  keep Duct open.
+- **One primary button, always the next step**: Apply cuts while a list waits,
+  Render once one is applied, Write the kit once the file is there, Publish
+  once the kit is, and Open on the platform when the post is up.
+- **The Publish tab is the video, not a form about it.** Its heaviest thing is
+  a frame of the rendered file, with the title under it the way a platform
+  shows a video. Nothing on it explains the screen: the file's name is the
+  frame's caption, the lengths are in the page header, and the one sentence
+  that stays says where the file goes and that Duct never holds it. It was
+  five boxes of text until the 2026-12-09 review.
+- **A new take is offered, whatever recorded it** (#701). A file written to
+  a watched folder after the person last looked at the project is the card
+  above the list (`NewTakeNotice`), one press from a proposed cut. Duct never
+  asks which app made it: the helper reads any file with ffmpeg. The folder is
+  read again when the window comes to the front, never on a timer, and a
+  project with no video yet watches the folder attached last.
+- **Record is there only when the shell can record** (#701, `lib/recorder.js`).
+  The shell's `recorder` capability shows Record beside New video; no shell
+  has it yet, so the screens are walked in `/preview` on a stand-in that keeps
+  the same contract. The page names a pick's id, track switches and a folder
+  grant, never a path, and the shell draws the stop bar a page cannot hide.
+  While it records, Record becomes Stop with a clock; saved, the dialog opens
+  on the file with Edit in Editor Studio, and the file is not offered again
+  as a new take.
+- **What to record is chosen in Apple's own picker, and nothing gates the
+  set-up.** One button opens the picker; there the choice is the permission,
+  so Duct never asks for Screen Recording and never lists a person's windows
+  (a test on a real Mac decided it: #701). The rest is asked where it is
+  used: macOS asks for the mic and the camera in place as the set-up opens,
+  and a pill shows what will really record (`liveTracks`). Clicks need a
+  switch in System Settings and may restart Duct, so they are never asked
+  unprompted: the Clicks pill leads to a screen that shows the way. The click
+  track is clicks only, never the keyboard, and that screen says so.
+- **A window or an app carries only its own sound; a screen carries all of
+  it.** That is how Apple's capture works, so there is no setting for it: one
+  line under the pills says so when it applies (`soundIsNarrow`).
+- **Every failure is a code with a sentence** (`components/editor/copy.js`).
+  The helper's own words (a local path, an OS error) never reach the page.
+- **Publishing goes computer to scheduler, never through Duct.** The page
+  asks the backend where the file can go and for an address to send it to
+  (`uploadTicket`), the helper's `upload` job sends it from the folder, and
+  the page then asks for the post. The scheduler's own name for the file
+  stays on the backend's row; the page never holds it.
+- **The page names no scheduler.** Which accounts can take a long video, and
+  through what, is data from the backend (`publishOptions`: a destination's
+  `publisher_label`, its limits). A second scheduler that carries video shows
+  up here with no change to the page. The account picker appears only when
+  there is more than one place to send it.
+- **Private is the default, and the choice sits above the button**
+  (`VISIBILITIES`). A first upload that turns out wrong is then seen by
+  nobody. The post is made now; scheduling it for later is not here yet.
+- **The first send from a folder to an address is asked in a system dialog**,
+  which the page can neither draw nor press. A no comes back as `declined`,
+  with a sentence and the button again.
+- **A post that is going up is checked while the tab is visible**
+  (`pollWhileVisible`, every 15 seconds), and the record stays under the
+  title: where it went, who can see it, and the scheduler's own words if it
+  refused.
+- **No sparkle and no wand, here or on any new screen.** Write the kit is a
+  pen and Write again is a turning arrow: an icon says what the control does.
+  `no-sparkle-icon` in `check:design` holds it.
+- **A helper without the `upload` job gets the kit and a line saying to
+  update**, never a button that fails (`helperHas`).
+- Not here yet, on purpose: recording (#701), the live preview and timeline
+  (#604), a publish time, a thumbnail on the post, and Shorts, Reels and
+  TikTok, which arrive with the vertical cut. A dropped connection starts
+  the file again: the upload is one request.
 
 ### The Toolbox (`connections/`)
 

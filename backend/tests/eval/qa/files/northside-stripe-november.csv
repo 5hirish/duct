@@ -1,0 +1,23 @@
+subscription,first_paid_on,plan,monthly_usd,how_did_you_hear
+sub_001,2026-11-01,Online membership,29.00,Instagram
+sub_010,2026-11-02,Studio 4 classes,68.00,Google
+sub_019,2026-11-03,Studio unlimited,139.00,Friend
+sub_008,2026-11-05,Online membership,29.00,
+sub_017,2026-11-06,Studio 4 classes,68.00,Google
+sub_006,2026-11-08,Online membership,29.00,Google
+sub_015,2026-11-09,Studio 4 classes,68.00,Google
+sub_004,2026-11-11,Online membership,29.00,Instagram
+sub_013,2026-11-12,Studio 4 classes,68.00,Instagram
+sub_022,2026-11-13,Studio unlimited,139.00,
+sub_002,2026-11-14,Online membership,29.00,Friend
+sub_011,2026-11-15,Studio 4 classes,68.00,Friend
+sub_020,2026-11-16,Studio unlimited,139.00,Instagram
+sub_009,2026-11-18,Online membership,29.00,Instagram
+sub_018,2026-11-19,Studio unlimited,139.00,Walked past
+sub_007,2026-11-21,Online membership,29.00,Friend
+sub_016,2026-11-22,Studio 4 classes,68.00,Friend
+sub_005,2026-11-24,Online membership,29.00,Walked past
+sub_014,2026-11-25,Studio 4 classes,68.00,
+sub_003,2026-11-27,Online membership,29.00,Google
+sub_012,2026-11-28,Studio 4 classes,68.00,Walked past
+sub_021,2026-11-29,Studio unlimited,139.00,Google

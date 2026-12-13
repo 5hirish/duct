@@ -29,7 +29,7 @@ import { fileURLToPath } from "node:url";
 // Backend tables this file mirrors
 // ---------------------------------------------------------------------------
 
-// agents/content/platform_guides.MEDIA_KINDS and the Platform enum, in their
+// agents/brand/platform_guides.MEDIA_KINDS and the Platform enum, in their
 // order: a format's filters are normalised to it.
 const MEDIA_KINDS = ["video", "slideshow", "image", "text", "article"];
 const PLATFORMS = [

@@ -1,0 +1,9 @@
+{
+  "POSTBRIDGE_API_KEY": "",
+  "ZERNIO_API_KEY": "",
+  "APIFY_API_KEY": "",
+  "EMAIL_PROVIDER": "console",
+  "STORAGE_BACKEND": "local",
+  "GITHUB_APP_PRIVATE_KEY": "",
+  "POSTHOG_API_KEY": ""
+}

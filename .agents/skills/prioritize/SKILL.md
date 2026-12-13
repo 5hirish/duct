@@ -90,9 +90,9 @@ by severity.
    maintaining it free.
    **Done when:** every permanent thing it adds (an `.env.example` line, a
    test, a setting or UI surface) is named.
-3. **Is there a cheaper way to test the same hypothesis?** A `site/for-*.html`
-   landing page validates demand before a feature does — see the `new-page`
-   skill and [`site/AGENTS.md`](../../../site/AGENTS.md)'s "what's the
+3. **Is there a cheaper way to test the same hypothesis?** A job page, or a
+   waitlist page for a tool not built yet (#147), validates demand before a
+   feature does — see the `new-page` skill and [`site/AGENTS.md`](../../../site/AGENTS.md)'s "what's the
    hypothesis being tested?" rule. Prefer the version that answers the
    question fastest, not the one that's most complete.
    **Done when:** the cheapest version that tests the same hypothesis is

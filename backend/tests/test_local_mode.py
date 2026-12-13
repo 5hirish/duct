@@ -532,11 +532,11 @@ def test_deployed_mode_keeps_an_explicit_allowlist(clean_env):
     """Railway must not inherit the desktop regex."""
     clean_env.setenv("APP_ENV", "production")
     clean_env.setenv("FRONTEND_ORIGIN", "https://app.getduct.ai")
-    clean_env.setenv("SITE_ORIGIN", "https://getduct.ai")
     cfg = Configs()
     kwargs = cors_kwargs(cfg)
     assert "allow_origin_regex" not in kwargs
-    assert kwargs["allow_origins"] == ["https://app.getduct.ai", "https://getduct.ai"]
+    # The app and nothing else: the marketing site calls no endpoint here.
+    assert kwargs["allow_origins"] == ["https://app.getduct.ai"]
 
 
 def test_local_dev_mode_allows_any_loopback_port(clean_env):

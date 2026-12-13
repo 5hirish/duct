@@ -33,7 +33,6 @@ import AgentChat from "@/components/workspace/AgentChat";
 import EmptyState from "@/components/ui/empty-state";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { SkeletonDocument } from "@/components/ui/skeleton";
 import ComposerDials, { TierDial } from "@/components/workspace/ComposerDials";
 import SplitWorkspace from "@/components/workspace/SplitWorkspace";
@@ -50,7 +49,16 @@ import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import { useAgentSession } from "../../hooks/useAgentSession";
 import { getArtifact, getArtifactContent, listArtifacts, listArtifactVersions } from "../../lib/artifactsApi";
 import { AgentEvent } from "../../lib/agentEvents";
+import { PlanStatus } from "../../lib/contentEnums";
 import { pinPayload, pinThreads } from "../../lib/pins";
+import { answerOpeningStills, answerSlideRender, changePost, drawPostEvent, focusSlide } from "../../lib/postStream";
+import { boardMediaIds, boardPostIds, heldPlan } from "../../lib/canvasFrames";
+import { FILE_KIND } from "../../lib/filePreview";
+import { draftReady } from "../../lib/reportDraft";
+import { addMedia, loadAsset } from "../../lib/mediaAssets";
+import { addVideo, boardVideos } from "../../lib/boardVideos";
+import { getPost } from "../../lib/contentApi";
+import { Phase } from "../../lib/agentPhase";
 import { InsightsEvent } from "../../lib/insightsEvents";
 import { briefFile, frontMatterTitle, sniffFormat, stripFrontMatter } from "../../lib/brief";
 import { Row } from "../../lib/agentSession";
@@ -79,6 +87,11 @@ export default function InsightsWorkspace({
   board = false,
   banner = null,
   onSession = null,
+  // Also the canvas's: which tab this is, and the post it was opened on
+  // (lib/canvasLinks.js), on the board before the agent has said a word.
+  sessionKey = "",
+  postId = "",
+  post = null,
 }) {
   const { t } = useLingui();
   // onEvent is created once, so it reads the mode from a ref.
@@ -88,6 +101,15 @@ export default function InsightsWorkspace({
   const [versions, setVersions] = useState([]);
   const [selected, setSelected] = useState(-1);   // -1 = follow the latest
   const [writing, setWriting] = useState("");
+  // On the canvas: the content plan the planner skill put up (a proposal, or
+  // the plan once accepted). Not a document: it is answered, not versioned.
+  const [plan, setPlan] = useState(null);
+  // And the posts the post writer put up, newest first, each changed in place.
+  const [posts, setPosts] = useState(() => (post ? [{ type: "post", ...post }] : []));
+  // And the pictures and clips that are for no post, newest first.
+  const [media, setMedia] = useState([]);
+  // And the videos in the person's own folders it cut or proposed cuts for.
+  const [videos, setVideos] = useState([]);
   const [pane, setPane] = useState("brief");      // brief | data
   // The document alone, over the whole window.
   const [focused, setFocused] = useState(false);
@@ -137,11 +159,15 @@ export default function InsightsWorkspace({
       // Carries the deliverable format the agent should write in, among the
       // rest of the profile.
       user_preferences: loadPreferences(),
+      // On the canvas this session is the canvas agent: the same thread and
+      // tools, told about the board its briefs and reports land on.
+      ...(board ? { screen: "canvas" } : {}),
+      ...(postId && !conversationId ? { post_id: postId } : {}),
     }),
-    [projectId, initialPrompt, conversationId],
+    [projectId, initialPrompt, conversationId, board, postId],
   );
 
-  const onEvent = useCallback((event) => {
+  const onEvent = useCallback((event, { sessionId } = {}) => {
     switch (event.event) {
       case InsightsEvent.ARTIFACT_CHUNK:
         // The brief, arriving. Show it being written rather than waiting for
@@ -181,11 +207,56 @@ export default function InsightsWorkspace({
         setPane("brief");
         break;
       }
+      case AgentEvent.PLAN_GENERATED:
+        if (!boardRef.current) break;
+        setPlan({ type: "plan", ...event.payload });
+        // A new proposal is the next thing to answer, so back to the board
+        // from whatever document was open. A reopened one was there already.
+        if (event.payload?.status === PlanStatus.PROPOSED && !event.replay) {
+          setOpenedGroup(null);
+          setPane("brief");
+        }
+        break;
+      case AgentEvent.POST_DRAFT_UPDATED:
+        if (!boardRef.current) break;
+        drawPostEvent(event, (draw) => setPosts((prev) => changePost(prev, event.post_id, draw)));
+        if (!event.replay) {
+          setOpenedGroup(null);
+          setPane("brief");
+        }
+        break;
+      case AgentEvent.MEDIA_ADDED:
+        if (!boardRef.current) break;
+        setMedia((prev) => addMedia(prev, event));
+        if (!event.replay) {
+          setOpenedGroup(null);
+          setPane("brief");
+        }
+        break;
+      case AgentEvent.VIDEO_ADDED:
+        if (!boardRef.current) break;
+        setVideos((prev) => addVideo(prev, event));
+        if (!event.replay) {
+          setOpenedGroup(null);
+          setPane("brief");
+        }
+        break;
+      case AgentEvent.SLIDE_RENDER_REQUESTED:
+        // The agent is looking at this slide composed; so should the person.
+        setPosts((prev) => changePost(prev, event.post_id, (post) => post && focusSlide(post, event.slide_id)));
+        answerSlideRender(event, sessionId);
+        break;
+      case AgentEvent.OPENING_STILLS_REQUESTED:
+        answerOpeningStills(event, sessionId);
+        break;
       case AgentEvent.ARTIFACT_UPDATED: {
         // A report the agent built (BuildReport): open it, as a brief opens.
         const card = event.artifact || {};
         if (card.content_type === RUN_TYPE && card.artifact_id) {
           if (!boardRef.current || openedGroupRef.current !== null) setToOpen(card.artifact_id);
+          setDocsRefresh((n) => n + 1);
+        } else if (card.kind === FILE_KIND && boardRef.current) {
+          // A table or picture the agent wrote: a frame of the board, as itself.
           setDocsRefresh((n) => n + 1);
         }
         break;
@@ -197,17 +268,34 @@ export default function InsightsWorkspace({
 
   // A thread by its id, a fresh question by its text: a different question
   // in the same tab is a different run, and a reload of this one is this
-  // one — with the draft it had.
-  const handleKey = `${AGENT_TYPE}:${projectId || ""}:${conversationId || `q:${initialPrompt}`}`;
+  // one — with the draft it had. On the canvas a tab is the run: the same
+  // ready-typed request in a second tab is a second piece of work.
+  const handleKey = `${AGENT_TYPE}:${projectId || ""}:${conversationId || `q:${sessionKey || initialPrompt}`}`;
   // A reopened thread comes back with the folders it was given (#603); the
   // stored conversation names them, and the chips show them from the start.
   const seedFolders = useRef(null);
   const onHydrate = useCallback((_events, conversation) => {
     seedFolders.current?.(conversation?.meta);
+    if (!boardRef.current) return;
+    // A plan and a post are rows, not lines of the transcript, so a reopened
+    // or reloaded canvas reads them back: the plan still waiting for an
+    // answer, and the posts this chat put up. What is already here is newer.
+    const held = heldPlan(conversation?.meta);
+    if (held) setPlan((prev) => prev || held);
+    setVideos((prev) => [...prev, ...boardVideos(conversation?.meta).filter((video) => !prev.some((shown) => shown.id === video.id))]);
+    // One deleted since is simply not there.
+    Promise.allSettled(boardPostIds(conversation?.meta).map((id) => getPost(id))).then((read) => {
+      const stored = read.filter((r) => r.status === "fulfilled").map((r) => ({ type: "post", ...r.value }));
+      setPosts((prev) => [...prev, ...stored.filter((post) => !prev.some((shown) => shown.id === post.id))]);
+    });
+    Promise.allSettled(boardMediaIds(conversation?.meta).map(loadAsset)).then((read) => {
+      const stored = read.filter((r) => r.status === "fulfilled").map((r) => r.value);
+      setMedia((prev) => [...prev, ...stored.filter((made) => !prev.some((shown) => shown.id === made.id))]);
+    });
   }, []);
   const agent = useAgentSession({
     agentType: AGENT_TYPE,
-    notifyAs: t`Insights`,
+    notifyAs: board ? t`Canvas` : t`Insights`,
     screen: board ? "canvas" : "workspace",
     body,
     handleKey,
@@ -317,7 +405,8 @@ export default function InsightsWorkspace({
     listArtifacts({ projectId, agentType: AGENT_TYPE, conversationId: threadId })
       .then((rows) => {
         if (cancelled) return;
-        const list = Array.isArray(rows) ? rows : [];
+        // A file is the board's (lib/filePreview.js); the gallery holds briefs.
+        const list = (Array.isArray(rows) ? rows : []).filter((doc) => board || doc.kind !== FILE_KIND);
         setDocs(list);
         if (!board && !artifactId && list.length === 1 && openedGroupRef.current === null) {
           openGroup(list[0].id);
@@ -381,6 +470,8 @@ export default function InsightsWorkspace({
   // The canvas's board stands where the gallery does, and also while a brief
   // is being written and before anything is: it is the pane's home.
   const onBoard = board && openedGroup === null && !opening;
+  // A report being written is on the board from its verdict on.
+  const drafting = board && draftReady(agent.reportDraft);
   // The document's name and state. They belong to the pane header rather than
   // to a strip of its own: the strip under the tabs restated the version the
   // picker beside it already showed, and the document paid for both.
@@ -408,7 +499,7 @@ export default function InsightsWorkspace({
   const onSessionRef = useRef(onSession);
   onSessionRef.current = onSession;
   const sessionConversation = agent.conversationId || conversationId;
-  const sessionNeedsYou = Boolean(agent.pending) || Boolean(agent.error);
+  const sessionNeedsYou = Boolean(agent.pending) || Boolean(agent.error) || plan?.status === PlanStatus.PROPOSED;
   const sessionWorking = agent.isRunning || agent.isAgentTyping;
   useEffect(() => {
     onSessionRef.current?.({
@@ -418,9 +509,18 @@ export default function InsightsWorkspace({
     });
   }, [sessionConversation, sessionNeedsYou, sessionWorking]);
 
+  // On the canvas a file they attach is kept for the board before the send
+  // returns (routes/agents.py, _files_to_board), so the list is read again.
+  const sendMessage = (content) =>
+    agent.send(content, { artifact_format: loadPreferences().preferred_artifact_format }).then(() => {
+      if (board && Array.isArray(content) && content.some((block) => block?.type !== "text" || /^<attachment /.test(block.text || ""))) {
+        setDocsRefresh((n) => n + 1);
+      }
+    });
+
   const chat = (
     <AgentChat
-      title={t`Insights`}
+      title={board ? t`Canvas` : t`Insights`}
       draftKey={handleKey}
       phase={agent.phase}
       steps={agent.steps}
@@ -444,9 +544,7 @@ export default function InsightsWorkspace({
       // The brief format rides on every message, so a dial change reaches
       // the agent now rather than at the next session; the backend restates
       // it to the thread only when it differs from what the thread has read.
-      onSendMessage={(content) =>
-        agent.send(content, { artifact_format: loadPreferences().preferred_artifact_format })
-      }
+      onSendMessage={sendMessage}
       onRetrySend={agent.send}
       onRetry={handleRetry}
       onStop={() => agent.stop({ keepReady: agent.opened })}
@@ -459,7 +557,7 @@ export default function InsightsWorkspace({
       inputPlaceholder={t`Ask about your growth data…`}
       inputAriaLabel={t`Message the insights agent`}
       startingLabel={t`Opening the session…`}
-      headerExtra={<AutonomyBadge autonomy={agent.started} level={autonomy} />}
+      notice={autonomyStepDown(agent.started, autonomy) && <AutonomyStepDown configured={agent.started.autonomy_configured} />}
     />
   );
 
@@ -491,11 +589,22 @@ export default function InsightsWorkspace({
           <CanvasBoard
             docs={docs}
             writing={writing}
+            draft={agent.reportDraft}
             loading={docsPending}
             pins={pins}
             onOpen={(doc) => openGroup(doc.id)}
             live={shown}
             onOpenLive={() => setOpenedGroup(LIVE_GROUP)}
+            plan={plan}
+            sessionId={agentSessionId}
+            conversationId={sessionConversation || ""}
+            onSendMessage={sendMessage}
+            posts={posts}
+            media={media}
+            videos={videos}
+            onPostChanged={(post) => setPosts((prev) => changePost(prev, post.id, () => ({ type: "post", ...post })))}
+            idle={agent.phase === Phase.READY && !agent.reconnecting}
+            failed={agent.phase === Phase.FAILED}
           />
         ) : gallery ? (
           <div className="h-full overflow-y-auto bg-muted/30">
@@ -525,65 +634,43 @@ export default function InsightsWorkspace({
       storageKey={board ? "canvas_split_w" : "insights_split_w"}
       leftLabel={t`Chat`}
       rightLabel={board ? t`Canvas` : t`Artifact`}
-      rightStatus={writing || agent.isRunning || loadingBrief ? "busy" : hasBrief || (board && docs.length > 0) ? "ready" : "idle"}
-      rightEmpty={!hasBrief && !loadingBrief && docs.length === 0 && sources.length === 0}
+      rightStatus={writing || agent.isRunning || loadingBrief ? "busy" : hasBrief || (board && (docs.length > 0 || plan || posts.length > 0 || media.length > 0 || videos.length > 0)) ? "ready" : "idle"}
+      // The pane is for documents. A pull alone used to open it on an empty
+      // "Nothing written yet": a lookup answers in chat, and its rows are
+      // already there. The canvas keeps its board as long as there is
+      // anything to put on it.
+      rightEmpty={
+        board
+          ? !hasBrief && !loadingBrief && !plan && !drafting && posts.length === 0 && media.length === 0 && videos.length === 0 && docs.length === 0 && sources.length === 0
+          : !hasBrief && !opening && !artifactId && docs.length === 0
+      }
     />
   );
 }
 
-const AUTONOMY_LABELS = {
-  ask: msg`Asks freely · nothing applies without you`,
-  assisted: msg`Asks when it matters · allowlisted changes apply on their own`,
-  auto: msg`Interrupts rarely · same allowlist as Assisted`,
-};
-
-/** Which mode this run is in, said before the first token.
+/** Whether this run got less freedom than the project is set to.
  *
  * PIPELINE_STARTED carries `autonomy` (what the run got) and
  * `autonomy_configured` (what the project is set to). They differ when the
  * model driving it is not on the allowlist for `auto`, and saying so is the
  * difference between a considered step-down and an agent that mysteriously
- * keeps asking questions. */
-function AutonomyBadge({ autonomy, level: current = "" }) {
+ * keeps asking questions. Once the person moves the dial, the run follows it. */
+function autonomyStepDown(started, dial) {
+  const got = started?.autonomy;
+  const set = started?.autonomy_configured;
+  return Boolean(got && set && set !== got && (!dial || dial === got));
+}
+
+/** The step-down in words. The mode itself is the composer dial's to show. */
+function AutonomyStepDown({ configured: level }) {
   const { i18n } = useLingui();
-  // The composer chip is the live value once the person touches it; the
-  // event is what the run opened with.
-  const level = current || autonomy?.autonomy || "";
-  const configuredLevel = autonomy?.autonomy_configured || "";
-  if (!level) return null;
-  const steppedDown = configuredLevel && configuredLevel !== level && current === (autonomy?.autonomy || "");
-  // The enum is the API's; the word is the composer dial's own label for it,
-  // so the badge and the dial never disagree and a Spanish reader does not
-  // see "ASSISTED". A value the table does not know shows as itself.
-  const word = (value) => {
-    const option = AUTONOMY_OPTIONS.find((o) => o.value === value);
-    return option ? i18n._(option.label) : value;
-  };
-  const configured = word(configuredLevel);
-  const meaning = AUTONOMY_LABELS[level] ? i18n._(AUTONOMY_LABELS[level]) : "";
-  // The mode's word, and its meaning on hover and focus: the strip held a
-  // sentence and a half of policy beside the phase, and wrapped onto three
-  // lines in a narrow pane.
+  // The enum is the API's; the word is the composer dial's own label for it.
+  const option = AUTONOMY_OPTIONS.find((o) => o.value === level);
+  const configured = option ? i18n._(option.label) : level;
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span
-          tabIndex={0}
-          className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
-        >
-          {word(level)}
-          {steppedDown && <span className="text-muted-foreground">*</span>}
-        </span>
-      </TooltipTrigger>
-      <TooltipContent side="bottom" className="max-w-64 flex-col items-start gap-0.5">
-        <span>{meaning}</span>
-        {steppedDown && (
-          <span className="opacity-80">
-            <Trans>Set to {configured}, stepped down for this model.</Trans>
-          </span>
-        )}
-      </TooltipContent>
-    </Tooltip>
+    <span>
+      <Trans>Set to {configured}, stepped down for this model.</Trans>
+    </span>
   );
 }
 

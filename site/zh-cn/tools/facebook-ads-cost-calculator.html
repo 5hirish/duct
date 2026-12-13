@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml"/>
+<link rel="apple-touch-icon" href="/assets/apple-icon.svg"/>
+<title>Facebook 广告费用计算器：每位客户成本</title>
+<link rel="canonical" href="https://getduct.ai/zh-cn/tools/facebook-ads-cost-calculator"/>
+<!-- hreflang:start -->
+<link rel="alternate" hreflang="x-default" href="https://getduct.ai/tools/facebook-ads-cost-calculator"/>
+<link rel="alternate" hreflang="en" href="https://getduct.ai/tools/facebook-ads-cost-calculator"/>
+<link rel="alternate" hreflang="es" href="https://getduct.ai/es/tools/facebook-ads-cost-calculator"/>
+<link rel="alternate" hreflang="pt-BR" href="https://getduct.ai/pt-br/tools/facebook-ads-cost-calculator"/>
+<link rel="alternate" hreflang="de" href="https://getduct.ai/de/tools/facebook-ads-cost-calculator"/>
+<link rel="alternate" hreflang="ja" href="https://getduct.ai/ja/tools/facebook-ads-cost-calculator"/>
+<link rel="alternate" hreflang="zh-CN" href="https://getduct.ai/zh-cn/tools/facebook-ads-cost-calculator"/>
+<meta property="og:locale" content="zh_CN"/>
+<meta property="og:locale:alternate" content="en_US"/>
+<meta property="og:locale:alternate" content="es_ES"/>
+<meta property="og:locale:alternate" content="pt_BR"/>
+<meta property="og:locale:alternate" content="de_DE"/>
+<meta property="og:locale:alternate" content="ja_JP"/>
+<!-- hreflang:end -->
+<meta name="description" content="免费的 Facebook 广告费用计算器。根据每月预算、你的 CPM 和点击率，看看这笔钱能买到多少展示、点击和客户，以及每一项的成本。"/>
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://getduct.ai/zh-cn/tools/facebook-ads-cost-calculator"/>
+<meta property="og:title" content="Facebook 广告费用计算器：获得一位客户要花多少钱"/>
+<meta property="og:description" content="根据每月预算、你的 CPM 和点击率，看看你的 Facebook 广告能买到多少展示、点击和客户，以及每一项的成本。"/>
+<meta property="og:image" content="https://getduct.ai/assets/og/tools-facebook-ads-cost-calculator.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:site_name" content="Duct"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Facebook 广告费用计算器：获得一位客户要花多少钱"/>
+<meta name="twitter:description" content="根据每月预算、你的 CPM 和点击率，看看你的 Facebook 广告能买到多少展示、点击和客户，以及每一项的成本。"/>
+<meta name="twitter:image" content="https://getduct.ai/assets/og/tools-facebook-ads-cost-calculator.jpg"/>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","inLanguage":"zh-CN","name":"Facebook 广告费用计算器","url":"https://getduct.ai/zh-cn/tools/facebook-ads-cost-calculator","description":"免费计算器：用你自己的预算、CPM、点击率和转化率，一步步推算出 Facebook 广告能买到的展示、点击和客户。","applicationCategory":"BusinessApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"creator":{"@type":"Organization","name":"Duct","url":"https://getduct.ai"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","inLanguage":"zh-CN","itemListElement":[{"@type":"ListItem","position":1,"name":"主页","item":"https://getduct.ai/zh-cn/"},{"@type":"ListItem","position":2,"name":"免费工具","item":"https://getduct.ai/zh-cn/tools/"},{"@type":"ListItem","position":3,"name":"Facebook 广告费用计算器","item":"https://getduct.ai/zh-cn/tools/facebook-ads-cost-calculator"}]}
+</script>
+<link rel="stylesheet" href="/assets/duct.css"/>
+<!-- i18n:js --><script>window.DUCT_I18N={"Cookies, honestly":"Cookie，坦白说","We use PostHog to see which pages earn a signup and where Duct gets in your way, including replays of visits with everything you type hidden. Decline turns PostHog off, and Duct works exactly the same. Google Analytics also counts visits and sets its own cookies, whichever you choose. Nothing is sold.":"我们使用 PostHog 来了解哪些页面促成了注册，以及 Duct 在何处阻碍了你，包括隐藏你输入的所有内容的访问回放。拒绝会关闭 PostHog，Duct 仍能正常运行。Google Analytics 也会统计访问量并设置自己的 Cookie，无论你选择什么。我们不会出售任何数据。","Privacy Policy":"隐私政策","Decline":"拒绝","Accept":"接受","{n} stars on GitHub":"{n} GitHub 星","UTM Builder":"UTM 构建器","SaaS Metrics Benchmark Calculator":"SaaS 指标基准计算器","Weekly Marketing Brief Generator":"每周营销简报生成器","CAC / LTV Calculator":"CAC / LTV 计算器","MRR Growth Rate Calculator":"MRR 增长率计算器","Engagement Rate Calculator":"互动率计算器","CTR Calculator":"CTR 计算器","CPM Calculator":"CPM 计算器","CPC Calculator":"CPC 计算器","CPA Calculator":"CPA 计算器","Marketing ROI Calculator":"营销 ROI 计算器","ROAS Calculator":"ROAS 计算器","Break-Even ROAS Calculator":"盈亏平衡 ROAS 计算器","Google Ads Budget Calculator":"Google Ads 预算计算器","Facebook Ads Cost Calculator":"Facebook 广告费用计算器","Open navigation menu":"打开导航菜单","Close navigation menu":"关闭导航菜单","Menu":"菜单","Free Tools":"免费工具","Solutions":"解决方案","Download Duct ↓":"下载 Duct ↓","Language":"语言","Enlarged screenshot":"放大后的截图","Close":"关闭","Fit to screen":"适应屏幕","Zoom in":"放大","Enlarge":"放大","Universal · Apple silicon and Intel":"通用 · Apple 芯片和 Intel","Windows 10 and later":"Windows 10 及更高版本","Runs on any distribution":"可在任何发行版上运行","Debian and Ubuntu":"Debian 和 Ubuntu","Download ↓":"下载 ↓","Download for {label} ↓":"下载适用于 {label} ↓","Example numbers. Change any field and calculate again for yours.":"示例数字。修改任意字段，重新计算你的结果。","Enabled":"已启用","Paused":"已暂停","Search campaign":"搜索广告系列","Cost":"费用","Sign-ups":"注册数","Stop this one":"停掉这条","New subscription":"新订阅","$29.00 a month":"每月 29.00 美元","now":"刚刚","$1,500 a month":"每月 1,500 美元","what you spend on ads":"你花在广告上的钱","Your blog":"你的博客","14 new paying customers this month":"本月新增 14 位付费客户"};</script>
+<script src="/assets/config.js"></script>
+<style>
+  .skip-link { position:absolute; top:-100%; left:16px; z-index:300; padding:10px 20px; background:var(--navy); color:#fff; font-size:14px; font-weight:500; border-radius:var(--r); text-decoration:none; transition:top .15s; }
+  .skip-link:focus { top:16px; }
+  :root { --orange:#2563EB; --orange-h:#1D4ED8; }
+  .btn-orange:hover { box-shadow:0 8px 24px rgba(37,99,235,.28); }
+  .tool-hero { padding:80px 24px 48px; text-align:center; max-width:760px; margin:0 auto; }
+  .tool-hero h1 { font-family:var(--serif); font-size:clamp(32px,5vw,52px); color:var(--navy); margin:16px 0; line-height:1.15; }
+  .tool-hero h1 em { color:var(--orange); font-style:italic; }
+  .tool-hero p { font-size:17px; color:var(--navy-3); font-weight:300; line-height:1.6; margin:0; }
+  .tool-wrap { max-width:900px; margin:0 auto 80px; padding:0 24px; }
+  .tool-card { background:var(--white); border:1px solid var(--border); border-radius:var(--r-lg); overflow:hidden; box-shadow:0 4px 32px rgba(0,0,0,.06); }
+  .tool-inputs { padding:36px 40px; display:grid; grid-template-columns:1fr 1fr; gap:24px 32px; }
+  @media (max-width:640px) { .tool-inputs { grid-template-columns:1fr; padding:24px; } }
+  .field { display:flex; flex-direction:column; gap:6px; }
+  .field label { font-size:13px; font-weight:500; color:var(--navy); }
+  .field .field-hint { font-size:11px; color:var(--navy-3); margin-top:-2px; }
+  .field input { padding:11px 16px; border:1.5px solid var(--border); border-radius:var(--r); font-size:15px; font-family:var(--sans); color:var(--navy); outline:none; }
+  .field input:focus { border-color:var(--orange); }
+  .tool-action { padding:0 40px 36px; display:flex; align-items:center; gap:16px; }
+  @media (max-width:640px) { .tool-action { padding:0 24px 24px; flex-direction:column; align-items:stretch; } }
+  .tool-results { border-top:1px solid var(--border); padding:36px 40px; display:none; }
+  @media (max-width:640px) { .tool-results { padding:24px; } }
+  .tool-results.visible { display:block; }
+  .results-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:28px; }
+  .result-card { border:1.5px solid var(--border); border-radius:var(--r); padding:20px; }
+  .result-card.green { border-color:#22c55e; background:#f0fdf4; }
+  .result-card.amber { border-color:#f59e0b; background:#fffbeb; }
+  .result-card.red { border-color:#ef4444; background:#fef2f2; }
+  .result-card.neutral { border-color:var(--border); background:var(--off); }
+  .result-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--navy-3); margin-bottom:6px; }
+  .result-value { font-size:26px; font-family:var(--serif); color:var(--navy); margin-bottom:4px; }
+  .result-badge { display:inline-flex; font-size:11px; font-weight:500; padding:2px 9px; border-radius:100px; margin-bottom:8px; }
+  .result-badge.green { background:#dcfce7; color:#15803d; }
+  .result-badge.amber { background:#fef3c7; color:#92400e; }
+  .result-badge.red { background:#fee2e2; color:#991b1b; }
+  .result-badge.neutral { background:#f1f5f9; color:var(--navy-3); }
+  .result-context { font-size:12px; color:var(--navy-3); line-height:1.5; margin:0; }
+  .tool-cta { margin-top:24px; background:var(--navy); border-radius:var(--r); padding:28px 32px; display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; }
+  .tool-cta-text p:first-child { font-size:16px; font-weight:500; color:var(--white); margin:0 0 4px; }
+  .tool-cta-text p:last-child { font-size:13px; color:rgba(255,255,255,.55); margin:0; }
+  .insight-panel { margin-top:24px; background:#eff6ff; border:1px solid rgba(37,99,235,.18); border-left:3px solid #2563EB; border-radius:var(--r); padding:20px 24px; }
+  .insight-label { font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:#2563EB; margin-bottom:10px; }
+  .insight-panel p { font-size:14px; color:var(--navy-3); line-height:1.7; margin:0 0 8px; }
+
+  /* Formula drawn as math and the example worked through. Same block as the
+     other calculators that carry it; the width follows this page's .tool-wrap. */
+  .math { max-width: 900px; margin: 0 auto 64px; padding: 0 24px; }
+  .math h2 { font-size: clamp(26px, 3.4vw, 34px); line-height: 1.15; margin: 0 0 20px; }
+  .math-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 16px; }
+  @media (max-width: 760px) { .math-grid { grid-template-columns: 1fr; } }
+  .formulas { padding: 32px; background: var(--off); border: 1px solid var(--border); border-radius: var(--r-lg); display: flex; flex-direction: column; justify-content: center; gap: 20px; min-width: 0; }
+  @media (max-width: 600px) { .formulas { padding: 24px 20px; } }
+  .eq { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 0; font-family: var(--serif); font-size: clamp(20px, 2.4vw, 26px); line-height: 1.2; color: var(--navy); }
+  .eq.is-small { font-size: clamp(16px, 1.6vw, 18px); color: var(--navy-2); padding-top: 18px; border-top: 1px solid var(--border); }
+  .eq-name { font-weight: 700; white-space: nowrap; }
+  .eq .op { color: var(--navy-3); }
+  .eq .rhs { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+  .eq .paren { font-size: 2.1em; font-weight: 300; line-height: .9; color: var(--navy-3); }
+  .eq .rhs sup { font-size: .55em; align-self: flex-start; margin-left: -8px; white-space: nowrap; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; text-align: center; white-space: nowrap; }
+  .frac > span { padding: 0 6px; align-self: stretch; }
+  .frac > span:first-child { padding-bottom: 4px; }
+  .frac > span:last-child { padding-top: 4px; border-top: 2px solid currentColor; }
+  .frac .nb, .lin .nb { display: inline-block; white-space: nowrap; }
+  .frac > span:has(.nb) { white-space: normal; }
+  .worked { padding: 28px; background: var(--white); border: 1px solid var(--border); border-radius: var(--r-lg); min-width: 0; }
+  @media (max-width: 600px) { .worked { padding: 24px 20px; } }
+  .worked ul { list-style: none; margin: 0; padding: 0; }
+  .worked li { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 14px; color: var(--navy-3); font-variant-numeric: tabular-nums; }
+  .worked li strong { font-family: var(--serif); font-size: 20px; font-weight: 400; color: var(--navy); white-space: nowrap; margin-left: auto; }
+  .worked li sup { font-size: .7em; }
+  .worked-note { font-size: 14px; line-height: 1.6; color: var(--navy-3); margin: 12px 0 0; max-width: 60ch; }
+  .worked h3 { font-size: 13px; font-weight: 600; color: var(--navy-3); margin: 0 0 12px; }
+  /* The bridge link is a standalone target: give it 24px of height (WCAG 2.5.8). */
+  .duct-bridge-link { display: inline-block; padding: 4px 0; }
+  .faq-a { max-width: 68ch; }
+
+  /* New on these three: the answer as a sentence, above the numbers. */
+  .answer { font-family: var(--serif); font-size: clamp(22px, 2.7vw, 30px); line-height: 1.25; color: var(--navy); margin: 0 0 22px; max-width: 30em; text-wrap: balance; }
+  .answer b { font-weight: 400; color: var(--orange); white-space: nowrap; }
+  .answer.is-bad b { color: #b91c1c; }
+  .answer small { display: block; margin-top: 8px; font-family: var(--sans); font-size: 16px; line-height: 1.5; color: var(--navy-3); }
+  .results-row { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  @media (max-width: 640px) { .results-row { grid-template-columns: 1fr 1fr; } .result-card { padding: 16px; } .result-value { font-size: 24px; } }
+  .tool-hero h1 { text-wrap: balance; }
+</style>
+</head>
+<body>
+
+<!-- EXPERIMENT: A Facebook ads cost calculator as a way in for the solo founder pricing a first Meta budget. Search: "facebook ads cost calculator", about 260 US searches a month, difficulty 4 (OpenSEO, 8 Dec 2026). Measured by Search Console position for that phrase and Download clicks from the navy box. Judged 12 weeks after it ships. -->
+
+<a href="#main-content" class="skip-link">跳到内容</a>
+<div data-duct-partial="/zh-cn/partials/nav-home.html"></div>
+<main id="main-content">
+<div class="tool-hero">
+  <h1>Facebook 广告费用计算器。<em>获得一位客户要花多少钱。</em></h1>
+  <p>根据每月预算、你的 CPM 和点击率，算出它能买到的展示、点击和客户，以及每一项的成本。也适用于 Instagram。</p>
+</div>
+<div class="tool-wrap">
+  <div class="tool-card" role="region" aria-label="Facebook 广告费用计算器">
+    <div class="tool-inputs">
+      <div class="field">
+        <label for="inp-budget">每月预算</label>
+        <span class="field-hint">你计划在 Facebook 和 Instagram 广告上花的钱，以你的货币计</span>
+        <input type="number" id="inp-budget" placeholder="e.g. 1000" min="0" step="any" inputmode="decimal"/>
+      </div>
+      <div class="field">
+        <label for="inp-cpm">每 1,000 次展示费用（CPM）</label>
+        <span class="field-hint">广告管理工具中的 CPM 列</span>
+        <input type="number" id="inp-cpm" placeholder="e.g. 12" min="0" step="any" inputmode="decimal"/>
+      </div>
+      <div class="field">
+        <label for="inp-ctr">看到广告后点击的比例，%（CTR）</label>
+        <span class="field-hint">链接点击次数 ÷ 展示次数 × 100</span>
+        <input type="number" id="inp-ctr" placeholder="e.g. 1.2" min="0" step="any" inputmode="decimal"/>
+      </div>
+      <div class="field">
+        <label for="inp-rate">点击转化为客户的比例，%(可选)</label>
+        <span class="field-hint">客户数 ÷ 点击次数 × 100。不确定？依次试试 1、2、5</span>
+        <input type="number" id="inp-rate" placeholder="e.g. 2" min="0" step="any" inputmode="decimal"/>
+      </div>
+    </div>
+    <div class="tool-action">
+      <button class="btn btn-orange btn-lg" id="calc-btn" aria-controls="results-section">看看能买到什么 →</button>
+      <button class="btn btn-ghost" id="reset-btn" style="display:none">重置</button>
+    </div>
+    <div id="calc-form-error" class="tool-form-error" role="alert" aria-live="assertive"></div>
+    <div class="tool-results" id="results-section" role="region" aria-live="polite">
+      <p class="answer" id="answer"></p>
+      <div class="results-row" id="results-row"></div>
+      <div class="tool-cta">
+        <div class="tool-cta-text">
+          <p>纸面上算出了每位客户成本。问题是 Stripe 里的数字能否对得上。</p>
+          <p>Duct 读取你的广告、分析和收入工具数据，回答这个问题，并提出变更建议。你批准即可。</p>
+        </div>
+        <a href="/zh-cn/download" class="btn btn-orange" data-duct-download>下载 Duct ↓</a>
+      </div>
+      <div id="insight-panel" class="insight-panel" hidden>
+        <p class="insight-label">这意味着什么</p>
+        <div id="insight-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<section class="math reveal" aria-labelledby="math-heading">
+  <h2 id="math-heading">Facebook 广告费用怎么算</h2>
+  <div class="math-grid">
+    <div class="formulas">
+      <p class="eq" role="math" aria-label="每位客户成本等于预算除以展示次数、点击率和转化率的乘积"><span class="eq-name">每位客户成本</span><span class="op">=</span><span class="rhs"><span class="frac"><span>预算</span><span>展示次数 × 点击率 × 转化率</span></span></span></p>
+      <p class="eq is-small" role="math" aria-label="展示次数等于预算除以 CPM，再乘以 1,000"><span class="eq-name">展示次数</span><span class="op">=</span><span class="rhs"><span class="frac"><span>预算</span><span>CPM</span></span><span class="op">×</span>1,000</span></p>
+    </div>
+    <div class="worked">
+      <h3>使用示例数值</h3>
+      <ul>
+        <li><span>1,000 ÷ 12 × 1,000</span><strong>83,333 次展示</strong></li>
+        <li><span>83,333 × 1.2%</span><strong>1,000 次点击</strong></li>
+        <li><span>1,000 ÷ 1,000</span><strong>每次点击 1.00</strong></li>
+        <li><span>1,000 × 2%</span><strong>20 位客户</strong></li>
+        <li><span>1,000 ÷ 20</span><strong>每位客户 50.00</strong></li>
+      </ul>
+      <p class="worked-note">CPM 和点击率要取自同一批广告系列、同一段日期。广告管理工具每展示一次广告就记一次展示，所以 83,333 次展示覆盖的人数不到 83,333 人。</p>
+    </div>
+  </div>
+</section>
+
+<section class="duct-bridge reveal" aria-label="关于 Duct">
+  <div class="duct-bridge-inner">
+    <div class="duct-bridge-text">
+      <p class="duct-bridge-headline">这是广告理应花费的成本。它不会告诉你，按每位真正付款的客户算，广告实际花了多少。</p>
+      <p class="duct-bridge-body">Duct 把 Meta Ads 和你的分析数据、收入放在一起看，重新核对购买数，并建议预算花在哪里才值得。由你批准。</p>
+      <a href="/zh-cn/" class="duct-bridge-link">Duct 工作原理 →</a>
+    </div>
+    <figure class="shot-frame duct-bridge-shot">
+      <img src="/assets/media/paid-session.webp" srcset="/assets/media/paid-session-768.webp 768w, /assets/media/paid-session-1536.webp 1536w, /assets/media/paid-session.webp 3072w" sizes="(max-width: 860px) calc(100vw - 96px), 620px" decoding="async" width="3072" height="2052" alt="一次洞察会话：询问广告预算在哪里流失，智能体会根据 CPA 目标评估每个广告系列，提出暂停、两个否定关键词和增加预算的建议，并在右侧撰写支出简报。"/>
+      <figcaption>找出预算流失的地方。Duct 会根据你的 CPA 目标评估每个广告系列成本，建议暂停、排除负面因素和调整预算，并等待你的批准。</figcaption>
+    </figure>
+  </div>
+</section>
+<section class="related-tools-banner reveal" id="related-tools" aria-labelledby="related-tools-heading">
+  <div class="related-tools-banner-inner">
+    <p class="tag">也是免费的</p>
+    <h2 id="related-tools-heading">探索相关 <em>工具</em></h2>
+    <p class="related-tools-banner-desc">用 CPM 和 CPC 再核对一遍同一笔预算，然后看看它在多高的 ROAS 下能回本。</p>
+    <div class="insight-links related-tools" data-related-tools data-current-tool="facebook-ads-cost-calculator" data-related-limit="3"></div>
+  </div>
+</section>
+<section class="faq" id="faq">
+<div class="faq-inner">
+<div class="reveal">
+  <h2>关于 Facebook 广告费用的常见问题</h2>
+</div>
+<div class="faq-list reveal" style="transition-delay:.1s">
+  <details class="faq-item" open>
+    <summary class="faq-q">Facebook 广告要花多少钱？</summary>
+    <p class="faq-a">没有固定价格。Meta 采用竞价机制，你要出到足够的价，广告才能展示给你选定的受众，而这个价格会随受众、季节和广告效果而变化。做规划时，要用你自己在广告管理工具里的 CPM。</p>
+  </details>
+  <details class="faq-item" open>
+    <summary class="faq-q">Facebook 广告费用是怎么计算的？</summary>
+    <p class="faq-a">从预算开始。用预算除以你的 CPM，再乘以 1,000，得到展示次数。展示次数乘以点击率得到点击次数，点击次数乘以转化率得到客户数。预算除以客户数，就是每位客户的成本。</p>
+  </details>
+  <details class="faq-item">
+    <summary class="faq-q">这也适用于 Instagram 广告吗？</summary>
+    <p class="faq-a">适用。Instagram 和 Facebook 广告在同一个广告管理工具里购买，报告的 CPM 和 CTR 列也一样，所以同样的算法适用于其中任何一个，也适用于两者合计。</p>
+  </details>
+  <details class="faq-item">
+    <summary class="faq-q">为什么我的每位客户成本比每次点击成本高这么多？</summary>
+    <p class="faq-a">因为大多数点击不会下单。每次点击 1.00，每 100 次点击带来 2 位客户，每位客户的成本就是 50.00。这个 2% 稍有变化，对成本的影响比点击便宜一点要大。</p>
+  </details>
+  <details class="faq-item">
+    <summary class="faq-q">我的数据会被发送到别处吗？</summary>
+    <p class="faq-a">不会。计算直接在你的浏览器中运行。不会发送或存储任何数据。</p>
+  </details>
+</div>
+</div>
+</section>
+
+<!-- CTA (shared: site/partials/cta-tools.html) -->
+<div data-duct-partial="/zh-cn/partials/cta-tools.html"></div>
+</main>
+<div data-duct-partial="/zh-cn/partials/footer-expanded.html"></div>
+<script src="/assets/tool-validation.js"></script>
+<script>
+(function () {
+  var ERR = 'calc-form-error';
+  var fieldIds = ["inp-budget", "inp-cpm", "inp-ctr", "inp-rate"];
+  DuctToolFormError.bindClear(ERR, fieldIds);
+  function num(v, d) { return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function card(label, display, level, badge, context) {
+    var c = document.createElement('div'); c.className = 'result-card ' + level;
+    var l = document.createElement('div'); l.className = 'result-label'; l.textContent = label;
+    var v = document.createElement('div'); v.className = 'result-value'; v.textContent = display;
+    var b = document.createElement('span'); b.className = 'result-badge ' + level; b.textContent = badge;
+    var x = document.createElement('p'); x.className = 'result-context'; x.textContent = context;
+    c.appendChild(l); c.appendChild(v); c.appendChild(b); c.appendChild(x); return c;
+  }
+  function val(id) { var raw = document.getElementById(id).value; return raw === '' ? NaN : parseFloat(raw); }
+  function fail(msg, ids) { DuctToolFormError.show(ERR, msg, ids); document.getElementById(ids[0]).focus(); }
+  function answer(html, bad) { var a = document.getElementById('answer'); a.innerHTML = html; a.className = 'answer' + (bad ? ' is-bad' : ''); }
+  function addP(node, text) { var p = document.createElement('p'); p.textContent = text; node.appendChild(p); }
+  document.getElementById('calc-btn').addEventListener('click', function () {
+    DuctToolFormError.clear(ERR, fieldIds);
+    var row = document.getElementById('results-row');
+    var body = document.getElementById('insight-body');
+    var budget = val('inp-budget'), cpm = val('inp-cpm'), ctr = val('inp-ctr'), rate = val('inp-rate');
+    if (isNaN(budget) || budget <= 0) return fail('Enter a monthly budget greater than zero.', ['inp-budget']);
+    if (isNaN(cpm) || cpm <= 0) return fail('Enter your CPM, greater than zero.', ['inp-cpm']);
+    if (isNaN(ctr) || ctr <= 0 || ctr > 100) return fail('Enter the share of viewers who click, between 0 and 100.', ['inp-ctr']);
+    if (!isNaN(rate) && (rate <= 0 || rate > 100)) return fail('The share of clicks that become customers must be between 0 and 100.', ['inp-rate']);
+    var views = budget / cpm * 1000, clicks = views * ctr / 100, cpc = budget / clicks;
+    while (row.firstChild) row.removeChild(row.firstChild);
+    while (body.firstChild) body.removeChild(body.firstChild);
+    row.appendChild(card('Clicks', num(clicks, 0), 'neutral', 'A month', 'From ' + num(views, 0) + ' views, at ' + num(ctr, 1) + '% clicking.'));
+    row.appendChild(card('Cost per click', num(cpc, 2), 'neutral', 'Each', 'Budget ÷ clicks.'));
+    if (!isNaN(rate)) {
+      var customers = clicks * rate / 100, each = budget / customers;
+      row.appendChild(card('Customers', num(customers, 0), 'neutral', 'A month', 'At ' + num(rate, 1) + '% of clicks becoming customers.'));
+      row.appendChild(card('Cost per customer', num(each, 2), 'neutral', 'Each', 'Budget ÷ customers.'));
+      answer(num(budget, 0) + ' a month brings about ' + num(customers, 0) + ' customers at <b>' + num(each, 2) + ' each</b>.<small>That is ' + num(views, 0) + ' views and ' + num(clicks, 0) + ' clicks, at ' + num(cpc, 2) + ' a click.</small>');
+      addP(body, 'Compare ' + num(each, 2) + ' with what a customer is worth to you. If a customer brings in less than that, this budget loses money however cheap the clicks look.');
+    } else {
+      answer(num(budget, 0) + ' a month buys about ' + num(clicks, 0) + ' clicks at <b>' + num(cpc, 2) + ' each</b>.<small>That is ' + num(views, 0) + ' views, with ' + num(ctr, 1) + '% of them clicking.</small>');
+      addP(body, 'Add the share of clicks that become customers to see what one customer costs.');
+    }
+    addP(body, 'These are your own rates carried forward. A new audience or a new ad will not match last month\'s CPM and click rate exactly.');
+    document.getElementById('insight-panel').removeAttribute('hidden');
+    document.getElementById('results-section').classList.add('visible');
+    document.getElementById('reset-btn').style.display = '';
+  });
+  document.getElementById('reset-btn').addEventListener('click', function () {
+    DuctToolFormError.clear(ERR, fieldIds);
+    fieldIds.forEach(function (id) { document.getElementById(id).value = ''; });
+    document.getElementById('results-section').classList.remove('visible');
+    document.getElementById('reset-btn').style.display = 'none';
+  });
+  DuctToolExample.seed(fieldIds, 'calc-btn', 'results-section');
+}());
+</script>
+<script src="/assets/duct-partials.js"></script>
+<script src="/assets/duct.js" defer></script>
+<script src="/assets/duct-download.js" defer></script>
+</body>
+</html>

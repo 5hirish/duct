@@ -15,6 +15,19 @@ function GoogleLogo() {
   );
 }
 
+// Google's two sign-in button themes, with their own hexes: the brand rules
+// fix the fill, the stroke and the ink of each. Dark is the default because
+// the button used to stand alone on a dark panel. Light is for a card where
+// it is the second action: Google's black would outweigh the page's one
+// filled button. In the dark theme both read as Google's dark button.
+export const TONE_DARK = "dark";
+export const TONE_LIGHT = "light";
+const DARK =
+  "border-[#8e918f] bg-[#131314] text-[#e3e3e3] hover:border-[#a9aca8] hover:bg-[#1a1a1b] hover:text-[#e3e3e3] active:bg-[#1f1f20] focus-visible:bg-[#131314] dark:bg-[#131314] dark:hover:bg-[#1a1a1b] dark:focus-visible:bg-[#131314] disabled:border-[#8e918f] disabled:bg-[#131314] disabled:text-[#9aa0a6] disabled:opacity-70 disabled:dark:bg-[#131314]";
+const LIGHT =
+  "border-[#747775] bg-white text-[#1f1f1f] hover:bg-[#f2f2f2] hover:text-[#1f1f1f] active:bg-[#e8e8e8] focus-visible:bg-white disabled:border-[#747775] disabled:bg-white disabled:text-[#1f1f1f] disabled:opacity-60 dark:border-[#8e918f] dark:bg-[#131314] dark:text-[#e3e3e3] dark:hover:bg-[#1a1a1b] dark:hover:text-[#e3e3e3] dark:focus-visible:bg-[#131314] disabled:dark:bg-[#131314] disabled:dark:text-[#9aa0a6]";
+const TONES = { [TONE_DARK]: DARK, [TONE_LIGHT]: LIGHT };
+
 export default function GoogleSignInButton({
   onClick,
   disabled = false,
@@ -22,6 +35,7 @@ export default function GoogleSignInButton({
   className,
   label,
   loadingLabel,
+  tone = TONE_DARK,
 }) {
   const { t } = useLingui();
   // Defaults resolved here, not in the parameter list: `t` needs the hook.
@@ -33,7 +47,8 @@ export default function GoogleSignInButton({
       variant="default"
       size="lg"
       className={cn(
-        "h-12 w-full justify-center gap-3 rounded-4xl border border-[#8e918f] bg-[#131314] font-medium text-[#e3e3e3] shadow-sm hover:border-[#a9aca8] hover:bg-[#1a1a1b] hover:text-[#e3e3e3] active:bg-[#1f1f20] focus-visible:bg-[#131314] dark:bg-[#131314] dark:hover:bg-[#1a1a1b] dark:focus-visible:bg-[#131314] disabled:border-[#8e918f] disabled:bg-[#131314] disabled:text-[#9aa0a6] disabled:opacity-70 disabled:dark:bg-[#131314]",
+        "h-12 w-full justify-center gap-3 rounded-4xl border font-medium shadow-sm",
+        TONES[tone] || TONES[TONE_DARK],
         className
       )}
       onClick={onClick}

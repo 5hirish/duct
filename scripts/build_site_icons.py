@@ -32,7 +32,7 @@ ICONS = [
     "play", "volume-2", "volume-x", "copy", "refresh-cw", "settings-2",
     "zoom-in", "minimize-2", "globe",
     # what Duct does
-    "chart-column", "chart-line", "trending-up", "trending-down", "sparkles",
+    "chart-column", "chart-line", "trending-up", "trending-down",
     "zap", "link", "plug", "search", "message-square", "mail", "bell-ring",
     "brain", "history", "shield-check", "key-round", "database", "server",
     "monitor", "git-branch", "scale", "file-text", "clipboard-list", "timer",

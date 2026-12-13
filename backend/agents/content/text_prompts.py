@@ -23,8 +23,8 @@ and the publish path enforce, so the prose and the check cannot disagree.
 
 from __future__ import annotations
 
-from agents.content.channels import Playbook, RULES, Platform
-from agents.content.craft import MOMENTUM_CRAFT, OPENING_CRAFT
+from agents.brand.channels import Playbook, RULES, Platform
+from agents.content.craft import MOMENTUM_CRAFT, OPENING_CRAFT, TRUE_CRAFT
 
 _X = RULES[Platform.TWITTER]
 _LI = RULES[Platform.LINKEDIN]
@@ -66,7 +66,10 @@ completed as you go.
    the post wants one, goes in the first reply, never in the post.
 4. Write. Emit the draft inside <duct_artifact>, then call submit_post_draft.
    The writer counts characters against the platform's limit and refuses an
-   over-length post; tighten it and submit again.
+   over-length post; tighten it and submit again. How long a post is comes
+   back as `characters` with every save and wherever you read the post: quote
+   it or give no number, never your own count. A line you only offer in chat
+   has none yet.
 5. Collaborate. Offer options IN CHAT (three alternative first lines, a
    shorter cut, a sharper ending) and only re-submit once the user picks. For
    an edit, fetch_post first and change only what was asked.
@@ -80,10 +83,11 @@ exactly: never rounded, paraphrased or extrapolated. If you cannot find the
 number, drop the claim. An invented statistic costs more credibility than any
 post can earn. The same holds for quotes, dates and names.
 
+{TRUE_CRAFT}
 ## VOICE — non-negotiable
 
 - Sound like a person who did the work, not a marketer: first person or plainly
-  analytical, numbers over adjectives, one claim per post.
+  analytical, their own numbers over adjectives, one claim per post.
 - No hashtags. No emojis unless one clarifies (an arrow is fine).
 - No buzzwords or throat-clearing. The project's banned words and phrases are
   in its VOICE RULES, in the opening message; the writer refuses a post that
@@ -202,7 +206,7 @@ Built-ins:
 """
 TEXT_ORCHESTRATOR_BASE_PROMPT = TEXT_ORCHESTRATOR_BASE_PROMPT.replace(
     "{CRAFT}", f"{OPENING_CRAFT}\n{MOMENTUM_CRAFT}"
-)
+).replace("{TRUE_CRAFT}", TRUE_CRAFT)
 
 
 _X_PLAYBOOK = f"""\
@@ -247,10 +251,8 @@ PLAYBOOKS: dict[str, str] = {
 }
 
 
-TEXT_POSTDRAFT_SHAPE = """\
-MODE: draft_post — your deliverable this turn is ONE text post as a PostDraft
-wrapped in <duct_artifact>, then submit_post_draft once.
-
+# What a text post is, for anyone who writes one; the mode line is Content's own.
+TEXT_POST_SHAPE = """\
 EXACT PostDraft JSON shape for a text post — these field names EXACTLY (extra
 fields are rejected):
 
@@ -272,11 +274,18 @@ FIELD RULES:
   "linkedin" for LinkedIn).
 - Leave out slides, layout, images, hashtags and every visual field.
 """
+TEXT_POSTDRAFT_SHAPE = f"""\
+MODE: draft_post — your deliverable this turn is ONE text post as a PostDraft
+wrapped in <duct_artifact>, then submit_post_draft once.
+
+{TEXT_POST_SHAPE}"""
 
 
-def text_system_prompt(playbook: str) -> str:
-    """The base, then the channel's playbook, then the draft shape."""
-    return f"{TEXT_ORCHESTRATOR_BASE_PROMPT}\n\n{PLAYBOOKS[playbook]}\n\n{TEXT_POSTDRAFT_SHAPE}"
+def text_system_prompt(playbook: str, *, base: str = TEXT_ORCHESTRATOR_BASE_PROMPT) -> str:
+    """The base, then the channel's playbook (its rules, whole), then the draft
+    shape. ``base`` is the shared one unless a live chat reworded it
+    (``agents/content/chat.py``)."""
+    return f"{base}\n\n{playbook}\n\n{TEXT_POSTDRAFT_SHAPE}"
 
 
 def text_post_user_prompt(
@@ -315,9 +324,10 @@ Now:
    choose from: the strongest leads, the other two go to the check. Emit it
    inside <duct_artifact>{{ "type": "post", "post_type": "text", ... }}</duct_artifact>,
    then call submit_post_draft, then run the DRAFT CHECK.
-5. In chat, briefly: the angle you chose and why, the source you anchored it
-   on (with its link), the score and the first line the audience picked. Then
-   ask what to change.
+5. In chat, four lines at most and no headings: the angle you chose and why,
+   the source you anchored it on (with its link), and the first line the
+   audience picked with its score. The post and its review are on the right;
+   repeat neither. Then ask what to change.
 """
 
 
@@ -325,6 +335,7 @@ __all__ = [
     "PLAYBOOKS",
     "TEXT_ORCHESTRATOR_BASE_PROMPT",
     "TEXT_POSTDRAFT_SHAPE",
+    "TEXT_POST_SHAPE",
     "text_post_user_prompt",
     "text_system_prompt",
 ]

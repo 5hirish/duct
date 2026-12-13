@@ -15,6 +15,11 @@ context, its memory and its prior reports without asking. Narrow it only where a
 block genuinely does not bear on the work — the cost of one extra block is a few
 hundred tokens, and the cost of a missing one is an agent that does not know who
 it is answering. See ``agents/core/turn.py``.
+
+What else a live agent must have (effort, tools on demand, connected tools,
+folders) is the list "What every live agent gets" in
+``docs/engineering/agent-engineering.md``; ``tests/test_agent_defaults.py``
+fails for an active entry here that lacks any of it.
 """
 
 from __future__ import annotations
@@ -31,8 +36,6 @@ class AgentType(StrEnum):
     SEO_AUDIT = "audit_seo"
     INSIGHTS = "insights"
     TIKTOK_STUDIO = "tiktok_studio"
-    BLOG_WRITER = "blog-writer"     # future
-    RESEARCH = "research"           # future
 
 
 class AgentCapability(StrEnum):
@@ -121,35 +124,6 @@ def _insights_spec() -> AgentSpec:
     )
 
 
-def _blog_writer_spec() -> AgentSpec:
-    return AgentSpec(
-        type=AgentType.BLOG_WRITER,
-        name="Blog Writer",
-        description="SEO-optimised blog content generation. Coming soon.",
-        capabilities=[
-            AgentCapability.STREAMING,
-            AgentCapability.INTERACTIVE_QUESTIONS,
-            AgentCapability.CHAT,
-        ],
-        active=False,
-    )
-
-
-def _research_spec() -> AgentSpec:
-    return AgentSpec(
-        type=AgentType.RESEARCH,
-        name="Research",
-        description="Deep-dive research and competitive analysis. Coming soon.",
-        capabilities=[
-            AgentCapability.STREAMING,
-            AgentCapability.INTERACTIVE_QUESTIONS,
-            AgentCapability.CHAT,
-            AgentCapability.FILE_UPLOAD,
-        ],
-        active=False,
-    )
-
-
 def _tiktok_studio_spec() -> AgentSpec:
     """Spec for the Content Studio agent (plan_month + draft_post).
 
@@ -172,6 +146,9 @@ def _tiktok_studio_spec() -> AgentSpec:
             AgentCapability.VERSIONED_OUTPUT,
             AgentCapability.CHAT,
             AgentCapability.FILE_UPLOAD,
+            # Its live chats mount DeviceBackend and import_from_folder
+            # (agents/content/v1/runner.py, agents/content/folder_import.py).
+            AgentCapability.ATTACHED_FOLDERS,
         ],
         config_schema=PlanRequest.model_json_schema(),
         # Content writes in the brand's voice from the organic side of the
@@ -186,8 +163,6 @@ AGENT_REGISTRY: dict[str, AgentSpec] = {
     AgentType.SEO_AUDIT:         _seo_audit_spec(),
     AgentType.INSIGHTS:          _insights_spec(),
     AgentType.TIKTOK_STUDIO:     _tiktok_studio_spec(),
-    AgentType.BLOG_WRITER:       _blog_writer_spec(),
-    AgentType.RESEARCH:          _research_spec(),
 }
 
 

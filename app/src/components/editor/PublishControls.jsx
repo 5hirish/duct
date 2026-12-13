@@ -1,0 +1,207 @@
+"use client";
+
+// Sending the finished video out: who can see it, and one button.
+//
+// It sits under the video's picture and title, so it repeats neither. The
+// file goes from this computer to a scheduler the person connected, which
+// posts it; Duct's servers never hold it. So this offers only the accounts
+// whose scheduler can carry a video this long, and it names that scheduler
+// from what the backend says: no scheduler is written into the page.
+//
+// Publishing is the person's click and nothing else starts it. The
+// description, the chapters and the tags go out as the kit beside it has
+// them. What became of it stays here: where it went, who can see it, and the
+// scheduler's own words if it said no.
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ExternalLink, TriangleAlert } from "lucide-react";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { EditorPhase } from "@/hooks/useEditorVideo";
+import { UNVERIFIED_SECONDS, clock, destinationProblem, publishCard, renderIsCurrent } from "@/lib/editor";
+import { PublishState } from "@/lib/editorEnums";
+import { PlatformGlyph } from "@/components/content/platformGlyphs";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SkeletonText } from "@/components/ui/skeleton";
+import JobProgress from "./JobProgress";
+import LevelPicker from "./LevelPicker";
+import { ACCOUNTS_HREF, PUBLISH_STATE_LABEL, VISIBILITIES } from "./copy";
+
+const BADGE = { [PublishState.PUBLISHED]: "success", [PublishState.PUBLISHING]: "info", [PublishState.FAILED]: "warning" };
+// A state the person is shown as a record. `uploading` with no job running is
+// a send that was stopped: there is nothing to show for it but the button.
+const RECORDED = [PublishState.PUBLISHED, PublishState.PUBLISHING, PublishState.FAILED];
+
+/** An account by the name its owner knows it by. */
+const handle = (d) => d.username || d.platform_label;
+
+/** What became of the file: up, going up, or refused in the scheduler's words. */
+function Record({ publish, canAgain, onAgain }) {
+  const { i18n } = useLingui();
+  const platform = publish.platform_label;
+  const scheduler = publish.publisher_label;
+  const reason = publish.reason;
+  const visibility = VISIBILITIES.find((v) => v.value === publish.visibility);
+  const link = publish.state === PublishState.PUBLISHED && publish.url;
+  const again = canAgain && publish.state !== PublishState.PUBLISHING;
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+        <Badge variant={BADGE[publish.state]}>{i18n._(PUBLISH_STATE_LABEL[publish.state])}</Badge>
+        <span className="flex min-w-0 items-center gap-1.5">
+          <PlatformGlyph platform={publish.platform} className="size-4 shrink-0" />
+          <span className="truncate">{handle(publish)}</span>
+        </span>
+        {visibility && publish.state !== PublishState.FAILED && <span className="text-muted-foreground">{i18n._(visibility.label)}</span>}
+      </div>
+      {publish.state === PublishState.PUBLISHING && (
+        <p className="text-xs text-muted-foreground"><Trans>{platform} is taking it in. This page checks by itself.</Trans></p>
+      )}
+      {publish.state === PublishState.FAILED && (
+        <div className="flex items-start gap-2 text-sm">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+          <p className="min-w-0 [overflow-wrap:anywhere]">
+            {reason ? <Trans>{scheduler} said: {reason}</Trans> : <Trans>{scheduler} could not publish it.</Trans>}
+          </p>
+        </div>
+      )}
+      {(link || again) && (
+        <div className="flex flex-wrap gap-2">
+          {link && (
+            <Button asChild>
+              <a href={link} target="_blank" rel="noreferrer">
+                <ExternalLink aria-hidden="true" /> <Trans>Open on {platform}</Trans>
+              </a>
+            </Button>
+          )}
+          {again && (
+            <Button variant={publish.state === PublishState.FAILED ? "default" : "ghost"} onClick={onAgain}>
+              {publish.state === PublishState.FAILED ? <Trans>Try again</Trans> : <Trans>Publish again</Trans>}
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Nothing can take the file yet: one line on why, and the one thing to do about it. */
+function NoOutlet({ outlets, onLoad }) {
+  const { i18n } = useLingui();
+  const carriers = new Intl.ListFormat(i18n.locale, { type: "disjunction" }).format(outlets.carriers || []);
+  let says;
+  let action;
+  if (outlets.failed) {
+    says = <Trans>Duct could not check where this video can go.</Trans>;
+    action = <Button variant="outline" onClick={onLoad}><Trans>Check again</Trans></Button>;
+  } else if (!outlets.connected?.length) {
+    says = carriers ? <Trans>To publish from here, connect {carriers}.</Trans> : <Trans>To publish from here, connect a scheduler.</Trans>;
+    action = <Button asChild variant="outline"><Link href={ACCOUNTS_HREF}><Trans>Connect a scheduler</Trans></Link></Button>;
+  } else {
+    says = carriers ? <Trans>No linked account can take a long video. Link a channel through {carriers}.</Trans> : <Trans>No linked account can take a long video.</Trans>;
+    action = <Button asChild variant="outline"><Link href={ACCOUNTS_HREF}><Trans>Open accounts</Trans></Link></Button>;
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-sm text-muted-foreground">{says}</p>
+      <div>{action}</div>
+    </div>
+  );
+}
+
+/**
+ * @param video       The video; shown once its render is current, or a publish is on record.
+ * @param outlets     `{ destinations, carriers, connected, failed? }` from `useEditorVideo`, null until asked.
+ * @param phase, progress, startedAt  From `useEditorVideo`.
+ * @param canPublish  Whether this window can send the file: the desktop app, helper ready.
+ * @param canUpload   Whether the helper here has the upload job (an older desktop app does not).
+ * @param quiet       Another step comes first (the kit is not written), so the button is not the filled one.
+ * @param disabled    While another step runs.
+ * @param onLoad      Asks where the video can go.
+ * @param onPublish   ({ account, visibility }) => void: the person's click.
+ * @param onCancel    Stops the send.
+ */
+export default function PublishControls({ video, outlets, phase, progress, startedAt, canPublish, canUpload, quiet, disabled, onLoad, onPublish, onCancel }) {
+  const { t } = useLingui();
+  const [again, setAgain] = useState(false);
+  const [picked, setPicked] = useState("");
+  const [visibility, setVisibility] = useState("private");
+  const rendered = renderIsCurrent(video);
+  const out = video.render?.out;
+
+  // Asked when there is a file to send, and again when that file changes.
+  useEffect(() => {
+    if (rendered) onLoad?.();
+  }, [rendered, out, onLoad]);
+
+  const publish = video.publish;
+  const sending = phase === EditorPhase.UPLOADING || phase === EditorPhase.PUBLISHING;
+  if (sending) {
+    return <JobProgress phase={phase} progress={progress} startedAt={startedAt} onCancel={phase === EditorPhase.UPLOADING ? onCancel : undefined} />;
+  }
+  const recorded = publish && RECORDED.includes(publish.state);
+  // A record of an older cut stays on screen until the person publishes this one.
+  if (recorded && !(again && rendered)) {
+    return <Record publish={publish} canAgain={canPublish && canUpload && rendered} onAgain={() => setAgain(true)} />;
+  }
+  if (!rendered || !canPublish) return null;
+
+  if (!canUpload) {
+    return <p className="text-sm text-muted-foreground"><Trans>Update Duct for desktop to publish from here.</Trans></p>;
+  }
+  if (!outlets) return <SkeletonText lines={2} />;
+  const destinations = outlets.destinations || [];
+  if (!destinations.length) return <NoOutlet outlets={outlets} onLoad={onLoad} />;
+
+  const destination = destinations.find((d) => d.link_id === picked) || destinations[0];
+  const platform = destination.platform_label;
+  const scheduler = destination.publisher_label;
+  const account = handle(destination);
+  const tooLong = destinationProblem(video, destination) === "too_long";
+  const long = (Number(video.render?.seconds) || 0) > (UNVERIFIED_SECONDS[destination.platform] ?? Infinity);
+  const limit = clock(destination.max_seconds);
+  const length = clock(video.render?.seconds);
+  // Once this cut is on its way, this goes back to showing the record.
+  const send = () => {
+    setAgain(false);
+    onPublish({ account: destination.link_id, visibility });
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      {destinations.length > 1 && (
+        <Select value={destination.link_id} onValueChange={setPicked} disabled={disabled}>
+          <SelectTrigger aria-label={t`Where it goes`} className="w-full @md:w-72"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {destinations.map((d) => <SelectItem key={d.link_id} value={d.link_id}>{d.platform_label} · {handle(d)}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      )}
+
+      <LevelPicker value={visibility} onChange={setVisibility} options={VISIBILITIES} label={t`Who can see it`} disabled={disabled} />
+
+      {tooLong && (
+        <p className="flex items-start gap-2 text-sm">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+          <span><Trans>This video is {length} long. {scheduler} carries up to {limit} to {platform}.</Trans></span>
+        </p>
+      )}
+      {!tooLong && long && (
+        <p className="text-xs text-muted-foreground">
+          <Trans>Over 15 minutes: {platform} takes it only from a channel that has verified a phone number.</Trans>
+        </p>
+      )}
+
+      <div>
+        <Button variant={quiet ? "outline" : "default"} disabled={disabled || tooLong || !publishCard(video).title} onClick={send}>
+          <PlatformGlyph platform={destination.platform} className="size-4" /> <Trans>Publish to {platform}</Trans>
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        <Trans>To {account} from this computer, through {scheduler}. Duct never holds the file.</Trans>
+      </p>
+    </div>
+  );
+}

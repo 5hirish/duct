@@ -32,8 +32,13 @@ from agents.insights.spawn import (
     check_request,
     helper_prompt,
     helper_tools,
+    STEER_TOOL,
+    STOP_TOOL,
+    WAIT_TOOL,
+    HelperStatus,
+    Roster,
 )
-from agents.insights.spawn_tools import build_spawn_tool_lc
+from agents.insights.spawn_tools import SPAWN_DESCRIPTION, build_spawn_tool_lc, helpers_end_with_the_turn
 from tests.fakes import ToolCallingFake
 
 from agents.insights.v1.runner import LIMITS  # noqa: E402 — the limits helpers run under
@@ -289,3 +294,150 @@ async def test_each_helper_reports_counts_and_never_its_words():
     # Counts only: the name and the task are the person's words.
     assert set(facts) == {"capabilities", "tool_calls", "cost_usd", "stopped", "failed"}
 
+
+# ---------------------------------------------------------------------------
+# Helpers in the background: started, looked at, redirected, stopped
+# ---------------------------------------------------------------------------
+
+class _Recorder:
+    def __init__(self) -> None:
+        self.rows: list[tuple] = []
+
+    async def record_tool_use(self, name, tool_input, tool_use_id, *, parent_id=""):
+        self.rows.append(("use", name, parent_id))
+
+    async def record_tool_result(self, name, result, tool_use_id, *, is_error=False, parent_id=""):
+        self.rows.append(("result", name, tool_use_id if name == SPAWN_TOOL else parent_id, is_error))
+
+
+def _managed(tools, llm, events: list, roster: Roster | None = None, recorder=None) -> dict:
+    async def record(event):
+        events.append(event)
+
+    made = build_spawn_tool_lc(
+        tools=tools, llm=llm, model="claude-haiku-4-5", emit=record, limits=LIMITS, roster=roster or Roster(), recorder=recorder,
+    )
+    return {t.name: t for t in made}
+
+
+_READ = {"name": "Ads reader", "task": "Read Google Ads for November.", "capabilities": ["read_data"]}
+
+
+async def _look(tools: dict, **kw) -> dict:
+    return json.loads(await tools[WAIT_TOOL].coroutine(**kw))
+
+
+def test_only_a_chat_with_a_roster_can_manage_a_helper_and_the_other_reads_what_it_read():
+    [plain] = build_spawn_tool_lc(tools=[], llm=Scripted(responses=[]), model="m", emit=None, limits=LIMITS)
+    assert plain.description == SPAWN_DESCRIPTION and "background" not in plain.args_schema.model_fields
+    managed = _managed([], Scripted(responses=[]), [])
+    assert list(managed) == [SPAWN_TOOL, WAIT_TOOL, STEER_TOOL, STOP_TOOL]
+    assert "background" in managed[SPAWN_TOOL].args_schema.model_fields
+    # The row of a helper started in the background stays open until it finishes.
+    finish = ACTIVITY_TOOLS[SPAWN_TOOL][1]
+    assert finish({"name": "x", "background": True}, '{"helper": "h1", "status": "running"}', False)["status"] == "running"
+    assert finish({"name": "x"}, "Spend was 1,512.", False)["status"] == "success"
+
+
+async def test_a_background_helper_answers_at_once_and_its_report_is_handed_over_once():
+    gate, events, recorder = asyncio.Event(), [], _Recorder()
+
+    async def slow(_: dict) -> str:
+        await gate.wait()
+        return "rows"
+
+    tools = _managed([_tool("FetchData", slow)], Scripted(responses=[]), events, recorder=recorder)
+    started = json.loads(await _call(tools[SPAWN_TOOL], {**_READ, "background": True}))
+    assert started["helper"] == "h1" and started["status"] == "running"
+    [running] = (await _look(tools, seconds=0))["helpers"]
+    assert running["status"] == "running" and "report" not in running
+
+    gate.set()
+    [done] = (await _look(tools, helpers=["h1"], seconds=5))["helpers"]
+    assert done["status"] == "done" and done["report"].startswith("Google Ads: 14 trials") and done["last"] == "FetchData"
+    assert (await _look(tools, seconds=0))["helpers"] == []
+    # Its row closes when it does, and what it read is kept under the call that started it.
+    closed = [e for e in events if e.get("event") == AgentEvent.TOOL_ACTIVITY and e.get("activity_id") == "spawn-1"]
+    assert [e["status"] for e in closed] == ["success"]
+    assert ("use", "FetchData", "spawn-1") in recorder.rows and ("result", "FetchData", "spawn-1", False) in recorder.rows
+    assert recorder.rows[-1] == ("result", SPAWN_TOOL, "spawn-1", False)
+
+
+async def test_the_first_answer_can_end_the_rest():
+    calls = {"n": 0}
+
+    async def first_only(_: dict) -> str:
+        calls["n"] += 1
+        if calls["n"] > 1:
+            await asyncio.Event().wait()
+        return "rows"
+
+    roster = Roster()
+    tools = _managed([_tool("FetchData", first_only)], Scripted(responses=[]), [], roster)
+    for i in (1, 2):
+        await _call(tools[SPAWN_TOOL], {**_READ, "name": f"reader {i}", "background": True}, f"spawn-{i}")
+    seen = (await _look(tools, until="first", seconds=5))["helpers"]
+    assert sorted(h["status"] for h in seen) == ["done", "running"]
+    [slow] = [h["helper"] for h in seen if h["status"] == "running"]
+
+    assert (await tools[STOP_TOOL].coroutine(helper=slow, reason="the other answered")).startswith(f"Stopped {slow}")
+    assert roster.running() == [] and roster.get(slow).status == HelperStatus.STOPPED
+    assert "had already" in await tools[STOP_TOOL].coroutine(helper=slow)
+    assert "No helper" in await tools[STOP_TOOL].coroutine(helper="h9")
+    await asyncio.sleep(0)
+    assert roster.get(slow).task.done() or roster.get(slow).task.cancelling()
+
+
+async def test_a_running_helper_reads_what_the_lead_sends_it_at_its_next_step():
+    entered, gate, calls = asyncio.Event(), asyncio.Event(), {"n": 0}
+
+    async def read(_: dict) -> str:
+        calls["n"] += 1
+        entered.set()
+        await gate.wait()
+        return "rows"
+
+    tools = _managed([_tool("FetchData", read)], Scripted(responses=[]), [])
+    await _call(tools[SPAWN_TOOL], {**_READ, "background": True})
+    await asyncio.wait_for(entered.wait(), 5)
+    assert (await tools[STEER_TOOL].coroutine(helper="h1", message="Brand campaigns only.")).startswith("Sent to h1")
+    gate.set()
+    [done] = (await _look(tools, seconds=5))["helpers"]
+    # The scripted model reads again whenever a new instruction arrives.
+    assert done["status"] == "done" and calls["n"] == 2
+    assert "nothing was sent" in await tools[STEER_TOOL].coroutine(helper="h1", message="Too late.")
+
+
+async def test_a_helper_nobody_collected_ends_with_the_turn_and_with_the_chat():
+    from agents.core.session import close_session
+    from agents.insights.schema import create_insights_session
+
+    async def never(_: dict) -> str:
+        await asyncio.Event().wait()
+        return "rows"
+
+    roster = Roster()
+    tools = _managed([_tool("FetchData", never)], Scripted(responses=[]), [], roster)
+    await _call(tools[SPAWN_TOOL], {**_READ, "background": True})
+    await helpers_end_with_the_turn(roster).aafter_agent({}, None)
+    [stopped] = (await _look(tools, seconds=1))["helpers"]
+    assert stopped["status"] == "stopped" and "the turn ended" in stopped["report"]
+
+    await _call(tools[SPAWN_TOOL], {**_READ, "background": True}, "spawn-2")
+    session = create_insights_session("helpers-close")
+    session.helpers = roster
+    close_session("helpers-close")
+    assert roster.running() == [] and "the chat was closed" in roster.get("h2").report
+
+
+async def test_a_helper_whose_model_declines_says_so_to_the_lead():
+    class Declines(ToolCallingFake):
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+            reply = AIMessage(content="", response_metadata={"stop_reason": "refusal"})
+            return ChatResult(generations=[ChatGeneration(message=reply)])
+
+    counts: list[dict] = []
+    tool = _spawn([_tool("FetchData")], Declines(responses=[]), [], on_done=counts.append)
+    answer = await _call(tool, _READ)
+    assert answer.startswith("The helper's model declined this task (refusal)")
+    assert counts[0]["refused"] == "refusal" and counts[0]["tool_calls"] == 0

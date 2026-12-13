@@ -10,20 +10,23 @@
  *    switched to the board (`board` on InsightsWorkspace): the same hook, the
  *    same chat, the same events, no second agent and no second lifecycle;
  *  - a start screen on a blank tab (CanvasStart), so a tab costs nothing
- *    until a message is sent.
+ *    until a message is sent. One opened from another screen has the request
+ *    typed, and the post it is about beside it.
  *
  * Only the tab on screen is mounted. Leaving a tab mid-run detaches from its
  * stream and the run goes on (hooks/useAgentSession.js); coming back resumes
  * the conversation by id. What the other tabs are doing is read from the
  * conversation list, polled while the page is visible.
  *
- * `loadConversations` is a prop so /preview can hand in a fixture.
+ * `loadConversations` and `loadPost` are props so /preview can hand in a
+ * fixture.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLingui } from "@lingui/react/macro";
 import InsightsWorkspace from "@/components/insights/InsightsWorkspace";
 import { SkeletonDocument } from "@/components/ui/skeleton";
+import SplitWorkspace from "@/components/workspace/SplitWorkspace";
 import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
 import { listAgentConversations } from "@/lib/api";
 import {
@@ -31,8 +34,10 @@ import {
   adoptConversation,
   closeTab,
   isBlank,
+  nameTab,
   openBlank,
   openConversation,
+  openRequest,
   readTabs,
   recentToOpen,
   selectTab,
@@ -40,7 +45,9 @@ import {
   tabSession,
   writeTabs,
 } from "@/lib/canvasTabs";
+import { getPost } from "@/lib/contentApi";
 import { pollWhileVisible } from "@/lib/visibility";
+import CanvasBoard from "./CanvasBoard";
 import CanvasStart from "./CanvasStart";
 import CanvasTabs from "./CanvasTabs";
 
@@ -56,6 +63,9 @@ function loadInsightsConversations(projectId) {
 export default function CanvasWorkspace({
   projectId = "",
   loadConversations = loadInsightsConversations,
+  loadPost = getPost,
+  // What another screen asked for (lib/canvasLinks.js): `{ ask, postId }`.
+  request = null,
 }) {
   const { t } = useLingui();
   // null until storage is read: the server has none, and the first render
@@ -66,9 +76,30 @@ export default function CanvasWorkspace({
   const [live, setLive] = useState(null);
   const [refresh, setRefresh] = useState(0);
 
+  const asked = useRef(request);
   useEffect(() => {
-    setState(readTabs(projectId));
+    const stored = readTabs(projectId);
+    setState(asked.current ? openRequest(stored, asked.current) : stored);
   }, [projectId]);
+
+  // The post a tab was opened on: read before its session starts, so it is on
+  // the board while the person says what to change. `gone` still lets them ask.
+  const tabPost = state ? activeTab(state) : null;
+  const wantedPost = tabPost && !tabPost.conversationId ? tabPost.postId : "";
+  const [post, setPost] = useState({ id: "", row: null, gone: false });
+  useEffect(() => {
+    if (!wantedPost) return undefined;
+    let cancelled = false;
+    setPost({ id: wantedPost, row: null, gone: false });
+    loadPost(wantedPost)
+      .then((row) => {
+        if (cancelled) return;
+        setPost({ id: wantedPost, row, gone: false });
+        setState((s) => nameTab(s, wantedPost, row?.hook_text || row?.topic || ""));
+      })
+      .catch(() => { if (!cancelled) setPost({ id: wantedPost, row: null, gone: true }); });
+    return () => { cancelled = true; };
+  }, [wantedPost, loadPost]);
 
   useEffect(() => {
     if (state) writeTabs(projectId, state);
@@ -115,7 +146,7 @@ export default function CanvasWorkspace({
   const tab = activeTab(state);
   const blank = isBlank(tab);
   if (!blank && held.current.key !== tab.key) {
-    held.current = { key: tab.key, session: tabSession(tab) };
+    held.current = { key: tab.key, session: { ...tabSession(tab), postId: tab.postId, post: post.id === tab.postId ? post.row : null } };
   }
 
   const select = (key) => {
@@ -140,24 +171,49 @@ export default function CanvasWorkspace({
     />
   );
 
+  const shownPost = wantedPost && post.id === wantedPost ? post : null;
   if (blank) {
+    const start = (
+      <CanvasStart
+        key={tab.key}
+        ask={tab.ask}
+        about={Boolean(tab.postId) && !shownPost?.gone}
+        recent={tab.ask || tab.postId ? [] : recentToOpen(state, conversations)}
+        onStart={(prompt) => {
+          trackEvent(AnalyticsEvent.CanvasSessionStarted, { tabs: state.tabs.length });
+          setState((s) => startTab(s, tab.key, prompt));
+        }}
+        onOpen={(conv) => {
+          trackEvent(AnalyticsEvent.CanvasSessionOpened, { tabs: state.tabs.length });
+          setLive(null);
+          setState((s) => openConversation(s, conv.id));
+        }}
+      />
+    );
+    if (tab.postId && !shownPost?.gone) {
+      return (
+        <SplitWorkspace
+          left={start}
+          right={
+            <CanvasBoard
+              loading={!shownPost?.row}
+              posts={shownPost?.row ? [{ type: "post", ...shownPost.row }] : []}
+              onPostChanged={(row) => setPost({ id: wantedPost, row, gone: false })}
+              idle
+            />
+          }
+          banner={tabs}
+          storageKey="canvas_split_w"
+          leftLabel={t`Chat`}
+          rightLabel={t`Canvas`}
+          rightStatus={shownPost?.row ? "ready" : "idle"}
+        />
+      );
+    }
     return (
       <div className="flex h-full min-h-0 flex-col">
         {tabs}
-        <div className="@container min-h-0 flex-1">
-          <CanvasStart
-            recent={recentToOpen(state, conversations)}
-            onStart={(prompt) => {
-              trackEvent(AnalyticsEvent.CanvasSessionStarted, { tabs: state.tabs.length });
-              setState((s) => startTab(s, tab.key, prompt));
-            }}
-            onOpen={(conv) => {
-              trackEvent(AnalyticsEvent.CanvasSessionOpened, { tabs: state.tabs.length });
-              setLive(null);
-              setState((s) => openConversation(s, conv.id));
-            }}
-          />
-        </div>
+        <div className="@container min-h-0 flex-1">{start}</div>
       </div>
     );
   }
@@ -171,6 +227,9 @@ export default function CanvasWorkspace({
       projectId={projectId}
       initialPrompt={session.initialPrompt}
       conversationId={session.conversationId}
+      sessionKey={tab.key}
+      postId={session.postId}
+      post={session.post}
       onSession={(info) => onSession(tab.key, info)}
     />
   );
