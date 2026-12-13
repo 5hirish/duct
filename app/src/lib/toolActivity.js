@@ -442,10 +442,13 @@ function replayRow({ tool, id, args, env, raw, isError }) {
   }
   // Sub-agent: what comes back is the agent's own answer, in prose — there is
   // no envelope to parse, and the answer is the whole point of the row.
-  const answer = typeof raw === "string" ? raw.trim() : "";
-  const meta = { brief: args.description || "", summary: answer.slice(0, SUMMARY_CHARS) };
+  // A helper started in the background answers at once with its id; its
+  // report is the second answer to the same call, which takes this row's place.
+  const started = tool === "Spawn" && args.background && env?.helper;
+  const answer = typeof raw === "string" && !started ? raw.trim() : "";
+  const meta = { brief: args.description || args.task || "", summary: answer.slice(0, SUMMARY_CHARS) };
   if (args.subagent_type === VERIFY_SUBAGENT && answer && !isError) meta.report = answer.slice(0, REPORT_CHARS);
-  return { ...base, title: args.subagent_type || "agent", meta };
+  return { ...base, title: args.subagent_type || args.name || "agent", meta };
 }
 
 /**
@@ -476,7 +479,7 @@ export function activityFromStored(ev, calls) {
   const tool = ev.data?.name || "";
   if (!ACTIVITY_TOOLS[tool]) return null;
   const id = ev.data.tool_use_id || "";
-  return replayRow({
+  const row = replayRow({
     tool,
     id: id || `${tool}-${calls?.size ?? 0}`,
     args: calls?.get(id) || {},
@@ -484,17 +487,52 @@ export function activityFromStored(ev, calls) {
     raw: ev.data.result,
     isError: Boolean(ev.data.is_error),
   });
+  // A helper's own call, stored with the Spawn call it belongs to (backend
+  // agents/insights/spawn_tools.py): drawn under that helper, as it was live.
+  return row && ev.data.parent_id ? { ...row, parentId: ev.data.parent_id } : row;
+}
+
+/**
+ * `rows` with one stored activity placed as it was live: under its helper
+ * when it is a helper's call, in place of the row with the same id when the
+ * call answered twice (a helper started in the background answers once with
+ * its id and again with its report), and at the end otherwise.
+ *
+ * A helper that was waited for answers after its own calls, so those are
+ * stored first: `waiting` (a Map the caller keeps for the whole pass) holds
+ * them until their helper's row arrives. One whose helper never does is not
+ * drawn, as the live transcript does not draw it.
+ */
+export function placeStoredActivity(rows, activity, toRow, isRow, waiting) {
+  const at = rows.findIndex((m) => isRow(m) && m.activity?.id === (activity.parentId || activity.id));
+  if (activity.parentId) {
+    if (at < 0) {
+      waiting.set(activity.parentId, [...(waiting.get(activity.parentId) || []), activity]);
+      return rows;
+    }
+    const next = rows.slice();
+    next[at] = { ...next[at], activity: withChild(next[at].activity, activity) };
+    return next;
+  }
+  const children = [...(at < 0 ? [] : rows[at].activity?.children || []), ...(waiting.get(activity.id) || [])];
+  waiting.delete(activity.id);
+  const row = toRow(children.length ? { ...activity, children } : activity);
+  if (at < 0) return [...rows, row];
+  const next = rows.slice();
+  next[at] = row;
+  return next;
 }
 
 /** Stored conversation rows (`{ kind, data }`) → activity rows, in order. */
 export function activitiesFromEvents(events) {
   const calls = activityCallIndex(events);
-  const out = [];
+  const waiting = new Map();
+  let out = [];
   for (const ev of events || []) {
     const row = activityFromStored(ev, calls);
-    if (row) out.push(row);
+    if (row) out = placeStoredActivity(out, row, (activity) => ({ activity }), () => true, waiting);
   }
-  return out;
+  return out.map((m) => m.activity);
 }
 
 /**

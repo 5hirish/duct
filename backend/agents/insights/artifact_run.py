@@ -92,20 +92,30 @@ def _read_payload(raw: str) -> tuple[str, dict | None, list[str]]:
     return title, data, []
 
 
-def parse_designed_run(raw: str, *, title: str, sections: list[dict], previous: dict | None = None) -> ParsedRun:
+def parse_designed_run(
+    raw: str, *, title: str, sections: list[dict], previous: dict | None = None, page: str | None = None, schema: dict | None = None,
+    app: dict | None = None,
+) -> ParsedRun:
     """Read one payload as a fresh run of a report the agent designed: the
-    same sections, held to the schema they derive. Never raises.
+    same sections, held to the schema they derive, or for a page report the
+    same page (or for an app the same source), held to its stored ``schema``.
+    Never raises.
 
     Problems read ``run/path: what``, as BuildReport's do, so the runner's
     one repair turn reads the same for both kinds of report. Its pictures are
     ``previous``'s: a refresh makes none.
     """
-    from agents.artifacts.runtime import build_report, keep_media
+    from agents.artifacts.runtime import build_app_report, build_page_report, build_report, keep_media
 
     head, data, problems = _read_payload(raw)
     if data is None:
         return ParsedRun(None, head, problems)
-    built, problems = build_report(title, sections, keep_media(sections, previous, data))
+    if app is not None:
+        built, problems = build_app_report(title, app, data, schema=schema or {})
+    elif page is not None:
+        built, problems = build_page_report(title, page, data, schema=schema or {})
+    else:
+        built, problems = build_report(title, sections, keep_media(sections, previous, data))
     if built is None:
         return ParsedRun(None, head, problems)
     return ParsedRun(built["run"], str(built["run"].get("title") or head), [], built["adjusted"])

@@ -232,6 +232,14 @@ def close_session(session_id: str) -> None:
     grace = session.grace_task
     if grace is not None and not grace.done():
         grace.cancel()
+    # Helpers started in the background are tasks of their own, so cancelling
+    # the turn does not reach them (agents/insights/spawn.Roster).
+    helpers = getattr(session, "helpers", None)
+    if helpers is not None:
+        try:
+            helpers.stop_all("the chat was closed")
+        except Exception:  # noqa: BLE001 — closing never fails on a helper
+            pass
     try:
         session.chat_queue.put_nowait(None)  # sentinel — stops the chat-queue loop
     except Exception:

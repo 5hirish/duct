@@ -19,7 +19,7 @@ from agents.content.v1.runner import VIDEO_CLIPS_PER_RUN, EmitFn
 from agents.content.v1.writer import build_writer_tools_lc, restore_writer
 from agents.core.deep_session import RunLimits, tool_sources_middleware
 from agents.models import ModelName, Provider, model_sees_images
-from agents.skills import CONTENT_PLANNER, POST_WRITER, VISUALS, builtin_skills, skill_guidance
+from agents.skills import ACCESSIBILITY, APP, CONTENT_PLANNER, DASHBOARD, DOCUMENT, POST_WRITER, READABILITY, REPORT, UI_UX, VISUALS, builtin_skills, skill_guidance, skill_reference
 
 
 @dataclass
@@ -29,6 +29,13 @@ class CanvasSkills:
     middleware: list[Any] = field(default_factory=list)
     #: The tools return pictures, which must not follow the thread for good.
     sees_images: bool = False
+    #: Skills whose tools the chat already has (report, dashboard and ui-ux
+    #: work with BuildReport, which the canvas never hides; a document is a
+    #: brief in the reply): loading one returns its words and hides nothing.
+    words_only: tuple[str, ...] = ()
+    #: The skills each one brings in the same LoadTools call (a type of
+    #: artifact brings the craft its page is held to): ``loads`` in its file.
+    companions: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
     @property
     def tools(self) -> list[Any]:
@@ -68,19 +75,34 @@ def build_canvas_skills(
         CONTENT_PLANNER: (planner, planning_rules()),
         POST_WRITER: (writer, post_rules()),
         VISUALS: (writer, visual_rules(vision=vision)),
+        # The page artifacts work with BuildReport, the chat's own, which
+        # stays mounted on the canvas: loading one brings its words alone.
+        REPORT: ({}, ""),
+        DASHBOARD: ({}, ""),
+        UI_UX: ({}, ""),
+        READABILITY: ({}, ""),
+        # An app reads the kit it may import with its steps: generated from
+        # the kit's components, so it never names a prop that is not there.
+        APP: ({}, skill_reference(APP, "kit.md")),
+        ACCESSIBILITY: ({}, ""),
+        # A document is a brief: written in the reply, published by the runner.
+        DOCUMENT: ({}, ""),
     }
-    # One object per name, so a reader two skills share is mounted once.
+    # One object per name, so a reader two skills share is mounted once. A
+    # tool a skill names that is not built here is not mounted by it.
     shared: dict[str, Any] = {}
     sets = {}
     for name, skill in builtin_skills().items():
         tools, rules = built[name]
-        sets[name] = ([shared.setdefault(t, tools[t]) for t in skill.tools], skill_guidance(skill, rules))
+        sets[name] = ([shared.setdefault(t, tools[t]) for t in skill.tools if t in tools], skill_guidance(skill, rules))
+    words_only = tuple(name for name, (members, _words) in sets.items() if not members)
 
     def told(heard: list[tuple[str, str]]) -> None:
         chat.writer.told = told_text(heard)
 
     return CanvasSkills(
-        sets=sets, subagents=reviewers, sees_images=vision,
+        sets=sets, subagents=reviewers, sees_images=vision, words_only=words_only,
+        companions={name: skill.loads for name, skill in builtin_skills().items() if skill.loads},
         # A post's figures are held to what this chat was told.
         middleware=[tool_sources_middleware((ContentTool.SUBMIT_POST_DRAFT, ContentTool.EDIT_SLIDE), told)],
     )

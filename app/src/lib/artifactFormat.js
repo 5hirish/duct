@@ -37,7 +37,10 @@
 /** Where an artifact may be shown. "window" is reserved (see 3 above). */
 export const DISPLAY = ["tile", "page", "window"];
 
-/** What a manifest's `app` can be. After a build, "react" is a "static" app. */
+/**
+ * What a manifest's `app` can be. "react" is source the host builds into
+ * `entry`, a page like a "static" app's (lib/reactApp.js).
+ */
 export const APP_KINDS = ["layout", "static", "react"];
 
 /**
@@ -167,6 +170,19 @@ export const ARTIFACT_SCHEMA = {
         },
         model: { type: "boolean" },
         actions: { type: "boolean" },
+      },
+    },
+    // What an app the agent built may ask its host for (lib/appHost.js):
+    // the tools it calls through MCP Apps' `tools/call`, the FetchData
+    // entities `fetch_data` may read, and the names of their sources, which
+    // Duct fills. Checked by the backend at build and again on each call.
+    capabilities: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        tools: { type: "array", maxItems: 12, items: { type: "string", pattern: "^([a-z][a-z0-9_]{0,40}|mcp/[a-z0-9][a-z0-9_.-]{0,40}/[A-Za-z0-9_.-]{1,64})$" } },
+        entities: { type: "array", maxItems: 8, items: { type: "string", pattern: "^[a-z][a-z0-9_]{0,63}$" } },
+        sources: { type: "array", maxItems: 8, items: { type: "string", minLength: 1, maxLength: 80 } },
       },
     },
     skills: {
@@ -421,6 +437,9 @@ const OUTSIDE = [
   /\bXMLHttpRequest\b/,
 ];
 
+/** Whether a page, script or stylesheet loads or calls anything outside itself. */
+export const reachesOutside = (text) => OUTSIDE.some((re) => re.test(String(text ?? "")));
+
 /**
  * How large a folder may be, in characters of text. An artifact loads with
  * the screen it is on, and a frame's page is written into the document, so
@@ -432,9 +451,10 @@ export const BUNDLE_BUDGET = 400_000;
  * What stops a folder being one artifact, as a list (empty means it is one).
  * `files` maps each path in the folder to its text. The folder must hold
  * `artifact.json` and everything the manifest names, and no page, script or
- * stylesheet in it may load or call anything outside it.
+ * stylesheet in it may load or call anything outside it, except the exact
+ * addresses in `allow`.
  */
-export function checkBundle(manifest, files) {
+export function checkBundle(manifest, files, { allow = [] } = {}) {
   const errors = [];
   const size = Object.values(files).reduce((n, text) => n + (typeof text === "string" ? text.length : 0), 0);
   if (size > BUNDLE_BUDGET) errors.push(`the folder is ${size} characters, over the ${BUNDLE_BUDGET} budget`);
@@ -444,8 +464,14 @@ export function checkBundle(manifest, files) {
     else if (!(path in files)) errors.push(`${path}: named by the manifest, not in the folder`);
   }
   for (const [path, text] of Object.entries(files)) {
-    if (!/\.(html?|css|m?js|svg)$/i.test(path) || typeof text !== "string") continue;
-    if (OUTSIDE.some((re) => re.test(text))) errors.push(`${path}: reaches outside the folder`);
+    // A React app's sources are scanned as they were written, before a build
+    // turns `<a href="//…">` into a property no pattern here reads.
+    if (!/\.(html?|css|m?[jt]sx?|svg)$/i.test(path) || typeof text !== "string") continue;
+    // `allow` is the app kit's files on Duct's origin (lib/reactApp.js
+    // `kitSources`): the one thing outside a folder its page may load, by
+    // exact address.
+    const own = allow.reduce((rest, url) => rest.split(url).join(""), text);
+    if (reachesOutside(own)) errors.push(`${path}: reaches outside the folder`);
   }
   // A skill is words: instructions and reference files. One that carried a
   // script would be code the agent's host runs, which is a different promise
@@ -568,6 +594,7 @@ export function hostContext({ theme, tokens, locale, platform = "web", display =
         "--color-text-primary": tokens.foreground,
         "--color-text-secondary": tokens.mutedForeground,
         "--color-text-success": tokens.success,
+        ...(tokens.warning ? { "--color-text-warning": tokens.warning } : {}),
         "--color-text-danger": tokens.destructive,
         "--color-border-primary": tokens.border,
       },
@@ -602,6 +629,9 @@ export const FAILURE = {
   block: "block_failed",
   // The artifact's own block took too long to answer.
   timeout: "timed_out",
+  // An app stopped answering the host's `ping` after it was drawn: a loop
+  // that never yields, or a frame that hung (host/OwnBlock.jsx's watchdog).
+  unresponsive: "unresponsive",
   // It asked its host for something its manifest does not allow.
   permission: "permission_refused",
   // The folder is not a whole artifact (`checkBundle`).

@@ -11,7 +11,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from agents.core.deep_session import _heard
 from agents.core.events import AgentEvent
 from agents.core.web_reach import REFUSED, REFUSED_CARRIES, WebReach
-from agents.insights.prompts.autonomous import GOAL_PROTOCOL, build_insights_system_prompt
+from agents.insights.prompts.autonomous import build_insights_system_prompt
 from agents.insights.schema import create_insights_session
 from agents.insights.v1.runner import AutonomousInsightsRunner
 from agents.models import ModelName, Provider
@@ -213,7 +213,9 @@ async def test_the_goal_is_in_the_chat_while_the_first_fetch_runs(emitted):
     """Said at the end, after four minutes, it was too late to correct."""
     say = {"name": "SayGoal", "id": "g", "args": {"goal": "You're deciding what to keep paying for.", "done": "You'll have a keep or cut for each."}}
     pull = {"name": "ListDataSources", "id": "d", "args": {}}
-    llm, results = await _drive(emitted, _runner(canvas=True), [
+    # Without the answer check, whose grader is a third call with tests of its
+    # own (test_answer_check.py): what is counted here is the agent's.
+    llm, results = await _drive(emitted, _runner(canvas=True, answer_check=False), [
         AIMessage(content="", tool_calls=[say, pull]), AIMessage(content="Keep brand search."),
     ])
     said = [e["text"] for e in emitted.events if e["event"] == AgentEvent.AGENT_MESSAGE_CHUNK]
@@ -222,16 +224,25 @@ async def test_the_goal_is_in_the_chat_while_the_first_fetch_runs(emitted):
 
 
 def test_the_goal_is_the_canvas_agents_alone():
-    assert GOAL_PROTOCOL in build_insights_system_prompt(sized=True, canvas=True)
+    assert "**SayGoal**" in build_insights_system_prompt(sized=True, canvas=True)
     for other in (build_insights_system_prompt(sized=True), build_insights_system_prompt()):
-        assert "## The goal behind the request" not in other
+        assert "SayGoal" not in other
     assert build_insights_system_prompt(canvas=True, web=True) == build_insights_system_prompt()
 
 
-def test_the_canvas_evals_two_arms_differ_by_the_goal_section_alone():
-    from tests.eval.cases import canvas
+async def test_a_job_with_several_parts_says_its_route_with_the_goal(emitted):
+    """A checklist tool cost two model turns in five; the route rides in a call already made."""
+    say = {"name": "SayGoal", "id": "g", "args": {
+        "goal": "You want more people to find the site.", "done": "You'll have what to fix first.",
+        "steps": ["The pages that lost visitors, ranked", "  Why each one fell ", "", "The three fixes worth doing"],
+    }}
+    await _drive(emitted, _runner(canvas=True), [AIMessage(content="", tool_calls=[say]), AIMessage(content="Start with the tax guide.")])
+    said = "".join(e["text"] for e in emitted.events if e["event"] == AgentEvent.AGENT_MESSAGE_CHUNK)
+    assert said.startswith("You want more people to find the site. You'll have what to fix first.\n\n1. The pages that lost visitors, ranked\n")
+    assert "2. Why each one fell\n3. The three fixes worth doing\n" in said
 
-    prompt = build_insights_system_prompt(sized=True, canvas=True, web=True, can_search=True)
-    assert canvas.without_goal(prompt).split() == prompt.replace(GOAL_PROTOCOL, "").split()
-    with pytest.raises(ValueError):
-        canvas.without_goal(build_insights_system_prompt())
+
+def test_one_step_is_no_route():
+    from agents.core.goal_tool import said
+
+    assert said("Goal.", "Done.", ["Only this"]) == "Goal. Done.\n\n"

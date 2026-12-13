@@ -306,6 +306,14 @@ def _call_tool(tool: Tool, arguments: Any, caller: Caller) -> dict[str, Any]:
     return _tool_result(payload, outcome=outcome)
 
 
+def run_tool(tool: Tool, arguments: Any, caller: Caller) -> dict[str, Any]:
+    """One tools/call's ``CallToolResult``, for a host inside Duct that speaks
+    MCP to these tools without the transport: an app's bridge
+    (``service/app_host/tools.py``). The grant, the validation and the error
+    classes are the same as for an outside agent."""
+    return _call_tool(tool, arguments, caller)
+
+
 def negotiate(requested: Any) -> str:
     return requested if requested in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
 

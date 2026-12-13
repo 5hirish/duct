@@ -72,24 +72,48 @@ def serve(world: str, port: int = 0) -> Iterator[str]:
             thread.join(timeout=20)
 
 
-class Chat:
-    """One conversation with the agent a scenario names, over the API."""
+class Account:
+    """A guest with the scenario's projects and memories, signed in over the
+    API as the app would be. The API target talks through it; the web target
+    hands its token to the browser."""
 
-    def __init__(self, base: str, scenario: Scenario, *, tier: str = "") -> None:
+    def __init__(self, base: str, scenario: Scenario, *, model: str = "") -> None:
         from config import get_configs
 
         self.scenario = scenario
         self._http = httpx.Client(base_url=base, timeout=60)
         if key := get_configs().duct_api_key:
             self._http.headers["X-API-Key"] = key
-        token = self._post("/auth/guest", {"install_id": str(uuid.uuid4())})["token"]
-        self._http.headers["Authorization"] = f"Bearer {token}"
+        self.token: str = self._post("/auth/guest", {"install_id": str(uuid.uuid4())})["token"]
+        self._http.headers["Authorization"] = f"Bearer {self.token}"
+        #: Every rung on one model, as a person would pick it in Settings.
+        self.tiers = dict.fromkeys(("heavy", "standard", "light"), model) if model else None
+        if self.tiers:
+            # So a Gemini reviewer is not judging a Gemini.
+            self._http.put("/api/user/model-settings", json={"tiers": self.tiers}).raise_for_status()
         world = WORLDS[scenario.world]
         for other, fact in world.others:
             self._remember(self._post("/api/user/projects", other)["id"], fact)
-        project = self._post("/api/user/projects", world.project)["id"]
+        self.project: dict = self._post("/api/user/projects", world.project)
         for fact in world.remembers:
-            self._remember(project, fact)
+            self._remember(self.project["id"], fact)
+
+    def _remember(self, project: str, fact: str) -> None:
+        self._post(f"/api/user/projects/{project}/memory", {"kind": "rule", "title": fact, "body": fact})
+
+    def _post(self, path: str, body: dict) -> dict:
+        res = self._http.post(path, json=body)
+        if res.is_error:
+            raise RuntimeError(f"POST {path} answered {res.status_code}: {res.text[:300]}")
+        return res.json()
+
+
+class Chat(Account):
+    """One conversation with the agent a scenario names, over the API."""
+
+    def __init__(self, base: str, scenario: Scenario, *, tier: str = "", model: str = "") -> None:
+        super().__init__(base, scenario, model=model)
+        project = self.project["id"]
         body: dict[str, Any] = {"project_id": project, "user_preferences": {"tier": tier}}
         # Content and the audit open on a post and a site; what the person says
         # is the topic of the one and the first message after the other.
@@ -113,15 +137,6 @@ class Chat:
         self.rest(quiet=opens_empty)
         if opens_empty or scenario.agent == "audit":
             self.say(blocks(scenario.opening, scenario.files))
-
-    def _remember(self, project: str, fact: str) -> None:
-        self._post(f"/api/user/projects/{project}/memory", {"kind": "rule", "title": fact, "body": fact})
-
-    def _post(self, path: str, body: dict) -> dict:
-        res = self._http.post(path, json=body)
-        if res.is_error:
-            raise RuntimeError(f"POST {path} answered {res.status_code}: {res.text[:300]}")
-        return res.json()
 
     def say(self, text: str | list) -> None:
         self._act([("/messages", {"type": "chat", "content": text})])
@@ -153,35 +168,14 @@ class Chat:
         self._act(posts, quiet=quiet)
 
     def _act(self, posts: list[tuple[str, dict]], *, quiet: bool = False) -> None:
-        before = max((e.seq for e in chat_state(self.conversation)[1]), default=0)
+        before = last_seq(self.conversation)
         for path, body in posts:
             chat = f"/api/agents/{self.scenario.agent_type}/sessions/{self.session_id}"
             self._post(chat + path if path == "/messages" else path, body)
         self.rest(after=before, quiet=quiet)
 
     def rest(self, after: int = 0, *, quiet: bool = False) -> None:
-        """Wait until the agent has replied past event ``after`` and stopped,
-        or is waiting on the person. ``quiet``: it may have nothing to say."""
-        from agents.core.events import RunStatus
-        from agents.core.session import get_session
-
-        working = {RunStatus.RUNNING.value}
-        deadline = time.monotonic() + TURN_SECONDS
-        quiet_since = None
-        while time.monotonic() < deadline:
-            live = get_session(self.session_id)
-            status, events = chat_state(self.conversation)
-            parked = bool(pauses(str(self.conversation)))
-            replied = quiet or parked or any(e.seq > after and e.kind in REPLIES for e in events)
-            # A run parked on a card can still call itself busy.
-            if not parked and (status in working or getattr(live, "turn_active", False)):
-                quiet_since = None
-            elif quiet_since is None:
-                quiet_since = time.monotonic()
-            elif time.monotonic() - quiet_since >= (SETTLE_SECONDS if replied else SILENCE_SECONDS):
-                return
-            time.sleep(0.25)
-        raise Stuck(f"the agent was still working after {TURN_SECONDS:.0f} s")
+        rest(self.conversation, after, quiet=quiet)
 
     def close(self) -> None:
         try:
@@ -189,6 +183,41 @@ class Chat:
         except httpx.HTTPError:
             logging.getLogger(__name__).warning("qa: the session was not closed", exc_info=True)
         self._http.close()
+
+
+def last_seq(conversation: UUID) -> int:
+    return max((e.seq for e in chat_state(conversation)[1]), default=0)
+
+
+def live_session(conversation: UUID) -> Any:
+    """The session this process holds for a chat, whoever opened it."""
+    from agents.core.session import _sessions
+
+    return next((s for s in list(_sessions.values()) if str(getattr(s, "conversation_id", "")) == str(conversation)), None)
+
+
+def rest(conversation: UUID, after: int = 0, *, quiet: bool = False) -> None:
+    """Wait until the agent has replied past event ``after`` and stopped,
+    or is waiting on the person. ``quiet``: it may have nothing to say."""
+    from agents.core.events import RunStatus
+
+    working = {RunStatus.RUNNING.value}
+    deadline = time.monotonic() + TURN_SECONDS
+    quiet_since = None
+    while time.monotonic() < deadline:
+        live = live_session(conversation)
+        status, events = chat_state(conversation)
+        parked = bool(pauses(str(conversation)))
+        replied = quiet or parked or any(e.seq > after and e.kind in REPLIES for e in events)
+        # A run parked on a card can still call itself busy.
+        if not parked and (status in working or getattr(live, "turn_active", False)):
+            quiet_since = None
+        elif quiet_since is None:
+            quiet_since = time.monotonic()
+        elif time.monotonic() - quiet_since >= (SETTLE_SECONDS if replied else SILENCE_SECONDS):
+            return
+        time.sleep(0.25)
+    raise Stuck(f"the agent was still working after {TURN_SECONDS:.0f} s")
 
 
 def _answer(card: Card, answers: dict) -> dict:

@@ -1,6 +1,6 @@
 # App routes: what each screen does and why it is shaped that way
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-11
+**Author:** Shirish Kadam · **Updated:** 2026-12-12
 
 Every route in `app/src/app/`, with the decisions a change to it must keep.
 The route table in [`app/AGENTS.md`](../../app/AGENTS.md) is the index; this is
@@ -109,9 +109,26 @@ stay identity-only.
 ### The canvas (`canvas/`)
 
 One session's whole job on one page: the chat on the left, and on the right
-every report and brief the session wrote, each a frame at reading size
-(`components/canvas/`). It is the insights workspace with `board` set, so
-there is one session hook, one chat and one set of events.
+a desk with every frame the session made on it (`components/canvas/`). It is
+the insights workspace with `board` set, so there is one session hook, one
+chat and one set of events.
+
+- **The board is a desk you pan, zoom and arrange**, like a design canvas
+  (#794): drag the empty desk or scroll to move, pinch or Ctrl/⌘ and scroll
+  to zoom, keys and a toolbar for the same. A frame moves by its title bar.
+  Double-click one to zoom to it; its corner button opens it alone with
+  "Back to desk".
+- **Where frames sit is the browser's, per conversation**
+  (`lib/canvasLayout.js`, versioned). A missing or broken layout falls back to
+  the automatic one: packed in the order the session made them into a block
+  the shape of the desk, and each new frame in free space beside the last.
+- **The scale is inside each frame, never on the desk.** The view is three
+  CSS variables placed in layout, and each frame's content is scaled in its
+  own box (`ZoomBox`). `PinLayer` measures two boxes to place a pin, so a pin
+  lands on the part it names at any zoom only while its own box is unscaled.
+- **A phone gets one column instead.** Below 768px of window pan and zoom
+  fight the page's own scrolling, so the board is today's column, newest
+  first, with a row of names to jump between frames.
 
 - **A tab is a conversation, and which are open is the browser's**
   (`lib/canvasTabs.js`, per project, at most eight). No table knows a tab
@@ -123,19 +140,25 @@ there is one session hook, one chat and one set of events.
   The other tabs' marks ("Needs you", working) are read from the conversation
   list's `run_status`, polled while the page is visible.
 - **A report frame takes comment pins**, the same `PinLayer` as the document
-  pane. Opening a frame is the workspace's own document view (versions,
-  download, the weekly refresh); the board draws no second one.
+  pane. A frame's versions are the workspace's own document view (versions,
+  download, the weekly refresh); the desk draws no second one. The refresh is
+  offered only for a report that read a connected source
+  ([why](artifact-format.md#a-report-the-agent-designs)).
 - **Approval cards stay in the chat.** A change set drawn twice would be two
   copies with their own state.
 - **The session here is the canvas agent.** The create body carries
-  `screen: "canvas"`, and the insights runner gives the chat another name
-  and its own rules for the board (`CANVAS_PROTOCOL`): an analysis ends in a
-  frame, and the report tool is mounted from the start. Same agent type and thread, so a canvas
+  `screen: "canvas"`, and the insights runner gives it instructions of its
+  own (`agents/insights/prompts/canvas.py`): an analysis ends in a report
+  frame, a brief is for a document the person asked for, and the report tool
+  and helpers are mounted from the start. Same agent type and thread, so a canvas
   session still opens on the insights page, as an insights chat. Its
   notifications say "Canvas".
 - **It says what the job is for first.** On anything larger than a lookup the
   chat opens with the goal and what the person will have at the end, while the
   first data loads, so a wrong reading is corrected before the wait.
+- **A finished job is read once more before the turn ends.** A turn that said
+  its goal is graded, and sent back at most once with Duct's note, which the
+  chat never shows (`backend/agents/core/answer_check.py`).
 - **It reads the open web**: competitors, news, the person's own pages. It
   cannot open an address that would carry their figures out
   (`backend/agents/core/web_reach.py`).
@@ -152,6 +175,16 @@ there is one session hook, one chat and one set of events.
 - **Pictures and clips need no post.** One made for the board is a frame of its
   own; a report takes it in a Media section and a Markdown brief by its id
   (`components/media/`). A picture at any outside address is drawn as a link.
+- **A file shows as itself, with no report around it.** A file the person
+  attaches to a canvas message, and a CSV, TSV, JSON or SVG the agent writes
+  with `write_file`, is kept as an artifact of kind `file` and becomes a frame
+  of its own (`components/canvas/FilePreview.jsx`, `lib/filePreview.js`). It
+  is served only to a member, through the artifact routes. A CSV is a table
+  (fixed header, numbers on the right, sort, the first 1,000 rows with the
+  count said); a PDF is the browser's own viewer from a blob, or a card where
+  the window has none; a picture or SVG is an `<img>`; JSON folds; text is
+  text; Markdown and HTML use the brief renderers. Anything else is a card
+  with a download. A row of a table takes a comment pin.
 - **Plans, posts and pictures are rows, not transcript.** A reopened or reloaded canvas
   reads them back from the conversation's `meta` (`lib/canvasFrames.js`).
 

@@ -63,7 +63,7 @@ export const AgentEvent = Object.freeze({
   // attempt / max_attempts / code; the next token clears it.
   MODEL_RETRYING:      "model_retrying",
   // One model call's token bill (input/output/cached, the model's context
-  // window, scope thread|subagent|helper|compaction). The reducer keeps the running total.
+  // window, scope thread|subagent|helper|check|compaction). The reducer keeps the running total.
   TOKEN_USAGE:         "token_usage",
   // The harness is summarising old history to make room, then did.
   CONTEXT_COMPACTING:  "context_compacting",
@@ -103,6 +103,9 @@ export const ActivityKind = Object.freeze({
   ACTION:     "action",
   // A tool on an MCP server the user connected, or the listing of them.
   CONNECTED_TOOL: "connected_tool",
+  // A report being written: its arguments so far, drawn as a frame on the
+  // canvas (lib/reportDraft.js), never a transcript row.
+  DRAFT: "draft",
 });
 
 /** The events that park a run. `pending` in the session state is one of these. */
@@ -129,6 +132,7 @@ export const ErrorCode = Object.freeze({
   CONTEXT_WINDOW:      "context_window",
   BAD_REQUEST:         "bad_request",
   MODEL_NOT_FOUND:     "model_not_found",
+  REFUSED:             "refused",
   CONNECTOR_EXPIRED:   "connector_expired",
   CONNECTOR_FORBIDDEN: "connector_forbidden",
   REFERENCE_UNAVAILABLE: "reference_unavailable",

@@ -67,6 +67,7 @@ from agents.core.deep_session import (
     SUMMARIZATION_FLOOR_TOKENS,
     DeepSession,
     RunLimits,
+    answer_check_middleware,
     build_deep_session_agent,
     fallback_chain,
     inspect_thread,
@@ -98,7 +99,7 @@ from agents.core.web_tools import WEB_FETCH_TOOL, build_web_search_tool_lc, buil
 from agents.insights.brief import DEFAULT_FORMAT, parse_brief
 from agents.insights.artifact_run import RUN_FORMAT, ParsedRun, parse_run
 from agents.insights.data_tools import build_data_tools_lc, build_skill_tools_lc
-from agents.insights.report_tools import build_report_tools_lc
+from agents.insights.report_tools import ReportDrafts, build_report_tools_lc
 from agents.insights.scratch_pages import ScratchPages
 from agents.insights.spawn import SPAWN_TOOL
 from agents.insights.setup import reachable_catalogs_block, verify_coverage_block
@@ -223,10 +224,18 @@ class AutonomousInsightsRunner:
         canvas: bool = False,
         gemini_api_key: str = "",
         website: str = "",
+        answer_check: bool = True,
     ) -> None:
-        # A chat on /canvas: the canvas agent (``CANVAS_PROTOCOL``). The chat's
+        # The canvas agent's finished job is read once more before its turn
+        # ends (agents/core/answer_check.py). Off only for an eval that
+        # measures the agent without it; it does nothing off the canvas.
+        self._answer_check = answer_check
+        # A chat on /canvas: the canvas agent (``prompts/canvas.py``). The chat's
         # tools, events and thread, and the open web besides.
         self._canvas = canvas
+        # Whether the agent built last mounts BuildReport on the canvas, so
+        # its arguments stream to the board (``ReportDrafts``).
+        self._drafted = False
         # Backs Duct's own WebSearch where the model has none (web_tools.py).
         self._gemini_api_key = gemini_api_key
         # What the canvas agent may open pages of (agents/core/web_reach.py).
@@ -496,6 +505,11 @@ class AutonomousInsightsRunner:
 
                 capture_event("artifact_created", {"origin": "runtime", "agent": "insights", **facts})
 
+            # The last refused page or app, which a repair patches with edits:
+            # the session's, so a rebuilt agent (a new model mid-chat) keeps it.
+            kept = getattr(session, "report_drafts", None) if session is not None else None
+            if session is not None and kept is None:
+                kept = session.report_drafts = {}
             report_tools = build_report_tools_lc(
                 project_id,
                 user_id=user_id,
@@ -503,17 +517,31 @@ class AutonomousInsightsRunner:
                 agent_type=str(AgentType.INSIGHTS),
                 on_artifact=_on_report,
                 on_built=_on_built,
+                kept=kept,
+                # The canvas watches the report form (``ReportDrafts``).
+                stream_arguments=self._canvas,
             )
             tools += report_tools
+        # The canvas draws a report while it is written (``ReportDrafts``);
+        # read by the chat loop below, which streams nothing without it.
+        self._drafted = bool(report_tools) and self._canvas
 
         # Helpers the model describes itself (agents/insights/spawn.py): a
         # live chat only, where someone watches what they read. Built after
         # BuildReport so an edit_report helper can be given it, and before
         # AskUserQuestion, which no helper may have.
         spawn_tools: list[Any] = []
+        roster: Any = None
         if interactive and deliverable == DELIVERABLE_BRIEF and emit is not None and replay is None:
+            from agents.insights.spawn import Roster
             from agents.insights.spawn_tools import build_spawn_tool_lc
 
+            # The canvas agent may start a helper and carry on (``background``),
+            # so it also gets the tools that look at one, redirect it and stop
+            # it. The roster is the session's: it outlives a rebuilt agent.
+            if chat and self._canvas and session is not None:
+                roster = getattr(session, "helpers", None) or Roster()
+                session.helpers = roster
             spawn_tools = build_spawn_tool_lc(
                 tools=[*tools, *helper_web],
                 llm=verify_llm or llm,
@@ -524,6 +552,8 @@ class AutonomousInsightsRunner:
                 provider=None if injected_llm else self.provider,
                 on_done=_helper_finished,
                 prior_spend=_helper_spend(conversation_id),
+                roster=roster,
+                recorder=getattr(session, "recorder", None),
             )
             tools += spawn_tools
 
@@ -564,11 +594,16 @@ class AutonomousInsightsRunner:
         if chat:
             # On the canvas a report is the common turn, not a rare one: a
             # frame is where an analysis ends, so BuildReport stays mounted.
+            # Helpers too: behind a load they were asked for in none of 142
+            # saved runs, wide jobs included (2026-12-11).
             if self._canvas:
                 toolsets.pop(TOOLSET_REPORT)
+                toolsets.pop(TOOLSET_HELPERS)
             load_tools, hide_unloaded = deferred_tools(
                 {name: (members, TOOLSET_GUIDANCE[name]) for name, members in toolsets.items()} | skill_sets,
                 log_prefix="insights-v1",
+                words_only=skills.words_only if skills else (),
+                companions=skills.companions if skills else None,
             )
             tools += load_tools
             own_middleware += hide_unloaded
@@ -591,8 +626,24 @@ class AutonomousInsightsRunner:
         if skills:
             own_middleware += skills.middleware
 
+        if roster is not None:
+            from agents.insights.spawn_tools import helpers_end_with_the_turn
+
+            own_middleware.append(helpers_end_with_the_turn(roster))
+
         if chat:
             own_middleware.append(task_brief_middleware(VERIFY_SUBAGENT_NAME, _verify_coverage))
+
+        # Where SayGoal is mounted, and nowhere else: the canvas agent in a
+        # live chat. A lookup states no goal and is never graded; an
+        # unattended run and the insights chat never mount this. On the
+        # verifier's cheaper model when there is one. Last of this list, so it
+        # reads the job before anything else that waits for the turn to end.
+        if chat and self._canvas and self._answer_check and emit is not None:
+            own_middleware.append(answer_check_middleware(
+                verify_llm or llm, skills.limits(LIMITS) if skills else LIMITS,
+                on_verdict=_answer_checked, log_prefix="insights-v1",
+            ))
 
         if interactive and session is not None and emit is not None:
             tools.append(
@@ -797,10 +848,13 @@ class AutonomousInsightsRunner:
             if await _publish_brief(raw, emit, version) is not None:
                 filed.wrapped(raw)
 
+        # On the canvas a table or picture the agent wrote is a frame of the board.
+        board = _file_board(session, user_id) if interactive else None
+
         async def _publish_filed(pauses: list[dict]) -> list[dict]:
             # A turn parked on a card is not over: the page may still be wrapped.
             if not pauses:
-                await _publish_scratch(loop.agent, loop.config, filed, emit, version)
+                await _publish_scratch(loop.agent, loop.config, filed, emit, version, board=board)
             return pauses
 
         loop = DeepSession(
@@ -818,6 +872,7 @@ class AutonomousInsightsRunner:
             on_tool_result=on_tool_result,
             after_turn=_publish_filed,
             rebuild=_rebuild,
+            drafts=ReportDrafts(emit) if self._drafted and emit is not None else None,
         )
         # A resumed thread takes the raw prompt as a follow-up (or nothing, which
         # is what opening a thread from the desk asks for); a fresh one takes the
@@ -828,7 +883,8 @@ class AutonomousInsightsRunner:
         # refused HTML twice after the default moved. The current preference
         # rides ahead of the follow-up; with no prompt the route restates it
         # at the first message instead (``_refresh_format``).
-        opening = _resumed_opening(prompt, artifact_format, memory) if is_resume else build_insights_user_prompt(
+        reports = self._canvas and project_id is not None
+        opening = _resumed_opening(prompt, artifact_format, memory, reports=reports) if is_resume else build_insights_user_prompt(
             prompt=prompt,
             business_context=business_context,
             user_context=user_context,
@@ -837,6 +893,7 @@ class AutonomousInsightsRunner:
             artifact_format=artifact_format,
             autonomy=autonomy,
             chat=True,
+            reports=reports,
         )
         # A reopened chat comes back with its folders (#603). An opening with
         # no words is no turn at all, so then the first message says it.
@@ -1143,6 +1200,14 @@ def _helper_spend(conversation_id: UUID | None) -> Callable | None:
     return _read
 
 
+def _answer_checked(facts: dict) -> None:
+    """One finished job was graded (agents/core/answer_check.py): counts only,
+    for the read on how often a job goes back and for which criterion."""
+    from service.analytics import capture_event
+
+    capture_event("answer_checked", {"agent": "insights", **facts})
+
+
 def _helper_finished(facts: dict) -> None:
     """One helper is done (agents/insights/spawn_tools.py): counts only, for
     the read on whether helpers get used and what a fan-out costs."""
@@ -1168,14 +1233,14 @@ def _repair_prompt(problems: list[str]) -> str:
 # Helpers
 # ---------------------------------------------------------------------------
 
-def _resumed_opening(prompt: str, artifact_format: str, memory: str = "") -> str:
+def _resumed_opening(prompt: str, artifact_format: str, memory: str = "", *, reports: bool = False) -> str:
     """The follow-up a resumed thread opens with: refreshed memory when the
     route found it stale, then the format preference, then the ask."""
     if not prompt:
         return ""
     # A thread reopened days later still believes the date its first turn
     # carried, so the date rides on every resume, after the cached thread.
-    parts = [memory.strip(), deliverable_format_block(artifact_format), current_date_block(), prompt]
+    parts = [memory.strip(), deliverable_format_block(artifact_format, reports=reports), current_date_block(), prompt]
     return "\n\n".join(p for p in parts if p)
 
 
@@ -1191,10 +1256,12 @@ def _noting(filed: ScratchPages, then: Callable | None = None) -> Callable:
 
 async def _publish_scratch(
     agent: Any, config: dict, filed: ScratchPages, emit: Callable, version: dict,
+    board: Callable | None = None,
 ) -> list[dict]:
     """The turn is over: publish the pages it filed and never showed
-    (``scratch_pages``). Read from the thread, so a page edited after it was
-    written is published as it ended up."""
+    (``scratch_pages``), and on the canvas put the tables and pictures it
+    wrote on the board (``board``). Read from the thread, so a page edited
+    after it was written is published as it ended up."""
     if not filed.waiting:
         return []
     try:
@@ -1205,7 +1272,38 @@ async def _publish_scratch(
     published = [await _publish_brief(page, emit, version) for page in filed.take(files)]
     if published:
         logger.info("insights: published %d page(s) the agent had only filed", len(published))
+    for path, content_type, text in filed.take_files(files):
+        card = await board(path, content_type, text) if board is not None else None
+        if card:
+            await emit({"event": AgentEvent.ARTIFACT_UPDATED, "artifact": card})
     return [payload for payload in published if payload is not None]
+
+
+def _file_board(session: Any, user_id: UUID | None) -> Callable | None:
+    """How a file the agent wrote reaches the canvas's board, or None off the
+    canvas (an insights chat, a run with no project or no stored thread)."""
+    project_id = getattr(session, "artifact_project_id", None)
+    conversation_id = getattr(session, "conversation_id", None)
+    if not getattr(session, "reports_first", False) or project_id is None or conversation_id is None:
+        return None
+
+    async def _keep(path: str, content_type: str, text: str) -> dict | None:
+        from agents.core.artifact_tools import artifact_card
+        from service.artifact_store import FILE_WRITTEN, store_file
+
+        try:
+            row = await asyncio.to_thread(
+                store_file,
+                project_id=project_id, user_id=user_id, conversation_id=conversation_id,
+                agent_type=str(AgentType.INSIGHTS), name=path, content_type=content_type,
+                data=text.encode("utf-8"), source=FILE_WRITTEN,
+            )
+        except Exception:  # noqa: BLE001 — the file is still in the agent's scratch space
+            logger.warning("insights: could not put a written file on the board", exc_info=True)
+            return None
+        return artifact_card(row) if row is not None else None
+
+    return _keep
 
 
 async def _publish_brief(raw: str, emit: Callable, version: dict) -> dict | None:

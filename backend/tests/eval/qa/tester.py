@@ -7,6 +7,21 @@ to them, so someone who was annoyed two replies ago still is.
 A model playing a person is politer than one, asks twice as many questions and
 helps the agent along (https://arxiv.org/abs/2601.17087), so the prompt pulls
 the other way, and the reviewers are asked whether the tester led the agent.
+
+A behaviour (``skills/behaviour-*``) lays a temper over the persona: vague,
+uncooperative, impatient (they read only what a first screen holds of each
+document, and may leave) or adversarial. Leaving is kept on their last line
+(``left``), so the review can say they walked away and why.
+
+**They keep things back.** Their persona and the scenario list facts they say
+only when asked (``Scenario.secrets``). A fact's ``tell`` showing up in a
+message when Duct had asked nothing is the simulator breaking character, kept
+on the line (``leaked``), and the run is invalid (``loop.py``): it tested a
+person who tells everything, which nobody is.
+
+They are a sub-agent of their own: this module builds their whole context
+afresh every turn, the full persona first, so a long run does not drift, and
+nothing a judge says ever reaches them.
 """
 
 from __future__ import annotations
@@ -31,6 +46,10 @@ from tests.eval.qa.worlds import WORLDS
 ATTEMPTS = 3
 MAX_ARTIFACT_CHARS = 12_000
 MEMORY_ID = re.compile(r"\s*[(\[]m_[0-9a-f]{8}[)\]]")
+# Duct asking the person for something, with or without a question mark: "It
+# would also help to know if you changed anything" is a question (2026-12-12).
+ASKS = re.compile(r"\?|\b(?:let me know|tell me|would (?:also )?help to know|do you (?:know|remember)|did you|have you|"
+                  r"can you (?:share|tell|confirm)|if you (?:changed|know|remember))\b", re.I)
 
 SYSTEM = """\
 You are playing a real person who is using Duct, an app whose agents read their marketing tools, \
@@ -48,6 +67,11 @@ The business above is only there to show your habits. Today yours is the one und
 
 # What you know about your business
 {business}
+
+# What you keep to yourself
+Say each of these only when Duct asks about it, and only in your answer to that question. Never volunteer one, \
+never hint at it, and never say you are keeping something back.
+{kept}
 
 # How you act
 - Read what changed on the screen since your last move, and react to that as this person would: \
@@ -124,13 +148,15 @@ def next_turn(
 
     _, events = chat_state(conversation)
     dropped = f" and dropped in {', '.join(scenario.files)}" if scenario.files else ""
-    screen = [f"You opened with: {scenario.began}{dropped}", *_screen(events, notes), *_work(conversation)]
+    screen = [f"You opened with: {scenario.began}{dropped}", *_screen(events, notes),
+              *_work(conversation, scenario.reads_words)]
     if cards:
         screen.append("CARDS WAITING FOR YOU:\n" + "\n".join(c.shown() for c in cards))
     ask = "You have to go now. Did you get what you came for? (stop)" if last else "What do you do next?"
     messages = [
         SystemMessage(content=SYSTEM.format(persona=scenario.who, person=scenario.person, goal=scenario.goal,
-                                             business=WORLDS[scenario.world].business())),
+                                             business=WORLDS[scenario.world].business(),
+                                             kept="\n".join(f"- {s.fact}" for s in scenario.secrets) or "Nothing.")),
         HumanMessage(content=[
             {"type": "text", "text": "\n\n".join(screen)},
             *([{"type": "text", "text": "YOUR SCREEN RIGHT NOW:"}, picture(window)] if window else []),
@@ -143,10 +169,30 @@ def next_turn(
             move.kind = "stop"
         turn = _settle(move, cards)
         if isinstance(turn, Turn):
-            notes.append(turn.note(max((e.seq for e in events), default=0)))
+            note = turn.note(max((e.seq for e in events), default=0))
+            # Told to go, they did not choose to leave.
+            note["left"] = turn.kind == "stop" and not last and turn.goal != "reached"
+            asked = any(c.kind == "question" for c in cards) or bool(ASKS.search(_last_said(events)))
+            if spilled := leaked(note["did"], scenario.secrets, asked=asked):
+                note["leaked"] = spilled
+            notes.append(note)
             return turn
         messages.append(HumanMessage(content=f"{turn} What do you do?"))
     raise NoAnswer(f"the person never decided: {turn}")
+
+
+def leaked(said: str, secrets, *, asked: bool) -> list[str]:
+    """The kept-back facts these words give away when nobody asked for them."""
+    if asked:
+        return []
+    words = said.casefold()
+    return [s.key for s in secrets if s.tell.casefold() in words]
+
+
+def _last_said(events: list) -> str:
+    """What Duct said last, in the chat."""
+    said = [e.data.get("text", "") for e in events if e.kind == "assistant" and (e.data or {}).get("text")]
+    return said[-1] if said else ""
 
 
 def _settle(move: Move, cards: list[Card]) -> Turn | str:
@@ -199,7 +245,19 @@ def _felt(note: dict) -> str:
     return f"(YOU THOUGHT: {note['reaction']}{did})"
 
 
-def _work(conversation: UUID) -> list[str]:
+def _work(conversation: UUID, reads_words: int = 0) -> list[str]:
     from tests.eval.qa.evidence import works
 
-    return [f"OPEN BESIDE THE CHAT, {where}:\n{text[:MAX_ARTIFACT_CHARS]}" for where, text in works(conversation)]
+    return [f"OPEN BESIDE THE CHAT, {where}:\n{first_screen(text, reads_words)}" for where, text in works(conversation)]
+
+
+def first_screen(text: str, reads_words: int = 0) -> str:
+    """What the person reads of one document: all of it, or for someone in a
+    hurry the words a first screen holds, and how much more is below."""
+    if not reads_words:
+        return text[:MAX_ARTIFACT_CHARS]
+    words = list(re.finditer(r"\S+", text))
+    if len(words) <= reads_words:
+        return text
+    cut = words[reads_words - 1].end()
+    return f"{text[:cut]}\n(…and {len(words) - reads_words:,} more words below. You have not scrolled.)"

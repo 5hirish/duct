@@ -7,6 +7,7 @@
     poetry run python scripts/arch_eval.py run                  # the scored tasks, both arms
     poetry run python scripts/arch_eval.py report               # the verdict from what is on disk
     poetry run python scripts/arch_eval.py pairs                # a blind sheet to check the judge by hand
+    poetry run python scripts/arch_eval.py run --suite planted -k 3   # verifiers against planted bad data
 
 Paid: ``run`` spends on the model under test (``--provider`` / ``--model``)
 and about a cent per judged answer. ``--budget`` stops new batches once the
@@ -27,6 +28,12 @@ data and land in ``.audits/arch/``, which git ignores.
 
 The two arms, the tasks and the rule are in ``tests/eval/arch/``; how to read
 the result is ``docs/engineering/one-agent-or-specialists.md``.
+
+``--suite planted`` is a second test on the same machinery: no verifier,
+today's verifier and a blind one, on accounts with errors planted in the data
+(``tests/eval/arch/planted.py``, read in
+``docs/engineering/2026-12-12-blind-verifier-test.md``). Every case gets ``-k``
+trials per arm, and ``--arm`` runs one arm alone.
 """
 
 from __future__ import annotations
@@ -63,6 +70,17 @@ def _trials(task, k: int) -> int:
     return k * DECIDING_TRIALS if task.held_out and task.kind in DECIDING_KINDS else k
 
 
+def _planted(args) -> bool:
+    return args.suite == "planted"
+
+
+def _arms(args) -> list[str]:
+    """The arms of a planted run, in the order they take turns."""
+    from tests.eval.arch.arms import VERIFIER_ARMS
+
+    return [args.arm] if args.arm else list(VERIFIER_ARMS)
+
+
 def _slug(text: str) -> str:
     return "".join(c if c.isalnum() else "-" for c in text).strip("-").lower()
 
@@ -70,12 +88,21 @@ def _slug(text: str) -> str:
 def _out_path(args) -> Path:
     if args.out:
         return Path(args.out)
+    if _planted(args):
+        return OUT_DIR / f"planted-{_slug(args.provider)}-{_slug(args.model)}.jsonl"
     return OUT_DIR / f"{'aa-' if args.aa else ''}{args.split}-{_slug(args.provider)}-{_slug(args.model)}.jsonl"
 
 
 def _selected(args) -> list:
     from tests.eval.arch.tasks import BY_ID, tasks_for
 
+    if _planted(args):
+        from tests.eval.arch import planted
+
+        cases = list(planted.CASES)
+        if args.task:
+            return [planted.BY_ID[args.task]]
+        return cases[:args.cases] if args.cases else cases
     return [BY_ID[args.task]] if args.task else tasks_for(args.split)
 
 
@@ -88,7 +115,7 @@ def plan(args) -> int:
     print(f"{args.provider} · {args.model} · {len(tasks)} {args.split} tasks")
     for task in tasks:
         print(f"  {_trials(task, args.trials):>2} x  {task.id}")
-    arms = 3 if args.self_check and not args.aa else 2
+    arms = len(_arms(args)) if _planted(args) else 3 if args.self_check and not args.aa else 2
     print(f"{per_arm} trials per arm, {per_arm * arms} in all; {deciding} per arm on the deciding kinds.")
     if deciding:
         gap = Z_95 * (2 * ASSUMED_PASS_RATE * (1 - ASSUMED_PASS_RATE) / deciding) ** 0.5
@@ -134,6 +161,11 @@ def run(args) -> int:
     makers = {one: arms_module.ARMS[one], team: arms_module.ARMS[one if args.aa else team]}
     if args.self_check and not args.aa:
         makers[arms_module.ONE_AGENT_SELF_CHECK] = arms_module.ARMS[arms_module.ONE_AGENT_SELF_CHECK]
+    if _planted(args):
+        from tests.eval.arch import planted
+
+        makers = {arm: arms_module.VERIFIER_ARMS[arm] for arm in _arms(args)}
+        check, record, report = planted.check, planted.record, _planted_report
     order = list(makers)
     out = _out_path(args)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -174,19 +206,30 @@ def run(args) -> int:
     if stopped:
         print(f"\n{stopped}; run again with the same options to carry on")
     rows = load([str(out)])
-    print("\n" + report(rows, split=args.split))
+    print("\n" + (report(rows) if _planted(args) else report(rows, split=args.split)))
     print(f"\n{out}")
     return 0
+
+
+def _planted_report(rows: list[dict]) -> str:
+    from tests.eval.arch import planted
+    from tests.eval.arch.arms import ONE_AGENT_SELF_CHECK, VERIFIER, VERIFIER_ARMS
+
+    return planted.report(rows, arms=list(VERIFIER_ARMS), today=VERIFIER, baseline=ONE_AGENT_SELF_CHECK)
 
 
 def show(args) -> int:
     from tests.eval.arch.score import load, report
 
-    paths = args.files or sorted(str(p) for p in OUT_DIR.glob("held-*.jsonl"))
+    if _planted(args):
+        paths = args.files or sorted(str(p) for p in OUT_DIR.glob("planted-*.jsonl"))
+    else:
+        paths = args.files or sorted(str(p) for p in OUT_DIR.glob("held-*.jsonl"))
     if not paths:
         print(f"nothing in {OUT_DIR}; run something first", file=sys.stderr)
         return 2
-    print(report(load(paths), split=args.split))
+    rows = load(paths)
+    print(_planted_report(rows) if _planted(args) else report(rows, split=args.split))
     return 0
 
 
@@ -237,6 +280,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--count", type=int, default=20, help="answers on the blind sheet")
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--out", default="")
+    parser.add_argument("--suite", default="arch", choices=("arch", "planted"),
+                        help="arch: one agent or specialists; planted: verifiers against planted bad data")
+    parser.add_argument("--arm", default="", help="planted suite: run one arm alone")
+    parser.add_argument("--cases", type=int, default=0, help="planted suite: the first N cases only")
     args = parser.parse_args(argv)
     return {"plan": plan, "run": run, "report": show, "pairs": pairs}[args.command](args)
 
