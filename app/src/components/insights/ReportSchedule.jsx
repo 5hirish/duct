@@ -7,7 +7,7 @@ import { CalendarClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
-import { RUNTIME_ARTIFACT_ID } from "@/lib/designedReport";
+import { RUNTIME_ARTIFACT_ID, canRefresh } from "@/lib/designedReport";
 import { reportScheduleBody, scheduleForReport } from "@/lib/schedules";
 import { createSchedule, listSchedules } from "@/lib/schedulesApi";
 
@@ -19,14 +19,15 @@ import { createSchedule, listSchedules } from "@/lib/schedulesApi";
  * second place to manage it.
  *
  * Only for a designed report (`meta.artifact_id` is the runtime id): a
- * shipped report refreshes from its own tab.
+ * shipped report refreshes from its own tab. And only for one with a source
+ * to read again: a report built from an attached file has none.
  *
  * `schedule` stands in for the server: undefined asks it, null is "none
  * yet", an object is the schedule. The preview passes it; the app does not.
  */
 export default function ReportSchedule({ projectId, report, schedule: given }) {
   const { t, i18n } = useLingui();
-  const designed = report?.meta?.artifact_id === RUNTIME_ARTIFACT_ID;
+  const designed = report?.meta?.artifact_id === RUNTIME_ARTIFACT_ID && canRefresh(report);
   const groupId = report?.group_id || "";
   const [schedule, setSchedule] = useState(given);
   const [saving, setSaving] = useState(false);
@@ -84,11 +85,11 @@ export default function ReportSchedule({ projectId, report, schedule: given }) {
         )}
       </p>
       {schedule ? (
-        <Link href="/scheduled" className="text-xs font-medium text-brand underline-offset-2 hover:underline">
+        <Link href="/scheduled" className="relative text-xs font-medium text-brand underline-offset-2 hover:underline after:absolute after:-inset-y-3 after:-inset-x-2 @4xl:after:-inset-y-1">
           <Trans>Manage</Trans>
         </Link>
       ) : (
-        <Button size="sm" variant="outline" className="h-7 shrink-0 px-2.5 text-xs" onClick={schedule_} disabled={saving || schedule === undefined}>
+        <Button size="sm" variant="outline" className="h-11 shrink-0 px-4 text-xs @4xl:h-7 @4xl:px-2.5" onClick={schedule_} disabled={saving || schedule === undefined}>
           {saving && <Spinner className="size-3.5" />}
           <Trans>Refresh weekly</Trans>
         </Button>

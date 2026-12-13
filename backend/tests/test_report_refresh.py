@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import uuid
 from datetime import timedelta
 from types import SimpleNamespace
@@ -24,7 +25,7 @@ import routes.schedule_jobs as jobs
 import routes.schedules as schedule_routes  # bound before any test patches get_session
 import service.artifact_store as store
 from db.session import get_session as get_session_dep
-from agents.artifacts.runtime import build_report
+from agents.artifacts.runtime import ONE_OFF_SOURCES, build_report
 from agents.insights.artifact_run import parse_designed_run
 from agents.insights.prompts.autonomous import designed_plan_block
 from models.artifact import Artifact
@@ -34,7 +35,7 @@ from models.project import Project
 from service import schedules as sched
 from service.membership import ROLE_OWNER
 from tests.conftest import make_sqlite_engine
-from tests.test_designed_reports import RUN, SECTIONS
+from tests.test_designed_reports import APP, RUN, SECTIONS
 from utils.dates import utcnow
 
 TITLE = "When to stop Google Ads"
@@ -274,3 +275,34 @@ def test_a_refresh_schedule_names_a_designed_report_in_this_project(engine, proj
     for ref, project_id in ((str(memo_id), project.id), (str(uuid.uuid4()), project.id), (str(report.id), other_id)):
         res = api.post("/api/user/schedules", json={**base, "project_id": str(project_id), "config": {"report": ref}})
         assert res.status_code == 422, (ref, res.text)
+
+
+@pytest.mark.parametrize("read, refreshable", [
+    (["file"], False), (["file", "web"], False), (["file", "ga4"], True), ([], True),
+])
+def test_a_report_with_nothing_to_read_again_cannot_be_scheduled(engine, project, read, refreshable):
+    """Built from a file somebody attached once, it would fail every Monday."""
+    run = {**RUN, "sources": [{"id": i, "status": "read"} for i in read] + [{"id": "stripe", "status": "failed"}]}
+    built, problems = build_report(TITLE, SECTIONS, run)
+    assert problems == []
+    with Session(engine) as db:
+        row = store.store_designed_report(
+            db, project_id=project.id, user_id=project.user_id, agent_type="insights", title=TITLE, built=built,
+        )
+    res = _client(engine, project.user_id).post("/api/user/schedules", json={
+        "job": sched.JobKind.INSIGHTS_REFRESH_REPORT, "cadence": "weekly", "weekday": 0,
+        "project_id": str(project.id), "config": {"report": str(row.id)},
+    })
+    assert (res.status_code == 201) is refreshable, res.text
+
+    plan = designed_plan_block(
+        title=TITLE, sections=SECTIONS, schema=built["schema"], previous=built["run"],
+        date_from="2026-11-24", date_to="2026-11-30",
+    )
+    assert ("cannot be read again" in plan) is ("file" in read)
+
+
+def test_the_app_and_the_api_agree_on_what_cannot_be_read_again():
+    source = (APP / "lib/designedReport.js").read_text()
+    names = re.search(r"export const ONE_OFF_SOURCES = \[(.*?)\];", source).group(1)
+    assert set(re.findall(r'"([^"]+)"', names)) == set(ONE_OFF_SOURCES)

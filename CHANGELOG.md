@@ -24,6 +24,27 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+### Added
+
+- **The canvas is a board you pan, zoom and arrange** (#794). Every report,
+  app, picture and file the agent makes lands on it as a frame, packed so
+  nothing overlaps, and a report fills in on the board while it is written.
+- **Reports answer the question in a few lines** (#791). The agent shapes a
+  page to what you asked: a verdict of 12 words, the one picture that proves
+  it and what to do. A page that runs long, repeats a figure or puts words
+  where you cannot read them goes back to the agent to fix before you see it.
+- **The agent builds small apps on your canvas** (#795). Explore your data,
+  compare options or try what-ifs in an app that keeps its own state and
+  data, reads your connected sources, and proposes changes you approve on
+  Home. It runs in a sandbox and reaches only what it declared.
+- **Files show as themselves on the canvas.** A CSV as a table, a PDF you can
+  page through, images, video and audio.
+
+### Changed
+
+- **Duct's orange is a shade darker**, so orange words stay readable on
+  tinted backgrounds.
+
 ## [0.10.1] — 2026-12-11
 
 Fixes finished videos that went silent part way.

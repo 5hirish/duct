@@ -325,3 +325,37 @@ describe("a tool on a connected MCP server", () => {
     expect(row).toMatchObject({ reason: "reauth_required", subtitle: "Linear", error: "Linear refused the stored sign-in." });
   });
 });
+
+describe("a helper's own calls, kept with the conversation", () => {
+  const use = (name, id, input, parent) => ({ kind: "tool_use", data: { name, tool_use_id: id, input, ...(parent ? { parent_id: parent } : {}) } });
+  const result = (name, id, value, parent) => ({ kind: "tool_result", data: { name, tool_use_id: id, result: value, is_error: false, ...(parent ? { parent_id: parent } : {}) } });
+
+  it("are drawn under their helper when a thread is reopened", () => {
+    const rows = activitiesFromEvents([
+      use("Spawn", "s1", { name: "Ads reader", task: "Read spend", capabilities: ["read_data"] }),
+      use("FetchData", "f1", { entity_id: "campaign_performance" }, "s1"),
+      result("FetchData", "f1", JSON.stringify({ status: "ok", entity_id: "campaign_performance", row_count: 3 }), "s1"),
+      result("Spawn", "s1", "Spend was 1,512."),
+    ]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].title).toBe("Ads reader");
+    expect(rows[0].children.map((c) => c.id)).toEqual(["f1"]);
+    expect(rows[0].meta.summary).toBe("Spend was 1,512.");
+  });
+
+  it("a helper started in the background is one row, closed by its report", () => {
+    const rows = activitiesFromEvents([
+      use("Spawn", "s1", { name: "Ads reader", task: "Read spend", capabilities: ["read_data"], background: true }),
+      result("Spawn", "s1", JSON.stringify({ helper: "h1", status: "running" })),
+      result("FetchData", "f1", JSON.stringify({ status: "ok" }), "s1"),
+      result("Spawn", "s1", "Spend was 1,512."),
+    ]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].meta.summary).toBe("Spend was 1,512.");
+    expect(rows[0].children).toHaveLength(1);
+  });
+
+  it("a helper's call with no helper row is dropped", () => {
+    expect(activitiesFromEvents([result("FetchData", "f1", JSON.stringify({ status: "ok" }), "gone")])).toEqual([]);
+  });
+});

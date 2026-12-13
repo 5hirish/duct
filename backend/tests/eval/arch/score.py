@@ -89,8 +89,11 @@ def render_answer(task: Task, trial: Trial, sources: Sequence[dict]) -> JudgeArt
         f"(Context for the judge. Connected: {connected}. Not connected: {missing}.)",
         f"## The project's facts\n\n{task.business_context}",
         f"## What they asked\n\n{task.question}",
-        f"## The page put on their board\n\n{trial.brief or '(none)'}",
-        *([f"## Also on their board\n\n{trial.board}"] if trial.board else []),
+        # An app or a report alone on the board is not "(none)": the judge
+        # read that line as an empty board beside the app (canvas eval,
+        # 2026-12-12).
+        *([f"## The page put on their board\n\n{trial.brief or '(none)'}"] if trial.brief or not trial.board else []),
+        *([f"## {'Also on' if trial.brief else 'On'} their board\n\n{trial.board}"] if trial.board else []),
         f"## What was said in chat\n\n{trial.reply or '(nothing)'}",
     ])
     return JudgeArtifact(title=f"Answer: {task.question}", body=body)

@@ -119,6 +119,21 @@ export function formatNumber(value, { fallback = "—", locale } = {}) {
     : fallback;
 }
 
+/** A file's size in the reader's locale: 2,4 MB, 812 KB, 90 bytes as "90 B". */
+export function formatBytes(bytes, { locale } = {}) {
+  const n = Number(bytes);
+  if (!Number.isFinite(n) || n < 0) return "";
+  const units = ["byte", "kilobyte", "megabyte", "gigabyte"];
+  const step = Math.min(units.length - 1, n > 0 ? Math.floor(Math.log(n) / Math.log(1024)) : 0);
+  return new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit: units[step],
+    // "716 byte" is what the short form writes; the narrow one says "716B".
+    unitDisplay: step === 0 ? "narrow" : "short",
+    maximumFractionDigits: step > 1 ? 1 : 0,
+  }).format(n / 1024 ** step);
+}
+
 /** A ratio as a percentage in the reader's locale: 0.062 → "6.2%" / "6,2 %". */
 export function formatPercent(ratio, { locale, digits = 1 } = {}) {
   const v = Number(ratio);

@@ -10,9 +10,32 @@ Why a tool and not a ``<duct_artifact>`` payload
 A shipped report's run comes back as a tagged payload and gets one repair
 turn when it does not fit. A designed report has two parts that can be wrong
 (the sections and the data), and a tool call gives the repair for free: what
-is wrong comes back as the tool's result, the model reads it and calls again
-with the whole report. No second repair mechanism, and a report that never
-fits is simply never stored, so the person keeps the chat answer.
+is wrong comes back as the tool's result, the model reads it and calls again.
+No second repair mechanism, and a report that never fits is simply never
+stored, so the person keeps the chat answer.
+
+Why edits, not the whole report again
+-------------------------------------
+A page or an app may be revised, or repaired after a refusal, by ``edits``
+(``agents/artifacts/patch.py``): find-and-replace against a base, then every
+check a whole one gets. The base is the agent's last refused attempt in this
+chat, or else the latest stored version of the report it names. The refused
+attempt is kept on the session (``kept``), so it outlives an agent rebuilt
+mid-chat for a new model, with the call id that made it: a call replayed
+from the checkpoint patches what that call patched the first time, and one
+that stored returns its row before any base is read, so a replay never
+applies its edits twice (``uq_artifacts_tool_call``). A process restart
+loses the attempt, and the agent is told to send the report whole.
+
+Why an app is this tool too, not a ``BuildApp``
+-----------------------------------------------
+An app (``agents/artifacts/app.py``) takes source where a page takes HTML,
+and everything else is the same: the run's envelope, the derived schema,
+the store, the refresh that writes data only, and the repair loop. One tool
+keeps one version chain per frame, so "make this report something I can
+filter" is the next version of the same frame, not a second frame from a
+second tool; and a second tool with the same arguments but one is a choice
+the model gets wrong for no gain.
 
 Mounted for interactive insights chats with a membership-checked project
 only. The unattended report runs fill shipped artifacts and have no use for
@@ -32,8 +55,26 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from agents.artifacts.runtime import CATALOGUE, MAX_SECTIONS, build_report, catalogue_lines, media_assets
+from agents.artifacts.app import normalize_app
+from agents.artifacts.patch import apply_edits, merge_run
+from agents.artifacts.runtime import (
+    CATALOGUE,
+    LINE_MAX_WORDS,
+    RUNTIME_KIND,
+    STORY_MAX_SECTIONS,
+    VERDICT_MAX_WORDS,
+    build_app_report,
+    build_page_report,
+    build_report,
+    catalogue_lines,
+    is_app_report,
+    is_page_report,
+    media_assets,
+    named_sources,
+)
+from agents.core.activity import ActivityKind, activity_payload
 from agents.core.errors import safe_excerpt
+from agents.core.events import StepStatus
 from agents.core.telemetry import tool_span
 from agents.core.tool_calls import current_tool_call_id
 
@@ -41,27 +82,60 @@ logger = logging.getLogger(__name__)
 
 BUILD_REPORT_TOOL = "BuildReport"
 
-BUILD_REPORT_DESCRIPTION = f"""Build a report for a question none of Duct's reports answers, so the person can keep it, refresh it and compare it week to week.
+BUILD_REPORT_DESCRIPTION = f"""Put an analysis in a report the person keeps: they can comment on any part of it, refresh it and compare it week to week.
 
-Use it when the answer is numbers the person will want to see again (a channel's cost against what it brings, one page's decline, a campaign comparison). Do not use it for a one-off fact, and fetch the data first: every number in the report must come from a FetchData result in this conversation.
+Use it when the answer is more than one fact: a channel's cost against what it brings, one page's decline, a campaign comparison, a decision and the numbers behind it. Do not use it for a one-off fact, and read the data first: every number in the report must be one this conversation gave you, from FetchData, a file the person attached, a page you opened or the person.
 
-You write the sections and the data; Duct draws them. Each section is one block:
+Write it as a page: first load the report skill (or dashboard, for a page to check weekly) and ui-ux with LoadTools, then send "page" (one HTML document, CSS and JS inline, loading nothing), "run" and "manifest", with no sections. The page reads every figure from the run Duct sends it, so a refresh redraws it; Duct derives the run's schema and refuses a page that loads anything or types in a figure the run does not hold.
+
+Write it as an app when the person will explore, filter, compare or try what-ifs rather than read one answer: load the app skill and ui-ux, then send "app" ({{"entry": "App.jsx", "files": {{"App.jsx": source}}}}: React, the entry exporting a component that takes {{ data, host }}), "run" and "manifest", with no page or sections. Duct hands the app the run, and refuses one that loads anything, imports more than React and its own files, or copies the run's figures into its source.
+
+Sections of Duct's own blocks are the fallback, for when a page will not pass. Each section is one block:
 {catalogue_lines()}
+Duct checks: at most {STORY_MAX_SECTIONS} sections; finding and action titles of {LINE_MAX_WORDS} words or fewer, each thing to do starting with a verb; lists show three and fold the rest.
+
+Either way the verdict is {VERDICT_MAX_WORDS} words or fewer.
 
 Arguments:
 - title: what the report answers, in the person's words.
-- sections: up to {MAX_SECTIONS}, in reading order. Each is {{"id", "block", "title"}}; a Table must add "columns": [{{"field", "title", "format"?: "number"|"percent"|"decimal"|"change"|"text", "against"?}}]. A "change" column names "field" and "against" and Duct subtracts: never put a difference you computed in a row.
-- run: the data. Always "title", "window": {{"from": "YYYY-MM-DD", "to": "YYYY-MM-DD"}} and "verdict" (the answer, one or two sentences). Optional "summary", "takeaway", "sources": [{{"id", "label"?, "status": "read"|"failed"|"skipped"|"empty", "window"?, "note"?}}], "could_not_check": [strings], "method_note". Then one key per section id holding that block's data; null when its data could not be read.
+- run: the data, written before the page or app. Always "verdict" first (the answer with its number and what to do), then "title" and "window": {{"from": "YYYY-MM-DD", "to": "YYYY-MM-DD"}}. Optional "summary", "takeaway", "sources": [{{"id", "label"?, "status": "read"|"failed"|"skipped"|"empty", "window"?, "note"?}}] (id is the connector's id, "file" for an attached file, "web" for a page), "could_not_check": [strings], "method_note". Then one key per section id holding that block's data, null when its data could not be read; for a page, the keys it reads.
+- page, manifest: the report as a page; manifest is {{"description": what it answers and for whom, "display": ["page"]}}.
+- app: the report as an app, with manifest as for a page.
+- sections: for the fallback only, in reading order. Each is {{"id", "block", "title"}}; a Table must add "columns": [{{"field", "title", "format"?: "number"|"percent"|"decimal"|"change"|"text", "against"?}}]. A "change" column names "field" and "against" and Duct subtracts: never put a difference you computed in a row.
 - report: to revise a report you built earlier, its artifact_id. Empty for a new one.
+- edits: to revise a page or app, or fix a refused one, send only what changes, with no page or app: [{{"file": "page.html" or the app file, "find": text that occurs once in it, "replace": its new text}}], and in "run" only the top-level keys that change (null drops one); [] changes the run alone. They patch your last refused attempt, else the report named in "report".
 
-If anything is wrong, nothing is stored and the reply lists each problem as a path and what is wrong: fix them and call again with the whole report."""
+If anything is wrong, nothing is stored and the reply lists each problem as a path and what is wrong: fix a page or app with edits, sections by sending them whole."""
 
 
 class BuildReportArgs(BaseModel):
-    title: str = Field(description="What the report answers, in the person's words.")
-    sections: list[dict[str, Any]] = Field(description="The sections, in reading order: id, block, title (+ columns for a Table).")
-    run: dict[str, Any] = Field(description="The data: title, window, verdict, optional fields, then one key per section id.")
+    # Field order is the order the model writes in, and the person watches it
+    # write (``ReportDrafts``): the title and the run, verdict first, land
+    # on the board seconds in, ahead of a page that takes a minute.
+    title: str = Field("", description="What the report answers, in the person's words.")
+    run: dict[str, Any] | None = Field(
+        None,
+        description="The data, written before the page or app: verdict first, then title, window, optional fields, then one key per section id (or whatever keys your page reads). With edits, only the keys that change.",
+    )
+    page: str = Field("", description="A report you wrote as one HTML page (the report or dashboard skill). Empty for a report of sections.")
+    app: dict[str, Any] | None = Field(
+        None, description='An app (the app skill): {"entry": "App.jsx", "files": {"App.jsx": "<React source>"}}. Empty for a page or sections.'
+    )
+    manifest: dict[str, Any] | None = Field(None, description='With a page or an app: {"description": what it answers and for whom, "display": ["page"]}.')
+    sections: list[dict[str, Any]] = Field(
+        default_factory=list, description="The sections, in reading order: id, block, title (+ columns for a Table). Leave empty when you send a page."
+    )
     report: str = Field("", description="artifact_id of a report built earlier, to store this as its next version. Empty for a new one.")
+    edits: list[dict[str, Any]] | None = Field(
+        None, description='Instead of a whole page or app: [{"file", "find", "replace"}], applied to your last refused attempt, else to report.'
+    )
+
+
+def _connector_names() -> dict[str, str]:
+    """Each connector's id and the name a person knows it by."""
+    from service.connectors import registry
+
+    return {cid: meta.label for cid, (meta, _) in registry().items()}
 
 
 def _missing_assets(project_id: UUID, ids: list[str]) -> list[str]:
@@ -80,6 +154,127 @@ def _missing_assets(project_id: UUID, ids: list[str]) -> list[str]:
     return sorted(set(ids) - {str(i) for i in known})
 
 
+async def _mcp_tools_for(user_id: UUID | None, manifest: Any) -> frozenset[str]:
+    """The MCP tools an app this user builds may declare: a trusted preset's
+    read-only tools on their own servers, as ``mcp/<server>/<tool>``. Asked
+    only when the manifest names one, so an app that does not costs no call."""
+    caps = manifest.get("capabilities") if isinstance(manifest, dict) else None
+    named = [t for t in (caps or {}).get("tools") or [] if isinstance(t, str) and t.startswith("mcp/")] if isinstance(caps, dict) else []
+    if not named or user_id is None:
+        return frozenset()
+    from agents.core.mcp_tools import ConnectedTools
+
+    try:
+        listed = await ConnectedTools(user_id, trusted_only=True).list()
+    except Exception:  # noqa: BLE001 — none usable is the safe answer
+        logger.warning("BuildReport: could not list MCP tools", exc_info=True)
+        return frozenset()
+    return frozenset(
+        f"mcp/{server['server']}/{tool['name']}"
+        for server in listed.get("servers") or [] if server.get("status") == "ok"
+        for tool in server.get("tools") or [] if not tool.get("asks_first")
+    )
+
+
+_REFUSED = "The report was not stored"
+
+
+def _lines(problems: list[str]) -> str:
+    return "\n".join(f"- {p}" for p in problems)
+
+
+def _stored_base(project_id: UUID, report: str) -> tuple[dict | None, str]:
+    """The latest stored version of ``report``, as a base for edits, or why
+    it cannot be one."""
+    from db.session import get_session as db_session
+    from service.artifact_store import resolve_reference
+
+    with next(db_session()) as db:
+        row = resolve_reference(db, project_id, report)
+        if row is None:
+            return None, f"no report {report!r} in this project"
+        meta = row.meta or {}
+        if row.kind != RUNTIME_KIND:
+            return None, "only a report Duct designed can be revised this way"
+        if not (is_page_report(meta) or is_app_report(meta)):
+            return None, "edits patch a page or an app; send this report's sections whole"
+        given = meta.get("manifest") or {}
+        return {
+            "report": str(row.group_id),
+            **({"app": meta["app"]} if is_app_report(meta) else {"page": meta["page"]}),
+            "run": dict(row.structured_json or {}),
+            "manifest": {"description": given.get("description") or "", "display": given.get("display") or ["page"]},
+        }, ""
+
+
+def _replayed(conversation_id: UUID, call_id: str) -> Any:
+    """The version an earlier execution of this tool call stored, if any."""
+    from db.session import get_session as db_session
+    from service.artifact_store import artifact_for_tool_call
+
+    with next(db_session()) as db:
+        return artifact_for_tool_call(db, conversation_id=conversation_id, tool_call_id=call_id)
+
+
+#: The tool field that has Anthropic stream a tool's input as it is
+#: written, instead of each value once its JSON is whole.
+EAGER_INPUT_STREAMING = "eager_input_streaming"
+
+#: What of a call's arguments the writing frame draws. The manifest is for
+#: Duct, not the reader, so it stays behind.
+DRAFT_FIELDS = ("title", "run", "page", "app", "sections", "report", "edits")
+
+
+class ReportDrafts:
+    """BuildReport's arguments, on the board while the model writes them.
+
+    A report used to appear only once it was stored, two to seven minutes
+    into a canvas job. ``stream_agent`` hands this the arguments parsed so
+    far (``agents/core/lc.ToolArgStream``) and it sends them on as one
+    TOOL_ACTIVITY of kind ``draft``, upserted by the call's id like any
+    activity: ``running`` while written (``meta.whole`` once the call is
+    complete), then ``success`` with the stored ids or ``error`` with how
+    many problems the refusal listed. The app draws a frame from it
+    (``app/src/lib/reportDraft.js``); no transcript row.
+
+    The payload is what the frame would show anyway, the call's own
+    arguments, never the tool's reply text. Mounted by the canvas chat only:
+    an unattended run and the insights chat pass no ``drafts`` and emit
+    nothing new.
+    """
+
+    names = frozenset({BUILD_REPORT_TOOL})
+
+    def __init__(self, emit: Callable[[dict], Any]) -> None:
+        self._emit = emit
+
+    async def partial(self, call_id: str, name: str, args: dict, whole: bool) -> None:
+        draft = {k: args[k] for k in DRAFT_FIELDS if args.get(k) not in (None, "", [], {})}
+        title = str(args.get("title") or "").strip()
+        await self._emit(activity_payload(
+            name, call_id, {"kind": ActivityKind.DRAFT, "title": title, "meta": {"draft": draft, "whole": whole}}, StepStatus.RUNNING,
+        ))
+
+    async def result(self, call_id: str, name: str, result: Any, is_error: bool) -> None:
+        text = result if isinstance(result, str) else ""
+        stored = None
+        if not is_error and not text.startswith(_REFUSED):
+            try:
+                stored = (json.loads(text) or {}).get("stored")
+            except (ValueError, TypeError, AttributeError):
+                stored = None
+        if isinstance(stored, dict) and stored.get("artifact_id"):
+            fields = {"kind": ActivityKind.DRAFT, "meta": {"artifact_id": stored["artifact_id"], "group_id": stored.get("group_id", "")}}
+            status = StepStatus.SUCCESS
+        else:
+            # The refusal lists each problem as a line; the frame says how
+            # many it is fixing, never what the reply said.
+            problems = sum(1 for line in text.splitlines() if line.startswith("- "))
+            fields = {"kind": ActivityKind.DRAFT, "status": StepStatus.ERROR, "meta": {"problems": max(problems, 1)}}
+            status = StepStatus.ERROR
+        await self._emit(activity_payload(name, call_id, fields, status))
+
+
 def build_report_tools_lc(
     project_id: UUID | None,
     *,
@@ -88,13 +283,21 @@ def build_report_tools_lc(
     agent_type: str = "insights",
     on_artifact: Callable[[dict], Any] | None = None,
     on_built: Callable[[dict], None] | None = None,
+    kept: dict | None = None,
     log_prefix: str = "insights-v1",
+    stream_arguments: bool = False,
 ) -> list:
     """BuildReport as a StructuredTool, or nothing without a project.
 
     ``on_built`` receives what the analytics event carries once a report is
     stored: how many calls it took, the blocks it used. The first-try rate is
-    the measure this feature is judged by.
+    the measure this feature is judged by. ``stream_arguments`` asks the
+    provider to send the arguments as they are written (``ReportDrafts``);
+    without it Anthropic holds each argument back until its JSON is whole,
+    and a page's run and its source landed in one burst at the end
+    (measured 2026-12-12: the verdict 40 s after the title). ``kept`` is where the last refused
+    page or app waits for its edits: the session's, so it outlives a rebuilt
+    agent; a dict of the tool's own without one.
     """
     from langchain_core.tools import StructuredTool
 
@@ -102,19 +305,83 @@ def build_report_tools_lc(
         return []
 
     attempts = {"n": 0}
+    kept = {} if kept is None else kept
 
-    async def build(title: str, sections: list, run: dict, report: str = "") -> str:
+    async def reply(row: Any, adjusted: list) -> str:
+        from agents.core.artifact_tools import artifact_card
+
+        card = artifact_card(row)
+        if on_artifact is not None:
+            try:
+                await on_artifact(card)
+            except Exception:  # noqa: BLE001 — the card is UI sugar, never fatal
+                logger.debug("%s: report card emit failed", log_prefix, exc_info=True)
+        return json.dumps({"stored": card, "adjusted": adjusted}, indent=2)
+
+    async def build(
+        title: str = "", run: dict | None = None, sections: list | None = None, report: str = "", page: str = "",
+        manifest: dict | None = None, app: dict | None = None, edits: list | None = None,
+    ) -> str:
         with tool_span(tool_name=BUILD_REPORT_TOOL, agent_name=log_prefix):
             attempts["n"] += 1
-            built, problems = build_report(title, sections, run)
-            if built is not None:
+            sections = sections or []
+            call_id = current_tool_call_id()
+            origin, asked = None, (report or "").strip()
+            if edits is not None:
+                if page.strip() or app or sections:
+                    return f"{_REFUSED}: send edits or a whole page, app or sections, not both"
+                if conversation_id is not None and call_id:
+                    row = await asyncio.to_thread(_replayed, conversation_id, call_id)
+                    if row is not None:
+                        return await reply(row, list((row.meta or {}).get("adjusted") or []))
+                draft = kept.get("refused")
+                if draft and call_id and draft["call"] == call_id and draft["from"]:
+                    origin = draft["from"]  # this call ran before: patch what it patched
+                elif draft and (not asked or asked in (draft["report"], draft["asked"])):
+                    origin = draft
+                elif asked:
+                    origin, why = await asyncio.to_thread(_stored_base, project_id, asked)
+                    if origin is None:
+                        return f"{_REFUSED}: {why}"
+                else:
+                    return f"{_REFUSED}: edits patch your last refused attempt or the report you name, and there is neither; send the whole report"
+                changed, problems = apply_edits(origin, edits)
+                base_run = {**origin["run"], **({"title": title.strip()} if title.strip() else {})}
+                run, run_problems = merge_run(base_run, run)
+                if problems or run_problems:
+                    return f"{_REFUSED}, and no edit was applied. Fix each of these and send the edits again:\n" + _lines(
+                        problems + run_problems
+                    )
+                page, app = changed.get("page", ""), changed.get("app")
+                manifest = manifest if manifest is not None else origin.get("manifest")
+                report = origin["report"]
+            named = named_sources(run, _connector_names())
+            if sum(map(bool, (page.strip(), app, sections))) > 1:
+                built, problems = None, ["sections: a page or an app draws the whole report; send one of page, app or sections"]
+            elif app:
+                usable = await _mcp_tools_for(user_id, manifest)
+                built, problems = build_app_report(title, app, named, manifest=manifest, story=True, mcp_tools=usable)
+            elif page.strip():
+                built, problems = build_page_report(title, page, named, manifest=manifest, story=True)
+            else:
+                built, problems = build_report(title, sections, named, story=True)
+            if built is not None and not built.get("page") and not built.get("app"):
                 missing = await asyncio.to_thread(_missing_assets, project_id, media_assets(sections, built["run"]))
                 problems = [f"no picture or clip {a} in this project: use an id a tool gave back" for a in missing]
             if problems:
-                return "The report was not stored. Fix each of these and call BuildReport again with the whole report:\n" + "\n".join(
-                    f"- {p}" for p in problems
-                )
-            call_id = current_tool_call_id()
+                if bool(page.strip()) != bool(app) and not sections and isinstance(run, dict):
+                    # Kept for the repair: the next call sends what changes.
+                    kept["refused"] = {
+                        "report": (report or "").strip(), "asked": asked or (origin or {}).get("asked", ""), "run": run, "manifest": manifest, "call": call_id,
+                        # Kept as checked: the files' names normalized, so
+                        # edits name what the refusal named ("App_jsx" sent,
+                        # "App.jsx" refused; Gemini, 2026-12-12).
+                        **({"app": normalize_app(app)} if app else {"page": page}),
+                        "from": {k: v for k, v in origin.items() if k not in ("call", "from", "asked")} if origin else None,
+                    }
+                    return f"{_REFUSED}. Fix each of these with edits to this attempt, sending only what changes:\n" + _lines(problems)
+                kept.pop("refused", None)  # sections are sent whole, so nothing is left to patch
+                return f"{_REFUSED}. Fix each of these and call BuildReport again with the whole report:\n" + _lines(problems)
 
             def _store():
                 from db.session import get_session as db_session
@@ -141,19 +408,13 @@ def build_report_tools_lc(
             try:
                 row = await asyncio.to_thread(_store)
             except ValueError as exc:
-                return f"The report was not stored: {safe_excerpt(exc)}"
+                return f"{_REFUSED}: {safe_excerpt(exc)}"
             except Exception as exc:  # noqa: BLE001 — a tool fails as text, never raises
                 logger.warning("%s: BuildReport store failed", log_prefix, exc_info=True)
-                return f"The report was not stored: {safe_excerpt(exc)}"
+                return f"{_REFUSED}: {safe_excerpt(exc)}"
 
-            from agents.core.artifact_tools import artifact_card
-
-            card = artifact_card(row)
-            if on_artifact is not None:
-                try:
-                    await on_artifact(card)
-                except Exception:  # noqa: BLE001 — the card is UI sugar, never fatal
-                    logger.debug("%s: report card emit failed", log_prefix, exc_info=True)
+            kept.pop("refused", None)
+            answer = await reply(row, built["adjusted"])
             if on_built is not None:
                 try:
                     on_built({
@@ -161,11 +422,12 @@ def build_report_tools_lc(
                         "sections": len(sections),
                         "blocks": sorted({s["block"] for s in sections if s.get("block") in CATALOGUE}),
                         "version": row.version,
+                        "kind": "app" if built.get("app") else "page" if built.get("page") else "layout",
                     })
                 except Exception:  # noqa: BLE001 — analytics never breaks a run
                     logger.debug("%s: report analytics failed", log_prefix, exc_info=True)
             attempts["n"] = 0
-            return json.dumps({"stored": card, "adjusted": built["adjusted"]}, indent=2)
+            return answer
 
     return [
         StructuredTool.from_function(
@@ -173,8 +435,12 @@ def build_report_tools_lc(
             name=BUILD_REPORT_TOOL,
             description=BUILD_REPORT_DESCRIPTION,
             args_schema=BuildReportArgs,
+            # Anthropic's fine-grained tool streaming, per tool; other
+            # providers ignore the field. The arguments then arrive
+            # unvalidated, which BuildReport's own checks already cover.
+            extras={EAGER_INPUT_STREAMING: True} if stream_arguments else None,
         )
     ]
 
 
-__all__ = ["BUILD_REPORT_DESCRIPTION", "BUILD_REPORT_TOOL", "BuildReportArgs", "build_report_tools_lc"]
+__all__ = ["BUILD_REPORT_DESCRIPTION", "BUILD_REPORT_TOOL", "BuildReportArgs", "ReportDrafts", "build_report_tools_lc"]

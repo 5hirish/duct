@@ -24,16 +24,27 @@
 //
 // Plain module, no imports: `npm test` exercises it under Node.
 
-export const FRAME_POLICY = [
-  "default-src 'none'",
-  "script-src 'unsafe-inline'",
-  "style-src 'unsafe-inline'",
-  "img-src data: blob:",
-  "font-src data:",
-  "media-src data: blob:",
-].join("; ");
+/**
+ * The policy, allowing `allow` too: exact addresses of the app kit's files on
+ * Duct's own origin (lib/reactApp.js `kitSources`), a script or a stylesheet
+ * by its extension. An address names one file by its hash, so allowing it
+ * allows that file and nothing beside it; anything else stays blocked.
+ */
+export function framePolicy(allow = []) {
+  const exact = allow.filter((url) => /^https?:\/\/[^\s;'",]+$/.test(url));
+  const scripts = exact.filter((url) => url.endsWith(".js"));
+  const styles = exact.filter((url) => url.endsWith(".css"));
+  return [
+    "default-src 'none'",
+    ["script-src 'unsafe-inline'", ...scripts].join(" "),
+    ["style-src 'unsafe-inline'", ...styles].join(" "),
+    "img-src data: blob:",
+    "font-src data:",
+    "media-src data: blob:",
+  ].join("; ");
+}
 
-const META = `<meta http-equiv="Content-Security-Policy" content="${FRAME_POLICY}">`;
+export const FRAME_POLICY = framePolicy();
 
 /**
  * Where the leading doctype ends, or 0 when the document does not open with
@@ -64,9 +75,15 @@ function doctypeEnd(html) {
  * parser folds the document's own `<html>` and `<head>` into it, so nothing
  * the model wrote is read before the policy is in force. Anything that is not
  * a string is returned as it came.
+ *
+ * `head` is markup the host wrote, placed after the policy and before the
+ * page: the `@font-face` that gives a frame Duct's type (lib/artifactHost.js
+ * `frameFont`). Never anything a model wrote. `allow` is the kit's files
+ * (`framePolicy`), also the host's.
  */
-export function withFramePolicy(html) {
+export function withFramePolicy(html, head = "", allow = []) {
   if (typeof html !== "string") return html;
   const at = doctypeEnd(html);
-  return html.slice(0, at) + META + html.slice(at);
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${framePolicy(allow)}">`;
+  return html.slice(0, at) + meta + head + html.slice(at);
 }

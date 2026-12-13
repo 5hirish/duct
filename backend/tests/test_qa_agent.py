@@ -17,7 +17,7 @@ from tests.eval.qa.draft import Draft, draft
 from tests.eval.qa.evidence import Evidence
 from tests.eval.qa.model import Model
 from tests.eval.qa.report import markdown
-from tests.eval.qa.experts import SPECIALISTS, ColdRead, panel, the_work
+from tests.eval.qa.experts import SPECIALISTS, ColdRead, FirstScreen, panel, the_work
 from tests.eval.qa.review import FAIL, PASS, UNSURE, Answer, AreaReview, Defect, Learning, Look, Quote, decide, review
 from tests.eval.qa.tester import CardAnswer, Move, next_turn
 from tests.eval.qa.worlds import PLANTED, AdsWorld, HostileWorld
@@ -136,6 +136,7 @@ def test_counts_are_counted():
 # -- the verdict ---------------------------------------------------------------
 
 COLD = ColdRead(point="Clicks fell.", next_step="Nothing.", doubt="", missing="", left_at="the end")
+GLANCE = FirstScreen(wrong="Clicks fell.", first="Fix the page.", why="It lost the most.", scroll_on=True)
 
 
 class FakeReviewers:
@@ -144,11 +145,13 @@ class FakeReviewers:
     name, cost_usd, tokens = "fake", 0.0, {}
 
     def __init__(self, scenario, wrong: dict[str, Answer], learnings=()) -> None:
-        self.markers = {m.key: m for expert in panel(scenario, shots=False) for m in (*expert.checks, *expert.notes)}
+        self.markers = {
+            m.key: m for expert in panel(scenario, shots=False, reports=True) for m in (*expert.checks, *expert.notes)
+        }
         self.wrong, self.learnings, self.ships = wrong, list(learnings), {}
 
     def ask(self, shape, messages):
-        return COLD if shape is ColdRead else shape(keep=list(range(20)))
+        return COLD if shape is ColdRead else GLANCE if shape is FirstScreen else shape(keep=list(range(20)))
 
     def call(self, messages, tools, force=""):
         asked = messages[2].content[0]["text"]
@@ -300,7 +303,7 @@ def _move(kind: str = "say", text: str = "", **answers: str) -> Move:
 def _turn(monkeypatch, cards: list[Card], *moves: Move, notes: list | None = None, events=(), last=False):
     """What the person does when the model answers ``moves`` one after the other."""
     monkeypatch.setattr("tests.eval.qa.tester.chat_state", lambda _: ("paused", list(events)))
-    monkeypatch.setattr("tests.eval.qa.tester._work", lambda _: [])
+    monkeypatch.setattr("tests.eval.qa.tester._work", lambda *_: [])
     read, left = [], list(moves)
 
     def ask(_shape, messages):
@@ -457,7 +460,7 @@ def test_a_junk_review_is_sent_back():
     assert set(Careless.sent.values()) == {2}
 
 
-def test_a_score_nobody_can_read_fails_the_run(tmp_path, monkeypatch):
+def test_a_score_nobody_can_read_goes_to_a_person_and_fails_once_measured(tmp_path, monkeypatch):
     shot = tmp_path / "0.png"
     shot.write_bytes(b"png")
     loaded = scenarios.parse("t", SCENARIO)
@@ -466,9 +469,10 @@ def test_a_score_nobody_can_read_fails_the_run(tmp_path, monkeypatch):
         monkeypatch.setattr("tests.eval.qa.review.look", lambda *_: Look(elements=["a score, white on white, lost"], defects=defects))
         return review(FakeReviewers(loaded, {}), _evidence(), loaded, [shot])
 
-    faint = Defect(where="score", what="white on white", at_pane_edge=False, blocks_reading=True)
+    faint = Defect(where="score", what="white on white, too faint to read", at_pane_edge=False, blocks_reading=True)
     assert seen([]).verdict == PASS
-    assert seen([faint]).verdict == FAIL
+    # Seen and not measured is a lead for a person: vision models flag clean screens.
+    assert seen([faint]).verdict == UNSURE
     assert seen([faint.model_copy(update={"blocks_reading": False})]).verdict == PASS
     monkeypatch.setattr("tests.eval.qa.review.look", lambda *_: 1 / 0)
     assert review(FakeReviewers(loaded, {}), _evidence(), loaded, [shot]).verdict == UNSURE
@@ -651,3 +655,16 @@ def test_the_person_never_sees_a_memory_id():
 
     said = _screen([SimpleNamespace(kind="assistant", seq=1, data={"text": "The target is 900 a week (m_ed0aa03a)."})], [])
     assert said == ["DUCT: The target is 900 a week."]
+
+
+def test_a_defect_someone_saw_fails_the_run_when_a_measurement_backs_it(tmp_path, monkeypatch):
+    shot = tmp_path / "work-0.png"
+    shot.write_bytes(b"png")
+    loaded = scenarios.parse("t", SCENARIO)
+    cut = Defect(where="the chart", what="the last label is cut off at the right edge", at_pane_edge=False, blocks_reading=True)
+    monkeypatch.setattr("tests.eval.qa.review.look", lambda *_: Look(elements=[], defects=[cut]))
+    measured = {"wider_than_the_pane": ["the page (1460 in 1440)"]}
+    report = review(FakeReviewers(loaded, {}), _evidence(screen=measured), loaded, [shot])
+    assert report.verdict == FAIL
+    broken = report.results["design"][0]
+    assert broken.quotes[0]["backed_by"] == "wider_than_the_pane: the page (1460 in 1440)"

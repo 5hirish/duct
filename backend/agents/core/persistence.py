@@ -735,21 +735,26 @@ class ConversationRecorder:
     # history. Deliberately NOT surfaced in build_reprime_block's transcript —
     # persisting for fetch/restore must not re-inject stale tool I/O into the
     # model's context on resume.
-    async def record_tool_use(self, name: str, tool_input: Any, tool_use_id: str) -> None:
+    async def record_tool_use(self, name: str, tool_input: Any, tool_use_id: str, *, parent_id: str = "") -> None:
+        """``parent_id`` is the Spawn call a helper's own call belongs to
+        (agents/insights/spawn_tools.py): kept, so a reopened thread draws it
+        under its helper and never as a call the agent itself made."""
         await self._append(EventKind.TOOL_USE, {
             "name": name,
             "tool_use_id": tool_use_id,
             "input": _jsonable(tool_input),
+            **({"parent_id": parent_id} if parent_id else {}),
         })
 
     async def record_tool_result(
-        self, name: str, result: Any, tool_use_id: str, *, is_error: bool = False
+        self, name: str, result: Any, tool_use_id: str, *, is_error: bool = False, parent_id: str = ""
     ) -> None:
         await self._append(EventKind.TOOL_RESULT, {
             "name": name,
             "tool_use_id": tool_use_id,
             "is_error": is_error,
             "result": _jsonable(result),
+            **({"parent_id": parent_id} if parent_id else {}),
         })
 
     async def _append(self, kind: str | EventKind, data: dict) -> None:

@@ -20,8 +20,15 @@ const SCRIPT_SOURCES = [
   ...(DEV ? ["'unsafe-eval'"] : []),
 ];
 
-/** Frames a page here may load: our own (/preview in dev) and Turnstile. */
-const FRAME_SOURCES = ["'self'", "https://challenges.cloudflare.com"];
+/**
+ * Frames a page here may load: our own (/preview in dev), Turnstile, and
+ * blob:, for one thing: a PDF on the canvas's board, shown in the browser's
+ * own viewer from a blob the app made with the type application/pdf
+ * (components/canvas/FilePreview.jsx). The app frames no other blob. A blob
+ * a model's page makes inherits that page's policy in Chromium and WebKit,
+ * so it can send nothing either; `check:frame-policy` tries it.
+ */
+const FRAME_SOURCES = ["'self'", "blob:", "https://challenges.cloudflare.com"];
 
 /**
  * Security headers on every response the worker renders.
@@ -84,6 +91,12 @@ const SECURITY_HEADERS = [
   },
 ];
 
+/** The app kit's files: named by their hash, so cached for good, and readable by a frame with no origin. */
+const FRAME_KIT_HEADERS = [
+  { key: "Access-Control-Allow-Origin", value: "*" },
+  { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -105,7 +118,13 @@ const nextConfig = {
     swcPlugins: [linguiMacroSwcPlugin()],
   },
   async headers() {
-    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      // The app kit (scripts/build-frame-kit.mjs) as `next dev` serves it; a
+      // deploy serves it from public/_headers. A frame has no origin, so its
+      // request for a file pinned by hash is cross-origin and needs CORS.
+      { source: "/frame-kit/:file*", headers: FRAME_KIT_HEADERS },
+    ];
   },
   /**
    * PostHog through our own origin. Lists that block analytics block

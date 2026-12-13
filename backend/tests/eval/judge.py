@@ -34,8 +34,10 @@ from tests.eval.client import (
     TEXT_JUDGE_PROVIDER,
     TEXT_JUDGE_REASONING,
     TEXT_JUDGE_ROUTING,
+    TextJudge,
     build_judge_client,
-    resolve_text_judge,
+    choose_text_judge,
+    same_family,
     text_judge_available,
 )
 from tests.eval.prompts import build_judge_system_prompt, render_rubric
@@ -87,8 +89,13 @@ def evaluate(
     model: str | None = None,
     client=None,
     max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS,
+    agent_model: str = "",
 ) -> Scorecard:
     """Grade ``artifact`` against ``rubric`` with the Gemini judge.
+
+    ``agent_model`` is the model that made the artifact: the text judge is
+    then taken from another family (``choose_text_judge``), and the scorecard
+    records who judged and whether it was the agent's own family.
 
     ``client`` defaults to one built from the resolved Gemini key. API errors
     (rate limit, 5xx) propagate so callers can treat them as a skip. A verdict
@@ -97,11 +104,17 @@ def evaluate(
     audit run whose report was fine.
     """
     if client is None and not artifact.images and text_judge_available():
-        return _evaluate_text(rubric, artifact, model=model)
+        judge = choose_text_judge(agent_model)
+        if model:
+            judge = TextJudge(judge.provider, model, judge.key, judge.note)
+        return _evaluate_text(rubric, artifact, judge=judge)
     client = client or build_judge_client()
     model = model or (
         os.environ.get("DUCT_JUDGE_MODEL") if os.environ.get("DUCT_JUDGE_PROVIDER") == "gemini" else None
     ) or DEFAULT_JUDGE_MODEL
+    # No second vision judge is wired: a Gemini-made artifact is still read
+    # by Gemini, and the record says so.
+    note = f"{model} judged {agent_model}, its own family" if agent_model and same_family([agent_model], model) else ""
     budget = max_output_tokens
     for attempt in range(1, _VERDICT_ATTEMPTS + 1):
         try:
@@ -115,11 +128,16 @@ def evaluate(
             )
             budget *= 2
             continue
-        return build_scorecard(rubric, verdict)
+        return _signed(build_scorecard(rubric, verdict), model, note)
     raise AssertionError("unreachable")  # pragma: no cover
 
 
-def text_judge_model(model: str | None = None):
+def _signed(card: Scorecard, judged_by: str, note: str) -> Scorecard:
+    card.judged_by, card.same_family = judged_by, note
+    return card
+
+
+def text_judge_model(judge: TextJudge | None = None):
     """The text judge's chat model, through Duct's own model transport.
 
     The same transport the agents run on (``resolve_chat_model``), so an
@@ -131,8 +149,9 @@ def text_judge_model(model: str | None = None):
     from agents.core.lc import resolve_chat_model
     from agents.models import Provider
 
-    provider, default_model, key = resolve_text_judge()
-    llm = resolve_chat_model(Provider(provider), model or default_model, key, temperature=0.2)
+    judge = judge or choose_text_judge()
+    provider = judge.provider
+    llm = resolve_chat_model(Provider(provider), judge.model, judge.key, temperature=0.2)
     if provider == TEXT_JUDGE_PROVIDER and hasattr(llm, "openrouter_provider"):
         llm = llm.model_copy(update={
             "openrouter_provider": TEXT_JUDGE_ROUTING, "reasoning": TEXT_JUDGE_REASONING,
@@ -140,12 +159,15 @@ def text_judge_model(model: str | None = None):
     return llm
 
 
-def _evaluate_text(rubric: Rubric, artifact: JudgeArtifact, *, model: str | None = None) -> Scorecard:
+def _evaluate_text(rubric: Rubric, artifact: JudgeArtifact, *, judge: TextJudge | None = None) -> Scorecard:
     """The text judge: one structured call (``text_judge_model``). A verdict
     that fails validation, or never comes, is asked for again."""
     from langchain_core.messages import HumanMessage, SystemMessage
 
-    judge = text_judge_model(model).with_structured_output(JudgeVerdict)
+    from agents.core.lc import structured_output
+
+    chosen = judge or choose_text_judge()
+    judge = structured_output(text_judge_model(chosen), JudgeVerdict)
     messages = [
         SystemMessage(content=build_judge_system_prompt(rubric.persona)),
         HumanMessage(content=(
@@ -169,7 +191,7 @@ def _evaluate_text(rubric: Rubric, artifact: JudgeArtifact, *, model: str | None
             continue
         if isinstance(verdict, dict):
             verdict = JudgeVerdict.model_validate(verdict)
-        return build_scorecard(rubric, verdict)
+        return _signed(build_scorecard(rubric, verdict), chosen.model, chosen.note)
     raise AssertionError("unreachable")  # pragma: no cover
 
 
