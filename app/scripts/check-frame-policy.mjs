@@ -50,6 +50,10 @@ try { new WebSocket("${OUT.replace("https", "wss")}/socket"); } catch (e) {}
 const c = document.createElement("canvas").getContext("2d");
 c.fillStyle = "rgb(1, 2, 3)"; c.fillRect(0, 0, 1, 1);
 parent.postMessage({ ran: c.getImageData(0, 0, 1, 1).data[2] === 3 }, "*");
+// frame-src allows blob: (for a PDF on the board): a page it builds itself
+// must stay under this policy, framed or navigated to.
+const own = URL.createObjectURL(new Blob(['<img src="${OUT}/blob-img"><script>fetch("${OUT}/blob-fetch", { mode: "no-cors" }).catch(() => {});<\\/script>'], { type: "text/html" }));
+const inner = document.createElement("iframe"); inner.src = own; document.body.appendChild(inner);
 setTimeout(() => { location.href = "${OUT}/navigate"; }, 300);
 </script></body></html>`;
 // The same, without scripts: what a thumbnail or the freehand audit can try.

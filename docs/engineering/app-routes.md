@@ -1,6 +1,6 @@
 # App routes: what each screen does and why it is shaped that way
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-10
+**Author:** Shirish Kadam · **Updated:** 2026-12-13
 
 Every route in `app/src/app/`, with the decisions a change to it must keep.
 The route table in [`app/AGENTS.md`](../../app/AGENTS.md) is the index; this is
@@ -96,7 +96,7 @@ stay identity-only.
 | `canvas/` | The canvas: the insights session with every document it wrote as frames on one board, several sessions in tabs. Below |
 | `audit/seo/` + `[sessionId]/` | SEO audit hub and live workspace. The hub opens on a free, no-model score: one centred field (`Page width="focus"`) reads the homepage through the onboarding prefetch, twelve checks fill in, then the score (`components/audit/QuickCheck.jsx`, the checks in `backend/agents/audit/quick_check.py`). The full audit is offered under it, reuses its `crawl_id`, and with no model connected its card opens `ProviderStep` in place The report in the workspace's right pane is the site-health artifact (#630): one screen that says what to do next, drawn from the stored audit by `SiteHealthReport`, with five fix cards whose "Fix it" sends that one fix to the agent in the same conversation. The same component draws a stored audit on `artifacts/[artifactId]`, where "Fix it" reopens the audit's conversation first. What an artifact is: [artifact-format.md](artifact-format.md). |
 | `content/` | Content Studio hub; `content/plan/` is the planner board on its own full-bleed route |
-| `content/posts/[postId]`, `posts/new`, `sessions/new` | The content agent workspace, over a post or a plan |
+| `content/posts/[postId]`, `posts/new`, `sessions/new` | A finished post's page. Making a post or a plan goes to the canvas with the request typed. The content agent's own workspace opens here only for what the canvas cannot do yet: cloning a TikTok, a plan from shipped work, a scheduled plan, and a chat that began before this |
 | `execute/` | Change-set review queue: diffs, approve, apply, roll back |
 | `scheduled/` | Runs nobody starts by hand |
 | `editor/` + `[videoId]/` | Editor Studio: a recording on this computer, a cut list a person approves, the render and the publishing kit. Below |
@@ -109,9 +109,26 @@ stay identity-only.
 ### The canvas (`canvas/`)
 
 One session's whole job on one page: the chat on the left, and on the right
-every report and brief the session wrote, each a frame at reading size
-(`components/canvas/`). It is the insights workspace with `board` set, so
-there is one session hook, one chat and one set of events.
+a desk with every frame the session made on it (`components/canvas/`). It is
+the insights workspace with `board` set, so there is one session hook, one
+chat and one set of events.
+
+- **The board is a desk you pan, zoom and arrange**, like a design canvas
+  (#794): drag the empty desk or scroll to move, pinch or Ctrl/⌘ and scroll
+  to zoom, keys and a toolbar for the same. A frame moves by its title bar.
+  Double-click one to zoom to it; its corner button opens it alone with
+  "Back to desk".
+- **Where frames sit is the browser's, per conversation**
+  (`lib/canvasLayout.js`, versioned). A missing or broken layout falls back to
+  the automatic one: packed in the order the session made them into a block
+  the shape of the desk, and each new frame in free space beside the last.
+- **The scale is inside each frame, never on the desk.** The view is three
+  CSS variables placed in layout, and each frame's content is scaled in its
+  own box (`ZoomBox`). `PinLayer` measures two boxes to place a pin, so a pin
+  lands on the part it names at any zoom only while its own box is unscaled.
+- **A phone gets one column instead.** Below 768px of window pan and zoom
+  fight the page's own scrolling, so the board is today's column, newest
+  first, with a row of names to jump between frames.
 
 - **A tab is a conversation, and which are open is the browser's**
   (`lib/canvasTabs.js`, per project, at most eight). No table knows a tab
@@ -123,10 +140,63 @@ there is one session hook, one chat and one set of events.
   The other tabs' marks ("Needs you", working) are read from the conversation
   list's `run_status`, polled while the page is visible.
 - **A report frame takes comment pins**, the same `PinLayer` as the document
-  pane. Opening a frame is the workspace's own document view (versions,
-  download, the weekly refresh); the board draws no second one.
+  pane. A frame's versions are the workspace's own document view (versions,
+  download, the weekly refresh); the desk draws no second one. The refresh is
+  offered only for a report that read a connected source
+  ([why](artifact-format.md#a-report-the-agent-designs)).
 - **Approval cards stay in the chat.** A change set drawn twice would be two
   copies with their own state.
+- **The session here is the canvas agent.** The create body carries
+  `screen: "canvas"`, and the insights runner gives it instructions of its
+  own (`agents/insights/prompts/canvas.py`): an analysis ends in a report
+  frame, a brief is for a document the person asked for, and the report tool
+  and helpers are mounted from the start. Same agent type and thread, so a canvas
+  session still opens on the insights page, as an insights chat. Its
+  notifications say "Canvas".
+- **It says what the job is for first.** On anything larger than a lookup the
+  chat opens with the goal and what the person will have at the end, while the
+  first data loads, so a wrong reading is corrected before the wait.
+- **A finished job is read once more before the turn ends.** A turn that said
+  its goal is graded, and sent back at most once with Duct's note, which the
+  chat never shows (`backend/agents/core/answer_check.py`).
+- **It reads the open web**: competitors, news, the person's own pages. It
+  cannot open an address that would carry their figures out
+  (`backend/agents/core/web_reach.py`).
+- **It plans posts with a skill.** Asked what to post, it loads the content
+  planner (`backend/agents/skills`) and the plan lands first on the board, in
+  Content Studio's own plan pane: Accept, Modify and Reject included, and
+  nothing saved before Accept. The skills Duct ships are listed on the Toolbox
+  (`lib/skills.js`).
+- **It writes posts and makes their pictures with two more.** Each post is a
+  frame in Content Studio's own post pane, under the plan, so it is edited,
+  reviewed and published on the board as it is there; publishing is the
+  person's button, never the agent's. The slides the agent asks to see are
+  drawn by this browser (`lib/postStream.js`, shared with Content Studio).
+- **Content Studio's buttons open it.** New post, Plan ahead, a planned day and
+  Edit in chat land on a tab with the request typed, and a draft beside it
+  (`lib/canvasLinks.js`). Nothing runs until the person presses Start. The
+  create body then carries `post_id`, and the agent is told which post it is
+  (`start_on_post` in `backend/agents/content/v1/writer.py`).
+- **Pictures and clips need no post.** One made for the board is a frame of its
+  own; a report takes it in a Media section and a Markdown brief by its id
+  (`components/media/`). A picture at any outside address is drawn as a link.
+- **It edits the person's own videos.** A short it cut is a file in their
+  attached folder, played in its frame from there (`components/canvas/VideoFrame.jsx`);
+  in a browser the frame says where the file is. A cut list it proposed is one
+  line and a button to Editor Studio, where Apply is. The board keeps a card
+  about each video, never the video.
+- **A file shows as itself, with no report around it.** A file the person
+  attaches to a canvas message, and a CSV, TSV, JSON or SVG the agent writes
+  with `write_file`, is kept as an artifact of kind `file` and becomes a frame
+  of its own (`components/canvas/FilePreview.jsx`, `lib/filePreview.js`). It
+  is served only to a member, through the artifact routes. A CSV is a table
+  (fixed header, numbers on the right, sort, the first 1,000 rows with the
+  count said); a PDF is the browser's own viewer from a blob, or a card where
+  the window has none; a picture or SVG is an `<img>`; JSON folds; text is
+  text; Markdown and HTML use the brief renderers. Anything else is a card
+  with a download. A row of a table takes a comment pin.
+- **Plans, posts and pictures are rows, not transcript.** A reopened or reloaded canvas
+  reads them back from the conversation's `meta` (`lib/canvasFrames.js`).
 
 What it is for and what it measures:
 [2026-12-05-canvas-plan.md](2026-12-05-canvas-plan.md).

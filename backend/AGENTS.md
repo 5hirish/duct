@@ -129,7 +129,8 @@ pipe) is in `desktop/AGENTS.md`; the contract itself is the
 - **A file read from beside a module** (`agents/knowledge/*.md`) reaches the
   freeze only through `datas` in `duct_sidecar.spec`, which otherwise carries
   modules alone; the hosted image holds the whole folder and never shows the
-  gap (`tests/test_sidecar_spec.py`). A new `datas` folder also joins
+  gap (`tests/test_sidecar_spec.py`). `agents/skills/library` is carried the
+  same way. A new `datas` folder also joins
   `DATA_DIRS` in `desktop/scripts/ensure-sidecar-fresh.mjs`, or an edit to it
   never refreezes.
 
@@ -228,6 +229,78 @@ Each is a one-line rule; the module named carries the detail.
   A Content chat does the same (`agents/content/chat.py`,
   `tests/test_content_chat.py`): a change is one call, and pictures, video,
   publishing and the other mode's writers load on request.
+- **An audit finding is held to the crawl.** The model names the `Check` a
+  problem rests on; code reads the answer off the whole page or file, gives it
+  in the turn, and takes out what it contradicts before publishing. A new rule
+  about something a crawl can settle is a `Check`, not a prompt line
+  (`agents/audit/evidence.py`, `tests/test_audit_evidence.py`).
+- **A connection card waits for the answer**, in every agent. The first
+  `RequestConnection` for a connector after each message comes back
+  `not_shown`, unless the message named that source, asked to connect, or
+  answers an offer made in words. An audit offers in words: its report is
+  the answer, and the card waits for a yes. A message typed while a card
+  waits passes on it (`_skip_connection_cards`), and is read next. The route
+  records what was asked; the binder decides
+  (`agents/core/connector_tools.py`, `tests/test_connection_card.py`).
+- **A post nobody named is asked about, not drafted.** "New post" carries a
+  channel only, so the opening turn is one question with angles, and the
+  recovery nudge stays out of it; an unattended draft still writes
+  (`ContentRunner.run_draft`, `tests/test_content_v1_runner.py`).
+- **The canvas agent is the insights chat's runner with instructions of its
+  own, not an agent type.** A session created with `screen: "canvas"` reads
+  `agents/insights/prompts/canvas.py` and none of the chat's sections: one way
+  of working for an answer, a job or a project, each rule once with its
+  reason, and a section only for a tool that is mounted. `BuildReport` and
+  `Spawn` are mounted from the start. In a project an analysis is a report,
+  and a brief is for a document the person asked for; the format preference
+  says so each turn, because alone it read as "write a page". It says what a
+  job is for, and the route of a job with several parts, with `SayGoal`
+  (`agents/core/goal_tool.py`). **Those instructions say how to work, never
+  how to do one job**: a job with steps of its own is a skill, and a job the
+  agent should manage unaided is a case in `tests/eval/cases/canvas.py`. Its
+  events, storage and thread are the insights chat's, and the flag does
+  nothing to an unattended run (`tests/test_canvas_agent.py`). A new agent
+  type is for a different authority (tools that spend or publish, a gate held
+  in code), and delegation is offered, never required
+  (`docs/engineering/agent-engineering.md`, "Shape").
+- **A kind of job is a skill on the canvas agent** (`agents/skills`): one
+  folder with its steps, whose tools are built by the runner and hidden until
+  the agent loads it. A skill carries words, never authority: Accept, spending
+  and publishing stay in the tools. The content planner, the post writer and
+  visuals are Content's own planner and writer in another chat
+  (`agents/content/v1/planner.py`, `writer.py`, put together in `skills.py`),
+  never second ones: each keeps a `ContentSession` on the chat, the agent opens
+  the dates or the post first, the accept route writes the plan and the post's
+  own button publishes it. A type of artifact (`report`, `dashboard`, `app`,
+  `document`) brings the craft skills in the same load (`loads` in its file);
+  those are never listed as jobs. Before writing one, read "Skills" in `docs/engineering/agent-engineering.md`
+  (`tests/test_skills.py`, `tests/test_canvas_posts.py`; `scripts/canvas_eval.py --kind skill`, paid).
+- **Video is edited before it is generated.** The canvas's `video-editor` skill
+  cuts real footage with the render helper on the person's computer: free, and
+  always a new file beside the old one, so no card. `visuals` makes a shot nobody
+  filmed and is paid by the second; the skill says which job is which. An agent
+  may start five of the helper's jobs (`DeviceJob`), never the two that take a key
+  or send a file out, and a cut list it proposes waits for the person's Apply in
+  Editor Studio (`agents/tools/video`, `agents/content/v1/video.py`,
+  `tests/test_video_tools.py`, whose `live` tests render for real).
+- **A picture or clip belongs to whatever names its id**: a slide, a frame on
+  the board, a report's Media section, a Markdown brief
+  (`duct://assets/<id>`). The tools make them on the person's own key, whatever
+  model the chat runs on, and a run or a brief never holds an address: the app
+  asks `GET /api/content/assets/{id}`, as a member
+  (`app/src/lib/mediaAssets.js`, `tests/test_canvas_media.py`).
+- **An agent that holds private numbers opens only addresses that can carry
+  none out**: one a search returned or the person pasted, any page of their own
+  site, and a plain page of a site they named. Code decides, helpers included;
+  a new web tool goes through the same `WebReach` (`agents/core/web_reach.py`,
+  `tests/test_web_reach.py`).
+- **A chat asks when the answer turns on it.** The ASK posture's first line
+  is reworded for a chat (`autonomy_posture(level, chat=True)`); an
+  unattended run reads the posture as it was.
+- **A content tool's failure reaches the model scrubbed, and a locked
+  database is tried again in code.** `_failed` is every tool's last exit;
+  only a read or a one-row upsert reruns (`_RUNS_AGAIN`), never a tool that
+  spends or posts (`agents/content/tools.py`).
 - **An improvement to one agent is owed to every agent**: the date, the
   composer's effort, the person's connected tools and folders. The list, and
   what a new agent wires for it, is "What every live agent gets" in
@@ -254,9 +327,30 @@ Each is a one-line rule; the module named carries the detail.
 - **Models only through `agents/core/lc.py`**: a runner never calls
   `init_chat_model` or drives `astream` itself, and a one-shot typed answer
   goes through `structured_output`.
+- **A job the canvas agent finished is read once more before its turn ends.**
+  A turn that stated a goal (`SayGoal`) is graded by one call on the
+  verifier's model against seven fixed criteria, and a failure sends the agent
+  back once with Duct's note: never the person's message, and never shown,
+  stored or read as their words. A lookup, an unattended run, the insights
+  chat, a helper and the verifier are never graded. A grader that fails
+  leaves the answer, and its call is billed once under `check`. The runner's
+  `answer_check=False` is for the eval arm that measures it
+  (`agents/core/answer_check.py`, `tests/test_answer_check.py`).
+- **A model that declines fails the turn, as a code.** A refusal is a 200
+  with a stop reason, so a turn used to end on an empty bubble. Every loop
+  built through `deep_session.py` raises `ModelRefused` (`ErrorCode.REFUSED`),
+  outside the retry and the fallback, so neither sends the request again. A
+  sub-agent's comes back to its parent as the `task` result, a helper's
+  through Spawn (`agents/core/refusal.py`, `tests/test_refusals.py`).
+- **Every model call is billed once.** A call outside a turn runs inside
+  `billed(emit)`, or `recorded(...)` where there is no session
+  (`tests/test_billing.py`).
 - **Duct adds up a pull; the model quotes the sum.** A new averaged catalog
   field declares `ratio` or `weight`, or `tests/test_insights_totals.py`
-  fails (`agents/insights/totals.py`).
+  fails (`agents/insights/totals.py`). The same for a table a person attaches to
+  any chat (`agents/core/attachments.py`): the counts and how to read them ride
+  with the message, never in a system prompt. What two ad tools each claim is
+  named there as two figures, because a general rule was not enough.
 - **No approve or apply tool**, in any harness or on the MCP server. Autonomy
   changes how often an agent interrupts, never what may auto-apply:
   `service/execution/policy.py` decides and does not consult the model.
@@ -294,11 +388,31 @@ Each is a one-line rule; the module named carries the detail.
 - **Vendors:** a new user-facing vendor key is one `VendorKey`
   (`service/vendor_keys.py`); a request spends the project owner's key, and
   the instance's only where `allow_server_provider_keys()` holds.
+- **A figure in a post has a source**, or the writer sends the draft back once
+  and then names it (`agents/content/claims.py`). What a session was told comes
+  off its thread through `tool_sources_middleware`, and the agent's own words
+  are never in it: a tool that quotes the post back joins `OWN_WORDS`.
 - **Schedulers:** a new one is an adapter, a `PublisherSpec`, a `VendorKey` and
   a transport fake (`service/publishers/__init__.py`). Nothing goes live
   without the person's click.
 - **Artifacts:** a new agent writes an adapter for `service/artifact_store.py`,
   never a second persistence path.
+- **A page the insights agent files is published.** A brief written with
+  `write_file` sits in scratch space nobody can open, while the reply says it
+  is on the board; the runner publishes it when the turn ends, in a chat and
+  in a scheduled brief (`agents/insights/scratch_pages.py`,
+  `tests/test_scratch_pages.py`).
+- **A file on the canvas is a frame as itself.** One the person attaches to a
+  canvas message is kept before the message is answered
+  (`routes/agents._files_to_board`), and a CSV, TSV, JSON or SVG the agent
+  writes is kept when the turn ends (`FILE_TYPES` in `scratch_pages.py`), both
+  as an artifact of kind `file` (`service/artifact_store.store_file`: the same
+  name is the next version, the same bytes nothing). Its bytes are served only
+  through the membership-checked artifact routes, under a sandbox CSP
+  (`tests/test_board_files.py`). Off the canvas nothing is kept.
+- **FetchData names the year when a window is an old version of a recent one**
+  (`year_check` in `agents/insights/fetchers.py`): a model told today's date
+  still types last year's, and the figures look right.
 - **A run of an artifact is held to the artifact's own schema**
   (`agents/artifacts`, `agents/insights/artifact_run.py`): what the layout
   cannot draw is taken out and noted, anything wrong gets one repair turn
@@ -307,16 +421,65 @@ Each is a one-line rule; the module named carries the detail.
   `npm --prefix app run artifacts:build`; never edit it, and
   `tests/test_artifact_runs.py` fails when it is stale. What the format is:
   [`docs/engineering/artifact-format.md`](../docs/engineering/artifact-format.md).
-- **A report the agent designs is sections, never a layout**
-  (`agents/artifacts/runtime.py`, the insights chat's `BuildReport`): the
-  model names catalogue blocks and writes data; Duct builds the layout and
-  derives the schema. A new block in its `CATALOGUE` is one the app's
-  `BLOCKS` draws (`tests/test_designed_reports.py`).
+- **A report the agent designs is a page it writes, or sections, never a
+  layout** (`agents/artifacts/runtime.py`, `agents/artifacts/page.py`, the
+  insights chat's `BuildReport`). A page is a `static` artifact: Duct derives
+  the schema from its run, refuses a page that loads anything or types in a
+  figure the run lacks, and a refresh writes a new run for the same page.
+  Sections name catalogue blocks; Duct builds the layout and derives the
+  schema, and a new block in its `CATALOGUE` is one the app's `BLOCKS` draws.
+  A new design is held to the story shape (a verdict of 12 words, short
+  titles, verbs first), and a new page to the reading budgets of the
+  `readability` skill (`check_reading`: 250 words of prose, 25 a line, each
+  figure under three times); a refresh is held to neither (`tests/test_designed_reports.py`). A revision or a
+  repair of a page or app is `edits` against the last refused attempt or the
+  stored report, never a resend, and every check runs on the result
+  (`agents/artifacts/patch.py`). One built only from an
+  attached file or a web page cannot go on a weekly refresh: `can_refresh`,
+  checked by `routes/schedules.py` (a 422) and mirrored by the app
+  (`tests/test_report_refresh.py`).
+- **A report forms on the canvas while it is written.** The canvas chat
+  passes `ReportDrafts` to `stream_agent`, which hands it BuildReport's
+  arguments parsed so far (`ToolArgStream` in `agents/core/lc.py`), sent as
+  `tool_activity` of kind `draft`. Nothing else passes `drafts`, so an
+  unattended run and the insights chat emit nothing new; the schema's field
+  order is what puts the verdict first, and `eager_input_streaming` on the
+  canvas's BuildReport is what makes Anthropic send it before the whole run
+  is written (`tests/test_report_drafts.py`).
+- **An app the agent builds is BuildReport's third form, never a second
+  tool** (`agents/artifacts/app.py`, `build_app_report`): React source and a
+  run, stored as a `react` artifact with the page report's envelope, derived
+  schema, version chain and refresh. The backend runs no JavaScript: it
+  refuses what it can read off the source (an outside load, an import that is
+  not React or one of the app's files, storage, a run figure copied in, rows
+  rendered with no `.slice(0, …)` or more than 10 on open, a symbol-only button
+  with no `aria-label`), and
+  the app compiles and draws it. A refresh writes a run and never the source
+  (`tests/test_react_apps.py`).
+- **An app reaches anything only through its host, as tools it declared**
+  (`service/app_host`, `POST /api/user/apps/{id}/call`): Duct's read tools on
+  the app's own project (the host's project id, never the app's), its storage
+  (key-value and SQLite in `app_store_entries`, capped here), the web by
+  `WebReach`, `propose_change` (a change set with `source="app"`, never
+  applied) and a viewer's own read-only MCP tools only after that viewer's
+  per-app grant, with that app's storage kept per viewer and no web or
+  proposals beside it. `manifest.capabilities` is checked at build
+  (`check_capabilities`) and on every call; a new tool is a catalogue entry
+  (`service/app_host/catalogue.py`), and one that writes or opens the network
+  is a security decision (`tests/test_app_host.py`).
 - **A helper the agent brings in (Spawn) reaches tools by capability name**,
   never by tool name, and only the chat's own tools: nothing on
   `CAPABILITY_TOOLS` asks, pauses, proposes, publishes or remembers, and a
   helper cannot spawn (`agents/insights/spawn.py`, `tests/test_spawn.py`).
-- **Run status** has one writer, the recorder (`agents/content/persistence.py`);
+- **A helper in the background is still the lead's, and never outlives it.**
+  On the canvas `Spawn` takes `background`, and `WaitForHelpers`,
+  `SteerHelper` and `StopHelper` look at one, redirect it and end it. The
+  session's `Roster` holds them: whatever is still running when the turn ends
+  or the chat closes is stopped by code, never by a prompt line. A helper's
+  own calls are stored with the Spawn call they belong to (`parent_id`), so a
+  reopened thread draws them under it, and a helper whose model declines says
+  so to the lead as its result (`agents/core/refusal.py`).
+- **Run status** has one writer, the recorder (`agents/core/persistence.py`);
   never set it from a runner.
 - **Configuration names are shared across processes.** `POSTHOG_API_KEY` is
   read here and by the desktop sidecar; `GOOGLE_DESKTOP_OAUTH_CLIENT_SECRET`
@@ -334,11 +497,19 @@ agents/
 │                errors, and the memory/artifact/connector/web/MCP tool binders
 ├── insights/  — paid ads and organic growth briefs; v1/ is the deepagents runner
 ├── audit/     — the SEO audit; v1/ is the create_agent-rung runner
-├── content/   — Content Studio: plans, posts, images, video, publishing; v1/ runner
+├── content/   — Content Studio: plans, posts, slides, scoring, publishing; v1/ runner
 ├── editor/    — Editor Studio: the cut list for a recording and its publishing kit;
 │                one structured call each, no loop, every cut held to its words
-└── tools/     — the staged-execution tools (propose, inspect, roll back)
+├── skills/    — the jobs the canvas agent loads: library/<name>/SKILL.md
+├── brand/     — what a project says about how it shows up: channels, guides, voice
+└── tools/     — tools any agent may mount: pictures and clips, TikTok search,
+                 staged execution
 ```
+
+`core/`, `brand/` and `tools/` never import an agent
+(`tests/test_harness_boundaries.py`). A shared tool that has to know where its
+result goes takes a small port the agent fills in, as `tools/media.py` does
+with `MediaHome`.
 
 Every module in `content/` and `insights/` opens with a docstring saying what
 it owns; read it before changing that module.
@@ -348,8 +519,9 @@ Every agent's session lifecycle runs through `routes/agents.py`
 `POST /api/insights/generate` (the unattended brief), `POST
 /api/audit/run/stream`, and `/api/content/*` (CRUD, brand, the slide-render
 bridge; `plan/stream` and `post/stream` drive the same runner). Agent types do
-not call each other; a cross-agent hand-off is the app's (content does mount
-insights' `FetchData` binder, `agents/insights/data_tools.py`).
+not call each other; a cross-agent hand-off is the app's. Two binders cross over:
+content mounts insights' `FetchData` (`agents/insights/data_tools.py`), and the
+canvas agent mounts content's planner and writer as skills (`agents/content/v1/skills.py`).
 
 ## Agent ports: the harness boundary
 
@@ -397,6 +569,13 @@ designing a lifecycle feature (pauses, errors, steering, compaction), read
   agent plays a customer and judges the result
   ([`qa-agent.md`](../docs/engineering/qa-agent.md)). Ask before spending; read
   a first FAIL yourself before acting on it.
+- **The QA agent is one core with thin ways in** (`tests/eval/qa/loop.py`,
+  `target.py`): the CLI, `@pytest.mark.qa` (implies `live`), the MCP server
+  (`qa_agent.py mcp`) and the desktop test all reach it. Personas, behaviours
+  and judges' rubrics are `SKILL.md` files in `tests/eval/qa/skills/`, so a
+  rule changes there, not in Python; a paid call takes a budget, and INVALID
+  means the simulated customer broke character, not that Duct failed
+  ([`qa-core.md`](../docs/engineering/qa-core.md)).
 - **To review a real run**, `make session-bundle ID=<id>` pulls it, the
   `session-audit` skill is the procedure, and `make session-replay
   BUNDLE=<dir>` re-runs it on its own data with today's prompt (a real model

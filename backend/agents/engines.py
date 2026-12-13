@@ -15,7 +15,7 @@ capabilities were ported first: the chat loop and ``run_resume`` (both
 ``DeepSession``'s), the artifact library (``agents/core/artifact_tools.py``) and
 competitor research (``agents/audit/enrichment.py``). One capability went with
 it on purpose: a Claude *subscription* authenticates only through the CLI, so
-Claude needs an API key everywhere (``agents/content/persistence.py`` says so
+Claude needs an API key everywhere (``agents/core/persistence.py`` says so
 once). Claude remains a first-class *model* through V1.
 
 The resolvers, each the one copy of its rule (a second copy is the copy that

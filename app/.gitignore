@@ -17,3 +17,6 @@ smoke-shots/
 # Compiled message catalogues: `lingui compile` writes them from the .po files
 src/locales/*/messages.mjs
 src/locales/*/messages.js
+
+# The frame kit: scripts/build-frame-kit.mjs writes it on predev and prebuild
+public/frame-kit/

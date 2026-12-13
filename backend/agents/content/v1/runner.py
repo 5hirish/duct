@@ -66,15 +66,16 @@ from agents.content.artifacts import (
     parse_artifact_json,
 )
 from agents.content.events import STEP_LABELS, ContentEvent, ContentStep, StepStatus
-from agents.content.channel_config import linked_pairs, load_channel_config
+from agents.brand.channel_config import linked_pairs, load_channel_config
 from agents.content.publishing import linked_accounts
+from agents.content.claims import told_text
 from agents.content.channel_mix import ChannelMix, goal_from, load_channel_mix
 from agents.content.plan_period import MAX_PLAN_DAYS, PlanPeriod, default_period, plan_end
-from agents.content.voice_rules import voice_rules_of, writing_samples_of
+from agents.brand.voice_rules import voice_rules_of, writing_samples_of
 from agents.core.events import run_context
 from agents.content.feed import render_digest
 from agents.content.plan_review import load_plan_review, render_plan_review
-from agents.content.voice_rules import render_voice_stanza
+from agents.brand.voice_rules import render_voice_stanza
 from agents.content.prompts import (
     _research_stanza,
     build_clone_user_prompt,
@@ -83,6 +84,7 @@ from agents.content.prompts import (
     build_plan_review_prompt,
     build_plan_user_prompt,
     build_post_revise_prompt,
+    build_post_topic_prompt,
     build_post_user_prompt,
     build_reference_diagnosis_prompt,
     chat_toolsets,
@@ -101,7 +103,7 @@ from agents.content.schema import (
     RunMode,
     make_session,
 )
-from agents.content.discover import build_discover_tool_lc
+from agents.tools.discover import build_discover_tool_lc
 from agents.content.folder_import import build_folder_import_tool_lc
 from agents.content.subagents import (
     DRAFT_POST_TOOLS,
@@ -128,6 +130,7 @@ from agents.core.deep_session import (
     inspect_thread,
     recorder_tool_hooks,
     subagent_step_hooks,
+    tool_sources_middleware,
 )
 from agents.core.device_backend import DeviceBackend
 from agents.core.dials import NextRun, Rebuilt, moving
@@ -853,6 +856,12 @@ class ContentRunner:
         # A scheduled run keeps every tool mounted and the prompt it had.
         chat = bool(interactive and subagents)
         own_middleware: list[Any] = []
+        if session is not None:
+            # The writers hold a post's figures to what the session was told.
+            def told(heard: list[tuple[str, str]]) -> None:
+                session.told = told_text(heard)
+
+            sources = tool_sources_middleware((ContentTool.SUBMIT_POST_DRAFT, ContentTool.EDIT_SLIDE), told)
         if chat:
             load_tools, own_middleware = deferred_tools(
                 {
@@ -891,7 +900,7 @@ class ContentRunner:
             # The image tools return pictures on a vision provider; the bytes
             # must not follow the thread into every later checkpoint.
             prune_seen_images=self.vision,
-            middleware=own_middleware,
+            middleware=[*own_middleware, *([sources] if session is not None else [])],
             # Folders the person attached (#603): only a live chat has a
             # desktop app on the other end to answer.
             device=DeviceBackend(session, emit) if chat else None,
@@ -1144,7 +1153,7 @@ class ContentRunner:
         with a session already bound to a post (opened from the post page),
         the opening turn reviews the saved post and asks, instead of drafting
         over it."""
-        from agents.content.channels import resolve as resolve_channel
+        from agents.brand.channels import resolve as resolve_channel
 
         session = get_session(session_id) or create_draft_session(session_id, project_id)
         ch = resolve_channel(channel)  # sync, no DB — safe before the first emit
@@ -1162,6 +1171,11 @@ class ContentRunner:
             if revising:
                 return build_post_revise_prompt(brand, day, channel=ch)
             recent = await asyncio.to_thread(_recent_posts, project_id)
+            # No day, topic or pillar: only the person knows what this post is
+            # about, so the turn asks. A run nobody watches has no one to ask.
+            if day is None and not (topic or pillar) and not getattr(session, "unattended", False):
+                session.awaiting_topic = True
+                return build_post_topic_prompt(brand, recent_posts=recent, channel=ch)
             return build_post_user_prompt(
                 brand, day,
                 topic=topic, pillar=pillar, format_slug=format_slug,
@@ -1199,7 +1213,7 @@ class ContentRunner:
         all in the USER turn — and the link to the reference the session
         carries for submit_post_draft to record.
         """
-        from agents.content.channels import resolve as resolve_channel
+        from agents.brand.channels import resolve as resolve_channel
         from service.clone_reference import parse_tiktok_post_url
 
         session = get_session(session_id) or create_draft_session(session_id, project_id)
@@ -1440,10 +1454,14 @@ class ContentRunner:
             context_blocks=context_blocks,
         )
 
-    def _build_research_tool(self, session: ContentSession, emit: EmitFn, llm: Any) -> Any:
+    def _build_research_tool(
+        self, session: ContentSession, emit: EmitFn, llm: Any, *, web_tools: list[Any] | None = None,
+    ) -> Any:
         """``research_trends``: the research pass as a tool the agent calls
         once it knows the direction, instead of a pre-flight step that ran
-        before the first word and could not know what the person wanted."""
+        before the first word and could not know what the person wanted.
+        ``web_tools`` is for an agent that decides what may be opened
+        (``enrich_content_context``)."""
         from pydantic import BaseModel, Field
 
         class ResearchArgs(BaseModel):
@@ -1451,7 +1469,7 @@ class ContentRunner:
 
         async def research_trends(focus: str = "") -> str:
             brand = await asyncio.to_thread(_load_brand_context, session.project_id)
-            research = await self._enrich_step(brand, emit, llm, session, focus=focus)
+            research = await self._enrich_step(brand, emit, llm, session, focus=focus, web_tools=web_tools)
             block = _research_stanza(research)
             return block or (
                 "No trend research came back this run. Work from the account's own numbers and say so."
@@ -1466,6 +1484,7 @@ class ContentRunner:
         session: ContentSession | None = None,
         *,
         focus: str = "",
+        web_tools: list[Any] | None = None,
     ) -> Any:
         """The research pass, as a visible step, called by the ``research_trends``
         tool once the person has given a direction (a plan, or a post's new concept)."""
@@ -1495,6 +1514,7 @@ class ContentRunner:
             focus=focus,
             period=period,
             competitors=competitors,
+            web_tools=web_tools,
         )
         await emit({
             "event": ContentEvent.STEP_FINISHED,
@@ -1676,6 +1696,12 @@ class ContentRunner:
             if reviewing:
                 session.review_opening = False
             phase = "review" if reviewing else "deliverable"
+            # A turn that asked what the post is about ends with nothing
+            # saved, on a card or in words: the nudge would draft the post
+            # nobody named. The turn after their answer is held as usual.
+            if getattr(session, "awaiting_topic", False):
+                session.awaiting_topic = False
+                return pauses
             if pauses or phase in nudged or resume or (not reviewing and _artifact_produced()):
                 return pauses
             nudged.add(phase)
@@ -1710,7 +1736,7 @@ class ContentRunner:
             values = getattr(snapshot, "values", None) or {}
             if values.get("messages"):
                 return
-            from agents.content.persistence import build_reprime_context
+            from agents.core.persistence import build_reprime_context
 
             session.resume_primer = await build_reprime_context(
                 session, self._api_key, provider=self.provider, model=self.model

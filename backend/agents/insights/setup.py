@@ -71,6 +71,11 @@ class InsightsRun:
     tier_skipped: tuple[tuple[str, str], ...] = ()
     tier_retry_in: float = 0.0
 
+    # The project's own site, for the canvas agent, which opens pages; and
+    # whether Duct's key pays, which decides whose key a web search spends.
+    website: str = ""
+    billed_to_duct: bool = False
+
     # What the verifier runs on. ``Job.VERIFICATION`` sits a tier below
     # ``Job.ANALYSIS`` in the map, and until this field existed the subagent
     # silently inherited the analyst's model — the heaviest rung, reasoning
@@ -159,6 +164,7 @@ def resolve_run(
 
     scoped: UUID | None = None
     configured = AUTONOMY_ASK
+    website = ""
     if project_id and user_id:
         try:
             candidate = UUID(str(project_id))
@@ -167,6 +173,7 @@ def resolve_run(
                 if role is not None:
                     row = db.get(Project, candidate)
                     configured = normalize_autonomy(getattr(row, "autonomy_level", ""))
+                    website = str(getattr(row, "url", "") or "")
                     scoped = candidate
             if role is None:
                 logger.warning(
@@ -191,6 +198,8 @@ def resolve_run(
         verify_provider=verify_provider,
         verify_model=verify_model,
         verify_api_key=verify_api_key,
+        website=website,
+        billed_to_duct=job.source in ("cloud", "subscription"),
     )
 
 

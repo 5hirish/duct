@@ -1,16 +1,12 @@
-"""Editor Studio (issue #599): the cut list for a recording, and its publishing kit.
+"""Editor Studio (issue #599): what is its own beside the shared video tools.
 
-There is no agent loop here. The cut is one structured call over the
-transcript (the lowest rung that works), and everything the model says is
-checked against the words before a person sees it:
+``kit.py`` writes what goes beside a finished video: titles, a description and
+tags, from what is still said after the cuts. Working out the cuts themselves
+is not the screen's alone (the canvas agent does it too), so the words, the cut
+list and its rules are in ``agents/tools/video``.
 
-- ``schema.py``     the cut kinds, the three levels, and what the model returns
-- ``transcript.py`` the words: how they are shown to the model and compared
-- ``cuts.py``       the proposal: prompt, call, then every cut pinned to its words
-- ``kit.py``        titles and a description for the cut that was applied
-
-Nothing here cuts anything. A cut list is text; the person's computer turns it
-into ranges and a video (the desktop shell's render helper), and only after
-they press Apply (``service/editor.py``). Framework-free: these modules reach
-a model through ``agents.core.lc`` and import no harness.
+There is no agent loop here: each is one structured call, the lowest rung that
+works. Nothing here cuts anything: a cut list is text, and the person's
+computer turns it into a video only after they press Apply
+(``service/editor.py``). Framework-free.
 """

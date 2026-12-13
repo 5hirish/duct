@@ -282,6 +282,10 @@ export async function listAgents() {
  * Returns { session_id, stream_url, agent_type }.
  * Then connect to openAgentStream(agentType, sessionId) for SSE events.
  */
+// What a session's create body gained after the first backends shipped: the
+// composer's dials, and the screen a session is on (the canvas agent).
+const NEWER_FIELDS = ["user_preferences", "screen"];
+
 export async function createAgentSession(agentType, params) {
   // The provider headers ride on session creation for every agent, not just
   // insights: the backend resolves the run's key here, and a request without
@@ -298,12 +302,16 @@ export async function createAgentSession(agentType, params) {
       signal: controlCallSignal(),
     });
   let res = await create(params);
-  // A backend from before Content took the composer's dials refuses the field
-  // by name: this app deploys first, and someone's own server can be older
-  // still. A session at the default effort beats none.
-  if (res.status === 422 && params?.user_preferences && /user_preferences/.test(await res.clone().text())) {
-    const { user_preferences: _dials, ...rest } = params;
-    res = await create(rest);
+  // A backend from before one of these fields refuses it by name: this app
+  // deploys first, and someone's own server can be older still. A session at
+  // the default effort, or a canvas session that opens as an insights chat,
+  // beats none.
+  if (res.status === 422) {
+    const said = await res.clone().text();
+    const refused = NEWER_FIELDS.filter((field) => params?.[field] !== undefined && said.includes(field));
+    if (refused.length) {
+      res = await create(Object.fromEntries(Object.entries(params).filter(([field]) => !refused.includes(field))));
+    }
   }
   if (!res.ok) {
     throw await sessionCreateError(res);

@@ -20,7 +20,9 @@ _EVALUATOR_PREAMBLE = (
     "You are a rigorous third-party quality evaluator for AI-generated content. "
     "Your job is to catch model-output degradation, so be critical and "
     "evidence-based: reserve 5 for genuinely excellent work, never inflate "
-    "scores, and do not reward length, formatting, or fluent prose on their own."
+    "scores, and do not reward length, formatting, or fluent prose on their own. "
+    "Grade whether the bar is met: a longer answer that says the same thing "
+    "earns nothing more, and a short one that meets the bar loses nothing."
 )
 
 # Inserted when the rubric defines a persona — the "masking as the user" lens.

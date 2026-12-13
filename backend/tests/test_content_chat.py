@@ -26,8 +26,8 @@ from sqlmodel import Session, select
 
 import agents.content.folder_import as folder_import
 from agents.content import chat
-from agents.content.channels import resolve
-from agents.content.folder_import import IMPORT_TOOL, import_file, is_mp4, redraw_picture
+from agents.brand.channels import resolve
+from agents.content.folder_import import IMPORT_TOOL, import_file
 from agents.content.prompts import (
     ORCHESTRATOR_BASE_PROMPT,
     build_orchestrator_system_prompt,
@@ -36,7 +36,8 @@ from agents.content.prompts import (
 from agents.content.schema import ContentTool
 from agents.content.text_prompts import TEXT_ORCHESTRATOR_BASE_PROMPT
 from agents.content.v1.runner import ContentRunner, close_session, create_draft_session, create_plan_session
-from agents.content.video import made_by_model, mp4_facts
+from agents.content.video import made_by_model
+from agents.tools.media_files import is_mp4, mp4_facts, redraw_picture
 from agents.core.deferred_tools import LOAD_TOOLS
 from agents.core.device import DeviceCode, mount_folders, resolve_device_call
 from agents.core.events import AgentEvent

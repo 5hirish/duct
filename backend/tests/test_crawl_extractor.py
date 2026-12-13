@@ -10,6 +10,8 @@ selector reading a value search engines treat case-insensitively carries the
 
 from __future__ import annotations
 
+import pytest
+
 from service.crawl.extractor import extract_signals
 
 URL = "https://example.com/pricing"
@@ -41,8 +43,42 @@ def test_template_content_is_not_part_of_the_page():
     assert signals.internal_links == []
 
 
-def test_an_empty_alt_still_counts_as_missing():
-    """Lexbor reports `alt=""` as an empty string where Modest reported None;
-    the audit's reading of it does not change with the backend."""
-    signals = extract_signals('<img src="a.png" alt=""><img src="b.png"><img src="c.png" alt="Logo">', URL)
-    assert (signals.image_count, signals.images_missing_alt) == (3, 2)
+def test_decoration_is_not_a_missing_alt():
+    """`alt=""` is how HTML marks an icon beside its label. Counted as missing,
+    it was the first priority of an audit of a page with nothing to fix."""
+    signals = extract_signals(
+        '<body><img src="icon.svg" alt=""><img src="chart.png"><img src="logo.png" alt="Logo">'
+        '<img src="dot.png" aria-hidden="true"><a href="/x"><img src="i.svg" alt=""> Pricing</a></body>',
+        URL,
+    )
+    assert (signals.image_count, signals.images_missing_alt) == (5, 1)
+
+
+def test_an_empty_alt_is_missing_where_the_image_is_the_whole_link():
+    signals = extract_signals('<body><a href="/cart"><img src="cart.svg" alt=""></a></body>', URL)
+    assert signals.images_missing_alt == 1
+
+
+@pytest.mark.parametrize(("body", "name", "visible"), [
+    ('<script type="application/ld+json">{"@type":"BlogPosting","author":{"@type":"Person","name":"Ana Ruiz"}}</script>'
+     '<p>Nov 16 · By Ana Ruiz</p>', "Ana Ruiz", True),
+    ('<script type="application/ld+json">{"@graph":[{"@type":"Article","author":[{"name":"Ana Ruiz"}]}]}</script>'
+     '<p>No one signs this.</p>', "Ana Ruiz", False),
+    ('<p class="post-byline">Ana</p>', "", True),
+    ('<p>Written by Ana Ruiz</p>', "", True),
+    ('<p>Plans and prices.</p>', "", False),
+])
+def test_the_author_is_read_off_the_whole_page(body, name, visible):
+    signals = extract_signals(f"<body>{body}</body>", URL)
+    assert (signals.author_name, signals.author_visible) == (name, visible)
+
+
+@pytest.mark.parametrize(("body", "found"), [
+    ("".join(f"<h2>Part {n}</h2>" for n in range(12)) + "<h2>Frequently asked questions</h2>", True),
+    ("<h3>What is it?</h3><p>a</p><h3>Who is it for?</h3>", True),
+    ("<h2>よくある質問</h2>", True),
+    ("<h2>Is it worth it?</h2><h2>Prices</h2>", False),
+])
+def test_a_questions_section_is_found_wherever_it_sits(body, found):
+    """It sits at the end, past the headings the signals keep."""
+    assert extract_signals(f"<body>{body}</body>", URL).has_qa_section is found

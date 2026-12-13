@@ -33,10 +33,10 @@ from uuid import UUID, uuid4
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
-from agents.content.channels import Platform, copy_problems, primary_channel, resolve as resolve_channel
+from agents.brand.channels import Platform, copy_problems, primary_channel, resolve as resolve_channel
 from agents.content.publishing import project_publishing
 from agents.content.schema import TEXT_POST_TYPE, ContentStatus
-from agents.content.voice_rules import banned_words_in, voice_rules_of, writing_samples_of
+from agents.brand.voice_rules import banned_words_in, voice_rules_of, writing_samples_of
 from agents.engines import resolve_image_run
 from agents.models import AspectRatio, image_model_for
 from agents.tools.execution_tools import (
@@ -134,7 +134,12 @@ class ProposeArgs(ProposeChangesArgs):
     project_id: UUID = Field(description="The project the change is for, from list_projects.")
 
 
-def propose_change_set(args: ProposeArgs, caller: Caller) -> dict[str, Any]:
+def propose_change_set(
+    args: ProposeArgs, caller: Caller, *, source: str = MCP_SOURCE, agent_type: str = MCP_AGENT_TYPE
+) -> dict[str, Any]:
+    """``source`` and ``agent_type`` say who proposed it: an outside agent
+    here, an app through its host (``service/app_host``). Neither is
+    ``"agent"``, so policy never applies either by itself."""
     project = member_project(args.project_id, caller)
     _register_executors()
     connector_type = args.connector_type.strip()
@@ -160,8 +165,8 @@ def propose_change_set(args: ProposeArgs, caller: Caller) -> dict[str, Any]:
             changes=args.changes,
             creds=creds,
             project_id=project.id,
-            agent_type=MCP_AGENT_TYPE,
-            source=MCP_SOURCE,
+            agent_type=agent_type,
+            source=source,
         )
     except KeyError as exc:
         raise ToolError(f"Unknown op_type {exc}. Call list_change_ops for the ones you can propose.")

@@ -39,7 +39,7 @@ def _check_config(job: str, config: dict, *, project_id: UUID, db: Session) -> d
     """A job's own settings, validated where they are written, so a run never
     fails on a typo saved a week earlier."""
     if job == sched.JobKind.INSIGHTS_REFRESH_REPORT:
-        from agents.artifacts.runtime import RUNTIME_KIND
+        from agents.artifacts.runtime import RUNTIME_KIND, can_refresh
         from service.artifact_store import resolve_reference
 
         # Only a report the agent designed: a shipped report refreshes from
@@ -48,6 +48,8 @@ def _check_config(job: str, config: dict, *, project_id: UUID, db: Session) -> d
         head = resolve_reference(db, project_id, str(config.get("report") or ""))
         if head is None or head.kind != RUNTIME_KIND or not (head.meta or {}).get("sections"):
             raise HTTPException(422, "report must name a report Duct designed in this project")
+        if not can_refresh(head.structured_json):
+            raise HTTPException(422, "this report was built from a file or a web page, so there is nothing to read again")
         return {"report": str(head.group_id)}
     if job == sched.JobKind.CONTENT_PLAN_FROM_WORK:
         from agents.content.feed import FeedOptions

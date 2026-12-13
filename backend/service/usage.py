@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from uuid import UUID
@@ -112,6 +113,27 @@ def scope_spend_usd(conversation_id: UUID, scope: str) -> float:
     return int(total or 0) / MICROS_PER_USD
 
 
+def conversation_total(conversation_id: UUID) -> dict:
+    """Every call one conversation made, in the shape the thread's own total
+    has (``agents/core/lc.usage_from_messages``). The thread holds the lead's
+    messages and loses them when it is compacted; the rows hold the sub-agents'
+    calls too and lose nothing. Plan calls count at what they would have cost,
+    as they do while the chat is open. Synchronous; call it off the loop."""
+    with next(db_session()) as db:
+        row = db.execute(
+            sa.select(*_AGGREGATES, sa.func.sum(ModelUsage.cost_micros).label("all_micros")).where(
+                ModelUsage.conversation_id == conversation_id
+            )
+        ).one()
+    return {
+        "calls": int(row.calls or 0),
+        "input_tokens": int(row.input_tokens or 0),
+        "output_tokens": int(row.output_tokens or 0),
+        "cache_read_tokens": int(row.cached_tokens or 0),
+        "cost_usd": None if row.all_micros is None else int(row.all_micros) / MICROS_PER_USD,
+    }
+
+
 class UsagePersister:
     """Wraps ``emit`` and records every ``TOKEN_USAGE`` that goes past."""
 
@@ -124,15 +146,17 @@ class UsagePersister:
         agent_type: str = "",
         provider: str = "",
         tier: str = "",
+        on_plan: bool = False,
     ) -> None:
         self.user_id = user_id
         self.project_id = project_id
         self.conversation_id = conversation_id
         self.agent_type = agent_type
-        # Provider and tier are properties of the run, not of the call, so they
-        # come from the route's resolution rather than from the event.
+        # The run's, from the route's resolution. A call that names a model of
+        # another provider (a verifier on its own key) is recorded under that one.
         self.provider = provider
         self.tier = tier
+        self.on_plan = on_plan
 
     def wrap_emit(self, emit_fn):
         async def _emit(body: dict) -> None:
@@ -140,6 +164,10 @@ class UsagePersister:
             if body.get("event") != AgentEvent.TOKEN_USAGE or body.get("replay"):
                 return
             try:
+                from agents.models import provider_of
+
+                answered = provider_of(str(body.get("model") or ""))
+                provider = getattr(answered, "value", "") or self.provider
                 await asyncio.to_thread(
                     record_usage_event,
                     body,
@@ -147,13 +175,30 @@ class UsagePersister:
                     project_id=self.project_id,
                     conversation_id=self.conversation_id,
                     agent_type=self.agent_type,
-                    provider=self.provider,
+                    provider=provider,
                     tier=self.tier,
+                    on_plan=self.on_plan and provider == self.provider,
                 )
             except Exception:  # noqa: BLE001 — accounting never fails a run
                 logger.warning("usage: failed to record a model call", exc_info=True)
 
         return _emit
+
+
+@contextmanager
+def recorded(**whose):
+    """Every model call made in here, stored on one person's bill.
+
+    For work with no session and no stream to carry a TOKEN_USAGE event: the
+    memory pass after a chat, a cut list. Takes what ``UsagePersister`` takes.
+    """
+    from agents.core.lc import billed
+
+    async def _unheard(_body: dict) -> None:
+        return None
+
+    with billed(UsagePersister(**whose).wrap_emit(_unheard)):
+        yield
 
 
 # ---------------------------------------------------------------------------

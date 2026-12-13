@@ -79,6 +79,7 @@ ADAPTERS: dict[str, str] = {
     "agents/core/connector_tools.py":       "LangChain binder: connector discovery tools",
     "agents/core/memory_tools.py":          "binder pair: build_memory_tools_lc / _sdk",
     "agents/core/artifact_tools.py":        "binder: build_artifact_tools_lc (the SDK half is agents/audit/tools.py)",
+    "agents/core/goal_tool.py":             "LangChain binder: SayGoal (the canvas agent says what the job is for)",
     "agents/core/web_tools.py":             "LangChain binder: WebFetch + the provider's native web search spec",
     "agents/core/mcp_tools.py":             "LangChain binder: ListConnectedTools / CallConnectedTool over service/mcp",
     # -- LoadTools and the middleware that hides a tool set from the model
@@ -129,6 +130,12 @@ FRAMEWORK_FREE: tuple[str, ...] = (
     "agents/audit/v1/runner.py",
     "agents/content/v1/runner.py",
     "agents/insights/v1/runner.py",
+    # What every agent may mount or read: each is bound by the agent that does.
+    "agents/tools/media.py",
+    "agents/tools/media_files.py",
+    "agents/tools/results.py",
+    "agents/brand/channels.py",
+    "agents/brand/voice_rules.py",
     "agents/content/subagents/__init__.py",
     "agents/content/subagents/draft_post.py",
     "agents/content/subagents/general_purpose.py",
@@ -324,3 +331,23 @@ def test_no_live_event_uses_report_vocabulary():
         f"AgentEvent still carries report vocabulary: {offenders}. "
         "Use artifact_chunk / artifact_version."
     )
+
+
+# Content Studio is one of the agents, not the shelf the others take from.
+# These hold what any agent may mount or read, so a Content import here is the
+# general half growing a post again: give it a port (``media.MediaHome``).
+SHARED_PACKAGES = ("agents/tools", "agents/brand", "agents/core")
+
+
+def test_what_agents_share_does_not_import_an_agent():
+    found = []
+    for package in SHARED_PACKAGES:
+        for path in sorted((BACKEND / package).rglob("*.py")):
+            for node in ast.walk(ast.parse(path.read_text())):
+                names = [node.module or ""] if isinstance(node, ast.ImportFrom) else (
+                    [a.name for a in node.names] if isinstance(node, ast.Import) else [])
+                found += [
+                    f"{path.relative_to(BACKEND)}: {name}" for name in names
+                    if name.startswith(("agents.content", "agents.insights", "agents.audit", "agents.editor"))
+                ]
+    assert not found, "\n".join(found)

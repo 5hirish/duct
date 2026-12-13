@@ -36,8 +36,6 @@ class AgentType(StrEnum):
     SEO_AUDIT = "audit_seo"
     INSIGHTS = "insights"
     TIKTOK_STUDIO = "tiktok_studio"
-    BLOG_WRITER = "blog-writer"     # future
-    RESEARCH = "research"           # future
 
 
 class AgentCapability(StrEnum):
@@ -126,35 +124,6 @@ def _insights_spec() -> AgentSpec:
     )
 
 
-def _blog_writer_spec() -> AgentSpec:
-    return AgentSpec(
-        type=AgentType.BLOG_WRITER,
-        name="Blog Writer",
-        description="SEO-optimised blog content generation. Coming soon.",
-        capabilities=[
-            AgentCapability.STREAMING,
-            AgentCapability.INTERACTIVE_QUESTIONS,
-            AgentCapability.CHAT,
-        ],
-        active=False,
-    )
-
-
-def _research_spec() -> AgentSpec:
-    return AgentSpec(
-        type=AgentType.RESEARCH,
-        name="Research",
-        description="Deep-dive research and competitive analysis. Coming soon.",
-        capabilities=[
-            AgentCapability.STREAMING,
-            AgentCapability.INTERACTIVE_QUESTIONS,
-            AgentCapability.CHAT,
-            AgentCapability.FILE_UPLOAD,
-        ],
-        active=False,
-    )
-
-
 def _tiktok_studio_spec() -> AgentSpec:
     """Spec for the Content Studio agent (plan_month + draft_post).
 
@@ -194,8 +163,6 @@ AGENT_REGISTRY: dict[str, AgentSpec] = {
     AgentType.SEO_AUDIT:         _seo_audit_spec(),
     AgentType.INSIGHTS:          _insights_spec(),
     AgentType.TIKTOK_STUDIO:     _tiktok_studio_spec(),
-    AgentType.BLOG_WRITER:       _blog_writer_spec(),
-    AgentType.RESEARCH:          _research_spec(),
 }
 
 

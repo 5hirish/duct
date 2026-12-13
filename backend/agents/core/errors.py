@@ -50,6 +50,10 @@ class ErrorCode(StrEnum):
     CONTEXT_WINDOW = "context_window"
     BAD_REQUEST = "bad_request"
     MODEL_NOT_FOUND = "model_not_found"
+    # The model answered that it will not (agents/core/refusal.py). The same
+    # request gets the same answer, from this model and usually its cheaper
+    # sibling, so it is neither retried nor sent down the fallback chain.
+    REFUSED = "refused"
     # A connector the agent reads through, not the model.
     CONNECTOR_EXPIRED = "connector_expired"
     CONNECTOR_FORBIDDEN = "connector_forbidden"
@@ -83,6 +87,7 @@ DESCRIPTIONS: dict[ErrorCode, str] = {
     ErrorCode.CONTEXT_WINDOW: "The conversation no longer fits the model's context.",
     ErrorCode.BAD_REQUEST: "The model provider rejected the request.",
     ErrorCode.MODEL_NOT_FOUND: "That model is not available on this provider.",
+    ErrorCode.REFUSED: "The model declined this request.",
     ErrorCode.CONNECTOR_EXPIRED: "A connected account needs to be reconnected.",
     ErrorCode.CONNECTOR_FORBIDDEN: "A connected account does not have access to that data.",
     ErrorCode.REFERENCE_UNAVAILABLE: "Duct could not read that TikTok post.",
@@ -109,6 +114,8 @@ _BY_CLASS_NAME: dict[str, ErrorCode] = {
     # a background worker, where the 402 handler cannot see it, so it reaches
     # the browser as a failure event — and "the key" is the thing to fix.
     "ProviderKeyRequired": ErrorCode.AUTH,
+    # Duct's own, below: a reply whose stop reason says the model declined.
+    "ModelRefused": ErrorCode.REFUSED,
     "PermissionDeniedError": ErrorCode.PERMISSION,
     "NotFoundError": ErrorCode.MODEL_NOT_FOUND,
     "APITimeoutError": ErrorCode.TIMEOUT,
@@ -123,6 +130,20 @@ _BY_CLASS_NAME: dict[str, ErrorCode] = {
     # service/clone_reference.py: the post a clone was built on is unreadable.
     "ReferenceUnavailable": ErrorCode.REFERENCE_UNAVAILABLE,
 }
+
+
+class ModelRefused(Exception):
+    """The model declined to answer: a 200 with a refusal for a stop reason.
+
+    Raised by the loop (``agents/core/lc.RefusalMiddleware``) so the turn fails
+    with ``ErrorCode.REFUSED`` instead of ending on an empty bubble. ``reason``
+    is the provider's own word for it and goes to the log, never the person.
+    """
+
+    def __init__(self, reason: str = "") -> None:
+        self.reason = reason or "refusal"
+        super().__init__(f"the model declined to answer ({self.reason})")
+
 
 _CONTEXT_WINDOW_RE = re.compile(
     r"prompt is too long|context.?(window|length)|maximum.*tokens|token limit|too many tokens",

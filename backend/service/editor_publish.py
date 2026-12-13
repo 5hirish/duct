@@ -26,7 +26,7 @@ from uuid import UUID
 
 from sqlmodel import Session
 
-from agents.content.channels import resolve
+from agents.brand.channels import resolve
 from agents.content.publishing import linked_accounts
 from models.auth import User
 from models.content.social_link import ContentSocialLink

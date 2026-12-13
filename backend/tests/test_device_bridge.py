@@ -684,6 +684,24 @@ def test_the_shell_and_the_backend_name_failures_the_same_way():
     assert shell_codes <= {c.value for c in DeviceCode}
 
 
+def test_the_page_starts_the_jobs_an_agent_may_have_and_the_shell_knows_each():
+    """Three lists of one thing. A job only the backend knows is refused by the
+    page; one the page allows and the backend never asks for is a door left open."""
+    import re
+    from pathlib import Path
+
+    from agents.core.device import DeviceJob
+
+    root = Path(__file__).resolve().parents[2]
+    page = (root / "app/src/lib/deviceJobs.js").read_text()
+    allowed = {name.lower() for name in re.findall(r"EditorJob\.(\w+)", re.search(r"AGENT_JOBS = .*?\]", page, re.S)[0])}
+    assert allowed == {job.value for job in DeviceJob}
+    ops = set(re.findall(r'"(job_\w+)"', page))
+    assert ops == {op.value for op in DeviceOp if op.value.startswith("job_")}
+    shell = re.search(r"const JOBS: .*?= \[(.*?)\]", (root / "desktop/src-tauri/src/editor/jobs.rs").read_text(), re.S)[1]
+    assert allowed <= set(re.findall(r'"(\w+)"', shell)) and not allowed & {"transcribe", "upload"}
+
+
 # ---------------------------------------------------------------------------
 # A chat keeps its folders: saved on the conversation, back when it reopens
 # ---------------------------------------------------------------------------

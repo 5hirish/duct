@@ -74,6 +74,8 @@ const TYPE_ICON = { slideshow: Images, video: Video, image: ImageIcon, text: Typ
  *   - canPublish, onPublish, onRevise — optional header actions (detail page)
  *   - idle — the live session is waiting on the person (the slide strip
  *     offers "Looks good" only then)
+ *   - asking — the session is parked on a question and no draft exists yet
+ *     (a new post nobody named): the pane says it is waiting, not drafting
  *   - children — rendered under the copy. The detail page puts a posted post's
  *     metrics form here: it owns the server copy of the post, which the agent's
  *     draft payloads (revise mode) do not carry perf for.
@@ -96,7 +98,7 @@ function stripTransient(slides) {
   }));
 }
 
-export default function PostViewport({ payload, canPublish = false, onPublish, onRevise, onSendMessage, channel, idle = false, failed = false, children }) {
+export default function PostViewport({ payload, canPublish = false, onPublish, onRevise, onSendMessage, channel, idle = false, failed = false, asking = false, children }) {
   const { t, i18n } = useLingui();
   const [draft, setDraft] = useState(null);
   const [dirty, setDirty] = useState(false);
@@ -265,7 +267,9 @@ export default function PostViewport({ payload, canPublish = false, onPublish, o
     : undefined;
 
   if (!post || (post.type && post.type !== "post" && !post.id)) {
-    return <DraftingPulse text={isTextChannel(channel)} />;
+    // A new post nobody named opens on a question, and nothing is drafted
+    // until it is answered: a spinner there would say otherwise.
+    return asking ? <AwaitingAnswer /> : <DraftingPulse text={isTextChannel(channel)} />;
   }
 
   const slides = Array.isArray(post.slides) ? post.slides : [];
@@ -899,6 +903,22 @@ function PostProgress({ slides, onPublish, onReview }) {
 // ---------------------------------------------------------------------------
 // Drafting state
 // ---------------------------------------------------------------------------
+
+/** The pane before any draft, while the agent waits on the person: the same
+ *  box as DraftingPulse, so nothing moves when the writing starts. */
+function AwaitingAnswer() {
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
+      <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <PenLine className="size-5" aria-hidden="true" />
+      </span>
+      <p className="text-sm font-medium"><Trans>Waiting for your answer</Trans></p>
+      <p className="max-w-xs text-xs text-muted-foreground">
+        <Trans>Pick an angle in the chat, or say what this post is about. The draft appears here once Duct starts writing.</Trans>
+      </p>
+    </div>
+  );
+}
 
 function DraftingPulse({ text = false }) {
   const { i18n } = useLingui();

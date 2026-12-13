@@ -54,10 +54,10 @@ from sqlmodel import Session
 from starlette.status import HTTP_409_CONFLICT
 
 from agents.content.assessment import reassess_post
-from agents.content.channels import channel_payload, primary_channel, resolve as resolve_channel
+from agents.brand.channels import channel_payload, primary_channel, resolve as resolve_channel
 from agents.content.plan_period import PlanPeriod, requested_period
 from agents.content.carousel_brand import carousel_problems, look_for_new_post, post_look
-from agents.content.voice_rules import VoiceRules, voice_problems, voice_rules_of
+from agents.brand.voice_rules import VoiceRules, voice_problems, voice_rules_of
 from agents.content.publishing import (
     MediaUnreadable,
     PostAlreadyOut,
@@ -116,10 +116,10 @@ from agents.engines import (
 )
 from agents.preferences import UserPreferences
 from agents.tiers import Job
-from agents.content.channels import Platform
-from agents.content.channels import OFFERED
-from agents.content.channel_config import ChannelConfig, ChannelProfile, linked_pairs, load_channel_config, save_channel_config
-from agents.content.platform_guides import MEDIA_KINDS, guide_payload
+from agents.brand.channels import Platform
+from agents.brand.channels import OFFERED
+from agents.brand.channel_config import ChannelConfig, ChannelProfile, linked_pairs, load_channel_config, save_channel_config
+from agents.brand.platform_guides import MEDIA_KINDS, guide_payload
 from config import get_configs
 from db.session import get_session as db_session
 from service.model_settings import get_model_settings
@@ -284,6 +284,13 @@ def _session_owner(session_id: str):
 def _attach_image_run(
     session_id: str, user_keys: dict | None = None, owner_id=None
 ) -> None:
+    from agents.core.session import get_session as _get_agent_session
+
+    if (sess := _get_agent_session(session_id)) is not None:
+        attach_image_run(sess, user_keys, owner_id)
+
+
+def attach_image_run(sess: Any, user_keys: dict | None = None, owner_id=None) -> None:
     """Resolve what the run may spend on images and stash it on the session.
 
     Images are a second provider inside a content run: the conversation is on
@@ -297,11 +304,6 @@ def _attach_image_run(
     Resolved once here rather than per tool call so a run cannot start on the
     user's key and finish on ours if the store changes underneath it.
     """
-    from agents.core.session import get_session as _get_agent_session
-
-    sess = _get_agent_session(session_id)
-    if sess is None:
-        return
     if owner_id is None:
         owner_id = getattr(sess, "user_id", None)
     # The user's saved pick, when they made one. Read here rather than passed
@@ -351,14 +353,16 @@ def _attach_search_key(session_id: str, run: JobRun, user_keys: dict | None = No
 def _attach_video_run(
     session_id: str, user_keys: dict | None = None, owner_id=None
 ) -> None:
-    """``_attach_image_run`` for clips: resolved once per runner, on the same
-    credential rules, and absent-able — no key means the video tool declines
-    with a sentence naming the keys that would unblock it."""
     from agents.core.session import get_session as _get_agent_session
 
-    sess = _get_agent_session(session_id)
-    if sess is None:
-        return
+    if (sess := _get_agent_session(session_id)) is not None:
+        attach_video_run(sess, user_keys, owner_id)
+
+
+def attach_video_run(sess: Any, user_keys: dict | None = None, owner_id=None) -> None:
+    """``attach_image_run`` for clips: resolved once per runner, on the same
+    credential rules, and absent-able — no key means the video tool declines
+    with a sentence naming the keys that would unblock it."""
     if owner_id is None:
         owner_id = getattr(sess, "user_id", None)
     run = resolve_video_run(
@@ -421,7 +425,8 @@ def _session_for_user(db: Session, user: User, session_id: str):
     session knows its project, so that is what gets checked.
     """
     session = get_session(session_id)
-    if not session:
+    # Every agent's sessions share one registry; another agent's has no content.
+    if not session or getattr(session, "project_id", None) is None:
         raise HTTPException(404, "Session not found or expired")
     get_project_for_user(session.project_id, user, db)
     return session
@@ -430,6 +435,16 @@ def _session_for_user(db: Session, user: User, session_id: str):
 # ---------------------------------------------------------------------------
 # SSE: plan_month
 # ---------------------------------------------------------------------------
+
+
+def _drawing_session(db: Session, user: User, session_id: str):
+    """The session waiting on this browser for a slide or a clip's stills: a
+    drafting session, or the post writer working in a canvas chat. Or 404."""
+    writer = getattr(get_session(session_id), "writer", None)
+    if writer is None:
+        return _session_for_user(db, user, session_id)
+    get_project_for_user(writer.project_id, user, db)
+    return writer
 
 
 def _link_conversation_artifact(session_id: str, kind: str) -> None:
@@ -443,7 +458,7 @@ def _link_conversation_artifact(session_id: str, kind: str) -> None:
     if not conv_id or not artifact_id:
         return
     try:
-        from agents.content.persistence import link_artifact
+        from agents.core.persistence import link_artifact
         with next(db_session()) as db:
             link_artifact(db, conv_id, kind, artifact_id)
     except Exception:
@@ -600,7 +615,7 @@ async def _run_draft_worker(
             if sess is not None:
                 sess.plan_id, sess.day_index = req.plan_id, req.day_index
         # Primary channel: explicit request → the day's first platform → default.
-        from agents.content.channels import primary_channel
+        from agents.brand.channels import primary_channel
         channel = req.channel or (primary_channel(day_obj.platforms) if day_obj else None)
         if req.clone_url:
             # A draft modelled on a TikTok post; the plan link-back below is
@@ -763,14 +778,11 @@ async def submit_slide_render(
     user: User = Depends(get_current_user),
     db: Session = Depends(db_session),
 ) -> dict:
-    _session_for_user(db, user, session_id)
     """Resolve a pending render_slide request — the browser rasterized the slide
     and POSTs the PNG back here; we hand the bytes to the waiting agent tool.
     An empty image_base64 signals a browser-side failure (resolves to a clean
     tool error rather than hanging the agent for the full timeout)."""
-    session = get_session(session_id)
-    if not session:
-        raise HTTPException(404, "Session not found or expired")
+    session = _drawing_session(db, user, session_id)
     fut = session.render_futures.get(req.render_id)
     if not fut or getattr(fut, "done", lambda: True)():
         raise HTTPException(400, "No pending render for this id (it may have timed out)")
@@ -803,10 +815,7 @@ async def submit_opening_stills(
     """Resolve a pending see_opening request with the stills the browser took
     from the clip. Empty frames resolve it as a failure, so the tool says the
     opening went unseen rather than waiting out its timeout."""
-    _session_for_user(db, user, session_id)
-    session = get_session(session_id)
-    if not session:
-        raise HTTPException(404, "Session not found or expired")
+    session = _drawing_session(db, user, session_id)
     fut = session.render_futures.get(req.render_id)
     if not fut or fut.done():
         raise HTTPException(400, "No pending request for this id (it may have timed out)")
@@ -827,7 +836,7 @@ def get_session_clip(
     through here it is a blob the page owns. The same two gates as slide-doc."""
     from agents.content.video import publish_asset
 
-    session = _session_for_user(db, user, session_id)
+    session = _drawing_session(db, user, session_id)
     post = _row_for_user(db, user, ContentPost, post_id, "Post")
     if post.project_id != session.project_id:
         raise HTTPException(404, "Post not found")
@@ -901,7 +910,7 @@ def get_slide_render_doc(
     # the post must belong to that same session — so a member of project A
     # cannot rasterize project B's slides, and cannot use their own session to
     # reach a post outside it either.
-    session = _session_for_user(db, user, session_id)
+    session = _drawing_session(db, user, session_id)
     post = _row_for_user(db, user, ContentPost, post_id, "Post")
     if post.project_id != session.project_id:
         raise HTTPException(404, "Post not found")
@@ -976,7 +985,7 @@ def get_slide_run(
     Gated as the slide-doc is: the caller's session, and a post of its project."""
     from agents.content.publishing import drawn_by_template
 
-    session = _session_for_user(db, user, session_id)
+    session = _drawing_session(db, user, session_id)
     post = _row_for_user(db, user, ContentPost, post_id, "Post")
     if post.project_id != session.project_id:
         raise HTTPException(404, "Post not found")
@@ -1285,7 +1294,7 @@ def get_plan(
     out = _plan_out(plan, posts=list(posts))
     # Best-effort, as for a post: viewing a plan must not fail on the lookup.
     try:
-        from agents.content.persistence import find_active_conversation
+        from agents.core.persistence import find_active_conversation
         conv = find_active_conversation(db, artifact_type="plan", artifact_id=plan.id)
         out.active_conversation_id = conv.id if conv else None
     except Exception:
@@ -1306,8 +1315,14 @@ def _proposal_for(db: Session, user: User, body: PlanDecision):
     """The live session and the proposal the person is deciding on, or 404.
 
     The proposal id is checked as well as the session: a card left on screen
-    from an earlier proposal must not accept the one the agent made since."""
-    session = _session_for_user(db, user, body.session_id)
+    from an earlier proposal must not accept the one the agent made since. A
+    plan made on the canvas sits with the planner working in that chat."""
+    chat = get_session(body.session_id)
+    session = getattr(chat, "planner", None)
+    if session is None:
+        session = _session_for_user(db, user, body.session_id)
+    else:
+        get_project_for_user(session.project_id, user, db)
     proposal = getattr(session, "proposal", None)
     if proposal is None or proposal.proposal_id != body.proposal_id:
         raise HTTPException(404, "That plan proposal is no longer open.")
@@ -1318,7 +1333,7 @@ def _record_plan_decision(db: Session, session, proposal, decision: str, *, plan
     """Release the proposal its conversation held and say in the transcript
     what the person decided. Memory reads that transcript: without the line,
     a plan the agent only proposed was remembered as a pivot made."""
-    from agents.content.persistence import append_event
+    from agents.core.persistence import append_event
     from agents.content.plan_proposal import hold_proposal
     from agents.core.events import EventKind
 
@@ -1354,7 +1369,10 @@ async def accept_plan(
     session.plan_id = row.id
     session.proposal = None
     _record_plan_decision(db, session, proposal, ACCEPTED, plan_id=row.id)
-    _link_conversation_artifact(body.session_id, "plan")
+    if not session.as_skill:
+        # A canvas chat holds more than a plan, so it is not the plan's own
+        # chat; its board finds the plan through the decision just recorded.
+        _link_conversation_artifact(body.session_id, "plan")
     payload = proposal.payload(ACCEPTED)
     # The days as written, which Accept merged against the plan as it stood:
     # a change to some days carries only those, and a day drafted while the
@@ -1577,7 +1595,7 @@ class PostOut(BaseModel):
     emotional_arc: str
     camera_ref_pool: str
     platforms:     list
-    # The primary channel's rules (agents/content/channels.channel_payload):
+    # The primary channel's rules (agents/brand/channels.channel_payload):
     # the limit the preview counts against, where the feed folds, how many
     # replies publish. Sent so the app never keeps its own copy of a number.
     channel:       dict = Field(default_factory=dict)
@@ -1925,7 +1943,7 @@ def get_post(
     # break viewing a post — degrade to "no conversation" instead.
     active_conversation_id = None
     try:
-        from agents.content.persistence import find_active_conversation
+        from agents.core.persistence import find_active_conversation
         conv = find_active_conversation(
             db, artifact_type="post", artifact_id=post.id, project_id=post.project_id
         )
@@ -2806,6 +2824,18 @@ def list_assets(
     return [_asset_out(r) for r in rows]
 
 
+@router.get("/content/assets/{asset_id}")
+def get_asset(
+    asset_id: UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(db_session),
+) -> ContentAssetOut:
+    """One picture or clip, for whatever names it by id: the canvas's board, a
+    report's Media section, a picture in a Markdown brief. They hold the id and
+    never an address, so nothing a model writes can point the app elsewhere."""
+    return _asset_out(_row_for_user(db, user, ContentAsset, asset_id, "Asset"))
+
+
 @router.delete("/content/assets/{asset_id}")
 def delete_asset(
     asset_id: UUID,
@@ -3135,7 +3165,7 @@ def save_linked_accounts(
 
 # ---------------------------------------------------------------------------
 # Channels — which platforms the project posts on, through which scheduler,
-# and what the person says about each (agents/content/channel_config.py).
+# and what the person says about each (agents/brand/channel_config.py).
 # A channel with no scheduler account behind it is still a channel: the
 # person posts there by hand and the plan covers it.
 # ---------------------------------------------------------------------------

@@ -46,8 +46,9 @@ from agents.audit.schema import AuditRequest
 from agents.audit.crawl import create_audit_session
 from agents.audit.v1.runner import LangChainAuditRunner
 from agents.core.pins import CommentPin, pin_context, stored_pin
-from agents.core.session import close_session, get_session, live_session_count
-from agents.content.persistence import (
+from agents.core.session import Asked, close_session, get_session, live_session_count
+from agents.brand.channels import lengths, primary_channel
+from agents.core.persistence import (
     SEGMENT_FIELD,
     ConversationRecorder,
     archive_conversation,
@@ -59,7 +60,7 @@ from agents.content.persistence import (
 )
 from agents.content.schema import DraftPostRequest, PlanRequest
 from agents.content.v1.runner import create_draft_session, create_plan_session
-from agents.insights.schema import InsightsRequest, create_insights_session
+from agents.insights.schema import SCREEN_CANVAS, InsightsRequest, create_insights_session
 from agents.insights.setup import (
     InsightsSetupError,
     data_sources_block as insights_data_sources,
@@ -68,8 +69,9 @@ from agents.insights.setup import (
 )
 from agents.core import device
 from agents.core import session as _core_session
-from agents.core.context import format_business_context
+from agents.core.context import BusinessContext, format_business_context
 from agents.core.codex import is_plan_credential, renew_subscription_credential
+from agents.core.attachments import attached_files, with_totals
 from agents.core.decisions import take_decisions
 from agents.core.dials import arm, redial
 from agents.models import Provider, run_model_fields
@@ -83,9 +85,11 @@ from agents.core.prompts import xml_block
 from models.auth import User
 from models.project import Project
 from service.artifact_store import (
+    FILE_ATTACHED,
     ArtifactPersister,
     artifacts_for_conversation,
     load_report_as_versioned,
+    store_file,
 )
 from service.auth import get_current_user, get_current_user_optional, get_user_provider_keys
 from service.crawl.fetcher import SSRFError, validate_public_url
@@ -108,8 +112,9 @@ logger = logging.getLogger(__name__)
 _ONBOARDING_SOURCES_NOTE = (
     "<onboarding>\nThis is the user's first audit and the project was just drafted "
     "from the crawl. After FinalizeAuditReport, call ListDataSources; if Search Console "
-    "(`gsc`) is not connected, call RequestConnection for it with a reason tied to one "
-    "finding in this report that click and impression data would confirm.\n</onboarding>"
+    "(`gsc`) is not connected, offer it in one sentence of your closing words, tied to one "
+    "finding in this report that click and impression data would confirm, and say they can "
+    "answer yes. Call RequestConnection only when they do.\n</onboarding>"
 )
 
 router = APIRouter(tags=["agents"])
@@ -718,6 +723,10 @@ async def send_message(
         else:
             await recorder.record_user(msg.content)
 
+    # On the canvas a file they attach is a frame on the board, as itself.
+    # Stored before this returns, so the app's next list of the board has it.
+    await _files_to_board(session, msg.content, getattr(user, "id", None))
+
     # After the user's row, so a refresh's "Recalled" chips land under the
     # message they were read for, not above it.
     memory = await _refresh_memory(
@@ -725,9 +734,14 @@ async def send_message(
         emit=_session_emit(session, recorder),
     )
 
+    # What Duct counts in a file they attached, for the model and not the
+    # transcript. Off the event loop: a large table is a second of work.
+    content = await asyncio.to_thread(with_totals, msg.content)
+    session.asked = (session.asked or Asked()).after(_message_text(msg.content), has_file=content is not msg.content)
+
     # Ground each follow-up in the session's current artifact so edits act on the
     # persisted state, not just the SDK process's (prunable) memory.
-    content = _inject_working_context(session, msg.content, msg.context_version_id)
+    content = _inject_working_context(session, content, msg.context_version_id)
 
     # First message after a resume: prepend the restored conversation context
     # (summary + recent turns) so the agent answers WITH history — there was no
@@ -764,10 +778,70 @@ async def send_message(
     busy = bool(pending) or getattr(session, "turn_active", False)
     steer_queue = getattr(session, "steer_queue", None)
     if busy and steer_queue is not None:
+        # The message first: the skip below resumes the run, and its next
+        # model call then reads the tool's "skipped" with this beside it.
         await steer_queue.put(item)
-        return {"status": "queued", "type": "chat", "delivery": "steer"}
+        skipped = await _skip_connection_cards(session, pending, recorder)
+        return {"status": "queued", "type": "chat", "delivery": "steer", **skipped}
+    # No steering: the parked turn ends on the skip, and this starts the next.
+    skipped = await _skip_connection_cards(session, pending, recorder)
     await session.chat_queue.put(item)  # type: ignore[attr-defined]
-    return {"status": "queued", "type": "chat", "delivery": "queue" if busy else "turn"}
+    return {"status": "queued", "type": "chat", "delivery": "queue" if busy else "turn", **skipped}
+
+
+async def _files_to_board(session: Any, content: Any, user_id: UUID | None) -> None:
+    """Keep each file a canvas message carries as a frame of its board
+    (``store_file``, kind ``file``). Only the canvas has a board, and only a
+    chat with a project and a stored conversation has a place to keep one.
+    Best-effort: the message is delivered whether or not a file is kept."""
+    project_id = getattr(session, "artifact_project_id", None)
+    conversation_id = getattr(session, "conversation_id", None)
+    if not getattr(session, "reports_first", False) or project_id is None or conversation_id is None:
+        return
+    files = attached_files(content)
+    for file in files:
+        try:
+            await asyncio.to_thread(
+                store_file,
+                project_id=project_id, user_id=user_id, conversation_id=conversation_id,
+                agent_type=str(AgentType.INSIGHTS), name=file.name, content_type=file.media_type,
+                data=file.data, source=FILE_ATTACHED,
+            )
+        except Exception:  # noqa: BLE001 — the file still reached the agent in the message
+            logger.warning("agents: could not keep an attached file for the board", exc_info=True)
+
+
+# What the client sends when a person passes on a card (app/src/lib/insightsEvents.js).
+_SKIPPED = {"skipped": True}
+
+
+async def _skip_connection_cards(session: Any, pending: dict, recorder: Any) -> dict:
+    """Pass on every connection card a session is parked on, for a person who
+    typed instead of clicking. ``{"skipped": [...]}`` when any was, else ``{}``.
+
+    A card waits ten minutes for its click (``CONNECT_TIMEOUT``), and a message
+    typed meanwhile used to wait with it: a founder asked which fix came first
+    and her question sat behind an offer to connect Search Console
+    (2026-12-10). Typing is an answer to the offer. Only this card: a
+    question or an account pick is what the run needs, and stays.
+    """
+    cards: list[str] = []
+    for interrupt_id, pause in list(pending.items()):
+        if str(pause.get("event")) != AgentEvent.CONNECTION_REQUIRED:
+            continue
+        pending.pop(interrupt_id, None)
+        await session.chat_queue.put({"resume": {interrupt_id: dict(_SKIPPED)}})
+        cards.append(interrupt_id)
+    # The in-process bridge (the audit): one card at a time, resolved in place.
+    parked = getattr(session, "parked_on", None) or {}
+    waiting = getattr(session, "answer_future", None)
+    if str(parked.get("event")) == AgentEvent.CONNECTION_REQUIRED and waiting is not None and not waiting.done():
+        waiting.set_result(dict(_SKIPPED))
+        cards.append(str(parked.get("connector_id") or ""))
+    if recorder is not None:
+        for _ in cards:
+            await recorder.record_answer(dict(_SKIPPED))
+    return {"skipped": cards} if cards else {}
 
 
 def _refresh_folders(session: Any, content: str | list) -> str | list:
@@ -923,7 +997,7 @@ def _refresh_autonomy(session: Any, content: str | list) -> str | list:
     if project_id is None or not current:
         return content
     try:
-        from agents.insights.prompts.autonomous import AUTONOMY_POSTURE
+        from agents.insights.prompts.autonomous import autonomy_posture
         from service.execution.policy import effective_autonomy
 
         level = effective_autonomy(
@@ -936,7 +1010,7 @@ def _refresh_autonomy(session: Any, content: str | list) -> str | list:
         return content
     session.autonomy = level
     logger.info("agents: session %s autonomy %s → %s", session.session_id, current, level)
-    posture = AUTONOMY_POSTURE.get(level, "")
+    posture = autonomy_posture(level, chat=True)
     return _prepend_context(content, xml_block("autonomy", posture)) if posture else content
 
 
@@ -957,7 +1031,7 @@ def _refresh_format(session: Any, content: str | list, requested: str | None) ->
         return content
     from agents.insights.prompts.autonomous import deliverable_format_block
 
-    block = deliverable_format_block(wanted)
+    block = deliverable_format_block(wanted, reports=getattr(session, "reports_first", False))
     if not block:
         return content
     session.artifact_format = wanted
@@ -1134,7 +1208,9 @@ def _content_context_xml(session: Any) -> str:
                 post = db.get(ContentPost, post_id)
                 if post is None or post.project_id != project_id:
                     return ""
-                payload = post.model_dump(exclude={"slides_html"})
+                payload = post.model_dump(exclude={"slides_html"}) | {
+                    "characters": lengths(primary_channel(post.platforms), post.caption, post.replies),
+                }
                 return (
                     f"<working_post id='{post.id}'>\n"
                     f"{json.dumps(payload, default=str)}\n"
@@ -1342,12 +1418,32 @@ async def get_agent_conversation_state(
     if agent_type == AgentType.INSIGHTS:
         from agents.insights.v1.runner import AutonomousInsightsRunner
 
-        return {**(await AutonomousInsightsRunner(api_key="").thread_state(conv_id)), **run}
+        state = await AutonomousInsightsRunner(api_key="").thread_state(conv_id)
+        return {**(await _with_whole_bill(state, conv_id)), **run}
     if agent_type == AgentType.TIKTOK_STUDIO:
         from agents.content.v1.runner import ContentRunner
 
-        return {**(await ContentRunner(api_key="").thread_state(conv_id)), **run}
+        state = await ContentRunner(api_key="").thread_state(conv_id)
+        return {**(await _with_whole_bill(state, conv_id)), **run}
     return {"status": "unsupported", "pauses": [], "todos": [], **run}
+
+
+async def _with_whole_bill(state: dict, conversation_id: UUID) -> dict:
+    """The thread's state with what the chat really cost. A reopened chat used
+    to total the messages its thread still holds, so the figure fell on reload.
+    A chat from before usage was stored has fewer rows than messages, and keeps
+    the thread's count."""
+    from service.usage import conversation_total
+
+    usage = state.get("usage") or {}
+    try:
+        stored = await asyncio.to_thread(conversation_total, conversation_id)
+    except Exception:  # noqa: BLE001 — a figure, never the reopened chat
+        logger.warning("agents: could not total usage for conversation %s", conversation_id, exc_info=True)
+        return state
+    if stored["calls"] < int((usage.get("total") or {}).get("calls") or 0):
+        return state
+    return {**state, "usage": {**usage, "total": stored}}
 
 
 class ConversationPatch(BaseModel):
@@ -1496,6 +1592,10 @@ def _create_audit_session_with_conversation(agent_type: str, session_id: str, bo
     artifacts, and the linkage lives on artifacts.conversation_id instead.
     Best-effort throughout: a DB failure means the audit runs without history."""
     session = create_audit_session(session_id, agent_type)
+    # The report is what an audit is asked for, so a connection is offered in
+    # a sentence under it and the card waits for a yes
+    # (agents/core/connector_tools.py).
+    session.asked = Asked(offer_in_words=True)
     try:
         project_id = _as_uuid(body.get("project_id"))
     except Exception:
@@ -1544,6 +1644,10 @@ def _create_insights_session_with_conversation(agent_type: str, session_id: str,
     ``artifacts.conversation_id``.
     """
     session = create_insights_session(session_id, agent_type)
+    # An opening prompt is a question like any message, so a connection card
+    # waits behind its answer too (agents/core/connector_tools.py).
+    if prompt := str(body.get("prompt") or "").strip():
+        session.asked = Asked(words=prompt)
     try:
         project_id = _as_uuid(body.get("project_id"))
     except Exception:
@@ -1629,7 +1733,7 @@ async def _start_tiktok_studio(
     config = {k: v for k, v in body.items() if k not in _control_fields}
 
     # Persist the conversation by wrapping the emit callback (the runner already
-    # emits every event — see agents/content/persistence.ConversationRecorder).
+    # emits every event — see agents/core/persistence.ConversationRecorder).
     session = get_session(session_id)
     recorder = getattr(session, "recorder", None) if session else None
     if recorder is not None:
@@ -2122,7 +2226,12 @@ async def _start_insights(
             except Exception:
                 logger.debug("agents: insights head event failed", exc_info=True)
 
-    business_context = format_business_context(req.business_context)
+    # The canvas agent opens pages, so it is told which site is theirs. The
+    # address comes from the project, never from the request.
+    canvas = req.screen == SCREEN_CANVAS
+    context = BusinessContext.coerce(req.business_context)
+    context.website = run.website if canvas else ""
+    business_context = format_business_context(context)
 
     runner = AutonomousInsightsRunner(
         api_key=run.api_key,
@@ -2133,7 +2242,29 @@ async def _start_insights(
         verify_provider=run.verify_provider,
         verify_model=run.verify_model,
         verify_api_key=run.verify_api_key,
+        canvas=canvas,
+        website=run.website if canvas else "",
+        # Search on the caller's own Gemini key, as the audit and Content do.
+        gemini_api_key=web_search_key(
+            user_keys, stored_keys_for(owner_id), billed_to_duct=run.billed_to_duct,
+        ) if canvas else "",
     )
+    started_on = None
+    if canvas and project_uuid is not None and session is not None:
+        session.reports_first = True
+        # Pictures and clips are a provider of their own, on the caller's keys,
+        # so the post writer is told here what it may spend (routes/content.py).
+        from agents.content.v1.video import video_desk
+        from agents.content.v1.writer import start_on_post, writer_session
+        from routes.content import attach_image_run, attach_video_run
+        from service import speech
+
+        writer = writer_session(session, project_uuid)
+        attach_image_run(writer, user_keys, owner_id)
+        attach_video_run(writer, user_keys, owner_id)
+        started_on = req.post_id if not is_resume else None
+        # And a recording's words, on their own speech model.
+        video_desk(session).speaker = speech.choose(user_keys or {}, stored_keys_for(owner_id))
 
     async def pipeline() -> None:
         try:
@@ -2184,7 +2315,7 @@ async def _start_insights(
                 # No question yet: the first message makes the check.
                 return ""
 
-            async def no_sources() -> str:
+            async def nothing() -> str:
                 return ""
 
             # The memory digest, the connector list and the profile do not
@@ -2198,12 +2329,13 @@ async def _start_insights(
             # what it could fetch. The chat's block: it carries the catalog of
             # what this project can reach, which a chat's system prompt no
             # longer does.
-            memory, data_sources, profile = await asyncio.gather(
+            memory, data_sources, profile, about_post = await asyncio.gather(
                 recall(),
-                no_sources() if is_resume else asyncio.to_thread(
+                nothing() if is_resume else asyncio.to_thread(
                     insights_data_sources, run, user_id=owner_id, chat=True
                 ),
                 asyncio.to_thread(resolve_profile, owner_id, req.user_preferences),
+                start_on_post(writer, started_on) if started_on is not None else nothing(),
             )
             # run_session emits PIPELINE_FINISHED itself once the opening turn
             # lands, then stays open for follow-ups — so the route must not
@@ -2213,6 +2345,7 @@ async def _start_insights(
                 emit_fn,
                 session=session,
                 prompt=req.prompt,
+                about_post=about_post,
                 business_context=business_context,
                 # Who is being answered, and how they want it written. Resolved
                 # from the saved profile, which is why it is read here rather

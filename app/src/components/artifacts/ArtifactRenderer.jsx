@@ -9,6 +9,7 @@ import { lazy, memo, Suspense, useEffect, useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { MarkdownMedia, mediaUrlTransform } from "@/components/media/markdownMedia";
 import { Skeleton, SkeletonDocument } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { withFramePolicy } from "@/lib/framePolicy";
@@ -64,6 +65,7 @@ function safeJson(text) {
 }
 
 const MARKDOWN_PLUGINS = [remarkGfm];
+const MARKDOWN_COMPONENTS = { img: MarkdownMedia };
 
 /** Markdown, typeset. `className` carries the measure and the padding, because
  *  the same renderer draws a thumbnail, a pane-width document and an inline
@@ -79,7 +81,9 @@ export const MarkdownView = memo(function MarkdownView({ source, className = "ma
         className
       )}
     >
-      <ReactMarkdown remarkPlugins={MARKDOWN_PLUGINS}>{source}</ReactMarkdown>
+      <ReactMarkdown remarkPlugins={MARKDOWN_PLUGINS} components={MARKDOWN_COMPONENTS} urlTransform={mediaUrlTransform}>
+        {source}
+      </ReactMarkdown>
     </div>
   );
 });

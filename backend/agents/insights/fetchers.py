@@ -297,6 +297,48 @@ def resolve_window(date_from: str, date_to: str) -> tuple[str, str]:
     return last_n_days(DEFAULT_WINDOW_DAYS)
 
 
+#: How near today a window moved on must end to read as a mistyped year, and
+#: how many years back a slip has been seen (2024, typed in December 2026).
+_YEAR_SLIP_DAYS = 35
+_YEAR_SLIP_YEARS = 2
+
+
+def year_check(date_from: str, date_to: str, *, today: date | None = None) -> dict[str, str]:
+    """``{"year_check": …}`` when a window is an earlier year's version of a
+    recent one, else nothing to add.
+
+    A model told today's date still types last year's: on 2026-12-11, 4 of 24
+    test answers rested on 2025 alone, and three gave it as the last 28 days.
+    The same window is right for "against last year", so the pull still runs
+    and the result says which year it is, ahead of the figures, with the dates
+    to fetch if it was a slip."""
+    try:
+        start, end = date.fromisoformat(date_from), date.fromisoformat(date_to)
+    except ValueError:
+        return {}
+    today = today or date.today()
+
+    def later(day: date, years: int) -> date:
+        try:
+            return day.replace(year=day.year + years)
+        except ValueError:  # 29 February
+            return day.replace(year=day.year + years, day=28)
+
+    earliest, latest = today - timedelta(days=_YEAR_SLIP_DAYS), today + timedelta(days=7)
+    years = next((n for n in range(1, _YEAR_SLIP_YEARS + 1) if earliest <= later(end, n) <= latest), 0)
+    if not years:
+        return {}
+    ago = "a year" if years == 1 else f"{years} years"
+    return {
+        "year_check": (
+            f"These figures are from {end.year}, about {ago} ago: today is {today.isoformat()}. If the question "
+            f"is about a recent period, the year was mistyped: fetch {later(start, years).isoformat()} to "
+            f"{min(later(end, years), today - timedelta(days=1)).isoformat()} and do not use these. If it is "
+            f"about {end.year}, or compares with it, carry on and name the year."
+        )
+    }
+
+
 def _record_read(row_id: UUID, *, refused: bool) -> None:
     from db.session import get_session as db_session
 
@@ -454,6 +496,7 @@ def fetch_entity(
         "date_from": window_from,
         "date_to": window_to,
         **note,
+        **year_check(window_from, window_to),
         # Before the rows, so a cut payload keeps them: the totals are the
         # numbers a brief quotes, and Duct adds them up, not the model.
         **summarise(entity_id, data),
@@ -580,6 +623,7 @@ def fetch_publishers(
         "connector_id": spec.connector_id,
         "date_from": window_from,
         "date_to": window_to,
+        **year_check(window_from, window_to),
         **summarise(spec.entity_id, data),
         "data": data,
     }

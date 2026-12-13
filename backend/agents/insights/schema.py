@@ -166,6 +166,10 @@ class SynthesisSchema(BaseModel):
 # ---------------------------------------------------------------------------
 
 
+# The value of ``InsightsRequest.screen`` the app sends from /canvas.
+SCREEN_CANVAS = "canvas"
+
+
 class InsightsRequest(BaseModel):
     """Body of ``POST /api/agents/insights/sessions``.
 
@@ -200,6 +204,17 @@ class InsightsRequest(BaseModel):
     # False = "don't remember this session": no memory digest is injected, the
     # memory tools are not mounted, and nothing is consolidated on close.
     remember: bool = True
+
+    # Where the session is on screen. "canvas" makes it the canvas agent
+    # (prompts/canvas.py); anything else is the insights
+    # workspace. Per request and never stored: a thread started on the canvas
+    # and reopened on the insights page is an insights chat there.
+    screen: str = Field(default="", max_length=32)
+
+    # The post a canvas session was started from, on "Edit in chat" and the
+    # like. Read against the project the caller belongs to, never trusted, and
+    # only where the chat starts: a resumed one has its board already.
+    post_id: UUID | None = None
 
 
 @dataclass(kw_only=True)
@@ -238,6 +253,27 @@ class InsightsSession(BaseAgentSession):
     # means the thread has been told nothing this session.
     artifact_format: str = ""
     artifact_format_stated: str = ""
+    # The helpers this chat has running in the background
+    # (agents/insights/spawn.Roster). Here and not in the tool, so they outlive
+    # a rebuilt agent and are stopped when the session closes.
+    helpers: Any = None
+    # BuildReport's last refused page or app, which the agent's next call
+    # patches with edits (agents/insights/report_tools.py). Here for the same reason.
+    report_drafts: Any = None
+    # The canvas agent in a project: an analysis is a report there, so the
+    # preference above is restated as being about briefs only. Set by the route.
+    reports_first: bool = False
+
+    # The content planner working in this chat (agents/content/v1/planner.py):
+    # a ContentSession of its own holding the period and the proposal the
+    # person is looking at. None until the chat can load that skill.
+    planner: Any = None
+    # The post writer, likewise (agents/content/v1/writer.py): the post open in
+    # this chat, and what the run may spend on pictures and clips.
+    writer: Any = None
+    # What this chat has heard in the person's recordings, and the key it
+    # listens on (agents/tools/video/tools.VideoDesk).
+    video: Any = None
 
 
 def create_insights_session(session_id: str, agent_type: str = "insights") -> InsightsSession:

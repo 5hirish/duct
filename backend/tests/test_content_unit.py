@@ -100,6 +100,39 @@ def test_content_tools_bind_and_expose_writer_tools():
     assert names == {t.value for t in ContentTool}
 
 
+async def test_a_locked_database_is_tried_again_and_never_quoted(monkeypatch):
+    """The desktop's SQLite turns a second writer away. The model used to be
+    handed the statement with its parameters and left to call again."""
+    import json
+
+    from sqlalchemy.exc import OperationalError
+
+    from agents.content import tools as content_tools
+
+    locked = OperationalError("INSERT INTO content_posts (caption) VALUES (?)", ("their words",), Exception("database is locked"))
+    opened: list[int] = []
+
+    def turned_away():
+        opened.append(1)
+        raise locked
+
+    monkeypatch.setattr(content_tools, "BUSY_WAIT", 0)
+    monkeypatch.setattr(content_tools, "_open_db", turned_away)
+    session = make_session("t", uuid4(), "draft_post")
+    history = {t.name: t for t in build_content_tools_lc(session.project_id, _noop, session)}["fetch_content_history"]
+
+    said = json.loads(await history.ainvoke({}))
+
+    assert len(opened) == content_tools.BUSY_RETRIES + 1
+    assert said["status"] == "error" and "busy" in said["message"]
+    assert "INSERT" not in said["message"] and "their words" not in said["message"]
+    # A tool that spends or posts is never run twice for the person: it says so and stops.
+    assert "busy" in json.loads(content_tools._failed("publish_post", locked))["message"]
+    # Anything else keeps a short reason, without the address it came from.
+    other = json.loads(content_tools._failed("fetch_post", RuntimeError("refused by https://example.com/v1?key=abc")))
+    assert other["message"] == "fetch_post failed: refused by <url>"
+
+
 def test_unremembered_session_binds_no_memory_tools():
     """"Don't remember this" is enforced by absence, not by instruction."""
     session = make_session("t", uuid4(), "plan_month")
@@ -563,7 +596,7 @@ def test_jsonable_coerces_db_unsafe_types_and_caps_pathological_payloads():
     non-JSON types (UUID, datetime) so the write can't fail, and truncate a
     runaway blob so one tool call can't bloat the conversation log."""
     from datetime import datetime
-    from agents.content.persistence import _jsonable, _MAX_TOOL_PAYLOAD
+    from agents.core.persistence import _jsonable, _MAX_TOOL_PAYLOAD
 
     coerced = _jsonable({"post_id": uuid4(), "when": datetime(2026, 6, 14), "slides": [{"i": 1}]})
     assert isinstance(coerced["post_id"], str)     # UUID → str, write-safe
@@ -584,7 +617,7 @@ def test_reprime_block_excludes_tool_events():
     """tool_use / tool_result are persisted for forensics + restore, but must
     NOT leak into the re-prime transcript — otherwise stale tool I/O gets
     re-injected into the model's context on resume (token bloat + confusion)."""
-    from agents.content.persistence import build_reprime_block
+    from agents.core.persistence import build_reprime_block
     from models.content import AgentConversation, AgentEvent as AgentEventRow
 
     conv = AgentConversation(agent_type="tiktok_studio", project_id=uuid4(), summary="")
@@ -733,10 +766,10 @@ def test_image_tool_schemas_constrain_model_and_required_params():
 
 
 def test_every_platform_has_rules():
-    from agents.content.channels import RULES, Platform, resolve
+    from agents.brand.channels import RULES, Platform, resolve
 
     assert set(RULES) == set(Platform), (
-        "every Platform needs a row in agents/content/channels.RULES — "
+        "every Platform needs a row in agents/brand/channels.RULES — "
         f"missing: {set(Platform) - set(RULES)}"
     )
     # rules_for() indexes the map with a bare string, which only works because
@@ -752,7 +785,7 @@ def test_every_platform_has_rules():
 
 
 def test_text_channels_have_their_own_playbook():
-    from agents.content.channels import resolve
+    from agents.brand.channels import resolve
 
     for cid in ("twitter", "linkedin"):
         ch = resolve(cid)
@@ -764,7 +797,7 @@ def test_text_channels_have_their_own_playbook():
 
 
 def test_copy_problems_counts_against_the_platform_limit():
-    from agents.content.channels import copy_problems
+    from agents.brand.channels import copy_problems
 
     assert copy_problems("twitter", "x" * 280, ["y" * 280]) == []
     over = copy_problems("twitter", "x" * 281, ["fine", "  "])
@@ -774,6 +807,9 @@ def test_copy_problems_counts_against_the_platform_limit():
     ]
     # The same words are fine where the ceiling is higher.
     assert copy_problems("linkedin", "x" * 281) == []
+    # An emoji is two, to X and to the counter beside the post in the app.
+    assert copy_problems("twitter", "x" * 278 + "🧾") == []
+    assert copy_problems("twitter", "x" * 279 + "🧾") == ["The post is 281 characters; Twitter / X allows 280."]
 
 
 def test_the_writer_schemas_carry_nothing_gemini_refuses():

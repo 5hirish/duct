@@ -34,6 +34,8 @@ import { ensureMattes } from "./matte.mjs";
 import { onVideoClock } from "./take.mjs";
 
 const AUDIO_RATE = 48000;
+/** A picture, by its name: the kinds `IMAGE_EXT` in guard.mjs lets a plan lay over a video. */
+const STILL = /\.(png|jpe?g|webp)$/i;
 const s = (x) => Number(x.toFixed(6));
 
 function signature(file) {
@@ -333,7 +335,9 @@ export function batchGraph(plan, batch, { segments, still = () => "still.png", m
     const offsetSec = Math.max(0, (batch.outStart - o.start) / fps);
     const delaySec = Math.max(0, (o.start - batch.outStart) / fps);
     const visible = Math.min(o.start + o.frames, batchEnd) - Math.max(o.start, batch.outStart);
-    const idx = addInput("-ss", String(s(offsetSec)), "-t", String(s(visible / fps + 0.5)), "-i", o.file);
+    // A picture is one frame long, so it is held for as long as it is shown; a clip runs from where this batch finds it.
+    const from = STILL.test(o.file) ? ["-loop", "1", "-framerate", rateStr] : ["-ss", String(s(offsetSec))];
+    const idx = addInput(...from, "-t", String(s(visible / fps + 0.5)), "-i", o.file);
     files.add(o.file);
     const endSec = delaySec + visible / fps;
     chains.push(`[${idx}:v]fps=${rateStr},setpts=PTS-STARTPTS+${s(delaySec)}/TB[o${j}]`);
@@ -568,6 +572,12 @@ export function masterAudio(input, output, { i = -14, tp = -1.5 } = {}) {
   const target = `I=${i}:TP=${tp}:LRA=11`;
   const log1 = runForLog(["-i", input, "-af", `loudnorm=${target}:print_format=json`, "-f", "null", "-"]);
   const m = JSON.parse(log1.slice(log1.lastIndexOf("{"), log1.lastIndexOf("}") + 1));
+  // Nothing to bring to a level: a screen recording with the mic off, or a generated clip with no sound.
+  // loudnorm measures silence as -inf and then refuses its own number.
+  if (!Number.isFinite(Number(m.input_i))) {
+    run(["-i", input, "-ar", String(AUDIO_RATE), "-c:a", "pcm_s16le", output]);
+    return { lufs: null, peak: null };
+  }
   const measured = `measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}`;
   const limit = Math.pow(10, (tp - 0.5) / 20).toFixed(3);
   run(["-i", input, "-af", `loudnorm=${target}:${measured}:linear=true,aresample=${AUDIO_RATE},alimiter=limit=${limit}:level=false`, "-ar", String(AUDIO_RATE), "-c:a", "pcm_s16le", output]);
@@ -641,7 +651,7 @@ export function render(plan, { out, work = `${out}.parts`, encoder, batchSec = 6
     const heard = probe(mixed).duration;
     if (heard < plan.totalFrames / plan.fps - 0.1) throw new Error(`the sound ended after ${heard.toFixed(1)}s of a ${(plan.totalFrames / plan.fps).toFixed(1)}s video`);
     loudness = masterAudio(mixed, mastered, plan.loudness);
-    log(`audio mastered: ${loudness.lufs} LUFS, true peak ${loudness.peak} dBTP`);
+    log(loudness.lufs === null ? "there is no sound to master" : `audio mastered: ${loudness.lufs} LUFS, true peak ${loudness.peak} dBTP`);
   } else {
     log("audio: cached");
   }

@@ -1,6 +1,6 @@
 # The chat transcript: one layout for every workspace
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-09
+**Author:** Shirish Kadam · **Updated:** 2026-12-12
 
 Every chat in Duct is laid out by the same few parts, so a new workspace's
 chat looks like the others without copying them. Read this before adding a
@@ -75,6 +75,7 @@ Two rows read differently from the call behind them:
 |---|---|
 | A pull that stopped for an account, then went through | One row: "chose your account, then pulled …" |
 | The checker sub-agent | Its own count: "All 6 figures match their sources" |
+| A helper the agent brought in | Its own calls sit under its row, live and in a reopened thread. One started in the background stays working until its report lands |
 
 ## The change card has two shapes
 

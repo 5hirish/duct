@@ -1,0 +1,604 @@
+{
+  "_comment": "A keyword explorer the canvas agent built as an app (issue 795), on the eval's Solo data (gsc_query_page, 2026-11-14 to 2026-12-11), stored by build_app_report. Drawn by /preview scene designed-report-app; backend/tests/test_react_apps.py builds it again and must get the same row.",
+  "row": {
+    "id": "7a2e0c4d-app",
+    "group_id": "7a2e0c4d-app-g",
+    "title": "Search terms worth a blog post",
+    "version": 1,
+    "content_type": "application/vnd.duct.artifact-run+json",
+    "meta": {
+      "artifact_id": "duct/artifacts/runtime",
+      "artifact_version": "1.1.0",
+      "layout": null,
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "A report Duct's agent wrote as a page",
+        "type": "object",
+        "required": [
+          "title",
+          "window",
+          "verdict",
+          "rule",
+          "queries"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "window": {
+            "type": "object",
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            }
+          },
+          "verdict": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 640
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 1800
+          },
+          "takeaway": {
+            "type": "string",
+            "maxLength": 480
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/source"
+            }
+          },
+          "could_not_check": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "method_note": {
+            "type": "string",
+            "maxLength": 1800
+          },
+          "rule": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "min_impressions",
+              "min_position"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "min_impressions": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "min_position": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "queries": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "required": [
+                "query",
+                "page",
+                "clicks",
+                "impressions",
+                "ctr",
+                "position"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "query": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "page": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "clicks": {
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "impressions": {
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "ctr": {
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                },
+                "position": {
+                  "type": [
+                    "null",
+                    "number"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "$defs": {
+          "kpi": {
+            "type": "object",
+            "required": [
+              "label",
+              "value"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              },
+              "delta": {
+                "type": "string",
+                "maxLength": 96
+              },
+              "tone": {
+                "enum": [
+                  "good",
+                  "bad",
+                  "neutral"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "now": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "before": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "signal": {
+            "type": "object",
+            "required": [
+              "kind",
+              "title"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "win",
+                  "risk",
+                  "watch"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "impact": {
+                "type": "string",
+                "maxLength": 640
+              },
+              "action": {
+                "type": "string",
+                "maxLength": 640
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 160
+              }
+            }
+          },
+          "action": {
+            "type": "object",
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 960
+              },
+              "size": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "effort": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "check": {
+                "type": "string",
+                "maxLength": 320
+              }
+            }
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "id",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "read",
+                  "failed",
+                  "skipped",
+                  "empty"
+                ]
+              },
+              "window": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 480
+              }
+            }
+          }
+        }
+      },
+      "sections": [],
+      "app": {
+        "entry": "App.jsx",
+        "files": {
+          "App.jsx": "import { useMemo, useState } from \"react\";\nimport Bars from \"./Bars\";\n\nconst BANDS = [\n  { id: \"worth\", label: \"Worth a post\" },\n  { id: \"all\", label: \"All\" },\n  { id: \"page1\", label: \"Page 1\" },\n  { id: \"page2\", label: \"Page 2 and on\" },\n];\n\n// The table opens on this many rows; the rest are one press away.\nconst OPEN_ROWS = 10;\n\n// What each column says on a phone card, as a value and its few words.\nconst SAYS = {\n  clicks: (q, f) => ({ value: f.num.format(q.clicks), words: \"clicks\", line: `${f.num.format(q.clicks)} clicks` }),\n  impressions: (q, f) => ({ value: f.num.format(q.impressions), words: \"shown\", line: `shown ${f.num.format(q.impressions)}` }),\n  ctr: (q, f) => ({ value: f.pct.format(q.ctr), words: \"click rate\", line: `${f.pct.format(q.ctr)} click rate` }),\n  position: (q) => ({ value: q.position.toFixed(1), words: \"position\", line: `position ${q.position.toFixed(1)}` }),\n};\n\nconst COLUMNS = [\n  { id: \"query\", label: \"Search term\", text: true },\n  { id: \"clicks\", label: \"Clicks\" },\n  { id: \"impressions\", label: \"Shown\" },\n  { id: \"ctr\", label: \"Click rate\" },\n  { id: \"position\", label: \"Position\" },\n];\n\nconst CSS = `\n.app{max-width:68rem;margin:0 auto;padding:1.5rem 1rem 2rem;display:flex;flex-direction:column;gap:1.5rem}\nh1{font-size:clamp(1.25rem,0.5rem + 3.2vw,2.25rem);line-height:1.2;font-weight:700;margin:0;max-width:52rem}\n.lede{margin:.5rem 0 0;color:var(--color-text-secondary);max-width:40rem}\n.controls{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}\n.seg{display:flex;flex-wrap:wrap;gap:.25rem;padding:.25rem;border-radius:.75rem;background:var(--color-background-secondary)}\n.seg button{min-height:2.75rem;padding:0 .9rem;border:0;border-radius:.5rem;background:transparent;cursor:pointer;font-weight:500}\n.seg button[aria-pressed=true]{background:var(--color-background-primary);box-shadow:0 0 0 1px var(--color-border-primary)}\n.search{flex:1 1 14rem;min-height:2.75rem;padding:0 .9rem;border-radius:.75rem;border:1px solid var(--color-border-primary);background:var(--color-background-primary)}\n.count{color:var(--color-text-secondary);font-size:.875rem;margin:0}\n.panel{border-radius:.75rem;background:var(--color-background-secondary);padding:1rem}\n.panel h2{font-size:1rem;margin:0 0 .75rem}\n.scroll{overflow-x:auto;border-radius:.75rem;border:1px solid var(--color-border-primary)}\ntable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:34rem}\nth,td{padding:.5rem .75rem;text-align:right;border-bottom:1px solid var(--color-border-primary)}\nth:first-child,td:first-child{text-align:left}\ntr:last-child td{border-bottom:0}\nth button{min-height:2.75rem;border:0;background:transparent;font-weight:600;cursor:pointer;padding:0;color:var(--color-text-secondary)}\nth[aria-sort] button{color:var(--color-text-primary)}\n.page{display:block;color:var(--color-text-secondary);font-size:.75rem}\n.tag{display:inline-flex;align-items:center;gap:.35rem;font-size:.75rem;font-weight:500;margin-left:.5rem;white-space:nowrap}\n.tag i{width:.5rem;height:.5rem;border-radius:50%;background:var(--duct-primary)}\n.empty{padding:2rem 1rem;text-align:center;color:var(--color-text-secondary)}\n.more{min-height:2.75rem;padding:0 1rem;border-radius:.75rem;border:1px solid var(--color-border-primary);background:var(--color-background-primary);font-weight:500;cursor:pointer;align-self:flex-start}\n.caveats summary{min-height:2.75rem;display:flex;align-items:center;cursor:pointer;font-weight:500;color:var(--color-text-secondary)}\n.caveats summary::-webkit-details-marker{display:none}\n.caveats summary::before{content:\"\\\\25B8\";margin-right:.5rem}\n.caveats[open] summary::before{content:\"\\\\25BE\"}\n.caveats ul{margin:.25rem 0 .5rem;padding-left:1.25rem;color:var(--color-text-secondary)}\n.caveats p{margin:0;color:var(--color-text-secondary);font-size:.875rem}\n.sort-phone{display:none}\n.cards{display:none;list-style:none;margin:0;padding:0;gap:.5rem}\n.card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.125rem .75rem;align-items:baseline;padding:.625rem .75rem;border:1px solid var(--color-border-primary);border-radius:.75rem}\n.card-name{font-weight:500;overflow-wrap:anywhere}\n.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n.card-value{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}\n.card-sub{grid-column:1/-1;font-size:.875rem;color:var(--color-text-secondary);font-variant-numeric:tabular-nums}\n.body{display:grid;gap:1.5rem;align-items:start}\n.list{display:flex;flex-direction:column;gap:.75rem;min-width:0}\n@media (min-width:62rem){.body{grid-template-columns:minmax(0,21rem) minmax(0,1fr)}}\n@media (max-width:30rem){\n.sort-phone{display:flex;align-items:center;gap:.5rem;color:var(--color-text-secondary)}\n.sort-phone select{min-height:2.75rem;padding:0 .5rem;border-radius:.75rem;border:1px solid var(--color-border-primary);background:var(--color-background-primary)}\n.scroll{display:none}\n.cards{display:grid}\n}\n.bars{display:grid;gap:.5rem}\n.bar{display:grid;grid-template-columns:minmax(0,14rem) minmax(4rem,1fr) 4.5rem;gap:.25rem .75rem;align-items:center}\n.bar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.bar-track{height:.75rem;border-radius:999px;background:var(--color-border-primary)}\n.bar-fill{display:block;height:100%;border-radius:999px;background:var(--color-text-secondary)}\n.bar-fill.hl{background:var(--duct-primary)}\n.bar-value{text-align:right;font-variant-numeric:tabular-nums}\n@media (max-width:30rem){.bar{grid-template-columns:minmax(0,1fr) 4.5rem}.bar-label{grid-column:1/-1}.bar:nth-child(n+6){display:none}}\n`;\n\nexport default function App({ data, host }) {\n  const [band, setBand] = useState(\"worth\");\n  const [term, setTerm] = useState(\"\");\n  const [sort, setSort] = useState({ by: \"impressions\", down: true });\n  const [all, setAll] = useState(false);\n  const rule = data.rule || {};\n  const num = useMemo(() => new Intl.NumberFormat(host.locale), [host.locale]);\n  const pct = useMemo(() => new Intl.NumberFormat(host.locale, { style: \"percent\", minimumFractionDigits: 1, maximumFractionDigits: 1 }), [host.locale]);\n\n  const worth = (q) => q.impressions >= rule.min_impressions && q.position > rule.min_position;\n  const rows = useMemo(() => {\n    const needle = term.trim().toLowerCase();\n    const inBand = (q) =>\n      band === \"all\" ? true : band === \"worth\" ? worth(q) : band === \"page1\" ? q.position <= 10 : q.position > 10;\n    const kept = (data.queries || []).filter((q) => inBand(q) && (!needle || q.query.toLowerCase().includes(needle)));\n    const dir = sort.down ? -1 : 1;\n    return kept.sort((a, b) => (sort.by === \"query\" ? a.query.localeCompare(b.query) * dir : (a[sort.by] - b[sort.by]) * dir));\n  }, [data, band, term, sort]);\n\n  const shown = rows.slice(0, all ? rows.length : OPEN_ROWS);\n  const top = [...rows].sort((a, b) => b.impressions - a.impressions).slice(0, 8);\n  const sortBy = (id) => setSort((s) => ({ by: id, down: s.by === id ? !s.down : id !== \"query\" && id !== \"position\" }));\n\n  return (\n    <div className=\"app\">\n      <style>{CSS}</style>\n      <header>\n        <h1 data-role=\"verdict\">{data.verdict}</h1>\n        {data.summary && <p className=\"lede\">{data.summary}</p>}\n      </header>\n\n      <div className=\"controls\">\n        <div className=\"seg\" role=\"group\" aria-label=\"Which search terms\">\n          {BANDS.map((b) => (\n            <button key={b.id} type=\"button\" aria-pressed={band === b.id} onClick={() => { setBand(b.id); setAll(false); }}>\n              {b.label}\n            </button>\n          ))}\n        </div>\n        <input className=\"search\" type=\"search\" value={term} onChange={(e) => setTerm(e.target.value)} placeholder=\"Find a term\" aria-label=\"Find a term\" />\n      </div>\n      <p className=\"count\" aria-live=\"polite\">\n        {rows.length} of {(data.queries || []).length} search terms\n      </p>\n      <label className=\"sort-phone\">\n        Sort by\n        <select value={sort.by} onChange={(e) => setSort({ by: e.target.value, down: e.target.value !== \"query\" && e.target.value !== \"position\" })}>\n          {COLUMNS.map((c) => (\n            <option key={c.id} value={c.id}>{c.label}</option>\n          ))}\n        </select>\n      </label>\n\n      <div className=\"body\">\n      <section className=\"panel\" data-role=\"finding\">\n        <h2>Shown most often, in this view</h2>\n        {top.length ? <Bars rows={top} num={num} /> : <p className=\"empty\">No search term matches.</p>}\n      </section>\n\n      <div className=\"list\">\n      <div className=\"scroll\">\n        <table>\n          <thead>\n            <tr>\n              {COLUMNS.map((c) => (\n                <th key={c.id} scope=\"col\" aria-sort={sort.by === c.id ? (sort.down ? \"descending\" : \"ascending\") : undefined}>\n                  <button type=\"button\" onClick={() => sortBy(c.id)}>\n                    {c.label}\n                    {sort.by === c.id ? (sort.down ? \" ↓\" : \" ↑\") : \"\"}\n                  </button>\n                </th>\n              ))}\n            </tr>\n          </thead>\n          <tbody>\n            {shown.map((q) => (\n              <tr key={q.query + q.page}>\n                <td>\n                  {q.query}\n                  {band !== \"worth\" && worth(q) && (\n                    <span className=\"tag\">\n                      <i aria-hidden=\"true\" />\n                      Worth a post\n                    </span>\n                  )}\n                  <span className=\"page\">{q.page.replace(/^https?:\\/\\/[^/]+/, \"\") || \"/\"}</span>\n                </td>\n                <td data-label=\"Clicks\">{num.format(q.clicks)}</td>\n                <td data-label=\"Shown\">{num.format(q.impressions)}</td>\n                <td className=\"minor\">{pct.format(q.ctr)}</td>\n                <td data-label=\"Position\">{q.position.toFixed(1)}</td>\n              </tr>\n            ))}\n          </tbody>\n        </table>\n        {!rows.length && <p className=\"empty\">No search term matches. Try All.</p>}\n      </div>\n      <ul className=\"cards\">\n        {shown.map((q) => {\n          const lead = sort.by === \"query\" ? \"impressions\" : sort.by;\n          const rest = [\"impressions\", \"position\", \"ctr\", \"clicks\"].filter((k) => k !== lead).slice(0, 2);\n          const f = { num, pct };\n          return (\n            <li key={q.query + q.page} className=\"card\">\n              <span className=\"card-name\">\n                {q.query}\n                {band !== \"worth\" && worth(q) && (\n                  <span className=\"tag\">\n                    <i aria-hidden=\"true\" />\n                    Worth a post\n                  </span>\n                )}\n              </span>\n              <span className=\"card-value\">\n                {SAYS[lead](q, f).value}\n                <span className=\"sr\"> {SAYS[lead](q, f).words}</span>\n              </span>\n              <span className=\"card-sub\">{rest.map((k) => SAYS[k](q, f).line).join(\" · \")}</span>\n            </li>\n          );\n        })}\n      </ul>\n      {rows.length > OPEN_ROWS && (\n        <button type=\"button\" className=\"more\" onClick={() => setAll((a) => !a)}>\n          {all ? \"Show fewer\" : `Show all ${rows.length}`}\n        </button>\n      )}\n      </div>\n      </div>\n\n      {((data.could_not_check || []).length > 0 || data.method_note) && (\n        <details className=\"caveats\">\n          <summary>What this can't tell you</summary>\n          <ul>\n            {(data.could_not_check || []).map((c) => (\n              <li key={c}>{c}</li>\n            ))}\n          </ul>\n          {data.method_note && <p>{data.method_note}</p>}\n        </details>\n      )}\n    </div>\n  );\n}\n",
+          "Bars.jsx": "// Impressions as bars. The value sits in a column of its own, so a long bar\n// never pushes its label off the edge; on a phone the term goes above its bar.\nexport default function Bars({ rows, num }) {\n  const most = Math.max(...rows.map((r) => r.impressions), 1);\n  return (\n    <div role=\"list\" className=\"bars\">\n      {rows.map((r, i) => (\n        <div key={r.query + r.page} role=\"listitem\" className=\"bar\" data-highlight={i === 0 ? r.query : undefined}>\n          <span className=\"bar-label\">{r.query}</span>\n          <span className=\"bar-track\">\n            <span className={i === 0 ? \"bar-fill hl\" : \"bar-fill\"} style={{ width: `${(100 * r.impressions) / most}%` }} />\n          </span>\n          <span className=\"bar-value\">{num.format(r.impressions)}</span>\n        </div>\n      ))}\n    </div>\n  );\n}\n"
+        }
+      },
+      "manifest": {
+        "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+        "id": "duct/artifacts/runtime",
+        "version": "1.1.0",
+        "title": "Search terms worth a blog post",
+        "description": "Explore Solo's search terms by how often they show and where they rank, to pick the ones worth a blog post.",
+        "display": [
+          "page"
+        ],
+        "app": {
+          "kind": "react",
+          "source": "src/App.jsx",
+          "runtime": "react@18",
+          "entry": "index.html",
+          "data": "data.schema.json"
+        }
+      }
+    },
+    "structured_json": {
+      "title": "Search terms worth a blog post",
+      "window": {
+        "from": "2026-11-14",
+        "to": "2026-12-11"
+      },
+      "verdict": "18 page-two search terms shown 5,000+ times each: one post per term",
+      "summary": "A term shown often on page two is one a focused post can lift to page one. Start with the ones shown most.",
+      "rule": {
+        "min_impressions": 5000,
+        "min_position": 10
+      },
+      "queries": [
+        {
+          "query": "invoice template free",
+          "page": "https://solobudget.app/blog/invoice-template",
+          "clicks": 644,
+          "impressions": 35047,
+          "ctr": 0.0184,
+          "position": 5.8
+        },
+        {
+          "query": "freelance tax guide",
+          "page": "https://solobudget.app/blog/freelance-tax-guide",
+          "clicks": 922,
+          "impressions": 32599,
+          "ctr": 0.0283,
+          "position": 4.6
+        },
+        {
+          "query": "freelance invoice template",
+          "page": "https://solobudget.app/blog/invoice-template",
+          "clicks": 396,
+          "impressions": 21567,
+          "ctr": 0.0184,
+          "position": 5.8
+        },
+        {
+          "query": "self employed tax deductions",
+          "page": "https://solobudget.app/blog/freelance-tax-guide",
+          "clicks": 567,
+          "impressions": 20061,
+          "ctr": 0.0283,
+          "position": 4.6
+        },
+        {
+          "query": "solo budget pricing",
+          "page": "https://solobudget.app/pricing",
+          "clicks": 577,
+          "impressions": 19215,
+          "ctr": 0.03,
+          "position": 4.5
+        },
+        {
+          "query": "solo budget app",
+          "page": "https://solobudget.app/",
+          "clicks": 967,
+          "impressions": 15126,
+          "ctr": 0.0639,
+          "position": 1.4
+        },
+        {
+          "query": "quarterly tax freelancer",
+          "page": "https://solobudget.app/blog/freelance-tax-guide",
+          "clicks": 410,
+          "impressions": 14488,
+          "ctr": 0.0283,
+          "position": 4.6
+        },
+        {
+          "query": "receipt scanner app",
+          "page": "https://solobudget.app/features/receipts",
+          "clicks": 318,
+          "impressions": 13616,
+          "ctr": 0.0234,
+          "position": 6.2
+        },
+        {
+          "query": "solo app freelancers",
+          "page": "https://solobudget.app/",
+          "clicks": 595,
+          "impressions": 9308,
+          "ctr": 0.0639,
+          "position": 1.4
+        },
+        {
+          "query": "cashflow for developers",
+          "page": "https://solobudget.app/blog/cashflow-for-developers",
+          "clicks": 211,
+          "impressions": 8126,
+          "ctr": 0.026,
+          "position": 16.0
+        },
+        {
+          "query": "invoice checklist",
+          "page": "https://solobudget.app/blog/invoice-checklist",
+          "clicks": 128,
+          "impressions": 8121,
+          "ctr": 0.0158,
+          "position": 21.0
+        },
+        {
+          "query": "tax mistakes",
+          "page": "https://solobudget.app/blog/tax-mistakes",
+          "clicks": 234,
+          "impressions": 8088,
+          "ctr": 0.0289,
+          "position": 12.0
+        },
+        {
+          "query": "savings for designers",
+          "page": "https://solobudget.app/blog/savings-for-designers",
+          "clicks": 105,
+          "impressions": 8072,
+          "ctr": 0.013,
+          "position": 25.0
+        },
+        {
+          "query": "pricing 2026",
+          "page": "https://solobudget.app/blog/pricing-2026",
+          "clicks": 79,
+          "impressions": 8066,
+          "ctr": 0.0098,
+          "position": 29.0
+        },
+        {
+          "query": "invoice tips",
+          "page": "https://solobudget.app/blog/invoice-tips",
+          "clicks": 183,
+          "impressions": 7174,
+          "ctr": 0.0255,
+          "position": 16.0
+        },
+        {
+          "query": "savings mistakes",
+          "page": "https://solobudget.app/blog/savings-mistakes",
+          "clicks": 159,
+          "impressions": 7130,
+          "ctr": 0.0223,
+          "position": 20.0
+        },
+        {
+          "query": "tax checklist",
+          "page": "https://solobudget.app/blog/tax-checklist",
+          "clicks": 52,
+          "impressions": 7127,
+          "ctr": 0.0073,
+          "position": 29.0
+        },
+        {
+          "query": "cashflow for designers",
+          "page": "https://solobudget.app/blog/cashflow-for-designers",
+          "clicks": 27,
+          "impressions": 7038,
+          "ctr": 0.0038,
+          "position": 11.0
+        },
+        {
+          "query": "pricing for developers",
+          "page": "https://solobudget.app/blog/pricing-for-developers",
+          "clicks": 130,
+          "impressions": 6998,
+          "ctr": 0.0186,
+          "position": 24.0
+        },
+        {
+          "query": "budget 2026",
+          "page": "https://solobudget.app/blog/budget-2026",
+          "clicks": 234,
+          "impressions": 6132,
+          "ctr": 0.0382,
+          "position": 11.0
+        },
+        {
+          "query": "savings checklist",
+          "page": "https://solobudget.app/blog/savings-checklist",
+          "clicks": 208,
+          "impressions": 6087,
+          "ctr": 0.0342,
+          "position": 15.0
+        },
+        {
+          "query": "pricing for designers",
+          "page": "https://solobudget.app/blog/pricing-for-designers",
+          "clicks": 182,
+          "impressions": 6059,
+          "ctr": 0.03,
+          "position": 19.0
+        },
+        {
+          "query": "tax tips",
+          "page": "https://solobudget.app/blog/tax-tips",
+          "clicks": 105,
+          "impressions": 6030,
+          "ctr": 0.0174,
+          "position": 24.0
+        },
+        {
+          "query": "cashflow mistakes",
+          "page": "https://solobudget.app/blog/cashflow-mistakes",
+          "clicks": 79,
+          "impressions": 6023,
+          "ctr": 0.0131,
+          "position": 28.0
+        },
+        {
+          "query": "budget for developers",
+          "page": "https://solobudget.app/blog/budget-for-developers",
+          "clicks": 52,
+          "impressions": 5154,
+          "ctr": 0.0101,
+          "position": 28.0
+        },
+        {
+          "query": "invoice 2026",
+          "page": "https://solobudget.app/blog/invoice-2026",
+          "clicks": 158,
+          "impressions": 5104,
+          "ctr": 0.031,
+          "position": 19.0
+        },
+        {
+          "query": "savings tips",
+          "page": "https://solobudget.app/blog/savings-tips",
+          "clicks": 26,
+          "impressions": 5090,
+          "ctr": 0.0051,
+          "position": 10.0
+        },
+        {
+          "query": "cashflow checklist",
+          "page": "https://solobudget.app/blog/cashflow-checklist",
+          "clicks": 130,
+          "impressions": 5064,
+          "ctr": 0.0257,
+          "position": 23.0
+        },
+        {
+          "query": "pricing mistakes",
+          "page": "https://solobudget.app/blog/pricing-mistakes",
+          "clicks": 237,
+          "impressions": 4971,
+          "ctr": 0.0477,
+          "position": 14.0
+        },
+        {
+          "query": "budget for designers",
+          "page": "https://solobudget.app/blog/budget-for-designers",
+          "clicks": 104,
+          "impressions": 4080,
+          "ctr": 0.0255,
+          "position": 23.0
+        }
+      ],
+      "sources": [
+        {
+          "id": "gsc",
+          "status": "read",
+          "window": "Nov 14 to Dec 11"
+        }
+      ],
+      "could_not_check": [
+        "How hard each term is to rank for: Search Console does not say"
+      ],
+      "method_note": "The 30 search terms shown most, of 45 with a page on the site: 88% of all impressions."
+    }
+  }
+}

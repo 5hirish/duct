@@ -55,8 +55,10 @@ export async function fetchUsage({ windowDays = DEFAULT_WINDOW_DAYS, projectId =
 const AGENT_LABELS = {
   insights: msg`Organic Growth`,
   audit: msg`SEO Audit`,
+  audit_seo: msg`SEO Audit`,
   content: msg`Content Studio`,
   tiktok_studio: msg`Content Studio`,
+  editor: msg`Editor Studio`,
 };
 
 /** Returns a Lingui descriptor for a known key, else the key itself: `i18n._()` renders both. */

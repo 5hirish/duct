@@ -36,8 +36,8 @@ from tests.conftest import make_sqlite_engine
 APP = Path(__file__).resolve().parents[2] / "app" / "src"
 
 SECTIONS = [
+    {"id": "cost_per_trial", "block": "Chart", "title": "Cost per trial rose 42% in November"},
     {"id": "spend", "block": "KpiStrip", "title": "Google Ads, November"},
-    {"id": "cost_per_trial", "block": "Chart", "title": "Cost per trial, by week"},
     {
         "id": "campaigns",
         "block": "Table",
@@ -56,11 +56,33 @@ RUN = {
     "window": {"from": "2026-11-01", "to": "2026-11-30"},
     "verdict": "Pause the brand campaign: it buys trials you already get from search.",
     "spend": {"items": [{"label": "Spend", "value": "$1,512"}, {"label": "Trials", "value": "14", "delta": "-3"}]},
-    "cost_per_trial": {"unit": "$", "points": [{"date": "2026-11-03", "value": 92}, {"date": "2026-11-10", "value": 131}]},
+    "cost_per_trial": {
+        "unit": "$", "points": [{"date": "2026-11-03", "value": 92}, {"date": "2026-11-10", "value": 131}], "highlight": "last",
+    },
     "campaigns": {"rows": [{"name": "Brand", "cost": 902, "previous": 640}, {"name": "Generic", "cost": 610, "previous": None}]},
     "next": {"items": [{"title": "Pause Brand for two weeks", "check": "Organic trials hold at 10 a week"}]},
     "sources": [{"id": "google_ads", "status": "read", "window": "Nov 1 to Nov 30"}],
 }
+
+
+def test_the_canvas_eval_reads_a_report_off_its_stored_row(monkeypatch):
+    """The event is a card, so a judge given only that reads an empty board."""
+    from agents.core.artifact_tools import artifact_card
+    from agents.core.events import AgentEvent
+    from tests.eval.cases import canvas
+
+    engine = make_sqlite_engine(drop_partial_indexes=True)
+    built, _ = build_report(RUN["title"], SECTIONS, RUN)
+    row = Artifact(project_id=uuid.uuid4(), group_id=uuid.uuid4(), kind=RUNTIME_KIND, title=RUN["title"], structured_json=built["run"])
+    with Session(engine, expire_on_commit=False) as db:
+        db.add(row)
+        db.commit()
+    monkeypatch.setattr("db.session.get_engine", lambda: engine)
+
+    card = {"event": AgentEvent.ARTIFACT_UPDATED, "artifact": artifact_card(row)}
+    assert RUN["verdict"] in canvas.reports_on_board([card])
+    memo = {**card, "artifact": {**card["artifact"], "kind": "memo"}}
+    assert canvas.reports_on_board([memo]) == ""
 
 
 # ---------------------------------------------------------------------------
@@ -101,7 +123,7 @@ def test_a_good_report_builds_a_layout_of_blocks_the_app_draws():
     drawn = _app_blocks() | {"Column"}
     assert {c["component"] for c in built["layout"]["components"]} <= drawn
     root = built["layout"]["components"][0]
-    assert root["children"] == ["summary", "spend", "cost_per_trial", "campaigns", "next", "sources"]
+    assert root["children"] == ["summary", "cost_per_trial", "spend", "campaigns", "next", "sources"]
 
 
 def test_every_catalogue_block_is_one_the_app_draws():
@@ -144,6 +166,76 @@ def test_a_section_duct_cannot_build_is_named(section, needle):
 
 def test_a_section_id_is_used_once():
     assert any("twice" in p for p in check_sections([SECTIONS[0], SECTIONS[0]]))
+
+
+# ---------------------------------------------------------------------------
+# The story shape (issue #791): answer first, one picture, three of each
+# ---------------------------------------------------------------------------
+
+STORY_SECTIONS = [
+    {"id": "clicks", "block": "Chart", "title": "Google clicks fell 9% after one page lost its rank"},
+    {"id": "pages", "block": "BarList", "title": "The blog gets 55% of visits"},
+    {"id": "kpis", "block": "KpiStrip", "title": "Ads spend held steady"},
+    {"id": "watch", "block": "SignalList", "title": "Also worth knowing"},
+    {"id": "next", "block": "ActionList", "title": "Do these three first"},
+]
+STORY_RUN = {
+    "title": "Where to start improving the site",
+    "window": {"from": "2026-11-14", "to": "2026-12-11"},
+    "verdict": "Half your visitors read the blog, and almost none sign up.",
+    "clicks": {
+        "unit": "clicks a week", "highlight": "last", "marks": [{"date": "2026-11-23", "label": "Tax guide drops, 28 Nov"}],
+        "points": [{"date": "2026-11-16", "value": 2644}, {"date": "2026-11-23", "value": 2588}, {"date": "2026-11-30", "value": 2404}],
+    },
+    "pages": {"items": [{"label": "Blog", "value": 8849}, {"label": "Homepage", "value": 3759}], "highlight": "Blog"},
+    "kpis": {"items": [{"label": "Spend", "value": "EUR 3,635", "source": "Google Ads"}]},
+    "watch": {"items": [{"kind": "watch", "title": "Performance Max takes 71% of ad spend", "action": "Compare it with brand search"}]},
+    "next": {"items": [{"title": "Check what the 900 counts"}, {"title": "Add a sign-up box to your two biggest posts"}]},
+}
+
+
+def test_a_report_in_the_story_shape_builds_with_highlights_marks_and_folds():
+    built, problems = build_report("t", STORY_SECTIONS, STORY_RUN, story=True)
+    assert problems == []
+    blocks = {c["id"]: c for c in built["layout"]["components"]}
+    assert blocks["clicks"]["marks"] == {"@path": "/clicks/marks"} and blocks["pages"]["highlight"] == {"@path": "/pages/highlight"}
+    # Findings and actions show three and fold the rest; so do the gaps.
+    assert blocks["watch"]["fold"] == blocks["next"]["fold"] == 3 and blocks["sources"]["fold"] is True
+
+
+@pytest.mark.parametrize(
+    ("change", "needle"),
+    [
+        ({"verdict": "Start by putting a path to pricing and sign-up on your blog posts and by sending paid visitors on"}, "run/verdict: 19 words, at most 12"),
+        ({"watch": {"items": [{"kind": "risk", "title": "Paid visitors landing on the homepage convert at a quarter of the rate of pricing"}]}}, "run/watch/items/0/title: 15 words"),
+        ({"watch": {"items": [{"kind": "risk", "title": "Ads", "action": "The ads should go to pricing"}]}}, "run/watch/items/0/action: start with what to do"),
+        ({"next": {"items": [{"title": "Your blog needs a sign-up box"}]}}, "run/next/items/0/title: start with what to do"),
+    ],
+)
+def test_a_report_that_buries_its_answer_comes_back_to_be_fixed(change, needle):
+    built, problems = build_report("t", STORY_SECTIONS, {**STORY_RUN, **change}, story=True)
+    assert built is None and any(needle in p for p in problems), problems
+
+
+def test_a_story_keeps_to_six_sections():
+    seven = [*STORY_SECTIONS, *({"id": f"extra{i}", "block": "BarList", "title": "x"} for i in range(2))]
+    _, problems = build_report("t", seven, {**STORY_RUN, "extra0": {"items": []}, "extra1": {"items": []}}, story=True)
+    assert any("7 given, at most 6" in p for p in problems)
+
+
+def test_a_verb_heuristic_that_refuses_little():
+    from agents.artifacts.runtime import _starts_with_verb
+
+    for line in ("Point the ads at pricing", "Check what the 900 counts", "Pause Brand for two weeks", "Re-check consent"):
+        assert _starts_with_verb(line)
+    for line in ("The blog needs a box", "Your ads", "3 posts to fix", "Maybe pause it"):
+        assert not _starts_with_verb(line)
+
+
+def test_a_highlight_names_only_what_the_data_can_hold():
+    bad = {**STORY_RUN, "clicks": {**STORY_RUN["clicks"], "highlight": "yesterday"}}
+    _, problems = build_report("t", STORY_SECTIONS, bad, story=True)
+    assert any(p.startswith("run/clicks/highlight") for p in problems)
 
 
 # ---------------------------------------------------------------------------
@@ -214,7 +306,18 @@ async def test_a_refused_report_stores_nothing_and_a_fixed_one_is_a_run_the_app_
     assert row.structured_json["verdict"] == RUN["verdict"]
     assert stored["stored"]["artifact_id"] == str(row.id) and cards == [stored["stored"]]
     # The second call was the one that stored: the first-try rate counts it.
-    assert built == [{"attempts": 2, "sections": 4, "blocks": ["ActionList", "Chart", "KpiStrip", "Table"], "version": 1}]
+    assert built == [{"attempts": 2, "sections": 4, "blocks": ["ActionList", "Chart", "KpiStrip", "Table"], "version": 1, "kind": "layout"}]
+
+
+async def test_buildreport_holds_a_new_report_to_the_story_shape(engine, project):
+    """The tool refuses what a refresh would let through: a design is new only once."""
+    tool = _tool(project, [], [])
+    buried = {**RUN, "verdict": " ".join(["word"] * 20)}
+    refused = await tool.ainvoke({"title": "t", "sections": SECTIONS, "run": buried})
+    assert "not stored" in refused and "run/verdict: 20 words" in refused
+    assert _rows(engine) == []
+    built, problems = build_report("t", SECTIONS, buried)
+    assert problems == [] and built is not None
 
 
 async def test_a_revision_is_the_next_version_of_the_same_report(engine, project):
@@ -225,7 +328,7 @@ async def test_a_revision_is_the_next_version_of_the_same_report(engine, project
     }))["stored"]
     assert second["group_id"] == first["group_id"] and second["version"] == 2
     latest = _rows(engine)[-1]
-    assert [c["id"] for c in latest.meta["layout"]["components"]] == ["root", "summary", "spend", "cost_per_trial", "sources"]
+    assert [c["id"] for c in latest.meta["layout"]["components"]] == ["root", "summary", "cost_per_trial", "spend", "sources"]
 
 
 async def test_only_a_designed_report_can_be_revised_this_way(engine, project):
@@ -260,3 +363,268 @@ def test_the_app_fixture_is_what_duct_builds():
     assert stored["meta"]["layout"] == built["layout"]
     assert stored["meta"]["schema"] == built["schema"]
     assert stored["run"] == built["run"]
+
+
+def test_a_report_names_each_tool_as_a_person_knows_it():
+    """An id under a chart is ours: the person reads "Google Search Console"."""
+    from agents.artifacts.runtime import named_sources
+
+    names = {"gsc": "Google Search Console", "ga4": "Google Analytics 4"}
+    run = {
+        "clicks": {"points": [], "source": "gsc"},
+        "kpis": {"items": [{"label": "Visits", "value": "16,183", "source": "GA4"}]},
+        "notes": {"source": "the agency's file"},
+        "sources": [{"id": "gsc", "status": "read"}, {"id": "ga4", "label": "GA4 Solo", "status": "read"}],
+    }
+    named = named_sources(run, names)
+    assert named["clicks"]["source"] == "Google Search Console"
+    assert named["kpis"]["items"][0]["source"] == "Google Analytics 4"
+    assert named["notes"]["source"] == "the agency's file"
+    assert named["sources"][0]["label"] == "Google Search Console"
+    assert named["sources"][1]["label"] == "GA4 Solo"
+    assert run["clicks"]["source"] == "gsc"
+
+
+# ---------------------------------------------------------------------------
+# A report written as a page (agents/artifacts/page.py)
+# ---------------------------------------------------------------------------
+
+PAGE = """<!doctype html><html><head><style>body{margin:0}</style></head><body><main id="app" data-role="verdict"><h2>Do these first</h2></main>
+<script>
+const send = (m) => parent.postMessage(Object.assign({ jsonrpc: "2.0" }, m), "*");
+addEventListener("message", (e) => {
+  const m = e.data || {};
+  if (m.method === "ui/notifications/tool-result") document.getElementById("app").textContent = m.params.structuredContent.verdict;
+});
+send({ id: 1, method: "ui/initialize", params: {} });
+</script></body></html>"""
+PAGE_RUN = {
+    "title": "Where to start improving the site",
+    "window": {"from": "2026-11-14", "to": "2026-12-11"},
+    "verdict": "Half your visitors read the blog, and almost none sign up.",
+    "goal": {"value": 105, "target": 900, "label": "conversions a week"},
+    "pages": [{"label": "Blog", "visits": 0.55, "conversions": 0.06}, {"label": "Pricing", "visits": 0.12, "conversions": 0.27}],
+    "sources": [{"id": "ga4", "status": "read"}],
+}
+
+
+def test_a_page_report_is_a_static_artifact_with_a_schema_read_off_its_run():
+    from agents.artifacts.runtime import build_page_report
+
+    built, problems = build_page_report("t", PAGE, PAGE_RUN, manifest={"description": "Where Priya should start", "display": ["page"]}, story=True)
+    assert problems == []
+    assert built["layout"] is None and built["page"] == PAGE
+    assert built["manifest"]["app"] == {"kind": "static", "entry": "page.html", "data": "data.schema.json"}
+    assert built["manifest"]["display"] == ["page"] and built["manifest"]["id"] == RUNTIME_ARTIFACT_ID
+    pages = built["schema"]["properties"]["pages"]
+    assert pages["items"]["required"] == ["label", "visits", "conversions"]
+    # Only keywords the app's validator enforces, as for a report of sections.
+    assert _keys(built["schema"], set()) - _app_schema_keywords() == set()
+
+
+def test_a_refresh_of_the_same_shape_fits_and_a_new_key_does_not():
+    from agents.artifacts.runtime import build_page_report
+
+    built, _ = build_page_report("t", PAGE, PAGE_RUN)
+    week = {**PAGE_RUN, "goal": {"value": 131, "target": 900, "label": "conversions a week"}, "pages": [{"label": "Blog", "visits": None, "conversions": 0.08}]}
+    again, problems = build_page_report("t", PAGE, week, schema=built["schema"])
+    assert problems == [] and again["page"] == PAGE and again["run"]["goal"]["value"] == 131
+    # A refresh holds to the schema: what it cannot draw is taken out and noted.
+    renamed, _ = build_page_report("t", PAGE, {**week, "goals": 1}, schema=built["schema"])
+    assert "goals" not in renamed["run"] and renamed["adjusted"]
+
+
+@pytest.mark.parametrize(
+    ("page", "needle"),
+    [
+        (PAGE.replace("<h2>", '<img src="https://example.com/a.png"><h2>'), "loads or calls something outside"),
+        (PAGE.replace("fetch", "").replace("<script>", "<script>fetch('/x');"), "loads or calls something outside"),
+        (PAGE.replace("Do these first", "Do these 4 first: 950 sign-ups"), "the run does not hold: 950"),
+        (PAGE.replace("const send", "const visits = [105, 0.55, 8849.25];\nconst send"), "the script holds the run's figures"),
+        (PAGE.replace("ui/notifications/tool-result", "nothing"), "never listens for its data"),
+        (PAGE.replace(' data-role="verdict"', ""), 'data-role="verdict"'),
+        ("<p>no document</p>", "a whole document"),
+    ],
+)
+def test_a_page_that_loads_or_types_its_own_figures_is_refused(page, needle):
+    from agents.artifacts.runtime import build_page_report
+
+    run = {**PAGE_RUN, "goal": {**PAGE_RUN["goal"], "precise": 8849.25}}
+    built, problems = build_page_report("t", page, run)
+    assert built is None and any(needle in p for p in problems), problems
+
+
+def test_a_figure_from_the_run_may_be_written_on_the_page_and_a_share_as_a_percentage():
+    from agents.artifacts.runtime import build_page_report
+
+    page = PAGE.replace("Do these first", "105 of 900, 55% of visits")
+    assert build_page_report("t", page, PAGE_RUN)[1] == []
+
+
+def test_a_new_page_that_says_too_much_comes_back_and_a_refresh_does_not():
+    """The Performance Max page of 2026-12-12: right, and thrown away on sight."""
+    from agents.artifacts.runtime import build_page_report
+
+    point = "Performance Max spent €2,596.15 for 132.8 conversions, so each costs €19.55 against your €12 target this month."
+    long = {**PAGE_RUN, "findings": [{"say": point}] * 3, "why": " ".join(["word"] * 240)}
+    built, problems = build_page_report("t", PAGE, long, story=True)
+    assert built is None
+    assert any("words of prose, at most 250: cut at least" in p and "run/why (240)" in p for p in problems), problems
+    # It names one whole line that is enough to drop, the shortest that is.
+    assert any("Dropping run/why (240 words) alone brings it to 68" in p for p in problems), problems
+    assert any(p.startswith("run/why: 240 words") for p in problems), problems
+    assert any("written 3 times or more" in p and "19.55" in p for p in problems), problems
+    # Labels and sources are not prose; a refresh fills a page already approved.
+    labels = {**PAGE_RUN, "terms": [{"label": "solo budget app"}] * 90, "sources": [{"id": "ga4", "status": "read", "note": " ".join(["x"] * 30)}]}
+    assert build_page_report("t", PAGE, labels, story=True)[1] == []
+    first, _ = build_page_report("t", PAGE, PAGE_RUN)
+    assert build_page_report("t", PAGE, {**PAGE_RUN, "verdict": point}, schema=first["schema"], story=False)[1] == []
+
+
+def test_a_page_reports_manifest_is_the_agents_words_and_duct_the_rest():
+    from agents.artifacts.runtime import build_page_report
+
+    _, problems = build_page_report("t", PAGE, PAGE_RUN, manifest={"display": ["tile"], "id": "mine"})
+    assert any("manifest: only description and display" in p for p in problems)
+    assert any("manifest/display" in p for p in problems)
+
+
+async def test_buildreport_stores_a_page_and_refuses_a_page_with_sections(engine, project):
+    cards: list = []
+    built: list = []
+    tool = _tool(project, cards, built)
+    both = await tool.ainvoke({"title": "t", "sections": SECTIONS, "run": PAGE_RUN, "page": PAGE})
+    assert "not stored" in both and "one of page, app or sections" in both
+    long = await tool.ainvoke({"title": "t", "run": {**PAGE_RUN, "verdict": " ".join(["word"] * 18)}, "page": PAGE})
+    assert "run/verdict: 18 words" in long
+    stored = json.loads(await tool.ainvoke({"title": "t", "run": PAGE_RUN, "page": PAGE, "manifest": {"description": "d"}}))
+    [row] = _rows(engine)
+    assert row.meta["page"] == PAGE and row.meta["manifest"]["app"]["kind"] == "static" and row.meta["layout"] is None
+    assert row.structured_json["verdict"] == PAGE_RUN["verdict"] and stored["stored"]["artifact_id"] == str(row.id)
+    assert built[-1]["kind"] == "page" and built[-1]["sections"] == 0
+
+
+def test_a_page_reports_refresh_keeps_its_page_and_asks_only_for_data():
+    from agents.artifacts.runtime import build_page_report, is_page_report
+    from agents.insights.artifact_run import parse_designed_run
+    from agents.insights.prompts.autonomous import designed_plan_block
+
+    built, _ = build_page_report("t", PAGE, PAGE_RUN)
+    meta = {"page": PAGE, "schema": built["schema"], "sections": []}
+    assert is_page_report(meta) and not is_page_report({"sections": SECTIONS})
+    plan = designed_plan_block(title="t", sections=[], schema=built["schema"], previous=PAGE_RUN, date_from="2026-12-12", date_to="2027-01-08", page=True)
+    assert "keep every key of the last run" in plan and "Sections, in order" not in plan
+    raw = "<duct_artifact>\n" + json.dumps({**PAGE_RUN, "verdict": "Blog sign-ups doubled this week."}) + "\n</duct_artifact>"
+    parsed = parse_designed_run(raw, title="t", sections=[], page=PAGE, schema=built["schema"])
+    assert parsed.problems == [] and parsed.run["verdict"] == "Blog sign-ups doubled this week."
+
+
+def test_the_apps_preview_fixtures_are_what_duct_builds_and_stores():
+    """``app/src/app/preview/scenes.jsx`` draws both: a report of sections in
+    the story shape, and the "improve my site" report written as a page."""
+    from agents.artifacts.runtime import build_page_report
+
+    story = json.loads((APP / "lib/__fixtures__/designed-story.json").read_text())
+    built, problems = build_report(story["run"]["title"], story["sections"], story["run"], story=True)
+    assert problems == [] and built["layout"] == story["meta"]["layout"] and built["run"] == story["run"]
+
+    row = json.loads((APP / "lib/__fixtures__/page-report.json").read_text())["row"]
+    built, problems = build_page_report(row["title"], row["meta"]["page"], row["structured_json"], story=True)
+    assert problems == [] and built["schema"] == row["meta"]["schema"] and built["run"] == row["structured_json"]
+
+
+# ---------------------------------------------------------------------------
+# Edits: a revision or a repair sends what changes (agents/artifacts/patch.py)
+# ---------------------------------------------------------------------------
+
+def _page_tool(project):
+    """BuildReport in a conversation, so replays are keyed as in a chat."""
+    [tool] = build_report_tools_lc(project.id, user_id=project.user_id, conversation_id=uuid.uuid4())
+    return tool
+
+
+async def _call(tool, args: dict, call_id: str) -> str:
+    from agents.core.tool_calls import executing_tool_call
+
+    with executing_tool_call(call_id):
+        return await tool.ainvoke(args)
+
+
+async def test_an_edit_to_a_stored_page_is_its_next_version(engine, project):
+    tool = _page_tool(project)
+    first = json.loads(await _call(tool, {"title": "t", "run": PAGE_RUN, "page": PAGE, "manifest": {"description": "d"}}, "c1"))["stored"]
+    second = json.loads(await _call(tool, {
+        "report": first["artifact_id"], "edits": [{"file": "page.html", "find": "Do these first", "replace": "Start here"}],
+        "run": {"pages": PAGE_RUN["pages"][:1]},
+    }, "c2"))["stored"]
+    assert second["group_id"] == first["group_id"] and second["version"] == 2
+    latest = _rows(engine)[-1]
+    assert "Start here" in latest.meta["page"] and "Do these first" not in latest.meta["page"]
+    assert latest.structured_json["pages"] == PAGE_RUN["pages"][:1] and latest.structured_json["goal"] == PAGE_RUN["goal"]
+    assert latest.meta["manifest"]["description"] == "d"
+
+
+@pytest.mark.parametrize(("find", "needle"), [("Nowhere on the page", "not in page.html"), ("send", "in page.html 2 times")])
+async def test_an_edit_that_matches_nothing_or_twice_stores_nothing(engine, project, find, needle):
+    tool = _page_tool(project)
+    first = json.loads(await _call(tool, {"title": "t", "run": PAGE_RUN, "page": PAGE}, "c1"))["stored"]
+    out = await _call(tool, {
+        "report": first["artifact_id"],
+        "edits": [{"file": "page.html", "find": "Do these first", "replace": "Start"}, {"file": "page.html", "find": find, "replace": "x"}],
+    }, "c2")
+    assert out.startswith("The report was not stored") and "no edit was applied" in out and f"edits/1/find: {needle}" in out
+    assert len(_rows(engine)) == 1
+
+
+async def test_an_edit_that_breaks_a_check_is_refused_with_that_checks_line(engine, project):
+    tool = _page_tool(project)
+    first = json.loads(await _call(tool, {"title": "t", "run": PAGE_RUN, "page": PAGE}, "c1"))["stored"]
+    typed = await _call(tool, {
+        "report": first["artifact_id"], "edits": [{"find": "Do these first", "replace": "Do these 950 first"}],
+    }, "c2")
+    assert "the run does not hold: 950" in typed and "edits to this attempt" in typed
+    long = await _call(tool, {"report": first["artifact_id"], "edits": [], "run": {"why": " ".join(["word"] * 260)}}, "c3")
+    assert "words of prose, at most 250" in long
+    assert len(_rows(engine)) == 1
+
+
+async def test_a_repair_patches_the_last_refused_attempt(engine, project):
+    tool = _page_tool(project)
+    refused = await _call(tool, {"title": "t", "run": {**PAGE_RUN, "verdict": " ".join(["word"] * 18)}, "page": PAGE.replace("Do these first", "Begin")}, "c1")
+    assert "run/verdict: 18 words" in refused and _rows(engine) == []
+    stored = json.loads(await _call(tool, {"edits": [], "run": {"verdict": "Fix the blog's sign-up box first."}}, "c2"))["stored"]
+    [row] = _rows(engine)
+    assert stored["version"] == 1 and "Begin" in row.meta["page"] and row.structured_json["verdict"] == "Fix the blog's sign-up box first."
+    # Nothing refused is left over: the next edits name a report or are refused.
+    out = await _call(tool, {"edits": [{"find": "Begin", "replace": "Go"}]}, "c3")
+    assert out.startswith("The report was not stored") and "there is neither" in out
+
+
+async def test_a_replayed_edit_stores_one_version(engine, project):
+    tool = _page_tool(project)
+    first = json.loads(await _call(tool, {"title": "t", "run": PAGE_RUN, "page": PAGE}, "c1"))["stored"]
+    args = {"report": first["artifact_id"], "edits": [{"find": "Do these first", "replace": "Start here"}]}
+    once = json.loads(await _call(tool, args, "c2"))["stored"]
+    again = json.loads(await _call(tool, args, "c2"))["stored"]
+    assert once == again and [r.version for r in _rows(engine)] == [1, 2]
+
+
+async def test_a_replayed_refused_edit_patches_what_it_patched_the_first_time(engine, project):
+    tool = _page_tool(project)
+    first = json.loads(await _call(tool, {"title": "t", "run": PAGE_RUN, "page": PAGE}, "c1"))["stored"]
+    args = {"report": first["artifact_id"], "edits": [{"find": "Do these first", "replace": "Do these 950 first"}]}
+    assert "the run does not hold: 950" in await _call(tool, args, "c2")
+    # Run again from the checkpoint: the same refusal, not "find not in page.html".
+    assert "the run does not hold: 950" in await _call(tool, args, "c2")
+
+
+def test_edits_to_an_app_name_its_files_and_a_null_drops_a_run_key():
+    from agents.artifacts.patch import apply_edits, merge_run
+
+    base = {"app": {"entry": "App.jsx", "files": {"App.jsx": "export default () => 1;", "Bars.jsx": "a a"}}}
+    changed, problems = apply_edits(base, [{"file": "Bars.jsx", "find": "a a", "replace": "b"}, {"find": "1;", "replace": "2;"}])
+    assert problems == [] and changed["app"]["files"] == {"App.jsx": "export default () => 2;", "Bars.jsx": "b"}
+    assert base["app"]["files"]["Bars.jsx"] == "a a"
+    _, problems = apply_edits(base, [{"file": "Chart.jsx", "find": "x", "replace": "y"}])
+    assert problems == ["edits/0/file: no file 'Chart.jsx'; the app's files are App.jsx, Bars.jsx"]
+    assert merge_run({"verdict": "v", "caveats": ["c"]}, {"caveats": None, "rows": [1]}) == ({"verdict": "v", "rows": [1]}, [])

@@ -34,6 +34,7 @@ from typing import Any, Callable
 from uuid import UUID
 
 from agents.audit.schema import CrawlResult
+from agents.audit.evidence import hold_to_crawl
 from agents.audit.scoring import calibrate
 from agents.audit.v1.tools import build_audit_tools
 from agents.core.artifact_tools import build_artifact_tools_lc
@@ -49,7 +50,7 @@ from agents.core.deep_session import (
     recorder_tool_hooks,
 )
 from agents.core.dials import NextRun, Rebuilt, moving
-from agents.core.lc import build_ask_user_tool, resolve_chat_model
+from agents.core.lc import billed, build_ask_user_tool, resolve_chat_model
 from agents.core.mcp_tools import build_mcp_tools_lc
 from agents.core.memory_tools import build_memory_tools_lc
 from agents.core.web_tools import build_web_tools_lc
@@ -200,6 +201,9 @@ def report_publisher(
                 "status": "validation_error",
                 "message": f"Report validation failed — fix these issues and resubmit: {exc}",
             }
+        # Nothing the crawl contradicts is published, whichever tool sent it.
+        taken_out = hold_to_crawl(structured.categories, crawl_result)
+        structured.top_priorities = [p for p in structured.top_priorities if p.finding_id not in taken_out]
         # Scores, counts and crawl figures follow from the findings and the
         # crawl, never from the model's own tally (agents/audit/scoring.py).
         calibrate(structured, crawl_result)
@@ -227,7 +231,12 @@ def report_publisher(
             "label": label,
             "payload": report.model_dump(),
         })
-        return {"status": "received", "version_id": version_id}
+        published: dict = {"status": "received", "version_id": version_id}
+        if taken_out:
+            logger.info("audit-v1: taken out before publishing, the crawl says otherwise: %s", taken_out)
+            published["taken_out"] = taken_out
+            published["then"] = "Those findings are not in the published report: the crawl shows otherwise. Do not repeat them in chat."
+        return published
 
     async def on_artifact_close(raw: str, turn_text: str) -> None:
         """Freehand mode delivers the report inline rather than via tools."""
@@ -576,7 +585,8 @@ class LangChainAuditRunner:
                 "label": STEP_LABELS[AuditStep.READ_DOCUMENTS],
                 "status": StepStatus.RUNNING,
             })
-            from_documents = await document_draft(llm, documents)
+            with billed(emit):
+                from_documents = await document_draft(llm, documents)
             if from_documents and draft_project:
                 await emit({"event": _E.PROJECT_DRAFT, **from_documents})
             business_context = seed_business_context_from_documents(business_context, from_documents)
@@ -606,16 +616,17 @@ class LangChainAuditRunner:
                 "label": STEP_LABELS[AuditStep.ENRICHING],
                 "status": StepStatus.RUNNING,
             })
-            research_context = await enrich_context(
-                root_url=url,
-                business_context=business_context,
-                crawl_result=crawl_result,
-                api_key=self._api_key,
-                provider=self.provider,
-                model=self.model,
-                llm=llm,
-                gemini_api_key=self._gemini_api_key,
-            )
+            with billed(emit):
+                research_context = await enrich_context(
+                    root_url=url,
+                    business_context=business_context,
+                    crawl_result=crawl_result,
+                    api_key=self._api_key,
+                    provider=self.provider,
+                    model=self.model,
+                    llm=llm,
+                    gemini_api_key=self._gemini_api_key,
+                )
             await emit({
                 "event": _E.STEP_FINISHED,
                 "step_id": AuditStep.ENRICHING,
@@ -645,7 +656,8 @@ class LangChainAuditRunner:
             # that fails is a form the user fills later, never a failed audit.
             from agents.audit.draft import infer_project_draft
 
-            inferred = await infer_project_draft(llm, crawl_result, research_context)
+            with billed(emit):
+                inferred = await infer_project_draft(llm, crawl_result, research_context)
             if inferred:
                 await emit({"event": _E.PROJECT_DRAFT, **inferred})
 

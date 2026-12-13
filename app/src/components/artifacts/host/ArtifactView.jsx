@@ -13,11 +13,14 @@ import Chart from "../blocks/Chart";
 import DataTable from "../blocks/DataTable";
 import Details from "../blocks/Details";
 import KpiStrip from "../blocks/KpiStrip";
+import Media from "../blocks/Media";
 import Overview from "../blocks/Overview";
 import SignalList from "../blocks/SignalList";
 import Sources from "../blocks/Sources";
 import Summary from "../blocks/Summary";
 import OwnBlock from "./OwnBlock";
+import AppView from "./AppView";
+import PageView from "./PageView";
 
 // The catalogue: the blocks the app draws for a layout. A layout names them;
 // it cannot bring one. What an artifact brings of its own is a page, drawn
@@ -25,7 +28,7 @@ import OwnBlock from "./OwnBlock";
 // The first three are the audit's (#630); the rest are what a growth report
 // is made of (#645). A layout says "Table"; the file is DataTable because
 // ui/table already owns the name.
-const BLOCKS = { Overview, ActionCards, Details, Summary, KpiStrip, Chart, BarList, Table: DataTable, SignalList, ActionList, Sources };
+const BLOCKS = { Overview, ActionCards, Details, Summary, KpiStrip, Chart, BarList, Table: DataTable, SignalList, ActionList, Media, Sources };
 
 // Why an artifact could not be shown, in the person's words. The codes are
 // lib/artifactFormat.js FAILURE.
@@ -79,6 +82,50 @@ export default function ArtifactView({ artifact, run, copy = {}, names = {}, onA
         <p className="text-sm">{i18n._(FAILURE_COPY[FAILURE.contract])}</p>
       </Card>
     );
+  }
+
+  // An app the agent built (`app.kind: "react"`): its source is built into a
+  // page here, then drawn as a page of its own is.
+  if (manifest.app?.kind === "react" && !manifest.stage) {
+    if (artifact.broken || !artifact.app) {
+      return (
+        <Card variant="quiet" role="alert">
+          <p className="text-sm">{i18n._(FAILURE_COPY[FAILURE.bundle])}</p>
+        </Card>
+      );
+    }
+    const view = (
+      <AppView
+        artifact={artifact}
+        run={run}
+        label={manifest.title}
+        theme={manifest.theme && { primary: manifest.theme.primary?.light, secondary: manifest.theme.secondary?.light }}
+        onFailure={blockFailed}
+      />
+    );
+    return pinnable ? <div data-pin-block="page" data-pin-pointer="" data-pin-label={manifest.title}>{view}</div> : view;
+  }
+
+  // A page of its own (`app.kind: "static"`, no stage): a report the agent
+  // wrote as a page. One that breaks the format's rules is not drawn.
+  if (manifest.app?.kind === "static" && !manifest.stage) {
+    if (artifact.broken || !pages[manifest.app.entry]) {
+      return (
+        <Card variant="quiet" role="alert">
+          <p className="text-sm">{i18n._(FAILURE_COPY[FAILURE.bundle])}</p>
+        </Card>
+      );
+    }
+    const page = (
+      <PageView
+        page={pages[manifest.app.entry]}
+        run={run}
+        label={manifest.title}
+        theme={manifest.theme && { primary: manifest.theme.primary?.light, secondary: manifest.theme.secondary?.light }}
+        onFailure={blockFailed}
+      />
+    );
+    return pinnable ? <div data-pin-block="page" data-pin-pointer="" data-pin-label={manifest.title}>{page}</div> : page;
   }
 
   const byId = Object.fromEntries(layout.components.map((c) => [c.id, c]));

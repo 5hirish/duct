@@ -79,6 +79,11 @@ class ActivityKind(StrEnum):
     ARTIFACT = "artifact"      # an existing document opened or listed
     ACTION = "action"          # something saved, published or logged on the person's behalf
     CONNECTED_TOOL = "connected_tool"  # a tool on an MCP server the user connected, or the listing of them
+    # A report being written: the call's arguments so far, drawn as a frame on
+    # the canvas, never a transcript row. Emitted by ``ReportDrafts``
+    # (agents/insights/report_tools.py) from the argument stream, not by
+    # ``activity_hooks``: BuildReport's row is its artifact card.
+    DRAFT = "draft"
 
 
 # Tool names. The core ones are PascalCase (the model reads them in its
@@ -405,6 +410,10 @@ def _spawn_start(args: dict[str, Any]) -> dict[str, Any]:
 def _spawn_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[str, Any]:
     text = (result if isinstance(result, str) else str(result)).strip()
     refused = text.startswith("No helper was started")
+    # Started in the background, Spawn answers at once with the helper's id:
+    # the row stays open until the helper itself finishes and closes it.
+    if args.get("background") and not refused and not is_error and text.startswith('{"helper"'):
+        return {"kind": ActivityKind.SUBAGENT, "status": StepStatus.RUNNING, "title": _text(args.get("name")) or "helper", "meta": {}}
     return {
         "kind": ActivityKind.SUBAGENT,
         "status": StepStatus.ERROR if is_error or refused else StepStatus.SUCCESS,
@@ -558,6 +567,15 @@ def _action_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[st
     }
 
 
+def _edit_video_start(args: dict[str, Any]) -> dict[str, Any]:
+    return {"kind": ActivityKind.ACTION, "title": _text(args.get("title")) or _text(args.get("name"))}
+
+
+def _edit_video_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[str, Any]:
+    ok = _ok(_envelope(result), is_error)
+    return {**_edit_video_start(args), "status": StepStatus.SUCCESS if ok else StepStatus.ERROR}
+
+
 def _import_start(args: dict[str, Any]) -> dict[str, Any]:
     """A file brought out of an attached folder, by its own name: the person
     reads which one left their computer, never a path."""
@@ -625,7 +643,7 @@ def _call_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[str,
 
 
 def _tiktok_start(args: dict[str, Any]) -> dict[str, Any]:
-    """A TikTok search (agents/content/discover.py), by its hashtags; the
+    """A TikTok search (agents/tools/discover.py), by its hashtags; the
     trending feed has none, and the app's verb says the rest."""
     tags = args.get("hashtags") if isinstance(args.get("hashtags"), list) else []
     title = " ".join(f"#{_text(t).lstrip('#')}" for t in tags if _text(t).lstrip("#"))
@@ -672,7 +690,8 @@ def _context_fields(record: dict[str, Any], *_rest: Any) -> dict[str, Any]:
 # (MEMORY_WRITTEN draws the "Remembered" note, with undo), RequestConnection /
 # SelectAccount / AskUserQuestion (the pause cards), CreateArtifact /
 # UpdateArtifact / RewriteArtifact (the artifact card), write_todos (the todo
-# strip), the execution proposal (the change-set card), and the audit's
+# strip), SayGoal (its words are in the chat), the execution proposal (the
+# change-set card), and the audit's
 # report builders — Start / Add / Finalize / SubmitAuditReport — whose
 # progress is the audit's own step ladder. And LoadTools
 # (agents/core/deferred_tools.py): it reads nothing of the person's and does
@@ -714,6 +733,10 @@ ACTIVITY_TOOLS: dict[str, tuple[Callable[..., dict], Callable[..., dict]]] = {
     "fetch_slide_context": (_read_start, _read_finish),
     # One item of a plan's shipped-work list, opened whole (agents/content/feed_read.py).
     "read_shipped_work": (_read_start, _read_finish),
+    # A plan's dates opened on the canvas, with what it is planned from.
+    "open_plan": (_read_start, _read_finish),
+    # A post opened there, with what it is held to (agents/content/v1/writer.py).
+    "open_post": (_read_start, _read_finish),
     # … and what it does on the person's behalf.
     "submit_plan": (_action_start, _action_finish),
     "revise_plan_days": (_action_start, _action_finish),
@@ -721,6 +744,10 @@ ACTIVITY_TOOLS: dict[str, tuple[Callable[..., dict], Callable[..., dict]]] = {
     "edit_slide": (_action_start, _action_finish),
     "restore_slide": (_action_start, _action_finish),
     "import_from_folder": (_import_start, _import_finish),
+    "look_at_video": (_import_start, _import_finish),
+    "read_speech": (_import_start, _import_finish),
+    "propose_cuts": (_import_start, _import_finish),
+    "edit_video": (_edit_video_start, _edit_video_finish),
     "submit_assessment": (_action_start, _action_finish),
     "publish_post": (_action_start, _action_finish),
     "mark_posted": (_action_start, _action_finish),

@@ -1,6 +1,6 @@
 # Data model
 
-**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-10
+**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-13
 
 Every table the backend owns, what it records, and which one answers a given
 question. The models in [`backend/models/`](../../backend/models/) are the
@@ -63,11 +63,12 @@ this list: LangGraph creates and migrates its own tables outside Alembic
 
 | Table | Holds |
 |---|---|
-| `agent_conversations` | one thread: agent type, project, run status, compaction summary, `seq` allocator, optional link to the artifact it edits; `meta` holds the memory watermark and a plan proposal waiting on the person |
+| `agent_conversations` | one thread: agent type, project, run status, compaction summary, `seq` allocator, optional link to the artifact it edits; `meta` holds the memory watermark and a plan proposal waiting on the person and the posts, pictures and clips on a canvas's board, and a card for each video there that is a file on the person's computer |
 | `agent_events` | the thread's transcript (see above). `kind` is free text: `user`, `assistant`, `thinking`, `tool_use`, `tool_result`, `question`, `answer`, `context`, `compacted`, `memory_*`, `failure`, `plan_decision`, `feed` (what a plan from shipped work read) |
 | `activity_logs` | see above. The project's audit trail: change-set transitions, GTM publishes, artifact versions, a scheduled post its scheduler failed to publish (whose reason the post's card reads back). Not a mirror of tool calls |
 | `agent_contexts` | per project and agent, a JSON blob of working notes the agent carries between runs |
 | `artifacts` | every version of every output (brief, report, image): `group_id` is the identity, one immutable row per version; bytes in object storage, never a public URL |
+| `app_store_entries` | what an app the agent built keeps between visits, per app (`app_id` is the artifact's `group_id`, so it survives a refresh and a new version) and project: a key-value pair (`kv`), its SQLite database as bytes (`db`), or the addresses a search returned to it (`web`). Capped and written only through the app's host (`service/app_host`); deleted with the app |
 | `project_memories` | see above. Scopes `user`, `project`, `artifact` in one table |
 | `model_usage` | one row per model call with tokens and cost, so a user can see their own bill |
 
@@ -89,7 +90,7 @@ this list: LangGraph creates and migrates its own tables outside Alembic
 | Table | Holds |
 |---|---|
 | `content_plans` | a content plan and its strategy (`strategy.feed`: the window a plan from shipped work read, where the next one starts, and `set_aside`, what it left out and why). A day planned from shipped work carries its `sources` and the `brief` its writer drafts from |
-| `content_posts` | one post, whatever platform it is bound for: type (slideshow, video, image, text), its words (`caption`), its own follow-ups under it (`replies`: an X reply, a LinkedIn first comment), slides (none for a text post), a video post's chosen clip (`video`), status, performance counts (`perf`: keys per `service/content_metrics.py`; typed-in ones listed in `manual_keys`, which no sync overwrites), its last pre-publish review (with each audience persona's reaction, the openings they chose between, and how the panel ranked the brand's past posts against their real numbers), and the TikTok it was cloned from (`clone_source`), and once sent, the scheduler holding it (`publisher`) with its ids there. What differs by platform is rules, not columns: `agents/content/channels.RULES` |
+| `content_posts` | one post, whatever platform it is bound for: type (slideshow, video, image, text), its words (`caption`), its own follow-ups under it (`replies`: an X reply, a LinkedIn first comment), slides (none for a text post), a video post's chosen clip (`video`), status, performance counts (`perf`: keys per `service/content_metrics.py`; typed-in ones listed in `manual_keys`, which no sync overwrites), its last pre-publish review (with each audience persona's reaction, the openings they chose between, and how the panel ranked the brand's past posts against their real numbers), and the TikTok it was cloned from (`clone_source`), and once sent, the scheduler holding it (`publisher`) with its ids there. What differs by platform is rules, not columns: `agents/brand/channels.RULES` |
 | `content_assets` | generated images and video clips (every take), uploads and references |
 | `content_formats` | a project's library of post formats |
 | `content_avatars` | a project's library of avatars |

@@ -89,15 +89,18 @@ export function probe(path) {
   if (probeCache.has(key)) return probeCache.get(key);
   const out = execFileSync(
     FFPROBE,
-    probeArgs(["-v", "error", "-show_entries", "stream=codec_type,width,height,r_frame_rate:format=duration", "-of", "json"], path),
+    probeArgs(["-v", "error", "-show_entries", "stream=codec_type,width,height,r_frame_rate:stream_side_data=rotation:format=duration", "-of", "json"], path),
     // stderr is kept (it ends up in the error's message) rather than written over whatever runs the engine.
     { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
   );
   const json = JSON.parse(out);
   const video = json.streams.find((s) => s.codec_type === "video");
+  // A phone stores a portrait clip on its side and says how far to turn it, and ffmpeg turns it as it
+  // reads. The size here is the picture's as everything after this sees it, not as it lies in the file.
+  const turned = Math.abs(Number(video?.side_data_list?.find((d) => d.rotation !== undefined)?.rotation ?? 0)) % 180 === 90;
   const result = {
-    width: video?.width ?? null,
-    height: video?.height ?? null,
+    width: (turned ? video?.height : video?.width) ?? null,
+    height: (turned ? video?.width : video?.height) ?? null,
     rate: video ? video.r_frame_rate : null,
     duration: Number(json.format?.duration ?? 0),
     audioStreams: json.streams.filter((s) => s.codec_type === "audio").length,

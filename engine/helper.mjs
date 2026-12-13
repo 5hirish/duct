@@ -14,6 +14,7 @@
 //   version                          what this helper is and what it can do
 //   probe   { path }                 a recording's length, size, frame rate and audio streams
 //   thumbnail { paths }              up to twelve recordings at a glance: each one's length, size, date and a small picture
+//   stills  { path, at }             up to six pictures of one video, at the seconds asked for
 //   audio   { path, stream? }        the recording's voice as small MP3 pieces, for speech-to-text
 //   listen  { path }                 everything heard in a recording as plain samples, for a page that plays the edit live
 //   transcribe { path, stream?, key }   every word with its times, from the speech model on the person's own key
@@ -54,7 +55,7 @@ import { OPENROUTER_STT_DEFAULT_MODEL, ownedWords, planChunks, transcribeWithOpe
 
 /** The request and answer shapes this helper speaks. The shell refuses a helper whose number it does not know. */
 export const PROTOCOL = 1;
-export const JOBS = ["version", "probe", "thumbnail", "audio", "listen", "transcribe", "cut", "render", "upload"];
+export const JOBS = ["version", "probe", "thumbnail", "stills", "audio", "listen", "transcribe", "cut", "render", "upload"];
 
 const hash = (value) => createHash("sha1").update(JSON.stringify(value)).digest("hex").slice(0, 16);
 const relative = (root, file) => path.relative(root, file).split(path.sep).join("/");
@@ -138,6 +139,53 @@ function glance(root, dir, rel, where) {
     // A frame that will not decode leaves the tile its name and its length.
   }
   return item;
+}
+
+// One video looked at in several places, for an agent deciding where to cut. Larger than a tile, because
+// what it has to tell apart (who is in the frame, where they stand, what the screen says) is lost at that
+// size. Six of them fit the megabyte an answer may be; a busy frame is made again, rougher, to stay in its
+// share. Nothing is kept: the moments asked for are different every time.
+export const STILLS_MAX = 6;
+const STILLS_SIDE = 640;
+const STILLS_QUALITY = ["5", "14"];
+
+function stillsJob(req, { root, emit }) {
+  fields(req, "request", ["path", "at"]);
+  const file = existingFile(root, req.path, "path", VIDEO_EXT);
+  const { at } = req;
+  if (!Array.isArray(at) || at.length < 1 || at.length > STILLS_MAX || at.some((t) => typeof t !== "number" || !Number.isFinite(t) || t < 0)) {
+    throw new PlanError("at", `must be 1 to ${STILLS_MAX} times in seconds`);
+  }
+  const info = probe(file);
+  if (!info.width) throw new PlanError("path", "has no picture in it", "bad_type");
+  const dir = workDir(root, "stills");
+  // The last frame starts one frame before the end, and asking past it gives no picture at all.
+  const last = Math.max(0, (info.duration || 0) - 2 / (info.rate ? parseRate(info.rate).value : 30));
+  const fit = `scale=${STILLS_SIDE}:${STILLS_SIDE}:force_original_aspect_ratio=decrease:force_divisible_by=2`;
+  return {
+    path: relative(root, file),
+    seconds: info.duration,
+    stills: at.map((asked, i) => {
+      const sec = Math.min(asked, last);
+      const tmp = path.join(dir, `${hash([file, sec, process.pid, Date.now(), i])}.jpg`);
+      let image = null;
+      try {
+        for (const q of STILLS_QUALITY) {
+          rmSync(tmp, { force: true });
+          run(["-ss", sec.toFixed(3), "-i", file, "-frames:v", "1", "-an", "-vf", fit, "-pix_fmt", "yuvj420p", "-q:v", q, tmp]);
+          const bytes = readFileSync(tmp);
+          if (bytes.length > 0 && bytes.length <= THUMBNAIL_MAX_BYTES) image = bytes.toString("base64url");
+          if (image) break;
+        }
+      } catch {
+        // One moment that will not decode leaves the others.
+      } finally {
+        rmSync(tmp, { force: true });
+      }
+      emit({ event: "progress", stage: "stills", done: i + 1, total: at.length });
+      return { sec: Number(sec.toFixed(3)), image };
+    }),
+  };
 }
 
 /** A file that is really there, and not a link put where the helper keeps its own. */
@@ -452,7 +500,7 @@ export async function runJob(argv, stdin, emit, transport = {}) {
     }
     setSafeInputs(true);
     const ctx = { root, assets, emit, transport };
-    const handler = { probe: probeJob, thumbnail: thumbnailJob, audio: audioJob, listen: listenJob, transcribe: transcribeJob, cut: cutJob, render: renderJob, upload: uploadJob }[job];
+    const handler = { probe: probeJob, thumbnail: thumbnailJob, stills: stillsJob, audio: audioJob, listen: listenJob, transcribe: transcribeJob, cut: cutJob, render: renderJob, upload: uploadJob }[job];
     const result = await handler(req, ctx);
     emit({ event: "done", result });
     return 0;

@@ -3,7 +3,7 @@
  * `backend/tests/test_editor_enum_parity.py`.
  *
  * `EditorStatus` is `models/editor.py`; `CutReason` and `CutLevel` are
- * `agents/editor/schema.py`; `PublishState` is `models/editor.py`;
+ * `agents/tools/video/cut_list.py`; `PublishState` is `models/editor.py`;
  * `EditorRefusal` is the `reason` a refused step carries (`_CONFLICTS` in
  * `routes/editor.py`). The helper's codes are the
  * shell's own and live beside the calls that return them (`editorShell.js`).

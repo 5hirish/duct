@@ -45,7 +45,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from agents.content.channels import primary_channel, resolve as resolve_channel
+from agents.brand.channels import characters, primary_channel, resolve as resolve_channel
 from agents.content.schema import (
     CheckSeverity,
     ContentMarker,
@@ -89,7 +89,7 @@ BANDS: tuple[tuple[int, ReviewBand], ...] = (
 # A visual post's ceiling: the stricter of Instagram (2,200) and TikTok
 # (4,000), so a carousel bound for both is safe on both. A text channel's post
 # goes out on that channel alone and is held to its own limit
-# (agents/content/channels.RULES).
+# (agents/brand/channels.RULES).
 CAPTION_MAX = 2200
 
 _PLACEHOLDER_RE = re.compile(
@@ -181,11 +181,11 @@ def compute_sanity(
             placeholder.append(sid)
     if _has_placeholder(caption):
         placeholder.append("caption")
-    too_long = ["caption"] if len(caption) > limit else []
+    too_long = ["caption"] if characters(caption) > limit else []
     for i, reply in enumerate(replies, start=1):
         if _has_placeholder(reply):
             placeholder.append(reply_id(i))
-        if len(reply) > limit:
+        if characters(reply) > limit:
             too_long.append(reply_id(i))
 
     tags = [t.strip().lower().lstrip("#") for t in (hashtags or []) if isinstance(t, str) and t.strip()]

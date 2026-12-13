@@ -1,7 +1,7 @@
 """X and LinkedIn as text-first channels (issue #269).
 
 One post row serves every platform; what differs is the channel's rules
-(agents/content/channels.RULES). These tests hold the three places that read
+(agents/brand/channels.RULES). These tests hold the three places that read
 them to the same answer: the agent's writer, the two publish paths, and the
 pre-publish review. PostBridge runs for real against a faked transport, so the
 request that would have gone over the wire is what gets asserted.
@@ -23,7 +23,7 @@ import agents.content.tools as content_tools
 import routes.content as content_routes
 import service.auth as auth_service
 from agents.content.assessment import compute_sanity
-from agents.content.channels import brand_platforms
+from agents.brand.channels import brand_platforms
 from agents.content.performance import rank_types
 from agents.content.publishing import PUBLISHED_VIA_DUCT, publish_blockers
 from agents.content.schema import SanityCheckId, TEXT_POST_TYPE
@@ -180,6 +180,29 @@ def test_a_draft_with_no_platforms_is_filed_under_the_sessions_channel(engine, d
     (update,) = [e for e in emitted if e.get("post_id")]
     channel = update["payload"]["channel"]
     assert channel["id"] == "twitter" and channel["max_chars"] == 280 and channel["publishable_replies"] == 1
+
+
+def test_the_agent_is_told_how_long_its_post_is(engine, db, project, monkeypatch):
+    """Never told, it said 237 characters for a post of 274 (2026-12-10)."""
+    session = make_session("text-4", project.id, "draft_post")
+    session.channel = "twitter"
+    tools = _tools(session, engine, monkeypatch)
+    counted = {"caption": "273 of 280 characters", "reply 1": "4 of 280 characters"}
+
+    saved = json.loads(asyncio.run(tools["submit_post_draft"].ainvoke({"post": _draft(
+        project, caption="Shoebox.\n" + "x" * 264, replies=["why?"])})))
+    assert saved["characters"] == counted
+
+    read = json.loads(asyncio.run(tools["fetch_post"].ainvoke({})))
+    assert read["characters"] == counted and read["replies"] == ["why?"]
+
+    from routes import agents as agent_routes
+
+    def _fake_db():
+        yield Session(engine)
+
+    monkeypatch.setattr("db.session.get_session", _fake_db)
+    assert json.dumps(counted) in agent_routes._content_context_xml(session)
 
 
 def test_an_over_length_tweet_is_refused_and_nothing_is_saved(engine, db, project, monkeypatch):
@@ -362,7 +385,7 @@ def test_the_apps_draft_channels_are_the_backends_playbooks():
     import re
     from pathlib import Path
 
-    from agents.content.channels import PLAYBOOKS, TEXT_PLAYBOOKS, Platform
+    from agents.brand.channels import PLAYBOOKS, TEXT_PLAYBOOKS, Platform
 
     source = (Path(__file__).resolve().parents[2] / "app" / "src" / "lib" / "contentEnums.js").read_text()
     block = source[source.index("export const DRAFT_CHANNELS"):]

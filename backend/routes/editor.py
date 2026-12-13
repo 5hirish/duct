@@ -28,11 +28,12 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 from sqlmodel import Session
 from starlette.status import HTTP_409_CONFLICT, HTTP_502_BAD_GATEWAY
 
+from agents.core.codex import is_plan_credential
 from agents.core.errors import error_payload
-from agents.editor import cuts as cut_list
+from agents.tools.video import cuts as cut_list
 from agents.editor import kit as kit_writer
-from agents.editor.schema import CutLevel, CutReason
-from agents.editor.transcript import kept_text
+from agents.tools.video.cut_list import CutLevel, CutReason
+from agents.tools.video.words import kept_text
 from agents.engines import JobRun, ProviderKeyRequired, resolve_job_run
 from agents.models import served_model
 from agents.tiers import Job
@@ -50,6 +51,7 @@ from service.model_settings import get_model_settings
 from service.provider_keys import stored_keys_for
 from service.publishers.base import PublisherError, Visibility
 from service.ratelimit import RateLimit
+from service.usage import recorded
 
 router = APIRouter(prefix="/editor", tags=["editor"], dependencies=[Depends(get_current_user)])
 
@@ -368,6 +370,18 @@ def _release(session: Session) -> None:
     session.commit()
 
 
+# How the usage page names the editor's calls (AGENT_LABELS in app/src/lib/usageApi.js).
+USAGE_AGENT = "editor"
+
+
+def _billed(run: JobRun, user: User, video: EditorVideo):
+    """The editor has no session, so its model calls are recorded here."""
+    return recorded(
+        user_id=user.id, project_id=video.project_id, agent_type=USAGE_AGENT,
+        provider=run.provider.value, on_plan=is_plan_credential(run.provider, run.api_key),
+    )
+
+
 def _llm(run: JobRun):
     from agents.core.lc import resolve_chat_model
 
@@ -555,16 +569,18 @@ async def propose_cut(
 ) -> dict:
     """Ask a model for a cut list at ``level``. It replaces the list on
     screen and cuts nothing: every cut is held to the words it names
-    (``agents/editor/cuts.py``) and waits for Apply."""
+    (``agents/tools/video/cuts.py``) and waits for Apply."""
     video = _video(session, user, video_id)
     try:
         words = videos.words_of(video)
     except videos.EditorConflict as exc:
         raise _conflict(exc) from exc
     run = _model_run(user, user_keys)
+    bill = _billed(run, user, video)
     _release(session)
     try:
-        proposal = await cut_list.propose(_llm(run), words, body.level)
+        with bill:
+            proposal = await cut_list.propose(_llm(run), words, body.level)
     except cut_list.CutProposalFailed as exc:
         raise HTTPException(HTTP_502_BAD_GATEWAY, detail=error_payload(exc)) from exc
     video = videos.set_cut(session, _video(session, user, video_id), proposal)
@@ -669,8 +685,10 @@ async def write_kit(
     run = _model_run(user, user_keys)
     chapters = applied["compiled"].get("chapters") or [c["title"] for c in applied["cut"]["chapters"]]
     spoken = kept_text(words, applied["cut"]["cuts"])
+    bill = _billed(run, user, video)
     _release(session)
-    kit = await kit_writer.write_kit(_llm(run), spoken, chapters)
+    with bill:
+        kit = await kit_writer.write_kit(_llm(run), spoken, chapters)
     if kit is None:
         raise HTTPException(HTTP_502_BAD_GATEWAY, detail={"reason": "kit_failed", "message": "The kit could not be written. Try again."})
     try:

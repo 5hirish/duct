@@ -15,9 +15,9 @@ from sqlmodel import Session
 
 import routes.content as content_routes
 import service.auth as auth_service
-from agents.content.channel_config import ChannelConfig, ChannelProfile, active_platforms, load_channel_config, save_channel_config
-from agents.content.channels import OFFERED, Platform, resolve
-from agents.content.platform_guides import GUIDES, render_channel_guides
+from agents.brand.channel_config import ChannelConfig, ChannelProfile, active_platforms, load_channel_config, save_channel_config
+from agents.brand.channels import OFFERED, Platform, resolve
+from agents.brand.platform_guides import GUIDES, render_channel_guides
 from agents.content.prompts import _brand_stanza
 from agents.content.schema import ContentBrandContext
 from db.session import get_session as get_session_dep
