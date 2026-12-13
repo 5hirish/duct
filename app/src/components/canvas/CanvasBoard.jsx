@@ -81,13 +81,17 @@ export default function CanvasBoard({
   onPostChanged,
   // The pictures and clips it made for no post (MEDIA_ADDED), newest first.
   media = [],
+  // The videos it cut on this computer, or proposed cuts for (VIDEO_ADDED),
+  // newest first; `openVideo` is how one is played, a prop for /preview.
+  videos = [],
+  openVideo,
   idle = false,
   failed = false,
 }) {
   const { t } = useLingui();
   const phone = useIsMobile();
   const frames = useBoardFrames({
-    docs, writing, draft, live, onOpen, onOpenLive, loadFrame, pins, plan, sessionId, onSendMessage, posts, onPostChanged, media, idle, failed,
+    docs, writing, draft, live, onOpen, onOpenLive, loadFrame, pins, plan, sessionId, onSendMessage, posts, onPostChanged, media, videos, openVideo, idle, failed,
   });
 
   if (frames.length === 0) {

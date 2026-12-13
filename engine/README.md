@@ -51,6 +51,7 @@ echo '{"edit":{ ... },"out":"renders/final.mp4"}' | node engine/helper.mjs rende
 | `probe` | `{ path }` | Length, size, frame rate and audio streams of a recording |
 | `upload` | `{ path, url, headers? }` | One finished video (`.mp4`, `.mov`) sent with a single PUT to the https address a scheduler gave for it. Answers `{ path, bytes, host }`; progress is bytes sent. A private address, a redirect or a header an upload does not carry is refused |
 | `thumbnail` | `{ paths }` | Up to twelve recordings at a glance: each one's length, size, date and a small JPEG (base64url), kept in `.duct/thumbs/`. One that cannot be read answers with a code and the rest still come back |
+| `stills` | `{ path, at }` | Up to six pictures of one video, at the seconds asked for, for an agent deciding where to cut. Nothing is kept |
 | `audio` | `{ path, stream? }` | The voice as five-minute MP3 pieces in `.duct/audio/`, for speech-to-text |
 | `transcribe` | `{ path, stream?, key }` | Every word with its times, from OpenRouter's speech model on the person's own key. Fillers are kept |
 | `cut` | `{ path, stream?, captions, spec }` | A cut list to the ranges that are kept, each join moved to a quiet moment in the audio, plus chapter times |

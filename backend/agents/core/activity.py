@@ -567,6 +567,15 @@ def _action_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[st
     }
 
 
+def _edit_video_start(args: dict[str, Any]) -> dict[str, Any]:
+    return {"kind": ActivityKind.ACTION, "title": _text(args.get("title")) or _text(args.get("name"))}
+
+
+def _edit_video_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[str, Any]:
+    ok = _ok(_envelope(result), is_error)
+    return {**_edit_video_start(args), "status": StepStatus.SUCCESS if ok else StepStatus.ERROR}
+
+
 def _import_start(args: dict[str, Any]) -> dict[str, Any]:
     """A file brought out of an attached folder, by its own name: the person
     reads which one left their computer, never a path."""
@@ -735,6 +744,10 @@ ACTIVITY_TOOLS: dict[str, tuple[Callable[..., dict], Callable[..., dict]]] = {
     "edit_slide": (_action_start, _action_finish),
     "restore_slide": (_action_start, _action_finish),
     "import_from_folder": (_import_start, _import_finish),
+    "look_at_video": (_import_start, _import_finish),
+    "read_speech": (_import_start, _import_finish),
+    "propose_cuts": (_import_start, _import_finish),
+    "edit_video": (_edit_video_start, _edit_video_finish),
     "submit_assessment": (_action_start, _action_finish),
     "publish_post": (_action_start, _action_finish),
     "mark_posted": (_action_start, _action_finish),

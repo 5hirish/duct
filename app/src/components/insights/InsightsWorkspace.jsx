@@ -56,6 +56,7 @@ import { boardMediaIds, boardPostIds, heldPlan } from "../../lib/canvasFrames";
 import { FILE_KIND } from "../../lib/filePreview";
 import { draftReady } from "../../lib/reportDraft";
 import { addMedia, loadAsset } from "../../lib/mediaAssets";
+import { addVideo, boardVideos } from "../../lib/boardVideos";
 import { getPost } from "../../lib/contentApi";
 import { Phase } from "../../lib/agentPhase";
 import { InsightsEvent } from "../../lib/insightsEvents";
@@ -102,6 +103,8 @@ export default function InsightsWorkspace({
   const [posts, setPosts] = useState([]);
   // And the pictures and clips that are for no post, newest first.
   const [media, setMedia] = useState([]);
+  // And the videos in the person's own folders it cut or proposed cuts for.
+  const [videos, setVideos] = useState([]);
   const [pane, setPane] = useState("brief");      // brief | data
   // The document alone, over the whole window.
   const [focused, setFocused] = useState(false);
@@ -224,6 +227,14 @@ export default function InsightsWorkspace({
           setPane("brief");
         }
         break;
+      case AgentEvent.VIDEO_ADDED:
+        if (!boardRef.current) break;
+        setVideos((prev) => addVideo(prev, event));
+        if (!event.replay) {
+          setOpenedGroup(null);
+          setPane("brief");
+        }
+        break;
       case AgentEvent.SLIDE_RENDER_REQUESTED:
         // The agent is looking at this slide composed; so should the person.
         setPosts((prev) => changePost(prev, event.post_id, (post) => post && focusSlide(post, event.slide_id)));
@@ -264,6 +275,7 @@ export default function InsightsWorkspace({
     // answer, and the posts this chat put up. What is already here is newer.
     const held = heldPlan(conversation?.meta);
     if (held) setPlan((prev) => prev || held);
+    setVideos((prev) => [...prev, ...boardVideos(conversation?.meta).filter((video) => !prev.some((shown) => shown.id === video.id))]);
     // One deleted since is simply not there.
     Promise.allSettled(boardPostIds(conversation?.meta).map((id) => getPost(id))).then((read) => {
       const stored = read.filter((r) => r.status === "fulfilled").map((r) => ({ type: "post", ...r.value }));
@@ -582,6 +594,7 @@ export default function InsightsWorkspace({
             onSendMessage={sendMessage}
             posts={posts}
             media={media}
+            videos={videos}
             onPostChanged={(post) => setPosts((prev) => changePost(prev, post.id, () => ({ type: "post", ...post })))}
             idle={agent.phase === Phase.READY && !agent.reconnecting}
             failed={agent.phase === Phase.FAILED}
@@ -614,14 +627,14 @@ export default function InsightsWorkspace({
       storageKey={board ? "canvas_split_w" : "insights_split_w"}
       leftLabel={t`Chat`}
       rightLabel={board ? t`Canvas` : t`Artifact`}
-      rightStatus={writing || agent.isRunning || loadingBrief ? "busy" : hasBrief || (board && (docs.length > 0 || plan || posts.length > 0 || media.length > 0)) ? "ready" : "idle"}
+      rightStatus={writing || agent.isRunning || loadingBrief ? "busy" : hasBrief || (board && (docs.length > 0 || plan || posts.length > 0 || media.length > 0 || videos.length > 0)) ? "ready" : "idle"}
       // The pane is for documents. A pull alone used to open it on an empty
       // "Nothing written yet": a lookup answers in chat, and its rows are
       // already there. The canvas keeps its board as long as there is
       // anything to put on it.
       rightEmpty={
         board
-          ? !hasBrief && !loadingBrief && !plan && !drafting && posts.length === 0 && media.length === 0 && docs.length === 0 && sources.length === 0
+          ? !hasBrief && !loadingBrief && !plan && !drafting && posts.length === 0 && media.length === 0 && videos.length === 0 && docs.length === 0 && sources.length === 0
           : !hasBrief && !opening && !artifactId && docs.length === 0
       }
     />

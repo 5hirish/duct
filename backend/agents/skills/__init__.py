@@ -59,6 +59,7 @@ PUBLISHER_DUCT = "Duct"
 
 CONTENT_PLANNER = "content-planner"
 POST_WRITER = "post-writer"
+VIDEO_EDITOR = "video-editor"
 VISUALS = "visuals"
 #: The page artifacts: a type each, and the craft both load beside it.
 REPORT = "report"
@@ -173,6 +174,6 @@ def skills_index(names: tuple[str, ...]) -> str:
 
 
 __all__ = [
-    "ACCESSIBILITY", "APP", "CONTENT_PLANNER", "DASHBOARD", "DOCUMENT", "POST_WRITER", "PUBLISHER_DUCT", "READABILITY", "REPORT", "UI_UX", "VISUALS", "Skill", "builtin_skills", "load_skill",
+    "ACCESSIBILITY", "APP", "CONTENT_PLANNER", "DASHBOARD", "DOCUMENT", "POST_WRITER", "PUBLISHER_DUCT", "READABILITY", "REPORT", "UI_UX", "VIDEO_EDITOR", "VISUALS", "Skill", "builtin_skills", "load_skill",
     "skill_guidance", "skill_reference", "skills_index", "with_companions",
 ]

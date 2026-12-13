@@ -24,7 +24,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from agents.editor.schema import (
+from agents.tools.video.cut_list import (
     LEVEL_GAPS,
     LEVEL_REASONS,
     CutLevel,
@@ -33,7 +33,7 @@ from agents.editor.schema import (
     ProposedChapter,
     ProposedCut,
 )
-from agents.editor.transcript import Word, is_filler, norm, numbered, pause_before, removed_indices, text_of
+from agents.tools.video.words import Word, is_filler, norm, numbered, pause_before, removed_indices, text_of
 
 logger = logging.getLogger(__name__)
 

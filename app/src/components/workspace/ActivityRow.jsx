@@ -47,7 +47,7 @@ import { NEEDS_ACCOUNT, VERIFY_SUBAGENT, isFailure, isQuietOutcome, plainLine, v
 import { StepStatus } from "@/lib/agentSteps";
 import { Spinner } from "@/components/ui/spinner";
 import { Lightbox } from "@/components/ui/lightbox";
-import { FOLDER_IMPORT_TOOL } from "@/lib/toolActivity";
+import { FOLDER_IMPORT_TOOL, VIDEO_TOOLS } from "@/lib/toolActivity";
 import { CONNECTOR_NAMES, LOGOS } from "@/components/connections/logos";
 import { faviconUrl, safeHostname } from "@/lib/favicon";
 import { formatDate } from "@/lib/format";
@@ -106,10 +106,23 @@ const TOOL_WORDS = {
   edit_slide: msg`Edited a slide`,
   restore_slide: msg`Restored an earlier version of a slide`,
   import_from_folder: msg`Brought in a file from your folder`,
+  look_at_video: msg`Looked at a video`,
+  read_speech: msg`Read what is said in a recording`,
+  edit_video: msg`Edited a video`,
+  propose_cuts: msg`Proposed cuts to a recording`,
   submit_assessment: msg`Reviewed the post`,
   publish_post: msg`Published the post`,
   mark_posted: msg`Marked as posted`,
   log_metrics: msg`Logged metrics`,
+};
+
+// The verb above claims the thing happened; these say it did not.
+const FAILED_WORDS = {
+  [FOLDER_IMPORT_TOOL]: msg`Couldn't bring that file in`,
+  [VIDEO_TOOLS.LOOK]: msg`Couldn't look at the video`,
+  [VIDEO_TOOLS.LISTEN]: msg`Couldn't read what is said`,
+  [VIDEO_TOOLS.EDIT]: msg`Couldn't make the edit`,
+  [VIDEO_TOOLS.CUTS]: msg`Couldn't propose cuts`,
 };
 
 // What a row says when the person answered no on the approval card, or the
@@ -291,8 +304,12 @@ function useSummary(activity, named) {
     case ActivityKind.ACTION: {
       const declined = declinedWords(activity, i18n);
       if (declined) return { lead: declined, detail: activity.title, aside: "" };
-      if (activity.tool === FOLDER_IMPORT_TOOL && activity.status === StepStatus.ERROR) {
-        return { lead: t`Couldn't bring that file in`, detail: activity.title, aside: "" };
+      if (FAILED_WORDS[activity.tool] && activity.status === StepStatus.ERROR) {
+        return { lead: i18n._(FAILED_WORDS[activity.tool]), detail: activity.title, aside: "" };
+      }
+      // Minutes for a long video, so the row says it is still at it.
+      if (activity.tool === VIDEO_TOOLS.EDIT && activity.status === StepStatus.RUNNING) {
+        return { lead: t`Editing a video on your computer`, detail: activity.title, aside: "" };
       }
       const word = TOOL_WORDS[activity.tool] ? i18n._(TOOL_WORDS[activity.tool]) : t`Did something`;
       // When it goes out is the one fact a publish has that the verb does not.

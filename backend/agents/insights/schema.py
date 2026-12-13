@@ -266,6 +266,9 @@ class InsightsSession(BaseAgentSession):
     # The post writer, likewise (agents/content/v1/writer.py): the post open in
     # this chat, and what the run may spend on pictures and clips.
     writer: Any = None
+    # What this chat has heard in the person's recordings, and the key it
+    # listens on (agents/tools/video/tools.VideoDesk).
+    video: Any = None
 
 
 def create_insights_session(session_id: str, agent_type: str = "insights") -> InsightsSession:

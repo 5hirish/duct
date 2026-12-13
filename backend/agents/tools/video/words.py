@@ -23,6 +23,9 @@ FILLER = re.compile(r"^(u+m+|u+h+|uhm+|e+r+m+|h+m+|m+h*m+|a+h+)[.,?!…]*$", re.
 # where a tic can go without clipping the word beside it.
 PAUSE_MS = 700
 _LINE_WORDS = 24
+# Left around a word a piece starts or ends on, so it is not clipped. A
+# transcript's times are a little tight at the start of a word.
+_BREATH_MS = 80
 _SENTENCE_END = re.compile(r"[.?!]$")
 
 
@@ -90,3 +93,34 @@ def kept_text(words: list[Word], cuts: list[dict]) -> str:
     """What is still said once the cuts are made."""
     gone = removed_indices(cuts)
     return " ".join(str(w["text"]) for i, w in enumerate(words) if i not in gone)
+
+
+def timed(words: list[Word], start: float = 0, limit: int | None = None) -> tuple[str, float | None]:
+    """What is said from ``start`` seconds on, a line to a sentence or a pause,
+    each with the seconds it runs: ``[12.4-17.9] So this is the part``. For a
+    model choosing pieces by time, where ``numbered`` is for one choosing words.
+    Stops after ``limit`` words; the second value is where to read on from."""
+    first = next((i for i, w in enumerate(words) if int(w["endMs"]) > start * 1000), len(words))
+    end = len(words) if limit is None else min(len(words), first + limit)
+    lines: list[str] = []
+    line = first
+    for i in range(first, end):
+        last = i + 1 == end
+        gap = 0 if last else pause_before(words, i + 1)
+        if last or gap >= PAUSE_MS or i - line + 1 >= _LINE_WORDS or _SENTENCE_END.search(str(words[i]["text"])):
+            lines.append(f"[{int(words[line]['startMs']) / 1000:.1f}-{int(words[i]['endMs']) / 1000:.1f}] {text_of(words, line, i)}")
+            line = i + 1
+    return "\n".join(lines), (int(words[end]["startMs"]) / 1000 if end < len(words) else None)
+
+
+def off_a_word(words: list[Word], seconds: float, *, ending: bool) -> float:
+    """``seconds`` moved off a word it would cut in half: back to just before
+    the word for where a piece starts, on to just after it for where one ends."""
+    at = seconds * 1000
+    for word in words:
+        start, end = int(word["startMs"]), int(word["endMs"])
+        if start < at < end:
+            return (end + _BREATH_MS) / 1000 if ending else max(0, start - _BREATH_MS) / 1000
+        if start >= at:
+            break
+    return seconds

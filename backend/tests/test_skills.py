@@ -22,7 +22,7 @@ from agents.insights.schema import create_insights_session
 from agents.insights.v1.runner import AutonomousInsightsRunner
 from agents.models import ModelName, Provider
 from agents.skills import (
-    CONTENT_PLANNER, POST_WRITER, PUBLISHER_DUCT, VISUALS, builtin_skills, load_skill, skill_guidance, skills_index,
+    CONTENT_PLANNER, POST_WRITER, PUBLISHER_DUCT, VIDEO_EDITOR, VISUALS, builtin_skills, load_skill, skill_guidance, skills_index,
 )
 from models.auth import User
 from models.content import AgentConversation, ContentPlan
@@ -54,7 +54,7 @@ def test_a_skill_is_short():
     long ones measure no better than none (docs/engineering/agent-engineering.md)."""
     from agents.content.prompts import planning_rules, post_rules, visual_rules
 
-    rules = {CONTENT_PLANNER: planning_rules(), POST_WRITER: post_rules(), VISUALS: visual_rules(vision=False)}
+    rules = {CONTENT_PLANNER: planning_rules(), POST_WRITER: post_rules(), VISUALS: visual_rules(vision=False), VIDEO_EDITOR: ""}
     for name, skill in builtin_skills().items():
         assert len(skill_guidance(skill, rules.get(name, ""))) / 4 < 5_000
 

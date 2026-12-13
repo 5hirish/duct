@@ -585,6 +585,10 @@ msgstr "{crawledPages, plural, other {# ページ}}"
 msgid "{cuts, plural, one {# cut applied} other {# cuts applied}}"
 msgstr "{cuts, plural, other {# 件のカットを適用}}"
 
+#: src/components/canvas/VideoFrame.jsx
+msgid "{cuts, plural, one {# cut is proposed.} other {# cuts are proposed.}}"
+msgstr "{cuts, plural, one {# 件のカットが提案されています。} other {# 件のカットが提案されています。}}"
+
 #: src/app/(app)/editor/page.jsx
 msgid "{cuts, plural, one {# cut is ready to review} other {# cuts are ready to review}}"
 msgstr "{cuts, plural, other {# 件のカットが確認待ち}}"
@@ -5015,12 +5019,24 @@ msgstr "ガードレールを読み込めませんでした。上記のキュー
 #~ msgstr "MCPサーバーを読み込めませんでした。"
 
 #: src/components/workspace/ActivityRow.jsx
+msgid "Couldn't look at the video"
+msgstr "動画を確認できませんでした"
+
+#: src/components/workspace/ActivityRow.jsx
 msgid "Couldn't make a video clip"
 msgstr "動画クリップを作成できませんでした"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Couldn't make the edit"
+msgstr "編集できませんでした"
 
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "Couldn't open it"
 msgstr "開けませんでした"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Couldn't propose cuts"
+msgstr "カットを提案できませんでした"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Couldn't reach {server}"
@@ -5041,6 +5057,10 @@ msgstr "そのサイトを読み取れませんでした。"
 #: src/components/audit/QuickCheck.jsx
 msgid "Couldn't read this one; the full audit tries again"
 msgstr "これは読み取れませんでした。フル監査で再度試します"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Couldn't read what is said"
+msgstr "発言内容を読み取れませんでした"
 
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Couldn't read your Google account"
@@ -5232,6 +5252,10 @@ msgstr "カット適用済み"
 #: src/components/editor/copy.js
 msgid "Cuts ready to review"
 msgstr "カットの確認待ち"
+
+#: src/lib/skills.js
+msgid "Cuts your own videos: a short out of a long recording, a vertical version, clips joined with music, the ums taken out."
+msgstr "自分の動画をカット編集します：長い録画からのショート動画作成、縦型バージョン、音楽付きクリップの結合、言い淀みの除去。"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Daily at {time}, {zone}"
@@ -6395,6 +6419,10 @@ msgstr "頼んだときにプロジェクトを編集すること（どの変更
 msgid "Edited a slide"
 msgstr "スライドを編集しました"
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "Edited a video"
+msgstr "動画を編集しました"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "edited by you"
 msgstr "あなたが編集しました"
@@ -6402,6 +6430,10 @@ msgstr "あなたが編集しました"
 #: src/app/(app)/editor/page.jsx
 msgid "Edited on your desktop"
 msgstr "デスクトップで編集"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Editing a video on your computer"
+msgstr "コンピューター上の動画を編集しています"
 
 #: src/components/editor/copy.js
 msgid "Editing needs ffmpeg, and it is not installed on this computer. Install it, then open Duct again."
@@ -8113,6 +8145,10 @@ msgstr "実際の言葉で"
 #~ msgid "in this thread"
 #~ msgstr "このスレッド内"
 
+#: src/components/canvas/VideoFrame.jsx
+msgid "In your folder {folder}: {path}"
+msgstr "{folder} フォルダ内: {path}"
+
 #: src/lib/credentialStorage.js
 msgid "In your keychain"
 msgstr "キーチェーン内"
@@ -8338,6 +8374,10 @@ msgstr "来月また実行されます。上限を引き上げることもでき
 #: src/components/settings/AgentGrantPicker.jsx
 #~ msgid "It won't see or set up any other project."
 #~ msgstr "他のプロジェクトの表示やセットアップは行いません。"
+
+#: src/lib/skills.js
+msgid "It works in Duct for desktop and always makes a new file, so your recording stays as it was. A cut list waits for your Apply."
+msgstr "Duct デスクトップアプリで動作し、常に新しいファイルを作成するため、録画は元のまま保持されます。カットリストは「適用する」を待っています。"
 
 #: src/components/content/PublishModal.jsx
 msgid "It's live on {to}."
@@ -8981,6 +9021,10 @@ msgstr "Ductがビジネスに関して保持するメモリを確認し、追�
 msgid "Look up issues and projects, or file a new issue."
 msgstr "課題とプロジェクトを検索、または新しい課題を登録。"
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "Looked at a video"
+msgstr "動画を確認しました"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Looking for structured data…"
 msgstr "構造化データを探しています…"
@@ -9072,6 +9116,10 @@ msgstr "どの録画アプリでも、スマートフォンでも構いません
 #: src/components/content/AccountsTab.jsx
 msgid "Make"
 msgstr "作成"
+
+#: src/lib/skills.js
+msgid "Make a 30 second vertical short from the recording in my folder."
+msgstr "フォルダ内の録画から30秒の縦型ショートを作成してください。"
 
 #: src/lib/skills.js
 msgid "Make a picture for the top of this report."
@@ -10524,6 +10572,10 @@ msgstr "現在、何も接続されていません。"
 #: src/components/insights/Desk.jsx
 msgid "Nothing is connected yet."
 msgstr "まだ何も接続されていません。"
+
+#: src/components/canvas/VideoFrame.jsx
+msgid "Nothing is cut until you press Apply."
+msgstr "「適用する」を押すまで、何もカットされません。"
 
 #: src/components/insights/desk/DeskNextDone.jsx
 msgid "Nothing is scheduled. A weekly brief lands every Monday, before you open anything."
@@ -12312,6 +12364,10 @@ msgstr "提案された変更"
 msgid "Proposed changes to the plan"
 msgstr "プランへの変更案"
 
+#: src/components/workspace/ActivityRow.jsx
+msgid "Proposed cuts to a recording"
+msgstr "録画へのカット提案"
+
 #: src/app/(app)/execute/page.jsx
 #~ msgid "Proposed target + payload"
 #~ msgstr "提案されたターゲット + ペイロード"
@@ -12587,6 +12643,10 @@ msgstr "接続したツールと、Ductが集計した合計を読み取りま�
 #: src/components/workspace/ActivityRow.jsx
 msgid "Read the topic bank"
 msgstr "トピックバンクを読み込みました"
+
+#: src/components/workspace/ActivityRow.jsx
+msgid "Read what is said in a recording"
+msgstr "録画の発言内容を読み取りました"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Read what shipped"
@@ -13428,6 +13488,14 @@ msgstr "最初にレビュー"
 #: src/components/editor/VideoHero.jsx
 msgid "Review the cut"
 msgstr "カットを確認"
+
+#: src/components/canvas/VideoFrame.jsx
+msgid "Review the cuts"
+msgstr "カットを確認"
+
+#: src/components/canvas/VideoFrame.jsx
+msgid "Review the cuts in Editor Studio"
+msgstr "Editor Studio でカットを確認"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Review the plan"
@@ -16446,6 +16514,10 @@ msgstr "動画を保存できませんでした。もう一度お試しくださ
 msgid "The video did not finish sending. Publish again to send it."
 msgstr "動画の送信が完了しませんでした。もう一度公開して送信してください。"
 
+#: src/components/canvas/VideoFrame.jsx
+msgid "The video is on your computer, in the folder {folder}: <0>{path}</0>. Open this canvas in Duct for desktop to play it here."
+msgstr "動画はお使いのコンピューターの {folder} フォルダ（<0>{path}</0>）にあります。ここで再生するには Duct デスクトップアプリでこのキャンバスを開いてください。"
+
 #: src/components/editor/CutPanel.jsx
 msgid "The video keeps every word. Long pauses still get shorter."
 msgstr "すべての言葉を残します。長い間は短くなります。"
@@ -17691,6 +17763,7 @@ msgstr "{scheduler} 経由"
 msgid "via Duct"
 msgstr "Duct経由"
 
+#: src/components/canvas/CanvasFrames.jsx
 #: src/lib/contentEnums.js
 msgid "Video"
 msgstr "動画"
@@ -17700,6 +17773,10 @@ msgstr "動画"
 #: src/components/workspace/ActivityRow.jsx
 msgid "Video clip"
 msgstr "動画クリップ"
+
+#: src/lib/skills.js
+msgid "Video editor"
+msgstr "動画エディター"
 
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "Video preview"

@@ -1,6 +1,6 @@
 # App routes: what each screen does and why it is shaped that way
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-12
+**Author:** Shirish Kadam · **Updated:** 2026-12-13
 
 Every route in `app/src/app/`, with the decisions a change to it must keep.
 The route table in [`app/AGENTS.md`](../../app/AGENTS.md) is the index; this is
@@ -175,6 +175,11 @@ chat and one set of events.
 - **Pictures and clips need no post.** One made for the board is a frame of its
   own; a report takes it in a Media section and a Markdown brief by its id
   (`components/media/`). A picture at any outside address is drawn as a link.
+- **It edits the person's own videos.** A short it cut is a file in their
+  attached folder, played in its frame from there (`components/canvas/VideoFrame.jsx`);
+  in a browser the frame says where the file is. A cut list it proposed is one
+  line and a button to Editor Studio, where Apply is. The board keeps a card
+  about each video, never the video.
 - **A file shows as itself, with no report around it.** A file the person
   attaches to a canvas message, and a CSV, TSV, JSON or SVG the agent writes
   with `write_file`, is kept as an artifact of kind `file` and becomes a frame

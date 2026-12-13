@@ -34,7 +34,7 @@ from sqlmodel import Session
 import routes.editor as editor_routes
 import service.auth as auth_service
 import service.publishers.registry as registry
-from agents.editor.schema import CutProposal
+from agents.tools.video.cut_list import CutProposal
 from db.session import get_session as get_session_dep
 from models.activity import ActivityLog
 from models.auth import User

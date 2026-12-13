@@ -22,6 +22,8 @@ from agents.insights.v1.runner import AutonomousInsightsRunner
 from agents.models import ModelName, Provider
 from agents.skills import builtin_skills
 from tests.fakes import RecordingFake
+from tests.test_skills import _chat
+from tests.test_skills import world as world  # noqa: PLC0414 — the fixture
 
 
 CANVAS_PROMPT_MAX_CHARS = 28_000
@@ -184,8 +186,8 @@ def test_the_screen_rides_on_the_request_and_defaults_to_the_workspace():
     assert InsightsRequest().screen == ""
 
 
-@pytest.mark.parametrize("screen, site, key", [(SCREEN_CANVAS, "Website: https://solo.example", "k"), ("", "", "")])
-async def test_only_a_canvas_session_is_told_the_site_and_given_a_search_key(monkeypatch, emitted, screen, site, key):
+async def _start(monkeypatch, emitted, body, *, project_id=None, session=None, user_keys=None) -> dict:
+    """What the route hands the runner for this request, with no model behind it."""
     from agents.insights import setup
     from agents.insights.v1 import runner as runner_module
     from routes import agents as route
@@ -203,11 +205,12 @@ async def test_only_a_canvas_session_is_told_the_site_and_given_a_search_key(mon
         return ""
 
     run = setup.InsightsRun(
-        provider=Provider.GOOGLE_GENAI, model=ModelName.GEMINI_3_8_FLASH, api_key="x", summary_key="", project_id=None,
-        configured_autonomy="ask", autonomy="ask", website="https://solo.example",
+        provider=Provider.GOOGLE_GENAI, model=ModelName.GEMINI_3_8_FLASH, api_key="x", summary_key="",
+        project_id=project_id, configured_autonomy="ask", autonomy="ask", website="https://solo.example",
     )
     monkeypatch.setattr(runner_module, "AutonomousInsightsRunner", Runner)
     for name, fake in {
+        "get_session": lambda _id: session,
         "resolve_insights_run": lambda **_kw: run,
         "insights_memory_blocks": _nothing,
         "insights_data_sources": lambda *_a, **_kw: "",
@@ -219,10 +222,28 @@ async def test_only_a_canvas_session_is_told_the_site_and_given_a_search_key(mon
         monkeypatch.setattr(route, name, fake)
 
     before = asyncio.all_tasks()
-    await route._start_insights(
-        "s-canvas", {"prompt": "q", "screen": screen, "business_context": {"business_name": "Solo"}}, emitted)
+    await route._start_insights("s-canvas", body, emitted, user_keys=user_keys)
     await asyncio.gather(*(asyncio.all_tasks() - before))
+    return ran
+
+
+@pytest.mark.parametrize("screen, site, key", [(SCREEN_CANVAS, "Website: https://solo.example", "k"), ("", "", "")])
+async def test_only_a_canvas_session_is_told_the_site_and_given_a_search_key(monkeypatch, emitted, screen, site, key):
+    ran = await _start(
+        monkeypatch, emitted, {"prompt": "q", "screen": screen, "business_context": {"business_name": "Solo"}})
 
     assert ran["canvas"] is bool(screen) and ran["gemini_api_key"] == key
     assert bool(ran["website"]) is bool(site)
     assert ("Website:" in ran["business_context"]) is bool(site) and site in ran["business_context"]
+
+
+async def test_a_canvas_chat_listens_on_the_persons_own_key(monkeypatch, world, emitted):
+    """The key goes to the chat's desk, where the video tools are, and nowhere the model reads."""
+    chat = _chat(world)
+    ran = await _start(
+        monkeypatch, emitted, {"prompt": "q", "screen": SCREEN_CANVAS}, project_id=world["project"], session=chat,
+        user_keys={Provider.OPENROUTER: "or-mine"},
+    )
+    speaker, key = chat.video.speaker
+    assert speaker.provider is Provider.OPENROUTER and key == "or-mine"
+    assert "or-mine" not in repr(chat.video) + str({k: v for k, v in ran.items() if k != "session"})

@@ -30,10 +30,10 @@ from starlette.status import HTTP_409_CONFLICT, HTTP_502_BAD_GATEWAY
 
 from agents.core.codex import is_plan_credential
 from agents.core.errors import error_payload
-from agents.editor import cuts as cut_list
+from agents.tools.video import cuts as cut_list
 from agents.editor import kit as kit_writer
-from agents.editor.schema import CutLevel, CutReason
-from agents.editor.transcript import kept_text
+from agents.tools.video.cut_list import CutLevel, CutReason
+from agents.tools.video.words import kept_text
 from agents.engines import JobRun, ProviderKeyRequired, resolve_job_run
 from agents.tiers import Job
 from db.session import get_session
@@ -548,7 +548,7 @@ async def propose_cut(
 ) -> dict:
     """Ask a model for a cut list at ``level``. It replaces the list on
     screen and cuts nothing: every cut is held to the words it names
-    (``agents/editor/cuts.py``) and waits for Apply."""
+    (``agents/tools/video/cuts.py``) and waits for Apply."""
     video = _video(session, user, video_id)
     try:
         words = videos.words_of(video)

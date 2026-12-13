@@ -78,9 +78,31 @@ class DeviceOp(StrEnum):
     # model call carries the bytes. Shells from before 0.8.2
     # answer ``failed``.
     BYTES = "bytes"
+    # A picture or a clip Duct made, put in the folder as a new file so it can be
+    # cut together with what is there (``send_file``). Media files only, never
+    # over anything, in pieces like BYTES. Shells from before 0.11 answer ``failed``.
+    SAVE = "save"
+    # Editor Studio's render helper, for an agent: started, then asked about
+    # (``run_job``). The page runs these, not the shell's folder command
+    # (``app/src/lib/deviceJobs.js``), and only the jobs in ``DeviceJob``.
+    JOB_START = "job_start"
+    JOB_WAIT = "job_wait"
+    JOB_CANCEL = "job_cancel"
     # To the system Trash, never deleted for good, and only after the person's
     # yes on a card (``device_backend.DeviceBackend.atrash``).
     TRASH = "trash"
+
+
+class DeviceJob(StrEnum):
+    """What an agent may have the render helper do (``engine/helper.mjs``). Its
+    other two stay the person's: ``transcribe`` takes a key and ``upload``
+    sends a file somewhere."""
+
+    PROBE = "probe"
+    STILLS = "stills"
+    AUDIO = "audio"
+    CUT = "cut"
+    RENDER = "render"
 
 
 class DeviceCode(StrEnum):
@@ -101,6 +123,12 @@ class DeviceCode(StrEnum):
     NOT_YOURS = "not_yours"                 # edit: a file Duct did not make; that change is the person's
     REVOKED = "revoked"                     # the person took the folder away
     DECLINED = "declined"                   # the person said no on the approval card
+    # A job's own endings.
+    NO_EDITOR = "no_editor"                 # this desktop app cannot edit video
+    BUSY = "busy"                           # two renders are running already
+    NO_AUDIO = "no_audio"
+    CANCELLED = "cancelled"                 # the person, or quitting Duct, stopped it
+    LOST = "lost"                           # the app was restarted under the job
     FAILED = "failed"                       # anything else the shell reports
 
 
@@ -130,6 +158,14 @@ CODE_WORDS: dict[str, str] = {
         "The person said no, so the file is as it was. Carry on without this change, and do not "
         "ask again for the same one in this chat."
     ),
+    DeviceCode.NO_EDITOR: (
+        "This computer's Duct desktop app cannot edit video. Tell the person to update Duct for "
+        "desktop; Editor Studio says what is missing."
+    ),
+    DeviceCode.BUSY: "The computer is already busy with two other videos. Wait for one to finish, then try again.",
+    DeviceCode.NO_AUDIO: "That file has no sound in it.",
+    DeviceCode.CANCELLED: "It was stopped before it finished. Ask the person before starting it again.",
+    DeviceCode.LOST: "Duct was restarted while that was running, so there is no result. Try once more.",
     DeviceCode.FAILED: "The computer could not do that.",
 }
 
@@ -369,6 +405,74 @@ async def fetch_file(session: Any, emit: EmitFn, path: str, *, max_bytes: int) -
     if len(whole) != size or any(not isinstance(got, dict) and got[1] != size for got in pieces):
         return device_error(DeviceCode.FAILED, "the file changed while it was being read")
     return {"ok": True, "data": whole, "name": rel.rsplit("/", 1)[-1]}
+
+
+async def send_file(session: Any, emit: EmitFn, mount: str, path: str, data: bytes) -> dict:
+    """``data`` as a new file at ``path`` in an attached folder, or a failure
+    from ``device_error``. One piece after another: each goes on the end of the
+    last, and the shell refuses one out of turn."""
+    for offset in range(0, max(len(data), 1), FETCH_CHUNK_BYTES):
+        result = await call_device(
+            session, emit, DeviceOp.SAVE, mount=mount, path=path, offset=offset,
+            data=base64.b64encode(data[offset : offset + FETCH_CHUNK_BYTES]).decode("ascii"),
+        )
+        if not result.get("ok"):
+            return result
+    return {"ok": True, "path": path}
+
+
+# The page holds one JOB_WAIT open this long before it says "still running", so
+# a render of ten minutes is thirty calls and not six hundred.
+JOB_HOLD = 20.0
+# What the page gets to answer in. A page that closed mid-render is found out
+# here, not when the whole job's time is up; the job itself goes on, and a page
+# opened again answers for it, because the shell keeps the job by its id.
+JOB_CALL_TIMEOUT = JOB_HOLD + DEVICE_CALL_TIMEOUT
+JOB_LOST_AFTER = 3
+
+
+async def run_job(session: Any, emit: EmitFn, mount: str, job: DeviceJob, request: dict, *, timeout: float) -> dict:
+    """One job of the render helper, start to end: ``{"ok": True, "result":
+    ...}`` or a failure from ``device_error``. Stopping the turn stops the job."""
+    started = await call_device(session, emit, DeviceOp.JOB_START, mount=mount, job=str(job), request=request)
+    if not started.get("ok"):
+        return started
+    job_id = str(started.get("job_id") or "")
+    until = asyncio.get_running_loop().time() + timeout
+    unanswered = 0
+    try:
+        while asyncio.get_running_loop().time() < until:
+            seen = await call_device(
+                session, emit, DeviceOp.JOB_WAIT, mount=mount, timeout=JOB_CALL_TIMEOUT,
+                job_id=job_id, hold_ms=int(JOB_HOLD * 1000),
+            )
+            if seen.get("ok") and seen.get("state") == "done":
+                return {"ok": True, "result": seen.get("result") or {}}
+            if seen.get("ok"):
+                unanswered = 0
+                continue
+            unanswered += 1
+            if seen.get("code") != DeviceCode.TIMEOUT or unanswered >= JOB_LOST_AFTER:
+                return seen
+    except asyncio.CancelledError:
+        await _stop_job(session, emit, mount, job_id)
+        raise
+    await _stop_job(session, emit, mount, job_id)
+    return device_error(DeviceCode.TIMEOUT)
+
+
+async def _stop_job(session: Any, emit: EmitFn, mount: str, job_id: str) -> None:
+    """Said, not waited for: whoever stopped the turn is not kept for an answer."""
+    folder = (getattr(session, "folders", None) or {}).get(mount)
+    if folder is None:
+        return
+    try:
+        await emit({
+            "event": AgentEvent.DEVICE_CALL, "session_id": getattr(session, "session_id", ""), "call_id": uuid4().hex,
+            "op": str(DeviceOp.JOB_CANCEL), "grant_id": folder.grant_id, "path": "", "args": {"job_id": job_id},
+        })
+    except Exception:  # noqa: BLE001 — the job ends by itself if this never arrives
+        logger.info("device: job %s not told to stop", job_id, exc_info=True)
 
 
 def normalise_result(result: Any) -> dict:

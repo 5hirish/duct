@@ -566,9 +566,9 @@ def render_content_clone() -> str:
 def render_editor() -> str:
     """Editor Studio's two prompts. Not an agent: each is one structured call
     whose whole input is this text, so the recording's words ride in it, fenced."""
-    from agents.editor.cuts import build_cut_prompt
+    from agents.tools.video.cuts import build_cut_prompt
     from agents.editor.kit import build_kit_prompt
-    from agents.editor.schema import CutLevel
+    from agents.tools.video.cut_list import CutLevel
 
     spoken = (
         "So um today the hook, the quality of the hook is what decides it. "

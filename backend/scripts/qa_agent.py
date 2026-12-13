@@ -160,7 +160,7 @@ def cuts(args: argparse.Namespace) -> int:
     """Editor Studio has no chat: its cut list is scored against an answer key."""
     import asyncio
 
-    from agents.editor.schema import CutLevel
+    from agents.tools.video.cut_list import CutLevel
     from tests.eval.qa.model import Model
     from tests.eval.qa.recordings import run as cut
 

@@ -29,6 +29,14 @@ export const SKILLS = [
     waits: msg`The post appears on your canvas as a draft you can edit. It goes out only when you press Publish.`,
   },
   {
+    name: "video-editor",
+    publisher: DUCT_PUBLISHER,
+    title: msg`Video editor`,
+    description: msg`Cuts your own videos: a short out of a long recording, a vertical version, clips joined with music, the ums taken out.`,
+    ask: msg`Make a 30 second vertical short from the recording in my folder.`,
+    waits: msg`It works in Duct for desktop and always makes a new file, so your recording stays as it was. A cut list waits for your Apply.`,
+  },
+  {
     name: "visuals",
     publisher: DUCT_PUBLISHER,
     title: msg`Visuals`,

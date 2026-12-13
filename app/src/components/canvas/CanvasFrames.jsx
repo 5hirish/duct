@@ -19,6 +19,8 @@
  *  - a post: Content Studio's own post pane, so it is edited, reviewed and
  *    published here the way it is there;
  *  - a picture or a clip that is for no post: itself, with its name;
+ *  - a video in a folder on the person's computer: played from there, or the
+ *    way to its cut list (VideoFrame.jsx);
  *  - a file the person attached or the agent wrote (kind `file`): itself,
  *    whatever its type, in FilePreview.jsx, under the same pins as a report.
  *
@@ -46,6 +48,7 @@ import PostViewport from "@/components/content/PostViewport";
 import PublishModal from "@/components/content/PublishModal";
 import BriefWriting from "@/components/insights/BriefWriting";
 import AssetMedia from "@/components/media/AssetMedia";
+import VideoFrameBody, { videoLength } from "@/components/canvas/VideoFrame";
 import { SkeletonDocument } from "@/components/ui/skeleton";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { downloadArtifact, getArtifact, getArtifactBlob, getArtifactContent } from "@/lib/artifactsApi";
@@ -93,6 +96,7 @@ export const FrameKind = Object.freeze({
   POST: "post",
   MEDIA: "media",
   FILE: "file",
+  VIDEO: "video",
 });
 
 export const FrameMode = Object.freeze({ COLUMN: "column", DESK: "desk", FOCUS: "focus" });
@@ -115,6 +119,7 @@ const KIND_ICON = {
   [FrameKind.WRITING]: PenLine,
   [FrameKind.PLAN]: CalendarDays,
   [FrameKind.POST]: PenLine,
+  [FrameKind.VIDEO]: Film,
 };
 
 export function frameIcon(frame) {
@@ -172,7 +177,7 @@ const byOldest = (a, b) => String(a.created_at || "").localeCompare(String(b.cre
  * never saved), and `body`, an element that draws the same in every mode.
  */
 export function useBoardFrames({
-  docs, writing, draft = null, live, onOpen, onOpenLive, loadFrame, pins, plan, sessionId, onSendMessage, posts, onPostChanged, media, idle, failed,
+  docs, writing, draft = null, live, onOpen, onOpenLive, loadFrame, pins, plan, sessionId, onSendMessage, posts, onPostChanged, media, videos = [], openVideo, idle, failed,
 }) {
   const { i18n, t } = useLingui();
   const fresh = !writing && live?.content && !liveCovered(docs, live) ? live : null;
@@ -274,10 +279,21 @@ export function useBoardFrames({
         body: <MediaBody media={made} />,
       });
     }
+    // A video in a folder on the person's computer: played from there, or the
+    // way to its cut list. The board holds a card about it, never the file.
+    for (const video of [...videos].reverse()) {
+      out.push({
+        key: video.id,
+        kind: FrameKind.VIDEO,
+        title: video.title || t`Video`,
+        meta: videoLength(video),
+        body: <VideoFrameBody video={video} open={openVideo} />,
+      });
+    }
     return out;
     // `t` and `i18n` change with the language, which is all they carry here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [docs, writing, draft, fresh, onOpen, onOpenLive, load, pins, plan, sessionId, onSendMessage, posts, onPostChanged, media, idle, failed, i18n.locale]);
+  }, [docs, writing, draft, fresh, onOpen, onOpenLive, load, pins, plan, sessionId, onSendMessage, posts, onPostChanged, media, videos, openVideo, idle, failed, i18n.locale]);
 }
 
 /** A file's frame: its name, what it is and how big, a download, and the

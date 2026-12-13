@@ -1,6 +1,6 @@
 # Building and changing agents
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-12
+**Author:** Shirish Kadam · **Updated:** 2026-12-13
 
 Duct's agent rulebook on LangChain 1.x, LangGraph and `deepagents`: 71 rules,
 each naming its primitive and its enforcing test, plus 13 ranked gaps, five
@@ -197,7 +197,7 @@ are relative to `backend/`.
 
 A skill is how to do one kind of job, loaded when the job comes up
 (`agents/skills`). The canvas agent's jobs: the content planner, the post
-writer, visuals, and a type each for what goes on the board (`report`,
+writer, the video editor, visuals, and a type each for what goes on the board (`report`,
 `dashboard`, `app`, `document`). Three craft skills (`ui-ux`, `readability`,
 `accessibility`) are never the job: they come with every type.
 

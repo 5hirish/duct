@@ -564,7 +564,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt, the canvas agent · ~7,166 tokens
+### System prompt, the canvas agent · ~7,309 tokens
 
 The chat's runner, tools and thread on `/canvas`, with instructions of its own: one way of working for an answer, a job or a project, and a section only for what is mounted. Shown with a project: the report tool, helpers, the open web and every skill.
 
@@ -728,7 +728,8 @@ A skill is how Duct does one kind of job well: the steps, the rules and the tool
 - `document`: Writes a document asked for by name (a memo, a one-pager, a page to send), answer first. Not for an analysis of their numbers (report) or a post.
 - `post-writer`: Writes one social post for a channel the brand posts on, or changes one, and has it checked by a reader who did not write it. Use it the moment someone asks for a post, a caption, a hook, a carousel, a thread or a script, wants a planned day written, or wants a post there is changed. Not for deciding what to post over days or weeks, not for making a post's pictures or clip, and not for a question about how past posts did.
 - `report`: Builds a page that answers one question: the verdict, the picture that proves it, and what to do. Not for numbers checked every week (dashboard) or data to explore (app).
-- `visuals`: Makes pictures and short video clips, one at a time, and fixes the ones that are off. For the slides of a post, for a video post, for a report or a brief, or to stand on the board by themselves. Use it when someone asks for a picture, a photo, an illustration or a clip, when one would help what is on the board, or when the words of a post are agreed and it needs its pictures. Not for writing words, and not for a chart.
+- `video-editor`: Cuts, joins, trims and reshapes video there is already, and works out whether a video job is an edit, a generated shot or both. Use it when someone wants a short out of a long recording, a video made vertical, clips put together, music or a logo over a video, the ums and pauses out of a talk, or asks what is in a recording or said in it. Not for a shot nobody filmed, which is visuals, and not for writing a script.
+- `visuals`: Makes pictures and short video clips, one at a time, and fixes the ones that are off. For the slides of a post, for a video post, for a report or a brief, or to stand on the board by themselves. Use it when someone asks for a picture, a photo, an illustration or a clip, when one would help what is on the board, or when the words of a post are agreed and it needs its pictures. Not for writing words, not for a chart, and not for cutting or reshaping a video there is already, which is video-editor.
 
 ## Project memory
 
