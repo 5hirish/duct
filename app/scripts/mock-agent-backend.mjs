@@ -214,6 +214,12 @@ const server = http.createServer(async (req, res) => {
     return json(res, 200, { status: "stopped" });
   }
   if (path === "/__mock/stopped" && req.method === "GET") return json(res, 200, stopped);
+  // Whether every session has played its recording to the end or is waiting
+  // on the person: a journey that types after the last turn waits for this,
+  // or a frame still on its way lands after the message and moves the page.
+  if (path === "/__mock/idle" && req.method === "GET") {
+    return json(res, 200, { idle: [...sessions.values()].every((s) => s.waiting || s.cursor >= s.frames.length) });
+  }
   if ((m = path.match(/^\/api\/agents\/([^/]+)\/sessions\/([^/]+)$/)) && req.method === "DELETE") {
     const session = sessions.get(m[2]);
     log("close", m[2].slice(0, 8));

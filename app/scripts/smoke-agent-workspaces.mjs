@@ -95,7 +95,10 @@ await shot("insights-4-ready");
 // Stop, then keep talking. Stop used to close the whole session, and the
 // next message went to an id that no longer existed: "That turn failed"
 // until a reload. Now it ends the turn and the chat stays open.
-// The fixture has no reply to this one, so the turn runs until stopped.
+// The fixture has no reply to this one, so the turn runs until stopped. Sent
+// only once the recording has played out: a frame still on its way would
+// land after the message and put the page back to Ready (CI, 2026-12-14).
+for (let i = 0; i < 50 && !(await (await fetch(`${MOCK}/__mock/idle`)).json()).idle; i += 1) await page.waitForTimeout(100);
 await page.getByLabel("Message the insights agent").fill("and anything on desktop?");
 await page.keyboard.press("Enter");
 await page.getByRole("button", { name: /^Stop/ }).first().click();
