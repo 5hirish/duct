@@ -156,9 +156,16 @@ msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, one {# key} other {# keys}}"
 
 #. placeholder {0}: items.length
+#. placeholder {0}: shown.length
+#: src/components/canvas/FilePreview.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "{0, plural, one {# match} other {# matches}}"
 msgstr "{0, plural, one {# match} other {# matches}}"
+
+#. placeholder {0}: shown.length
+#: src/components/canvas/FilePreview.jsx
+#~ msgid "{0, plural, one {# matches} other {# match}}"
+#~ msgstr "{0, plural, one {# matches} other {# match}}"
 
 #. placeholder {0}: fields.length
 #: src/components/content/PlanChanges.jsx
@@ -7070,6 +7077,18 @@ msgstr "Filter models"
 msgid "Filter recordings by name"
 msgstr "Filter recordings by name"
 
+#: src/components/artifacts/blocks/DataTable.jsx
+#: src/components/canvas/FilePreview.jsx
+msgid "Filter rows"
+msgstr "Filter rows"
+
+#. placeholder {0}: block.title
+#. placeholder {0}: file.name
+#: src/components/artifacts/blocks/DataTable.jsx
+#: src/components/canvas/FilePreview.jsx
+msgid "Filter the rows of {0}"
+msgstr "Filter the rows of {0}"
+
 #: src/app/(app)/activity/page.jsx
 #~ msgid "Filtered to one conversation · <0>show all</0>"
 #~ msgstr "Filtered to one conversation · <0>show all</0>"
@@ -10352,6 +10371,10 @@ msgstr "No results returned. Try different hashtags or a wider niche."
 #: src/components/content/PlanStrategy.jsx
 msgid "no results yet"
 msgstr "no results yet"
+
+#: src/components/artifacts/blocks/DataTable.jsx
+msgid "No row matches that."
+msgstr "No row matches that."
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "No runs yet."
@@ -15539,6 +15562,10 @@ msgstr "Sort by"
 #: src/components/canvas/FilePreview.jsx
 msgid "Sort by {label}"
 msgstr "Sort by {label}"
+
+#: src/components/artifacts/blocks/DataTable.jsx
+msgid "Sort by {name}"
+msgstr "Sort by {name}"
 
 #: src/components/editor/RecordSetup.jsx
 msgid "Sound comes from {name} only. To record everything your Mac plays, choose a screen."

@@ -146,9 +146,16 @@ msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, other {# 个键}}"
 
 #. placeholder {0}: items.length
+#. placeholder {0}: shown.length
+#: src/components/canvas/FilePreview.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "{0, plural, one {# match} other {# matches}}"
 msgstr "{0, plural, other {# 个匹配项}}"
+
+#. placeholder {0}: shown.length
+#: src/components/canvas/FilePreview.jsx
+#~ msgid "{0, plural, one {# matches} other {# match}}"
+#~ msgstr "{0, plural, one {# 个匹配} other {# 个匹配}}"
 
 #. placeholder {0}: fields.length
 #: src/components/content/PlanChanges.jsx
@@ -6417,6 +6424,18 @@ msgstr "筛选模型"
 msgid "Filter recordings by name"
 msgstr "按名称筛选录制文件"
 
+#: src/components/artifacts/blocks/DataTable.jsx
+#: src/components/canvas/FilePreview.jsx
+msgid "Filter rows"
+msgstr "筛选行"
+
+#. placeholder {0}: block.title
+#. placeholder {0}: file.name
+#: src/components/artifacts/blocks/DataTable.jsx
+#: src/components/canvas/FilePreview.jsx
+msgid "Filter the rows of {0}"
+msgstr "筛选 {0} 的行"
+
 #: src/components/audit/AuditStepProgress.jsx
 msgid "Finalizing report"
 msgstr "正在完成报告"
@@ -9448,6 +9467,10 @@ msgstr "未返回任何结果。请尝试不同的话题标签或更广泛的细
 #: src/components/content/PlanStrategy.jsx
 msgid "no results yet"
 msgstr "暂无结果"
+
+#: src/components/artifacts/blocks/DataTable.jsx
+msgid "No row matches that."
+msgstr "没有匹配的行。"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "No runs yet."
@@ -14231,6 +14254,10 @@ msgstr "排序方式"
 #: src/components/canvas/FilePreview.jsx
 msgid "Sort by {label}"
 msgstr "按 {label} 排序"
+
+#: src/components/artifacts/blocks/DataTable.jsx
+msgid "Sort by {name}"
+msgstr "按 {name} 排序"
 
 #: src/components/editor/RecordSetup.jsx
 msgid "Sound comes from {name} only. To record everything your Mac plays, choose a screen."

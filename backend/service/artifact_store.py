@@ -423,6 +423,56 @@ def artifacts_for_conversation(db, conversation_id: UUID) -> list[Artifact]:
     return rows
 
 
+#: How much of a frame's summary the board block carries: a line, never the frame.
+BOARD_LINE_CHARS = 220
+#: The most frames the board block names; a longer board names its newest.
+BOARD_FRAMES = 30
+
+
+def _frame_gist(row: Artifact) -> str:
+    """One line on what a frame says: its stored summary, else the verdict its
+    run leads with, else what its page or app was declared to answer."""
+    run = row.structured_json if isinstance(row.structured_json, dict) else {}
+    manifest = (row.meta or {}).get("manifest") if isinstance((row.meta or {}).get("manifest"), dict) else {}
+    said = (row.summary or "").strip() or str(run.get("verdict") or "").strip() or str(manifest.get("description") or "").strip()
+    said = " ".join(said.split())
+    return said if len(said) <= BOARD_LINE_CHARS else said[: BOARD_LINE_CHARS - 1].rstrip() + "…"
+
+
+def board_block(db, conversation_id: UUID | None) -> str:
+    """The ``<board>`` block of a canvas chat: each frame on its board, oldest
+    first, with its type, title, version and one line on what it says.
+
+    The board is what the person reads, so the agent is told what is on it
+    rather than left to remember: a thread reopened days later, or one whose
+    history was compacted, still knows which report to revise, which file
+    the person attached and what each frame already answers. '' for a board
+    with nothing on it. Per conversation, so it rides in the turn."""
+    from agents.core.prompts import xml_block
+
+    if conversation_id is None:
+        return ""
+    rows = artifacts_for_conversation(db, conversation_id)
+    # In the order the frames arrived on the board: a revision keeps its place.
+    arrived: dict[UUID, Any] = {}
+    for row in rows:
+        arrived.setdefault(row.group_id, row.created_at)
+    frames = sorted(latest_versions(rows), key=lambda r: arrived[r.group_id])
+    if not frames:
+        return ""
+    lines = []
+    for row in frames[-BOARD_FRAMES:]:
+        gist = _frame_gist(row)
+        title = (row.title or row.filename or row.kind or "").strip()
+        lines.append(f"- [{row.id}] {artifact_type(row)} · {title} · v{row.version}" + (f": {gist}" if gist else ""))
+    return xml_block(
+        "board",
+        "What is on the board beside this chat, oldest first. A change to one is its next version "
+        "(BuildReport's report: its id); GetArtifact reads one in full. Build on what is there "
+        "rather than drawing it again.\n" + "\n".join(lines),
+    )
+
+
 def latest_of_group(db, group_id: UUID) -> Artifact | None:
     return (
         db.execute(

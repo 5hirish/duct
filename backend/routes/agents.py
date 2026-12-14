@@ -783,6 +783,7 @@ async def send_message(
     content = _refresh_autonomy(session, content)
     content = _refresh_format(session, content, msg.artifact_format)
     content = _refresh_folders(session, content)
+    content = await asyncio.to_thread(_refresh_board, session, content)
     if memory:
         content = _prepend_context(content, memory)
     if decisions:
@@ -869,6 +870,27 @@ async def _pass_on_pauses(session: Any, pending: dict, recorder: Any) -> dict:
         for pause in passed:
             await recorder.record_answer(dict(WROTE_INSTEAD), pause=pause)
     return {"skipped": cards} if cards else {}
+
+
+def _refresh_board(session: Any, content: str | list) -> str | list:
+    """Tell the canvas agent what is on its board when that changed since it
+    was last told (``artifact_store.board_block``): after a reopen, after a
+    frame was added, revised or removed. A turn whose board is as the agent
+    last read it carries nothing, so the cached thread is not re-sent."""
+    if getattr(session, "screen", "") != SCREEN_CANVAS or getattr(session, "conversation_id", None) is None:
+        return content
+    from service.artifact_store import board_block
+
+    try:
+        with next(db_session()) as db:
+            block = board_block(db, session.conversation_id)
+    except Exception:  # noqa: BLE001 — a missed board is a weaker turn, never a failed one
+        logger.warning("agents: board unread for session %s", getattr(session, "session_id", ""), exc_info=True)
+        return content
+    if not block or block == getattr(session, "board_stated", ""):
+        return content
+    session.board_stated = block
+    return _prepend_context(content, block)
 
 
 def _refresh_folders(session: Any, content: str | list) -> str | list:

@@ -148,6 +148,44 @@ async def test_a_job_that_passes_ends_as_it_was(emitted):
     assert _shown(emitted).endswith("Cut Performance Max, keep brand search.")
 
 
+_LISTED = (
+    "Your next traffic is in paid-ads questions:\n\n"
+    "- \"what is a good roas\": 880 a month\n- \"break even roas calculator\": 590\n"
+    "- \"google ads cost calculator\": 480\n- \"facebook ads cost calculator\": 260\n"
+)
+
+
+async def test_a_chat_that_lists_the_data_is_counted_and_never_sent_back(emitted, monkeypatch):
+    """2026-12-14: five searches and their volumes in chat, beside a report.
+    By the time it is read the list has streamed, so a revision would only add
+    a correction under it: it is counted, for the eval and the product's
+    counts, and the answer stands."""
+    import agents.insights.v1.runner as runner_module
+
+    heard: list[dict] = []
+    monkeypatch.setattr(runner_module, "_answer_checked", heard.append)
+    llm = RecordingFake(responses=[_says("", 1, GOAL), _says(_LISTED, 2), _verdict()])
+    agent, _session = _canvas(llm, emitted)
+
+    await _turn(agent, emitted, "Where are our search opportunities?", str(uuid.uuid4()))
+
+    assert len(llm.requests) == 3, "the grader, and no revision"
+    assert heard and heard[-1]["held_in_chat"] is True and heard[-1]["revised"] is False
+
+
+@pytest.mark.parametrize(("answer", "held"), [
+    (_LISTED, True),
+    ("| Search | Volume |\n|---|---|\n| good roas | 880 |", True),
+    ("Cut Performance Max, keep brand search. The table is on the board.", False),
+    # A list of steps is talk about the work, not data.
+    ("Next:\n- I draft the page\n- you approve it\n- I publish it\n- we check on 7 January", False),
+    # Three figures still read as a sentence.
+    ("- 880 a month\n- 590 a month\n- 480 a month", False),
+])
+def test_what_counts_as_data_held_in_chat(answer, held):
+    assert bool(answer_check.held_in_chat(answer)) is held
+
+
 async def test_a_lookup_states_no_goal_and_is_never_graded(emitted):
     llm = RecordingFake(responses=[_says("412 sessions last week.", 2)])
     agent, _session = _canvas(llm, emitted)

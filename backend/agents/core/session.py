@@ -205,6 +205,9 @@ class BaseAgentSession:
     # The last turn on this thread was cut before it finished (a Stop, a
     # closed tab, a restart): the next message tells the model (TURN_CUT_NOTE).
     turn_cut: bool = False
+    # The <board> block the canvas agent was last sent (routes/agents.py
+    # ``_refresh_board``): a message whose board is unchanged sends none.
+    board_stated: str = ""
     # The composer's dials (agents/core/dials.py): what this session runs on,
     # how to resolve another choice (None for a session that cannot be moved),
     # and the resolved run waiting for the next turn.

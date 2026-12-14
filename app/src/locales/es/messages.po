@@ -156,9 +156,16 @@ msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, one {# clave} other {# claves}}"
 
 #. placeholder {0}: items.length
+#. placeholder {0}: shown.length
+#: src/components/canvas/FilePreview.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "{0, plural, one {# match} other {# matches}}"
 msgstr "{0, plural, one {# coincidencia} other {# coincidencias}}"
+
+#. placeholder {0}: shown.length
+#: src/components/canvas/FilePreview.jsx
+#~ msgid "{0, plural, one {# matches} other {# match}}"
+#~ msgstr "{0, plural, one {# coincidencia} other {# coincidencias}}"
 
 #. placeholder {0}: fields.length
 #: src/components/content/PlanChanges.jsx
@@ -7070,6 +7077,18 @@ msgstr "Filtrar modelos"
 msgid "Filter recordings by name"
 msgstr "Filtrar grabaciones por nombre"
 
+#: src/components/artifacts/blocks/DataTable.jsx
+#: src/components/canvas/FilePreview.jsx
+msgid "Filter rows"
+msgstr "Filtrar filas"
+
+#. placeholder {0}: block.title
+#. placeholder {0}: file.name
+#: src/components/artifacts/blocks/DataTable.jsx
+#: src/components/canvas/FilePreview.jsx
+msgid "Filter the rows of {0}"
+msgstr "Filtrar las filas de {0}"
+
 #: src/app/(app)/activity/page.jsx
 #~ msgid "Filtered to one conversation · <0>show all</0>"
 #~ msgstr "Filtrado a una conversación · <0>mostrar todo</0>"
@@ -10351,6 +10370,10 @@ msgstr "Ningún resultado devuelto. Prueba diferentes hashtags o un nicho más a
 #: src/components/content/PlanStrategy.jsx
 msgid "no results yet"
 msgstr "Aún no hay resultados"
+
+#: src/components/artifacts/blocks/DataTable.jsx
+msgid "No row matches that."
+msgstr "Ninguna fila coincide."
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "No runs yet."
@@ -15538,6 +15561,10 @@ msgstr "Ordenar por"
 #: src/components/canvas/FilePreview.jsx
 msgid "Sort by {label}"
 msgstr "Ordenar por {label}"
+
+#: src/components/artifacts/blocks/DataTable.jsx
+msgid "Sort by {name}"
+msgstr "Ordenar por {name}"
 
 #: src/components/editor/RecordSetup.jsx
 msgid "Sound comes from {name} only. To record everything your Mac plays, choose a screen."

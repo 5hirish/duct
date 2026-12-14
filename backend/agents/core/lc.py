@@ -1848,12 +1848,16 @@ class AnswerCheckMiddleware(AgentMiddleware):
     @hook_config(can_jump_to=["model"])
     async def aafter_agent(self, state, runtime):  # type: ignore[override]
         del runtime
+        held = ""
         try:
             job = answer_check.read_job(state.get("messages") or [], server_tools=_server_tool_traffic)
             if job is None:
                 return None
             if self._run_limit and int(state.get("run_model_call_count") or 0) >= self._run_limit:
                 return None
+            # Counted, never sent back: by now the chat has streamed, and a
+            # revision would add a correction under it, not take it away.
+            held = answer_check.held_in_chat(job.answer)
             verdict = await asyncio.wait_for(
                 structured_output(self._llm, answer_check.Verdict).ainvoke(
                     [SystemMessage(content=answer_check.GRADER_PROMPT), HumanMessage(content=answer_check.grader_turn(job))],
@@ -1867,16 +1871,19 @@ class AnswerCheckMiddleware(AgentMiddleware):
             raise
         except Exception as exc:  # noqa: BLE001 — a second look, never a gate: the answer stands
             logger.warning("%s: answer check failed (%s); the answer stands", self._log_prefix, classify_error(exc), exc_info=True)
-            self._heard({"error": True, "failed": 0, "criteria": [], "revised": False})
+            self._heard({"error": True, "failed": 0, "criteria": [], "revised": False, "held_in_chat": bool(held)})
             return None
         found = answer_check.gaps(verdict)
         logger.info(
             "%s: answer check, %d of %d failed%s", self._log_prefix, len(found), len(answer_check.RUBRIC),
             f" ({', '.join(found)}): sent back once" if found else "",
         )
-        self._heard({"error": False, "failed": len(found), "criteria": sorted(found), "revised": bool(found)})
+        self._heard({"error": False, "failed": len(found), "criteria": sorted(found), "revised": bool(found), "held_in_chat": bool(held)})
         if not found:
             return None
+        return self._send_back(found)
+
+    def _send_back(self, found: dict[str, str]) -> dict:
         # The correction streams into the bubble the answer is in, so it
         # starts on a paragraph of its own.
         emit_custom({"event": AgentEvent.AGENT_MESSAGE_CHUNK, "text": "\n\n"})

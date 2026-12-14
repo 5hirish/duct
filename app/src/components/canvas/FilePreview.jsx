@@ -34,13 +34,16 @@ import {
   FileText,
   Film,
   Image as ImageIcon,
+  Search,
   Sheet,
 } from "lucide-react";
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { formatBytes, formatNumber } from "@/lib/format";
 import { JSON_ITEMS_SHOWN, Preview, columnKinds, parseDelimited, readJson, sortRows } from "@/lib/filePreview";
+import { FILTER_FROM, filterRows } from "@/lib/tableView";
 import { cn } from "@/lib/utils";
 import { FrameMode, ZoomBox, useFrameMode } from "./CanvasFrames";
 
@@ -143,12 +146,14 @@ function TablePreview({ file }) {
     return { ...parsed, numbered: parsed.rows.map((cells, i) => ({ cells, n: i + 1 })), kinds: columnKinds(parsed.header, parsed.rows) };
   }, [file]);
   const [sort, setSort] = useState(null); // { col, descending }
+  const [query, setQuery] = useState("");
 
   const shown = useMemo(() => {
-    if (!sort) return table.numbered;
-    const byCol = sortRows(table.numbered.map((r) => [...r.cells, r]), sort.col, { descending: sort.descending, kind: table.kinds[sort.col] });
+    const found = filterRows(table.numbered, query, (r) => r.cells.join(" "));
+    if (!sort) return found;
+    const byCol = sortRows(found.map((r) => [...r.cells, r]), sort.col, { descending: sort.descending, kind: table.kinds[sort.col] });
     return byCol.map((r) => r[r.length - 1]);
-  }, [table, sort]);
+  }, [table, sort, query]);
 
   const locale = i18n.locale;
   const all = formatNumber(table.total, { locale }) + (file.truncated ? "+" : "");
@@ -164,7 +169,22 @@ function TablePreview({ file }) {
         <Note>
           {table.rows.length < table.total || file.truncated ? t`Showing ${count} of ${all} rows` : t`${size}, ${width}`}
           {file.truncated && <> · <TruncatedNote /></>}
+          {query.trim() && <> · {plural(shown.length, { one: "# match", other: "# matches" })}</>}
         </Note>
+        {table.rows.length >= FILTER_FROM && (
+          // Typing here is the table's, not the desk's: its keys stay put.
+          <div className="relative border-b border-border/60 px-2 py-1.5" onKeyDown={(e) => e.stopPropagation()}>
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t`Filter rows`}
+              aria-label={t`Filter the rows of ${file.name}`}
+              className="h-7 pl-7 text-xs"
+            />
+          </div>
+        )}
         <div className={cn("overflow-auto rounded-b-xl", focused ? "min-h-0 flex-1" : CLIP)}>
           <table className="w-full border-separate border-spacing-0 text-xs">
             <thead>

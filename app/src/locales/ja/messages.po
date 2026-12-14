@@ -156,9 +156,16 @@ msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, other {# キー}}"
 
 #. placeholder {0}: items.length
+#. placeholder {0}: shown.length
+#: src/components/canvas/FilePreview.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "{0, plural, one {# match} other {# matches}}"
 msgstr "{0, plural, other {# 一致}}"
+
+#. placeholder {0}: shown.length
+#: src/components/canvas/FilePreview.jsx
+#~ msgid "{0, plural, one {# matches} other {# match}}"
+#~ msgstr "{0, plural, other {#件の一致}}"
 
 #. placeholder {0}: fields.length
 #: src/components/content/PlanChanges.jsx
@@ -7070,6 +7077,18 @@ msgstr "モデルを絞り込む"
 msgid "Filter recordings by name"
 msgstr "録画を名前で絞り込む"
 
+#: src/components/artifacts/blocks/DataTable.jsx
+#: src/components/canvas/FilePreview.jsx
+msgid "Filter rows"
+msgstr "行をフィルター"
+
+#. placeholder {0}: block.title
+#. placeholder {0}: file.name
+#: src/components/artifacts/blocks/DataTable.jsx
+#: src/components/canvas/FilePreview.jsx
+msgid "Filter the rows of {0}"
+msgstr "{0}の行をフィルター"
+
 #: src/app/(app)/activity/page.jsx
 #~ msgid "Filtered to one conversation · <0>show all</0>"
 #~ msgstr "1つの会話に絞り込みました · <0>すべて表示</0>"
@@ -10352,6 +10371,10 @@ msgstr "結果が返されませんでした。別のハッシュタグを試す
 #: src/components/content/PlanStrategy.jsx
 msgid "no results yet"
 msgstr "まだ結果がありません"
+
+#: src/components/artifacts/blocks/DataTable.jsx
+msgid "No row matches that."
+msgstr "一致する行はありません。"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "No runs yet."
@@ -15539,6 +15562,10 @@ msgstr "並べ替え"
 #: src/components/canvas/FilePreview.jsx
 msgid "Sort by {label}"
 msgstr "{label} で並べ替え"
+
+#: src/components/artifacts/blocks/DataTable.jsx
+msgid "Sort by {name}"
+msgstr "{name}で並べ替え"
 
 #: src/components/editor/RecordSetup.jsx
 msgid "Sound comes from {name} only. To record everything your Mac plays, choose a screen."

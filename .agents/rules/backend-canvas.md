@@ -62,7 +62,13 @@ the canvas draws (reports, apps, files on the board) is in
   verifier are never graded. A grader that fails leaves the answer, and its
   call is billed once under `check`. The runner's `answer_check=False` is for
   the eval arm that measures it (`agents/core/answer_check.py`,
-  `tests/test_answer_check.py`).
+  `tests/test_answer_check.py`). A final message that draws a table or lists
+  figures is counted, never sent back (`held_in_chat`, in the verdict's facts
+  and the canvas eval): by then it has streamed, so the instructions are where
+  it is fixed.
+- **The canvas agent is told what is on its board** (`<board>`,
+  `artifact_store.board_block`), ahead of a message whenever it changed: each
+  frame once, at its newest version, with one line on what it says.
 
 ## Helpers (Spawn) belong to the lead
 

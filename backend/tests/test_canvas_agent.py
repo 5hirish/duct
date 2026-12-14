@@ -266,3 +266,32 @@ async def test_a_canvas_chat_listens_on_the_persons_own_key(monkeypatch, world, 
     speaker, key = chat.video.speaker
     assert speaker.provider is Provider.OPENROUTER and key == "or-mine"
     assert "or-mine" not in repr(chat.video) + str({k: v for k, v in ran.items() if k != "session"})
+
+
+def test_the_canvas_agent_is_told_its_board_only_when_it_changed(monkeypatch):
+    import uuid
+    from types import SimpleNamespace
+
+    import routes.agents as agents_routes
+    import service.artifact_store as store
+    from agents.insights.schema import SCREEN_CANVAS
+
+    boards = iter(["<board>\n- [a] report · A · v1\n</board>", "<board>\n- [a] report · A · v1\n</board>",
+                   "<board>\n- [a] report · A · v2\n</board>"])
+    monkeypatch.setattr(store, "board_block", lambda db, conversation_id: next(boards))
+    class _Db:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    monkeypatch.setattr(agents_routes, "db_session", lambda: iter([_Db()]))
+    session = SimpleNamespace(screen=SCREEN_CANVAS, conversation_id=uuid.uuid4(), session_id="s", board_stated="")
+
+    first = agents_routes._refresh_board(session, "What next?")
+    again = agents_routes._refresh_board(session, "And then?")
+    moved = agents_routes._refresh_board(session, "Revise it.")
+    assert "<board>" in str(first) and str(again) == "And then?" and "v2" in str(moved)
+    # Off the canvas nothing is read.
+    assert agents_routes._refresh_board(SimpleNamespace(screen="", conversation_id=uuid.uuid4()), "Hi") == "Hi"

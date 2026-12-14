@@ -8,6 +8,16 @@ without a word on the gap. Both rules were in the prompt. So the result of a
 job is read once more by a second model call, against seven fixed criteria, and
 a failure sends the agent back once with what was found.
 
+One more thing is counted in code, never sent back: a final message that
+carries a table, or a list of figures, is data in the wrong place. Duct is
+read on the board; on 2026-12-14 a job answered with a chat message of five
+bulleted searches and their volumes beside a report that already held them.
+``held_in_chat`` finds it and the verdict's facts carry it, so the eval and
+the product's counts show how often it happens. It does not go back: the
+chat has streamed by then, and a revision adds a correction under the list
+rather than taking the list away. The instructions and the turn's shape are
+where it is fixed; this is how we know whether they did.
+
 Three decisions, each for a reason:
 
 * **Only a job is checked.** A job is a turn in which the agent stated a goal
@@ -71,6 +81,15 @@ RESULT_CHARS = 1_200
 CALLS_CHARS = 36_000
 GAP_CHARS = 280
 
+#: How many listed items with a figure in each a chat may hold before the
+#: list is a table that belongs on the board. Three still reads as a sentence.
+CHAT_LIST_ITEMS = 4
+#: Rows of a markdown table (the header and its rule count), from which on a
+#: chat is drawing a table.
+CHAT_TABLE_ROWS = 3
+#: The key a held-in-chat gap is recorded under, beside the grader's criteria.
+HELD_IN_CHAT = "held_in_chat"
+
 #: The parts of a tool result a figure is quoted from: kept ahead of the rows
 #: when a result is cut (``agents/insights/totals.py``).
 _RESULT_HEAD_KEYS = (
@@ -87,7 +106,9 @@ RUBRIC: tuple[tuple[str, str], ...] = (
     ("all_delivered", "Every part of what the person asked, and each step of the stated route, is delivered or "
                       "named as open."),
     ("traced", "Every figure, and every claim about the product, a customer or a result, in the final message and "
-               "on the board traces to something this conversation read or the person said."),
+               "on the board traces to something this conversation read or the person said. A recommended change "
+               "to something the person already has (a page, an ad, a campaign, a post) rests on a read of that "
+               "thing in this conversation, and asks for nothing the read shows it already has."),
     ("disagreement_named", "Where two sources in the tool results count the same thing and disagree, the answer "
                            "says so."),
     ("board_agrees", "It says something is on the board only if something was stored, and the chat and the board "
@@ -148,8 +169,12 @@ nothing else. Do not repeat what was right, and do not call SayGoal again.
 
 _PAGE = re.compile(re.escape(DUCT_ARTIFACT_OPEN) + r"(.*?)(?:" + re.escape(DUCT_ARTIFACT_CLOSE) + r"|\Z)", re.DOTALL)
 _TITLE = re.compile(r"^title:\s*(.+)$", re.MULTILINE)
+#: Blocks of Duct's own that ride ahead of a follow-up and are not in
+#: ``BLOCK_ORDER``: what is on the canvas board (``artifact_store.board_block``).
+_FOLLOW_UP_BLOCKS = ("board",)
 _TURN_BLOCKS = re.compile(
-    r"<(" + "|".join(tag for tag in BLOCK_ORDER if tag != "request") + r")\b[^>]*>.*?</\1>", re.DOTALL,
+    r"<(" + "|".join([*(tag for tag in BLOCK_ORDER if tag != "request"), *_FOLLOW_UP_BLOCKS]) + r")\b[^>]*>.*?</\1>",
+    re.DOTALL,
 )
 _REQUEST = re.compile(r"<request\b[^>]*>(.*?)</request>", re.DOTALL)
 _URL = re.compile(r"https?://\S+")
@@ -441,6 +466,25 @@ def gaps(verdict: Any) -> dict[str, str]:
     return out
 
 
+_TABLE_ROW = re.compile(r"^[ \t]*\|.*\|[ \t]*$", re.MULTILINE)
+_LIST_ITEM = re.compile(r"^[ \t]*(?:[-*\u2022]|\d+[.)])[ \t]+(.+)$", re.MULTILINE)
+# A figure, not a date or a step number: two digits or more, a percentage or
+# an amount ("880", "4.2%", "€12"). "Re-check on 7 January" is a step.
+_FIGURE = re.compile(r"\d[\d,.]*\d|\d\s?%|[$€£]\s?\d")
+
+
+def held_in_chat(answer: str) -> str:
+    """What the final message holds that the board should, in a few words ("a
+    table", "a list of 5 figures"): a table, or ``CHAT_LIST_ITEMS`` or more
+    listed items with a figure in each. Empty when it holds neither."""
+    if len(_TABLE_ROW.findall(answer or "")) >= CHAT_TABLE_ROWS:
+        return "a table"
+    items = [item for item in _LIST_ITEM.findall(answer or "") if _FIGURE.search(item)]
+    if len(items) >= CHAT_LIST_ITEMS:
+        return f"a list of {len(items)} figures"
+    return ""
+
+
 def revision_note(found: dict[str, str]) -> str:
     """What the agent reads when a check fails (``_NOTE``)."""
     return _NOTE.format(found="\n".join(f"- {gap}" for gap in found.values()))
@@ -453,8 +497,10 @@ __all__ = [
     "SOURCE",
     "Job",
     "Verdict",
+    "HELD_IN_CHAT",
     "gaps",
     "grader_turn",
+    "held_in_chat",
     "is_check_note",
     "read_job",
     "revision_note",

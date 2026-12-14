@@ -435,3 +435,36 @@ def test_the_library_lists_each_row_with_its_type(local_storage, store_db, proje
     _seed_text_versions(store_db, project, owner, ["a memo"], kind="brief")
     rows = client.get(f"/api/user/artifacts?project_id={project.id}").json()
     assert sorted(r["type"] for r in rows) == ["document", "report"]
+
+
+def test_the_board_block_names_each_frame_once_at_its_newest_version(db, project):
+    """The canvas agent is told what is on its board (routes/agents.py
+    ``_refresh_board``): a reopened or compacted thread still knows which
+    report to revise and what each frame already says."""
+    from datetime import timedelta
+
+    from agents.artifacts.runtime import RUNTIME_KIND
+    from utils.dates import utcnow
+
+    conversation = uuid4()
+    report, start = uuid4(), utcnow()
+
+    def add(**kw) -> Artifact:
+        row = Artifact(project_id=project.id, conversation_id=conversation, agent_type="insights", **kw)
+        db.add(row)
+        db.commit()
+        return row
+
+    add(group_id=report, kind=RUNTIME_KIND, version=1, title="Where are the search opportunities?",
+        structured_json={"verdict": "Build paid-ads answer pages first."}, created_at=start)
+    newest = add(group_id=report, kind=RUNTIME_KIND, version=2, title="Where are the search opportunities?",
+                 structured_json={"verdict": "Brand is won; build paid-ads answer pages."}, created_at=start + timedelta(minutes=5))
+    add(group_id=uuid4(), kind=store.FILE_KIND, version=1, title="queries.csv", content_type="text/csv",
+        summary="", created_at=start + timedelta(minutes=1))
+
+    block = store.board_block(db, conversation)
+    lines = [line for line in block.splitlines() if line.startswith("- [")]
+    assert len(lines) == 2, "one line a frame, never one a version"
+    assert lines[0].startswith(f"- [{newest.id}] report · Where are the search opportunities? · v2: Brand is won")
+    assert "document · queries.csv · v1" in lines[1]
+    assert store.board_block(db, uuid4()) == "" and store.board_block(db, None) == ""

@@ -1,9 +1,13 @@
 "use client";
 
+import { useMemo, useState } from "react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Search } from "lucide-react";
 import { useLingui } from "@lingui/react/macro";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatNumber, formatPercent } from "@/lib/format";
+import { FILTER_FROM, ariaSort, filterRows, nextSort, orderRows } from "@/lib/tableView";
 import { cn } from "@/lib/utils";
 
 /**
@@ -49,15 +53,27 @@ const difference = (now, before) => (typeof now === "number" && typeof before ==
  * so no column the point rests on is off the side of the screen.
  */
 export default function DataTable({ block, ctx }) {
-  const { i18n } = useLingui();
-  const rows = block.rows || [];
+  const { t, i18n } = useLingui();
+  const all = block.rows;
   const columns = block.columns || [];
-  if (rows.length === 0 || columns.length === 0) return null;
+  // Sorted by a press on a column's name, and filtered by words once there
+  // are enough rows to look for one (lib/tableView.js): the board is where
+  // these are read, so they are worked with there.
+  const [sort, setSort] = useState(null);
+  const [query, setQuery] = useState("");
+  const rows = useMemo(() => {
+    const list = all || [];
+    const valueOf = (row, c) => (c.against ? difference(row[c.field], row[c.against]) : row[c.field]);
+    const found = filterRows(list, query, (row) => columns.map((c) => row[c.field]).join(" "));
+    const by = columns.find((c) => c.title === sort?.key);
+    return by ? orderRows(found, (row) => valueOf(row, by), { descending: sort.descending }) : found;
+  }, [all, columns, query, sort]);
+  if (!all?.length || columns.length === 0) return null;
   // A column no row has a value for is left out, as an empty block is: a
   // report stored before a column existed (an older growth report has no
   // earlier period, so no Change) would otherwise show a column of dashes.
   const value = (row, c) => (c.against ? difference(row[c.field], row[c.against]) : row[c.field]);
-  const shownColumns = columns.filter((c, i) => i === 0 || rows.some((row) => { const v = value(row, c); return v !== null && v !== undefined && v !== ""; }));
+  const shownColumns = columns.filter((c, i) => i === 0 || all.some((row) => { const v = value(row, c); return v !== null && v !== undefined && v !== ""; }));
   const [first] = columns;
   return (
     <Card className="gap-0 p-0">
@@ -65,6 +81,20 @@ export default function DataTable({ block, ctx }) {
         <h2 className="text-sm font-semibold">{block.title}</h2>
         {block.source && <p className="text-xs text-muted-foreground">{block.source}</p>}
       </div>
+      {all.length >= FILTER_FROM && (
+        <div className="relative px-6 pb-3">
+          <Search className="pointer-events-none absolute left-8 top-1/2 size-3.5 -translate-y-[calc(50%+0.375rem)] text-muted-foreground" aria-hidden="true" />
+          <Input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t`Filter rows`}
+            aria-label={t`Filter the rows of ${block.title}`}
+            className="h-8 pl-7 text-xs"
+          />
+        </div>
+      )}
+      {rows.length === 0 && <p className="border-t border-border/60 px-6 py-4 text-xs text-muted-foreground">{t`No row matches that.`}</p>}
       <ul className="flex flex-col divide-y divide-border/60 border-t border-border/60 @md:hidden">
         {rows.map((row, i) => (
           <li key={`${row[first.field]}-${i}`} className="flex flex-col gap-1.5 px-6 py-3">
@@ -90,9 +120,27 @@ export default function DataTable({ block, ctx }) {
         <Table>
           <TableHeader>
             <TableRow>
-              {shownColumns.map((c) => (
-                <TableHead key={c.title} className={cn("first:pl-6 last:pr-6", numeric(c) && "text-right")}>{ctx.text(c.title)}</TableHead>
-              ))}
+              {shownColumns.map((c) => {
+                const on = sort?.key === c.title;
+                const Icon = on ? (sort.descending ? ArrowDown : ArrowUp) : ArrowUpDown;
+                const name = ctx.text(c.title);
+                return (
+                  <TableHead key={c.title} aria-sort={ariaSort(sort, c.title)} className={cn("p-0 first:pl-4 last:pr-4", numeric(c) && "text-right")}>
+                    <button
+                      type="button"
+                      onClick={() => setSort((was) => nextSort(was, c.title))}
+                      title={t`Sort by ${name}`}
+                      className={cn(
+                        "inline-flex h-full w-full items-center gap-1 rounded-sm px-2 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+                        numeric(c) && "flex-row-reverse",
+                      )}
+                    >
+                      <span className="truncate">{name}</span>
+                      <Icon className={cn("size-3 shrink-0", on ? "text-foreground" : "opacity-40")} aria-hidden="true" />
+                    </button>
+                  </TableHead>
+                );
+              })}
             </TableRow>
           </TableHeader>
           <TableBody>
