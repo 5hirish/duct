@@ -9,19 +9,29 @@
 # read as missing, and a session spent its time explaining an outage that had
 # never happened. A stale ref does not announce itself; it just answers wrong.
 #
-# Run by the SessionStart hook in .claude/settings.json, and safe to run by
-# hand. It never touches the working tree and never rewrites a ref that has
-# commits of its own — the worst case is that it fast-forwards nothing and says
-# so.
+# Run by the SessionStart hook in .claude/settings.json and .agents/hooks.json,
+# and safe to run by hand. It never touches the working tree and never rewrites
+# a ref that has commits of its own — the worst case is that it fast-forwards
+# nothing and says so.
 set -uo pipefail
 
-cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/..}" 2>/dev/null || exit 0
+format="claude"
+if [ "${1:-}" = "--antigravity" ]; then
+  format="antigravity"
+fi
+
+script_dir=$(cd "$(dirname "$0")" 2>/dev/null && pwd)
+cd "${CLAUDE_PROJECT_DIR:-${script_dir}/..}" 2>/dev/null || exit 0
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 
 # Emit the SessionStart JSON envelope and leave. Always exits 0: a hook that
 # fails a session because the network is down is worse than a stale ref.
 report() {
-  python3 -c 'import json,sys; print(json.dumps({"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":sys.argv[1]}}))' "$1"
+  if [ "$format" = "antigravity" ]; then
+    python3 -c 'import json,sys; print(json.dumps({"injectSteps":[{"systemMessage":{"systemMessage":sys.argv[1]}}]}))' "$1"
+  else
+    python3 -c 'import json,sys; print(json.dumps({"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":sys.argv[1]}}))' "$1"
+  fi
   exit 0
 }
 
@@ -68,4 +78,7 @@ if [ -n "$head_branch" ] && [ "$head_branch" != "main" ]; then
 fi
 
 [ -n "$note" ] && report "$note"
+if [ "$format" = "antigravity" ]; then
+  printf '{}\n'
+fi
 exit 0

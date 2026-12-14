@@ -1,0 +1,11 @@
+{
+  "sync-main": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "../scripts/sync_main.sh --antigravity",
+        "timeout": 45
+      }
+    ]
+  }
+}
