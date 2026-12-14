@@ -277,6 +277,8 @@ def test_an_older_desktop_app_is_named_as_the_reason(bring):
 def test_a_file_over_the_limit_costs_one_call(bring):
     answer, page = bring(reply={"ok": True, "data": "AAAA", "size": folder_import.MAX_PICTURE_BYTES + 1})
     assert "20 MB" in answer["message"] and len(page.events) == 1
+    # How far over, so the person knows how much smaller to export it.
+    assert answer["message"].startswith("That file is 20.1 MB, over the limit")
 
 
 def test_an_mp4_says_how_long_and_what_shape_it_is():
