@@ -169,12 +169,36 @@ async def test_a_run_the_last_process_left_running_is_cancelled_at_startup(engin
         assert persistence.cancel_orphaned_runs(db) == 0  # idempotent
 
 
-async def test_a_replayed_pause_changes_nothing(engine, conversation):
-    """A resumed session re-emits the card it is parked on; that is the same
-    pause, already recorded as such."""
+async def test_a_replayed_pause_writes_no_row_but_leaves_the_thread_waiting(engine, conversation):
+    """A resumed session re-emits the card it is parked on: the same question,
+    so no second row. But a resume writes its context row first, which says
+    running, and a thread that read running under a card was not in Home's
+    "Needs you", and a restart then filed it as cancelled (2026-12-14)."""
     recorder = ConversationRecorder(conversation)
-    await _drive(recorder, {"event": AgentEvent.QUESTIONS_REQUIRED, "questions": [], "replay": True})
-    assert _row(engine, conversation).run_status == RunStatus.IDLE  # the column default; nothing written
+    await recorder.record_context({"model": "m"})
+    await _drive(recorder, {"event": AgentEvent.CONNECTION_REQUIRED, "connector_id": "ga4", "replay": True})
+    assert _row(engine, conversation).run_status == RunStatus.PAUSED
+    assert _kinds(engine, conversation) == [EventKind.CONTEXT]
+
+
+async def test_reopening_a_parked_thread_is_not_a_run_a_closed_tab_can_cancel(engine, conversation):
+    """A reopen wrote its context row and said running until the replayed card
+    landed; a tab closed in that window filed the waiting thread as cancelled,
+    and the next open drew "Stopped here" over the same card (2026-12-14)."""
+    recorder = ConversationRecorder(conversation)
+    await _drive(recorder, {"event": AgentEvent.CONNECTION_REQUIRED, "connector_id": "ga4"})
+    reopened = ConversationRecorder(conversation)
+    await reopened.record_context({"model": "m", "resume": True})
+    reopened.close()
+    assert _row(engine, conversation).run_status == RunStatus.PAUSED
+    assert EventKind.FAILURE not in _kinds(engine, conversation)
+
+
+async def test_a_resumed_run_that_works_is_running_again(engine, conversation):
+    recorder = ConversationRecorder(conversation)
+    await recorder.record_context({"model": "m", "resume": True})
+    await _drive(recorder, {"event": AgentEvent.TOOL_ACTIVITY, "id": "x"})
+    assert _row(engine, conversation).run_status == RunStatus.RUNNING
 
 
 def test_the_list_summary_carries_the_run_fields():
@@ -205,3 +229,85 @@ async def test_what_memory_gave_and_got_is_stored_where_it_happened(engine, conv
         {"event": AgentEvent.MEMORY_RECALLED, "memories": []},
     )
     assert _kinds(engine, conversation) == [EventKind.MEMORY_RECALLED, EventKind.MEMORY_WRITTEN]
+
+
+async def test_an_answer_keeps_what_only_its_card_knew(engine, conversation):
+    """The stored call says which connector; only the card knew it asked to
+    sign in again. Kept beside the answer, so a reopened thread draws that
+    card and not "Connect Search Console?" (2026-12-14)."""
+    recorder = ConversationRecorder(conversation)
+    card = {"event": "connection_required", "connector_id": "gsc", "label": "Search Console", "reconnect": True}
+    await recorder.record_answer({"connected": True}, pause=card)
+    await recorder.record_answer({"connected": True}, pause={"event": "connection_required", "connector_id": "gsc"})
+
+    with Session(engine) as db:
+        rows = db.exec(
+            select(AgentEventRow).where(AgentEventRow.conversation_id == conversation, AgentEventRow.kind == EventKind.ANSWER)
+            .order_by(AgentEventRow.seq)
+        ).all()
+    assert [r.data for r in rows] == [
+        {"answers": {"connected": True}, "card": {"reconnect": True}},
+        {"answers": {"connected": True}},
+    ]
+
+
+def test_closing_a_session_whose_thread_lives_on_elsewhere_records_no_stop(monkeypatch):
+    """A reload that opened a second session on the thread let the first one's
+    grace run out and write "the turn was interrupted" under a run that went
+    on in the new one (2026-12-14). Only the last holder may say it stopped."""
+    import asyncio as _asyncio
+
+    from agents.core import session as core
+    from routes import agents as routes
+
+    monkeypatch.setattr(routes, "schedule_consolidation", lambda *a, **k: None)
+    thread = uuid.uuid4()
+    closed: list[str] = []
+
+    class Recorder:
+        def __init__(self, name):
+            self.name = name
+
+        def close(self):
+            closed.append(self.name)
+
+    def session(name):
+        s = core.BaseAgentSession(
+            session_id=f"{name}-{uuid.uuid4()}", event_queue=_asyncio.Queue(), chat_queue=_asyncio.Queue(),
+        )
+        s.conversation_id = thread
+        s.recorder = Recorder(name)
+        return core.register_session(s)
+
+    old, new = session("old"), session("new")
+    assert core.thread_held_elsewhere(old)
+    routes._close_and_consolidate(old.session_id)
+    assert closed == []
+    routes._close_and_consolidate(new.session_id)
+    assert closed == ["new"]
+
+
+async def test_a_reopen_inside_the_grace_joins_the_session_already_on_the_thread():
+    """One thread, one runner: a reload that lost its session handle used to
+    start a second runner on the same thread; now it is handed the one whose
+    tab just left. A session with a reader still attached is not handed over,
+    nor one built for another screen or person (2026-12-14)."""
+    import asyncio as _asyncio
+
+    from agents.core import session as core
+
+    thread, owner = uuid.uuid4(), uuid.uuid4()
+    s = core.BaseAgentSession(session_id=f"held-{uuid.uuid4()}", event_queue=_asyncio.Queue(), chat_queue=_asyncio.Queue())
+    s.conversation_id, s.user_id, s.agent_type, s.screen = thread, owner, "insights", "canvas"
+    core.register_session(s)
+    try:
+        find = lambda **k: core.detached_session_for(thread, **{"user_id": owner, "agent_type": "insights", "screen": "canvas", **k})  # noqa: E731
+        assert find() is None  # its tab is still reading it
+        s.grace_task = _asyncio.create_task(_asyncio.sleep(60))
+        assert find() is s
+        assert find(screen="") is None
+        assert find(user_id=uuid.uuid4()) is None
+    finally:
+        if s.grace_task:
+            s.grace_task.cancel()
+        core.close_session(s.session_id)

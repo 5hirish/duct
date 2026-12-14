@@ -31,7 +31,7 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Hand, History, LayoutGrid, Maximize2, MessageSquarePlus, Minus, MousePointer2, Plus, Scan, X } from "lucide-react";
+import { Hand, History, LayoutGrid, LocateFixed, Maximize2, MessageSquarePlus, Minus, MousePointer2, Plus, Scan, X } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -51,6 +51,8 @@ import {
   inheritPlaces,
   frameWidth,
   inView,
+  keepInView,
+  lostView,
   packFrames,
   panBy,
   placeFrame,
@@ -122,8 +124,10 @@ function useViewStore() {
     const listeners = new Set();
     store.current = {
       get: () => view,
+      // Set by the desk once it knows where its frames are (keepInView).
+      limit: null,
       set: (next) => {
-        view = next;
+        view = store.current.limit ? store.current.limit(next) : next;
         listeners.forEach((fn) => fn(view));
       },
       subscribe: (fn) => {
@@ -152,6 +156,16 @@ export default function CanvasDesk({ frames, conversationId = "" }) {
   const [spaceHeld, setSpaceHeld] = useState(false);
   const [panning, setPanning] = useState(false);
   const [front, setFront] = useState("");
+  // The frame whose pages take the pointer. A page in a frame (a report, an
+  // app) is its own document: a wheel or a pinch over it never reached the
+  // desk, so the desk would not zoom with the cursor on a frame. Until a
+  // frame is clicked its pages let the pointer through to the desk, the way
+  // an embed on any canvas waits for a click.
+  const [live, setLive] = useState("");
+  const bringFront = useCallback((key) => {
+    setFront(key);
+    setLive(key);
+  }, []);
   const [focused, setFocused] = useState("");
   const looked = useRef(false);
   const arrivals = useRef(null);
@@ -361,6 +375,17 @@ export default function CanvasDesk({ frames, conversationId = "" }) {
     [goTo, placedRects],
   );
 
+  // Pans and zooms stop short of losing the frames (keepInView); the store
+  // applies it to every view it is handed, gestures and keys alike.
+  const content = useRef(() => null);
+  content.current = () => bounds(placedRects());
+  useEffect(() => {
+    view.limit = (next) => keepInView(next, content.current(), size.current);
+    return () => {
+      view.limit = null;
+    };
+  }, [view]);
+
   const zoomToFrame = useCallback(
     (key) => {
       const frame = frames.find((f) => f.key === key);
@@ -555,6 +580,7 @@ export default function CanvasDesk({ frames, conversationId = "" }) {
       return;
     }
     const onEmptyDesk = !e.target.closest?.("[data-desk-frame]");
+    if (onEmptyDesk) setLive("");
     if (!(e.button === 1 || (e.button === 0 && onEmptyDesk))) return;
     e.preventDefault();
     stopTween();
@@ -611,7 +637,10 @@ export default function CanvasDesk({ frames, conversationId = "" }) {
       ArrowDown: () => goTo(panBy(v, 0, -step), false),
       h: () => setTool(Tool.HAND),
       v: () => setTool(Tool.SELECT),
-      Escape: () => setTool(Tool.SELECT),
+      Escape: () => {
+        setTool(Tool.SELECT);
+        setLive("");
+      },
     };
     if (e.key === " " && !onControl) {
       e.preventDefault();
@@ -689,7 +718,8 @@ export default function CanvasDesk({ frames, conversationId = "" }) {
                       index={i}
                       at={positions[frame.key]}
                       front={front === frame.key}
-                      onFront={setFront}
+                      live={live === frame.key}
+                      onFront={bringFront}
                       getZoom={() => view.get().z}
                       onMoved={moveFrame}
                       onSize={measured}
@@ -720,6 +750,7 @@ export default function CanvasDesk({ frames, conversationId = "" }) {
           onZoomToFrame={zoomToFrame}
           onArrange={rearrange}
         />
+        <BackToFrames view={view} content={content} size={size} onBack={() => fit()} />
 
         {focusedFrame && <FocusView frame={focusedFrame} onClose={closeFocus} />}
       </div>
@@ -786,19 +817,41 @@ const BAR_BUTTON_SIZE = { width: "var(--bar-button)", height: "var(--bar-button)
 const BAR_BUTTON =
   "relative shrink-0 text-muted-foreground after:absolute after:left-1/2 after:top-1/2 after:size-11 after:-translate-x-1/2 after:-translate-y-1/2";
 
-// PinLayer's own Comment toggle, which the desk hides (CanvasFrames.jsx) and
-// presses from the title bar.
+// PinLayer's own Comment toggle, which the desk and the focused view hide
+// (CanvasFrames.jsx) and press from their title bars.
 const PIN_TOGGLE = "[data-pin-ui] > button[aria-pressed]";
+
+/** The report's Comment toggle, mirrored into a title bar: pressed while
+ *  PinLayer waits for a click on a part, off again when a pin lands or Escape
+ *  is hit. `ref` is the box the report is drawn in. */
+function usePinToggle(ref, enabled) {
+  const [pin, setPin] = useState({ ready: false, on: false, off: false });
+  useEffect(() => {
+    const el = ref.current;
+    if (!enabled || !el || typeof MutationObserver === "undefined") return undefined;
+    const sync = () => {
+      const toggle = el.querySelector(PIN_TOGGLE);
+      const next = { ready: Boolean(toggle), on: toggle?.getAttribute("aria-pressed") === "true", off: Boolean(toggle?.disabled) };
+      setPin((prev) => (prev.ready === next.ready && prev.on === next.on && prev.off === next.off ? prev : next));
+    };
+    sync();
+    const watch = new MutationObserver(sync);
+    watch.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed", "disabled"] });
+    return () => watch.disconnect();
+  }, [ref, enabled]);
+  const press = () => ref.current?.querySelector(PIN_TOGGLE)?.click();
+  return [pin, press];
+}
 
 /** One frame on the desk: a title bar that is its handle, then what it holds
  *  at the desk's zoom. */
-function DeskFrame({ frame, index, at, front, gliding, onFront, getZoom, onMoved, onSize, onFocus, onZoomTo }) {
+function DeskFrame({ frame, index, at, front, live = false, gliding, onFront, getZoom, onMoved, onSize, onFocus, onZoomTo }) {
   const { t } = useLingui();
   const card = useRef(null);
   const heading = useRef(null);
   const [dragging, setDragging] = useState(false);
   const [clipped, setClipped] = useState(false);
-  const [pin, setPin] = useState({ ready: false, on: false, off: false });
+  const [pin, pressPin] = usePinToggle(card, Boolean(frame.commentable));
   const Icon = frameIcon(frame);
   const title = frame.title;
   const step = index + 1;
@@ -817,6 +870,22 @@ function DeskFrame({ frame, index, at, front, gliding, onFront, getZoom, onMoved
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [frame.key]);
 
+  // Whether this frame holds a page (an iframe): a page is its own document,
+  // so until the frame is clicked a sheet over it hands the pointer, the
+  // wheel and a pinch to the desk. CSS alone (pointer-events) did not stop
+  // WebKit sending them to a PDF's viewer.
+  const [holdsPage, setHoldsPage] = useState(false);
+  useEffect(() => {
+    const el = card.current;
+    if (!el) return undefined;
+    const check = () => setHoldsPage(Boolean(el.querySelector("iframe")));
+    check();
+    if (typeof MutationObserver === "undefined") return undefined;
+    const watch = new MutationObserver(check);
+    watch.observe(el, { childList: true, subtree: true });
+    return () => watch.disconnect();
+  }, []);
+
   // Two lines of title, then the whole of it on hover or focus.
   useEffect(() => {
     const el = heading.current;
@@ -828,22 +897,6 @@ function DeskFrame({ frame, index, at, front, gliding, onFront, getZoom, onMoved
     watch.observe(el);
     return () => watch.disconnect();
   }, [title]);
-
-  // The report's Comment toggle, mirrored: pressed while PinLayer is waiting
-  // for a click on a part, and off again when a pin lands or Escape is hit.
-  useEffect(() => {
-    const el = card.current;
-    if (!frame.commentable || !el || typeof MutationObserver === "undefined") return undefined;
-    const sync = () => {
-      const toggle = el.querySelector(PIN_TOGGLE);
-      const next = { ready: Boolean(toggle), on: toggle?.getAttribute("aria-pressed") === "true", off: Boolean(toggle?.disabled) };
-      setPin((prev) => (prev.ready === next.ready && prev.on === next.on && prev.off === next.off ? prev : next));
-    };
-    sync();
-    const watch = new MutationObserver(sync);
-    watch.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed", "disabled"] });
-    return () => watch.disconnect();
-  }, [frame.commentable]);
 
   const startDrag = (e) => {
     if (e.button !== 0 || e.target.closest("button, a, input, textarea, select")) return;
@@ -882,9 +935,11 @@ function DeskFrame({ frame, index, at, front, gliding, onFront, getZoom, onMoved
       role="group"
       aria-label={title}
       data-desk-frame={frame.key}
+      data-live={live || undefined}
       onPointerDownCapture={() => onFront(frame.key)}
       className={cn(
         "absolute gap-0 p-0 shadow-sm",
+        live && holdsPage && "ring-2 ring-ring/40",
         (front || dragging) && "z-10",
         dragging && "shadow-lg",
         gliding && "transition-[left,top] duration-200 ease-out motion-reduce:transition-none",
@@ -902,7 +957,7 @@ function DeskFrame({ frame, index, at, front, gliding, onFront, getZoom, onMoved
         }}
         style={BAR}
         className={cn(
-          "group/head @container/head relative flex shrink-0 touch-none select-none items-center border-b border-border/60 py-1",
+          "group/head @container/head relative z-[6] flex shrink-0 touch-none select-none items-center border-b border-border/60 py-1",
           dragging ? "cursor-grabbing" : "cursor-grab",
         )}
       >
@@ -945,8 +1000,8 @@ function DeskFrame({ frame, index, at, front, gliding, onFront, getZoom, onMoved
             aria-pressed={pin.on}
             disabled={pin.off}
             aria-label={t`Comment on a part of ${title}`}
-            title={pin.on ? t`Click a part of the report to comment on it` : t`Comment`}
-            onClick={() => card.current?.querySelector(PIN_TOGGLE)?.click()}
+            title={pin.on ? t`Click a spot or drag over an area of the report to comment on it` : t`Comment`}
+            onClick={pressPin}
           >
             <MessageSquarePlus style={BAR_ICON} />
           </Button>
@@ -980,7 +1035,31 @@ function DeskFrame({ frame, index, at, front, gliding, onFront, getZoom, onMoved
         </Button>
       </header>
       {frame.body}
+      {holdsPage && !live && !pin.on && (
+        // The first click on it makes the frame live (onFront); the wheel
+        // and a pinch over it move and zoom the desk.
+        <div aria-hidden="true" data-page-shield className="absolute inset-0 z-[5] rounded-xl" />
+      )}
     </Card>
+  );
+}
+
+/** The way back, offered only once the frames are left behind (lostView):
+ *  zoomed far out, or panned until the desk is mostly empty. */
+function BackToFrames({ view, content, size, onBack }) {
+  const lost = useSyncExternalStore(
+    view.subscribe,
+    () => lostView(view.get(), content.current(), size.current),
+    () => false,
+  );
+  if (!lost) return null;
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-20 z-30 flex justify-center pointer-coarse:bottom-24">
+      <Button variant="secondary" size="sm" className="pointer-events-auto rounded-full shadow-md" onClick={onBack}>
+        <LocateFixed aria-hidden="true" />
+        <Trans>Back to your frames</Trans>
+      </Button>
+    </div>
   );
 }
 
@@ -1084,11 +1163,14 @@ function FocusView({ frame, onClose }) {
   const box = useRef(null);
   const Icon = frameIcon(frame);
   const title = frame.title;
+  const [pin, pressPin] = usePinToggle(box, Boolean(frame.commentable));
 
   useEffect(() => {
     back.current?.focus();
     const onKey = (e) => {
       if (e.key !== "Escape") return;
+      // A session kept mounted behind another tab (CanvasWorkspace) is not the one pressed.
+      if (box.current?.closest("[inert]")) return;
       // A comment being written closes first (PinLayer listens too).
       if (box.current?.querySelector('[data-pin-ui][role="dialog"]')) return;
       onClose();
@@ -1108,6 +1190,20 @@ function FocusView({ frame, onClose }) {
         <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</h2>
         {frame.meta && <span className="hidden shrink-0 text-xs text-muted-foreground @lg:inline">{frame.meta}</span>}
+        {frame.commentable && pin.ready && (
+          <Button
+            variant={pin.on ? "default" : "ghost"}
+            size="sm"
+            aria-pressed={pin.on}
+            disabled={pin.off}
+            aria-label={t`Comment on a part of ${title}`}
+            title={pin.on ? t`Click a spot or drag over an area of the report to comment on it` : t`Comment`}
+            onClick={pressPin}
+          >
+            <MessageSquarePlus />
+            <span className="hidden @md:inline">{pin.on ? <Trans>Click or drag</Trans> : <Trans>Comment</Trans>}</span>
+          </Button>
+        )}
         {frame.download || frame.onDownload ? (
           <DownloadLink href={frame.download} onDownload={frame.onDownload} title={title} />
         ) : frame.onOpen ? (

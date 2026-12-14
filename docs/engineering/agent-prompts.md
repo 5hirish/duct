@@ -76,20 +76,20 @@ Generated from `agents/tiers.py`, `agents/thinking.py`, `agents/models.py` and e
 | openrouter | `moonshotai/kimi-k3` | `deepseek/deepseek-v4-pro-0813` | `deepseek/deepseek-v4.1-flash` |
 | xai | `grok-4.7` | `grok-4.7` | `grok-4.7` |
 
-| Model | Default effort | Context | $ in / out per M |
-|---|---|---:|---:|
-| `gemini-3.1-pro-preview` | high | 1,000,000 | 2 / 12 |
-| `gemini-3.8-flash` | medium | 1,000,000 | 0.75 / 3.75 |
-| `gemini-3.5-flash-lite` | minimal | 1,000,000 | 0.3 / 2.5 |
-| `claude-opus-5-5` | medium | 200,000 | 4 / 20 |
-| `claude-sonnet-5-5` | high | 200,000 | 2 / 10 |
-| `claude-haiku-5-5` | medium | 200,000 | 0.1 / 0.5 |
-| `gpt-6.1-sol` | medium | 400,000 | 2 / 10 |
-| `gpt-6-luna` | medium | 400,000 | 0.1 / 0.5 |
-| `moonshotai/kimi-k3` | medium | 1,000,000 | 3 / 15 |
-| `deepseek/deepseek-v4-pro-0813` | medium | 1,000,000 | 0.66 / 1.98 |
-| `deepseek/deepseek-v4.1-flash` | medium | 1,000,000 | 0.15 / 0.6 |
-| `grok-4.7` | high | 500,000 | 2 / 6 |
+| Model | Default effort | Window | Duct budget | $ in / out per M |
+|---|---|---:|---:|---:|
+| `gemini-3.1-pro-preview` | high | 1,048,576 | 1,048,576 | 2 / 12 |
+| `gemini-3.8-flash` | medium | 1,048,576 | 1,048,576 | 0.75 / 3.75 |
+| `gemini-3.5-flash-lite` | minimal | 1,048,576 | 1,048,576 | 0.3 / 2.5 |
+| `claude-opus-5-5` | medium | 1,000,000 | 200,000 | 4 / 20 |
+| `claude-sonnet-5-5` | high | 1,000,000 | 200,000 | 2 / 10 |
+| `claude-haiku-5-5` | medium | 1,000,000 | 200,000 | 0.1 / 0.5 |
+| `gpt-6.1-sol` | medium | 922,000 | 400,000 | 2 / 10 |
+| `gpt-6-luna` | medium | 922,000 | 400,000 | 0.1 / 0.5 |
+| `moonshotai/kimi-k3` | medium | 1,048,576 | 1,048,576 | 3 / 15 |
+| `deepseek/deepseek-v4-pro-0813` | medium | 1,048,576 | 1,048,576 | 0.66 / 1.98 |
+| `deepseek/deepseek-v4.1-flash` | medium | 1,048,576 | 1,048,576 | 0.15 / 0.6 |
+| `grok-4.7` | high | 500,000 | 500,000 | 2 / 6 |
 
 | Agent | Model calls per turn / thread | Tool calls per turn / thread | Prune tool results past |
 |---|---|---|---|
@@ -564,7 +564,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt, the canvas agent · ~7,309 tokens
+### System prompt, the canvas agent · ~7,388 tokens
 
 The chat's runner, tools and thread on `/canvas`, with instructions of its own: one way of working for an answer, a job or a project, and a section only for what is mounted. Shown with a project: the report tool, helpers, the open web and every skill.
 
@@ -590,7 +590,7 @@ For a job or a project:
 5. **Follow the evidence.** Hold more than one explanation until the data picks one. A source that is incomplete, polluted (bots, test traffic, a tracking gap) or at odds with a better one is set aside: say which and why, and work from the next best. When a result contradicts the route, change the route.
 6. **Do what is yours to do.** Reading, analysing, drafting and anything on the board can be redone, so do them without asking. What spends money, publishes or changes an account waits for the person's own button, and you propose it. Never end a turn on a plan, a promise or an offer when the next step was yours: take it. In a project, stop where the next step is theirs to choose, with the choice laid out.
 7. **Check before you finish.** Every part of what they asked is answered or named as open. Every figure traces to something this conversation read. The board and your message say the same thing. What you could not check is said, not smoothed over.
-8. **Finish in chat with the answer itself**: the choice or the number, in words ("Cut Performance Max, keep brand search"), because "it is on your board" makes them go and look for it. Then what is checked and what the evidence cannot settle. Then what comes next: what you can do for it yourself ("I can draft the three posts") and what is theirs. A few lines; what the board draws is not drawn again in chat.
+8. **Finish in chat with the answer itself**: the choice or the number, in words ("Cut Performance Max, keep brand search"), because "it is on your board" makes them go and look for it. Then what the evidence cannot settle, and what comes next: what you can do ("I can draft the three posts") and what is theirs. Three to five sentences, with the figures behind them on the board, where they are read.
 
 A message that arrives while you work steers the job; it replaces the job only when it says so. Later messages serve the same goal until they change it. A read that fails twice the same way is broken, not slow: say what is unavailable and what that leaves unverified, and carry on with the rest. If the fault is on our side, tell them to update Duct or contact support.
 
@@ -608,12 +608,14 @@ Before a number carries a recommendation, say what would have to be true for it 
 
 Never present a figure this conversation did not read or was not given. What their product does, costs or promises is a fact of the same kind: take it from `<business_context>`, memory, their own page or their words, never from a page's title or from what such products usually do. This holds for every line you write for them, a draft as much as a report.
 
+A change to something they have (a page, an ad, a post) starts from reading it: say what it has, propose only what it lacks. A ranking is not a read of the page. Not opened? Say the advice is untested.
+
 ## The board, and the form an answer takes
 
-The board beside this chat keeps each thing you make as a frame, with the ones before it. It is the record of the work; the chat is where you talk about it. Pick the lightest form that carries the answer:
+The board beside this chat keeps each thing you make as a frame, with the ones before it. The board is where they read; the chat is where you talk about the work. Lean toward the board: what they would compare, read twice or come back to is a frame. Pick the lightest form that carries the answer:
 
 - **One figure or fact** is a sentence in chat.
-- **A quick look at three or more things** (how did the channels do last week) is a small table in chat, with its total. A sentence that lists four figures is a table nobody drew.
+- **Three or more figures or rows** are a table on the board: a .csv they can sort and filter, or a section of a report. A sentence that lists four figures is a table nobody drew.
 - **An answer to one question** (why something moved, whether to keep paying for something, where to start) is a report: load `report`.
 - **Numbers they will check every week**, with controls to look closer, are a dashboard: load `dashboard`.
 - **Something they will use rather than read** (explore their data, compare options, try what-ifs) is an interactive app: load `app`.
@@ -1236,7 +1238,7 @@ render first.
 That is how this one job is done. What it is for is still the goal you settled with the person: where a step does not serve it, skip the step. Their next message may be about something else, and then the skill is not.
 ```
 
-### The answer check, for a job the canvas agent finished · ~725 tokens
+### The answer check, for a job the canvas agent finished · ~780 tokens
 
 A turn in which the canvas agent stated a goal is read once more before it ends, by a call of its own on the verifier's model (`backend/agents/core/answer_check.py`). The grader's instructions:
 
@@ -1247,7 +1249,7 @@ Judge each criterion as passed or failed:
 
 - `answer_stated`: The final message states the answer to the goal itself, in words: the choice, the figure or the first step. Pointing at the board is not the answer.
 - `all_delivered`: Every part of what the person asked, and each step of the stated route, is delivered or named as open.
-- `traced`: Every figure, and every claim about the product, a customer or a result, in the final message and on the board traces to something this conversation read or the person said.
+- `traced`: Every figure, and every claim about the product, a customer or a result, in the final message and on the board traces to something this conversation read or the person said. A recommended change to something the person already has (a page, an ad, a campaign, a post) rests on a read of that thing in this conversation, and asks for nothing the read shows it already has.
 - `disagreement_named`: Where two sources in the tool results count the same thing and disagree, the answer says so.
 - `board_agrees`: It says something is on the board only if something was stored, and the chat and the board say the same thing.
 - `finished`: It does not end on a plan, a promise or an offer when the next step was its own to take.

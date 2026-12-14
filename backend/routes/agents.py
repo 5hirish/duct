@@ -46,7 +46,7 @@ from agents.audit.schema import AuditRequest
 from agents.audit.crawl import create_audit_session
 from agents.audit.v1.runner import LangChainAuditRunner
 from agents.core.pins import CommentPin, pin_context, stored_pin
-from agents.core.session import Asked, close_session, get_session, live_session_count, stop_turn
+from agents.core.session import WROTE_INSTEAD, Asked, close_session, get_session, live_session_count, stop_turn
 from agents.brand.channels import lengths, primary_channel
 from agents.core.persistence import (
     SEGMENT_FIELD,
@@ -75,7 +75,7 @@ from agents.core.attachments import attached_files, with_totals
 from agents.core.decisions import take_decisions
 from agents.core.dials import arm, redial
 from agents.models import Provider, run_model_fields
-from agents.core.events import AgentEvent, StepStatus
+from agents.core.events import AgentEvent, RunStatus, StepStatus
 from agents.core.errors import error_payload
 from agents.core.session import CLIENT_MESSAGE_ID
 from db.session import get_session as db_session
@@ -159,6 +159,10 @@ def _close_and_consolidate(session_id: str) -> None:
     # Before the run is cancelled: a turn still in flight is recorded as
     # cancelled, so the list says "Stopped" and the transcript ends with why.
     recorder = getattr(session, "recorder", None) if session else None
+    # Not when another session holds the thread (a tab that came back): the
+    # run carries on there, and a "Stopped here" row under it was false.
+    if recorder is not None and session is not None and _core_session.thread_held_elsewhere(session):
+        recorder = None
     if recorder is not None:
         try:
             recorder.close()
@@ -470,8 +474,27 @@ async def create_session(
     user = _require_caller(user)
     _scope_body_to_authorized_project(agent_type, body, user)
     _enforce_start_limits(request, user)
+    # A reopen of a thread whose session is still alive here (the tab reloaded
+    # inside the grace window) attaches to it rather than starting a second
+    # runner on the same thread. Only a bare reopen: a prompt is a new turn.
+    if body.get("resume") and not str(body.get("prompt") or "").strip():
+        held = _core_session.detached_session_for(
+            body.get("conversation_id"), user_id=user.id, agent_type=agent_type, screen=str(body.get("screen") or ""),
+        )
+        if held is not None:
+            _cancel_grace(held)
+            return {
+                "session_id": held.session_id,
+                "stream_url": f"/api/agents/{agent_type}/sessions/{held.session_id}/stream",
+                "agent_type": agent_type,
+                "conversation_id": str(held.conversation_id),
+                "attached": True,
+            }
     session_id = str(uuid.uuid4())
     session = _create_session_for(agent_type, session_id, body)
+    # Which screen it was opened for (the canvas runs other instructions), so a
+    # reopen attaches only to a session built for the same one.
+    session.screen = str(body.get("screen") or "")
     # The creator. Downstream features (artifact persistence, execution
     # proposals) key off this, and so does the live-session cap.
     session.user_id = user.id
@@ -677,10 +700,12 @@ async def send_message(
                 raise HTTPException(409, "That question has already been answered")
             # Popped here, not when the turn ends: a second POST for the same
             # id in the gap would otherwise queue a resume for nothing.
-            pending.pop(interrupt_id, None)
-            await session.chat_queue.put({"resume": {interrupt_id: msg.answers}})  # type: ignore[attr-defined]
+            pause = pending.pop(interrupt_id, None)
+            # Stamped with its card, so a re-run that reaches another pause
+            # first cannot take it as that one's (agents/core/session.py).
+            await session.chat_queue.put({"resume": {interrupt_id: _core_session.addressed(msg.answers, pause)}})  # type: ignore[attr-defined]
             if recorder is not None:
-                await recorder.record_answer(msg.answers)
+                await recorder.record_answer(msg.answers, pause=pause)
             return {"status": "queued", "type": "answer"}
         fut = session.answer_future
         if not fut or getattr(fut, "done", lambda: True)():
@@ -690,7 +715,7 @@ async def send_message(
         except asyncio.InvalidStateError:
             raise HTTPException(409, "Question already answered")
         if recorder is not None:
-            await recorder.record_answer(msg.answers)
+            await recorder.record_answer(msg.answers, pause=getattr(session, "parked_on", None))
         return {"status": "ok", "type": "answer"}
 
     if msg.type == "resolve":
@@ -758,10 +783,13 @@ async def send_message(
     content = _refresh_autonomy(session, content)
     content = _refresh_format(session, content, msg.artifact_format)
     content = _refresh_folders(session, content)
+    content = await asyncio.to_thread(_refresh_board, session, content)
     if memory:
         content = _prepend_context(content, memory)
     if decisions:
         content = _prepend_context(content, decisions)
+    if cut := _core_session.take_turn_cut(session):
+        content = _prepend_context(content, cut)
     # Last, so the address sits right against the comment it belongs to.
     if msg.pin is not None:
         content = _prepend_context(content, pin_context(msg.pin))
@@ -781,10 +809,10 @@ async def send_message(
         # The message first: the skip below resumes the run, and its next
         # model call then reads the tool's "skipped" with this beside it.
         await steer_queue.put(item)
-        skipped = await _skip_connection_cards(session, pending, recorder)
+        skipped = await _pass_on_pauses(session, pending, recorder)
         return {"status": "queued", "type": "chat", "delivery": "steer", **skipped}
     # No steering: the parked turn ends on the skip, and this starts the next.
-    skipped = await _skip_connection_cards(session, pending, recorder)
+    skipped = await _pass_on_pauses(session, pending, recorder)
     await session.chat_queue.put(item)  # type: ignore[attr-defined]
     return {"status": "queued", "type": "chat", "delivery": "queue" if busy else "turn", **skipped}
 
@@ -811,37 +839,58 @@ async def _files_to_board(session: Any, content: Any, user_id: UUID | None) -> N
             logger.warning("agents: could not keep an attached file for the board", exc_info=True)
 
 
-# What the client sends when a person passes on a card (app/src/lib/insightsEvents.js).
-_SKIPPED = {"skipped": True}
+async def _pass_on_pauses(session: Any, pending: dict, recorder: Any) -> dict:
+    """Pass on every card a session is parked on, for a person who typed
+    instead of answering. ``{"skipped": [...]}`` when any was, else ``{}``.
 
-
-async def _skip_connection_cards(session: Any, pending: dict, recorder: Any) -> dict:
-    """Pass on every connection card a session is parked on, for a person who
-    typed instead of clicking. ``{"skipped": [...]}`` when any was, else ``{}``.
-
-    A card waits ten minutes for its click (``CONNECT_TIMEOUT``), and a message
-    typed meanwhile used to wait with it: a founder asked which fix came first
-    and her question sat behind an offer to connect Search Console
-    (2026-12-10). Typing is an answer to the offer. Only this card: a
-    question or an account pick is what the run needs, and stays.
+    A message always wins, as in every chat agent people know: typing is an
+    answer to whatever was asked. A card waits ten minutes or more for its
+    click, and a message typed meanwhile used to wait with it: a founder's
+    question sat behind an offer to connect Search Console (2026-12-10), and
+    a comment on a report sat "queued" behind a question card, with no next
+    step coming until someone clicked an option (2026-12-14). Each pause
+    reads ``WROTE_INSTEAD`` as "not this, read their message" (an approval as
+    a no), and the agent asks again only if the work cannot go on without it.
     """
     cards: list[str] = []
+    passed: list[dict] = []
     for interrupt_id, pause in list(pending.items()):
-        if str(pause.get("event")) != AgentEvent.CONNECTION_REQUIRED:
-            continue
         pending.pop(interrupt_id, None)
-        await session.chat_queue.put({"resume": {interrupt_id: dict(_SKIPPED)}})
+        await session.chat_queue.put({"resume": {interrupt_id: dict(WROTE_INSTEAD)}})
         cards.append(interrupt_id)
+        passed.append(pause if isinstance(pause, dict) else {})
     # The in-process bridge (the audit): one card at a time, resolved in place.
     parked = getattr(session, "parked_on", None) or {}
     waiting = getattr(session, "answer_future", None)
-    if str(parked.get("event")) == AgentEvent.CONNECTION_REQUIRED and waiting is not None and not waiting.done():
-        waiting.set_result(dict(_SKIPPED))
-        cards.append(str(parked.get("connector_id") or ""))
+    if parked and waiting is not None and not waiting.done():
+        waiting.set_result(dict(WROTE_INSTEAD))
+        cards.append(str(parked.get("interrupt_id") or parked.get("connector_id") or parked.get("event") or ""))
+        passed.append(parked)
     if recorder is not None:
-        for _ in cards:
-            await recorder.record_answer(dict(_SKIPPED))
+        for pause in passed:
+            await recorder.record_answer(dict(WROTE_INSTEAD), pause=pause)
     return {"skipped": cards} if cards else {}
+
+
+def _refresh_board(session: Any, content: str | list) -> str | list:
+    """Tell the canvas agent what is on its board when that changed since it
+    was last told (``artifact_store.board_block``): after a reopen, after a
+    frame was added, revised or removed. A turn whose board is as the agent
+    last read it carries nothing, so the cached thread is not re-sent."""
+    if getattr(session, "screen", "") != SCREEN_CANVAS or getattr(session, "conversation_id", None) is None:
+        return content
+    from service.artifact_store import board_block
+
+    try:
+        with next(db_session()) as db:
+            block = board_block(db, session.conversation_id)
+    except Exception:  # noqa: BLE001 — a missed board is a weaker turn, never a failed one
+        logger.warning("agents: board unread for session %s", getattr(session, "session_id", ""), exc_info=True)
+        return content
+    if not block or block == getattr(session, "board_stated", ""):
+        return content
+    session.board_stated = block
+    return _prepend_context(content, block)
 
 
 def _refresh_folders(session: Any, content: str | list) -> str | list:
@@ -1694,6 +1743,9 @@ def _create_insights_session_with_conversation(agent_type: str, session_id: str,
             session.conversation_id = conv.id
             session.recorder = ConversationRecorder(conv.id, session_id=session_id)
             session.resume = is_resume
+            # Its last turn was cut (a Stop, a closed tab, a restart): the
+            # model hears it with the next message, never from the transcript.
+            session.turn_cut = is_resume and conv.run_status == str(RunStatus.CANCELLED)
             # A reopened chat works in the folders it was given (#603); the
             # agent is told in its opening turn, or at the first message. A
             # new conversation has none to give.

@@ -69,6 +69,7 @@ from agents.core.device import (
 )
 from agents.core.events import AgentEvent
 from agents.core.lc import bind_tool_lc
+from agents.core.session import WROTE_INSTEAD_NOTE, wrote_instead
 from service.documents import FOLDER_EXTENSIONS, DocumentError, Unreadable, extract_document, kind_of
 from service.documents import MAX_BYTES as MAX_DOCUMENT_BYTES
 
@@ -141,9 +142,10 @@ class DeviceBackend(BackendProtocol):
         rel = str(rel or "").strip("/")
         return f"/{mount}/{rel}" if rel else f"/{mount}/"
 
-    async def _approve(self, why: str, mount: str, rel: str, *, reason: str = "", preview: str = "") -> bool:
-        """Ask the person on a card; True only for a yes. The card names the
-        folder and the file, never a path on the disk."""
+    async def _approve(self, why: str, mount: str, rel: str, *, reason: str = "", preview: str = "") -> str | None:
+        """Ask the person on a card: None for a yes, else what the model reads
+        instead (a no, or a message they wrote in place of answering). The
+        card names the folder and the file, never a path on the disk."""
         folder = (getattr(self._session, "folders", None) or {}).get(mount)
         answer = await self._pause(
             AgentEvent.TOOL_APPROVAL_REQUIRED,
@@ -158,7 +160,9 @@ class DeviceBackend(BackendProtocol):
             },
             timeout=APPROVAL_TIMEOUT,
         )
-        return bool((answer or {}).get("approved"))
+        if (answer or {}).get("approved"):
+            return None
+        return f"Nothing changed. {WROTE_INSTEAD_NOTE}" if wrote_instead(answer) else CODE_WORDS[DeviceCode.DECLINED]
 
     async def _read_document(self, mount: str, rel: str, offset: int, limit: int) -> ReadResult:
         """A PDF, deck or spreadsheet as numbered lines of text, the same window
@@ -265,8 +269,9 @@ class DeviceBackend(BackendProtocol):
             preview = _edit_preview(change["old_string"], change["new_string"], all_of_them=change["replace_all"])
             if len(preview) > APPROVAL_PREVIEW_CHARS:
                 return EditResult(error=_TOO_LONG_TO_SHOW)
-            if not await self._approve(WHY_EDITS, mount, rel, preview=preview):
-                return EditResult(error=CODE_WORDS[DeviceCode.DECLINED])
+            refused = await self._approve(WHY_EDITS, mount, rel, preview=preview)
+            if refused:
+                return EditResult(error=refused)
             result = await self._call(DeviceOp.EDIT, mount, rel, **change, approved=True)
         if not result.get("ok"):
             return EditResult(error=_words(result))
@@ -347,8 +352,9 @@ class DeviceBackend(BackendProtocol):
             return _words(device_error(DeviceCode.NOT_FOUND))
         if entry.get("is_dir"):
             return "That is a folder. Only one file at a time goes to the Trash; name the files inside it."
-        if not await self._approve(WHY_TRASHES, mount, rel, reason=reason):
-            return CODE_WORDS[DeviceCode.DECLINED]
+        refused = await self._approve(WHY_TRASHES, mount, rel, reason=reason)
+        if refused:
+            return refused
         result = await self._call(DeviceOp.TRASH, mount, rel)
         if not result.get("ok"):
             return _words(result)

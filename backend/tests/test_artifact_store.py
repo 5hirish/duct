@@ -400,3 +400,71 @@ def test_delete_removes_all_versions_and_files(local_storage, store_db, project,
     assert list(db.exec(select(Artifact))) == []
     for row in rows:
         assert not (local_storage / row.storage_key).exists()
+
+
+# ---------------------------------------------------------------------------
+# What a person calls an artifact (the library's filters)
+# ---------------------------------------------------------------------------
+
+
+def _row(kind: str, *, meta: dict | None = None, run: dict | None = None) -> Artifact:
+    return Artifact(project_id=uuid4(), group_id=uuid4(), kind=kind, meta=meta or {}, structured_json=run or {})
+
+
+def test_the_stored_kinds_read_as_the_canvas_kinds_of_job():
+    from agents.artifacts.runtime import RUNTIME_KIND
+    from agents.insights.artifact_run import ARTIFACT_KIND as GROWTH_KIND
+    from agents.insights.brief import ARTIFACT_KIND as BRIEF_KIND
+
+    assert store.artifact_type(_row("report")) == "report"
+    assert store.artifact_type(_row(GROWTH_KIND)) == "report"
+    assert store.artifact_type(_row(BRIEF_KIND)) == "document"
+    assert store.artifact_type(_row("document")) == "document"
+    # A file on the board is a document to read, or a picture.
+    assert store.artifact_type(Artifact(project_id=uuid4(), group_id=uuid4(), kind=store.FILE_KIND, content_type="text/csv")) == "document"
+    assert store.artifact_type(Artifact(project_id=uuid4(), group_id=uuid4(), kind=store.FILE_KIND, content_type="image/png")) == "media"
+    assert store.artifact_type(_row("ticket")) == "other"
+    # A designed report: an app carries source, a dashboard watches tiles.
+    assert store.artifact_type(_row(RUNTIME_KIND, meta={"app": {"entry": "App.jsx", "files": {"App.jsx": "x"}}})) == "app"
+    assert store.artifact_type(_row(RUNTIME_KIND, meta={"page": "<html>"}, run={"tiles": [{"label": "Sign-ups"}]})) == "dashboard"
+    assert store.artifact_type(_row(RUNTIME_KIND, meta={"page": "<html>"}, run={"verdict": "Ads fell"})) == "report"
+
+
+def test_the_library_lists_each_row_with_its_type(local_storage, store_db, project, owner, client):
+    _seed_report(local_storage, store_db, project, owner)
+    _seed_text_versions(store_db, project, owner, ["a memo"], kind="brief")
+    rows = client.get(f"/api/user/artifacts?project_id={project.id}").json()
+    assert sorted(r["type"] for r in rows) == ["document", "report"]
+
+
+def test_the_board_block_names_each_frame_once_at_its_newest_version(db, project):
+    """The canvas agent is told what is on its board (routes/agents.py
+    ``_refresh_board``): a reopened or compacted thread still knows which
+    report to revise and what each frame already says."""
+    from datetime import timedelta
+
+    from agents.artifacts.runtime import RUNTIME_KIND
+    from utils.dates import utcnow
+
+    conversation = uuid4()
+    report, start = uuid4(), utcnow()
+
+    def add(**kw) -> Artifact:
+        row = Artifact(project_id=project.id, conversation_id=conversation, agent_type="insights", **kw)
+        db.add(row)
+        db.commit()
+        return row
+
+    add(group_id=report, kind=RUNTIME_KIND, version=1, title="Where are the search opportunities?",
+        structured_json={"verdict": "Build paid-ads answer pages first."}, created_at=start)
+    newest = add(group_id=report, kind=RUNTIME_KIND, version=2, title="Where are the search opportunities?",
+                 structured_json={"verdict": "Brand is won; build paid-ads answer pages."}, created_at=start + timedelta(minutes=5))
+    add(group_id=uuid4(), kind=store.FILE_KIND, version=1, title="queries.csv", content_type="text/csv",
+        summary="", created_at=start + timedelta(minutes=1))
+
+    block = store.board_block(db, conversation)
+    lines = [line for line in block.splitlines() if line.startswith("- [")]
+    assert len(lines) == 2, "one line a frame, never one a version"
+    assert lines[0].startswith(f"- [{newest.id}] report · Where are the search opportunities? · v2: Brand is won")
+    assert "document · queries.csv · v1" in lines[1]
+    assert store.board_block(db, uuid4()) == "" and store.board_block(db, None) == ""

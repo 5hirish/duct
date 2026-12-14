@@ -395,6 +395,17 @@ export async function claimMcpServer(code) {
   return res?.server || null;
 }
 
+/**
+ * Let reads through a server's gateway (PostHog's one tool) run without the
+ * approval card in one project, or ask first again. Resolves to the server.
+ */
+export function setMcpReads(id, projectId, allowed) {
+  return authedRequest(
+    `/api/user/mcp/servers/${encodeURIComponent(id)}/reads/${encodeURIComponent(projectId)}?allowed=${allowed ? "true" : "false"}`,
+    { method: "PUT" },
+  );
+}
+
 export function deleteMcpServer(id) {
   return authedRequest(`/api/user/mcp/servers/${encodeURIComponent(id)}`, { method: "DELETE" });
 }

@@ -59,12 +59,13 @@ import { Phase } from "../lib/agentPhase";
 import {
   Action,
   PASSED_ON,
+  cardBehindAMessage,
   cardsPassedOn,
   friendlyErrorMessage,
   initialAgentState,
   reduceAgentSession,
 } from "../lib/agentSession";
-import { clearSessionHandle, readSessionHandle, writeSessionHandle } from "../lib/agentSessionHandle";
+import { clearSessionHandle, readSessionHandle, threadHandleKey, writeSessionHandle } from "../lib/agentSessionHandle";
 import { answerDeviceCall } from "../lib/deviceBridge";
 import { forgetDetachedRun, rememberDetachedRun } from "../lib/liveRuns";
 import { RunMoment, announceRun, runMoment } from "../lib/starAsk";
@@ -132,6 +133,11 @@ export function useAgentSession({
   const sessionIdRef = useRef(null);
   const conversationIdRef = useRef(null);
   const abortRef = useRef(null);
+  // Both handles this run is known by: the page's key and the thread's.
+  const forgetHandles = () => {
+    clearSessionHandle(handleKey);
+    if (conversationIdRef.current) clearSessionHandle(threadHandleKey(agentType, conversationIdRef.current));
+  };
   // Latest props/state for callbacks created once per effect.
   const onEventRef = useRef(onEvent);
   onEventRef.current = onEvent;
@@ -240,6 +246,13 @@ export function useAgentSession({
       conversationIdRef.current = next;
       setConversationId(next);
       writeSessionHandle(handleKey, { sessionId: sid, conversationId: next });
+      // Also under the thread itself: a tab opened by a question is keyed by
+      // that question until it has a conversation, and by the conversation
+      // after a reload. Read only under the first key, the reload found no
+      // handle, opened a second session on the same thread, and the two ran
+      // it side by side: rows out of order, and "the turn was interrupted"
+      // when the first one's grace ran out (2026-12-14).
+      if (next) writeSessionHandle(threadHandleKey(agentType, next), { sessionId: sid, conversationId: next });
     }
 
     function handleEvent(event) {
@@ -248,7 +261,7 @@ export function useAgentSession({
       reconnects = 0;
       if (event.event === AgentEvent.PIPELINE_FAILED) {
         terminal = true;
-        clearSessionHandle(handleKey);
+        forgetHandles();
       }
       // `at` is this client's clock at receipt: a retry countdown is anchored
       // to it, never to the server's clock.
@@ -309,6 +322,10 @@ export function useAgentSession({
         closeAgentSession(agentType, res.session_id).catch(() => {});
         return null;
       }
+      // The backend handed back the session already running this thread (a
+      // reload inside its grace window): one thread, one runner. It is a
+      // session that exists, so it is joined the way one is reattached.
+      if (res.attached) return reattach(res.session_id, res.conversation_id);
       adopt(res.session_id, res.conversation_id);
       return openAgentStream(agentType, res.session_id, { signal: ctrl.signal });
     }
@@ -352,11 +369,17 @@ export function useAgentSession({
         if (stream) return stream;
       }
       if (dead() || !conversationIdRef.current) return null;
-      return create({ conversation_id: conversationIdRef.current, resume: true });
+      // Never the opening prompt: the backend runs a resumed request's prompt
+      // as a follow-up turn, so each restart of the API (a deploy, a dev
+      // reload) asked the first question again under the transcript and cut
+      // whatever was running (2026-12-14). `start` drops it the same way.
+      return create({ conversation_id: conversationIdRef.current, resume: true, prompt: "" });
     }
 
     async function start() {
-      const handle = readSessionHandle(handleKey);
+      const handle =
+        readSessionHandle(handleKey) ||
+        (openBody.conversation_id ? readSessionHandle(threadHandleKey(agentType, openBody.conversation_id)) : null);
       const resumeCid = openBody.conversation_id || handle?.conversationId || null;
       if (resumeCid) await hydrate(resumeCid, handle?.sessionId || "");
       if (dead()) return;
@@ -450,7 +473,7 @@ export function useAgentSession({
         // Only an instance that actually attached forgets the handle. A
         // StrictMode first mount is torn down before it attaches, and clearing
         // then would rob the second mount of the reload it was about to do.
-        if (adopted) clearSessionHandle(handleKey);
+        if (adopted) forgetHandles();
       }
       if (sessionIdRef.current === sid) sessionIdRef.current = null;
     };
@@ -481,7 +504,7 @@ export function useAgentSession({
           ...messageDials(),
           ...extra,
         });
-        // Typing past an offer to connect something is an answer to it.
+        // Typing past a card is an answer to it: every waiting card settles.
         for (const pause of cardsPassedOn(stateRef.current.pauses, sent)) {
           dispatch({ type: Action.ANSWER_SENT, pause, answers: PASSED_ON, at: Date.now() });
         }
@@ -531,6 +554,14 @@ export function useAgentSession({
     [agentType],
   );
 
+  // A card raised while a message of theirs is still unread: the message
+  // wins, as it does when they type past a card (cardBehindAMessage).
+  // One card per render; answering it moves the next to the front.
+  const behind = cardBehindAMessage(state);
+  useEffect(() => {
+    if (behind && sessionId) answer(PASSED_ON);
+  }, [behind, sessionId, answer]);
+
   /** Stop the in-flight work. Stopping a chat turn returns to READY; stopping
    *  the opening run is a failure (there is nothing to be ready with) unless
    *  the caller says otherwise via `keepReady`. */
@@ -545,7 +576,7 @@ export function useAgentSession({
           forgetDetachedRun(sid);
           closeAgentSession(agentType, sid).catch(() => {});
         }
-        clearSessionHandle(handleKey);
+        forgetHandles();
       };
       // A session that has opened stops the turn and stays open, stream and
       // all: closing it here sent the next message to an id that no longer
@@ -572,7 +603,7 @@ export function useAgentSession({
 
   /** Start the same request over from nothing. */
   const retry = useCallback(() => {
-    clearSessionHandle(handleKey);
+    forgetHandles();
     setOverride(null);
     dispatch({ type: Action.RESET });
     setAttempt((n) => n + 1);
@@ -587,7 +618,7 @@ export function useAgentSession({
         forgetDetachedRun(sessionIdRef.current);
         closeAgentSession(agentType, sessionIdRef.current).catch(() => {});
       }
-      clearSessionHandle(handleKey);
+      forgetHandles();
       sessionIdRef.current = null;
       conversationIdRef.current = null;
       setSessionId(null);

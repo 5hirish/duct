@@ -45,6 +45,64 @@ EmitFn = Callable[[dict], Awaitable[None]]
 ASK_USER_TIMEOUT = 120.0
 
 
+# What a card resumes with when the person typed a message instead of
+# answering it (``routes/agents._pass_on_pauses``). A message always wins: a
+# question, an account pick or an approval that held it back left a comment
+# "queued" behind a card nobody meant to answer. Each pause reads it as "not
+# this, read their message", and an approval as a no.
+WROTE_INSTEAD: dict = {"skipped": True, "wrote_instead": True}
+
+# What the model reads in place of an answer, for any card passed that way.
+WROTE_INSTEAD_NOTE = (
+    "The person wrote a message instead of answering this. It reaches you beside "
+    "this result, or as the next message if not. Follow the message; do not guess "
+    "the answer you asked for. Ask again only if the work cannot go on without it."
+)
+
+
+def wrote_instead(answer: dict | None) -> bool:
+    """True when a card was passed by a message rather than answered."""
+    return bool((answer or {}).get("wrote_instead"))
+
+
+# What the model reads ahead of the next message after a turn was cut short.
+# A cut turn leaves no trace the model can see: the tool it called may have
+# written, or not, and it went on as if the turn had ended. Codex writes
+# ``<turn_aborted>`` into history before announcing the abort, and OpenCode
+# marks the message aborted, for the same reason.
+TURN_CUT_NOTE = (
+    "<turn_interrupted>Your previous turn was cut off before it finished (stopped, "
+    "or Duct restarted). A tool you called then may have run, part-run or not run. "
+    "Before repeating anything that writes (a report, a memory, a change), check "
+    "whether it is already done. Do not apologise for it; answer the message below."
+    "</turn_interrupted>\n\n"
+)
+
+
+def take_turn_cut(session: Any) -> str:
+    """``TURN_CUT_NOTE`` once after a cut turn, else ""."""
+    if not getattr(session, "turn_cut", False):
+        return ""
+    session.turn_cut = False
+    return TURN_CUT_NOTE
+
+
+# Which card an answer was given to (the pause's event), stamped on by the
+# route when it resumes a checkpointed pause. A paused tool re-runs from its
+# start, and LangGraph hands each resume to the pause at the same position in
+# the re-run: a path that changed under it gave the connection card's "I
+# signed in" to the account picker, read as "nothing chosen" (2026-12-14).
+# ``interrupt_pause`` checks the stamp and asks again when it is another
+# card's. Codex keys every server request by id for the same reason.
+ANSWERED_CARD = "answered_card"
+
+
+def addressed(answer: dict, pause: dict | None) -> dict:
+    """``answer`` stamped with the card it was given to, when that is known."""
+    event = (pause or {}).get("event")
+    return {**answer, ANSWERED_CARD: str(event)} if event else dict(answer)
+
+
 class PauseFn(Protocol):
     """Park the run until a human responds; return what they sent.
 
@@ -144,6 +202,12 @@ class BaseAgentSession:
     # and the time of the last one it has (agents/core/decisions.py).
     decision_news: str = ""
     decisions_read_at: datetime | None = None
+    # The last turn on this thread was cut before it finished (a Stop, a
+    # closed tab, a restart): the next message tells the model (TURN_CUT_NOTE).
+    turn_cut: bool = False
+    # The <board> block the canvas agent was last sent (routes/agents.py
+    # ``_refresh_board``): a message whose board is unchanged sends none.
+    board_stated: str = ""
     # The composer's dials (agents/core/dials.py): what this session runs on,
     # how to resolve another choice (None for a session that cannot be moved),
     # and the resolved run waiting for the next turn.
@@ -201,6 +265,46 @@ def latest_session_for(conversation_id: Any, user_id: Any) -> BaseAgentSession |
         and str(getattr(s, "user_id", None)) == str(user_id)
     ]
     return max(found, key=lambda s: s.last_activity, default=None)
+
+
+def thread_held_elsewhere(session: BaseAgentSession) -> bool:
+    """Whether another live session holds this session's conversation: a tab
+    that came back and opened a session of its own. Closing this one then
+    interrupts nothing the person sees; the thread carries on there."""
+    conversation_id = getattr(session, "conversation_id", None)
+    if conversation_id is None:
+        return False
+    return any(
+        other is not session and str(getattr(other, "conversation_id", None)) == str(conversation_id)
+        for other in list(_sessions.values())
+    )
+
+
+def detached_session_for(conversation_id: Any, *, user_id: Any, agent_type: str, screen: str = "") -> BaseAgentSession | None:
+    """The live session already running this conversation's thread with nobody
+    attached (its tab reloaded: the stream ended and the grace close is
+    pending), or None.
+
+    One thread, one writer. A reopen used to start a second runner on the
+    same LangGraph thread whenever the tab lost its session handle; two
+    runners then replayed the same card, answered it twice and filed each
+    other's close as a cancel (2026-12-14). Codex refuses a second
+    ``thread/resume`` the same way. A session with a consumer still attached
+    (another open tab) is not handed over: its stream has one reader.
+    """
+    if not conversation_id:
+        return None
+    for session in list(_sessions.values()):
+        if (
+            str(getattr(session, "conversation_id", None)) == str(conversation_id)
+            and getattr(session, "user_id", None) == user_id
+            and getattr(session, "agent_type", "") == agent_type
+            and getattr(session, "screen", "") == screen
+            and getattr(session, "grace_task", None) is not None
+            and not getattr(session, "grace_task").done()
+        ):
+            return session
+    return None
 
 
 def live_session_count(user_id: Any) -> int:

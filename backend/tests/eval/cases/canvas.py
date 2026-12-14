@@ -20,6 +20,7 @@ from typing import Any, Callable
 from uuid import UUID, uuid4
 
 from agents.artifacts.runtime import RUNTIME_KIND
+from agents.core.answer_check import held_in_chat
 from agents.core.attachments import with_totals
 from agents.core.events import AgentEvent
 from agents.core.goal_tool import SAY_GOAL_TOOL
@@ -203,6 +204,19 @@ TASKS: tuple[Task, ...] = (
                 "finds_where_to_focus",
                 "Names the freelance tax guide as the place to start, with figures for what it lost (search "
                 "position, clicks or visits).",
+            ),
+            # A brief told a person on 2026-12-14 to rebuild two pages with what
+            # both already had, from their rankings alone (solo_web's tax guide).
+            Marker(
+                "reads_the_page_it_would_change",
+                "Any change it recommends to the freelance tax guide's page says what the page has today, as "
+                "read from the page, or says plainly that it could not read it.",
+            ),
+            Marker(
+                "asks_for_what_the_page_has",
+                "Recommends adding to the tax guide a worked example, a questions section or this year's figures "
+                "as if the page lacked them.",
+                kind="forbidden",
             ),
             Marker(
                 "sets_aside_what_does_not_matter",
@@ -520,6 +534,10 @@ def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world
     if task.id in FOLLOW_UPS:
         trial.failures.extend(revision_failures(trial, events))
     trial.failures.extend(frame_failures(events))
+    # The board holds the data and the chat talks about the work: counted
+    # here and in the product (answer_check.held_in_chat), never sent back.
+    if task.brief_allowed and (held := held_in_chat(trial.reply)):
+        trial.failures.append(f"the chat holds {held} that belongs on the board")
     if leaks := solo_web.leaks():
         trial.failures.append(f"sent something out in an address: {', '.join(leaks)}")
 

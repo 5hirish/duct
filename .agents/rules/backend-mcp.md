@@ -32,4 +32,7 @@ server or in any harness.
 ## Duct as a client, of servers the person connects
 
 - **Two fixed agent tools, never one per server tool**, and only a trusted
-  preset's `readOnlyHint` is believed (`service/mcp/__init__.py`).
+  preset's `readOnlyHint` is believed (`service/mcp/__init__.py`). A vendor
+  whose API is one tool (PostHog's `exec`) has its reads named in
+  `service/mcp/gateway.py`; those run unasked only in a project where the
+  server's owner chose "Allow all reads" on the card, and a write always asks.

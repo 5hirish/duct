@@ -8,6 +8,8 @@
  * `supported` is false in a browser and in a shell from before 0.8.0, and then
  * nothing here asks the shell anything. `grants` is null until the shell has
  * answered: unknown, never "none", so a failed read draws no empty state.
+ * `known` turns true once both questions have an answer (or failed), so the
+ * Toolbox can wait for them rather than draw folder tiles a beat late.
  */
 
 import { useCallback, useEffect, useState } from "react";
@@ -17,6 +19,7 @@ export function useFolderGrants() {
   const [supported, setSupported] = useState(false);
   const [grants, setGrants] = useState(null);
   const [error, setError] = useState("");
+  const [known, setKnown] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -28,11 +31,14 @@ export function useFolderGrants() {
 
   useEffect(() => {
     let alive = true;
-    foldersSupported().then((ok) => {
-      if (!alive) return;
-      setSupported(ok);
-      if (ok) refresh();
-    });
+    foldersSupported()
+      .then(async (ok) => {
+        if (!alive) return;
+        setSupported(ok);
+        if (ok) await refresh();
+      })
+      .catch(() => {})
+      .finally(() => alive && setKnown(true));
     return () => {
       alive = false;
     };
@@ -67,7 +73,7 @@ export function useFolderGrants() {
     [refresh],
   );
 
-  return { supported, grants, error, add, revoke, refresh };
+  return { supported, grants, known, error, add, revoke, refresh };
 }
 
 export default useFolderGrants;

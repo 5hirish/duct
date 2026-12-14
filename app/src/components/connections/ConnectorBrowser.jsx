@@ -32,6 +32,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Section, TileGrid } from "@/components/ui/page";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ALL,
   CATEGORY_LABELS,
@@ -74,6 +75,9 @@ function useLabelOf() {
  *                  into them: those sources are not ours to file or rank
  * @param searchPlaceholder  what the search says it covers, when that is more
  *                  than the sources listed here
+ * @param loading   the person's sources are still being read: draw the
+ *                  page's shape and nothing else, so it never says "Not
+ *                  connected" about a source it has not asked about yet
  */
 export default function ConnectorBrowser({
   entries,
@@ -87,6 +91,7 @@ export default function ConnectorBrowser({
   searchPlaceholder = "",
   extras = [],
   skills = [],
+  loading = false,
 }) {
   const { t, i18n } = useLingui();
   const labelOf = useLabelOf();
@@ -126,6 +131,8 @@ export default function ConnectorBrowser({
   // The extras that belong in the view chosen.
   const shownExtras =
     view === ALL || view === View.FOLDERS ? extras : view === View.ATTENTION ? extras.filter((x) => x.attention) : [];
+
+  if (loading) return <CatalogLoading />;
 
   return (
     <>
@@ -200,6 +207,31 @@ export default function ConnectorBrowser({
         />
       )}
     </>
+  );
+}
+
+// Sized like the page it stands in for: the hero, the search, the chips and
+// two rows of cards. It used to draw the catalogue at once over empty
+// answers, every card "Not connected" and a "Start with these" list, then
+// correct itself as each of five reads landed: a toolbox that looked broken
+// for the first seconds of every visit.
+const LOADING_TILES = 8;
+
+function CatalogLoading() {
+  const { t } = useLingui();
+  return (
+    <div role="status" aria-label={t`Loading your tools`} className="flex flex-col gap-10">
+      <Skeleton className="h-84 rounded-2xl" />
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-9" />
+        <Skeleton className="h-6 w-44 rounded-full" />
+      </div>
+      <TileGrid size="md">
+        {Array.from({ length: LOADING_TILES }, (_, i) => (
+          <Skeleton key={i} className="h-31 rounded-xl" />
+        ))}
+      </TileGrid>
+    </div>
   );
 }
 

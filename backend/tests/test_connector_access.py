@@ -389,6 +389,24 @@ async def test_declining_an_account_tells_the_agent_to_carry_on(db, user, projec
     assert "Do not ask again" in result["message"]
 
 
+async def test_a_message_typed_instead_of_a_pick_leaves_the_door_open(db, user, project, cfg, bridge):
+    """Typing past the pick is not "no account, never ask again": the model
+    reads the message, and asks again only if the work needs the source."""
+    from agents.core.session import WROTE_INSTEAD, WROTE_INSTEAD_NOTE
+
+    _store(db, user, "google_ads", "111", {"refresh_token": "t"})
+    _store(db, user, "google_ads", "222", {"refresh_token": "t"})
+
+    task = asyncio.create_task(
+        _select_account("google_ads", "", **_kwargs(bridge, user, project))
+    )
+    await bridge.answer(dict(WROTE_INSTEAD))
+    result = await task
+
+    assert result["status"] == "skipped"
+    assert result["message"] == WROTE_INSTEAD_NOTE
+
+
 async def test_already_bound_does_not_interrupt(db, user, project, cfg, bridge):
     row = _store(db, user, "ga4", "333", {"refresh_token": "t"}, account_name="Web")
     db.add(ProjectConnector(
@@ -444,15 +462,37 @@ async def test_a_claimed_connection_is_verified_not_believed(db, user, project, 
     assert "may not have completed" in result["message"]
 
 
-async def test_asking_to_connect_something_already_connected_answers_instead(
+async def test_asking_to_connect_something_signed_in_chooses_what_it_reads(
     db, user, project, cfg, bridge
 ):
+    """Signed in already: no connection card. One site is chosen without a
+    question; the list of several is the next card (below)."""
     _store(db, user, "gsc", "https://acme.com", {"refresh_token": "t"})
 
     result = await _request_connection("gsc", "because", **_kwargs(bridge, user, project))
 
-    assert result["status"] == "already_connected"
+    assert result["status"] == "selected"
+    assert result["account_id"] == "https://acme.com"
     assert bridge.events == []
+
+
+async def test_asking_to_connect_something_signed_in_shows_its_list(
+    db, user, project, cfg, bridge, monkeypatch
+):
+    _store(db, user, "ga4", "", {"refresh_token": "t"})
+    _live(monkeypatch, [
+        {"id": "properties/1", "name": "getduct.ai"},
+        {"id": "properties/2", "name": "Lefties shop"},
+    ])
+
+    task = asyncio.create_task(
+        _request_connection("ga4", "because", **_kwargs(bridge, user, project))
+    )
+    await bridge.answer({"account_id": "properties/1", "account_name": "getduct.ai"})
+    result = await task
+
+    assert [e["event"] for e in bridge.events] == [AgentEvent.ACCOUNT_SELECTION_REQUIRED]
+    assert result["account_id"] == "properties/1"
 
 
 async def test_manual_connectors_offer_no_link(db, user, project, cfg, bridge):
@@ -608,3 +648,189 @@ def test_a_fetch_outside_a_project_says_so(db, user, cfg, bridge):
 
     assert result["status"] == "no_project"
     assert "not in a project" in result["message"]
+
+
+# ---------------------------------------------------------------------------
+# A sign-in Google refused is a reconnect, never "this account has no sites"
+# ---------------------------------------------------------------------------
+
+def _refuse_sign_in(monkeypatch, connector_id):
+    """The adapter's listing meets Google's `invalid_grant` on the refresh."""
+    from google.auth.exceptions import RefreshError
+
+    from service.connectors import get_connector
+
+    _, adapter = get_connector(connector_id)
+
+    def refused(_auth):
+        raise RefreshError("invalid_grant: Bad Request", {"error": "invalid_grant", "error_description": "Bad Request"})
+
+    monkeypatch.setattr(adapter, "list_accounts", refused)
+
+
+async def test_a_refused_sign_in_says_reconnect_not_no_accounts(db, user, project, cfg, bridge, monkeypatch):
+    """Swallowed, the dead token read as an empty list, and the agent sent the
+    person to look for a Search Console property (2026-12-14)."""
+    _store(db, user, "gsc", "", {"refresh_token": "dead"})
+    _refuse_sign_in(monkeypatch, "gsc")
+
+    result = await _select_account("gsc", "getduct.ai", **_kwargs(bridge, user, project))
+
+    assert result["status"] == "reauth_required"
+    assert "RequestConnection" in result["message"]
+    assert _source(db, user, project, "gsc").needs_reconnect is True
+    assert bridge.events == []
+
+
+async def test_a_refused_sign_in_gets_the_card_to_sign_in_again(db, user, project, cfg, bridge, monkeypatch):
+    _store(db, user, "gsc", "", {"refresh_token": "dead"})
+    _refuse_sign_in(monkeypatch, "gsc")
+    await _select_account("gsc", "", **_kwargs(bridge, user, project))
+
+    task = asyncio.create_task(
+        _request_connection("gsc", "to read organic search", **_kwargs(bridge, user, project))
+    )
+    await bridge.answer({"connected": True})
+    result = await task
+
+    assert bridge.events[0]["event"] == AgentEvent.CONNECTION_REQUIRED
+    assert bridge.events[0]["reconnect"] is True
+    # Still flagged: the sign-in never landed, so it is not believed.
+    assert result["status"] == "not_connected"
+
+
+async def test_a_resumed_connection_card_then_asks_for_the_list(db, user, project, cfg, bridge, monkeypatch):
+    """A checkpointed pause re-runs the tool from its start once the card is
+    answered, and hands "I signed in" to the first pause it reaches: after a
+    sign-in that is the account list. Read as a pick, it said nothing was
+    chosen and the agent gave up on the source (2026-12-14)."""
+    _store(db, user, "ga4", "", {"refresh_token": "t"})
+    _live(monkeypatch, [
+        {"id": "properties/1", "name": "getduct.ai"},
+        {"id": "properties/2", "name": "Lefties shop"},
+    ])
+    # LangGraph hands the re-run's interrupts their resumes by position: the
+    # first is the card's answer, stamped with the card it was given to.
+    import agents.core.lc as lc
+    from agents.core.session import addressed
+
+    resumes = iter([
+        addressed({"connected": True}, {"event": AgentEvent.CONNECTION_REQUIRED}),
+        addressed({"account_id": "properties/1", "account_name": "getduct.ai"}, {"event": AgentEvent.ACCOUNT_SELECTION_REQUIRED}),
+    ])
+    shown: list[str] = []
+
+    def interrupt(card):
+        shown.append(card["event"])
+        return next(resumes)
+
+    monkeypatch.setattr(lc, "interrupt", interrupt)
+    result = await _request_connection("ga4", "because", user_id=user.id, project_id=project.id, pause=lc.interrupt_pause)
+
+    assert shown == [AgentEvent.ACCOUNT_SELECTION_REQUIRED, AgentEvent.ACCOUNT_SELECTION_REQUIRED]
+    assert result["status"] == "selected" and result["account_id"] == "properties/1"
+
+
+# ---------------------------------------------------------------------------
+# Signing in again, and switching what a project reads (2026-12-14)
+# ---------------------------------------------------------------------------
+
+
+def _bound(db, user, project, connector_type, account_id, data, account_name=""):
+    row = _store(db, user, connector_type, account_id, data, account_name=account_name)
+    db.add(ProjectConnector(project_id=project.id, connector_type=connector_type, connector_credential_id=row.id))
+    db.commit()
+    return row
+
+
+def _refused(db, row):
+    from datetime import datetime, timezone
+
+    row.needs_reconnect_at = datetime.now(timezone.utc)
+    db.add(row)
+    db.commit()
+
+
+def test_signing_in_again_renews_the_account_the_project_reads(db, user, project, cfg):
+    """The new sign-in landed on the account-agnostic row alone, and the project
+    kept reading its chosen account's refused token: "sign in again", done,
+    refused again, on every reload."""
+    from service.connector_store import store_oauth_grant
+
+    _store(db, user, "ga4", "", {"refresh_token": "old"})
+    chosen = _bound(db, user, project, "ga4", "360006549", {"refresh_token": "old"}, account_name="DesignSense AI")
+    _refused(db, chosen)
+    other_login = _store(db, user, "ga4", "999", {"refresh_token": "someone-else"})
+
+    store_oauth_grant(db, user_id=user.id, connector_type="ga4", refresh_token="new")
+    db.commit()
+
+    source = _source(db, user, project, "ga4")
+    assert source.needs_reconnect is False
+    assert connector_access.decrypt_row(db.get(ConnectorCredential, chosen.id))["refresh_token"] == "new"
+    # A row signed in on another Google login keeps its own.
+    assert connector_access.decrypt_row(db.get(ConnectorCredential, other_login.id))["refresh_token"] == "someone-else"
+
+
+def test_choosing_a_refused_account_again_takes_the_new_sign_in(db, user, project, cfg):
+    _store(db, user, "ga4", "", {"refresh_token": "new"})
+    chosen = _store(db, user, "ga4", "360006549", {"refresh_token": "old"})
+    _refused(db, chosen)
+
+    attach_account(db, project_id=project.id, user_id=user.id, connector_type="ga4", account_id="360006549")
+
+    row = db.get(ConnectorCredential, chosen.id)
+    assert row.needs_reconnect_at is None
+    assert connector_access.decrypt_row(row)["refresh_token"] == "new"
+
+
+async def test_a_chosen_account_can_be_switched_in_a_chat(db, user, project, cfg, bridge, monkeypatch):
+    """"We can switch it here" met "already selected", and the agent had no way
+    to show the person the list."""
+    _store(db, user, "ga4", "", {"refresh_token": "t"})
+    _bound(db, user, project, "ga4", "properties/2", {"refresh_token": "t"}, account_name="DesignSense AI")
+    _live(monkeypatch, [
+        {"id": "properties/1", "name": "getduct.ai"},
+        {"id": "properties/2", "name": "DesignSense AI"},
+    ])
+
+    task = asyncio.create_task(_select_account("ga4", "", **_kwargs(bridge, user, project)))
+    await bridge.answer({"account_id": "properties/1", "account_name": "getduct.ai"})
+    result = await task
+
+    assert bridge.events[0]["event"] == AgentEvent.ACCOUNT_SELECTION_REQUIRED
+    # The one it reads now comes first, so the card opens on it.
+    assert bridge.events[0]["candidates"][0]["account_id"] == "properties/2"
+    assert bridge.events[0]["current"] == "properties/2"
+    assert result["status"] == "selected"
+    assert _source(db, user, project, "ga4").account_id == "properties/1"
+
+
+async def test_an_unattended_run_keeps_the_chosen_account(db, user, project, cfg, monkeypatch):
+    _store(db, user, "ga4", "", {"refresh_token": "t"})
+    _bound(db, user, project, "ga4", "properties/2", {"refresh_token": "t"})
+    _live(monkeypatch, [{"id": "properties/1", "name": "a"}, {"id": "properties/2", "name": "b"}])
+    monkeypatch.setattr("db.session.get_session", lambda: iter([db]))
+
+    result = await _select_account("ga4", "", user_id=user.id, project_id=project.id, pause=None)
+
+    assert result["status"] == "already_selected"
+
+
+async def test_a_saved_account_is_not_put_back_to_someone_who_did_not_ask(db, user, project, cfg, bridge, monkeypatch):
+    """A choice is saved so nobody is asked again: an agent checking what a
+    source reads gets the answer, and the person sees no card."""
+    from agents.core.connector_tools import _asks_to_switch
+    from agents.core.session import Asked
+
+    _store(db, user, "ga4", "", {"refresh_token": "t"})
+    _bound(db, user, project, "ga4", "properties/2", {"refresh_token": "t"})
+    _live(monkeypatch, [{"id": "properties/1", "name": "a"}, {"id": "properties/2", "name": "b"}])
+
+    bridge.session.asked = Asked(words="Why did GA4 fail?")
+    assert not _asks_to_switch(bridge.session)
+    result = await _select_account("ga4", "", **_kwargs(bridge, user, project), may_switch=False)
+    assert result["status"] == "already_selected" and bridge.events == []
+
+    bridge.session.asked = Asked(words="Why did GA4 fail? We can switch it here")
+    assert _asks_to_switch(bridge.session)

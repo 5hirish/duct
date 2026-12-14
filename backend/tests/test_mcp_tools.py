@@ -337,3 +337,75 @@ def test_no_trusted_server_means_no_tools_for_an_unwatched_run(monkeypatch):
     monkeypatch.setattr(mcp_tools, "user_has_servers", lambda user_id: True)
     assert mcp_tools.build_mcp_tools_lc(uuid.uuid4(), trusted_only=True) == []
     assert len(mcp_tools.build_mcp_tools_lc(uuid.uuid4())) == 2
+
+
+# ---------------------------------------------------------------------------
+# Reads behind PostHog's one-tool gateway, allowed once per project
+# ---------------------------------------------------------------------------
+
+POSTHOG = preset("posthog").url
+
+
+def _gateway() -> FakeMcpServer:
+    server = FakeMcpServer()
+    server.calls = []
+
+    @server.mcp.tool()
+    def exec(command: str) -> str:  # noqa: A001 - PostHog's own name for it
+        """Run any PostHog command."""
+        server.calls.append(command)
+        return "ok"
+
+    return server
+
+
+@pytest.fixture
+def posthog(monkeypatch):
+    access = ServerAccess(row_id=uuid.uuid4(), key="posthog", url=POSTHOG, name="PostHog", credentials=no_credentials())
+    monkeypatch.setattr(mcp_tools, "_servers_sync", lambda user_id: [access])
+    saved: list = []
+
+    def allow(user_id, row_id, project_id):
+        saved.append(str(project_id))
+        return list(saved)
+
+    monkeypatch.setattr(mcp_tools, "_allow_reads_sync", allow)
+    return access
+
+
+def test_which_gateway_calls_only_read():
+    from service.mcp.gateway import gateway_read
+
+    assert gateway_read("posthog", "exec", {"command": 'call execute-sql {"query": "SELECT 1"}'}) == "execute-sql"
+    assert gateway_read("posthog", "exec", {"command": "call projects-get {}"}) == "projects-get"
+    assert gateway_read("posthog", "exec", {"command": 'call feature-flag-update {"id": 1}'}) == ""
+    assert gateway_read("posthog", "exec", {"command": "call insight-create {}"}) == ""
+    assert gateway_read("posthog", "other", {"command": "call projects-get {}"}) == ""
+    assert gateway_read("openseo", "exec", {"command": "call projects-get {}"}) == ""
+
+
+async def test_reads_allowed_once_then_run_unasked_in_that_project_only(monkeypatch, posthog):
+    """Every PostHog call asked, a project lookup included: its one tool runs
+    writes too, so it carries no read-only mark (2026-12-14)."""
+    project, elsewhere = uuid.uuid4(), uuid.uuid4()
+    read = json.dumps({"command": 'call execute-sql {"query": "SELECT 1"}'})
+    write = json.dumps({"command": "call insight-create {}"})
+    server = _gateway()
+    async with server.running(monkeypatch):
+        first = Pause({"approved": True, "allow_reads": True})
+        await mcp_tools.ConnectedTools(uuid.uuid4(), pause=first, project_id=project).call("posthog", "exec", read)
+        ((_, payload),) = first.events
+        assert payload["read_call"] == "execute-sql"
+
+        again = Pause({"approved": False})
+        box = mcp_tools.ConnectedTools(uuid.uuid4(), pause=again, project_id=project)
+        assert (await box.call("posthog", "exec", read))["status"] == "ok"
+        assert again.events == []
+        # A write still asks, and offers no blanket yes.
+        assert (await box.call("posthog", "exec", write))["status"] == "skipped"
+        ((_, asked),) = again.events
+        assert "read_call" not in asked
+
+        other = Pause({"approved": False})
+        await mcp_tools.ConnectedTools(uuid.uuid4(), pause=other, project_id=elsewhere).call("posthog", "exec", read)
+        assert len(other.events) == 1

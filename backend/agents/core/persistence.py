@@ -54,6 +54,11 @@ from utils.dates import utcnow
 
 logger = logging.getLogger(__name__)
 
+# What a card knew that the call which raised it does not: a connection
+# card asking to sign in again after Google refused the stored sign-in
+# (agents/core/connector_tools.py). Read by app/src/lib/agentHistory.js.
+CARD_FACTS = ("reconnect",)
+
 # Claude subscription (OAuth) credentials carry this prefix. Anthropic
 # disabled third-party OAuth on the Messages API in Feb 2026, so one of
 # these can only be used through the CLI.
@@ -406,6 +411,9 @@ _ACTIVITY_EVENTS = frozenset({
     AgentEvent.STEP_STARTED,
     AgentEvent.THINKING_CHUNK,
     AgentEvent.AGENT_MESSAGE_CHUNK,
+    # A resumed run's first sign of work can be a tool call (record_context
+    # leaves a resume's status alone).
+    AgentEvent.TOOL_ACTIVITY,
 })
 
 CANCELLED_FAILURE = {
@@ -592,7 +600,13 @@ class ConversationRecorder:
     async def _persist(self, body: dict) -> None:
         # A resumed session re-emits what its thread is still parked on so the
         # card comes back; that is the same question, not a second one.
+        # It still leaves the thread parked: a resume writes its context row
+        # (running) first, and without this the list read "running" under a
+        # card, and a restart filed the thread as cancelled while it waited
+        # for a sign-in (2026-12-14). Home's "Needs you" reads this status.
         if body.get("replay"):
+            if body.get("event") in _PAUSE_EVENTS:
+                await self._set_status(RunStatus.PAUSED)
             return
         event = body.get("event")
         if event == AgentEvent.TOKEN_USAGE:
@@ -730,6 +744,8 @@ class ConversationRecorder:
         if pin:
             data["pin"] = pin
         await self._append(EventKind.USER, data)
+        # A message is a turn starting, wherever the session came from.
+        await self._set_status(RunStatus.RUNNING)
 
     async def record_pin_resolved(self, thread_id: str) -> None:
         """A comment pin's thread marked done. Not a turn: the run's status
@@ -741,10 +757,22 @@ class ConversationRecorder:
         once per run, before the first model call, by the runner that composed
         the turn — it is the only place every block is in one hand."""
         await self._append(EventKind.CONTEXT, _jsonable(data))
-        await self._set_status(RunStatus.RUNNING)
+        # A reopened thread has not started anything by being reopened: it is
+        # parked on a card, idle, or picks up mid-run, and each of those says
+        # so itself (the replayed pause, the stream's own start). Marked
+        # running here, a tab closed before the replay landed filed the
+        # thread as cancelled while it waited on a sign-in, and the next
+        # open drew "Stopped here" over the same card (2026-12-14).
+        if not data.get("resume"):
+            await self._set_status(RunStatus.RUNNING)
 
-    async def record_answer(self, answers: dict) -> None:
-        await self._append(EventKind.ANSWER, {"answers": answers})
+    async def record_answer(self, answers: dict, *, pause: dict | None = None) -> None:
+        """``pause`` is the card that was answered, when the route still has
+        it. The call that raised a card is stored and says most of what it
+        asked; what only the card knew (``CARD_FACTS``) rides with the answer,
+        so a reopened thread draws the card it showed."""
+        facts = {k: pause[k] for k in CARD_FACTS if pause and pause.get(k)}
+        await self._append(EventKind.ANSWER, {"answers": answers, **({"card": facts} if facts else {})})
         await self._set_status(RunStatus.RUNNING)
 
     # Tool-call forensics. Every tool the agent runs is logged with its full

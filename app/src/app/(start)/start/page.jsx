@@ -36,7 +36,7 @@ import QuickAnswer from "@/components/audit/QuickAnswer";
 import { QuickCheckScan } from "@/components/audit/QuickCheck";
 import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
 import { DEFAULT_AUDIT_TEMPLATE_ID, ReportMode } from "@/lib/audit";
-import { loadPreferences } from "@/lib/userPreferences";
+import { preferencesForMessage } from "@/lib/userPreferences";
 import { modelPayload } from "@/lib/modelTiers";
 import { PROJECT_EXISTING, PROJECT_NEW, openAuditSession, seoCheckPath } from "@/lib/auditSession";
 import { hydrateProjectsFromBackend, projectsForSite } from "@/lib/projects";
@@ -311,7 +311,7 @@ function StartPageContent() {
         project_id: project?.id || null,
         business_context: {},
         remember: true,
-        user_preferences: loadPreferences(),
+        user_preferences: preferencesForMessage(),
         report_mode: ReportMode.TEMPLATE,
         template_id: DEFAULT_AUDIT_TEMPLATE_ID,
         crawl_id: crawl.crawl_id,

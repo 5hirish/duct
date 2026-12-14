@@ -162,6 +162,45 @@ PROVIDER_TRIPLES: dict[Provider, dict[Tier, ModelName]] = {
     },
 }
 
+# One rung above Heavy, and never a tier. Two vendors sell a model priced above
+# their own Heavy default (Fable, Astra: two to five times it), and the
+# question was where they go. Not a fourth tier: a tier is a slot every job
+# can be assigned to, and no job deserves that price every time. So "max" is a
+# composer choice for one message, and a switch on one scheduled brief, both
+# asked for by the person and both shown only when a key reaches one of these.
+#
+# It never walks: a Max nobody can serve runs as Heavy (``resolve_job_run``),
+# and Heavy then steps down as it always has.
+MAX_TIER = "max"
+
+# Each vendor's top model, where it sells one above the Heavy default. A
+# vendor whose best model *is* its Heavy default has no entry, so Max is
+# never a second name for the model Heavy already runs.
+TOP_MODELS: dict[Provider, ModelName] = {
+    Provider.ANTHROPIC: ModelName.CLAUDE_FABLE,
+    Provider.OPENAI: ModelName.GPT_6_ASTRA,
+}
+
+
+def top_model(
+    tier_map: dict[str, str] | None,
+    usable: frozenset[Provider] | set[Provider],
+) -> tuple[Provider, ModelName] | None:
+    """The top model Max runs on, or ``None`` when no usable key reaches one.
+
+    The vendor of the person's Heavy pick first, because that is the vendor
+    they chose for the work they act on; then the others in ``TOP_MODELS``
+    order. ``usable`` is what the caller can spend right now: reachable,
+    supported by the engine, and not cooling.
+    """
+    _, heavy_provider = tier_pick(Tier.HEAVY, tier_map)
+    order = [heavy_provider, *(p for p in TOP_MODELS if p is not heavy_provider)]
+    for provider in order:
+        if provider in TOP_MODELS and provider in usable:
+            return provider, TOP_MODELS[provider]
+    return None
+
+
 # The provider a fresh install runs on. Google, matching
 # ``ENGINE_DEFAULT_PROVIDER[Engine.V1]`` — v1 is the default engine and the
 # consolidation target, so the default tier map and the default engine agree

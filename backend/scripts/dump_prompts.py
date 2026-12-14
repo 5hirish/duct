@@ -673,7 +673,7 @@ def render_model_defaults() -> str:
     from agents.audit.v1.runner import LIMITS as AUDIT_LIMITS
     from agents.content.v1.runner import LIMITS as CONTENT_LIMITS
     from agents.insights.v1.runner import LIMITS as INSIGHTS_LIMITS
-    from agents.models import CONTEXT_WINDOW, PRICING
+    from agents.models import PRICING, published_window_for, thread_budget_for
     from agents.thinking import support_for
     from agents.tiers import DEFAULT_PROVIDER, JOB_TIER, PROVIDER_TRIPLES, TIER_ORDER
 
@@ -693,15 +693,15 @@ def render_model_defaults() -> str:
             if triple[tier] not in models:
                 models.append(triple[tier])
 
-    out += ["", "| Model | Default effort | Context | $ in / out per M |", "|---|---|---:|---:|"]
+    out += ["", "| Model | Default effort | Window | Duct budget | $ in / out per M |", "|---|---|---:|---:|---:|"]
     for model in models:
         support = support_for(model)
         price = PRICING.get(model)
         cost = f"{price.input:g} / {price.output:g}" if price else "unpriced"
-        window = CONTEXT_WINDOW.get(model)
+        window = published_window_for(model)
         out.append(
             f"| `{model.value}` | {support.default if support else 'no dial'} | "
-            f"{f'{window:,}' if window else '?'} | {cost} |"
+            f"{f'{window:,}' if window else '?'} | {thread_budget_for(model):,} | {cost} |"
         )
 
     out += ["", "| Agent | Model calls per turn / thread | Tool calls per turn / thread | Prune tool results past |",

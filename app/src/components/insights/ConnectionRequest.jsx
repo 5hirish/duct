@@ -16,6 +16,10 @@
 // That route exists only on that prompt (lib/signInSources.js); every other
 // prompt, and every other sign-in, is unchanged.
 //
+// `reconnect`: the source is connected but Google refused its sign-in
+// (expired or revoked). Same card, asking to sign in again, because "Connect
+// Search Console?" over a source the Toolbox lists as connected reads wrong.
+//
 // With `answer` it is the request after the person answered it: what was
 // asked and why, nothing to press, and a line saying they connected it or
 // skipped it. That is a different component underneath, because the waiting
@@ -36,7 +40,7 @@ import {
   parkPostSignInRedirect,
   resumeAuditPath,
 } from "@/lib/signInSources";
-import { consumeConnectorConnected, startConnectorOAuth } from "../../lib/connectorAuth";
+import { CONNECTOR_CONNECTED_EVENT, consumeConnectorConnected, startConnectorOAuth } from "../../lib/connectorAuth";
 
 const WAITING_TINT = "border-info/30 bg-info/5";
 
@@ -49,14 +53,19 @@ function AnsweredRequest({ request, answer }) {
   // A reopened thread knows the connector, not the label the live card was sent.
   const label = request.label || connectorLabel(i18n, request.connector_id);
   const connected = Boolean(answer.connected);
+  const again = Boolean(request.reconnect);
   return (
     <div className={`${pauseFrame(WAITING_TINT, true)} space-y-3`}>
       <div className="space-y-0.5">
-        <p className="text-sm font-semibold"><Trans>Connect {label}?</Trans></p>
+        <p className="text-sm font-semibold">{again ? <Trans>Sign in to {label} again?</Trans> : <Trans>Connect {label}?</Trans>}</p>
         {request.reason && <p className="text-xs text-muted-foreground">{request.reason}</p>}
       </div>
       <PauseDecision declined={!connected}>
-        {connected ? <Trans>You connected {label}</Trans> : <Trans>You skipped this. Duct carried on without it.</Trans>}
+        {connected ? (
+          again ? <Trans>You signed in to {label} again</Trans> : <Trans>You connected {label}</Trans>
+        ) : (
+          <Trans>You skipped this. Duct carried on without it.</Trans>
+        )}
       </PauseDecision>
     </div>
   );
@@ -69,7 +78,7 @@ function WaitingRequest({ request, onAnswer, disabled, signInToConnect = null, r
   // thing telling the user anything happened. Mirrors OAuthConnectorCard.
   const [phase, setPhase] = useState("");
 
-  const { connector_id: connectorId, label, reason, auth_kind: authKind, authorize_path: authorizePath } = request;
+  const { connector_id: connectorId, label, reason, auth_kind: authKind, authorize_path: authorizePath, reconnect: again = false } = request;
   const isManual = authKind === "manual" || !authorizePath;
   const viaSignIn = Boolean(signInToConnect?.conversationId) && !isManual && canSignInToConnect(connectorId);
 
@@ -79,13 +88,24 @@ function WaitingRequest({ request, onAnswer, disabled, signInToConnect = null, r
   // thread re-raised its pause; answer it, once the session can take an
   // answer, rather than making the user press "I've connected it" for a
   // thing the app already knows happened.
+  // On the desktop the page never leaves: the shell hands the code to this
+  // window, which claims it and says so (CONNECTOR_CONNECTED_EVENT). Only the
+  // card that sent the person to the browser takes it: a canvas keeps other
+  // sessions mounted, and one of them may hold a card for the same source.
   const autoAnswered = useRef(false);
+  const sentAway = useRef(false);
+  const [heard, setHeard] = useState(0);
+  useEffect(() => {
+    const hear = () => { if (sentAway.current) setHeard((n) => n + 1); };
+    window.addEventListener(CONNECTOR_CONNECTED_EVENT, hear);
+    return () => window.removeEventListener(CONNECTOR_CONNECTED_EVENT, hear);
+  }, []);
   useEffect(() => {
     if (disabled || autoAnswered.current) return;
     if (!consumeConnectorConnected(connectorId)) return;
     autoAnswered.current = true;
     onAnswer({ connected: true });
-  }, [connectorId, disabled, onAnswer]);
+  }, [connectorId, disabled, onAnswer, heard]);
 
   async function connect() {
     if (phase === "starting") return;
@@ -94,6 +114,7 @@ function WaitingRequest({ request, onAnswer, disabled, signInToConnect = null, r
       // `authorize_path` says this connector signs in; the URL itself is
       // built with a link naming this session's user (lib/connectorAuth.js).
       const mode = await startConnectorOAuth(connectorId, { returnTo });
+      sentAway.current = mode === "browser";
       setPhase(mode === "browser" ? "browser" : "starting");
     } catch {
       setPhase("");
@@ -114,9 +135,18 @@ function WaitingRequest({ request, onAnswer, disabled, signInToConnect = null, r
   return (
     <div className={`${pauseFrame(WAITING_TINT, false)} space-y-3`}>
       <div className="space-y-0.5">
-        <p className="text-sm font-semibold"><Trans>Connect {label}?</Trans></p>
+        <p className="text-sm font-semibold">{again ? <Trans>Sign in to {label} again?</Trans> : <Trans>Connect {label}?</Trans>}</p>
         {reason && <p className="text-xs text-muted-foreground">{reason}</p>}
       </div>
+
+      {again && !isManual && (
+        <p className="text-xs text-muted-foreground">
+          <Trans>
+            Google stopped accepting Duct’s sign-in for {label}, so nothing from it can be read.
+            Signing in again fixes it; nothing you set up is lost.
+          </Trans>
+        </p>
+      )}
 
       {isManual ? (
         <p className="text-xs text-muted-foreground">
@@ -148,7 +178,7 @@ function WaitingRequest({ request, onAnswer, disabled, signInToConnect = null, r
         ) : (
           !isManual && (
             <Button size="sm" onClick={connect} disabled={disabled || phase === "starting"}>
-              {phase === "starting" ? <Trans>Opening…</Trans> : <Trans>Connect {label}</Trans>}
+              {phase === "starting" ? <Trans>Opening…</Trans> : again ? <Trans>Sign in again</Trans> : <Trans>Connect {label}</Trans>}
             </Button>
           )
         )}

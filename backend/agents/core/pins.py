@@ -53,6 +53,27 @@ class CommentPin(BaseModel):
     # pin is drawn in the same spot after a reload or a resize.
     x: float | None = Field(default=None, ge=0, le=1)
     y: float | None = Field(default=None, ge=0, le=1)
+    # An area the person dragged over, from (x, y), as fractions of the same
+    # box; absent for a click on one spot.
+    w: float | None = Field(default=None, ge=0, le=1)
+    h: float | None = Field(default=None, ge=0, le=1)
+    # The words under the click or inside the area, as the page showed them.
+    # Empty on a page drawn in a sealed frame, which keeps its words: then
+    # the area is all the model has to place the comment.
+    quote: str = Field(default="", max_length=600)
+
+
+def _where(pin: CommentPin) -> str:
+    """Where on the part the comment sits, in words a model can place."""
+    if pin.x is None or pin.y is None:
+        return ""
+    pct = lambda n: round(n * 100)  # noqa: E731
+    if pin.w and pin.h:
+        return (
+            f" They marked an area {pct(pin.x)}–{pct(pin.x + pin.w)}% across and "
+            f"{pct(pin.y)}–{pct(pin.y + pin.h)}% down it."
+        )
+    return f" They clicked {pct(pin.x)}% across and {pct(pin.y)}% down it."
 
 
 def pin_context(pin: CommentPin) -> str:
@@ -68,12 +89,16 @@ def pin_context(pin: CommentPin) -> str:
     )
     part = escape(pin.label or pin.block)
     title = escape(pin.title) if pin.title else "the artifact on screen"
+    # The page's own words, quoted as data: the client sent them.
+    quote = f"\n<marked_text>{escape(pin.quote)}</marked_text>" if pin.quote.strip() else ""
     return (
         f"<comment_pin {attrs}>\n"
         f"The person left this comment on one part of {title}: {part}"
-        f"{f' (data at {escape(pin.pointer)})' if pin.pointer else ''}. "
+        f"{f' (data at {escape(pin.pointer)})' if pin.pointer else ''}.{_where(pin)}"
+        f"{' The text they marked is below.' if quote else ''} "
         "Answer about that part first. If the comment shows the artifact is wrong, "
-        "check where the figure came from, then revise the artifact itself and say what changed.\n"
+        "check where the figure came from, then revise the artifact itself and say what changed."
+        f"{quote}\n"
         "</comment_pin>\n\n"
     )
 

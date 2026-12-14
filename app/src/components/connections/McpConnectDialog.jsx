@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { MCP_GUIDE_URL, PROBLEM_DETAIL, serverProblem } from "@/lib/mcpServers";
+import { getActiveProject } from "@/lib/projects";
 import ConnectorDialog from "./ConnectorDialog";
 import ConnectorDot from "./ConnectorDot";
 
@@ -92,6 +93,7 @@ export default function McpConnectDialog({
   initialKeyOpen = false,
   onConnect,
   onCheck,
+  onStopReads,
   onDisconnect,
 }) {
   const { t, i18n } = useLingui();
@@ -119,6 +121,11 @@ export default function McpConnectDialog({
   const problem = serverProblem(server);
   const tone = !server ? "off" : problem ? "partial" : "on";
   const statusWords = !server ? t`Not connected` : problem ? t`Needs attention` : t`Connected`;
+  // Reads that run without the card in the project in the header (the
+  // approval card's "Allow all reads in this project"). Read at render: the
+  // dialog opens on a click, never in the server's first render.
+  const project = server ? getActiveProject() : null;
+  const readsHere = Boolean(project?.id && server?.reads_allowed?.includes(String(project.id)));
   // Typing an address belongs to a server nobody named for us.
   const byAddress = !preset && !listing;
 
@@ -255,6 +262,26 @@ export default function McpConnectDialog({
               {checking ? <Trans>Checking…</Trans> : <Trans>Check connection</Trans>}
             </Button>
           </div>
+        )}
+
+        {readsHere && (
+          <p className="mcp-listing-host">
+            <ShieldCheck className="mcp-note-icon" aria-hidden="true" />
+            <span>
+              <Trans>
+                Reads from {label} run without asking in {project.name}. Anything that changes data still asks.
+              </Trans>{" "}
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                className="h-auto px-0 align-baseline"
+                onClick={() => onStopReads?.(server, String(project.id))}
+              >
+                <Trans>Ask first again</Trans>
+              </Button>
+            </span>
+          </p>
         )}
 
         {listing && !server && (

@@ -37,6 +37,12 @@ export function writeSessionHandle(key, { sessionId, conversationId }) {
   }
 }
 
+/** The key a run is also kept under once it has a conversation, so a reload
+ *  that knows only the thread finds the live session (hooks/useAgentSession). */
+export function threadHandleKey(agentType, conversationId) {
+  return conversationId ? `${agentType}:thread:${conversationId}` : "";
+}
+
 export function clearSessionHandle(key) {
   if (!key) return;
   try {

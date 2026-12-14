@@ -39,6 +39,7 @@ from service.connector_scopes import (
     scope_status,
 )
 from service.credentials import decrypt_credentials
+from service.google.constants import REFRESH_TOKEN_KEY
 
 logger = logging.getLogger(__name__)
 
@@ -549,6 +550,15 @@ def attach_account(
     exact = next((r for r in rows if r.account_id == account_id), None)
     if exact is not None:
         changed = False
+        # Chosen again after a sign-in Google refused: the row still holds the
+        # refused token, and the fresh one is on the account-agnostic row.
+        fresh = next((r for r in rows if not r.account_id and r.needs_reconnect_at is None), None)
+        if exact.needs_reconnect_at is not None and fresh is not None:
+            donor_blob, held = decrypt_row(fresh), decrypt_row(exact) or {}
+            if donor_blob and donor_blob.get(REFRESH_TOKEN_KEY):
+                exact.credentials_enc = encrypt_credentials({**held, REFRESH_TOKEN_KEY: donor_blob[REFRESH_TOKEN_KEY]})
+                exact.needs_reconnect_at = None
+                changed = True
         if account_name and not exact.account_name:
             exact.account_name = account_name
             changed = True

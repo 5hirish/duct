@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { Row } from "../agentSession";
+import { Notice, Row } from "../agentSession";
 import {
   FOLD_MIN,
   arrangeTranscript,
   burstFacts,
   isFailure,
+  namedSteps,
   plainLine,
   verifyTally,
 } from "../transcript";
@@ -143,5 +144,49 @@ describe("plainLine", () => {
 describe("the fold threshold", () => {
   it("is two rows: one row is already one line", () => {
     expect(FOLD_MIN).toBe(2);
+  });
+});
+
+
+describe("what Duct did mid-work rides in the burst", () => {
+  const remembered = { role: Row.MEMORY_NOTE, memories: [{ memory_id: "m1", title: "GA4 is property 528408137" }] };
+  const compacted = { role: Row.NOTICE, kind: Notice.COMPACTED, before: null, after: null, summary: "" };
+  const switched = { role: Row.NOTICE, kind: Notice.MODEL, label: "Claude Opus 5.5" };
+  const tool = (id, server, extra = {}) => ({ id, kind: "connected_tool", status: "success", title: "exec", source: server, subtitle: server === "posthog" ? "PostHog" : "OpenSEO", meta: {}, ...extra });
+
+  it("joins two runs of work a compaction cut apart, with the memory written after them", () => {
+    const out = arrangeTranscript([
+      { role: Row.USER, text: "Where is Duct with organic growth?" },
+      row(tool("a", "openseo")),
+      compacted,
+      row(tool("b", "posthog")),
+      remembered,
+      { role: Row.NOTICE, kind: Notice.STOPPED, text: "Stopped" },
+    ]);
+    expect(out).toHaveLength(3);
+    expect(out[1].entries.map((e) => e.id)).toEqual(["a", "note-2", "b", "note-4"]);
+    expect(out[2].kind).toBe(Notice.STOPPED);
+  });
+
+  it("carries a model switch said before the work into it", () => {
+    const out = arrangeTranscript([{ role: Row.USER, text: "Again" }, switched, row(pull("1", "ga4"))]);
+    expect(out).toHaveLength(2);
+    expect(out[1].entries[0].note).toBe(switched);
+  });
+
+  it("leaves a note with no work beside it as its own row", () => {
+    const out = arrangeTranscript([{ role: Row.USER, text: "Hi" }, switched, { role: Row.ASSISTANT, text: "Hello" }]);
+    expect(out[1]).toBe(switched);
+  });
+
+  it("counts the memories and the model, and not the notes as steps", () => {
+    const facts = burstFacts([tool("a", "openseo"), { id: "n", note: remembered }, { id: "m", note: switched }]);
+    expect(facts).toMatchObject({ steps: 1, remembered: 1, model: "Claude Opus 5.5", tools: ["OpenSEO"] });
+  });
+
+  it("names each act once, a listing of tools once whatever server it listed", () => {
+    const listing = (id, server) => tool(id, server, { meta: { listing: true } });
+    const named = namedSteps([listing("1", "openseo"), listing("2", "posthog"), tool("3", "openseo"), tool("4", "openseo"), { id: "n", note: remembered }], 3);
+    expect(named.map((e) => e.id)).toEqual(["1", "3"]);
   });
 });

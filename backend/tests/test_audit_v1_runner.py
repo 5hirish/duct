@@ -90,6 +90,19 @@ async def test_ask_user_emits_questions_and_waits_for_the_answer(session, emitte
     assert "Demo bookings" in result
 
 
+async def test_a_message_typed_instead_of_an_answer_is_what_the_model_follows(session, emitted):
+    """Typing past a question card passes on it: the model is told to read
+    the message, not handed "skipped: True" as if it were the answer."""
+    from agents.core.session import WROTE_INSTEAD, WROTE_INSTEAD_NOTE
+
+    tool = build_ask_user_tool(session, session.session_id, emitted)
+    task = asyncio.create_task(tool.ainvoke({"questions": [{"question": "Which site?", "header": "Site"}]}))
+    await _wait_for_event(emitted.events)
+    session.answer_future.set_result(dict(WROTE_INSTEAD))
+
+    assert await task == WROTE_INSTEAD_NOTE
+
+
 async def test_ask_user_caps_the_number_of_questions(session, emitted):
     tool = build_ask_user_tool(session, session.session_id, emitted)
     many = [{"question": f"q{i}", "header": f"h{i}"} for i in range(10)]

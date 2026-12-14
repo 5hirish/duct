@@ -188,7 +188,7 @@ _OPEN_WEIGHT = ThinkingSupport(
 # deliberately absent, and a test pairs the two so a new model cannot be added
 # without deciding which side it falls on.
 MODEL_THINKING: dict[str, ThinkingSupport] = {
-    # --- Anthropic. Fable 5.1 and the 5.5 models take the same effort ladder;
+    # --- Anthropic. Fable 5.2 and the 5.5 models take the same effort ladder;
     # what differs is that their thinking cannot be turned off, which is a
     # request-shape concern (agents/core/lc.py), not a ladder concern.
     ModelName.CLAUDE_FABLE: _ANTHROPIC_5,

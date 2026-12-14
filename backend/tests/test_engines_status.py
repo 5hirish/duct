@@ -103,6 +103,22 @@ def test_the_composer_is_told_the_model_its_tier_runs_on(client_with_env):
     assert runs_on(agent="tiktok_studio") == "Claude Sonnet 5.5"
 
 
+def test_the_composer_offers_max_only_where_a_key_reaches_a_top_model(client_with_env):
+    client = client_with_env()
+
+    def top(headers, **params):
+        body = client.get("/api/engines/thinking", params=params, headers={"X-API-Key": TEST_DUCT_API_KEY, **headers}).json()
+        return body["top_model_label"], body["model_label"]
+
+    claude = {"X-Provider-Anthropic": "sk-ant-api03-unused"}
+    assert top(claude, agent="insights") == ("Claude Fable 5.2", "Claude Opus 5.5")
+    assert top(claude, agent="insights", tier="max") == ("Claude Fable 5.2", "Claude Fable 5.2")
+    # Google sells nothing above Heavy: no Max, and a stale "max" runs as Heavy.
+    gemini = {"X-Provider-Gemini": "AIza-unused"}
+    label, heavy = top(gemini, agent="insights", tier="max")
+    assert label == "" and heavy == top(gemini, agent="insights", tier="heavy")[1]
+
+
 def test_the_composer_names_no_model_before_there_is_a_key(client_with_env):
     body = client_with_env().get("/api/engines/thinking", headers={"X-API-Key": TEST_DUCT_API_KEY}).json()
     assert body["model_label"] == "" and body["supported"]

@@ -82,7 +82,8 @@ import {
   setActiveProjectId,
 } from "@/lib/projects";
 import { faviconUrl } from "@/lib/favicon";
-import { CONNECTORS_CHANGED, countConnectedSources } from "@/lib/connectorsApi";
+import { CONNECTORS_CHANGED } from "@/lib/connectorsApi";
+import { TOOLBOX_COUNT, countToolbox } from "@/lib/toolboxCount";
 import { NAV_SECTIONS } from "@/lib/navigation";
 import { runsUnder } from "@/lib/liveRuns";
 import { useLiveRuns } from "@/hooks/useLiveRuns";
@@ -585,9 +586,12 @@ function AppearanceMenuItem() {
  * source connected. Two honest answers to two different questions, sitting a
  * few hundred pixels apart.
  *
- * So it now asks `countConnectedSources` — the same call the desk makes — and
- * asks it per project, because which sources a project can reach depends on
- * its bindings.
+ * So it asked `countConnectedSources`, the same call the desk makes, per
+ * project. That counts only the built-in connectors, though, and the badge
+ * sits on the Toolbox, whose header also counts MCP servers, vendor keys and
+ * folders: "8 connected" on the page under a 3. It now asks `countToolbox`
+ * (lib/toolboxCount.js), and takes the page's own count when the page reports
+ * one, so the two read the same number.
  *
  * Refreshed on the connector-changed event, on a project switch, on cross-tab
  * storage writes, and on focus — the last of which is what catches a
@@ -610,7 +614,7 @@ function useConnectionCount() {
       if (inFlightFor === forProject) return;
       inFlightFor = forProject;
       const mine = ++seq;
-      countConnectedSources(forProject)
+      countToolbox(forProject)
         .then((n) => {
           // A later check has been issued since; its answer is the current one.
           if (alive && mine === seq) setCount(n);
@@ -619,13 +623,21 @@ function useConnectionCount() {
           if (inFlightFor === forProject) inFlightFor = null;
         });
     };
+    // The Toolbox page's own count, the moment it changes there.
+    const reported = (e) => {
+      if (!alive || e.detail?.projectId !== (getActiveProjectId() || "")) return;
+      seq++;
+      setCount(e.detail.count);
+    };
     check();
+    window.addEventListener(TOOLBOX_COUNT, reported);
     window.addEventListener(CONNECTORS_CHANGED, check);
     window.addEventListener(PROJECTS_CHANGED, check);
     window.addEventListener("storage", check);
     window.addEventListener("focus", check);
     return () => {
       alive = false;
+      window.removeEventListener(TOOLBOX_COUNT, reported);
       window.removeEventListener(CONNECTORS_CHANGED, check);
       window.removeEventListener(PROJECTS_CHANGED, check);
       window.removeEventListener("storage", check);

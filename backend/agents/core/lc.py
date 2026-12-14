@@ -98,16 +98,20 @@ from agents.core.refusal import refusal_of
 from agents.core.events import AgentEvent, StepStatus
 from agents.core.session import (
     take_client_id,
+    ANSWERED_CARD,
     ASK_USER_TIMEOUT,
     BaseAgentSession,
     PauseFn,
     make_future_pause,
+    WROTE_INSTEAD_NOTE,
+    wrote_instead,
 )
 from agents.core.stream import DuctArtifactStreamParser
 from agents.core.telemetry import OP_INVOKE_AGENT, model_span
 from agents.models import (
     cost_usd,
-    context_window_for,
+    published_window_for,
+    thread_budget_for,
     GATEWAY_BASE_URL,
     ModelName,
     Provider,
@@ -171,8 +175,16 @@ async def interrupt_pause(event: str, payload: dict, *, timeout: float | None = 
     del timeout  # the whole point: no clock on a parked thread
     # A plain string, not the AgentEvent member: the checkpointer serialises
     # the payload with msgpack and warns on (soon refuses) an unregistered type.
-    answer = interrupt({"event": str(event), **payload})
-    return answer if isinstance(answer, dict) else {}
+    card = {"event": str(event), **payload}
+    answer = interrupt(card)
+    # Another card's answer: this re-run reached a pause the person never saw
+    # before the one they answered. Ask this one, as a pause of its own (the
+    # next interrupt in the task). A message typed instead passes any card.
+    while isinstance(answer, dict) and answer.get(ANSWERED_CARD) not in (None, str(event)) and not wrote_instead(answer):
+        answer = interrupt(card)
+    if not isinstance(answer, dict):
+        return {}
+    return {k: v for k, v in answer.items() if k != ANSWERED_CARD}
 
 
 def bind_tool_lc(coroutine: Any, *, name: str, description: str, args_schema: type) -> StructuredTool:
@@ -217,6 +229,8 @@ def build_ask_user_tool(
             {"questions": questions[:MAX_QUESTIONS]},
             timeout=timeout,
         )
+        if wrote_instead(answers):
+            return WROTE_INSTEAD_NOTE
         if not answers:
             return (
                 "The user did not answer in time. Continue using the information "
@@ -278,7 +292,16 @@ def duct_window(model: ModelName | str) -> int:
         from service.compatible import window_for
 
         return window_for(str(getattr(model, "value", model)))
-    return context_window_for(model)
+    return thread_budget_for(model)
+
+
+def model_window(model: ModelName | str) -> int | None:
+    """The window the model itself has, for the gauge to name beside Duct's
+    budget. A local or self-hosted model's is the one Duct already reads off
+    the server; a hosted one's is the provider's published figure."""
+    if is_ollama_model(model) or is_compatible_model(model):
+        return duct_window(model)
+    return published_window_for(model)
 
 
 def _ollama_kwargs(model: ModelName | str, thinking: str) -> dict:
@@ -481,7 +504,7 @@ def _within_ducts_window(llm: Any, model: ModelName | str) -> Any:
     deepagents sizes its summariser from `model.profile["max_input_tokens"]`:
     the trigger is 0.85 of it. The integrations publish the vendor's figure —
     a million tokens on Opus 5.5 and Sonnet 5.5 — while Duct budgets those
-    threads at 200k (CONTEXT_WINDOW, for the reason given there: every turn
+    threads at 200k (THREAD_BUDGET, for the reason given there: every turn
     re-sends the whole thread), so the summariser was set to fire at ~850k,
     past the point where a run had already failed on cost or on the budget's
     own overflow path. Writing Duct's window into the profile makes every
@@ -584,8 +607,13 @@ def _bound_reply(llm: Any, provider: Provider) -> Any:
         # "context remains above the input budget" at its ninth call with the
         # window two thirds empty (2026-12-11). The same limit as OpenRouter's:
         # thinking is adaptive here, so no budget has to fit under it.
+        #
+        # A model newer than the installed integration has no profile, and
+        # gets the integration's 4,096 default: with thinking always on, a
+        # reply that stops mid-thought (Fable 5.2 on langchain-anthropic
+        # 1.7.10). It gets the same limit as every other Claude model.
         current = getattr(llm, "max_tokens", None)
-        if not isinstance(current, int) or current <= OPENROUTER_REPLY_TOKENS:
+        if not isinstance(current, int) or (own and current <= OPENROUTER_REPLY_TOKENS):
             return llm
     elif provider is not Provider.OPENROUTER or getattr(llm, "max_tokens", None):
         return llm
@@ -807,7 +835,10 @@ def _usage_event(usage: dict, model: Any) -> dict:
         **usage,
         "model": str(model),
         "total_tokens": usage["input_tokens"] + usage["output_tokens"],
+        # Duct's budget (the wire name predates the split), and the model's
+        # own window beside it, so the gauge can say both.
         "context_window": duct_window(model),
+        "model_window": model_window(model),
         # None for a model the price table does not know: the tooltip then
         # shows tokens without a dollar figure rather than a made-up one.
         "cost_usd": cost_usd(
@@ -992,6 +1023,7 @@ def usage_from_messages(messages: list, model: Any) -> dict:
         "last": last,
         "total": total,
         "context_window": duct_window(model),
+        "model_window": model_window(model),
         "model": str(getattr(model, "value", model) or ""),
     }
 
@@ -1816,12 +1848,16 @@ class AnswerCheckMiddleware(AgentMiddleware):
     @hook_config(can_jump_to=["model"])
     async def aafter_agent(self, state, runtime):  # type: ignore[override]
         del runtime
+        held = ""
         try:
             job = answer_check.read_job(state.get("messages") or [], server_tools=_server_tool_traffic)
             if job is None:
                 return None
             if self._run_limit and int(state.get("run_model_call_count") or 0) >= self._run_limit:
                 return None
+            # Counted, never sent back: by now the chat has streamed, and a
+            # revision would add a correction under it, not take it away.
+            held = answer_check.held_in_chat(job.answer)
             verdict = await asyncio.wait_for(
                 structured_output(self._llm, answer_check.Verdict).ainvoke(
                     [SystemMessage(content=answer_check.GRADER_PROMPT), HumanMessage(content=answer_check.grader_turn(job))],
@@ -1835,16 +1871,19 @@ class AnswerCheckMiddleware(AgentMiddleware):
             raise
         except Exception as exc:  # noqa: BLE001 — a second look, never a gate: the answer stands
             logger.warning("%s: answer check failed (%s); the answer stands", self._log_prefix, classify_error(exc), exc_info=True)
-            self._heard({"error": True, "failed": 0, "criteria": [], "revised": False})
+            self._heard({"error": True, "failed": 0, "criteria": [], "revised": False, "held_in_chat": bool(held)})
             return None
         found = answer_check.gaps(verdict)
         logger.info(
             "%s: answer check, %d of %d failed%s", self._log_prefix, len(found), len(answer_check.RUBRIC),
             f" ({', '.join(found)}): sent back once" if found else "",
         )
-        self._heard({"error": False, "failed": len(found), "criteria": sorted(found), "revised": bool(found)})
+        self._heard({"error": False, "failed": len(found), "criteria": sorted(found), "revised": bool(found), "held_in_chat": bool(held)})
         if not found:
             return None
+        return self._send_back(found)
+
+    def _send_back(self, found: dict[str, str]) -> dict:
         # The correction streams into the bubble the answer is in, so it
         # starts on a paragraph of its own.
         emit_custom({"event": AgentEvent.AGENT_MESSAGE_CHUNK, "text": "\n\n"})

@@ -1302,6 +1302,7 @@ class DeepSession:
             except Exception:  # noqa: BLE001 — a Stop never fails on a helper
                 logger.debug("%s: stopping helpers failed", self.log_prefix, exc_info=True)
         await self.emit({"event": AgentEvent.MESSAGE_STOP, "stopped": True})
+        session.turn_cut = True  # the next message says so (TURN_CUT_NOTE)
         recorder = getattr(session, "recorder", None)
         if recorder is not None:
             try:

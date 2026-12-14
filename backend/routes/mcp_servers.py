@@ -328,6 +328,27 @@ def delete_server(
     return Response(status_code=204)
 
 
+@router.put("/servers/{server_id}/reads/{project_id}")
+def allow_reads(
+    server_id: UUID,
+    project_id: UUID,
+    allowed: bool = Query(True),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_session),
+) -> dict:
+    """Let reads through this server's gateway run without the card in one
+    project, or ask again (``allowed=false``). The server is the caller's own
+    and the project one they belong to; anything else is a 404."""
+    from service.membership import get_project_for_user
+
+    get_project_for_user(project_id, user, db)
+    if mcp_store.server_for_user(db, user.id, server_id) is None:
+        raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail="No such server.")
+    mcp_store.allow_reads(db, user.id, server_id, project_id, allowed=allowed)
+    db.commit()
+    return _server_out(db, user.id, server_id)
+
+
 # ---------------------------------------------------------------------------
 # The browser's half: no session, no API key
 # ---------------------------------------------------------------------------

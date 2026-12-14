@@ -3,15 +3,23 @@
 /**
  * Comment pins over a rendered artifact, the way a design tool does it.
  *
- * Press Comment, click any part of the report, type, send. The comment goes
- * into the session like any message, carrying its address (which artifact,
- * which block, the data that block draws from); the agent's answer appears in
- * the pin's thread as well as the chat; a tick resolves it. Threads are read
- * off the transcript (lib/pins.js), so this layer stores nothing.
+ * Press Comment, then click a spot or drag over an area, type, send. The
+ * comment goes into the session like any message, carrying its address
+ * (which artifact, which block, the data that block draws from, the area and
+ * the words in it); the agent's answer appears in the pin's thread as well as
+ * the chat; a tick resolves it. Threads are read off the transcript
+ * (lib/pins.js), so this layer stores nothing.
  *
  * It needs an `ArtifactView` with `pinnable` inside it: the blocks carry the
  * `data-pin-*` attributes this layer reads. A pin sits on its block at the
  * fraction of the box it was dropped on, so it follows a resize.
+ *
+ * While commenting, a clear sheet covers the artifact and takes every press.
+ * A report the agent designed is a page in a sealed frame, and a click inside
+ * a frame never reaches the document around it: before the sheet, Comment on
+ * such a report did nothing at all. The sheet asks what lies under the press
+ * (`elementsFromPoint`) with itself stepped aside. A frame's own words cannot
+ * be read from outside it, so a comment there carries where, not what.
  */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -19,8 +27,9 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Check, MessageSquarePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { AssistantMarkdown } from "@/components/workspace/ChatMarkdown";
 import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
-import { newThreadId, placeOn } from "@/lib/pins";
+import { isArea, newThreadId, placeArea, placeOn, quoteOf } from "@/lib/pins";
 import { isComposing } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
 
@@ -47,6 +56,7 @@ function spotFor(root, pin, index) {
   const el = root.querySelector(`[data-pin-block="${name}"]`);
   if (!el) return fallback;
   const box = root.getBoundingClientRect();
+  const scale = scaleOf(root, box);
   const r = el.getBoundingClientRect();
   const at = { x: r.left + (pin.x ?? 0.04) * r.width, y: r.top + (pin.y ?? 0.1) * r.height };
   for (let up = el.parentElement; up && up !== root; up = up.parentElement) {
@@ -54,7 +64,46 @@ function spotFor(root, pin, index) {
     const view = up.getBoundingClientRect();
     if (at.y < view.top || at.y > view.bottom || at.x < view.left || at.x > view.right) return null;
   }
-  return { left: at.x - box.left, top: at.y - box.top };
+  const spot = { left: (at.x - box.left) / scale, top: (at.y - box.top) / scale };
+  if (pin.w && pin.h) spot.area = { width: (pin.w * r.width) / scale, height: (pin.h * r.height) / scale };
+  return spot;
+}
+
+/** Screen pixels per layer pixel: the desk draws frames zoomed, and a
+ *  position inside the layer is in its own, unzoomed pixels. */
+function scaleOf(root, box = root.getBoundingClientRect()) {
+  return root.offsetWidth ? box.width / root.offsetWidth || 1 : 1;
+}
+
+/** The block under a screen point, with the sheet stepped aside, and the
+ *  innermost element there. */
+function hitAt(root, sheet, x, y) {
+  if (sheet) sheet.style.pointerEvents = "none";
+  const hits = document.elementsFromPoint(x, y);
+  if (sheet) sheet.style.pointerEvents = "";
+  for (const el of hits) {
+    const block = el.closest?.("[data-pin-block]");
+    if (block && root.contains(block)) return { block, el };
+  }
+  return null;
+}
+
+/** The words a comment points at: the element under a click, or every line
+ *  of text an area touches. Empty inside a frame, which keeps its words. */
+function wordsAt(block, el, area) {
+  if (!area) return el && el.tagName !== "IFRAME" && block.contains(el) ? quoteOf([el.innerText || ""], 300) : "";
+  const parts = [];
+  const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+    if (!node.textContent.trim()) continue;
+    range.selectNodeContents(node);
+    const touches = [...range.getClientRects()].some(
+      (r) => r.right > area.left && r.left < area.right && r.bottom > area.top && r.top < area.bottom,
+    );
+    if (touches) parts.push(node.textContent);
+  }
+  return quoteOf(parts);
 }
 
 export default function PinLayer({ children, threads = [], artifactId, title = "", onSend, onResolve, disabled = false, className, screen = "workspace" }) {
@@ -66,6 +115,14 @@ export default function PinLayer({ children, threads = [], artifactId, title = "
   const [text, setText] = useState("");
   const [spots, setSpots] = useState({});
   const [width, setWidth] = useState(0);
+  // A press on the sheet: where it started and where the pointer is now, on
+  // screen. A press that moves is an area; one that does not is a spot.
+  const [press, setPress] = useState(null);
+  const sheet = useRef(null);
+  // Escape or the toggle ends comment mode mid-drag: the press goes with it.
+  useEffect(() => {
+    if (!commenting) setPress(null);
+  }, [commenting]);
 
   // Every pin on screen: the threads, plus the one being written.
   const pins = useMemo(() => {
@@ -118,6 +175,8 @@ export default function PinLayer({ children, threads = [], artifactId, title = "
     if (!commenting && !openId) return undefined;
     const onKey = (e) => {
       if (e.key !== "Escape") return;
+      // A session kept mounted behind another canvas tab is not the one pressed.
+      if (root.current?.closest("[inert]")) return;
       if (openId) close();
       else setCommenting(false);
     };
@@ -125,31 +184,69 @@ export default function PinLayer({ children, threads = [], artifactId, title = "
     return () => window.removeEventListener("keydown", onKey);
   }, [commenting, openId, close]);
 
-  // In comment mode a click drops a pin on the block under it and goes no
-  // further: a block's own buttons do not fire while you are commenting.
-  const onClickCapture = useCallback((e) => {
-    if (!commenting) return;
-    if (e.target.closest?.("[data-pin-ui]")) return;
-    const block = e.target.closest?.("[data-pin-block]");
-    e.preventDefault();
-    e.stopPropagation();
-    if (!block || !root.current?.contains(block)) return;
-    const { x, y } = placeOn(block.getBoundingClientRect(), e.clientX, e.clientY);
+  // A press ends: a pin on the block under it, at the spot or over the area.
+  const drop = useCallback((from, to) => {
+    const el = root.current;
+    if (!el) return;
+    const area = isArea(from, to);
+    const box = area
+      ? { left: Math.min(from.x, to.x), top: Math.min(from.y, to.y), right: Math.max(from.x, to.x), bottom: Math.max(from.y, to.y) }
+      : null;
+    // An area belongs to the block at its middle; a spot, to the one under it.
+    const at = area ? { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 } : to;
+    const hit = hitAt(el, sheet.current, at.x, at.y);
+    if (!hit) return;
+    const rect = hit.block.getBoundingClientRect();
+    const place = area ? placeArea(rect, from, to) : placeOn(rect, to.x, to.y);
     const pin = {
       thread_id: newThreadId(),
       artifact_id: artifactId,
-      block: block.dataset.pinBlock,
-      pointer: block.dataset.pinPointer || "",
-      label: block.dataset.pinLabel || block.dataset.pinBlock,
+      block: hit.block.dataset.pinBlock,
+      pointer: hit.block.dataset.pinPointer || "",
+      label: hit.block.dataset.pinLabel || hit.block.dataset.pinBlock,
       title,
-      x,
-      y,
+      ...place,
+      quote: wordsAt(hit.block, hit.el, box),
     };
     setDraft(pin);
     setOpenId(pin.thread_id);
     setText("");
     setCommenting(false);
-  }, [commenting, artifactId, title]);
+  }, [artifactId, title]);
+
+  const sheetHandlers = {
+    onPointerDown: (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      const at = { x: e.clientX, y: e.clientY };
+      setPress({ from: at, to: at });
+    },
+    onPointerMove: (e) => {
+      if (!press) return;
+      setPress({ from: press.from, to: { x: e.clientX, y: e.clientY } });
+    },
+    onPointerUp: (e) => {
+      if (!press) return;
+      const to = { x: e.clientX, y: e.clientY };
+      setPress(null);
+      drop(press.from, to);
+    },
+    onPointerCancel: () => setPress(null),
+  };
+
+  // The area being dragged, in the layer's own pixels.
+  let marking = null;
+  if (press && root.current && isArea(press.from, press.to)) {
+    const box = root.current.getBoundingClientRect();
+    const scale = scaleOf(root.current, box);
+    marking = {
+      left: (Math.min(press.from.x, press.to.x) - box.left) / scale,
+      top: (Math.min(press.from.y, press.to.y) - box.top) / scale,
+      width: Math.abs(press.to.x - press.from.x) / scale,
+      height: Math.abs(press.to.y - press.from.y) / scale,
+    };
+  }
 
   const open = pins.find((p) => p.id === openId) || null;
 
@@ -176,7 +273,7 @@ export default function PinLayer({ children, threads = [], artifactId, title = "
   const popover = spot && width ? placePopover(spot.left, width) : null;
 
   return (
-    <div ref={root} className={cn("relative", commenting && "cursor-crosshair", className)} onClickCapture={onClickCapture}>
+    <div ref={root} className={cn("relative", commenting && "cursor-crosshair", className)}>
       <div data-pin-ui className="sticky top-2 z-20 flex justify-end px-4 pt-2 @md:px-6">
         <Button
           size="sm"
@@ -189,11 +286,30 @@ export default function PinLayer({ children, threads = [], artifactId, title = "
           }}
         >
           <MessageSquarePlus />
-          {commenting ? <Trans>Click a part to comment</Trans> : <Trans>Comment</Trans>}
+          {commenting ? <Trans>Click a spot or drag over an area</Trans> : <Trans>Comment</Trans>}
         </Button>
       </div>
 
       {children}
+
+      {/* Under the Comment bar (z-20), over the artifact, its frames and its
+          pins: every press lands here while commenting. */}
+      {commenting && (
+        <div ref={sheet} data-pin-sheet="" aria-hidden="true" className="absolute inset-0 z-[15] cursor-crosshair touch-none select-none" {...sheetHandlers}>
+          {marking && (
+            <div className="pointer-events-none absolute rounded-sm border-2 border-dashed border-primary bg-primary/10" style={marking} />
+          )}
+        </div>
+      )}
+
+      {/* The area a thread is about, while its thread is open. */}
+      {!commenting && openId && spots[openId]?.area && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute z-10 rounded-sm border-2 border-dashed border-primary bg-primary/5"
+          style={{ left: spots[openId].left, top: spots[openId].top, ...spots[openId].area }}
+        />
+      )}
 
       {pins.map((p) => {
         const at = spots[p.id];
@@ -229,7 +345,8 @@ export default function PinLayer({ children, threads = [], artifactId, title = "
           data-pin-ui
           role="dialog"
           aria-label={t`Comment on ${openLabel}`}
-          style={{ top: spot.top + 8, left: popover.left, width: popover.width }}
+          // Under an area, so it never covers what the comment is about.
+          style={{ top: spot.top + (spot.area?.height || 0) + 8, left: popover.left, width: popover.width }}
           className="absolute z-30 rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg"
         >
           <div className="flex items-start gap-2">
@@ -246,6 +363,11 @@ export default function PinLayer({ children, threads = [], artifactId, title = "
             </Button>
           </div>
 
+          {/* What the comment points at, so the person sees what Duct will read. */}
+          {open.pin.quote && (
+            <p className="mt-1 line-clamp-2 border-l-2 border-primary/60 pl-2 text-xs text-muted-foreground">{open.pin.quote}</p>
+          )}
+
           {open.thread && (
             <ol className="mt-2 max-h-64 space-y-2 overflow-y-auto">
               {open.thread.messages.map((m, i) => (
@@ -253,7 +375,15 @@ export default function PinLayer({ children, threads = [], artifactId, title = "
                   <span className="block text-2xs font-medium text-muted-foreground">
                     {m.role === "user" ? <Trans>You</Trans> : <Trans>Duct</Trans>}
                   </span>
-                  <span className="whitespace-pre-wrap">{m.text || (m.streaming ? "…" : "")}</span>
+                  {m.role === "user" || !m.text ? (
+                    <span className="whitespace-pre-wrap">{m.text || (m.streaming ? "…" : "")}</span>
+                  ) : (
+                    // Duct replies in Markdown, as it does in the chat; the
+                    // user's own words stay as typed.
+                    <div className="min-w-0 break-words [&_p]:my-1.5 [&_ul]:my-1.5 [&_ol]:my-1.5">
+                      <AssistantMarkdown source={m.text} streaming={m.streaming} />
+                    </div>
+                  )}
                 </li>
               ))}
               {open.thread.waiting && !open.thread.messages.at(-1)?.streaming && (

@@ -21,7 +21,7 @@
  */
 
 import { BASE } from "./api.js";
-import { startConnectLink } from "./connectorsApi.js";
+import { claimConnectorGrant, startConnectLink } from "./connectorsApi.js";
 import { getShellInfo, isDesktopShell, openExternal } from "./shell.js";
 
 /**
@@ -46,6 +46,17 @@ function samePath(path) {
   return typeof path === "string" && path.startsWith("/") && !path.startsWith("//");
 }
 
+/** Whether a page parked a return for the connect coming home, without
+ *  consuming it: the Connections page then claims the grant and goes back
+ *  without drawing the Toolbox in between. */
+export function hasConnectorReturn() {
+  try {
+    return samePath(sessionStorage.getItem(CONNECTOR_RETURN_KEY) || "");
+  } catch {
+    return false;
+  }
+}
+
 /** The path parked by the page that started the last connect, consumed once. */
 export function consumeConnectorReturn() {
   try {
@@ -64,6 +75,47 @@ export function markConnectorConnected(connectorType) {
   } catch {
     /* the card keeps its manual "I've connected it" button */
   }
+}
+
+// A grant's code is single-use, and React runs a mount effect twice in
+// development: two claims raced, the loser's 404 said "That connection didn't
+// finish" over a connection the winner had saved (2026-12-14). One claim per
+// code, shared by whoever asks.
+const claims = new Map();
+export function claimOnce(code) {
+  if (!claims.has(code)) claims.set(code, claimConnectorGrant(code));
+  return claims.get(code);
+}
+
+/** What a page hears when a connector came home without it navigating. */
+export const CONNECTOR_CONNECTED_EVENT = "duct:connector-connected";
+
+/**
+ * Take the desktop shell's deep link in this page (desktop
+ * src-tauri/src/lib.rs, `connector_return_script`). The system browser
+ * signed in while this page sat mid-conversation; the shell used to
+ * navigate it to the Connections page, which reloaded the whole app and
+ * then came back. Now the code is claimed here and the card that asked
+ * hears it (`CONNECTOR_CONNECTED_EVENT`); the person never leaves their
+ * session. A claim that fails goes to the Connections page, which says why.
+ */
+function armShellReturn(connectorType) {
+  if (typeof window === "undefined") return;
+  window.__ductConnectorReturn = (connector, code) => {
+    if (connector !== connectorType || !code) return false;
+    delete window.__ductConnectorReturn;
+    claimOnce(code)
+      .then((row) => {
+        const provider = row?.connector_type || connector;
+        consumeConnectorReturn();
+        markConnectorConnected(provider);
+        window.dispatchEvent(new CustomEvent(CONNECTOR_CONNECTED_EVENT, { detail: { connector: provider } }));
+      })
+      .catch(() => {
+        window.location.assign(`/connections?${new URLSearchParams({ connector, auth_code: code })}`);
+      });
+    return true;
+  };
 }
 
 /** True once, if `connectorType` is the connector that just came home. */
@@ -107,6 +159,9 @@ export async function startConnectorOAuth(connectorType, { returnTo = "" } = {})
   }
   if (await usesSystemBrowser()) {
     try {
+      // Only a connect started from somewhere to come back to: the Toolbox
+      // itself still takes the navigation, which redraws its list.
+      if (samePath(returnTo)) armShellReturn(connectorType);
       await openExternal(`${authorizeUrl}&client=desktop`);
       return "browser";
     } catch {

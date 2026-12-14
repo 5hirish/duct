@@ -1,6 +1,6 @@
 # The chat transcript: one layout for every workspace
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-12
+**Author:** Shirish Kadam · **Updated:** 2026-12-14
 
 Every chat in Duct is laid out by the same few parts, so a new workspace's
 chat looks like the others without copying them. Read this before adding a
@@ -65,6 +65,15 @@ the agent works and wait behind one line afterwards.
 - A failure stays on the line as a count. Folding never hides one.
 - One row is never folded. It is already one line.
 - The reply's reasoning becomes the last row of the burst before it.
+- What Duct did to the thread mid-work rides in the burst as a note: a
+  memory written ("remembered 1 thing" on the line, Undo inside), a
+  compaction (a row inside, so it no longer splits the work in two), the
+  model it switched to (at the line's right edge). A note with no work
+  beside it keeps its own row.
+- Each act is named once, and a connected tool by its server, never its
+  raw tool name.
+- A stopped turn is a status, "Interrupted", with Continue on the thread's
+  last row.
 
 The stored rows do not change. The grouping happens when the thread is
 drawn (`app/src/lib/transcript.js`), so a reopened thread folds the same way.

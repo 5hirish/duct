@@ -32,10 +32,11 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowDownRight, Brain, Check, ChevronDown, Copy } from "lucide-react";
+import { ArrowDownRight, Brain, Check, ChevronDown, CircleStop, Copy } from "lucide-react";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Spinner } from "@/components/ui/spinner";
+import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { Lightbox } from "@/components/ui/lightbox";
 import ChangeSetCard from "@/components/execution/ChangeSetCard";
 import { Phase } from "../../lib/agentPhase";
@@ -56,7 +57,7 @@ import PauseCard from "./PauseCard";
 import { ThinkingBlock } from "./Reasoning";
 import StepProgress from "./StepProgress";
 import Todos from "./Todos";
-import { LineIcon, MEASURE, TranscriptBlock } from "./Transcript";
+import { LineIcon, MEASURE, TranscriptBlock, TranscriptLine } from "./Transcript";
 import WorkBurst from "./WorkBurst";
 
 // ---------------------------------------------------------------------------
@@ -193,7 +194,7 @@ function UserText({ text }) {
  * next one. The copy button keeps its 24px target and overhangs the line.
  */
 // The row's own bottom margin when a meta line follows it: the line is the gap.
-const META_GAP = "mb-0";
+const META_GAP = "mb-3";
 
 function RowMeta({ at, copyText = "", align = "start" }) {
   const { t } = useLingui();
@@ -368,7 +369,7 @@ function ArtifactCard({ artifact }) {
 // of the status clock, and a settled reply re-parsed its markdown each time:
 // the cost of one token grew with the length of the thread. The reducer keeps
 // an unchanged row's object as it was, so only the streaming tail redraws.
-export const TranscriptRow = memo(function TranscriptRow({ msg, onRetrySend, questionsTitle = "" }) {
+export const TranscriptRow = memo(function TranscriptRow({ msg, onRetrySend, onContinue, questionsTitle = "" }) {
   switch (msg.role) {
     case Row.SEND_ERROR:
       return <SendErrorBubble text={msg.text} content={msg.content} code={msg.code} onRetry={onRetrySend} retryable={msg.retryable} />;
@@ -397,7 +398,7 @@ export const TranscriptRow = memo(function TranscriptRow({ msg, onRetrySend, que
     case Row.MEMORY_RECALL:
       return msg.memories?.length ? <TranscriptBlock><MemoryRecall memories={msg.memories} /></TranscriptBlock> : null;
     case Row.NOTICE:
-      return <NoticeRow msg={msg} />;
+      return <NoticeRow msg={msg} onContinue={onContinue} />;
     default:
       return (
         <ChatBubble
@@ -430,8 +431,11 @@ export const TranscriptRow = memo(function TranscriptRow({ msg, onRetrySend, que
  * Memoised on the rows themselves, so the pane's status clock ticking every
  * second does not walk the transcript.
  */
-export const TranscriptRows = memo(function TranscriptRows({ messages, working = false, onRetrySend, questionsTitle = "" }) {
+export const TranscriptRows = memo(function TranscriptRows({ messages, working = false, onRetrySend, onContinue, questionsTitle = "" }) {
   const rows = useMemo(() => arrangeTranscript(messages, { working }), [messages, working]);
+  // Continue is offered on the thread's last row only, and not mid-turn: a
+  // stop further up was already continued past.
+  const last = rows.length - 1;
   return rows.map((msg, i) =>
     msg.burst ? (
       <WorkBurst key={msg.key} entries={msg.entries} settled={msg.settled} reasoning={msg.reasoning} />
@@ -440,6 +444,7 @@ export const TranscriptRows = memo(function TranscriptRows({ messages, working =
         key={msg.role === Row.CHANGE_SET_CARD ? msg.changeSet?.change_set_id || i : i}
         msg={msg}
         onRetrySend={onRetrySend}
+        onContinue={i === last && !working ? onContinue : undefined}
         questionsTitle={questionsTitle}
       />
     ),
@@ -477,8 +482,29 @@ function FailedAction({ action, retryable, onRetry, retryLabel, onStartFresh }) 
  * a compaction or a model switch is a divider, because it is a fact about
  * everything after it, not a message in the flow.
  */
-function NoticeRow({ msg: row }) {
+function NoticeRow({ msg: row, onContinue }) {
   const { t, i18n } = useLingui();
+  if (row.kind === Notice.STOPPED) {
+    // A status with the way on beside it, not a sentence to read: the run
+    // stopped (a restart, a closed tab, Stop), and the one useful act is to
+    // pick it up again.
+    return (
+      <TranscriptBlock>
+        <TranscriptLine
+          icon={<CircleStop aria-hidden="true" />}
+          lead={t`Interrupted`}
+          detail={t`before it finished`}
+          mark={
+            onContinue ? (
+              <Button size="xs" variant="outline" onClick={onContinue}>
+                <Trans>Continue</Trans>
+              </Button>
+            ) : null
+          }
+        />
+      </TranscriptBlock>
+    );
+  }
   if (row.kind === Notice.COMPACTED) {
     const freed = row.before != null && row.after != null ? Math.max(0, row.before - row.after) : null;
     return (
@@ -680,6 +706,13 @@ export default function AgentChat({
     retrySendRef.current = onRetrySend;
   });
   const retrySend = useCallback((content) => retrySendRef.current?.(content), []);
+  // The same for picking up a run that stopped: a message, as if typed.
+  const sendRef = useRef(onSendMessage);
+  useEffect(() => {
+    sendRef.current = onSendMessage;
+  });
+  const continueText = t`Continue where you left off.`;
+  const continueRun = useCallback(() => sendRef.current?.(continueText), [continueText]);
   const scrollRef = useRef(null);
   const isAtBottom = useRef(true);
   const prevMsgLen = useRef(0);
@@ -791,10 +824,23 @@ export default function AgentChat({
               wide screen, a reply otherwise ran 200+ characters to the line.
               The gutter stops the text re-wrapping when the bar first appears. */}
           <div className="mx-auto w-full max-w-3xl">
-            {phase === Phase.STARTING && (
+            {/* Only on an empty transcript: a reopened thread is already
+                drawn, and the composer says it is connecting. A line on top
+                of it read as a second loader. A thread being reopened
+                (`startingLabel` false) shows the shape of its rows instead:
+                texture, not another spinner. */}
+            {phase === Phase.STARTING && messages.length === 0 && startingLabel !== false && (
               <TranscriptBlock className="flex items-center gap-2 py-1 text-xs text-muted-foreground">
                 <LineIcon><Spinner className="size-3" /></LineIcon>
                 {startingText}
+              </TranscriptBlock>
+            )}
+            {phase === Phase.STARTING && messages.length === 0 && startingLabel === false && (
+              <TranscriptBlock className="flex flex-col gap-5" role="status" aria-label={t`Loading the conversation`}>
+                <Skeleton className="ml-auto h-9 w-2/3 rounded-xl" />
+                <SkeletonText lines={4} />
+                <Skeleton className="ml-auto h-9 w-1/2 rounded-xl" />
+                <SkeletonText lines={3} />
               </TranscriptBlock>
             )}
 
@@ -806,6 +852,7 @@ export default function AgentChat({
               messages={messages}
               working={working}
               onRetrySend={onRetrySend ? retrySend : undefined}
+              onContinue={onSendMessage && !inputDisabled ? continueRun : undefined}
               questionsTitle={questionsCopy?.title}
             />
 

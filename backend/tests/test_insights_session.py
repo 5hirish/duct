@@ -759,7 +759,8 @@ async def test_the_answer_route_resumes_a_checkpointed_pause(session):
     )
 
     assert out == {"status": "queued", "type": "answer"}
-    assert session.chat_queue.get_nowait() == {"resume": {"int_1": {"Goal": "Signups"}}}
+    # Stamped with the card it answers (agents/core/session.py, ANSWERED_CARD).
+    assert session.chat_queue.get_nowait() == {"resume": {"int_1": {"Goal": "Signups", "answered_card": AgentEvent.QUESTIONS_REQUIRED}}}
     assert session.pending_pauses == {}
 
 
@@ -770,7 +771,7 @@ async def test_an_answer_without_an_id_takes_the_only_pending_pause(session):
         "insights", session.session_id, AgentMessage(type="answer", answers={"skipped": True}), user=PERSON, user_keys={}
     )
 
-    assert session.chat_queue.get_nowait() == {"resume": {"int_9": {"skipped": True}}}
+    assert session.chat_queue.get_nowait() == {"resume": {"int_9": {"skipped": True, "answered_card": AgentEvent.CONNECTION_REQUIRED}}}
 
 
 async def test_session_state_reports_a_future_bridged_pause_too(session):
@@ -800,19 +801,23 @@ async def test_session_state_reports_a_future_bridged_pause_too(session):
     assert state["pending"] == []
 
 
-async def test_chat_while_parked_is_steered_not_refused(session):
+async def test_chat_while_parked_is_steered_and_answers_the_question(session):
     """A tool call is waiting for its result, so a fresh human turn on top of
-    it would be a transcript the provider rejects. It used to be a 409; now
-    the message waits on the steer queue and the model reads it right after
-    the answer, at its next call."""
+    it would be a transcript the provider rejects. It used to be a 409, then
+    the message waited behind the question until someone clicked. Now the
+    message wins: it goes on the steer queue, the question resumes as written
+    past, and the model reads both at its next call (2026-12-14)."""
+    from agents.core.session import WROTE_INSTEAD
+
     session.pending_pauses = {"int_1": {"event": AgentEvent.QUESTIONS_REQUIRED, "interrupt_id": "int_1"}}
 
     out = await send_message(
         "insights", session.session_id, AgentMessage(type="chat", content="also mobile"), user=PERSON, user_keys={}
     )
-    assert out["delivery"] == "steer"
+    assert out["delivery"] == "steer" and out["skipped"] == ["int_1"]
     assert session.steer_queue.get_nowait() == {"role": "user", "content": "also mobile"}
-    assert session.chat_queue.empty()
+    assert session.chat_queue.get_nowait() == {"resume": {"int_1": WROTE_INSTEAD}}
+    assert session.pending_pauses == {}
 
 
 # ---------------------------------------------------------------------------

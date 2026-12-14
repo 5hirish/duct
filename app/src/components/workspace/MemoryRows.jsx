@@ -58,30 +58,36 @@ export function MemoryNote({ memories }) {
       // Titles are sentences and there can be three: they wrap, not truncate.
       wrap
       detail={
+        // The titles are what was kept, so they read as text, underlined only
+        // under the pointer; Undo is the one action, set apart by a dot. Both
+        // underlined, they ran together as one long link ending in "Undo".
         <>
           {live.map((m, i) => (
             <span key={m.memory_id || m.id || i}>
               {projectId && m.memory_id ? (
                 <a
                   href={memoryHref(projectId, m)}
-                  className="underline underline-offset-2 hover:text-foreground"
+                  className="underline-offset-2 hover:text-foreground hover:underline"
                 >
                   {m.title}
                 </a>
               ) : (
                 m.title
               )}
-              {i < live.length - 1 ? ", " : " "}
+              {i < live.length - 1 ? "; " : ""}
             </span>
           ))}
           {projectId && live.some((m) => m.memory_id) && (
-            <button
-              type="button"
-              onClick={() => live.forEach((m) => m.memory_id && undo(m))}
-              className="underline underline-offset-2 hover:text-foreground"
-            >
-              <Trans>Undo</Trans>
-            </button>
+            <>
+              <span aria-hidden="true"> · </span>
+              <button
+                type="button"
+                onClick={() => live.forEach((m) => m.memory_id && undo(m))}
+                className="font-medium text-foreground underline-offset-2 hover:underline"
+              >
+                <Trans>Undo</Trans>
+              </button>
+            </>
           )}
         </>
       }

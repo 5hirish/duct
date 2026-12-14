@@ -68,6 +68,12 @@ export default function ToolApproval({ request, onAnswer, disabled, answer = nul
   const edits = request.why === WHY_EDITS;
   const inFolder = trashes || edits;
 
+  // A read through a vendor's one-tool gateway (PostHog's `exec`): the card
+  // can also say yes to every read from that server in this project
+  // (backend service/mcp/gateway.py). Writes keep asking.
+  const readCall = request.read_call || "";
+  const allowReads = () => onAnswer({ approved: true, allow_reads: true });
+
   const respond = (approved) => {
     // #603's question: does a person trust the agent with a delete at all.
     if (trashes) trackEvent(approved ? AnalyticsEvent.FolderDeleteApproved : AnalyticsEvent.FolderDeleteDeclined);
@@ -142,7 +148,9 @@ export default function ToolApproval({ request, onAnswer, disabled, answer = nul
         {heading}
         {sent}
         <PauseDecision declined={!answer.approved}>
-          {answer.approved ? (
+          {answer.approved && answer.allow_reads ? (
+            <Trans>You allowed reads from {serverName} in this project</Trans>
+          ) : answer.approved ? (
             <Trans>You approved this</Trans>
           ) : inFolder ? (
             <Trans>You kept it as it was</Trans>
@@ -163,12 +171,22 @@ export default function ToolApproval({ request, onAnswer, disabled, answer = nul
         <Button size="sm" onClick={() => respond(true)} disabled={disabled}>
           {trashes ? <Trans>Move to Trash</Trans> : edits ? <Trans>Make the change</Trans> : <Trans>Approve</Trans>}
         </Button>
+        {readCall && (
+          <Button size="sm" variant="outline" onClick={allowReads} disabled={disabled}>
+            <Trans>Allow all reads in this project</Trans>
+          </Button>
+        )}
         <Button size="sm" variant="secondary" onClick={() => respond(false)} disabled={disabled}>
           {inFolder ? <Trans>Keep it</Trans> : <Trans>Skip</Trans>}
         </Button>
       </div>
       <p className="pl-7.5 text-xs text-pretty text-muted-foreground">
-        {trashes ? (
+        {readCall ? (
+          <Trans>
+            This only reads from {serverName}. Allow all reads and Duct stops asking for look-ups and queries
+            here; anything that changes data still asks. Turn it off any time in the Toolbox.
+          </Trans>
+        ) : trashes ? (
           <Trans>
             Duct never deletes your files for good: this one goes to the Trash, where you can put it back. Keep
             it and nothing moves.

@@ -7,6 +7,7 @@ import {
   Notice,
   PASSED_ON,
   Row,
+  cardBehindAMessage,
   cardsPassedOn,
   errorAction,
   friendlyErrorMessage,
@@ -101,21 +102,39 @@ describe("an insights run that pauses on a question", () => {
   });
 });
 
-describe("a message typed while a card offers a connection", () => {
+describe("a message typed while a card waits", () => {
   const card = { event: AgentEvent.CONNECTION_REQUIRED, interrupt_id: "card", connector_id: "gsc" };
   const pick = { event: AgentEvent.ACCOUNT_SELECTION_REQUIRED, interrupt_id: "pick", connector_id: "ga4" };
+  const ask = { event: AgentEvent.QUESTIONS_REQUIRED, interrupt_id: "ask", questions: [{ question: "Which site?" }] };
 
-  it("passes on the offer and leaves what the run needs", () => {
-    expect(cardsPassedOn([card, pick], { skipped: ["card"] })).toEqual([card]);
+  it("passes on every card, a question included: the message wins", () => {
+    // A comment once sat "queued" behind a question that only a click could end.
+    expect(cardsPassedOn([card, pick, ask], { skipped: ["card", "pick", "ask"] })).toEqual([card, pick, ask]);
     expect(cardsPassedOn([card, pick], { status: "queued" })).toEqual([]);
     expect(cardsPassedOn(undefined, { skipped: ["card"] })).toEqual([]);
   });
 
-  it("settles the card in the transcript, where it was asked", () => {
-    const parked = [card, pick].reduce((state, event) => reduceAgentSession(state, { type: Action.EVENT, event }), initialAgentState);
-    const after = reduceAgentSession(parked, { type: Action.ANSWER_SENT, pause: card, answers: PASSED_ON, at: 1 });
-    expect(after.pauses).toEqual([pick]);
-    expect(after.messages.at(-1)).toMatchObject({ role: Row.PAUSE_ANSWER, pause: card, answers: { skipped: true } });
+  it("settles each card in the transcript, where it was asked, as written past", () => {
+    const parked = [card, ask].reduce((state, event) => reduceAgentSession(state, { type: Action.EVENT, event }), initialAgentState);
+    const one = reduceAgentSession(parked, { type: Action.ANSWER_SENT, pause: card, answers: PASSED_ON, at: 1 });
+    const both = reduceAgentSession(one, { type: Action.ANSWER_SENT, pause: ask, answers: PASSED_ON, at: 1 });
+    expect(both.pauses).toEqual([]);
+    expect(both.messages.at(-1)).toMatchObject({ role: Row.PAUSE_ANSWER, pause: ask, answers: { skipped: true, wrote_instead: true } });
+  });
+
+  it("passes on a card raised while a message of theirs is still unread", () => {
+    // Sent while the agent worked: queued for its next model call.
+    const working = { ...initialAgentState, phase: Phase.CHATTING };
+    const sent = reduceAgentSession(working, { type: Action.USER_SENT, text: "Use the pricing page", clientId: "m1" });
+    const parked = reduceAgentSession(sent, { type: Action.EVENT, event: ask });
+    expect(cardBehindAMessage(parked)).toBe(parked.pauses[0]);
+
+    // Read before the card came up: the card waits for its click.
+    const read = reduceAgentSession(sent, { type: Action.EVENT, event: { event: AgentEvent.USER_INPUT_CONSUMED, client_message_id: "m1" } });
+    expect(cardBehindAMessage(reduceAgentSession(read, { type: Action.EVENT, event: ask }))).toBeNull();
+
+    // A card re-raised on a reopened thread has nothing typed behind it.
+    expect(cardBehindAMessage(reduceAgentSession(sent, { type: Action.EVENT, event: { ...ask, replay: true } }))).toBeNull();
   });
 });
 
@@ -699,10 +718,13 @@ describe("context and cost", () => {
         last: { input_tokens: 52000, output_tokens: 700, cache_read_tokens: 30000 },
         total: { input_tokens: 120000, output_tokens: 3000, cache_read_tokens: 60000, calls: 4 },
         context_window: 200000,
+        model_window: 1000000,
         model: "claude-sonnet-5-5",
       },
     });
-    expect(s.usage.last).toEqual({ input: 52000, output: 700, cached: 30000, window: 200000, model: "claude-sonnet-5-5", cost: null });
+    // Duct's budget and the model's own window, kept apart: the gauge once
+    // called the 200k budget the "context window" of a 1M model.
+    expect(s.usage.last).toEqual({ input: 52000, output: 700, cached: 30000, window: 200000, modelWindow: 1000000, model: "claude-sonnet-5-5", cost: null });
     expect(s.usage.total.calls).toBe(4);
     expect(s.phase).toBe(Phase.STARTING);
   });

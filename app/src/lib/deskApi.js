@@ -16,7 +16,7 @@ import { listArtifacts } from "./artifactsApi";
 import { listChangeSets } from "./executionApi";
 import { listMemory } from "./memoryApi";
 import { listSchedules } from "./schedulesApi";
-import { countConnectedSources } from "./connectorsApi";
+import { countToolbox } from "./toolboxCount";
 import { generateAnalyticsReport, getAnalyticsReport } from "./contentApi";
 import { TEMPLATE_IDS } from "./homeReports";
 
@@ -67,7 +67,10 @@ export async function loadDesk({ projectId, activityLimit = 1, memoryLimit = 60 
   // sources, and the checklist asks them to do those two things in that order —
   // so a hardcoded zero here told the truest possible beginner they had
   // connected nothing.
-  const sources = countConnectedSources(projectId);
+  // The Toolbox's own count (lib/toolboxCount.js): Home said "3 sources
+  // connected" under a Toolbox that said 8, because it left out MCP servers,
+  // schedulers and folders (2026-12-14). One number, one rule.
+  const sources = countToolbox(projectId).catch(() => 0);
 
   if (!projectId) {
     return {

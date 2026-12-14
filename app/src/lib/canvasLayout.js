@@ -94,6 +94,56 @@ export function panBy(view, dx, dy) {
   return { x: view.x + dx, y: view.y + dy, z: view.z };
 }
 
+// How much of the frames a pan or a zoom must leave on screen: this share of
+// the box each way, or all of them when they are smaller than that.
+export const KEEP_SHARE = 0.4;
+
+/**
+ * The view moved as little as it takes to keep the frames (`content`, a
+ * world rectangle) on screen: at least `KEEP_SHARE` of the box each way, or
+ * the whole of the frames when they are smaller. Zoom had a floor and a
+ * ceiling, and a pan had none: a few flicks and the desk was empty, with
+ * nothing to say which way the work was.
+ */
+export function keepInView(view, content, size, share = KEEP_SHARE) {
+  if (!content || !size?.w || !size?.h || !finite(view?.x) || !finite(view?.y)) return view;
+  const z = view.z;
+  const w = content.w * z;
+  const h = content.h * z;
+  const keepX = Math.min(w, size.w * share);
+  const keepY = Math.min(h, size.h * share);
+  const left = view.x + content.x * z;
+  const top = view.y + content.y * z;
+  let { x, y } = view;
+  if (left + w < keepX) x += keepX - (left + w);
+  else if (left > size.w - keepX) x -= left - (size.w - keepX);
+  if (top + h < keepY) y += keepY - (top + h);
+  else if (top > size.h - keepY) y -= top - (size.h - keepY);
+  return x === view.x && y === view.y ? view : { x, y, z };
+}
+
+/**
+ * Whether the frames have been left behind: mostly off screen with the desk
+ * mostly empty, or zoomed out well past where they all fit. That is when
+ * the desk offers the way back. Zoomed in to read one frame is not lost:
+ * the screen is full of it.
+ */
+export function lostView(view, content, size) {
+  if (!content || !size?.w || !size?.h || !content.w || !content.h) return false;
+  const z = view.z;
+  const left = view.x + content.x * z;
+  const top = view.y + content.y * z;
+  const w = content.w * z;
+  const h = content.h * z;
+  const seenW = Math.max(0, Math.min(left + w, size.w) - Math.max(left, 0));
+  const seenH = Math.max(0, Math.min(top + h, size.h) - Math.max(top, 0));
+  const seen = seenW * seenH;
+  const shown = seen / (w * h);
+  const covers = seen / (size.w * size.h);
+  const fits = Math.min(size.w / content.w, size.h / content.h, 1);
+  return (shown < 0.5 && covers < 0.5) || z < fits * 0.6;
+}
+
 /** A screen point in world pixels. */
 export function toWorld(view, point) {
   return { x: (point.x - view.x) / view.z, y: (point.y - view.y) / view.z };

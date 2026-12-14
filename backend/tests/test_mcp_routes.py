@@ -465,3 +465,26 @@ async def test_a_check_records_a_refused_key_and_clears_it_once_the_key_works(br
 def test_someone_elses_server_cannot_be_checked(browser, alice, mallory, vendor):
     server_id = _key_server(browser, alice)
     assert browser.as_(mallory).post(f"/api/user/mcp/servers/{server_id}/check").status_code == 404
+
+
+def test_reads_are_allowed_per_project_by_the_servers_owner_in_their_own_project(browser, db, alice, mallory, vendor):
+    """"Allow reads from PostHog in this project": the owner's server, in a
+    project they belong to. Anyone else's server, or a project they are not
+    in, is a 404."""
+    from models.membership import ProjectMember
+    from models.project import Project
+    from service.membership import ROLE_OWNER
+
+    project = Project(user_id=alice.id, name="Duct")
+    db.add(project)
+    db.commit()
+    db.add(ProjectMember(project_id=project.id, user_id=alice.id, role=ROLE_OWNER))
+    db.commit()
+    browser.as_(alice).post("/api/user/mcp/servers", json={"url": SERVER, "api_key": "k"})
+    server_id = browser.as_(alice).get("/api/user/mcp/servers").json()["servers"][0]["id"]
+    path = f"/api/user/mcp/servers/{server_id}/reads/{project.id}"
+
+    assert browser.as_(mallory).put(path).status_code == 404
+    allowed = browser.as_(alice).put(path)
+    assert allowed.status_code == 200 and allowed.json()["reads_allowed"] == [str(project.id)]
+    assert browser.as_(alice).put(path, params={"allowed": "false"}).json()["reads_allowed"] == []

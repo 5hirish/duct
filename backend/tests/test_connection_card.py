@@ -10,7 +10,7 @@ import pytest
 
 from agents.core.connector_tools import ANSWER_FIRST, OFFER_IN_WORDS, build_connector_tools_lc
 from agents.registry import AgentType
-from agents.core.session import Asked, close_session
+from agents.core.session import WROTE_INSTEAD, Asked, close_session
 from routes import agents as agents_routes
 from tests.test_comment_pins import _post
 from tests.test_model_input_contract import rig  # noqa: F401 — the fixture
@@ -94,40 +94,39 @@ async def test_an_audit_offers_a_connection_in_words_and_a_yes_brings_the_card(r
     assert (await connect("gsc"))["status"] == "skipped" and connect.shown == ["gsc"]
 
 
-async def test_typing_while_a_connection_card_waits_passes_on_it(rig):  # noqa: F811
-    """A card waits ten minutes for a click. A question typed meanwhile sat
-    behind an offer to connect Search Console (2026-12-10)."""
+async def test_typing_while_any_card_waits_passes_on_it(rig):  # noqa: F811
+    """A message always wins. A question typed behind an offer to connect
+    Search Console waited ten minutes (2026-12-10); a comment on a report sat
+    "queued" behind a question card that only a click could end (2026-12-14)."""
     rig.session.pending_pauses = {
         "card": {"event": "connection_required", "connector_id": "gsc"},
         "pick": {"event": "account_selection_required", "connector_id": "ga4"},
+        "ask": {"event": "questions_required"},
     }
 
     sent = await _post(rig, type="chat", content="which one thing do I fix tonight?")
 
-    assert sent["delivery"] == "steer" and sent["skipped"] == ["card"]
+    assert sent["delivery"] == "steer" and sent["skipped"] == ["card", "pick", "ask"]
     # The message is waiting before the run resumes, so the model call after
-    # the skip reads it; an account pick is what the run needs, and stays.
+    # the pass reads it beside the tool result.
     assert not rig.session.steer_queue.empty()
-    assert rig.session.chat_queue.get_nowait() == {"resume": {"card": {"skipped": True}}}
-    assert list(rig.session.pending_pauses) == ["pick"]
+    resumed = [rig.session.chat_queue.get_nowait() for _ in range(3)]
+    assert all(next(iter(r["resume"].values())) == WROTE_INSTEAD for r in resumed)
+    assert rig.session.pending_pauses == {}
 
 
-async def test_a_card_parked_in_process_is_passed_on_too_and_a_question_is_not(rig):  # noqa: F811
+async def test_a_card_parked_in_process_is_passed_on_too(rig):  # noqa: F811
     """The audit parks on a Future and cannot steer: its turn ends on the
-    skip, and the message starts the next."""
+    pass, and the message starts the next. A question goes the same way."""
     rig.session.steer_queue = None
     loop = asyncio.get_running_loop()
 
-    rig.session.answer_future = loop.create_future()
-    rig.session.parked_on = {"event": "connection_required", "connector_id": "gsc"}
-    sent = await _post(rig, type="chat", content="how do I add the byline?")
-    assert sent["skipped"] == ["gsc"] and rig.session.answer_future.result() == {"skipped": True}
-    assert rig.session.chat_queue.get_nowait()["role"] == "user"
-
-    rig.session.answer_future = loop.create_future()
-    rig.session.parked_on = {"event": "questions_required"}
-    sent = await _post(rig, type="chat", content="not sure, what do you think?")
-    assert "skipped" not in sent and not rig.session.answer_future.done()
+    for parked in ({"event": "connection_required", "connector_id": "gsc"}, {"event": "questions_required"}):
+        rig.session.answer_future = loop.create_future()
+        rig.session.parked_on = parked
+        sent = await _post(rig, type="chat", content="how do I add the byline?")
+        assert sent["skipped"] and rig.session.answer_future.result() == WROTE_INSTEAD
+        assert rig.session.chat_queue.get_nowait()["role"] == "user"
 
 
 def test_an_opening_prompt_is_a_question_too():

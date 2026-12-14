@@ -1,0 +1,46 @@
+name: Model Facts
+
+# Each model's context window and list price in backend/agents/models.py,
+# held to models.dev (backend/scripts/check_model_facts.py says what is
+# compared and why). They were typed by hand and drifted unnoticed: a 200k
+# window shown under a 1M model, a cache price at twice Anthropic's rate.
+# Weekly, because a provider changes a price without touching this repo; and
+# on any pull request that touches the tables.
+#
+# A failed scheduled run emails the maintainer. The fix is the table, checked
+# against the provider's own page, not this workflow.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'  # Mondays, 06:17 UTC
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+    paths:
+      - 'backend/agents/models.py'
+      - 'backend/scripts/check_model_facts.py'
+      - '.github/workflows/model-facts.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  facts:
+    name: windows and prices match models.dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # agents/models.py imports only the standard library, so Python and no install.
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Check model facts
+        run: python3 backend/scripts/check_model_facts.py

@@ -50,7 +50,12 @@ def _check_config(job: str, config: dict, *, project_id: UUID, db: Session) -> d
             raise HTTPException(422, "report must name a report Duct designed in this project")
         if not can_refresh(head.structured_json):
             raise HTTPException(422, "this report was built from a file or a web page, so there is nothing to read again")
-        return {"report": str(head.group_id)}
+        # The one place a person asks for the top model unattended: this
+        # brief, every week, at the price they saw beside the switch.
+        checked = {"report": str(head.group_id)}
+        if config.get("best_model") is True:
+            checked["best_model"] = True
+        return checked
     if job == sched.JobKind.CONTENT_PLAN_FROM_WORK:
         from agents.content.feed import FeedOptions
 

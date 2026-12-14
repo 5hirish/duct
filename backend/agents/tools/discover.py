@@ -44,7 +44,7 @@ from pydantic import BaseModel, Field
 from agents.core.events import AgentEvent
 from agents.core.lc import bind_tool_lc
 from agents.core.mcp_tools import APPROVAL_TIMEOUT
-from agents.core.session import PauseFn
+from agents.core.session import WROTE_INSTEAD_NOTE, PauseFn, wrote_instead
 from agents.core.telemetry import tool_span
 from service.apify.client import APIFY_KEY, ApifyAPIError, ApifyClient, get_default_actor_ids
 from service.apify.policy import MAX_HASHTAGS, MAX_RESULTS_PER_PAGE, discover_run_input
@@ -242,6 +242,8 @@ async def search_tiktok(
         },
         timeout=APPROVAL_TIMEOUT,
     )
+    if wrote_instead(answer):
+        return {"status": "skipped", "message": f"This search did not run. {WROTE_INSTEAD_NOTE}"}
     if not answer.get("approved"):
         return {
             "status": "skipped",

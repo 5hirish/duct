@@ -402,3 +402,57 @@ def test_a_chosen_tier_beats_the_operators_generate_model(monkeypatch):
     assert resolve_job_run(Job.ANALYSIS, user_keys=keys).model == ModelName.GEMINI_3_8_FLASH
     chosen = resolve_job_run(Job.ANALYSIS, user_keys=keys, tier_override="light")
     assert chosen.model == DEFAULT_TIER_MODELS[Tier.LIGHT]
+
+
+# ---------------------------------------------------------------------------
+# Max: the vendor's top model, for one message or one scheduled brief
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize(
+    ("provider", "key", "top"),
+    [
+        (Provider.ANTHROPIC, "sk-ant-api03-x", ModelName.CLAUDE_FABLE),
+        (Provider.OPENAI, "sk-proj-x", ModelName.GPT_6_ASTRA),
+    ],
+)
+def test_max_runs_the_vendors_top_model(monkeypatch, provider, key, top):
+    import config
+    from agents.engines import resolve_job_run
+    from agents.tiers import MAX_TIER
+
+    monkeypatch.setattr(config, "allow_server_provider_keys", lambda: False)
+    run = resolve_job_run(Job.ANALYSIS, user_keys={provider: key}, tier_override=MAX_TIER)
+    assert (run.model, run.tier, run.provider) == (top, MAX_TIER, provider)
+
+
+def test_max_with_no_top_model_is_heavy(monkeypatch):
+    """Google sells nothing above its Heavy default, so Max on a Google key
+    alone is exactly a Heavy run: never a cost the person cannot see."""
+    import config
+    from agents.engines import resolve_job_run
+    from agents.tiers import MAX_TIER
+
+    monkeypatch.setattr(config, "allow_server_provider_keys", lambda: False)
+    keys = {Provider.GOOGLE_GENAI: "AIza-x"}
+    heavy = resolve_job_run(Job.ANALYSIS, user_keys=keys, tier_override="heavy")
+    top = resolve_job_run(Job.ANALYSIS, user_keys=keys, tier_override=MAX_TIER)
+    assert (top.model, top.tier) == (heavy.model, heavy.tier) == (DEFAULT_TIER_MODELS[Tier.HEAVY], "heavy")
+
+
+def test_max_prefers_the_vendor_of_the_heavy_pick():
+    from agents.tiers import top_model
+
+    both = frozenset({Provider.ANTHROPIC, Provider.OPENAI})
+    assert top_model({"heavy": ModelName.GPT_6_1_SOL.value}, both) == (Provider.OPENAI, ModelName.GPT_6_ASTRA)
+    assert top_model({"heavy": ModelName.CLAUDE_OPUS.value}, both) == (Provider.ANTHROPIC, ModelName.CLAUDE_FABLE)
+    # Heavy on a vendor with no top model: the first vendor that has one.
+    assert top_model({}, frozenset({Provider.OPENAI})) == (Provider.OPENAI, ModelName.GPT_6_ASTRA)
+    assert top_model({}, frozenset({Provider.GOOGLE_GENAI})) is None
+
+
+def test_a_top_model_is_never_the_heavy_default_under_another_name():
+    from agents.tiers import TOP_MODELS
+
+    for provider, model in TOP_MODELS.items():
+        assert provider_of(model.value) is provider
+        assert model is not PROVIDER_TRIPLES[provider][Tier.HEAVY]

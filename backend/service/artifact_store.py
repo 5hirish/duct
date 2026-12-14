@@ -33,7 +33,7 @@ import posixpath
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlparse
 from uuid import UUID, uuid4
 
@@ -423,6 +423,56 @@ def artifacts_for_conversation(db, conversation_id: UUID) -> list[Artifact]:
     return rows
 
 
+#: How much of a frame's summary the board block carries: a line, never the frame.
+BOARD_LINE_CHARS = 220
+#: The most frames the board block names; a longer board names its newest.
+BOARD_FRAMES = 30
+
+
+def _frame_gist(row: Artifact) -> str:
+    """One line on what a frame says: its stored summary, else the verdict its
+    run leads with, else what its page or app was declared to answer."""
+    run = row.structured_json if isinstance(row.structured_json, dict) else {}
+    manifest = (row.meta or {}).get("manifest") if isinstance((row.meta or {}).get("manifest"), dict) else {}
+    said = (row.summary or "").strip() or str(run.get("verdict") or "").strip() or str(manifest.get("description") or "").strip()
+    said = " ".join(said.split())
+    return said if len(said) <= BOARD_LINE_CHARS else said[: BOARD_LINE_CHARS - 1].rstrip() + "…"
+
+
+def board_block(db, conversation_id: UUID | None) -> str:
+    """The ``<board>`` block of a canvas chat: each frame on its board, oldest
+    first, with its type, title, version and one line on what it says.
+
+    The board is what the person reads, so the agent is told what is on it
+    rather than left to remember: a thread reopened days later, or one whose
+    history was compacted, still knows which report to revise, which file
+    the person attached and what each frame already answers. '' for a board
+    with nothing on it. Per conversation, so it rides in the turn."""
+    from agents.core.prompts import xml_block
+
+    if conversation_id is None:
+        return ""
+    rows = artifacts_for_conversation(db, conversation_id)
+    # In the order the frames arrived on the board: a revision keeps its place.
+    arrived: dict[UUID, Any] = {}
+    for row in rows:
+        arrived.setdefault(row.group_id, row.created_at)
+    frames = sorted(latest_versions(rows), key=lambda r: arrived[r.group_id])
+    if not frames:
+        return ""
+    lines = []
+    for row in frames[-BOARD_FRAMES:]:
+        gist = _frame_gist(row)
+        title = (row.title or row.filename or row.kind or "").strip()
+        lines.append(f"- [{row.id}] {artifact_type(row)} · {title} · v{row.version}" + (f": {gist}" if gist else ""))
+    return xml_block(
+        "board",
+        "What is on the board beside this chat, oldest first. A change to one is its next version "
+        "(BuildReport's report: its id); GetArtifact reads one in full. Build on what is there "
+        "rather than drawing it again.\n" + "\n".join(lines),
+    )
+
+
 def latest_of_group(db, group_id: UUID) -> Artifact | None:
     return (
         db.execute(
@@ -707,6 +757,49 @@ FILE_ATTACHED, FILE_WRITTEN = "attached", "written"
 #: The composer refuses more than 8 MB (app/src/lib/attachments.js); this is
 #: the backstop for a file written by the agent.
 FILE_MAX_BYTES = 10 * 1024 * 1024
+
+
+# ---------------------------------------------------------------------------
+# What a person calls an artifact
+# ---------------------------------------------------------------------------
+
+#: The library's filters (app/src/app/(app)/artifacts/page.jsx): the kinds of
+#: job the canvas takes on (agents/skills/library: report, dashboard, app,
+#: document) and the pictures and clips beside them. ``kind`` says which path
+#: stored a row; this says what it is to the person reading it. A file on a
+#: board is a document or a picture to them, never a third thing.
+ArtifactType = Literal["report", "dashboard", "app", "document", "media", "other"]
+
+# Stored kinds by what they are. A designed report (``custom-report``,
+# agents/artifacts/runtime.py) is told apart by what it holds, below.
+_KIND_TYPE: dict[str, ArtifactType] = {
+    "report": "report",  # the SEO audit
+    "growth-report": "report",  # agents/insights/artifact_run.py
+    "brief": "document",  # prose the agent wrote: agents/insights/brief.py
+    "document": "document",  # SaveDocument (agents/core/artifact_tools.py)
+}
+
+
+def artifact_type(row: Artifact) -> ArtifactType:
+    """Report, dashboard, app, document or media, for a stored row.
+
+    A designed report is an app when it carries source, and a dashboard when
+    its run has the tiles the dashboard skill's contract asks for (numbers
+    watched against the period before); the report skill's has none. No
+    marker is stored for it, so rows written before this function are read
+    the same way as new ones.
+    """
+    if row.kind == FILE_KIND:
+        media = (row.content_type or "").lower().startswith(("image/", "video/"))
+        return "media" if media else "document"
+    if row.kind == "custom-report":
+        meta = row.meta or {}
+        app = meta.get("app")
+        if isinstance(app, dict) and app.get("files"):
+            return "app"
+        tiles = (row.structured_json or {}).get("tiles")
+        return "dashboard" if isinstance(tiles, list) and tiles else "report"
+    return _KIND_TYPE.get(row.kind, "other")
 
 
 def store_file(

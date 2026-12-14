@@ -92,7 +92,7 @@ from agents.core.lc import (
 from agents.core.mcp_tools import build_mcp_tools_lc
 from agents.core.memory_tools import build_memory_tools_lc
 from agents.core.quota import credential_identity
-from agents.core.session import BaseAgentSession
+from agents.core.session import BaseAgentSession, take_turn_cut
 from agents.core.turn import current_date_block
 from agents.core.web_reach import WebReach
 from agents.core.web_tools import WEB_FETCH_TOOL, build_web_search_tool_lc, build_web_tools_lc
@@ -411,6 +411,7 @@ class AutonomousInsightsRunner:
                 user_id,
                 pause=interrupt_pause if interactive and session is not None else None,
                 log_prefix="insights-v1",
+                project_id=project_id,
             )
             tools += mcp_tools
         # Data reach. The verifier gets the SAME tool objects, so it inherits
@@ -890,7 +891,7 @@ class AutonomousInsightsRunner:
         # rides ahead of the follow-up; with no prompt the route restates it
         # at the first message instead (``_refresh_format``).
         reports = self._canvas and project_id is not None
-        opening = _resumed_opening(prompt, artifact_format, memory, reports=reports) if is_resume else build_insights_user_prompt(
+        opening = _resumed_opening(prompt, artifact_format, memory, reports=reports, cut=take_turn_cut(session) if prompt else "") if is_resume else build_insights_user_prompt(
             prompt=prompt,
             business_context=business_context,
             user_context=user_context,
@@ -1240,14 +1241,15 @@ def _repair_prompt(problems: list[str]) -> str:
 # Helpers
 # ---------------------------------------------------------------------------
 
-def _resumed_opening(prompt: str, artifact_format: str, memory: str = "", *, reports: bool = False) -> str:
+def _resumed_opening(prompt: str, artifact_format: str, memory: str = "", *, reports: bool = False, cut: str = "") -> str:
     """The follow-up a resumed thread opens with: refreshed memory when the
-    route found it stale, then the format preference, then the ask."""
+    route found it stale, then the format preference, that the last turn was
+    cut when it was, then the ask."""
     if not prompt:
         return ""
     # A thread reopened days later still believes the date its first turn
     # carried, so the date rides on every resume, after the cached thread.
-    parts = [memory.strip(), deliverable_format_block(artifact_format, reports=reports), current_date_block(), prompt]
+    parts = [memory.strip(), deliverable_format_block(artifact_format, reports=reports), current_date_block(), cut.strip(), prompt]
     return "\n\n".join(p for p in parts if p)
 
 
