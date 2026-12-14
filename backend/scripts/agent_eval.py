@@ -14,6 +14,14 @@ is INCONCLUSIVE until one is written for it.
 The key is ``OPENROUTER_API_KEY`` from the environment, else this instance's
 settings: the eval is a run Duct pays for itself.
 
+**An empty account is a skip, not a failure.** When every trial of the first
+case crashes on OpenRouter's 402 ("requires more credits"), the run moves to
+``FALLBACK``, Gemini Flash on Google's own key (``GEMINI_API_KEY``), judged
+against its own baseline (``case@model`` in baselines.json). With no fallback
+key, or that account empty too, the summary says the eval was skipped and the
+job passes. ``--no-fallback`` keeps a run on the model it was given, and
+``--write-baseline`` never moves.
+
 **It never touches a real database.** ``DATABASE_URL`` is pointed at a
 throwaway SQLite before anything reads the settings, because ``.env.local``
 names the hosted one and a stray query from a tool would otherwise land
@@ -50,6 +58,12 @@ from datetime import date  # noqa: E402
 DEFAULT_PROVIDER = "openrouter"
 DEFAULT_MODEL = "deepseek/deepseek-v4-flash"
 DEFAULT_BUDGET_USD = 3.0
+# Where a run goes when the default account cannot pay: (provider, model,
+# judge provider, judge model). The text judge leaves OpenRouter too, since the
+# same empty account pays for it, and with only these two keys in CI it is
+# Gemini's Lite rung: the agent's own family, which the record notes. Its
+# baseline is recorded with the same judge (see --write-baseline below).
+FALLBACK = ("google_genai", "gemini-3.8-flash", "google_genai", "gemini-3.5-flash-lite")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -64,6 +78,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-rerun", action="store_true", help="do not re-run an INCONCLUSIVE case")
     parser.add_argument("--write-baseline", action="store_true", help="record this run as the baseline")
     parser.add_argument("--out", default="eval-results.jsonl")
+    parser.add_argument("--no-fallback", action="store_true", help="never move to FALLBACK on an empty account")
     args = parser.parse_args(argv)
 
     from db.session import init_db
@@ -75,58 +90,95 @@ def main(argv: list[str] | None = None) -> int:
     from agents.models import Provider
     from tests.eval.cases import CASES, cases_for
     from tests.eval.gate import (
-        BASELINES, DEFAULT_TRIALS, FAIL, INCONCLUSIVE, CaseResult, baseline_entry,
-        baseline_mismatch, decide, load_baselines, report, run_trials, trial_record,
+        BASELINES, DEFAULT_TRIALS, FAIL, INCONCLUSIVE, CaseResult, baseline_entry, baseline_for,
+        baseline_key, baseline_mismatch, decide, load_baselines, out_of_credits, report,
+        run_trials, trial_record,
     )
 
-    provider = Provider(args.provider)
-    try:
-        api_key = os.environ.get(f"{provider.value.upper()}_API_KEY") or resolve_provider_key(
-            provider, duct_pays=True
-        ).key
-    except ProviderKeyRequired:
-        print(f"no {provider.value} key: set {provider.value.upper()}_API_KEY", file=sys.stderr)
-        return 2
+    def key_for(provider: Provider) -> str:
+        try:
+            return os.environ.get(f"{provider.value.upper()}_API_KEY") or resolve_provider_key(
+                provider, duct_pays=True
+            ).key
+        except ProviderKeyRequired:
+            return ""
+
+    def say(text: str) -> None:
+        print(text, flush=True)
+        if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(summary, "a", encoding="utf-8") as fh:
+                fh.write(text + "\n")
 
     cases = [CASES[args.case]] if args.case else cases_for(args.agent)
     k = args.trials or DEFAULT_TRIALS
     baselines = load_baselines()
-    results: list[CaseResult] = []
-    spent = 0.0
 
-    def trials_for(case, start: int, count: int) -> list:
-        nonlocal spent
-        if spent >= args.budget:
-            print(f"  budget ${args.budget:.2f} spent; no more trials", flush=True)
-            return []
+    def run_suite(provider: Provider, model: str, api_key: str) -> tuple[list[CaseResult], float] | None:
+        """Every case on one model, or None when the account turned out empty."""
+        results: list[CaseResult] = []
+        spent = 0.0
 
-        def done(trial) -> None:
-            state = "pass" if trial.passed else "FAIL: " + "; ".join(trial.failures)
-            print(f"  #{trial.n} {state} · ${trial.cost_usd:.3f} · {trial.model_calls} calls · "
-                  f"{trial.seconds:.0f}s", flush=True)
+        def trials_for(case, start: int, count: int) -> list:
+            nonlocal spent
+            if spent >= args.budget:
+                print(f"  budget ${args.budget:.2f} spent; no more trials", flush=True)
+                return []
 
-        trials = run_trials(
-            case, range(start, start + count), provider=provider, model=args.model, api_key=api_key,
-            judge=not args.no_judge, on_done=done,
-        )
-        spent += sum(t.cost_usd for t in trials)
-        return trials
+            def done(trial) -> None:
+                state = "pass" if trial.passed else "FAIL: " + "; ".join(trial.failures)
+                print(f"  #{trial.n} {state} · ${trial.cost_usd:.3f} · {trial.model_calls} calls · "
+                      f"{trial.seconds:.0f}s", flush=True)
 
-    for case in cases:
-        print(f"{case.id} ({k} trials)", flush=True)
-        base = baselines.get(case.id)
-        trials = trials_for(case, 1, k)
-        verdict, reason = decide(case.id, trials, base, model=args.model)
-        # A baseline from another model stays inconclusive however many more
-        # trials run, so it never earns the re-run.
-        rerun = not (args.no_rerun or args.write_baseline or baseline_mismatch(base, args.model))
-        if verdict == INCONCLUSIVE and trials and rerun:
-            print("  inconclusive; three more", flush=True)
-            trials += trials_for(case, len(trials) + 1, DEFAULT_TRIALS)
-            verdict, reason = decide(case.id, trials, base, model=args.model)
-        results.append(CaseResult(case.id, verdict, reason, trials))
+            trials = run_trials(
+                case, range(start, start + count), provider=provider, model=model, api_key=api_key,
+                judge=not args.no_judge, on_done=done,
+            )
+            spent += sum(t.cost_usd for t in trials)
+            return trials
 
-    text = report(results, provider=provider.value, model=args.model, spent=spent)
+        for case in cases:
+            print(f"{case.id} ({k} trials on {model})", flush=True)
+            base = baseline_for(baselines, case.id, model)
+            trials = trials_for(case, 1, k)
+            if not results and out_of_credits(trials):
+                return None
+            verdict, reason = decide(case.id, trials, base, model=model)
+            # A baseline from another model stays inconclusive however many more
+            # trials run, so it never earns the re-run.
+            rerun = not (args.no_rerun or args.write_baseline or baseline_mismatch(base, model))
+            if verdict == INCONCLUSIVE and trials and rerun:
+                print("  inconclusive; three more", flush=True)
+                trials += trials_for(case, len(trials) + 1, DEFAULT_TRIALS)
+                verdict, reason = decide(case.id, trials, base, model=model)
+            results.append(CaseResult(case.id, verdict, reason, trials))
+        return results, spent
+
+    tries = [(args.provider, args.model)]
+    if not (args.no_fallback or args.write_baseline) and (args.provider, args.model) != FALLBACK[:2]:
+        tries.append(FALLBACK[:2])
+    skipped: list[str] = []
+    for provider_name, model in tries:
+        provider = Provider(provider_name)
+        api_key = key_for(provider)
+        if not api_key:
+            skipped.append(f"no {provider.value} key")
+            continue
+        if (provider_name, model) == FALLBACK[:2] and not os.environ.get("DUCT_JUDGE_MODEL"):
+            os.environ["DUCT_JUDGE_PROVIDER"], os.environ["DUCT_JUDGE_MODEL"] = FALLBACK[2:]
+        ran = run_suite(provider, model, api_key)
+        if ran is None:
+            skipped.append(f"the {provider.value} account is out of credits")
+            say(f"{provider.value} cannot pay for {model}: out of credits.")
+            continue
+        results, spent = ran
+        break
+    else:
+        say(f"**Eval skipped:** {'; '.join(skipped)}. Top the account up to run it.")
+        return 0 if skipped and all("credits" in why or "key" in why for why in skipped) else 2
+
+    if skipped:
+        say(f"Ran on the fallback, {model}: {'; '.join(skipped)}.")
+    text = report(results, provider=provider.value, model=model, spent=spent)
     print("\n" + text)
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(summary, "a", encoding="utf-8") as fh:
@@ -134,13 +186,13 @@ def main(argv: list[str] | None = None) -> int:
     with open(args.out, "w", encoding="utf-8") as fh:
         for result in results:
             for trial in result.trials:
-                fh.write(trial_record(result, trial, provider=provider.value, model=args.model) + "\n")
+                fh.write(trial_record(result, trial, provider=provider.value, model=model) + "\n")
 
     if args.write_baseline:
         recorded = date.today().isoformat()
         for result in results:
-            baselines[result.case_id] = baseline_entry(
-                result, provider=provider.value, model=args.model, recorded=recorded
+            baselines[baseline_key(baselines, result.case_id, model, primary=DEFAULT_MODEL)] = baseline_entry(
+                result, provider=provider.value, model=model, recorded=recorded
             )
         BASELINES.write_text(json.dumps(baselines, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"baseline written to {BASELINES}")

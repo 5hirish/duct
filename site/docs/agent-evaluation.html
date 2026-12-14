@@ -18,7 +18,7 @@
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
-<meta property="article:modified_time" content="2026-12-12T00:00:00+00:00"/>
+<meta property="article:modified_time" content="2026-12-14T00:00:00+00:00"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Agent output QA — Duct docs"/>
 <meta name="twitter:description" content="How Duct tests agents whose output is subjective, a brief or a post, with an LLM-as-judge harness: the trials, the rubric, the judge&#x27;s biases and mitigations."/>
@@ -33,7 +33,7 @@
   "headline": "Agent output QA",
   "description": "How Duct tests agents whose output is subjective, a brief or a post, with an LLM-as-judge harness: the trials, the rubric, the judge's biases and mitigations.",
   "url": "https://getduct.ai/docs/agent-evaluation",
-  "dateModified": "2026-12-12T00:00:00+00:00",
+  "dateModified": "2026-12-14T00:00:00+00:00",
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -204,7 +204,7 @@
 <p class="tag">Docs · Guide</p>
 <h1>Agent output QA</h1>
 <div class="doc-meta">
-<span>Updated 2026-12-12</span>
+<span>Updated 2026-12-14</span>
 <span>Shirish Kadam, Claude</span>
 <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-evaluation.md" rel="noopener">Source: docs/engineering/agent-evaluation.md</a>
 <a href="https://github.com/5hirish/duct/edit/main/docs/engineering/agent-evaluation.md" rel="noopener">Edit on GitHub</a>
@@ -221,6 +221,7 @@
 <li><a href="#judges-order-and-length-barely-move-ours-family-does">Judges: order and length barely move ours; family does</a></li>
 <li><a href="#add-a-case">Add a case</a></li>
 <li><a href="#re-record-a-baseline">Re-record a baseline</a></li>
+<li><a href="#an-empty-account-is-a-skip-not-a-red">An empty account is a skip, not a red</a></li>
 <li><a href="#reference">Reference</a></li>
 </ol>
 </div>
@@ -304,6 +305,9 @@
 <li><strong>Put the numbers in the PR body,</strong> and nothing else in the diff.</li>
 </ol>
 <blockquote><p><strong>Remember:</strong> yes/no checks gate, scores inform, and a case passes when it passes as often as before.</p></blockquote>
+<h2 id="an-empty-account-is-a-skip-not-a-red">An empty account is a skip, not a red</h2>
+<p>When every trial of the first case crashes on OpenRouter's 402 ("requires more credits"), the run moves to <code>FALLBACK</code> in <code>scripts/agent_eval.py</code>: Gemini Flash on Google's own key, judged against its own <code>case@model</code> baseline. Its text judge is Gemini's Lite rung, the agent's own family, because no third family has a key in CI; each verdict notes it.</p>
+<p>With that account empty too, or no key for it, the summary says "Eval skipped" and the job passes: an empty account is not a broken agent. To record the fallback's baseline, set <code>DUCT_JUDGE_PROVIDER=google_genai</code> and <code>DUCT_JUDGE_MODEL=gemini-3.5-flash-lite</code>, then <code>make agent-eval ARGS="--provider google_genai --model gemini-3.8-flash -k 12 --write-baseline"</code>.</p>
 <h2 id="reference">Reference</h2>
 <p>Files in <code>backend/</code>:</p>
 <div class="table-wrap" role="region" aria-label="Table: File, Holds" tabindex="0"><table>
@@ -318,7 +322,7 @@
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/client.py"><code>tests/eval/client.py</code></a></td><td>Judge credentials, <code>TEXT_JUDGE_ROUTING</code>, <code>TEXT_JUDGE_REASONING</code>, <code>family</code> and <code>choose_text_judge</code> (a judge of another family than the agent)</td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/assertions.py"><code>tests/eval/assertions.py</code></a></td><td><code>assert_scorecard</code> for pytest</td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/tree/main/backend/tests/eval/rubrics/"><code>tests/eval/rubrics/</code></a></td><td><code>insights_brief.py</code> (binary markers gate), <code>content_post.py</code>, <code>audit_report.py</code>. A renderer shows the judge the whole deliverable: the audit judge once failed two reports for an empty-looking roadmap because the renderer printed the phase labels without their tasks</td></tr>
-<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/baselines.json"><code>tests/eval/baselines.json</code></a></td><td>One entry per case: pass rate, medians, trials, provider, model, date</td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/baselines.json"><code>tests/eval/baselines.json</code></a></td><td>One entry per case and model: pass rate, medians, trials, provider, model, date. The first model's sits under the case id, another's under <code>case@model</code></td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/memory_recall.py"><code>tests/eval/memory_recall.py</code></a></td><td>The judge-free memory retrieval eval (50 questions, five axes), run by <code>tests/test_memory_retrieval.py</code></td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/scripts/agent_eval.py"><code>scripts/agent_eval.py</code></a></td><td>The CLI behind <code>make agent-eval</code>; points <code>DATABASE_URL</code> at a throwaway SQLite, never a real database</td></tr>
 </tbody>
@@ -343,7 +347,7 @@
 <tr><td>Paths</td><td><code>backend/agents/**</code> minus <code>content/</code> and <code>audit/</code> (no case covers them yet); <code>service/memory.py</code>; <code>service/profile.py</code>; <code>poetry.lock</code>; <code>tests/eval/**</code>; <code>scripts/agent_eval.py</code>; the workflow itself</td></tr>
 <tr><td>Draft PRs</td><td>Run only with the <code>run-evals</code> label</td></tr>
 <tr><td>Depth</td><td>PR: <code>--no-rerun</code> (on 2026-09-30 an unchanged agent came back INCONCLUSIVE at 3/6 and 4/6, so a re-run doubled the price of a noisy read); main: <code>-k 6</code></td></tr>
-<tr><td>Secret</td><td><code>OPENROUTER_API_KEY</code>; without it the job says so and passes</td></tr>
+<tr><td>Secret</td><td><code>OPENROUTER_API_KEY</code>; without it the job says so and passes. <code>GEMINI_API_KEY</code> pays for the fallback</td></tr>
 <tr><td>Shadow</td><td><code>continue-on-error</code> until an A/A window on unchanged main shows no false FAIL; making the check required is the owner's decision, in its own PR</td></tr>
 </tbody>
 </table></div>
@@ -369,7 +373,8 @@
 <tr><td><code>TEXT_JUDGE_REASONING</code></td><td>low</td><td>At default depth GLM thought 11 to 20k tokens per brief, ran past five minutes, and sometimes answered in prose with no verdict</td></tr>
 <tr><td><code>-k</code></td><td>3</td><td>Trials per case</td></tr>
 <tr><td><code>--no-rerun</code></td><td>off</td><td>No three more trials after INCONCLUSIVE</td></tr>
-<tr><td><code>--write-baseline</code></td><td>off</td><td>Record this run in <code>baselines.json</code></td></tr>
+<tr><td><code>--write-baseline</code></td><td>off</td><td>Record this run in <code>baselines.json</code>, under <code>case@model</code> when the case already has another model's</td></tr>
+<tr><td><code>--no-fallback</code></td><td>off</td><td>Stay on the model given when its account is empty</td></tr>
 <tr><td><code>--no-judge</code></td><td>off</td><td>Deterministic checks only</td></tr>
 <tr><td><code>--budget</code> (<code>DUCT_EVAL_BUDGET_USD</code>)</td><td>$3</td><td>Run budget, checked before each batch; judge calls (about a cent) are not counted</td></tr>
 <tr><td><code>--out</code></td><td><code>eval-results.jsonl</code></td><td>One JSON line per trial</td></tr>

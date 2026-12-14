@@ -7,5 +7,23 @@
     "provider": "openrouter",
     "recorded": "2026-09-30",
     "trials": 18
+  },
+  "insights/solo-organic-slip@gemini-3.8-flash": {
+    "median_cost_usd": 0.0924,
+    "median_model_calls": 3.0,
+    "model": "gemini-3.8-flash",
+    "pass_rate": 0.917,
+    "provider": "google_genai",
+    "recorded": "2026-12-14",
+    "trials": 12
+  },
+  "insights/solo-sessions-lookup@gemini-3.8-flash": {
+    "median_cost_usd": 0.0207,
+    "median_model_calls": 2.0,
+    "model": "gemini-3.8-flash",
+    "pass_rate": 1.0,
+    "provider": "google_genai",
+    "recorded": "2026-12-14",
+    "trials": 12
   }
 }
