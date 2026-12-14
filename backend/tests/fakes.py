@@ -57,6 +57,8 @@ Why the offline suite is shaped the way it is:
 
 from __future__ import annotations
 
+import asyncio
+
 from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
 from langchain_core.messages import AIMessage
 
@@ -98,6 +100,49 @@ class FlakyFake(ToolCallingFake):
         if calls < self.failures:
             raise self.exc("429 rate limited")
         return super()._generate(messages, stop=stop, run_manager=run_manager, **kwargs)
+
+
+class HangingFake(ToolCallingFake):
+    """Answers until call number ``hang_at`` (0-based), which waits until it
+    is cancelled: a turn the person stops mid-answer."""
+
+    hang_at: int = 1
+
+    async def _agenerate(self, messages, stop=None, run_manager=None, **kwargs):
+        calls = self.__dict__.get("_calls", 0)
+        self.__dict__["_calls"] = calls + 1
+        if calls == self.hang_at:
+            self.__dict__["hanging"] = True
+            await asyncio.Event().wait()  # until cancelled
+        return self._generate(messages, stop=stop, run_manager=run_manager, **kwargs)
+
+
+class HalfThenFlakyFake(ToolCallingFake):
+    """Streams the first words of an answer, then fails like a dropped
+    connection; the retry streams the whole answer. ``exc`` is what it raises."""
+
+    exc: type[Exception] = RateLimitError
+    half: str = "Half an answer that ran on for a while before "
+
+    async def _astream(self, messages, stop=None, run_manager=None, **kwargs):
+        from langchain_core.messages import AIMessageChunk
+        from langchain_core.outputs import ChatGenerationChunk
+
+        calls = self.__dict__.get("_calls", 0)
+        self.__dict__["_calls"] = calls + 1
+        if calls == 0:
+            chunk = ChatGenerationChunk(message=AIMessageChunk(content=self.half))
+            if run_manager is not None:
+                await run_manager.on_llm_new_token(self.half, chunk=chunk)
+            yield chunk
+            raise self.exc("429 rate limited")
+        reply = self._generate(messages, stop=stop, run_manager=run_manager, **kwargs).generations[0].message
+        for word in str(reply.content).split(" "):
+            piece = word + " "
+            chunk = ChatGenerationChunk(message=AIMessageChunk(content=piece))
+            if run_manager is not None:
+                await run_manager.on_llm_new_token(piece, chunk=chunk)
+            yield chunk
 
 
 class RecordingFake(ToolCallingFake):

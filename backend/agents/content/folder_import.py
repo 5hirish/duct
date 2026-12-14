@@ -31,6 +31,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import math
 from datetime import datetime, timezone
 from typing import Any
 from uuid import UUID
@@ -74,8 +75,9 @@ DESCRIPTION = (
     "files are read with read_file, not with this."
 )
 
+_LIMITS = "over the limit: 20 MB for a picture, 100 MB for a clip. Ask for a smaller export."
 _WORDS: dict[str, str] = {
-    DeviceCode.TOO_LARGE: "That file is over the limit: 20 MB for a picture, 100 MB for a clip. Ask for a smaller export.",
+    DeviceCode.TOO_LARGE: f"That file is {_LIMITS}",
     DeviceCode.FAILED: (
         "The computer could not send that file. If the folder otherwise lists and reads, the "
         "person's Duct desktop app is older than this feature: tell them to update it, then try again."
@@ -112,6 +114,9 @@ async def import_file(
     clip = path.strip().lower().endswith(_CLIP_NAMES)
     got = await fetch_file(folders_of or session, emit, path, max_bytes=MAX_CLIP_BYTES if clip else MAX_PICTURE_BYTES)
     if not got.get("ok"):
+        if got.get("code") == DeviceCode.TOO_LARGE and got.get("size"):
+            # Rounded up: a byte over 20 MB must not read as "20.0 MB, over the limit".
+            return _error(f"That file is {math.ceil(got['size'] / 1024 / 1024 * 10) / 10:,.1f} MB, {_LIMITS}")
         return _error(_WORDS.get(got.get("code", ""), got.get("message", "")))
     data, name = got["data"], got["name"]
     if is_mp4(data):

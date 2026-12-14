@@ -118,6 +118,28 @@ def test_the_search_tool_reports_a_provider_failure_instead_of_raising(monkeypat
     assert "provider exploded" in payload["message"]
 
 
+def test_a_cut_page_says_how_long_it_was(monkeypatch):
+    """Cut at the cap, the model is told how much there was, not only that
+    there was more."""
+    from types import SimpleNamespace
+    from contextlib import asynccontextmanager
+
+    from agents.core import web_tools
+
+    @asynccontextmanager
+    async def client():
+        yield None
+
+    async def page(_client, _url):
+        return SimpleNamespace(status=200, text="<p>" + "word " * 3_000 + "</p>")
+
+    monkeypatch.setattr(web_tools, "validate_public_url", lambda url: None)
+    monkeypatch.setattr(web_tools, "make_client", client)
+    monkeypatch.setattr(web_tools, "fetch", page)
+    got = asyncio.run(web_tools.fetch_page_text("https://example.com", max_chars=100))
+    assert got["truncated"] is True and len(got["text"]) == 100 and got["total_chars"] > 10_000
+
+
 async def _invoke(tool, query: str) -> str:
     return await tool.coroutine(query=query)
 

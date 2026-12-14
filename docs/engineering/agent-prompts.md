@@ -1693,7 +1693,7 @@ Look at the helpers you started in the background, and collect the reports of th
 - until: "all" (the default) to wait for all of them, or "first" to come back as soon as one finishes.
 - seconds: how long to wait, at most 240. 0 looks without waiting.
 
-Each helper comes back with its status (running, done, failed or stopped), the steps it has taken and the last thing it did. A finished helper's report is handed over once, here. A report is the helper's own account: check its figures and links before you use them. If one is still running and you no longer need it, stop it; if it is working on the wrong thing, steer it.
+Each helper comes back with its status (running, done, failed or stopped), the steps it has taken and the last thing it did. A finished helper's report is handed over once: here, or, when you have not collected it by your next step, in a note from Duct. A report is the helper's own account: check its figures and links before you use them. If one is still running and you no longer need it, stop it; if it is working on the wrong thing, steer it.
 ```
 
 SteerHelper:

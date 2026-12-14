@@ -480,7 +480,10 @@ Each is a one-line rule; the module named carries the detail.
   On the canvas `Spawn` takes `background`, and `WaitForHelpers`,
   `SteerHelper` and `StopHelper` look at one, redirect it and end it. The
   session's `Roster` holds them: whatever is still running when the turn ends
-  or the chat closes is stopped by code, never by a prompt line. A helper's
+  or the chat closes is stopped by code, never by a prompt line. A report
+  nobody collected (a turn parked on a question never ends, so its helpers
+  finish) reaches the lead's next model call once, as Duct's note; a helper
+  never starts a turn or answers for the person. A helper's
   own calls are stored with the Spawn call they belong to (`parent_id`), so a
   reopened thread draws them under it, and a helper whose model declines says
   so to the lead as its result (`agents/core/refusal.py`).

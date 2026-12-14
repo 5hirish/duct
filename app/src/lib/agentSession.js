@@ -41,6 +41,7 @@ export const Action = Object.freeze({
   APPEND_MESSAGE: "append_message", // an agent-specific row (an image bubble, say)
   PIN_RESOLVED:   "pin_resolved",   // a comment pin's thread marked done (lib/pins.js)
   STOPPED:        "stopped",
+  UNHALT:         "unhalt",         // a Stop that found no turn running: nothing more to ignore
   RECONNECTING:   "reconnecting",
   FAILED:         "failed",
   RESET:          "reset",
@@ -177,6 +178,15 @@ function closeStreaming(messages) {
   const last = messages[messages.length - 1];
   if (!last?.streaming) return messages;
   return [...messages.slice(0, -1), { ...last, streaming: false }];
+}
+
+/** Take back the last words of the streaming bubble: a model call that
+ *  failed part way is sent again, and its retry says how much it had said. */
+function takeBack(messages, text = 0, thinking = 0) {
+  const tail = streamingTail(messages);
+  if (!tail || (!text && !thinking)) return messages;
+  const cut = (value, n) => (n > 0 && value ? value.slice(0, Math.max(0, value.length - n)) : value);
+  return [...messages.slice(0, -1), { ...tail, text: cut(tail.text, text), thinking: cut(tail.thinking, thinking) }];
 }
 
 function appendToTail(messages, patch, at = 0) {
@@ -508,7 +518,7 @@ function reduceEvent(state, event, at = 0) {
       };
 
     case AgentEvent.THINKING_CHUNK:
-      if (state.suppressThinking || !event.text) return state;
+      if (state.suppressThinking || state.halted || !event.text) return state;
       return {
         ...state,
         retrying: null,
@@ -521,7 +531,8 @@ function reduceEvent(state, event, at = 0) {
       };
 
     case AgentEvent.AGENT_MESSAGE_CHUNK:
-      if (!event.text) return state;
+      // Words of a turn the person stopped that were already on the wire.
+      if (!event.text || state.halted) return state;
       return {
         ...state,
         isAgentTyping: false,
@@ -536,6 +547,9 @@ function reduceEvent(state, event, at = 0) {
       // on (not the server's) is what keeps the countdown honest.
       return {
         ...state,
+        // What the failed call had already said comes off the bubble; the
+        // retry's answer replaces it rather than being glued onto it.
+        messages: takeBack(state.messages, event.discard_text || 0, event.discard_thinking || 0),
         retrying: {
           attempt: event.attempt || 1,
           max: event.max_attempts || event.attempt || 1,
@@ -553,6 +567,12 @@ function reduceEvent(state, event, at = 0) {
       };
 
     case AgentEvent.MESSAGE_STOP:
+      // The end of a turn the person stopped. The page went READY when they
+      // pressed Stop, and they may have sent the next message since, so the
+      // phase is not this marker's to move.
+      if (event.stopped) {
+        return { ...state, halted: false, isAgentTyping: false, retrying: null, messages: closeStreaming(state.messages) };
+      }
       return {
         ...state,
         isAgentTyping: false,
@@ -855,11 +875,16 @@ export function reduceAgentSession(state, action) {
         draft,
         retrying: null,
         phase: action.keepReady ? Phase.READY : Phase.FAILED,
+        // Until the turn's stop marker arrives, its late words are ignored.
+        halted: Boolean(action.halt),
         error: action.keepReady ? state.error : STOPPED,
         errorCode: action.keepReady ? state.errorCode : ErrorCode.CANCELLED,
         errorRetryable: true,
       };
     }
+
+    case Action.UNHALT:
+      return state.halted ? { ...state, halted: false } : state;
 
     case Action.RECONNECTING:
       return { ...state, reconnecting: action.value, isAgentTyping: action.value ? false : state.isAgentTyping };

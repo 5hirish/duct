@@ -358,3 +358,15 @@ def test_the_eval_runs_a_report_and_a_project_with_the_check_and_without():
         assert set(arms) <= set(canvas.ARMS)
     made = {arm: make(provider=Provider.ANTHROPIC, model=MODEL, api_key="unused") for arm, make in canvas.ARMS.items()}
     assert [arm for arm, runner in made.items() if not runner._answer_check] == [canvas.UNCHECKED]
+
+
+def test_duct_s_own_notes_are_never_the_person_s_request():
+    """A helper's report reaches the lead as a human-role message, tagged as
+    Duct's. Graded as the request, it would hold a job to what a helper said."""
+    from langchain_core.messages import HumanMessage
+
+    from agents.core.answer_check import _is_person
+
+    assert _is_person(HumanMessage(content="why did CPA jump?"))
+    assert not _is_person(HumanMessage(content="<helper_reports>…", additional_kwargs={"lc_source": "duct_helper_reports"}))
+    assert not _is_person(HumanMessage(content="note", additional_kwargs={"lc_source": "duct_answer_check"}))

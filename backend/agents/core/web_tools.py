@@ -167,6 +167,8 @@ async def fetch_page_text(url: str, *, max_chars: int = WEB_FETCH_MAX_CHARS) -> 
         "http_status": result.status,
         "text": text[:max_chars],
         "truncated": truncated,
+        # How much was left out, so the model can tell a cut paragraph from a cut page.
+        "total_chars": len(text),
     }
 
 

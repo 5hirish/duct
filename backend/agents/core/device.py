@@ -388,7 +388,8 @@ async def fetch_file(session: Any, emit: EmitFn, path: str, *, max_bytes: int) -
         return first
     head, size = first
     if size > max_bytes:
-        return device_error(DeviceCode.TOO_LARGE)
+        # The size, so a caller can say by how much.
+        return {**device_error(DeviceCode.TOO_LARGE), "size": size}
     gate = asyncio.Semaphore(FETCH_PARALLEL)
 
     async def rest(offset: int) -> tuple[bytes, int] | dict:

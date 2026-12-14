@@ -238,6 +238,10 @@ async def test_an_oversized_result_is_cut_and_says_so(monkeypatch, servers):
     assert len(body) <= mcp_tools.MAX_RESULT_CHARS
     parsed = json.loads(body)
     assert "content_truncated" in parsed and "note" in parsed
+    # The size it was and the size that fits, so the model knows how much less to ask for.
+    assert f"{mcp_tools.MAX_RESULT_CHARS:,}" in parsed["note"]
+    was = int(parsed["note"].split(" characters")[0].rsplit(" ", 1)[1].replace(",", ""))
+    assert was > mcp_tools.MAX_RESULT_CHARS * 2
 
 
 # ---------------------------------------------------------------------------
