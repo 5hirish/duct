@@ -185,6 +185,21 @@ class DuctArtifactStreamParser:
             else:
                 self._holdback = working
 
+    def discard(self, said: int = 0) -> None:
+        """Forget a model call that failed part way, before its retry: the
+        held-back tail, a tag it opened, and the ``said`` characters of prose
+        it already sent. Kept, the retry's answer was glued onto them."""
+        self._holdback = ""
+        self.in_tag = False
+        self._close = ""
+        self._buf = ""
+        while said > 0 and self.turn_text:
+            last = self.turn_text.pop()
+            if len(last) > said:
+                self.turn_text.append(last[: len(last) - said])
+                break
+            said -= len(last)
+
     async def flush(self) -> None:
         """Flush any held-back trailing prose (call at end of a turn)."""
         tail, self._holdback = strip_control_tokens(self._holdback), ""

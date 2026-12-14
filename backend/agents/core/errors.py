@@ -125,6 +125,10 @@ _BY_CLASS_NAME: dict[str, ErrorCode] = {
     "TimeoutException": ErrorCode.TIMEOUT,
     "ConnectError": ErrorCode.NETWORK,
     "ConnectionError": ErrorCode.NETWORK,
+    # A stream the provider dropped part way ("peer closed connection without
+    # sending complete message body"): sent again, it usually goes through.
+    "RemoteProtocolError": ErrorCode.NETWORK,
+    "ReadError": ErrorCode.NETWORK,
     # Google auth: the refresh token behind a connector is gone.
     "RefreshError": ErrorCode.CONNECTOR_EXPIRED,
     # service/clone_reference.py: the post a clone was built on is unreadable.
@@ -160,7 +164,15 @@ _MODEL_NOT_FOUND_RE = re.compile(
 _RATE_LIMIT_RE = re.compile(r"rate.?limit|too many requests", re.IGNORECASE)
 _OVERLOADED_RE = re.compile(r"overloaded", re.IGNORECASE)
 _TIMEOUT_RE = re.compile(r"timed?.?out", re.IGNORECASE)
-_NETWORK_RE = re.compile(r"connection (refused|reset|error)|network|ECONNREFUSED|unreachable", re.IGNORECASE)
+_NETWORK_RE = re.compile(
+    r"connection (refused|reset|error)|network|ECONNREFUSED|unreachable|peer closed connection|incomplete chunked read",
+    re.IGNORECASE,
+)
+# An error event inside a stream that began as a 200: Anthropic sends
+# `{"type": "error", "error": {"type": "api_error", "message": "Internal
+# server error"}}` and the SDK raises it with the stream's 200, which no status
+# rule reads. Overloaded is caught by its own word below.
+_UPSTREAM_RE = re.compile(r"\bapi_error\b|internal server error", re.IGNORECASE)
 
 # langchain-openai (1.6.6, langchain-ai/langchain#40791) raises a bare
 # ValueError when a Responses stream reports a failure mid-stream — the path
@@ -264,6 +276,8 @@ def _classify_one(exc: BaseException) -> ErrorCode | None:
         return ErrorCode.TIMEOUT
     if _NETWORK_RE.search(message):
         return ErrorCode.NETWORK
+    if _UPSTREAM_RE.search(message):
+        return ErrorCode.UPSTREAM_ERROR
     return None
 
 

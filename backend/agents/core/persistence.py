@@ -471,6 +471,16 @@ def cancel_orphaned_runs_at_startup() -> None:
 SEGMENT_FIELD = "segment"
 
 
+def _take_back(parts: list[str], count: int) -> None:
+    """Drop the last ``count`` characters from a buffer of streamed parts."""
+    while count > 0 and parts:
+        last = parts.pop()
+        if len(last) > count:
+            parts.append(last[: len(last) - count])
+            return
+        count -= len(last)
+
+
 class ConversationRecorder:
     """Persists a conversation by wrapping the runner's emit callback.
 
@@ -594,6 +604,11 @@ class ConversationRecorder:
             self._thinking_buf.append(body.get("text", ""))
         elif event == AgentEvent.MESSAGE_STOP:
             await self._flush_turn()
+        elif event == AgentEvent.MODEL_RETRYING:
+            # The failed call's first words are taken back on the page, so
+            # they are not filed either (``stream_agent`` counts them).
+            _take_back(self._assistant_buf, int(body.get("discard_text") or 0))
+            _take_back(self._thinking_buf, int(body.get("discard_thinking") or 0))
         elif event == AgentEvent.QUESTIONS_REQUIRED:
             await self._append(EventKind.QUESTION, {"questions": body.get("questions", [])})
         elif event == AgentEvent.CONTEXT_COMPACTED:
@@ -664,6 +679,12 @@ class ConversationRecorder:
                 "persistence: failed to record cancellation for conversation %s",
                 self.conversation_id, exc_info=True,
             )
+
+    async def note_stopped(self) -> None:
+        """A Stop ended a follow-up turn and the chat goes on: the transcript
+        says where it stopped, and the run is idle rather than cancelled."""
+        await self._append(EventKind.FAILURE, dict(CANCELLED_FAILURE))
+        await self._set_status(RunStatus.IDLE)
 
     async def _flush_turn(self) -> None:
         thinking = "".join(self._thinking_buf).strip()

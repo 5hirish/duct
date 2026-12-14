@@ -120,6 +120,10 @@ class BaseAgentSession:
     # True while the runner is inside a turn — what makes a new message a
     # steer rather than the start of the next turn.
     turn_active: bool = False
+    # The follow-up turn in flight, as its own task, so a Stop can end the
+    # turn and keep the chat: cancelling ``pipeline_task`` ends both, and the
+    # next message then went to a session that no longer existed.
+    turn_task: Any | None = None
     # True once the opening run has finished. A client that reattaches mid-turn
     # reads it to know whether the turn it joined ends with the run's finish
     # event (the opening) or only with the turn's own stop (a follow-up).
@@ -354,3 +358,37 @@ async def bridge_ask_user_question(
         log_prefix=log_prefix,
     )
     return {"questions": questions, "answers": answers}
+
+
+def stop_turn(session: Any) -> bool:
+    """End the follow-up turn in flight and keep the chat. False when no
+    turn is running (a Stop that arrives late ends nothing): the opening run
+    is not a follow-up, and a Stop there still closes the session."""
+    turn = getattr(session, "turn_task", None)
+    if turn is None or turn.done():
+        return False
+    # Now, not when the turn has unwound: what was queued before the Stop is
+    # back in the person's box, and a message sent after it must be the next
+    # turn, not a steer into a turn that is ending.
+    drop_waiting(session)
+    session.turn_active = False
+    turn.cancel()
+    return True
+
+
+def drop_waiting(session: Any) -> None:
+    """Throw away messages queued behind a stopped turn. The sentinel that
+    closes the chat is kept, so a close that raced the Stop still closes."""
+    closing = False
+    for queue in (getattr(session, "chat_queue", None), getattr(session, "steer_queue", None)):
+        if queue is None:
+            continue
+        while True:
+            try:
+                item = queue.get_nowait()
+            except (asyncio.QueueEmpty, AttributeError):
+                break
+            if item is None:
+                closing = True
+    if closing and getattr(session, "chat_queue", None) is not None:
+        session.chat_queue.put_nowait(None)

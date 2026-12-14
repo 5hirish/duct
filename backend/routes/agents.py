@@ -46,7 +46,7 @@ from agents.audit.schema import AuditRequest
 from agents.audit.crawl import create_audit_session
 from agents.audit.v1.runner import LangChainAuditRunner
 from agents.core.pins import CommentPin, pin_context, stored_pin
-from agents.core.session import Asked, close_session, get_session, live_session_count
+from agents.core.session import Asked, close_session, get_session, live_session_count, stop_turn
 from agents.brand.channels import lengths, primary_channel
 from agents.core.persistence import (
     SEGMENT_FIELD,
@@ -1261,6 +1261,24 @@ async def get_session_state(
         # client that reattaches needs in order to put the card back on screen.
         "pending": pending,
     }
+
+
+@router.post("/{agent_type}/sessions/{session_id}/stop")
+async def stop_turn_route(
+    agent_type: str,
+    session_id: str,
+    user: User | None = Depends(get_current_user_optional),
+) -> dict:
+    """End the follow-up turn in flight and keep the chat open.
+
+    Stop used to close the whole session, and the next message then went to
+    an id that no longer existed: "That turn failed" until a reload. A Stop
+    that arrives after the turn ended ends nothing (``idle``); the opening run
+    is not a follow-up turn, and the app still closes the session for it.
+    """
+    session = _owned_session(session_id, agent_type, user)
+    _core_session.touch_session(session)
+    return {"status": "stopped" if stop_turn(session) else "idle"}
 
 
 @router.delete("/{agent_type}/sessions/{session_id}")

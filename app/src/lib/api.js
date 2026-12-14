@@ -439,6 +439,18 @@ export async function getAgentSessionState(agentType, sessionId) {
   return res.json();
 }
 
+/** End the turn in flight and keep the chat open. Resolves to "stopped",
+ *  or "idle" when the turn had already ended; throws when the backend has no
+ *  such route (one older than the app), and the caller closes the session. */
+export async function stopAgentTurn(agentType, sessionId) {
+  const res = await fetch(
+    `${BASE}/api/agents/${encodeURIComponent(agentType)}/sessions/${encodeURIComponent(sessionId)}/stop`,
+    { method: "POST", headers: backendAuthedHeaders() }
+  );
+  if (!res.ok) throw new Error(`Stop failed: ${res.status}`);
+  return (await res.json()).status;
+}
+
 /** Close an agent session and free server-side resources. */
 export async function closeAgentSession(agentType, sessionId) {
   await fetch(

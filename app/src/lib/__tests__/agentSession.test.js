@@ -444,6 +444,44 @@ describe("failure and reconnect", () => {
     expect(reduceAgentSession(initialAgentState, { type: Action.STOPPED, keepReady: false }).phase).toBe(Phase.FAILED);
     expect(reduceAgentSession(initialAgentState, { type: Action.STOPPED, keepReady: true }).phase).toBe(Phase.READY);
   });
+
+  it("a stopped turn's late words are ignored, and the next turn is not", () => {
+    const ev = (event, extra = {}) => ({ type: Action.EVENT, event: { event, ...extra } });
+    let s = reduceAgentSession(initialAgentState, { type: Action.USER_SENT, text: "and mobile?" });
+    s = reduceAgentSession(s, ev(AgentEvent.AGENT_MESSAGE_CHUNK, { text: "Mobile is" }));
+    s = reduceAgentSession(s, { type: Action.STOPPED, keepReady: true, halt: true });
+    s = reduceAgentSession(s, ev(AgentEvent.AGENT_MESSAGE_CHUNK, { text: " flat, and" }));  // already on the wire
+    s = reduceAgentSession(s, { type: Action.USER_SENT, text: "just the top line" });
+    expect(s.phase).toBe(Phase.CHATTING);
+    s = reduceAgentSession(s, ev(AgentEvent.MESSAGE_STOP, { stopped: true }));
+    expect(s.phase).toBe(Phase.CHATTING);  // the stop marker does not end the new turn
+    s = reduceAgentSession(s, ev(AgentEvent.AGENT_MESSAGE_CHUNK, { text: "Signups are up." }));
+    s = reduceAgentSession(s, ev(AgentEvent.MESSAGE_STOP));
+    const said = s.messages.filter((m) => m.role === "assistant").map((m) => m.text);
+    expect(said).toEqual(["Mobile is", "Signups are up."]);
+    expect(s.phase).toBe(Phase.READY);
+  });
+
+  it("a stop that found nothing running lifts the halt", () => {
+    let s = reduceAgentSession(initialAgentState, { type: Action.STOPPED, keepReady: true, halt: true });
+    s = reduceAgentSession(s, { type: Action.UNHALT });
+    s = reduceAgentSession(s, { type: Action.USER_SENT, text: "next" });
+    s = reduceAgentSession(s, { type: Action.EVENT, event: { event: AgentEvent.AGENT_MESSAGE_CHUNK, text: "Answer." } });
+    expect(s.messages.at(-1).text).toBe("Answer.");
+  });
+});
+
+describe("a model call retried part way", () => {
+  it("takes back what the failed call said, so the answer is not doubled", () => {
+    const s = replayEvents([
+      { event: AgentEvent.AGENT_MESSAGE_CHUNK, text: "Half an answer that " },
+      { event: AgentEvent.MODEL_RETRYING, attempt: 1, max_attempts: 4, code: "network", retry_in: 1, discard_text: 20 },
+      { event: AgentEvent.AGENT_MESSAGE_CHUNK, text: "The whole answer." },
+      { event: AgentEvent.MESSAGE_STOP },
+    ]);
+    const said = s.messages.filter((m) => m.role === "assistant").map((m) => m.text);
+    expect(said).toEqual(["The whole answer."]);
+  });
 });
 
 // What the reducer stores is a `msg` descriptor for Duct's own sentences (the

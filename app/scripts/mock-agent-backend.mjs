@@ -47,7 +47,8 @@ const MEDIA_DIR = process.env.MEDIA_DIR || "";
 const MEDIA_TYPES = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
 const FRAME_MS = Number(process.env.FRAME_MS || 220);
 
-const sessions = new Map();   // id -> { type, frames, cursor, waiting, wake, conversationId, res, log }
+const sessions = new Map();
+const stopped = [];          // session ids a Stop reached, in order (GET /__mock/stopped)   // id -> { type, frames, cursor, waiting, wake, conversationId, res, log }
 // Every chat body the app posted, in order, so a journey can assert on what
 // would have reached the agent (the attachments, the words) rather than only
 // on what the page drew. Read with GET /__mock/messages.
@@ -196,6 +197,23 @@ const server = http.createServer(async (req, res) => {
     const opened = session.frames.slice(0, session.cursor).some((f) => f.event === "pipeline_finished");
     return json(res, 200, { session_id: m[2], agent_type: m[1], report_versions: [], has_pending_question: pending.length > 0, running, opened, pending });
   }
+  if ((m = path.match(/^\/api\/agents\/([^/]+)\/sessions\/([^/]+)\/stop$/)) && req.method === "POST") {
+    // Stop ends the turn and keeps the session, as the real route does: the
+    // rest of the turn's frames are skipped to the next wait point, what was
+    // queued behind it is dropped, and the stop marker closes the bubble.
+    const session = sessions.get(m[2]);
+    if (!session) return json(res, 404, { detail: "Session not found." });
+    stopped.push(m[2]);
+    const next = session.frames.findIndex((f, i) => i >= session.cursor && (f.__send__ !== undefined || f.__answer__ !== undefined));
+    const running = !session.waiting && session.cursor < session.frames.length;
+    session.queued = 0;
+    session.queuedIds = [];
+    if (!running) return json(res, 200, { status: "idle" });
+    session.cursor = next === -1 ? session.frames.length : next;
+    if (session.res) session.res.write(`data: ${JSON.stringify({ event: "message_stop", stopped: true, agent_type: session.type, session_id: session.id })}\n\n`);
+    return json(res, 200, { status: "stopped" });
+  }
+  if (path === "/__mock/stopped" && req.method === "GET") return json(res, 200, stopped);
   if ((m = path.match(/^\/api\/agents\/([^/]+)\/sessions\/([^/]+)$/)) && req.method === "DELETE") {
     const session = sessions.get(m[2]);
     log("close", m[2].slice(0, 8));
