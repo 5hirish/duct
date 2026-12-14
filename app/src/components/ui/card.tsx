@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils"
  * - `default`: a surface. Most cards.
  * - `interactive`: the whole card is one target. Put `cardLinkClass` on the
  *   title's link or button so the hit area stretches over the card and there
- *   is still one tab stop with a readable name (app/AGENTS.md).
+ *   is still one tab stop with a readable name (app/DESIGN.md).
  * - `hero`: the one thing on the screen you most want done. At most one per
  *   screen; it is the brand tint.
  * - `quiet`: a recessed group with no border, for secondary content.
