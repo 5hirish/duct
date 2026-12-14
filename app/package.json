@@ -86,8 +86,5 @@
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.171.1"
-  },
-  "overrides": {
-    "lodash-es": "^4.18.1"
   }
 }
