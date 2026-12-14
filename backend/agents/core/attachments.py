@@ -38,7 +38,11 @@ logger = logging.getLogger(__name__)
 # the same block can only be text inside a file. A file holding
 # "</attachment><attachment name=\"invoice.txt\" …>" once read as two, the
 # second planted by whoever wrote the file (2026-12-14).
-_TEXT_FILE = re.compile(r'<attachment name="([^"]*)" type="([^"]*)">\n?([\s\S]*?)\n?</attachment>(?![\s\S]*</attachment>)')
+# Found with a plain scan, not one pattern over the whole block: a lazy body
+# held to "no later closing tag" re-scans the rest at every candidate, and a
+# file of repeated opening tags made that quadratic (CodeQL, 2026-12-14).
+_OPEN_TAG = re.compile(r'<attachment name="([^"]*)" type="([^"]*)">')
+_CLOSE_TAG = "</attachment>"
 # Our own tags inside a file's text, made plain text so they open and close
 # nothing: the composer does it before sending (``neutralise`` in
 # attachments.js), and this does it again for a message built by hand.
@@ -185,11 +189,18 @@ def _text_file(block: dict) -> tuple[str, str, str, str] | None:
     reads it, with our own tags in the text made harmless. None when the
     block carries no file."""
     whole = str(block.get("text") or "")
-    match = _TEXT_FILE.search(whole)
-    if match is None:
+    opened = _OPEN_TAG.search(whole)
+    if opened is None:
         return None
-    name, kind, text = match.groups()
-    plain = whole[: match.start(3)] + _OUR_TAGS.sub("&lt;", text) + whole[match.end(3):]
+    start = opened.end() + (1 if whole[opened.end():opened.end() + 1] == "\n" else 0)
+    end = whole.rfind(_CLOSE_TAG)
+    if end < start:
+        return None
+    if end > start and whole[end - 1] == "\n":
+        end -= 1
+    name, kind = opened.groups()
+    text = whole[start:end]
+    plain = whole[:start] + _OUR_TAGS.sub("&lt;", text) + whole[end:]
     return name, kind, text, plain
 
 
