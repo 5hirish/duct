@@ -411,6 +411,7 @@ class AutonomousInsightsRunner:
                 user_id,
                 pause=interrupt_pause if interactive and session is not None else None,
                 log_prefix="insights-v1",
+                project_id=project_id,
             )
             tools += mcp_tools
         # Data reach. The verifier gets the SAME tool objects, so it inherits

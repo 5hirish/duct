@@ -16,6 +16,10 @@
 // That route exists only on that prompt (lib/signInSources.js); every other
 // prompt, and every other sign-in, is unchanged.
 //
+// `reconnect`: the source is connected but Google refused its sign-in
+// (expired or revoked). Same card, asking to sign in again, because "Connect
+// Search Console?" over a source the Toolbox lists as connected reads wrong.
+//
 // With `answer` it is the request after the person answered it: what was
 // asked and why, nothing to press, and a line saying they connected it or
 // skipped it. That is a different component underneath, because the waiting
@@ -49,14 +53,19 @@ function AnsweredRequest({ request, answer }) {
   // A reopened thread knows the connector, not the label the live card was sent.
   const label = request.label || connectorLabel(i18n, request.connector_id);
   const connected = Boolean(answer.connected);
+  const again = Boolean(request.reconnect);
   return (
     <div className={`${pauseFrame(WAITING_TINT, true)} space-y-3`}>
       <div className="space-y-0.5">
-        <p className="text-sm font-semibold"><Trans>Connect {label}?</Trans></p>
+        <p className="text-sm font-semibold">{again ? <Trans>Sign in to {label} again?</Trans> : <Trans>Connect {label}?</Trans>}</p>
         {request.reason && <p className="text-xs text-muted-foreground">{request.reason}</p>}
       </div>
       <PauseDecision declined={!connected}>
-        {connected ? <Trans>You connected {label}</Trans> : <Trans>You skipped this. Duct carried on without it.</Trans>}
+        {connected ? (
+          again ? <Trans>You signed in to {label} again</Trans> : <Trans>You connected {label}</Trans>
+        ) : (
+          <Trans>You skipped this. Duct carried on without it.</Trans>
+        )}
       </PauseDecision>
     </div>
   );
@@ -69,7 +78,7 @@ function WaitingRequest({ request, onAnswer, disabled, signInToConnect = null, r
   // thing telling the user anything happened. Mirrors OAuthConnectorCard.
   const [phase, setPhase] = useState("");
 
-  const { connector_id: connectorId, label, reason, auth_kind: authKind, authorize_path: authorizePath } = request;
+  const { connector_id: connectorId, label, reason, auth_kind: authKind, authorize_path: authorizePath, reconnect: again = false } = request;
   const isManual = authKind === "manual" || !authorizePath;
   const viaSignIn = Boolean(signInToConnect?.conversationId) && !isManual && canSignInToConnect(connectorId);
 
@@ -114,9 +123,18 @@ function WaitingRequest({ request, onAnswer, disabled, signInToConnect = null, r
   return (
     <div className={`${pauseFrame(WAITING_TINT, false)} space-y-3`}>
       <div className="space-y-0.5">
-        <p className="text-sm font-semibold"><Trans>Connect {label}?</Trans></p>
+        <p className="text-sm font-semibold">{again ? <Trans>Sign in to {label} again?</Trans> : <Trans>Connect {label}?</Trans>}</p>
         {reason && <p className="text-xs text-muted-foreground">{reason}</p>}
       </div>
+
+      {again && !isManual && (
+        <p className="text-xs text-muted-foreground">
+          <Trans>
+            Google stopped accepting Duct’s sign-in for {label}, so nothing from it can be read.
+            Signing in again fixes it; nothing you set up is lost.
+          </Trans>
+        </p>
+      )}
 
       {isManual ? (
         <p className="text-xs text-muted-foreground">
@@ -148,7 +166,7 @@ function WaitingRequest({ request, onAnswer, disabled, signInToConnect = null, r
         ) : (
           !isManual && (
             <Button size="sm" onClick={connect} disabled={disabled || phase === "starting"}>
-              {phase === "starting" ? <Trans>Opening…</Trans> : <Trans>Connect {label}</Trans>}
+              {phase === "starting" ? <Trans>Opening…</Trans> : again ? <Trans>Sign in again</Trans> : <Trans>Connect {label}</Trans>}
             </Button>
           )
         )}

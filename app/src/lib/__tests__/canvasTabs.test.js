@@ -15,8 +15,7 @@ import {
   startTab,
   tabSession,
   tabStatus,
-  tabTitle,
-} from "../canvasTabs";
+  tabTitle, landOn, activeTab, isBlank } from "../canvasTabs";
 import { canvasHref, fromCanvasHref } from "../canvasLinks";
 import { FrameFormat, frameFormat, liveCovered } from "../canvasFrames";
 
@@ -168,5 +167,18 @@ describe("a tab opened from another screen", () => {
     expect(next.tabs).toHaveLength(MAX_TABS);
     expect(next.tabs.map((t) => t.conversationId)).not.toContain("c-0");
     expect(next.tabs.at(-1).key).toBe(next.active);
+  });
+});
+
+
+describe("where /canvas lands", () => {
+  it("is the home for a bare address, the thread for ?c=, and keeps the tabs", () => {
+    let state = initialTabs();
+    state = startTab(state, state.active, "Where is Duct with its organic growth?");
+    state = adoptConversation(state, state.active, "c-1");
+    const home = landOn(state, "");
+    expect(isBlank(activeTab(home))).toBe(true);
+    expect(home.tabs.some((t) => t.conversationId === "c-1")).toBe(true);
+    expect(activeTab(landOn(home, "c-1")).conversationId).toBe("c-1");
   });
 });

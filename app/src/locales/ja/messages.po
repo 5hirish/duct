@@ -1567,8 +1567,20 @@ msgstr "今月 {cap} 回中 {used} 回実行"
 #~ msgstr "{used} / {window}"
 
 #: src/components/workspace/ContextRing.jsx
-msgid "{used} of {window} tokens"
-msgstr "{window}トークンのうち{used}"
+#~ msgid "{used} of {window} tokens"
+#~ msgstr "{window}トークンのうち{used}"
+
+#: src/components/workspace/ContextRing.jsx
+#~ msgid "{used} of {window} tokens. Past that, Duct summarises the thread so each call stays cheap."
+#~ msgstr "{window} トークン中 {used} トークンを使用しています。これを超えると、Ductは各呼び出しのコストを低く抑えるためにスレッドを要約します。"
+
+#: src/components/workspace/ContextRing.jsx
+msgid "{used} of {window} tokens. Past that, Duct summarises the thread."
+msgstr "{window} トークン中 {used} トークンを使用しています。これを超えると、Ductがスレッドを要約します。"
+
+#: src/components/workspace/ContextRing.jsx
+msgid "{used} of {window} tokens. The model holds {modelWindow}; past {window}, Duct summarises the thread so each call stays cheap."
+msgstr "{window} トークン中 {used} トークンを使用しています。モデルは {modelWindow} まで保持できます。{window} を超えると、各呼び出しを低コストに保つためDuctがスレッドを要約します。"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "{used}/{cap} this month"
@@ -2769,9 +2781,17 @@ msgstr "\"{word}\" を再度許可"
 #~ msgid "Allow <0>{agent}</0> to use your Duct account?"
 #~ msgstr "<0>{agent}</0> があなたの Duct アカウントを使用することを許可しますか？"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Allow all reads in this project"
+msgstr "このプロジェクトでのすべての読み込みを許可"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Allow it in your browser"
 msgstr "ブラウザで許可する"
+
+#: src/components/workspace/PauseCard.jsx
+msgid "Allow this step?"
+msgstr "このステップを許可しますか？"
 
 #: src/components/editor/RecordPermissions.jsx
 #~ msgid "Allowed"
@@ -3218,6 +3238,10 @@ msgstr "Duct に質問する"
 msgid "Ask Duct to refine the plan or post…"
 msgstr "Ductに計画や投稿の改善を依頼する…"
 
+#: src/components/connections/McpConnectDialog.jsx
+msgid "Ask first again"
+msgstr "再度事前に確認する"
+
 #: src/components/content/PostViewport.jsx
 msgid "Ask for a change to slide {n}"
 msgstr "スライド{n}の変更を依頼"
@@ -3462,6 +3486,10 @@ msgstr "プロジェクトに戻る"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Back to the canvas"
 msgstr "キャンバスに戻る"
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Back to your frames"
+msgstr "フレームに戻る"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Balanced"
@@ -4234,12 +4262,24 @@ msgid "Clear filters"
 msgstr "フィルターをクリア"
 
 #: src/components/canvas/CanvasDesk.jsx
-msgid "Click a part of the report to comment on it"
-msgstr "レポートの一部をクリックしてコメントを追加"
+#~ msgid "Click a part"
+#~ msgstr "パーツをクリック"
+
+#: src/components/canvas/CanvasDesk.jsx
+#~ msgid "Click a part of the report to comment on it"
+#~ msgstr "レポートの一部をクリックしてコメントを追加"
 
 #: src/components/artifacts/PinLayer.jsx
-msgid "Click a part to comment"
-msgstr "コメントする部分をクリック"
+#~ msgid "Click a part to comment"
+#~ msgstr "コメントする部分をクリック"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Click a spot or drag over an area"
+msgstr "場所をクリックするか、範囲をドラッグします"
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Click a spot or drag over an area of the report to comment on it"
+msgstr "レポートの場所をクリックするか範囲をドラッグしてコメントします"
 
 #: src/components/editor/CutTranscript.jsx
 msgid "Click a struck phrase to keep it, or any word to cut it or fix its spelling."
@@ -4256,6 +4296,10 @@ msgstr "時刻をクリックするとそこから再生、取り消し線の部
 #: src/components/editor/CutTranscript.jsx
 #~ msgid "Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them."
 #~ msgstr "時刻をクリックするとそこから再生します。取り消し線の付いたフレーズをクリックすると保持し、任意の2単語をクリックするとその間をカットします。"
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Click or drag"
+msgstr "クリックまたはドラッグ"
 
 #: src/components/content/PlanDayOne.jsx
 #: src/lib/growthReportCopy.js
@@ -4528,6 +4572,7 @@ msgid "Connect {label}"
 msgstr "{label}を接続"
 
 #: src/components/insights/ConnectionRequest.jsx
+#: src/components/workspace/PauseCard.jsx
 msgid "Connect {label}?"
 msgstr "{label}を接続しますか？"
 
@@ -4830,8 +4875,8 @@ msgstr "コンテキスト使用率: {percent} パーセント"
 #~ msgstr "使用されたコンテキスト: {percent}パーセント。トークン使用量を表示。"
 
 #: src/components/workspace/ContextRing.jsx
-msgid "Context window"
-msgstr "コンテキストウィンドウ"
+#~ msgid "Context window"
+#~ msgstr "コンテキストウィンドウ"
 
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Continue"
@@ -5030,6 +5075,10 @@ msgstr "適用できませんでした。変更はありません。"
 #: src/components/workspace/ActivityRow.jsx
 msgid "Couldn't bring that file in"
 msgstr "そのファイルを取り込めませんでした"
+
+#: src/components/connections/McpConnectors.jsx
+msgid "Couldn't change that. Try again in a moment."
+msgstr "変更できませんでした。しばらくしてから再試行してください。"
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Couldn't check it. Try again in a moment."
@@ -6058,6 +6107,10 @@ msgstr "DuctはApifyトークンを削除し、あなたのアカウント経由
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Duct found nothing worth your time. Enjoy the quiet."
 #~ msgstr "Duct はあなたの時間を費やす価値のあるものを見つけませんでした。静かにお過ごしください。"
+
+#: src/components/workspace/PauseCard.jsx
+msgid "Duct had a question"
+msgstr "Ductから質問がありました"
 
 #: src/components/content/FeedSummary.jsx
 msgid "Duct had no work to read. Is a repository connected for this project?"
@@ -7661,6 +7714,10 @@ msgstr "Googleからリフレッシュトークンが送信されませんでし
 msgid "Google signed you in but sent no account details. Try again, or use a different Google account."
 msgstr "Googleはサインインしましたが、アカウントの詳細を送信しませんでした。もう一度お試しいただくか、別のGoogleアカウントを使用してください。"
 
+#: src/components/insights/ConnectionRequest.jsx
+msgid "Google stopped accepting Duct’s sign-in for {label}, so nothing from it can be read. Signing in again fixes it; nothing you set up is lost."
+msgstr "Googleが{label}でのDuctのサインインの受付を停止したため、何も読み取ることができません。再度サインインすると解消されます。設定が失われることはありません。"
+
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/logos.jsx
 msgid "Google Tag Manager"
@@ -9012,6 +9069,10 @@ msgstr "ブリーフを読み込み中"
 msgid "Loading the canvas"
 msgstr "キャンバスを読み込み中"
 
+#: src/components/workspace/AgentChat.jsx
+msgid "Loading the conversation"
+msgstr "会話を読み込んでいます"
+
 #: src/components/media/AssetMedia.jsx
 msgid "Loading the picture"
 msgstr "画像を読み込んでいます"
@@ -9051,6 +9112,10 @@ msgstr "モデルを読み込み中…"
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Loading your projects…"
 msgstr "プロジェクトを読み込み中…"
+
+#: src/components/connections/ConnectorBrowser.jsx
+msgid "Loading your tools"
+msgstr "ツールを読み込んでいます"
 
 #: src/app/(app)/activity/page.jsx
 #: src/app/(app)/settings/models/page.jsx
@@ -12849,6 +12914,11 @@ msgstr "README、ドキュメント、ランディングページの文面"
 msgid "Reads and drafts your projects' details."
 msgstr "プロジェクトの詳細を読み取り、下書きを作成します。"
 
+#. placeholder {0}: project.name
+#: src/components/connections/McpConnectDialog.jsx
+msgid "Reads from {label} run without asking in {0}. Anything that changes data still asks."
+msgstr "{label} からの読み込みは {0} で確認なしで実行されます。データを変更する操作では引き続き確認が行われます。"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Reads it, drafts the profile"
 msgstr "読み込んでプロフィールを下書き"
@@ -14109,6 +14179,10 @@ msgstr "保存とシェア"
 msgid "Saves and shares per post, the closest sign of intent the posts report."
 msgstr "投稿が示す意図の最も近い兆候。投稿あたりの保存数とシェア数。"
 
+#: src/app/(app)/connections/page.jsx
+msgid "Saving {label}, then back to your chat…"
+msgstr "{label} を保存中… チャットに戻ります…"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "Saving makes this project’s own copy, which replaces the built-in here. Reset it later to go back."
 msgstr "保存すると、このプロジェクト独自のコピーが作成され、ここで組み込みを置き換えます。後でリセットして元に戻すことができます。"
@@ -14946,6 +15020,7 @@ msgid "Sign in"
 msgstr "サインイン"
 
 #: src/components/connections/ProviderCard.jsx
+#: src/components/insights/ConnectionRequest.jsx
 msgid "Sign in again"
 msgstr "再度サインイン"
 
@@ -14980,6 +15055,11 @@ msgstr "まずサインインしてください。エージェントはあなた
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Sign in instead"
 msgstr "代わりにサインイン"
+
+#: src/components/insights/ConnectionRequest.jsx
+#: src/components/workspace/PauseCard.jsx
+msgid "Sign in to {label} again?"
+msgstr "{label}に再度サインインしますか？"
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Sign in to connect"
@@ -16920,6 +17000,10 @@ msgstr "これはライブアカウントを変更します。適用された変
 msgid "This one could not be loaded. Open it to try again."
 msgstr "読み込めませんでした。開いてもう一度お試しください。"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "This only reads from {serverName}. Allow all reads and Duct stops asking for look-ups and queries here; anything that changes data still asks. Turn it off any time in the Toolbox."
+msgstr "これは {serverName} からのデータの読み込みのみを行います。すべての読み込みを許可すると、Duct はここでの検索やクエリの確認をスキップします。データを変更する操作では引き続き確認が行われます。ツールボックスでいつでもオフに設定できます。"
+
 #: src/components/AppErrorPanel.jsx
 msgid "This page stopped working"
 msgstr "このページは動作を停止しました"
@@ -17154,6 +17238,10 @@ msgstr "数千ものツールがMCPサーバーを持っており、Ductのチ�
 #: src/components/insights/desk/DeskLists.jsx
 msgid "thread"
 msgstr "スレッド"
+
+#: src/components/workspace/ContextRing.jsx
+msgid "Thread budget"
+msgstr "スレッド予算"
 
 #: src/components/insights/desk/DeskLists.jsx
 #~ msgid "Threads"
@@ -18554,6 +18642,10 @@ msgstr "競合他社と比べたあなたの位置"
 msgid "Which {label} account should Duct use?"
 msgstr "Ductはどの{label}アカウントを使用すべきですか？"
 
+#: src/components/workspace/PauseCard.jsx
+msgid "Which {label} account?"
+msgstr "どの{label}アカウントですか？"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Which agent do you use?"
 msgstr "どのエージェントを使っていますか？"
@@ -18996,6 +19088,10 @@ msgstr "あなた"
 msgid "You added {serverName} by address, so Duct asks before every call to it. Skip and the agent carries on without it."
 msgstr "あなたは{serverName}をアドレスで追加したため、Ductはそれへの呼び出しごとに尋ねます。スキップすると、エージェントはそれなしで続行します。"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "You allowed reads from {serverName} in this project"
+msgstr "このプロジェクトで {serverName} からの読み込みを許可しました"
+
 #: src/components/workspace/QuestionsCard.jsx
 msgid "You answered this"
 msgstr "回答済み"
@@ -19124,6 +19220,10 @@ msgstr "{thing} をロールバックしました"
 msgid "You see each picture before the next is made. They are paid for on your own picture and video keys."
 msgstr "次を作る前に、一枚ずつ確認できます。費用はあなた自身の画像・動画用キーで支払われます。"
 
+#: src/components/insights/ConnectionRequest.jsx
+msgid "You signed in to {label} again"
+msgstr "{label}に再度サインインしました"
+
 #: src/components/onboarding/ProviderStep.jsx
 msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."
 msgstr "ChatGPTからサインアウトしたか、Ductを削除しました。再度サインインすると、Ductは中断したところから再開します。"
@@ -19160,6 +19260,10 @@ msgstr "{thing} を更新しました"
 #: src/components/activity/ActivityEntry.jsx
 msgid "You wrote {thing}"
 msgstr "{thing} を作成しました"
+
+#: src/components/workspace/PauseCard.jsx
+msgid "You wrote instead, so Duct read your message."
+msgstr "代わりにメッセージを入力したため、Ductがそれを読み込みました。"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "You'd pick this back up here"

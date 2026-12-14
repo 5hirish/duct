@@ -23,7 +23,7 @@ from agents.core.lc import (
     stream_agent,
     usage_from_messages,
 )
-from agents.models import CONTEXT_WINDOW, DEFAULT_CONTEXT_WINDOW, PRICING, ModelName, cost_usd
+from agents.models import DEFAULT_THREAD_BUDGET, PRICING, PUBLISHED_WINDOW, THREAD_BUDGET, ModelName, cost_usd
 from tests.fakes import ToolCallingFake, fake_llm
 
 
@@ -62,8 +62,9 @@ def test_a_call_is_billed_once_at_its_stop_marker():
         "scope": "thread",
         "total_tokens": 1240,
         "context_window": 200_000,
-        # 300 uncached in at $2 + 900 cached at $0.20 + 40 out at $10, per million.
-        "cost_usd": round((300 * 2.0 + 900 * 0.2 + 40 * 10.0) / 1_000_000, 6),
+        "model_window": 1_000_000,
+        # 300 uncached in at $2 + 900 cached at $0.10 + 40 out at $10, per million.
+        "cost_usd": round((300 * 2.0 + 900 * 0.1 + 40 * 10.0) / 1_000_000, 6),
     }
     assert tracker.flush() is None  # nothing left over
 
@@ -76,7 +77,7 @@ def test_chunk_usage_is_additive_across_a_call():
         {},
     )
     assert (billed["input_tokens"], billed["output_tokens"]) == (500, 30)
-    assert billed["context_window"] == 400_000  # from the table, by string id
+    assert billed["context_window"] == 272_000  # from the table, by string id
 
 
 def test_a_call_without_a_stop_marker_is_billed_at_the_end_of_the_turn():
@@ -84,7 +85,7 @@ def test_a_call_without_a_stop_marker_is_billed_at_the_end_of_the_turn():
     assert tracker.feed(AIMessage(content="whole reply", usage_metadata=_usage(10, 5)), {}) is None
     billed = tracker.flush()
     assert billed["total_tokens"] == 15
-    assert billed["context_window"] == DEFAULT_CONTEXT_WINDOW
+    assert billed["context_window"] == DEFAULT_THREAD_BUDGET
     assert billed["cost_usd"] is None  # unpriced: tokens shown, no dollar figure
 
 
@@ -147,7 +148,10 @@ def test_stored_usage_is_the_last_call_and_the_sum_of_what_survives():
         "input_tokens": 400, "output_tokens": 30, "cache_read_tokens": 50, "calls": 2,
         "cost_usd": round(first + second, 6),
     }
-    assert usage["context_window"] == CONTEXT_WINDOW[ModelName.CLAUDE_OPUS]
+    assert usage["context_window"] == THREAD_BUDGET[ModelName.CLAUDE_OPUS]
+    # The model's own window rides beside Duct's budget: the gauge said
+    # "Context window: 200k" under Opus 5.5, whose window is 1M.
+    assert usage["model_window"] == PUBLISHED_WINDOW[ModelName.CLAUDE_OPUS]
     assert usage["model"] == "claude-opus-5-5"
     assert usage_from_messages([], ModelName.CLAUDE_SONNET)["last"] is None
 
@@ -333,10 +337,16 @@ def test_the_steer_middleware_hands_the_model_what_arrived_mid_turn():
 # Cost
 # ---------------------------------------------------------------------------
 
-def test_every_model_with_a_context_window_has_a_price():
-    """The two tables describe the same chat models; a model added to one and
-    not the other shows a gauge with no cost, or a cost with no gauge."""
-    assert set(PRICING) == set(CONTEXT_WINDOW)
+def test_every_model_has_a_published_window_and_a_price():
+    """Every catalogued model has both facts. A model added without one used
+    to fall to a default that looked like a fact (200k under a 1M model)."""
+    assert set(PRICING) == set(PUBLISHED_WINDOW) == set(ModelName)
+
+
+def test_a_thread_budget_never_exceeds_the_models_window():
+    """The budget is Duct's choice below the window, never a second guess at it."""
+    for model, budget in THREAD_BUDGET.items():
+        assert budget <= PUBLISHED_WINDOW[model], model.value
 
 
 def test_cached_tokens_are_priced_at_the_cache_rate_not_the_input_rate():
@@ -344,7 +354,7 @@ def test_cached_tokens_are_priced_at_the_cache_rate_not_the_input_rate():
     full = cost_usd(ModelName.CLAUDE_SONNET, input_tokens=10_000, output_tokens=0)
     mostly_cached = cost_usd(ModelName.CLAUDE_SONNET, input_tokens=10_000, output_tokens=0, cache_read_tokens=8_000)
     assert full == 0.02
-    assert mostly_cached == round((2_000 * 2.0 + 8_000 * 0.2) / 1_000_000, 6)
+    assert mostly_cached == round((2_000 * 2.0 + 8_000 * 0.1) / 1_000_000, 6)
     assert cost_usd("a-model-nobody-priced", input_tokens=1, output_tokens=1) is None
 
 

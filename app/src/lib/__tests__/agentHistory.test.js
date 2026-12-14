@@ -53,6 +53,15 @@ describe("an answered card comes back answered on a reopened thread", () => {
     ]);
   });
 
+  it("draws a card that asked to sign in again as that card", () => {
+    // The call only says which connector; the stored answer says the card asked again.
+    const [row] = mapEventsToMessages([
+      { kind: "tool_use", data: { name: "RequestConnection", tool_use_id: "t3", input: { connector_id: "gsc", reason: "to read organic search" } } },
+      { kind: "answer", data: { answers: { connected: true }, card: { reconnect: true } } },
+    ]);
+    expect(row.pause).toEqual({ event: "connection_required", connector_id: "gsc", reason: "to read organic search", reconnect: true });
+  });
+
   it("draws an account pick with the account that was chosen", () => {
     const rows = mapEventsToMessages([
       { kind: "tool_use", data: { name: "SelectAccount", tool_use_id: "t2", input: { connector_id: "ga4" } } },

@@ -102,12 +102,15 @@ from agents.core.session import (
     BaseAgentSession,
     PauseFn,
     make_future_pause,
+    WROTE_INSTEAD_NOTE,
+    wrote_instead,
 )
 from agents.core.stream import DuctArtifactStreamParser
 from agents.core.telemetry import OP_INVOKE_AGENT, model_span
 from agents.models import (
     cost_usd,
-    context_window_for,
+    published_window_for,
+    thread_budget_for,
     GATEWAY_BASE_URL,
     ModelName,
     Provider,
@@ -217,6 +220,8 @@ def build_ask_user_tool(
             {"questions": questions[:MAX_QUESTIONS]},
             timeout=timeout,
         )
+        if wrote_instead(answers):
+            return WROTE_INSTEAD_NOTE
         if not answers:
             return (
                 "The user did not answer in time. Continue using the information "
@@ -278,7 +283,16 @@ def duct_window(model: ModelName | str) -> int:
         from service.compatible import window_for
 
         return window_for(str(getattr(model, "value", model)))
-    return context_window_for(model)
+    return thread_budget_for(model)
+
+
+def model_window(model: ModelName | str) -> int | None:
+    """The window the model itself has, for the gauge to name beside Duct's
+    budget. A local or self-hosted model's is the one Duct already reads off
+    the server; a hosted one's is the provider's published figure."""
+    if is_ollama_model(model) or is_compatible_model(model):
+        return duct_window(model)
+    return published_window_for(model)
 
 
 def _ollama_kwargs(model: ModelName | str, thinking: str) -> dict:
@@ -481,7 +495,7 @@ def _within_ducts_window(llm: Any, model: ModelName | str) -> Any:
     deepagents sizes its summariser from `model.profile["max_input_tokens"]`:
     the trigger is 0.85 of it. The integrations publish the vendor's figure —
     a million tokens on Opus 5.5 and Sonnet 5.5 — while Duct budgets those
-    threads at 200k (CONTEXT_WINDOW, for the reason given there: every turn
+    threads at 200k (THREAD_BUDGET, for the reason given there: every turn
     re-sends the whole thread), so the summariser was set to fire at ~850k,
     past the point where a run had already failed on cost or on the budget's
     own overflow path. Writing Duct's window into the profile makes every
@@ -584,8 +598,13 @@ def _bound_reply(llm: Any, provider: Provider) -> Any:
         # "context remains above the input budget" at its ninth call with the
         # window two thirds empty (2026-12-11). The same limit as OpenRouter's:
         # thinking is adaptive here, so no budget has to fit under it.
+        #
+        # A model newer than the installed integration has no profile, and
+        # gets the integration's 4,096 default: with thinking always on, a
+        # reply that stops mid-thought (Fable 5.2 on langchain-anthropic
+        # 1.7.10). It gets the same limit as every other Claude model.
         current = getattr(llm, "max_tokens", None)
-        if not isinstance(current, int) or current <= OPENROUTER_REPLY_TOKENS:
+        if not isinstance(current, int) or (own and current <= OPENROUTER_REPLY_TOKENS):
             return llm
     elif provider is not Provider.OPENROUTER or getattr(llm, "max_tokens", None):
         return llm
@@ -807,7 +826,10 @@ def _usage_event(usage: dict, model: Any) -> dict:
         **usage,
         "model": str(model),
         "total_tokens": usage["input_tokens"] + usage["output_tokens"],
+        # Duct's budget (the wire name predates the split), and the model's
+        # own window beside it, so the gauge can say both.
         "context_window": duct_window(model),
+        "model_window": model_window(model),
         # None for a model the price table does not know: the tooltip then
         # shows tokens without a dollar figure rather than a made-up one.
         "cost_usd": cost_usd(
@@ -992,6 +1014,7 @@ def usage_from_messages(messages: list, model: Any) -> dict:
         "last": last,
         "total": total,
         "context_window": duct_window(model),
+        "model_window": model_window(model),
         "model": str(getattr(model, "value", model) or ""),
     }
 

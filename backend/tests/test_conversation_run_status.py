@@ -169,12 +169,16 @@ async def test_a_run_the_last_process_left_running_is_cancelled_at_startup(engin
         assert persistence.cancel_orphaned_runs(db) == 0  # idempotent
 
 
-async def test_a_replayed_pause_changes_nothing(engine, conversation):
-    """A resumed session re-emits the card it is parked on; that is the same
-    pause, already recorded as such."""
+async def test_a_replayed_pause_writes_no_row_but_leaves_the_thread_waiting(engine, conversation):
+    """A resumed session re-emits the card it is parked on: the same question,
+    so no second row. But a resume writes its context row first, which says
+    running, and a thread that read running under a card was not in Home's
+    "Needs you", and a restart then filed it as cancelled (2026-12-14)."""
     recorder = ConversationRecorder(conversation)
-    await _drive(recorder, {"event": AgentEvent.QUESTIONS_REQUIRED, "questions": [], "replay": True})
-    assert _row(engine, conversation).run_status == RunStatus.IDLE  # the column default; nothing written
+    await recorder.record_context({"model": "m"})
+    await _drive(recorder, {"event": AgentEvent.CONNECTION_REQUIRED, "connector_id": "ga4", "replay": True})
+    assert _row(engine, conversation).run_status == RunStatus.PAUSED
+    assert _kinds(engine, conversation) == [EventKind.CONTEXT]
 
 
 def test_the_list_summary_carries_the_run_fields():
@@ -205,3 +209,59 @@ async def test_what_memory_gave_and_got_is_stored_where_it_happened(engine, conv
         {"event": AgentEvent.MEMORY_RECALLED, "memories": []},
     )
     assert _kinds(engine, conversation) == [EventKind.MEMORY_RECALLED, EventKind.MEMORY_WRITTEN]
+
+
+async def test_an_answer_keeps_what_only_its_card_knew(engine, conversation):
+    """The stored call says which connector; only the card knew it asked to
+    sign in again. Kept beside the answer, so a reopened thread draws that
+    card and not "Connect Search Console?" (2026-12-14)."""
+    recorder = ConversationRecorder(conversation)
+    card = {"event": "connection_required", "connector_id": "gsc", "label": "Search Console", "reconnect": True}
+    await recorder.record_answer({"connected": True}, pause=card)
+    await recorder.record_answer({"connected": True}, pause={"event": "connection_required", "connector_id": "gsc"})
+
+    with Session(engine) as db:
+        rows = db.exec(
+            select(AgentEventRow).where(AgentEventRow.conversation_id == conversation, AgentEventRow.kind == EventKind.ANSWER)
+            .order_by(AgentEventRow.seq)
+        ).all()
+    assert [r.data for r in rows] == [
+        {"answers": {"connected": True}, "card": {"reconnect": True}},
+        {"answers": {"connected": True}},
+    ]
+
+
+def test_closing_a_session_whose_thread_lives_on_elsewhere_records_no_stop(monkeypatch):
+    """A reload that opened a second session on the thread let the first one's
+    grace run out and write "the turn was interrupted" under a run that went
+    on in the new one (2026-12-14). Only the last holder may say it stopped."""
+    import asyncio as _asyncio
+
+    from agents.core import session as core
+    from routes import agents as routes
+
+    monkeypatch.setattr(routes, "schedule_consolidation", lambda *a, **k: None)
+    thread = uuid.uuid4()
+    closed: list[str] = []
+
+    class Recorder:
+        def __init__(self, name):
+            self.name = name
+
+        def close(self):
+            closed.append(self.name)
+
+    def session(name):
+        s = core.BaseAgentSession(
+            session_id=f"{name}-{uuid.uuid4()}", event_queue=_asyncio.Queue(), chat_queue=_asyncio.Queue(),
+        )
+        s.conversation_id = thread
+        s.recorder = Recorder(name)
+        return core.register_session(s)
+
+    old, new = session("old"), session("new")
+    assert core.thread_held_elsewhere(old)
+    routes._close_and_consolidate(old.session_id)
+    assert closed == []
+    routes._close_and_consolidate(new.session_id)
+    assert closed == ["new"]

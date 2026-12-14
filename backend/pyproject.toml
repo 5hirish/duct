@@ -51,10 +51,13 @@ langchain = "^1.4.7"
 # instead of `block-delta` snapshots; nothing in Duct reads either (lc.py's
 # split_chunk takes text and thinking blocks and ignores the rest, and
 # routes/chat.py reads chunk.content), which was checked when this moved.
-langchain-core = "^1.7.6"
+langchain-core = "^1.9.4"
 langchain-openai = "^1.7.4"
 langchain-google-genai = "^4.4.3"
-langchain-anthropic = "^1.7.10"
+# 1.9.1 for Claude Fable 5.2: an integration with no profile for a model
+# sends its 4,096-token default, and every release that has Fable 5.2's needs
+# langchain-core 1.8.4 or later.
+langchain-anthropic = "^1.9.1"
 langgraph = "^1.2.20"
 pyjwt = "^2.15"
 httpx = "^0.29"

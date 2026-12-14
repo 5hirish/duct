@@ -81,6 +81,8 @@ function UsageDetails({ last, total, percent }) {
   const { t } = useLingui();
   const used = formatTokens((last?.input || 0) + (last?.output || 0));
   const window = formatTokens(last?.window);
+  // The model's own window, named only where it is larger than Duct's budget.
+  const modelWindow = last?.modelWindow > last?.window ? formatTokens(last.modelWindow) : "";
   const calls = total?.calls ? plural(total.calls, { one: "# call", other: "# calls" }) : "";
   const cost = (bucket) => formatCost(bucket?.cost ?? null) ?? "—";
 
@@ -106,7 +108,11 @@ function UsageDetails({ last, total, percent }) {
       {last?.window && (
         <div>
           <div className="flex items-baseline justify-between gap-4">
-            <span>{t`Context window`}</span>
+            {/* Duct's budget, not the model's window: Claude Opus 5.5 holds
+                1M, Duct summarises a thread at 200k because every call re-sends
+                all of it (backend/agents/models.py, THREAD_BUDGET). Labelled
+                "Context window", it read as Duct getting the model wrong. */}
+            <span>{t`Thread budget`}</span>
             <span className="tabular-nums">{last.stale ? "" : t`${percent}% used`}</span>
           </div>
           {/* The tooltip paints in inverse ink, so the bar is drawn in the
@@ -115,7 +121,11 @@ function UsageDetails({ last, total, percent }) {
             <div className="h-full rounded-full bg-background" style={{ width: `${last.stale ? 0 : percent}%` }} />
           </div>
           <p className="mt-1 text-2xs leading-snug opacity-70">
-            {last.stale ? t`Just compacted — recounted on the next call` : t`${used} of ${window} tokens`}
+            {last.stale
+              ? t`Just compacted — recounted on the next call`
+              : modelWindow
+                ? t`${used} of ${window} tokens. The model holds ${modelWindow}; past ${window}, Duct summarises the thread so each call stays cheap.`
+                : t`${used} of ${window} tokens. Past that, Duct summarises the thread.`}
           </p>
         </div>
       )}

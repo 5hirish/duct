@@ -46,7 +46,7 @@ from agents.audit.schema import AuditRequest
 from agents.audit.crawl import create_audit_session
 from agents.audit.v1.runner import LangChainAuditRunner
 from agents.core.pins import CommentPin, pin_context, stored_pin
-from agents.core.session import Asked, close_session, get_session, live_session_count, stop_turn
+from agents.core.session import WROTE_INSTEAD, Asked, close_session, get_session, live_session_count, stop_turn
 from agents.brand.channels import lengths, primary_channel
 from agents.core.persistence import (
     SEGMENT_FIELD,
@@ -159,6 +159,10 @@ def _close_and_consolidate(session_id: str) -> None:
     # Before the run is cancelled: a turn still in flight is recorded as
     # cancelled, so the list says "Stopped" and the transcript ends with why.
     recorder = getattr(session, "recorder", None) if session else None
+    # Not when another session holds the thread (a tab that came back): the
+    # run carries on there, and a "Stopped here" row under it was false.
+    if recorder is not None and session is not None and _core_session.thread_held_elsewhere(session):
+        recorder = None
     if recorder is not None:
         try:
             recorder.close()
@@ -677,10 +681,10 @@ async def send_message(
                 raise HTTPException(409, "That question has already been answered")
             # Popped here, not when the turn ends: a second POST for the same
             # id in the gap would otherwise queue a resume for nothing.
-            pending.pop(interrupt_id, None)
+            pause = pending.pop(interrupt_id, None)
             await session.chat_queue.put({"resume": {interrupt_id: msg.answers}})  # type: ignore[attr-defined]
             if recorder is not None:
-                await recorder.record_answer(msg.answers)
+                await recorder.record_answer(msg.answers, pause=pause)
             return {"status": "queued", "type": "answer"}
         fut = session.answer_future
         if not fut or getattr(fut, "done", lambda: True)():
@@ -690,7 +694,7 @@ async def send_message(
         except asyncio.InvalidStateError:
             raise HTTPException(409, "Question already answered")
         if recorder is not None:
-            await recorder.record_answer(msg.answers)
+            await recorder.record_answer(msg.answers, pause=getattr(session, "parked_on", None))
         return {"status": "ok", "type": "answer"}
 
     if msg.type == "resolve":
@@ -781,10 +785,10 @@ async def send_message(
         # The message first: the skip below resumes the run, and its next
         # model call then reads the tool's "skipped" with this beside it.
         await steer_queue.put(item)
-        skipped = await _skip_connection_cards(session, pending, recorder)
+        skipped = await _pass_on_pauses(session, pending, recorder)
         return {"status": "queued", "type": "chat", "delivery": "steer", **skipped}
     # No steering: the parked turn ends on the skip, and this starts the next.
-    skipped = await _skip_connection_cards(session, pending, recorder)
+    skipped = await _pass_on_pauses(session, pending, recorder)
     await session.chat_queue.put(item)  # type: ignore[attr-defined]
     return {"status": "queued", "type": "chat", "delivery": "queue" if busy else "turn", **skipped}
 
@@ -811,36 +815,36 @@ async def _files_to_board(session: Any, content: Any, user_id: UUID | None) -> N
             logger.warning("agents: could not keep an attached file for the board", exc_info=True)
 
 
-# What the client sends when a person passes on a card (app/src/lib/insightsEvents.js).
-_SKIPPED = {"skipped": True}
+async def _pass_on_pauses(session: Any, pending: dict, recorder: Any) -> dict:
+    """Pass on every card a session is parked on, for a person who typed
+    instead of answering. ``{"skipped": [...]}`` when any was, else ``{}``.
 
-
-async def _skip_connection_cards(session: Any, pending: dict, recorder: Any) -> dict:
-    """Pass on every connection card a session is parked on, for a person who
-    typed instead of clicking. ``{"skipped": [...]}`` when any was, else ``{}``.
-
-    A card waits ten minutes for its click (``CONNECT_TIMEOUT``), and a message
-    typed meanwhile used to wait with it: a founder asked which fix came first
-    and her question sat behind an offer to connect Search Console
-    (2026-12-10). Typing is an answer to the offer. Only this card: a
-    question or an account pick is what the run needs, and stays.
+    A message always wins, as in every chat agent people know: typing is an
+    answer to whatever was asked. A card waits ten minutes or more for its
+    click, and a message typed meanwhile used to wait with it: a founder's
+    question sat behind an offer to connect Search Console (2026-12-10), and
+    a comment on a report sat "queued" behind a question card, with no next
+    step coming until someone clicked an option (2026-12-14). Each pause
+    reads ``WROTE_INSTEAD`` as "not this, read their message" (an approval as
+    a no), and the agent asks again only if the work cannot go on without it.
     """
     cards: list[str] = []
+    passed: list[dict] = []
     for interrupt_id, pause in list(pending.items()):
-        if str(pause.get("event")) != AgentEvent.CONNECTION_REQUIRED:
-            continue
         pending.pop(interrupt_id, None)
-        await session.chat_queue.put({"resume": {interrupt_id: dict(_SKIPPED)}})
+        await session.chat_queue.put({"resume": {interrupt_id: dict(WROTE_INSTEAD)}})
         cards.append(interrupt_id)
+        passed.append(pause if isinstance(pause, dict) else {})
     # The in-process bridge (the audit): one card at a time, resolved in place.
     parked = getattr(session, "parked_on", None) or {}
     waiting = getattr(session, "answer_future", None)
-    if str(parked.get("event")) == AgentEvent.CONNECTION_REQUIRED and waiting is not None and not waiting.done():
-        waiting.set_result(dict(_SKIPPED))
-        cards.append(str(parked.get("connector_id") or ""))
+    if parked and waiting is not None and not waiting.done():
+        waiting.set_result(dict(WROTE_INSTEAD))
+        cards.append(str(parked.get("interrupt_id") or parked.get("connector_id") or parked.get("event") or ""))
+        passed.append(parked)
     if recorder is not None:
-        for _ in cards:
-            await recorder.record_answer(dict(_SKIPPED))
+        for pause in passed:
+            await recorder.record_answer(dict(WROTE_INSTEAD), pause=pause)
     return {"skipped": cards} if cards else {}
 
 

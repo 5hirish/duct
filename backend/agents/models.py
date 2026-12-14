@@ -6,6 +6,7 @@ model initialization via LangChain's init_chat_model().
 
 from __future__ import annotations
 
+from datetime import date
 from enum import Enum, StrEnum
 from typing import Any, NamedTuple
 
@@ -95,16 +96,20 @@ class ModelName(str, Enum):
     # newer model, so the id no longer says what runs. RETIRED_MODELS sends a
     # saved pick to 3.5 Flash-Lite, the Light rung at the same price.
     
-    # Anthropic. Fable 5.1 is the most capable widely released model, above the
-    # Opus tier and priced accordingly ($10/$50 against Opus 5.5's $4/$20) —
-    # offered, not defaulted to. Opus 5.5 (2026-09-22) and Sonnet 5.5
+    # Anthropic. Fable 5.2 is the most capable widely released model, above the
+    # Opus tier and priced accordingly ($8/$40 against Opus 5.5's $4/$20) —
+    # offered, not defaulted to. It replaced Fable 5.1 ($10/$50) on 2026-12-14,
+    # on the same request contract; what it adds is that an edited history
+    # fails on every account, which Duct's ``drop_block`` already answers
+    # (``CLAUDE_BOUND_THINKING``), and that no earlier model reads its
+    # thinking blocks, which the API drops unbilled after a fallback. Opus 5.5 (2026-09-22) and Sonnet 5.5
     # (2026-09-28) replaced Opus 5 and Sonnet 5 on 2026-09-29, and Haiku 5.5
     # replaced Haiku 4.5 on 2026-10-26: a tenth of the price, a 1M window, and
-    # the first Haiku with an effort dial. Fable 5.1 and the three 5.5s share a
+    # the first Haiku with an effort dial. Fable 5.1 and 5.2 and the three 5.5s share a
     # request contract the older models do not, except that Haiku 5.5 alone
     # still takes a forced tool call — see ``CLAUDE_BOUND_THINKING`` and
     # ``CLAUDE_NO_FORCED_TOOL_CHOICE`` below.
-    CLAUDE_FABLE = "claude-fable-5-1"
+    CLAUDE_FABLE = "claude-fable-5-2"
     CLAUDE_OPUS = "claude-opus-5-5"
     CLAUDE_SONNET = "claude-sonnet-5-5"
     CLAUDE_HAIKU = "claude-haiku-5-5"
@@ -456,41 +461,66 @@ MODEL_FALLBACK: dict[ModelName, tuple[ModelName, ...]] = {
 # therefore a config value rather than a fixed vendor URL. Overridable per
 # install (config.openrouter_base_url) so the same code path reaches a
 # self-hosted router or a local model server.
-# Context windows, in tokens: the window Duct budgets a thread against, which
-# is not always the one the provider publishes. Claude Opus/Sonnet and GPT-6
-# all publish 1M or more; Duct budgets them at 200k and 400k, because every
-# turn re-sends the whole thread and the long end of a 1M window is where a
-# run's cost goes (docs/engineering/agent-engineering.md, gap 3, will derive
-# the summarisation trigger from this table for the same reason). Today it
-# feeds the context gauge in the chat shell: a stale number makes the ring
-# slightly wrong, never a request wrong, so it is a table rather than a live
-# lookup. The default is the Claude budget, the most common case; a model
-# missing from the table still gets a gauge.
-DEFAULT_CONTEXT_WINDOW = 200_000
-CONTEXT_WINDOW: dict[ModelName, int] = {
-    ModelName.GPT_6_ASTRA: 400_000,
-    ModelName.GPT_6_1_SOL: 400_000,
-    ModelName.GPT_6_LUNA: 400_000,
-    ModelName.GPT_5_MINI: 400_000,
+# Two numbers per model, kept apart because mixing them put a wrong fact on
+# screen: the gauge said "Context window: 200k" under Claude Opus 5.5, whose
+# window is 1M. 200k was Duct's budget, never the model's window.
+#
+# PUBLISHED_WINDOW is a fact about the model: the most its provider lets a
+# request send, in tokens. Usually the whole context window; GPT-6's is 1.05M
+# of which 922k may be input, and the gauge measures input. scripts/check_model_facts.py compares it (and PRICING)
+# with OpenRouter's live catalogue every week and on every change to this
+# file (.github/workflows/model-facts.yml), so it cannot drift unnoticed.
+#
+# THREAD_BUDGET is Duct's choice: where a thread is summarised, below the
+# published window for the models listed. Every turn re-sends the whole
+# thread, and the long end of a 1M window is where a run's cost goes
+# (docs/engineering/agent-engineering.md, gap 3). A model not listed is
+# budgeted at its full window. The budget sizes the summariser
+# (core/lc.py, _within_ducts_window) and fills the chat's gauge, which names
+# it a budget and shows the published window beside it.
+PUBLISHED_WINDOW: dict[ModelName, int] = {
+    ModelName.GPT_6_ASTRA: 922_000,
+    ModelName.GPT_6_1_SOL: 922_000,
+    ModelName.GPT_6_LUNA: 922_000,
+    ModelName.GPT_5_MINI: 272_000,
     ModelName.GPT_4O: 128_000,
     ModelName.GPT_4O_MINI: 128_000,
-    ModelName.GEMINI_3_1_PRO_PREVIEW: 1_000_000,
-    ModelName.GEMINI_3_8_FLASH: 1_000_000,
-    ModelName.GEMINI_3_5_FLASH_LITE: 1_000_000,
+    ModelName.GEMINI_3_1_PRO_PREVIEW: 1_048_576,
+    ModelName.GEMINI_3_8_FLASH: 1_048_576,
+    ModelName.GEMINI_3_5_FLASH_LITE: 1_048_576,
     ModelName.CLAUDE_FABLE: 1_000_000,
+    ModelName.CLAUDE_OPUS: 1_000_000,
+    ModelName.CLAUDE_SONNET: 1_000_000,
+    ModelName.CLAUDE_HAIKU: 1_000_000,
+    ModelName.GROK_4_7: 500_000,
+    ModelName.OR_DEEPSEEK_V4_1_FLASH: 1_048_576,
+    ModelName.OR_DEEPSEEK_V4_PRO: 1_048_576,
+    ModelName.OR_QWEN3_8_FLASH: 1_000_000,
+    ModelName.OR_KIMI_K3: 1_048_576,
+    ModelName.OR_GLM_5_3_FLASH: 1_048_576,
+    ModelName.OR_CLAUDE_OPUS: 1_000_000,
+    ModelName.OR_CLAUDE_SONNET: 1_000_000,
+    ModelName.OR_GPT_6_LUNA: 922_000,
+}
+
+# Fable keeps its full window on purpose: it is the model picked for the
+# longest, hardest runs, and it is priced so nobody picks it by accident.
+THREAD_BUDGET: dict[ModelName, int] = {
     ModelName.CLAUDE_OPUS: 200_000,
     ModelName.CLAUDE_SONNET: 200_000,
     ModelName.CLAUDE_HAIKU: 200_000,
-    ModelName.GROK_4_7: 500_000,
-    ModelName.OR_DEEPSEEK_V4_1_FLASH: 1_000_000,
-    ModelName.OR_DEEPSEEK_V4_PRO: 1_000_000,
-    ModelName.OR_QWEN3_8_FLASH: 1_000_000,
-    ModelName.OR_KIMI_K3: 1_000_000,
-    ModelName.OR_GLM_5_3_FLASH: 1_300_000,
     ModelName.OR_CLAUDE_OPUS: 200_000,
     ModelName.OR_CLAUDE_SONNET: 200_000,
+    ModelName.GPT_6_ASTRA: 400_000,
+    ModelName.GPT_6_1_SOL: 400_000,
+    ModelName.GPT_6_LUNA: 400_000,
     ModelName.OR_GPT_6_LUNA: 400_000,
 }
+
+# For an id the tables do not know (a fallback the provider reported, a slug
+# passed through): the Claude budget, the most common case, so the gauge
+# still draws.
+DEFAULT_THREAD_BUDGET = 200_000
 
 
 class ModelPrice(NamedTuple):
@@ -527,10 +557,11 @@ PRICING: dict[ModelName, ModelPrice] = {
     ModelName.GEMINI_3_1_PRO_PREVIEW: ModelPrice(2.0, 12.0, 0.2),
     ModelName.GEMINI_3_8_FLASH: ModelPrice(0.75, 3.75, 0.075),
     ModelName.GEMINI_3_5_FLASH_LITE: ModelPrice(0.3, 2.5, 0.03),
-    ModelName.CLAUDE_FABLE: ModelPrice(10.0, 50.0, 0.25, 12.5),
-    # Opus 5.5's cache read is 5% of input, not the family's 10%.
+    ModelName.CLAUDE_FABLE: ModelPrice(8.0, 40.0, 0.2, 10.0),
+    # Opus 5.5's and Sonnet 5.5's cache reads are 5% of input, not the
+    # family's 10%.
     ModelName.CLAUDE_OPUS: ModelPrice(4.0, 20.0, 0.2, 5.0),
-    ModelName.CLAUDE_SONNET: ModelPrice(2.0, 10.0, 0.2, 2.5),
+    ModelName.CLAUDE_SONNET: ModelPrice(2.0, 10.0, 0.1, 2.5),
     # Haiku 5.5's short-prompt card. Above a 100k-token prompt every rate is
     # 5x ($0.50 / $2.50 in and out); ModelPrice has no tier for that, so a
     # turn between 100k and the 200k budget under-reports, as GPT-6 does
@@ -547,8 +578,15 @@ PRICING: dict[ModelName, ModelPrice] = {
     ModelName.OR_KIMI_K3: ModelPrice(3.0, 15.0, 0.3),
     ModelName.OR_GLM_5_3_FLASH: ModelPrice(0.15, 0.5, 0.03),
     ModelName.OR_CLAUDE_OPUS: ModelPrice(4.0, 20.0, 0.2, 5.0),
-    ModelName.OR_CLAUDE_SONNET: ModelPrice(2.0, 10.0, 0.2, 2.5),
+    ModelName.OR_CLAUDE_SONNET: ModelPrice(2.0, 10.0, 0.1, 2.5),
     ModelName.OR_GPT_6_LUNA: ModelPrice(0.1, 0.5, 0.01, 0.125),
+}
+
+# Price changes a provider has announced with a date, so the table is right
+# on the day without anyone remembering to edit it. Google doubles Gemini 3.8
+# Flash on 2027-01-01 (aistudio.google.com/docs/pricing, read 2026-12-14).
+SCHEDULED_PRICES: dict[ModelName, tuple[date, ModelPrice]] = {
+    ModelName.GEMINI_3_8_FLASH: (date(2027, 1, 1), ModelPrice(1.5, 7.5, 0.15)),
 }
 
 
@@ -561,7 +599,8 @@ class RetiredModel(NamedTuple):
     """
 
     successor: ModelName | None
-    context_window: int
+    budget: int  # THREAD_BUDGET's meaning
+    window: int | None  # PUBLISHED_WINDOW's meaning; None where nobody checked it
     price: ModelPrice
 
 
@@ -584,22 +623,23 @@ class RetiredModel(NamedTuple):
 # rule ``agents/tiers.tier_chain`` keeps for a tier that cannot run. The
 # DeepSeek V4 Flash preview has no successor that passes it, so it has none.
 RETIRED_MODELS: dict[str, RetiredModel] = {
-    "claude-opus-5": RetiredModel(ModelName.CLAUDE_OPUS, 200_000, ModelPrice(5.0, 25.0, 0.5, 6.25)),
-    "claude-sonnet-5": RetiredModel(ModelName.CLAUDE_SONNET, 200_000, ModelPrice(2.0, 10.0, 0.2, 2.5)),
-    "claude-haiku-4-5": RetiredModel(ModelName.CLAUDE_HAIKU, 200_000, ModelPrice(1.0, 5.0, 0.1, 1.25)),
-    "anthropic/claude-opus-5": RetiredModel(ModelName.OR_CLAUDE_OPUS, 200_000, ModelPrice(5.0, 25.0, 0.5, 6.25)),
-    "anthropic/claude-sonnet-5": RetiredModel(ModelName.OR_CLAUDE_SONNET, 200_000, ModelPrice(2.0, 10.0, 0.2, 2.5)),
-    "gpt-5.6-sol": RetiredModel(ModelName.GPT_6_1_SOL, 400_000, ModelPrice(4.0, 20.0, 0.4, 5.0)),
-    "gpt-5.6-terra": RetiredModel(ModelName.GPT_6_1_SOL, 400_000, ModelPrice(2.0, 12.0, 0.2, 2.5)),
-    "gpt-5.6-luna": RetiredModel(ModelName.GPT_6_LUNA, 400_000, ModelPrice(0.2, 1.2, 0.02, 0.25)),
-    "grok-4.6": RetiredModel(ModelName.GROK_4_7, 500_000, ModelPrice(2.0, 6.0, 0.5)),
-    "gemini-2.5-flash": RetiredModel(ModelName.GEMINI_3_5_FLASH_LITE, 1_000_000, ModelPrice(0.3, 2.5, 0.03)),
+    "claude-fable-5-1": RetiredModel(ModelName.CLAUDE_FABLE, 1_000_000, 1_000_000, ModelPrice(10.0, 50.0, 0.25, 12.5)),
+    "claude-opus-5": RetiredModel(ModelName.CLAUDE_OPUS, 200_000, 1_000_000, ModelPrice(5.0, 25.0, 0.5, 6.25)),
+    "claude-sonnet-5": RetiredModel(ModelName.CLAUDE_SONNET, 200_000, 1_000_000, ModelPrice(2.0, 10.0, 0.2, 2.5)),
+    "claude-haiku-4-5": RetiredModel(ModelName.CLAUDE_HAIKU, 200_000, 200_000, ModelPrice(1.0, 5.0, 0.1, 1.25)),
+    "anthropic/claude-opus-5": RetiredModel(ModelName.OR_CLAUDE_OPUS, 200_000, 1_000_000, ModelPrice(5.0, 25.0, 0.5, 6.25)),
+    "anthropic/claude-sonnet-5": RetiredModel(ModelName.OR_CLAUDE_SONNET, 200_000, 1_000_000, ModelPrice(2.0, 10.0, 0.2, 2.5)),
+    "gpt-5.6-sol": RetiredModel(ModelName.GPT_6_1_SOL, 400_000, None, ModelPrice(4.0, 20.0, 0.4, 5.0)),
+    "gpt-5.6-terra": RetiredModel(ModelName.GPT_6_1_SOL, 400_000, None, ModelPrice(2.0, 12.0, 0.2, 2.5)),
+    "gpt-5.6-luna": RetiredModel(ModelName.GPT_6_LUNA, 400_000, None, ModelPrice(0.2, 1.2, 0.02, 0.25)),
+    "grok-4.6": RetiredModel(ModelName.GROK_4_7, 500_000, 500_000, ModelPrice(2.0, 6.0, 0.5)),
+    "gemini-2.5-flash": RetiredModel(ModelName.GEMINI_3_5_FLASH_LITE, 1_000_000, 1_048_576, ModelPrice(0.3, 2.5, 0.03)),
     # Also the agent-eval model: scripts/agent_eval.py names the slug and hands
     # it to the runner directly, so the eval stays on the build its baseline
     # was recorded on, and this row keeps that run priced.
-    "deepseek/deepseek-v4-flash": RetiredModel(None, 1_000_000, ModelPrice(0.0763, 0.1526, 0.0153)),
-    "deepseek/deepseek-v4-pro": RetiredModel(ModelName.OR_DEEPSEEK_V4_PRO, 1_000_000, ModelPrice(0.9363, 1.8726, 0.078)),
-    "openai/gpt-5-mini": RetiredModel(ModelName.OR_GPT_6_LUNA, 400_000, ModelPrice(0.25, 2.0, 0.025)),
+    "deepseek/deepseek-v4-flash": RetiredModel(None, 1_000_000, 1_048_576, ModelPrice(0.0763, 0.1526, 0.0153)),
+    "deepseek/deepseek-v4-pro": RetiredModel(ModelName.OR_DEEPSEEK_V4_PRO, 1_000_000, 1_048_576, ModelPrice(0.9363, 1.8726, 0.078)),
+    "openai/gpt-5-mini": RetiredModel(ModelName.OR_GPT_6_LUNA, 400_000, 400_000, ModelPrice(0.25, 2.0, 0.025)),
 }
 
 
@@ -633,6 +673,9 @@ def price_for(model: "ModelName | str | None") -> ModelPrice | None:
         return LOCAL_MODEL_PRICE
     key = _model_key(model)
     if key is not None:
+        scheduled = SCHEDULED_PRICES.get(key)
+        if scheduled is not None and date.today() >= scheduled[0]:
+            return scheduled[1]
         return PRICING.get(key)
     retired = RETIRED_MODELS.get(str(model or ""))
     return retired.price if retired is not None else None
@@ -665,8 +708,8 @@ def cost_usd(
     return round(total / 1_000_000, 6)
 
 
-def context_window_for(model: "ModelName | str | None") -> int:
-    """The context window for a model id, by enum member or raw string.
+def thread_budget_for(model: "ModelName | str | None") -> int:
+    """Where Duct summarises a thread on this model, by enum member or raw string.
 
     A provider may report the model it actually served (a fallback, a dated
     alias) rather than the one asked for; a string it does not know falls
@@ -674,9 +717,19 @@ def context_window_for(model: "ModelName | str | None") -> int:
     """
     key = _model_key(model)
     if key is not None:
-        return CONTEXT_WINDOW.get(key, DEFAULT_CONTEXT_WINDOW)
+        return THREAD_BUDGET.get(key) or PUBLISHED_WINDOW.get(key, DEFAULT_THREAD_BUDGET)
     retired = RETIRED_MODELS.get(str(model or ""))
-    return retired.context_window if retired is not None else DEFAULT_CONTEXT_WINDOW
+    return retired.budget if retired is not None else DEFAULT_THREAD_BUDGET
+
+
+def published_window_for(model: "ModelName | str | None") -> int | None:
+    """The context window the provider publishes for this model, or ``None``
+    when the tables do not know it: the gauge then names only the budget."""
+    key = _model_key(model)
+    if key is not None:
+        return PUBLISHED_WINDOW.get(key)
+    retired = RETIRED_MODELS.get(str(model or ""))
+    return retired.window if retired is not None else None
 
 
 GATEWAY_BASE_URL: dict[Provider, str] = {
@@ -1041,7 +1094,7 @@ MODEL_LABELS: dict[str, str] = {
     ModelName.GEMINI_3_1_PRO_PREVIEW.value: "Gemini 3.1 Pro (preview)",
     ModelName.GEMINI_3_8_FLASH.value: "Gemini 3.8 Flash",
     ModelName.GEMINI_3_5_FLASH_LITE.value: "Gemini 3.5 Flash-Lite",
-    ModelName.CLAUDE_FABLE.value: "Claude Fable 5.1",
+    ModelName.CLAUDE_FABLE.value: "Claude Fable 5.2",
     ModelName.CLAUDE_OPUS.value: "Claude Opus 5.5",
     ModelName.CLAUDE_SONNET.value: "Claude Sonnet 5.5",
     ModelName.CLAUDE_HAIKU.value: "Claude Haiku 5.5",

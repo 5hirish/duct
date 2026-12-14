@@ -47,6 +47,7 @@ import {
   claimMcpServer,
   connectMcpServer,
   deleteMcpServer,
+  setMcpReads,
   hasAuthToken,
   listMcpPresets,
   listMcpServers,
@@ -115,6 +116,7 @@ export const MCP_API = {
   claim: claimMcpServer,
   remove: deleteMcpServer,
   check: checkMcpServer,
+  setReads: setMcpReads,
   searchRegistry: searchMcpRegistry,
   systemBrowser: usesSystemBrowser,
   openSignIn: openVendorSignIn,
@@ -337,6 +339,18 @@ export function useMcpConnectors({ signedIn, search = "", api = MCP_API, onMessa
     return res || {};
   }
 
+  /** Ask first again for reads from `server` in `projectId` (the approval
+   *  card's "Allow all reads in this project", undone). */
+  async function stopReads(server, projectId) {
+    onMessage({});
+    try {
+      await api.setReads(server.id, projectId, false);
+      await refresh();
+    } catch (err) {
+      onMessage({ error: err?.message || t`Couldn't change that. Try again in a moment.` });
+    }
+  }
+
   async function disconnect(server) {
     const name = server.name || serverHost(server.url);
     const ok = await confirm({
@@ -439,6 +453,7 @@ export function useMcpConnectors({ signedIn, search = "", api = MCP_API, onMessa
           initialKeyOpen={keyOpen}
           onConnect={(request) => connect(request, dialogListing ? REGISTRY_PROVIDER : "")}
           onCheck={check}
+          onStopReads={stopReads}
           onDisconnect={disconnect}
         />
       )}

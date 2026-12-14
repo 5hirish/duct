@@ -70,6 +70,11 @@ PROBLEM_UNREACHABLE = "unreachable"
 PROBLEM_FAILING = "failing"  # it answers, with an error
 _REAUTH_PROBLEMS = frozenset({PROBLEM_SIGNED_OUT, PROBLEM_KEY_REFUSED, PROBLEM_AUTH_REQUIRED, PROBLEM_UNREADABLE})
 
+# The projects where this person let a gateway's reads run without the
+# card (service/mcp/gateway.py). In the blob, beside the tokens, because the
+# server is theirs and so is the choice: a teammate's chat never reaches it.
+READS_ALLOWED = "reads_allowed"
+
 STATUS_CONNECTED = "connected"
 STATUS_NEEDS_REAUTH = "needs_reauth"  # only the person can fix it: sign in, or a new key
 STATUS_FAILING = "failing"  # nothing to fix on our side yet; the server is down or erring
@@ -194,6 +199,30 @@ def without_problem(credentials: dict) -> dict:
     return {k: v for k, v in credentials.items() if k not in (PROBLEM, PROBLEM_AT)}
 
 
+def reads_allowed_in(credentials: dict) -> list[str]:
+    """The projects where reads through this server run unasked."""
+    found = credentials.get(READS_ALLOWED)
+    return [str(p) for p in found] if isinstance(found, list) else []
+
+
+def allow_reads(db: Session, user_id: UUID, row_id: UUID, project_id: UUID, *, allowed: bool = True) -> list[str]:
+    """Let reads through the user's own server run unasked in one project, or
+    ask again (``allowed=False``). Returns the projects now allowed; the
+    caller commits. Someone else's server is left alone and answers []."""
+    row = db.get(ConnectorCredential, row_id)
+    if row is None or row.user_id != user_id or row.connector_type != MCP_CONNECTOR_TYPE:
+        return []
+    creds = decrypt_credentials(row.credentials_enc)
+    projects = [p for p in reads_allowed_in(creds) if p != str(project_id)]
+    if allowed:
+        projects.append(str(project_id))
+    creds[READS_ALLOWED] = projects
+    row.credentials_enc = encrypt_credentials(creds)
+    row.updated_at = utcnow()
+    db.add(row)
+    return projects
+
+
 def problem_of(credentials: dict) -> str:
     """The recorded reason, or "signed_out" for a blob flagged before reasons
     were recorded, or "" when nothing is wrong."""
@@ -274,6 +303,7 @@ def list_servers(db: Session, user_id: UUID) -> list[dict]:
             "status": status_of(problem),
             "problem": problem,
             "problem_at": creds.get(PROBLEM_AT) if problem else None,
+            "reads_allowed": reads_allowed_in(creds),
             "last_validated_at": row.last_validated_at.isoformat() if row.last_validated_at else None,
             "created_at": row.created_at.isoformat(),
         })
@@ -289,7 +319,19 @@ def save_server(
     credentials: dict,
     validated: bool,
 ) -> ConnectorCredential:
-    """Upsert one server for ``user_id``. Reconnecting replaces the blob. The caller commits."""
+    """Upsert one server for ``user_id``. Reconnecting replaces the blob,
+    except the projects where its reads were allowed: a new sign-in is the
+    same server and the same person's choice. The caller commits."""
+    existing = db.execute(
+        select(ConnectorCredential).where(
+            ConnectorCredential.user_id == user_id,
+            ConnectorCredential.connector_type == MCP_CONNECTOR_TYPE,
+            ConnectorCredential.account_id == url,
+        )
+    ).scalars().first()
+    kept = reads_allowed_in(_readable(existing)) if existing is not None else []
+    if kept and READS_ALLOWED not in credentials:
+        credentials = {**credentials, READS_ALLOWED: kept}
     row = upsert_credential(
         db,
         user_id=user_id,

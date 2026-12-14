@@ -99,6 +99,16 @@ export function openBlank(state) {
   return { tabs: [...state.tabs, tab], active: tab.key };
 }
 
+/**
+ * Where /canvas lands. The address names the thread on screen (`?c=`), so a
+ * reload stays on it; a bare /canvas, the sidebar's link, is the canvas home
+ * (the blank tab with what to pick up), with the open tabs kept in the strip.
+ * It used to reopen the last tab, so the sidebar never reached home.
+ */
+export function landOn(state, thread) {
+  return thread ? openConversation(state, thread) : openBlank(state);
+}
+
 /** A stored conversation in a tab: the one it already has, the blank one if
  *  there is one to fill, otherwise a new tab. */
 export function openConversation(state, conversationId) {

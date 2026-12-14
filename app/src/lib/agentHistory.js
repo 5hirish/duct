@@ -59,11 +59,14 @@ const PAUSE_TOOLS = Object.freeze({
 
 /** The pause a parked call raised, as far as the stored rows can say: the
  *  connector and the agent's reason, and for an account pick the one account
- *  that was chosen (the candidates it was chosen from were never stored). */
-function pauseFromCall(call, answers) {
+ *  that was chosen (the candidates it was chosen from were never stored).
+ *  `card` is what only the card knew, stored beside its answer
+ *  (`CARD_FACTS` in backend/agents/core/persistence.py): whether a
+ *  connection card asked to sign in again. */
+function pauseFromCall(call, answers, card = {}) {
   const connector_id = call.input?.connector_id || "";
   if (call.event === AgentEvent.CONNECTION_REQUIRED) {
-    return { event: call.event, connector_id, reason: call.input?.reason || "" };
+    return { event: call.event, connector_id, reason: call.input?.reason || "", ...(card.reconnect ? { reconnect: true } : {}) };
   }
   const account_id = answers.account_id || "";
   return {
@@ -180,7 +183,8 @@ export function mapEventsToMessages(events) {
           break;
         }
         if (openCall) {
-          out.push({ role: Row.PAUSE_ANSWER, pause: pauseFromCall(openCall, answers), answers, ...stamp(e) });
+          const card = e.data?.card && typeof e.data.card === "object" ? e.data.card : {};
+          out.push({ role: Row.PAUSE_ANSWER, pause: pauseFromCall(openCall, answers, card), answers, ...stamp(e) });
           openCall = null;
           break;
         }

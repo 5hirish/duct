@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { msg, plural } from "@lingui/core/macro";
 import {
@@ -19,6 +19,7 @@ import {
 } from "../../../lib/connectorsApi";
 import {
   consumeConnectorReturn,
+  hasConnectorReturn,
   markConnectorConnected,
   startConnectorOAuth,
 } from "../../../lib/connectorAuth";
@@ -26,11 +27,13 @@ import { trackEvent, AnalyticsEvent } from "../../../lib/analytics";
 import { connectVendorKey, disconnectVendorKey, getVendorKeyStatus, listPublishers, VENDOR, VENDOR_HOME } from "../../../lib/contentApi";
 import { Send } from "lucide-react";
 import { getActiveProject } from "../../../lib/projects";
+import { reportToolboxCount } from "../../../lib/toolboxCount";
 import { MCP_GUIDE_URL } from "../../../lib/mcpServers";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Page, PageHeader } from "@/components/ui/page";
+import { Spinner } from "@/components/ui/spinner";
 import ConnectorBrowser, { NO_FILTERS } from "../../../components/connections/ConnectorBrowser";
 import { folderTiles } from "../../../components/connections/FolderTiles";
 import { skillTiles } from "../../../components/connections/SkillTiles";
@@ -42,7 +45,7 @@ import FirstSourceCelebration from "../../../components/connections/FirstSourceC
 import OAuthConnectorCard from "../../../components/connections/OAuthConnectorCard";
 import VendorKeyConnectorCard, { KEY_REJECTED } from "../../../components/connections/VendorKeyConnectorCard";
 import { DEFAULT_VALUE } from "../../../components/connections/ProjectAccountSelect";
-import { LOGOS } from "../../../components/connections/logos";
+import { LOGOS, connectorLabel } from "../../../components/connections/logos";
 import {
   Category,
   ConnectionStatus,
@@ -71,14 +74,95 @@ const STARTER_BENEFIT = Object.fromEntries(STARTERS.map((s) => [s.type, s.benefi
 
 const SKILL_TILES = skillTiles();
 
+/**
+ * A Google sign-in started from a conversation comes home here (the only
+ * place the browser and the shell's deep link both reach), and goes straight
+ * back. It used to draw the whole Toolbox, and start its dozen reads, for the
+ * seconds the claim took: the person saw settings they never asked for, and
+ * the claim waited behind those reads. Now the page claims, flags the
+ * connector for the card that asked, and returns; the Toolbox is drawn only
+ * when the claim fails, with the reason.
+ */
 export default function ConnectionsPage() {
+  // null until the address has been read in an effect (the first render
+  // must match the server's): then a hand-off, or the Toolbox.
+  const [handoff, setHandoff] = useState(null);
+  const [failed, setFailed] = useState("");
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    const connector = query.get("connector") || "";
+    const code = query.get("auth_code") || "";
+    const google = OAUTH_TYPES.has(connector);
+    setHandoff(google && code && hasAuthToken() && hasConnectorReturn() ? { connector, code } : false);
+  }, []);
+  if (handoff === null) return null;
+  if (handoff && !failed) {
+    return <ReturnHome {...handoff} onFail={setFailed} />;
+  }
+  return <Toolbox initialError={failed} />;
+}
+
+// A grant's code is single-use, and React runs a mount effect twice in
+// development: two claims raced, the loser's 404 said "That connection didn't
+// finish" over a connection the winner had saved (2026-12-14). One claim per
+// code, shared by whoever asks.
+const claims = new Map();
+function claimOnce(code) {
+  if (!claims.has(code)) claims.set(code, claimConnectorGrant(code));
+  return claims.get(code);
+}
+
+function ReturnHome({ connector, code, onFail }) {
+  const { t, i18n } = useLingui();
+  const router = useRouter();
+  const label = connectorLabel(i18n, connector);
+  useEffect(() => {
+    window.history.replaceState(null, "", window.location.pathname);
+    let alive = true;
+    claimOnce(code)
+      .then((row) => {
+        if (!alive) return;
+        const provider = row?.connector_type || connector;
+        trackEvent(AnalyticsEvent.ConnectorConnected, { provider });
+        const back = consumeConnectorReturn();
+        markConnectorConnected(provider);
+        router.replace(back || "/connections");
+      })
+      .catch((err) => {
+        if (!alive) return;
+        consumeConnectorReturn();
+        onFail(
+          err?.status === 401
+            ? t`Google approved the connection, but you're not signed in to Duct here, so it wasn't saved. Sign in, then connect again.`
+            : t`That connection didn't finish. The link lasts two minutes and works only for the account that started it. Please connect again.`,
+        );
+      });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <div className="flex h-full min-h-60 items-center justify-center gap-2 text-sm text-muted-foreground" role="status">
+      <Spinner className="size-4" />
+      <Trans>Saving {label}, then back to your chat…</Trans>
+    </div>
+  );
+}
+
+function Toolbox({ initialError = "" }) {
   const { t, i18n } = useLingui();
   const router = useRouter();
   const notSignedInHere = t`Google approved the connection, but you're not signed in to Duct here, so it wasn't saved. Sign in, then connect again.`;
   // What the person is typing into the MCC field; null follows the stored value.
   const [mccDraft, setMccDraft] = useState(null);
   const [signedIn, setSignedIn] = useState(false);
-  const [connectError, setConnectError] = useState("");
+  // What the page has heard back, so it draws once with the answer rather
+  // than over empty state it then corrects (ConnectorBrowser's `loading`).
+  // Signed in or not is read from storage after mount, so it starts unknown.
+  const [authKnown, setAuthKnown] = useState(false);
+  const [rowsLoaded, setRowsLoaded] = useState(false);
+  const [connectError, setConnectError] = useState(initialError);
   const [connectNotice, setConnectNotice] = useState("");
   // Whether this server connects GitHub in one click. null until asked, and
   // for a signed-out visitor, who gets the token form the card always had.
@@ -109,6 +193,11 @@ export default function ConnectionsPage() {
   // per project.
   const [publishers, setPublishers] = useState([]);
   const [apify, setApify] = useState(null);
+  // The project the vendor tiles above were read for; null before any read.
+  const [vendorsFor, setVendorsFor] = useState(null);
+  // Only the newest read may answer: a project switch mid-read must not land
+  // the old project's tiles over the new one's.
+  const vendorSeq = useRef(0);
 
   async function refreshServerRows() {
     if (!hasAuthToken()) return;
@@ -125,6 +214,7 @@ export default function ConnectionsPage() {
     } catch {
       /* offline — the cards show what was last read */
     }
+    setRowsLoaded(true);
   }
 
   async function removeServerRowById(rowId) {
@@ -143,7 +233,7 @@ export default function ConnectionsPage() {
   // wrote, so a connection is never one this tab alone believes in.
   async function adoptConnectorGrant(connectorType, code) {
     try {
-      const row = await claimConnectorGrant(code);
+      const row = await claimOnce(code);
       await refreshServerRows();
       const provider = row?.connector_type || connectorType;
       // Activation. Only here, after the server took it: a claim that failed
@@ -220,6 +310,7 @@ export default function ConnectionsPage() {
   useEffect(() => {
     const authed = hasAuthToken();
     setSignedIn(authed);
+    setAuthKnown(true);
     if (authed) refreshServerRows();
 
     // Every sign-in connect comes home here as /connections?connector=&auth_code=:
@@ -289,18 +380,31 @@ export default function ConnectionsPage() {
   const projectId = project?.id || "";
 
   async function refreshVendors() {
+    const mine = ++vendorSeq.current;
     if (!signedIn || !projectId) {
       setPublishers([]);
       setApify(null);
+      setVendorsFor(projectId);
       return;
     }
-    // Each on its own: one failing leaves the other's tiles in place.
-    const [schedulers, research] = await Promise.all([
-      listPublishers(projectId, { check: true }).catch(() => null),
-      getVendorKeyStatus(VENDOR.APIFY, projectId, { check: true }).catch(() => null),
-    ]);
-    if (schedulers) setPublishers(schedulers);
-    setApify(research ? { ...research, id: VENDOR.APIFY, label: "Apify", dashboard_url: VENDOR_HOME[VENDOR.APIFY] } : null);
+    // Twice. First what is stored, a database read, so these tiles draw with
+    // every other one. Then whether each key still works: a live call to each
+    // vendor that can take up to 8 s, and only ever changes a tile's badge.
+    // Asked once with the check, the tiles appeared seconds after the page.
+    for (const check of [false, true]) {
+      // Each on its own: one failing leaves the other's tiles in place.
+      const [schedulers, research] = await Promise.all([
+        listPublishers(projectId, { check }).catch(() => null),
+        getVendorKeyStatus(VENDOR.APIFY, projectId, { check }).catch(() => null),
+      ]);
+      if (mine !== vendorSeq.current) return;
+      if (schedulers) setPublishers(schedulers);
+      // A failed check keeps the tile the stored read drew.
+      if (research || !check) {
+        setApify(research ? { ...research, id: VENDOR.APIFY, label: "Apify", dashboard_url: VENDOR_HOME[VENDOR.APIFY] } : null);
+      }
+      setVendorsFor(projectId);
+    }
   }
   useEffect(() => {
     refreshVendors();
@@ -989,10 +1093,22 @@ export default function ConnectionsPage() {
 
   // The header's one line: how much is connected, and how much of it needs
   // the person. Folders count as sources here, as they do on the page.
+  // Held until every read that decides a card's place has answered: the
+  // stored rows, the MCP servers, the vendor keys (unchecked) and this
+  // computer's folders. Only the vendor key check lands after, as a badge.
+  const loading =
+    !authKnown ||
+    !folders.known ||
+    (signedIn && (!rowsLoaded || mcp.phase === McpPhase.LOADING || vendorsFor !== projectId));
+
   const summary = connectedSummary(catalog);
   const folderGrants = folders.supported && Array.isArray(folders.grants) ? folders.grants : [];
   const reachable = summary.connected + folderGrants.length;
   const needsYou = summary.attention + folderGrants.filter((g) => g.available === false).length;
+  // The sidebar's badge shows this same number (lib/toolboxCount.js).
+  useEffect(() => {
+    if (!loading && signedIn) reportToolboxCount(projectId, reachable);
+  }, [loading, signedIn, projectId, reachable]);
   const connectedWords = plural(reachable, { one: "# connected", other: "# connected" });
   const needsWords = plural(needsYou, { one: "# needs you", other: "# need you" });
   const toolboxStatus = !reachable
@@ -1005,7 +1121,7 @@ export default function ConnectionsPage() {
     <Page>
       <PageHeader
         title={<Trans>Toolbox</Trans>}
-        status={toolboxStatus}
+        status={loading ? <span className="skeleton inline-block h-3.5 w-44 rounded align-middle" /> : toolboxStatus}
         help={
           <div className="flex flex-col gap-2">
             <p>
@@ -1044,10 +1160,11 @@ export default function ConnectionsPage() {
         </p>
       )}
 
-      <FirstSourceCelebration connectedTypes={connectedTypes} ready={signedIn} />
+      <FirstSourceCelebration connectedTypes={connectedTypes} ready={signedIn && !loading} />
 
       <ConnectorBrowser
         entries={catalog}
+        loading={loading}
         filters={filters}
         onFiltersChange={setFilters}
         featured={STARTER_IDS}

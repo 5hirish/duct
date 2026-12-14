@@ -368,7 +368,9 @@ function usageCall(event) {
     input: event.input_tokens || 0,
     output: event.output_tokens || 0,
     cached: event.cache_read_tokens || 0,
+    // Duct's budget for the thread, and the model's own window beside it.
     window: event.context_window || 0,
+    modelWindow: event.model_window || 0,
     model: event.model || "",
     // null for a model the backend has no price for; the tooltip then shows
     // tokens without a dollar figure rather than a made-up one.
@@ -398,12 +400,14 @@ function addUsage(usage, event) {
 function usageFromThread(thread) {
   if (!thread) return null;
   const window = thread.context_window || 0;
+  const modelWindow = thread.model_window || 0;
   const last = thread.last
     ? {
         input: thread.last.input_tokens || 0,
         output: thread.last.output_tokens || 0,
         cached: thread.last.cache_read_tokens || 0,
         window,
+        modelWindow,
         model: thread.model || "",
         cost: typeof thread.last.cost_usd === "number" ? thread.last.cost_usd : null,
       }
@@ -914,18 +918,38 @@ export function replayEvents(events, state = initialAgentState, at = 0) {
   return events.reduce((s, event) => reduceAgentSession(s, { type: Action.EVENT, event, at }), state);
 }
 
-/** What a person sends to pass on a card. */
-export const PASSED_ON = Object.freeze({ skipped: true });
+/** What a card settles with when the person wrote instead of answering it:
+ *  the same value the backend resumes the run with (`WROTE_INSTEAD` in
+ *  backend/agents/core/session.py), so a reopened thread draws it the same. */
+export const PASSED_ON = Object.freeze({ skipped: true, wrote_instead: true });
 
 /**
- * The connection cards a sent message passed on. A person who types while a
- * card offers to connect something has answered the offer: the backend skips
- * the card (`skipped` on the message's reply) and their message is read next,
- * so the card here settles the same way instead of waiting on a click.
+ * The cards a sent message passed on. A message always wins: typing while a
+ * card waits (a question, an offer to connect, an account pick, an approval)
+ * answers it with the message, the backend passes on every card (`skipped`
+ * on the message's reply) and Duct reads the message next. Before, only an
+ * offer to connect gave way, and a comment sat "queued" behind a question
+ * that only a click could end.
  */
 export function cardsPassedOn(pauses, sent) {
   if (!sent?.skipped?.length) return [];
-  return (pauses || []).filter((p) => p.event === AgentEvent.CONNECTION_REQUIRED);
+  return [...(pauses || [])];
+}
+
+/**
+ * The card a message typed before it should pass on, or null. The other
+ * order of the same rule: a message sent while the agent worked waits for
+ * its next model call, and when the agent parked on a card first, the
+ * message sat "Queued" above a question that ignored it, until a click
+ * (2026-12-14). A user row still marked queued is one the model has not
+ * read, so the card steps aside and the message is read instead. A card
+ * re-raised on a reopened thread (`replay`) has no such message behind it.
+ */
+export function cardBehindAMessage(state) {
+  const pause = state?.pauses?.[0];
+  if (!pause || pause.replay) return null;
+  if ((state.answered || []).includes(pause.interrupt_id)) return null;
+  return state.messages?.some((m) => m.role === Row.USER && m.queued) ? pause : null;
 }
 
 export function isPauseEvent(event) {

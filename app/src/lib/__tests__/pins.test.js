@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Action, reduceAgentSession, initialAgentState, Row } from "../agentSession";
 import { mapEventsToMessages } from "../agentHistory";
 import { Phase } from "../agentPhase";
-import { blockPointer, markResolved, pinPayload, pinThreads, placeOn, threadsOn } from "../pins";
+import { blockPointer, isArea, markResolved, pinPayload, pinThreads, placeArea, placeOn, quoteOf, threadsOn } from "../pins";
 
 const PIN = { thread_id: "pin-1", artifact_id: "site-health@v2", block: "score", pointer: "/score", label: "Score 62" };
 
@@ -82,5 +82,39 @@ describe("pinPayload", () => {
     expect(out.label).toHaveLength(120);
     expect(out.x).toBe(0.5);
     expect("y" in out).toBe(false);
+  });
+});
+
+
+describe("an area, not a spot", () => {
+  const rect = { left: 100, top: 200, width: 400, height: 100 };
+
+  it("a press that barely moves is a click; a drag is an area", () => {
+    expect(isArea({ x: 10, y: 10 }, { x: 13, y: 12 })).toBe(false);
+    expect(isArea({ x: 10, y: 10 }, { x: 40, y: 30 })).toBe(true);
+  });
+
+  it("is placed from its top left corner, whichever way it was dragged", () => {
+    const down = placeArea(rect, { x: 140, y: 220 }, { x: 340, y: 270 });
+    const up = placeArea(rect, { x: 340, y: 270 }, { x: 140, y: 220 });
+    expect(down).toEqual({ x: 0.1, y: 0.2, w: 0.5, h: 0.5 });
+    expect(up).toEqual(down);
+  });
+
+  it("is clipped to its block", () => {
+    expect(placeArea(rect, { x: 0, y: 0 }, { x: 900, y: 900 })).toEqual({ x: 0, y: 0, w: 1, h: 1 });
+  });
+
+  it("travels to the backend with its words, cut to the address's limit", () => {
+    const out = pinPayload({ thread_id: "pin-1", artifact_id: "a", block: "page", x: 0.1, y: 0.2, w: 0.5, h: 0.1, quote: "x".repeat(900) });
+    expect(out).toMatchObject({ x: 0.1, y: 0.2, w: 0.5, h: 0.1 });
+    expect(out.quote).toHaveLength(600);
+    // A click carries no size.
+    expect(pinPayload({ thread_id: "pin-2", artifact_id: "a", block: "page", x: 0.5, y: 0.5 })).not.toHaveProperty("w");
+  });
+
+  it("quotes words as one line, and never a whole page", () => {
+    expect(quoteOf(["Organic  clicks\n fell", " 12%"])).toBe("Organic clicks fell 12%");
+    expect(quoteOf(["a ".repeat(400)], 50)).toHaveLength(50);
   });
 });

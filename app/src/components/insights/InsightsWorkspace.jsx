@@ -501,13 +501,20 @@ export default function InsightsWorkspace({
   const sessionConversation = agent.conversationId || conversationId;
   const sessionNeedsYou = Boolean(agent.pending) || Boolean(agent.error) || plan?.status === PlanStatus.PROPOSED;
   const sessionWorking = agent.isRunning || agent.isAgentTyping;
+  // Opening (or reopening, on a reload) says nothing about the run yet: the
+  // tab keeps the stored status until the session does. Reported as working,
+  // a reload spun the tab while the transcript said it was opening, two
+  // loaders for one wait, and for a run that had long finished.
+  // A new question is starting a run, so it spins as working.
+  const sessionOpening = agent.phase === Phase.STARTING && Boolean(conversationId);
   useEffect(() => {
     onSessionRef.current?.({
       conversationId: sessionConversation,
       needsYou: sessionNeedsYou,
       working: sessionWorking,
+      opening: sessionOpening,
     });
-  }, [sessionConversation, sessionNeedsYou, sessionWorking]);
+  }, [sessionConversation, sessionNeedsYou, sessionWorking, sessionOpening]);
 
   // On the canvas a file they attach is kept for the board before the send
   // returns (routes/agents.py, _files_to_board), so the list is read again.
@@ -556,7 +563,9 @@ export default function InsightsWorkspace({
       composerFolders={folders}
       inputPlaceholder={t`Ask about your growth data…`}
       inputAriaLabel={t`Message the insights agent`}
-      startingLabel={t`Opening the session…`}
+      // Reopening a stored thread: its rows are on their way and the tab
+      // carries its status, so no opening line above them (false hides it).
+      startingLabel={conversationId ? false : t`Opening the session…`}
       notice={autonomyStepDown(agent.started, autonomy) && <AutonomyStepDown configured={agent.started.autonomy_configured} />}
     />
   );

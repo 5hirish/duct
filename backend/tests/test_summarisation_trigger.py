@@ -11,7 +11,7 @@ from __future__ import annotations
 from deepagents.middleware.summarization import compute_summarization_defaults
 
 from agents.core.lc import resolve_chat_model
-from agents.models import PRICING, ModelName, Provider, context_window_for, provider_of
+from agents.models import PRICING, ModelName, Provider, provider_of, thread_budget_for
 
 
 def test_every_catalogue_model_carries_ducts_window_in_its_profile():
@@ -20,7 +20,7 @@ def test_every_catalogue_model_carries_ducts_window_in_its_profile():
         if provider is None:
             continue
         llm = resolve_chat_model(provider, model, "unused-no-network")
-        assert llm.profile["max_input_tokens"] == context_window_for(model), model.value
+        assert llm.profile["max_input_tokens"] == thread_budget_for(model), model.value
         assert compute_summarization_defaults(llm)["trigger"] == ("fraction", 0.85), model.value
 
 
@@ -44,4 +44,4 @@ def test_the_rest_of_the_profile_survives():
 
 def test_the_chatgpt_plan_route_is_budgeted_too():
     llm = resolve_chat_model(Provider.OPENAI, ModelName.GPT_5_MINI, "eyJhbGciOiJSUzI1NiJ9.e30.EXAMPLE|acct-1")
-    assert llm.profile["max_input_tokens"] == context_window_for(ModelName.GPT_5_MINI)
+    assert llm.profile["max_input_tokens"] == thread_budget_for(ModelName.GPT_5_MINI)

@@ -160,13 +160,13 @@ def test_a_pick_whose_successor_costs_more_keeps_running_as_picked():
     """V4.1 Flash is the only Flash DeepSeek still serves and costs more per
     uncached token than the preview did, so a saved preview pick is not moved
     onto it: it runs on the preview, priced and windowed as the preview."""
-    from agents.models import context_window_for, current_model_id, price_for
+    from agents.models import current_model_id, price_for, thread_budget_for
 
     slug = "deepseek/deepseek-v4-flash"
     assert current_model_id(slug) == slug
     assert resolve_engine_model(Engine.V1, Provider.OPENROUTER, slug) == slug
     assert price_for(slug).output == 0.1526
-    assert context_window_for(slug) == 1_000_000
+    assert thread_budget_for(slug) == 1_000_000
 
 
 def test_every_retired_id_left_the_catalogue():
@@ -665,11 +665,13 @@ def test_every_catalogue_model_says_whether_it_reads_images():
     assert {m.value for m in ModelName} == set(MODEL_SEES_IMAGES)
 
 
-@pytest.mark.parametrize("model", ["claude-sonnet-5-5", "claude-haiku-5-5"])
+@pytest.mark.parametrize("model", ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"])
 def test_a_claude_reply_limit_leaves_the_window_to_the_thread(model):
     """The integration's default reply limit is the model's whole output limit,
     and the harness takes it out of the window: 62,000 tokens were left of
-    200,000, and a canvas job on Sonnet died there (2026-12-11)."""
+    200,000, and a canvas job on Sonnet died there (2026-12-11). A model the
+    integration has no profile for (Fable 5.2) would get 4,096, too few for a
+    reply that always thinks first: it gets the same limit."""
     from agents.core.lc import OPENROUTER_REPLY_TOKENS, Provider as P, resolve_chat_model
 
     llm = resolve_chat_model(P.ANTHROPIC, model, "sk-ant-test")

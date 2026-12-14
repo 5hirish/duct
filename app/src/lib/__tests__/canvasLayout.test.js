@@ -20,8 +20,7 @@ import {
   serializeLayout,
   toWorld,
   writeLayout,
-  zoomAt,
-} from "../canvasLayout";
+  zoomAt, keepInView, lostView } from "../canvasLayout";
 
 describe("zoom maths", () => {
   it("keeps the point under the pointer where it was", () => {
@@ -310,5 +309,33 @@ describe("saved layout", () => {
       expect(count).toBe(60);
       expect(readLayout("c64")).not.toBeNull();
     });
+  });
+});
+
+
+describe("the desk keeps its frames in reach", () => {
+  const content = { x: 0, y: 0, w: 1000, h: 800 };
+  const size = { w: 1000, h: 600 };
+
+  it("stops a pan that would leave less than 40% of the box with frames", () => {
+    // Panned far right: the frames' left edge is past 60% of the box.
+    expect(keepInView({ x: 900, y: 0, z: 1 }, content, size)).toEqual({ x: 600, y: 0, z: 1 });
+    // Far up and left: their far corner is pulled back to 40% of the box.
+    expect(keepInView({ x: -2000, y: -2000, z: 1 }, content, size)).toEqual({ x: -600, y: -560, z: 1 });
+    // Anything in between moves freely.
+    const free = { x: -200, y: -100, z: 1 };
+    expect(keepInView(free, content, size)).toBe(free);
+  });
+
+  it("keeps small frames whole", () => {
+    const small = { x: 0, y: 0, w: 100, h: 100 };
+    expect(keepInView({ x: 5000, y: 0, z: 1 }, small, size)).toEqual({ x: 900, y: 0, z: 1 });
+  });
+
+  it("offers the way back when the frames are left behind, not while reading one", () => {
+    expect(lostView({ x: -900, y: 0, z: 1 }, content, size)).toBe(true); // mostly off screen
+    expect(lostView({ x: 400, y: 200, z: 0.1 }, content, size)).toBe(true); // zoomed far out
+    expect(lostView({ x: -300, y: -300, z: 2 }, content, size)).toBe(false); // zoomed in, screen full
+    expect(lostView({ x: 200, y: 0, z: 0.6 }, content, size)).toBe(false); // fitted
   });
 });

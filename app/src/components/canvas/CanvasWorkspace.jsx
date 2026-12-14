@@ -36,6 +36,7 @@ import {
   isBlank,
   nameTab,
   openBlank,
+  landOn,
   openConversation,
   openRequest,
   readTabs,
@@ -66,6 +67,8 @@ export default function CanvasWorkspace({
   loadPost = getPost,
   // What another screen asked for (lib/canvasLinks.js): `{ ask, postId }`.
   request = null,
+  // The conversation the address names (`?c=`), or "" for the canvas home.
+  thread = "",
 }) {
   const { t } = useLingui();
   // null until storage is read: the server has none, and the first render
@@ -79,8 +82,33 @@ export default function CanvasWorkspace({
   const asked = useRef(request);
   useEffect(() => {
     const stored = readTabs(projectId);
-    setState(asked.current ? openRequest(stored, asked.current) : stored);
+    setState(asked.current ? openRequest(stored, asked.current) : landOn(stored, thread));
+    asked.current = null;
+    // The address is read once here; later changes come through the effect below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
+
+  // The sidebar's /canvas while a thread is open: home. A thread named in the
+  // address (back, forward): that thread.
+  const shown = state ? activeTab(state)?.conversationId || "" : "";
+  useEffect(() => {
+    if (!state) return;
+    if ((thread || "") === shown) return;
+    if (!thread && !shown) return;
+    setState((s) => landOn(s, thread));
+    // Only the address moves this; the tab moving writes the address (below).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [thread]);
+
+  // The address follows the tab on screen, so a reload comes back to it.
+  useEffect(() => {
+    if (!state) return;
+    const url = new URL(window.location.href);
+    if ((url.searchParams.get("c") || "") === shown) return;
+    if (shown) url.searchParams.set("c", shown);
+    else url.searchParams.delete("c");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search);
+  }, [state, shown]);
 
   // The post a tab was opened on: read before its session starts, so it is on
   // the board while the person says what to change. `gone` still lets them ask.
@@ -128,7 +156,8 @@ export default function CanvasWorkspace({
   const held = useRef({ key: "", session: null });
 
   const onSession = useCallback((key, info) => {
-    setLive({ needsYou: Boolean(info.needsYou), working: Boolean(info.working) });
+    // Still opening: the stored run status speaks for the tab (tabStatus).
+    setLive(info.opening ? null : { needsYou: Boolean(info.needsYou), working: Boolean(info.working) });
     if (info.conversationId) {
       setState((s) => {
         const next = adoptConversation(s, key, info.conversationId);

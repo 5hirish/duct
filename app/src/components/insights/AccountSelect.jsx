@@ -18,6 +18,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { connectorLabel } from "@/components/connections/logos";
 import { PauseDecision, UNPICKED, pauseFrame } from "../workspace/DecisionLine";
+import { chipText, nameCounts } from "@/lib/accountChip";
 
 export default function AccountSelect({ request, onAnswer, disabled, answer = null }) {
   const { i18n } = useLingui();
@@ -28,6 +29,7 @@ export default function AccountSelect({ request, onAnswer, disabled, answer = nu
 
   const chosen = candidates.find((c) => c.account_id === selected);
   const chosenName = chosen?.account_name || answer?.account_name || selected;
+  const counts = nameCounts(candidates);
 
   return (
     <div className={`${pauseFrame("border-primary/30 bg-primary/5", answered)} space-y-3`}>
@@ -45,6 +47,7 @@ export default function AccountSelect({ request, onAnswer, disabled, answer = nu
       <div className="flex flex-wrap gap-2">
         {candidates.map((c) => {
           const active = selected === c.account_id;
+          const text = chipText(c, { twin: counts.get(chipText(c).name) > 1 });
           const rest = answered ? `border-border bg-background ${UNPICKED}` : "border-border bg-background hover:bg-muted";
           return (
             <button
@@ -53,14 +56,14 @@ export default function AccountSelect({ request, onAnswer, disabled, answer = nu
               disabled={answered}
               aria-pressed={active}
               onClick={() => setSelected(c.account_id)}
-              className={`rounded-full border px-3 py-1 text-xs transition-colors ${
+              // One line, cut with an ellipsis; the whole of it on hover.
+              title={text.full}
+              className={`flex min-w-0 max-w-full items-baseline gap-1 rounded-full border px-3 py-1 text-left text-xs transition-colors ${
                 active ? "border-primary bg-primary text-primary-foreground" : rest
               }`}
             >
-              {c.account_name || c.account_id}
-              {c.account_name && (
-                <span className="ml-1 opacity-60">{c.account_id}</span>
-              )}
+              <span className="truncate">{text.name}</span>
+              {text.detail && <span className="min-w-0 shrink truncate opacity-60">{text.detail}</span>}
             </button>
           );
         })}

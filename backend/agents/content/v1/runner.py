@@ -819,7 +819,7 @@ class ContentRunner:
             # Content had none until 2026-11-08, so a connected SEO or
             # analytics tool was invisible to the agent planning the content.
             user_id = getattr(session, "user_id", None)
-            tools += build_mcp_tools_lc(user_id, pause=interrupt_pause, log_prefix="content-v1")
+            tools += build_mcp_tools_lc(user_id, pause=interrupt_pause, log_prefix="content-v1", project_id=project_id)
             # The project's own data, the reach the insights agent has: which
             # sources are connected, a pull from one, and the notes on reading
             # it. A plan built on what people search for, or a post judged on

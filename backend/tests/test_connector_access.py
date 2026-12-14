@@ -389,6 +389,24 @@ async def test_declining_an_account_tells_the_agent_to_carry_on(db, user, projec
     assert "Do not ask again" in result["message"]
 
 
+async def test_a_message_typed_instead_of_a_pick_leaves_the_door_open(db, user, project, cfg, bridge):
+    """Typing past the pick is not "no account, never ask again": the model
+    reads the message, and asks again only if the work needs the source."""
+    from agents.core.session import WROTE_INSTEAD, WROTE_INSTEAD_NOTE
+
+    _store(db, user, "google_ads", "111", {"refresh_token": "t"})
+    _store(db, user, "google_ads", "222", {"refresh_token": "t"})
+
+    task = asyncio.create_task(
+        _select_account("google_ads", "", **_kwargs(bridge, user, project))
+    )
+    await bridge.answer(dict(WROTE_INSTEAD))
+    result = await task
+
+    assert result["status"] == "skipped"
+    assert result["message"] == WROTE_INSTEAD_NOTE
+
+
 async def test_already_bound_does_not_interrupt(db, user, project, cfg, bridge):
     row = _store(db, user, "ga4", "333", {"refresh_token": "t"}, account_name="Web")
     db.add(ProjectConnector(
@@ -444,15 +462,37 @@ async def test_a_claimed_connection_is_verified_not_believed(db, user, project, 
     assert "may not have completed" in result["message"]
 
 
-async def test_asking_to_connect_something_already_connected_answers_instead(
+async def test_asking_to_connect_something_signed_in_chooses_what_it_reads(
     db, user, project, cfg, bridge
 ):
+    """Signed in already: no connection card. One site is chosen without a
+    question; the list of several is the next card (below)."""
     _store(db, user, "gsc", "https://acme.com", {"refresh_token": "t"})
 
     result = await _request_connection("gsc", "because", **_kwargs(bridge, user, project))
 
-    assert result["status"] == "already_connected"
+    assert result["status"] == "selected"
+    assert result["account_id"] == "https://acme.com"
     assert bridge.events == []
+
+
+async def test_asking_to_connect_something_signed_in_shows_its_list(
+    db, user, project, cfg, bridge, monkeypatch
+):
+    _store(db, user, "ga4", "", {"refresh_token": "t"})
+    _live(monkeypatch, [
+        {"id": "properties/1", "name": "getduct.ai"},
+        {"id": "properties/2", "name": "Lefties shop"},
+    ])
+
+    task = asyncio.create_task(
+        _request_connection("ga4", "because", **_kwargs(bridge, user, project))
+    )
+    await bridge.answer({"account_id": "properties/1", "account_name": "getduct.ai"})
+    result = await task
+
+    assert [e["event"] for e in bridge.events] == [AgentEvent.ACCOUNT_SELECTION_REQUIRED]
+    assert result["account_id"] == "properties/1"
 
 
 async def test_manual_connectors_offer_no_link(db, user, project, cfg, bridge):
@@ -608,3 +648,75 @@ def test_a_fetch_outside_a_project_says_so(db, user, cfg, bridge):
 
     assert result["status"] == "no_project"
     assert "not in a project" in result["message"]
+
+
+# ---------------------------------------------------------------------------
+# A sign-in Google refused is a reconnect, never "this account has no sites"
+# ---------------------------------------------------------------------------
+
+def _refuse_sign_in(monkeypatch, connector_id):
+    """The adapter's listing meets Google's `invalid_grant` on the refresh."""
+    from google.auth.exceptions import RefreshError
+
+    from service.connectors import get_connector
+
+    _, adapter = get_connector(connector_id)
+
+    def refused(_auth):
+        raise RefreshError("invalid_grant: Bad Request", {"error": "invalid_grant", "error_description": "Bad Request"})
+
+    monkeypatch.setattr(adapter, "list_accounts", refused)
+
+
+async def test_a_refused_sign_in_says_reconnect_not_no_accounts(db, user, project, cfg, bridge, monkeypatch):
+    """Swallowed, the dead token read as an empty list, and the agent sent the
+    person to look for a Search Console property (2026-12-14)."""
+    _store(db, user, "gsc", "", {"refresh_token": "dead"})
+    _refuse_sign_in(monkeypatch, "gsc")
+
+    result = await _select_account("gsc", "getduct.ai", **_kwargs(bridge, user, project))
+
+    assert result["status"] == "reauth_required"
+    assert "RequestConnection" in result["message"]
+    assert _source(db, user, project, "gsc").needs_reconnect is True
+    assert bridge.events == []
+
+
+async def test_a_refused_sign_in_gets_the_card_to_sign_in_again(db, user, project, cfg, bridge, monkeypatch):
+    _store(db, user, "gsc", "", {"refresh_token": "dead"})
+    _refuse_sign_in(monkeypatch, "gsc")
+    await _select_account("gsc", "", **_kwargs(bridge, user, project))
+
+    task = asyncio.create_task(
+        _request_connection("gsc", "to read organic search", **_kwargs(bridge, user, project))
+    )
+    await bridge.answer({"connected": True})
+    result = await task
+
+    assert bridge.events[0]["event"] == AgentEvent.CONNECTION_REQUIRED
+    assert bridge.events[0]["reconnect"] is True
+    # Still flagged: the sign-in never landed, so it is not believed.
+    assert result["status"] == "not_connected"
+
+
+async def test_a_resumed_connection_card_then_asks_for_the_list(db, user, project, cfg, bridge, monkeypatch):
+    """A checkpointed pause re-runs the tool from its start once the card is
+    answered, and hands "I signed in" to the first pause it reaches: after a
+    sign-in that is the account list. Read as a pick, it said nothing was
+    chosen and the agent gave up on the source (2026-12-14)."""
+    _store(db, user, "ga4", "", {"refresh_token": "t"})
+    _live(monkeypatch, [
+        {"id": "properties/1", "name": "getduct.ai"},
+        {"id": "properties/2", "name": "Lefties shop"},
+    ])
+    answers = iter([{"connected": True}, {"account_id": "properties/1", "account_name": "getduct.ai"}])
+    shown: list[str] = []
+
+    async def resumed(event, _body, **_k):
+        shown.append(event)
+        return next(answers)
+
+    result = await _request_connection("ga4", "because", user_id=user.id, project_id=project.id, pause=resumed)
+
+    assert shown == [AgentEvent.ACCOUNT_SELECTION_REQUIRED, AgentEvent.ACCOUNT_SELECTION_REQUIRED]
+    assert result["status"] == "selected" and result["account_id"] == "properties/1"

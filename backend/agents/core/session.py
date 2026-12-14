@@ -45,6 +45,26 @@ EmitFn = Callable[[dict], Awaitable[None]]
 ASK_USER_TIMEOUT = 120.0
 
 
+# What a card resumes with when the person typed a message instead of
+# answering it (``routes/agents._pass_on_pauses``). A message always wins: a
+# question, an account pick or an approval that held it back left a comment
+# "queued" behind a card nobody meant to answer. Each pause reads it as "not
+# this, read their message", and an approval as a no.
+WROTE_INSTEAD: dict = {"skipped": True, "wrote_instead": True}
+
+# What the model reads in place of an answer, for any card passed that way.
+WROTE_INSTEAD_NOTE = (
+    "The person wrote a message instead of answering this. It reaches you beside "
+    "this result, or as the next message if not. Follow the message; do not guess "
+    "the answer you asked for. Ask again only if the work cannot go on without it."
+)
+
+
+def wrote_instead(answer: dict | None) -> bool:
+    """True when a card was passed by a message rather than answered."""
+    return bool((answer or {}).get("wrote_instead"))
+
+
 class PauseFn(Protocol):
     """Park the run until a human responds; return what they sent.
 
@@ -201,6 +221,19 @@ def latest_session_for(conversation_id: Any, user_id: Any) -> BaseAgentSession |
         and str(getattr(s, "user_id", None)) == str(user_id)
     ]
     return max(found, key=lambda s: s.last_activity, default=None)
+
+
+def thread_held_elsewhere(session: BaseAgentSession) -> bool:
+    """Whether another live session holds this session's conversation: a tab
+    that came back and opened a session of its own. Closing this one then
+    interrupts nothing the person sees; the thread carries on there."""
+    conversation_id = getattr(session, "conversation_id", None)
+    if conversation_id is None:
+        return False
+    return any(
+        other is not session and str(getattr(other, "conversation_id", None)) == str(conversation_id)
+        for other in list(_sessions.values())
+    )
 
 
 def live_session_count(user_id: Any) -> int:

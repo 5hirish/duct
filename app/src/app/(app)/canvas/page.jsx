@@ -22,12 +22,14 @@ function Canvas() {
   useEffect(() => {
     if (!request) return;
     setRequest(null);
+    // Off the address so a reload opens no second tab; the tab on screen
+    // writes its own `?c=` once it has a conversation.
     router.replace("/canvas");
   }, [request, router]);
   // Keyed by project: another project's tabs are another set.
   return (
     <div className="h-full">
-      <CanvasWorkspace key={projectId} projectId={projectId} request={request} />
+      <CanvasWorkspace key={projectId} projectId={projectId} request={request} thread={params.get("c") || ""} />
     </div>
   );
 }

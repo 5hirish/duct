@@ -36,6 +36,7 @@ import { ArrowDownRight, Brain, Check, ChevronDown, Copy } from "lucide-react";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Spinner } from "@/components/ui/spinner";
+import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { Lightbox } from "@/components/ui/lightbox";
 import ChangeSetCard from "@/components/execution/ChangeSetCard";
 import { Phase } from "../../lib/agentPhase";
@@ -193,7 +194,7 @@ function UserText({ text }) {
  * next one. The copy button keeps its 24px target and overhangs the line.
  */
 // The row's own bottom margin when a meta line follows it: the line is the gap.
-const META_GAP = "mb-0";
+const META_GAP = "mb-3";
 
 function RowMeta({ at, copyText = "", align = "start" }) {
   const { t } = useLingui();
@@ -791,10 +792,23 @@ export default function AgentChat({
               wide screen, a reply otherwise ran 200+ characters to the line.
               The gutter stops the text re-wrapping when the bar first appears. */}
           <div className="mx-auto w-full max-w-3xl">
-            {phase === Phase.STARTING && (
+            {/* Only on an empty transcript: a reopened thread is already
+                drawn, and the composer says it is connecting. A line on top
+                of it read as a second loader. A thread being reopened
+                (`startingLabel` false) shows the shape of its rows instead:
+                texture, not another spinner. */}
+            {phase === Phase.STARTING && messages.length === 0 && startingLabel !== false && (
               <TranscriptBlock className="flex items-center gap-2 py-1 text-xs text-muted-foreground">
                 <LineIcon><Spinner className="size-3" /></LineIcon>
                 {startingText}
+              </TranscriptBlock>
+            )}
+            {phase === Phase.STARTING && messages.length === 0 && startingLabel === false && (
+              <TranscriptBlock className="flex flex-col gap-5" role="status" aria-label={t`Loading the conversation`}>
+                <Skeleton className="ml-auto h-9 w-2/3 rounded-xl" />
+                <SkeletonText lines={4} />
+                <Skeleton className="ml-auto h-9 w-1/2 rounded-xl" />
+                <SkeletonText lines={3} />
               </TranscriptBlock>
             )}
 

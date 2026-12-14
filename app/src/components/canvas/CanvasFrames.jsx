@@ -486,9 +486,12 @@ function StoredBody({ doc, title, pins, onOpen, loadFrame }) {
   );
 }
 
-// On the desk PinLayer's own Comment bar (its first child) is hidden: the
-// title bar presses it instead (CanvasDesk.jsx, PIN_TOGGLE).
+// On the desk and in the focused view PinLayer's own Comment bar (its first
+// child) is hidden: the frame's title bar presses it instead (CanvasDesk.jsx,
+// usePinToggle). Left in the focused view, it floated over the report's first
+// lines as a see-through button with the text running under it.
 const DESK_PINS = "[&>[data-pin-ui]:first-child]:hidden";
+const barOwnsPins = (mode) => mode === FrameMode.DESK || mode === FrameMode.FOCUS;
 
 export function FrameBody({ frame, title, pins, onReadOn, doc = null }) {
   const mode = useFrameMode();
@@ -508,7 +511,7 @@ export function FrameBody({ frame, title, pins, onReadOn, doc = null }) {
         onResolve={pins.onResolve}
         disabled={pins.disabled}
         screen="canvas"
-        className={mode === FrameMode.DESK ? DESK_PINS : undefined}
+        className={barOwnsPins(mode) ? DESK_PINS : undefined}
       >
         <ZoomBox>{body}</ZoomBox>
       </PinLayer>
@@ -563,7 +566,7 @@ function FileBody({ file, doc, title, pins, onReadOn }) {
       onResolve={pins.onResolve}
       disabled={pins.disabled}
       screen="canvas"
-      className={cn(mode === FrameMode.DESK && DESK_PINS, mode === FrameMode.FOCUS && "flex h-full flex-col")}
+      className={cn(barOwnsPins(mode) && DESK_PINS, mode === FrameMode.FOCUS && "flex h-full flex-col")}
     >
       {mode === FrameMode.FOCUS ? <div className="min-h-0 flex-1">{body}</div> : body}
     </PinLayer>

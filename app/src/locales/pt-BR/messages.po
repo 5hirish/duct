@@ -1567,8 +1567,20 @@ msgstr "{used} de {cap} execuções este mês"
 #~ msgstr "{used} de {window}"
 
 #: src/components/workspace/ContextRing.jsx
-msgid "{used} of {window} tokens"
-msgstr "{used} de {window} tokens"
+#~ msgid "{used} of {window} tokens"
+#~ msgstr "{used} de {window} tokens"
+
+#: src/components/workspace/ContextRing.jsx
+#~ msgid "{used} of {window} tokens. Past that, Duct summarises the thread so each call stays cheap."
+#~ msgstr "{used} de {window} tokens. Passando disso, o Duct resume a conversa para manter cada chamada barata."
+
+#: src/components/workspace/ContextRing.jsx
+msgid "{used} of {window} tokens. Past that, Duct summarises the thread."
+msgstr "{used} de {window} tokens. Acima disso, o Duct resume a conversa."
+
+#: src/components/workspace/ContextRing.jsx
+msgid "{used} of {window} tokens. The model holds {modelWindow}; past {window}, Duct summarises the thread so each call stays cheap."
+msgstr "{used} de {window} tokens. O modelo suporta {modelWindow}; acima de {window}, o Duct resume a conversa para que cada chamada continue barata."
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "{used}/{cap} this month"
@@ -2769,9 +2781,17 @@ msgstr "Permitir \"{word}\" novamente"
 #~ msgid "Allow <0>{agent}</0> to use your Duct account?"
 #~ msgstr "Permitir que <0>{agent}</0> use sua conta Duct?"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Allow all reads in this project"
+msgstr "Permitir todas as leituras neste projeto"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Allow it in your browser"
 msgstr "Permita no seu navegador"
+
+#: src/components/workspace/PauseCard.jsx
+msgid "Allow this step?"
+msgstr "Permitir esta etapa?"
 
 #: src/components/editor/RecordPermissions.jsx
 #~ msgid "Allowed"
@@ -3218,6 +3238,10 @@ msgstr "Pergunte algo ao Duct"
 msgid "Ask Duct to refine the plan or post…"
 msgstr "Peça ao Duct para refinar o plano ou post…"
 
+#: src/components/connections/McpConnectDialog.jsx
+msgid "Ask first again"
+msgstr "Perguntar primeiro novamente"
+
 #: src/components/content/PostViewport.jsx
 msgid "Ask for a change to slide {n}"
 msgstr "Pedir uma alteração no slide {n}"
@@ -3462,6 +3486,10 @@ msgstr "Voltar para projetos"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Back to the canvas"
 msgstr "Voltar ao canvas"
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Back to your frames"
+msgstr "Voltar para seus quadros"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Balanced"
@@ -4234,12 +4262,24 @@ msgid "Clear filters"
 msgstr "Limpar filtros"
 
 #: src/components/canvas/CanvasDesk.jsx
-msgid "Click a part of the report to comment on it"
-msgstr "Clique em uma parte do relatório para comentar"
+#~ msgid "Click a part"
+#~ msgstr "Clique em uma parte"
+
+#: src/components/canvas/CanvasDesk.jsx
+#~ msgid "Click a part of the report to comment on it"
+#~ msgstr "Clique em uma parte do relatório para comentar"
 
 #: src/components/artifacts/PinLayer.jsx
-msgid "Click a part to comment"
-msgstr "Clique em uma parte para comentar"
+#~ msgid "Click a part to comment"
+#~ msgstr "Clique em uma parte para comentar"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Click a spot or drag over an area"
+msgstr "Clique em um ponto ou arraste sobre uma área"
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Click a spot or drag over an area of the report to comment on it"
+msgstr "Clique em um ponto ou arraste sobre uma área do relatório para comentar"
 
 #: src/components/editor/CutTranscript.jsx
 msgid "Click a struck phrase to keep it, or any word to cut it or fix its spelling."
@@ -4256,6 +4296,10 @@ msgstr "Clique em um tempo para reproduzir dali, em um trecho riscado para mant�
 #: src/components/editor/CutTranscript.jsx
 #~ msgid "Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them."
 #~ msgstr "Clique em um tempo para reproduzir a partir dali. Clique em uma frase tachada para mantê-la ou em duas palavras para cortar entre elas."
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Click or drag"
+msgstr "Clique ou arraste"
 
 #: src/components/content/PlanDayOne.jsx
 #: src/lib/growthReportCopy.js
@@ -4528,6 +4572,7 @@ msgid "Connect {label}"
 msgstr "Conectar {label}"
 
 #: src/components/insights/ConnectionRequest.jsx
+#: src/components/workspace/PauseCard.jsx
 msgid "Connect {label}?"
 msgstr "Conectar {label}?"
 
@@ -4830,8 +4875,8 @@ msgstr "Contexto usado: {percent} por cento"
 #~ msgstr "Contexto usado: {percent} por cento. Mostrar uso de tokens."
 
 #: src/components/workspace/ContextRing.jsx
-msgid "Context window"
-msgstr "Janela de contexto"
+#~ msgid "Context window"
+#~ msgstr "Janela de contexto"
 
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Continue"
@@ -5030,6 +5075,10 @@ msgstr "Não pôde ser aplicado. Nada foi alterado."
 #: src/components/workspace/ActivityRow.jsx
 msgid "Couldn't bring that file in"
 msgstr "Não foi possível trazer esse arquivo"
+
+#: src/components/connections/McpConnectors.jsx
+msgid "Couldn't change that. Try again in a moment."
+msgstr "Não foi possível alterar isso. Tente novamente em instantes."
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Couldn't check it. Try again in a moment."
@@ -6058,6 +6107,10 @@ msgstr "O Duct esquece seu token do Apify e para de pesquisar pela sua conta. As
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Duct found nothing worth your time. Enjoy the quiet."
 #~ msgstr "Duct não encontrou nada que valha seu tempo. Aproveite a tranquilidade."
+
+#: src/components/workspace/PauseCard.jsx
+msgid "Duct had a question"
+msgstr "O Duct tinha uma pergunta"
 
 #: src/components/content/FeedSummary.jsx
 msgid "Duct had no work to read. Is a repository connected for this project?"
@@ -7661,6 +7714,10 @@ msgstr "O Google não enviou um token de atualização, o que acontece quando vo
 msgid "Google signed you in but sent no account details. Try again, or use a different Google account."
 msgstr "O Google fez seu login, mas não enviou os detalhes da conta. Tente novamente ou use uma conta Google diferente."
 
+#: src/components/insights/ConnectionRequest.jsx
+msgid "Google stopped accepting Duct’s sign-in for {label}, so nothing from it can be read. Signing in again fixes it; nothing you set up is lost."
+msgstr "O Google parou de aceitar o acesso do Duct para {label}, então nada pode ser lido. Entrar novamente resolve isso; nada do que você configurou foi perdido."
+
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/logos.jsx
 msgid "Google Tag Manager"
@@ -9012,6 +9069,10 @@ msgstr "Carregando o resumo"
 msgid "Loading the canvas"
 msgstr "Carregando o canvas"
 
+#: src/components/workspace/AgentChat.jsx
+msgid "Loading the conversation"
+msgstr "Carregando a conversa"
+
 #: src/components/media/AssetMedia.jsx
 msgid "Loading the picture"
 msgstr "Carregando a imagem"
@@ -9051,6 +9112,10 @@ msgstr "Carregando seus modelos…"
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Loading your projects…"
 msgstr "Carregando seus projetos…"
+
+#: src/components/connections/ConnectorBrowser.jsx
+msgid "Loading your tools"
+msgstr "Carregando suas ferramentas"
 
 #: src/app/(app)/activity/page.jsx
 #: src/app/(app)/settings/models/page.jsx
@@ -12849,6 +12914,11 @@ msgstr "README, documentação, textos da landing page"
 msgid "Reads and drafts your projects' details."
 msgstr "Lê e cria rascunhos dos detalhes dos seus projetos."
 
+#. placeholder {0}: project.name
+#: src/components/connections/McpConnectDialog.jsx
+msgid "Reads from {label} run without asking in {0}. Anything that changes data still asks."
+msgstr "Leituras de {label} são feitas sem perguntar em {0}. Qualquer coisa que altere dados ainda pergunta."
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Reads it, drafts the profile"
 msgstr "Lê e rascunha o perfil"
@@ -14109,6 +14179,10 @@ msgstr "salvamentos e compartilhamentos"
 msgid "Saves and shares per post, the closest sign of intent the posts report."
 msgstr "Salvamentos e compartilhamentos por post, o sinal mais próximo de intenção que os posts relatam."
 
+#: src/app/(app)/connections/page.jsx
+msgid "Saving {label}, then back to your chat…"
+msgstr "Salvando {label}, depois voltando para o seu chat…"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "Saving makes this project’s own copy, which replaces the built-in here. Reset it later to go back."
 msgstr "Salvar cria a própria cópia deste projeto, que substitui o integrado aqui. Redefina-o mais tarde para voltar."
@@ -14946,6 +15020,7 @@ msgid "Sign in"
 msgstr "Entrar"
 
 #: src/components/connections/ProviderCard.jsx
+#: src/components/insights/ConnectionRequest.jsx
 msgid "Sign in again"
 msgstr "Entrar novamente"
 
@@ -14980,6 +15055,11 @@ msgstr "Entre primeiro. Seu agente funciona na sua conta, então precisa haver u
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Sign in instead"
 msgstr "Entrar em vez disso"
+
+#: src/components/insights/ConnectionRequest.jsx
+#: src/components/workspace/PauseCard.jsx
+msgid "Sign in to {label} again?"
+msgstr "Entrar em {label} novamente?"
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Sign in to connect"
@@ -16920,6 +17000,10 @@ msgstr "Isso muda a conta ativa. As alterações aplicadas registram um identifi
 msgid "This one could not be loaded. Open it to try again."
 msgstr "Não foi possível carregar. Abra para tentar de novo."
 
+#: src/components/insights/ToolApproval.jsx
+msgid "This only reads from {serverName}. Allow all reads and Duct stops asking for look-ups and queries here; anything that changes data still asks. Turn it off any time in the Toolbox."
+msgstr "Isso apenas lê de {serverName}. Permita todas as leituras e o Duct deixará de perguntar sobre pesquisas e consultas aqui; qualquer coisa que altere dados ainda pergunta. Desative a qualquer momento na Caixa de ferramentas."
+
 #: src/components/AppErrorPanel.jsx
 msgid "This page stopped working"
 msgstr "Esta página parou de funcionar"
@@ -17154,6 +17238,10 @@ msgstr "Milhares de ferramentas têm um servidor MCP, e o chat do Duct pode usar
 #: src/components/insights/desk/DeskLists.jsx
 msgid "thread"
 msgstr "tópico"
+
+#: src/components/workspace/ContextRing.jsx
+msgid "Thread budget"
+msgstr "Orçamento da conversa"
 
 #: src/components/insights/desk/DeskLists.jsx
 #~ msgid "Threads"
@@ -18554,6 +18642,10 @@ msgstr "Como você está frente aos concorrentes"
 msgid "Which {label} account should Duct use?"
 msgstr "Qual conta {label} o Duct deve usar?"
 
+#: src/components/workspace/PauseCard.jsx
+msgid "Which {label} account?"
+msgstr "Qual conta do {label}?"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Which agent do you use?"
 msgstr "Qual agente você usa?"
@@ -18996,6 +19088,10 @@ msgstr "Você"
 msgid "You added {serverName} by address, so Duct asks before every call to it. Skip and the agent carries on without it."
 msgstr "Você adicionou {serverName} por endereço, então o Duct pergunta antes de cada chamada a ele. Pule e o agente continuará sem ele."
 
+#: src/components/insights/ToolApproval.jsx
+msgid "You allowed reads from {serverName} in this project"
+msgstr "Você permitiu leituras de {serverName} neste projeto"
+
 #: src/components/workspace/QuestionsCard.jsx
 msgid "You answered this"
 msgstr "Você respondeu isso"
@@ -19124,6 +19220,10 @@ msgstr "Você reverteu {thing}"
 msgid "You see each picture before the next is made. They are paid for on your own picture and video keys."
 msgstr "Você vê cada imagem antes de a próxima ser feita. Elas são pagas com suas próprias chaves de imagem e vídeo."
 
+#: src/components/insights/ConnectionRequest.jsx
+msgid "You signed in to {label} again"
+msgstr "Você entrou em {label} novamente"
+
 #: src/components/onboarding/ProviderStep.jsx
 msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."
 msgstr "Você saiu do ChatGPT ou removeu o Duct dele. Entre novamente e o Duct continuará de onde parou."
@@ -19160,6 +19260,10 @@ msgstr "Você atualizou {thing}"
 #: src/components/activity/ActivityEntry.jsx
 msgid "You wrote {thing}"
 msgstr "Você escreveu {thing}"
+
+#: src/components/workspace/PauseCard.jsx
+msgid "You wrote instead, so Duct read your message."
+msgstr "Você preferiu escrever, então o Duct leu sua mensagem."
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "You'd pick this back up here"

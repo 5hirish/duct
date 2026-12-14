@@ -46,6 +46,17 @@ function samePath(path) {
   return typeof path === "string" && path.startsWith("/") && !path.startsWith("//");
 }
 
+/** Whether a page parked a return for the connect coming home, without
+ *  consuming it: the Connections page then claims the grant and goes back
+ *  without drawing the Toolbox in between. */
+export function hasConnectorReturn() {
+  try {
+    return samePath(sessionStorage.getItem(CONNECTOR_RETURN_KEY) || "");
+  } catch {
+    return false;
+  }
+}
+
 /** The path parked by the page that started the last connect, consumed once. */
 export function consumeConnectorReturn() {
   try {

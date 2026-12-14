@@ -208,7 +208,7 @@ import AgentChat, { TranscriptRow, TranscriptRows, WorkingIndicator } from "@/co
 import WorkBurst from "@/components/workspace/WorkBurst";
 import BriefWriting from "@/components/insights/BriefWriting";
 import StepProgress from "@/components/workspace/StepProgress";
-import { Row as ChatRow } from "@/lib/agentSession";
+import { PASSED_ON, Row as ChatRow } from "@/lib/agentSession";
 import { StepStatus } from "@/lib/agentSteps";
 import VoiceSample from "@/components/profile/VoiceSample";
 import { UsageEmpty, UsageReport } from "@/components/models/UsagePanel";
@@ -396,6 +396,25 @@ function PinnedReportScene() {
     <PinLayer threads={threads} artifactId={PIN_TARGET} title="the site audit report" onSend={onSend} onResolve={onResolve}>
       <SiteHealthReport data={STORY_AUDIT} onFix={() => {}} pinnable />
     </PinLayer>
+  );
+}
+
+// Comments on a report the agent wrote as a page, which is drawn in a sealed
+// frame: before the sheet, a click there reached nothing and no pin dropped.
+function PinnedPageScene() {
+  const [rows, setRows] = useState([]);
+  const threads = useMemo(() => threadsOn(rows, PAGE_ROW.id), [rows]);
+  const onSend = useCallback((text, pin) => {
+    setRows((r) => [...r, { role: "user", text, pin }]);
+    setTimeout(() => setRows((r) => [...r, { role: "assistant", text: "Looked at that area: here is what changed." }]), 1500);
+  }, []);
+  const onResolve = useCallback((pin) => setRows((r) => markResolved(r, pin.thread_id)), []);
+  return (
+    <div className="@container max-w-3xl">
+      <PinLayer threads={threads} artifactId={PAGE_ROW.id} title={PAGE_ROW.title} onSend={onSend} onResolve={onResolve}>
+        <StoredArtifactRun artifact={PAGE_ROW} pinnable />
+      </PinLayer>
+    </div>
   );
 }
 
@@ -796,8 +815,8 @@ function CanvasDeskScene() {
   );
 }
 
-function CanvasTabsScene() {
-  const [state, setState] = useState(CANVAS_TABS);
+function CanvasTabsScene({ initial = CANVAS_TABS }) {
+  const [state, setState] = useState(initial);
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <div className="overflow-hidden rounded-xl border border-border">
@@ -809,6 +828,8 @@ function CanvasTabsScene() {
           onClose={(key) => setState((s) => ({ ...s, tabs: s.tabs.filter((tab) => tab.key !== key) }))}
           onNew={() => {}}
         />
+        {/* The session under the row, so the join with the tab on screen shows. */}
+        <div className="h-24 bg-background" />
       </div>
     </div>
   );
@@ -1490,6 +1511,20 @@ const MCP_ACTIVITIES = [
   { id: "m9", kind: "connected_tool", tool: "CallConnectedTool", status: "running", title: "get_serp_results", source: "openseo", subtitle: "", meta: { listing: false } },
 ];
 
+// A read through PostHog's one tool: the card offers every read in this project.
+const TOOL_APPROVAL_READ = {
+  event: AgentEvent.TOOL_APPROVAL_REQUIRED,
+  interrupt_id: "preview-approval-read",
+  server: "posthog",
+  server_name: "PostHog",
+  server_url: "https://mcp.posthog.com/mcp",
+  tool: "exec",
+  tool_title: "Execute PostHog command",
+  reason: "To count visits to getduct.ai arriving from Google, last 4 weeks against the 4 before.",
+  why: "not_read_only",
+  read_call: "execute-sql",
+  arguments: JSON.stringify({ command: 'call execute-sql {"query": "SELECT count() FROM events WHERE event = \'$pageview\'"}' }, null, 2),
+};
 const TOOL_APPROVAL = {
   event: AgentEvent.TOOL_APPROVAL_REQUIRED,
   interrupt_id: "preview-approval",
@@ -1683,6 +1718,28 @@ const CONNECTION_REQUEST = {
   reason: "To see which searches bring people to the pricing page, and which stopped.",
   auth_kind: "oauth",
   authorize_path: "/auth/google/authorize",
+};
+// Connected, but Google refused the stored sign-in: the card asks again.
+const RECONNECT_REQUEST = {
+  ...CONNECTION_REQUEST,
+  interrupt_id: "preview-reconnect",
+  reason: "To compare the last four weeks of organic search with the four before.",
+  reconnect: true,
+};
+// A Search Console account with creator profiles beside its sites: long
+// ids that are their own names, on one line each.
+const ACCOUNT_REQUEST_LONG = {
+  event: AgentEvent.ACCOUNT_SELECTION_REQUIRED,
+  interrupt_id: "preview-account-long",
+  connector_id: "gsc",
+  label: "Google Search Console",
+  candidates: [
+    { account_id: "sc-creator-profile:twitter.com/5hirish", account_name: "sc-creator-profile:twitter.com/5hirish" },
+    { account_id: "sc-creator-profile:youtube.com/channel/elq6davgu-oakstgd57ska", account_name: "sc-creator-profile:youtube.com/channel/elq6davgu-oakstgd57ska" },
+    { account_id: "sc-domain:getduct.ai", account_name: "getduct.ai" },
+    { account_id: "https://getduct.ai/", account_name: "https://getduct.ai/" },
+    { account_id: "sc-domain:maxauralab.com", account_name: "maxauralab.com" },
+  ],
 };
 // What a reopened thread knows of it: the call it interrupted, nothing else.
 const CONNECTION_REQUEST_REPLAYED = {
@@ -4740,6 +4797,31 @@ export const SCENES = [
     ),
   },
   {
+    id: "tool-approval-reads",
+    state: "a read through PostHog's one tool · after allowing reads",
+    group: "ToolApproval",
+    title: "A read can be allowed for the whole project",
+    note: "PostHog serves its API as one tool, `exec`, that also writes, so every call asked, a project lookup included. A call Duct can read as a look-up or a query offers “Allow all reads in this project”: later reads there run unasked; anything that changes data still asks, and the PostHog dialog in the Toolbox has “Ask first again”.",
+    render: () => (
+      <div className="max-w-xl space-y-3">
+        <PauseCard pause={TOOL_APPROVAL_READ} onAnswer={() => {}} />
+        <PauseCard pause={TOOL_APPROVAL_READ} answer={{ approved: true, allow_reads: true }} />
+      </div>
+    ),
+  },
+  {
+    id: "account-select-long",
+    state: "long names and twins",
+    group: "AccountSelect",
+    title: "Accounts with long names stay on one line",
+    note: "Each chip is one line, cut with an ellipsis, the whole on hover. The id shows only when it adds something: a domain property is its domain, a creator profile its address, and two chips with one name (a domain and a URL property) keep their ids apart.",
+    render: () => (
+      <div className="max-w-xl">
+        <PauseCard pause={ACCOUNT_REQUEST_LONG} onAnswer={() => {}} />
+      </div>
+    ),
+  },
+  {
     id: "tool-approval-edges",
     state: "added by address, no title, no reason, a long name, long arguments · disabled while an answer is sending",
     group: "ToolApproval",
@@ -4843,6 +4925,21 @@ export const SCENES = [
     ),
   },
   {
+    id: "pause-wrote-instead",
+    state: "a question, an offer to connect, an account pick and an approval, each written past",
+    group: "QuestionsCard",
+    title: "A card the person wrote past",
+    note: "Typing while a card waits answers it with the message: the backend passes on every card and Duct reads the message next (PASSED_ON, routes/agents._pass_on_pauses). Each card becomes the same record: what it asked, and a strip saying the person wrote instead. Before 2026-12-14 only an offer to connect gave way, and a comment sat queued behind a question that only a click could end.",
+    render: () => (
+      <div className="max-w-xl">
+        <PauseCard pause={QUESTIONS_DIRECTION} answer={PASSED_ON} />
+        <PauseCard pause={CONNECTION_REQUEST} answer={PASSED_ON} />
+        <PauseCard pause={ACCOUNT_REQUEST} answer={PASSED_ON} />
+        <PauseCard pause={TOOL_APPROVAL} answer={PASSED_ON} />
+      </div>
+    ),
+  },
+  {
     id: "tool-approval-answered",
     state: "approved · skipped, a publish",
     group: "ToolApproval",
@@ -4867,6 +4964,20 @@ export const SCENES = [
         <PauseCard pause={CONNECTION_REQUEST} answer={{ connected: true }} />
         <PauseCard pause={CONNECTION_REQUEST} answer={{ skipped: true }} />
         <PauseCard pause={CONNECTION_REQUEST_REPLAYED} answer={{ connected: true }} />
+      </div>
+    ),
+  },
+  {
+    id: "connection-request-reconnect",
+    state: "waiting · signed in again · signed in again, on a reopened thread",
+    group: "ConnectionRequest",
+    title: "The source is connected but its sign-in was refused",
+    note: "Google answered the stored sign-in with invalid_grant (expired or revoked). Before, the account lookup read that as an empty list, and the agent sent the person hunting for a Search Console property. Now the agent gets the same card, asking to sign in again, and the Toolbox keeps its setup. A reopened thread draws it the same: the answer row keeps that the card asked again (CARD_FACTS).",
+    render: () => (
+      <div className="max-w-xl">
+        <PauseCard pause={RECONNECT_REQUEST} onAnswer={() => {}} />
+        <PauseCard pause={RECONNECT_REQUEST} answer={{ connected: true }} />
+        <PauseCard pause={{ ...CONNECTION_REQUEST_REPLAYED, reconnect: true }} answer={{ connected: true }} />
       </div>
     ),
   },
@@ -5015,6 +5126,14 @@ export const SCENES = [
     note: `${scenario.expect} Press / to search.`,
     render: () => <CatalogScenario id={scenario.id} />,
   })),
+  {
+    id: "catalog-loading",
+    state: "reading the person's sources",
+    group: "Toolbox catalogue",
+    title: "Toolbox — loading",
+    note: "What the Toolbox draws until the stored rows, the MCP servers, the vendor keys and the folders have all answered: the hero, the search, the chips and two rows of cards as shapes. Never a card that says Not connected, never Start with these. Compare it with Toolbox — today: the shapes sit where the real parts land, so nothing jumps when they do.",
+    render: () => <ConnectorBrowser entries={[]} filters={NO_FILTERS} onFiltersChange={() => {}} loading />,
+  },
   {
     id: "catalog-with-folders",
     state: "desktop app, two folders and one moved",
@@ -5562,6 +5681,14 @@ export const SCENES = [
     render: () => <StoredReportScene row={STORY_ROW} />,
   },
   {
+    id: "pins-on-a-page",
+    state: "a designed page in its sealed frame",
+    group: "Comment pins",
+    title: "Comment pins on a page the agent wrote",
+    note: "Press Comment, then click a spot or drag over an area of the page. The page is in a sealed frame, so the comment carries where it was dropped and not the words; on a built-in report (Comment pins) an area also carries the words under it, shown in the popover.",
+    render: () => <PinnedPageScene />,
+  },
+  {
     id: "designed-report-page",
     state: "a report written as a page",
     group: "InsightsWorkspace",
@@ -5606,7 +5733,7 @@ export const SCENES = [
     state: "five frames of four kinds, on the desk",
     group: "Canvas",
     title: "The canvas desk: pan, zoom and arrange a session's frames",
-    note: "The right pane of /canvas on a computer or tablet (issue 794). Every frame the session made sits on one desk, packed in the order it made them (the plan first) into a block the shape of the desk, and a new one lands in free space beside the last. The title bar shrinks with the zoom to a readable floor, holds the report’s Comment toggle, and shows a cut title whole on hover. Drag the empty desk or scroll to move; pinch, Ctrl or ⌘ and scroll, the toolbar or the keys (+, −, 0, 1) to zoom; the hand tool or a held Space pans over frames. A frame moves by its title bar, and its place is kept for this conversation in the browser: move one, reload, it is still there. Double-click a title bar, or pick it under Frames, to zoom to it; its corner button opens it alone with “Back to desk”. Comment pins on the report land on the part they name at any zoom. Below 768px of window the board is the phone's column instead. Check: a pin dropped at 50% sits on its block at 100%, and the toolbar is whole at 820.",
+    note: "The right pane of /canvas on a computer or tablet (issue 794). Every frame the session made sits on one desk, packed in the order it made them (the plan first) into a block the shape of the desk, and a new one lands in free space beside the last. The title bar shrinks with the zoom to a readable floor, holds the report’s Comment toggle, and shows a cut title whole on hover. Drag the empty desk or scroll to move; pinch, Ctrl or ⌘ and scroll, the toolbar or the keys (+, −, 0, 1) to zoom; the hand tool or a held Space pans over frames. A frame moves by its title bar, and its place is kept for this conversation in the browser: move one, reload, it is still there. Double-click a title bar, or pick it under Frames, to zoom to it; its corner button opens it alone with “Back to desk”. Comment pins on the report land on the part they name at any zoom. A pan stops with 40% of the box still showing frames, and once they are left behind (zoomed far out, or mostly off screen) “Back to your frames” appears above the toolbar. A frame that holds a page (a report, an app, a PDF) hands the wheel and a pinch to the desk until it is clicked; clicked, it is ringed and takes the pointer until the empty desk is clicked or Escape. Below 768px of window the board is the phone's column instead. Check: a pin dropped at 50% sits on its block at 100%, and the toolbar is whole at 820.",
     render: () => <CanvasDeskScene />,
   },
   {
@@ -5725,6 +5852,14 @@ export const SCENES = [
     title: "The canvas's open sessions",
     note: "One tab per session. The active one reports itself (a spinner while it works); the others are read from the conversation list. “Needs you” is an orange dot with the words for a screen reader, on a session parked on a question or stopped on a failure. A tab not yet stored is named by the question that started it; a blank one says “New session”. Closing a tab never stops its run. Check: titles truncate, the row scrolls sideways at 390px, and the plus stays reachable.",
     render: () => <CanvasTabsScene />,
+  },
+  {
+    id: "canvas-tabs-one",
+    state: "one blank session",
+    group: "Canvas",
+    title: "The canvas's open sessions — just one",
+    note: "A lone tab has no close button: closing it would only open a blank one in its place. The tab on screen opens onto the session below it, no rule between them.",
+    render: () => <CanvasTabsScene initial={{ tabs: [{ key: "t1", conversationId: "", prompt: "" }], active: "t1" }} />,
   },
   {
     id: "canvas-start",
@@ -7774,7 +7909,7 @@ export const SCENES = [
     title: "SEO report, with comment pins",
     state: "two threads: one answered, one waiting",
     note:
-      "Press Comment, click any part of the report, type, send: the comment goes to the agent with the part's address. Pin 1 has an answer; pin 2 pulses because Duct is still reading it. A pin sits at the spot it was dropped, as a fraction of its block, so resize the frame and it follows. In comment mode the report's own buttons do not fire. Tick resolves a thread and its pin goes.",
+      "Press Comment, then click a spot or drag over an area, type, send: the comment goes to the agent with the part's address, and an area with the words under it (shown in the popover). Pin 1 has an answer; pin 2 pulses because Duct is still reading it. A pin sits at the spot it was dropped, as a fraction of its block, so resize the frame and it follows. In comment mode the report's own buttons do not fire. Tick resolves a thread and its pin goes.",
     render: () => <PinnedReportScene />,
   },
   {

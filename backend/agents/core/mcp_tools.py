@@ -45,12 +45,14 @@ from pydantic import BaseModel, Field
 
 from agents.core.compaction import compact
 from agents.core.events import AgentEvent
-from agents.core.session import PauseFn
+from agents.core.session import WROTE_INSTEAD_NOTE, PauseFn, wrote_instead
 from agents.core.telemetry import tool_span
 from agents.core.third_party import NOTE, NOTE_KEY
 from service.mcp import client as mcp_client
 from service.mcp.client import McpCallError, ToolInfo
-from service.mcp.store import ServerAccess
+from service.mcp.gateway import gateway_read
+from service.mcp.presets import preset_for_url
+from service.mcp.store import READS_ALLOWED, ServerAccess, reads_allowed_in
 
 logger = logging.getLogger(__name__)
 
@@ -186,8 +188,13 @@ class ConnectedTools:
     every call.
     """
 
-    def __init__(self, user_id: UUID, *, pause: PauseFn | None = None, trusted_only: bool = False) -> None:
+    def __init__(
+        self, user_id: UUID, *, pause: PauseFn | None = None, trusted_only: bool = False, project_id: UUID | None = None,
+    ) -> None:
         self._user_id = user_id
+        # Where this run works: reads through a gateway the person allowed in
+        # this project run without the card (service/mcp/gateway.py).
+        self._project_id = project_id
         self._pause = pause
         # A run nobody watches (#563) sees only what needs nobody's yes: the
         # servers whose read-only hint Duct believes, and only their read-only
@@ -298,7 +305,13 @@ class ConnectedTools:
         if not isinstance(args, dict):
             return {"status": "bad_arguments", "message": "`arguments` must be a JSON object."}
 
-        if _asks_first(access, found):
+        # A read through a vendor's one-tool gateway (PostHog's `exec`): asked
+        # once per project, then trusted there; a write always asks.
+        preset = preset_for_url(access.url)
+        inner = gateway_read(preset.id, found.name, args) if (preset and access.vetted) else ""
+        project = str(self._project_id) if self._project_id else ""
+        allowed = bool(inner and project and project in reads_allowed_in(access.credentials))
+        if _asks_first(access, found) and not allowed:
             shown = json.dumps(args, ensure_ascii=False, indent=2)
             if len(shown) > APPROVAL_ARGUMENT_CHARS:
                 return {
@@ -335,9 +348,17 @@ class ConnectedTools:
                     "reason": reason,
                     "why": _why(access),
                     "arguments": shown,
+                    # Offered only for a read, in a project, on a server of
+                    # theirs: "Allow reads from PostHog in this project".
+                    **({"read_call": inner} if inner and project and access.row_id else {}),
                 },
                 timeout=APPROVAL_TIMEOUT,
             )
+            if answer.get("approved") and answer.get("allow_reads") and inner and project and access.row_id:
+                kept = await asyncio.to_thread(_allow_reads_sync, self._user_id, access.row_id, self._project_id)
+                # This run reads the in-memory copy, and a token refresh writes
+                # it back: both must carry the choice.
+                access.credentials[READS_ALLOWED] = kept
             if not answer.get("approved"):
                 return {
                     "status": "skipped",
@@ -345,6 +366,7 @@ class ConnectedTools:
                     "name": access.name,
                     "tool": found.name,
                     "message": (
+                        f"This call did not run. {WROTE_INSTEAD_NOTE}" if wrote_instead(answer) else
                         "The user did not approve this call. Carry on without it, say what it would "
                         "have answered, and do not ask again for the same call this session."
                     ),
@@ -370,6 +392,16 @@ class ConnectedTools:
 # ---------------------------------------------------------------------------
 # Persistence, off the event loop
 # ---------------------------------------------------------------------------
+
+
+def _allow_reads_sync(user_id: UUID, row_id: UUID, project_id: UUID) -> list[str]:
+    from db.session import get_session as db_session
+    from service.mcp.store import allow_reads
+
+    with next(db_session()) as db:
+        kept = allow_reads(db, user_id, row_id, project_id)
+        db.commit()
+    return kept
 
 
 def _servers_sync(user_id: UUID) -> list[ServerAccess]:
@@ -430,6 +462,7 @@ def build_mcp_tools_lc(
     pause: PauseFn | None = None,
     log_prefix: str = "agent",
     trusted_only: bool = False,
+    project_id: UUID | None = None,
 ) -> list:
     """ListConnectedTools / CallConnectedTool over ``user_id``'s servers, or
     nothing when they have connected none (or nobody is signed in): tools
@@ -446,7 +479,9 @@ def build_mcp_tools_lc(
         return []
     if trusted_only and not _has_trusted_server(user_id):
         return []
-    toolbox = ConnectedTools(user_id, pause=None if trusted_only else pause, trusted_only=trusted_only)
+    toolbox = ConnectedTools(
+        user_id, pause=None if trusted_only else pause, trusted_only=trusted_only, project_id=project_id,
+    )
 
     async def _safely(work) -> dict:
         """Never raise into the agent loop: a raised exception ends the run, a

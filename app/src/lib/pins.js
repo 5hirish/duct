@@ -43,6 +43,36 @@ export function placeOn(rect, clientX, clientY) {
   return { x: clamp((clientX - rect.left) / width), y: clamp((clientY - rect.top) / height) };
 }
 
+/** How far the pointer moves before a press becomes a drag, in CSS pixels:
+ *  less is a click that wobbled, and drops a pin on the spot. */
+export const DRAG_PX = 6;
+
+/** Whether a press from `a` to `b` marked an area rather than a spot. */
+export function isArea(a, b) {
+  return Math.hypot(b.x - a.x, b.y - a.y) >= DRAG_PX;
+}
+
+/** An area dragged from `a` to `b`, as fractions of the block's box: its top
+ *  left corner (`x`, `y`, where the pin is drawn) and its size (`w`, `h`).
+ *  Clipped to the block, whichever way the drag went. */
+export function placeArea(rect, a, b) {
+  const clamp = (n) => Math.round(Math.min(1, Math.max(0, n)) * 1000) / 1000;
+  const width = rect.width || 1;
+  const height = rect.height || 1;
+  const left = clamp((Math.min(a.x, b.x) - rect.left) / width);
+  const top = clamp((Math.min(a.y, b.y) - rect.top) / height);
+  const right = clamp((Math.max(a.x, b.x) - rect.left) / width);
+  const bottom = clamp((Math.max(a.y, b.y) - rect.top) / height);
+  return { x: left, y: top, w: clamp(right - left), h: clamp(bottom - top) };
+}
+
+/** The words a comment points at, as one line: whitespace folded, and cut at
+ *  `max` characters so a dragged page never travels whole. */
+export function quoteOf(parts, max = 600) {
+  const line = parts.join(" ").replace(/\s+/g, " ").trim();
+  return line.length > max ? `${line.slice(0, max - 1).trimEnd()}…` : line;
+}
+
 /**
  * The threads in a transcript, in the order they were opened.
  *
@@ -116,5 +146,11 @@ export function pinPayload(pin) {
   };
   if (Number.isFinite(pin.x)) out.x = pin.x;
   if (Number.isFinite(pin.y)) out.y = pin.y;
+  // An area and the words under it ride along; a click has neither size.
+  if (Number.isFinite(pin.w) && pin.w > 0 && Number.isFinite(pin.h) && pin.h > 0) {
+    out.w = pin.w;
+    out.h = pin.h;
+  }
+  if (pin.quote) out.quote = String(pin.quote).slice(0, 600);
   return out;
 }

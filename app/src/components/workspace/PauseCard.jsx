@@ -15,7 +15,10 @@
 // vanished on its answer, or sat there looking unanswered, told the person
 // nothing about whether the click landed. A new pause draws both states.
 
+import { Trans, useLingui } from "@lingui/react/macro";
 import { AgentEvent } from "../../lib/agentEvents";
+import { connectorLabel } from "../connections/logos";
+import { PauseDecision, pauseFrame } from "./DecisionLine";
 import AccountSelect from "../insights/AccountSelect";
 import ConnectionRequest from "../insights/ConnectionRequest";
 import ToolApproval from "../insights/ToolApproval";
@@ -41,6 +44,7 @@ export default function PauseCard({ pause, onAnswer, disabled = false, answer = 
   if (!pause) return null;
   const Card = CARDS[pause.event];
   if (!Card) return null;
+  if (answer?.wrote_instead) return <PassedCard pause={pause} />;
   // Keyed on the pause identity so a second question gets fresh local state
   // rather than the previous card's half-filled answers.
   return (
@@ -54,5 +58,30 @@ export default function PauseCard({ pause, onAnswer, disabled = false, answer = 
       signInToConnect={signInToConnect}
       returnTo={returnTo}
     />
+  );
+}
+
+/**
+ * A card the person wrote past instead of answering: what it asked, and that
+ * their message answered it. One shape for every pause, because none of them
+ * was answered on its own terms: drawing a question's options dimmed with
+ * none picked read as "Duct decided", which nobody did.
+ */
+function PassedCard({ pause }) {
+  const { t, i18n } = useLingui();
+  const label = pause.label || (pause.connector_id ? connectorLabel(i18n, pause.connector_id) : "");
+  const asked = {
+    [AgentEvent.QUESTIONS_REQUIRED]: pause.questions?.[0]?.question || t`Duct had a question`,
+    [AgentEvent.CONNECTION_REQUIRED]: pause.reconnect ? t`Sign in to ${label} again?` : t`Connect ${label}?`,
+    [AgentEvent.ACCOUNT_SELECTION_REQUIRED]: t`Which ${label} account?`,
+    [AgentEvent.TOOL_APPROVAL_REQUIRED]: pause.tool_title || pause.tool || t`Allow this step?`,
+  }[pause.event];
+  return (
+    <div className={`${pauseFrame("", true)} space-y-3`}>
+      <p className="text-sm font-semibold">{asked}</p>
+      <PauseDecision declined>
+        <Trans>You wrote instead, so Duct read your message.</Trans>
+      </PauseDecision>
+    </div>
   );
 }

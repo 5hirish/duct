@@ -1436,8 +1436,20 @@ msgid "{used} of {cap} runs this month"
 msgstr "本月已运行 {used}/{cap} 次"
 
 #: src/components/workspace/ContextRing.jsx
-msgid "{used} of {window} tokens"
-msgstr "{window} 个令牌中的 {used} 个"
+#~ msgid "{used} of {window} tokens"
+#~ msgstr "{window} 个令牌中的 {used} 个"
+
+#: src/components/workspace/ContextRing.jsx
+#~ msgid "{used} of {window} tokens. Past that, Duct summarises the thread so each call stays cheap."
+#~ msgstr "已使用 {used} / {window} 个 token。超出后，Duct 会总结对话，以保持每次调用的低成本。"
+
+#: src/components/workspace/ContextRing.jsx
+msgid "{used} of {window} tokens. Past that, Duct summarises the thread."
+msgstr "已使用 {used} / {window} 个 Token。超出后，Duct 会总结对话。"
+
+#: src/components/workspace/ContextRing.jsx
+msgid "{used} of {window} tokens. The model holds {modelWindow}; past {window}, Duct summarises the thread so each call stays cheap."
+msgstr "已使用 {used} / {window} 个 Token。该模型可容纳 {modelWindow}；超出 {window} 后，Duct 会总结对话，以保持每次调用的低成本。"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "{used}/{cap} this month"
@@ -2504,9 +2516,17 @@ msgstr "再次允许 “{word}”"
 #~ msgid "Allow <0>{agent}</0> to use your Duct account?"
 #~ msgstr "允许 <0>{agent}</0> 使用你的 Duct 账户吗？"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "Allow all reads in this project"
+msgstr "允许在此项目中执行所有读取"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Allow it in your browser"
 msgstr "在你的浏览器中允许它"
+
+#: src/components/workspace/PauseCard.jsx
+msgid "Allow this step?"
+msgstr "允许此步骤？"
 
 #: src/components/editor/RecordPermissions.jsx
 #~ msgid "Allowed"
@@ -2917,6 +2937,10 @@ msgstr "询问 Duct 一些事情"
 msgid "Ask Duct to refine the plan or post…"
 msgstr "让 Duct 优化计划或帖子…"
 
+#: src/components/connections/McpConnectDialog.jsx
+msgid "Ask first again"
+msgstr "再次先询问"
+
 #: src/components/content/PostViewport.jsx
 msgid "Ask for a change to slide {n}"
 msgstr "要求修改幻灯片 {n}"
@@ -3128,6 +3152,10 @@ msgstr "返回项目"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Back to the canvas"
 msgstr "返回画布"
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Back to your frames"
+msgstr "返回你的画板"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Balanced"
@@ -3852,12 +3880,24 @@ msgid "Clear filters"
 msgstr "清除筛选器"
 
 #: src/components/canvas/CanvasDesk.jsx
-msgid "Click a part of the report to comment on it"
-msgstr "点击报告的某一部分发表评论"
+#~ msgid "Click a part"
+#~ msgstr "点击部件"
+
+#: src/components/canvas/CanvasDesk.jsx
+#~ msgid "Click a part of the report to comment on it"
+#~ msgstr "点击报告的某一部分发表评论"
 
 #: src/components/artifacts/PinLayer.jsx
-msgid "Click a part to comment"
-msgstr "点击要评论的部分"
+#~ msgid "Click a part to comment"
+#~ msgstr "点击要评论的部分"
+
+#: src/components/artifacts/PinLayer.jsx
+msgid "Click a spot or drag over an area"
+msgstr "点击某处或拖动框选区域"
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Click a spot or drag over an area of the report to comment on it"
+msgstr "点击报告某处或拖动框选区域以发表评论"
 
 #: src/components/editor/CutTranscript.jsx
 msgid "Click a struck phrase to keep it, or any word to cut it or fix its spelling."
@@ -3874,6 +3914,10 @@ msgstr "点击时间可从该处播放，点击划掉的内容可保留，点击
 #: src/components/editor/CutTranscript.jsx
 #~ msgid "Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them."
 #~ msgstr "点击时间从该处播放。点击划线短语以保留，或点击任意两个词以剪切它们之间的内容。"
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Click or drag"
+msgstr "点击或拖动"
 
 #: src/components/content/PlanDayOne.jsx
 #: src/lib/growthReportCopy.js
@@ -4126,6 +4170,7 @@ msgid "Connect {label}"
 msgstr "连接 {label}"
 
 #: src/components/insights/ConnectionRequest.jsx
+#: src/components/workspace/PauseCard.jsx
 msgid "Connect {label}?"
 msgstr "连接 {label}？"
 
@@ -4382,8 +4427,8 @@ msgid "Context used: {percent} percent"
 msgstr "已用上下文：{percent} 百分比"
 
 #: src/components/workspace/ContextRing.jsx
-msgid "Context window"
-msgstr "上下文窗口"
+#~ msgid "Context window"
+#~ msgstr "上下文窗口"
 
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Continue"
@@ -4558,6 +4603,10 @@ msgstr "无法应用。未作任何变更。"
 #: src/components/workspace/ActivityRow.jsx
 msgid "Couldn't bring that file in"
 msgstr "无法导入该文件"
+
+#: src/components/connections/McpConnectors.jsx
+msgid "Couldn't change that. Try again in a moment."
+msgstr "无法更改。请稍后重试。"
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Couldn't check it. Try again in a moment."
@@ -5494,6 +5543,10 @@ msgstr "Duct 忘记了你的 Apify 令牌，并停止通过你的账户搜索。
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Duct found nothing worth your time. Enjoy the quiet."
 #~ msgstr "Duct 没有发现任何值得你关注的内容。享受这份宁静。"
+
+#: src/components/workspace/PauseCard.jsx
+msgid "Duct had a question"
+msgstr "Duct 有一个问题"
 
 #: src/components/content/FeedSummary.jsx
 msgid "Duct had no work to read. Is a repository connected for this project?"
@@ -6959,6 +7012,10 @@ msgstr "谷歌未发送刷新令牌，这在你之前批准过 Duct 时会发生
 msgid "Google signed you in but sent no account details. Try again, or use a different Google account."
 msgstr "谷歌已将你登录，但未发送账户详情。请重试，或使用其他谷歌账户。"
 
+#: src/components/insights/ConnectionRequest.jsx
+msgid "Google stopped accepting Duct’s sign-in for {label}, so nothing from it can be read. Signing in again fixes it; nothing you set up is lost."
+msgstr "Google 已停止接受 Duct 对 {label} 的登录，因此无法读取其中的任何内容。重新登录即可修复；你设置的内容不会丢失。"
+
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/logos.jsx
 msgid "Google Tag Manager"
@@ -8194,6 +8251,10 @@ msgstr "加载简报"
 msgid "Loading the canvas"
 msgstr "正在加载画布"
 
+#: src/components/workspace/AgentChat.jsx
+msgid "Loading the conversation"
+msgstr "正在加载对话"
+
 #: src/components/media/AssetMedia.jsx
 msgid "Loading the picture"
 msgstr "正在加载图片"
@@ -8233,6 +8294,10 @@ msgstr "加载你的模型…"
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Loading your projects…"
 msgstr "正在加载你的项目…"
+
+#: src/components/connections/ConnectorBrowser.jsx
+msgid "Loading your tools"
+msgstr "正在加载你的工具"
 
 #: src/app/(app)/activity/page.jsx
 #: src/app/(app)/settings/models/page.jsx
@@ -11732,6 +11797,11 @@ msgstr "README、文档、落地页文案"
 msgid "Reads and drafts your projects' details."
 msgstr "读取并起草你的项目详情。"
 
+#. placeholder {0}: project.name
+#: src/components/connections/McpConnectDialog.jsx
+msgid "Reads from {label} run without asking in {0}. Anything that changes data still asks."
+msgstr "从 {label} 读取在 {0} 中无需询问即可运行。任何更改数据的操作仍会询问。"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Reads it, drafts the profile"
 msgstr "读取它，起草个人资料"
@@ -12917,6 +12987,10 @@ msgstr "收藏和分享"
 msgid "Saves and shares per post, the closest sign of intent the posts report."
 msgstr "每篇帖子的保存和分享数，这是帖子报告中最接近意图的信号。"
 
+#: src/app/(app)/connections/page.jsx
+msgid "Saving {label}, then back to your chat…"
+msgstr "正在保存 {label}，即将返回你的聊天…"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "Saving makes this project’s own copy, which replaces the built-in here. Reset it later to go back."
 msgstr "保存会创建此项目自己的副本，它将替换此处内置的。稍后重置即可恢复。"
@@ -13682,6 +13756,7 @@ msgid "Sign in"
 msgstr "登录"
 
 #: src/components/connections/ProviderCard.jsx
+#: src/components/insights/ConnectionRequest.jsx
 msgid "Sign in again"
 msgstr "再次登录"
 
@@ -13712,6 +13787,11 @@ msgstr "请先登录。你的智能体在你的账户上工作，所以必须有
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Sign in instead"
 msgstr "改为登录"
+
+#: src/components/insights/ConnectionRequest.jsx
+#: src/components/workspace/PauseCard.jsx
+msgid "Sign in to {label} again?"
+msgstr "重新登录 {label}？"
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Sign in to connect"
@@ -15528,6 +15608,10 @@ msgstr "这将修改实时账户。已应用的变更会记录一个回滚句柄
 msgid "This one could not be loaded. Open it to try again."
 msgstr "无法加载。打开它重试。"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "This only reads from {serverName}. Allow all reads and Duct stops asking for look-ups and queries here; anything that changes data still asks. Turn it off any time in the Toolbox."
+msgstr "这仅会从 {serverName} 读取。允许所有读取后，Duct 在此进行查找和查询时将不再询问；任何更改数据的操作仍会询问。你可以随时在工具箱中关闭此设置。"
+
 #: src/components/AppErrorPanel.jsx
 msgid "This page stopped working"
 msgstr "此页面停止工作"
@@ -15754,6 +15838,10 @@ msgstr "数千种工具都有 MCP 服务器，Duct 的聊天功能可以使用�
 #: src/components/insights/desk/DeskLists.jsx
 msgid "thread"
 msgstr "话题"
+
+#: src/components/workspace/ContextRing.jsx
+msgid "Thread budget"
+msgstr "对话预算"
 
 #: src/components/editor/PublishPanel.jsx
 msgid "Three titles, a description and tags, written from what is still said after the cuts. One call on your own model key."
@@ -17054,6 +17142,10 @@ msgstr "你与竞争对手的差距"
 msgid "Which {label} account should Duct use?"
 msgstr "Duct 应该使用哪个 {label} 账户？"
 
+#: src/components/workspace/PauseCard.jsx
+msgid "Which {label} account?"
+msgstr "哪个 {label} 账号？"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Which agent do you use?"
 msgstr "你使用哪个智能体？"
@@ -17472,6 +17564,10 @@ msgstr "你"
 msgid "You added {serverName} by address, so Duct asks before every call to it. Skip and the agent carries on without it."
 msgstr "你通过地址添加了 {serverName}，因此 Duct 在每次调用前都会询问。跳过，智能体会继续运行，但不使用它。"
 
+#: src/components/insights/ToolApproval.jsx
+msgid "You allowed reads from {serverName} in this project"
+msgstr "你已允许在此项目中从 {serverName} 读取"
+
 #: src/components/workspace/QuestionsCard.jsx
 msgid "You answered this"
 msgstr "你已回答"
@@ -17592,6 +17688,10 @@ msgstr "你回滚了 {thing}"
 msgid "You see each picture before the next is made. They are paid for on your own picture and video keys."
 msgstr "每张图片完成后你先看过，才会做下一张。费用由你自己的图片和视频密钥支付。"
 
+#: src/components/insights/ConnectionRequest.jsx
+msgid "You signed in to {label} again"
+msgstr "你已重新登录 {label}"
+
 #: src/components/onboarding/ProviderStep.jsx
 msgid "You signed out of ChatGPT or removed Duct from it. Sign in again and Duct picks up where it left off."
 msgstr "你已退出登录 ChatGPT 或从中移除了 Duct。请再次登录，Duct 会从上次中断的地方继续。"
@@ -17628,6 +17728,10 @@ msgstr "你更新了 {thing}"
 #: src/components/activity/ActivityEntry.jsx
 msgid "You wrote {thing}"
 msgstr "你编写了 {thing}"
+
+#: src/components/workspace/PauseCard.jsx
+msgid "You wrote instead, so Duct read your message."
+msgstr "你直接输入了回复，因此 Duct 已读取你的消息。"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "You'd pick this back up here"
