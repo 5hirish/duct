@@ -1,0 +1,6 @@
+{
+  "name": "duct-mcp",
+  "displayName": "Duct MCP Servers",
+  "version": "1.0.0",
+  "description": "Project MCP servers for Duct development (Next.js, Jaeger, GitHub, Figma, Cloudflare)."
+}

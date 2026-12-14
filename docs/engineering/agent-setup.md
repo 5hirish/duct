@@ -1,6 +1,6 @@
 # Agent and editor setup, and the traps behind the rules
 
-**Author:** Shirish Kadam · **Updated:** 2026-11-29
+**Author:** Shirish Kadam · **Updated:** 2026-12-14
 
 How skills, the plugin, MCP servers and the editor configs are wired, and the
 incidents behind the root `AGENTS.md` rules on git and the dev stack. Read it
@@ -17,20 +17,23 @@ before adding a skill, changing the plugin, or editing an MCP or editor config.
 
 ## One skill, one folder, a symlink per harness
 
-A contributor skill lives once, at `.agents/skills/<name>/SKILL.md`, following
-the cross-client Agent Skills convention. Each harness that scans only its own
-directory gets a symlink to that folder.
+Contributor skills and scoped rules live once under `.agents/`, following the
+cross-client Agent Skills convention. Each harness that scans only its own
+directory gets a symlink to that folder or file.
 
 ```
 .agents/skills/<name>/SKILL.md   # canonical: edit here
 .claude/skills/<name>  -> ../../.agents/skills/<name>
 .cursor/skills/<name>  -> ../../.agents/skills/<name>
+
+.agents/rules/<name>.md          # canonical: edit here
+.claude/rules/<name>.md -> ../../.agents/rules/<name>.md
 ```
 
-| Harness | Finds skills in |
+| Harness | Finds skills & rules in |
 |---|---|
-| Codex, Copilot, OpenCode, Zed | `.agents/skills/` directly (Zed's project skill root *is* `<worktree>/.agents/skills/`) |
-| Claude Code, Cursor | their own directory only, following a symlinked folder |
+| Antigravity, Codex, Copilot, OpenCode, Zed | `.agents/skills/` directly (and `.agents/rules/*.md` in Antigravity) |
+| Claude Code, Cursor | their own directory only, following a symlinked folder or file |
 
 - **A skill is a directory holding a file named exactly `SKILL.md`.** The old
   flat `.claude/skills/<name>.md` layout was never supported: Claude Code
@@ -41,7 +44,7 @@ directory gets a symlink to that folder.
 - **Symlink, never copy.** Copies drift.
 
 **Done when:** the folder holds `SKILL.md` with the `internal` line, and both
-symlinks resolve (`ls -L .claude/skills/<name> .cursor/skills/<name>`).
+symlinks resolve (`ls -L .claude/skills/<name> .cursor/skills/<name> .claude/rules/<name>.md`).
 
 ## User skills ship from `skills/`, three ways
 
@@ -81,6 +84,7 @@ the others are hand-made copies of the same set.
 |---|---|---|---|
 | `.mcp.json` | Claude Code | `mcpServers` | `${VAR}` |
 | `.cursor/mcp.json` | Cursor | `mcpServers` | `${env:VAR}` |
+| `.agents/plugins/duct-mcp/mcp_config.json` | Antigravity | `mcpServers` (no `type`) | `variables` prompt on the `duct-mcp` plugin page |
 | `.zed/settings.json` | Zed | `context_servers`, among its other settings | none: Zed expands nothing, so a server needing a token has no `env` block and reads it from the shell Zed was launched from |
 | (not kept here) | VS Code, Codex | `servers`; TOML | |
 
@@ -126,7 +130,8 @@ Three Zed differences matter before editing either:
 
 **The behind-`main` warning is a stop-and-fix.** On 2026-09-20 a session read
 "47 commit(s) behind origin/main" from the SessionStart hook
-(`scripts/sync_main.sh`, wired in `.claude/settings.json`) and started anyway.
+(`scripts/sync_main.sh`, wired in `.claude/settings.json` and
+`.agents/hooks.json`) and started anyway.
 The branch was already merged: two days of shipped UI work was missing from
 the tree, and the first theory was a botched merge.
 
