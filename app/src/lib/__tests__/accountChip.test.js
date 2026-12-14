@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chipText, nameCounts } from "../accountChip";
+import { chipText, matchesAccount, nameCounts } from "../accountChip";
 
 describe("an account chip says each thing once", () => {
   it("drops an id that only repeats the name", () => {
@@ -22,5 +22,22 @@ describe("an account chip says each thing once", () => {
     ];
     expect(nameCounts(twins).get("getduct.ai")).toBe(2);
     expect(chipText(twins[1], { twin: true }).detail).toBe("https://getduct.ai/");
+  });
+});
+
+describe("finding an account in a long list", () => {
+  const property = { account_id: "properties/528408137", account_name: "getduct.ai" };
+  const site = { account_id: "sc-domain:getduct.ai", account_name: "" };
+
+  it("matches the name, the id and every word typed, case aside", () => {
+    expect(matchesAccount(property, "DUCT")).toBe(true);
+    expect(matchesAccount(property, "528408137")).toBe(true);
+    expect(matchesAccount(site, "getduct")).toBe(true);
+    expect(matchesAccount(property, "duct 5284")).toBe(true);
+    expect(matchesAccount(property, "duct lefties")).toBe(false);
+  });
+
+  it("lets everything through an empty search", () => {
+    expect(matchesAccount(property, "  ")).toBe(true);
   });
 });

@@ -45,7 +45,7 @@
 // A model with no dial (gpt-4o) shows no slider.
 
 import { useEffect, useState } from "react";
-import { Anvil, ChevronDown, Feather, Scale } from "lucide-react";
+import { Anvil, ChevronDown, Feather, Gem, Scale } from "lucide-react";
 import { useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -62,7 +62,13 @@ import { cn } from "@/lib/utils";
 // cannot hold — it treats an empty string as no selection.
 const AUTO = "auto";
 
-const TIER_ICONS = { heavy: Anvil, standard: Scale, light: Feather };
+const TIER_ICONS = { max: Gem, heavy: Anvil, standard: Scale, light: Feather };
+
+// One rung above Heavy, for this message: the vendor's top model (Fable,
+// Astra). Not a tier (backend/agents/tiers.py MAX_TIER): no job gets it by
+// default, and the choice is offered only when a key reaches one, so nobody
+// picks a rung that quietly runs as Heavy.
+const MAX = "max";
 
 // A stored preference, read after mount. The composer is server-rendered, and
 // a useState initialiser that reads localStorage renders one value on the
@@ -277,9 +283,11 @@ export function TierDial({ engine = DEFAULT_ENGINE, agent = "insights", deferred
   const dial = useTierModel(engine, tier, agent, load);
   const model = dial.model_label || "";
   const [thinking, saveThinking] = useStoredPreference("thinking", PREFS_DEFAULTS.thinking);
+  const top = dial.top_model_label || "";
   const chosen = TIERS.find((option) => option.key === tier);
-  const Icon = chosen ? TIER_ICONS[chosen.key] : Scale;
-  const label = chosen ? i18n._(chosen.label) : t`Auto`;
+  const isMax = tier === MAX;
+  const Icon = isMax ? Gem : chosen ? TIER_ICONS[chosen.key] : Scale;
+  const label = isMax ? t`Max` : chosen ? i18n._(chosen.label) : t`Auto`;
   // The trigger reads like "Sonnet 5.5 · Medium": the tier, then the thinking
   // rung only when one is set, since Auto beside Auto says nothing twice.
   const thinkingLabel = dial.supported ? dial.levels.find((l) => l.level === thinking)?.label : "";
@@ -307,6 +315,14 @@ export function TierDial({ engine = DEFAULT_ENGINE, agent = "insights", deferred
             label={t`Auto`}
             blurb={t`Duct's pick for the job: Heavy for insights and audits, Standard for content`}
           />
+          {(top || isMax) && (
+            <TierChoice
+              checked={isMax}
+              onSelect={() => saveTier(MAX)}
+              label={t`Max`}
+              blurb={top ? t`${top}, the strongest model your key reaches. Several times Heavy's price` : t`No key reaches a top model, so this runs as Heavy`}
+            />
+          )}
           {TIERS.map((option) => (
             <TierChoice
               key={option.key}
@@ -325,7 +341,9 @@ export function TierDial({ engine = DEFAULT_ENGINE, agent = "insights", deferred
         )}
         <Applies
           text={
-            deferred
+            isMax && top
+              ? t`${top} answers your next message, then this goes back to Auto`
+              : deferred
               ? model ? t`Runs on ${model} from your next message` : t`Applies from your next message`
               : model ? t`Runs on ${model}. Change it in Settings → Models` : t`Which model each tier means is set in Settings → Models`
           }

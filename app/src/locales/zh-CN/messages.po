@@ -240,6 +240,16 @@ msgstr "{0, plural, one {运行过 1 次} other {当天运行了 # 次}}"
 msgid "{0, plural, one {Read # source} other {Read # sources}}"
 msgstr "{0, plural, one {读取了 # 个数据源} other {读取了 # 个数据源}}"
 
+#. placeholder {0}: facts.remembered
+#: src/components/workspace/WorkBurst.jsx
+msgid "{0, plural, one {remembered # thing} other {remembered # things}}"
+msgstr "{0, plural, one {已记住 # 个事项} other {已记住 # 个事项}}"
+
+#. placeholder {0}: candidates.length
+#: src/components/insights/AccountSelect.jsx
+msgid "{0, plural, one {Search # account} other {Search # accounts}}"
+msgstr "{0, plural, one {搜索 # 个账号} other {搜索 # 个账号}}"
+
 #. placeholder {0}: catalog.total
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "{0, plural, one {Search # source} other {Search # sources}}"
@@ -364,6 +374,11 @@ msgstr "{0} 行"
 #: src/components/workspace/ActivityRow.jsx
 msgid "{0} sources"
 msgstr "{0} 个来源"
+
+#. placeholder {0}: compactNumber(freed)
+#: src/components/workspace/WorkBurst.jsx
+msgid "{0} tokens freed"
+msgstr "已释放 {0} 个 token"
 
 #: src/components/content/PublishReviewPanel.jsx
 #~ msgid "{action}: {verdict}"
@@ -759,6 +774,10 @@ msgstr "{kept}，原长 {source} · 尚未应用"
 #: src/components/content/FeedSummary.jsx
 msgid "{kept} of {total} kept"
 msgstr "{total} 项中保留 {kept} 项"
+
+#: src/components/insights/AccountSelect.jsx
+msgid "{label} accounts"
+msgstr "{label} 账号"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "{label} API key"
@@ -1402,6 +1421,14 @@ msgstr "{tokens} 个令牌 · {calls, plural, other {# 次调用}} · {cached} �
 #: src/components/models/UsagePanel.jsx
 msgid "{tokensIn} in · {tokensOut} out"
 msgstr "{tokensIn} 入 · {tokensOut} 出"
+
+#: src/components/workspace/ComposerDials.jsx
+msgid "{top} answers your next message, then this goes back to Auto"
+msgstr "{top} 将回答你的下一条消息，随后切回 Auto"
+
+#: src/components/workspace/ComposerDials.jsx
+msgid "{top}, the strongest model your key reaches. Several times Heavy's price"
+msgstr "{top}，你的密钥可调用的最强模型。价格是 Heavy 的数倍"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "{toReview, plural, one {# to review} other {# to review}}"
@@ -2704,6 +2731,7 @@ msgstr "Apify"
 msgid "Apify is connected. Posts you save in Discover shape the plan's topics."
 msgstr "Apify 已连接。你在发现中保存的帖子会决定计划的主题。"
 
+#: src/app/(app)/artifacts/page.jsx
 #: src/components/editor/RecordSetup.jsx
 #: src/lib/skills.js
 msgid "App"
@@ -2847,6 +2875,10 @@ msgstr "已批准——准备应用"
 #: src/components/execution/ChangeSetCard.jsx
 #~ msgid "Approved, not applied yet"
 #~ msgstr "已批准，尚未应用"
+
+#: src/app/(app)/artifacts/page.jsx
+msgid "Apps"
+msgstr "应用"
 
 #: src/components/audit/PreviousAudits.jsx
 msgid "Archive"
@@ -3182,6 +3214,10 @@ msgctxt "a habit word in a sample transcript"
 msgid "Basically,"
 msgstr "基本上，"
 
+#: src/components/workspace/AgentChat.jsx
+msgid "before it finished"
+msgstr "在完成前"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "Behind the app"
 msgstr "应用幕后"
@@ -3198,6 +3234,10 @@ msgstr "正在撰写"
 #: src/components/content/DiscoverPage.jsx
 msgid "Best engagement"
 msgstr "最佳互动"
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Best model"
+msgstr "最佳模型"
 
 #: src/components/content/PlanStrategy.jsx
 msgid "Best times"
@@ -3271,7 +3311,6 @@ msgstr "品牌声音是继承的；语调为内容进行微调。"
 msgid "Brief"
 msgstr "简报"
 
-#: src/app/(app)/artifacts/page.jsx
 #: src/components/connections/ToolboxHero.jsx
 #: src/lib/agentScopes.js
 msgid "Briefs"
@@ -3950,6 +3989,8 @@ msgstr "客户端 ID"
 #~ msgid "Client-rendered pages — Google Wave 1 may see empty content."
 #~ msgstr "客户端渲染页面——Google Wave 1 可能会看到空内容。"
 
+#: src/app/(app)/artifacts/page.jsx
+#: src/components/artifacts/ArtifactCards.jsx
 #: src/components/canvas/CanvasFrames.jsx
 msgid "Clip"
 msgstr "片段"
@@ -4096,6 +4137,10 @@ msgstr "常用服务器"
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Community"
 msgstr "社区"
+
+#: src/components/workspace/WorkBurst.jsx
+msgid "Compacted"
+msgstr "已压缩"
 
 #. placeholder {0}: compactNumber(freed)
 #: src/components/workspace/AgentChat.jsx
@@ -4430,6 +4475,7 @@ msgstr "已用上下文：{percent} 百分比"
 #~ msgid "Context window"
 #~ msgstr "上下文窗口"
 
+#: src/components/workspace/AgentChat.jsx
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Continue"
 msgstr "继续"
@@ -4445,6 +4491,10 @@ msgstr "继续聊天"
 #: src/app/(auth)/page.js
 msgid "Continue in your browser…"
 msgstr "在浏览器中继续…"
+
+#: src/components/workspace/AgentChat.jsx
+msgid "Continue where you left off."
+msgstr "从上次停下的地方继续。"
 
 #: src/components/connections/ProviderCard.jsx
 #: src/components/onboarding/ProviderStep.jsx
@@ -4876,8 +4926,13 @@ msgstr "每日提醒"
 msgid "Dark"
 msgstr "深色"
 
+#: src/app/(app)/artifacts/page.jsx
 #: src/lib/skills.js
 msgid "Dashboard"
+msgstr "仪表盘"
+
+#: src/app/(app)/artifacts/page.jsx
+msgid "Dashboards"
 msgstr "仪表盘"
 
 #: src/components/insights/desk/DeskLists.jsx
@@ -5240,6 +5295,7 @@ msgid "document"
 msgstr "文档"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/app/(app)/artifacts/page.jsx
 #: src/components/activity/ActivityEntry.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/insights/InsightsWorkspace.jsx
@@ -6160,6 +6216,10 @@ msgstr "全部"
 msgid "Everything above still works. To grant the rest, choose Reconnect and tick them on Google’s consent screen."
 msgstr "以上所有功能仍然有效。要授予其余权限，请选择“重新连接”并在 Google 的同意屏幕上勾选它们。"
 
+#: src/app/(app)/artifacts/page.jsx
+msgid "Everything Duct made for {projectName}"
+msgstr "Duct 为 {projectName} 创建的所有内容"
+
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Everything else"
 msgstr "其他所有"
@@ -6320,6 +6380,14 @@ msgstr "正在获取站点地图"
 #: src/components/content/PlanViewport.jsx
 msgid "Fewer videos in week two, and start with the before-and-after…"
 msgstr "第二周减少视频数量，并从对比视频开始…"
+
+#: src/app/(app)/artifacts/page.jsx
+#~ msgid "File"
+#~ msgstr "文件"
+
+#: src/app/(app)/artifacts/page.jsx
+#~ msgid "Files"
+#~ msgstr "文件"
 
 #: src/components/workspace/Folders.jsx
 msgid "Files…"
@@ -7526,6 +7594,10 @@ msgstr "进行中"
 msgid "In their words"
 msgstr "他们的原话"
 
+#: src/components/insights/AccountSelect.jsx
+msgid "in use"
+msgstr "使用中"
+
 #: src/components/canvas/VideoFrame.jsx
 msgid "In your folder {folder}: {path}"
 msgstr "在你的文件夹 {folder} 中：{path}"
@@ -7600,6 +7672,7 @@ msgid "Internal-traffic patterns"
 msgstr "内部流量模式"
 
 #: src/components/schedules/ScheduleCard.jsx
+#: src/components/workspace/AgentChat.jsx
 msgid "Interrupted"
 msgstr "已中断"
 
@@ -8535,6 +8608,10 @@ msgstr "匹配我的消息"
 msgid "Match the brand description"
 msgstr "与品牌描述一致"
 
+#: src/components/workspace/ComposerDials.jsx
+msgid "Max"
+msgstr "Max"
+
 #: src/components/content/PublishReviewPanel.jsx
 #: src/lib/contentReview.js
 msgid "Maybe"
@@ -8562,6 +8639,7 @@ msgstr "MCP 连接器"
 msgid "Measuring E-E-A-T signals…"
 msgstr "正在衡量 E-E-A-T 信号…"
 
+#: src/app/(app)/artifacts/page.jsx
 #: src/components/content/FormatLibrary.jsx
 msgid "Media"
 msgstr "媒体"
@@ -9069,6 +9147,10 @@ msgstr "此连接无法访问 {many}。"
 msgid "no account chosen yet"
 msgstr "尚未选择账号"
 
+#: src/components/insights/AccountSelect.jsx
+msgid "No account matches “{query}”."
+msgstr "没有与“{query}”匹配的账号。"
+
 #: src/app/(start)/start/page.jsx
 msgid "No account needed. Nothing is sent anywhere but your own model provider."
 msgstr "无需账户。数据仅发送到你自己的模型提供商。"
@@ -9250,6 +9332,10 @@ msgstr "你的密钥尚无法生成图片——请在“提供商”选项卡中
 #: src/components/models/TierSummary.jsx
 msgid "No key of yours can make video yet — add a Gemini or OpenRouter key on the Providers tab."
 msgstr "你的密钥尚无法制作视频——请在“提供商”选项卡中添加 Gemini 或 OpenRouter 密钥。"
+
+#: src/components/workspace/ComposerDials.jsx
+msgid "No key reaches a top model, so this runs as Heavy"
+msgstr "没有密钥可调用顶级模型，因此按 Heavy 运行"
 
 #: src/lib/modelTiers.js
 msgid "No key set"
@@ -10000,6 +10086,10 @@ msgstr "去审计竞争对手或另一家企业。"
 #: src/components/connections/McpConnectors.jsx
 msgid "Official"
 msgstr "官方"
+
+#: src/components/workspace/WorkBurst.jsx
+msgid "older history summarised to make room"
+msgstr "已总结较早的历史记录以腾出空间"
 
 #: src/components/audit/AuditReport.jsx
 msgid "older version"
@@ -10924,6 +11014,8 @@ msgstr "正在选择角度…"
 msgid "Picking the hook…"
 msgstr "正在选择钩子…"
 
+#: src/app/(app)/artifacts/page.jsx
+#: src/components/artifacts/ArtifactCards.jsx
 #: src/components/canvas/CanvasFrames.jsx
 #: src/components/media/AssetMedia.jsx
 msgid "Picture"
@@ -12018,6 +12110,10 @@ msgstr "已更新报告"
 msgid "Refreshes every {day} at {time}, with this week's numbers."
 msgstr "每{day} {time}用本周数据更新。"
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Refreshes every {day} at {time}, written by {topModel}."
+msgstr "每 {day} {time} 更新，由 {topModel} 撰写。"
+
 #: src/components/LocalInsightDetail.jsx
 msgid "Refreshing live data..."
 msgstr "正在刷新实时数据…"
@@ -12272,6 +12368,7 @@ msgstr "回复 {n}"
 msgid "reply {r}"
 msgstr "回复 {r}"
 
+#: src/app/(app)/artifacts/page.jsx
 #: src/components/activity/ActivityEntry.jsx
 #: src/components/audit/AuditWorkspace.jsx
 #: src/components/insights/desk/DeskLists.jsx
@@ -12319,8 +12416,12 @@ msgid "Reports are stored against your account, so they survive the tab that mad
 msgstr "报告存储在你的账户中，因此它们不会随创建它们的标签页关闭而消失。"
 
 #: src/app/(app)/artifacts/page.jsx
-msgid "Reports, briefs and exports for {projectName}"
-msgstr "{projectName} 的报告、简报和导出"
+#~ msgid "Reports, briefs and exports for {projectName}"
+#~ msgstr "{projectName} 的报告、简报和导出"
+
+#: src/app/(app)/artifacts/page.jsx
+#~ msgid "Reports, dashboards, apps and documents for {projectName}"
+#~ msgstr "{projectName} 的报告、仪表盘、应用与文档"
 
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "Request execution"
@@ -13163,6 +13264,10 @@ msgstr "屏幕、摄像头和语音"
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Search"
 msgstr "搜索"
+
+#: src/components/insights/AccountSelect.jsx
+msgid "Search {label} accounts"
+msgstr "搜索 {label} 账号"
 
 #: src/components/connections/ProjectEntitySelect.jsx
 msgid "Search {many}"
@@ -14474,6 +14579,10 @@ msgstr "切换到浅色模式"
 #: src/components/commands/AppCommands.jsx
 msgid "Switch to light theme"
 msgstr "切换到浅色主题"
+
+#: src/components/workspace/WorkBurst.jsx
+msgid "Switched to"
+msgstr "已切换至"
 
 #. placeholder {0}: row.label
 #: src/components/workspace/AgentChat.jsx
@@ -17139,6 +17248,10 @@ msgid "Where you stand against your competitors"
 msgstr "你与竞争对手的差距"
 
 #: src/components/insights/AccountSelect.jsx
+msgid "Which {label} account should Duct read?"
+msgstr "Duct 应该读取哪个 {label} 账号？"
+
+#: src/components/insights/AccountSelect.jsx
 msgid "Which {label} account should Duct use?"
 msgstr "Duct 应该使用哪个 {label} 账户？"
 
@@ -17442,6 +17555,10 @@ msgstr "以简短页面的形式撰写答案：结论先行，附上一张例证
 #: src/lib/agentScopes.js
 msgid "Writes briefs with Duct's method and saves them"
 msgstr "以 Duct 的方法撰写简报并保存"
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Writes each refresh with {topModel}, the strongest model your key reaches, at several times the price."
+msgstr "每次更新均由 {topModel} 撰写，这是你的密钥可调用的最强模型，价格为其数倍。"
 
 #: src/lib/skills.js
 msgid "Writes the memo, one-pager or page to send that you ask for, with the answer in its first two sentences."

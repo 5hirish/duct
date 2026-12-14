@@ -75,7 +75,7 @@ from agents.core.attachments import attached_files, with_totals
 from agents.core.decisions import take_decisions
 from agents.core.dials import arm, redial
 from agents.models import Provider, run_model_fields
-from agents.core.events import AgentEvent, StepStatus
+from agents.core.events import AgentEvent, RunStatus, StepStatus
 from agents.core.errors import error_payload
 from agents.core.session import CLIENT_MESSAGE_ID
 from db.session import get_session as db_session
@@ -474,8 +474,27 @@ async def create_session(
     user = _require_caller(user)
     _scope_body_to_authorized_project(agent_type, body, user)
     _enforce_start_limits(request, user)
+    # A reopen of a thread whose session is still alive here (the tab reloaded
+    # inside the grace window) attaches to it rather than starting a second
+    # runner on the same thread. Only a bare reopen: a prompt is a new turn.
+    if body.get("resume") and not str(body.get("prompt") or "").strip():
+        held = _core_session.detached_session_for(
+            body.get("conversation_id"), user_id=user.id, agent_type=agent_type, screen=str(body.get("screen") or ""),
+        )
+        if held is not None:
+            _cancel_grace(held)
+            return {
+                "session_id": held.session_id,
+                "stream_url": f"/api/agents/{agent_type}/sessions/{held.session_id}/stream",
+                "agent_type": agent_type,
+                "conversation_id": str(held.conversation_id),
+                "attached": True,
+            }
     session_id = str(uuid.uuid4())
     session = _create_session_for(agent_type, session_id, body)
+    # Which screen it was opened for (the canvas runs other instructions), so a
+    # reopen attaches only to a session built for the same one.
+    session.screen = str(body.get("screen") or "")
     # The creator. Downstream features (artifact persistence, execution
     # proposals) key off this, and so does the live-session cap.
     session.user_id = user.id
@@ -682,7 +701,9 @@ async def send_message(
             # Popped here, not when the turn ends: a second POST for the same
             # id in the gap would otherwise queue a resume for nothing.
             pause = pending.pop(interrupt_id, None)
-            await session.chat_queue.put({"resume": {interrupt_id: msg.answers}})  # type: ignore[attr-defined]
+            # Stamped with its card, so a re-run that reaches another pause
+            # first cannot take it as that one's (agents/core/session.py).
+            await session.chat_queue.put({"resume": {interrupt_id: _core_session.addressed(msg.answers, pause)}})  # type: ignore[attr-defined]
             if recorder is not None:
                 await recorder.record_answer(msg.answers, pause=pause)
             return {"status": "queued", "type": "answer"}
@@ -766,6 +787,8 @@ async def send_message(
         content = _prepend_context(content, memory)
     if decisions:
         content = _prepend_context(content, decisions)
+    if cut := _core_session.take_turn_cut(session):
+        content = _prepend_context(content, cut)
     # Last, so the address sits right against the comment it belongs to.
     if msg.pin is not None:
         content = _prepend_context(content, pin_context(msg.pin))
@@ -1698,6 +1721,9 @@ def _create_insights_session_with_conversation(agent_type: str, session_id: str,
             session.conversation_id = conv.id
             session.recorder = ConversationRecorder(conv.id, session_id=session_id)
             session.resume = is_resume
+            # Its last turn was cut (a Stop, a closed tab, a restart): the
+            # model hears it with the next message, never from the transcript.
+            session.turn_cut = is_resume and conv.run_status == str(RunStatus.CANCELLED)
             # A reopened chat works in the folders it was given (#603); the
             # agent is told in its opening turn, or at the first message. A
             # new conversation has none to give.

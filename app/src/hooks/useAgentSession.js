@@ -322,6 +322,10 @@ export function useAgentSession({
         closeAgentSession(agentType, res.session_id).catch(() => {});
         return null;
       }
+      // The backend handed back the session already running this thread (a
+      // reload inside its grace window): one thread, one runner. It is a
+      // session that exists, so it is joined the way one is reattached.
+      if (res.attached) return reattach(res.session_id, res.conversation_id);
       adopt(res.session_id, res.conversation_id);
       return openAgentStream(agentType, res.session_id, { signal: ctrl.signal });
     }

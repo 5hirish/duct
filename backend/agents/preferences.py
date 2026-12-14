@@ -46,8 +46,9 @@ class UserPreferences(BaseModel):
     # Which tier the run's main job starts on — the composer's per-run lift
     # over Duct's own job→tier assignment (agents/tiers.py). Empty = Duct's
     # pick. A lift only moves the starting rung: a tier that cannot run still
-    # steps down the same ladder.
-    tier: Literal["", "heavy", "standard", "light"] = ""
+    # steps down the same ladder. "max" is the vendor's top model for this
+    # message (agents/tiers.MAX_TIER), Heavy when no key reaches one.
+    tier: Literal["", "max", "heavy", "standard", "light"] = ""
 
     context_compression: bool = True
     # Whether a connector payload is folded to typed CSV before it is handed to

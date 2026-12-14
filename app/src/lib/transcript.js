@@ -13,7 +13,12 @@
  * - the reasoning of the reply right after a settled burst joins it, so there
  *   is one place to look for how the answer was reached;
  * - a pull that stopped to have the account chosen and then went through is
- *   one row saying so, not a red failure above a success.
+ *   one row saying so, not a red failure above a success;
+ * - what Duct did to the thread while the agent worked (a memory written, the
+ *   history compacted, the model switched) is a **note** in the burst it
+ *   happened in, not a row of its own: the work stays one line, and a
+ *   compaction between two runs of tool calls no longer cuts them into two
+ *   bursts. A note with no work beside it is drawn as its own row, as before.
  *
  * `burstFacts` is what the folded line says, as facts and counts. The words
  * are the component's, because this module runs under plain Node in tests
@@ -21,7 +26,7 @@
  */
 
 import { ActivityKind } from "./agentEvents";
-import { Row } from "./agentSession";
+import { Notice, Row } from "./agentSession";
 import { StepStatus } from "./agentSteps";
 import { CONNECTED_DECISIONS } from "./toolActivity";
 
@@ -37,12 +42,30 @@ export const VERIFY_SUBAGENT = "verify";
 export const NEEDS_ACCOUNT = "needs_account";
 
 const BURST_ROLES = new Set([Row.ACTIVITY, Row.MEMORY_RECALL]);
+// Notices that are facts about the work, kept with it (see the header).
+const NOTE_NOTICES = new Set([Notice.COMPACTED, Notice.MODEL]);
+
+/** Whether a row is a note: something Duct did to the thread mid-work. */
+export function isNote(msg) {
+  if (msg?.role === Row.MEMORY_NOTE) return Boolean(msg.memories?.length);
+  return msg?.role === Row.NOTICE && NOTE_NOTICES.has(msg.kind);
+}
 
 // One object per recall row and per merged pull, kept across arrangements:
 // the chat arranges on every streamed token, and a burst is "the same burst"
 // to its memo only while it holds the same entry objects.
 const recallEntries = new WeakMap();
 const mergedPulls = new WeakMap();
+const noteEntries = new WeakMap();
+
+function noteEntry(msg, index) {
+  let entry = noteEntries.get(msg);
+  if (!entry) {
+    entry = { id: `note-${index}`, note: msg };
+    noteEntries.set(msg, entry);
+  }
+  return entry;
+}
 
 function recallEntry(msg, index) {
   let entry = recallEntries.get(msg);
@@ -118,17 +141,32 @@ function finishedReasoning(next) {
  */
 export function arrangeTranscript(messages, { working = false } = {}) {
   const grouped = [];
+  // Notes seen before any work, waiting to learn whether work follows them.
+  let waiting = [];
+  const flush = () => {
+    waiting.forEach(({ msg }) => grouped.push(msg));
+    waiting = [];
+  };
   (messages || []).forEach((msg, index) => {
+    const last = grouped[grouped.length - 1];
+    if (isNote(msg)) {
+      if (last?.burst && !waiting.length) last.entries.push(noteEntry(msg, index));
+      else waiting.push({ msg, index });
+      return;
+    }
     if (!BURST_ROLES.has(msg?.role)) {
+      flush();
       grouped.push(msg);
       return;
     }
     const entry = msg.role === Row.ACTIVITY ? msg.activity : recallEntry(msg, index);
     if (!entry) return;
-    const last = grouped[grouped.length - 1];
-    if (last?.burst) last.entries.push(entry);
-    else grouped.push({ burst: true, entries: [entry] });
+    const notes = waiting.map(({ msg: note, index: at }) => noteEntry(note, at));
+    waiting = [];
+    if (last?.burst) last.entries.push(...notes, entry);
+    else grouped.push({ burst: true, entries: [...notes, entry] });
   });
+  flush();
 
   const out = [];
   grouped.forEach((item, i) => {
@@ -174,15 +212,32 @@ function windowOf(entry) {
  *   window   { from, to } when every pull that has a window has the same one
  *   tally    the verifier's count (`verifyTally`), or null
  *   failed   how many rows failed
- *   steps    how many rows there are
+ *   steps    how many rows of work there are (notes are not steps)
+ *   tools    the connected tools' servers used, each once
+ *   remembered  how many memories the burst wrote
+ *   model    the model the burst switched to, or ""
  */
 export function burstFacts(entries) {
   const sources = [];
+  const tools = [];
   const windows = new Set();
   let failed = 0;
   let tally = null;
+  let remembered = 0;
+  let model = "";
+  let steps = 0;
   for (const entry of entries || []) {
+    if (entry.note) {
+      if (entry.note.role === Row.MEMORY_NOTE) remembered += entry.note.memories.length;
+      if (entry.note.kind === Notice.MODEL) model = entry.note.label || entry.note.model || model;
+      continue;
+    }
+    steps += 1;
     if (entry.recall) continue;
+    if (entry.kind === ActivityKind.CONNECTED_TOOL && !entry.meta?.listing) {
+      const server = entry.subtitle || entry.source;
+      if (server && !tools.includes(server)) tools.push(server);
+    }
     if (isFailure(entry)) failed += 1;
     if (isPull(entry) && entry.status !== StepStatus.ERROR) {
       if (entry.source && !sources.includes(entry.source)) sources.push(entry.source);
@@ -198,7 +253,30 @@ export function burstFacts(entries) {
     const [from, to] = [...windows][0].split("|");
     window = { from, to };
   }
-  return { sources, window, tally, failed, steps: (entries || []).length };
+  return { sources, window, tally, failed, steps, tools, remembered, model };
+}
+
+/** What makes two steps the same act on a folded line, so "Checked
+ *  connected tools · Checked connected tools" is said once. */
+export function stepKey(entry) {
+  if (entry.kind === ActivityKind.CONNECTED_TOOL) return entry.meta?.listing ? "tools:listing" : `tools:${entry.subtitle || entry.source}`;
+  if (entry.kind === ActivityKind.DATA) return `data:${entry.source}`;
+  return `${entry.kind}:${entry.tool || ""}:${entry.title || ""}`;
+}
+
+/** The steps a folded line names: work only, each act once, in order. */
+export function namedSteps(entries, limit) {
+  const seen = new Set();
+  const out = [];
+  for (const entry of entries || []) {
+    if (entry.note || entry.recall) continue;
+    const key = stepKey(entry);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(entry);
+    if (out.length >= limit) break;
+  }
+  return out;
 }
 
 const TRUST_LIST = /trust these numbers/i;

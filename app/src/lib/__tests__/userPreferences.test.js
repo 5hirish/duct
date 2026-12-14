@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { PREFS_KEY, loadPreferences, messageDials, savePreferences } from "../userPreferences.js";
+import { PREFS_KEY, loadPreferences, messageDials, preferencesForMessage, savePreferences } from "../userPreferences.js";
 
 // The thinking dial's default moved from Auto ("") to Balanced on 2026-12-08.
 // Every save writes all the dials, so a browser that had ever changed its
@@ -66,5 +66,32 @@ describe("what a message carries", () => {
     expect(messageDials()).toEqual({ tier: "", thinking: "balanced" });
     savePreferences({ ...loadPreferences(), tier: "heavy", thinking: "" });
     expect(messageDials()).toEqual({ tier: "heavy", thinking: "" });
+  });
+});
+
+// Max is the vendor's top model at several times Heavy's price, so it answers
+// the message it was picked for and the dial goes back to Auto.
+describe("the one-message tier", () => {
+  beforeEach(() => browser());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("goes with one message, then the dial is back on Auto", () => {
+    savePreferences({ ...loadPreferences(), tier: "max" });
+    expect(messageDials().tier).toBe("max");
+    expect(messageDials().tier).toBe("");
+    expect(loadPreferences().tier).toBe("");
+  });
+
+  it("goes with the message that opens a chat the same way", () => {
+    savePreferences({ ...loadPreferences(), tier: "max" });
+    expect(preferencesForMessage().tier).toBe("max");
+    expect(loadPreferences().tier).toBe("");
+  });
+
+  it("leaves every other tier where the person put it", () => {
+    savePreferences({ ...loadPreferences(), tier: "heavy" });
+    expect(messageDials().tier).toBe("heavy");
+    expect(preferencesForMessage().tier).toBe("heavy");
+    expect(loadPreferences().tier).toBe("heavy");
   });
 });

@@ -721,16 +721,19 @@ def resolve_job_run(
     ``tier_override`` is the composer's lift for this one run ("heavy",
     "standard", "light"); it moves the starting rung and nothing else, and an
     unknown value is ignored rather than refused — a stale preference must
-    not stop a run.
+    not stop a run. "max" runs the vendor's top model (``tiers.top_model``)
+    when a usable key reaches one, and is Heavy when none does.
     """
     from agents.core import quota
     from agents.tiers import (
         JOB_TIER,
+        MAX_TIER,
         PROVIDER_TRIPLES,
         SKIP_COOLED_DOWN,
         Tier,
         resolve_tier_model,
         tier_pick,
+        top_model,
     )
     from config import allow_server_provider_keys, get_configs
 
@@ -775,6 +778,10 @@ def resolve_job_run(
             cooling.add(candidate)
             retry_in[candidate] = left
 
+    top = None
+    if tier_override == MAX_TIER:
+        top = top_model(dict(tier_map or {}), (reachable & supported) - cooling)
+        tier_override = Tier.HEAVY.value
     try:
         override = Tier(tier_override) if tier_override else None
     except ValueError:
@@ -828,6 +835,14 @@ def resolve_job_run(
         model = resolve_engine_model(engine, provider, picked.value if picked else None)
         tier = wanted.value if (picked and wanted) else ""
         requested = wanted.value if wanted else ""
+
+    # Max, when a key reaches a top model: that model, on that key, and nothing
+    # stepped over. Resolved as Heavy above first, so a Max with no top model
+    # is exactly a Heavy run.
+    if top is not None:
+        provider, model = top[0], resolve_engine_model(engine, top[0], top[1].value)
+        tier = requested = MAX_TIER
+        skipped, cooled_wait = (), 0.0
 
     resolved = resolve_provider_key(provider, user_keys, stored_keys=stored_keys, duct_pays=duct_pays)
     if resolved.billed_to_duct:

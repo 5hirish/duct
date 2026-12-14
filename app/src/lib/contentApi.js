@@ -18,7 +18,7 @@ import {
 import { throwForStatus } from "./authFetch.js";
 import { cached, invalidate } from "./contentCache.js";
 import { feedRequest } from "./contentFeed.js";
-import { loadPreferences } from "./userPreferences.js";
+import { preferencesForMessage } from "./userPreferences.js";
 
 /** Unified agent-type id for this workspace (see backend agents/registry.py). */
 const AGENT_TYPE = "tiktok_studio";
@@ -102,7 +102,7 @@ export function contentSessionBody(mode, context = {}) {
   } = context;
   const shared = {
     ...resumeFields({ conversationId, resume, startFresh, artifactType, artifactId }),
-    user_preferences: loadPreferences(),
+    user_preferences: preferencesForMessage(),
   };
   if (mode === "plan_month") {
     return {

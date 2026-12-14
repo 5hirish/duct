@@ -6,7 +6,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { msg, plural } from "@lingui/core/macro";
 import {
   bindProjectConnector,
-  claimConnectorGrant,
   claimGitHubGrant,
   deleteServerConnector,
   getGitHubApp,
@@ -18,6 +17,7 @@ import {
   updateConnectorSettings,
 } from "../../../lib/connectorsApi";
 import {
+  claimOnce,
   consumeConnectorReturn,
   hasConnectorReturn,
   markConnectorConnected,
@@ -102,15 +102,6 @@ export default function ConnectionsPage() {
   return <Toolbox initialError={failed} />;
 }
 
-// A grant's code is single-use, and React runs a mount effect twice in
-// development: two claims raced, the loser's 404 said "That connection didn't
-// finish" over a connection the winner had saved (2026-12-14). One claim per
-// code, shared by whoever asks.
-const claims = new Map();
-function claimOnce(code) {
-  if (!claims.has(code)) claims.set(code, claimConnectorGrant(code));
-  return claims.get(code);
-}
 
 function ReturnHome({ connector, code, onFail }) {
   const { t, i18n } = useLingui();

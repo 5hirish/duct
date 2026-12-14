@@ -31,3 +31,19 @@ export function nameCounts(candidates) {
   }
   return counts;
 }
+
+/** Past this many, the card is a searchable list rather than chips: an agency
+ *  can see hundreds of Ads accounts, and a wall of chips hides the one they
+ *  want. Five fit on a glance. */
+export const CHIPS_UP_TO = 5;
+
+/** Whether a candidate answers what was typed: any word of it in the name or
+ *  the id, case and the id's noise ignored, so "duct", "getduct.ai" and
+ *  "528408137" each find their property. */
+export function matchesAccount(candidate, query) {
+  const words = String(query || "").toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const { name, full } = chipText(candidate);
+  const hay = `${name} ${full} ${String(candidate.account_id || "").replace(ID_NOISE, "")}`.toLowerCase();
+  return words.every((word) => hay.includes(word));
+}

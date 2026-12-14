@@ -27,8 +27,10 @@ import {
  *   - src, alt           : the full-size image
  *   - title?             : accessible name; defaults to `alt`, visually hidden
  *     either way since the dialog has no visible heading
+ *   - clip?, poster?     : a video instead, playing with its controls; a
+ *     click on it is the controls', so Escape or outside closes it
  */
-export function Lightbox({ open, onOpenChange, src, alt = "", title }) {
+export function Lightbox({ open, onOpenChange, src, alt = "", title, clip = false, poster }) {
   // A caller that keeps the open image in state clears it on close, while the
   // dialog is still animating out, and an <img src=""> refetches the page.
   // The last real image stays on screen until the dialog is gone.
@@ -41,14 +43,26 @@ export function Lightbox({ open, onOpenChange, src, alt = "", title }) {
         className="w-auto max-w-[95vw] cursor-zoom-out border-0 bg-transparent p-0 shadow-none"
       >
         <DialogTitle className="sr-only">{title || alt || "Image"}</DialogTitle>
-        <DialogClose asChild>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+        {clip ? (
+          <video
             src={shown.current || undefined}
-            alt={alt}
-            className="max-h-[90vh] max-w-full rounded-lg object-contain shadow-2xl"
+            poster={poster}
+            aria-label={alt}
+            controls
+            autoPlay
+            playsInline
+            className="max-h-[90vh] max-w-full cursor-auto rounded-lg bg-black shadow-2xl"
           />
-        </DialogClose>
+        ) : (
+          <DialogClose asChild>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={shown.current || undefined}
+              alt={alt}
+              className="max-h-[90vh] max-w-full rounded-lg object-contain shadow-2xl"
+            />
+          </DialogClose>
+        )}
       </DialogContent>
     </Dialog>
   );

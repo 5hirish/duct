@@ -1169,6 +1169,8 @@ function FocusView({ frame, onClose }) {
     back.current?.focus();
     const onKey = (e) => {
       if (e.key !== "Escape") return;
+      // A session kept mounted behind another tab (CanvasWorkspace) is not the one pressed.
+      if (box.current?.closest("[inert]")) return;
       // A comment being written closes first (PinLayer listens too).
       if (box.current?.querySelector('[data-pin-ui][role="dialog"]')) return;
       onClose();

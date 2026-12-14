@@ -33,7 +33,7 @@ import posixpath
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlparse
 from uuid import UUID, uuid4
 
@@ -707,6 +707,49 @@ FILE_ATTACHED, FILE_WRITTEN = "attached", "written"
 #: The composer refuses more than 8 MB (app/src/lib/attachments.js); this is
 #: the backstop for a file written by the agent.
 FILE_MAX_BYTES = 10 * 1024 * 1024
+
+
+# ---------------------------------------------------------------------------
+# What a person calls an artifact
+# ---------------------------------------------------------------------------
+
+#: The library's filters (app/src/app/(app)/artifacts/page.jsx): the kinds of
+#: job the canvas takes on (agents/skills/library: report, dashboard, app,
+#: document) and the pictures and clips beside them. ``kind`` says which path
+#: stored a row; this says what it is to the person reading it. A file on a
+#: board is a document or a picture to them, never a third thing.
+ArtifactType = Literal["report", "dashboard", "app", "document", "media", "other"]
+
+# Stored kinds by what they are. A designed report (``custom-report``,
+# agents/artifacts/runtime.py) is told apart by what it holds, below.
+_KIND_TYPE: dict[str, ArtifactType] = {
+    "report": "report",  # the SEO audit
+    "growth-report": "report",  # agents/insights/artifact_run.py
+    "brief": "document",  # prose the agent wrote: agents/insights/brief.py
+    "document": "document",  # SaveDocument (agents/core/artifact_tools.py)
+}
+
+
+def artifact_type(row: Artifact) -> ArtifactType:
+    """Report, dashboard, app, document or media, for a stored row.
+
+    A designed report is an app when it carries source, and a dashboard when
+    its run has the tiles the dashboard skill's contract asks for (numbers
+    watched against the period before); the report skill's has none. No
+    marker is stored for it, so rows written before this function are read
+    the same way as new ones.
+    """
+    if row.kind == FILE_KIND:
+        media = (row.content_type or "").lower().startswith(("image/", "video/"))
+        return "media" if media else "document"
+    if row.kind == "custom-report":
+        meta = row.meta or {}
+        app = meta.get("app")
+        if isinstance(app, dict) and app.get("files"):
+            return "app"
+        tiles = (row.structured_json or {}).get("tiles")
+        return "dashboard" if isinstance(tiles, list) and tiles else "report"
+    return _KIND_TYPE.get(row.kind, "other")
 
 
 def store_file(

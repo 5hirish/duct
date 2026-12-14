@@ -143,6 +143,8 @@ export const Notice = Object.freeze({
   COMPACTED: "compacted",
   MODEL:     "model",
   PLAN:      "plan",
+  // A turn that stopped before it finished: a status with a way on, not a sentence.
+  STOPPED:   "stopped",
 });
 
 /**

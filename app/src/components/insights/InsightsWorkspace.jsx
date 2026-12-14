@@ -63,7 +63,7 @@ import { InsightsEvent } from "../../lib/insightsEvents";
 import { briefFile, frontMatterTitle, sniffFormat, stripFrontMatter } from "../../lib/brief";
 import { Row } from "../../lib/agentSession";
 import { dataSourceRollup } from "../../lib/toolActivity";
-import { loadPreferences } from "../../lib/userPreferences";
+import { loadPreferences, preferencesForMessage } from "../../lib/userPreferences";
 import { saveText } from "../../lib/download";
 import { useChatFolders } from "../../hooks/useChatFolders";
 
@@ -158,7 +158,7 @@ export default function InsightsWorkspace({
       ...(conversationId ? { conversation_id: conversationId, resume: true } : {}),
       // Carries the deliverable format the agent should write in, among the
       // rest of the profile.
-      user_preferences: loadPreferences(),
+      user_preferences: preferencesForMessage(),
       // On the canvas this session is the canvas agent: the same thread and
       // tools, told about the board its briefs and reports land on.
       ...(board ? { screen: "canvas" } : {}),
@@ -487,8 +487,9 @@ export default function InsightsWorkspace({
   const connectReturnTo = useMemo(() => {
     const cid = agent.conversationId || conversationId;
     if (!cid) return "";
-    // The canvas remembers its own tabs, so coming back to it is enough.
-    if (board) return projectId ? `/canvas?${new URLSearchParams({ project: projectId })}` : "/canvas";
+    // The canvas, on this thread's tab: `/canvas` alone is the canvas home,
+    // and a sign-in came back to a new session instead of the one that asked.
+    if (board) return `/canvas?${new URLSearchParams({ ...(projectId ? { project: projectId } : {}), c: cid })}`;
     const qs = new URLSearchParams({ conversation: cid });
     if (projectId) qs.set("project", projectId);
     return `/insights/session?${qs}`;
@@ -825,7 +826,7 @@ function PaneTab({ active, onClick, children }) {
 // A stored run of an artifact (backend service/artifact_store.py ARTIFACT_RUN_JSON).
 const RUN_TYPE = "application/vnd.duct.artifact-run+json";
 
-export function BriefPane({ brief, writing, empty, loading, pins = null, projectId = "", schedule }) {
+export function BriefPane({ brief, writing, empty, loading, pins = null, projectId = "", schedule, topModel }) {
   const { t } = useLingui();
   // While it streams there is no parsed version yet, so the front matter has
   // to come off here and the format has to be read from the bytes.
@@ -881,7 +882,7 @@ export function BriefPane({ brief, writing, empty, loading, pins = null, project
       <div className="h-full overflow-y-auto">
         {/* On any version: the schedule names the report, and a refresh
             fills the newest version's sections. */}
-        <ReportSchedule projectId={projectId} report={report} schedule={schedule} />
+        <ReportSchedule projectId={projectId} report={report} schedule={schedule} topModel={topModel} />
         {pins ? (
           <PinLayer
             threads={pins.threads.filter((th) => th.pin.artifact_id === reportId)}

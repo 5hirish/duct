@@ -759,7 +759,8 @@ async def test_the_answer_route_resumes_a_checkpointed_pause(session):
     )
 
     assert out == {"status": "queued", "type": "answer"}
-    assert session.chat_queue.get_nowait() == {"resume": {"int_1": {"Goal": "Signups"}}}
+    # Stamped with the card it answers (agents/core/session.py, ANSWERED_CARD).
+    assert session.chat_queue.get_nowait() == {"resume": {"int_1": {"Goal": "Signups", "answered_card": AgentEvent.QUESTIONS_REQUIRED}}}
     assert session.pending_pauses == {}
 
 
@@ -770,7 +771,7 @@ async def test_an_answer_without_an_id_takes_the_only_pending_pause(session):
         "insights", session.session_id, AgentMessage(type="answer", answers={"skipped": True}), user=PERSON, user_keys={}
     )
 
-    assert session.chat_queue.get_nowait() == {"resume": {"int_9": {"skipped": True}}}
+    assert session.chat_queue.get_nowait() == {"resume": {"int_9": {"skipped": True, "answered_card": AgentEvent.CONNECTION_REQUIRED}}}
 
 
 async def test_session_state_reports_a_future_bridged_pause_too(session):

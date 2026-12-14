@@ -175,6 +175,8 @@ export default function PinLayer({ children, threads = [], artifactId, title = "
     if (!commenting && !openId) return undefined;
     const onKey = (e) => {
       if (e.key !== "Escape") return;
+      // A session kept mounted behind another canvas tab is not the one pressed.
+      if (root.current?.closest("[inert]")) return;
       if (openId) close();
       else setCommenting(false);
     };

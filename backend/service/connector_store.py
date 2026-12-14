@@ -115,9 +115,16 @@ def store_oauth_grant(
     manager (MCC) id the user set, or reconnecting quietly breaks every read
     through that manager. ``upsert_credential`` replaces whole, which is right
     for a pasted key and wrong here. The caller commits.
+
+    The account rows get it too (``_renew_account_rows``): a project reads
+    the row of the account it chose, never this one.
     """
     existing = _owned_row(session, user_id=user_id, connector_type=connector_type, account_id="")
     kept = decrypt_row(existing) if existing is not None else {}
+    _renew_account_rows(
+        session, user_id=user_id, connector_type=connector_type,
+        previous=str(kept.get(REFRESH_TOKEN_KEY) or ""), refresh_token=refresh_token,
+    )
     return upsert_credential(
         session,
         user_id=user_id,
@@ -127,6 +134,45 @@ def store_oauth_grant(
         account_name=existing.account_name if existing is not None else "",
         residency=(existing.residency if existing is not None else "") or RESIDENCY_SERVER,
     )
+
+
+def _renew_account_rows(
+    session: Session,
+    *,
+    user_id: UUID,
+    connector_type: str,
+    previous: str,
+    refresh_token: str,
+) -> None:
+    """Give a new sign-in to the account rows that were living on the old one.
+
+    Choosing an account copies the sign-in onto a row of that account's own
+    (``attach_account``), and a project reads that row. A reconnect used to
+    land on the account-agnostic row alone, so the project kept reading the
+    refused token: the card said "sign in again", the person did, and the
+    next read was refused again, every reload (2026-12-14, GA4). A row gets
+    the new token when it held the token being replaced, or when Google
+    refused its own (``needs_reconnect_at``): either way the old one is
+    dead to it. A row signed in separately (another Google login) keeps its
+    own. The caller commits.
+    """
+    now = datetime.now(timezone.utc)
+    rows = session.execute(
+        select(ConnectorCredential).where(
+            ConnectorCredential.user_id == user_id,
+            ConnectorCredential.connector_type == connector_type,
+            ConnectorCredential.account_id != "",
+        )
+    ).scalars().all()
+    for row in rows:
+        blob = decrypt_row(row) or {}
+        held = str(blob.get(REFRESH_TOKEN_KEY) or "")
+        if row.needs_reconnect_at is None and not (previous and held == previous):
+            continue
+        row.credentials_enc = encrypt_credentials({**blob, REFRESH_TOKEN_KEY: refresh_token})
+        row.needs_reconnect_at = None
+        row.updated_at = now
+        session.add(row)
 
 
 def merge_settings(row: ConnectorCredential, settings: dict[str, str]) -> ConnectorCredential:

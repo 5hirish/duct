@@ -609,9 +609,39 @@ fn handle_connector_deep_link(app: &AppHandle, url: &Url) {
     if url.host_str() != Some("connector") {
         return;
     }
-    if let Some((path, query)) = deep_link_target(url) {
-        navigate_webview(app, path, &query);
-    }
+    let Some((path, query)) = deep_link_target(url) else {
+        return;
+    };
+    let (Some(connector), Some(code)) = (query_param(url, "connector"), query_param(url, "auth_code")) else {
+        return;
+    };
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+    let Some(target) = configured_app_url(app).and_then(|app_url| deep_link_destination(&app_url, path, &query)) else {
+        return;
+    };
+    // The page that started the connect is still open behind the system
+    // browser, mid-conversation. It takes the code itself when it registered
+    // for it (app/src/lib/connectorAuth.js), and the person stays in their
+    // session; navigating reloaded the whole app through the Connections page
+    // and back (2026-12-14). Any other page gets the navigation as before.
+    let _ = window.eval(connector_return_script(&connector, &code, target.as_str()));
+    let _ = window.unminimize();
+    let _ = window.set_focus();
+}
+
+/// The script that hands a connector's code to the open page, or navigates
+/// when nothing there takes it. Values go in as JSON strings, and both were
+/// already held to `safe_deep_link_value`.
+fn connector_return_script(connector: &str, code: &str, target: &str) -> String {
+    let quote = |v: &str| serde_json::to_string(v).unwrap_or_else(|_| "\"\"".into());
+    format!(
+        "(function(){{var take=window.__ductConnectorReturn;if(!(typeof take==='function'&&take({},{})))window.location.assign({});}})();",
+        quote(connector),
+        quote(code),
+        quote(target),
+    )
 }
 
 /// Hand a URL on our scheme to whichever route claims it.
@@ -1529,6 +1559,13 @@ pub(crate) mod test_support {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_connector_return_is_offered_to_the_page_before_it_navigates() {
+        let script = super::connector_return_script("ga4", "c0de", "https://app.getduct.ai/connections?connector=ga4&auth_code=c0de");
+        assert!(script.contains("take(\"ga4\",\"c0de\")"));
+        assert!(script.contains("window.location.assign(\"https://app.getduct.ai/connections?connector=ga4&auth_code=c0de\")"));
+    }
+
     use super::*;
     use crate::test_support::scratch_dir;
 

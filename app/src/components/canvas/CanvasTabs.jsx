@@ -25,7 +25,9 @@ import { Spinner } from "@/components/ui/spinner";
 import { TabStatus, canOpenMore, isBlank, tabStatus, tabTitle } from "@/lib/canvasTabs";
 import { cn } from "@/lib/utils";
 
-export default function CanvasTabs({ state, conversations = [], live = null, onSelect, onClose, onNew }) {
+// `lives` is what each mounted session says about itself, by tab key; a tab
+// with none is read from the stored conversation.
+export default function CanvasTabs({ state, conversations = [], lives = {}, onSelect, onClose, onNew }) {
   const { t } = useLingui();
   const full = !canOpenMore(state) && !state.tabs.some(isBlank);
   const closable = state.tabs.length > 1;
@@ -39,7 +41,7 @@ export default function CanvasTabs({ state, conversations = [], live = null, onS
         {state.tabs.map((tab) => {
           const active = tab.key === state.active;
           const title = tabTitle(tab, conversations) || t`New session`;
-          const status = tabStatus(tab, { live: active ? live : null, conversations });
+          const status = tabStatus(tab, { live: lives[tab.key] || null, conversations });
           return (
             <div
               key={tab.key}

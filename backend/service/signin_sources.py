@@ -34,7 +34,7 @@ from sqlmodel import Session
 
 from db.session import get_engine
 from service.connector_scopes import parse_scopes
-from service.connector_store import upsert_credential
+from service.connector_store import store_oauth_grant
 from service.google.constants import (
     GA4_CONNECTOR_ID,
     GA4_READ_SCOPE,
@@ -97,11 +97,13 @@ def store_granted_sources(
     try:
         with Session(engine) as session:
             for connector_id in sources:
-                upsert_credential(
+                # The connector flow's own write, so a sign-in that renews a
+                # refused grant renews the accounts chosen on it too.
+                store_oauth_grant(
                     session,
                     user_id=UUID(str(user_id)),
                     connector_type=connector_id,
-                    credentials={"refresh_token": refresh_token},
+                    refresh_token=refresh_token,
                     granted_scopes=BUNDLE_SOURCES[connector_id],
                 )
             session.commit()

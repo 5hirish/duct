@@ -28,7 +28,7 @@ from agents.engines import (
 from agents.models import model_label
 from agents.registry import AgentType
 from agents.thinking import describe_model
-from agents.tiers import Job
+from agents.tiers import MAX_TIER, Job
 from config import get_configs
 from models.auth import User
 from routes.schemas import EngineStatus, EngineStatusResponse
@@ -99,18 +99,33 @@ def engine_thinking(
         resolved = Engine.V1
     owner = getattr(user, "id", None)
     saved = get_model_settings(owner)
-    try:
-        model = resolve_job_run(
+    stored = stored_keys_for(owner)
+
+    def _run(wanted: str):
+        return resolve_job_run(
             _AGENT_JOB.get(agent, Job.ANALYSIS),
             engine_override=resolved.value,
             user_keys=user_keys,
-            stored_keys=stored_keys_for(owner),
+            stored_keys=stored,
             tier_map=saved.tiers,
             auto_fallback=saved.auto_fallback,
             log_prefix="composer",
-            tier_override=tier,
-        ).model
+            tier_override=wanted,
+        )
+
+    try:
+        run = _run(tier)
     except Exception:  # noqa: BLE001 — no key yet, or settings unavailable
         model = resolve_engine_model(resolved, ENGINE_DEFAULT_PROVIDER[resolved])
-        return {"engine": resolved.value, "model_label": "", **describe_model(model)}
-    return {"engine": resolved.value, "model_label": model_label(model), **describe_model(model)}
+        return {"engine": resolved.value, "model_label": "", "top_model_label": "", **describe_model(model)}
+    # Whether Max is on offer, and what it would run: the composer shows the
+    # choice only when a key reaches a top model, so nobody picks a rung that
+    # quietly runs as Heavy.
+    top = run if tier == MAX_TIER else _run(MAX_TIER)
+    top_label = model_label(top.model) if top.tier == MAX_TIER else ""
+    return {
+        "engine": resolved.value,
+        "model_label": model_label(run.model),
+        "top_model_label": top_label,
+        **describe_model(run.model),
+    }

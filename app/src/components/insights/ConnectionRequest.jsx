@@ -40,7 +40,7 @@ import {
   parkPostSignInRedirect,
   resumeAuditPath,
 } from "@/lib/signInSources";
-import { consumeConnectorConnected, startConnectorOAuth } from "../../lib/connectorAuth";
+import { CONNECTOR_CONNECTED_EVENT, consumeConnectorConnected, startConnectorOAuth } from "../../lib/connectorAuth";
 
 const WAITING_TINT = "border-info/30 bg-info/5";
 
@@ -88,13 +88,24 @@ function WaitingRequest({ request, onAnswer, disabled, signInToConnect = null, r
   // thread re-raised its pause; answer it, once the session can take an
   // answer, rather than making the user press "I've connected it" for a
   // thing the app already knows happened.
+  // On the desktop the page never leaves: the shell hands the code to this
+  // window, which claims it and says so (CONNECTOR_CONNECTED_EVENT). Only the
+  // card that sent the person to the browser takes it: a canvas keeps other
+  // sessions mounted, and one of them may hold a card for the same source.
   const autoAnswered = useRef(false);
+  const sentAway = useRef(false);
+  const [heard, setHeard] = useState(0);
+  useEffect(() => {
+    const hear = () => { if (sentAway.current) setHeard((n) => n + 1); };
+    window.addEventListener(CONNECTOR_CONNECTED_EVENT, hear);
+    return () => window.removeEventListener(CONNECTOR_CONNECTED_EVENT, hear);
+  }, []);
   useEffect(() => {
     if (disabled || autoAnswered.current) return;
     if (!consumeConnectorConnected(connectorId)) return;
     autoAnswered.current = true;
     onAnswer({ connected: true });
-  }, [connectorId, disabled, onAnswer]);
+  }, [connectorId, disabled, onAnswer, heard]);
 
   async function connect() {
     if (phase === "starting") return;
@@ -103,6 +114,7 @@ function WaitingRequest({ request, onAnswer, disabled, signInToConnect = null, r
       // `authorize_path` says this connector signs in; the URL itself is
       // built with a link naming this session's user (lib/connectorAuth.js).
       const mode = await startConnectorOAuth(connectorId, { returnTo });
+      sentAway.current = mode === "browser";
       setPhase(mode === "browser" ? "browser" : "starting");
     } catch {
       setPhase("");

@@ -181,6 +181,26 @@ async def test_a_replayed_pause_writes_no_row_but_leaves_the_thread_waiting(engi
     assert _kinds(engine, conversation) == [EventKind.CONTEXT]
 
 
+async def test_reopening_a_parked_thread_is_not_a_run_a_closed_tab_can_cancel(engine, conversation):
+    """A reopen wrote its context row and said running until the replayed card
+    landed; a tab closed in that window filed the waiting thread as cancelled,
+    and the next open drew "Stopped here" over the same card (2026-12-14)."""
+    recorder = ConversationRecorder(conversation)
+    await _drive(recorder, {"event": AgentEvent.CONNECTION_REQUIRED, "connector_id": "ga4"})
+    reopened = ConversationRecorder(conversation)
+    await reopened.record_context({"model": "m", "resume": True})
+    reopened.close()
+    assert _row(engine, conversation).run_status == RunStatus.PAUSED
+    assert EventKind.FAILURE not in _kinds(engine, conversation)
+
+
+async def test_a_resumed_run_that_works_is_running_again(engine, conversation):
+    recorder = ConversationRecorder(conversation)
+    await recorder.record_context({"model": "m", "resume": True})
+    await _drive(recorder, {"event": AgentEvent.TOOL_ACTIVITY, "id": "x"})
+    assert _row(engine, conversation).run_status == RunStatus.RUNNING
+
+
 def test_the_list_summary_carries_the_run_fields():
     from types import SimpleNamespace
 
@@ -265,3 +285,29 @@ def test_closing_a_session_whose_thread_lives_on_elsewhere_records_no_stop(monke
     assert closed == []
     routes._close_and_consolidate(new.session_id)
     assert closed == ["new"]
+
+
+async def test_a_reopen_inside_the_grace_joins_the_session_already_on_the_thread():
+    """One thread, one runner: a reload that lost its session handle used to
+    start a second runner on the same thread; now it is handed the one whose
+    tab just left. A session with a reader still attached is not handed over,
+    nor one built for another screen or person (2026-12-14)."""
+    import asyncio as _asyncio
+
+    from agents.core import session as core
+
+    thread, owner = uuid.uuid4(), uuid.uuid4()
+    s = core.BaseAgentSession(session_id=f"held-{uuid.uuid4()}", event_queue=_asyncio.Queue(), chat_queue=_asyncio.Queue())
+    s.conversation_id, s.user_id, s.agent_type, s.screen = thread, owner, "insights", "canvas"
+    core.register_session(s)
+    try:
+        find = lambda **k: core.detached_session_for(thread, **{"user_id": owner, "agent_type": "insights", "screen": "canvas", **k})  # noqa: E731
+        assert find() is None  # its tab is still reading it
+        s.grace_task = _asyncio.create_task(_asyncio.sleep(60))
+        assert find() is s
+        assert find(screen="") is None
+        assert find(user_id=uuid.uuid4()) is None
+    finally:
+        if s.grace_task:
+            s.grace_task.cancel()
+        core.close_session(s.session_id)

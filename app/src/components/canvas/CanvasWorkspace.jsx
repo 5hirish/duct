@@ -13,10 +13,12 @@
  *    until a message is sent. One opened from another screen has the request
  *    typed, and the post it is about beside it.
  *
- * Only the tab on screen is mounted. Leaving a tab mid-run detaches from its
- * stream and the run goes on (hooks/useAgentSession.js); coming back resumes
- * the conversation by id. What the other tabs are doing is read from the
- * conversation list, polled while the page is visible.
+ * The last few sessions shown stay mounted, hidden under the one on screen
+ * (KEEP_MOUNTED), so switching between them is instant: no transcript
+ * fetched again, no board redrawn, no stream reopened. A session pushed out
+ * of that set is unmounted: its run goes on (hooks/useAgentSession.js) and
+ * coming back resumes the conversation by id. A tab not mounted is read from
+ * the conversation list, polled while the page is visible.
  *
  * `loadConversations` and `loadPost` are props so /preview can hand in a
  * fixture.
@@ -47,6 +49,7 @@ import {
   writeTabs,
 } from "@/lib/canvasTabs";
 import { getPost } from "@/lib/contentApi";
+import { cn } from "@/lib/utils";
 import { pollWhileVisible } from "@/lib/visibility";
 import CanvasBoard from "./CanvasBoard";
 import CanvasStart from "./CanvasStart";
@@ -56,6 +59,10 @@ const AGENT_TYPE = "insights";
 // How stale another tab's "Needs you" may be. The tab on screen reports
 // itself and waits on nothing.
 const POLL_MS = 20_000;
+// Sessions kept mounted behind the one on screen. Each holds its stream and
+// its board's pages; a browser allows six connections to one host over
+// HTTP/1.1, so a handful, never every tab.
+const KEEP_MOUNTED = 3;
 
 function loadInsightsConversations(projectId) {
   return listAgentConversations(AGENT_TYPE, { projectId });
@@ -75,8 +82,8 @@ export default function CanvasWorkspace({
   // must match it.
   const [state, setState] = useState(null);
   const [conversations, setConversations] = useState([]);
-  // What the mounted session says about itself, for its own tab's mark.
-  const [live, setLive] = useState(null);
+  // What each mounted session says about itself, for its own tab's mark.
+  const [lives, setLives] = useState({});
   const [refresh, setRefresh] = useState(0);
 
   const asked = useRef(request);
@@ -149,15 +156,16 @@ export default function CanvasWorkspace({
     };
   }, [projectId, loadConversations, refresh]);
 
-  // What the workspace under the active tab was mounted with. Held for as
-  // long as that tab stays on screen: giving a running session its own
+  // What each mounted workspace was mounted with, oldest shown first. Held
+  // for as long as it stays mounted: giving a running session its own
   // conversation id as a prop would change its create body and restart it.
-  // Switching away and back reads the tab afresh, by then with its id.
-  const held = useRef({ key: "", session: null });
+  // One mounted again reads its tab afresh, by then with its id.
+  const held = useRef(new Map());
 
   const onSession = useCallback((key, info) => {
     // Still opening: the stored run status speaks for the tab (tabStatus).
-    setLive(info.opening ? null : { needsYou: Boolean(info.needsYou), working: Boolean(info.working) });
+    const mark = info.opening ? null : { needsYou: Boolean(info.needsYou), working: Boolean(info.working) };
+    setLives((all) => ({ ...all, [key]: mark }));
     if (info.conversationId) {
       setState((s) => {
         const next = adoptConversation(s, key, info.conversationId);
@@ -174,31 +182,59 @@ export default function CanvasWorkspace({
 
   const tab = activeTab(state);
   const blank = isBlank(tab);
-  if (!blank && held.current.key !== tab.key) {
-    held.current = { key: tab.key, session: { ...tabSession(tab), postId: tab.postId, post: post.id === tab.postId ? post.row : null } };
+  const kept = held.current;
+  const open = new Set(state.tabs.filter((each) => !isBlank(each)).map((each) => each.key));
+  for (const key of [...kept.keys()]) if (!open.has(key)) kept.delete(key);
+  if (!blank) {
+    const session = kept.get(tab.key) || { ...tabSession(tab), postId: tab.postId, post: post.id === tab.postId ? post.row : null };
+    kept.delete(tab.key);
+    kept.set(tab.key, session);
+    while (kept.size > KEEP_MOUNTED) kept.delete(kept.keys().next().value);
   }
 
-  const select = (key) => {
-    if (key !== state.active) setLive(null);
-    setState((s) => selectTab(s, key));
-  };
-
+  // A mark from a session no longer mounted would outlive what it says.
+  const marks = Object.fromEntries(Object.entries(lives).filter(([key]) => kept.has(key)));
   const tabs = (
     <CanvasTabs
       state={state}
       conversations={conversations}
-      live={live}
-      onSelect={select}
-      onClose={(key) => {
-        if (key === state.active) setLive(null);
-        setState((s) => closeTab(s, key));
-      }}
-      onNew={() => {
-        setLive(null);
-        setState(openBlank);
-      }}
+      lives={marks}
+      onSelect={(key) => setState((s) => selectTab(s, key))}
+      onClose={(key) => setState((s) => closeTab(s, key))}
+      onNew={() => setState(openBlank)}
     />
   );
+
+  // The mounted sessions, in tab order: moving one in the page would reload
+  // every page on its board. Only the one on screen takes the pointer, the
+  // keyboard and a screen reader; the rest keep their size, so a desk
+  // under them is not refitted to nothing.
+  const sessions = state.tabs
+    .filter((each) => kept.has(each.key))
+    .map((each) => {
+      const session = kept.get(each.key);
+      const shown = !blank && each.key === tab.key;
+      return (
+        <div
+          key={each.key}
+          className={cn("absolute inset-0", !shown && "invisible pointer-events-none")}
+          inert={!shown || undefined}
+          aria-hidden={!shown || undefined}
+        >
+          <InsightsWorkspace
+            board
+            banner={tabs}
+            projectId={projectId}
+            initialPrompt={session.initialPrompt}
+            conversationId={session.conversationId}
+            sessionKey={each.key}
+            postId={session.postId}
+            post={session.post}
+            onSession={(info) => onSession(each.key, info)}
+          />
+        </div>
+      );
+    });
 
   const shownPost = wantedPost && post.id === wantedPost ? post : null;
   if (blank) {
@@ -214,13 +250,11 @@ export default function CanvasWorkspace({
         }}
         onOpen={(conv) => {
           trackEvent(AnalyticsEvent.CanvasSessionOpened, { tabs: state.tabs.length });
-          setLive(null);
           setState((s) => openConversation(s, conv.id));
         }}
       />
     );
-    if (tab.postId && !shownPost?.gone) {
-      return (
+    const view = tab.postId && !shownPost?.gone ? (
         <SplitWorkspace
           left={start}
           right={
@@ -237,29 +271,19 @@ export default function CanvasWorkspace({
           rightLabel={t`Canvas`}
           rightStatus={shownPost?.row ? "ready" : "idle"}
         />
+      ) : (
+        <div className="flex h-full min-h-0 flex-col">
+          {tabs}
+          <div className="@container min-h-0 flex-1">{start}</div>
+        </div>
       );
-    }
     return (
-      <div className="flex h-full min-h-0 flex-col">
-        {tabs}
-        <div className="@container min-h-0 flex-1">{start}</div>
+      <div className="relative h-full min-h-0">
+        {sessions}
+        <div className="absolute inset-0 bg-background">{view}</div>
       </div>
     );
   }
 
-  const session = held.current.session;
-  return (
-    <InsightsWorkspace
-      key={tab.key}
-      board
-      banner={tabs}
-      projectId={projectId}
-      initialPrompt={session.initialPrompt}
-      conversationId={session.conversationId}
-      sessionKey={tab.key}
-      postId={session.postId}
-      post={session.post}
-      onSession={(info) => onSession(tab.key, info)}
-    />
-  );
+  return <div className="relative h-full min-h-0">{sessions}</div>;
 }

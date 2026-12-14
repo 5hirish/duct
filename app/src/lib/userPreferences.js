@@ -25,7 +25,8 @@ export const PREFS_DEFAULTS = {
   thinking: "balanced",
   // Which tier the run's main job starts on: "heavy" | "standard" | "light",
   // or "" for Duct's own job→tier pick (backend/agents/tiers.py). A lift only
-  // moves the starting rung; a tier that cannot run still steps down.
+  // moves the starting rung; a tier that cannot run still steps down. "max"
+  // is the vendor's top model for one message (`preferencesForMessage`).
   tier: "",
   // Whether connector rows reach the model folded to a compact table instead
   // of raw JSON. On by default because off is not "the model sees everything":
@@ -71,8 +72,24 @@ export function loadPreferences() {
  * so a dial moved in the middle of a chat counts from the next one.
  */
 export function messageDials() {
-  const { tier, thinking } = loadPreferences();
+  const { tier, thinking } = preferencesForMessage();
   return { tier: tier || "", thinking: thinking || "" };
+}
+
+/** The composer's one-message tier: the vendor's top model, at several times
+ *  Heavy's price (backend/agents/tiers.py MAX_TIER). */
+export const ONE_MESSAGE_TIER = "max";
+
+/**
+ * The preferences a message is sent with. The same as `loadPreferences`,
+ * except that Max answers only the message it was picked for: sending one
+ * puts the dial back on Auto, so a price several times Heavy's never carries
+ * on into a chat nobody is watching the dial of.
+ */
+export function preferencesForMessage() {
+  const prefs = loadPreferences();
+  if (prefs.tier === ONE_MESSAGE_TIER) savePreferences({ ...prefs, tier: "" });
+  return prefs;
 }
 
 export function savePreferences(prefs) {

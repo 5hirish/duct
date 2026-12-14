@@ -425,7 +425,7 @@ const DESIGNED_ROW = {
   meta: DESIGNED_FIXTURE.meta, structured_json: DESIGNED_FIXTURE.run,
 };
 
-function DesignedReportScene({ schedule = null }) {
+function DesignedReportScene({ schedule = null, topModel }) {
   const [rows, setRows] = useState([]);
   const threads = useMemo(() => pinThreads(rows).filter((th) => !th.resolved), [rows]);
   const onSend = useCallback((text, pin) => {
@@ -440,6 +440,7 @@ function DesignedReportScene({ schedule = null }) {
         pins={{ threads, onSend, onResolve, disabled: false }}
         projectId="preview"
         schedule={schedule}
+        topModel={topModel}
       />
     </div>
   );
@@ -823,7 +824,7 @@ function CanvasTabsScene({ initial = CANVAS_TABS }) {
         <CanvasTabs
           state={state}
           conversations={CANVAS_CONVERSATIONS}
-          live={{ working: true }}
+          lives={{ [state.active]: { working: true } }}
           onSelect={(key) => setState((s) => ({ ...s, active: key }))}
           onClose={(key) => setState((s) => ({ ...s, tabs: s.tabs.filter((tab) => tab.key !== key) }))}
           onNew={() => {}}
@@ -1036,11 +1037,13 @@ function AgentAccessScene({
  *  so picking an option actually round-trips back into the trigger's label. */
 // What GET /api/engines/thinking answers: the model a tier runs on, and the
 // efforts that model takes.
-const TIER_MODELS = { heavy: "Claude Opus 5.5", standard: "Claude Sonnet 5.5", light: "Claude Haiku 5.5" };
+const TIER_MODELS = { max: "Claude Fable 5.2", heavy: "Claude Opus 5.5", standard: "Claude Sonnet 5.5", light: "Claude Haiku 5.5" };
 const loadTierModel = async (_engine, { tier } = {}) => ({
   supported: true,
   dial: "effort",
   model_label: TIER_MODELS[tier] || TIER_MODELS.heavy,
+  // An Anthropic key reaches Fable, so the panel offers Max.
+  top_model_label: TIER_MODELS.max,
   levels: [
     { level: "quick", label: "Quick", blurb: "Answers fast. Best for a lookup or a number you already trust." },
     { level: "balanced", label: "Balanced", blurb: "Thinks before it answers." },
@@ -1395,6 +1398,26 @@ const REPLY_CHANGE_SET = {
   ],
 };
 const REASONING = "ROAS rose because spend fell faster than revenue. Check whether the campaign that grew is the one whose users stay.";
+// The turn the 2026-12-14 review photographed: work on two servers, cut by a
+// compaction, a memory kept, reasoning, then a stop.
+const turnTool = (id, server, title, extra = {}) => ({
+  id, kind: "connected_tool", status: "success", tool: "CallConnectedTool", title, source: server,
+  subtitle: server === "posthog" ? "PostHog" : "OpenSEO", meta: {}, ...extra,
+});
+const TURN_NOTES = [
+  { role: ChatRow.USER, text: "Where is Duct with its organic growth?", at: Date.now() - 2 * 3600_000 },
+  { role: ChatRow.NOTICE, kind: "model", label: "Claude Opus 5.5", model: "claude-opus-5-5" },
+  { role: ChatRow.ACTIVITY, activity: turnTool("t1", "openseo", "", { meta: { listing: true } }) },
+  { role: ChatRow.ACTIVITY, activity: turnTool("t2", "posthog", "", { meta: { listing: true } }) },
+  { role: ChatRow.ACTIVITY, activity: turnTool("t3", "openseo", "get_search_console_performance") },
+  { role: ChatRow.NOTICE, kind: "compacted", before: 180000, after: null, summary: "" },
+  { role: ChatRow.ACTIVITY, activity: turnTool("t4", "openseo", "list_google_analytics_properties") },
+  { role: ChatRow.ACTIVITY, activity: turnTool("t5", "posthog", "exec") },
+  { role: ChatRow.ACTIVITY, activity: turnTool("t6", "posthog", "exec") },
+  { role: ChatRow.MEMORY_NOTE, memories: [{ memory_id: "preview-ga", title: "getduct.ai Google Analytics is property 528408137, not DesignSense AI" }] },
+  { role: ChatRow.ASSISTANT, text: "", thinking: "The GA4 property on file was the wrong site; the right one is 528408137. Search Console shows 71 clicks over the window.", thinkingStartedAt: 1, thinkingEndedAt: 9000 },
+  { role: ChatRow.NOTICE, kind: "stopped", text: "Stopped here — the turn was interrupted." },
+];
 const CHAT_REPLY = [
   { role: ChatRow.USER, text: "Why are signups down when ROAS is up?" },
   { role: ChatRow.MEMORY_RECALL, memories: [
@@ -1728,6 +1751,22 @@ const RECONNECT_REQUEST = {
 };
 // A Search Console account with creator profiles beside its sites: long
 // ids that are their own names, on one line each.
+// An agency's Ads login: dozens of client accounts, and one it reads now.
+const AGENCY_CLIENTS = ["Lefties shop", "Northwind Dental", "Casa Valencia", "Bluebird Yoga", "Orchard Bakery", "Harbor Legal", "Pixel Forge", "Sunrise Pediatrics", "Granite Roofing", "Tidewater Kayaks", "Maple Street Books", "Copperline Coffee", "Riverside Vets", "Atlas Movers", "Juniper Florist", "Summit Physio", "Lantern Studio", "Oakridge Realty", "Brightside Solar", "Fable & Fern"];
+const ACCOUNT_REQUEST_MANY = {
+  event: AgentEvent.ACCOUNT_SELECTION_REQUIRED,
+  interrupt_id: "preview-account-many",
+  connector_id: "google_ads",
+  label: "Google Ads",
+  current: "382-114-7720",
+  candidates: [
+    { account_id: "382-114-7720", account_name: "Lefties shop" },
+    ...AGENCY_CLIENTS.slice(1).flatMap((name, i) => [
+      { account_id: `${410 + i}-220-${1000 + i * 37}`, account_name: name },
+      { account_id: `${510 + i}-330-${2000 + i * 41}`, account_name: `${name} · Brand` },
+    ]),
+  ],
+};
 const ACCOUNT_REQUEST_LONG = {
   event: AgentEvent.ACCOUNT_SELECTION_REQUIRED,
   interrupt_id: "preview-account-long",
@@ -1788,6 +1827,22 @@ const TOOL_APPROVAL_LONG = {
   ),
 };
 
+// Reports Duct designed, as the library lists them: the run left out, so a
+// card reads the whole row (`loadRow`) and draws it with its own view.
+const DESIGNED_GALLERY_ROWS = Object.fromEntries([STORY_ROW, PAGE_ROW, APP_ROW].map((row) => [row.id, row]));
+const DESIGNED_GALLERY = [
+  [STORY_ROW, "report"],
+  [PAGE_ROW, "report"],
+  [APP_ROW, "app"],
+].map(([row, type], i) => ({
+  id: row.id, group_id: row.group_id, title: row.title, version: 1, version_count: 1, type,
+  content_type: row.content_type, has_content: false, meta: {}, created_at: new Date(Date.now() - (i + 1) * 3600_000).toISOString(),
+}));
+// And a picture and a clip Duct made, as the library lists them beside.
+const LIBRARY_MEDIA = () => CANVAS_MEDIA.map((made, i) => ({
+  id: made.id, type: "media", created_at: new Date(Date.now() - (i + 4) * 3600_000).toISOString(),
+  asset: { ...fromHere(made), created_at: new Date(Date.now() - (i + 4) * 3600_000).toISOString() },
+}));
 const GALLERY_DOCS = [
   { id: "g1", group_id: "g1", title: "Organic growth, week of 8 Sept", version: 3, version_count: 3, content_type: "text/markdown", has_content: true, created_at: new Date(Date.now() - 2 * 3600_000).toISOString() },
   { id: "g2", group_id: "g2", title: "Paid ads, week of 1 Sept", version: 1, version_count: 1, content_type: "text/html", has_content: true, created_at: new Date(Date.now() - 6 * 86400_000).toISOString() },
@@ -4117,7 +4172,7 @@ export const SCENES = [
     state: "inside a running session — dials deferred, ring beside Send",
     group: "DeskComposer",
     title: "The session composer",
-    note: "The same card as the desk composer, in the chat shell: attach and the folded posture on the left; the tier, the context ring and Send on the right. `deferred` makes the tier panel name the model the next message runs on, and the posture tooltips say next message. Pick another tier and check that line changes with it, that hovering the ring shows the token figures and the cost, and that the controls wrap under the text at phone width rather than pushing Send off the card. Type something and reload the frame: it is still there (`draftKey`). With the box focused the footer names Shift+Enter and Esc; Esc calls `onStop`.",
+    note: "The same card as the desk composer, in the chat shell: attach and the folded posture on the left; the tier, the context ring and Send on the right. `deferred` makes the tier panel name the model the next message runs on, and the posture tooltips say next message. Pick another tier and check that line changes with it (Max, offered because the key reaches Fable, says it answers the next message only and the dial then goes back to Auto), that hovering the ring shows the token figures and the cost, and that the controls wrap under the text at phone width rather than pushing Send off the card. Type something and reload the frame: it is still there (`draftKey`). With the box focused the footer names Shift+Enter and Esc; Esc calls `onStop`.",
     render: () => (
       <div className="max-w-[720px]">
         <ChatInput
@@ -4822,6 +4877,18 @@ export const SCENES = [
     ),
   },
   {
+    id: "account-select-many",
+    state: "39 accounts · one in use · search",
+    group: "AccountSelect",
+    title: "Many accounts: search, then pick",
+    note: "Past five accounts the chips become a list with a search box: an agency's Ads login lists dozens of clients, and a wall of chips hid the one they wanted. The list holds 15rem and scrolls; any word of a name or an id finds it (\"bakery\", \"2000\"). When the person is switching, the account read now is first and says \"in use\". Once decided, the card keeps only the chosen account.",
+    render: () => (
+      <div className="max-w-xl">
+        <PauseCard pause={ACCOUNT_REQUEST_MANY} onAnswer={() => {}} />
+      </div>
+    ),
+  },
+  {
     id: "tool-approval-edges",
     state: "added by address, no title, no reason, a long name, long arguments · disabled while an answer is sending",
     group: "ToolApproval",
@@ -5383,6 +5450,18 @@ export const SCENES = [
     ),
   },
   {
+    id: "transcript-turn-notes",
+    state: "two runs of work cut by a compaction · a memory · reasoning · a model switch · interrupted",
+    group: "AgentChat",
+    title: "A turn's housekeeping, kept with its work",
+    note: "The turn from the 2026-12-14 review, which drew as seven full-width rows: two step lines split by a compaction rule, a Remembered row, a Reasoning row, a stop sentence and a model-switch rule. Now the work is one line: the steps counted once across the compaction, each act named once and a connected tool by its server (OpenSEO, PostHog, never \"Used exec\"), \"remembered 1 thing\" on the line and its Undo one click in, the model at the right edge. Open it for the rows, the compaction and the reasoning. The stop is a status with Continue, offered on the thread's last row only. A note with no work beside it (a model switch before a plain reply) is still its own rule.",
+    render: () => (
+      <div className="max-w-xl">
+        <TranscriptRows messages={TURN_NOTES} onContinue={() => {}} />
+      </div>
+    ),
+  },
+  {
     id: "message-rows",
     state: "a user message with files · a long one folded · a reply on the page",
     group: "AgentChat",
@@ -5670,7 +5749,20 @@ export const SCENES = [
     group: "InsightsWorkspace",
     title: "The same report, set to refresh every Monday",
     note: "After Refresh weekly: the bar says when the next numbers come, in the reader's language, and Manage goes to the Scheduled page, the one place a schedule is paused or deleted. Each Monday the agent fills the same four sections (the bar before it is set says only “Fresh numbers every Monday”: the sections staying put is what the reader assumes, and the longer line wrapped at 390px) for a window as long as this one and stores version 2, 3 and on; a run that does not fit stores nothing. Check: the bar is one line at 390px and never pushes the verdict below the fold.",
-    render: () => <DesignedReportScene schedule={{ id: "s6", job: "insights.refresh_report", weekday: 0, at_time: "09:00", enabled: true }} />,
+    render: () => <DesignedReportScene schedule={{ id: "s6", job: "insights.refresh_report", weekday: 0, at_time: "09:00", enabled: true }} topModel="" />,
+  },
+  {
+    id: "brief-designed-report-best-model",
+    state: "refreshing weekly · written by the best model",
+    group: "InsightsWorkspace",
+    title: "The weekly refresh, written by the best model",
+    note: "Issue 811. Once the refresh is set and a key reaches a vendor's top model, the bar offers Best model: each Monday's analysis on Claude Fable 5.2 instead of Heavy, at several times the price, which the tooltip says. While it is on, the line names the model, so the cost is never a surprise. With no such key (a Google key alone) the switch is not there. Flip it: here the save fails without a backend and the switch goes back, which is what a failed save does in the app. Check: at 390px the switch and Manage wrap under the line, never over the verdict.",
+    render: () => (
+      <DesignedReportScene
+        schedule={{ id: "s7", job: "insights.refresh_report", weekday: 0, at_time: "09:00", enabled: true, config: { report: "g1", best_model: true } }}
+        topModel="Claude Fable 5.2"
+      />
+    ),
   },
   {
     id: "designed-report-story",
@@ -5948,6 +6040,23 @@ export const SCENES = [
           loadContent={(id) =>
             id === "never" ? new Promise(() => {}) : Promise.resolve(GALLERY_CONTENT[id])
           }
+        />
+      </div>
+    ),
+  },
+  {
+    id: "artifact-gallery-designed",
+    state: "sections · a page · an app · a picture · a clip",
+    group: "InsightsWorkspace",
+    title: "Reports Duct designed, as cards",
+    note: "A report, dashboard or app Duct designed is a run with its own view, not a document's bytes, so its card read nothing and showed an icon. Now it reads the stored row once it is near the screen and draws the top of it with the same view the canvas frames it with, scaled and inert: no clicks, no focus, nothing read aloud. A page or an app keeps its own ground; a report of sections fades into the card. The pill is the type the library filters by. A picture or clip Duct made is its own thumbnail and opens full screen in place.",
+    render: () => (
+      <div className="@container max-w-3xl">
+        <ArtifactGallery
+          docs={[...DESIGNED_GALLERY, ...LIBRARY_MEDIA()]}
+          onOpen={() => {}}
+          loadRow={(id) => Promise.resolve(DESIGNED_GALLERY_ROWS[id])}
+          labelFor={(doc) => (doc.asset?.mime_type?.startsWith("video/") ? "clip" : doc.asset ? "picture" : doc.type)}
         />
       </div>
     ),

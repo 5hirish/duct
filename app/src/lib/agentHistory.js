@@ -23,7 +23,7 @@ import { activityCallIndex, activityFromStored, contextActivity, placeStoredActi
 function failureRow(data) {
   const code = data?.code || "";
   if (code === ErrorCode.CANCELLED) {
-    return { role: Row.NOTICE, text: msg`Stopped here — the turn was interrupted.` };
+    return { role: Row.NOTICE, kind: Notice.STOPPED, text: msg`Stopped here — the turn was interrupted.` };
   }
   return {
     role: Row.SEND_ERROR,

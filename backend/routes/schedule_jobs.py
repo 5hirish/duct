@@ -143,6 +143,7 @@ async def insights_refresh_report(claim: Claim) -> JobResult:
     from agents.insights.setup import InsightsSetupError, data_sources_block, memory_blocks, resolve_run
     from agents.insights.v1.runner import AutonomousInsightsRunner
     from agents.registry import AgentType
+    from agents.tiers import MAX_TIER
     from routes.content_reports import _user_context
     from service.analytics import capture_event
     from service.usage import UsagePersister
@@ -153,7 +154,12 @@ async def insights_refresh_report(claim: Claim) -> JobResult:
         return JobResult(Outcome.SKIPPED, Reason.NO_REPORT)
     keys = borrowed(claim.user_id)
     try:
-        run = resolve_run(user_id=claim.user_id, project_id=claim.project_id, user_keys=keys)
+        run = resolve_run(
+            user_id=claim.user_id, project_id=claim.project_id, user_keys=keys,
+            # Asked for on this schedule: the analysis on the vendor's top
+            # model, Heavy when no key reaches one (agents/tiers.MAX_TIER).
+            tier_override=MAX_TIER if (claim.config or {}).get("best_model") else "",
+        )
     except (ProviderKeyRequired, InsightsSetupError):
         return JobResult(Outcome.SKIPPED, Reason.NO_KEY, retryable=True)
     if run.project_id is None:

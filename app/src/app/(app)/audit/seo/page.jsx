@@ -32,7 +32,7 @@ import { Page, PageHeader } from "@/components/ui/page";
 import AuditSettingsFold from "@/components/audit/AuditSettingsFold";
 import PreviousAudits from "@/components/audit/PreviousAudits";
 import { DeepAuditCard, QuickCheckGroups, QuickCheckQuestions, QuickCheckScan, QuickCheckScore } from "@/components/audit/QuickCheck";
-import { loadPreferences } from "@/lib/userPreferences";
+import { preferencesForMessage } from "@/lib/userPreferences";
 import { getActiveProject } from "@/lib/projects";
 import { ReportMode, DEFAULT_AUDIT_TEMPLATE_ID } from "@/lib/audit";
 import { archiveAgentConversation, listAgentConversations } from "@/lib/api";
@@ -343,7 +343,7 @@ export default function SeoAuditPage() {
       effort: context.effort,
       adaptive_thinking: context.adaptiveThinking,
       remember: context.remember,
-      user_preferences: loadPreferences(),
+      user_preferences: preferencesForMessage(),
       // Structured template report: the agent
       // calls SubmitAuditReport instead of streaming freeform HTML.
       report_mode: ReportMode.TEMPLATE,

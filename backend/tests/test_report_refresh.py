@@ -10,6 +10,7 @@ and last week's verdict, never a skill that does not exist.
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import json
 import re
 import uuid
@@ -222,6 +223,19 @@ def test_a_refresh_that_never_fits_stores_nothing(engine, project, report, unatt
     assert len(_rows(engine)) == 1
 
 
+def test_a_refresh_asked_to_use_the_best_model_runs_the_analysis_at_max(engine, project, report, unattended, monkeypatch):
+    import agents.insights.setup as setup
+    from agents.tiers import MAX_TIER
+
+    asked: list[str] = []
+    monkeypatch.setattr(setup, "resolve_run", lambda **kw: asked.append(kw.get("tier_override", "")) or unattended)
+    _runner(monkeypatch, [RUN], {})
+    for config in ({"report": str(report.group_id)}, {"report": str(report.group_id), "best_model": True}):
+        claim = dataclasses.replace(_claim(project, ""), config=config)
+        asyncio.run(jobs.insights_refresh_report(claim))
+    assert asked == ["", MAX_TIER]
+
+
 def test_a_deleted_report_needs_the_person(engine, project, unattended):
     result = asyncio.run(jobs.insights_refresh_report(_claim(project, str(uuid.uuid4()))))
     assert (result.outcome, result.reason) == (sched.Outcome.SKIPPED, sched.Reason.NO_REPORT)
@@ -271,6 +285,9 @@ def test_a_refresh_schedule_names_a_designed_report_in_this_project(engine, proj
     made = api.post("/api/user/schedules", json={**base, "project_id": str(project.id), "config": {"report": str(report.id)}})
     assert made.status_code == 201, made.text
     assert made.json()["config"] == {"report": str(report.group_id)}
+    # The best model is asked for by name, and nothing else rides along.
+    best = api.post("/api/user/schedules", json={**base, "project_id": str(project.id), "config": {"report": str(report.id), "best_model": True, "tier": "max"}})
+    assert best.json()["config"] == {"report": str(report.group_id), "best_model": True}
 
     for ref, project_id in ((str(memo_id), project.id), (str(uuid.uuid4()), project.id), (str(report.id), other_id)):
         res = api.post("/api/user/schedules", json={**base, "project_id": str(project_id), "config": {"report": ref}})

@@ -243,7 +243,7 @@ async def test_a_storage_failure_never_fails_the_signin(monkeypatch, engine):
     here would strand them after the one step that cannot be retried."""
     _stub_google(monkeypatch, _Flow(granted=(*IDENTITY, GSC_READ_SCOPE)))
     monkeypatch.setattr(
-        signin_sources, "upsert_credential", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("db"))
+        signin_sources, "store_oauth_grant", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("db"))
     )
 
     await _authorize(sources="onboarding")

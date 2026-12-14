@@ -255,6 +255,16 @@ msgstr ""
 msgid "{0, plural, one {Read # source} other {Read # sources}}"
 msgstr ""
 
+#. placeholder {0}: facts.remembered
+#: src/components/workspace/WorkBurst.jsx
+msgid "{0, plural, one {remembered # thing} other {remembered # things}}"
+msgstr ""
+
+#. placeholder {0}: candidates.length
+#: src/components/insights/AccountSelect.jsx
+msgid "{0, plural, one {Search # account} other {Search # accounts}}"
+msgstr ""
+
 #. placeholder {0}: catalog.total
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "{0, plural, one {Search # source} other {Search # sources}}"
@@ -390,6 +400,11 @@ msgstr ""
 #. placeholder {0}: meta.source_count
 #: src/components/workspace/ActivityRow.jsx
 msgid "{0} sources"
+msgstr ""
+
+#. placeholder {0}: compactNumber(freed)
+#: src/components/workspace/WorkBurst.jsx
+msgid "{0} tokens freed"
 msgstr ""
 
 #: src/components/content/PublishReviewPanel.jsx
@@ -830,6 +845,10 @@ msgstr ""
 #: src/components/AppSidebar.jsx
 #~ msgid "{label} — coming soon"
 #~ msgstr ""
+
+#: src/components/insights/AccountSelect.jsx
+msgid "{label} accounts"
+msgstr ""
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "{label} API key"
@@ -1524,6 +1543,14 @@ msgstr ""
 
 #: src/components/models/UsagePanel.jsx
 msgid "{tokensIn} in · {tokensOut} out"
+msgstr ""
+
+#: src/components/workspace/ComposerDials.jsx
+msgid "{top} answers your next message, then this goes back to Auto"
+msgstr ""
+
+#: src/components/workspace/ComposerDials.jsx
+msgid "{top}, the strongest model your key reaches. Several times Heavy's price"
 msgstr ""
 
 #: src/components/memory/MemoryTimeline.jsx
@@ -2979,6 +3006,7 @@ msgstr ""
 msgid "Apify is connected. Posts you save in Discover shape the plan's topics."
 msgstr ""
 
+#: src/app/(app)/artifacts/page.jsx
 #: src/components/editor/RecordSetup.jsx
 #: src/lib/skills.js
 msgid "App"
@@ -3134,6 +3162,10 @@ msgstr ""
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Approved, waiting to run"
 #~ msgstr ""
+
+#: src/app/(app)/artifacts/page.jsx
+msgid "Apps"
+msgstr ""
 
 #: src/components/audit/PreviousAudits.jsx
 msgid "Archive"
@@ -3514,6 +3546,10 @@ msgctxt "a habit word in a sample transcript"
 msgid "Basically,"
 msgstr ""
 
+#: src/components/workspace/AgentChat.jsx
+msgid "before it finished"
+msgstr ""
+
 #: src/components/content/PlanDayOne.jsx
 msgid "Behind the app"
 msgstr ""
@@ -3529,6 +3565,10 @@ msgstr ""
 
 #: src/components/content/DiscoverPage.jsx
 msgid "Best engagement"
+msgstr ""
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Best model"
 msgstr ""
 
 #: src/components/content/PlanStrategy.jsx
@@ -3615,7 +3655,6 @@ msgstr ""
 #~ msgid "Brief: {label}"
 #~ msgstr ""
 
-#: src/app/(app)/artifacts/page.jsx
 #: src/components/connections/ToolboxHero.jsx
 #: src/lib/agentScopes.js
 msgid "Briefs"
@@ -4326,6 +4365,8 @@ msgstr ""
 #~ msgid "Client-rendered pages — Google Wave 1 may see empty content."
 #~ msgstr ""
 
+#: src/app/(app)/artifacts/page.jsx
+#: src/components/artifacts/ArtifactCards.jsx
 #: src/components/canvas/CanvasFrames.jsx
 msgid "Clip"
 msgstr ""
@@ -4475,6 +4516,10 @@ msgstr ""
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Community"
+msgstr ""
+
+#: src/components/workspace/WorkBurst.jsx
+msgid "Compacted"
 msgstr ""
 
 #. placeholder {0}: compactNumber(freed)
@@ -4872,6 +4917,7 @@ msgstr ""
 #~ msgid "Context window"
 #~ msgstr ""
 
+#: src/components/workspace/AgentChat.jsx
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Continue"
 msgstr ""
@@ -4894,6 +4940,10 @@ msgstr ""
 
 #: src/app/(auth)/page.js
 msgid "Continue in your browser…"
+msgstr ""
+
+#: src/components/workspace/AgentChat.jsx
+msgid "Continue where you left off."
 msgstr ""
 
 #: src/components/connections/ProviderCard.jsx
@@ -5370,8 +5420,13 @@ msgstr ""
 #~ msgid "Dark mode"
 #~ msgstr ""
 
+#: src/app/(app)/artifacts/page.jsx
 #: src/lib/skills.js
 msgid "Dashboard"
+msgstr ""
+
+#: src/app/(app)/artifacts/page.jsx
+msgid "Dashboards"
 msgstr ""
 
 #: src/components/insights/desk/DeskLists.jsx
@@ -5782,6 +5837,7 @@ msgid "document"
 msgstr ""
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/app/(app)/artifacts/page.jsx
 #: src/components/activity/ActivityEntry.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/insights/InsightsWorkspace.jsx
@@ -6778,6 +6834,10 @@ msgstr ""
 msgid "Everything above still works. To grant the rest, choose Reconnect and tick them on Google’s consent screen."
 msgstr ""
 
+#: src/app/(app)/artifacts/page.jsx
+msgid "Everything Duct made for {projectName}"
+msgstr ""
+
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Everything else"
 msgstr ""
@@ -6967,6 +7027,14 @@ msgstr ""
 #: src/components/content/PlanViewport.jsx
 msgid "Fewer videos in week two, and start with the before-and-after…"
 msgstr ""
+
+#: src/app/(app)/artifacts/page.jsx
+#~ msgid "File"
+#~ msgstr ""
+
+#: src/app/(app)/artifacts/page.jsx
+#~ msgid "Files"
+#~ msgstr ""
 
 #: src/components/workspace/Folders.jsx
 msgid "Files…"
@@ -8274,6 +8342,10 @@ msgstr ""
 #~ msgid "in this thread"
 #~ msgstr ""
 
+#: src/components/insights/AccountSelect.jsx
+msgid "in use"
+msgstr ""
+
 #: src/components/canvas/VideoFrame.jsx
 msgid "In your folder {folder}: {path}"
 msgstr ""
@@ -8352,6 +8424,7 @@ msgid "Internal-traffic patterns"
 msgstr ""
 
 #: src/components/schedules/ScheduleCard.jsx
+#: src/components/workspace/AgentChat.jsx
 msgid "Interrupted"
 msgstr ""
 
@@ -9363,6 +9436,10 @@ msgstr ""
 msgid "Match the brand description"
 msgstr ""
 
+#: src/components/workspace/ComposerDials.jsx
+msgid "Max"
+msgstr ""
+
 #: src/components/content/PublishReviewPanel.jsx
 #: src/lib/contentReview.js
 msgid "Maybe"
@@ -9399,6 +9476,7 @@ msgstr ""
 msgid "Measuring E-E-A-T signals…"
 msgstr ""
 
+#: src/app/(app)/artifacts/page.jsx
 #: src/components/content/FormatLibrary.jsx
 msgid "Media"
 msgstr ""
@@ -9943,6 +10021,10 @@ msgstr ""
 msgid "no account chosen yet"
 msgstr ""
 
+#: src/components/insights/AccountSelect.jsx
+msgid "No account matches “{query}”."
+msgstr ""
+
 #: src/app/(start)/start/page.jsx
 msgid "No account needed. Nothing is sent anywhere but your own model provider."
 msgstr ""
@@ -10135,6 +10217,10 @@ msgstr ""
 
 #: src/components/models/TierSummary.jsx
 msgid "No key of yours can make video yet — add a Gemini or OpenRouter key on the Providers tab."
+msgstr ""
+
+#: src/components/workspace/ComposerDials.jsx
+msgid "No key reaches a top model, so this runs as Heavy"
 msgstr ""
 
 #: src/lib/modelTiers.js
@@ -10981,6 +11067,10 @@ msgstr ""
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Official"
+msgstr ""
+
+#: src/components/workspace/WorkBurst.jsx
+msgid "older history summarised to make room"
 msgstr ""
 
 #: src/components/audit/AuditReport.jsx
@@ -11987,6 +12077,8 @@ msgstr ""
 msgid "Picking the hook…"
 msgstr ""
 
+#: src/app/(app)/artifacts/page.jsx
+#: src/components/artifacts/ArtifactCards.jsx
 #: src/components/canvas/CanvasFrames.jsx
 #: src/components/media/AssetMedia.jsx
 msgid "Picture"
@@ -13159,6 +13251,10 @@ msgstr ""
 msgid "Refreshes every {day} at {time}, with this week's numbers."
 msgstr ""
 
+#: src/components/insights/ReportSchedule.jsx
+msgid "Refreshes every {day} at {time}, written by {topModel}."
+msgstr ""
+
 #: src/components/LocalInsightDetail.jsx
 msgid "Refreshing live data..."
 msgstr ""
@@ -13426,6 +13522,7 @@ msgstr ""
 msgid "reply {r}"
 msgstr ""
 
+#: src/app/(app)/artifacts/page.jsx
 #: src/components/activity/ActivityEntry.jsx
 #: src/components/audit/AuditWorkspace.jsx
 #: src/components/insights/desk/DeskLists.jsx
@@ -13473,8 +13570,12 @@ msgid "Reports are stored against your account, so they survive the tab that mad
 msgstr ""
 
 #: src/app/(app)/artifacts/page.jsx
-msgid "Reports, briefs and exports for {projectName}"
-msgstr ""
+#~ msgid "Reports, briefs and exports for {projectName}"
+#~ msgstr ""
+
+#: src/app/(app)/artifacts/page.jsx
+#~ msgid "Reports, dashboards, apps and documents for {projectName}"
+#~ msgstr ""
 
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "Request execution"
@@ -14356,6 +14457,10 @@ msgstr ""
 
 #: src/components/commands/CommandPaletteTrigger.jsx
 msgid "Search"
+msgstr ""
+
+#: src/components/insights/AccountSelect.jsx
+msgid "Search {label} accounts"
 msgstr ""
 
 #: src/components/connections/ProjectEntitySelect.jsx
@@ -15803,6 +15908,10 @@ msgstr ""
 
 #: src/components/commands/AppCommands.jsx
 msgid "Switch to light theme"
+msgstr ""
+
+#: src/components/workspace/WorkBurst.jsx
+msgid "Switched to"
 msgstr ""
 
 #. placeholder {0}: row.label
@@ -18633,6 +18742,10 @@ msgid "Where you stand against your competitors"
 msgstr ""
 
 #: src/components/insights/AccountSelect.jsx
+msgid "Which {label} account should Duct read?"
+msgstr ""
+
+#: src/components/insights/AccountSelect.jsx
 msgid "Which {label} account should Duct use?"
 msgstr ""
 
@@ -18959,6 +19072,10 @@ msgstr ""
 
 #: src/lib/agentScopes.js
 msgid "Writes briefs with Duct's method and saves them"
+msgstr ""
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Writes each refresh with {topModel}, the strongest model your key reaches, at several times the price."
 msgstr ""
 
 #: src/lib/skills.js

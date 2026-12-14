@@ -400,6 +400,7 @@ def build_connector_tools_lc(
                 await _select_account(
                     connector_id, account_id,
                     user_id=user_id, project_id=project_id, pause=pause,
+                    may_switch=_asks_to_switch(session),
                 ),
                 indent=2,
             )
@@ -487,6 +488,26 @@ def _waits_for_answer(session: BaseAgentSession | None, connector_id: str) -> st
     return ANSWER_FIRST
 
 
+# Words that ask for another account than the one chosen.
+_SWITCH_WORDS = ("switch", "change", "different", "another", "wrong", "other ")
+
+
+def _asks_to_switch(session: BaseAgentSession | None) -> bool:
+    """Whether the message this turn answers asks to change an account.
+
+    A choice is saved to the project so nobody is asked again; an agent
+    checking what a source reads must not put the list back in front of
+    them. Only a message that asks ("we can switch it here", "use a
+    different property") opens it. No message to read is a re-run of a
+    picker already shown (a reopened thread resuming it), which goes on.
+    """
+    asked = getattr(session, "asked", None)
+    if asked is None:
+        return True
+    words = f"{asked.words.lower()} "
+    return any(word in words for word in _SWITCH_WORDS)
+
+
 def _account_key(value: str) -> str:
     """A name or id reduced to what a person would type: no scheme, no
     ``sc-domain:``, no ``www.``, no trailing slash, any case. An id of digits
@@ -557,14 +578,14 @@ async def _select_account(
     user_id: UUID,
     project_id: UUID | None,
     pause: PauseFn | None,
-    after_connect: bool = False,
+    may_switch: bool = True,
 ) -> dict:
-    """``pause`` is None when nobody can answer — an unattended run, or a
+    """``may_switch``: whether a chosen account may be put back to the person
+    (``_asks_to_switch``). ``pause`` is None when nobody can answer — an unattended run, or a
     session without a project — and the tool then reports the ambiguity
-    instead of parking.
-
-    ``after_connect``: called by RequestConnection, whose own card may be
-    the first pause of this call (below)."""
+    instead of parking. Called by RequestConnection too, after its card: a
+    re-run that meets this picker first is handed the card's answer, and the
+    pause port asks again (``ANSWERED_CARD``)."""
     source = await _run(_source_sync, connector_id, user_id=user_id, project_id=project_id)
     if isinstance(source, dict) and source.get("status") == "error":
         return source
@@ -572,13 +593,23 @@ async def _select_account(
         return {"status": "unknown_connector", "connector_id": connector_id}
 
     wanted = account_id.strip()
-    if source["status"] == "bound" and not wanted:
-        return {
-            "status": "already_selected",
-            "connector_id": connector_id,
-            "account_id": source["account_id"],
-            "account_name": source["account_name"],
-        }
+    already = {
+        "status": "already_selected",
+        "connector_id": connector_id,
+        "account_id": source["account_id"],
+        "account_name": source["account_name"],
+    }
+    # Chosen already, and nobody named another: in a chat the person is shown
+    # the list to switch (the description's "when the user asks to switch
+    # accounts"); unattended, the choice stands. It used to stand in a chat
+    # too, so "we can switch it here" met "already selected" and the agent
+    # had no way to offer the list (2026-12-14).
+    switching = source["status"] == "bound" and not wanted
+    if switching and (pause is None or not may_switch):
+        return {**already, "message": (
+            "Saved to this project. If the person asks for another account, call SelectAccount "
+            "again in that turn: it shows them the list."
+        )}
     if source["status"] == "not_connected":
         return {
             "status": "not_connected",
@@ -596,7 +627,7 @@ async def _select_account(
     # A Google Ads client reached through a manager is read as that manager;
     # the listing says which, and binding keeps it with the account.
     via: dict[str, str] = {}
-    if not candidates or (wanted and _match_account(wanted, candidates) is None):
+    if switching or not candidates or (wanted and _match_account(wanted, candidates) is None):
         # Authorized but no account chosen, or one named that is not stored
         # yet: ask the provider what exists. The lookup the wizard's dropdown did.
         looked = await _run(_live_accounts_sync, connector_id, user_id=user_id, project_id=project_id)
@@ -646,6 +677,12 @@ async def _select_account(
                 "candidates": candidates,
                 "message": f"No {source['label']} account matches {wanted!r}. Pick one of the candidates.",
             }
+    elif switching:
+        if len(candidates) < 2:
+            return already  # nothing else to switch to
+        # The one it reads now first, so the card opens on it.
+        current = source["account_id"]
+        candidates = sorted(candidates, key=lambda c: c["account_id"] != current)
     elif len(candidates) == 1:
         # Never ask a question with one possible answer.
         only = candidates[0]
@@ -665,16 +702,12 @@ async def _select_account(
     if pause is None:
         return {"status": "ambiguous", "connector_id": connector_id, "candidates": candidates}
 
-    picker = {"connector_id": connector_id, "label": source["label"], "candidates": candidates}
+    picker = {
+        "connector_id": connector_id, "label": source["label"], "candidates": candidates,
+        # Switching: the account it reads now, which the card marks.
+        **({"current": source["account_id"]} if switching else {}),
+    }
     answer = await pause(AgentEvent.ACCOUNT_SELECTION_REQUIRED, picker, timeout=SELECT_TIMEOUT)
-    if after_connect and "connected" in answer:
-        # A checkpointed pause re-runs the tool from its start once the
-        # connection card is answered, and that answer goes to the first
-        # pause the re-run reaches: this one. It was the card's ("I signed
-        # in"), so the list is asked for now. Read as a pick, it said
-        # "nothing chosen" and the agent gave up on a source that had just
-        # been signed in to (2026-12-14).
-        answer = await pause(AgentEvent.ACCOUNT_SELECTION_REQUIRED, picker, timeout=SELECT_TIMEOUT)
     if wrote_instead(answer):
         return {"status": "skipped", "connector_id": connector_id, "message": WROTE_INSTEAD_NOTE}
     chosen = str(answer.get("account_id") or "").strip()
@@ -691,6 +724,13 @@ async def _select_account(
         _bind_sync, connector_id, chosen, str(answer.get("account_name") or ""),
         user_id=user_id, project_id=project_id, login_customer_id=via.get(chosen, ""),
     )
+
+
+# A source already pointed at one account: how the agent offers another.
+_SWITCH_NOTE = (
+    "It reads {name}. If that is not the one the work needs, call SelectAccount "
+    "with no account_id: it shows the person the list to switch."
+)
 
 
 async def _request_connection(
@@ -716,9 +756,7 @@ async def _request_connection(
         # next card, not a hint the model may or may not act on. The same
         # path a checkpointed resume takes once the sign-in has landed,
         # because the tool re-runs from its start.
-        return await _select_account(
-            connector_id, "", user_id=user_id, project_id=project_id, pause=pause, after_connect=True,
-        )
+        return await _select_account(connector_id, "", user_id=user_id, project_id=project_id, pause=pause)
     if source["status"] != "not_connected" and not reconnect:
         return {
             "status": "already_connected",
@@ -727,7 +765,7 @@ async def _request_connection(
             "account_name": source["account_name"],
             "message": (
                 f"{source['label']} is already connected. "
-                + ("Call SelectAccount to choose an account." if source["status"] == "available" else "")
+                + ("Call SelectAccount to choose an account." if source["status"] == "available" else _SWITCH_NOTE.format(name=source["account_name"] or source["account_id"]))
             ),
         }
     if pause is None:
@@ -779,6 +817,7 @@ async def _request_connection(
         "account_name": refreshed["account_name"],
         "next": (
             "Call SelectAccount to choose which account to use."
-            if refreshed["status"] == "available" else ""
+            if refreshed["status"] == "available"
+            else _SWITCH_NOTE.format(name=refreshed["account_name"] or refreshed["account_id"])
         ),
     }

@@ -22,20 +22,29 @@
  *
  * The words are picked here from `burstFacts`: a burst that read sources
  * leads with them; any other burst (a content run reading the brand, then
- * searching) says how many steps it took and names the first few.
+ * searching) says how many steps it took and names the first few, each act
+ * once and a connected tool by its server, never its raw tool name ("Used
+ * exec"). What Duct did to the thread meanwhile rides along as notes: a
+ * memory written is counted on the line ("remembered 1 thing", its Undo one
+ * click in), the model it switched to sits at the right edge, and a
+ * compaction is a row inside. Each used to be a full-width row of its own,
+ * and seven rows for one turn read as noise (review, 2026-12-14).
  */
 
 import { memo, useState } from "react";
-import { ListChecks } from "lucide-react";
+import { Cpu, ListChecks, Minimize2 } from "lucide-react";
 import { plural } from "@lingui/core/macro";
 import { Plural, useLingui } from "@lingui/react/macro";
 import { CONNECTOR_NAMES, LOGOS } from "@/components/connections/logos";
 import { formatDate } from "@/lib/format";
-import { FOLD_MIN, burstFacts } from "@/lib/transcript";
+import { ActivityKind } from "@/lib/agentEvents";
+import { Notice, Row } from "@/lib/agentSession";
+import { compactNumber } from "@/lib/format";
+import { FOLD_MIN, burstFacts, namedSteps } from "@/lib/transcript";
 import { ActivityRow, useActivityLead } from "./ActivityRow";
-import { MemoryRecall } from "./MemoryRows";
+import { MemoryNote, MemoryRecall } from "./MemoryRows";
 import { ReasoningLine } from "./Reasoning";
-import { TEXT_EDGE, TranscriptBlock, TranscriptLine } from "./Transcript";
+import { LineDetail, TEXT_EDGE, TranscriptBlock, TranscriptLine } from "./Transcript";
 
 // Logos on the folded line. Past this the count in the words carries the rest.
 const MAX_MARKS = 4;
@@ -62,10 +71,38 @@ function SourceMarks({ sources }) {
   );
 }
 
-/** One row's own first words, for a folded line that names its steps. */
+/** One row's own first words, for a folded line that names its steps. A
+ *  connected tool is named by its server: its tool names are the vendor's
+ *  ("exec", "list_google_analytics_properties"). */
 function StepLead({ entry }) {
   const lead = useActivityLead(entry);
+  if (entry.kind === ActivityKind.CONNECTED_TOOL && !entry.meta?.listing) return entry.subtitle || entry.source || lead;
   return lead;
+}
+
+/** A compaction, inside the work it happened in, with the summary the
+ *  thread now opens with behind it, in italic so it never reads as
+ *  something the agent said to the person. */
+function CompactedNote({ note }) {
+  const { t } = useLingui();
+  const [open, setOpen] = useState(false);
+  const freed = note.before != null && note.after != null ? Math.max(0, note.before - note.after) : null;
+  const detail = freed !== null ? t`${compactNumber(freed)} tokens freed` : t`older history summarised to make room`;
+  const icon = <Minimize2 aria-hidden="true" />;
+  if (!note.summary) return <TranscriptLine icon={icon} lead={t`Compacted`} detail={detail} />;
+  return (
+    <TranscriptLine icon={icon} lead={t`Compacted`} detail={detail} open={open} onToggle={() => setOpen((x) => !x)}>
+      <LineDetail className="whitespace-pre-wrap italic">{note.summary}</LineDetail>
+    </TranscriptLine>
+  );
+}
+
+function NoteRow({ note }) {
+  const { t } = useLingui();
+  if (note.role === Row.MEMORY_NOTE) return <MemoryNote memories={note.memories} />;
+  if (note.kind === Notice.COMPACTED) return <CompactedNote note={note} />;
+  if (note.kind === Notice.MODEL) return <TranscriptLine icon={<Cpu aria-hidden="true" />} lead={t`Switched to`} detail={note.label || note.model} />;
+  return null;
 }
 
 function windowWords(window, locale) {
@@ -87,6 +124,7 @@ function useFoldDetail(facts) {
         : plural(matched, { one: "the figure matches", other: "all # figures match" }),
     );
   }
+  if (facts.remembered) parts.push(plural(facts.remembered, { one: "remembered # thing", other: "remembered # things" }));
   if (facts.failed) parts.push(plural(facts.failed, { one: "# failed", other: "# failed" }));
   return parts.filter(Boolean).join(" · ");
 }
@@ -95,7 +133,9 @@ function Rows({ entries, reasoning, showWindow }) {
   return (
     <>
       {entries.map((entry) =>
-        entry.recall ? (
+        entry.note ? (
+          <NoteRow key={entry.id} note={entry.note} />
+        ) : entry.recall ? (
           <MemoryRecall key={entry.id} memories={entry.recall} />
         ) : (
           <ActivityRow key={entry.id} activity={entry} showWindow={showWindow} />
@@ -120,7 +160,7 @@ function Burst({ entries, settled = true, reasoning = null, defaultOpen = false 
     );
   }
 
-  const named = entries.filter((entry) => !entry.recall).slice(0, MAX_NAMED_STEPS);
+  const named = namedSteps(entries, MAX_NAMED_STEPS);
   const hasMarks = facts.sources.some((id) => LOGOS[id]);
   return (
     <TranscriptBlock>
@@ -138,7 +178,7 @@ function Burst({ entries, settled = true, reasoning = null, defaultOpen = false 
           </span>
         }
         detail={
-          facts.sources.length ? (
+          facts.sources.length || !named.length ? (
             detail
           ) : (
             <>
@@ -152,6 +192,7 @@ function Burst({ entries, settled = true, reasoning = null, defaultOpen = false 
             </>
           )
         }
+        aside={facts.model || null}
         open={open}
         onToggle={() => setOpen((x) => !x)}
       >

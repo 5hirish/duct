@@ -98,6 +98,7 @@ from agents.core.refusal import refusal_of
 from agents.core.events import AgentEvent, StepStatus
 from agents.core.session import (
     take_client_id,
+    ANSWERED_CARD,
     ASK_USER_TIMEOUT,
     BaseAgentSession,
     PauseFn,
@@ -174,8 +175,16 @@ async def interrupt_pause(event: str, payload: dict, *, timeout: float | None = 
     del timeout  # the whole point: no clock on a parked thread
     # A plain string, not the AgentEvent member: the checkpointer serialises
     # the payload with msgpack and warns on (soon refuses) an unregistered type.
-    answer = interrupt({"event": str(event), **payload})
-    return answer if isinstance(answer, dict) else {}
+    card = {"event": str(event), **payload}
+    answer = interrupt(card)
+    # Another card's answer: this re-run reached a pause the person never saw
+    # before the one they answered. Ask this one, as a pause of its own (the
+    # next interrupt in the task). A message typed instead passes any card.
+    while isinstance(answer, dict) and answer.get(ANSWERED_CARD) not in (None, str(event)) and not wrote_instead(answer):
+        answer = interrupt(card)
+    if not isinstance(answer, dict):
+        return {}
+    return {k: v for k, v in answer.items() if k != ANSWERED_CARD}
 
 
 def bind_tool_lc(coroutine: Any, *, name: str, description: str, args_schema: type) -> StructuredTool:

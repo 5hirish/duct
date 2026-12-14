@@ -18,7 +18,7 @@ from starlette.status import HTTP_404_NOT_FOUND
 from db.session import get_session
 from models.artifact import Artifact
 from models.auth import User
-from service.artifact_store import delete_artifact_group, latest_versions
+from service.artifact_store import artifact_type, delete_artifact_group, latest_versions
 from service.auth import get_current_user
 from service.membership import get_project_for_user
 from service.storage import get_private_bytes
@@ -36,6 +36,7 @@ def _serialize(row: Artifact, *, version_count: int | None = None) -> dict:
         "conversation_id": str(row.conversation_id) if row.conversation_id else None,
         "agent_type": row.agent_type,
         "kind": row.kind,
+        "type": artifact_type(row),
         "content_type": row.content_type,
         "title": row.title,
         "filename": row.filename,
