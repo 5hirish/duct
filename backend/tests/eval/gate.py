@@ -719,6 +719,40 @@ def decide(case_id: str, trials: list[Trial], baseline: dict | None, *, model: s
     return PASS, f"{passes}/{k} passed"
 
 
+# OpenRouter answers an account that cannot pay for the call with a 402
+# ("This request requires more credits, or fewer max_tokens"), which the SDK
+# raises as PaymentRequiredResponseError. Not the agent's failure, and not a
+# reason to show the gate red: the run moves to the fallback, or says it was
+# skipped.
+_OUT_OF_CREDITS = re.compile(r"PaymentRequired|requires more credits|insufficient credits|\b402\b", re.I)
+
+
+def out_of_credits(trials: list[Trial]) -> bool:
+    """Whether every trial crashed because the provider account is empty."""
+    return bool(trials) and all(
+        t.crash_code and any(_OUT_OF_CREDITS.search(f) for f in t.failures if f.startswith("crashed:"))
+        for t in trials
+    )
+
+
+def baseline_key(baselines: dict, case_id: str, model: str, *, primary: str = "") -> str:
+    """Where a case's baseline on ``model`` is kept. The plain case id belongs
+    to the model the gate runs on (``primary``, or whichever was measured
+    first); any other model's sits beside it as ``case@model``, so the
+    fallback is judged against its own numbers and never takes the primary's
+    place on a case the primary has not been measured on yet."""
+    first = baselines.get(case_id)
+    if first:
+        return case_id if first.get("model") in (None, model) else f"{case_id}@{model}"
+    return case_id if not primary or model == primary else f"{case_id}@{model}"
+
+
+def baseline_for(baselines: dict, case_id: str, model: str) -> dict | None:
+    """The case's baseline measured on ``model``, or the primary's (which
+    ``decide`` then calls a mismatch)."""
+    return baselines.get(f"{case_id}@{model}") or baselines.get(case_id)
+
+
 def load_baselines(path: Path = BASELINES) -> dict:
     try:
         return json.loads(path.read_text(encoding="utf-8"))

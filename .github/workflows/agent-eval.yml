@@ -27,7 +27,10 @@ name: Agent Eval
 #
 # Needs the repository secret OPENROUTER_API_KEY, ideally a dedicated key with
 # a spend limit set on OpenRouter. Without it (a fork, or before it is added)
-# the job says so and passes.
+# the job says so and passes. When that account is out of credits the run
+# moves to Gemini Flash on GEMINI_API_KEY, judged against its own baseline,
+# and with neither able to pay it says "Eval skipped" and passes: an empty
+# account is not a broken agent (scripts/agent_eval.py, FALLBACK).
 
 on:
   pull_request:
@@ -82,6 +85,10 @@ jobs:
 
     env:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      # The fallback's key, under the name only the eval script reads: as
+      # GEMINI_API_KEY it would also switch on the image judge for the main
+      # run, and that run would no longer match its baseline.
+      GOOGLE_GENAI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       DUCT_EVAL_BUDGET_USD: "3"
 
     steps:

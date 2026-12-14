@@ -1,6 +1,6 @@
 # Agent output QA
 
-**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-12
+**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-14
 
 Duct's agents write briefs, audits and posts, so no test can assert the one right answer. This is how we learn whether a change made an agent worse, before it merges.
 
@@ -92,6 +92,20 @@ Only in its own ratchet PR, after a change you mean to keep.
 
 > **Remember:** yes/no checks gate, scores inform, and a case passes when it passes as often as before.
 
+## An empty account is a skip, not a red
+
+When every trial of the first case crashes on OpenRouter's 402 ("requires
+more credits"), the run moves to `FALLBACK` in `scripts/agent_eval.py`:
+Gemini Flash on Google's own key, judged against its own `case@model`
+baseline. Its text judge is Gemini's Lite rung, the agent's own family,
+because no third family has a key in CI; each verdict notes it.
+
+With that account empty too, or no key for it, the summary says "Eval
+skipped" and the job passes: an empty account is not a broken agent. To
+record the fallback's baseline, set `DUCT_JUDGE_PROVIDER=google_genai` and
+`DUCT_JUDGE_MODEL=gemini-3.5-flash-lite`, then
+`make agent-eval ARGS="--provider google_genai --model gemini-3.8-flash -k 12 --write-baseline"`.
+
 ## Reference
 
 Files in `backend/`:
@@ -107,7 +121,7 @@ Files in `backend/`:
 | [`tests/eval/client.py`](../../backend/tests/eval/client.py) | Judge credentials, `TEXT_JUDGE_ROUTING`, `TEXT_JUDGE_REASONING`, `family` and `choose_text_judge` (a judge of another family than the agent) |
 | [`tests/eval/assertions.py`](../../backend/tests/eval/assertions.py) | `assert_scorecard` for pytest |
 | [`tests/eval/rubrics/`](../../backend/tests/eval/rubrics/) | `insights_brief.py` (binary markers gate), `content_post.py`, `audit_report.py`. A renderer shows the judge the whole deliverable: the audit judge once failed two reports for an empty-looking roadmap because the renderer printed the phase labels without their tasks |
-| [`tests/eval/baselines.json`](../../backend/tests/eval/baselines.json) | One entry per case: pass rate, medians, trials, provider, model, date |
+| [`tests/eval/baselines.json`](../../backend/tests/eval/baselines.json) | One entry per case and model: pass rate, medians, trials, provider, model, date. The first model's sits under the case id, another's under `case@model` |
 | [`tests/eval/memory_recall.py`](../../backend/tests/eval/memory_recall.py) | The judge-free memory retrieval eval (50 questions, five axes), run by `tests/test_memory_retrieval.py` |
 | [`scripts/agent_eval.py`](../../backend/scripts/agent_eval.py) | The CLI behind `make agent-eval`; points `DATABASE_URL` at a throwaway SQLite, never a real database |
 
@@ -130,7 +144,7 @@ Tier 1 triggers (`.github/workflows/agent-eval.yml`):
 | Paths | `backend/agents/**` minus `content/` and `audit/` (no case covers them yet); `service/memory.py`; `service/profile.py`; `poetry.lock`; `tests/eval/**`; `scripts/agent_eval.py`; the workflow itself |
 | Draft PRs | Run only with the `run-evals` label |
 | Depth | PR: `--no-rerun` (on 2026-09-30 an unchanged agent came back INCONCLUSIVE at 3/6 and 4/6, so a re-run doubled the price of a noisy read); main: `-k 6` |
-| Secret | `OPENROUTER_API_KEY`; without it the job says so and passes |
+| Secret | `OPENROUTER_API_KEY`; without it the job says so and passes. `GEMINI_API_KEY` pays for the fallback |
 | Shadow | `continue-on-error` until an A/A window on unchanged main shows no false FAIL; making the check required is the owner's decision, in its own PR |
 
 Where a failed trial's evidence is:
@@ -154,7 +168,8 @@ CLI flags and settings (`scripts/agent_eval.py`):
 | `TEXT_JUDGE_REASONING` | low | At default depth GLM thought 11 to 20k tokens per brief, ran past five minutes, and sometimes answered in prose with no verdict |
 | `-k` | 3 | Trials per case |
 | `--no-rerun` | off | No three more trials after INCONCLUSIVE |
-| `--write-baseline` | off | Record this run in `baselines.json` |
+| `--write-baseline` | off | Record this run in `baselines.json`, under `case@model` when the case already has another model's |
+| `--no-fallback` | off | Stay on the model given when its account is empty |
 | `--no-judge` | off | Deterministic checks only |
 | `--budget` (`DUCT_EVAL_BUDGET_USD`) | $3 | Run budget, checked before each batch; judge calls (about a cent) are not counted |
 | `--out` | `eval-results.jsonl` | One JSON line per trial |
