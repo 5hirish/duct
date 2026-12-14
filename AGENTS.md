@@ -3,22 +3,27 @@
 Monorepo for [getduct.ai](https://getduct.ai). Duct connects a product and
 marketing stack and synthesises cross-tool insights into briefs and alerts.
 
-**Human contributors: start with [CONTRIBUTING.md](CONTRIBUTING.md).** This file
-is the same information for coding agents, plus the conventions worth knowing
-before writing a line.
+**Human contributors: start with [CONTRIBUTING.md](CONTRIBUTING.md).** This
+file is the same for coding agents, plus what an agent gets wrong.
 
 ## How the instruction files work
 
-`AGENTS.md` is canonical in every directory. `CLAUDE.md` beside it is a symlink
-to the same file — edit `AGENTS.md` and both tools see the change.
+`AGENTS.md` is canonical in every directory; `CLAUDE.md` beside it is a
+symlink to it.
 
 Instructions are local to the directory they describe. Read the `AGENTS.md` for
 the area you are editing; site conventions do not apply to `backend/`.
 
-These files are written by hand, one per directory. **Do not append
-machine-generated preference logs to them** (a separate learned-preferences
-file once drifted until it named deleted modules); a preference worth keeping
-is a rule, written in the directory it applies to.
+**Each file holds what every task in its area needs, and nothing else.** Codex
+stops reading at 32 KiB, root file first, and Claude Code follows long files
+less well, so `make check-docs` fails a chain over the budget
+(`scripts/check_agents_md.py`). Detail about one module goes in its docstring;
+a topic only some tasks touch goes in `.agents/rules/<name>.md`, scoped to its
+paths, with a one-line pointer in the area file.
+
+**Write them by hand, never as a machine-generated preference log** (one
+drifted until it named deleted modules): a preference worth keeping is a rule
+in the directory it applies to.
 
 **Adding a skill or plugin, or editing an MCP or editor config:** read
 [`docs/engineering/agent-setup.md`](docs/engineering/agent-setup.md) first.
@@ -31,7 +36,7 @@ an MCP config: this repository is public.
 | Path | Stack | Instructions |
 |------|-------|--------------|
 | `backend/` | Python 3.12, FastAPI, SQLModel, Alembic | [`backend/AGENTS.md`](backend/AGENTS.md) |
-| `app/` | Next.js App Router (JS, not TS), Cloudflare Workers | [`app/AGENTS.md`](app/AGENTS.md) |
+| `app/` | Next.js App Router in JavaScript (shadcn primitives are `.tsx`), Cloudflare Workers | [`app/AGENTS.md`](app/AGENTS.md) |
 | `desktop/` | Tauri v2 shell; OS-keychain BYO provider keys | [`desktop/AGENTS.md`](desktop/AGENTS.md) |
 | `site/` | Static HTML/CSS/JS, no build step | [`site/AGENTS.md`](site/AGENTS.md) |
 | `skills/` | User-facing Agent Skills (`npx skills add 5hirish/duct`) | [`docs/engineering/agent-setup.md`](docs/engineering/agent-setup.md) |
@@ -41,21 +46,18 @@ an MCP config: this repository is public.
 | `scripts/` | Deploy/env plumbing and repo hygiene | below |
 | `design/` | The app's canvas and design system (and the tools that capture them from the code), storyboards, the Remotion film | [`design/README.md`](design/README.md), [`design/motion/README.md`](design/motion/README.md) |
 
-Product strategy, GTM and deployment runbooks live in a separate private
-repository. Documents here occasionally cite them; those citations state their
-reasoning inline, so a missing link never blocks understanding the code.
+Strategy, GTM and deployment runbooks live in a private repository; a
+citation of one here states its reasoning inline.
 
 ## Who Duct is for
 
 Three personas, documented once in [`docs/personas/`](docs/personas/README.md)
 and referred to everywhere by id: `solo` (Priya, the founder doing marketing
-alone), `team` (a small business: an owner who approves, a generalist who does
-the work, a freelancer on the ads) and `marketer` (Sam, fractional or in-house,
-the analyst's job without the analyst). An issue, a PR/FAQ, a screen, a string
-and a post each name one of them; each persona page carries the pains with
-their evidence, the words to use, the moments that decide whether they stay,
-and a role-play brief to review a change as that person. Developers are not
-on the list: they are contributors, not the audience.
+alone), `team` (an owner who approves, a generalist who does the work, a
+freelancer on the ads) and `marketer` (Sam, the analyst's job without the
+analyst). An issue, a PR/FAQ, a screen, a string and a post each name one;
+each page carries their pains, their words and a role-play brief for
+reviewing a change as them. Developers are contributors, not the audience.
 
 ## Scope and prioritization
 
@@ -83,12 +85,12 @@ scripts/sync_main.sh                             # fast-forwards local main, rep
 git rev-list --left-right --count origin/main...HEAD   # left = missing here, right = only here
 ```
 
-- **right is 0** — every commit here is already on `origin/main`. The branch is
-  finished. Do not merge main into it; branch off `origin/main` instead.
-- **left is large** — the tree is stale. Anything you conclude about a file,
-  a feature or a bug is an answer about the past. Rebase or re-branch first.
-- Compare against `origin/main`, **never local `main`**, and never before a
-  successful `git fetch`. A stale ref answers wrong without saying so.
+- **right is 0**: the branch is finished. Branch off `origin/main` instead of
+  merging main into it.
+- **left is large**: the tree is stale, so anything you conclude is about the
+  past. Rebase or re-branch first.
+- Compare against `origin/main` after a successful `git fetch`, **never local
+  `main`**: a stale ref answers wrong without saying so.
 
 **Work on a branch in this checkout; never create a directory beside the
 repo** (no `../duct-<name>`). A worktree only when the user's dev servers must
@@ -128,43 +130,31 @@ agents commit to it, and `main` deploys.
   to the maintainer (CONTRIBUTING, "How a contribution is reviewed").
 - **Branches are short-lived and typed** (`feat/`, `fix/`, `chore/`, `docs/`,
   `ci/`, `test/`); delete the branch and its worktree the day it merges.
-- **A draft PR says why it is a draft**, on a `Draft because:` line at the top
-  of its body: what has to happen before it is ready (a PR it stacks on, a
-  check that is red on purpose, a decision it exists to get). Cloud sessions
-  open every PR as a draft, so a draft with no reason is indistinguishable
-  from a finished one. A draft also skips the agent eval unless it carries
-  the `run-evals` label. When the reason is gone, mark it ready.
+- **A draft PR opens its body with a `Draft because:` line** (CONTRIBUTING):
+  cloud sessions open every PR as a draft, so one without a reason looks
+  finished. A draft skips the agent eval unless it carries `run-evals`.
 
 ## Setup and verification
 
-**Run `make check` before proposing a change**; it runs what
-`.github/workflows/*.yml` runs, and if the two disagree CI is right and the
-`Makefile` is wrong. `make help` lists every target (setup, per-area checks,
-`make test`, the dev servers).
+**Run `make check` before proposing a change**: it mirrors
+`.github/workflows/*.yml`, and where they disagree CI is right. `make help`
+lists every target.
 
 ## Debugging against the running stack
 
-The dev servers are usually already up, started from the editor by whoever
-asked. **Probe them before theorising, and never restart or kill one**: the
-desktop dev window loads `:3003` directly and blanks for good if it goes away.
+The dev servers are usually already up. **Probe them before theorising, and
+never restart or kill one**: the desktop dev window loads `:3003` directly
+and blanks for good if it goes away.
 
 ```bash
 lsof -nP -iTCP -sTCP:LISTEN | grep -E ':(3003|8002|8090|16686)\b' # app, API, site, Jaeger
-curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8002/health
 curl -s -D - -o /dev/null http://localhost:8002/health             # headers say where it broke
-tail -40 backend/dev.log                       # what just happened
-grep -n "Traceback" -A 30 backend/dev.log | tail -60
-grep -n "\[a4137360\]" backend/dev.log         # one request, start to finish
+grep -n "Traceback" -A 30 backend/dev.log | tail -60               # or one request: grep its id
 ```
 
-- **Use `lsof`, not `ps` or `pgrep`**: those cannot run in the sandbox.
-- **Read `backend/dev.log` before asking for a paste.** No file means the
-  server was started without `DUCT_LOG_FILE`.
-- **Stop the server before `poetry install` or `update`**, or restart it after:
-  a live server half-loads the new packages and fails hours later.
-
-What a missing `X-Request-Id`, `:8002` versus the desktop sidecar and Jaeger's
-traces tell you:
+Use `lsof`, not `ps` or `pgrep` (the sandbox blocks them); read
+`backend/dev.log` before asking for a paste; stop the server before `poetry
+install` or `update`. What each probe means and the incidents behind these:
 [`agent-setup.md`](docs/engineering/agent-setup.md#debugging-the-local-stack).
 
 ## Non-negotiables
@@ -181,9 +171,8 @@ Each is enforced by a test; knowing them first is cheaper than finding out.
 - **A new setting updates `backend/.env.example`**, because every setting has a
   default and a missing one fails silently (`backend/tests/test_env_example.py`).
 - **Never commit a credential.** History is public and only rotation undoes a
-  leak. Enable the hook once per clone (`git config core.hooksPath .githooks`,
-  `brew install betterleaks`); CI scans every tracked file
-  (`scripts/security/leak_scan.py --all --require` in `security-audit.yml`).
+  leak. Enable the pre-commit hook once per clone (CONTRIBUTING); CI scans
+  every tracked file (`scripts/security/leak_scan.py`).
 
 ## Scripts and env files
 
@@ -192,9 +181,9 @@ says what it does. Two of them deploy (`push_app_env_to_cloudflare.py` runs
 `wrangler deploy`; `push_env_to_railway.py` redeploys unless `--no-redeploy`),
 so do not run those: deployment goes through CI.
 
-Env file map: `backend/.env.local` = local dev (also the database proxy URL for
-Alembic), `backend/.env.prod` = deployment source of truth, `.env.test` =
-gitignored staging for the push scripts. All are gitignored — never commit one.
+Env files, all gitignored: `backend/.env.local` (local dev, and the database
+proxy URL for Alembic), `backend/.env.prod` (deployment's source of truth),
+`.env.test` (staging for the push scripts).
 
 ## Working style
 

@@ -1,0 +1,83 @@
+---
+trigger: glob
+globs: backend/agents/insights/**, backend/agents/skills/**, backend/agents/core/goal_tool.py, backend/agents/core/answer_check.py, backend/agents/core/lc.py, backend/routes/agents.py, backend/tests/eval/cases/canvas.py
+paths:
+  - "backend/agents/insights/**"
+  - "backend/agents/skills/**"
+  - "backend/agents/core/goal_tool.py"
+  - "backend/agents/core/answer_check.py"
+  - "backend/agents/core/lc.py"
+  - "backend/routes/agents.py"
+  - "backend/tests/eval/cases/canvas.py"
+---
+
+# Backend: the canvas agent, its skills and its helpers
+
+Moved from `backend/AGENTS.md`. Code paths are relative to `backend/`. What
+the canvas draws (reports, apps, files on the board) is in
+`.agents/rules/backend-reports.md`.
+
+## One agent, its instructions, and skills for jobs
+
+- **The canvas agent is the insights chat's runner with instructions of its
+  own, not an agent type.** A session created with `screen: "canvas"` reads
+  `agents/insights/prompts/canvas.py` and none of the chat's sections: one way
+  of working for an answer, a job or a project, each rule once with its reason,
+  and a section only for a tool that is mounted. `BuildReport` and `Spawn` are
+  mounted from the start. In a project an analysis is a report, and a brief is
+  for a document the person asked for; the format preference says so each
+  turn, because alone it read as "write a page". It says what a job is for,
+  and the route of a job with several parts, with `SayGoal`
+  (`agents/core/goal_tool.py`). Its events, storage and thread are the
+  insights chat's, and the flag does nothing to an unattended run
+  (`tests/test_canvas_agent.py`).
+- **Those instructions say how to work, never how to do one job**: a job with
+  steps of its own is a skill, and a job the agent should manage unaided is a
+  case in `tests/eval/cases/canvas.py`. A new agent type is for a different
+  authority (tools that spend or publish, a gate held in code), and delegation
+  is offered, never required (`docs/engineering/agent-engineering.md`,
+  "Shape").
+- **A kind of job is a skill on the canvas agent** (`agents/skills`): one
+  folder with its steps, whose tools are built by the runner and hidden until
+  the agent loads it. A skill carries words, never authority: Accept, spending
+  and publishing stay in the tools. The content planner, the post writer and
+  visuals are Content's own planner and writer in another chat
+  (`agents/content/v1/planner.py`, `agents/content/v1/writer.py`, put together
+  in `agents/content/v1/skills.py`), never second ones: each keeps a
+  `ContentSession` on the chat, the agent opens the dates or the post first,
+  the accept route writes the plan and the post's own button publishes it. A
+  type of artifact (`report`, `dashboard`, `app`, `document`) brings the craft
+  skills in the same load (`loads` in its file); those are never listed as
+  jobs. Before writing one, read "Skills" in
+  `docs/engineering/agent-engineering.md` (`tests/test_skills.py`,
+  `tests/test_canvas_posts.py`; `scripts/canvas_eval.py --kind skill`, paid).
+
+## A finished job is read once more
+
+- **A job the canvas agent finished is graded before its turn ends.** A turn
+  that stated a goal (`SayGoal`) is graded by one call on the verifier's model
+  against seven fixed criteria, and a failure sends the agent back once with
+  Duct's note: never the person's message, and never shown, stored or read as
+  their words. A lookup, an unattended run, the insights chat, a helper and the
+  verifier are never graded. A grader that fails leaves the answer, and its
+  call is billed once under `check`. The runner's `answer_check=False` is for
+  the eval arm that measures it (`agents/core/answer_check.py`,
+  `tests/test_answer_check.py`).
+
+## Helpers (Spawn) belong to the lead
+
+- **A helper reaches tools by capability name**, never by tool name, and only
+  the chat's own tools: nothing on `CAPABILITY_TOOLS` asks, pauses, proposes,
+  publishes or remembers, and a helper cannot spawn
+  (`agents/insights/spawn.py`, `tests/test_spawn.py`).
+- **A helper in the background is still the lead's, and never outlives it.**
+  On the canvas `Spawn` takes `background`, and `WaitForHelpers`,
+  `SteerHelper` and `StopHelper` look at one, redirect it and end it. The
+  session's `Roster` holds them: whatever is still running when the turn ends
+  or the chat closes is stopped by code, never by a prompt line. A report
+  nobody collected (a turn parked on a question never ends, so its helpers
+  finish) reaches the lead's next model call once, as Duct's note; a helper
+  never starts a turn or answers for the person. A helper's own calls are
+  stored with the Spawn call they belong to (`parent_id`), so a reopened
+  thread draws them under it, and a helper whose model declines says so to the
+  lead as its result (`agents/core/refusal.py`).

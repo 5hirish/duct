@@ -1,0 +1,76 @@
+---
+trigger: glob
+globs: app/src/components/artifacts/host/**, app/src/components/canvas/**, app/src/frame-kit/**, app/src/lib/designedReport.js, app/src/lib/reactApp.js, app/src/lib/frameStyles.js, app/src/lib/frameKit.gen.js, app/src/lib/appHost.js, app/src/lib/artifactHost.js, app/src/lib/framePolicy.js, app/src/lib/reportDraft.js, app/src/lib/filePreview.js, app/scripts/build-frame-kit.mjs, app/scripts/check-frame.mjs
+paths:
+  - "app/src/components/artifacts/host/**"
+  - "app/src/components/canvas/**"
+  - "app/src/frame-kit/**"
+  - "app/src/lib/designedReport.js"
+  - "app/src/lib/reactApp.js"
+  - "app/src/lib/frameStyles.js"
+  - "app/src/lib/frameKit.gen.js"
+  - "app/src/lib/appHost.js"
+  - "app/src/lib/artifactHost.js"
+  - "app/src/lib/framePolicy.js"
+  - "app/src/lib/reportDraft.js"
+  - "app/src/lib/filePreview.js"
+  - "app/scripts/build-frame-kit.mjs"
+  - "app/scripts/check-frame.mjs"
+---
+
+# App frames: what the agent writes, drawn on the canvas
+
+A stored run is drawn by the artifact it names, with this build's layout
+(`.agents/rules/app-artifacts.md`), except for these, where the agent made
+the document itself. Everything a model wrote is untrusted: it runs in
+`host/OwnBlock.jsx`'s sandbox under `withFramePolicy`
+(`app/src/lib/framePolicy.js`).
+
+- **A report the agent designed** (`duct/artifacts/runtime`,
+  `lib/designedReport.js`): Duct wrote its layout and schema onto the row
+  from catalogue blocks, and `lib/__fixtures__/designed-report.json` holds
+  the app's and the backend's validators to one verdict.
+- **A page**: the row carries a `static` manifest and `meta.page`, checked by
+  `validateManifest` and `checkBundle` before `host/PageView.jsx` draws it in
+  `OwnBlock`'s sandbox at the height the page reports.
+- **An app**: a `react` manifest and its source in `meta.app`, which
+  `host/AppView.jsx` builds at draw time (`lib/reactApp.js`: Sucrase,
+  Tailwind for the app's own classes (`lib/frameStyles.js`), then one page
+  that links the kit and carries Duct's glue), holds to `checkBundle` with
+  the kit's addresses as its only way out, and hands to `PageView`.
+- **The kit** (`app/src/frame-kit/`: `duct/ui`, `duct/charts`, `duct/blocks`,
+  icons, on Preact's compat layer) is built by
+  `app/scripts/build-frame-kit.mjs` into `public/frame-kit/` (gitignored, on
+  `predev` and `prebuild`), served with CORS from `public/_headers` and
+  `next.config.mjs`. Its manifest `lib/frameKit.gen.js` and the app skill's
+  `kit.md` (`backend/agents/skills/library/app/`) are checked in and held by
+  `check:parity`: change the kit or bump a package, run
+  `npm run frame-kit:build`, commit both.
+- **Every `OwnBlock` frame gets the app's DM Sans face as a data URL**
+  (`frameFont` in `lib/artifactHost.js`), never a fetch, and the orange fill
+  with its on-colour as `--duct-primary` and `--duct-on-primary`.
+- **An app that declares tools** (`manifest.capabilities`) calls them
+  through `duct/host` in the kit; `OwnBlock` hands each call to
+  `lib/appHost.js`, whose header has the limits. AppView draws "Uses: …" and,
+  outside the frame, the prompt for the person's own MCP server; the frame
+  can raise neither. `OwnBlock`'s watchdog closes an app that stops
+  answering (`FAILURE.unresponsive`). `/preview`: `designed-report-app-host`.
+- **`app/scripts/check-frame.mjs` measures a stored page or app as drawn**
+  (contrast, text size, names, targets, overflow); the canvas eval runs it.
+- **Refresh weekly is offered only when `canRefresh` finds a source to read
+  again**: `ONE_OFF_SOURCES` (a file, a web page) mirrors the backend's,
+  which refuses the schedule too.
+- **A report being written is a frame on the canvas** (`lib/reportDraft.js`,
+  `host/DraftView.jsx`): the reducer keeps the latest `tool_activity` of kind
+  `draft` as `reportDraft`, never a transcript row. A page streams static
+  (`staticPage`, a frame with `sandbox=""`), an app shows its run's figures
+  and compiles only once stored, and the stored frame `succeeds` the draft
+  and takes its place (`inheritPlaces`). `/preview`: `canvas-board-draft-*`.
+- **A file on the canvas is drawn as itself**
+  (`components/canvas/FilePreview.jsx`, rules in `lib/filePreview.js`): a
+  row of kind `file`, its bytes fetched as a member and capped
+  (`PREVIEW_MAX_BYTES`, `TEXT_MAX_CHARS`). The content is untrusted: a cell
+  is text, a picture or SVG is an `<img>`, HTML goes in the sealed frame,
+  and a PDF is the browser's viewer from a blob typed `application/pdf`, the
+  one blob the app frames (`blob:` in `FRAME_SOURCES`, held by
+  `check:frame-policy`). `/preview`: `canvas-board-files`.

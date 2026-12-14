@@ -4,9 +4,8 @@ globs: ["site/*.html", "site/assets/**", "site/blog/**"]
 alwaysApply: false
 ---
 
-When editing landing pages or shared assets:
-
-- Set `<link rel="canonical">` to the production URL (`https://getduct.ai/...`).
-- Keep shared CSS and JS in `site/assets/duct.css` and `site/assets/duct.js`; do not inline or duplicate.
-- When adding a new page, add its URL to `site/sitemap.xml`.
-- The call to action is the download (`href="/download" data-duct-download`), never a form. See `site/AGENTS.md`.
+Before editing a page or a shared asset, read `site/AGENTS.md` (canonical
+URLs, the `<head>` checklist, sitemap entries, the download CTA: everything CI
+enforces) and `site/DESIGN.md` (look and voice). This file restates none of
+them, so it cannot drift from them (`.agents/rules/landing-pages.md` says how
+an earlier copy did).

@@ -6,7 +6,7 @@ first thing to work out is which one your change lives in.
 | Path | Stack | Runs on |
 |------|-------|---------|
 | `backend/` | Python 3.12, FastAPI, SQLModel, Alembic | Railway, or as a local sidecar |
-| `app/` | Next.js App Router (JS, not TS) | Cloudflare Workers |
+| `app/` | Next.js App Router in JavaScript (shadcn primitives are `.tsx`) | Cloudflare Workers |
 | `desktop/` | Tauri v2 (Rust shell) | macOS, Windows, Linux |
 | `site/` | Static HTML/CSS/JS, no build step | Static hosting |
 

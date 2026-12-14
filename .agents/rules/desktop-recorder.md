@@ -1,0 +1,78 @@
+---
+trigger: glob
+globs: desktop/src-tauri/src/recorder/**, app/src/lib/recorder.js
+paths:
+  - "desktop/src-tauri/src/recorder/**"
+  - "app/src/lib/recorder.js"
+---
+
+# Desktop: Duct's own recorder
+
+`desktop/src-tauri/src/recorder/` (`capabilities.recorder`, #701) records a
+screen, a window or an app into an attached folder, with the person's voice
+and camera as files of their own, on a Mac with macOS 15 or later (`mac.rs`,
+`mic.rs`, `camera.rs`). Every other platform compiles a stand-in that answers
+"failed" (`other.rs`), so the capability files never differ. What the page
+can never make it do is in `desktop/src-tauri/src/recorder/mod.rs`; the plan
+and its slices are in `docs/engineering/2026-12-09-shell-recorder-plan.md`.
+The rest, each tested in the module:
+
+- **The picker is also the permission.** `recorder_pick` opens Apple's own
+  picker and the page gets an id, used once, stale after ten minutes
+  (`Picks`, `PICK_LIFETIME`). This module never lists windows itself, so Duct
+  asks for no Screen Recording grant.
+- **The page reads words it has sentences for**: the phases and codes in
+  `mod.rs` are `RecordPhase` and `RecordCode` in `app/src/lib/recorder.js`.
+  Change both together.
+- **The stop bar** (`recorder/bar.html`) is one document with no subresources,
+  compiled in and served under the `duct-recorder` scheme, so a dev build's
+  bar does not wait on the dev server. It is left out of the picture
+  (`content_protected`); Stop is a link, which the window's guard turns into
+  the stop (`bar_navigation`). It counts down first (`COUNTDOWN`), and Stop
+  then calls the start off: nothing is kept and the pick is still good. ⌘⇧2
+  is registered only while a recording runs.
+
+## A take
+
+The video and the files beside it, named alike: the voice (`.voice.mp4`, the
+mic alone, on a second stream because Apple's writer would mix it into the
+video's sound), the camera (`.camera.mov`, picture only) and the take file
+(`.take.json`, `take_notes`), which holds how far apart they began and where
+each click landed, in the video's own pixels (`clicks_in_video`). The camera
+begins first, during the countdown, so its `startsAfterMs` is negative. The
+render helper reads the take file (`engine/lib/take.mjs`), so the page only
+ever names the video.
+
+- **A voice or a camera needs a device macOS has allowed and this Mac lists**,
+  or the start is refused; one lost mid-take ends the take as failed, never as
+  one without it.
+- **The meter** (`recorder_level`) opens the mic on the first ask and closes it
+  when the page stops asking.
+- **`Info.plist` holds the sentences macOS shows when it asks**; without them
+  macOS ends the app.
+- **Never stop a camera while the main thread waits for it.** Apple's camera
+  writer ends its file on the main thread, so a blocked main thread leaves the
+  camera on. Stops run off it, and the quit keeps the run loop turning
+  (`settle`). A test run blocks the main thread too, so no test records from a
+  camera: try that in the running app.
+
+## Clicks
+
+`clicks.rs` is a listen-only event tap whose mask is the three mouse-downs and
+nothing else: **never add a keyboard event to it**. The clicks screen promises
+a person their typing never reaches Duct, and
+`the_tap_hears_mouse_presses_and_never_the_keyboard` holds it. The tap runs
+only during a take, only where Input Monitoring is on (without it a tap is
+made and hears nothing), and a click on the stop bar is left out.
+
+## Testing and the macOS minimum
+
+Pull requests that touch the module build and test it on a Mac
+(`.github/workflows/desktop-mac-check.yml`), but a runner has no screen or mic.
+After touching it, also run the four ignored tests (`the_real_screen`,
+`the_real_voice`, `the_real_mic`, `the_real_clicks`, each with `-- --ignored`)
+to record the real screen, hear the real mic and click.
+
+The capture crate's Swift bridge is built for macOS 13, and the app links it
+on every Mac, which is why `minimumSystemVersion` went from 12.0 to 13.0 with
+it (0.10.0). Do not lower it while that crate is linked.

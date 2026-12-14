@@ -64,8 +64,8 @@ not a house style to imitate.
 `agents/core/ports/__init__.py`. Tool bodies, prompts, schemas and scoring are
 plain Python; framework imports live only in runners and binders.
 `agents/core/memory_tools.py` is the reference shape — `_remember_sync` /
-`_search_sync` hold the logic, `build_memory_tools_lc` /
-`build_memory_tools_sdk` are thin binders over it.
+`_search_sync` hold the logic, and `build_memory_tools_lc` is the thin binder
+over it (`agents/core/mcp_tools.py` follows the same split).
 
 ---
 
@@ -186,8 +186,8 @@ constant as part of the change. The specific offenders are listed in
   is a different problem from a 400, with a different fix). New `lib/*Api.js`
   modules call `authedRequest`; they do not re-implement it.
 - **Requests that are optional degrade to a falsy default** so the UI never
-  becomes unusable over sugar — `fetchEngineStatus` returns `{}` on failure
-  and says why in a comment (`lib/api.js`).
+  becomes unusable over sugar — `chatgptAuthAvailable` answers `false` when
+  the shell cannot say (`lib/chatgpt.js`).
 - **Browser storage access is always wrapped in `try`/`catch`** and degrades
   to a default, with the cause named in a comment ("private mode / storage
   disabled — the session lasts this page load"). Private windows throw on
@@ -323,7 +323,7 @@ one is not:
   `agents/registry.py`, `@lru_cache get_configs()`.
 - **React composition** — `SplitWorkspace` takes `left`/`right` as plain
   nodes (no render props, no triggers to wire); `AgentChat` takes the
-  agent-specific parts as slots (`renderSteps`, `headerExtra`, copy) over one
+  agent-specific parts as slots (`renderSteps`, `notice`, `footer`) over one
   shared transcript; the `(app)/layout.js` provider stack; `CommandRegistry`'s
   mount/unmount contribution model so no central file has to import half the
   app.

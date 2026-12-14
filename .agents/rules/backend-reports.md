@@ -1,0 +1,96 @@
+---
+trigger: glob
+globs: backend/agents/artifacts/**, backend/agents/insights/artifact_run.py, backend/agents/insights/scratch_pages.py, backend/agents/core/lc.py, backend/service/artifact_store.py, backend/service/app_host/**, backend/routes/app_host.py, backend/routes/artifacts.py, backend/routes/schedules.py, backend/routes/agents.py
+paths:
+  - "backend/agents/artifacts/**"
+  - "backend/agents/insights/artifact_run.py"
+  - "backend/agents/insights/scratch_pages.py"
+  - "backend/agents/core/lc.py"
+  - "backend/service/artifact_store.py"
+  - "backend/service/app_host/**"
+  - "backend/routes/app_host.py"
+  - "backend/routes/artifacts.py"
+  - "backend/routes/schedules.py"
+  - "backend/routes/agents.py"
+---
+
+# Backend: reports, apps and files the agent puts on the board
+
+Moved from `backend/AGENTS.md`. Code paths are relative to `backend/`. What
+the format is: `docs/engineering/artifact-format.md`.
+
+## A run is held to its artifact
+
+- **A run of an artifact is held to the artifact's own schema**
+  (`agents/artifacts`, `agents/insights/artifact_run.py`): what the layout
+  cannot draw is taken out and noted, anything wrong gets one repair turn with
+  the exact errors, and a run that still fails is not stored.
+  `agents/artifacts/_bundle.py` is generated from `app/src/artifacts/` by
+  `npm --prefix app run artifacts:build`; never edit it, and
+  `tests/test_artifact_runs.py` fails when it is stale.
+- **A report the agent designs is a page it writes, or sections, never a
+  layout** (`agents/artifacts/runtime.py`, `agents/artifacts/page.py`, the
+  insights chat's `BuildReport`). A page is a `static` artifact: Duct derives
+  the schema from its run, refuses a page that loads anything or types in a
+  figure the run lacks, and a refresh writes a new run for the same page.
+  Sections name catalogue blocks; Duct builds the layout and derives the
+  schema, and a new block in its `CATALOGUE` is one the app's `BLOCKS` draws.
+- **A new design is held to the story shape** (a verdict of 12 words, short
+  titles, verbs first), and a new page to the reading budgets of the
+  `readability` skill (`check_reading`: 250 words of prose, 25 a line, each
+  figure under three times); a refresh is held to neither
+  (`tests/test_designed_reports.py`).
+- **A revision or a repair of a page or app is `edits`** against the last
+  refused attempt or the stored report, never a resend, and every check runs on
+  the result (`agents/artifacts/patch.py`).
+- **One built only from an attached file or a web page cannot go on a weekly
+  refresh**: `can_refresh`, checked by `routes/schedules.py` (a 422) and
+  mirrored by the app (`tests/test_report_refresh.py`).
+- **A report forms on the canvas while it is written.** The canvas chat passes
+  `ReportDrafts` to `stream_agent`, which hands it BuildReport's arguments
+  parsed so far (`ToolArgStream` in `agents/core/lc.py`), sent as
+  `tool_activity` of kind `draft`. Nothing else passes `drafts`, so an
+  unattended run and the insights chat emit nothing new; the schema's field
+  order is what puts the verdict first, and `eager_input_streaming` on the
+  canvas's BuildReport is what makes Anthropic send it before the whole run is
+  written (`tests/test_report_drafts.py`).
+
+## Apps: BuildReport's third form, reaching out only through the host
+
+- **An app the agent builds is BuildReport's third form, never a second
+  tool** (`agents/artifacts/app.py`, `build_app_report`): React source and a
+  run, stored as a `react` artifact with the page report's envelope, derived
+  schema, version chain and refresh. The backend runs no JavaScript: it refuses
+  what it can read off the source (an outside load, an import that is not React
+  or one of the app's files, storage, a run figure copied in, rows rendered
+  with no `.slice(0, …)` or more than 10 on open, a symbol-only button with no
+  `aria-label`), and the app compiles and draws it. A refresh writes a run and
+  never the source (`tests/test_react_apps.py`).
+- **An app reaches anything only through its host, as tools it declared**
+  (`service/app_host`, `POST /api/user/apps/{id}/call`): Duct's read tools on
+  the app's own project (the host's project id, never the app's), its storage
+  (key-value and SQLite in `app_store_entries`, capped here), the web by
+  `WebReach`, `propose_change` (a change set with `source="app"`, never
+  applied) and a viewer's own read-only MCP tools only after that viewer's
+  per-app grant, with that app's storage kept per viewer and no web or
+  proposals beside it. `manifest.capabilities` is checked at build
+  (`check_capabilities`) and on every call; a new tool is a catalogue entry
+  (`service/app_host/catalogue.py`), and one that writes or opens the network
+  is a security decision (`tests/test_app_host.py`).
+
+## What the agent writes reaches the board
+
+- **A page the insights agent files is published.** A brief written with
+  `write_file` sits in scratch space nobody can open, while the reply says it
+  is on the board; the runner publishes it when the turn ends, in a chat and in
+  a scheduled brief (`agents/insights/scratch_pages.py`,
+  `tests/test_scratch_pages.py`).
+- **A file on the canvas is a frame as itself.** One the person attaches to a
+  canvas message is kept before the message is answered
+  (`routes/agents._files_to_board`), and a CSV, TSV, JSON or SVG the agent
+  writes is kept when the turn ends (`FILE_TYPES` in
+  `agents/insights/scratch_pages.py`), both as an artifact of kind `file`
+  (`service/artifact_store.store_file`: the same name is the next version, the
+  same bytes nothing). Its bytes are served only through the
+  membership-checked artifact routes, under a sandbox CSP
+  (`tests/test_board_files.py`). Off the canvas nothing is kept.

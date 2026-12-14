@@ -16,6 +16,12 @@ on:
     paths:
       - 'docs/**'
       - 'scripts/check_docs.py'
+      - 'scripts/check_agents_md.py'
+      - '**/AGENTS.md'
+      - '.agents/rules/**'
+      - '.claude/rules/**'
+      - '.claude/skills/**'
+      - '.cursor/skills/**'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 
@@ -37,3 +43,8 @@ jobs:
 
       - name: Check docs
         run: python3 scripts/check_docs.py
+
+      # Codex stops reading instruction files at 32 KiB and Antigravity drops
+      # a rule without a trigger; why each rule holds is in the script.
+      - name: Check agent instruction files
+        run: python3 scripts/check_agents_md.py

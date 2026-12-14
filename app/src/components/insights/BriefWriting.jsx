@@ -33,7 +33,8 @@ const HEADING_OVERLAP = 512;
  *
  * Reads the new tail of each chunk rather than the whole text again: the
  * pane re-renders on every chunk, and a scan of everything so far on each
- * one is the cost app/AGENTS.md warns a streaming pane off.
+ * one is the cost .agents/rules/app-agent-workspaces.md warns a streaming
+ * pane off.
  */
 function useWritingProgress(html) {
   const seen = useRef({ length: 0, title: "", section: "" });

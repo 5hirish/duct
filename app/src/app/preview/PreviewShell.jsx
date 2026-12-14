@@ -228,7 +228,7 @@ function Frame({ src, label, theme, device, fit }) {
  * The inline markdown the canon rules actually use — `code` and **bold** — and
  * nothing else.
  *
- * Deliberately not react-markdown: the chain in `AGENTS.md` is for agent output
+ * Deliberately not react-markdown: the chain in `DESIGN.md` is for agent output
  * that can contain anything. This is one table cell from a file in the repo,
  * and pulling a renderer plus a sanitiser in to bold two words would be the
  * kind of dependency the same file tells you not to add.

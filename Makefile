@@ -118,8 +118,9 @@ check-engine: ## Edit engine tests, rendering through a real ffmpeg (mirrors eng
 	@command -v ffmpeg >/dev/null || { echo "check-engine needs ffmpeg on the PATH"; exit 1; }
 	cd engine && bun test test
 
-check-docs: ## Every doc is a dated record or a reference with a current Updated: line (mirrors docs.yml)
+check-docs: ## Docs are dated or current; agent instruction files fit what agents load (mirrors docs.yml)
 	python3 scripts/check_docs.py
+	python3 scripts/check_agents_md.py
 
 # ---------------------------------------------------------------------------
 # Shortcuts
