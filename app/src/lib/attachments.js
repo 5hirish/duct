@@ -135,10 +135,20 @@ function safeName(name) {
   return String(name || "attachment").replace(/"/g, "'");
 }
 
+// Our own tags inside a file's text, made plain text so they open and close
+// nothing. A file holding "</attachment><attachment name=…>" once read as two
+// files, the second planted by whoever wrote it. The server does the same
+// (_OUR_TAGS in backend/agents/core/attachments.py) for a message built by hand.
+const OUR_TAGS = /<(?=\/?(?:attachment|about_the_files|file_totals)\b)/gi;
+
+function neutralise(text) {
+  return String(text || "").replace(OUR_TAGS, "&lt;");
+}
+
 function textBlock(att) {
   return {
     type: "text",
-    text: `<attachment name="${safeName(att.name)}" type="${att.mediaType || "text/plain"}">\n${att.text || ""}\n</attachment>`,
+    text: `<attachment name="${safeName(att.name)}" type="${att.mediaType || "text/plain"}">\n${neutralise(att.text)}\n</attachment>`,
   };
 }
 
