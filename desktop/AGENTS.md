@@ -152,8 +152,6 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   (`backend/db/migrate.py`), so `alter_column` goes inside
   `op.batch_alter_table` and JSON columns use `json_column()`.
   `backend/tests/test_desktop_migrations.py` guards it.
-- **Stop what you started:** `open` hands a dev bundle to launchd, so nothing
-  owns it. The `Duct: stop everything` task in `.vscode/tasks.json` clears it all.
 
 ## Platform behaviour that is easy to regress
 
@@ -199,173 +197,14 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   `src/lib.rs`, `AppManifest::commands` in `build.rs`, and `allow-<kebab-name>`
   in the capabilities. Skip one and the command is unreachable at runtime while
   the JS side degrades silently. `check-shell-contract.py` fails CI on it.
-- **Attached folders** (`src-tauri/src/folders/`, `capabilities.attachedFolders`,
-  #603): the web app hands each of the cloud agent's file operations to
-  `device_call` (`app/src/lib/deviceBridge.js`), which runs it in one granted
-  folder and answers with a code from the backend's `DeviceCode` list
-  (`test_device_bridge.py` holds the two equal). Five rules, each tested in
-  the module:
-  - **A folder is granted only in the system's own dialog** (`folder_pick`,
-    the dialog plugin reached from Rust, so no `dialog:*` permission), or is the
-    one Duct makes for a project's recordings (`folder_home`:
-    `Movies/duct/<project>`, the name cleaned and a link refused). The page
-    names a 128-bit grant id, never a directory, and `folder_grants` lists
-    names, never paths. Grants live in `folders.json` in the data dir, `0600`.
-  - **Every path is resolved against the disk** (`guard.rs`): symlinks
-    followed, and the result must sit inside the folder's canonical root, so a
-    link to `~/.ssh` is refused like any other way out. Walks never follow
-    links. The backend's spelling check is the first gate; this one counts.
-  - **One file is added by copying it** (`add.rs`, `recording_add`,
-    `capabilities.addRecording`). A person who picks a recording in Downloads
-    has not given Duct Downloads, so the file is copied into the project's own
-    folder (a clone on a Mac's disk: instant, no space) and its folder is
-    never granted. A file dropped on the window (`dropRecording`, a Mac) is
-    looked up on the system's drag clipboard, and taken only when its name,
-    size and date are the ones the page was told: the page never names a path.
-  - **No delete for good, no program, no overwrite.** A write uses
-    `create_new`; an edit touches only a file Duct made there (`made` on the
-    grant), else `not_yours`, unless the request carries `approved`; `trash`
-    moves one file to the system Trash. Those two run only after the person's
-    yes on the approval card, which the backend raises.
-  - **Everything is bounded** (read size, line length, entries, files visited,
-    matches, each with `truncated`), because a folder can be a whole home
-    directory. Search is literal text, never a regex. `glob` adds each file's
-    size and date only when asked (`stat`): a page listing recordings asks, an
-    agent's search does not. A picture or a clip leaves in pieces (`bytes`:
-    512 KB each, nothing over 200 MB) and one Duct made arrives the same way
-    (`save`: media files only, a free name, later pieces only onto the file
-    Duct began); a shell without an op answers `failed`, so a new op needs a
-    release before the backend can count on it.
-- **Editor Studio's render helper** (`src-tauri/src/editor/`,
-  `capabilities.editorStudio`, #599) is the one place the shell starts a
-  program for a web page: `editor_status`, `editor_start`, `editor_job`,
-  `editor_cancel`. `folders/` still runs nothing. Seven rules, each tested in
-  the module:
-  - **The program is the helper inside the app.** It and its ffmpeg ship
-    inside every installer (`tauri.editor.conf.json` and its Linux twin,
-    overlays, so a plain build and `cargo check` need neither). `helper.rs`
-    looks nowhere else in a release build, and one that came without them
-    answers `not_published`.
-    A debug build also takes `DUCT_ENGINE_BIN` (a helper built with
-    `npm --prefix engine run build`) and then the ffmpeg on the machine.
-    How they are built: `engine/ffmpeg/README.md`.
-  - **The folder is a grant id, the job is one of nine names** (`probe`,
-    `thumbnail`, `stills`, `audio`, `listen`, `transcribe`, `cut`, `render`,
-    `upload`), and
-    everything else is a JSON plan on the helper's stdin, never an argument.
-    The helper checks the plan ([`engine/AGENTS.md`](../engine/AGENTS.md));
-    the shell reads one, an upload's, and only for the host. `transcribe`
-    carries the person's speech-model key on that same stdin, so
-    it is in no process list, and the shell keeps no copy of a request.
-  - **The helper gets a named few environment variables** (`ENVIRONMENT` in
-    `helper.rs`). A compiled Bun program reads `BUN_*`, so `command()` clears
-    the rest; the proxy and certificate names stay, for its network calls.
-  - **Two jobs at a time, and a glance beside them.** A render uses every
-    core, so a third job answers `busy`. `thumbnail` and `stills` are counted on their own, one
-    at a time: opening a page starts it, and it must never be why a render a
-    person clicked will not start. The page starts `listen` and `cut` by itself
-    too (`runQuietly` in `app/src/lib/editorShell.js`) and stops them when a
-    person's own job finds no room.
-  - **A job can always be stopped.** The helper leads its own process group;
-    `editor_cancel` ends the group (ffmpeg included), hard after three seconds,
-    and quitting the app or updating it stops every job. Nothing is signalled
-    once the helper has ended (`alive`), because a process id is reused.
-  - **A folder sends a video only where its person said it may.** `upload`
-    PUTs one finished video to the address a scheduler gave for it, and is the
-    one job whose plan the shell reads: it takes the host and, the first time
-    a folder would send there, asks in a system dialog (`consent`), which a
-    page can neither draw nor press. Yes is kept on the grant
-    (`upload_hosts`); no answers `declined` and is not kept. The address's
-    shape is the helper's to hold (https, a public host, no redirect). No
-    host is written in the shell: which scheduler a person uses is theirs.
-  - **`editor_status` lists the jobs both halves have**: the helper's, cut to
-    the ones this build will start. A page offers a step from that list,
-    never from the version.
-  - **The folder's path never reaches the page**: it is taken out of every log
-    line and error before `editor_job` returns them.
-
-  Progress is asked for (`editor_job`), not pushed, so the capabilities gain no
-  event permission. The consent dialog has never been pressed by a test: it
-  needs a window. Not built yet: stopping jobs when the app is killed rather
-  than quit. `the_real_helper_...` in `jobs.rs` runs the whole path against a
-  built helper and is ignored by default.
-- **Duct's own recorder** (`src-tauri/src/recorder/`, `capabilities.recorder`,
-  #701) records a screen, a window or an app into an attached folder, with
-  the person's voice and camera as files of their own, on a Mac with macOS 15
-  or later (`mac.rs`, `mic.rs`, `camera.rs`); every other platform compiles a
-  stand-in that answers "failed" (`other.rs`), so the capability files never
-  differ. The plan and its slices:
-  `docs/engineering/2026-12-09-shell-recorder-plan.md`. Four rules, each
-  tested in the module:
-  - **A start needs a pick.** `recorder_pick` opens Apple's own picker; the
-    page gets an id, used once, stale after ten minutes (`Picks`). The picker
-    is also the permission: this module never lists windows itself, so Duct
-    asks for no Screen Recording grant.
-  - **The file goes through `folders::guard`** like every write into a
-    folder: a grant id, never a path, and never over a file that is there.
-  - **The page reads words it has sentences for**: the phases and codes in
-    `mod.rs` are `RecordPhase` and `RecordCode` in `app/src/lib/recorder.js`.
-    Change both together.
-  - **The stop bar is the shell's own window** (`recorder/bar.html`, one
-    document with no subresources, compiled in and served under the
-    `duct-recorder` scheme, so a dev build's bar does not wait on the dev
-    server). It is always on top, left out of the picture
-    (`content_protected`), and holds no permission to call a command: Stop is
-    a link, which the window's guard turns into the stop (`bar_navigation`,
-    tested). It counts down first (`COUNTDOWN`), and Stop then calls the
-    start off: nothing is kept and the pick is still good. ⌘⇧2 is registered
-    only while a recording runs.
-
-  A take is the video and the files beside it, named alike: the voice
-  (`.voice.mp4`, the mic alone, on a second stream because Apple's writer
-  would mix it into the video's sound), the camera (`.camera.mov`, picture
-  only) and the take file (`.take.json`, `take_notes`), which holds how far
-  apart they began and where each click landed, in the video's own pixels
-  (`clicks_in_video`): both known only while recording. The camera begins
-  first, during the countdown, so its `startsAfterMs` is negative. The render
-  helper reads the take file (`engine/lib/take.mjs`), so the page only ever
-  names the video. A voice or a camera needs a device macOS has allowed and this Mac lists, or the
-  start is refused; one lost mid-take ends the take as failed, never as one
-  without it. The meter (`recorder_level`) opens the mic on the first ask and
-  closes it when the page stops asking. `Info.plist` holds the sentences
-  macOS shows when it asks; without them macOS ends the app.
-
-  **Never stop a camera while the main thread waits for it.** Apple's camera
-  writer ends its file on the main thread, so a blocked main thread leaves
-  the camera on. Stops run off it, and the quit keeps the run loop turning
-  (`settle`). A test run blocks the main thread too, so no test records from
-  a camera: try that in the running app.
-
-  Clicks (`clicks.rs`) are a listen-only event tap whose mask is the three
-  mouse-downs and nothing else: **never add a keyboard event to it**, the
-  clicks screen promises a person their typing never reaches Duct, and
-  `the_tap_hears_mouse_presses_and_never_the_keyboard` holds it. The tap
-  runs only during a take, only where Input Monitoring is on (without it a
-  tap is made and hears nothing), and a click on the stop bar is left out.
-
-  `recorder` is true on a Mac with macOS 15 or later. Pull requests that touch
-  the module build and test it on a Mac (`desktop-mac-check.yml`); a runner has
-  no screen or mic to record, so after touching it also run the four ignored tests
-  (`the_real_screen`, `the_real_voice`, `the_real_mic`, `the_real_clicks`,
-  each with `-- --ignored`) to record the real screen, hear the real mic
-  and click.
-  The capture crate's Swift bridge is built for macOS 13, and the app links
-  it on every Mac, which is why `minimumSystemVersion` went from 12.0 to 13.0
-  with it (0.10.0). Do not lower it while that crate is linked.
-- **Playing a recording in the page** (`src-tauri/src/media.rs`,
-  `capabilities.playRecordings`, #701). `recording_open` takes a grant id and a
-  name, and answers with `duct-media://` addresses for the video and, for a
-  take of Duct's own, its voice and camera with how far apart they began. Four
-  rules:
-  - **Every request goes through `folders::guard` again**, not only the first:
-    a folder detached while a video plays stops it.
-  - **Only video and sound are served**, by the file's ending, at most 1 MiB a
-    request, so a long recording is never read into memory.
-  - **No CORS header, on purpose**: the page can play a file and `fetch` cannot
-    read it. A script can still draw a playing frame to a canvas, so this is
-    for the app's own origin and no other.
-  - **On a Mac only.** It was proven in WKWebView from the app's real origin;
-    the flag is false on Windows and Linux until somebody tries it there.
+- **Four features reach the user's disk; each has a rule file.** Read it
+  before touching the module (Claude Code and Antigravity load it by path):
+  - Attached folders and playing a recording (`src-tauri/src/folders/`,
+    `src-tauri/src/media.rs`): `.agents/rules/desktop-folders.md`.
+  - Editor Studio's render helper, the one program the shell starts for a page
+    (`src-tauri/src/editor/`): `.agents/rules/desktop-editor.md`.
+  - Duct's own recorder (`src-tauri/src/recorder/`):
+    `.agents/rules/desktop-recorder.md`.
 - **A capability grants the shell's own `allow-*` commands and the three
   `notification:*` entries, nothing else.** `core:default` and
   `opener:default` reached further than the page needs (window enumeration,

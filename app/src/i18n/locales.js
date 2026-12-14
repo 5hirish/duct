@@ -6,7 +6,15 @@
  * This one is what the interface is *translated into*, which only a language
  * with a filled catalogue qualifies for. The two are different questions, and
  * the day they are conflated a user picks Italian and gets an English UI with
- * no explanation.
+ * no explanation. A project's output language is a third field again: the
+ * deliverable's (#125, #126, #127).
+ *
+ * A request's language is the `duct_lang` cookie, else Accept-Language, else
+ * English, resolved once per request in the root layout.
+ *
+ * Adding an interface language is one entry each in `lingui.config.mjs`,
+ * `LOCALES` below and the backend's `service/profile.py`
+ * `INTERFACE_LANGUAGES`, then a fill run (`make i18n`).
  */
 
 /** BCP 47 tags, in the order a selector shows them. Must match lingui.config. */
