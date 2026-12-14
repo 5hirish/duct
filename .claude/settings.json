@@ -8,6 +8,25 @@
       "Bash(alembic history:*)",
       "Bash(alembic show:*)",
       "Bash(alembic stamp:*)"
+    ],
+    "deny": [
+      "Bash(git add -A:*)",
+      "Bash(git add --all:*)",
+      "Bash(git add .:*)",
+      "Bash(git commit -a:*)",
+      "Bash(git commit --all:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push --force-with-lease:*)",
+      "Bash(wrangler deploy:*)",
+      "Bash(npx wrangler deploy:*)",
+      "Bash(railway up:*)",
+      "Bash(python3 scripts/push_app_env_to_cloudflare.py:*)",
+      "Bash(python3 scripts/push_env_to_railway.py:*)",
+      "Bash(python scripts/push_app_env_to_cloudflare.py:*)",
+      "Bash(python scripts/push_env_to_railway.py:*)",
+      "Bash(./scripts/push_app_env_to_cloudflare.py:*)",
+      "Bash(./scripts/push_env_to_railway.py:*)"
     ]
   },
   "hooks": {
