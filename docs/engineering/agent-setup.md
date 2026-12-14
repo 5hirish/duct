@@ -42,9 +42,17 @@ directory gets a symlink to that folder or file.
   frontmatter. The `skills` CLI scans `.agents/skills/` as well as `skills/`,
   so a skill without the line is offered to every user who installs Duct's.
 - **Symlink, never copy.** Copies drift.
+- **A rule says when it loads.** It opens with frontmatter: `trigger: glob`
+  plus `globs:` for Antigravity, which silently drops a rule without a
+  trigger, and `paths:` for Claude Code, which otherwise loads it every
+  session. A rule is where an area's `AGENTS.md` sends detail only some tasks
+  need, with a one-line pointer left behind for the tools that read no rule
+  folder (Codex, Cursor).
 
-**Done when:** the folder holds `SKILL.md` with the `internal` line, and both
-symlinks resolve (`ls -L .claude/skills/<name> .cursor/skills/<name> .claude/rules/<name>.md`).
+**Done when:** the folder holds `SKILL.md` with the `internal` line, the
+symlinks resolve, and `make check-docs` passes: `scripts/check_agents_md.py`
+holds every rule's frontmatter and symlink, and every `AGENTS.md` chain to
+the 32 KiB Codex reads.
 
 ## User skills ship from `skills/`, three ways
 

@@ -1,3 +1,10 @@
+---
+trigger: glob
+globs: site/**
+paths:
+  - "site/**"
+---
+
 # Landing pages and blog posts
 
 This file used to restate the `site/` conventions in full, and it drifted twice
