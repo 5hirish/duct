@@ -29,7 +29,9 @@ A helper started in the background (the canvas agent's ``background``) is the
 same run on a task of its own, held in the session's ``Roster``. Three more
 tools let the lead look, redirect and stop, and a middleware stops whatever is
 still running when the turn ends: a helper nobody is waiting for is spend
-nobody asked for.
+nobody asked for. The same middleware hands the lead, at its next model call,
+any report that finished while nobody was collecting: a turn parked on a
+question for the person never reaches its end, and its helpers run on.
 """
 
 from __future__ import annotations
@@ -50,6 +52,7 @@ from agents.core.tool_calls import current_tool_call_id
 from agents.insights.spawn import (
     BUILD_REPORT_TOOL,
     DEFAULT_WAIT_SECONDS,
+    HELPER_NOTE_SOURCE,
     HELPER_SCOPE,
     MAX_ANSWER_CHARS,
     MAX_PARALLEL,
@@ -65,6 +68,7 @@ from agents.insights.spawn import (
     Roster,
     capability_lines,
     check_request,
+    helper_note,
     helper_prompt,
     helper_tools,
 )
@@ -97,7 +101,7 @@ WAIT_DESCRIPTION = f"""Look at the helpers you started in the background, and co
 - until: "all" (the default) to wait for all of them, or "first" to come back as soon as one finishes.
 - seconds: how long to wait, at most {MAX_WAIT_SECONDS}. 0 looks without waiting.
 
-Each helper comes back with its status (running, done, failed or stopped), the steps it has taken and the last thing it did. A finished helper's report is handed over once, here. A report is the helper's own account: check its figures and links before you use them. If one is still running and you no longer need it, stop it; if it is working on the wrong thing, steer it."""
+Each helper comes back with its status (running, done, failed or stopped), the steps it has taken and the last thing it did. A finished helper's report is handed over once: here, or, when you have not collected it by your next step, in a note from Duct. A report is the helper's own account: check its figures and links before you use them. If one is still running and you no longer need it, stop it; if it is working on the wrong thing, steer it."""
 
 STEER_DESCRIPTION = """Send a running background helper a new instruction: a correction, a narrower question, something you learned since you started it. It reads it at its next step and carries on with what it already has. Use it when a helper is working on the wrong thing; for a different job, stop it and start another."""
 
@@ -268,13 +272,7 @@ def build_spawn_tool_lc(
     async def wait(helpers: list[str] | None = None, until: str = "all", seconds: int = DEFAULT_WAIT_SECONDS) -> str:
         runs, unknown = roster.pick(helpers)
         await roster.wait(runs, first=str(until).strip().lower() == "first", seconds=seconds)
-        out = []
-        for run in runs:
-            line = run.line()
-            if run.status != HelperStatus.RUNNING and not run.collected:
-                run.collected = True
-                line["report"] = run.report
-            out.append(line)
+        out = roster.collect(runs)
         answer: dict[str, Any] = {"helpers": out}
         if unknown:
             answer["unknown"] = unknown
@@ -339,11 +337,31 @@ async def _in_the_background(run: HelperRun, to_its_report: Callable[[], Awaitab
 
 def helpers_end_with_the_turn(roster: Roster) -> Any:
     """The middleware that stops what is still running when the lead's turn
-    ends. A lead that says "the helpers are on it" and stops has made a
-    promise nobody keeps: the chat goes idle and nothing reads their reports."""
+    ends, and hands the lead what finished while nobody was collecting.
+
+    A lead that says "the helpers are on it" and stops has made a promise
+    nobody keeps: the chat goes idle and nothing reads their reports. A turn
+    parked on a question for the person never reaches ``after_agent``, so its
+    helpers run on and finish; nothing wakes the lead for them (a helper never
+    starts a turn, nor answers for the person). Their reports, and those of
+    helpers stopped at an earlier turn's end, reach the lead before its next
+    model call: Duct's note (``helper_note``), checkpointed with the thread
+    as a mid-turn message is, and never streamed or stored as anybody's words.
+    """
     from langchain.agents.middleware import AgentMiddleware
+    from langchain_core.messages import HumanMessage
 
     class HelpersEndWithTheTurn(AgentMiddleware):
+        def before_model(self, state: Any, runtime: Any) -> dict | None:  # type: ignore[override]
+            del state, runtime
+            note = helper_note(roster)
+            if not note:
+                return None
+            return {"messages": [HumanMessage(content=note, additional_kwargs={"lc_source": HELPER_NOTE_SOURCE})]}
+
+        async def abefore_model(self, state: Any, runtime: Any) -> dict | None:  # type: ignore[override]
+            return self.before_model(state, runtime)
+
         def after_agent(self, state: Any, runtime: Any) -> None:  # type: ignore[override]
             del state, runtime
             stopped = roster.stop_all("the turn ended before it was collected")

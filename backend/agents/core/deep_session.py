@@ -55,6 +55,7 @@ from typing import Any
 
 from deepagents import FilesystemMiddleware, create_deep_agent
 from deepagents.backends import CompositeBackend, StateBackend
+from deepagents.middleware.patch_tool_calls import PatchToolCallsMiddleware
 from langchain.agents import create_agent
 from langchain.agents.middleware import (
     AgentMiddleware,
@@ -441,6 +442,10 @@ def build_session_agent(
         tools=tools,
         system_prompt=system_prompt,
         middleware=[
+            # A turn ended by Stop can leave a tool call with no result in
+            # the thread, which every provider refuses on the next call.
+            # ``create_deep_agent`` adds this for its own graphs.
+            PatchToolCallsMiddleware(),
             *session_middleware(
                 limits,
                 session=session,
@@ -1242,18 +1247,18 @@ class DeepSession:
             chat_msg, client_id = take_client_id(chat_msg)
             if client_id:
                 await self.emit({"event": AgentEvent.USER_INPUT_CONSUMED, "client_message_id": client_id})
+            # Its own task, so a Stop ends this turn and not the chat
+            # (``stop_turn``). Cancelling the loop itself still ends both.
+            turn = asyncio.create_task(self._chat_turn(chat_msg))
+            session.turn_task = turn
             try:
-                if isinstance(chat_msg, dict) and "resume" in chat_msg:
-                    pauses = await self.turn(Command(resume=chat_msg["resume"]))
-                elif chat_msg == WAKE_FOR_DECISION:
-                    news = await take_decision_notice(session)
-                    if not news:  # a message sent just after the click already said it
-                        continue
-                    await self.emit({"event": AgentEvent.TURN_STARTED})
-                    pauses = await self.turn(news)
-                else:
-                    pauses = await self.turn(chat_message_content(chat_msg))
-                await self._finish_opening(pauses)
+                pauses = await turn
+                if pauses is not None:
+                    await self._finish_opening(pauses)
+            except asyncio.CancelledError:
+                if not _stopped_alone(turn):
+                    raise
+                await self._turn_stopped()
             except Exception as exc:
                 logger.exception("%s: chat turn failed for session %s", self.log_prefix, session.session_id)
                 await self.emit({
@@ -1261,11 +1266,60 @@ class DeepSession:
                     "status": StepStatus.ERROR,
                     **error_payload(exc),
                 })
+            finally:
+                session.turn_task = None
+
+    async def _chat_turn(self, chat_msg: Any) -> Pauses | None:
+        """One follow-up: an answer to a parked card, a decision made while
+        idle, or the next message. None when there was nothing to do."""
+        if isinstance(chat_msg, dict) and "resume" in chat_msg:
+            return await self.turn(Command(resume=chat_msg["resume"]))
+        if chat_msg == WAKE_FOR_DECISION:
+            news = await take_decision_notice(self.session)
+            if not news:  # a message sent just after the click already said it
+                return None
+            await self.emit({"event": AgentEvent.TURN_STARTED})
+            return await self.turn(news)
+        return await self.turn(chat_message_content(chat_msg))
+
+    async def _turn_stopped(self) -> None:
+        """A Stop ended the turn; the chat goes on.
+
+        What the person typed while it ran was dropped by ``stop_turn``: it
+        is back in their box (the app's STOPPED). The turn's helpers end with
+        it, as they do with any turn. MESSAGE_STOP
+        closes the bubble and files what was said so far, and the transcript
+        says where it stopped. The thread may hold a tool call with no result;
+        ``PatchToolCallsMiddleware`` answers it before the next model call.
+        """
+        session = self.session
+        if session is None:
+            return
+        helpers = getattr(session, "helpers", None)
+        if helpers is not None:
+            try:
+                helpers.stop_all("the person pressed Stop")
+            except Exception:  # noqa: BLE001 — a Stop never fails on a helper
+                logger.debug("%s: stopping helpers failed", self.log_prefix, exc_info=True)
+        await self.emit({"event": AgentEvent.MESSAGE_STOP, "stopped": True})
+        recorder = getattr(session, "recorder", None)
+        if recorder is not None:
+            try:
+                await recorder.note_stopped()
+            except Exception:  # noqa: BLE001 — bookkeeping never blocks a Stop
+                logger.warning("%s: recording the Stop failed", self.log_prefix, exc_info=True)
 
     async def run(self, opening_prompt: str, *, resume: bool, chat_idle_timeout: float) -> None:
         """Open, then stay open for follow-ups until idle."""
         await self.open(opening_prompt, resume=resume)
         await self.chat_loop(chat_idle_timeout)
+
+
+def _stopped_alone(turn: asyncio.Task) -> bool:
+    """Whether the turn was cancelled by a Stop and the loop around it was
+    not: closing the session cancels the loop, which must still end."""
+    current = asyncio.current_task()
+    return turn.cancelled() and (current is None or current.cancelling() == 0)
 
 
 async def inspect_thread(agent: Any, thread_id: str, model: ModelName | str) -> dict:

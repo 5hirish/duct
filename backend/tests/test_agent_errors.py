@@ -43,6 +43,11 @@ def _named(name: str, message: str = "", **attrs):
         (_named("APIConnectionError", "Connection error."), ErrorCode.NETWORK),
         (_named("InternalServerError"), ErrorCode.UPSTREAM_ERROR),
         (_named("RefreshError", "invalid_grant"), ErrorCode.CONNECTOR_EXPIRED),
+        # A stream the provider dropped part way, sent again by the retry layer.
+        (_named("RemoteProtocolError", "peer closed connection without sending complete message body (incomplete chunked read)"), ErrorCode.NETWORK),
+        (_named("ReadError"), ErrorCode.NETWORK),
+        # Anthropic's error event inside a 200 stream: no status rule reads it.
+        (_named("APIStatusError", "{'type': 'error', 'error': {'type': 'api_error', 'message': 'Internal server error'}}"), ErrorCode.UPSTREAM_ERROR),
         (asyncio.TimeoutError(), ErrorCode.TIMEOUT),
         (asyncio.CancelledError(), ErrorCode.CANCELLED),
         (RuntimeError("provider blew up"), ErrorCode.UNKNOWN),

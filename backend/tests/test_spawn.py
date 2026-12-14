@@ -3,8 +3,9 @@
 What must hold, by code rather than by prompt: a helper gets only the
 parent's own tools its capabilities name, never a writer, a pause or Spawn
 itself; at most four run at once; an edit_report helper reaches exactly one
-report; helpers' model calls are priced, emitted and stop at the budget; and
-a helper's tool calls are rows under the Spawn row.
+report; helpers' model calls are priced, emitted and stop at the budget;
+a helper's tool calls are rows under the Spawn row; and a report nobody
+collected reaches the lead's next model call once, never waking it.
 """
 
 from __future__ import annotations
@@ -24,9 +25,13 @@ from agents.core.events import AgentEvent
 from agents.core.tool_calls import executing_tool_call
 from agents.insights.report_tools import BUILD_REPORT_TOOL, BuildReportArgs
 from agents.insights.spawn import (
+    HELPER_NOTE_SOURCE,
+    HELPER_NOTE_TAG,
     HELPER_SCOPE,
     BUILD_REPORT_TOOL as SPAWN_BUILD_REPORT,
     CAPABILITY_TOOLS,
+    MAX_NAME_CHARS,
+    MAX_TASK_CHARS,
     SPAWN_TOOL,
     Budget,
     check_request,
@@ -93,6 +98,12 @@ def test_a_helper_gets_only_the_parents_tools_its_capabilities_name():
 )
 def test_a_request_duct_cannot_start_is_named(args, needle):
     assert any(needle in p for p in check_request(*args))
+
+
+def test_a_name_or_task_too_long_says_how_long_it_was():
+    problems = check_request("n" * (MAX_NAME_CHARS + 5), "t" * (MAX_TASK_CHARS + 1), ["read_data"])
+    assert f"name: at most {MAX_NAME_CHARS} characters, and this one is {MAX_NAME_CHARS + 5}" in problems
+    assert f"task: at most {MAX_TASK_CHARS} characters, and this one is {MAX_TASK_CHARS + 1}" in problems
 
 
 def test_the_helper_prompt_names_its_one_report():
@@ -428,6 +439,56 @@ async def test_a_helper_nobody_collected_ends_with_the_turn_and_with_the_chat():
     session.helpers = roster
     close_session("helpers-close")
     assert roster.running() == [] and "the chat was closed" in roster.get("h2").report
+
+
+async def test_a_report_finished_while_the_lead_was_parked_reaches_its_next_model_call_once():
+    from agents.core.session import close_session
+    from agents.insights.schema import create_insights_session
+
+    roster = Roster()
+    session = create_insights_session("helpers-parked")
+    session.helpers = roster
+    try:
+        tools = _managed([_tool("FetchData")], Scripted(responses=[]), [], roster)
+        await _call(tools[SPAWN_TOOL], {**_READ, "background": True})
+        # The lead's turn parks on a question: no after_agent, so the helper
+        # runs on and finishes. Nothing wakes the lead, and the report waits.
+        await roster.wait([roster.get("h1")], first=False, seconds=5)
+        assert roster.get("h1").status == HelperStatus.DONE and not roster.get("h1").collected
+        assert session.chat_queue.empty()
+
+        # The person answers: the lead's next model call is handed the report, once.
+        middleware = helpers_end_with_the_turn(roster)
+        update = await middleware.abefore_model({"messages": []}, None)
+        [note] = update["messages"]
+        assert note.additional_kwargs["lc_source"] == HELPER_NOTE_SOURCE
+        # Opens with a tag, so no address in it passes for one the person typed.
+        assert note.content.startswith(f"<{HELPER_NOTE_TAG}>")
+        assert "not a message from the person" in note.content
+        [line] = json.loads(note.content.split("\n")[1])["helpers"]
+        assert line["helper"] == "h1" and line["report"].startswith("Google Ads: 14 trials")
+        assert roster.get("h1").collected
+
+        # Never again: not at the next call, not from WaitForHelpers.
+        assert await middleware.abefore_model({"messages": []}, None) is None
+        assert (await _look(tools, seconds=0))["helpers"] == []
+    finally:
+        close_session("helpers-parked")
+
+
+async def test_a_helper_stopped_at_the_end_of_a_turn_is_told_at_the_next():
+    async def never(_: dict) -> str:
+        await asyncio.Event().wait()
+        return "rows"
+
+    roster = Roster()
+    tools = _managed([_tool("FetchData", never)], Scripted(responses=[]), [], roster)
+    await _call(tools[SPAWN_TOOL], {**_READ, "background": True})
+    middleware = helpers_end_with_the_turn(roster)
+    assert await middleware.abefore_model({"messages": []}, None) is None  # still running: nothing to hand over
+    await middleware.aafter_agent({}, None)
+    update = await middleware.abefore_model({"messages": []}, None)
+    assert "the turn ended" in update["messages"][0].content and roster.unread() == []
 
 
 async def test_a_helper_whose_model_declines_says_so_to_the_lead():

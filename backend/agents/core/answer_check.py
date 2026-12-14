@@ -206,7 +206,12 @@ def is_check_note(message: Any) -> bool:
 
 
 def _is_person(message: Any) -> bool:
-    return _kind(message) == "human" and _source(message) not in (SOURCE, _SUMMARY_SOURCE)
+    """A human-role message the person wrote. Duct's own notes ride in that
+    role too (this check's, a helper's report, a summary) and are tagged with
+    an ``lc_source``: every ``duct_`` one is Duct speaking, never the request
+    a job is graded against."""
+    source = _source(message)
+    return _kind(message) == "human" and source != _SUMMARY_SOURCE and not source.startswith("duct_")
 
 
 def _ends_a_turn(message: Any) -> bool:

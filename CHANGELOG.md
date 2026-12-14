@@ -24,6 +24,18 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+### Fixed
+
+- **Stop, then keep talking.** Stopping an answer used to break the chat: the
+  next message said "That turn failed" until you reloaded. Stop now ends that
+  answer and the chat carries on.
+- **No more doubled answers when the provider hiccups.** When a model's reply
+  broke off and Duct tried again, the first words stayed on screen and the
+  whole answer followed them. The broken start is taken back now, and a
+  dropped connection is tried again rather than failing the turn.
+- **A file you attach stays one file.** A file whose text happened to contain
+  Duct's own attachment markers could show up as two.
+
 ## [0.11.0] — 2026-12-13
 
 Press Play and hear the finished video before Duct has made it: keep a phrase

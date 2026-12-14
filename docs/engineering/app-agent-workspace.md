@@ -1,6 +1,6 @@
 # Agent workspaces in the app: one lifecycle, one chat pane, agent slots
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-12
+**Author:** Shirish Kadam · **Updated:** 2026-12-14
 
 How the content, audit and insights workspaces are built, and the UI rules
 their transcript, composer and document pane follow. The short rules a change
@@ -33,6 +33,13 @@ noted in `lib/liveRuns.js` (the sidebar pulses its entry, and
 `hooks/useLiveRuns.js` polls the session until the turn ends), and a return
 hydrates the rows and reattaches from the segment after the ones it has
 (`hydratedThroughSegment`), so the backlog is not drawn twice.
+
+**Stop ends the turn, not the chat.** Once the session has opened, `stop`
+asks `POST …/stop` and keeps the stream: the page goes READY at once, words
+of the stopped turn still on the wire are ignored (`halted`) until its
+`MESSAGE_STOP` with `stopped` arrives, and the next message is the next turn.
+Closing the session on Stop sent that message to an id that no longer existed.
+The opening run, and a backend without the route, still close the session.
 
 `onHydrate` hands a workspace the stored rows verbatim, for a pane the
 transcript does not cover. No workspace needs it today: insights derives its

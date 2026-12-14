@@ -43,6 +43,7 @@ import { msg } from "@lingui/core/macro";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import {
   closeAgentSession,
+  stopAgentTurn,
   createAgentSession,
   getAgentConversation,
   getAgentSessionState,
@@ -535,13 +536,36 @@ export function useAgentSession({
    *  the caller says otherwise via `keepReady`. */
   const stop = useCallback(
     ({ keepReady } = {}) => {
-      abortRef.current?.abort();
-      if (sessionIdRef.current) {
-        forgetDetachedRun(sessionIdRef.current);
-        closeAgentSession(agentType, sessionIdRef.current).catch(() => {});
+      const { opened } = stateRef.current;
+      const ready = keepReady ?? opened;
+      const sid = sessionIdRef.current;
+      const closeAll = () => {
+        abortRef.current?.abort();
+        if (sid) {
+          forgetDetachedRun(sid);
+          closeAgentSession(agentType, sid).catch(() => {});
+        }
+        clearSessionHandle(handleKey);
+      };
+      // A session that has opened stops the turn and stays open, stream and
+      // all: closing it here sent the next message to an id that no longer
+      // existed. The opening run, and a backend without the route, still
+      // close the whole session. `keepReady` only says what the page shows.
+      if (!opened || !sid) {
+        closeAll();
+        dispatch({ type: Action.STOPPED, keepReady: ready });
+        return;
       }
-      clearSessionHandle(handleKey);
-      dispatch({ type: Action.STOPPED, keepReady: keepReady ?? stateRef.current.opened });
+      dispatch({ type: Action.STOPPED, keepReady: ready, halt: true });
+      stopAgentTurn(agentType, sid)
+        .then((status) => {
+          // Nothing was running: no stop marker will come to lift the halt.
+          if (status !== "stopped") dispatch({ type: Action.UNHALT });
+        })
+        .catch(() => {
+          closeAll();
+          dispatch({ type: Action.UNHALT });
+        });
     },
     [agentType, handleKey],
   );

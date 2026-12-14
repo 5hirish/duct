@@ -92,9 +92,33 @@ if (!(await page.getByText(/^Compacted ·/).count())) throw new Error("no compac
 console.log("insights: brief, change set, queued follow-up answered; status:", await status());
 await shot("insights-4-ready");
 
+// Stop, then keep talking. Stop used to close the whole session, and the
+// next message went to an id that no longer existed: "That turn failed"
+// until a reload. Now it ends the turn and the chat stays open.
+// The fixture has no reply to this one, so the turn runs until stopped. Sent
+// only once the recording has played out: a frame still on its way would
+// land after the message and put the page back to Ready (CI, 2026-12-14).
+for (let i = 0; i < 50 && !(await (await fetch(`${MOCK}/__mock/idle`)).json()).idle; i += 1) await page.waitForTimeout(100);
+await page.getByLabel("Message the insights agent").fill("and anything on desktop?");
+await page.keyboard.press("Enter");
+await page.getByRole("button", { name: /^Stop/ }).first().click();
+await page.locator('[role="status"]', { hasText: "Ready" }).first().waitFor({ timeout: 10000 });
+const stops = await (await fetch(`${MOCK}/__mock/stopped`)).json();
+if (!stops.length) throw new Error("Stop did not reach the session's stop route");
+await page.getByLabel("Message the insights agent").fill("then just the headline");
+const [afterStop] = await Promise.all([
+  page.waitForResponse((r) => r.url().endsWith("/messages") && r.request().method() === "POST"),
+  page.keyboard.press("Enter"),
+]);
+if (afterStop.status() !== 200) throw new Error(`the message after Stop was refused: ${afterStop.status()}`);
+await page.waitForTimeout(500);
+if (await page.getByText("That turn failed").count()) throw new Error("the message after Stop failed");
+console.log("insights: stopped, and the next message reached the same session");
+await shot("insights-5-after-stop");
+
 await page.setViewportSize({ width: 390, height: 800 });
 await page.waitForTimeout(400);
-await shot("insights-5-mobile");
+await shot("insights-6-mobile");
 await page.setViewportSize({ width: 1360, height: 860 });
 
 // ---------------------------------------------------------------- canvas
@@ -175,6 +199,7 @@ if (!blocks.some((b) => b.type === "image" && (b.source?.data || b.base64))) {
 }
 console.log("content: dropped picture posted with the message");
 await shot("content-4-picture-sent");
+
 
 // ---------------------------------------------------------------- audit
 const auditId = randomUUID();

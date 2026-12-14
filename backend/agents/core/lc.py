@@ -2070,8 +2070,18 @@ async def stream_agent(
     model writes them (``ToolArgStream``). ``None``, the default, streams
     none: only an interactive chat that mounts such a tool passes one.
     """
+    # What the model call in progress has said so far. A call that fails
+    # part way is sent again by the retry layer, and the person had already
+    # read its first words: MODEL_RETRYING carries these counts so the app
+    # and the recorder take them back before the retry's answer arrives.
+    said = {"text": 0, "thinking": 0}
+
+    async def _say(text: str) -> None:
+        said["text"] += len(text)
+        await emit({"event": AgentEvent.AGENT_MESSAGE_CHUNK, "text": text})
+
     parser = DuctArtifactStreamParser(
-        on_text=lambda text: emit({"event": AgentEvent.AGENT_MESSAGE_CHUNK, "text": text}),
+        on_text=_say,
         on_artifact_chunk=lambda text: emit({"event": on_artifact_chunk_event, "text": text}),
         on_artifact_close=on_artifact_close,
         log_prefix=log_prefix,
@@ -2137,83 +2147,97 @@ async def stream_agent(
     ):
         pauses: list[dict] = []
         foreign_interrupts = 0
-        async for mode, chunk in agent.astream(
-            _turn_input(prompt),
-            turn_config,
-            stream_mode=["messages", "updates", "custom"],
-        ):
-            if mode == "custom":
-                if isinstance(chunk, dict) and chunk.get("event") == AgentEvent.AGENT_MESSAGE_CHUNK:
-                    # Words written from inside the graph join the agent's own
-                    # in order: the parser still holds the last characters of
-                    # what the model just said, and an event sent straight out
-                    # would land ahead of them.
-                    await parser.feed(str(chunk.get("text") or ""))
-                elif isinstance(chunk, dict) and chunk.get("event"):
-                    await emit(dict(chunk))
-                continue
-            if mode == "updates":
-                if isinstance(chunk, dict):
-                    for item in chunk.get("__interrupt__") or ():
-                        pause = pause_from_interrupt(item)
-                        if pause is None:
-                            foreign_interrupts += 1
-                        else:
-                            pauses.append(pause)
-                await _dispatch_updates(
-                    chunk,
-                    on_todo=on_todo,
-                    on_tool_use=_timed_tool_use,
-                    on_tool_result=_timed_tool_result,
-                    on_compacted=_on_compacted,
-                )
-                continue
-            if mode != "messages":
-                continue
-            message, meta = chunk
-            if not is_model_message(message):
-                # LangGraph's messages stream also carries any message a node
-                # *writes* — and SteerMiddleware writes the user's own words.
-                # Streamed on, a message typed mid-turn came back as a grey
-                # bubble, as if the agent had said it.
-                continue
-            meta = meta if isinstance(meta, dict) else {}
-            scope = _usage_scope(meta)
-            if scope == "compaction" and summary_parts is None:
-                summary_parts = []
-                await emit({"event": AgentEvent.CONTEXT_COMPACTING})
-            elif scope == "thread" and summary_parts is not None:
-                # deepagents summarises inside the model call it is about to
-                # make, so its state update lands only after the reply that
-                # already runs on the summary. Announced from the update, the
-                # divider would sit below that reply and the gauge would mark
-                # the new, smaller context stale. The reply's first chunk is
-                # when the summary took effect; the update is then skipped as
-                # a repeat. (LangChain's summariser has a node of its own,
-                # whose update arrives before any reply and announces it.)
-                announced += 1
-                await _compacted("".join(summary_parts).strip())
-            if scope in _TRACKED_SCOPES and (counted := usage.feed(message, meta)) is not None:
-                await emit(counted)
-            if scope == "compaction":
-                # The summariser's output is history, not a reply. It used to
-                # stream into the transcript as if the agent had said it.
-                summary_parts.append(split_chunk(message)[0])
-                continue
-            if scope == "subagent":
-                # A subagent's tokens are its report to the *agent*, which
-                # relays what matters; ``_Biller`` counts them and nothing
-                # else happens. Streamed as prose they read as the agent talking —
-                # and a draft_post subagent's report is a whole PostDraft
-                # in JSON, which is how a raw payload landed in the chat.
-                continue
-            text, thinking = split_chunk(message)
-            if thinking:
-                await emit({"event": AgentEvent.THINKING_CHUNK, "text": thinking})
-            if text:
-                await parser.feed(text)
-            if arg_stream is not None and scope == "thread":
-                await arg_stream.feed(message)
+        try:
+            async for mode, chunk in agent.astream(
+                _turn_input(prompt),
+                turn_config,
+                stream_mode=["messages", "updates", "custom"],
+            ):
+                if mode == "custom":
+                    if isinstance(chunk, dict) and chunk.get("event") == AgentEvent.AGENT_MESSAGE_CHUNK:
+                        # Words written from inside the graph join the agent's own
+                        # in order: the parser still holds the last characters of
+                        # what the model just said, and an event sent straight out
+                        # would land ahead of them.
+                        await parser.feed(str(chunk.get("text") or ""))
+                    elif isinstance(chunk, dict) and chunk.get("event") == AgentEvent.MODEL_RETRYING:
+                        parser.discard(said["text"])
+                        await emit({**chunk, "discard_text": said["text"], "discard_thinking": said["thinking"]})
+                        said["text"] = said["thinking"] = 0
+                    elif isinstance(chunk, dict) and chunk.get("event"):
+                        await emit(dict(chunk))
+                    continue
+                if mode == "updates":
+                    # A node finished: the model call that was speaking is done,
+                    # and a retry from here on is a new call's.
+                    said["text"] = said["thinking"] = 0
+                    if isinstance(chunk, dict):
+                        for item in chunk.get("__interrupt__") or ():
+                            pause = pause_from_interrupt(item)
+                            if pause is None:
+                                foreign_interrupts += 1
+                            else:
+                                pauses.append(pause)
+                    await _dispatch_updates(
+                        chunk,
+                        on_todo=on_todo,
+                        on_tool_use=_timed_tool_use,
+                        on_tool_result=_timed_tool_result,
+                        on_compacted=_on_compacted,
+                    )
+                    continue
+                if mode != "messages":
+                    continue
+                message, meta = chunk
+                if not is_model_message(message):
+                    # LangGraph's messages stream also carries any message a node
+                    # *writes* — and SteerMiddleware writes the user's own words.
+                    # Streamed on, a message typed mid-turn came back as a grey
+                    # bubble, as if the agent had said it.
+                    continue
+                meta = meta if isinstance(meta, dict) else {}
+                scope = _usage_scope(meta)
+                if scope == "compaction" and summary_parts is None:
+                    summary_parts = []
+                    await emit({"event": AgentEvent.CONTEXT_COMPACTING})
+                elif scope == "thread" and summary_parts is not None:
+                    # deepagents summarises inside the model call it is about to
+                    # make, so its state update lands only after the reply that
+                    # already runs on the summary. Announced from the update, the
+                    # divider would sit below that reply and the gauge would mark
+                    # the new, smaller context stale. The reply's first chunk is
+                    # when the summary took effect; the update is then skipped as
+                    # a repeat. (LangChain's summariser has a node of its own,
+                    # whose update arrives before any reply and announces it.)
+                    announced += 1
+                    await _compacted("".join(summary_parts).strip())
+                if scope in _TRACKED_SCOPES and (counted := usage.feed(message, meta)) is not None:
+                    await emit(counted)
+                if scope == "compaction":
+                    # The summariser's output is history, not a reply. It used to
+                    # stream into the transcript as if the agent had said it.
+                    summary_parts.append(split_chunk(message)[0])
+                    continue
+                if scope == "subagent":
+                    # A subagent's tokens are its report to the *agent*, which
+                    # relays what matters; ``_Biller`` counts them and nothing
+                    # else happens. Streamed as prose they read as the agent talking —
+                    # and a draft_post subagent's report is a whole PostDraft
+                    # in JSON, which is how a raw payload landed in the chat.
+                    continue
+                text, thinking = split_chunk(message)
+                if thinking:
+                    said["thinking"] += len(thinking)
+                    await emit({"event": AgentEvent.THINKING_CHUNK, "text": thinking})
+                if text:
+                    await parser.feed(text)
+                if arg_stream is not None and scope == "thread":
+                    await arg_stream.feed(message)
+        except Exception:
+            # A turn that fails still shows its last words: the parser holds
+            # back a short tail, which only a flush lets out.
+            await parser.flush()
+            raise
 
     # The parser holds back the last few characters of every chunk in case they
     # are a split `<duct_artifact>` open tag, so a turn's tail only reaches the

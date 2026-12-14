@@ -41,6 +41,8 @@ from agents.insights.v1.runner import AutonomousInsightsRunner
 from tests.fakes import (
     AuthenticationError,
     FlakyFake,
+    HalfThenFlakyFake,
+    HangingFake,
     OverflowFake,
     RaisingFake,
     RateLimitError,
@@ -371,6 +373,28 @@ async def test_a_transient_failure_is_retried_and_reported(session, emitted, no_
     assert AgentEvent.STEP_FAILED not in kinds
     assert AgentEvent.PIPELINE_FAILED not in kinds
     assert AgentEvent.PIPELINE_FINISHED in kinds
+
+
+async def test_a_retry_takes_back_what_the_failed_call_already_said(session, emitted, no_retry_sleep):
+    """A call that streamed its first words and then failed is sent again.
+    The person had read its first words, and the retry's answer used to be glued
+    onto it in the same bubble. The retry event says how much to take back."""
+    await session.chat_queue.put(None)
+
+    await RUNNER.run_session(
+        session.session_id, emitted, llm=_fake("Whole answer here.", cls=HalfThenFlakyFake),
+        session=session, prompt="status?", chat_idle_timeout=2.0,
+    )
+
+    retry = next(e for e in emitted.events if e["event"] == AgentEvent.MODEL_RETRYING)
+    shown = ""
+    for event in emitted.events:
+        if event["event"] == AgentEvent.AGENT_MESSAGE_CHUNK:
+            shown += event["text"]
+        elif event is retry:
+            shown = shown[: len(shown) - retry["discard_text"]]
+    assert shown.strip() == "Whole answer here."
+    assert retry["discard_text"] > 0  # the parser had already let some through
 
 
 class TellsWhenToRetry(RateLimitError):
@@ -1128,6 +1152,91 @@ async def test_the_chat_loop_stays_open_while_someone_is_attached(session, emitt
     await reading
 
     assert sum(1 for e in emitted.events if e["event"] == AgentEvent.MESSAGE_STOP) == 2
+
+
+async def _until(check, *, seconds: float = 5.0) -> None:
+    for _ in range(int(seconds / 0.01)):
+        if check():
+            return
+        await asyncio.sleep(0.01)
+    raise AssertionError("timed out waiting")
+
+
+async def test_a_stop_ends_the_turn_and_keeps_the_chat(session, emitted):
+    """Stop used to close the session, and the next message went to an id
+    that no longer existed: "That turn failed" until a reload. Now it ends
+    the turn, drops what was queued behind it, and the chat answers the next
+    message."""
+    from agents.core.session import stop_turn
+
+    # The stopped call never answers, so the fake's second reply is the one
+    # the message after the Stop gets.
+    llm = HangingFake(responses=[AIMessage(content=r) for r in ("First answer.", "Third answer.")])
+
+    async def person() -> None:
+        await session.chat_queue.put("and what about mobile?")
+        await _until(lambda: llm.__dict__.get("hanging"))
+        await session.chat_queue.put("typed while it ran")  # back in their box, never run
+        assert stop_turn(session) is True
+        await session.chat_queue.put("sent just after Stop")  # the next turn, not dropped
+        await _until(lambda: session.turn_task is None)
+        assert stop_turn(session) is False  # a late Stop ends nothing
+        await _until(lambda: sum(1 for e in emitted.events if e["event"] == AgentEvent.MESSAGE_STOP) >= 3)
+        await session.chat_queue.put(None)
+
+    acting = asyncio.create_task(person())
+    await RUNNER.run_session(
+        session.session_id, emitted, llm=llm, session=session, prompt="status?",
+        chat_idle_timeout=5.0,
+    )
+    await acting
+
+    stops = [e for e in emitted.events if e["event"] == AgentEvent.MESSAGE_STOP]
+    assert [bool(e.get("stopped")) for e in stops] == [False, True, False]
+    prose = "".join(e["text"] for e in emitted.events if e["event"] == AgentEvent.AGENT_MESSAGE_CHUNK)
+    assert "Third answer." in prose
+    assert AgentEvent.STEP_FAILED not in _kinds(emitted)
+    assert len(stops) == 3  # "typed while it ran" never became a turn
+
+
+async def test_closing_the_session_mid_turn_still_ends_the_loop(session, emitted):
+    """Cancelling the loop (close_session) must not be mistaken for a Stop."""
+    llm = HangingFake(responses=[AIMessage(content=r) for r in ("First answer.", "never said")])
+
+    async def person() -> None:
+        await session.chat_queue.put("and what about mobile?")
+        await _until(lambda: llm.__dict__.get("hanging"))
+        session.pipeline_task.cancel()
+
+    running = asyncio.create_task(RUNNER.run_session(
+        session.session_id, emitted, llm=llm, session=session, prompt="status?",
+        chat_idle_timeout=5.0,
+    ))
+    session.pipeline_task = running
+    await person()
+    with pytest.raises(asyncio.CancelledError):
+        await running
+    assert not any(e.get("stopped") for e in emitted.events)
+
+
+async def test_the_stop_route_ends_only_a_running_turn(session):
+    from fastapi import HTTPException
+
+    from agents.core.session import close_session, register_session
+    from routes.agents import stop_turn_route
+
+    register_session(session)
+    try:
+        assert await stop_turn_route("insights", session.session_id, PERSON) == {"status": "idle"}
+        session.turn_task = asyncio.create_task(asyncio.Event().wait())
+        assert await stop_turn_route("insights", session.session_id, PERSON) == {"status": "stopped"}
+        await asyncio.sleep(0)
+        assert session.turn_task.cancelled()
+        with pytest.raises(HTTPException) as refused:
+            await stop_turn_route("insights", session.session_id, SimpleNamespace(id=uuid.uuid4()))
+        assert refused.value.status_code == 404
+    finally:
+        close_session(session.session_id)
 
 
 # ---------------------------------------------------------------------------

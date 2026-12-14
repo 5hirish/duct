@@ -160,8 +160,8 @@ def _bounded(payload: dict) -> str:
     else:
         trimmed["structured_truncated"] = json.dumps(payload.get("structured"), default=str)[:budget]
     trimmed["note"] = (
-        "This result was too large to return whole and has been cut. Ask the tool for less "
-        "(a narrower query, fewer rows) rather than relying on the tail of it."
+        f"This result was {len(body):,} characters, over the {MAX_RESULT_CHARS:,} that fit, and has been cut. "
+        "Ask the tool for less (a narrower query, fewer rows) rather than relying on the tail of it."
     )
     return json.dumps(trimmed, default=str)
 

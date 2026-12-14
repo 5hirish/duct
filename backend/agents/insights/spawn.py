@@ -33,6 +33,12 @@ prompt:
   helper had finished, so it could not drop the rest once one answer settled
   the question. Nothing outlives its owner: a helper still running when the
   turn ends, or when the chat closes, is stopped by code (``Roster``).
+* **A finished report is never left unread.** A helper can finish while the
+  lead's turn is parked on a question for the person, or after the lead
+  stopped looking. Nothing wakes the lead for it: a helper never starts a turn
+  or answers for the person. The report waits, and the lead's next model call
+  gets it once, as Duct's note (``helper_note``), the way ``WaitForHelpers``
+  hands one over. Before 2026-12-14 such a report sat in the roster unread.
 
 Framework-free; the LangChain half is ``agents/insights/spawn_tools.py``.
 """
@@ -40,6 +46,7 @@ Framework-free; the LangChain half is ``agents/insights/spawn_tools.py``.
 from __future__ import annotations
 
 import asyncio
+import json
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
@@ -71,6 +78,21 @@ MAX_TASK_CHARS = 4000
 MAX_NAME_CHARS = 60
 #: What a helper's answer may bring back into the parent's context.
 MAX_ANSWER_CHARS = 8000
+#: How many reports one note to the lead may carry; the rest come at its next
+#: model call. Each is already cut at ``MAX_ANSWER_CHARS``.
+MAX_NOTE_REPORTS = MAX_PARALLEL
+#: ``additional_kwargs.lc_source`` on that note, the way the answer check and
+#: both summarisers mark the messages they write: Duct's, not the person's.
+HELPER_NOTE_SOURCE = "duct_helper_reports"
+#: The note opens with this tag. A message that opens with a tag is Duct's
+#: words to the web reach (``agents/core/web_reach._typed``), so an address a
+#: helper read cannot pass for one the person typed.
+HELPER_NOTE_TAG = "helper_reports"
+_HELPER_NOTE = (
+    "This is a note from Duct, not a message from the person. Helpers you started in the background "
+    f"finished and you had not collected them with {WAIT_TOOL}, so their reports are above, handed over "
+    "once, as that tool hands them over. Each is the helper's own account: check its figures before you use them."
+)
 
 
 class Capability(StrEnum):
@@ -106,11 +128,11 @@ def check_request(name: str, task: str, capabilities: Any, report: str = "") -> 
     if not (name or "").strip():
         problems.append("name: give the helper a short name, shown to the person")
     elif len(name) > MAX_NAME_CHARS:
-        problems.append(f"name: at most {MAX_NAME_CHARS} characters")
+        problems.append(f"name: at most {MAX_NAME_CHARS} characters, and this one is {len(name)}")
     if not (task or "").strip():
         problems.append("task: say what the helper must do and what to bring back")
     elif len(task) > MAX_TASK_CHARS:
-        problems.append(f"task: at most {MAX_TASK_CHARS} characters")
+        problems.append(f"task: at most {MAX_TASK_CHARS} characters, and this one is {len(task)}")
     if not isinstance(capabilities, list) or not capabilities:
         problems.append("capabilities: name at least one of " + ", ".join(c.value for c in Capability))
         return problems
@@ -200,7 +222,13 @@ class HelperRun:
 class Roster:
     """The helpers one chat has in the background. One per session, so it
     outlives a rebuilt agent and a helper started in one turn can still be
-    answered for in the next."""
+    answered for in the next.
+
+    What it holds stays small: at most ``MAX_PARALLEL`` run at once, the
+    chat's budget ends new ones, and a finished report is handed to the lead
+    at its next model call (``helper_note``). Closing the chat stops what
+    runs and leaves finished reports unread, because the roster goes with
+    the session: there is no lead left to read them."""
 
     def __init__(self) -> None:
         self._runs: dict[str, HelperRun] = {}
@@ -219,6 +247,23 @@ class Roster:
     def uncollected(self) -> list[HelperRun]:
         """Running, or finished with a report nobody has read."""
         return [r for r in self._runs.values() if r.status == HelperStatus.RUNNING or not r.collected]
+
+    def unread(self) -> list[HelperRun]:
+        """Finished, with a report nobody has read."""
+        return [r for r in self._runs.values() if r.status != HelperStatus.RUNNING and not r.collected]
+
+    def collect(self, runs: list[HelperRun]) -> list[dict[str, Any]]:
+        """What the lead is told about ``runs``: each one's line, with the
+        report of each finished one, which is then collected and never sent
+        again. ``WaitForHelpers`` and the note both say it this way."""
+        out = []
+        for run in runs:
+            line = run.line()
+            if run.status != HelperStatus.RUNNING and not run.collected:
+                run.collected = True
+                line["report"] = run.report
+            out.append(line)
+        return out
 
     def pick(self, helpers: list[str] | None) -> tuple[list[HelperRun], list[str]]:
         """The runs these ids name (all not yet collected, for none), and the ids that name nothing."""
@@ -248,6 +293,17 @@ class Roster:
         return [run for run in self.running() if self.stop(run, why)]
 
 
+def helper_note(roster: Roster) -> str:
+    """Duct's note to the lead with the reports nobody collected, at most
+    ``MAX_NOTE_REPORTS`` of them, or "" when there are none. Each report it
+    carries is collected, so none is sent twice."""
+    runs = roster.unread()[:MAX_NOTE_REPORTS]
+    if not runs:
+        return ""
+    reports = json.dumps({"helpers": roster.collect(runs)}, ensure_ascii=False)
+    return f"<{HELPER_NOTE_TAG}>\n{reports}\n</{HELPER_NOTE_TAG}>\n{_HELPER_NOTE}"
+
+
 @dataclass
 class Budget:
     """What this chat's helpers have spent, against the cap. One per session
@@ -273,8 +329,11 @@ __all__ = [
     "CAPABILITY_TOOLS",
     "COST_CAP_USD",
     "DEFAULT_WAIT_SECONDS",
+    "HELPER_NOTE_SOURCE",
+    "HELPER_NOTE_TAG",
     "HELPER_SCOPE",
     "MAX_ANSWER_CHARS",
+    "MAX_NOTE_REPORTS",
     "MAX_PARALLEL",
     "MAX_WAIT_SECONDS",
     "SPAWN_TOOL",
@@ -288,6 +347,7 @@ __all__ = [
     "Roster",
     "capability_lines",
     "check_request",
+    "helper_note",
     "helper_prompt",
     "helper_tools",
     "tool_names_for",

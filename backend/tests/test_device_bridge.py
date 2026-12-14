@@ -278,7 +278,7 @@ def test_a_files_bytes_come_whole_and_in_order_and_a_large_one_costs_one_call():
 
     desk.events.clear()
     got = asyncio.run(device.fetch_file(s, desk.emit, "/folders/Launch/q4/demo.mp4", max_bytes=len(clip) - 1))
-    assert got["code"] == DeviceCode.TOO_LARGE and len(desk.events) == 1
+    assert got["code"] == DeviceCode.TOO_LARGE and got["size"] == len(clip) and len(desk.events) == 1
 
 
 def test_a_file_that_changes_on_the_way_is_refused_not_stitched():
