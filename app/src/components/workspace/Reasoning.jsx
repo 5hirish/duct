@@ -59,7 +59,7 @@ export function ThinkingBlock({ thinking, streaming, startedAt, endedAt }) {
         className="flex items-center gap-1.5 rounded-md py-0.5 pr-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
       >
         {running && <Spinner className="size-3" />}
-        <span><ReasoningLabel running={running} took={seconds(startedAt, endedAt, now)} /></span>
+        <span><ReasoningLabel running={running} took={running || endedAt ? seconds(startedAt, endedAt, now) : null} /></span>
         <ChevronRight
           className={`size-3 transition-transform ${expanded ? "rotate-90" : ""}`}
           aria-hidden="true"
