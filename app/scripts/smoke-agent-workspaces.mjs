@@ -148,6 +148,15 @@ await page.getByRole("heading", { name: "Signups brief" }).waitFor({ timeout: 15
 console.log("canvas: second tab and back, answered, brief on the board; status:", await status());
 await shot("canvas-2-board");
 
+// A reload stays on the session on screen. The router has to know the
+// address the canvas wrote: when it did not, any refresh of its own put the
+// bare /canvas back, and the next reload opened a new session.
+await page.evaluate(() => window.next.router.refresh());
+await page.waitForTimeout(2000);
+await page.reload();
+await page.getByRole("tab", { name: /CPA/, selected: true }).waitFor({ timeout: 30000 });
+console.log("canvas: still on the session after a refresh and a reload;", new URL(page.url()).search);
+
 // ---------------------------------------------------------------- content
 // A plan from goals opens on the canvas now (lib/canvasLinks.js); a plan from
 // shipped work is still Content's own agent, so that is the run driven here.

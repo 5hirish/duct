@@ -63,6 +63,8 @@ const POLL_MS = 20_000;
 // its board's pages; a browser allows six connections to one host over
 // HTTP/1.1, so a handful, never every tab.
 const KEEP_MOUNTED = 3;
+// How long the router may take to read back an address this page wrote.
+const ECHO_MS = 1000;
 
 function loadInsightsConversations(projectId) {
   return listAgentConversations(AGENT_TYPE, { projectId });
@@ -98,7 +100,20 @@ export default function CanvasWorkspace({
   // The sidebar's /canvas while a thread is open: home. A thread named in the
   // address (back, forward): that thread.
   const shown = state ? activeTab(state)?.conversationId || "" : "";
+  // Addresses this page wrote and the router has not read back yet. They come
+  // back as `thread` a moment later, and after a quick second switch that
+  // would pull the person back to the tab they just left.
+  // Forgotten after a moment: two writes that cancel out are never read back,
+  // and must not swallow a real link to the same address later.
+  const wrote = useRef([]);
+  const forget = useRef(0);
+  useEffect(() => () => clearTimeout(forget.current), []);
   useEffect(() => {
+    const echo = wrote.current.indexOf(thread || "");
+    if (echo >= 0) {
+      wrote.current = wrote.current.slice(echo + 1);
+      return;
+    }
     if (!state) return;
     if ((thread || "") === shown) return;
     if (!thread && !shown) return;
@@ -114,7 +129,14 @@ export default function CanvasWorkspace({
     if ((url.searchParams.get("c") || "") === shown) return;
     if (shown) url.searchParams.set("c", shown);
     else url.searchParams.delete("c");
-    window.history.replaceState(window.history.state, "", url.pathname + url.search);
+    wrote.current.push(shown);
+    clearTimeout(forget.current);
+    forget.current = setTimeout(() => { wrote.current = []; }, ECHO_MS);
+    // `null`, never the state already there: with its own marker in hand Next
+    // takes the write for one of its own and does not learn the address, and
+    // its next refresh put the old one back. A reload then opened a new
+    // session instead of the one on screen.
+    window.history.replaceState(null, "", url.pathname + url.search);
   }, [state, shown]);
 
   // The post a tab was opened on: read before its session starts, so it is on
