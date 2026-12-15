@@ -15100,6 +15100,10 @@ msgstr ""
 msgid "Show older"
 msgstr ""
 
+#: src/components/workspace/FrameLink.jsx
+msgid "Show on the canvas"
+msgstr ""
+
 #: src/components/workspace/AgentChat.jsx
 #~ msgid "Show reasoning"
 #~ msgstr ""

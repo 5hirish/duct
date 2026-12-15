@@ -229,9 +229,12 @@ def build_artifact_tools_lc(
         def _query() -> dict | None:
             from db.session import get_session as db_session
             from models.artifact import Artifact
+            from service.artifact_store import resolve_reference
 
             with next(db_session()) as db:
                 row = db.get(Artifact, UUID(raw_id))
+                if row is None:  # a frame's own id, which every version shares
+                    row = resolve_reference(db, project_id, raw_id)
                 # Scope check: only artifacts of THIS session's project.
                 if row is None or row.project_id != project_id:
                     return None

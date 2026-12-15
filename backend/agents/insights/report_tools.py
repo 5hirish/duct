@@ -309,6 +309,7 @@ def build_report_tools_lc(
 
     async def reply(row: Any, adjusted: list) -> str:
         from agents.core.artifact_tools import artifact_card
+        from service.artifact_store import frame_link
 
         card = artifact_card(row)
         if on_artifact is not None:
@@ -316,7 +317,9 @@ def build_report_tools_lc(
                 await on_artifact(card)
             except Exception:  # noqa: BLE001 — the card is UI sugar, never fatal
                 logger.debug("%s: report card emit failed", log_prefix, exc_info=True)
-        return json.dumps({"stored": card, "adjusted": adjusted}, indent=2)
+        # The frame's own link, to paste where the answer names it.
+        link = frame_link(row.title or "Report", row.group_id)
+        return json.dumps({"stored": card, "link": link, "adjusted": adjusted}, indent=2)
 
     async def build(
         title: str = "", run: dict | None = None, sections: list | None = None, report: str = "", page: str = "",

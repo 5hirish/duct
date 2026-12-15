@@ -44,6 +44,7 @@ import { StepStatus } from "../../lib/agentSteps";
 import { ErrorAction, Notice, Row, errorAction, errorText } from "../../lib/agentSession";
 import { compactNumber, formatDate, formatElapsed, formatTime, relativeTime } from "../../lib/format";
 import { useElapsed } from "../../hooks/useElapsed";
+import { withoutFrameLinks } from "../../lib/frameLinks";
 import { arrangeTranscript } from "../../lib/transcript";
 import { Button } from "@/components/ui/button";
 import { AttachmentStrip } from "./Attachments";
@@ -304,7 +305,7 @@ function ChatBubble({ role, text, thinking, streaming, queued = false, attachmen
             {streaming && <span className="inline-block w-0.5 h-3.5 bg-current ml-0.5 animate-pulse align-middle" />}
           </div>
         )}
-        {text && !streaming && <RowMeta at={at} copyText={text} />}
+        {text && !streaming && <RowMeta at={at} copyText={withoutFrameLinks(text)} />}
       </div>
     </TranscriptBlock>
   );

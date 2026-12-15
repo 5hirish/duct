@@ -13854,6 +13854,10 @@ msgstr "显示更多信号"
 msgid "Show older"
 msgstr "显示更早"
 
+#: src/components/workspace/FrameLink.jsx
+msgid "Show on the canvas"
+msgstr "在画布上显示"
+
 #. placeholder {0}: i + 1
 #: src/components/connections/ToolboxHero.jsx
 msgid "Show slide {0}"

@@ -79,6 +79,11 @@ const EDGE = 40;
 const FIRST_LOOK_MIN = 0.4;
 // A frame zoomed to is never drawn smaller than this, however tall it is.
 const FRAME_LOOK_MIN = 0.25;
+// A frame the chat points at is brought up to be read, not only seen: its
+// width fills the desk, and of a tall one the top this many widths high.
+const LOOK_TALL = 0.75;
+// How long it stays marked, so the eye finds it after the move.
+const POINTED_MS = 1800;
 const ARROW_STEP = 64;
 // World spacing of the desk's dots, and the closest they are ever drawn.
 const DOT = 20;
@@ -139,7 +144,7 @@ function useViewStore() {
   return store.current;
 }
 
-export default function CanvasDesk({ frames, conversationId = "" }) {
+export default function CanvasDesk({ frames, conversationId = "", look = null, onLooked }) {
   const { t } = useLingui();
   const view = useViewStore();
   const root = useRef(null);
@@ -394,6 +399,33 @@ export default function CanvasDesk({ frames, conversationId = "" }) {
     },
     [frames, positions, goTo, rectOf],
   );
+
+  // A frame named in the chat: brought to the front, to its top, at a size
+  // it reads at, and marked for a moment. Answered once, and only when the
+  // frame is placed: the press may have opened the board it is on.
+  const [pointed, setPointed] = useState("");
+  useEffect(() => {
+    if (!look?.key || !looked.current) return;
+    const { key } = look;
+    const frame = frames.find((f) => f.key === key);
+    if (!frame || !positions?.[key]) return;
+    setFocused("");
+    setFront(key);
+    setPointed(key);
+    // A frame later, so a pane this press unfolded has its size.
+    requestAnimationFrame(() => {
+      const el = desk.current;
+      if (el) size.current = { w: el.clientWidth, h: el.clientHeight };
+      const rect = rectOf(frame, positions[key]);
+      goTo(fitView([{ ...rect, h: Math.min(rect.h, rect.w * LOOK_TALL) }], room(), { padding: EDGE, maxZoom: 1, minZoom: FRAME_LOOK_MIN }));
+    });
+    onLooked?.();
+  }, [look, onLooked, frames, positions, goTo, rectOf]);
+  useEffect(() => {
+    if (!pointed) return undefined;
+    const timer = setTimeout(() => setPointed(""), POINTED_MS);
+    return () => clearTimeout(timer);
+  }, [pointed]);
 
   // The first look: the saved view, else everything fitted.
   useLayoutEffect(() => {
@@ -719,6 +751,7 @@ export default function CanvasDesk({ frames, conversationId = "" }) {
                       at={positions[frame.key]}
                       front={front === frame.key}
                       live={live === frame.key}
+                      pointed={pointed === frame.key}
                       onFront={bringFront}
                       getZoom={() => view.get().z}
                       onMoved={moveFrame}
@@ -845,7 +878,7 @@ function usePinToggle(ref, enabled) {
 
 /** One frame on the desk: a title bar that is its handle, then what it holds
  *  at the desk's zoom. */
-function DeskFrame({ frame, index, at, front, live = false, gliding, onFront, getZoom, onMoved, onSize, onFocus, onZoomTo }) {
+function DeskFrame({ frame, index, at, front, live = false, pointed = false, gliding, onFront, getZoom, onMoved, onSize, onFocus, onZoomTo }) {
   const { t } = useLingui();
   const card = useRef(null);
   const heading = useRef(null);
@@ -940,9 +973,12 @@ function DeskFrame({ frame, index, at, front, live = false, gliding, onFront, ge
       className={cn(
         "absolute gap-0 p-0 shadow-sm",
         live && holdsPage && "ring-2 ring-ring/40",
+        pointed && "ring-4 ring-primary/70",
         (front || dragging) && "z-10",
         dragging && "shadow-lg",
-        gliding && "transition-[left,top] duration-200 ease-out motion-reduce:transition-none",
+        gliding
+          ? "transition-[left,top] duration-200 ease-out motion-reduce:transition-none"
+          : "transition-shadow duration-300 motion-reduce:transition-none",
       )}
       style={{
         left: `calc(var(--desk-z) * ${at.x}px)`,

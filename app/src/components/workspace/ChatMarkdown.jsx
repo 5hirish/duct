@@ -7,6 +7,8 @@ import remarkBreaks from "remark-breaks"; // honor single newlines as line break
 import { CodeBlock, resolveCode } from "./CodeBlock";
 import { healTail, splitSettled } from "../../lib/markdownStream";
 import { MarkdownMedia, mediaUrlTransform } from "@/components/media/markdownMedia";
+import { frameIdOf } from "@/lib/frameLinks";
+import FrameLink from "./FrameLink";
 import { MEASURE } from "./Transcript";
 
 // Explicit per-element styling rather than `prose`. Written when the app had
@@ -47,11 +49,15 @@ const ASSISTANT_COMPONENTS = {
       </code>
     );
   },
-  a: ({ href, children }) => (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="text-brand underline underline-offset-2 hover:no-underline">
-      {children}
-    </a>
-  ),
+  a: ({ href, children }) => {
+    const frame = frameIdOf(href);
+    if (frame) return <FrameLink id={frame}>{children}</FrameLink>;
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className="text-brand underline underline-offset-2 hover:no-underline">
+        {children}
+      </a>
+    );
+  },
   table: ({ children }) => <div className="overflow-x-auto my-3"><table className="border-collapse w-full text-sm">{children}</table></div>,
   th: ({ children }) => <th className="border border-border px-3 py-1.5 font-semibold text-left bg-muted/50">{children}</th>,
   td: ({ children }) => <td className="border border-border px-3 py-1.5">{children}</td>,
@@ -85,11 +91,14 @@ const THINKING_COMPONENTS = {
 
 const PLUGINS = [remarkGfm, remarkBreaks];
 
+/** As `mediaUrlTransform`, and the frames of the board (lib/frameLinks.js). */
+const chatUrlTransform = (url) => (frameIdOf(url) ? url : mediaUrlTransform(url));
+
 // Memoised on its source: the settled part of a streaming reply is parsed
 // once per closed block, not once per token.
 const Settled = memo(function Settled({ source }) {
   return (
-    <ReactMarkdown remarkPlugins={PLUGINS} components={ASSISTANT_COMPONENTS} urlTransform={mediaUrlTransform}>
+    <ReactMarkdown remarkPlugins={PLUGINS} components={ASSISTANT_COMPONENTS} urlTransform={chatUrlTransform}>
       {source}
     </ReactMarkdown>
   );
@@ -109,7 +118,7 @@ export function AssistantMarkdown({ source, streaming = false }) {
   const parts = useMemo(() => (streaming ? splitSettled(source) : null), [source, streaming]);
   if (!parts) {
     return (
-      <ReactMarkdown remarkPlugins={PLUGINS} components={ASSISTANT_COMPONENTS} urlTransform={mediaUrlTransform}>
+      <ReactMarkdown remarkPlugins={PLUGINS} components={ASSISTANT_COMPONENTS} urlTransform={chatUrlTransform}>
         {source}
       </ReactMarkdown>
     );
@@ -118,7 +127,7 @@ export function AssistantMarkdown({ source, streaming = false }) {
     <>
       {parts.settled && <Settled source={parts.settled} />}
       {parts.tail && (
-        <ReactMarkdown remarkPlugins={PLUGINS} components={ASSISTANT_COMPONENTS} urlTransform={mediaUrlTransform}>
+        <ReactMarkdown remarkPlugins={PLUGINS} components={ASSISTANT_COMPONENTS} urlTransform={chatUrlTransform}>
           {healTail(parts.tail)}
         </ReactMarkdown>
       )}

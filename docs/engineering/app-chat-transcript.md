@@ -1,6 +1,6 @@
 # The chat transcript: one layout for every workspace
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-14
+**Author:** Shirish Kadam · **Updated:** 2026-12-15
 
 Every chat in Duct is laid out by the same few parts, so a new workspace's
 chat looks like the others without copying them. Read this before adding a
@@ -85,6 +85,14 @@ Two rows read differently from the call behind them:
 | A pull that stopped for an account, then went through | One row: "chose your account, then pulled …" |
 | The checker sub-agent | Its own count: "All 6 figures match their sources" |
 | A helper the agent brought in | Its own calls sit under its row, live and in a reopened thread. One started in the background stays working until its report lands |
+
+## A frame named in a reply takes you to it
+
+On the canvas, a frame the agent names is a link. Press it and the board moves
+to that frame and rings it; on a phone the Canvas tab opens at it. The link
+holds the frame's id, never an address, and with no board beside the chat it is
+the plain name. Rules: `app/src/lib/frameLinks.js`; `/preview`:
+`canvas-frame-links`.
 
 ## The change card has two shapes
 

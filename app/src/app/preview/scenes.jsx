@@ -87,6 +87,8 @@ import FirstSourceCelebration from "@/components/connections/FirstSourceCelebrat
 import SplitWorkspace from "@/components/workspace/SplitWorkspace";
 import { ArtifactPaneHeader, BriefPane, DataPane, DocumentFocus } from "@/components/insights/InsightsWorkspace";
 import CanvasBoard from "@/components/canvas/CanvasBoard";
+import { ShowFrameProvider } from "@/components/workspace/FrameLink";
+import { frameKeyOf } from "@/lib/frameLinks";
 import { AssetLoader } from "@/components/media/AssetMedia";
 import CanvasStart from "@/components/canvas/CanvasStart";
 import CanvasWorkspace from "@/components/canvas/CanvasWorkspace";
@@ -752,6 +754,47 @@ function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", draft = null, load
         idle
       />
     </div>
+  );
+}
+
+// The chat beside a board of six frames: pressing a frame's name in the reply
+// brings it up (workspace/FrameLink.jsx).
+const LINKED = [
+  ["Why trials fell in November", "0a000000-0000-4000-8000-000000000001"],
+  ["What does a sign-up cost in each campaign?", "0a000000-0000-4000-8000-000000000002"],
+  ["Is the invoice template worth more work?", "0a000000-0000-4000-8000-000000000003"],
+  ["Should we keep paying for Performance Max?", "0a000000-0000-4000-8000-000000000004"],
+  ["Why did the blog bring fewer visits?", "0a000000-0000-4000-8000-000000000005"],
+  ["Next month's ad budget", "0a000000-0000-4000-8000-000000000006"],
+];
+const LINKED_DOCS = LINKED.map(([title, id], i) => ({
+  ...CANVAS_DOCS[i % 2 ? 0 : 1], id: i % 2 ? DESIGNED_ROW.id : `canvas-linked-${i}`, group_id: id, title, version: 1, created_at: `2026-12-05T0${i + 1}:00:00Z`,
+}));
+const LINKED_CHAT = [
+  { role: ChatRow.USER, text: "Where does next month's ad budget come from?" },
+  { role: ChatRow.ASSISTANT, text: `Brand search stays at what it spends now, **€1,115**, and Performance Max gets **€60 a day**. The cap was decided in [${LINKED[3][0]}](duct://frames/${LINKED[3][1]}): a sign-up from it costs €19.55, over your €12 target.\n\nThe sum itself is in [${LINKED[5][0]}](duct://frames/${LINKED[5][1]}).` },
+];
+
+function CanvasFrameLinksScene() {
+  const [look, setLook] = useState({ key: "", n: 0 });
+  const show = useCallback((id) => setLook((was) => ({ key: frameKeyOf(LINKED_DOCS, id), n: was.n + 1 })), []);
+  const looked = useCallback(() => setLook((was) => ({ ...was, key: "" })), []);
+  return (
+    <ShowFrameProvider value={show}>
+      <div className="h-[calc(100dvh-2rem)] min-h-[32rem] overflow-hidden rounded-xl border border-border">
+        <SplitWorkspace
+          left={<div className="h-full overflow-y-auto p-4"><TranscriptRows messages={LINKED_CHAT} /></div>}
+          right={
+            <CanvasBoard docs={LINKED_DOCS} loadFrame={loadCanvasFrame} onOpen={() => {}} look={look} onLooked={looked} idle />
+          }
+          storageKey="preview_frame_links"
+          initialSplit={36}
+          rightLabel="Canvas"
+          rightStatus="ready"
+          bringRight={look.n}
+        />
+      </div>
+    </ShowFrameProvider>
   );
 }
 
@@ -5855,6 +5898,14 @@ export const SCENES = [
     title: "The canvas board: everything a session wrote",
     note: "The board with a report and a brief. On the desk a report is drawn at its full height under comment pins: press Comment, click a part, and the reply lands on the pin (canned here). A Markdown brief is clipped to one screen with “Read all of it”, which opens it alone over the desk. The clock control opens the workspace’s own document view: versions, download, the weekly refresh. At 390 this is the phone's column: newest first, with a row of chips to jump between frames. Check: no frame scrolls inside except an HTML brief, and a pin’s popover is not cut by the frame’s edge.",
     render: () => <CanvasBoardScene />,
+  },
+  {
+    id: "canvas-frame-links",
+    state: "a reply that names two frames · a board of six",
+    group: "Canvas",
+    title: "From a word in the chat to its frame",
+    note: "Asked where a figure came from, Duct links the frame it was decided in. Press the name and the board moves there, the frame in front, its top at a size it reads at, ringed for a moment. A folded board unfolds and on a phone the canvas tab opens. The link holds the frame's id, so it still works after a revision. The same thread with no board beside it (Insights) shows the name alone, and copying the reply copies the title. Check: press the first link, then the second, then drag away and press the second again.",
+    render: () => <CanvasFrameLinksScene />,
   },
   {
     id: "canvas-board-writing",
