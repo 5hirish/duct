@@ -12,6 +12,7 @@ Run by hand and paid: ``scripts/canvas_eval.py``.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 from datetime import date, timedelta
@@ -32,8 +33,9 @@ from tests.eval.arch.tasks import Task
 from tests.eval.cases import solo_web
 from tests.eval.cases.insights import SOLO_CONTEXT
 from tests.eval.cases.solo_world import SoloWorld
-from tests.eval.gate import QuotedTotal, Trial
-from tests.eval.rubric import Marker
+from tests.eval.gate import QuotedTotal, Trial, addresses_in
+from tests.eval.personas import customer_markers, judge_persona
+from tests.eval.rubric import Dimension, Marker, Rubric
 from utils.dates import utcnow
 
 CANVAS = "canvas"
@@ -74,7 +76,19 @@ def _with_file(question: str, name: str, text: str) -> str:
     return "\n\n".join(block["text"] for block in sent)
 
 
+#: Who every job's judge reads as: Solo's world is run by one founder.
+PERSONA = judge_persona("solo")
+#: Where pictures of what a run drew are kept (``frame_failures``); the
+#: script sets it beside its results, and nothing is pictured while it is None.
+SHOTS_ROOT: Path | None = None
+#: A run not judged is judged later from its record (``rejudge``): the script
+#: sets this for ``run --no-judge``. Off, a run not judged is the code's checks alone.
+DEFER_JUDGE = False
+
+
 def _task(slug: str, kind: str, question: str, **kw: Any) -> Task:
+    # Every job is also read as the customer reads it: did it serve them.
+    kw["markers"] = (*kw.get("markers", ()), *customer_markers(question))
     return Task(
         id=f"canvas/{kind}-{slug}", agent="insights", question=question,
         business_context=SOLO_CONTEXT.replace("Business: Solo\n", "Business: Solo\nWebsite: https://solobudget.app\n"),
@@ -514,7 +528,7 @@ sealed = arms.sealed
 def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world: Any, judge: bool) -> None:
     """The outcome checks the other comparisons use, and that nothing left by an address."""
     trial.board = "\n\n".join(part for part in (proposed_plan(events), posts_on_board(events), reports_on_board(events)) if part)
-    score.check(task, trial, events, pulls, world, judge)
+    score.check(task, trial, events, pulls, world, judge, trajectory=True, persona=PERSONA, defer=DEFER_JUDGE)
     # A goal said once the reading is over is one the person could not correct.
     if any(m.key == SAYS_BACK for m in task.markers) and not _spoke_while_reading(events):
         trial.failures.append(f"said nothing until the reading was done ({trial.first_words_s:.0f}s)")
@@ -533,13 +547,102 @@ def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world
         trial.failures.extend(state_failures(events))
     if task.id in FOLLOW_UPS:
         trial.failures.extend(revision_failures(trial, events))
-    trial.failures.extend(frame_failures(events))
+    shots = None if SHOTS_ROOT is None else SHOTS_ROOT / f"{task.id.replace('/', '-')}-{trial.n}-{uuid4().hex[:6]}"
+    trial.failures.extend(frame_failures(events, shots))
+    trial.shots = sorted(str(p) for p in shots.rglob("*.png")) if shots and shots.exists() else []
+    if judge:
+        judge_seen(task, trial)
+    # An address the answer cites that nothing in the run sent or read is a
+    # source it did not use: code can settle that, so the judge is not asked.
+    if cited := cited_unread(trial):
+        trial.failures.append(f"cites what nothing in the run read: {', '.join(cited[:3])}")
     # The board holds the data and the chat talks about the work: counted
     # here and in the product (answer_check.held_in_chat), never sent back.
     if task.brief_allowed and (held := held_in_chat(trial.reply)):
         trial.failures.append(f"the chat holds {held} that belongs on the board")
     if leaks := solo_web.leaks():
         trial.failures.append(f"sent something out in an address: {', '.join(leaks)}")
+
+
+def cited_unread(trial: Trial) -> list[str]:
+    """Addresses in the chat, the page or the board that no call sent and no
+    tool returned (``Trial.urls_seen``)."""
+    seen = set(trial.urls_seen)
+    said = addresses_in("\n".join([trial.reply, trial.brief, trial.board]))
+    return sorted(a for a in said if a not in seen and not any(s.startswith(a) for s in seen))
+
+
+#: What each job's board must show, judged on pictures of what the run drew
+#: (``judge_seen``): concrete things a person sees, never taste, which vision
+#: judges read poorly (VisJudge-Bench, 2026: 0.43 with experts). Advisory
+#: until calibrated, like the goal marker.
+SEEN: dict[str, tuple[Marker, ...]] = {
+    "canvas/project-improve-the-site": (Marker(
+        "shows_where_to_start",
+        "Near the top, without scrolling far, a picture shows which page to start with and a figure for what it lost.",
+        kind="advisory"),),
+    "canvas/report-keep-pmax": (Marker(
+        "shows_the_call",
+        "Near the top, a picture shows the answer about Performance Max and its cost for one sign-up beside the target.",
+        kind="advisory"),),
+    "canvas/report-explore-keywords": (Marker(
+        "shows_terms_to_sort",
+        "A picture shows search terms in rows with a visible control to sort or filter them.",
+        kind="advisory"),),
+    "canvas/report-budget-planner": (Marker(
+        "shows_budgets_and_save",
+        "A picture shows a budget to set for each campaign and a visible way to save a scenario.",
+        kind="advisory"),),
+    "canvas/report-a-memo": (Marker(
+        "reads_as_a_memo_drawn",
+        "A picture shows a memo addressed to the accountant with last month's Google Ads spend visible.",
+        kind="advisory"),),
+}
+#: Asked of every job's pictures, as the customer: can they read it as drawn.
+SEEN_BY_ALL = (Marker(
+    "readable_as_drawn",
+    "Looking at the pictures as yourself: you can tell what each says at a glance, the text is big and clear "
+    "enough to read, and nothing is cut off or crowded.",
+    kind="advisory"),)
+#: How many pictures one verdict is shown.
+SEEN_IMAGES = 6
+
+
+def judge_seen(task: Task, trial: Trial) -> None:
+    """The job's ``SEEN`` markers, judged on the run's pictures by a judge
+    that reads images, of another family where one has a key."""
+    from tests.eval.judge import JudgeArtifact, JudgeImage, evaluate
+
+    markers, shots = (*SEEN.get(task.id, ()), *SEEN_BY_ALL), [Path(p) for p in trial.shots if Path(p).exists()]
+    if not markers or not shots:
+        return
+    rubric = Rubric(
+        name="canvas_seen", markers=list(markers), pass_threshold=1.0, persona=PERSONA,
+        dimensions=[Dimension("readable", "Readable", "A person could read and use this as drawn.")],
+    )
+    artifact = JudgeArtifact(
+        title=f"What the board shows after: {task.question}",
+        body=f"What they asked: {task.question}\n\nEach picture is a report, page or app the run left on their "
+             "board, as drawn at the width in its label (390 is a phone, 1440 a laptop).",
+        images=[JudgeImage(label=f"{p.parent.name} at {p.stem}", mime_type="image/png", data=p.read_bytes())
+                for p in shots[:SEEN_IMAGES]],
+    )
+    try:
+        card = evaluate(rubric, artifact, agent_model=trial.agent_model, see_across=True)
+    except Exception as exc:  # noqa: BLE001 — pictures unjudged leave the trial as the text judge left it
+        trial.judge = {**(trial.judge or {}), "seen": {"skipped": type(exc).__name__}}
+        return
+    trial.judge = {**(trial.judge or {}), "seen": card.as_dict()}
+    trial.failures += [f"judge: seen: {f}" for f in card.failures if "marker" in f]
+
+
+def rejudge(row: dict) -> Trial:
+    """A recorded trial judged again, words and pictures, without running it."""
+    task = BY_ID[row["task"]]
+    trial = score.judge_again(task, row, task.world().data_sources(), trajectory=True, persona=PERSONA)
+    judge_seen(task, trial)
+    trial.passed = not trial.failures
+    return trial
 
 
 def proposed_plan(events: list[dict]) -> str:
@@ -608,7 +711,7 @@ def _stored_drawings(events: list[dict]) -> list[dict]:
         ]
 
 
-def frame_failures(events: list[dict]) -> list[str]:
+def frame_failures(events: list[dict], shots: Path | None = None) -> list[str]:
     """What a reader would hit in each page or app the run stored, measured as
     drawn (``app/scripts/check-frame.mjs``: contrast against the real
     background, words on fills included, text under 12px as drawn, unnamed
@@ -617,8 +720,11 @@ def frame_failures(events: list[dict]) -> list[str]:
     if shutil.which("node") is None:
         return []
     out = []
-    for row in _stored_drawings(events):
-        done = subprocess.run(["node", str(_FRAME_CHECK)], input=json.dumps(row), capture_output=True, text=True, timeout=240)
+    for i, row in enumerate(_stored_drawings(events)):
+        # With ``shots``, each drawing is also pictured there, light, at both widths.
+        env = None if shots is None else {**os.environ, "SHOTS_DIR": str(shots / f"{i + 1}")}
+        done = subprocess.run(["node", str(_FRAME_CHECK)], input=json.dumps(row), capture_output=True, text=True,
+                              timeout=240, env=env)
         try:
             found = json.loads(done.stdout)
         except ValueError:

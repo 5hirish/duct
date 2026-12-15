@@ -18,7 +18,7 @@
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
-<meta property="article:modified_time" content="2026-12-14T00:00:00+00:00"/>
+<meta property="article:modified_time" content="2026-12-15T00:00:00+00:00"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Agent output QA — Duct docs"/>
 <meta name="twitter:description" content="How Duct tests agents whose output is subjective, a brief or a post, with an LLM-as-judge harness: the trials, the rubric, the judge&#x27;s biases and mitigations."/>
@@ -33,7 +33,7 @@
   "headline": "Agent output QA",
   "description": "How Duct tests agents whose output is subjective, a brief or a post, with an LLM-as-judge harness: the trials, the rubric, the judge's biases and mitigations.",
   "url": "https://getduct.ai/docs/agent-evaluation",
-  "dateModified": "2026-12-14T00:00:00+00:00",
+  "dateModified": "2026-12-15T00:00:00+00:00",
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -204,7 +204,7 @@
 <p class="tag">Docs · Guide</p>
 <h1>Agent output QA</h1>
 <div class="doc-meta">
-<span>Updated 2026-12-14</span>
+<span>Updated 2026-12-15</span>
 <span>Shirish Kadam, Claude</span>
 <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-evaluation.md" rel="noopener">Source: docs/engineering/agent-evaluation.md</a>
 <a href="https://github.com/5hirish/duct/edit/main/docs/engineering/agent-evaluation.md" rel="noopener">Edit on GitHub</a>
@@ -219,6 +219,7 @@
 <li><a href="#a-case-plants-a-story-a-trial-must-find-it">A case plants a story; a trial must find it</a></li>
 <li><a href="#verdicts-are-relative-to-a-baseline">Verdicts are relative to a baseline</a></li>
 <li><a href="#judges-order-and-length-barely-move-ours-family-does">Judges: order and length barely move ours; family does</a></li>
+<li><a href="#the-canvas-eval-reads-as-the-customer-and-says-how-sure-it-is">The canvas eval reads as the customer, and says how sure it is</a></li>
 <li><a href="#add-a-case">Add a case</a></li>
 <li><a href="#re-record-a-baseline">Re-record a baseline</a></li>
 <li><a href="#an-empty-account-is-a-skip-not-a-red">An empty account is a skip, not a red</a></li>
@@ -289,6 +290,20 @@
 </tbody>
 </table></div>
 <blockquote><p><strong>Gotcha:</strong> a persona (the judge "masking as the user", say a sound-off scroller judging a hook) is a cheap proxy: simulated users over-ask, are over-polite and diverge systematically. Catch regressions with it; trust absolute numbers only against real retention, saves and shares.</p></blockquote>
+<h2 id="the-canvas-eval-reads-as-the-customer-and-says-how-sure-it-is">The canvas eval reads as the customer, and says how sure it is</h2>
+<p>A canvas run leaves a board, so its eval asks more than whether the steps were done (<a href="https://github.com/5hirish/duct/blob/main/backend/scripts/canvas_eval.py"><code>canvas_eval.py</code></a>). Built on 2026-12-15, after a comparison of two runs an arm had read as a result:</p>
+<div class="table-wrap" role="region" aria-label="Table: Part, What it answers, Why" tabindex="0"><table>
+<thead><tr><th scope="col">Part</th><th scope="col">What it answers</th><th scope="col">Why</th></tr></thead>
+<tbody>
+<tr><td>Four customer markers, as Priya</td><td>Did she find the answer, does she know what to do, can she read it, is her problem solved</td><td>Narrow markers miss whether the person was served; graders reading as the person match experts (<a href="https://arxiv.org/abs/2505.08775">HealthBench</a>)</td></tr>
+<tr><td>Pictures of each report and app</td><td>Concrete things she would see: the answer near the top, text she can read</td><td>A text judge never sees the drawing; vision judges are poor at taste, so only concrete items (<a href="https://arxiv.org/abs/2507.04952">ArtifactsBench</a>)</td></tr>
+<tr><td>The run's calls, shown to the judge</td><td>What was read, beside what was claimed; her pages it named and never opened</td><td>A judge with the trajectory agrees with people far more often (<a href="https://arxiv.org/abs/2410.10934">Agent-as-a-Judge</a>)</td></tr>
+<tr><td><code>label</code> and <code>calibrate</code></td><td>How often the judge agrees with a person, marker by marker (TPR, TNR, kappa)</td><td>Our judges were never checked against people</td></tr>
+<tr><td>Arms paired by job, pooled</td><td>A gap, its 95% interval, <code>pass^k</code>, and the runs it would take</td><td>Three runs of one job cannot name a winner (<a href="https://www.anthropic.com/research/statistical-approach-to-model-evals">Miller, 2024</a>)</td></tr>
+<tr><td>A judge that fails leaves the run unknown</td><td><code>rejudge</code> finishes it; the agent is not paid for twice; the next judge with a key takes over</td><td>One empty account voided a whole run</td></tr>
+</tbody>
+</table></div>
+<blockquote><p><strong>Rule:</strong> the customer and picture markers are <code>advisory</code>: asked, recorded, never gating, until <code>calibrate</code> shows the judge agrees with a person on at least 10 runs of each verdict at 90% both ways. Then the marker gates.</p></blockquote>
 <h2 id="add-a-case">Add a case</h2>
 <ol>
 <li><strong>Write or reuse a rubric</strong> under <code>tests/eval/rubrics/</code>: dimensions, binary markers, pass threshold, persona. Its renderer must show the judge the whole deliverable.</li>
@@ -334,7 +349,7 @@
 <tr><td>The eval gate (<code>agent-eval.yml</code>, <code>make agent-eval</code>)</td><td>The insights case on Solo's accounts</td><td>Text judge</td><td>Agent PRs and merges to main; triggers below</td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/test_content_post_e2e.py"><code>tests/test_content_post_e2e.py</code></a></td><td>The real content agent drafts a post, generates a slide image and is judged. A second test drives plan mode (enrichment, research sub-agents, WebSearch) with no rubric: one real plan must land</td><td>Gemini vision judge</td><td><code>content-eval.yml</code>, manual, a Claude leg and a Gemini leg (<code>DUCT_EVAL_PROVIDER</code>, Claude by default)</td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/test_audit_eval.py"><code>tests/test_audit_eval.py</code></a></td><td>A real audit of a site you own, per candidate model</td><td>Text judge, or Gemini without an OpenRouter key</td><td>By hand, <code>-m live</code></td></tr>
-<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/scripts/canvas_eval.py"><code>scripts/canvas_eval.py</code></a></td><td>The canvas agent's jobs on Solo's accounts and an invented web, by kind (<code>--kind goal</code>, <code>web</code>, <code>report</code>, <code>project</code>, <code>skill</code>). A report and a project run twice, with the answer check and without (the <code>in-a-project-unchecked</code> arm), so what the check buys in passes, time and cost is two rows. Gemini 3.8 Flash by default; <code>--provider anthropic --model claude-sonnet-5-5</code> runs it on Claude</td><td>Text judge, and code checks</td><td>By hand, paid, after a change to the canvas agent's instructions, a skill or what ends in a report</td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/scripts/canvas_eval.py"><code>scripts/canvas_eval.py</code></a></td><td>The canvas agent's jobs on Solo's accounts and an invented web, by kind (<code>--kind goal</code>, <code>web</code>, <code>report</code>, <code>project</code>, <code>skill</code>). A report and a project run twice, with the answer check and without (the <code>in-a-project-unchecked</code> arm), compared paired by job. <code>rejudge</code>, <code>label</code> and <code>calibrate</code> judge a stored run again and hold the judge to a person. Gemini 3.8 Flash by default; <code>--provider anthropic --model claude-sonnet-5-5</code> runs it on Claude</td><td>Text judge, picture judge, and code checks</td><td>By hand, paid, after a change to the canvas agent's instructions, a skill or what ends in a report</td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/scripts/arch_eval.py"><code>scripts/arch_eval.py</code></a> (<code>make arch-eval</code>)</td><td>One agent against a lead with specialists, on the same jobs</td><td>Text judge, and code checks</td><td>By hand, paid: <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/one-agent-or-specialists.md">One agent, or a team of specialists</a></td></tr>
 <tr><td><code>scripts/arch_eval.py --suite planted</code></td><td>Verifier off, today's verifier and a blind one, on Solo's accounts with bad data planted (a duplicated row, bot traffic, lost ad clicks, a staging site, revenue in cents, a week cut short). Code reads each answer for the planted error and for false alarms; the judge reads only the recommendation</td><td>Code checks, and the text judge for the recommendation</td><td>By hand, paid: <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/2026-12-12-blind-verifier-test.md">the blind verifier test</a> (no verifier beat another on Sonnet 5.5, Gemini 3.8 Flash or DeepSeek V4 Flash; on DeepSeek the verifiers found errors the answer then dropped)</td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/test_eval_framework.py"><code>tests/test_eval_framework.py</code></a></td><td>Scoring logic, rubric rendering, credential resolution</td><td>None</td><td>Every PR</td></tr>

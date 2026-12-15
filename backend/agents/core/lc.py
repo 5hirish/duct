@@ -1794,8 +1794,13 @@ class RefusalMiddleware(AgentMiddleware):
 
 #: How long a finished answer waits for its grader. The person has read the
 #: answer by now and is watching "working", so a provider that hangs must not
-#: hold the turn open: past this the answer stands.
-ANSWER_CHECK_TIMEOUT_SECONDS = 60.0
+#: hold the turn open: past this the answer stands. It was 60 s, and on
+#: 2026-12-15 the grader on Gemini 3.8 Flash took 33 to 56 s on a 15,000-
+#: character job at every thinking level (the input's size barely moved it),
+#: so in the canvas eval 4 graders in 6 ran out and the check never ran. A
+#: Light model answered in a second but missed what the grader exists to
+#: catch. Each verdict's ``seconds`` is counted, so this can be read again.
+ANSWER_CHECK_TIMEOUT_SECONDS = 120.0
 
 
 class AnswerCheckMiddleware(AgentMiddleware):
@@ -1848,13 +1853,15 @@ class AnswerCheckMiddleware(AgentMiddleware):
     @hook_config(can_jump_to=["model"])
     async def aafter_agent(self, state, runtime):  # type: ignore[override]
         del runtime
-        held = ""
+        held, unread, started = "", 0, time.monotonic()
         try:
             job = answer_check.read_job(state.get("messages") or [], server_tools=_server_tool_traffic)
             if job is None:
                 return None
             if self._run_limit and int(state.get("run_model_call_count") or 0) >= self._run_limit:
                 return None
+            # A fact for the grader, and counted; whether it mattered is its call.
+            unread = len(job.unread)
             # Counted, never sent back: by now the chat has streamed, and a
             # revision would add a correction under it, not take it away.
             held = answer_check.held_in_chat(job.answer)
@@ -1871,14 +1878,16 @@ class AnswerCheckMiddleware(AgentMiddleware):
             raise
         except Exception as exc:  # noqa: BLE001 — a second look, never a gate: the answer stands
             logger.warning("%s: answer check failed (%s); the answer stands", self._log_prefix, classify_error(exc), exc_info=True)
-            self._heard({"error": True, "failed": 0, "criteria": [], "revised": False, "held_in_chat": bool(held)})
+            self._heard({"error": True, "failed": 0, "criteria": [], "revised": False, "held_in_chat": bool(held),
+                         "pages_not_opened": unread, "seconds": round(time.monotonic() - started, 1)})
             return None
         found = answer_check.gaps(verdict)
         logger.info(
             "%s: answer check, %d of %d failed%s", self._log_prefix, len(found), len(answer_check.RUBRIC),
             f" ({', '.join(found)}): sent back once" if found else "",
         )
-        self._heard({"error": False, "failed": len(found), "criteria": sorted(found), "revised": bool(found), "held_in_chat": bool(held)})
+        self._heard({"error": False, "failed": len(found), "criteria": sorted(found), "revised": bool(found), "held_in_chat": bool(held),
+                     "pages_not_opened": unread, "seconds": round(time.monotonic() - started, 1)})
         if not found:
             return None
         return self._send_back(found)

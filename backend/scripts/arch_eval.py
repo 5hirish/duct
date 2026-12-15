@@ -154,6 +154,12 @@ def run(args) -> int:
     if not args.no_judge and not (text_judge_available() or judge_available()):
         print("no judge key: set OPENROUTER_API_KEY or GEMINI_API_KEY, or --no-judge for the code checks alone", file=sys.stderr)
         return 2
+    if not args.no_judge:
+        from tests.eval.judge import preflight
+
+        if problems := preflight(provider, args.model, api_key):
+            print("not started, nothing spent: " + "; ".join(problems), file=sys.stderr)
+            return 2
 
     one, team = arms_module.ONE_AGENT, arms_module.SPECIALISTS
     # Against itself, the second arm is one agent under the specialists' name,

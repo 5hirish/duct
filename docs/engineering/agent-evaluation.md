@@ -1,6 +1,6 @@
 # Agent output QA
 
-**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-14
+**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-15
 
 Duct's agents write briefs, audits and posts, so no test can assert the one right answer. This is how we learn whether a change made an agent worse, before it merges.
 
@@ -74,6 +74,21 @@ On 2026-12-12 we re-judged stored runs with one thing changed at a time ([the re
 
 > **Gotcha:** a persona (the judge "masking as the user", say a sound-off scroller judging a hook) is a cheap proxy: simulated users over-ask, are over-polite and diverge systematically. Catch regressions with it; trust absolute numbers only against real retention, saves and shares.
 
+## The canvas eval reads as the customer, and says how sure it is
+
+A canvas run leaves a board, so its eval asks more than whether the steps were done ([`canvas_eval.py`](../../backend/scripts/canvas_eval.py)). Built on 2026-12-15, after a comparison of two runs an arm had read as a result:
+
+| Part | What it answers | Why |
+|---|---|---|
+| Four customer markers, as Priya | Did she find the answer, does she know what to do, can she read it, is her problem solved | Narrow markers miss whether the person was served; graders reading as the person match experts ([HealthBench](https://arxiv.org/abs/2505.08775)) |
+| Pictures of each report and app | Concrete things she would see: the answer near the top, text she can read | A text judge never sees the drawing; vision judges are poor at taste, so only concrete items ([ArtifactsBench](https://arxiv.org/abs/2507.04952)) |
+| The run's calls, shown to the judge | What was read, beside what was claimed; her pages it named and never opened | A judge with the trajectory agrees with people far more often ([Agent-as-a-Judge](https://arxiv.org/abs/2410.10934)) |
+| `label` and `calibrate` | How often the judge agrees with a person, marker by marker (TPR, TNR, kappa) | Our judges were never checked against people |
+| Arms paired by job, pooled | A gap, its 95% interval, `pass^k`, and the runs it would take | Three runs of one job cannot name a winner ([Miller, 2024](https://www.anthropic.com/research/statistical-approach-to-model-evals)) |
+| A judge that fails leaves the run unknown | `rejudge` finishes it; the agent is not paid for twice; the next judge with a key takes over | One empty account voided a whole run |
+
+> **Rule:** the customer and picture markers are `advisory`: asked, recorded, never gating, until `calibrate` shows the judge agrees with a person on at least 10 runs of each verdict at 90% both ways. Then the marker gates.
+
 ## Add a case
 
 1. **Write or reuse a rubric** under `tests/eval/rubrics/`: dimensions, binary markers, pass threshold, persona. Its renderer must show the judge the whole deliverable.
@@ -132,7 +147,7 @@ Consumers of the harness:
 | The eval gate (`agent-eval.yml`, `make agent-eval`) | The insights case on Solo's accounts | Text judge | Agent PRs and merges to main; triggers below |
 | [`tests/test_content_post_e2e.py`](../../backend/tests/test_content_post_e2e.py) | The real content agent drafts a post, generates a slide image and is judged. A second test drives plan mode (enrichment, research sub-agents, WebSearch) with no rubric: one real plan must land | Gemini vision judge | `content-eval.yml`, manual, a Claude leg and a Gemini leg (`DUCT_EVAL_PROVIDER`, Claude by default) |
 | [`tests/test_audit_eval.py`](../../backend/tests/test_audit_eval.py) | A real audit of a site you own, per candidate model | Text judge, or Gemini without an OpenRouter key | By hand, `-m live` |
-| [`scripts/canvas_eval.py`](../../backend/scripts/canvas_eval.py) | The canvas agent's jobs on Solo's accounts and an invented web, by kind (`--kind goal`, `web`, `report`, `project`, `skill`). A report and a project run twice, with the answer check and without (the `in-a-project-unchecked` arm), so what the check buys in passes, time and cost is two rows. Gemini 3.8 Flash by default; `--provider anthropic --model claude-sonnet-5-5` runs it on Claude | Text judge, and code checks | By hand, paid, after a change to the canvas agent's instructions, a skill or what ends in a report |
+| [`scripts/canvas_eval.py`](../../backend/scripts/canvas_eval.py) | The canvas agent's jobs on Solo's accounts and an invented web, by kind (`--kind goal`, `web`, `report`, `project`, `skill`). A report and a project run twice, with the answer check and without (the `in-a-project-unchecked` arm), compared paired by job. `rejudge`, `label` and `calibrate` judge a stored run again and hold the judge to a person. Gemini 3.8 Flash by default; `--provider anthropic --model claude-sonnet-5-5` runs it on Claude | Text judge, picture judge, and code checks | By hand, paid, after a change to the canvas agent's instructions, a skill or what ends in a report |
 | [`scripts/arch_eval.py`](../../backend/scripts/arch_eval.py) (`make arch-eval`) | One agent against a lead with specialists, on the same jobs | Text judge, and code checks | By hand, paid: [One agent, or a team of specialists](one-agent-or-specialists.md) |
 | `scripts/arch_eval.py --suite planted` | Verifier off, today's verifier and a blind one, on Solo's accounts with bad data planted (a duplicated row, bot traffic, lost ad clicks, a staging site, revenue in cents, a week cut short). Code reads each answer for the planted error and for false alarms; the judge reads only the recommendation | Code checks, and the text judge for the recommendation | By hand, paid: [the blind verifier test](2026-12-12-blind-verifier-test.md) (no verifier beat another on Sonnet 5.5, Gemini 3.8 Flash or DeepSeek V4 Flash; on DeepSeek the verifiers found errors the answer then dropped) |
 | [`tests/test_eval_framework.py`](../../backend/tests/test_eval_framework.py) | Scoring logic, rubric rendering, credential resolution | None | Every PR |

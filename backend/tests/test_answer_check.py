@@ -263,6 +263,55 @@ async def test_with_no_model_call_left_the_answer_stands():
     assert left["jump_to"] == "model"
 
 
+def _advice_thread(*, opened: str = "", answer: str = "Start with /blog/freelance-tax-guide: add a worked example.") -> list:
+    """A job that read landing pages and advises on one of them."""
+    rows = [{"page_path": "/blog/freelance-tax-guide", "sessions": 4100}, {"page_path": "/pricing/", "sessions": 900}]
+    calls = [GOAL, {"name": "FetchData", "args": {"entity_id": "ga4_landing_pages"}, "id": "f1"}]
+    results = [ToolMessage(content="ok", tool_call_id="g1", name=SAY_GOAL_TOOL),
+               ToolMessage(content=json.dumps({"rows": rows}), tool_call_id="f1", name="FetchData")]
+    if opened:
+        calls.append({"name": "WebFetch", "args": {"url": opened}, "id": "w1"})
+        results.append(ToolMessage(content="could not read", tool_call_id="w1", name="WebFetch", status="error"))
+    return [HumanMessage(content="Help me improve my site."), _says("", 1, *calls), *results, _says(answer, 2)]
+
+
+def test_a_page_of_theirs_advised_on_and_never_opened_is_found():
+    """The canvas eval of 2026-12-15: advice on the tax guide, six runs of six, and no run opened it."""
+    assert read_job(_advice_thread()).unread == ["/blog/freelance-tax-guide"]
+    # Opened in any form counts, and a read that failed is an honest "could not read it".
+    assert read_job(_advice_thread(opened="https://solobudget.app/blog/freelance-tax-guide/?utm=x")).unread == []
+    # A page the answer does not name is not advice; nor is a longer path that starts the same.
+    assert read_job(_advice_thread(answer="Your pricing page converts best.")).unread == []
+    assert read_job(_advice_thread(answer="See /blog/freelance-tax-guide-2027 instead.")).unread == []
+
+
+def test_pages_are_found_in_a_table_folded_to_csv_as_the_model_reads_it():
+    """A data source's rows reach the model folded (agents/core/compaction.py);
+    a check that read only JSON rows found no page in the eval of 2026-12-15."""
+    folded = ('{"status": "ok", "data": {"rows": "[2]{page:string,clicks:int,note:string}\\n'
+              'https://solobudget.app/blog/freelance-tax-guide,412,\\"tax, guide\\"\\n/pricing/,90,x"}}')
+    thread = [HumanMessage(content="Help."), _says("", 1, GOAL), ToolMessage(content=folded, tool_call_id="g1"),
+              _says("Rewrite /blog/freelance-tax-guide and /pricing.", 2)]
+    assert answer_check.pages_seen(thread)[0] == ["/blog/freelance-tax-guide", "/pricing"]
+    assert read_job(thread).unread == ["/blog/freelance-tax-guide", "/pricing"]
+
+
+async def test_an_unopened_page_is_a_fact_for_the_grader_never_a_send_back_of_its_own():
+    """Duct is a general agent: whether naming a page was advice that needed a
+    read is the grader's call, so code shows it the fact and acts on nothing."""
+    assert "<pages_not_opened>\n/blog/freelance-tax-guide\n</pages_not_opened>" in grader_turn(read_job(_advice_thread()))
+    assert "<pages_not_opened>\n(nothing)\n</pages_not_opened>" in grader_turn(
+        read_job(_advice_thread(opened="https://solobudget.app/blog/freelance-tax-guide")))
+
+    heard: list[dict] = []
+    passes = RecordingFake(responses=[_verdict()])
+    assert await AnswerCheckMiddleware(passes, on_verdict=heard.append).aafter_agent({"messages": _advice_thread()}, None) is None
+    assert heard[-1]["pages_not_opened"] == 1, "counted, so the eval and the product see how often"
+    assert heard[-1]["seconds"] >= 0, "how long the grader took is counted, so its time limit can be read again"
+    broken = RecordingFake(responses=[])
+    assert await AnswerCheckMiddleware(broken).aafter_agent({"messages": _advice_thread()}, None) is None
+
+
 # ---------------------------------------------------------------------------
 # Where it is mounted
 # ---------------------------------------------------------------------------

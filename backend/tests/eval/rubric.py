@@ -17,7 +17,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal
 
-MarkerKind = Literal["required", "forbidden"]
+MarkerKind = Literal["required", "forbidden", "advisory"]
 
 
 @dataclass(frozen=True)
@@ -43,6 +43,9 @@ class Marker:
     ``kind`` decides how the answer gates:
       - ``"required"``  → must be present (judge ``satisfied=True``), else fail.
       - ``"forbidden"`` → must be absent (judge ``satisfied=False``), else fail.
+      - ``"advisory"``  → asked and recorded, never gates: a marker whose judge
+        has not yet been checked against people (``tests/eval/calibration.py``).
+        It gates once calibration says the judge can be trusted on it.
 
     Phrase ``description`` as the thing to look for, not the verdict, so the
     judge always answers the same question ("is this true of the artifact?").
