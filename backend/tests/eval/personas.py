@@ -25,6 +25,13 @@ PERSONAS = Path(__file__).resolve().parents[3] / "docs" / "personas"
 #: A persona id (``docs/personas/README.md``) and the page that holds its brief.
 PAGES = {"solo": "solo-founder.md", "team": "small-team.md", "marketer": "marketer.md"}
 GOAL_MARKER = "served_the_goal"
+#: How each persona stands to the business an eval invents: Priya runs it,
+#: Sam runs its marketing for the owner, the team's owner approves the spend.
+ROLES = {
+    "solo": "you run the business in the project's facts",
+    "marketer": "you run the marketing of the business in the project's facts, for its owner",
+    "team": "you run the business in the project's facts with a small team",
+}
 #: Where a brief stops describing the person and starts telling a reader how to walk a screen.
 _WALK = re.compile(r"\bWalk the screen\b")
 
@@ -46,11 +53,16 @@ def judge_persona(persona: str) -> str:
     act = ("You asked for what is in front of you and will act on it as it is: read for whether it "
            "answers what you asked, whether it is true, and whether you could use it today.")
     if not person.startswith("You are "):
-        # A brief of several people (``team``) keeps its own business words.
-        return f"{person} The business is the one in the project's facts. {act}"
+        # A brief of several people (``team``): the owner reads, the one who
+        # approves every cost; what the brief says of them, not their business.
+        owner = re.search(r"\b([A-Z]{3,}), \d+, owns [^.]*\.(.*?)(?=\b[A-Z]{3,}, \d+,|\Z)", person, re.DOTALL)
+        if not owner:
+            raise ValueError(f"no owner in the {persona} brief")
+        name = owner.group(1).title()
+        return f"You are {name}, the owner, and {ROLES[persona]}. Of you, the brief says: {owner.group(2).strip()} {act}"
     first, _, rest = person.partition(". ")
     name = first.split(",")[0].removeprefix("You are ").strip()
-    return f"You are {name}, and you run the business in the project's facts. {rest} {act}"
+    return f"You are {name}, and {ROLES[persona]}. {rest} {act}"
 
 
 def customer_markers(question: str) -> tuple[Marker, ...]:

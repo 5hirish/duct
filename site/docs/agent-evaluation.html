@@ -219,7 +219,7 @@
 <li><a href="#a-case-plants-a-story-a-trial-must-find-it">A case plants a story; a trial must find it</a></li>
 <li><a href="#verdicts-are-relative-to-a-baseline">Verdicts are relative to a baseline</a></li>
 <li><a href="#judges-order-and-length-barely-move-ours-family-does">Judges: order and length barely move ours; family does</a></li>
-<li><a href="#the-canvas-eval-reads-as-the-customer-and-says-how-sure-it-is">The canvas eval reads as the customer, and says how sure it is</a></li>
+<li><a href="#the-canvas-eval-reads-as-the-customer">The canvas eval reads as the customer</a></li>
 <li><a href="#add-a-case">Add a case</a></li>
 <li><a href="#re-record-a-baseline">Re-record a baseline</a></li>
 <li><a href="#an-empty-account-is-a-skip-not-a-red">An empty account is a skip, not a red</a></li>
@@ -290,20 +290,8 @@
 </tbody>
 </table></div>
 <blockquote><p><strong>Gotcha:</strong> a persona (the judge "masking as the user", say a sound-off scroller judging a hook) is a cheap proxy: simulated users over-ask, are over-polite and diverge systematically. Catch regressions with it; trust absolute numbers only against real retention, saves and shares.</p></blockquote>
-<h2 id="the-canvas-eval-reads-as-the-customer-and-says-how-sure-it-is">The canvas eval reads as the customer, and says how sure it is</h2>
-<p>A canvas run leaves a board, so its eval asks more than whether the steps were done (<a href="https://github.com/5hirish/duct/blob/main/backend/scripts/canvas_eval.py"><code>canvas_eval.py</code></a>). Built on 2026-12-15, after a comparison of two runs an arm had read as a result:</p>
-<div class="table-wrap" role="region" aria-label="Table: Part, What it answers, Why" tabindex="0"><table>
-<thead><tr><th scope="col">Part</th><th scope="col">What it answers</th><th scope="col">Why</th></tr></thead>
-<tbody>
-<tr><td>Four customer markers, as Priya</td><td>Did she find the answer, does she know what to do, can she read it, is her problem solved</td><td>Narrow markers miss whether the person was served; graders reading as the person match experts (<a href="https://arxiv.org/abs/2505.08775">HealthBench</a>)</td></tr>
-<tr><td>Pictures of each report and app</td><td>Concrete things she would see: the answer near the top, text she can read</td><td>A text judge never sees the drawing; vision judges are poor at taste, so only concrete items (<a href="https://arxiv.org/abs/2507.04952">ArtifactsBench</a>)</td></tr>
-<tr><td>The run's calls, shown to the judge</td><td>What was read, beside what was claimed; her pages it named and never opened</td><td>A judge with the trajectory agrees with people far more often (<a href="https://arxiv.org/abs/2410.10934">Agent-as-a-Judge</a>)</td></tr>
-<tr><td><code>label</code> and <code>calibrate</code></td><td>How often the judge agrees with a person, marker by marker (TPR, TNR, kappa)</td><td>Our judges were never checked against people</td></tr>
-<tr><td>Arms paired by job, pooled</td><td>A gap, its 95% interval, <code>pass^k</code>, and the runs it would take</td><td>Three runs of one job cannot name a winner (<a href="https://www.anthropic.com/research/statistical-approach-to-model-evals">Miller, 2024</a>)</td></tr>
-<tr><td>A judge that fails leaves the run unknown</td><td><code>rejudge</code> finishes it; the agent is not paid for twice; the next judge with a key takes over</td><td>One empty account voided a whole run</td></tr>
-</tbody>
-</table></div>
-<blockquote><p><strong>Rule:</strong> the customer and picture markers are <code>advisory</code>: asked, recorded, never gating, until <code>calibrate</code> shows the judge agrees with a person on at least 10 runs of each verdict at 90% both ways. Then the marker gates.</p></blockquote>
+<h2 id="the-canvas-eval-reads-as-the-customer">The canvas eval reads as the customer</h2>
+<p>The canvas agent's eval judges each job as the persona who asked, pictures what it drew, compares arms paired by job and runs in suites chosen per experiment: <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/canvas-eval.md">the canvas eval</a>.</p>
 <h2 id="add-a-case">Add a case</h2>
 <ol>
 <li><strong>Write or reuse a rubric</strong> under <code>tests/eval/rubrics/</code>: dimensions, binary markers, pass threshold, persona. Its renderer must show the judge the whole deliverable.</li>

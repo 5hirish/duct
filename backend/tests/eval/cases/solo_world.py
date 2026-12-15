@@ -19,6 +19,12 @@ One story is planted, the one a good brief finds: from 14 days before the
 run, the freelance tax guide slipped from position ~3 to ~6 in Search
 Console, and its organic sessions fell by 45% with it. Everything else moves
 only with the week.
+
+A job can ask for one more story (``SoloWorld(story=...)``, ``STORIES``):
+a tag that broke, search terms that waste money, a page that ranks but is
+clicked less, Performance Max spending more for less. Each is off unless a
+job asks, so the markers of every other job keep the numbers they were
+written against.
 """
 
 from __future__ import annotations
@@ -140,6 +146,29 @@ CAMPAIGNS: tuple[Campaign, ...] = (
 
 _DEVICES = (("MOBILE", 0.62), ("DESKTOP", 0.33), ("TABLET", 0.05))
 _COUNTRIES = (("2724", 0.4), ("2276", 0.35), ("2250", 0.25))  # ES, DE, FR
+#: The stories a job can ask for (``SoloWorld.story``), each from the days
+#: before the run its constant names.
+TAG_BREAK = "tag_break"        # GA4's sign-up event stops firing; ads, visits and Ads' own conversions hold
+WASTED_TERMS = "wasted_terms"  # off-topic searches take spend and bring nothing
+CTR_DROP = "ctr_drop"          # the invoice template keeps its rank and is clicked less
+PMAX_UP = "pmax_up"            # Performance Max spends more and converts worse
+STORIES = (TAG_BREAK, WASTED_TERMS, CTR_DROP, PMAX_UP)
+TAG_BREAK_DAYS = 5
+#: What GA4 still counts of each sign-up after the tag broke.
+TAG_BREAK_KEEPS = 0.1
+CTR_DROP_DAYS = 28
+CTR_DROP_PAGE = "/blog/invoice-template"
+CTR_DROP_KEEPS = 0.6
+PMAX_UP_DAYS = 30
+PMAX_CID = "20115"
+PMAX_UP_SPEND = 1.2
+PMAX_UP_CVR = 0.7
+#: Off-topic searches, their share of each campaign's spend, and no sign-up.
+_WASTE = (
+    ("solo travel budget", "BROAD", 0.07), ("budget backpacking solo", "BROAD", 0.05),
+    ("free budget spreadsheet", "BROAD", 0.03),
+)
+
 _TERMS = (
     ("solo budget app", "EXACT", 0.3), ("budgeting app freelancers", "PHRASE", 0.22),
     ("freelance budget tool", "BROAD", 0.14), ("expense tracker self employed", "BROAD", 0.12),
@@ -153,6 +182,12 @@ class SoloWorld:
     """Daily series for Solo, anchored on the day the eval runs."""
 
     today: date = field(default_factory=date.today)
+    #: One of ``STORIES``, or none: the tax guide's slip alone.
+    story: str = ""
+
+    def __post_init__(self) -> None:
+        if self.story and self.story not in STORIES:
+            raise ValueError(f"no story {self.story!r}; one of {', '.join(STORIES)}")
 
     # --- time ---------------------------------------------------------------
 
@@ -166,12 +201,18 @@ class SoloWorld:
     def shifted(self, day: date) -> bool:
         return day >= self.today - timedelta(days=SHIFT_DAYS)
 
+    def _since(self, story: str, days: int, day: date) -> bool:
+        return self.story == story and day >= self.today - timedelta(days=days)
+
     # --- GA4 ----------------------------------------------------------------
 
     def _page_day(self, page: Page, channel: str, day: date) -> float:
         base = page.sessions.get(channel, 0.0)
         if page.shifted and channel == "Organic Search" and self.shifted(day):
             base *= _SHIFT_SESSIONS
+        # Clicked less at the same rank: Search Console's clicks follow these.
+        if page.path == CTR_DROP_PAGE and channel == "Organic Search" and self._since(CTR_DROP, CTR_DROP_DAYS, day):
+            base *= CTR_DROP_KEEPS
         return base * _WEEK[day.weekday()] * _noise(page.path, channel, day)
 
     def ga4_landing_pages(self, date_from: str, date_to: str) -> dict:
@@ -184,6 +225,12 @@ class SoloWorld:
                     if not sessions:
                         continue
                     conversions = round(sessions * page.conv_rate, 1)
+                    if self.story == TAG_BREAK:
+                        # Counted day by day: since the tag broke, GA4 sees a tenth.
+                        conversions = round(sum(
+                            self._page_day(page, channel, d) * share * page.conv_rate
+                            * (TAG_BREAK_KEEPS if self._since(TAG_BREAK, TAG_BREAK_DAYS, d) else 1.0)
+                            for d in days), 1)
                     rows.append({
                         "page_path": page.path,
                         "channel": channel,
@@ -326,13 +373,22 @@ class SoloWorld:
     def _campaign_window(self, camp: Campaign, days: list[date], share: float = 1.0) -> dict:
         # A paused campaign spent until it was paused, 45 days ago.
         paused = self.today - timedelta(days=45) if camp.status == "PAUSED" else None
+        live = [d for d in days if paused is None or d < paused]
+        boosted = camp.cid == PMAX_CID and self.story == PMAX_UP
         spend = share * sum(
             camp.spend * _WEEK[d.weekday()] * _noise(camp.cid, d)
-            for d in days if paused is None or d < paused
+            * (PMAX_UP_SPEND if boosted and self._since(PMAX_UP, PMAX_UP_DAYS, d) else 1.0)
+            for d in live
         )
         clicks = round(spend / camp.cpc)
         impressions = round(clicks / camp.ctr) if camp.ctr else 0
         conversions = round(clicks * camp.cvr, 1)
+        if boosted:
+            # More spend, a worse rate: counted day by day.
+            conversions = round(share * sum(
+                camp.spend * _WEEK[d.weekday()] * _noise(camp.cid, d) / camp.cpc * camp.cvr
+                * ((PMAX_UP_SPEND * PMAX_UP_CVR) if self._since(PMAX_UP, PMAX_UP_DAYS, d) else 1.0)
+                for d in live), 1)
         value = round(conversions * camp.value_per_conv, 2)
         spend = round(spend, 2)
         return {
@@ -380,6 +436,31 @@ class SoloWorld:
                     "row_count": len(rows), "rows": rows}
         return fetch
 
+    def _wasteful_terms(self, date_from: str, date_to: str) -> dict:
+        """Search terms when off-topic searches take ``_WASTE``'s share of each
+        campaign's spend and bring nothing: the campaign's sign-ups all come
+        from the rest, so the terms still add up to the campaign."""
+        days = self.days(date_from, date_to)
+        waste = sum(share for *_, share in _WASTE)
+        rows = []
+        for camp in CAMPAIGNS:
+            whole = self._campaign_window(camp, days)
+            terms = [(t, m, s * (1 - waste), False) for t, m, s in _TERMS] + [(t, m, s, True) for t, m, s in _WASTE]
+            for term, match, share, wasted in terms:
+                part = self._campaign_window(camp, days, share)
+                if not part["spend"]:
+                    continue
+                conversions = 0.0 if wasted else round(whole["conversions"] * share / (1 - waste), 1)
+                value = round(conversions * camp.value_per_conv, 2)
+                part |= {"conversions": conversions, "conversion_value": value,
+                         "cost_per_conversion": round(part["spend"] / conversions, 2) if conversions else 0.0,
+                         "roas": round(value / part["spend"], 2) if part["spend"] else 0.0}
+                rows.append({"search_term": term, "match_type": match, "campaign_name": camp.name,
+                             "campaign_id": camp.cid} | part)
+        rows.sort(key=lambda r: -r["spend"])
+        return {"report_type": "search_terms", "date_range": f"{date_from} to {date_to}",
+                "row_count": len(rows), "rows": rows}
+
     # --- wiring -------------------------------------------------------------
 
     def fetchers(self) -> dict[str, Callable[[str, str], dict]]:
@@ -401,8 +482,9 @@ class SoloWorld:
                 "ad_group_performance", (("Core", 0.6), ("Competitor", 0.4)),
                 lambda c, p: {"ad_group_name": f"{c.name.split(' · ')[-1]} · {p[0]}",
                               "ad_group_id": f"{c.cid}{len(p[0])}", "status": "ENABLED"}),
-            "search_terms": self._split("search_terms", tuple((t, m, s) for t, m, s in _TERMS),
-                                        lambda c, p: {"search_term": p[0], "match_type": p[1]}),
+            "search_terms": self._wasteful_terms if self.story == WASTED_TERMS else self._split(
+                "search_terms", tuple((t, m, s) for t, m, s in _TERMS),
+                lambda c, p: {"search_term": p[0], "match_type": p[1]}),
         }
 
     def data_sources(self) -> list[dict]:

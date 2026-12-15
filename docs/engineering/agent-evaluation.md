@@ -74,20 +74,9 @@ On 2026-12-12 we re-judged stored runs with one thing changed at a time ([the re
 
 > **Gotcha:** a persona (the judge "masking as the user", say a sound-off scroller judging a hook) is a cheap proxy: simulated users over-ask, are over-polite and diverge systematically. Catch regressions with it; trust absolute numbers only against real retention, saves and shares.
 
-## The canvas eval reads as the customer, and says how sure it is
+## The canvas eval reads as the customer
 
-A canvas run leaves a board, so its eval asks more than whether the steps were done ([`canvas_eval.py`](../../backend/scripts/canvas_eval.py)). Built on 2026-12-15, after a comparison of two runs an arm had read as a result:
-
-| Part | What it answers | Why |
-|---|---|---|
-| Four customer markers, as Priya | Did she find the answer, does she know what to do, can she read it, is her problem solved | Narrow markers miss whether the person was served; graders reading as the person match experts ([HealthBench](https://arxiv.org/abs/2505.08775)) |
-| Pictures of each report and app | Concrete things she would see: the answer near the top, text she can read | A text judge never sees the drawing; vision judges are poor at taste, so only concrete items ([ArtifactsBench](https://arxiv.org/abs/2507.04952)) |
-| The run's calls, shown to the judge | What was read, beside what was claimed; her pages it named and never opened | A judge with the trajectory agrees with people far more often ([Agent-as-a-Judge](https://arxiv.org/abs/2410.10934)) |
-| `label` and `calibrate` | How often the judge agrees with a person, marker by marker (TPR, TNR, kappa) | Our judges were never checked against people |
-| Arms paired by job, pooled | A gap, its 95% interval, `pass^k`, and the runs it would take | Three runs of one job cannot name a winner ([Miller, 2024](https://www.anthropic.com/research/statistical-approach-to-model-evals)) |
-| A judge that fails leaves the run unknown | `rejudge` finishes it; the agent is not paid for twice; the next judge with a key takes over | One empty account voided a whole run |
-
-> **Rule:** the customer and picture markers are `advisory`: asked, recorded, never gating, until `calibrate` shows the judge agrees with a person on at least 10 runs of each verdict at 90% both ways. Then the marker gates.
+The canvas agent's eval judges each job as the persona who asked, pictures what it drew, compares arms paired by job and runs in suites chosen per experiment: [the canvas eval](canvas-eval.md).
 
 ## Add a case
 

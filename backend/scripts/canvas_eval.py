@@ -6,6 +6,7 @@ leave the customer something they can read and act on?
     poetry run python scripts/canvas_eval.py                  # the jobs; spends nothing
     poetry run python scripts/canvas_eval.py run --split dev -k 1
     poetry run python scripts/canvas_eval.py run -k 3 --budget 3
+    poetry run python scripts/canvas_eval.py run --suite diagnosis -k 3  # the jobs an experiment can move
     poetry run python scripts/canvas_eval.py run -k 3 --no-judge  # judge later
     poetry run python scripts/canvas_eval.py rejudge             # what has no verdict yet
     poetry run python scripts/canvas_eval.py report
@@ -58,6 +59,7 @@ sys.path.insert(0, str(BACKEND))
 import argparse  # noqa: E402
 import json  # noqa: E402
 import random  # noqa: E402
+import re  # noqa: E402
 import statistics  # noqa: E402
 
 OUT_DIR = BACKEND.parent / ".audits" / "canvas"
@@ -157,7 +159,9 @@ def main() -> int:
     parser.add_argument("--model", default="gemini-3.8-flash")
     parser.add_argument("--split", default="held", choices=("dev", "held"))
     parser.add_argument("--task", default="", help="one job by id")
-    parser.add_argument("--kind", default="", choices=("", "goal", "web", "report", "project", "skill", "revision"))
+    parser.add_argument("--kind", default="", choices=("", "goal", "web", "report", "project", "skill", "revision", "change"))
+    parser.add_argument("--suite", default="", help="the jobs an experiment can move, held-out and tuning alike "
+                        "(tests/eval/cases/canvas.py SUITES)")
     parser.add_argument("-k", "--trials", type=int, default=3)
     parser.add_argument("--budget", type=float, default=3.0)
     parser.add_argument("--out", default="")
@@ -170,16 +174,27 @@ def main() -> int:
     from tests.eval.arch.score import is_void, judge_pending, load, record
     from tests.eval.cases import canvas
 
-    tasks = [canvas.BY_ID[args.task]] if args.task else [
-        t for t in canvas.TASKS if t.held_out == (args.split == "held") and args.kind in ("", t.kind)
-    ]
+    if args.suite and args.suite not in canvas.SUITES:
+        print(f"no suite {args.suite!r}; one of {', '.join(canvas.SUITES)}", file=sys.stderr)
+        return 2
+    if args.task:
+        tasks = [canvas.BY_ID[args.task]]
+    elif args.suite:
+        # A suite is what one experiment can move; its jobs run whatever their split.
+        tasks = [canvas.BY_ID[f"canvas/{job}"] for job in canvas.SUITES[args.suite]
+                 if args.kind in ("", canvas.BY_ID[f"canvas/{job}"].kind)]
+    else:
+        tasks = [t for t in canvas.TASKS if t.held_out == (args.split == "held") and args.kind in ("", t.kind)]
     slug = "".join(c if c.isalnum() else "-" for c in args.model)
     out = Path(args.out) if args.out else OUT_DIR / f"{args.split}-{slug}.jsonl"
     sheet = Path(args.sheet) if args.sheet else out.parent / "labels" / f"{out.stem}.csv"
     rows = load([str(out)]) if out.exists() else []
     if args.command == "plan":
         for task in tasks:
-            print(f"{args.trials} x {len(canvas.arms_for(task))}  {task.id}: {task.question}")
+            story = getattr(task.world, "keywords", {}).get("story", "")
+            asked = re.sub(r"<(attachment|about_the_files)\b.*?</\1>", "", task.question, flags=re.DOTALL).strip()
+            print(f"{args.trials} x {len(canvas.arms_for(task))}  {task.id} [{task.persona}"
+                  f"{', ' + story if story else ''}]: {asked}")
         print(f"New batches stop at ${args.budget:.2f}. Results: {out}")
         return 0
     if args.command == "report":
