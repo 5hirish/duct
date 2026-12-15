@@ -522,6 +522,8 @@ class AutonomousInsightsRunner:
                 kept=kept,
                 # The canvas watches the report form (``ReportDrafts``).
                 stream_arguments=self._canvas,
+                on_a_board=self._canvas,
+                frames_read=getattr(session, "frames_read", None),
             )
             tools += report_tools
         # The canvas draws a report while it is written (``ReportDrafts``);
@@ -533,7 +535,10 @@ class AutonomousInsightsRunner:
         # 2026-12-15 it said so to an agent that had no such tool. The read
         # alone: what is on the board is written by BuildReport and the files.
         if chat and self._canvas and replay is None:
-            tools += [t for t in build_artifact_tools_lc(project_id) if t.name == GET_ARTIFACT_TOOL]
+            read = getattr(session, "frames_read", None)
+            tools += [t for t in build_artifact_tools_lc(
+                project_id, on_read=read.append if read is not None else None,
+            ) if t.name == GET_ARTIFACT_TOOL]
 
         # Helpers the model describes itself (agents/insights/spawn.py): a
         # live chat only, where someone watches what they read. Built after

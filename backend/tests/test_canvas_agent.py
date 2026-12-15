@@ -153,6 +153,7 @@ async def _sent(emitted, runner: AutonomousInsightsRunner) -> dict:
     return {
         "system": str(request["messages"][0].content),
         "tools": {t["function"]["name"] for t in request["tools"]},
+        "arguments": {t["function"]["name"]: set(t["function"].get("parameters", {}).get("properties", {})) for t in request["tools"]},
     }
 
 
@@ -194,6 +195,8 @@ async def test_the_report_tool_is_mounted_from_the_start_only_on_the_canvas(emit
     in_workspace = await _sent(emitted, _runner())
 
     assert "BuildReport" in on_canvas["tools"] and "BuildReport" not in in_workspace["tools"]
+    # Where there is a board, a report says what it rests on (``board_links``).
+    assert "builds_on" in on_canvas["arguments"]["BuildReport"]
     assert "## Building a report" in on_canvas["system"] and "## Building a report" not in in_workspace["system"]
     # The other rare sets still load on request, on both.
     for sent in (on_canvas, in_workspace):

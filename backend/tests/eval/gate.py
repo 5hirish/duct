@@ -171,9 +171,10 @@ class Trial:
     urls_seen: list[str] = field(default_factory=list)
     #: Pictures of each page or app the run stored, as drawn (paths on disk).
     shots: list[str] = field(default_factory=list)
-    #: On a job that starts from a board: the frames it opened, by title.
-    #: Recorded, never graded.
+    #: On a job that starts from a board: the frames it opened, by title, and
+    #: what each frame it built says it rests on. Recorded, never graded.
     frames_opened: list[str] = field(default_factory=list)
+    frame_links: list[dict] = field(default_factory=list)
     #: The frames its answer names, of those the job's answer turns on.
     frames_named: list[str] = field(default_factory=list)
 

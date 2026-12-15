@@ -449,15 +449,88 @@ def _frame_gist(row: Artifact) -> str:
     return said if len(said) <= BOARD_LINE_CHARS else said[: BOARD_LINE_CHARS - 1].rstrip() + "…"
 
 
+#: How much of what a frame was made to answer the map carries.
+BOARD_PURPOSE_CHARS = 140
+
+
+def _frame_line(row: Artifact) -> str:
+    gist = _frame_gist(row)
+    title = (row.title or row.filename or row.kind or "").strip()
+    # The group's id: it names the frame whatever version it is at, so a link
+    # to it in an old message (app/src/lib/frameLinks.js) still finds it.
+    return f"- [{row.group_id}] {artifact_type(row)} · {title} · v{row.version}" + (f": {gist}" if gist else "")
+
+
+def _frame_purpose(row: Artifact) -> str:
+    """What a page or app was declared to answer, when its line does not say it."""
+    manifest = (row.meta or {}).get("manifest")
+    said = " ".join(str(manifest.get("description") or "").split()) if isinstance(manifest, dict) else ""
+    if not said or said == _frame_gist(row):
+        return ""
+    return said if len(said) <= BOARD_PURPOSE_CHARS else said[: BOARD_PURPOSE_CHARS - 1].rstrip() + "…"
+
+
+def board_links(rows: list[Artifact]) -> dict[UUID, list[UUID]]:
+    """What each frame builds on, by group: what the agent named when it built
+    it, else the frames it opened just before. Only a frame that was there
+    first counts, so the links never make a circle. Read off every version:
+    a refresh writes a new one and names nothing."""
+    first: dict[UUID, int] = {}
+    said: dict[UUID, list[str]] = {}
+    for at, row in enumerate(rows):
+        first.setdefault(row.group_id, at)
+        meta = row.meta or {}
+        if isinstance(meta.get("builds_on"), list):
+            said[row.group_id] = meta["builds_on"]
+        elif isinstance(meta.get("opened_first"), list):
+            said.setdefault(row.group_id, meta["opened_first"])
+    by_text = {str(group): group for group in first}
+    return {
+        group: [by_text[ref] for ref in dict.fromkeys(refs) if ref in by_text and first[by_text[ref]] < first[group]]
+        for group, refs in said.items()
+    }
+
+
+def _board_map(frames: list[Artifact], links: dict[UUID, list[UUID]]) -> list[str]:
+    """The frames as a tree: each under the first frame it builds on, the
+    others it builds on named beside it."""
+    shown = {row.group_id: row for row in frames}
+    parents = {group: [p for p in links.get(group, []) if p in shown] for group in shown}
+    lines: list[str] = []
+
+    def draw(row: Artifact, depth: int) -> None:
+        pad = "  " * depth
+        lines.append(pad + _frame_line(row))
+        if purpose := _frame_purpose(row):
+            lines.append(f"{pad}  made to answer: {purpose}")
+        if also := parents[row.group_id][1:]:
+            lines.append(f"{pad}  also builds on: " + "; ".join(shown[p].title or shown[p].filename for p in also))
+        for child in frames:
+            if parents[child.group_id][:1] == [row.group_id]:
+                draw(child, depth + 1)
+
+    for row in frames:
+        if not parents[row.group_id]:
+            draw(row, 0)
+    return lines
+
+
 def board_block(db, conversation_id: UUID | None) -> str:
-    """The ``<board>`` block of a canvas chat: each frame on its board, oldest
-    first, with its type, title, version and one line on what it says.
+    """The ``<board>`` block of a canvas chat: each frame on its board, with
+    its type, title, version and one line on what it says, and each drawn
+    under the one it builds on.
 
     The board is what the person reads, so the agent is told what is on it
     rather than left to remember: a thread reopened days later, or one whose
     history was compacted, still knows which report to revise, which file
     the person attached and what each frame already answers. '' for a board
-    with nothing on it. Per conversation, so it rides in the turn."""
+    with nothing on it. Per conversation, so it rides in the turn.
+
+    A map and not a list since 2026-12-15 (#812): on a board of 24 pages the
+    answers were as right either way, and with the links drawn the agent opened
+    4 pages that had nothing to do with the question, against 13
+    (docs/engineering/canvas-eval.md). A board where nothing builds on anything
+    reads as the list it was."""
     from agents.core.prompts import xml_block
 
     if conversation_id is None:
@@ -467,21 +540,16 @@ def board_block(db, conversation_id: UUID | None) -> str:
     arrived: dict[UUID, Any] = {}
     for row in rows:
         arrived.setdefault(row.group_id, row.created_at)
-    frames = sorted(latest_versions(rows), key=lambda r: arrived[r.group_id])
+    frames = sorted(latest_versions(rows), key=lambda r: arrived[r.group_id])[-BOARD_FRAMES:]
     if not frames:
         return ""
-    lines = []
-    for row in frames[-BOARD_FRAMES:]:
-        gist = _frame_gist(row)
-        title = (row.title or row.filename or row.kind or "").strip()
-        # The group's id: it names the frame whatever version it is at, so a
-        # link to it in an old message (app/src/lib/frameLinks.js) still finds it.
-        lines.append(f"- [{row.group_id}] {artifact_type(row)} · {title} · v{row.version}" + (f": {gist}" if gist else ""))
     return xml_block(
         "board",
-        "What is on the board beside this chat, oldest first. A change to one is its next version "
-        "(BuildReport's report: its id); GetArtifact reads one in full. Build on what is there "
-        "rather than drawing it again. " + FRAME_LINK_LINE + "\n" + "\n".join(lines),
+        "What is on the board beside this chat, as a map. A frame indented under another builds on it: "
+        "what it says rests on the frame above, so when that one changes, it may have to. "
+        "A change to one is its next version (BuildReport's report: its id); GetArtifact reads one in "
+        "full. Build on what is there rather than drawing it again. " + FRAME_LINK_LINE + "\n"
+        + "\n".join(_board_map(frames, board_links(rows))),
     )
 
 
@@ -634,6 +702,8 @@ def store_designed_report(
     head: Artifact | None = None,
     conversation_id: UUID | None = None,
     tool_call_id: str = "",
+    builds_on: list[str] | None = None,
+    opened_first: list[str] | None = None,
 ) -> Artifact:
     """Store a report the agent designed (``agents/artifacts/runtime.py``):
     a new group at v1, or the next version of ``head``'s group.
@@ -642,6 +712,9 @@ def store_designed_report(
     already validated. The run is the row's ``structured_json`` as any run's
     is; the layout (or the page and its manifest) and the schema ride in
     ``meta`` because no build of the app carries them (``StoredArtifactRun``).
+
+    ``builds_on`` and ``opened_first`` are group ids of the frames it rests on
+    (``board_links``): what the agent named, and what it had just opened.
     """
     from agents.artifacts.runtime import RUNTIME_ARTIFACT_ID, RUNTIME_KIND, RUNTIME_VERSION
 
@@ -679,6 +752,8 @@ def store_designed_report(
             "date_from": str(window.get("from") or ""),
             "date_to": str(window.get("to") or ""),
             "adjusted": [str(a) for a in built.get("adjusted") or []],
+            **({"builds_on": builds_on} if builds_on is not None else {}),
+            **({"opened_first": opened_first} if opened_first else {}),
         },
         slug=slug,
         tool_call_id=tool_call_id,

@@ -157,8 +157,11 @@ def build_artifact_tools_lc(
     conversation_id: UUID | None = None,
     agent_type: str = "",
     on_artifact: Callable[[dict], Any] | None = None,
+    on_read: Callable[[str], None] | None = None,
 ) -> list:
-    """The five artifact tools as ``StructuredTool``s, or none without a project."""
+    """The five artifact tools as ``StructuredTool``s, or none without a project.
+
+    ``on_read`` hears the id of each artifact GetArtifact returned."""
     from langchain_core.tools import StructuredTool
 
     if project_id is None:
@@ -246,6 +249,8 @@ def build_artifact_tools_lc(
             return f"Artifact fetch failed: {safe_excerpt(exc)}"
         if payload is None:
             return f"No artifact {raw_id!r} in this project."
+        if on_read is not None:
+            on_read(payload["artifact_id"])
         return json.dumps(payload, indent=2)
 
     # -- writes --------------------------------------------------------------

@@ -331,6 +331,34 @@ async def test_a_revision_is_the_next_version_of_the_same_report(engine, project
     assert [c["id"] for c in latest.meta["layout"]["components"]] == ["root", "summary", "cost_per_trial", "spend", "sources"]
 
 
+async def test_a_report_on_a_board_keeps_what_it_builds_on(engine, project):
+    """#812, and only where there is a board: what the agent names, the frames it opened
+    first when it names nothing, and never itself or an id Duct does not know."""
+    plain = _tool(project, [], [])
+    assert "builds_on" not in plain.args and "builds_on" not in plain.description
+    read: list[str] = []
+    [tool] = build_report_tools_lc(
+        project.id, user_id=project.user_id, conversation_id=uuid.uuid4(), on_a_board=True, frames_read=read,
+    )
+    assert "builds_on" in tool.args and tool.description.index("builds_on") < tool.description.index("- edits: to revise")
+
+    sent = {"title": "t", "sections": SECTIONS, "run": RUN}
+    first = json.loads(await tool.ainvoke(sent))["stored"]
+    read.append(first["artifact_id"])
+    second = json.loads(await tool.ainvoke(sent))["stored"]
+    assert read == [], "what was read belongs to the report it was read for"
+    third = json.loads(await tool.ainvoke({**sent, "builds_on": [second["artifact_id"], "no-such-frame"]}))["stored"]
+    await tool.ainvoke({**sent, "report": third["artifact_id"], "builds_on": [third["artifact_id"]]})
+
+    with Session(engine) as db:
+        meta = {(str(r.group_id), r.version): r.meta for r in db.exec(select(Artifact))}
+    assert not {"builds_on", "opened_first"} & set(meta[first["group_id"], 1])
+    assert meta[second["group_id"], 1]["opened_first"] == [first["group_id"]]
+    assert "builds_on" not in meta[second["group_id"], 1]
+    assert meta[third["group_id"], 1]["builds_on"] == [second["group_id"]]
+    assert meta[third["group_id"], 2]["builds_on"] == []
+
+
 async def test_a_frame_is_read_for_what_it_says_and_its_source_only_when_asked(engine, project):
     """A page is mostly source and drawing, and an agent answering from a
     frame needs neither; one revising it with edits needs the source."""
@@ -342,12 +370,13 @@ async def test_a_frame_is_read_for_what_it_says_and_its_source_only_when_asked(e
         db.add(row)
         db.commit()
         page = str(row.id)
-    get = next(t for t in build_artifact_tools_lc(project.id) if t.name == GET_ARTIFACT_TOOL)
+    read: list[str] = []
+    get = next(t for t in build_artifact_tools_lc(project.id, on_read=read.append) if t.name == GET_ARTIFACT_TOOL)
     said = json.loads(await get.ainvoke({"artifact_id": page}))
     assert said["structured_json"] == {"verdict": "v"} and set(said["meta"]) == {"manifest"} and "source=true" in said["source"]
     whole = json.loads(await get.ainvoke({"artifact_id": page, "source": True}))
     assert whole["meta"]["page"] == "<html>" and "source" not in whole
-    assert "No artifact" in await get.ainvoke({"artifact_id": str(uuid.uuid4())})
+    assert "No artifact" in await get.ainvoke({"artifact_id": str(uuid.uuid4())}) and read == [page, page]
 
 
 async def test_a_files_rows_are_read_and_a_long_one_says_it_was_cut(engine, project, monkeypatch):

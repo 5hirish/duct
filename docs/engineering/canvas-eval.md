@@ -52,6 +52,13 @@ agreement it had never seen was not kept.
 - A job's facts are worked out from the accounts in code (`solo_hard.py`), and a
   test holds each trap open.
 
+## The board is a map because it saves reading
+
+Shown as a list or as a map of what builds on what, the `long-board` answers
+were as complete: every page that mattered, 6 runs of 6 each way. With the map
+the agent opened 4 unrelated pages in all against 13, and took 44 s against 60.
+Those links were planted. In the one run where it drew its own, they were right.
+
 ## Run the suite your change can move
 
 | Suite | Run it when the change touches |

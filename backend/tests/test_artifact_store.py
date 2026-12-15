@@ -468,3 +468,37 @@ def test_the_board_block_names_each_frame_once_at_its_newest_version(db, project
     assert lines[0].startswith(f"- [{newest.group_id}] report · Where are the search opportunities? · v2: Brand is won")
     assert "document · queries.csv · v1" in lines[1]
     assert store.board_block(db, uuid4()) == "" and store.board_block(db, None) == ""
+
+
+def test_the_board_map_puts_each_frame_under_the_one_it_builds_on(db, project):
+    """#812: named links win over the frames opened first, only a frame that
+    was there first counts, and a version that names nothing keeps the links."""
+    from datetime import timedelta
+
+    from agents.artifacts.runtime import RUNTIME_KIND
+    from utils.dates import utcnow
+
+    conversation, start = uuid4(), utcnow()
+    groups = {name: uuid4() for name in ("data", "cost", "blog", "plan")}
+
+    def add(name, minute, version=1, **meta) -> None:
+        db.add(Artifact(
+            project_id=project.id, conversation_id=conversation, agent_type="insights", group_id=groups[name],
+            kind=RUNTIME_KIND, version=version, title=name, structured_json={"verdict": f"{name} verdict"},
+            meta=meta, created_at=start + timedelta(minutes=minute),
+        ))
+        db.commit()
+
+    ref = {name: str(group) for name, group in groups.items()}
+    add("data", 0, builds_on=[ref["plan"]])  # later than it: not a link
+    add("cost", 1, opened_first=[ref["data"]])
+    add("blog", 2, builds_on=[], opened_first=[ref["data"]])  # named none: none
+    add("plan", 3, builds_on=[ref["cost"], ref["blog"], "gone"],
+        manifest={"description": "What to do in December"})
+    add("plan", 4, version=2, manifest={"description": "What to do in December"})
+
+    drawn = store.board_block(db, conversation).splitlines()
+    tree = [(len(line) - len(line.lstrip()), line.split(" · ")[1]) for line in drawn if line.lstrip().startswith("- [")]
+    assert tree == [(0, "data"), (2, "cost"), (4, "plan"), (0, "blog")]
+    assert any(line.strip() == "also builds on: blog" for line in drawn)
+    assert any(line.strip() == "made to answer: What to do in December" for line in drawn)
