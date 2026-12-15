@@ -19,8 +19,8 @@ packages = [
 ]
 
 [tool.poetry.dependencies]
-fastapi = "^0.165"
-uvicorn = {version = "^0.55", extras = ["standard"]}
+fastapi = "^0.168"
+uvicorn = {version = "^0.56", extras = ["standard"]}
 # Starlette's form parser. FastAPI needs it at *import* time for any route
 # declaring Form()/File() — routes/content.py:/content/uploads does — so an
 # app missing it does not degrade, it fails to boot. It was only ever present
@@ -33,9 +33,9 @@ python-multipart = ">=0.0.34"
 # config keys, the same day Google sunset developer tokens. Access level now
 # follows the Cloud project that owns the OAuth client, so there is no token
 # left to send. Do not float back below this.
-google-ads = "^35.1"
+google-ads = "^35.2"
 google-analytics-data = "^0.23"
-google-api-python-client = "^2.202.0"
+google-api-python-client = "^2.204.1"
 google-genai = "^3.9"
 python-dotenv = "^1.2"
 # Holds an agent's run to its artifact's data schema (agents/artifacts). It was
@@ -72,7 +72,7 @@ sqlmodel = "^0.0.50"
 alembic = "^1.20"
 psycopg = {version = "^3.3", extras = ["binary"]}
 # Server analytics, request context, and automatic exception capture for FastAPI.
-posthog = ">=8.14.0"
+posthog = ">=8.16.1"
 dlt = "^1.33.0"
 selectolax = ">=1.0.2"
 extruct = ">=0.16"
@@ -130,7 +130,7 @@ langchain-ollama = "^1.1.0"
 # Python and no dependencies of its own; Word and PowerPoint need no library
 # because they are zip files of XML. Duct extracts text rather than handing
 # the model a PDF block because DeepSeek, among others, reads no PDF at all.
-pypdf = "^7.3.0"
+pypdf = "^7.3.1"
 feedparser = "^6.0.14"
 
 [tool.poetry.group.dev.dependencies]
