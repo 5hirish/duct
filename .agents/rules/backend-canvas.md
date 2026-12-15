@@ -74,7 +74,10 @@ the canvas draws (reports, apps, files on the board) is in
   it ran out on Gemini 3.8 Flash in 4 of 6 jobs; each verdict counts `seconds`.
 - **The canvas agent is told what is on its board** (`<board>`,
   `artifact_store.board_block`), ahead of a message whenever it changed: each
-  frame once, at its newest version, with one line on what it says.
+  frame once, at its newest version, with one line on what it says. It opens
+  one with `GetArtifact`: what a frame says, a file's rows, and a page's source
+  only when asked for. A tool the block names is one the agent has
+  (`tests/test_canvas_agent.py`).
 
 ## Helpers (Spawn) belong to the lead
 

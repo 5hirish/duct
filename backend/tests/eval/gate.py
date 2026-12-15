@@ -171,6 +171,9 @@ class Trial:
     urls_seen: list[str] = field(default_factory=list)
     #: Pictures of each page or app the run stored, as drawn (paths on disk).
     shots: list[str] = field(default_factory=list)
+    #: On a job that starts from a board: the frames it opened, by title.
+    #: Recorded, never graded.
+    frames_opened: list[str] = field(default_factory=list)
 
     @property
     def provenance(self) -> float | None:
@@ -416,7 +419,8 @@ async def _run_one(
     trial.seconds = round(time.monotonic() - started, 1)
     trial.cost_usd = round(trial.cost_usd, 4)
     trial.tools, trial.delegations, trial.files, trial.refusals, trial.report_calls = await _thread_trace(
-        runner, session_id, trial=trial,
+        # A run on a stored conversation is kept under the conversation's id.
+        runner, getattr(runner, "thread_id", "") or session_id, trial=trial,
     )
 
     if check is not None:

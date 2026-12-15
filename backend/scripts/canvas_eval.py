@@ -54,6 +54,9 @@ from pathlib import Path
 
 # Before any import that reads the settings, as scripts/arch_eval.py does.
 os.environ["DATABASE_URL"] = f"sqlite:///{Path(tempfile.mkdtemp(prefix='duct-canvas-eval-')) / 'eval.db'}"
+# A file a run puts on its board is stored: here, never in the bucket .env.local names.
+os.environ["STORAGE_BACKEND"] = "local"
+os.environ["UPLOADS_DIR"] = str(Path(tempfile.mkdtemp(prefix="duct-canvas-eval-files-")))
 BACKEND = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND))
 
@@ -106,7 +109,10 @@ def _report(rows: list[dict]) -> str:
             f"{statistics.median(len((r.get('reply') or '').split()) for r in mine) if mine else 0:.0f} | "
             f"${statistics.mean(r['cost_usd'] for r in every):.3f} |"
         )
-    arms = list(dict.fromkeys(r["arm"] for r in judged_rows))
+    # In the order the arms are defined, not the order batches finished in: the
+    # first is what the others are measured against.
+    ran = {r["arm"] for r in judged_rows}
+    arms = [a for a in canvas.ARMS if a in ran] + sorted(ran - set(canvas.ARMS))
     base = canvas.IN_A_PROJECT if canvas.IN_A_PROJECT in arms else (arms[0] if arms else "")
     compared = [f"- {paired_gap(judged_rows, base, other).says()}" for other in arms if other != base]
     if compared:

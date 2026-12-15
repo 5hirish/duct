@@ -58,6 +58,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 from uuid import UUID, uuid4
 
+from agents.core.artifact_tools import GET_ARTIFACT_TOOL, build_artifact_tools_lc
 from agents.core.connector_tools import build_connector_tools_lc
 from agents.core.deferred_tools import deferred_tools
 from agents.core.activity import activity_hooks, announce_context
@@ -526,6 +527,13 @@ class AutonomousInsightsRunner:
         # The canvas draws a report while it is written (``ReportDrafts``);
         # read by the chat loop below, which streams nothing without it.
         self._drafted = bool(report_tools) and self._canvas
+
+        # The canvas agent opens the frames on its board: ``<board>`` gives it
+        # one line on each and says GetArtifact reads the rest. Until
+        # 2026-12-15 it said so to an agent that had no such tool. The read
+        # alone: what is on the board is written by BuildReport and the files.
+        if chat and self._canvas and replay is None:
+            tools += [t for t in build_artifact_tools_lc(project_id) if t.name == GET_ARTIFACT_TOOL]
 
         # Helpers the model describes itself (agents/insights/spawn.py): a
         # live chat only, where someone watches what they read. Built after
