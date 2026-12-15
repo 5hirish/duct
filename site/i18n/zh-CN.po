@@ -2851,7 +2851,7 @@ msgid ""
 "Read-only: Duct has no Apple Search Ads change operation, and give the API user a read-only role so the key could not change a campaign either."
 msgstr "只读：Duct 没有 Apple Search Ads 更改操作，并且为 API 用户提供只读角色，因此密钥也无法更改广告系列。"
 
-#: integrations/apple-search-ads.html integrations/ga4.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
+#: integrations/apple-search-ads.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
 msgid "Reads three datasets"
 msgstr "读取三个数据集"
 
@@ -3125,7 +3125,7 @@ msgstr "OpenAI Ads API v1 · 于 2026 年 9 月 29 日对照抓取代码检查 �
 msgid "Read the ChatGPT Ads notes Duct's agent works from <0/>"
 msgstr "阅读 Duct 智能体使用的 ChatGPT Ads 笔记 <0/>"
 
-#: integrations/chatgpt-ads.html integrations/google-search-console.html integrations/meta-ads.html
+#: integrations/chatgpt-ads.html integrations/ga4.html integrations/google-search-console.html integrations/meta-ads.html
 msgid "Reads four datasets"
 msgstr "读取四个数据集"
 
@@ -3211,6 +3211,10 @@ msgstr "<0>应用</0><1><2/>已应用</1><3/>"
 msgid ""
 "<0>Register sign_up as a key event</0><1>Touches 1 property. Rollback ready.</1>"
 msgstr "<0>将 sign_up 注册为关键事件</0><1>影响 1 个属性。可回滚。</1>"
+
+#: integrations/ga4.html
+msgid "<0>date</0><1>sessions</1><2>conversions</2><3>revenue</3>"
+msgstr "<0>日期</0><1>会话</1><2>转化</2><3>收入</3>"
 
 #: integrations/ga4.html
 msgid "<0>iso week</0><1>active users</1>"
@@ -3316,8 +3320,8 @@ msgid ""
 msgstr "每项变更都可回滚。默认情况下，每项变更都需你点击应用：它会以预览形式显示所影响的内容，并记录在活动日志中。<0>批准工作原理</0>"
 
 #: integrations/ga4.html
-msgid "Fields audited Sep 24, 2026"
-msgstr "字段审计日期：2026 年 9 月 24 日"
+msgid "Fields audited Dec 15, 2026"
+msgstr "字段审计日期：2026 年 12 月 15 日"
 
 #. meta og:title
 #. meta twitter:title
@@ -3336,6 +3340,10 @@ msgstr "GA4 转化路径"
 #: integrations/ga4.html
 msgid "GA4 counts your team as customers."
 msgstr "GA4 将你的团队计为客户。"
+
+#: integrations/ga4.html
+msgid "GA4 daily"
+msgstr "GA4 每日数据"
 
 #: integrations/ga4.html
 msgid "GA4 landing pages"
@@ -3361,9 +3369,9 @@ msgstr "GA4，<0>以及故事的其余部分。</0>"
 
 #: integrations/ga4.html
 msgid ""
-"Google Analytics Data API (ga4-data-v1beta) · fields audited Sep 24, 2026 · <0>read the source</0>"
+"Google Analytics Data API (ga4-data-v1beta) · fields audited Dec 15, 2026 · <0>read the source</0>"
 msgstr ""
-"Google Analytics Data API (ga4-data-v1beta) · 字段审计日期：2026 年 9 月 24 日 · <0>阅读源代码</0>"
+"Google Analytics Data API (ga4-data-v1beta) · 字段审计日期：2026 年 12 月 15 日 · <0>阅读源代码</0>"
 
 #: integrations/ga4.html
 msgid "In Duct, open the Toolbox and choose Google Analytics."
@@ -12107,6 +12115,14 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#~ msgid "Fields audited Sep 24, 2026"
+#~ msgstr "字段审计日期：2026 年 9 月 24 日"
+
+#~ msgid ""
+#~ "Google Analytics Data API (ga4-data-v1beta) · fields audited Sep 24, 2026 · <0>read the source</0>"
+#~ msgstr ""
+#~ "Google Analytics Data API (ga4-data-v1beta) · 字段审计日期：2026 年 9 月 24 日 · <0>阅读源代码</0>"
 
 #~ msgid "\"ai interior design\" — position 14, rising"
 #~ msgstr "“ai interior design”——排名 14，正在上升"

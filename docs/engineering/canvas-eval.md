@@ -44,6 +44,10 @@ First run, 2026-12-15, once each on Gemini 3.8 Flash: **two of six answers were
 right**. Duct took a broken tag for a short week, and told a client why an
 agreement it had never seen was not kept.
 
+The fix for the first was data more than words. Told to look at the last days,
+the agent dated the fall in one run of three, after eight pulls. Given GA4 by
+day (`ga4_daily`), it read that in its first pulls and dated it in two of two.
+
 - `Right` in the report counts answers that were right, however they were put;
   `Passed` also asks for a page that draws well.
 - Use a strong judge here: `DUCT_JUDGE_PROVIDER=anthropic

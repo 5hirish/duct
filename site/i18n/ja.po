@@ -2893,7 +2893,7 @@ msgid ""
 msgstr ""
 "読み取り専用: DuctにはApple Search Adsの変更操作がなく、APIユーザーに読み取り専用ロールを付与することで、キーがキャンペーンを変更することもできません。"
 
-#: integrations/apple-search-ads.html integrations/ga4.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
+#: integrations/apple-search-ads.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
 msgid "Reads three datasets"
 msgstr "3つのデータセットを読み取ります"
 
@@ -3174,7 +3174,7 @@ msgstr "OpenAI Ads API v1 · 2026年9月29日フェッチコードと照合済�
 msgid "Read the ChatGPT Ads notes Duct's agent works from <0/>"
 msgstr "Ductのエージェントが使用するChatGPT Adsのノートを読む <0/>"
 
-#: integrations/chatgpt-ads.html integrations/google-search-console.html integrations/meta-ads.html
+#: integrations/chatgpt-ads.html integrations/ga4.html integrations/google-search-console.html integrations/meta-ads.html
 msgid "Reads four datasets"
 msgstr "4つのデータセットを読み取ります"
 
@@ -3262,6 +3262,10 @@ msgstr "<0>適用する</0><1><2/>適用済み</1><3/>"
 msgid ""
 "<0>Register sign_up as a key event</0><1>Touches 1 property. Rollback ready.</1>"
 msgstr "<0>sign_upをキーイベントとして登録する</0><1>1つのプロパティに影響します。ロールバック可能です。</1>"
+
+#: integrations/ga4.html
+msgid "<0>date</0><1>sessions</1><2>conversions</2><3>revenue</3>"
+msgstr "<0>日付</0><1>セッション</1><2>コンバージョン</2><3>収益</3>"
 
 #: integrations/ga4.html
 msgid "<0>iso week</0><1>active users</1>"
@@ -3372,8 +3376,8 @@ msgstr ""
 "すべてロールバック可能です。デフォルトでは、各変更は「適用する」を待機します。変更は影響する内容のプレビューとして表示され、アクティビティログに記録されます。<0>承認の仕組み</0>"
 
 #: integrations/ga4.html
-msgid "Fields audited Sep 24, 2026"
-msgstr "2026年9月24日に監査されたフィールド"
+msgid "Fields audited Dec 15, 2026"
+msgstr "2026年12月15日に監査されたフィールド"
 
 #. meta og:title
 #. meta twitter:title
@@ -3392,6 +3396,10 @@ msgstr "GA4コンバージョンパス"
 #: integrations/ga4.html
 msgid "GA4 counts your team as customers."
 msgstr "GA4はあなたのチームを顧客としてカウントしています。"
+
+#: integrations/ga4.html
+msgid "GA4 daily"
+msgstr "GA4 日別"
 
 #: integrations/ga4.html
 msgid "GA4 landing pages"
@@ -3417,9 +3425,9 @@ msgstr "GA4、<0>残りのストーリーとともに。</0>"
 
 #: integrations/ga4.html
 msgid ""
-"Google Analytics Data API (ga4-data-v1beta) · fields audited Sep 24, 2026 · <0>read the source</0>"
+"Google Analytics Data API (ga4-data-v1beta) · fields audited Dec 15, 2026 · <0>read the source</0>"
 msgstr ""
-"Google Analytics Data API (ga4-data-v1beta) · 2026年9月24日監査済みフィールド · <0>ソースを読む</0>"
+"Google Analytics Data API (ga4-data-v1beta) · 2026年12月15日監査済みフィールド · <0>ソースを読む</0>"
 
 #: integrations/ga4.html
 msgid "In Duct, open the Toolbox and choose Google Analytics."
@@ -12344,6 +12352,14 @@ msgstr "← 戻る"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 最初からやり直す"
+
+#~ msgid "Fields audited Sep 24, 2026"
+#~ msgstr "2026年9月24日に監査されたフィールド"
+
+#~ msgid ""
+#~ "Google Analytics Data API (ga4-data-v1beta) · fields audited Sep 24, 2026 · <0>read the source</0>"
+#~ msgstr ""
+#~ "Google Analytics Data API (ga4-data-v1beta) · 2026年9月24日監査済みフィールド · <0>ソースを読む</0>"
 
 #~ msgid "\"ai interior design\" — position 14, rising"
 #~ msgstr "「ai interior design」— 14位、上昇中"

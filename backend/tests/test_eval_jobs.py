@@ -69,6 +69,10 @@ def test_a_broken_tag_drops_ga4_s_sign_ups_and_nothing_else():
     assert conversions(broken, "ads", recent) == conversions(plain, "ads", recent), "Ads counts with its own tag"
     sessions = lambda w: sum(r["sessions"] for r in w.ga4_landing_pages(*recent)["rows"])  # noqa: E731
     assert sessions(broken) == sessions(plain)
+    # By day it is a cliff, on the day the tag broke, and the visits do not move.
+    days = broken.ga4_daily(*_window(10, 1))["rows"]
+    assert min(r["conversions"] for r in days[:5]) > 5 * max(r["conversions"] for r in days[5:])
+    assert [r["sessions"] for r in days] == [r["sessions"] for r in plain.ga4_daily(*_window(10, 1))["rows"]]
 
 
 def test_wasted_terms_take_spend_bring_nothing_and_still_add_up_to_the_campaigns():

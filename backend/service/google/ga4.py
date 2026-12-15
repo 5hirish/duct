@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from google.oauth2.credentials import Credentials
@@ -37,6 +38,8 @@ KEY_EVENTS_METRIC = "keyEvents"
 LANDING_PAGE_ROWS = 250
 # A year of weeks: enough history for "best week yet" to mean something.
 WEEKLY_USER_ROWS = 60
+# One row a day: over two years, past any window an analysis asks for.
+DAILY_ROWS = 800
 
 # What GA4 says it left out of a report, or estimated. It withholds low-count
 # rows under its privacy thresholds, samples a large query, rolls
@@ -297,6 +300,68 @@ def fetch_ga4_weekly_users(
     notes = _data_quality(getattr(resp, "metadata", None))
     return {
         "report_type": "ga4_weekly_users",
+        "date_range": f"{date_from} to {date_to}",
+        "row_count": len(rows),
+        **({"data_quality": notes} if notes else {}),
+        "rows": rows,
+    }
+
+
+def fetch_ga4_daily(
+    property_id: str,
+    date_from: str,
+    date_to: str,
+    *,
+    refresh_token: str,
+    client_id: str,
+    client_secret: str,
+) -> dict[str, Any]:
+    """Sessions, key events and revenue for each day, oldest first: what dates
+    a sudden drop. Window totals hide one, and a report that read only those
+    called a tag that broke five days before "a short week" (2026-12-15)."""
+    from google.analytics.data_v1beta import BetaAnalyticsDataClient
+    from google.analytics.data_v1beta.types import DateRange, Dimension, Metric, OrderBy, RunReportRequest
+
+    credentials = _build_credentials(
+        refresh_token=refresh_token,
+        client_id=client_id,
+        client_secret=client_secret,
+    )
+    client = BetaAnalyticsDataClient(credentials=credentials)
+    req = RunReportRequest(
+        property=f"properties/{property_id.strip()}",
+        date_ranges=[DateRange(start_date=date_from, end_date=date_to)],
+        dimensions=[Dimension(name="date")],
+        metrics=[Metric(name="sessions"), Metric(name=KEY_EVENTS_METRIC), Metric(name="totalRevenue")],
+        order_bys=[OrderBy(dimension=OrderBy.DimensionOrderBy(dimension_name="date"))],
+        limit=DAILY_ROWS,
+    )
+    resp = client.run_report(req)
+    counted = {
+        datetime.strptime(row.dimension_values[0].value, "%Y%m%d").date(): [float(m.value or 0) for m in row.metric_values]
+        for row in resp.rows
+    }
+    return daily_report(counted, _data_quality(getattr(resp, "metadata", None)), date_from, date_to)
+
+
+def daily_report(
+    counted: dict[date, list[float]], notes: list[str], date_from: str, date_to: str
+) -> dict[str, Any]:
+    """The by-day envelope, from each day's sessions, key events and revenue.
+    GA4 sends no row for a day with nothing in it; between the first and last
+    day it did send, that is a zero, written as one so a gap shows.
+
+    Public because the eval world (``tests/eval/cases/solo_world.py``) builds
+    its series through it, so the simulated account cannot drift from this shape."""
+    rows: list[dict[str, Any]] = []
+    if counted:
+        day, last = min(counted), max(counted)
+        while day <= last:
+            sessions, conversions, revenue = counted.get(day, (0, 0, 0))
+            rows.append({"date": day.isoformat(), "sessions": int(sessions), "conversions": conversions, "total_revenue": revenue})
+            day += timedelta(days=1)
+    return {
+        "report_type": "ga4_daily",
         "date_range": f"{date_from} to {date_to}",
         "row_count": len(rows),
         **({"data_quality": notes} if notes else {}),

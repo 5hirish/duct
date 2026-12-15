@@ -273,6 +273,19 @@ class SoloWorld:
         return {"report_type": "ga4_conversion_paths", "date_range": f"{date_from} to {date_to}",
                 "row_count": len(rows), "rows": rows}
 
+    def ga4_daily(self, date_from: str, date_to: str) -> dict:
+        """Each day's sessions and sign-ups, from the same page-days the
+        landing pages sum, in the real fetcher's envelope."""
+        from service.google.ga4 import daily_report
+
+        counted = {}
+        for day in self.days(date_from, date_to):
+            kept = TAG_BREAK_KEEPS if self._since(TAG_BREAK, TAG_BREAK_DAYS, day) else 1.0
+            visits = [(page, self._page_day(page, channel, day)) for page in PAGES for channel in page.sessions]
+            signups = round(sum(n * page.conv_rate for page, n in visits) * kept, 1)
+            counted[day] = [round(sum(n for _, n in visits)), signups, round(signups * PRICE_EUR, 2)]
+        return daily_report(counted, [], date_from, date_to)
+
     def ga4_weekly_users(self, date_from: str, date_to: str) -> dict:
         """Active users per ISO week, oldest first, in the real fetcher's envelope.
 
@@ -416,8 +429,8 @@ class SoloWorld:
         rows = []
         for camp in CAMPAIGNS:
             cur, prev = self._campaign_window(camp, days), self._campaign_window(camp, prev_days)
-            rows.append({"campaign_name": camp.name, "campaign_id": camp.cid, "channel_type": "SEARCH"
-                         if "Search" in camp.name else "PERFORMANCE_MAX", "status": camp.status, **cur,
+            rows.append({"campaign_name": camp.name, "campaign_id": camp.cid, "channel_type": "PERFORMANCE_MAX"
+                         if camp.cid == PMAX_CID else "SEARCH", "status": camp.status, **cur,
                          "average_cpc": round(cur["spend"] / cur["clicks"], 2) if cur["clicks"] else 0.0,
                          "previous": {k: float(prev[k]) for k in
                                       ("clicks", "impressions", "spend", "conversions", "conversion_value")}})
@@ -473,6 +486,7 @@ class SoloWorld:
             "ga4_landing_pages": self.ga4_landing_pages,
             "ga4_conversion_paths": self.ga4_conversion_paths,
             "ga4_weekly_users": self.ga4_weekly_users,
+            "ga4_daily": self.ga4_daily,
             "gsc_page_performance": self.gsc("gsc_page_performance", "page"),
             "gsc_query_performance": self.gsc("gsc_query_performance", "query"),
             "gsc_query_page": self.gsc("gsc_query_page", "query_page"),

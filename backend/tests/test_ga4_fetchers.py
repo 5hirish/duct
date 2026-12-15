@@ -70,6 +70,29 @@ def test_landing_pages_returns_every_channel_tagged(monkeypatch):
     assert result["rows"][0]["channel"] == "Paid Search"
 
 
+def test_the_daily_report_dates_a_drop_and_writes_a_silent_day_as_zero(monkeypatch):
+    import google.analytics.data_v1beta as data_api
+
+    class _Daily(_FakeClient):
+        def run_report(self, req):
+            type(self).requests.append(req)
+            return _Response([_Row(["20260814"], [410, 15, 119.85]), _Row(["20260816"], [398, 1, 7.99])])
+
+    monkeypatch.setattr(data_api, "BetaAnalyticsDataClient", _Daily)
+    monkeypatch.setattr(ga4, "_build_credentials", lambda **_: object())
+    _Daily.requests = []
+
+    result = ga4.fetch_ga4_daily("360006549", "2026-08-14", "2026-08-17", refresh_token="r", client_id="c", client_secret="s")
+
+    req = _Daily.requests[0]
+    assert [d.name for d in req.dimensions] == ["date"] and req.limit == ga4.DAILY_ROWS
+    assert [m.name for m in req.metrics] == ["sessions", ga4.KEY_EVENTS_METRIC, "totalRevenue"]
+    assert req.order_bys[0].dimension.dimension_name == "date" and not req.order_bys[0].desc
+    assert [(r["date"], r["sessions"], r["conversions"]) for r in result["rows"]] == [
+        ("2026-08-14", 410, 15.0), ("2026-08-15", 0, 0), ("2026-08-16", 398, 1.0),
+    ], "no row past the last day GA4 sent: that is not known to be zero"
+
+
 def test_conversion_paths_orders_channels_by_key_events(monkeypatch):
     import google.analytics.data_v1beta as data_api
 
