@@ -465,6 +465,6 @@ def test_the_board_block_names_each_frame_once_at_its_newest_version(db, project
     block = store.board_block(db, conversation)
     lines = [line for line in block.splitlines() if line.startswith("- [")]
     assert len(lines) == 2, "one line a frame, never one a version"
-    assert lines[0].startswith(f"- [{newest.id}] report · Where are the search opportunities? · v2: Brand is won")
+    assert lines[0].startswith(f"- [{newest.group_id}] report · Where are the search opportunities? · v2: Brand is won")
     assert "document · queries.csv · v1" in lines[1]
     assert store.board_block(db, uuid4()) == "" and store.board_block(db, None) == ""

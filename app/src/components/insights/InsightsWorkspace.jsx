@@ -35,6 +35,7 @@ import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui
 import { Button } from "@/components/ui/button";
 import { SkeletonDocument } from "@/components/ui/skeleton";
 import ComposerDials, { TierDial } from "@/components/workspace/ComposerDials";
+import { ShowFrameProvider } from "@/components/workspace/FrameLink";
 import SplitWorkspace from "@/components/workspace/SplitWorkspace";
 import { AUTONOMY_ASK, AUTONOMY_OPTIONS } from "@/lib/projectsApi";
 import { withFramePolicy } from "@/lib/framePolicy";
@@ -47,7 +48,8 @@ import BriefWriting from "@/components/insights/BriefWriting";
 import ReportSchedule from "@/components/insights/ReportSchedule";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import { useAgentSession } from "../../hooks/useAgentSession";
-import { getArtifact, getArtifactContent, listArtifacts, listArtifactVersions } from "../../lib/artifactsApi";
+import { getArtifact, getArtifactContent, listArtifacts, listArtifactVersions, resolveArtifact } from "../../lib/artifactsApi";
+import { frameKeyOf } from "../../lib/frameLinks";
 import { AgentEvent } from "../../lib/agentEvents";
 import { PlanStatus } from "../../lib/contentEnums";
 import { pinPayload, pinThreads } from "../../lib/pins";
@@ -449,6 +451,27 @@ export default function InsightsWorkspace({
 
   const shown = versions.length ? versions[selected < 0 ? versions.length - 1 : selected] : null;
 
+  // A frame named in the chat (lib/frameLinks.js): back to the board from
+  // whatever was open, and the board moves to it. An id the list does not
+  // know is an older version's, so the API is asked whose it is.
+  const [look, setLook] = useState({ key: "", n: 0 });
+  const docsRef = useRef(docs);
+  docsRef.current = docs;
+  const showFrame = useCallback(async (id) => {
+    let key = frameKeyOf(docsRef.current, id);
+    if (!key) {
+      const doc = await resolveArtifact(projectId, id).catch(() => null);
+      key = frameKeyOf(docsRef.current, doc?.group_id || "");
+    }
+    if (!key) return;
+    setOpenedGroup(null);
+    setPane("brief");
+    setLook((was) => ({ key, n: was.n + 1 }));
+  }, [projectId]);
+
+  // Answered once: a board drawn again later stays where the person left it.
+  const forgetLook = useCallback(() => setLook((was) => ({ ...was, key: "" })), []);
+
   // Comment pins on a built report: a comment goes to the agent with its
   // address, and the agent revises the report it names (lib/pins.js).
   const { send: sendToAgent, resolvePin, messages: agentMessages, sessionId: agentSessionId } = agent;
@@ -608,6 +631,8 @@ export default function InsightsWorkspace({
             plan={plan}
             sessionId={agentSessionId}
             conversationId={sessionConversation || ""}
+            look={look}
+            onLooked={forgetLook}
             onSendMessage={sendMessage}
             posts={posts}
             media={media}
@@ -636,11 +661,12 @@ export default function InsightsWorkspace({
     </div>
   );
 
-  return (
+  const workspace = (
     <SplitWorkspace
       left={chat}
       right={viewport}
       banner={banner}
+      bringRight={look.n}
       storageKey={board ? "canvas_split_w" : "insights_split_w"}
       leftLabel={t`Chat`}
       rightLabel={board ? t`Canvas` : t`Artifact`}
@@ -656,6 +682,7 @@ export default function InsightsWorkspace({
       }
     />
   );
+  return board ? <ShowFrameProvider value={showFrame}>{workspace}</ShowFrameProvider> : workspace;
 }
 
 /** Whether this run got less freedom than the project is set to.

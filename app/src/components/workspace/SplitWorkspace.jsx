@@ -77,6 +77,9 @@ export default function SplitWorkspace({
   // the whole width until there is: half a screen of "Nothing written yet"
   // while the agent works was the emptiest thing on the session screen.
   rightEmpty = false,
+  // Counts up each time something in the chat asks for the right pane (a
+  // frame named in a reply): it is unfolded, and on a phone switched to.
+  bringRight = 0,
 }) {
   const { t } = useLingui();
   const leftText = leftLabel ?? t`Chat`;
@@ -126,6 +129,13 @@ export default function SplitWorkspace({
       cancelAnimationFrame(inner);
     };
   }, []);
+
+  // Not stored: the fold stays the person's own choice for next time.
+  useEffect(() => {
+    if (!bringRight) return;
+    setRightCollapsed(false);
+    setMobilePane("right");
+  }, [bringRight]);
 
   const toggleRight = useCallback(() => {
     setRightCollapsed((prev) => {

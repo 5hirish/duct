@@ -77,7 +77,9 @@ the canvas draws (reports, apps, files on the board) is in
   frame once, at its newest version, with one line on what it says. It opens
   one with `GetArtifact`: what a frame says, a file's rows, and a page's source
   only when asked for. A tool the block names is one the agent has
-  (`tests/test_canvas_agent.py`).
+  (`tests/test_canvas_agent.py`). Asked where a figure came from, it links the
+  frame: `[title](duct://frames/<group id>)` (`frame_link`), whose shape
+  `<board>` and BuildReport's reply both give, so the prompt need not.
 
 ## Helpers (Spawn) belong to the lead
 

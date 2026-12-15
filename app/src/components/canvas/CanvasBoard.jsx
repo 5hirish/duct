@@ -52,6 +52,28 @@ function reveal(board, frame, behavior = "auto") {
   board.scrollTo({ top, behavior });
 }
 
+// How long a frame the person asked for is held in view while the frames
+// above it are still loading, and growing, after the pane opens.
+const HOLD_MS = 2500;
+
+/** Bring a frame into view and keep it there while the column settles, until
+ *  the person scrolls. Returns what stops it. */
+function hold(board, frame) {
+  if (!board || !frame) return () => {};
+  reveal(board, frame);
+  const grew = new ResizeObserver(() => reveal(board, frame));
+  for (const el of frame.parentElement.children) grew.observe(el);
+  const stop = () => {
+    grew.disconnect();
+    clearTimeout(timer);
+    for (const type of HANDS) board.removeEventListener(type, stop);
+  };
+  const timer = setTimeout(stop, HOLD_MS);
+  for (const type of HANDS) board.addEventListener(type, stop, { passive: true });
+  return stop;
+}
+const HANDS = ["wheel", "touchstart", "pointerdown", "keydown"];
+
 export default function CanvasBoard({
   docs = [],
   writing = "",
@@ -87,6 +109,10 @@ export default function CanvasBoard({
   openVideo,
   idle = false,
   failed = false,
+  // The frame a word in the chat pointed at (`key`), and a count so pointing
+  // at the same one again moves there again; `onLooked` once it has.
+  look = null,
+  onLooked,
 }) {
   const { t } = useLingui();
   const phone = useIsMobile();
@@ -116,13 +142,13 @@ export default function CanvasBoard({
     );
   }
 
-  if (!phone) return <CanvasDesk frames={frames} conversationId={conversationId} />;
-  return <CanvasColumn frames={frames} />;
+  if (!phone) return <CanvasDesk frames={frames} conversationId={conversationId} look={look} onLooked={onLooked} />;
+  return <CanvasColumn frames={frames} look={look} onLooked={onLooked} />;
 }
 
 /** The phone's board: one column, the plan first, then posts, pictures and
  *  documents newest first, with a row of names to jump between them. */
-function CanvasColumn({ frames }) {
+function CanvasColumn({ frames, look = null, onLooked }) {
   const { t } = useLingui();
   const board = useRef(null);
   const anchors = useRef(new Map());
@@ -147,6 +173,15 @@ function CanvasColumn({ frames }) {
   useEffect(() => {
     if (newestMedia) reveal(board.current, anchors.current.get(newestMedia));
   }, [newestMedia]);
+
+  const letGo = useRef(() => {});
+  useEffect(() => {
+    if (!look?.key) return;
+    letGo.current();
+    letGo.current = hold(board.current, anchors.current.get(look.key));
+    onLooked?.();
+  }, [look, onLooked]);
+  useEffect(() => () => letGo.current(), []);
 
   const anchorFor = (key) => (el) => {
     if (el) anchors.current.set(key, el);

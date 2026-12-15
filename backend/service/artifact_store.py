@@ -429,6 +429,16 @@ BOARD_LINE_CHARS = 220
 BOARD_FRAMES = 30
 
 
+def frame_link(title: str, group_id: Any) -> str:
+    """The way to a frame from the chat: the app draws it as a button that
+    brings the frame up on the board (app/src/lib/frameLinks.js). The group's
+    id, so it still finds the frame after a revision."""
+    return f"[{' '.join(title.replace('[', '(').replace(']', ')').split())}](duct://frames/{group_id})"
+
+
+FRAME_LINK_LINE = f"In chat, link one as {frame_link('its title', '<its id>')}: pressing it brings the frame up."
+
+
 def _frame_gist(row: Artifact) -> str:
     """One line on what a frame says: its stored summary, else the verdict its
     run leads with, else what its page or app was declared to answer."""
@@ -464,12 +474,14 @@ def board_block(db, conversation_id: UUID | None) -> str:
     for row in frames[-BOARD_FRAMES:]:
         gist = _frame_gist(row)
         title = (row.title or row.filename or row.kind or "").strip()
-        lines.append(f"- [{row.id}] {artifact_type(row)} · {title} · v{row.version}" + (f": {gist}" if gist else ""))
+        # The group's id: it names the frame whatever version it is at, so a
+        # link to it in an old message (app/src/lib/frameLinks.js) still finds it.
+        lines.append(f"- [{row.group_id}] {artifact_type(row)} · {title} · v{row.version}" + (f": {gist}" if gist else ""))
     return xml_block(
         "board",
         "What is on the board beside this chat, oldest first. A change to one is its next version "
         "(BuildReport's report: its id); GetArtifact reads one in full. Build on what is there "
-        "rather than drawing it again.\n" + "\n".join(lines),
+        "rather than drawing it again. " + FRAME_LINK_LINE + "\n" + "\n".join(lines),
     )
 
 

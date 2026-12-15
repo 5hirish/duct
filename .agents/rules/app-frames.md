@@ -66,6 +66,11 @@ the document itself. Everything a model wrote is untrusted: it runs in
   (`staticPage`, a frame with `sandbox=""`), an app shows its run's figures
   and compiles only once stored, and the stored frame `succeeds` the draft
   and takes its place (`inheritPlaces`). `/preview`: `canvas-board-draft-*`.
+- **A frame named in the chat is a link to it** (`lib/frameLinks.js`,
+  `workspace/FrameLink.jsx`): it holds the frame's id, never an address. The
+  board answers `look` by moving there and ringing it, and `bringRight` opens
+  the pane it is on. With no board around it, it is the frame's name.
+  `/preview`: `canvas-frame-links`.
 - **A file on the canvas is drawn as itself**
   (`components/canvas/FilePreview.jsx`, rules in `lib/filePreview.js`): a
   row of kind `file`, its bytes fetched as a member and capped

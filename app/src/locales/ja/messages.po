@@ -15106,6 +15106,10 @@ msgstr "信号を多く表示"
 msgid "Show older"
 msgstr "過去の履歴を表示"
 
+#: src/components/workspace/FrameLink.jsx
+msgid "Show on the canvas"
+msgstr "キャンバスに表示"
+
 #: src/components/workspace/AgentChat.jsx
 #~ msgid "Show reasoning"
 #~ msgstr "理由を表示"
