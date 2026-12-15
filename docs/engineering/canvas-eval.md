@@ -36,6 +36,7 @@ A job that needs a story in Solo's accounts asks for it alone, such as a tag tha
 | `plain-language` | How it writes for a non-marketer |
 | `content` | Plans and posts |
 | `board` | Reports, apps and their revisions |
+| `builds-on` | What Duct does with frames already on the board: follow one to another, say where a figure came from |
 
 > **Rule:** pick the suite before the run, never after seeing which jobs moved.
 

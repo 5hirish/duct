@@ -11,6 +11,7 @@ from datetime import date, timedelta
 
 import pytest
 
+from agents.models import ModelName, Provider
 from tests.eval.cases import canvas
 from tests.eval.cases import solo_world as world
 from tests.eval.personas import PAGES, judge_persona
@@ -136,3 +137,40 @@ def test_a_batch_the_provider_ended_starts_no_more():
     spent = run_batches(range(10), lambda b: b, parallel=1, budget=99.0, cost=lambda _b, _r: 1.0,
                         done=lambda b, _r: heard.append(b) or b == 2)
     assert heard == [0, 1, 2] and spent == 3.0
+
+
+async def test_a_board_job_starts_from_its_frames(monkeypatch, emitted):
+    """Six frames and a file, through the product's store and into the turn."""
+    from langchain_core.messages import AIMessage
+    from sqlmodel import Session
+
+    import service.artifact_store as store
+    from tests.eval.cases import solo_board
+    from tests.conftest import make_sqlite_engine
+    from tests.fakes import RecordingFake
+
+    engine = make_sqlite_engine()
+
+    def _db():
+        yield Session(engine)
+
+    monkeypatch.setattr(store, "db_session", _db)
+    monkeypatch.setattr("db.session.get_session", _db)
+    monkeypatch.setattr("db.session.get_engine", lambda: engine)
+    kept: dict[str, bytes] = {}
+    monkeypatch.setattr(store, "put_private", lambda key, data, _type: kept.update({key: data}) or key)
+
+    runner = canvas.ARMS[canvas.ON_A_BOARD](
+        provider=Provider.ANTHROPIC, model=ModelName.CLAUDE_SONNET, api_key="unused-no-network")
+    llm = RecordingFake(responses=[AIMessage(content="It comes from the cap.")])
+    await runner.run_session("eval-canvas/board-where-from-1", emitted, llm=llm, prompt="Where from?",
+                             project_id=None, user_id=None, conversation_id=None, remember=False,
+                             chat_idle_timeout=0.01, execute=False)
+
+    turn = str(llm.requests[0]["messages"][-1].content)
+    board = turn[turn.index("<board>"):turn.index("</board>")]
+    for frame in solo_board.FRAMES:
+        assert f" · {frame.title} · v1" in board
+    assert len(kept) == 1, "the file they attached, and nothing in a bucket"
+    said = solo_board.for_the_judge(world.SoloWorld(today=TODAY))
+    assert "It rests on: Should we keep paying for Performance Max?." in said

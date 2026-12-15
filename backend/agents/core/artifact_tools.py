@@ -33,6 +33,8 @@ from agents.core.tool_calls import current_tool_call_id
 
 logger = logging.getLogger(__name__)
 
+GET_ARTIFACT_TOOL = "GetArtifact"
+
 _TYPES_LINE = (
     "Allowed content types: text/markdown (memos/plans/briefs), text/html "
     "(self-contained page), text/csv, text/vnd.mermaid (diagram source), "
@@ -55,6 +57,44 @@ class ListArtifactsArgs(BaseModel):
 
 class GetArtifactArgs(BaseModel):
     artifact_id: str = Field(description="The artifact id (UUID) to fetch.")
+    source: bool = Field(False, description="Also return a page's or app's source, to revise it with edits.")
+
+
+#: What draws a report rather than says anything: never sent to the model.
+_DRAWING_META = ("layout", "schema")
+#: A page's or app's source, sent only when asked for: it is most of the row.
+_SOURCE_META = ("page", "app")
+#: How much of a stored file's text one read returns.
+CONTENT_MAX_CHARS = 30_000
+
+
+def readable_artifact(row: Any, *, source: bool = False) -> dict:
+    """One stored artifact as the model reads it: what it says, without what
+    only draws it. A file (a CSV on the canvas's board) has no structured
+    data, so its text is returned, cut at ``CONTENT_MAX_CHARS`` and said so."""
+    from service.artifact_store import artifact_text_content
+
+    left_out = _DRAWING_META if source else (*_DRAWING_META, *_SOURCE_META)
+    meta = {k: v for k, v in (row.meta or {}).items() if k not in left_out}
+    out = {
+        "artifact_id": str(row.id),
+        "title": row.title,
+        "kind": row.kind,
+        "version": row.version,
+        "created_at": row.created_at.isoformat() if row.created_at else "",
+        "summary": row.summary,
+        "meta": meta,
+        "structured_json": row.structured_json,
+    }
+    if not source and any((row.meta or {}).get(k) for k in _SOURCE_META):
+        out["source"] = "left out; call again with source=true to revise it with edits"
+    kind = (row.content_type or "").split(";")[0].strip()
+    if not row.structured_json and (kind.startswith("text/") or kind.endswith(("json", "+xml"))):
+        text = artifact_text_content(row)
+        out["content"] = text[:CONTENT_MAX_CHARS]
+        if len(text) > CONTENT_MAX_CHARS:
+            out["content_cut"] = f"the first {CONTENT_MAX_CHARS:,} of {len(text):,} characters"
+    return out
 
 
 class CreateArtifactArgs(BaseModel):
@@ -183,7 +223,7 @@ def build_artifact_tools_lc(
             return f"Artifact listing failed: {safe_excerpt(exc)}"
         return json.dumps({"artifacts": rows}, indent=2)
 
-    async def get_artifact(artifact_id: str) -> str:
+    async def get_artifact(artifact_id: str, source: bool = False) -> str:
         raw_id = (artifact_id or "").strip()
 
         def _query() -> dict | None:
@@ -195,16 +235,7 @@ def build_artifact_tools_lc(
                 # Scope check: only artifacts of THIS session's project.
                 if row is None or row.project_id != project_id:
                     return None
-                return {
-                    "artifact_id": str(row.id),
-                    "title": row.title,
-                    "kind": row.kind,
-                    "version": row.version,
-                    "created_at": row.created_at.isoformat() if row.created_at else "",
-                    "summary": row.summary,
-                    "meta": row.meta,
-                    "structured_json": row.structured_json,
-                }
+                return readable_artifact(row, source=source)
 
         try:
             payload = await asyncio.to_thread(_query)
@@ -353,10 +384,10 @@ def build_artifact_tools_lc(
         ),
         StructuredTool.from_function(
             coroutine=get_artifact,
-            name="GetArtifact",
+            name=GET_ARTIFACT_TOOL,
             description=(
                 "Fetch one stored artifact's full structured payload by artifact_id (from "
-                "ListArtifacts or the <prior_reports> block). Returns the structured report "
+                "ListArtifacts, or the <prior_reports> or <board> block). Returns the structured report "
                 "data plus metadata — use it to cite specific prior findings or scores."
             ),
             args_schema=GetArtifactArgs,

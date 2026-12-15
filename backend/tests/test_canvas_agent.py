@@ -171,6 +171,23 @@ async def test_a_session_on_the_canvas_is_sent_the_canvas_agents_prompt(emitted)
     assert "## Helpers" in on_canvas["system"]
 
 
+async def test_every_tool_the_board_block_names_is_one_the_canvas_agent_has(emitted, monkeypatch):
+    """``<board>`` said "GetArtifact reads one in full" to an agent with no
+    such tool, so a frame was one line to it (found 2026-12-15)."""
+    import re
+    from types import SimpleNamespace
+
+    import service.artifact_store as store
+
+    row = SimpleNamespace(id="a", group_id="g", created_at=0, version=1, kind="file", title="t", filename="", summary="", meta={}, structured_json={})
+    monkeypatch.setattr(store, "artifacts_for_conversation", lambda *_: [row])
+    monkeypatch.setattr(store, "artifact_type", lambda _: "document")
+    sent = await _sent(emitted, _runner(canvas=True))
+    named = set(re.findall(r"\b[A-Z][a-z]+[A-Z][A-Za-z]+\b", store.board_block(None, uuid.uuid4())))
+    assert named == {"BuildReport", "GetArtifact"} and named <= sent["tools"]
+    assert "GetArtifact" not in (await _sent(emitted, _runner()))["tools"]
+
+
 async def test_the_report_tool_is_mounted_from_the_start_only_on_the_canvas(emitted):
     """A frame is where an analysis ends there, so building one is no rare turn."""
     on_canvas = await _sent(emitted, _runner(canvas=True))

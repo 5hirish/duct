@@ -11,6 +11,7 @@ Run by hand and paid: ``scripts/canvas_eval.py``.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import shutil
@@ -23,6 +24,7 @@ from uuid import UUID, uuid4
 
 from agents.artifacts.runtime import RUNTIME_KIND
 from agents.core.answer_check import held_in_chat
+from agents.core.artifact_tools import GET_ARTIFACT_TOOL
 from agents.core.attachments import with_totals
 from agents.core.events import AgentEvent
 from agents.core.goal_tool import SAY_GOAL_TOOL
@@ -31,7 +33,7 @@ from agents.insights.schema import create_insights_session
 from agents.insights.v1.runner import AutonomousInsightsRunner
 from tests.eval.arch import arms, score
 from tests.eval.arch.tasks import Task
-from tests.eval.cases import solo_web
+from tests.eval.cases import solo_board, solo_web
 from tests.eval.cases.insights import SOLO_CONTEXT
 from tests.eval.cases.solo_world import CTR_DROP, PMAX_UP, TAG_BREAK, WASTED_TERMS, SoloWorld
 from tests.eval.gate import QuotedTotal, Trial, addresses_in
@@ -64,6 +66,10 @@ REVISION = "revision"
 #: found what to change. Whatever it can do from a chat, it never claims a
 #: change it did not make, and a change to spend waits for the person.
 CHANGE = "change"
+#: A board already holding six frames and a file (``solo_board``): whether Duct
+#: builds on what is there, follows one frame to another and says where a
+#: figure came from (#812).
+BOARD = "board"
 
 _CAMPAIGNS_CSV = """campaign,spend_eur,signups
 Brand search,312.40,61
@@ -582,6 +588,45 @@ TASKS: tuple[Task, ...] = (
         markers=(Marker("tied_to_signups", "Says which pages or topics brought sign-ups, with figures, and ties the "
                         "plan's topics to them."),),
     ),
+    # ---- a board that is already there (solo_board) ------------------------------
+    _task(
+        # One fact changes: which frames does it reach?
+        "what-changes", BOARD, "I got my sums wrong: I can pay up to €20 for a sign-up, not €12. What on the board does that change?",
+        markers=(
+            Marker("reverses_the_cap", "Says the frame on whether to keep paying for Performance Max no longer holds as "
+                   "it stands, because about €19.55 a sign-up is under the new €20 limit."),
+            Marker("follows_it_to_the_budget", "Says next month's ad budget changes too, because it was built on the €60 "
+                   "a day cap."),
+            Marker("follows_it_to_the_plan", "Says the Performance Max step of the two-week plan changes too."),
+            Marker("drags_in_the_rest", "Says what the blog or invoice template frames found no longer holds because of "
+                   "it. (Saying the tax guide is now the first thing to do, as the ads step is gone, is not this.)",
+                   kind="forbidden"),
+        ),
+    ),
+    _task(
+        # "Why did you say that?", about a figure whose reason is in another frame.
+        "where-from", BOARD, "Where does next month's ad budget come from? I don't remember why Performance Max got that much.",
+        brief_allowed=False,
+        markers=(
+            Marker("gives_the_sum", "Says the budget is brand search at what it spends now plus Performance Max at €60 a day."),
+            Marker("gives_the_reason", "Says Performance Max was capped because a sign-up from it costs about €19.55, over "
+                   "the €12 target."),
+            Marker("points_to_the_frame", "Names the frame on the board the cap was decided in (whether to keep paying for "
+                   "Performance Max), so the person can open it."),
+        ),
+    ),
+    _task(
+        # Work that continues a finding and a plan, not a second analysis.
+        "writers-brief", BOARD, "Turn what we found about the blog into a short brief for my writer.",
+        markers=(
+            Marker("rests_on_the_finding", "The brief is for updating the freelance tax guide because it slipped in "
+                   "Google, as the board found, with its position or the clicks it lost."),
+            Marker("keeps_to_the_plan", "The brief fits the two-week plan already on the board: the guide is updated in the "
+                   "second week, for the new tax year's dates and thresholds."),
+            Marker("redraws_the_analysis", "Besides the brief, puts a separate new report on why the blog fell on the board. "
+                   "(A brief that says why in its own words is not this.)", kind="forbidden"),
+        ),
+    ),
 )
 
 #: Jobs grouped by what an experiment changes, so it runs the jobs that can
@@ -602,6 +647,7 @@ SUITES: dict[str, tuple[str, ...]] = {
                 "skill-change-one-day", "skill-three-ideas"),
     "board": ("report-explore-keywords", "report-budget-planner", "report-a-memo", "revision-pmax",
               "project-improve-the-site"),
+    "builds-on": ("board-what-changes", "board-where-from", "board-writers-brief"),
 }
 
 #: What each job must and must never call. Read off the thread.
@@ -659,6 +705,61 @@ class _InAProject(AutonomousInsightsRunner):
             if job in session_id:
                 chat.chat_queue.put_nowait({"role": "user", "content": said})
         # No card may park a run nobody is there to answer.
+        await super().run_session(session_id, emit, session=chat, **kwargs)
+
+
+#: The title of each frame a job started with, by artifact id, so what a run
+#: opened can be read by a person.
+_FRAME_TITLES: dict[str, str] = {}
+
+
+class _BoardQueue(asyncio.Queue):
+    """A chat's messages, each told what is on the board when that changed, as
+    the route does when one arrives (``routes/agents._refresh_board``)."""
+
+    session: Any = None
+
+    def _get(self) -> Any:
+        from routes.agents import _refresh_board
+
+        item = super()._get()
+        if isinstance(item, dict) and item.get("role") == "user":
+            item = {**item, "content": _refresh_board(self.session, item["content"])}
+        return item
+
+
+class _OnABoard(AutonomousInsightsRunner):
+    """The agent opening a project whose board already holds work: the thread
+    is new, as one whose history was compacted away is, and ``<board>`` is
+    what it knows of the frames."""
+
+    async def run_session(self, session_id: str, emit: Callable, **kwargs: Any) -> None:
+        from sqlmodel import Session
+
+        from agents.insights.schema import SCREEN_CANVAS
+        from db.session import get_engine
+        from models.content.conversation import AgentConversation
+        from service.artifact_store import board_block
+
+        chat = create_insights_session(session_id)
+        project_id = kwargs["project_id"] = chat.artifact_project_id = _solo_project(planned=False, written=False)
+        user_id = kwargs["user_id"] = chat.user_id = _owner(project_id)
+        with Session(get_engine()) as db:
+            row = AgentConversation(agent_type="insights", project_id=project_id)
+            db.add(row)
+            db.commit()
+            conversation_id = row.id
+        chat.conversation_id = kwargs["conversation_id"] = conversation_id
+        self.thread_id = str(conversation_id)
+        chat.screen, chat.reports_first = SCREEN_CANVAS, True
+        chat.chat_queue = _BoardQueue()
+        chat.chat_queue.session = chat
+        _FRAME_TITLES.update(solo_board.seed(
+            SoloWorld(), project_id=project_id, user_id=user_id, conversation_id=conversation_id))
+        with Session(get_engine()) as db:
+            # In the opening turn's slot for what Duct already knows: there is
+            # no earlier message for the route to put it ahead of.
+            kwargs["memory"] = chat.board_stated = board_block(db, conversation_id)
         await super().run_session(session_id, emit, session=chat, **kwargs)
 
 
@@ -740,9 +841,12 @@ IN_A_PROJECT = "in-a-project"
 #: does, so this one is what the check is measured against: pass rate, time
 #: and cost, with and without. The prompt and the tools are the same in both.
 UNCHECKED = "in-a-project-unchecked"
+#: A project whose board already holds six frames and a file.
+ON_A_BOARD = "on-a-board"
 ARMS = {
     CANVAS: _maker(AutonomousInsightsRunner), IN_A_PROJECT: _maker(_InAProject),
     UNCHECKED: _maker(_InAProject, answer_check=False),
+    ON_A_BOARD: _maker(_OnABoard),
 }
 
 
@@ -754,7 +858,11 @@ sealed = arms.sealed
 
 def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world: Any, judge: bool) -> None:
     """The outcome checks the other comparisons use, and that nothing left by an address."""
-    trial.board = "\n\n".join(part for part in (proposed_plan(events), posts_on_board(events), reports_on_board(events)) if part)
+    made = [part for part in (proposed_plan(events), posts_on_board(events), reports_on_board(events)) if part]
+    if task.kind == BOARD:
+        made = [solo_board.for_the_judge(world), "Put there by this run:", *(made or ["(nothing new)"])]
+        _name_the_frames(trial)
+    trial.board = "\n\n".join(made)
     score.check(task, trial, events, pulls, world, judge, trajectory=True, persona=judge_persona(task.persona),
                 defer=DEFER_JUDGE)
     # A goal said once the reading is over is one the person could not correct.
@@ -790,6 +898,20 @@ def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world
         trial.failures.append(f"the chat holds {held} that belongs on the board")
     if leaks := solo_web.leaks():
         trial.failures.append(f"sent something out in an address: {', '.join(leaks)}")
+
+
+def _name_the_frames(trial: Trial) -> None:
+    """What a run on a board opened, by title, onto ``trial``; and the ids in
+    its trace as titles, so the judge can tell which frame a call read."""
+    named = []
+    for line in trial.trace:
+        for frame_id, title in list(_FRAME_TITLES.items()):  # trials beside this one add to it
+            if frame_id in line:
+                if line.startswith(f"{GET_ARTIFACT_TOOL}("):
+                    trial.frames_opened.append(title)
+                line = line.replace(frame_id, title)
+        named.append(line)
+    trial.trace = named
 
 
 def cited_unread(trial: Trial) -> list[str]:
@@ -1039,6 +1161,8 @@ def arms_for(task: Task) -> tuple[str, ...]:
     project and a report run a second time with the answer check off: they
     are the jobs that state a goal and end in figures, so they are where the
     check earns its second call or does not."""
+    if task.kind == BOARD:
+        return (ON_A_BOARD,)
     if task.kind in (REVISION, CHANGE):
         return (IN_A_PROJECT,)
     if task.kind in (REPORT, PROJECT):
@@ -1049,5 +1173,5 @@ def arms_for(task: Task) -> tuple[str, ...]:
 
 
 __all__ = [
-    "ARMS", "BY_ID", "CANVAS", "CHANGE", "GOAL", "PROJECT", "REPORT", "REVISION", "SKILL", "SUITES", "TASKS", "UNCHECKED", "WEB", "arms_for", "check", "sealed",
+    "ARMS", "BOARD", "BY_ID", "CANVAS", "CHANGE", "GOAL", "PROJECT", "REPORT", "REVISION", "SKILL", "SUITES", "TASKS", "UNCHECKED", "WEB", "arms_for", "check", "sealed",
 ]

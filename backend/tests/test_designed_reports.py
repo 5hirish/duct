@@ -331,6 +331,39 @@ async def test_a_revision_is_the_next_version_of_the_same_report(engine, project
     assert [c["id"] for c in latest.meta["layout"]["components"]] == ["root", "summary", "cost_per_trial", "spend", "sources"]
 
 
+async def test_a_frame_is_read_for_what_it_says_and_its_source_only_when_asked(engine, project):
+    """A page is mostly source and drawing, and an agent answering from a
+    frame needs neither; one revising it with edits needs the source."""
+    from agents.core.artifact_tools import GET_ARTIFACT_TOOL, build_artifact_tools_lc
+
+    with Session(engine) as db:
+        row = Artifact(project_id=project.id, agent_type="insights", kind=RUNTIME_KIND, title="p", group_id=uuid.uuid4(),
+                       structured_json={"verdict": "v"}, meta={"page": "<html>", "layout": {}, "schema": {}, "manifest": {}})
+        db.add(row)
+        db.commit()
+        page = str(row.id)
+    get = next(t for t in build_artifact_tools_lc(project.id) if t.name == GET_ARTIFACT_TOOL)
+    said = json.loads(await get.ainvoke({"artifact_id": page}))
+    assert said["structured_json"] == {"verdict": "v"} and set(said["meta"]) == {"manifest"} and "source=true" in said["source"]
+    whole = json.loads(await get.ainvoke({"artifact_id": page, "source": True}))
+    assert whole["meta"]["page"] == "<html>" and "source" not in whole
+    assert "No artifact" in await get.ainvoke({"artifact_id": str(uuid.uuid4())})
+
+
+async def test_a_files_rows_are_read_and_a_long_one_says_it_was_cut(engine, project, monkeypatch):
+    from types import SimpleNamespace
+
+    from agents.core import artifact_tools
+
+    monkeypatch.setattr(store, "artifact_text_content", lambda _row: "a,b\n" * 10_000)
+    row = SimpleNamespace(id=1, title="q.csv", kind="file", version=1, created_at=None, summary="", meta={"name": "q.csv"},
+                          structured_json={}, content_type="text/csv")
+    said = artifact_tools.readable_artifact(row)
+    assert len(said["content"]) == artifact_tools.CONTENT_MAX_CHARS and "40,000" in said["content_cut"]
+    row.content_type = "image/png"
+    assert "content" not in artifact_tools.readable_artifact(row), "a picture is not text"
+
+
 async def test_only_a_designed_report_can_be_revised_this_way(engine, project):
     with Session(engine) as db:
         memo = store.create_artifact_group(
