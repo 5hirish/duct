@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ariaSort, filterRows, nextSort, orderRows } from "../tableView.js";
+import { ariaSort, filterByValues, filterOptions, filterRows, nextSort, orderRows } from "../tableView.js";
 
 describe("a table on the board", () => {
   it("sorts up, then down, then back to the order it came in", () => {
@@ -24,5 +24,21 @@ describe("a table on the board", () => {
     expect(filterRows(rows, "roas calc", (r) => r)).toEqual(["Break even ROAS calculator"]);
     expect(filterRows(rows, "creme", (r) => r)).toEqual(["Crème brûlée ads"]);
     expect(filterRows(rows, "  ", (r) => r)).toBe(rows);
+  });
+
+  it("builds pill filter options only for filter columns with 2 to 8 distinct values", () => {
+    const rows = [
+      { page: "/a", channel: "Organic", status: "Active" },
+      { page: "/b", channel: "Paid", status: "Active" },
+      { page: "/c", channel: "Organic", status: "Active" },
+    ];
+    const cols = [
+      { field: "page", title: "Page" },
+      { field: "channel", title: "Channel", filter: true },
+      { field: "status", title: "Status", filter: true },
+    ];
+    expect(filterOptions(rows, cols)).toEqual([{ field: "channel", title: "Channel", values: ["Organic", "Paid"] }]);
+    expect(filterByValues(rows, { channel: "Paid" })).toEqual([rows[1]]);
+    expect(filterByValues(rows, { channel: "" })).toEqual(rows);
   });
 });

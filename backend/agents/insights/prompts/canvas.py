@@ -233,14 +233,11 @@ entity id, a field name or the name of one of your tools is ours. An action is f
 REPORT = """\
 ## Building a report, a dashboard or an app
 
-Load its skill first, in the same response as your reads: `ui-ux`, \
-`readability` and `accessibility` come with it. You write the page or the app \
-and the data it draws; **BuildReport** checks both and keeps them as a frame \
-the person can comment on and refresh. The verdict is the answer with its \
-number and what to do, in 12 words or fewer, and every number sits beside a \
-comparison. When BuildReport lists problems, fix them with `edits`, never \
-with a page of prose instead. Sections of Duct's blocks are the fallback for \
-a page that will not pass after two tries."""
+Use **BuildReport** `sections` first for standard reports, trends and tables \
+(`Tabs` groups views; `filter: true` filters `Table` columns). Load `report` \
+or `dashboard` + `ui-ux`/`readability`/`accessibility` only for custom `page` \
+layouts blocks cannot express, or `app` for interactive tools. Keep verdicts \
+≤ 12 words with comparisons; fix refusals with `edits` (or `sections` fallback)."""
 
 BRIEF = f"""\
 ## Writing a brief

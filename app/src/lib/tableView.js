@@ -6,6 +6,41 @@
 
 /** From this many rows a table offers a filter; fewer are read at a glance. */
 export const FILTER_FROM = 8;
+/** Minimum and maximum distinct values for a column pill filter. */
+export const MIN_FILTER_OPTIONS = 2;
+export const MAX_FILTER_OPTIONS = 8;
+
+/**
+ * Distinct values for each column marked `filter: true`, when there are
+ * between 2 and 8 unique non-empty values (a pill bar worth showing).
+ */
+export function filterOptions(rows, columns) {
+  const list = Array.isArray(rows) ? rows : [];
+  const cols = Array.isArray(columns) ? columns : [];
+  const out = [];
+  for (const col of cols) {
+    if (!col?.filter || !col.field) continue;
+    const seen = [];
+    for (const row of list) {
+      const raw = row?.[col.field];
+      if (raw === null || raw === undefined) continue;
+      const val = String(raw).trim();
+      if (val && !seen.includes(val)) seen.push(val);
+    }
+    if (seen.length >= MIN_FILTER_OPTIONS && seen.length <= MAX_FILTER_OPTIONS) {
+      out.push({ field: col.field, title: col.title || col.field, values: seen });
+    }
+  }
+  return out;
+}
+
+/** Rows matching every active `{ [field]: value }` column filter. */
+export function filterByValues(rows, active) {
+  const list = Array.isArray(rows) ? rows : [];
+  const entries = Object.entries(active || {}).filter(([, v]) => typeof v === "string" && v !== "");
+  if (entries.length === 0) return list;
+  return list.filter((row) => entries.every(([field, want]) => String(row?.[field] ?? "").trim() === want));
+}
 
 /** The sort after a press on column `key`: ascending, then descending, then
  *  back to the order the table came in. */

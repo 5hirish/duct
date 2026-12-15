@@ -59,6 +59,10 @@ _SHARED_FROM = "duct/artifacts/growth-overview"
 
 MAX_SECTIONS = 10
 MAX_COLUMNS = 7
+MIN_TABS = 2
+MAX_TABS = 4
+TAB_LABEL_MAX = 32
+TABS_BLOCK = "Tabs"
 _ID = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
 #: Fields every runtime report has, which a section may not take as its id.
 RESERVED = frozenset(
@@ -187,16 +191,17 @@ def _at(section_id: str, field: str) -> dict:
     return {"@path": f"/{section_id}/{field}"}
 
 
-def _kpi_block(s: dict) -> dict:
-    return {"component": "KpiStrip", "items": _at(s["id"], "items"), "when": _at(s["id"], "items")}
+def _kpi_block(s: dict, prefix: str | None = None) -> dict:
+    sid = prefix or s["id"]
+    return {"component": "KpiStrip", "items": _at(sid, "items"), "when": _at(sid, "items")}
 
 
 def _fields(sid: str, *names: str) -> dict:
     return {name: _at(sid, name) for name in names}
 
 
-def _chart_block(s: dict) -> dict:
-    sid = s["id"]
+def _chart_block(s: dict, prefix: str | None = None) -> dict:
+    sid = prefix or s["id"]
     return {
         "component": "Chart",
         "data": _at(sid, "points"),
@@ -209,8 +214,8 @@ def _chart_block(s: dict) -> dict:
     }
 
 
-def _bar_block(s: dict) -> dict:
-    sid = s["id"]
+def _bar_block(s: dict, prefix: str | None = None) -> dict:
+    sid = prefix or s["id"]
     return {
         "component": "BarList",
         **_fields(sid, "items", "unit", "highlight", "note", "source"),
@@ -219,10 +224,10 @@ def _bar_block(s: dict) -> dict:
     }
 
 
-def _table_block(s: dict) -> dict:
-    sid = s["id"]
+def _table_block(s: dict, prefix: str | None = None) -> dict:
+    sid = prefix or s["id"]
     columns = [
-        {k: c[k] for k in ("field", "title", "format", "against") if c.get(k)}
+        {k: c[k] for k in ("field", "title", "format", "against", "filter") if c.get(k)}
         for c in s.get("columns") or []
     ]
     return {
@@ -231,12 +236,13 @@ def _table_block(s: dict) -> dict:
         "note": _at(sid, "note"),
         "source": _at(sid, "source"),
         "columns": columns,
+        **({"searchable": True} if s.get("searchable") else {}),
         "when": _at(sid, "rows"),
     }
 
 
-def _media_block(s: dict) -> dict:
-    sid = s["id"]
+def _media_block(s: dict, prefix: str | None = None) -> dict:
+    sid = prefix or s["id"]
     return {"component": MEDIA_BLOCK, "items": _at(sid, "items"), "note": _at(sid, "note"), "when": _at(sid, "items")}
 
 
@@ -245,12 +251,33 @@ def _media_block(s: dict) -> dict:
 FOLD_AFTER = 3
 
 
-def _signal_block(s: dict) -> dict:
-    return {"component": "SignalList", "items": _at(s["id"], "items"), "when": _at(s["id"], "items"), "fold": FOLD_AFTER}
+def _signal_block(s: dict, prefix: str | None = None) -> dict:
+    sid = prefix or s["id"]
+    return {"component": "SignalList", "items": _at(sid, "items"), "when": _at(sid, "items"), "fold": FOLD_AFTER}
 
 
-def _action_block(s: dict) -> dict:
-    return {"component": "ActionList", "items": _at(s["id"], "items"), "when": _at(s["id"], "items"), "fold": FOLD_AFTER}
+def _action_block(s: dict, prefix: str | None = None) -> dict:
+    sid = prefix or s["id"]
+    return {"component": "ActionList", "items": _at(sid, "items"), "when": _at(sid, "items"), "fold": FOLD_AFTER}
+
+
+def _tabs_schema(section: dict) -> dict:
+    tabs = section.get("tabs") or []
+    return _section(
+        [t["id"] for t in tabs],
+        {t["id"]: CATALOGUE[t["block"]]["schema"](t) for t in tabs},
+    )
+
+
+def _tabs_block(s: dict, prefix: str | None = None) -> dict:
+    sid = prefix or s["id"]
+    tabs = s.get("tabs") or []
+    return {
+        "component": TABS_BLOCK,
+        "children": [f"{sid}__{t['id']}" for t in tabs],
+        "tabs": [{"id": t["id"], "label": t["label"].strip(), "child": f"{sid}__{t['id']}"} for t in tabs],
+        "when": {"@path": f"/{sid}"},
+    }
 
 
 #: The catalogue: what a section may be, what its data looks like, and the
@@ -301,12 +328,61 @@ CATALOGUE: dict[str, dict[str, Any]] = {
         "schema": _media,
         "block": _media_block,
     },
+    TABS_BLOCK: {
+        "use": "2 to 4 views a reader switches between (e.g. by channel vs by page), keeping the page compact",
+        "shape": '{<tab id>: <that tab block\'s data>} — declare "tabs": [{"id", "label", "block", "title", "columns"?}] on the section',
+        "schema": _tabs_schema,
+        "block": _tabs_block,
+    },
 }
 
 
 def catalogue_lines() -> str:
     """The catalogue as the tool description shows it: one line a block."""
     return "\n".join(f"- {name}: {spec['use']}. Data: {spec['shape']}" for name, spec in CATALOGUE.items())
+
+
+def _check_section_entry(s: Any, at: str, seen: set[str], *, allow_tabs: bool) -> list[str]:
+    problems: list[str] = []
+    if not isinstance(s, dict):
+        return [f"{at}: must be an object"]
+    sid = s.get("id")
+    if not isinstance(sid, str) or not _ID.match(sid):
+        problems.append(f"{at}/id: lowercase letters, digits and _, starting with a letter, up to 32")
+    elif allow_tabs and sid in RESERVED:
+        problems.append(f"{at}/id: {sid!r} is a field every report has; pick another")
+    elif sid in seen:
+        problems.append(f"{at}/id: {sid!r} is used twice")
+    else:
+        seen.add(sid)
+    block = s.get("block")
+    allowed = tuple(CATALOGUE) if allow_tabs else tuple(b for b in CATALOGUE if b != TABS_BLOCK)
+    if block not in allowed:
+        problems.append(f"{at}/block: one of {', '.join(allowed)}")
+    if not allow_tabs:
+        label = s.get("label")
+        if not isinstance(label, str) or not label.strip() or len(label) > TAB_LABEL_MAX:
+            problems.append(f"{at}/label: a short tab label of 1 to {TAB_LABEL_MAX} characters")
+    title = s.get("title")
+    if not isinstance(title, str) or not title.strip() or len(title) > 120:
+        problems.append(f"{at}/title: a heading of 1 to 120 characters")
+    if block == "Table":
+        problems += _check_columns(s.get("columns"), at)
+        if "searchable" in s and not isinstance(s["searchable"], bool):
+            problems.append(f"{at}/searchable: true or false")
+    elif allow_tabs and block == TABS_BLOCK:
+        problems += _check_tabs(s.get("tabs"), at)
+    return problems
+
+
+def _check_tabs(tabs: Any, at: str) -> list[str]:
+    if not isinstance(tabs, list) or len(tabs) < MIN_TABS or len(tabs) > MAX_TABS:
+        return [f"{at}/tabs: give {MIN_TABS} to {MAX_TABS} tabs"]
+    out: list[str] = []
+    seen: set[str] = set()
+    for j, tab in enumerate(tabs[:MAX_TABS]):
+        out += _check_section_entry(tab, f"{at}/tabs/{j}", seen, allow_tabs=False)
+    return out
 
 
 def check_sections(sections: Any) -> list[str]:
@@ -318,27 +394,7 @@ def check_sections(sections: Any) -> list[str]:
         problems.append(f"sections: {len(sections)} given, at most {MAX_SECTIONS}")
     seen: set[str] = set()
     for i, s in enumerate(sections[:MAX_SECTIONS]):
-        at = f"sections/{i}"
-        if not isinstance(s, dict):
-            problems.append(f"{at}: must be an object")
-            continue
-        sid = s.get("id")
-        if not isinstance(sid, str) or not _ID.match(sid):
-            problems.append(f"{at}/id: lowercase letters, digits and _, starting with a letter, up to 32")
-        elif sid in RESERVED:
-            problems.append(f"{at}/id: {sid!r} is a field every report has; pick another")
-        elif sid in seen:
-            problems.append(f"{at}/id: {sid!r} is used twice")
-        else:
-            seen.add(sid)
-        block = s.get("block")
-        if block not in CATALOGUE:
-            problems.append(f"{at}/block: one of {', '.join(CATALOGUE)}")
-        title = s.get("title")
-        if not isinstance(title, str) or not title.strip() or len(title) > 120:
-            problems.append(f"{at}/title: a heading of 1 to 120 characters")
-        if block == "Table":
-            problems += _check_columns(s.get("columns"), at)
+        problems += _check_section_entry(s, f"sections/{i}", seen, allow_tabs=True)
     return problems[:12]
 
 
@@ -361,6 +417,8 @@ def _check_columns(columns: Any, at: str) -> list[str]:
             out.append(f"{where}/format: one of {', '.join(COLUMN_FORMATS)}")
         if c.get("against") is not None and (not isinstance(c["against"], str) or not _ID.match(c["against"])):
             out.append(f"{where}/against: the field this column is subtracted from")
+        if "filter" in c and not isinstance(c["filter"], bool):
+            out.append(f"{where}/filter: true or false")
     return out
 
 
@@ -410,6 +468,13 @@ def build_layout(sections: list[dict]) -> dict:
     ]
     for s in sections:
         components.append({"id": s["id"], "title": s["title"].strip(), **CATALOGUE[s["block"]]["block"](s)})
+        if s["block"] == TABS_BLOCK:
+            for tab in s.get("tabs") or []:
+                components.append({
+                    "id": f"{s['id']}__{tab['id']}",
+                    "title": tab["title"].strip(),
+                    **CATALOGUE[tab["block"]]["block"](tab, prefix=f"{s['id']}/{tab['id']}"),
+                })
     components.append(
         {
             "id": "sources",
@@ -425,14 +490,33 @@ def build_layout(sections: list[dict]) -> dict:
     return {"version": "1.0", "catalogId": "https://getduct.ai/catalogs/report/v1/catalog.json", "components": components}
 
 
+def _iter_leaves(sections: Any, run: Any):
+    """Yield ``(section, pointer_path, held_value)`` for every non-Tabs leaf."""
+    if not isinstance(sections, list):
+        return
+    root = run if isinstance(run, dict) else {}
+    for s in sections:
+        if not isinstance(s, dict):
+            continue
+        sid = s.get("id")
+        if s.get("block") == TABS_BLOCK:
+            group = root.get(sid) if isinstance(root.get(sid), dict) else {}
+            for tab in s.get("tabs") or []:
+                if isinstance(tab, dict) and tab.get("id"):
+                    yield tab, f"run/{sid}/{tab['id']}", group.get(tab["id"])
+        else:
+            yield s, f"run/{sid}", root.get(sid)
+
+
 def media_assets(sections: Any, run: Any) -> list[str]:
     """Every picture and clip a run names, for the caller to check against the
     project: this module reads no database."""
     if not isinstance(sections, list) or not isinstance(run, dict):
         return []
     out: list[str] = []
-    for s in sections:
-        held = run.get(s.get("id")) if isinstance(s, dict) and s.get("block") == MEDIA_BLOCK else None
+    for s, _, held in _iter_leaves(sections, run):
+        if s.get("block") != MEDIA_BLOCK:
+            continue
         for item in (held.get("items") or []) if isinstance(held, dict) else []:
             if isinstance(item, dict) and isinstance(item.get("asset"), str):
                 out.append(item["asset"])
@@ -443,7 +527,21 @@ def keep_media(sections: list[dict], previous: Any, run: dict) -> dict:
     """A refresh reads new numbers and no new pictures: each Media section
     stays what the last run had, whatever this one wrote there."""
     before = previous if isinstance(previous, dict) else {}
-    return {**run, **{s["id"]: before.get(s["id"]) for s in sections if s.get("block") == MEDIA_BLOCK}}
+    out = dict(run)
+    for s in sections:
+        sid = s.get("id")
+        if s.get("block") == MEDIA_BLOCK:
+            out[sid] = before.get(sid)
+        elif s.get("block") == TABS_BLOCK and isinstance(out.get(sid), dict):
+            prev_group = before.get(sid) if isinstance(before.get(sid), dict) else {}
+            tabs = {
+                t["id"]: prev_group.get(t["id"])
+                for t in s.get("tabs") or []
+                if t.get("block") == MEDIA_BLOCK
+            }
+            if tabs:
+                out[sid] = {**out[sid], **tabs}
+    return out
 
 
 def can_refresh(run: Any) -> bool:
@@ -537,15 +635,15 @@ def check_story(sections: list[dict], run: dict) -> list[str]:
             f"sections: {len(sections)} given, at most {STORY_MAX_SECTIONS}: keep the three findings that matter most, fold the rest into a SignalList"
         )
     problems += _verdict_problems(run)
-    for s in sections:
-        block, held = s.get("block"), run.get(s.get("id"))
+    for s, prefix, held in _iter_leaves(sections, run):
+        block = s.get("block")
         items = held.get("items") if isinstance(held, dict) else None
         if block not in ("SignalList", "ActionList") or not isinstance(items, list):
             continue
         for j, item in enumerate(items):
             if not isinstance(item, dict):
                 continue
-            at = f"run/{s['id']}/items/{j}"
+            at = f"{prefix}/items/{j}"
             if _words(item.get("title")) > LINE_MAX_WORDS:
                 problems.append(f"{at}/title: {_words(item['title'])} words, at most {LINE_MAX_WORDS}; the numbers go in {'detail' if block == 'ActionList' else 'impact'}")
             todo = item.get("title") if block == "ActionList" else item.get("action")

@@ -2,12 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, Search } from "lucide-react";
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatNumber, formatPercent } from "@/lib/format";
-import { FILTER_FROM, ariaSort, filterRows, nextSort, orderRows } from "@/lib/tableView";
+import { FILTER_FROM, ariaSort, filterByValues, filterOptions, filterRows, nextSort, orderRows } from "@/lib/tableView";
 import { cn } from "@/lib/utils";
 
 /**
@@ -61,13 +61,16 @@ export default function DataTable({ block, ctx }) {
   // these are read, so they are worked with there.
   const [sort, setSort] = useState(null);
   const [query, setQuery] = useState("");
+  const [activeFilters, setActiveFilters] = useState({});
+  const facets = useMemo(() => filterOptions(all, columns), [all, columns]);
   const rows = useMemo(() => {
     const list = all || [];
     const valueOf = (row, c) => (c.against ? difference(row[c.field], row[c.against]) : row[c.field]);
-    const found = filterRows(list, query, (row) => columns.map((c) => row[c.field]).join(" "));
+    const faceted = filterByValues(list, activeFilters);
+    const found = filterRows(faceted, query, (row) => columns.map((c) => row[c.field]).join(" "));
     const by = columns.find((c) => c.title === sort?.key);
     return by ? orderRows(found, (row) => valueOf(row, by), { descending: sort.descending }) : found;
-  }, [all, columns, query, sort]);
+  }, [all, columns, activeFilters, query, sort]);
   if (!all?.length || columns.length === 0) return null;
   // A column no row has a value for is left out, as an empty block is: a
   // report stored before a column existed (an older growth report has no
@@ -75,13 +78,53 @@ export default function DataTable({ block, ctx }) {
   const value = (row, c) => (c.against ? difference(row[c.field], row[c.against]) : row[c.field]);
   const shownColumns = columns.filter((c, i) => i === 0 || all.some((row) => { const v = value(row, c); return v !== null && v !== undefined && v !== ""; }));
   const [first] = columns;
+  const showSearch = Boolean(block.searchable) || all.length >= FILTER_FROM;
   return (
     <Card className="gap-0 p-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-6 pb-2 pt-5">
         <h2 className="text-sm font-semibold">{block.title}</h2>
         {block.source && <p className="text-xs text-muted-foreground">{block.source}</p>}
       </div>
-      {all.length >= FILTER_FROM && (
+      {facets.length > 0 && (
+        <div className="flex flex-col gap-2 px-6 pb-3">
+          {facets.map((facet) => {
+            const current = activeFilters[facet.field] || "";
+            return (
+              <div key={facet.field} className="flex flex-wrap items-center gap-1.5" role="group" aria-label={ctx.text ? ctx.text(facet.title) : facet.title}>
+                <button
+                  type="button"
+                  aria-pressed={!current}
+                  onClick={() => setActiveFilters((prev) => ({ ...prev, [facet.field]: "" }))}
+                  className={cn(
+                    "min-h-7 rounded-full border px-2.5 text-xs font-medium transition-colors",
+                    !current ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <Trans>All</Trans>
+                </button>
+                {facet.values.map((val) => {
+                  const on = current === val;
+                  return (
+                    <button
+                      key={val}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setActiveFilters((prev) => ({ ...prev, [facet.field]: on ? "" : val }))}
+                      className={cn(
+                        "min-h-7 rounded-full border px-2.5 text-xs font-medium transition-colors",
+                        on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {val}
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {showSearch && (
         <div className="relative px-6 pb-3">
           <Search className="pointer-events-none absolute left-8 top-1/2 size-3.5 -translate-y-[calc(50%+0.375rem)] text-muted-foreground" aria-hidden="true" />
           <Input

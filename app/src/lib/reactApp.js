@@ -251,3 +251,46 @@ export function appFolder({ manifest, app, schema, page }) {
   if (manifest?.app?.data) files[manifest.app.data] = JSON.stringify(schema);
   return files;
 }
+
+/**
+ * Deterministic cache key for a compiled app bundle so switching Canvas tabs
+ * or opening a frame in focused view reuses the built document without
+ * re-running Sucrase and Tailwind.
+ */
+export function appBuildKey({ manifest, app, schema, strings = {}, origin = "" }) {
+  const files = Object.entries(app?.files || {}).sort(([a], [b]) => a.localeCompare(b));
+  const sortedStrings = Object.entries(strings || {}).sort(([a], [b]) => a.localeCompare(b));
+  const payload = JSON.stringify([origin, manifest, app?.entry || "", files, schema, sortedStrings]);
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < payload.length; i++) {
+    hash ^= payload.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return `${(hash >>> 0).toString(16)}:${payload.length}`;
+}
+
+const MAX_COMPILED_APPS = 24;
+
+/** Bounded LRU promise cache for compiled app pages (evicts rejected loads). */
+export function createAppBuildCache(limit = MAX_COMPILED_APPS) {
+  const cache = new Map();
+  return {
+    get(key, build) {
+      if (cache.has(key)) {
+        const hit = cache.get(key);
+        cache.delete(key);
+        cache.set(key, hit);
+        return hit;
+      }
+      const pending = Promise.resolve().then(build);
+      pending.catch(() => {
+        if (cache.get(key) === pending) cache.delete(key);
+      });
+      cache.set(key, pending);
+      if (cache.size > limit) cache.delete(cache.keys().next().value);
+      return pending;
+    },
+    clear: () => cache.clear(),
+    size: () => cache.size,
+  };
+}

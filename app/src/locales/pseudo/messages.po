@@ -2713,6 +2713,7 @@ msgid "all"
 msgstr ""
 
 #: src/app/(app)/artifacts/page.jsx
+#: src/components/artifacts/blocks/DataTable.jsx
 #: src/components/connections/ConnectorBrowser.jsx
 #: src/components/content/PlanBoard.jsx
 #: src/components/content/PlanList.jsx

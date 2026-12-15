@@ -690,3 +690,115 @@ def test_edits_to_an_app_name_its_files_and_a_null_drops_a_run_key():
     _, problems = apply_edits(base, [{"file": "Chart.jsx", "find": "x", "replace": "y"}])
     assert problems == ["edits/0/file: no file 'Chart.jsx'; the app's files are App.jsx, Bars.jsx"]
     assert merge_run({"verdict": "v", "caveats": ["c"]}, {"caveats": None, "rows": [1]}) == ({"verdict": "v", "rows": [1]}, [])
+
+
+# ---------------------------------------------------------------------------
+# Declarative interactivity (Tabs, Table column filters) & schema hardening
+# ---------------------------------------------------------------------------
+
+def test_tabs_and_table_filters_compile_to_valid_layout_and_schema():
+    from agents.artifacts.runtime import keep_media
+
+    sections = [
+        {
+            "id": "breakdowns",
+            "block": "Tabs",
+            "title": "Where traffic moved",
+            "tabs": [
+                {"id": "by_channel", "label": "By channel", "block": "BarList", "title": "Organic leads visits"},
+                {
+                    "id": "by_page",
+                    "label": "By page",
+                    "block": "Table",
+                    "title": "Landing pages",
+                    "searchable": True,
+                    "columns": [
+                        {"field": "page", "title": "Page"},
+                        {"field": "channel", "title": "Channel", "filter": True},
+                        {"field": "visits", "title": "Visits", "format": "number"},
+                    ],
+                },
+                {"id": "actions", "label": "Next steps", "block": "ActionList", "title": "What to do"},
+            ],
+        },
+    ]
+    run = {
+        "title": "Traffic breakdown",
+        "window": {"from": "2026-11-01", "to": "2026-11-30"},
+        "verdict": "Organic blog pages bring 68% of visits.",
+        "breakdowns": {
+            "by_channel": {"items": [{"label": "Organic", "value": 680}, {"label": "Paid", "value": 320}]},
+            "by_page": {"rows": [{"page": "/blog", "channel": "Organic", "visits": 500}]},
+            "actions": {"items": [{"title": "Add sign-up CTA on top blog posts"}]},
+        },
+    }
+    built, problems = build_report("Traffic breakdown", sections, run, story=True)
+    assert problems == [], problems
+    assert _keys(built["schema"], set()) - _app_schema_keywords() == set()
+    by_id = {c["id"]: c for c in built["layout"]["components"]}
+    assert by_id["breakdowns"]["component"] == "Tabs"
+    assert by_id["breakdowns"]["children"] == ["breakdowns__by_channel", "breakdowns__by_page", "breakdowns__actions"]
+    assert by_id["breakdowns__by_page"]["rows"] == {"@path": "/breakdowns/by_page/rows"}
+    assert by_id["breakdowns__by_page"]["searchable"] is True
+    assert by_id["breakdowns__by_page"]["columns"][1]["filter"] is True
+
+    # Story checks run inside Tabs too.
+    bad_action = {**run, "breakdowns": {**run["breakdowns"], "actions": {"items": [{"title": "The blog needs a form"}]}}}
+    _, story_problems = build_report("Traffic breakdown", sections, bad_action, story=True)
+    assert any("run/breakdowns/actions/items/0/title: start with what to do" in p for p in story_problems), story_problems
+
+    # keep_media preserves Media tabs inside Tabs.
+    media_sections = [
+        {
+            "id": "views",
+            "block": "Tabs",
+            "title": "Creative",
+            "tabs": [
+                {"id": "stats", "label": "Stats", "block": "BarList", "title": "Top posts"},
+                {"id": "stills", "label": "Stills", "block": "Media", "title": "Creatives"},
+            ],
+        }
+    ]
+    asset_id = "11111111-1111-1111-1111-111111111111"
+    kept = keep_media(
+        media_sections,
+        {"views": {"stills": {"items": [{"asset": asset_id}]}}},
+        {"views": {"stats": {"items": []}, "stills": {"items": []}}},
+    )
+    assert kept["views"]["stills"] == {"items": [{"asset": asset_id}]}
+
+
+def test_tabs_validation_rejects_invalid_definitions():
+    assert any("2 to 4 tabs" in p for p in check_sections([
+        {"id": "t", "block": "Tabs", "title": "One", "tabs": [{"id": "a", "label": "A", "block": "BarList", "title": "T"}]},
+    ]))
+    assert any("one of " in p for p in check_sections([
+        {
+            "id": "t", "block": "Tabs", "title": "Nested",
+            "tabs": [
+                {"id": "a", "label": "A", "block": "Tabs", "title": "T"},
+                {"id": "b", "label": "B", "block": "BarList", "title": "T2"},
+            ],
+        }
+    ]))
+
+
+def test_derive_schema_handles_null_objects_and_week_two_population():
+    from agents.artifacts.runtime import build_page_report
+
+    run = {
+        **PAGE_RUN,
+        "caveat": None,
+        "segments": [
+            {"name": "Blog", "meta": {"owner": "Priya"}},
+            {"name": "Pricing", "meta": None},
+        ],
+        "mixed": ["note", {"count": 2}],
+    }
+    built, problems = build_page_report("t", PAGE, run)
+    assert problems == [], problems
+    # Week-2 refresh can populate a field that started null on day 1.
+    week2 = {**run, "caveat": "Tracking fixed on 12 Dec", "segments": [{"name": "Blog", "meta": None}]}
+    refreshed, refresh_problems = build_page_report("t", PAGE, week2, schema=built["schema"])
+    assert refresh_problems == [], refresh_problems
+    assert refreshed["run"]["caveat"] == "Tracking fixed on 12 Dec"

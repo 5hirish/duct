@@ -10,7 +10,7 @@ import { FAILURE, checkBundle } from "@/lib/artifactFormat";
 import { authedRequest } from "@/lib/authFetch";
 import { FRAME_KIT } from "@/lib/frameKit.gen";
 import { appStyles } from "@/lib/frameStyles";
-import { appFolder, compileApp, documentFor, kitSources } from "@/lib/reactApp";
+import { appBuildKey, appFolder, compileApp, createAppBuildCache, documentFor, kitSources } from "@/lib/reactApp";
 import PageView from "./PageView";
 
 // The theme an app's own Tailwind classes compile against, from the kit's
@@ -25,23 +25,25 @@ function kitTailwind() {
   return tailwind;
 }
 
+const compiledApps = createAppBuildCache();
+
 /**
  * Build an app's page from its source (lib/reactApp.js): the compiler and
- * Tailwind's load with the first app drawn, never with the screen. The page
- * links the kit's files on this origin, so a board of apps fetches them
- * once. The built folder is held to `checkBundle` like any other, with the
- * kit's exact addresses its only way out. Resolves to `{ page }` or
- * `{ problem }`, one line.
+ * Tailwind's load with the first app drawn, never with the screen. Results are
+ * cached by content hash so switching tabs or opening focused view is instant.
  */
-async function buildApp({ manifest, app, schema }, strings) {
-  const [{ transform }, { compile }, theme] = await Promise.all([import("sucrase"), import("tailwindcss"), kitTailwind()]);
-  const { modules, problems } = compileApp(app, transform);
-  if (problems.length) return { problem: problems[0] };
-  const css = await appStyles(Object.values(app.files || {}), { compile, tailwind: theme });
+function buildApp({ manifest, app, schema }, strings) {
   const origin = window.location.origin;
-  const page = documentFor({ modules, entry: app.entry, kit: { origin }, css, title: manifest.title, strings });
-  const broken = checkBundle(manifest, appFolder({ manifest, app, schema, page }), { allow: kitSources(origin) });
-  return broken.length ? { problem: broken[0] } : { page };
+  const key = appBuildKey({ manifest, app, schema, strings, origin });
+  return compiledApps.get(key, async () => {
+    const [{ transform }, { compile }, theme] = await Promise.all([import("sucrase"), import("tailwindcss"), kitTailwind()]);
+    const { modules, problems } = compileApp(app, transform);
+    if (problems.length) return { problem: problems[0] };
+    const css = await appStyles(Object.values(app.files || {}), { compile, tailwind: theme });
+    const page = documentFor({ modules, entry: app.entry, kit: { origin }, css, title: manifest.title, strings });
+    const broken = checkBundle(manifest, appFolder({ manifest, app, schema, page }), { allow: kitSources(origin) });
+    return broken.length ? { problem: broken[0] } : { page };
+  });
 }
 
 /**
