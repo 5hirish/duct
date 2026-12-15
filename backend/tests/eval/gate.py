@@ -174,6 +174,8 @@ class Trial:
     #: On a job that starts from a board: the frames it opened, by title.
     #: Recorded, never graded.
     frames_opened: list[str] = field(default_factory=list)
+    #: The frames its answer names, of those the job's answer turns on.
+    frames_named: list[str] = field(default_factory=list)
 
     @property
     def provenance(self) -> float | None:
@@ -443,6 +445,21 @@ def read_answer(trial: Trial, events: list[dict]) -> None:
     trial.reply = "".join(
         str(e.get("text") or "") for e in events if e.get("event") == AgentEvent.AGENT_MESSAGE_CHUNK
     ).strip()
+
+
+def said_in_turns(events: list[dict], follow_ups: Sequence[str]) -> str:
+    """The chat with the person's later messages where they came, so a reader
+    can tell an answer that was right then from the one that stands. Each was
+    queued with its number as its id, which the loop echoes as it takes it."""
+    from agents.core.events import AgentEvent
+
+    parts: list[str] = []
+    for e in events:
+        if e.get("event") == AgentEvent.AGENT_MESSAGE_CHUNK:
+            parts.append(str(e.get("text") or ""))
+        elif e.get("event") == AgentEvent.USER_INPUT_CONSUMED and str(e.get("client_message_id")).isdigit():
+            parts.append(f"\n\n**The person then wrote:** {follow_ups[int(e['client_message_id'])]}\n\n**Duct:** ")
+    return "".join(parts).strip()
 
 
 def read_traffic(trial: Trial, events: list[dict], pulls: list[dict]) -> None:

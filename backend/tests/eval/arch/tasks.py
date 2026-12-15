@@ -72,6 +72,9 @@ class Task(Case):
     brief_allowed: bool = True
     #: Who asked, by persona id (``docs/personas``): the judge reads as them.
     persona: str = "solo"
+    #: What the person says next, once each turn is over: a second thought, a
+    #: new limit, a reply from somebody else. The judge reads them in place.
+    follow_ups: tuple[str, ...] = ()
 
 
 def _task(slug: str, kind: str, question: str, **kw) -> Task:

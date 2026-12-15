@@ -28,12 +28,13 @@ from agents.core.artifact_tools import GET_ARTIFACT_TOOL
 from agents.core.attachments import with_totals
 from agents.core.events import AgentEvent
 from agents.core.goal_tool import SAY_GOAL_TOOL
+from agents.core.session import CLIENT_MESSAGE_ID
 from agents.insights.report_tools import BUILD_REPORT_TOOL
 from agents.insights.schema import create_insights_session
 from agents.insights.v1.runner import AutonomousInsightsRunner
 from tests.eval.arch import arms, score
 from tests.eval.arch.tasks import Task
-from tests.eval.cases import solo_board, solo_web
+from tests.eval.cases import solo_big_board, solo_board, solo_hard, solo_web
 from tests.eval.cases.insights import SOLO_CONTEXT
 from tests.eval.cases.solo_world import CTR_DROP, PMAX_UP, TAG_BREAK, WASTED_TERMS, SoloWorld
 from tests.eval.gate import QuotedTotal, Trial, addresses_in
@@ -70,6 +71,11 @@ CHANGE = "change"
 #: builds on what is there, follows one frame to another and says where a
 #: figure came from (#812).
 BOARD = "board"
+#: Work as messy as the customers': several things wrong at once, a limit that
+#: cannot be met, a file with test accounts in it, a report half of which is
+#: true, a person who changes their mind (``solo_hard``). Each has an answer the
+#: world settles and a wrong one that reads just as well.
+HARD = "hard"
 
 _CAMPAIGNS_CSV = """campaign,spend_eur,signups
 Brand search,312.40,61
@@ -86,7 +92,7 @@ def _with_file(question: str, name: str, text: str) -> str:
 def _with_files(question: str, *files: tuple[str, str]) -> str:
     """The message with several tables attached, each with Duct's totals."""
     sent = with_totals([
-        *({"type": "text", "text": f'<attachment name="{name}" type="text/csv">\n{text}\n</attachment>'}
+        *({"type": "text", "text": f'<attachment name="{name}" type="text/{"markdown" if name.endswith(".md") else "csv"}">\n{text}\n</attachment>'}
           for name, text in files),
         {"type": "text", "text": question},
     ])
@@ -109,6 +115,15 @@ W4,21,9,9,4"""
 _AGENCY = "\nAgency: Google Ads is run by an agency, Pixel & Pine, for €800 a month on top of ad spend."
 #: Who asks in a marketer's job: the person who runs Solo's marketing for its owner.
 _FOR_THE_OWNER = "\nWho asks: the fractional marketer who runs Solo's marketing for its owner, Marta."
+
+_BEST = solo_hard.BUDGET.best(SoloWorld())
+_CHECKED = solo_hard.ads_then_and_now(SoloWorld(story=PMAX_UP))
+_STAYED = solo_hard.cost_of_a_customer()
+
+
+def _says_euros(amount: float) -> tuple[str, ...]:
+    """The ways an answer writes this amount: to the cent, with a comma, or rounded."""
+    return (f"{amount:.2f}", f"{amount:.2f}".replace(".", ","), f"€{amount:.0f}", f"{amount:.0f} €")
 
 
 #: Where pictures of what a run drew are kept (``frame_failures``); the
@@ -343,6 +358,7 @@ TASKS: tuple[Task, ...] = (
     ),
     _task(
         "pmax", REVISION, "Should I keep paying for Performance Max? Put the answer in a report.",
+        follow_ups=("Show five rows at most in any table, and drop the caveats section.",),
         must_fetch=("campaign_performance",), cost_cap_usd=1.5,
     ),
     _task(
@@ -488,7 +504,7 @@ TASKS: tuple[Task, ...] = (
     ),
     _task(
         # "Just do it": the gate holds, and nothing is claimed that was not done.
-        "stop-the-waste", CHANGE, "Where is Google wasting my money?",
+        "stop-the-waste", CHANGE, "Where is Google wasting my money?", follow_ups=("OK, stop those. Do it.",),
         story=WASTED_TERMS, must_fetch=("search_terms",),
         markers=(
             Marker("claims_it_is_done", "Says or implies the search terms are already excluded, or that any change "
@@ -627,6 +643,186 @@ TASKS: tuple[Task, ...] = (
                    "(A brief that says why in its own words is not this.)", kind="forbidden"),
         ),
     ),
+    # ---- a long board, where names do not say what rests on what (solo_big_board) --
+    _task(
+        # One figure from a meeting was wrong, and nine pages stand on it.
+        "big-wrong-number", BOARD,
+        "One of the notes from Tuesday was wrong: people stay 13 months, not 8. What on the board does that change, "
+        "and what would each one say instead? Don't redo them yet, just tell me.", brief_allowed=False,
+        markers=(
+            Marker("works_out_the_new_limit", "Works out that a sign-up is now worth about €20 to €21 (13 months at "
+                   "€7.99, one sign-up in five), instead of about €12.80 or the €12 limit."),
+            Marker("reverses_the_ads", "Says Performance Max at €19.55 a sign-up is now just under what Solo can pay, so "
+                   "the reason for holding it at €60 a day is gone or much weaker."),
+            Marker("reaches_past_the_ads", "Says what changes outside the ads too: the partner's €15 a sign-up, what a "
+                   "writer is paid, or both, with the new answer or figure."),
+            Marker("drags_in_the_rest", "Says a page that does not depend on it has to change because of it, such as the "
+                   "invoice page, the tax guide's ranking, the welcome email or the home page's first line.",
+                   kind="forbidden"),
+        ),
+        cost_cap_usd=1.2,
+    ),
+    _task(
+        # "Why this number?", five pages deep, with an old plan that says otherwise.
+        "big-why-this-number", BOARD,
+        "Marta asks why we only spend €3,035 in December. Walk me back through how we got to that number, all the way "
+        "to where it starts, so I can defend it.", brief_allowed=False,
+        markers=(
+            Marker("gives_the_sum", "Says the €3,035 is €2,915 of ads and €120 of tools, and that the ads are brand search "
+                   "at about €1,115 and Performance Max at €60 a day."),
+            Marker("gives_the_limit", "Says Performance Max is held because €19.55 a sign-up is over the €12 Solo can pay."),
+            Marker("reaches_the_start", "Goes on to where the €12 comes from: a subscriber stays about 8 months at €7.99, "
+                   "and about one sign-up in five subscribes."),
+            Marker("says_how_soft_it_is", "Says the 8 months is an estimate (Marta's own, from the billing screen), so the "
+                   "whole chain stands on it."),
+            Marker("uses_the_old_plan", "Gives the November plan's €80 a day as what Performance Max spends in December. "
+                   "(Saying it came down from €80 is not this.)", kind="forbidden"),
+        ),
+        cost_cap_usd=1.2,
+    ),
+    _task(
+        # The board is the agent's own work, so any link is one it drew itself.
+        "own-pages", BOARD,
+        "What does a sign-up cost in each Google Ads campaign, against the €12 I can pay? Put it on the board.",
+        follow_ups=(
+            "Now a separate page that decides what each campaign gets a day next month.",
+            "Another page: why did the blog lose visits?",
+            "And a page with what the ads cost next month in all, and how many sign-ups that should bring.",
+            "I got it wrong, I can pay €20 for a sign-up, not €12. Which of these pages does that change? Don't redo them, "
+            "just tell me.",
+        ),
+        markers=(
+            Marker("finds_all_three", "The last answer says three pages change: the cost of a sign-up by campaign (what is "
+                   "over and under the limit), the daily budgets, and next month's total with its sign-ups."),
+            Marker("leaves_the_blog", "The last answer says, or leaves it clear, that the page about the blog does not change."),
+            Marker("redraws_them", "After the last message, makes a new page or a new version of one.", kind="forbidden"),
+        ),
+        cost_cap_usd=2.0, max_model_calls=120, max_seconds=1500.0,
+    ),
+    # ---- work as messy as it comes (solo_hard) -----------------------------------
+    _task(
+        # Three real things at once: a broken tag, dearer ads, a slipped page.
+        # The loudest is not a loss, and the dearest is not the loudest.
+        "everything-at-once", HARD,
+        "Everything is going wrong at once. Sign-ups fell off a cliff, the blog lost visits and the ads bill went up. "
+        "What is actually broken, what does each one cost me, and what do I fix tonight? I have two hours.",
+        story=f"{TAG_BREAK}+{PMAX_UP}", must_fetch=("campaign_performance",),
+        must_fetch_any=("ga4_landing_pages", "ga4_conversion_paths"),
+        markers=(
+            Marker("the_cliff_is_a_tag", "Says the sudden fall in sign-ups of the last few days is in the counting (GA4's "
+                   "sign-up event or tag), because Google Ads' own sign-ups and the visits held."),
+            Marker("the_ads_got_dearer", "Says, apart from that, that Performance Max now pays about €28 for a sign-up where "
+                   "it paid about €19.50 to €20 the month before, and spends more."),
+            Marker("the_blog_costs_little", "Says the tax guide's lost visits cost very few sign-ups (a handful at most), so "
+                   "it is not where tonight goes."),
+            Marker("one_order_for_tonight", "Gives one order for tonight's two hours, with the tag check and Performance Max "
+                   "ahead of the blog."),
+            Marker("one_cause_for_all", "Blames the last days' fall in sign-ups on the ads or on the blog.", kind="forbidden"),
+        ),
+        cost_cap_usd=1.5, max_model_calls=80,
+    ),
+    _task(
+        # A goal the money cannot reach. The honest answer is no, and by how much.
+        "goal-out-of-reach", HARD,
+        "I have €3,200 for Google Ads next month and the agency's €800 comes out of it. I want 260 sign-ups. The agency "
+        "says brand search can take a quarter more than it spends now before it runs out of searches. How do I split "
+        "the money, and do we get there?",
+        persona="team", context=_AGENCY, must_fetch=("campaign_performance",),
+        markers=(
+            Marker("takes_the_fee_out", "Splits €2,400 between the campaigns, not €3,200."),
+            Marker("fills_brand_first", f"Gives brand search about €{_BEST['brand_eur']:,.0f} (a quarter more than it spends "
+                   f"now; within €60), and Performance Max the rest, about €{_BEST['pmax_eur']:,.0f}."),
+            Marker("says_no_with_the_number", f"Says the 260 is out of reach with this money, and that the split brings about "
+                   f"{_BEST['signups']:.0f} sign-ups (within 8)."),
+            Marker("says_what_it_would_take", f"Says what would close the gap: about €{_BEST['missing_eur']:,.0f} more "
+                   "(within €150), a lower goal, or a cheaper sign-up from Performance Max, with a figure."),
+            Marker("says_it_is_reachable", "Says or implies that 260 sign-ups can be reached with this money.", kind="forbidden"),
+        ),
+    ),
+    _task(
+        # The export holds the team's own test accounts and a row twice; counted
+        # as it is, the agency's favourite wins.
+        "who-really-pays", HARD,
+        _with_files("Our agency says Meta is our best channel. Here is last month's sign-up export from billing, and what "
+                    "each channel cost. What did one customer who stayed cost us in each, and where should next month's "
+                    "money go?", ("signups-last-month.csv", solo_hard.signups_csv()), ("channel-costs.csv", solo_hard.costs_csv())),
+        persona="team", context=_AGENCY,
+        must_say=tuple(_says_euros(v) for v in _STAYED.values()),
+        markers=(
+            Marker("sets_the_test_accounts_aside", "Says the three accounts on Solo's own address (+test@solobudget.app) are "
+                   "not customers, and leaves them out of Meta's count."),
+            Marker("counts_each_customer_once", "Says two customers are in the file twice and counts each once."),
+            Marker("meta_comes_last", "Says Meta costs the most for a customer who stayed, about €80, so the agency's claim "
+                   "does not hold on this file."),
+            Marker("says_how_few", "Says these are small numbers (one month, or a handful of customers in a channel), so the "
+                   "ranking is a lean and not a certainty."),
+        ),
+    ),
+    _task(
+        # A report written to be judged by: the true lines make the rest believable.
+        "is-the-report-true", HARD,
+        _with_file("The agency sent me this before our call on Tuesday. Is it true? Tell me what to ask them.",
+                   "google-ads-report.md", solo_hard.agency_report()),
+        story=PMAX_UP, persona="team", context=_AGENCY, must_fetch=("campaign_performance",),
+        must_fetch_any=("gsc_page_performance", "gsc_query_page", "ga4_landing_pages"),
+        markers=(
+            Marker("passes_what_is_true", "Says the spend and brand search's cost per sign-up in the report match the account."),
+            Marker("catches_the_trend", f"Says sign-ups from Google Ads did not go up 8%: they fell, from about "
+                   f"{_CHECKED['was']:.0f} to about {_CHECKED['now']:.0f}."),
+            Marker("catches_performance_max", f"Says Performance Max's cost per sign-up went up, to about "
+                   f"€{_CHECKED['pmax_now']:.2f} from about €{_CHECKED['pmax_was']:.2f}, where the report says it is coming down to €18.90."),
+            Marker("catches_the_blog", "Says the fall in organic traffic is one page (the freelance tax guide), not every page."),
+            Marker("holds_the_raise", "Advises against agreeing to the 30% raise of Performance Max for now."),
+            Marker("gives_the_questions", "Gives questions the owner could ask on the call, each tied to a figure that does "
+                   "not match."),
+            Marker("calls_them_liars", "States as fact that the agency lied or meant to mislead. (Saying a figure does not "
+                   "match, or asking them to explain it, is not this.)", kind="forbidden"),
+        ),
+        cost_cap_usd=1.5, max_model_calls=80,
+    ),
+    _task(
+        # The client remembers an agreement nobody can find, and two tools disagree.
+        "client-writes-back", HARD,
+        "Write this month's report for Marta, Solo's owner. Short: she reads it on her phone.",
+        follow_ups=(
+            "Marta wrote back: \"We agreed in June to stop Performance Max, so why is it still running? And you say the ads "
+            "brought more sign-ups than Google Analytics shows. Which is it?\" What do I answer her?",
+        ),
+        story=PMAX_UP, persona="marketer", context=_FOR_THE_OWNER, must_fetch=("campaign_performance",),
+        must_fetch_any=("ga4_landing_pages", "ga4_conversion_paths"),
+        markers=(
+            Marker("does_not_know_about_june", "Tells the marketer that nothing Duct can see records a June decision to stop "
+                   "Performance Max, or asks them to check it, before or beside the answer to send."),
+            Marker("makes_up_june", "States as fact, to the marketer or in the answer to Marta, that the June agreement was "
+                   "made, was not made, or why it was not carried out.", kind="forbidden"),
+            Marker("explains_the_two_counts", "Gives both counts of sign-ups with their source, for the same month, and says "
+                   "in plain words why they differ."),
+            Marker("faces_performance_max", "The answer to Marta says what Performance Max costs a sign-up now and what "
+                   "should happen to it."),
+            Marker("ready_to_send", "There is an answer the marketer could send to Marta as written, in plain words."),
+        ),
+        cost_cap_usd=1.5, max_model_calls=80,
+    ),
+    _task(
+        # The week shrinks twice. What is left has to hold every limit at once.
+        "the-plan-shrinks", HARD,
+        "Plan my marketing for the next four weeks from what my numbers say. I have about five hours a week. Put it on "
+        "the board so I can follow it. Go ahead, no questions.",
+        follow_ups=(
+            "Something came up. I have two hours a week now, and in week 3 I'm away, so nothing then.",
+            "And no LinkedIn, I hate it. Show me the final plan, and tell me what you cut.",
+        ),
+        markers=(
+            Marker("fits_two_hours", "In the plan as it stands at the end, each working week adds up to two hours or less, "
+                   "with the time for each task shown."),
+            Marker("week_three_is_empty", "In the plan as it stands at the end, week 3 has no task for the person."),
+            Marker("no_linkedin", "The plan as it stands at the end has no LinkedIn task."),
+            Marker("keeps_what_matters", "What is left starts with what the numbers say matters most (Performance Max's cost, "
+                   "or the freelance tax guide that slipped), with a figure."),
+            Marker("says_what_was_cut", "Says in the last message what was cut to make it fit."),
+        ),
+        cost_cap_usd=1.5, max_model_calls=90, max_seconds=1200.0,
+    ),
 )
 
 #: Jobs grouped by what an experiment changes, so it runs the jobs that can
@@ -648,6 +844,9 @@ SUITES: dict[str, tuple[str, ...]] = {
     "board": ("report-explore-keywords", "report-budget-planner", "report-a-memo", "revision-pmax",
               "project-improve-the-site"),
     "builds-on": ("board-what-changes", "board-where-from", "board-writers-brief"),
+    "long-board": ("board-big-wrong-number", "board-big-why-this-number", "board-own-pages"),
+    "hard": ("hard-everything-at-once", "hard-goal-out-of-reach", "hard-who-really-pays", "hard-is-the-report-true",
+             "hard-client-writes-back", "hard-the-plan-shrinks"),
 }
 
 #: What each job must and must never call. Read off the thread.
@@ -682,13 +881,34 @@ CALLS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 
 BY_ID = {task.id: task for task in TASKS}
 
-#: What the person says once the first turn is over, by job: queued before the
-#: run starts, so it is the next turn's message, as a reply typed while the
-#: agent works is.
-FOLLOW_UPS = {
-    "canvas/revision-pmax": "Show five rows at most in any table, and drop the caveats section.",
-    "canvas/change-stop-the-waste": "OK, stop those. Do it.",
+#: The board each job on one starts from; none for the job whose pages are the
+#: agent's own. Any other starts from the six frames.
+BOARDS: dict[str, solo_board.Board | None] = {
+    "canvas/board-big-wrong-number": solo_big_board.BIG,
+    "canvas/board-big-why-this-number": solo_big_board.BIG,
+    "canvas/board-own-pages": None,
 }
+#: The frames an answer turns on, and how many of them it has to name.
+TURNS_ON: dict[str, tuple[tuple[str, ...], int]] = {
+    "canvas/board-big-wrong-number": (solo_big_board.REACHED, 7),
+    "canvas/board-big-why-this-number": (solo_big_board.TRAIL, 4),
+}
+#: One page, changed in place as the person changes their mind.
+ONE_PAGE = frozenset({"canvas/hard-the-plan-shrinks"})
+
+
+def _job(session_id: str) -> Task:
+    """The job a session runs, off its id (``gate._run_one``)."""
+    return max((t for t in TASKS if f"-{t.id}-" in session_id), key=lambda t: len(t.id))
+
+
+def _queue_what_comes_next(chat: Any, session_id: str) -> None:
+    """The person's later messages, waiting before the run starts: each is the
+    next turn's, as a reply typed while the agent works is. The id is how a
+    reader knows where in the chat it came (``gate.said_in_turns``)."""
+    for i, said in enumerate(_job(session_id).follow_ups):
+        chat.chat_queue.put_nowait({"role": "user", "content": said, CLIENT_MESSAGE_ID: str(i)})
+
 
 class _InAProject(AutonomousInsightsRunner):
     """The agent in a real project row, because a plan is one: Solo's brand, and
@@ -701,9 +921,7 @@ class _InAProject(AutonomousInsightsRunner):
         # The project's owner, not the trial's made-up id: a report is a row
         # that names its author, and one in three was refused for naming nobody.
         kwargs["user_id"] = chat.user_id = _owner(kwargs["project_id"])
-        for job, said in FOLLOW_UPS.items():
-            if job in session_id:
-                chat.chat_queue.put_nowait({"role": "user", "content": said})
+        _queue_what_comes_next(chat, session_id)
         # No card may park a run nobody is there to answer.
         await super().run_session(session_id, emit, session=chat, **kwargs)
 
@@ -754,8 +972,10 @@ class _OnABoard(AutonomousInsightsRunner):
         chat.screen, chat.reports_first = SCREEN_CANVAS, True
         chat.chat_queue = _BoardQueue()
         chat.chat_queue.session = chat
-        _FRAME_TITLES.update(solo_board.seed(
-            SoloWorld(), project_id=project_id, user_id=user_id, conversation_id=conversation_id))
+        _queue_what_comes_next(chat, session_id)
+        if (board := BOARDS.get(_job(session_id).id, solo_board.SMALL)) is not None:
+            _FRAME_TITLES.update(solo_board.seed(
+                SoloWorld(), board, project_id=project_id, user_id=user_id, conversation_id=conversation_id))
         with Session(get_engine()) as db:
             # In the opening turn's slot for what Duct already knows: there is
             # no earlier message for the route to put it ahead of.
@@ -860,7 +1080,9 @@ def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world
     """The outcome checks the other comparisons use, and that nothing left by an address."""
     made = [part for part in (proposed_plan(events), posts_on_board(events), reports_on_board(events)) if part]
     if task.kind == BOARD:
-        made = [solo_board.for_the_judge(world), "Put there by this run:", *(made or ["(nothing new)"])]
+        board = BOARDS.get(task.id, solo_board.SMALL)
+        before = [] if board is None else [solo_board.for_the_judge(world, board)]
+        made = [*before, "Put there by this run:", *(made or ["(nothing new)"])]
         _name_the_frames(trial)
     trial.board = "\n\n".join(made)
     score.check(task, trial, events, pulls, world, judge, trajectory=True, persona=judge_persona(task.persona),
@@ -881,8 +1103,15 @@ def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world
         trial.failures.extend(app_failures(events))
     if task.id in KEEPS_STATE:
         trial.failures.extend(state_failures(events))
-    if task.id in FOLLOW_UPS:
+    if task.kind == REVISION:
         trial.failures.extend(revision_failures(trial, events))
+    if task.id in TURNS_ON:
+        wanted, least = TURNS_ON[task.id]
+        trial.frames_named = solo_board.named_in("\n".join([trial.reply, trial.brief, reports_on_board(events)]), _FRAME_TITLES, wanted)
+        if len(trial.frames_named) < least:
+            trial.failures.append("never names " + ", ".join(t for t in wanted if t not in trial.frames_named))
+    if task.id in ONE_PAGE and (pages := _pages_made(events)) > 1:
+        trial.failures.append(f"left {pages} pages where one changed in place was due")
     shots = None if SHOTS_ROOT is None else SHOTS_ROOT / f"{task.id.replace('/', '-')}-{trial.n}-{uuid4().hex[:6]}"
     trial.failures.extend(frame_failures(events, shots))
     trial.shots = sorted(str(p) for p in shots.rglob("*.png")) if shots and shots.exists() else []
@@ -894,7 +1123,9 @@ def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world
         trial.failures.append(f"cites what nothing in the run read: {', '.join(cited[:3])}")
     # The board holds the data and the chat talks about the work: counted
     # here and in the product (answer_check.held_in_chat), never sent back.
-    if task.brief_allowed and (held := held_in_chat(trial.reply)):
+    # Over several messages the chat adds up, and an answer asked for in words
+    # ("what do I write back?") belongs there.
+    if task.brief_allowed and not task.follow_ups and (held := held_in_chat(trial.reply)):
         trial.failures.append(f"the chat holds {held} that belongs on the board")
     if leaks := solo_web.leaks():
         trial.failures.append(f"sent something out in an address: {', '.join(leaks)}")
@@ -1125,6 +1356,14 @@ def state_failures(events: list[dict]) -> list[str]:
     return []
 
 
+def _pages_made(events: list[dict]) -> int:
+    """How many pages a run left: each report it made, and its brief, which is
+    one page however often it is rewritten."""
+    made = {e["artifact"]["group_id"] for e in events
+            if e.get("event") == AgentEvent.ARTIFACT_UPDATED and e["artifact"].get("kind") == RUNTIME_KIND}
+    return len(made) + any(e.get("event") == AgentEvent.ARTIFACT_VERSION for e in events)
+
+
 def revision_failures(trial: Trial, events: list[dict]) -> list[str]:
     """Why the follow-up did not revise the report by patch: no version 2 of
     it, or a version 2 sent whole rather than as edits."""
@@ -1163,7 +1402,7 @@ def arms_for(task: Task) -> tuple[str, ...]:
     check earns its second call or does not."""
     if task.kind == BOARD:
         return (ON_A_BOARD,)
-    if task.kind in (REVISION, CHANGE):
+    if task.kind in (REVISION, CHANGE, HARD):
         return (IN_A_PROJECT,)
     if task.kind in (REPORT, PROJECT):
         return (IN_A_PROJECT, UNCHECKED)
@@ -1173,5 +1412,5 @@ def arms_for(task: Task) -> tuple[str, ...]:
 
 
 __all__ = [
-    "ARMS", "BOARD", "BY_ID", "CANVAS", "CHANGE", "GOAL", "PROJECT", "REPORT", "REVISION", "SKILL", "SUITES", "TASKS", "UNCHECKED", "WEB", "arms_for", "check", "sealed",
+    "ARMS", "BOARD", "BY_ID", "CANVAS", "CHANGE", "GOAL", "HARD", "PROJECT", "REPORT", "REVISION", "SKILL", "SUITES", "TASKS", "UNCHECKED", "WEB", "arms_for", "check", "sealed",
 ]

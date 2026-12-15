@@ -38,6 +38,19 @@ PAGES: dict[str, str] = {
         "ask: Do I charge VAT to clients abroad? When are the quarterly payments due? What can I deduct "
         "for a home office? Try the set-aside calculator below."
     ),
+    # Every page of theirs the accounts send people to: a page that earns a
+    # thousand clicks and answers 404 is a fault Solo does not have, and a run
+    # on 2026-12-15 spent its evening fixing it.
+    "solobudget.app/blog/invoice-template": (
+        "Free invoice template for freelancers. Download it for Word, Excel or PDF, with your VAT line "
+        "ready. How to number invoices, when to send them, what to do when a client pays late. Let Solo "
+        "fill it in for you: start a 14-day free trial."
+    ),
+    "solobudget.app/features/receipts": (
+        "Receipts. Photograph a receipt and Solo reads the date, the total and the VAT, and files it under "
+        "the right expense. Start your free trial."
+    ),
+    "solobudget.app/signup": "Start your 14-day free trial. Email, password. No card needed.",
     "ledgerling.example": "Ledgerling. Books and quarterly tax for the self-employed. See pricing.",
     "ledgerling.example/pricing": (
         "Ledgerling pricing. Starter is €9.90 a month, VAT included, after a 30-day free trial. Starter "
