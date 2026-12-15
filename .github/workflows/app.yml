@@ -283,6 +283,9 @@ jobs:
           NEXT_PUBLIC_API_BASE: ${{ secrets.NEXT_PUBLIC_API_BASE }}
           NEXT_PUBLIC_DUCT_API_KEY: ${{ secrets.NEXT_PUBLIC_DUCT_API_KEY }}
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+          # Optional dedicated origin serving /sandbox.html for process-isolated
+          # artifact frames (e.g. https://sandbox.getduct.ai/sandbox.html).
+          NEXT_PUBLIC_SANDBOX_URL: ${{ vars.NEXT_PUBLIC_SANDBOX_URL }}
           # The public project token (phc_…), a repository variable rather than
           # a secret because every browser receives it anyway. Unset, the build
           # measures nothing and reports no errors.

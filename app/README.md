@@ -59,6 +59,7 @@ so changing one in a dashboard does nothing until the next build.
 | `NEXT_PUBLIC_ANALYTICS_PROVIDER` | `posthog` or `none` (optional). Unset picks `posthog` when its key is set, `none` otherwise — so a self-host build measures nothing by default |
 | `NEXT_PUBLIC_POSTHOG_KEY` | Product analytics and error reporting (optional; the public `phc_` project token) |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile on sign-in (optional) |
+| `NEXT_PUBLIC_SANDBOX_URL` | Dedicated cross-origin URL serving `/sandbox.html` (e.g. `https://sandbox.getduct.ai/sandbox.html`) for process-isolated artifact frames (optional; falls back to `srcdoc`) |
 | `NEXT_PUBLIC_SHELL_SCHEME` | Deep-link scheme when running inside the desktop shell |
 | `NEXT_PUBLIC_CDN_IMAGE_RESIZING` | Cloudflare image resizing toggle |
 

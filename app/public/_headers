@@ -13,3 +13,11 @@
 /frame-kit/*
   Access-Control-Allow-Origin: *
   Cache-Control: public,max-age=31536000,immutable
+
+# Cross-origin MCP Apps sandbox proxy (lib/sandboxProxy.js, host/OwnBlock.jsx).
+# Serves an isolated renderer process on a dedicated origin (e.g. sandbox.getduct.ai)
+# and hosts untrusted artifact HTML inside an inner null-origin srcdoc iframe.
+/sandbox.html
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline' https://app.getduct.ai https://getduct.ai http://localhost:3003; style-src 'unsafe-inline' https://app.getduct.ai https://getduct.ai http://localhost:3003; img-src data: blob:; font-src data:; media-src data: blob:; frame-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors https://app.getduct.ai https://getduct.ai http://localhost:3003
