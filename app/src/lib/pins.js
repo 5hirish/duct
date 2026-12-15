@@ -152,5 +152,11 @@ export function pinPayload(pin) {
     out.h = pin.h;
   }
   if (pin.quote) out.quote = String(pin.quote).slice(0, 600);
+  // A comment on the board rather than on a part of one frame
+  // (lib/boardComments.js): where it is, what it is on and what is around it.
+  if (pin.board) {
+    const frame = (f) => ({ ...f, id: String(f.id || "").slice(0, 96), kind: String(f.kind || "").slice(0, 16), title: String(f.title || "").slice(0, 160) });
+    out.board = { ...pin.board, frames: (pin.board.frames || []).map(frame), around: (pin.board.around || []).map(frame) };
+  }
   return out;
 }

@@ -677,6 +677,14 @@ msgstr "{fieldLabel} （可选）"
 msgid "{fine} fine."
 msgstr "{fine} 项没问题。"
 
+#: src/components/canvas/DeskComments.jsx
+msgid "{first} and {more} more"
+msgstr "{first} 和另外 {more} 个"
+
+#: src/components/canvas/DeskComments.jsx
+msgid "{first} and {second}"
+msgstr "{first} 和 {second}"
+
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{found, plural, one {# finding across {areaCount} areas} other {# findings across {areaCount} areas}}"
 msgstr "{found, plural, one {跨 {areaCount} 个区域共有 # 项发现} other {跨 {areaCount} 个区域共有 # 项发现}}"
@@ -2622,6 +2630,10 @@ msgstr "一个 AI 智能体"
 msgid "An answer worth keeping becomes an artifact here, and versions pile up as it is rewritten."
 msgstr "值得保留的答案会在此处成为成果文档，并且随着重写，版本会不断累积。"
 
+#: src/components/canvas/DeskComments.jsx
+msgid "an empty spot"
+msgstr "空白处"
+
 #: src/components/audit/AuditReport.jsx
 msgid "Analysing internal linking patterns…"
 msgstr "正在分析内部链接模式…"
@@ -3961,6 +3973,10 @@ msgstr "点击时间可从该处播放，点击划掉的内容可保留，点击
 #~ msgid "Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them."
 #~ msgstr "点击时间从该处播放。点击划线短语以保留，或点击任意两个词以剪切它们之间的内容。"
 
+#: src/components/canvas/DeskComments.jsx
+msgid "Click another frame to add it"
+msgstr "点击另一个框架即可添加"
+
 #: src/components/canvas/CanvasDesk.jsx
 msgid "Click or drag"
 msgstr "点击或拖动"
@@ -4015,7 +4031,7 @@ msgstr "克隆 TikTok"
 msgid "Cloning a TikTok"
 msgstr "正在克隆 TikTok"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 #: src/components/connections/SkillTiles.jsx
 #: src/components/editor/RecordDialog.jsx
 #: src/components/StarAsk.jsx
@@ -4095,21 +4111,41 @@ msgstr "OpenCode 命令"
 msgid "Comment"
 msgstr "评论"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 msgid "Comment {n} on {label}"
 msgstr "对 {label} 的第 {n} 条评论"
 
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Comment anywhere: click a frame or an empty spot, or drag over several (C)"
+msgstr "随处评论：点击框架或空白处，或拖动框选多个 (C)"
+
+#: src/components/artifacts/PinCard.jsx
+msgid "Comment on {label}"
+msgstr "对 {label} 的评论"
+
 #: src/components/artifacts/PinLayer.jsx
-msgid "Comment on {openLabel}"
-msgstr "对 {openLabel} 的评论"
+#~ msgid "Comment on {openLabel}"
+#~ msgstr "对 {openLabel} 的评论"
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Comment on {picked}"
+msgstr "评论 {picked} 个框架"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Comment on {pinLabel}"
 msgstr "对 {pinLabel} 的评论"
 
 #: src/components/canvas/CanvasDesk.jsx
+msgid "Comment on {title}"
+msgstr "评论 {title}"
+
+#: src/components/canvas/CanvasDesk.jsx
 msgid "Comment on a part of {title}"
 msgstr "对 {title} 的某一部分发表评论"
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Comment on this frame"
+msgstr "评论此框架"
 
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostMetricsForm.jsx
@@ -5416,8 +5452,12 @@ msgstr "草稿分享经验，但从不分享正在生效的具体提示、模型
 #~ msgstr "根据发现的内容草拟你的项目"
 
 #: src/components/canvas/CanvasDesk.jsx
-msgid "Drag the empty desk or scroll to move around. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Keys: plus and minus to zoom, 0 for 100%, 1 to fit, arrows to move. Move a frame by its title bar."
-msgstr "拖动空白工作台或滚动以移动。双指捏合，或按住 Ctrl 或 ⌘ 滚动以缩放。按键：加号和减号缩放，0 缩放至 100%，1 缩放至适应，方向键移动。通过标题栏移动框架。"
+msgid "Drag the empty desk or scroll to move around. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Keys: plus and minus to zoom, 0 for 100%, 1 to fit, arrows to move, C to comment. Move a frame by its title bar; hold Shift and press title bars to pick several."
+msgstr "拖动空白工作台或滚动来移动。双指捏合，或按住 Ctrl 或 ⌘ 并滚动来缩放。按键：加号和减号缩放，0 为 100%，1 为适应窗口，方向键移动，C 评论。拖动标题栏可移动框架；按住 Shift 并点击标题栏可选择多个。"
+
+#: src/components/canvas/CanvasDesk.jsx
+#~ msgid "Drag the empty desk or scroll to move around. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Keys: plus and minus to zoom, 0 for 100%, 1 to fit, arrows to move. Move a frame by its title bar."
+#~ msgstr "拖动空白工作台或滚动以移动。双指捏合，或按住 Ctrl 或 ⌘ 滚动以缩放。按键：加号和减号缩放，0 缩放至 100%，1 缩放至适应，方向键移动。通过标题栏移动框架。"
 
 #: src/components/canvas/CanvasDesk.jsx
 #~ msgid "Drag to move. Double-click to zoom to it."
@@ -5444,7 +5484,7 @@ msgstr "松开即可编辑"
 msgid "Drop to attach"
 msgstr "拖放以附加"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Duct"
 msgstr "Duct"
@@ -5635,7 +5675,7 @@ msgstr "Duct 正在查看。"
 msgid "Duct is reading it now. Ask your first question while it does."
 msgstr "Duct 正在读取它。在它读取时提出你的第一个问题。"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 msgid "Duct is reading your comment…"
 msgstr "Duct 正在阅读你的评论…"
 
@@ -8093,6 +8133,10 @@ msgstr "退出全屏"
 msgid "Leave it empty if your server doesn’t ask for one."
 msgstr "如果你的服务器不需要，请留空。"
 
+#: src/components/canvas/DeskComments.jsx
+msgid "Leave out {title}"
+msgstr "移除 {title}"
+
 #: src/components/ProjectMembers.jsx
 msgid "Leave project"
 msgstr "离开项目"
@@ -10133,6 +10177,10 @@ msgstr "开"
 #: src/components/artifacts/PinLayer.jsx
 msgid "On <0>{openLabel}</0>"
 msgstr "关于 <0>{openLabel}</0>"
+
+#: src/components/canvas/DeskComments.jsx
+msgid "On an empty spot"
+msgstr "在空白处"
 
 #: src/components/TelemetryCard.jsx
 msgid "On by default, so a crash tells us something without you having to report it."
@@ -12379,7 +12427,7 @@ msgstr "已于 {endedOn} 替换"
 msgid "Replaces:"
 msgstr "替换："
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 msgid "Reply"
 msgstr "回复"
 
@@ -12525,7 +12573,7 @@ msgstr "正在重置…"
 msgid "Resize panes"
 msgstr "调整面板大小"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 msgid "Resolve"
 msgstr "解决"
 
@@ -13546,7 +13594,7 @@ msgstr "发送崩溃报告和使用数据"
 msgid "Send invite"
 msgstr "发送邀请"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 msgid "Send to Duct"
 msgstr "发送给 Duct"
 
@@ -17076,6 +17124,18 @@ msgstr "应该改变什么？"
 msgid "What should Duct call you?"
 msgstr "Duct 应该如何称呼你？"
 
+#: src/components/canvas/DeskComments.jsx
+msgid "What should Duct do with these?"
+msgstr "想让 Duct 怎么处理这些？"
+
+#: src/components/canvas/DeskComments.jsx
+msgid "What should Duct do with this?"
+msgstr "想让 Duct 怎么处理它？"
+
+#: src/components/canvas/DeskComments.jsx
+msgid "What should go here?"
+msgstr "这里应该放什么？"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "What should I fix on my site first?"
 msgstr "我应该优先修复网站上的什么问题？"
@@ -17703,7 +17763,7 @@ msgstr "昨天"
 #~ msgid "you"
 #~ msgstr "你"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "You"
 msgstr "你"

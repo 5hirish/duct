@@ -798,6 +798,40 @@ function CanvasFrameLinksScene() {
   );
 }
 
+// Comments on the board itself: a thread on two frames with its answer, and one
+// on an empty spot. Sending one answers it, and one that asks for something new
+// gets a frame, which lands on the spot (or beside the frames it is on).
+const onBoard = (board) => ({ dx: undefined, dy: undefined, w: 0, h: 0, frames: [], around: [], ...board });
+const BOARD_COMMENTS = [
+  {
+    role: ChatRow.USER, text: "Combine these two into one page for the board meeting.",
+    pin: { thread_id: "bc-1", artifact_id: "", block: "", label: `${LINKED[0][0]} and ${LINKED[1][0]}`, board: onBoard({ x: 640, y: 0, dx: 640, dy: 0, frames: LINKED.slice(0, 2).map(([title, id]) => ({ id, kind: "run", title })) }) },
+  },
+  { role: ChatRow.ASSISTANT, text: `Done: [${LINKED[5][0]}](duct://frames/${LINKED[5][1]}) has both, the cause first and what a sign-up costs under it. The two you marked are unchanged.` },
+];
+
+function CanvasCommentsScene() {
+  const [rows, setRows] = useState(BOARD_COMMENTS);
+  const [docs, setDocs] = useState(LINKED_DOCS);
+  const [idle, setIdle] = useState(true);
+  const threads = useMemo(() => pinThreads(rows).filter((th) => !th.resolved), [rows]);
+  const onSend = useCallback((text, pin) => {
+    setRows((was) => [...was, { role: "user", text, pin }]);
+    setIdle(false);
+    setTimeout(() => {
+      if (pin.board) setDocs((was) => [...was, { ...CANVAS_DOCS[1], id: `canvas-made-${was.length}`, group_id: `canvas-made-${was.length}`, title: `Made for: ${text.slice(0, 40)}`, created_at: new Date().toISOString() }]);
+      setRows((was) => [...was, { role: "assistant", text: `It is on the board now, made for your comment on ${pin.label}.` }]);
+    }, 1500);
+    setTimeout(() => setIdle(true), 2000);
+  }, []);
+  const onResolve = useCallback((pin) => setRows((was) => markResolved(was, pin.thread_id)), []);
+  return (
+    <div className="@container h-[calc(100dvh-2rem)] min-h-[32rem] overflow-hidden rounded-xl border border-border">
+      <CanvasBoard docs={docs} pins={{ threads, onSend, onResolve, disabled: false }} loadFrame={loadCanvasFrame} onOpen={() => {}} idle={idle} />
+    </div>
+  );
+}
+
 /** The stream replayed: a frame lands at its verdict, the page grows, it is
  *  refused and repaired, and the stored report takes its place. Starts again
  *  a few seconds after it lands. */
@@ -5888,7 +5922,7 @@ export const SCENES = [
     state: "five frames of four kinds, on the desk",
     group: "Canvas",
     title: "The canvas desk: pan, zoom and arrange a session's frames",
-    note: "The right pane of /canvas on a computer or tablet (issue 794). Every frame the session made sits on one desk, packed in the order it made them (the plan first) into a block the shape of the desk, and a new one lands in free space beside the last. The title bar shrinks with the zoom to a readable floor, holds the report’s Comment toggle, and shows a cut title whole on hover. Drag the empty desk or scroll to move; pinch, Ctrl or ⌘ and scroll, the toolbar or the keys (+, −, 0, 1) to zoom; the hand tool or a held Space pans over frames. A frame moves by its title bar, and its place is kept for this conversation in the browser: move one, reload, it is still there. Double-click a title bar, or pick it under Frames, to zoom to it; its corner button opens it alone with “Back to desk”. Comment pins on the report land on the part they name at any zoom. A pan stops with 40% of the box still showing frames, and once they are left behind (zoomed far out, or mostly off screen) “Back to your frames” appears above the toolbar. A frame that holds a page (a report, an app, a PDF) hands the wheel and a pinch to the desk until it is clicked; clicked, it is ringed and takes the pointer until the empty desk is clicked or Escape. Below 768px of window the board is the phone's column instead. Check: a pin dropped at 50% sits on its block at 100%, and the toolbar is whole at 820.",
+    note: "The right pane of /canvas on a computer or tablet (issue 794). Every frame the session made sits on one desk, packed in the order it made them (the plan first) into a block the shape of the desk, and a new one lands in free space beside the last. The title bar shrinks with the zoom to a readable floor, holds a Comment button, and shows a cut title whole on hover. Drag the empty desk or scroll to move; pinch, Ctrl or ⌘ and scroll, the toolbar or the keys (+, −, 0, 1) to zoom; the hand tool or a held Space pans over frames. A frame moves by its title bar, and its place is kept for this conversation in the browser: move one, reload, it is still there. Double-click a title bar, or pick it under Frames, to zoom to it; its corner button opens it alone with “Back to desk”. Comment pins on the report land on the part they name at any zoom. A pan stops with 40% of the box still showing frames, and once they are left behind (zoomed far out, or mostly off screen) “Back to your frames” appears above the toolbar. A frame that holds a page (a report, an app, a PDF) hands the wheel and a pinch to the desk until it is clicked; clicked, it is ringed and takes the pointer until the empty desk is clicked or Escape. Below 768px of window the board is the phone's column instead. Check: a pin dropped at 50% sits on its block at 100%, and the toolbar is whole at 820.",
     render: () => <CanvasDeskScene />,
   },
   {
@@ -5896,8 +5930,16 @@ export const SCENES = [
     state: "a report and a brief",
     group: "Canvas",
     title: "The canvas board: everything a session wrote",
-    note: "The board with a report and a brief. On the desk a report is drawn at its full height under comment pins: press Comment, click a part, and the reply lands on the pin (canned here). A Markdown brief is clipped to one screen with “Read all of it”, which opens it alone over the desk. The clock control opens the workspace’s own document view: versions, download, the weekly refresh. At 390 this is the phone's column: newest first, with a row of chips to jump between frames. Check: no frame scrolls inside except an HTML brief, and a pin’s popover is not cut by the frame’s edge.",
+    note: "The board with a report and a brief. On the desk a report is drawn at its full height under comment pins: press Comment in the toolbar, click a part, and the reply lands on the pin (canned here). A Markdown brief is clipped to one screen with “Read all of it”, which opens it alone over the desk. The clock control opens the workspace’s own document view: versions, download, the weekly refresh. At 390 this is the phone's column: newest first, with a row of chips to jump between frames. Check: no frame scrolls inside except an HTML brief, and a pin’s popover is not cut by the frame’s edge.",
     render: () => <CanvasBoardScene />,
+  },
+  {
+    id: "canvas-comments",
+    state: "a board of six · one thread on two frames",
+    group: "Canvas",
+    title: "Comment anywhere on the canvas",
+    note: "Press Comment in the toolbar (or C), then point: a frame, an empty spot, or a drag over several. While the comment is being written, a press on another frame adds it, and each can be left out again. Frames picked first with Shift on their title bars are commented on together, and a frame’s own Comment button opens on that frame. On one part of a report it is the report’s own pin, with the words it landed on. Duct is told which frames it is on and which are nearest on each side. What a comment on an empty spot asks for lands on that spot. Escape closes the card, then the tool. The answers here are canned. Check: the card is whole at every edge of the desk, and reads at the same size at any zoom.",
+    render: () => <CanvasCommentsScene />,
   },
   {
     id: "canvas-frame-links",

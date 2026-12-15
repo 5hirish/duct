@@ -732,6 +732,14 @@ msgstr "{fieldLabel} (任意)"
 msgid "{fine} fine."
 msgstr "{fine}件は問題ありません。"
 
+#: src/components/canvas/DeskComments.jsx
+msgid "{first} and {more} more"
+msgstr "{first}、他{more}件"
+
+#: src/components/canvas/DeskComments.jsx
+msgid "{first} and {second}"
+msgstr "{first}と{second}"
+
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{found, plural, one {# finding across {areaCount} areas} other {# findings across {areaCount} areas}}"
 msgstr "{found, plural, one {{areaCount} 領域で # 件の指摘事項} other {{areaCount} 領域で # 件の指摘事項}}"
@@ -2895,6 +2903,10 @@ msgstr "AIエージェント"
 msgid "An answer worth keeping becomes an artifact here, and versions pile up as it is rewritten."
 msgstr "保存する価値のある回答はここでアーティファクトとなり、書き換えられるたびにバージョンが積み重なります。"
 
+#: src/components/canvas/DeskComments.jsx
+msgid "an empty spot"
+msgstr "空いている場所"
+
 #: src/components/audit/AuditReport.jsx
 msgid "Analysing internal linking patterns…"
 msgstr "内部リンクパターンを分析中…"
@@ -4343,6 +4355,10 @@ msgstr "時刻をクリックするとそこから再生、取り消し線の部
 #~ msgid "Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them."
 #~ msgstr "時刻をクリックするとそこから再生します。取り消し線の付いたフレーズをクリックすると保持し、任意の2単語をクリックするとその間をカットします。"
 
+#: src/components/canvas/DeskComments.jsx
+msgid "Click another frame to add it"
+msgstr "別のフレームをクリックして追加"
+
 #: src/components/canvas/CanvasDesk.jsx
 msgid "Click or drag"
 msgstr "クリックまたはドラッグ"
@@ -4397,7 +4413,7 @@ msgstr "TikTokをクローン"
 msgid "Cloning a TikTok"
 msgstr "TikTokをクローン中"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 #: src/components/connections/SkillTiles.jsx
 #: src/components/editor/RecordDialog.jsx
 #: src/components/StarAsk.jsx
@@ -4481,21 +4497,41 @@ msgstr "OpenCode 用のコマンド"
 msgid "Comment"
 msgstr "コメント"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 msgid "Comment {n} on {label}"
 msgstr "{label} へのコメント {n}"
 
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Comment anywhere: click a frame or an empty spot, or drag over several (C)"
+msgstr "どこにでもコメント: フレームや空いている場所をクリックするか、複数をドラッグで囲みます (C)"
+
+#: src/components/artifacts/PinCard.jsx
+msgid "Comment on {label}"
+msgstr "{label}へのコメント"
+
 #: src/components/artifacts/PinLayer.jsx
-msgid "Comment on {openLabel}"
-msgstr "{openLabel} へのコメント"
+#~ msgid "Comment on {openLabel}"
+#~ msgstr "{openLabel} へのコメント"
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Comment on {picked}"
+msgstr "{picked}件にコメント"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Comment on {pinLabel}"
 msgstr "{pinLabel} へのコメント"
 
 #: src/components/canvas/CanvasDesk.jsx
+msgid "Comment on {title}"
+msgstr "{title}にコメント"
+
+#: src/components/canvas/CanvasDesk.jsx
 msgid "Comment on a part of {title}"
 msgstr "{title}の一部にコメント"
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Comment on this frame"
+msgstr "このフレームにコメント"
 
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostMetricsForm.jsx
@@ -5972,8 +6008,12 @@ msgstr "下書きは教訓を共有しますが、機能している正確なプ
 #~ msgstr "見つけたものからプロジェクトを下書きします"
 
 #: src/components/canvas/CanvasDesk.jsx
-msgid "Drag the empty desk or scroll to move around. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Keys: plus and minus to zoom, 0 for 100%, 1 to fit, arrows to move. Move a frame by its title bar."
-msgstr "空白のデスクをドラッグするかスクロールして移動します。ピンチ操作、またはCtrlキー（⌘キー）を押しながらスクロールしてズームします。キー操作: + / -でズーム、0で100%、1で全体表示、矢印キーで移動。フレームはタイトルバーで移動できます。"
+msgid "Drag the empty desk or scroll to move around. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Keys: plus and minus to zoom, 0 for 100%, 1 to fit, arrows to move, C to comment. Move a frame by its title bar; hold Shift and press title bars to pick several."
+msgstr "デスクの空いている場所をドラッグするかスクロールして移動します。ピンチ、またはCtrlか⌘を押しながらスクロールでズームします。キー: プラスとマイナスでズーム、0で100%、1で全体表示、矢印で移動、Cでコメント。フレームはタイトルバーで動かせます。Shiftを押しながらタイトルバーをクリックすると複数選べます。"
+
+#: src/components/canvas/CanvasDesk.jsx
+#~ msgid "Drag the empty desk or scroll to move around. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Keys: plus and minus to zoom, 0 for 100%, 1 to fit, arrows to move. Move a frame by its title bar."
+#~ msgstr "空白のデスクをドラッグするかスクロールして移動します。ピンチ操作、またはCtrlキー（⌘キー）を押しながらスクロールしてズームします。キー操作: + / -でズーム、0で100%、1で全体表示、矢印キーで移動。フレームはタイトルバーで移動できます。"
 
 #: src/components/canvas/CanvasDesk.jsx
 #~ msgid "Drag to move. Double-click to zoom to it."
@@ -6000,7 +6040,7 @@ msgstr "ドロップして編集"
 msgid "Drop to attach"
 msgstr "ドロップして添付"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Duct"
 msgstr "Duct"
@@ -6199,7 +6239,7 @@ msgstr "Duct が現在確認中です。"
 msgid "Duct is reading it now. Ask your first question while it does."
 msgstr "Ductが現在読み込んでいます。その間に最初の質問をしてください。"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 msgid "Duct is reading your comment…"
 msgstr "Duct がコメントを読んでいます…"
 
@@ -8863,6 +8903,10 @@ msgstr "全画面表示を終了"
 msgid "Leave it empty if your server doesn’t ask for one."
 msgstr "サーバーがキーを求めない場合は空欄のままにしてください。"
 
+#: src/components/canvas/DeskComments.jsx
+msgid "Leave out {title}"
+msgstr "{title}を外す"
+
 #: src/components/ProjectMembers.jsx
 msgid "Leave project"
 msgstr "プロジェクトを離れる"
@@ -11121,6 +11165,10 @@ msgstr "オン"
 #: src/components/artifacts/PinLayer.jsx
 msgid "On <0>{openLabel}</0>"
 msgstr "<0>{openLabel}</0> について"
+
+#: src/components/canvas/DeskComments.jsx
+msgid "On an empty spot"
+msgstr "空いている場所"
 
 #: src/components/TelemetryCard.jsx
 msgid "On by default, so a crash tells us something without you having to report it."
@@ -13539,7 +13587,7 @@ msgstr "{endedOn}に置き換え済み"
 msgid "Replaces:"
 msgstr "置き換え:"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 msgid "Reply"
 msgstr "返信"
 
@@ -13685,7 +13733,7 @@ msgstr "リセット中…"
 msgid "Resize panes"
 msgstr "ペインのサイズを変更"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 msgid "Resolve"
 msgstr "解決"
 
@@ -14762,7 +14810,7 @@ msgstr "クラッシュレポートと利用状況データを送信"
 msgid "Send invite"
 msgstr "招待を送信"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 msgid "Send to Duct"
 msgstr "Duct に送信"
 
@@ -18568,6 +18616,18 @@ msgstr "何を変更しますか？"
 msgid "What should Duct call you?"
 msgstr "Ductはあなたを何と呼ぶべきですか？"
 
+#: src/components/canvas/DeskComments.jsx
+msgid "What should Duct do with these?"
+msgstr "Ductにこれらをどうしてほしいですか？"
+
+#: src/components/canvas/DeskComments.jsx
+msgid "What should Duct do with this?"
+msgstr "Ductにこれをどうしてほしいですか？"
+
+#: src/components/canvas/DeskComments.jsx
+msgid "What should go here?"
+msgstr "ここに何を置きますか？"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "What should I fix on my site first?"
 msgstr "サイトのどこを最初に修正すべきですか？"
@@ -19227,7 +19287,7 @@ msgstr "昨日"
 #~ msgid "you"
 #~ msgstr "あなた"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "You"
 msgstr "あなた"

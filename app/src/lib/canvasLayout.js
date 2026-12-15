@@ -228,6 +228,14 @@ export function placeFrame(placed, size, anchor = null) {
   return { x: Math.round(box.x + box.w + GAP), y: Math.round(box.y) };
 }
 
+/** A place at `spot`, where somebody asked for it, or beside it when a frame
+ *  that size does not fit there. */
+export function placeAt(placed, size, spot) {
+  const at = { x: snap(spot.x), y: snap(spot.y) };
+  const taken = (placed || []).some((r) => r && overlaps({ ...at, w: size.w, h: size.h }, r));
+  return taken ? placeFrame(placed, size, { ...at, w: 0, h: 0 }) : at;
+}
+
 function distance(a, b) {
   if (!a || !b) return 0;
   return Math.hypot(a.x - b.x, a.y - b.y);

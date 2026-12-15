@@ -732,6 +732,14 @@ msgstr "{fieldLabel} (opcional)"
 msgid "{fine} fine."
 msgstr "{fine} bien."
 
+#: src/components/canvas/DeskComments.jsx
+msgid "{first} and {more} more"
+msgstr "{first} y {more} más"
+
+#: src/components/canvas/DeskComments.jsx
+msgid "{first} and {second}"
+msgstr "{first} y {second}"
+
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{found, plural, one {# finding across {areaCount} areas} other {# findings across {areaCount} areas}}"
 msgstr "{found, plural, one {# hallazgo en {areaCount} áreas} other {# hallazgos en {areaCount} áreas}}"
@@ -2895,6 +2903,10 @@ msgstr "Un agente de IA"
 msgid "An answer worth keeping becomes an artifact here, and versions pile up as it is rewritten."
 msgstr "Una respuesta que vale la pena conservar se convierte en un artefacto aquí, y las versiones se acumulan a medida que se reescribe."
 
+#: src/components/canvas/DeskComments.jsx
+msgid "an empty spot"
+msgstr "un hueco vacío"
+
 #: src/components/audit/AuditReport.jsx
 msgid "Analysing internal linking patterns…"
 msgstr "Analizando patrones de enlaces internos…"
@@ -4343,6 +4355,10 @@ msgstr "Haz clic en un tiempo para reproducir desde ahí, en una frase tachada p
 #~ msgid "Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them."
 #~ msgstr "Haz clic en un tiempo para reproducir desde ahí. Haz clic en una frase tachada para conservarla, o en dos palabras cualesquiera para cortar entre ellas."
 
+#: src/components/canvas/DeskComments.jsx
+msgid "Click another frame to add it"
+msgstr "Haz clic en otro marco para añadirlo"
+
 #: src/components/canvas/CanvasDesk.jsx
 msgid "Click or drag"
 msgstr "Haz clic o arrastra"
@@ -4397,7 +4413,7 @@ msgstr "Clonar un TikTok"
 msgid "Cloning a TikTok"
 msgstr "Clonando un TikTok"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 #: src/components/connections/SkillTiles.jsx
 #: src/components/editor/RecordDialog.jsx
 #: src/components/StarAsk.jsx
@@ -4481,21 +4497,41 @@ msgstr "Comandos para OpenCode"
 msgid "Comment"
 msgstr "Comentar"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 msgid "Comment {n} on {label}"
 msgstr "Comentario {n} sobre {label}"
 
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Comment anywhere: click a frame or an empty spot, or drag over several (C)"
+msgstr "Comenta donde quieras: haz clic en un marco o en un hueco vacío, o arrastra sobre varios (C)"
+
+#: src/components/artifacts/PinCard.jsx
+msgid "Comment on {label}"
+msgstr "Comentario sobre {label}"
+
 #: src/components/artifacts/PinLayer.jsx
-msgid "Comment on {openLabel}"
-msgstr "Comentario sobre {openLabel}"
+#~ msgid "Comment on {openLabel}"
+#~ msgstr "Comentario sobre {openLabel}"
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Comment on {picked}"
+msgstr "Comentar {picked}"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Comment on {pinLabel}"
 msgstr "Comentario sobre {pinLabel}"
 
 #: src/components/canvas/CanvasDesk.jsx
+msgid "Comment on {title}"
+msgstr "Comentar {title}"
+
+#: src/components/canvas/CanvasDesk.jsx
 msgid "Comment on a part of {title}"
 msgstr "Comenta en una parte de {title}"
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Comment on this frame"
+msgstr "Comentar este marco"
 
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostMetricsForm.jsx
@@ -5972,8 +6008,12 @@ msgstr "Los borradores comparten la lección, nunca el prompt exacto, el modelo 
 #~ msgstr "Redacta tu proyecto a partir de lo que encuentra"
 
 #: src/components/canvas/CanvasDesk.jsx
-msgid "Drag the empty desk or scroll to move around. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Keys: plus and minus to zoom, 0 for 100%, 1 to fit, arrows to move. Move a frame by its title bar."
-msgstr "Arrastra el escritorio vacío o desplázate para moverte. Pellizca, o mantén Ctrl o ⌘ y desplázate, para hacer zoom. Teclas: más y menos para zoom, 0 para 100 %, 1 para ajustar, flechas para mover. Mueve un marco por su barra de título."
+msgid "Drag the empty desk or scroll to move around. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Keys: plus and minus to zoom, 0 for 100%, 1 to fit, arrows to move, C to comment. Move a frame by its title bar; hold Shift and press title bars to pick several."
+msgstr "Arrastra el escritorio vacío o desplázate para moverte. Pellizca, o mantén Ctrl o ⌘ y desplázate, para hacer zoom. Teclas: más y menos para el zoom, 0 para 100 %, 1 para ajustar, flechas para moverte, C para comentar. Mueve un marco por su barra de título; mantén Mayús y haz clic en varias barras de título para elegir varios."
+
+#: src/components/canvas/CanvasDesk.jsx
+#~ msgid "Drag the empty desk or scroll to move around. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Keys: plus and minus to zoom, 0 for 100%, 1 to fit, arrows to move. Move a frame by its title bar."
+#~ msgstr "Arrastra el escritorio vacío o desplázate para moverte. Pellizca, o mantén Ctrl o ⌘ y desplázate, para hacer zoom. Teclas: más y menos para zoom, 0 para 100 %, 1 para ajustar, flechas para mover. Mueve un marco por su barra de título."
 
 #: src/components/canvas/CanvasDesk.jsx
 #~ msgid "Drag to move. Double-click to zoom to it."
@@ -6000,7 +6040,7 @@ msgstr "Suéltalo para editarlo"
 msgid "Drop to attach"
 msgstr "Suelta para adjuntar"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Duct"
 msgstr "Duct"
@@ -6199,7 +6239,7 @@ msgstr "Duct está buscando ahora."
 msgid "Duct is reading it now. Ask your first question while it does."
 msgstr "Duct lo está leyendo ahora. Haz tu primera pregunta mientras lo hace."
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 msgid "Duct is reading your comment…"
 msgstr "Duct está leyendo tu comentario…"
 
@@ -8863,6 +8903,10 @@ msgstr "Salir de pantalla completa"
 msgid "Leave it empty if your server doesn’t ask for one."
 msgstr "Déjalo vacío si tu servidor no pide una."
 
+#: src/components/canvas/DeskComments.jsx
+msgid "Leave out {title}"
+msgstr "Quitar {title}"
+
 #: src/components/ProjectMembers.jsx
 msgid "Leave project"
 msgstr "Abandonar proyecto"
@@ -11120,6 +11164,10 @@ msgstr "Activado"
 #: src/components/artifacts/PinLayer.jsx
 msgid "On <0>{openLabel}</0>"
 msgstr "Sobre <0>{openLabel}</0>"
+
+#: src/components/canvas/DeskComments.jsx
+msgid "On an empty spot"
+msgstr "En un hueco vacío"
 
 #: src/components/TelemetryCard.jsx
 msgid "On by default, so a crash tells us something without you having to report it."
@@ -13538,7 +13586,7 @@ msgstr "reemplazado el {endedOn}"
 msgid "Replaces:"
 msgstr "Reemplaza:"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 msgid "Reply"
 msgstr "Responder"
 
@@ -13684,7 +13732,7 @@ msgstr "Restableciendo…"
 msgid "Resize panes"
 msgstr "Redimensionar paneles"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 msgid "Resolve"
 msgstr "Resolver"
 
@@ -14761,7 +14809,7 @@ msgstr "Enviar informes de errores y datos de uso"
 msgid "Send invite"
 msgstr "Enviar invitación"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 msgid "Send to Duct"
 msgstr "Enviar a Duct"
 
@@ -18567,6 +18615,18 @@ msgstr "¿Qué debería cambiar?"
 msgid "What should Duct call you?"
 msgstr "¿Cómo debería llamarte Duct?"
 
+#: src/components/canvas/DeskComments.jsx
+msgid "What should Duct do with these?"
+msgstr "¿Qué debería hacer Duct con estos?"
+
+#: src/components/canvas/DeskComments.jsx
+msgid "What should Duct do with this?"
+msgstr "¿Qué debería hacer Duct con esto?"
+
+#: src/components/canvas/DeskComments.jsx
+msgid "What should go here?"
+msgstr "¿Qué debería ir aquí?"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "What should I fix on my site first?"
 msgstr "¿Qué debería corregir primero en mi sitio?"
@@ -19226,7 +19286,7 @@ msgstr "Ayer"
 #~ msgid "you"
 #~ msgstr "tú"
 
-#: src/components/artifacts/PinLayer.jsx
+#: src/components/artifacts/PinCard.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "You"
 msgstr "Tú"

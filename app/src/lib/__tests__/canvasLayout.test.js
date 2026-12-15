@@ -13,6 +13,7 @@ import {
   packFrames,
   panBy,
   parseLayout,
+  placeAt,
   placeFrame,
   readLayout,
   repackLayout,
@@ -337,5 +338,17 @@ describe("the desk keeps its frames in reach", () => {
     expect(lostView({ x: 400, y: 200, z: 0.1 }, content, size)).toBe(true); // zoomed far out
     expect(lostView({ x: -300, y: -300, z: 2 }, content, size)).toBe(false); // zoomed in, screen full
     expect(lostView({ x: 200, y: 0, z: 0.6 }, content, size)).toBe(false); // fitted
+  });
+});
+
+describe("placing a frame where it was asked for", () => {
+  const size = { w: 200, h: 200 };
+  it("takes the spot when there is room", () => {
+    expect(placeAt([{ x: 0, y: 0, w: 100, h: 100 }], size, { x: 401, y: 90 })).toEqual({ x: 400, y: 88 });
+  });
+  it("goes beside what is in the way when there is not", () => {
+    const wall = { x: 300, y: 0, w: 400, h: 400 };
+    const at = placeAt([wall], size, { x: 250, y: 40 });
+    expect(overlaps({ ...at, ...size }, wall)).toBe(false);
   });
 });

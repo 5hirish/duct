@@ -17,6 +17,10 @@
  * - **Looking closer.** Double-click a title bar, or pick a frame from the
  *   toolbar, to zoom to it; its corner button opens it alone over the desk
  *   with "Back to desk".
+ * - **Pointing.** The Comment tool (C) takes a press anywhere: an empty spot,
+ *   a frame, or a drag over several (DeskComments.jsx). A title bar pressed
+ *   with Shift held is picked, and the tool then opens on what is picked. What
+ *   a comment on an empty spot asks for is put on that spot when it arrives.
  *
  * How it is drawn: the view is three CSS variables on the desk (`--desk-x`,
  * `--desk-y`, `--desk-z`), written straight to the element, so a pan or a
@@ -55,6 +59,7 @@ import {
   lostView,
   packFrames,
   panBy,
+  placeAt,
   placeFrame,
   readLayout,
   repackLayout,
@@ -66,8 +71,9 @@ import {
 import { isTypingTarget } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
 import { DownloadLink, FocusFrameProvider, FrameKind, FrameMode, FrameModeProvider, TRANSIENT_FRAMES, frameIcon } from "./CanvasFrames";
+import { CommentSheet, DeskThreads, useDeskComments } from "./DeskComments";
 
-const Tool = Object.freeze({ SELECT: "select", HAND: "hand" });
+const Tool = Object.freeze({ SELECT: "select", HAND: "hand", COMMENT: "comment" });
 
 /** The desk's ground: a dot every 20 world pixels, as in the design. */
 export const DESK_DOTS = "radial-gradient(var(--border) 1px, transparent 1px)";
@@ -144,7 +150,7 @@ function useViewStore() {
   return store.current;
 }
 
-export default function CanvasDesk({ frames, conversationId = "", look = null, onLooked }) {
+export default function CanvasDesk({ frames, conversationId = "", look = null, onLooked, pins = null, idle = false }) {
   const { t } = useLingui();
   const view = useViewStore();
   const root = useRef(null);
@@ -172,6 +178,18 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
     setLive(key);
   }, []);
   const [focused, setFocused] = useState("");
+  // Frames picked by a Shift-press on their title bars, to comment on together.
+  const [picked, setPicked] = useState(NO_KEYS);
+  const pick = useCallback((key) => setPicked((was) => (was.includes(key) ? was.filter((k) => k !== key) : [...was, key])), []);
+  // Where the comment Duct is working on was left: the next frame it makes
+  // goes there. Forgotten when the turn ends, made or not.
+  const landing = useRef(null);
+  const landed = useRef("");
+  const wasIdle = useRef(idle);
+  useEffect(() => {
+    if (idle && !wasIdle.current) landing.current = null;
+    wasIdle.current = idle;
+  }, [idle]);
   const looked = useRef(false);
   const arrivals = useRef(null);
 
@@ -341,7 +359,14 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
             const known = frames.find((f) => f.key === key);
             return known ? rectOf(known, at) : { x: at.x, y: at.y, w: frameWidth(FrameKind.DOC), h: frameHeight(FrameKind.DOC) + BAR_ROOM - BAR_WORLD };
           });
-          next[frame.key] = placeFrame(rects, { w: frameWidth(frame.kind), h: heightOf(frame, sizes.current) }, anchor);
+          const box = { w: frameWidth(frame.kind), h: heightOf(frame, sizes.current) };
+          const asked = landing.current;
+          landing.current = null;
+          if (asked) landed.current = frame.key;
+          const beside = asked?.beside && next[asked.beside] ? frames.find((f) => f.key === asked.beside) : null;
+          next[frame.key] = asked?.spot
+            ? placeAt(rects, box, asked.spot)
+            : placeFrame(rects, box, beside ? rectOf(beside, next[beside.key]) : anchor);
           anchor = rectOf(frame, next[frame.key]);
         }
       }
@@ -390,6 +415,47 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
       view.limit = null;
     };
   }, [view]);
+
+  // ── Comments ──────────────────────────────────────────────────────────
+  const comments = useDeskComments({ pins, frames, positions, rectOf });
+  const { startOn, close: closeComment, draft, open: openThread, ringed } = comments;
+  const commentOn = useCallback(
+    (keys) => {
+      startOn(keys);
+      setPicked(NO_KEYS);
+      setTool(Tool.COMMENT);
+    },
+    [startOn],
+  );
+  // The tool, pressed: on the frames already picked, else a press away.
+  const commentTool = useCallback(() => {
+    if (picked.length) commentOn(picked);
+    else setTool(Tool.COMMENT);
+  }, [picked, commentOn]);
+  const sentComment = useCallback(({ keys, spot }) => {
+    setTool(Tool.SELECT);
+    landing.current = keys.length ? { beside: keys[keys.length - 1] } : { spot };
+    // Somebody has pointed at where things are: they stay there from now on.
+    packed.current = false;
+  }, []);
+  const revealBy = useCallback((dx, dy) => goTo(panBy(view.get(), dx, dy)), [goTo, view]);
+  // Escape steps back one thing at a time: the card, then the tool, then
+  // what was picked.
+  const writing = Boolean(draft || openThread);
+  const pointing = writing || tool === Tool.COMMENT || picked.length > 0;
+  useEffect(() => {
+    if (!pointing) return undefined;
+    const onKey = (e) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      // A session kept mounted behind another tab is not the one pressed.
+      if (root.current?.closest("[inert]")) return;
+      if (writing) closeComment();
+      else if (tool === Tool.COMMENT) setTool(Tool.SELECT);
+      else setPicked(NO_KEYS);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [pointing, writing, tool, closeComment]);
 
   const zoomToFrame = useCallback(
     (key) => {
@@ -446,13 +512,23 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
     if (!arrivals.current || !positions) return;
     let newest = null;
     for (const frame of frames) {
+      // Placed a render after it arrives; counted as seen before that, no
+      // new frame was ever brought into view.
+      if (!positions[frame.key]) continue;
       const seen = arrivals.current.get(frame.key);
       if (seen === undefined || (frame.arrival && seen !== frame.arrival)) newest = frame;
       arrivals.current.set(frame.key, frame.arrival || "");
     }
-    if (!newest || !positions[newest.key]) return;
+    if (!newest) return;
     const rect = rectOf(newest, positions[newest.key]);
-    if (!inView(view.get(), { ...rect, h: Math.min(rect.h, 200) }, room())) goTo(revealView(view.get(), rect, room(), EDGE));
+    // One a comment asked for is shown whole, even where the spot was at the
+    // desk's edge.
+    const asked = landed.current === newest.key;
+    if (asked) landed.current = "";
+    // While the desk arranges itself it fits everything, the newcomer too.
+    if (!asked && untouched()) return;
+    if (asked || !inView(view.get(), { ...rect, h: Math.min(rect.h, 200) }, room())) goTo(revealView(view.get(), rect, room(), EDGE));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [frames, positions, view, goTo, rectOf]);
 
   // After a repack the zoom stays where it is while everything still fits
@@ -612,7 +688,12 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
       return;
     }
     const onEmptyDesk = !e.target.closest?.("[data-desk-frame]");
-    if (onEmptyDesk) setLive("");
+    // The Comment tool's sheet takes its own presses.
+    if (e.button === 0 && e.target.closest?.("[data-comment-sheet]")) return;
+    if (onEmptyDesk) {
+      setLive("");
+      if (!e.shiftKey) setPicked(NO_KEYS);
+    }
     if (!(e.button === 1 || (e.button === 0 && onEmptyDesk))) return;
     e.preventDefault();
     stopTween();
@@ -669,7 +750,9 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
       ArrowDown: () => goTo(panBy(v, 0, -step), false),
       h: () => setTool(Tool.HAND),
       v: () => setTool(Tool.SELECT),
+      c: () => pins && !pins.disabled && commentTool(),
       Escape: () => {
+        if (pointing) return;
         setTool(Tool.SELECT);
         setLive("");
       },
@@ -704,7 +787,7 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
   const handOn = tool === Tool.HAND || spaceHeld;
   const hint = useMemo(
     () =>
-      t`Drag the empty desk or scroll to move around. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Keys: plus and minus to zoom, 0 for 100%, 1 to fit, arrows to move. Move a frame by its title bar.`,
+      t`Drag the empty desk or scroll to move around. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Keys: plus and minus to zoom, 0 for 100%, 1 to fit, arrows to move, C to comment. Move a frame by its title bar; hold Shift and press title bars to pick several.`,
     [t],
   );
 
@@ -752,6 +835,10 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
                       front={front === frame.key}
                       live={live === frame.key}
                       pointed={pointed === frame.key}
+                      marked={ringed.has(frame.key) || picked.includes(frame.key)}
+                      onPick={pins ? pick : null}
+                      onComment={pins ? () => commentOn([frame.key]) : null}
+                      commentOff={Boolean(pins?.disabled)}
                       onFront={bringFront}
                       getZoom={() => view.get().z}
                       onMoved={moveFrame}
@@ -764,6 +851,19 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
                 )}
             </div>
           </FrameModeProvider>
+          {tool === Tool.COMMENT && !spaceHeld && <CommentSheet desk={desk} view={view} comments={comments} />}
+          {pins && positions && (
+            <DeskThreads
+              desk={desk}
+              view={view}
+              comments={comments}
+              positions={positions}
+              pins={pins}
+              floor={TOOLBAR_SPACE}
+              reveal={revealBy}
+              onSent={sentComment}
+            />
+          )}
           {handOn && (
             // Over everything while panning from anywhere, so a drag across a
             // frame moves the desk rather than selecting text in it.
@@ -775,6 +875,9 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
           view={view}
           tool={tool}
           onTool={setTool}
+          onComment={pins ? commentTool : null}
+          commentOff={Boolean(pins?.disabled)}
+          picked={picked.length}
           onZoomIn={() => zoomBy(ZOOM_STEP)}
           onZoomOut={() => zoomBy(1 / ZOOM_STEP)}
           onZoom100={zoomTo100}
@@ -790,6 +893,8 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
     </FocusFrameProvider>
   );
 }
+
+const NO_KEYS = [];
 
 // The title bar is 40 world pixels at 100% but never under 32 screen pixels
 // (BAR), so zoomed out it takes more of the world than that. Frames are
@@ -878,13 +983,12 @@ function usePinToggle(ref, enabled) {
 
 /** One frame on the desk: a title bar that is its handle, then what it holds
  *  at the desk's zoom. */
-function DeskFrame({ frame, index, at, front, live = false, pointed = false, gliding, onFront, getZoom, onMoved, onSize, onFocus, onZoomTo }) {
+function DeskFrame({ frame, index, at, front, live = false, pointed = false, marked = false, onPick = null, onComment = null, commentOff = false, gliding, onFront, getZoom, onMoved, onSize, onFocus, onZoomTo }) {
   const { t } = useLingui();
   const card = useRef(null);
   const heading = useRef(null);
   const [dragging, setDragging] = useState(false);
   const [clipped, setClipped] = useState(false);
-  const [pin, pressPin] = usePinToggle(card, Boolean(frame.commentable));
   const Icon = frameIcon(frame);
   const title = frame.title;
   const step = index + 1;
@@ -935,6 +1039,10 @@ function DeskFrame({ frame, index, at, front, live = false, pointed = false, gli
     if (e.button !== 0 || e.target.closest("button, a, input, textarea, select")) return;
     e.preventDefault();
     e.stopPropagation();
+    if (e.shiftKey && onPick) {
+      onPick(frame.key);
+      return;
+    }
     const bar = e.currentTarget;
     const el = card.current;
     const z = getZoom();
@@ -973,6 +1081,7 @@ function DeskFrame({ frame, index, at, front, live = false, pointed = false, gli
       className={cn(
         "absolute gap-0 p-0 shadow-sm",
         live && holdsPage && "ring-2 ring-ring/40",
+        marked && "ring-2 ring-primary",
         pointed && "ring-4 ring-primary/70",
         (front || dragging) && "z-10",
         dragging && "shadow-lg",
@@ -1027,17 +1136,16 @@ function DeskFrame({ frame, index, at, front, live = false, pointed = false, gli
             {frame.meta}
           </span>
         )}
-        {frame.commentable && pin.ready && (
+        {onComment && (
           <Button
-            variant={pin.on ? "default" : "ghost"}
+            variant="ghost"
             size="icon-sm"
             style={BAR_BUTTON_SIZE}
-            className={cn(BAR_BUTTON, pin.on && "text-primary-foreground")}
-            aria-pressed={pin.on}
-            disabled={pin.off}
-            aria-label={t`Comment on a part of ${title}`}
-            title={pin.on ? t`Click a spot or drag over an area of the report to comment on it` : t`Comment`}
-            onClick={pressPin}
+            className={cn(BAR_BUTTON, "hidden @[13rem]/head:inline-flex")}
+            disabled={commentOff}
+            aria-label={t`Comment on ${title}`}
+            title={t`Comment on this frame`}
+            onClick={onComment}
           >
             <MessageSquarePlus style={BAR_ICON} />
           </Button>
@@ -1071,7 +1179,7 @@ function DeskFrame({ frame, index, at, front, live = false, pointed = false, gli
         </Button>
       </header>
       {frame.body}
-      {holdsPage && !live && !pin.on && (
+      {holdsPage && !live && (
         // The first click on it makes the frame live (onFront); the wheel
         // and a pinch over it move and zoom the desk.
         <div aria-hidden="true" data-page-shield className="absolute inset-0 z-[5] rounded-xl" />
@@ -1109,7 +1217,7 @@ function ZoomPercent({ view }) {
   return <span className="tabular-nums">{pct}%</span>;
 }
 
-function DeskToolbar({ view, tool, onTool, onZoomIn, onZoomOut, onZoom100, onFit, frames, onZoomToFrame, onArrange }) {
+function DeskToolbar({ view, tool, onTool, onComment, commentOff, picked, onZoomIn, onZoomOut, onZoom100, onFit, frames, onZoomToFrame, onArrange }) {
   const { t } = useLingui();
   const count = frames.length;
   const icon = "pointer-coarse:size-11";
@@ -1140,6 +1248,21 @@ function DeskToolbar({ view, tool, onTool, onZoomIn, onZoomOut, onZoom100, onFit
       >
         <Hand />
       </Button>
+      {onComment && (
+        <Button
+          variant={tool === Tool.COMMENT ? "default" : "ghost"}
+          size={picked ? "sm" : "icon"}
+          className={picked ? "pointer-coarse:h-11" : icon}
+          aria-pressed={tool === Tool.COMMENT}
+          aria-label={t`Comment`}
+          disabled={commentOff}
+          title={t`Comment anywhere: click a frame or an empty spot, or drag over several (C)`}
+          onClick={onComment}
+        >
+          <MessageSquarePlus />
+          {picked > 0 && <Trans>Comment on {picked}</Trans>}
+        </Button>
+      )}
       <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-border" />
       <Button variant="ghost" size="icon" className={icon} aria-label={t`Zoom out`} title={t`Zoom out (−)`} onClick={onZoomOut}>
         <Minus />
