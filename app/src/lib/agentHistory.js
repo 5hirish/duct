@@ -199,7 +199,7 @@ export function mapEventsToMessages(events) {
       case "context": {
         const model = e.data?.model || "";
         if (model && lastModel && model !== lastModel) {
-          out.push({ role: Row.NOTICE, kind: Notice.MODEL, label: e.data?.model_label || model, model });
+          out.push({ role: Row.NOTICE, kind: Notice.MODEL, label: e.data?.model_label || model, model, from: lastModel });
         }
         if (model) lastModel = model;
         const plan = planNotice(e.data, lastPlan);

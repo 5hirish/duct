@@ -194,6 +194,21 @@ async def test_reopening_a_parked_thread_is_not_a_run_a_closed_tab_can_cancel(en
     assert EventKind.FAILURE not in _kinds(engine, conversation)
 
 
+async def test_a_restart_while_an_idle_thread_is_opening_interrupts_nothing(engine, conversation):
+    """The session's own start event was the second way a reopen said running:
+    a dev server restarted seconds after the page loaded, and a finished
+    answer read "Interrupted before it finished" (2026-12-15)."""
+    recorder = ConversationRecorder(conversation)
+    await _drive(recorder, {"event": AgentEvent.PIPELINE_STARTED}, {"event": AgentEvent.MESSAGE_STOP})
+    reopened = ConversationRecorder(conversation)
+    await _drive(reopened, {"event": AgentEvent.PIPELINE_STARTED, "resume": True})
+    with Session(engine) as db:
+        assert persistence.cancel_orphaned_runs(db) == 0
+    reopened.close()
+    assert _row(engine, conversation).run_status == RunStatus.IDLE
+    assert EventKind.FAILURE not in _kinds(engine, conversation)
+
+
 async def test_a_resumed_run_that_works_is_running_again(engine, conversation):
     recorder = ConversationRecorder(conversation)
     await recorder.record_context({"model": "m", "resume": True})

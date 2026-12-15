@@ -1418,6 +1418,13 @@ const TURN_NOTES = [
   { role: ChatRow.ASSISTANT, text: "", thinking: "The GA4 property on file was the wrong site; the right one is 528408137. Search Console shows 71 clicks over the window.", thinkingStartedAt: 1, thinkingEndedAt: 9000 },
   { role: ChatRow.NOTICE, kind: "stopped", text: "Stopped here — the turn was interrupted." },
 ];
+// A thread opened again the next day, on another model than it last ran on:
+// nothing has been asked since, so the model is not news yet.
+const REOPENED = [
+  { role: ChatRow.USER, text: "Which page should I fix first?" },
+  { role: ChatRow.ASSISTANT, text: "The freelance tax guide. It slipped from position 3 to 6 and lost 537 clicks in two weeks.", at: Date.now() - 21 * 3600_000 },
+  { role: ChatRow.NOTICE, kind: "model", label: "Claude Opus 5.5", model: "claude-opus-5-5", from: "gemini-3.8-flash" },
+];
 const CHAT_REPLY = [
   { role: ChatRow.USER, text: "Why are signups down when ROAS is up?" },
   { role: ChatRow.MEMORY_RECALL, memories: [
@@ -5458,6 +5465,19 @@ export const SCENES = [
     render: () => (
       <div className="max-w-xl">
         <TranscriptRows messages={TURN_NOTES} onContinue={() => {}} />
+      </div>
+    ),
+  },
+  {
+    id: "transcript-reopened",
+    state: "a finished thread, reopened · then asked again",
+    group: "AgentChat",
+    title: "Reopening a thread is not news",
+    note: "Opening a thread picks the model the composer is set to, and it may not be the one the thread last ran on. Nothing has run on it yet, so nothing is said: the thread ends on its answer (above). The switch is drawn once something is asked of the new model (below). Until 2026-12-15 each reload drew it under a finished answer.",
+    render: () => (
+      <div className="grid max-w-xl gap-10">
+        <TranscriptRows messages={REOPENED} />
+        <TranscriptRows messages={[...REOPENED, { role: ChatRow.USER, text: "And after that?" }, { role: ChatRow.ASSISTANT, text: "The invoice template can wait: it holds its place." }]} />
       </div>
     ),
   },

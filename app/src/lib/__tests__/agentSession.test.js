@@ -256,7 +256,7 @@ describe("dividers and the thinking clock", () => {
 
     const second = drive([started("gpt-6.1-sol", "GPT-6.1 Sol")], first.state);
     const notices = second.state.messages.filter((m) => m.role === Row.NOTICE);
-    expect(notices).toEqual([{ role: Row.NOTICE, kind: Notice.MODEL, label: "GPT-6.1 Sol", model: "gpt-6.1-sol" }]);
+    expect(notices).toEqual([{ role: Row.NOTICE, kind: Notice.MODEL, label: "GPT-6.1 Sol", model: "gpt-6.1-sol", from: "claude-sonnet-5-5" }]);
   });
 
   it("draws the same divider when the dial moves mid-chat, and none when only the effort did", () => {
@@ -267,7 +267,7 @@ describe("dividers and the thinking clock", () => {
     expect(effort.messages.filter((m) => m.role === Row.NOTICE)).toHaveLength(0);
 
     const moved = drive([changed("gemini-3.8-flash", "Gemini 3.8 Flash", { autonomy: "assisted", autonomy_configured: "auto" })], open).state;
-    expect(moved.messages.at(-1)).toEqual({ role: Row.NOTICE, kind: Notice.MODEL, label: "Gemini 3.8 Flash", model: "gemini-3.8-flash" });
+    expect(moved.messages.at(-1)).toEqual({ role: Row.NOTICE, kind: Notice.MODEL, label: "Gemini 3.8 Flash", model: "gemini-3.8-flash", from: "claude-opus-5-5" });
     expect(moved.started).toMatchObject({ autonomy: "assisted", autonomy_configured: "auto" });
     expect(moved.phase).toBe(open.phase);
   });

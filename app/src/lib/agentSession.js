@@ -245,7 +245,7 @@ function afterModelSwitch(prev, event, next) {
   if (!model) return next;
   const switched = Boolean(prev.model) && model !== prev.model;
   let messages = switched
-    ? [...closeStreaming(next.messages), { role: Row.NOTICE, kind: Notice.MODEL, label: event.model_label || model, model }]
+    ? [...closeStreaming(next.messages), { role: Row.NOTICE, kind: Notice.MODEL, label: event.model_label || model, model, from: prev.model }]
     : next.messages;
   const plan = planNotice(event, prev.planNotice);
   if (plan) messages = [...closeStreaming(messages), plan.row];

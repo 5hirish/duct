@@ -642,7 +642,13 @@ class ConversationRecorder:
 
     async def _track(self, event: str | None, body: dict) -> None:
         if event == AgentEvent.PIPELINE_STARTED:
-            await self._set_status(RunStatus.RUNNING)
+            # Opening a thread starts the session, not a turn (record_context
+            # says the same): marked running here, a restart while an idle
+            # thread was still loading filed it as cancelled, and it read
+            # "Interrupted" under a finished answer (2026-12-15). A resume that
+            # does work says so itself (``_ACTIVITY_EVENTS``, ``record_user``).
+            if not body.get("resume"):
+                await self._set_status(RunStatus.RUNNING)
         elif event in _PAUSE_EVENTS:
             await self._set_status(RunStatus.PAUSED)
         elif event in (AgentEvent.PIPELINE_FINISHED, AgentEvent.MESSAGE_STOP):

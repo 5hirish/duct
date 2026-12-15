@@ -20,6 +20,9 @@
  *   compaction between two runs of tool calls no longer cuts them into two
  *   bursts. A note with no work beside it is drawn as its own row, as before.
  *
+ * - a model switch is drawn once something ran on the new model: opening a
+ *   thread picks a model without running it, and that is not news.
+ *
  * `burstFacts` is what the folded line says, as facts and counts. The words
  * are the component's, because this module runs under plain Node in tests
  * (the `lib/desk.js` rule: return codes and facts, never a sentence).
@@ -130,6 +133,33 @@ function finishedReasoning(next) {
   return { text: next.thinking, startedAt: next.thinkingStartedAt || null, endedAt: next.thinkingEndedAt || null };
 }
 
+const isSwitch = (msg) => msg?.role === Row.NOTICE && msg.kind === Notice.MODEL;
+
+/**
+ * The positions of the switches to leave out.
+ *
+ * A thread opened on another model than it last ran on says so at once, and
+ * said it again on every reload, under a finished answer. Only the last switch
+ * before some work is a fact about the work, and only when it ends on another
+ * model than the last work ran on (`from` the first of them).
+ */
+function idleSwitches(messages) {
+  const idle = new Set();
+  let held = [];
+  messages.forEach((msg, i) => {
+    if (isSwitch(msg)) held.push(i);
+    else if (msg?.role !== Row.NOTICE && held.length) {
+      const last = held.pop();
+      const from = messages[held.length ? held[0] : last].from;
+      held.forEach((at) => idle.add(at));
+      if (from && from === messages[last].model) idle.add(last);
+      held = [];
+    }
+  });
+  held.forEach((at) => idle.add(at));
+  return idle;
+}
+
 /**
  * The reducer's rows → what the chat draws, in order: a row as it was, or
  * `{ burst, key, entries, settled, reasoning }`. A reply whose reasoning went
@@ -147,7 +177,9 @@ export function arrangeTranscript(messages, { working = false } = {}) {
     waiting.forEach(({ msg }) => grouped.push(msg));
     waiting = [];
   };
+  const idle = idleSwitches(messages || []);
   (messages || []).forEach((msg, index) => {
+    if (idle.has(index)) return;
     const last = grouped[grouped.length - 1];
     if (isNote(msg)) {
       if (last?.burst && !waiting.length) last.entries.push(noteEntry(msg, index));
