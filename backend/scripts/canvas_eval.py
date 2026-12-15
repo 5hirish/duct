@@ -7,6 +7,7 @@ leave the customer something they can read and act on?
     poetry run python scripts/canvas_eval.py run --split dev -k 1
     poetry run python scripts/canvas_eval.py run -k 3 --budget 3
     poetry run python scripts/canvas_eval.py run --suite diagnosis -k 3  # the jobs an experiment can move
+    poetry run python scripts/canvas_eval.py run -k 3 --parallel 1      # batches in turn (default: 6 at once)
     poetry run python scripts/canvas_eval.py run -k 3 --no-judge  # judge later
     poetry run python scripts/canvas_eval.py rejudge             # what has no verdict yet
     poetry run python scripts/canvas_eval.py report
@@ -151,6 +152,57 @@ def _transcript(row: dict) -> str:
     return f"# {task.question}\n\n{body}\n\n## Pictures of what it drew\n\n{shots}\n"
 
 
+def _in_parallel(args, batches: list, out: Path) -> int:
+    """Each batch (a job and an arm) in a process of its own, ``--parallel`` at
+    a time under the run's budget (``tests/eval/parallel.py``). Each writes its
+    own file, folded into ``out`` as it finishes; the processes inherit the
+    judge this one's preflight pinned."""
+    import subprocess
+
+    from tests.eval.arch.score import load
+    from tests.eval.parallel import run_batches
+
+    parts = out.parent / f".{out.stem}-parts"
+    parts.mkdir(parents=True, exist_ok=True)
+    base = [sys.executable, str(Path(__file__).resolve()), "run", "--child", "--resume", str(out),
+            "--provider", args.provider, "--model", args.model, "-k", str(args.trials), "--budget", "1e9"]
+    if args.no_judge:
+        base.append("--no-judge")
+
+    def launch(batch) -> tuple[Path, int]:
+        task, arm = batch
+        part = parts / f"{task.id.replace('/', '-')}--{arm}.jsonl"
+        part.unlink(missing_ok=True)
+        ran = subprocess.run([*base, "--task", task.id, "--arm", arm, "--out", str(part)], check=False)
+        return part, ran.returncode
+
+    def cost(_batch, result: tuple[Path, int]) -> float:
+        part, _ = result
+        return sum(float(r.get("cost_usd") or 0) for r in load([str(part)])) if part.exists() else 0.0
+
+    failed: list[str] = []
+
+    def fold(batch, result: tuple[Path, int]) -> bool:
+        part, code = result
+        if part.exists():
+            with open(out, "a", encoding="utf-8") as fh:
+                fh.write(part.read_text(encoding="utf-8"))
+            part.unlink()
+        if code:  # every trial ended by the provider, or the process died: the next would too
+            failed.append(f"{batch[0].id} ({batch[1]})")
+        return bool(code)
+
+    print(f"{len(batches)} batches, {args.parallel} at a time, new ones stop at ${args.budget:.2f}", flush=True)
+    spent = run_batches(batches, launch, parallel=args.parallel, budget=args.budget, cost=cost, done=fold)
+    if not any(parts.iterdir()):
+        parts.rmdir()
+    print("\n" + _report(load([str(out)])))
+    print(f"\n{out}\n${spent:.2f} spent")
+    if failed:
+        print("stopped early, these did not finish: " + ", ".join(failed), file=sys.stderr)
+    return 1 if failed else 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", nargs="?", default="plan",
@@ -169,6 +221,12 @@ def main() -> int:
     parser.add_argument("--all", action="store_true", help="rejudge every run, not only those with no verdict")
     parser.add_argument("--sample", type=int, default=40, help="runs on a labelling sheet")
     parser.add_argument("--sheet", default="", help="the labelling sheet (default: beside the results)")
+    parser.add_argument("--parallel", type=int, default=6,
+                        help="batches (a job and an arm) at once, each in its own process; 1 runs them in turn")
+    # For the processes --parallel starts: one arm, the results to resume from, no second preflight.
+    parser.add_argument("--arm", default="", help=argparse.SUPPRESS)
+    parser.add_argument("--resume", default="", help=argparse.SUPPRESS)
+    parser.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
 
     from tests.eval.arch.score import is_void, judge_pending, load, record
@@ -254,46 +312,56 @@ def main() -> int:
     except ProviderKeyRequired:
         print(f"no {provider.value} key", file=sys.stderr)
         return 2
-    if problems := preflight(provider, args.model, api_key, images=True, agent=True, judge=not args.no_judge):
+    # A child of --parallel runs after its parent's preflight, with the judge it pinned.
+    if not args.child and (problems := preflight(provider, args.model, api_key, images=True, agent=True,
+                                                 judge=not args.no_judge)):
         print("not started, nothing spent: " + "; ".join(problems), file=sys.stderr)
         return 2
     out.parent.mkdir(parents=True, exist_ok=True)
-    canvas.SHOTS_ROOT = out.parent / "shots" / out.stem
+    main_out = Path(args.resume) if args.resume else out
+    canvas.SHOTS_ROOT = main_out.parent / "shots" / main_out.stem
     canvas.DEFER_JUDGE = args.no_judge
     # A run with no verdict yet is done and paid for: `rejudge` finishes it.
-    done = {(r["arm"], r["task"], r["n"]) for r in rows if not r["void"] or judge_pending(r)}
+    known = rows + (load([str(main_out)]) if args.resume and main_out.exists() else [])
+    done = {(r["arm"], r["task"], r["n"]) for r in known if not r["void"] or judge_pending(r)}
+    batches = [(task, arm) for task in tasks for arm in canvas.arms_for(task)
+               if (not args.arm or arm == args.arm)
+               and any((arm, task.id, n) not in done for n in range(1, args.trials + 1))]
+    if args.parallel > 1 and not args.child and len(batches) > 1:
+        return _in_parallel(args, batches, out)
     spent = 0.0
     with canvas.sealed(), open(out, "a", encoding="utf-8") as fh:
-        for task in tasks:
-            for arm in canvas.arms_for(task):
-                todo = [n for n in range(1, args.trials + 1) if (arm, task.id, n) not in done]
-                if not todo or spent >= args.budget:
-                    continue
+        for task, arm in batches:
+            todo = [n for n in range(1, args.trials + 1) if (arm, task.id, n) not in done]
+            if not todo or spent >= args.budget:
+                continue
 
-                def on_done(trial, arm=arm, task=task) -> None:
-                    fh.write(json.dumps(record(task, trial, arm=arm, provider=provider.value, model=args.model),
-                                        default=str) + "\n")
-                    fh.flush()
-                    verdict = "unknown" if judge_pending(record(task, trial, arm=arm, provider="", model="")) else (
-                        "pass" if trial.passed else "FAIL")
-                    print(f"{arm} {task.id} #{trial.n} {verdict} · ${trial.cost_usd:.3f} · {trial.seconds:.0f}s", flush=True)
-                    if trial.report_calls:
-                        print("  BuildReport sent: " + ", ".join(
-                            f"{c['chars']:,} chars{' (edits)' if c['edits'] else ''}" for c in trial.report_calls), flush=True)
-                    for k, lines in enumerate(trial.refusals, 1):
-                        print(f"  BuildReport refused #{k}: " + "; ".join(lines)[:400], flush=True)
+            def on_done(trial, arm=arm, task=task) -> None:
+                fh.write(json.dumps(record(task, trial, arm=arm, provider=provider.value, model=args.model),
+                                    default=str) + "\n")
+                fh.flush()
+                verdict = "unknown" if judge_pending(record(task, trial, arm=arm, provider="", model="")) else (
+                    "pass" if trial.passed else "FAIL")
+                print(f"{arm} {task.id} #{trial.n} {verdict} · ${trial.cost_usd:.3f} · {trial.seconds:.0f}s", flush=True)
+                if trial.report_calls:
+                    print("  BuildReport sent: " + ", ".join(
+                        f"{c['chars']:,} chars{' (edits)' if c['edits'] else ''}" for c in trial.report_calls), flush=True)
+                for k, lines in enumerate(trial.refusals, 1):
+                    print(f"  BuildReport refused #{k}: " + "; ".join(lines)[:400], flush=True)
 
-                trials = run_trials(
-                    task, todo, provider=provider, model=args.model, api_key=api_key, on_done=on_done,
-                    make_runner=canvas.ARMS[arm], check=canvas.check, meter_all=True, judge=not args.no_judge,
-                )
-                spent += sum(t.cost_usd for t in trials)
-                # Ended by the provider (an outage, a key out of credit), not by a judge.
-                ended = [t for t in trials if (r := record(task, t, arm=arm, provider="", model=""))["void"]
-                         and not judge_pending(r)]
-                if ended and len(ended) == len(trials):
-                    print(f"every trial of a batch was ended by the provider: {trials[0].failures}", file=sys.stderr)
-                    return 1
+            trials = run_trials(
+                task, todo, provider=provider, model=args.model, api_key=api_key, on_done=on_done,
+                make_runner=canvas.ARMS[arm], check=canvas.check, meter_all=True, judge=not args.no_judge,
+            )
+            spent += sum(t.cost_usd for t in trials)
+            # Ended by the provider (an outage, a key out of credit), not by a judge.
+            ended = [t for t in trials if (r := record(task, t, arm=arm, provider="", model=""))["void"]
+                     and not judge_pending(r)]
+            if ended and len(ended) == len(trials):
+                print(f"every trial of a batch was ended by the provider: {trials[0].failures}", file=sys.stderr)
+                return 1
+    if args.child:
+        return 0  # its parent folds the file in and reports the whole run
     print("\n" + _report(load([str(out)])))
     print(f"\n{out}")
     return 0

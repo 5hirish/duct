@@ -99,3 +99,40 @@ def test_performance_max_spends_more_and_each_sign_up_costs_more():
     before, now = pmax(w, _window(60, 31)), pmax(w, _window(world.PMAX_UP_DAYS, 1))
     assert now["spend"] > 1.15 * before["spend"]
     assert now["cost_per_conversion"] > 1.3 * before["cost_per_conversion"]
+
+
+def test_batches_run_side_by_side_and_stop_starting_at_the_budget():
+    """tests/eval/parallel.py: 8 batches of five minutes took forty in turn."""
+    import threading
+    import time
+
+    from tests.eval.parallel import run_batches
+
+    live, most, started, heard = [0], [0], [], []
+    lock = threading.Lock()
+
+    def launch(batch: int) -> float:
+        with lock:
+            started.append(batch)
+            live[0] += 1
+            most[0] = max(most[0], live[0])
+        time.sleep(0.05)
+        with lock:
+            live[0] -= 1
+        return 1.0  # each batch spends a dollar
+
+    spent = run_batches(range(10), launch, parallel=3, budget=4.5, cost=lambda _b, r: r,
+                        done=lambda b, _r: heard.append(b))
+    assert most[0] == 3, "never more than --parallel at once"
+    # A batch starts only while under budget: at most what was in flight past it.
+    assert 5 <= len(started) <= 7 and spent == len(started)
+    assert sorted(heard) == sorted(started)
+
+
+def test_a_batch_the_provider_ended_starts_no_more():
+    from tests.eval.parallel import run_batches
+
+    heard = []
+    spent = run_batches(range(10), lambda b: b, parallel=1, budget=99.0, cost=lambda _b, _r: 1.0,
+                        done=lambda b, _r: heard.append(b) or b == 2)
+    assert heard == [0, 1, 2] and spent == 3.0

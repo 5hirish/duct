@@ -47,6 +47,8 @@ poetry run python scripts/canvas_eval.py label --sample 40         # a blind she
 poetry run python scripts/canvas_eval.py calibrate                 # the judge against that person
 ```
 
+Jobs run six at a time, each job and arm in its own process, under one budget; `--parallel 1` runs them in turn.
+
 Paid, by hand, after a change to the canvas agent ([`canvas_eval.py`](../../backend/scripts/canvas_eval.py)). How every agent's output is tested, and the judge's biases: [Agent output QA](agent-evaluation.md).
 
 The canvas eval reads each run as the customer who asked, and says how sure it can be.
