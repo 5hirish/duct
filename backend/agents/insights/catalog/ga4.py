@@ -5,7 +5,7 @@ from __future__ import annotations
 ENTITY_CATALOG = {
     "connector_id": "ga4",
     "schema_version": "1.0.0",
-    "last_audited": "2026-09-24",
+    "last_audited": "2026-12-15",
     "api_version": "ga4-data-v1beta",
     "audit_notes": "Aligned with service/google/ga4.py response fields used by insight tools.",
     "entities": [
@@ -45,6 +45,24 @@ ENTITY_CATALOG = {
                 "active_users": {"type": "metric", "unit": "count"},
             },
             "sortable_by": ["iso_week", "active_users"],
+        },
+        {
+            "entity_id": "ga4_daily",
+            "label": "GA4 Daily",
+            "fetch_fn": "fetch_ga4_daily",
+            "description": (
+                "Sessions, key events (sign-ups, purchases: what the property counts) and revenue "
+                "for each day, oldest first. The way to date a sudden change, and to see whether "
+                "key events fell with the visits or alone, which points at the event or its tag. "
+                "GA4 may still be adding to the last day or two."
+            ),
+            "fields": {
+                "date": {"type": "dimension"},
+                "sessions": {"type": "metric", "unit": "count", "agg": "sum"},
+                "conversions": {"type": "metric", "unit": "count", "agg": "sum"},
+                "total_revenue": {"type": "metric", "unit": "currency", "agg": "sum"},
+            },
+            "sortable_by": ["date"],
         },
         {
             "entity_id": "ga4_conversion_paths",

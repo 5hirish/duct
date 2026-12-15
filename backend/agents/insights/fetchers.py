@@ -212,7 +212,12 @@ def _build_specs() -> dict[str, FetchSpec]:
         fetch_geo_performance,
         fetch_search_terms,
     )
-    from service.google.ga4 import fetch_ga4_conversion_paths, fetch_ga4_landing_pages, fetch_ga4_weekly_users
+    from service.google.ga4 import (
+        fetch_ga4_conversion_paths,
+        fetch_ga4_daily,
+        fetch_ga4_landing_pages,
+        fetch_ga4_weekly_users,
+    )
     from service.google.gsc import (
         fetch_gsc_daily_performance,
         fetch_gsc_page_performance,
@@ -234,6 +239,7 @@ def _build_specs() -> dict[str, FetchSpec]:
         "fetch_ga4_landing_pages": _google_oauth(fetch_ga4_landing_pages),
         "fetch_ga4_conversion_paths": _google_oauth(fetch_ga4_conversion_paths),
         "fetch_ga4_weekly_users": _google_oauth(fetch_ga4_weekly_users),
+        "fetch_ga4_daily": _google_oauth(fetch_ga4_daily),
         "fetch_gsc_query_performance": _google_oauth(fetch_gsc_query_performance),
         "fetch_gsc_page_performance": _google_oauth(fetch_gsc_page_performance),
         "fetch_gsc_query_page": _google_oauth(fetch_gsc_query_page),
