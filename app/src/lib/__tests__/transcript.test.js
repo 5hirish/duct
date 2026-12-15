@@ -179,6 +179,19 @@ describe("what Duct did mid-work rides in the burst", () => {
     expect(out[1]).toBe(switched);
   });
 
+  it("says nothing of a model nothing has run on yet", () => {
+    const to = (model, from) => ({ role: Row.NOTICE, kind: Notice.MODEL, label: model, model, from });
+    const answer = { role: Row.ASSISTANT, text: "Done" };
+    const asked = { role: Row.USER, text: "And now?" };
+    const stopped = { role: Row.NOTICE, kind: Notice.STOPPED, text: "Stopped" };
+    // Reopened on another model, with nothing asked since.
+    expect(arrangeTranscript([answer, stopped, to("opus", "flash")])).toEqual([answer, stopped]);
+    // Opened on one, then on another, then used: the last is the one that ran.
+    expect(arrangeTranscript([answer, to("opus", "flash"), to("sol", "opus"), asked]).map((m) => m.model)).toEqual([undefined, "sol", undefined]);
+    // There and back before anything ran is no switch.
+    expect(arrangeTranscript([answer, to("opus", "flash"), to("flash", "opus"), asked])).toEqual([answer, asked]);
+  });
+
   it("counts the memories and the model, and not the notes as steps", () => {
     const facts = burstFacts([tool("a", "openseo"), { id: "n", note: remembered }, { id: "m", note: switched }]);
     expect(facts).toMatchObject({ steps: 1, remembered: 1, model: "Claude Opus 5.5", tools: ["OpenSEO"] });

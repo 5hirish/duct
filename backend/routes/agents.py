@@ -2347,6 +2347,7 @@ async def _start_insights(
                 "status": StepStatus.RUNNING,
                 "autonomy": run.autonomy,
                 "autonomy_configured": run.configured_autonomy,
+                "resume": is_resume,
                 **run_model_fields(provider, model, run.api_key),
                 # A tier step-down is the same shape of fact and gets the same
                 # treatment. It is true for the whole run and for the artifact
