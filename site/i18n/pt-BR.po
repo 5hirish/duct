@@ -3002,7 +3002,7 @@ msgid ""
 msgstr ""
 "Somente leitura: Duct não tem operação de alteração para Apple Search Ads, e dê ao usuário da API uma função somente leitura para que a chave também não possa alterar uma campanha."
 
-#: integrations/apple-search-ads.html integrations/ga4.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
+#: integrations/apple-search-ads.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
 msgid "Reads three datasets"
 msgstr "Lê três conjuntos de dados"
 
@@ -3289,7 +3289,7 @@ msgstr ""
 msgid "Read the ChatGPT Ads notes Duct's agent works from <0/>"
 msgstr "Leia as notas do ChatGPT Ads com as quais o agente do Duct trabalha <0/>"
 
-#: integrations/chatgpt-ads.html integrations/google-search-console.html integrations/meta-ads.html
+#: integrations/chatgpt-ads.html integrations/ga4.html integrations/google-search-console.html integrations/meta-ads.html
 msgid "Reads four datasets"
 msgstr "Lê quatro conjuntos de dados"
 
@@ -3380,6 +3380,10 @@ msgid ""
 "<0>Register sign_up as a key event</0><1>Touches 1 property. Rollback ready.</1>"
 msgstr ""
 "<0>Registrar sign_up como um evento chave</0><1>Afeta 1 propriedade. Reversão pronta.</1>"
+
+#: integrations/ga4.html
+msgid "<0>date</0><1>sessions</1><2>conversions</2><3>revenue</3>"
+msgstr "<0>data</0><1>sessões</1><2>conversões</2><3>receita</3>"
 
 #: integrations/ga4.html
 msgid "<0>iso week</0><1>active users</1>"
@@ -3493,8 +3497,8 @@ msgstr ""
 "Cada um pode ser revertido. Por padrão, cada alteração espera sua aplicação: ela chega como uma prévia do que afeta e aparece no registro de atividades. <0>Como funciona a aprovação</0>"
 
 #: integrations/ga4.html
-msgid "Fields audited Sep 24, 2026"
-msgstr "Campos auditados 24 de set de 2026"
+msgid "Fields audited Dec 15, 2026"
+msgstr "Campos auditados 15 de dez de 2026"
 
 #. meta og:title
 #. meta twitter:title
@@ -3513,6 +3517,10 @@ msgstr "Caminhos de conversão do GA4"
 #: integrations/ga4.html
 msgid "GA4 counts your team as customers."
 msgstr "GA4 conta sua equipe como clientes."
+
+#: integrations/ga4.html
+msgid "GA4 daily"
+msgstr "GA4 por dia"
 
 #: integrations/ga4.html
 msgid "GA4 landing pages"
@@ -3539,9 +3547,9 @@ msgstr "GA4, <0>com o resto da história.</0>"
 
 #: integrations/ga4.html
 msgid ""
-"Google Analytics Data API (ga4-data-v1beta) · fields audited Sep 24, 2026 · <0>read the source</0>"
+"Google Analytics Data API (ga4-data-v1beta) · fields audited Dec 15, 2026 · <0>read the source</0>"
 msgstr ""
-"Google Analytics Data API (ga4-data-v1beta) · campos auditados em 24 de setembro de 2026 · <0>ler a fonte</0>"
+"Google Analytics Data API (ga4-data-v1beta) · campos auditados em 15 de dezembro de 2026 · <0>ler a fonte</0>"
 
 #: integrations/ga4.html
 msgid "In Duct, open the Toolbox and choose Google Analytics."
@@ -12855,6 +12863,14 @@ msgstr "← Voltar"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Recomeçar"
+
+#~ msgid "Fields audited Sep 24, 2026"
+#~ msgstr "Campos auditados 24 de set de 2026"
+
+#~ msgid ""
+#~ "Google Analytics Data API (ga4-data-v1beta) · fields audited Sep 24, 2026 · <0>read the source</0>"
+#~ msgstr ""
+#~ "Google Analytics Data API (ga4-data-v1beta) · campos auditados em 24 de setembro de 2026 · <0>ler a fonte</0>"
 
 #~ msgid "\"ai interior design\" — position 14, rising"
 #~ msgstr "\"ai interior design\" — posição 14, em ascensão"
