@@ -175,11 +175,32 @@ function streamingTail(messages) {
   return last?.role === Row.ASSISTANT && last.streaming ? last : null;
 }
 
+/** A reply nothing more will be written into. Its thinking clock stops here
+ *  if the first word of prose had not stopped it already. */
+function closed(reply, at) {
+  const thinking = at && reply.thinkingStartedAt && !reply.thinkingEndedAt;
+  return { ...reply, streaming: false, ...(thinking ? { thinkingEndedAt: at } : {}) };
+}
+
 /** Close an open streaming bubble so the next row lands after it, not inside it. */
-function closeStreaming(messages) {
+function closeStreaming(messages, at = 0) {
   const last = messages[messages.length - 1];
   if (!last?.streaming) return messages;
-  return [...messages.slice(0, -1), { ...last, streaming: false }];
+  return [...messages.slice(0, -1), closed(last, at)];
+}
+
+/** Only the last row can be streaming. Words go into the last row alone, so a
+ *  reply another row landed under is over, whatever that row was and whether
+ *  or not its case remembered to close it: a report's card did not, and
+ *  "Thinking" counted above it for minutes after the turn had ended. */
+function closeBuried(before, state, at) {
+  const open = streamingTail(before.messages);
+  if (!open || state.messages === before.messages) return state;
+  const index = state.messages.lastIndexOf(open);
+  if (index < 0 || index === state.messages.length - 1) return state;
+  const messages = state.messages.slice();
+  messages[index] = closed(open, at);
+  return { ...state, messages };
 }
 
 /** Take back the last words of the streaming bubble: a model call that
@@ -215,7 +236,7 @@ function releaseQueued(messages, clientId) {
 }
 
 /** The thinking clock on the streaming bubble stops at the first token of
- *  prose, or at the end of the turn when there was none. */
+ *  prose; without any, when the bubble closes (`closed`). */
 function endThinking(messages, at) {
   const tail = streamingTail(messages);
   if (!tail?.thinkingStartedAt || tail.thinkingEndedAt) return messages;
@@ -447,7 +468,7 @@ function reduceEvent(state, event, at = 0) {
         compacting: false,
         usage: state.usage.last ? { ...state.usage, last: { ...state.usage.last, stale: true } } : state.usage,
         messages: [
-          ...closeStreaming(state.messages),
+          ...closeStreaming(state.messages, at),
           // `before` is the last call's input size; `after` arrives with the
           // next call (fillCompacted), and until then the row says only that
           // it happened. The summary is what the thread now opens with —
@@ -512,7 +533,7 @@ function reduceEvent(state, event, at = 0) {
         retrying: null,
         phase: state.phase === Phase.CHATTING ? Phase.READY : state.phase,
         messages: [
-          ...closeStreaming(state.messages),
+          ...closeStreaming(state.messages, at),
           {
             role: Row.SEND_ERROR,
             text: friendlyErrorMessage(event.error || TURN_FAILED, event.code),
@@ -569,7 +590,7 @@ function reduceEvent(state, event, at = 0) {
         ...state,
         isAgentTyping: false,
         phase: state.phase === Phase.CHATTING ? Phase.READY : state.phase,
-        messages: [...closeStreaming(state.messages), { role: Row.ASSISTANT, text: event.text || "" }],
+        messages: [...closeStreaming(state.messages, at), { role: Row.ASSISTANT, text: event.text || "" }],
       };
 
     case AgentEvent.MESSAGE_STOP:
@@ -577,13 +598,13 @@ function reduceEvent(state, event, at = 0) {
       // pressed Stop, and they may have sent the next message since, so the
       // phase is not this marker's to move.
       if (event.stopped) {
-        return { ...state, halted: false, isAgentTyping: false, retrying: null, messages: closeStreaming(state.messages) };
+        return { ...state, halted: false, isAgentTyping: false, retrying: null, messages: closeStreaming(state.messages, at) };
       }
       return {
         ...state,
         isAgentTyping: false,
         retrying: null,
-        messages: closeStreaming(endThinking(state.messages, at)),
+        messages: closeStreaming(state.messages, at),
         // Only a chat turn ends here. The opening run ends on PIPELINE_FINISHED,
         // and a pause that arrived just before this stays a pause.
         phase: state.phase === Phase.CHATTING ? Phase.READY : state.phase,
@@ -605,7 +626,7 @@ function reduceEvent(state, event, at = 0) {
         retrying: null,
         pauses: addPause(state.pauses, event),
         phase: Phase.QUESTIONS,
-        messages: closeStreaming(state.messages),
+        messages: closeStreaming(state.messages, at),
       };
 
     case AgentEvent.PIPELINE_FINISHED:
@@ -615,7 +636,7 @@ function reduceEvent(state, event, at = 0) {
         steps: finishRunningSteps(state.steps),
         isAgentTyping: false,
         retrying: null,
-        messages: closeStreaming(endThinking(state.messages, at)),
+        messages: closeStreaming(state.messages, at),
         phase: state.pauses.length ? Phase.QUESTIONS : Phase.READY,
       };
 
@@ -629,7 +650,7 @@ function reduceEvent(state, event, at = 0) {
         errorCode: event.code || "",
         errorRetryable: event.retryable ?? true,
         phase: Phase.FAILED,
-        messages: closeStreaming(state.messages),
+        messages: closeStreaming(state.messages, at),
       };
 
     case AgentEvent.TOOL_ACTIVITY: {
@@ -656,7 +677,7 @@ function reduceEvent(state, event, at = 0) {
       return {
         ...state,
         messages: upsertBy(
-          closeStreaming(state.messages),
+          closeStreaming(state.messages, at),
           (m) => m.role === Row.ACTIVITY && m.activity?.id === activity.id,
           { role: Row.ACTIVITY, activity: kept && !activity.children ? { ...activity, children: kept } : activity },
         ),
@@ -693,7 +714,7 @@ function reduceEvent(state, event, at = 0) {
       return {
         ...state,
         messages: upsertBy(
-          closeStreaming(state.messages),
+          closeStreaming(state.messages, at),
           (m) => m.role === Row.CHANGE_SET_CARD && m.changeSet?.change_set_id === card.change_set_id,
           { role: Row.CHANGE_SET_CARD, changeSet: card },
         ),
@@ -710,6 +731,10 @@ function reduceEvent(state, event, at = 0) {
 // ---------------------------------------------------------------------------
 
 export function reduceAgentSession(state, action) {
+  return closeBuried(state, reduceAction(state, action), action.at || 0);
+}
+
+function reduceAction(state, action) {
   switch (action.type) {
     case Action.EVENT:
       return reduceEvent(state, action.event, action.at || 0);
@@ -829,7 +854,7 @@ export function reduceAgentSession(state, action) {
       const messages =
         action.pause && action.answers !== undefined
           ? [
-              ...closeStreaming(withoutPauseAnswer(state.messages, action.pause)),
+              ...closeStreaming(withoutPauseAnswer(state.messages, action.pause), action.at),
               { role: Row.PAUSE_ANSWER, pause: action.pause, answers: action.answers, at: action.at || undefined },
             ]
           : state.messages;

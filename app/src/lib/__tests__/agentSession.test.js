@@ -329,6 +329,26 @@ describe("dividers and the thinking clock", () => {
     s = reduceAgentSession(s, { type: Action.EVENT, event: { event: AgentEvent.MESSAGE_STOP }, at: 4000 });
     expect(s.messages[0].thinkingEndedAt).toBe(4000);
   });
+
+  // On 2026-12-15 a report landed with no row before it, and "Thinking" went
+  // on counting above it for minutes after a 20 s turn had ended.
+  it.each([
+    ["a report's card", { type: Action.EVENT, event: { event: AgentEvent.ARTIFACT_UPDATED, artifact: { id: "a1" } } }],
+    ["a memory note", { type: Action.EVENT, event: { event: AgentEvent.MEMORY_WRITTEN, memory: { id: "m1" } } }],
+    ["a recalled memory", { type: Action.EVENT, event: { event: AgentEvent.MEMORY_RECALLED, memories: [{ id: "m1" }] } }],
+    ["a tool's row", { type: Action.EVENT, event: { event: AgentEvent.TOOL_ACTIVITY, activity_id: "t1", kind: "data", status: "running" } }],
+    ["a message sent meanwhile", { type: Action.USER_SENT, text: "and Bing?" }],
+  ])("stops the clock when %s lands under the reasoning", (_, action) => {
+    let s = { ...initialAgentState, phase: Phase.CHATTING };
+    const at = (event, ms) => (s = reduceAgentSession(s, { type: Action.EVENT, event, at: ms }));
+    at({ event: AgentEvent.THINKING_CHUNK, text: "One table will do." }, 1000);
+    s = reduceAgentSession(s, { ...action, at: 5000 });
+    expect(s.messages).toHaveLength(2);
+    expect(s.messages[0]).toMatchObject({ streaming: false, thinkingStartedAt: 1000, thinkingEndedAt: 5000 });
+    at({ event: AgentEvent.AGENT_MESSAGE_CHUNK, text: "It is on the board." }, 6000);
+    at({ event: AgentEvent.MESSAGE_STOP }, 7000);
+    expect(s.messages.filter((m) => m.streaming)).toEqual([]);
+  });
 });
 
 describe("answering a pause", () => {
