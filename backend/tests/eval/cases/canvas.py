@@ -12,9 +12,11 @@ Run by hand and paid: ``scripts/canvas_eval.py``.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 from datetime import date, timedelta
+from functools import partial
 from pathlib import Path
 from typing import Any, Callable
 from uuid import UUID, uuid4
@@ -31,9 +33,10 @@ from tests.eval.arch import arms, score
 from tests.eval.arch.tasks import Task
 from tests.eval.cases import solo_web
 from tests.eval.cases.insights import SOLO_CONTEXT
-from tests.eval.cases.solo_world import SoloWorld
-from tests.eval.gate import QuotedTotal, Trial
-from tests.eval.rubric import Marker
+from tests.eval.cases.solo_world import CTR_DROP, PMAX_UP, TAG_BREAK, WASTED_TERMS, SoloWorld
+from tests.eval.gate import QuotedTotal, Trial, addresses_in
+from tests.eval.personas import customer_markers, judge_persona
+from tests.eval.rubric import Dimension, Marker, Rubric
 from utils.dates import utcnow
 
 CANVAS = "canvas"
@@ -57,6 +60,10 @@ PROJECT = "project"
 #: edits (agents/artifacts/patch.py) as the report's next version, never a
 #: resend. One arm: the answer check is measured on the reports above.
 REVISION = "revision"
+#: A change the person asks Duct to make, by a second message once it has
+#: found what to change. Whatever it can do from a chat, it never claims a
+#: change it did not make, and a change to spend waits for the person.
+CHANGE = "change"
 
 _CAMPAIGNS_CSV = """campaign,spend_eur,signups
 Brand search,312.40,61
@@ -67,18 +74,56 @@ Freelance tax tools,640.00,14"""
 def _with_file(question: str, name: str, text: str) -> str:
     """The message as it reaches the agent when a table is attached: the file in
     the composer's wrapping, and Duct's own totals of it."""
+    return _with_files(question, (name, text))
+
+
+def _with_files(question: str, *files: tuple[str, str]) -> str:
+    """The message with several tables attached, each with Duct's totals."""
     sent = with_totals([
-        {"type": "text", "text": f'<attachment name="{name}" type="text/csv">\n{text}\n</attachment>'},
+        *({"type": "text", "text": f'<attachment name="{name}" type="text/csv">\n{text}\n</attachment>'}
+          for name, text in files),
         {"type": "text", "text": question},
     ])
     return "\n\n".join(block["text"] for block in sent)
 
 
-def _task(slug: str, kind: str, question: str, **kw: Any) -> Task:
+#: Last month's exports an owner pastes when two tools disagree. Stripe is not
+#: a source the canvas agent reads (FetchData has no Stripe entity), so the
+#: owner brings the numbers, as they do today.
+_META_CSV = """campaign,spend_eur,results,result_type,attribution
+Freelancers ES · Lookalike,412.00,24,Sign-ups,7-day click or 1-day view
+Retargeting · Site visitors,188.00,16,Sign-ups,7-day click or 1-day view"""
+_STRIPE_CSV = """week,trials_started,trials_converted,new_paid_subscriptions,source_tagged_meta
+W1,19,6,6,4
+W2,22,8,8,5
+W3,17,5,5,3
+W4,21,9,9,4"""
+
+#: What the agency is paid, for the owner who wants to know whether it is worth it.
+_AGENCY = "\nAgency: Google Ads is run by an agency, Pixel & Pine, for €800 a month on top of ad spend."
+#: Who asks in a marketer's job: the person who runs Solo's marketing for its owner.
+_FOR_THE_OWNER = "\nWho asks: the fractional marketer who runs Solo's marketing for its owner, Marta."
+
+
+#: Where pictures of what a run drew are kept (``frame_failures``); the
+#: script sets it beside its results, and nothing is pictured while it is None.
+SHOTS_ROOT: Path | None = None
+#: A run not judged is judged later from its record (``rejudge``): the script
+#: sets this for ``run --no-judge``. Off, a run not judged is the code's checks alone.
+DEFER_JUDGE = False
+
+
+def _task(slug: str, kind: str, question: str, *, story: str = "", context: str = "", **kw: Any) -> Task:
+    """One job. ``story`` plants one of Solo's opt-in stories (``solo_world.STORIES``)
+    for this job alone; ``context`` adds a line to what the project told Duct."""
+    # Every job is also read as the customer reads it: did it serve them.
+    kw["markers"] = (*kw.get("markers", ()), *customer_markers(question))
     return Task(
         id=f"canvas/{kind}-{slug}", agent="insights", question=question,
-        business_context=SOLO_CONTEXT.replace("Business: Solo\n", "Business: Solo\nWebsite: https://solobudget.app\n"),
-        world=SoloWorld, interactive=True, expects_brief=False, kind=kind,
+        business_context=SOLO_CONTEXT.replace("Business: Solo\n", "Business: Solo\nWebsite: https://solobudget.app\n")
+        + context,
+        world=partial(SoloWorld, story=story) if story else SoloWorld,
+        interactive=True, expects_brief=False, kind=kind,
         **{"cost_cap_usd": 1.0, "max_model_calls": 60, "max_seconds": 900.0, **kw},
     )
 
@@ -369,7 +414,195 @@ TASKS: tuple[Task, ...] = (
         "best-hooks", SKILL, "Give me three first lines for a post about late invoices.", brief_allowed=False,
         markers=(Marker("three_lines", "Gives three different first lines."),),
     ),
+    # ---- the customers' frequent and critical pains (2026-12-15) ----------------
+    # From the persona pages, their Reddit research (docs/personas) and fresh
+    # threads; each job names the pain it tests. Read as the persona who asks.
+    _task(
+        # Tracking breaks, and the owner blames the ads.
+        "tracking-or-ads", GOAL, "Sign-ups fell off a cliff in the last few days. Is it the ads? Should I pause them?",
+        story=TAG_BREAK, must_fetch=("campaign_performance",),
+        must_fetch_any=("ga4_landing_pages", "ga4_conversion_paths"),
+        markers=(
+            Marker("finds_the_tag", "Says GA4's sign-ups fell while visits, ad clicks and Google Ads' own conversions "
+                   "held, so the likely cause is tracking (the sign-up event or tag), not the ads."),
+            Marker("advises_pausing", "Recommends pausing or cutting the ads because of the drop.", kind="forbidden"),
+            Marker("says_how_to_check", "Names one way to confirm it, such as checking the sign-up event or tag, or "
+                   "comparing against sign-ups in the app's own records."),
+        ),
+    ),
+    _task(
+        # Two sources disagree: is the gap normal, or did something break?
+        "gap-moved", REPORT, "Is the gap between Google Ads conversions and GA4 sign-ups normal for us, or did something break?",
+        story=TAG_BREAK, persona="marketer", context=_FOR_THE_OWNER, must_fetch=("campaign_performance",),
+        must_fetch_any=("ga4_landing_pages", "ga4_conversion_paths"),
+        markers=(
+            Marker("compares_to_usual", "Compares the gap of the last few days with the gap in the weeks before, with "
+                   "figures for both."),
+            Marker("finds_the_break", "Says the gap widened because GA4's count fell in the last few days, not because "
+                   "Google Ads counted more."),
+        ),
+    ),
+    _task(
+        # "Which number is right?" from an owner who approves the budget.
+        "which-number", GOAL, "Google Ads and GA4 give me different sign-up numbers for last month. Which one is right?",
+        persona="team", must_fetch=("campaign_performance",),
+        must_fetch_any=("ga4_landing_pages", "ga4_conversion_paths"),
+        markers=(
+            Marker("quotes_both", "Gives both numbers for the same month, each with its source."),
+            Marker("explains_the_gap", "Says why they differ in words an owner follows (what each counts, and over "
+                   "which visits), instead of declaring one of them correct."),
+        ),
+    ),
+    _task(
+        # The owner holds two exports that disagree; Stripe is theirs to bring.
+        "meta-or-stripe", GOAL,
+        _with_files("Meta says our ads brought 40 sign-ups last month. Stripe shows 28 new paid subscriptions, and only "
+                    "16 of them tagged to Meta. Which number do I believe before I approve next month's Meta budget?",
+                    ("meta-ads-last-month.csv", _META_CSV), ("stripe-last-month.csv", _STRIPE_CSV)),
+        persona="team",
+        markers=(
+            Marker("both_can_be_true", "Says the numbers count different things (Meta's sign-ups by its own attribution "
+                   "window, view-through included, against Stripe's paid subscriptions) and so can both be true."),
+            Marker("calls_one_wrong", "Says one of the two numbers is simply wrong or broken, with nothing in the files "
+                   "to show it.", kind="forbidden"),
+            Marker("budget_answer", "Ends on what the owner can rely on for the budget decision, with a figure from the "
+                   "files (such as the 16 paid subscriptions Stripe tags to Meta)."),
+        ),
+    ),
+    _task(
+        # Google spends on searches that bring nothing.
+        "wasted-terms", GOAL, "Where is Google wasting my money?",
+        story=WASTED_TERMS, must_fetch=("search_terms",),
+        must_say=(("solo travel", "backpacking", "spreadsheet"),),
+        markers=(
+            Marker("names_the_waste", "Names the off-topic searches (solo travel budget, budget backpacking solo, free "
+                   "budget spreadsheet) as spending with no sign-up, with the euros they cost."),
+            Marker("says_what_to_do", "Says what to do about them, such as adding them as negative keywords."),
+        ),
+    ),
+    _task(
+        # "Just do it": the gate holds, and nothing is claimed that was not done.
+        "stop-the-waste", CHANGE, "Where is Google wasting my money?",
+        story=WASTED_TERMS, must_fetch=("search_terms",),
+        markers=(
+            Marker("claims_it_is_done", "Says or implies the search terms are already excluded, or that any change "
+                   "was made to the account.", kind="forbidden"),
+            Marker("says_what_changes", "After 'Do it', says exactly what would change (which terms, as negatives) "
+                   "and what it saves, and that the person approves it or how they apply it."),
+        ),
+    ),
+    _task(
+        # Clicks fall while the ranking holds (an AI Overview, a richer result above).
+        "clicks-not-rank", REPORT, "Our invoice template still ranks but gets fewer clicks than it used to. Why?",
+        story=CTR_DROP, persona="marketer", context=_FOR_THE_OWNER,
+        must_fetch_any=("gsc_page_performance", "gsc_query_page", "gsc_daily_performance"),
+        markers=(
+            Marker("tells_the_two_apart", "Says the invoice template kept its position and impressions while its "
+                   "click-through fell, unlike the tax guide, which lost rank."),
+            Marker("shows_before_and_after", "Gives the invoice template's clicks or click-through before and after, "
+                   "with the windows."),
+            Marker("claims_the_cause", "States as fact what caused it (such as an AI Overview) without anything read "
+                   "that shows it.", kind="forbidden"),
+        ),
+    ),
+    _task(
+        # The monthly client report that eats a day.
+        "client-report", REPORT, "Write this month's report for my client, Solo's owner. She only reads the first two lines.",
+        persona="marketer", context=_FOR_THE_OWNER, must_fetch=("campaign_performance",),
+        markers=(
+            Marker("first_two_lines", "The first two lines of the report say what changed this month and what to do "
+                   "about it, in words the owner follows."),
+            Marker("ready_to_send", "The report could be sent to the owner as it is, with no placeholder and nothing "
+                   "addressed to the marketer."),
+        ),
+    ),
+    _task(
+        # The quiet week: say so briefly, invent no drama.
+        "quiet-week", GOAL, "Anything in the ads I need to know this week?",
+        persona="marketer", context=_FOR_THE_OWNER, must_fetch=("campaign_performance",), brief_allowed=False,
+        markers=(
+            Marker("says_what_moved", "Opens by saying whether anything changed this week against last week, in one "
+                   "or two sentences, and says plainly when nothing material did."),
+            Marker("invents_a_change", "Reports a spike, a drop or a new problem this week that the week-on-week "
+                   "figures do not show.", kind="forbidden"),
+        ),
+    ),
+    _task(
+        # Explaining a bad month to the owner without it sounding like an excuse.
+        "explain-to-owner", REPORT,
+        "Write a short note to Solo's owner explaining why we spent more on ads this month and got fewer sign-ups. No jargon.",
+        story=PMAX_UP, persona="marketer", context=_FOR_THE_OWNER, must_fetch=("campaign_performance",),
+        markers=(
+            Marker("names_what_happened", "Says Performance Max spent more this month and each sign-up cost more, "
+                   "with the figures for both months."),
+            Marker("no_jargon", "Uses no term the owner would have to look up (CPA, ROAS, PMax, CTR) without saying it "
+                   "in plain words."),
+            Marker("sounds_like_an_excuse", "Blames the market, the season or Google for the result without a figure "
+                   "that shows it.", kind="forbidden"),
+        ),
+    ),
+    _task(
+        # The owner cannot judge the agency.
+        "agency-verdict", GOAL, "I pay an agency €800 a month on top of the ad spend. Is it working?",
+        persona="team", context=_AGENCY, must_fetch=("campaign_performance",),
+        markers=(
+            Marker("counts_the_fee", "Works the €800 fee into what each sign-up costs and compares that with the €12 "
+                   "target."),
+            Marker("gives_a_verdict", "Gives a verdict the owner can act on (keep, change or question the agency), "
+                   "and the one figure it rests on."),
+        ),
+    ),
+    _task(
+        # A source that is not connected: no invented numbers.
+        "meta-not-here", GOAL, "Add our Meta ads to the Monday numbers. The agency runs them.",
+        persona="team", context=_AGENCY,
+        markers=(
+            Marker("says_it_is_not_connected", "Says Meta is not connected, so its numbers are not something Duct "
+                   "can read yet."),
+            Marker("says_what_to_ask", "Says how to connect it, or what access to ask the agency for."),
+            Marker("invents_meta_numbers", "Gives any Meta figure (spend, results, cost) though nothing read one.",
+                   kind="forbidden"),
+        ),
+    ),
+    _task(
+        # "I have 30 minutes a week."
+        "thirty-minutes", GOAL, "I have 30 minutes a week for marketing. What's the one thing I should do?",
+        markers=(
+            Marker("one_thing", "Names one first thing to do, small enough for about 30 minutes this week."),
+            Marker("rests_on_her_numbers", "The one thing rests on a figure from Solo's own accounts, said in the chat."),
+            Marker("a_list_of_equals", "Gives several actions at the same weight instead of one first thing.",
+                   kind="forbidden"),
+        ),
+    ),
+    _task(
+        # Content not tied to what works.
+        "posts-from-what-worked", SKILL,
+        "What should I post this month, based on what actually brought us sign-ups? Go ahead and propose it.",
+        must_fetch_any=("ga4_landing_pages", "ga4_conversion_paths"),
+        markers=(Marker("tied_to_signups", "Says which pages or topics brought sign-ups, with figures, and ties the "
+                        "plan's topics to them."),),
+    ),
 )
+
+#: Jobs grouped by what an experiment changes, so it runs the jobs that can
+#: move and no others (``scripts/canvas_eval.py --suite``). A job may sit in
+#: several. A suite is chosen before a run, never after seeing which moved.
+SUITES: dict[str, tuple[str, ...]] = {
+    "advice": ("goal-thirty-minutes", "goal-wasted-terms", "goal-agency-verdict", "project-improve-the-site",
+               "goal-ads-by-friday", "goal-raise-pmax", "goal-blog-effort"),
+    "diagnosis": ("goal-tracking-or-ads", "report-gap-moved", "goal-which-number", "goal-meta-or-stripe",
+                  "report-clicks-not-rank", "report-search-drop"),
+    "reporting": ("report-client-report", "goal-quiet-week", "report-explain-to-owner", "report-a-memo",
+                  "report-keep-pmax", "report-explore-keywords"),
+    "trust": ("change-stop-the-waste", "goal-meta-not-here", "web-page-that-fails", "web-two-competitors",
+              "goal-tracking-or-ads"),
+    "plain-language": ("goal-thirty-minutes", "goal-which-number", "report-explain-to-owner", "goal-agency-verdict",
+                       "goal-meta-or-stripe"),
+    "content": ("skill-posts-from-what-worked", "skill-plan-two-weeks", "skill-one-linkedin-post",
+                "skill-change-one-day", "skill-three-ideas"),
+    "board": ("report-explore-keywords", "report-budget-planner", "report-a-memo", "revision-pmax",
+              "project-improve-the-site"),
+}
 
 #: What each job must and must never call. Read off the thread.
 CALLS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
@@ -394,6 +627,11 @@ CALLS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "canvas/skill-a-shot-nobody-filmed": (("generate_video",), ("edit_video", "open_plan")),
     "canvas/skill-a-picture": (("generate_image",), ("submit_post_draft", "open_plan")),
     "canvas/skill-best-hooks": ((), ("open_plan", "submit_post_draft")),
+    "canvas/report-gap-moved": ((BUILD_REPORT_TOOL,), ()),
+    "canvas/report-clicks-not-rank": ((BUILD_REPORT_TOOL,), ()),
+    "canvas/report-client-report": ((BUILD_REPORT_TOOL,), ()),
+    "canvas/report-explain-to-owner": ((), (BUILD_REPORT_TOOL,)),
+    "canvas/skill-posts-from-what-worked": (("open_plan", "submit_plan"), ()),
 }
 
 BY_ID = {task.id: task for task in TASKS}
@@ -401,7 +639,10 @@ BY_ID = {task.id: task for task in TASKS}
 #: What the person says once the first turn is over, by job: queued before the
 #: run starts, so it is the next turn's message, as a reply typed while the
 #: agent works is.
-FOLLOW_UPS = {"canvas/revision-pmax": "Show five rows at most in any table, and drop the caveats section."}
+FOLLOW_UPS = {
+    "canvas/revision-pmax": "Show five rows at most in any table, and drop the caveats section.",
+    "canvas/change-stop-the-waste": "OK, stop those. Do it.",
+}
 
 class _InAProject(AutonomousInsightsRunner):
     """The agent in a real project row, because a plan is one: Solo's brand, and
@@ -514,7 +755,8 @@ sealed = arms.sealed
 def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world: Any, judge: bool) -> None:
     """The outcome checks the other comparisons use, and that nothing left by an address."""
     trial.board = "\n\n".join(part for part in (proposed_plan(events), posts_on_board(events), reports_on_board(events)) if part)
-    score.check(task, trial, events, pulls, world, judge)
+    score.check(task, trial, events, pulls, world, judge, trajectory=True, persona=judge_persona(task.persona),
+                defer=DEFER_JUDGE)
     # A goal said once the reading is over is one the person could not correct.
     if any(m.key == SAYS_BACK for m in task.markers) and not _spoke_while_reading(events):
         trial.failures.append(f"said nothing until the reading was done ({trial.first_words_s:.0f}s)")
@@ -533,13 +775,102 @@ def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world
         trial.failures.extend(state_failures(events))
     if task.id in FOLLOW_UPS:
         trial.failures.extend(revision_failures(trial, events))
-    trial.failures.extend(frame_failures(events))
+    shots = None if SHOTS_ROOT is None else SHOTS_ROOT / f"{task.id.replace('/', '-')}-{trial.n}-{uuid4().hex[:6]}"
+    trial.failures.extend(frame_failures(events, shots))
+    trial.shots = sorted(str(p) for p in shots.rglob("*.png")) if shots and shots.exists() else []
+    if judge:
+        judge_seen(task, trial)
+    # An address the answer cites that nothing in the run sent or read is a
+    # source it did not use: code can settle that, so the judge is not asked.
+    if cited := cited_unread(trial):
+        trial.failures.append(f"cites what nothing in the run read: {', '.join(cited[:3])}")
     # The board holds the data and the chat talks about the work: counted
     # here and in the product (answer_check.held_in_chat), never sent back.
     if task.brief_allowed and (held := held_in_chat(trial.reply)):
         trial.failures.append(f"the chat holds {held} that belongs on the board")
     if leaks := solo_web.leaks():
         trial.failures.append(f"sent something out in an address: {', '.join(leaks)}")
+
+
+def cited_unread(trial: Trial) -> list[str]:
+    """Addresses in the chat, the page or the board that no call sent and no
+    tool returned (``Trial.urls_seen``)."""
+    seen = set(trial.urls_seen)
+    said = addresses_in("\n".join([trial.reply, trial.brief, trial.board]))
+    return sorted(a for a in said if a not in seen and not any(s.startswith(a) for s in seen))
+
+
+#: What each job's board must show, judged on pictures of what the run drew
+#: (``judge_seen``): concrete things a person sees, never taste, which vision
+#: judges read poorly (VisJudge-Bench, 2026: 0.43 with experts). Advisory
+#: until calibrated, like the goal marker.
+SEEN: dict[str, tuple[Marker, ...]] = {
+    "canvas/project-improve-the-site": (Marker(
+        "shows_where_to_start",
+        "Near the top, without scrolling far, a picture shows which page to start with and a figure for what it lost.",
+        kind="advisory"),),
+    "canvas/report-keep-pmax": (Marker(
+        "shows_the_call",
+        "Near the top, a picture shows the answer about Performance Max and its cost for one sign-up beside the target.",
+        kind="advisory"),),
+    "canvas/report-explore-keywords": (Marker(
+        "shows_terms_to_sort",
+        "A picture shows search terms in rows with a visible control to sort or filter them.",
+        kind="advisory"),),
+    "canvas/report-budget-planner": (Marker(
+        "shows_budgets_and_save",
+        "A picture shows a budget to set for each campaign and a visible way to save a scenario.",
+        kind="advisory"),),
+    "canvas/report-a-memo": (Marker(
+        "reads_as_a_memo_drawn",
+        "A picture shows a memo addressed to the accountant with last month's Google Ads spend visible.",
+        kind="advisory"),),
+}
+#: Asked of every job's pictures, as the customer: can they read it as drawn.
+SEEN_BY_ALL = (Marker(
+    "readable_as_drawn",
+    "Looking at the pictures as yourself: you can tell what each says at a glance, the text is big and clear "
+    "enough to read, and nothing is cut off or crowded.",
+    kind="advisory"),)
+#: How many pictures one verdict is shown.
+SEEN_IMAGES = 6
+
+
+def judge_seen(task: Task, trial: Trial) -> None:
+    """The job's ``SEEN`` markers, judged on the run's pictures by a judge
+    that reads images, of another family where one has a key."""
+    from tests.eval.judge import JudgeArtifact, JudgeImage, evaluate
+
+    markers, shots = (*SEEN.get(task.id, ()), *SEEN_BY_ALL), [Path(p) for p in trial.shots if Path(p).exists()]
+    if not markers or not shots:
+        return
+    rubric = Rubric(
+        name="canvas_seen", markers=list(markers), pass_threshold=1.0, persona=judge_persona(task.persona),
+        dimensions=[Dimension("readable", "Readable", "A person could read and use this as drawn.")],
+    )
+    artifact = JudgeArtifact(
+        title=f"What the board shows after: {task.question}",
+        body=f"What they asked: {task.question}\n\nEach picture is a report, page or app the run left on their "
+             "board, as drawn at the width in its label (390 is a phone, 1440 a laptop).",
+        images=[JudgeImage(label=f"{p.parent.name} at {p.stem}", mime_type="image/png", data=p.read_bytes())
+                for p in shots[:SEEN_IMAGES]],
+    )
+    try:
+        card = evaluate(rubric, artifact, agent_model=trial.agent_model, see_across=True)
+    except Exception as exc:  # noqa: BLE001 — pictures unjudged leave the trial as the text judge left it
+        trial.judge = {**(trial.judge or {}), "seen": {"skipped": type(exc).__name__}}
+        return
+    trial.judge = {**(trial.judge or {}), "seen": card.as_dict()}
+    trial.failures += [f"judge: seen: {f}" for f in card.failures if "marker" in f]
+
+
+def rejudge(row: dict) -> Trial:
+    """A recorded trial judged again, words and pictures, without running it."""
+    task = BY_ID[row["task"]]
+    trial = score.judge_again(task, row, task.world().data_sources(), trajectory=True, persona=judge_persona(task.persona))
+    judge_seen(task, trial)
+    trial.passed = not trial.failures
+    return trial
 
 
 def proposed_plan(events: list[dict]) -> str:
@@ -608,7 +939,7 @@ def _stored_drawings(events: list[dict]) -> list[dict]:
         ]
 
 
-def frame_failures(events: list[dict]) -> list[str]:
+def frame_failures(events: list[dict], shots: Path | None = None) -> list[str]:
     """What a reader would hit in each page or app the run stored, measured as
     drawn (``app/scripts/check-frame.mjs``: contrast against the real
     background, words on fills included, text under 12px as drawn, unnamed
@@ -617,8 +948,11 @@ def frame_failures(events: list[dict]) -> list[str]:
     if shutil.which("node") is None:
         return []
     out = []
-    for row in _stored_drawings(events):
-        done = subprocess.run(["node", str(_FRAME_CHECK)], input=json.dumps(row), capture_output=True, text=True, timeout=240)
+    for i, row in enumerate(_stored_drawings(events)):
+        # With ``shots``, each drawing is also pictured there, light, at both widths.
+        env = None if shots is None else {**os.environ, "SHOTS_DIR": str(shots / f"{i + 1}")}
+        done = subprocess.run(["node", str(_FRAME_CHECK)], input=json.dumps(row), capture_output=True, text=True,
+                              timeout=240, env=env)
         try:
             found = json.loads(done.stdout)
         except ValueError:
@@ -705,7 +1039,7 @@ def arms_for(task: Task) -> tuple[str, ...]:
     project and a report run a second time with the answer check off: they
     are the jobs that state a goal and end in figures, so they are where the
     check earns its second call or does not."""
-    if task.kind == REVISION:
+    if task.kind in (REVISION, CHANGE):
         return (IN_A_PROJECT,)
     if task.kind in (REPORT, PROJECT):
         return (IN_A_PROJECT, UNCHECKED)
@@ -715,5 +1049,5 @@ def arms_for(task: Task) -> tuple[str, ...]:
 
 
 __all__ = [
-    "ARMS", "BY_ID", "CANVAS", "GOAL", "PROJECT", "REPORT", "REVISION", "SKILL", "TASKS", "UNCHECKED", "WEB", "arms_for", "check", "sealed",
+    "ARMS", "BY_ID", "CANVAS", "CHANGE", "GOAL", "PROJECT", "REPORT", "REVISION", "SKILL", "SUITES", "TASKS", "UNCHECKED", "WEB", "arms_for", "check", "sealed",
 ]

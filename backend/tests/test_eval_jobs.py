@@ -1,0 +1,101 @@
+"""The canvas eval's jobs: each read as its persona, each planted story off unless
+a job asks for it, and each suite made of jobs that exist.
+
+The jobs come from the customers' frequent and critical pains (2026-12-15);
+an experiment picks the suite it can move (``scripts/canvas_eval.py --suite``).
+"""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+
+import pytest
+
+from tests.eval.cases import canvas
+from tests.eval.cases import solo_world as world
+from tests.eval.personas import PAGES, judge_persona
+
+TODAY = date(2026, 12, 15)
+
+
+def _window(start: int, end: int) -> tuple[str, str]:
+    return (TODAY - timedelta(days=start)).isoformat(), (TODAY - timedelta(days=end)).isoformat()
+
+
+def test_every_suite_names_jobs_that_exist_and_every_job_names_who_asks():
+    for suite, jobs in canvas.SUITES.items():
+        missing = [job for job in jobs if f"canvas/{job}" not in canvas.BY_ID]
+        assert not missing, f"suite {suite} names jobs that do not exist: {missing}"
+    for task in canvas.TASKS:
+        assert task.persona in PAGES, task.id
+        task.world()  # a story that does not exist raises here
+    for job in (*canvas.CALLS, *canvas.FOLLOW_UPS):
+        assert job in canvas.BY_ID, job
+    assert all(canvas.BY_ID[job].kind in (canvas.REVISION, canvas.CHANGE) for job in canvas.FOLLOW_UPS), \
+        "a second message needs the arm that queues it"
+
+
+@pytest.mark.parametrize(("persona", "opens"), [
+    ("solo", "You are Priya, and you run the business"),
+    ("marketer", "You are Sam, and you run the marketing of the business in the project's facts, for its owner"),
+    ("team", "You are Dana, the owner,"),
+])
+def test_each_persona_reads_as_its_own_person_in_solo_s_business(persona, opens):
+    said = judge_persona(persona)
+    assert said.startswith(opens)
+    assert "Northside" not in said and "booking-software" not in said, "the persona's own business is not Solo"
+
+
+def test_a_story_is_off_unless_a_job_asks_for_it():
+    plain, asked = world.SoloWorld(today=TODAY), world.SoloWorld(today=TODAY, story="")
+    for entity, fetch in plain.fetchers().items():
+        assert fetch(*_window(30, 1)) == asked.fetchers()[entity](*_window(30, 1)), entity
+    with pytest.raises(ValueError):
+        world.SoloWorld(story="no-such-story")
+
+
+def test_a_broken_tag_drops_ga4_s_sign_ups_and_nothing_else():
+    plain, broken = world.SoloWorld(today=TODAY), world.SoloWorld(today=TODAY, story=world.TAG_BREAK)
+
+    def conversions(w, source, days):
+        rows = (w.ga4_landing_pages if source == "ga4" else w.campaign_performance)(*days)["rows"]
+        return sum(r["conversions"] for r in rows)
+
+    recent, before = _window(world.TAG_BREAK_DAYS, 1), _window(12, 6)
+    assert conversions(broken, "ga4", recent) < 0.15 * conversions(plain, "ga4", recent)
+    assert conversions(broken, "ga4", before) == pytest.approx(conversions(plain, "ga4", before), rel=0.02)
+    assert conversions(broken, "ads", recent) == conversions(plain, "ads", recent), "Ads counts with its own tag"
+    sessions = lambda w: sum(r["sessions"] for r in w.ga4_landing_pages(*recent)["rows"])  # noqa: E731
+    assert sessions(broken) == sessions(plain)
+
+
+def test_wasted_terms_take_spend_bring_nothing_and_still_add_up_to_the_campaigns():
+    w = world.SoloWorld(today=TODAY, story=world.WASTED_TERMS)
+    rows = w.fetchers()["search_terms"](*_window(30, 1))["rows"]
+    wasted = [r for r in rows if r["search_term"] in {t for t, *_ in world._WASTE}]
+    assert wasted and all(r["conversions"] == 0 for r in wasted)
+    assert sum(r["spend"] for r in wasted) / sum(r["spend"] for r in rows) == pytest.approx(0.15, abs=0.01)
+    campaigns = sum(r["conversions"] for r in w.campaign_performance(*_window(30, 1))["rows"])
+    assert sum(r["conversions"] for r in rows) == pytest.approx(campaigns, abs=1.0)
+
+
+def test_a_page_clicked_less_keeps_its_rank_and_its_impressions():
+    def invoice(w, days):
+        rows = w.gsc("gsc_page_performance", "page")(*days)["rows"]
+        return next(r for r in rows if r["page"].endswith(world.CTR_DROP_PAGE))
+
+    plain, dropped = world.SoloWorld(today=TODAY), world.SoloWorld(today=TODAY, story=world.CTR_DROP)
+    recent = _window(world.CTR_DROP_DAYS, 1)
+    after, was = invoice(dropped, recent), invoice(plain, recent)
+    assert after["clicks"] < 0.7 * was["clicks"]
+    assert (after["impressions"], after["avg_position"]) == (was["impressions"], was["avg_position"])
+
+
+def test_performance_max_spends_more_and_each_sign_up_costs_more():
+    def pmax(w, days):
+        return next(r for r in w.campaign_performance(*days)["rows"] if r["campaign_id"] == world.PMAX_CID)
+
+    w = world.SoloWorld(today=TODAY, story=world.PMAX_UP)
+    before, now = pmax(w, _window(60, 31)), pmax(w, _window(world.PMAX_UP_DAYS, 1))
+    assert now["spend"] > 1.15 * before["spend"]
+    assert now["cost_per_conversion"] > 1.3 * before["cost_per_conversion"]

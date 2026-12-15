@@ -26,7 +26,7 @@
 // Playwright comes from site/ (PLAYWRIGHT_FROM in a worktree without it),
 // as check-layout.mjs finds it, or from the main checkout beside a worktree.
 
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -157,6 +157,15 @@ async function measure(browser, row, doc, width, theme) {
     const audit = await frame.evaluate(`(${measureInPage})(true, ${JSON.stringify(host)})`);
     const controls = await frame.evaluate(`(${measureControls})(${MIN_TEXT_PX}, ${MIN_TARGET_PX})`);
     const height = await frame.evaluate(() => document.documentElement.scrollHeight);
+    // SHOTS_DIR: a picture of the frame as drawn, light only, for the canvas
+    // eval's judge of what a person sees (backend/tests/eval/cases/canvas.py).
+    if (process.env.SHOTS_DIR && theme === "light") {
+      mkdirSync(process.env.SHOTS_DIR, { recursive: true });
+      // The whole frame, to a cap: the judge reads the top first, as a person does.
+      await page.evaluate((h) => { document.querySelector("iframe").style.height = `${Math.min(h, 2400)}px`; }, height);
+      await page.waitForTimeout(200);
+      await (await page.$("iframe")).screenshot({ path: join(process.env.SHOTS_DIR, `${width}.png`) });
+    }
     return { audit, controls, height };
   } finally {
     await page.close();

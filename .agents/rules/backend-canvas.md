@@ -66,6 +66,12 @@ the canvas draws (reports, apps, files on the board) is in
   figures is counted, never sent back (`held_in_chat`, in the verdict's facts
   and the canvas eval): by then it has streamed, so the instructions are where
   it is fixed.
+  The person's own pages the answer names that nothing in the conversation
+  opened are found in code and shown to the grader (`unread_pages`,
+  `<pages_not_opened>`), which decides whether naming one was advice that
+  needed a read: code supplies the fact, never the verdict, because Duct is a
+  general agent. The grader has 120 s (`ANSWER_CHECK_TIMEOUT_SECONDS`): at 60
+  it ran out on Gemini 3.8 Flash in 4 of 6 jobs; each verdict counts `seconds`.
 - **The canvas agent is told what is on its board** (`<board>`,
   `artifact_store.board_block`), ahead of a message whenever it changed: each
   frame once, at its newest version, with one line on what it says.

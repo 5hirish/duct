@@ -134,7 +134,8 @@ def build_scorecard(rubric: Rubric, verdict: JudgeVerdict) -> Scorecard:
     for marker in rubric.markers:
         mv = marker_by_key.get(marker.key)
         if mv is None:
-            failures.append(f"marker '{marker.key}' missing from judge verdict")
+            if marker.kind != "advisory":
+                failures.append(f"marker '{marker.key}' missing from judge verdict")
             continue
         if marker.kind == "required" and not mv.satisfied:
             failures.append(f"required marker '{marker.key}' not satisfied — {mv.evidence}")

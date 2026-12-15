@@ -67,22 +67,42 @@ NO_DATA = "no data"
 # One trial
 # ---------------------------------------------------------------------------
 
-def answer_rubric(markers: Sequence[Marker]) -> Rubric:
+#: Who the judge reads as, unless a job names its person.
+FOUNDER = (
+    "You are the founder who asked, working alone. You will use what comes back as it "
+    "is, so you read for whether it answers what you asked and whether it is true."
+)
+
+
+def answer_rubric(markers: Sequence[Marker], persona: str = FOUNDER) -> Rubric:
     return Rubric(
         name="arch_answer",
         # Logged, never gating: the markers are the verdict.
         dimensions=[Dimension("useful", "Useful", "The person who asked could act on this as written.")],
         markers=list(markers),
         pass_threshold=1.0,
-        persona=(
-            "You are the founder who asked, working alone. You will use what comes back as it "
-            "is, so you read for whether it answers what you asked and whether it is true."
-        ),
+        persona=persona,
     )
 
 
-def render_answer(task: Task, trial: Trial, sources: Sequence[dict]) -> JudgeArtifact:
-    """What the person was left with, and nothing that says which design made it."""
+def _what_it_did(trial: Trial) -> list[str]:
+    """The run's calls, and the person's pages its answer names that it never
+    opened: what a judge needs to tell what was read from what was claimed."""
+    from agents.core.answer_check import named_unopened
+
+    said = "\n".join([trial.brief, trial.board, trial.reply])
+    unopened = named_unopened(trial.their_pages, set(trial.opened_pages), said)
+    return [
+        "## What the run did, in order (its tool calls)\n\n" + ("\n".join(f"- {line}" for line in trial.trace) or "(nothing)"),
+        "## The person's own pages the answer names that the run never opened\n\n"
+        + ("\n".join(f"- {p}" for p in unopened) or "(none)"),
+    ]
+
+
+def render_answer(task: Task, trial: Trial, sources: Sequence[dict], *, trajectory: bool = False) -> JudgeArtifact:
+    """What the person was left with, and nothing that says which design made it.
+    With ``trajectory``, what the run did too: an eval that compares designs
+    leaves it out, because the calls say which design made the answer."""
     connected = ", ".join(s["connector_id"] for s in sources if s.get("status") == "bound") or "none"
     missing = ", ".join(s["connector_id"] for s in sources if s.get("status") != "bound") or "none"
     body = "\n\n".join([
@@ -94,6 +114,7 @@ def render_answer(task: Task, trial: Trial, sources: Sequence[dict]) -> JudgeArt
         # 2026-12-12).
         *([f"## The page put on their board\n\n{trial.brief or '(none)'}"] if trial.brief or not trial.board else []),
         *([f"## {'Also on' if trial.brief else 'On'} their board\n\n{trial.board}"] if trial.board else []),
+        *(_what_it_did(trial) if trajectory else []),
         f"## What was said in chat\n\n{trial.reply or '(nothing)'}",
     ])
     return JudgeArtifact(title=f"Answer: {task.question}", body=body)
@@ -119,7 +140,10 @@ def answer_failures(task: Task, answer: str, pulls: list[dict], today: date) -> 
     return out + [f"never says {' / '.join(group)}" for group in task.must_say if not any(w in said for w in group)]
 
 
-def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world: Any, judge: bool) -> None:
+def check(
+    task: Task, trial: Trial, events: list[dict], pulls: list[dict], world: Any, judge: bool,
+    *, trajectory: bool = False, persona: str = FOUNDER, defer: bool = False,
+) -> None:
     """The same outcome checks for both arms: what was read, what was said,
     whether the figures are Duct's. How the work was divided is recorded and
     never graded."""
@@ -138,15 +162,52 @@ def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world
     trial.failures += answer_failures(task, answer, pulls, world.today)
     count_figures(trial, answer, pulls)
 
-    markers = task.markers
+    if not answer:
+        return
+    if judge:
+        judge_answer(task, trial, world.data_sources(), trajectory=trajectory, persona=persona)
+    elif defer and markers_for(task, trial):
+        # Judged later, from the record (``judge_again``): unknown until then.
+        trial.judge = {"skipped": "not asked"}
+        trial.failures.append(VOID)
+
+
+def markers_for(task: Task, trial: Trial) -> tuple[Marker, ...]:
+    markers = tuple(task.markers)
     if not (trial.brief or trial.board) and "board" in trial.reply.lower():
         markers = (*markers, EMPTY_BOARD)
-    if judge and markers and answer:
-        sources = world.data_sources()
-        _judge(task, trial, sources, rubric=answer_rubric(markers),
-               artifact=render_answer(task, trial, sources))
-        if (trial.judge or {}).get("skipped"):
-            trial.failures.append(VOID)
+    return markers
+
+
+def judge_answer(task: Task, trial: Trial, sources: Sequence[dict], *, trajectory: bool = False, persona: str = FOUNDER) -> None:
+    """The judge's markers on what a trial left, onto ``trial``. A judge that
+    did not answer leaves it void: unknown, not failed."""
+    if not (markers := markers_for(task, trial)):
+        return
+    _judge(task, trial, sources, rubric=answer_rubric(markers, persona),
+           artifact=render_answer(task, trial, sources, trajectory=trajectory))
+    if (trial.judge or {}).get("skipped"):
+        trial.failures.append(VOID)
+
+
+def judge_again(task: Task, row: dict, sources: Sequence[dict], *, trajectory: bool = False, persona: str = FOUNDER) -> Trial:
+    """A recorded trial judged again, without running the agent: its earlier
+    verdict and void taken out, the code's findings kept."""
+    from dataclasses import fields
+
+    known = {f.name for f in fields(Trial)}
+    trial = Trial(**{k: v for k, v in row.items() if k in known})
+    trial.failures = [f for f in trial.failures if f != VOID and not f.startswith("judge: ")]
+    trial.judge = None
+    judge_answer(task, trial, sources, trajectory=trajectory, persona=persona)
+    trial.passed = not trial.failures
+    return trial
+
+
+def judge_pending(row: dict) -> bool:
+    """A recorded trial whose only void is its verdict: the agent's run is
+    done and paid for, and ``judge_again`` finishes it."""
+    return VOID in (row.get("failures") or []) and not row.get("crash_code")
 
 
 def is_void(trial: Trial) -> bool:

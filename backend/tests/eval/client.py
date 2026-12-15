@@ -118,7 +118,7 @@ def resolve_text_judge() -> tuple[str, str, str]:
     model = (os.environ.get("DUCT_JUDGE_MODEL") or DEFAULT_TEXT_JUDGE_MODEL).strip()
     if provider == "gemini":
         return provider, model, resolve_judge_api_key()
-    key = os.environ.get(f"{provider.upper()}_API_KEY", "") or _config_cred(f"{provider}_api_key")
+    key = os.environ.get(f"{provider.upper()}_API_KEY", "") or _config_cred(f"{provider}_api_key") or _key_for(provider)
     return provider, model, key.strip()
 
 

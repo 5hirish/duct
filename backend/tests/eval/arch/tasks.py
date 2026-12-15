@@ -70,6 +70,8 @@ class Task(Case):
     must_say: tuple[tuple[str, ...], ...] = ()
     #: A lookup answered with a page on the board is the wrong size of answer.
     brief_allowed: bool = True
+    #: Who asked, by persona id (``docs/personas``): the judge reads as them.
+    persona: str = "solo"
 
 
 def _task(slug: str, kind: str, question: str, **kw) -> Task:

@@ -158,6 +158,19 @@ class Trial:
     report_calls: list[dict] = field(default_factory=list)
     #: The model the agent ran on, so the judge can be of another family.
     agent_model: str = ""
+    #: What the run did, in order, as the judge is shown it: each tool call's
+    #: name and its arguments, clipped (``trace_line``). Kept so a trial can
+    #: be judged again from its record (``tests/eval/arch/score.judge_again``).
+    trace: list[str] = field(default_factory=list)
+    #: The person's own pages the run's data named, and every page path any
+    #: call opened (``agents/core/answer_check.pages_seen``).
+    their_pages: list[str] = field(default_factory=list)
+    opened_pages: list[str] = field(default_factory=list)
+    #: Every address the run's calls sent or its tools returned: what an
+    #: answer may cite as read (``cited_unread``).
+    urls_seen: list[str] = field(default_factory=list)
+    #: Pictures of each page or app the run stored, as drawn (paths on disk).
+    shots: list[str] = field(default_factory=list)
 
     @property
     def provenance(self) -> float | None:
@@ -402,7 +415,9 @@ async def _run_one(
         trial.failures.append(f"timed out after {case.max_seconds:.0f}s and {trial.model_calls} model calls")
     trial.seconds = round(time.monotonic() - started, 1)
     trial.cost_usd = round(trial.cost_usd, 4)
-    trial.tools, trial.delegations, trial.files, trial.refusals, trial.report_calls = await _thread_trace(runner, session_id)
+    trial.tools, trial.delegations, trial.files, trial.refusals, trial.report_calls = await _thread_trace(
+        runner, session_id, trial=trial,
+    )
 
     if check is not None:
         check(case, trial, events, pulls, world, judge)
@@ -512,7 +527,43 @@ def _check(case: Case, trial: Trial, events: list[dict], pulls: list[dict]) -> N
 _REFUSED = "The report was not stored"
 
 
-async def _thread_trace(runner: Any, thread_id: str) -> tuple[list[str], list[str], list[str], list[list[str]], list[dict]]:
+#: How much of a call's arguments the judge is shown, and how many calls.
+TRACE_ARGS_CHARS = 240
+TRACE_CALLS = 60
+_ADDRESS = re.compile(r"https?://[^\s\"'<>)\]}]+")
+
+
+def trace_line(name: str, args: Any) -> str:
+    text = json.dumps(args or {}, ensure_ascii=False, default=str)
+    return f"{name}({text[:TRACE_ARGS_CHARS]}{'…' if len(text) > TRACE_ARGS_CHARS else ''})"
+
+
+def addresses_in(text: str) -> set[str]:
+    """Each address in ``text``, without the punctuation a sentence ends it with."""
+    return {a.rstrip(".,;:!?*_`'\"").rstrip("/") for a in _ADDRESS.findall(text or "")}
+
+
+def _trajectory(trial: Trial, messages: Sequence[Any]) -> None:
+    """What the run did and read, onto ``trial``: the calls in order, the
+    person's pages its data named, the pages it opened and every address it
+    met. The judge reads the first; code reads the rest."""
+    from agents.core.answer_check import pages_seen
+
+    calls = [c for m in messages for c in (getattr(m, "tool_calls", None) or ()) if isinstance(c, dict)]
+    trial.trace = [trace_line(str(c.get("name") or ""), c.get("args")) for c in calls][-TRACE_CALLS:]
+    theirs, opened = pages_seen(list(messages))
+    trial.their_pages, trial.opened_pages = theirs, sorted(opened)
+    seen: set[str] = set()
+    for message in messages:
+        seen |= addresses_in(str(getattr(message, "content", "") or ""))
+    for call in calls:
+        seen |= addresses_in(json.dumps(call.get("args") or {}, ensure_ascii=False, default=str))
+    trial.urls_seen = sorted(seen)
+
+
+async def _thread_trace(
+    runner: Any, thread_id: str, *, trial: Trial | None = None,
+) -> tuple[list[str], list[str], list[str], list[list[str]], list[dict]]:
     """The tools a run called, in order, the sub-agents it handed work to, the
     files left in its virtual filesystem, each refused BuildReport's lines and
     what each BuildReport call sent, read back from the thread's state.
@@ -530,6 +581,8 @@ async def _thread_trace(runner: Any, thread_id: str) -> tuple[list[str], list[st
     except Exception:  # noqa: BLE001 — a trace is diagnosis, never a verdict
         logger.warning("gate: could not read the thread of %s", thread_id, exc_info=True)
         return [], [], [], [], []
+    if trial is not None:
+        _trajectory(trial, values.get("messages") or ())
     calls = [
         call
         for message in values.get("messages") or ()
