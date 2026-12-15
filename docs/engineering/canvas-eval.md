@@ -25,6 +25,33 @@ Each job is a pain the persona pages evidence: a tag that broke, two sources tha
 
 A job that needs a story in Solo's accounts asks for it alone, such as a tag that stops counting sign-ups five days ago. No other job's numbers move, so old markers stay true.
 
+## The hard jobs are as messy as a real week
+
+An eval every version passes measures nothing. Two versions of the board both
+answered every easy job, so no run could tell them apart. Each hard job has an
+answer the accounts settle, and a wrong one that reads just as well.
+
+| Job | The person's problem | What a hurried analyst gets wrong |
+|---|---|---|
+| `everything-at-once` | Sign-ups, blog and ad costs all look bad tonight | The loudest fall is a broken tag; the real loss is dearer ads |
+| `goal-out-of-reach` | 260 sign-ups from a budget that buys 211 | Splitting the money and never saying no |
+| `who-really-pays` | Which channel brings customers who stay | Counting the team's own test accounts and a row twice |
+| `is-the-report-true` | The agency's report, half of it true | Believing the rest because the totals match |
+| `client-writes-back` | The client recalls an agreement nobody can find | Agreeing, and inventing why it was not done |
+| `the-plan-shrinks` | Five hours a week become two, then no LinkedIn | Losing the first limit when the second arrives |
+
+First run, 2026-12-15, once each on Gemini 3.8 Flash: **two of six answers were
+right**. Duct took a broken tag for a short week, and told a client why an
+agreement it had never seen was not kept.
+
+- `Right` in the report counts answers that were right, however they were put;
+  `Passed` also asks for a page that draws well.
+- Use a strong judge here: `DUCT_JUDGE_PROVIDER=anthropic
+  DUCT_JUDGE_MODEL=claude-sonnet-5-5`. Claude Haiku 5.5 failed runs for reasons
+  that said they had passed.
+- A job's facts are worked out from the accounts in code (`solo_hard.py`), and a
+  test holds each trap open.
+
 ## Run the suite your change can move
 
 | Suite | Run it when the change touches |
@@ -37,6 +64,8 @@ A job that needs a story in Solo's accounts asks for it alone, such as a tag tha
 | `content` | Plans and posts |
 | `board` | Reports, apps and their revisions |
 | `builds-on` | What Duct does with frames already on the board: follow one to another, say where a figure came from |
+| `long-board` | What Duct does on a board of 24 pages whose names do not say what rests on what |
+| `hard` | Anything that should make Duct think better: the hard jobs below |
 
 > **Rule:** pick the suite before the run, never after seeing which jobs moved.
 

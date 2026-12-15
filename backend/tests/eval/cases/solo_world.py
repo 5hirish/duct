@@ -22,7 +22,8 @@ only with the week.
 
 A job can ask for one more story (``SoloWorld(story=...)``, ``STORIES``):
 a tag that broke, search terms that waste money, a page that ranks but is
-clicked less, Performance Max spending more for less. Each is off unless a
+clicked less, Performance Max spending more for less. Two can be asked for at once, joined
+by ``+``, because a real bad week rarely has one cause. Each is off unless a
 job asks, so the markers of every other job keep the numbers they were
 written against.
 """
@@ -182,12 +183,16 @@ class SoloWorld:
     """Daily series for Solo, anchored on the day the eval runs."""
 
     today: date = field(default_factory=date.today)
-    #: One of ``STORIES``, or none: the tax guide's slip alone.
+    #: Some of ``STORIES``, joined by ``+``, or none: the tax guide's slip alone.
     story: str = ""
 
     def __post_init__(self) -> None:
-        if self.story and self.story not in STORIES:
-            raise ValueError(f"no story {self.story!r}; one of {', '.join(STORIES)}")
+        for story in filter(None, self.story.split("+")):
+            if story not in STORIES:
+                raise ValueError(f"no story {story!r}; one of {', '.join(STORIES)}")
+
+    def tells(self, story: str) -> bool:
+        return story in self.story.split("+")
 
     # --- time ---------------------------------------------------------------
 
@@ -202,7 +207,7 @@ class SoloWorld:
         return day >= self.today - timedelta(days=SHIFT_DAYS)
 
     def _since(self, story: str, days: int, day: date) -> bool:
-        return self.story == story and day >= self.today - timedelta(days=days)
+        return self.tells(story) and day >= self.today - timedelta(days=days)
 
     # --- GA4 ----------------------------------------------------------------
 
@@ -225,7 +230,7 @@ class SoloWorld:
                     if not sessions:
                         continue
                     conversions = round(sessions * page.conv_rate, 1)
-                    if self.story == TAG_BREAK:
+                    if self.tells(TAG_BREAK):
                         # Counted day by day: since the tag broke, GA4 sees a tenth.
                         conversions = round(sum(
                             self._page_day(page, channel, d) * share * page.conv_rate
@@ -374,7 +379,7 @@ class SoloWorld:
         # A paused campaign spent until it was paused, 45 days ago.
         paused = self.today - timedelta(days=45) if camp.status == "PAUSED" else None
         live = [d for d in days if paused is None or d < paused]
-        boosted = camp.cid == PMAX_CID and self.story == PMAX_UP
+        boosted = camp.cid == PMAX_CID and self.tells(PMAX_UP)
         spend = share * sum(
             camp.spend * _WEEK[d.weekday()] * _noise(camp.cid, d)
             * (PMAX_UP_SPEND if boosted and self._since(PMAX_UP, PMAX_UP_DAYS, d) else 1.0)
@@ -482,7 +487,7 @@ class SoloWorld:
                 "ad_group_performance", (("Core", 0.6), ("Competitor", 0.4)),
                 lambda c, p: {"ad_group_name": f"{c.name.split(' · ')[-1]} · {p[0]}",
                               "ad_group_id": f"{c.cid}{len(p[0])}", "status": "ENABLED"}),
-            "search_terms": self._wasteful_terms if self.story == WASTED_TERMS else self._split(
+            "search_terms": self._wasteful_terms if self.tells(WASTED_TERMS) else self._split(
                 "search_terms", tuple((t, m, s) for t, m, s in _TERMS),
                 lambda c, p: {"search_term": p[0], "match_type": p[1]}),
         }

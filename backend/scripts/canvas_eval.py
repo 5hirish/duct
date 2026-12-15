@@ -79,6 +79,17 @@ def _advisory(rows: list[dict], keys: set[str]) -> str:
     return f"{sum(all(v[k] for k in keys & set(v)) for v in seen)}/{len(seen)}" if seen else "-"
 
 
+#: Failures of how an answer was put, not of what it says: a page that fails as
+#: drawn, figures left in the chat.
+_HOW_PUT = ("fails as drawn", "the chat holds ")
+
+
+def _right(row: dict) -> bool:
+    """Whether the answer itself was right, however it was put. A wrong answer
+    and a pale label both fail a run, and only one of them misleads anybody."""
+    return not any(not any(how in f for how in _HOW_PUT) for f in row["failures"])
+
+
 def _report(rows: list[dict]) -> str:
     from tests.eval.arch.score import judge_pending
     from tests.eval.cases import canvas
@@ -89,8 +100,8 @@ def _report(rows: list[dict]) -> str:
     pictured = {m.key for m in (*canvas.SEEN_BY_ALL, *(m for ms in canvas.SEEN.values() for m in ms))}
     judged_rows = [r for r in rows if not r["void"]]
     lines = [
-        "| Job | Arm | Passed | pass^k | Unknown | Customer | Seen | First words | Median time | Chat words | Cost |",
-        "| --- | --- | :---: | :---: | :---: | :---: | :---: | ---: | ---: | ---: | ---: |",
+        "| Job | Arm | Passed | Right | pass^k | Unknown | Customer | Seen | First words | Median time | Chat words | Cost |",
+        "| --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | ---: | ---: | ---: | ---: |",
     ]
     for task, arm in dict.fromkeys((r["task"], r["arm"]) for r in rows):
         every = [r for r in rows if (r["task"], r["arm"]) == (task, arm)]
@@ -101,7 +112,7 @@ def _report(rows: list[dict]) -> str:
         passes, n = sum(r["passed"] for r in mine), len(mine)
         k = pass_hat_k(passes, n, n) if n else None
         lines.append(
-            f"| {task} | {arm} | {passes}/{n} | {'-' if k is None else f'{k:.0%}'} | {unknown or ''} | "
+            f"| {task} | {arm} | {passes}/{n} | {sum(_right(r) for r in mine)}/{n} | {'-' if k is None else f'{k:.0%}'} | {unknown or ''} | "
             f"{_advisory(mine, customer)} | {_advisory(mine, pictured)} | "
             f"{statistics.median(r['first_words_s'] for r in mine) if mine else 0:.0f}s | "
             f"{statistics.median(r['seconds'] for r in mine) if mine else 0:.0f}s | "
@@ -217,7 +228,7 @@ def main() -> int:
     parser.add_argument("--model", default="gemini-3.8-flash")
     parser.add_argument("--split", default="held", choices=("dev", "held"))
     parser.add_argument("--task", default="", help="one job by id")
-    parser.add_argument("--kind", default="", choices=("", "goal", "web", "report", "project", "skill", "revision", "change"))
+    parser.add_argument("--kind", default="", choices=("", "goal", "web", "report", "project", "skill", "revision", "change", "board", "hard"))
     parser.add_argument("--suite", default="", help="the jobs an experiment can move, held-out and tuning alike "
                         "(tests/eval/cases/canvas.py SUITES)")
     parser.add_argument("-k", "--trials", type=int, default=3)
@@ -258,7 +269,7 @@ def main() -> int:
             story = getattr(task.world, "keywords", {}).get("story", "")
             asked = re.sub(r"<(attachment|about_the_files)\b.*?</\1>", "", task.question, flags=re.DOTALL).strip()
             print(f"{args.trials} x {len(canvas.arms_for(task))}  {task.id} [{task.persona}"
-                  f"{', ' + story if story else ''}]: {asked}")
+                  f"{', ' + story if story else ''}]: {' → '.join([asked, *task.follow_ups])}")
         print(f"New batches stop at ${args.budget:.2f}. Results: {out}")
         return 0
     if args.command == "report":

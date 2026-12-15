@@ -36,7 +36,7 @@ from agents.core.events import AgentEvent
 from tests.eval.arch.arms import ANALYST, ONE_AGENT, ONE_AGENT_SELF_CHECK, SPECIALISTS, WRITER
 from tests.eval.arch.tasks import DECIDING_KINDS, KINDS, Task
 from tests.eval.gate import (
-    Trial, _judge, count_figures, misquotes, read_answer, read_traffic, wilson_interval,
+    Trial, _judge, count_figures, misquotes, read_answer, read_traffic, said_in_turns, wilson_interval,
 )
 from tests.eval.judge import JudgeArtifact
 from tests.eval.rubric import Dimension, Marker, Rubric
@@ -152,6 +152,11 @@ def check(
     pages = [str((e.get("payload") or {}).get("content") or "")
              for e in events if e.get("event") == AgentEvent.ARTIFACT_VERSION]
     trial.brief = "\n\n---\n\n".join(page for page in pages if page)
+    if task.follow_ups:
+        # Changed as the person went on: the board shows the last, and the chat
+        # is read with what they said where they said it.
+        trial.brief = next((page for page in reversed(pages) if page), "")
+        trial.reply = said_in_turns(events, task.follow_ups)
     answer = "\n\n".join(part for part in (trial.brief, trial.reply) if part)
     if not answer:
         trial.failures.append("no answer: the run ended with nothing on the board and nothing in chat")

@@ -12,6 +12,7 @@ and a fresh pull agree.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
@@ -31,6 +32,15 @@ class Frame:
     key: str
     title: str
     builds_on: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Board:
+    """A board to start a job from: its frames in the order they arrived, and
+    what each report says (its sections and run), off the world's figures."""
+
+    frames: tuple[Frame, ...]
+    reports: Callable[[Any], dict[str, tuple[list[dict], dict]]]
 
 
 #: In the order they arrived. A frame is told apart by its title everywhere a
@@ -118,7 +128,10 @@ def _reports(world: Any) -> dict[str, tuple[list[dict], dict]]:
     }
 
 
-def seed(world: Any, *, project_id: UUID, user_id: UUID, conversation_id: UUID) -> dict[str, str]:
+SMALL = Board(FRAMES, _reports)
+
+
+def seed(world: Any, board: Board = SMALL, *, project_id: UUID, user_id: UUID, conversation_id: UUID) -> dict[str, str]:
     """Put the frames on the conversation's board, through the product's own
     store. Returns each frame's title by its artifact id."""
     from sqlmodel import Session
@@ -126,11 +139,11 @@ def seed(world: Any, *, project_id: UUID, user_id: UUID, conversation_id: UUID) 
     from db.session import get_engine
     from service.artifact_store import FILE_ATTACHED, store_designed_report, store_file
 
-    w, reports = _rows(world), _reports(world)
+    w, reports = _rows(world), board.reports(world)
     csv = "campaign,spend_eur,signups\n" + "".join(
         f"{name},{r['spend']},{r['conversions']}\n" for name, r in (("Performance Max", w["pmax"]), ("Brand search", w["brand"])))
     titles: dict[str, str] = {}
-    for frame in FRAMES:
+    for frame in board.frames:
         if frame.key == DATA:
             row = store_file(project_id=project_id, user_id=user_id, conversation_id=conversation_id, agent_type="insights",
                              name=frame.title, content_type="text/csv", data=csv.encode(), source=FILE_ATTACHED)
@@ -143,21 +156,29 @@ def seed(world: Any, *, project_id: UUID, user_id: UUID, conversation_id: UUID) 
                 row = store_designed_report(
                     db, project_id=project_id, user_id=user_id, agent_type="insights", title=frame.title, built=built,
                     conversation_id=conversation_id)
-        titles[str(row.id)] = frame.title
+        # Its own id and its group's: the board and a link name the second.
+        titles[str(row.id)] = titles[str(row.group_id)] = frame.title
     return titles
 
 
-def for_the_judge(world: Any) -> str:
+def for_the_judge(world: Any, board: Board = SMALL) -> str:
     """The board as it stood before the run, the same words in every arm: what
     each frame says and what it truly rests on."""
-    reports = _reports(world)
-    titles = {f.key: f.title for f in FRAMES}
+    reports = board.reports(world)
+    titles = {f.key: f.title for f in board.frames}
     return "\n".join([
         "Already on the board before this request (not made by this run), and what each rests on:",
         *(f"- {f.title}. " + (f"It rests on: {'; '.join(titles[k] for k in f.builds_on)}." if f.builds_on else "It rests on no other frame.")
           + (f" It says: {_said(reports[f.key][1])}" if f.key in reports else " The rows the person attached.")
-          for f in FRAMES),
+          for f in board.frames),
     ])
+
+
+def named_in(answer: str, titles: dict[str, str], wanted: Sequence[str]) -> list[str]:
+    """Which of the ``wanted`` frames an answer names: by title, or by a link
+    to it. ``titles`` is what ``seed`` returned."""
+    said = answer.lower()
+    return [t for t in wanted if t.lower() in said or any(i in said for i, title in titles.items() if title == t)]
 
 
 def _said(run: dict) -> str:
@@ -168,4 +189,4 @@ def _said(run: dict) -> str:
     return json.dumps({k: v for k, v in run.items() if k not in ("window", "sources")}, ensure_ascii=False)
 
 
-__all__ = ["CAP_EUR_A_DAY", "FRAMES", "budget_eur", "for_the_judge", "seed"]
+__all__ = ["CAP_EUR_A_DAY", "FRAMES", "SMALL", "Board", "Frame", "budget_eur", "for_the_judge", "named_in", "seed"]
