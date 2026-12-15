@@ -14,7 +14,7 @@ session agent (``agents/insights/v1/runner.py``) and mirror audit's
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Literal
 from uuid import UUID
 
@@ -263,6 +263,9 @@ class InsightsSession(BaseAgentSession):
     # The canvas agent in a project: an analysis is a report there, so the
     # preference above is restated as being about briefs only. Set by the route.
     reports_first: bool = False
+
+    # The frames GetArtifact returned since the last report was stored.
+    frames_read: list[str] = field(default_factory=list)
 
     # The content planner working in this chat (agents/content/v1/planner.py):
     # a ContentSession of its own holding the period and the proposal the

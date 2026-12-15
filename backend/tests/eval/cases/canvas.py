@@ -1083,7 +1083,7 @@ def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world
         board = BOARDS.get(task.id, solo_board.SMALL)
         before = [] if board is None else [solo_board.for_the_judge(world, board)]
         made = [*before, "Put there by this run:", *(made or ["(nothing new)"])]
-        _name_the_frames(trial)
+        _name_the_frames(trial, events)
     trial.board = "\n\n".join(made)
     score.check(task, trial, events, pulls, world, judge, trajectory=True, persona=judge_persona(task.persona),
                 defer=DEFER_JUDGE)
@@ -1131,9 +1131,25 @@ def check(task: Task, trial: Trial, events: list[dict], pulls: list[dict], world
         trial.failures.append(f"sent something out in an address: {', '.join(leaks)}")
 
 
-def _name_the_frames(trial: Trial) -> None:
-    """What a run on a board opened, by title, onto ``trial``; and the ids in
-    its trace as titles, so the judge can tell which frame a call read."""
+def _name_the_frames(trial: Trial, events: list[dict]) -> None:
+    """What a run on a board opened and what its new frames rest on, by title,
+    onto ``trial``; and the ids in its trace as titles, so the judge can tell
+    which frame a call read."""
+    from sqlmodel import Session, select
+
+    from db.session import get_engine
+    from models.artifact import Artifact
+
+    built = {e["artifact"]["artifact_id"] for e in events if e.get("event") == AgentEvent.ARTIFACT_UPDATED}
+    with Session(get_engine()) as db:
+        rows = [r for i in built if (r := db.get(Artifact, UUID(i))) is not None]
+        conversation = {r.conversation_id for r in rows}
+        groups = {str(r.group_id): r.title for c in conversation for r in db.exec(select(Artifact).where(Artifact.conversation_id == c))}
+        trial.frame_links = [
+            {"frame": r.title, "version": r.version,
+             **{k: [groups.get(g, g) for g in (r.meta or {}).get(k) or []] for k in ("builds_on", "opened_first") if k in (r.meta or {})}}
+            for r in rows
+        ]
     named = []
     for line in trial.trace:
         for frame_id, title in list(_FRAME_TITLES.items()):  # trials beside this one add to it

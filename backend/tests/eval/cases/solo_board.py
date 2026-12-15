@@ -3,11 +3,11 @@ jobs that ask whether Duct builds on what is already there (#812).
 
 Two frames rest on others and do not say so in their titles or their one line:
 next month's budget rests on the cap, and the cap on the cost per sign-up, so
-an agent has to open them to know. Two others (the blog, the invoice template)
+as the board draws under each (``artifact_store.board_links``). Two others (the blog, the invoice template)
 rest on none of it.
 
 Every figure is the world's own (``SoloWorld``), or a sum of them, so a frame
-and a fresh pull agree.
+and a fresh pull agree. The links are stored as the agent's own would be.
 """
 
 from __future__ import annotations
@@ -142,6 +142,7 @@ def seed(world: Any, board: Board = SMALL, *, project_id: UUID, user_id: UUID, c
     w, reports = _rows(world), board.reports(world)
     csv = "campaign,spend_eur,signups\n" + "".join(
         f"{name},{r['spend']},{r['conversions']}\n" for name, r in (("Performance Max", w["pmax"]), ("Brand search", w["brand"])))
+    groups: dict[str, str] = {}
     titles: dict[str, str] = {}
     for frame in board.frames:
         if frame.key == DATA:
@@ -155,9 +156,10 @@ def seed(world: Any, board: Board = SMALL, *, project_id: UUID, user_id: UUID, c
             with Session(get_engine()) as db:
                 row = store_designed_report(
                     db, project_id=project_id, user_id=user_id, agent_type="insights", title=frame.title, built=built,
-                    conversation_id=conversation_id)
+                    conversation_id=conversation_id, builds_on=[groups[k] for k in frame.builds_on])
+        groups[frame.key] = str(row.group_id)
         # Its own id and its group's: the board and a link name the second.
-        titles[str(row.id)] = titles[str(row.group_id)] = frame.title
+        titles[str(row.id)] = titles[groups[frame.key]] = frame.title
     return titles
 
 

@@ -131,6 +131,19 @@ class BuildReportArgs(BaseModel):
     )
 
 
+_EDITS_LINE = "\n- edits: to revise"
+
+#: Said only to the agent that has a board (``on_a_board``), which draws the links (``artifact_store.board_links``).
+BUILDS_ON_LINE = """
+- builds_on: the artifact_ids on the board this report rests on: frames whose finding, figure or data it uses, never one that is only about the same subject. [] when it rests on none."""
+
+
+class MappedReportArgs(BuildReportArgs):
+    builds_on: list[str] | None = Field(
+        None, description="artifact_ids of the frames on the board this report rests on; [] for none."
+    )
+
+
 def _connector_names() -> dict[str, str]:
     """Each connector's id and the name a person knows it by."""
     from service.connectors import registry
@@ -286,6 +299,8 @@ def build_report_tools_lc(
     kept: dict | None = None,
     log_prefix: str = "insights-v1",
     stream_arguments: bool = False,
+    on_a_board: bool = False,
+    frames_read: list[str] | None = None,
 ) -> list:
     """BuildReport as a StructuredTool, or nothing without a project.
 
@@ -297,7 +312,9 @@ def build_report_tools_lc(
     and a page's run and its source landed in one burst at the end
     (measured 2026-12-12: the verdict 40 s after the title). ``kept`` is where the last refused
     page or app waits for its edits: the session's, so it outlives a rebuilt
-    agent; a dict of the tool's own without one.
+    agent; a dict of the tool's own without one. ``on_a_board`` adds
+    ``builds_on``, and ``frames_read`` holds the frames GetArtifact returned
+    since the last report: what it rests on when the agent names nothing (#812).
     """
     from langchain_core.tools import StructuredTool
 
@@ -324,6 +341,7 @@ def build_report_tools_lc(
     async def build(
         title: str = "", run: dict | None = None, sections: list | None = None, report: str = "", page: str = "",
         manifest: dict | None = None, app: dict | None = None, edits: list | None = None,
+        builds_on: list | None = None,
     ) -> str:
         with tool_span(tool_name=BUILD_REPORT_TOOL, agent_name=log_prefix):
             attempts["n"] += 1
@@ -396,6 +414,13 @@ def build_report_tools_lc(
                         head = resolve_reference(db, project_id, report.strip())
                         if head is None:
                             raise ValueError(f"no report {report!r} in this project")
+
+                    def groups(refs: list) -> list[str]:
+                        found = (resolve_reference(db, project_id, str(ref)) for ref in refs)
+                        return list(dict.fromkeys(
+                            str(r.group_id) for r in found if r is not None and (head is None or r.group_id != head.group_id)
+                        ))
+
                     return store_designed_report(
                         db,
                         project_id=project_id,
@@ -406,6 +431,8 @@ def build_report_tools_lc(
                         head=head,
                         conversation_id=conversation_id,
                         tool_call_id=call_id,
+                        builds_on=groups(builds_on) if on_a_board and builds_on is not None else None,
+                        opened_first=groups(frames_read) if on_a_board and frames_read else None,
                     )
 
             try:
@@ -417,6 +444,8 @@ def build_report_tools_lc(
                 return f"{_REFUSED}: {safe_excerpt(exc)}"
 
             kept.pop("refused", None)
+            if frames_read:
+                frames_read.clear()
             answer = await reply(row, built["adjusted"])
             if on_built is not None:
                 try:
@@ -436,8 +465,9 @@ def build_report_tools_lc(
         StructuredTool.from_function(
             coroutine=build,
             name=BUILD_REPORT_TOOL,
-            description=BUILD_REPORT_DESCRIPTION,
-            args_schema=BuildReportArgs,
+            description=BUILD_REPORT_DESCRIPTION.replace(_EDITS_LINE, BUILDS_ON_LINE + _EDITS_LINE)
+            if on_a_board else BUILD_REPORT_DESCRIPTION,
+            args_schema=MappedReportArgs if on_a_board else BuildReportArgs,
             # Anthropic's fine-grained tool streaming, per tool; other
             # providers ignore the field. The arguments then arrive
             # unvalidated, which BuildReport's own checks already cover.

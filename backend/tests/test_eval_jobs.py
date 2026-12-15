@@ -172,6 +172,10 @@ async def test_a_board_job_starts_from_its_frames(monkeypatch, emitted):
     board = turn[turn.index("<board>"):turn.index("</board>")]
     for frame in solo_board.FRAMES:
         assert f" · {frame.title} · v1" in board
+    depth = {f.title: len(line) - len(line.lstrip()) for f in solo_board.FRAMES
+             for line in board.splitlines() if f" · {f.title} · " in line}
+    assert depth["Next month's ad budget"] > depth["Should we keep paying for Performance Max?"] > 0
+    assert depth["Is the invoice template worth more work?"] == 0, "it rests on nothing"
     assert len(kept) == 1, "the file they attached, and nothing in a bucket"
     said = solo_board.for_the_judge(world.SoloWorld(today=TODAY))
     assert "It rests on: Should we keep paying for Performance Max?." in said
