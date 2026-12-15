@@ -142,7 +142,7 @@ export default function CanvasBoard({
     );
   }
 
-  if (!phone) return <CanvasDesk frames={frames} conversationId={conversationId} look={look} onLooked={onLooked} />;
+  if (!phone) return <CanvasDesk frames={frames} conversationId={conversationId} look={look} onLooked={onLooked} pins={pins} idle={idle} />;
   return <CanvasColumn frames={frames} look={look} onLooked={onLooked} />;
 }
 

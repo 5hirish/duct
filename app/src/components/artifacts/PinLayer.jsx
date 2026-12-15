@@ -24,22 +24,19 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Check, MessageSquarePlus, X } from "lucide-react";
+import { MessageSquarePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { AssistantMarkdown } from "@/components/workspace/ChatMarkdown";
 import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
 import { isArea, newThreadId, placeArea, placeOn, quoteOf } from "@/lib/pins";
-import { isComposing } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
+import { CARD_PX, PinCard, PinMark } from "./PinCard";
 
-const POPOVER_PX = 320;
 const EDGE_PX = 8;
 const GAP_PX = 16;
 
 /** Where the thread popover goes, clamped inside a layer `width` wide. */
 function placePopover(pinLeft, width) {
-  const w = Math.min(POPOVER_PX, width - 2 * EDGE_PX);
+  const w = Math.min(CARD_PX, width - 2 * EDGE_PX);
   const right = pinLeft + GAP_PX;
   const left = pinLeft - GAP_PX - w;
   const want = right + w <= width - EDGE_PX ? right : left;
@@ -104,6 +101,31 @@ function wordsAt(block, el, area) {
     if (touches) parts.push(node.textContent);
   }
   return quoteOf(parts);
+}
+
+/** The address of a press from `from` to `to` (screen points) over the
+ *  artifact drawn in `root`: its block, the data that block draws from, where
+ *  on it, and the words there. Null off every block. The canvas's desk asks
+ *  this of a report under its own comment tool (canvas/DeskComments.jsx). */
+export function partAt(root, sheet, from, to) {
+  const area = isArea(from, to);
+  const box = area
+    ? { left: Math.min(from.x, to.x), top: Math.min(from.y, to.y), right: Math.max(from.x, to.x), bottom: Math.max(from.y, to.y) }
+    : null;
+  // An area belongs to the block at its middle; a spot, to the one under it.
+  const at = area ? { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 } : to;
+  const hit = hitAt(root, sheet, at.x, at.y);
+  if (!hit) return null;
+  const rect = hit.block.getBoundingClientRect();
+  return {
+    artifact_id: root.dataset.pinArtifact || "",
+    title: root.dataset.pinTitle || "",
+    block: hit.block.dataset.pinBlock,
+    pointer: hit.block.dataset.pinPointer || "",
+    label: hit.block.dataset.pinLabel || hit.block.dataset.pinBlock,
+    ...(area ? placeArea(rect, from, to) : placeOn(rect, to.x, to.y)),
+    quote: wordsAt(hit.block, hit.el, box),
+  };
 }
 
 export default function PinLayer({ children, threads = [], artifactId, title = "", onSend, onResolve, disabled = false, className, screen = "workspace" }) {
@@ -186,33 +208,14 @@ export default function PinLayer({ children, threads = [], artifactId, title = "
 
   // A press ends: a pin on the block under it, at the spot or over the area.
   const drop = useCallback((from, to) => {
-    const el = root.current;
-    if (!el) return;
-    const area = isArea(from, to);
-    const box = area
-      ? { left: Math.min(from.x, to.x), top: Math.min(from.y, to.y), right: Math.max(from.x, to.x), bottom: Math.max(from.y, to.y) }
-      : null;
-    // An area belongs to the block at its middle; a spot, to the one under it.
-    const at = area ? { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 } : to;
-    const hit = hitAt(el, sheet.current, at.x, at.y);
-    if (!hit) return;
-    const rect = hit.block.getBoundingClientRect();
-    const place = area ? placeArea(rect, from, to) : placeOn(rect, to.x, to.y);
-    const pin = {
-      thread_id: newThreadId(),
-      artifact_id: artifactId,
-      block: hit.block.dataset.pinBlock,
-      pointer: hit.block.dataset.pinPointer || "",
-      label: hit.block.dataset.pinLabel || hit.block.dataset.pinBlock,
-      title,
-      ...place,
-      quote: wordsAt(hit.block, hit.el, box),
-    };
+    const part = root.current && partAt(root.current, sheet.current, from, to);
+    if (!part) return;
+    const pin = { thread_id: newThreadId(), ...part };
     setDraft(pin);
     setOpenId(pin.thread_id);
     setText("");
     setCommenting(false);
-  }, [artifactId, title]);
+  }, []);
 
   const sheetHandlers = {
     onPointerDown: (e) => {
@@ -273,7 +276,7 @@ export default function PinLayer({ children, threads = [], artifactId, title = "
   const popover = spot && width ? placePopover(spot.left, width) : null;
 
   return (
-    <div ref={root} className={cn("relative", commenting && "cursor-crosshair", className)}>
+    <div ref={root} data-pin-artifact={artifactId} data-pin-title={title} className={cn("relative", commenting && "cursor-crosshair", className)}>
       <div data-pin-ui className="sticky top-2 z-20 flex justify-end px-4 pt-2 @md:px-6">
         <Button
           size="sm"
@@ -314,104 +317,40 @@ export default function PinLayer({ children, threads = [], artifactId, title = "
       {pins.map((p) => {
         const at = spots[p.id];
         if (!at) return null;
-        const waiting = p.thread?.waiting;
-        const label = p.pin.label;
-        const n = p.n;
         return (
-          <button
+          <PinMark
             key={p.id}
-            type="button"
-            data-pin-ui
-            aria-label={t`Comment ${n} on ${label}`}
-            aria-expanded={openId === p.id}
+            n={p.n}
+            label={p.pin.label}
+            open={openId === p.id}
+            waiting={p.thread?.waiting}
             onClick={() => setOpenId(openId === p.id ? null : p.id)}
             style={{ left: at.left, top: at.top }}
-            className={cn(
-              "absolute z-10 grid size-7 -translate-x-1/2 -translate-y-full place-items-center rounded-full rounded-bl-none border-2 border-background text-xs font-semibold shadow-md transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring",
-              // Ink, not the brand orange: the reports these sit on number
-              // their own ranked items in orange circles.
-              "bg-foreground text-background",
-              openId === p.id && "ring-2 ring-primary ring-offset-1 ring-offset-background",
-              waiting && "animate-pulse",
-            )}
-          >
-            {n}
-          </button>
+          />
         );
       })}
 
       {open && spot && popover && (
-        <div
-          data-pin-ui
-          role="dialog"
-          aria-label={t`Comment on ${openLabel}`}
-          // Under an area, so it never covers what the comment is about.
-          style={{ top: spot.top + (spot.area?.height || 0) + 8, left: popover.left, width: popover.width }}
-          className="absolute z-30 rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg"
-        >
-          <div className="flex items-start gap-2">
-            <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+        <PinCard
+          key={open.id}
+          label={openLabel}
+          heading={
+            <p className="truncate text-xs text-muted-foreground">
               <Trans>On <span className="font-medium text-foreground">{openLabel}</span></Trans>
             </p>
-            {open.thread && (
-              <Button size="icon-xs" variant="ghost" aria-label={t`Resolve`} title={t`Resolve`} onClick={resolve}>
-                <Check />
-              </Button>
-            )}
-            <Button size="icon-xs" variant="ghost" aria-label={t`Close`} onClick={close}>
-              <X />
-            </Button>
-          </div>
-
-          {/* What the comment points at, so the person sees what Duct will read. */}
-          {open.pin.quote && (
-            <p className="mt-1 line-clamp-2 border-l-2 border-primary/60 pl-2 text-xs text-muted-foreground">{open.pin.quote}</p>
-          )}
-
-          {open.thread && (
-            <ol className="mt-2 max-h-64 space-y-2 overflow-y-auto">
-              {open.thread.messages.map((m, i) => (
-                <li key={i} className={cn("rounded-lg px-2.5 py-1.5 text-sm leading-relaxed", m.role === "user" ? "bg-muted" : "")}>
-                  <span className="block text-2xs font-medium text-muted-foreground">
-                    {m.role === "user" ? <Trans>You</Trans> : <Trans>Duct</Trans>}
-                  </span>
-                  {m.role === "user" || !m.text ? (
-                    <span className="whitespace-pre-wrap">{m.text || (m.streaming ? "…" : "")}</span>
-                  ) : (
-                    // Duct replies in Markdown, as it does in the chat; the
-                    // user's own words stay as typed.
-                    <div className="min-w-0 break-words [&_p]:my-1.5 [&_ul]:my-1.5 [&_ol]:my-1.5">
-                      <AssistantMarkdown source={m.text} streaming={m.streaming} />
-                    </div>
-                  )}
-                </li>
-              ))}
-              {open.thread.waiting && !open.thread.messages.at(-1)?.streaming && (
-                <li className="px-2.5 text-xs text-muted-foreground"><Trans>Duct is reading your comment…</Trans></li>
-              )}
-            </ol>
-          )}
-
-          <Textarea
-            autoFocus
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !isComposing(e)) {
-                e.preventDefault();
-                send();
-              }
-            }}
-            placeholder={open.thread ? t`Reply` : t`What should change here?`}
-            className="mt-2 min-h-16 text-sm"
-            disabled={disabled}
-          />
-          <div className="mt-2 flex justify-end gap-2">
-            <Button size="sm" onClick={send} disabled={disabled || !text.trim()}>
-              {open.thread ? <Trans>Reply</Trans> : <Trans>Send to Duct</Trans>}
-            </Button>
-          </div>
-        </div>
+          }
+          quote={open.pin.quote}
+          thread={open.thread}
+          text={text}
+          onText={setText}
+          onSend={send}
+          onResolve={resolve}
+          onClose={close}
+          disabled={disabled}
+          placeholder={t`What should change here?`}
+          // Under an area, so it never covers what the comment is about.
+          style={{ top: spot.top + (spot.area?.height || 0) + 8, left: popover.left, width: popover.width }}
+        />
       )}
     </div>
   );

@@ -115,6 +115,8 @@ live only: a reloaded chat shows the Spawn row and the helper's answer.
 3. The reply carries the thread id and is drawn on the pin.
 4. A change fills a new run, checked like any run; a failed one leaves the
    old run and says why. A tick resolves the thread.
+5. Since 2026-12-15 the address can be the board: an empty spot, a frame or
+   several together, with what is around it ([routes](app-routes.md)).
 
 ## An agent may now write a report, from Duct's blocks only
 

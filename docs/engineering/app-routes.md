@@ -1,6 +1,6 @@
 # App routes: what each screen does and why it is shaped that way
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-13
+**Author:** Shirish Kadam · **Updated:** 2026-12-15
 
 Every route in `app/src/app/`, with the decisions a change to it must keep.
 The route table in [`app/AGENTS.md`](../../app/AGENTS.md) is the index; this is
@@ -126,6 +126,12 @@ chat and one set of events.
   CSS variables placed in layout, and each frame's content is scaled in its
   own box (`ZoomBox`). `PinLayer` measures two boxes to place a pin, so a pin
   lands on the part it names at any zoom only while its own box is unscaled.
+- **A comment goes anywhere on the desk.** The Comment tool (C) takes a press
+  on an empty spot, on a frame, or a drag over several; Shift on title bars
+  picks frames first. It is a chat message with an address
+  (`lib/boardComments.js`): the frames it is on, and the nearest on each side,
+  by the ids the agent's board map uses. On one part of one report it is the
+  report's own pin. What a comment on an empty spot asks for lands there.
 - **A phone gets one column instead.** Below 768px of window pan and zoom
   fight the page's own scrolling, so the board is today's column, newest
   first, with a row of names to jump between frames.
@@ -140,7 +146,7 @@ chat and one set of events.
   The other tabs' marks ("Needs you", working) are read from the conversation
   list's `run_status`, polled while the page is visible.
 - **A report frame takes comment pins**, the same `PinLayer` as the document
-  pane. A frame's versions are the workspace's own document view (versions,
+  pane, and the desk's own comments share its card (`PinCard.jsx`). A frame's versions are the workspace's own document view (versions,
   download, the weekly refresh); the desk draws no second one. The refresh is
   offered only for a report that read a connected source
   ([why](artifact-format.md#a-report-the-agent-designs)).
