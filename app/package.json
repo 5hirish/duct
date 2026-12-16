@@ -5,7 +5,7 @@
   "description": "Duct minimal report viewer app shell.",
   "scripts": {
     "dev": "NODE_OPTIONS='--max-old-space-size=2048' next dev -p 3003",
-    "check:parity": "node scripts/check-slide-parity.mjs && node scripts/check-connector-count.mjs && node scripts/check-data-sources.mjs && node scripts/check-desk.mjs && node scripts/check-type-scale.mjs && node scripts/check-design-system.mjs && node scripts/check-page-frame.mjs && node scripts/check-contrast.mjs && node scripts/check-backend-gate.mjs && node scripts/check-select-position.mjs && node scripts/build-artifacts.mjs --check && node scripts/build-frame-kit.mjs --check && node scripts/check-screen-coverage.mjs",
+    "check:parity": "node scripts/check-slide-parity.mjs && node scripts/check-connector-count.mjs && node scripts/check-data-sources.mjs && node scripts/check-desk.mjs && node scripts/check-type-scale.mjs && node scripts/check-design-system.mjs && node scripts/check-page-frame.mjs && node scripts/check-contrast.mjs && node scripts/check-backend-gate.mjs && node scripts/check-select-position.mjs && node scripts/build-artifacts.mjs --check && node scripts/build-frame-kit.mjs --check && node scripts/build-sucrase.mjs --check && node scripts/check-screen-coverage.mjs",
     "check:gate": "node scripts/check-backend-gate.mjs",
     "artifacts:build": "node scripts/build-artifacts.mjs",
     "check:artifacts": "node scripts/build-artifacts.mjs --check",
@@ -32,7 +32,8 @@
     "prebuild": "node scripts/build-frame-kit.mjs && lingui compile --strict",
     "predev": "node scripts/build-frame-kit.mjs && lingui compile",
     "check:i18n": "lingui check sync --verbose && lingui compile --strict && node scripts/check-literal-strings.mjs",
-    "frame-kit:build": "node scripts/build-frame-kit.mjs"
+    "frame-kit:build": "node scripts/build-frame-kit.mjs",
+    "sucrase:build": "node scripts/build-sucrase.mjs"
   },
   "keywords": [],
   "license": "AGPL-3.0-only",
