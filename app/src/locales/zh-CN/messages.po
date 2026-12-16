@@ -47,6 +47,11 @@ msgstr "“{text}” · {length} 个字符，太短，说不清楚内容"
 msgid "“I just want to know if the ads are working.”"
 msgstr "“我只想知道广告效果如何。”"
 
+#. placeholder {0}: fmtPct(step.drop)
+#: src/components/artifacts/blocks/Funnel.jsx
+msgid "({0} drop)"
+msgstr "(下降 {0})"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "(done)"
 msgstr "(已完成)"
@@ -135,6 +140,11 @@ msgstr "{0, plural, one {# 个数值与数据源一致} other {全部 # 个数�
 msgid "{0, plural, one {# finding} other {# findings}}"
 msgstr "{0, plural, one {# 项发现} other {# 项发现}}"
 
+#. placeholder {0}: counts.fail
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "{0, plural, one {# issue} other {# issues}}"
+msgstr "{0, plural, one {# 个问题} other {# 个问题}}"
+
 #. placeholder {0}: entries.length
 #: src/components/canvas/FilePreview.jsx
 msgid "{0, plural, one {# item} other {# items}}"
@@ -166,6 +176,11 @@ msgstr "{0, plural, other {还有 # 项变更}}"
 #: src/components/content/PlanStrategy.jsx
 msgid "{0, plural, one {# more than last plan} other {# more than last plan}}"
 msgstr "{0, plural, other {比上个计划多 #}}"
+
+#. placeholder {0}: counts.ok
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "{0, plural, one {# on track} other {# on track}}"
+msgstr "{0, plural, one {# 项正常} other {# 项正常}}"
 
 #. placeholder {0}: first.pages
 #: src/components/artifacts/blocks/ActionCards.jsx
@@ -211,6 +226,11 @@ msgstr "{0, plural, one {# 项保留原样} other {# 项保留原样}}"
 #: src/app/(app)/activity/page.jsx
 msgid "{0, plural, one {# thing today} other {# things today}}"
 msgstr "{0, plural, one {# 项动态} other {# 项动态}}"
+
+#. placeholder {0}: counts.warn
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "{0, plural, one {# watch} other {# watch}}"
+msgstr "{0, plural, one {# 项需关注} other {# 项需关注}}"
 
 #. placeholder {0}: words.length
 #: src/components/editor/EditorWorkspace.jsx
@@ -328,6 +348,11 @@ msgstr "{0}，原长 {source}"
 #: src/components/editor/EditorWorkspace.jsx
 #~ msgid "{0} from {source} · not applied yet"
 #~ msgstr ""
+
+#. placeholder {0}: fmtPct(step.ofPrev)
+#: src/components/artifacts/blocks/Funnel.jsx
+msgid "{0} from previous step"
+msgstr "较上一步 {0}"
 
 #. placeholder {0}: docs.length
 #: src/components/insights/InsightsWorkspace.jsx
@@ -2438,6 +2463,10 @@ msgstr "智能体会提议对你的账户进行变更，你可以批准它们。
 msgid "Agents propose; nothing runs until you approve it here."
 msgstr "智能体提出；在你在此批准之前，不会运行任何操作。"
 
+#: src/components/artifacts/blocks/Comparison.jsx
+msgid "Ahead"
+msgstr "领先"
+
 #: src/lib/siteHealthCopy.js
 msgid "AI search"
 msgstr "AI 搜索"
@@ -2459,6 +2488,7 @@ msgid "all"
 msgstr "全部"
 
 #: src/app/(app)/artifacts/page.jsx
+#: src/components/artifacts/blocks/DataTable.jsx
 #: src/components/connections/ConnectorBrowser.jsx
 #: src/components/content/PlanBoard.jsx
 #: src/components/content/PlanList.jsx
@@ -7669,6 +7699,10 @@ msgstr "在你的钥匙串中"
 msgid "in your second color"
 msgstr "使用你的辅色"
 
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "Inactive"
+msgstr "未启用"
+
 #: src/app/(app)/execute/page.jsx
 #~ msgid "Include {name}"
 #~ msgstr "包含 {name}"
@@ -7778,6 +7812,10 @@ msgstr "Duct 帮上忙了吗？"
 #: src/components/audit/QuickCheck.jsx
 msgid "Is it fast?"
 msgstr "够快吗？"
+
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "Issue"
+msgstr "问题"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Issue distribution across all findings"
@@ -10222,6 +10260,10 @@ msgstr "在此设备上"
 #: src/lib/modelTiers.js
 msgid "On this server"
 msgstr "在此服务器上"
+
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "On track"
+msgstr "正常"
 
 #: src/components/editor/NewVideoDialog.jsx
 msgid "On your own model keys. Audio and transcript leave this computer, the video stays."
@@ -16885,6 +16927,7 @@ msgstr "曾是“{replacedTitle}”，直到 {replacedUntil}"
 #~ msgstr "原为：{was}"
 
 #: src/components/artifacts/blocks/ReportParts.jsx
+#: src/components/artifacts/blocks/Tracker.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Watch"
 msgstr "观看"

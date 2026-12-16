@@ -315,3 +315,94 @@ Caveats.doc = {
   summary: "The limits of the data, in a closed disclosure.",
   props: { items: "path in the run or an array of lines", title: "default: What this can't tell you" },
 };
+
+const CHART_PALETTE = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
+
+/** Parts of a whole as one segmented horizontal bar with an inline legend. */
+export function CategoryBar({ rows, label: labelKey = "label", value: valueKey = "value", format: kind = "number", title, className }) {
+  const data = useRun();
+  const { locale } = useWords();
+  const items = listOf(rows, data).filter((r) => typeof r?.[valueKey] === "number" && Number.isFinite(r[valueKey]) && r[valueKey] >= 0);
+  const total = items.reduce((sum, r) => sum + r[valueKey], 0);
+  if (!items.length || total <= 0) return null;
+  return (
+    <div className={cn("flex flex-col gap-2.5", className)}>
+      {title ? <p className="font-medium">{title}</p> : null}
+      <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted" role="img" aria-label={title || undefined}>
+        {items.map((r, i) => (
+          <div
+            key={i}
+            title={`${r?.[labelKey]}: ${format(r?.[valueKey], kind, locale)}`}
+            style={{ width: `${((r[valueKey] / total) * 100).toFixed(2)}%`, backgroundColor: CHART_PALETTE[i % CHART_PALETTE.length] }}
+            className="h-full border-r border-card last:border-r-0"
+          />
+        ))}
+      </div>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
+        {items.map((r, i) => (
+          <li key={i} className="inline-flex items-center gap-1.5">
+            <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: CHART_PALETTE[i % CHART_PALETTE.length] }} aria-hidden="true" />
+            <span className="font-medium">{r?.[labelKey]}</span>
+            <span className="text-muted-foreground tabular-nums">
+              {format(r?.[valueKey], kind, locale)} ({format(r[valueKey] / total, "percent", locale)})
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+CategoryBar.doc = {
+  summary: "Parts of a whole as a segmented bar with percentages.",
+  props: {
+    rows: "path in the run or an array",
+    label: "key of each segment's name (default \"label\")",
+    value: "key of each segment's number (default \"value\")",
+    format: "as KpiTile",
+    title: "what the bar splits",
+  },
+};
+
+const TRACKER_BAR = { ok: "bg-success", warn: "bg-warning", fail: "bg-destructive", off: "bg-muted-foreground/30" };
+
+/** Sequential status ticks over days, checks, or slots. */
+export function Tracker({ rows, label: labelKey = "label", status: statusKey = "status", detail: detailKey = "detail", title, className }) {
+  const data = useRun();
+  const items = listOf(rows, data);
+  if (!items.length) return null;
+  const dense = items.length > 24;
+  return (
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      {title ? <p className="font-medium">{title}</p> : null}
+      <div className={cn("flex h-7 w-full items-stretch", dense ? "gap-0.5" : "gap-1")} role="list" aria-label={title || undefined}>
+        {items.map((r, i) => {
+          const st = String(r?.[statusKey] || "off");
+          const tip = [r?.[labelKey], st, r?.[detailKey]].filter(Boolean).join(" · ");
+          return (
+            <div
+              key={i}
+              role="listitem"
+              title={tip}
+              aria-label={tip}
+              className={cn(dense ? "min-w-0.5 flex-1 rounded-xs transition-opacity hover:opacity-80" : "min-w-1 flex-1 rounded-xs transition-opacity hover:opacity-80", TRACKER_BAR[st] || TRACKER_BAR.off)}
+            />
+          );
+        })}
+      </div>
+      <div className="flex justify-between text-xs text-muted-foreground">
+        <span>{items[0]?.[labelKey] || ""}</span>
+        <span>{items.length > 1 ? items[items.length - 1]?.[labelKey] || "" : ""}</span>
+      </div>
+    </div>
+  );
+}
+Tracker.doc = {
+  summary: "Sequential status strip (ok, warn, fail, off) across days or checks.",
+  props: {
+    rows: "path in the run or an array",
+    label: "key of each tick's label (default \"label\")",
+    status: "key holding \"ok\" | \"warn\" | \"fail\" | \"off\" (default \"status\")",
+    detail: "optional detail shown on hover",
+    title: "what the strip tracks",
+  },
+};

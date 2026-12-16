@@ -5,11 +5,15 @@ import { APPS_PROTOCOL, FAILURE, LOG, META_THEME, PICK, UI, clipLog } from "@/li
 import { frameFont, readHost } from "@/lib/artifactHost";
 import { withFramePolicy } from "@/lib/framePolicy";
 import { kitSources } from "@/lib/reactApp";
+import { resolveSandboxProxy } from "@/lib/sandboxProxy";
 import { cn } from "@/lib/utils";
 
 // How long a block has to say it is ready. A page that has not shaken hands
 // by then is not going to: the host stops waiting and says so.
 const READY_WITHIN_MS = 5000;
+// How long to wait for the cross-origin sandbox proxy to load before falling
+// back to an in-process srcdoc sandbox (e.g. offline desktop or unreachable DNS).
+const PROXY_WITHIN_MS = 2500;
 // How long the frame waits for Duct's font before it opens without it. The
 // face is read once per page load, from the browser's cache.
 const FONT_WITHIN_MS = 1500;
@@ -89,8 +93,23 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
       clearTimeout(timer);
     };
   }, []);
-  // A sandboxed frame has an opaque origin, so "*" is the only target that reaches it.
-  const post = useCallback((message) => frame.current?.contentWindow?.postMessage({ jsonrpc: "2.0", ...message }, "*"), []);
+  // Cross-origin MCP Apps sandbox proxy (lib/sandboxProxy.js), resolved
+  // after mount so SSR and first render match. Falls back to srcDoc if unset,
+  // same-origin, or unreachable offline.
+  const [proxy, setProxy] = useState(null);
+  const [proxyReady, setProxyReady] = useState(false);
+  const [proxyFailed, setProxyFailed] = useState(false);
+  useEffect(() => {
+    setProxy(resolveSandboxProxy(process.env.NEXT_PUBLIC_SANDBOX_URL, window.location.origin));
+  }, []);
+  const activeProxy = proxy && !proxyFailed ? proxy : null;
+
+  // Target the verified proxy origin when running cross-origin; a null-origin
+  // srcdoc frame only accepts "*".
+  const post = useCallback(
+    (message) => frame.current?.contentWindow?.postMessage({ jsonrpc: "2.0", ...message }, activeProxy ? activeProxy.origin : "*"),
+    [activeProxy],
+  );
   const accents = useMemo(() => ({ primary: theme?.primary, secondary: theme?.secondary }), [theme?.primary, theme?.secondary]);
   // The orange fill and the colour of words on it, the same in light and
   // dark, as variables any page can use before its first message arrives:
@@ -122,11 +141,14 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
   useLayoutEffect(() => {
     const onMessage = (e) => {
       if (e.source !== frame.current?.contentWindow) return;
+      if (activeProxy && e.origin !== activeProxy.origin) return;
       const m = e.data;
       if (m?.jsonrpc !== "2.0") return;
       heard.current = Date.now();
       if (typeof m.method !== "string") return;
-      if (m.method === UI.initialize) {
+      if (m.method === UI.sandboxProxyReady && activeProxy) {
+        setProxyReady(true);
+      } else if (m.method === UI.initialize) {
         post({
           id: m.id,
           result: {
@@ -165,7 +187,13 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [post, accents, canCall]);
+  }, [post, accents, canCall, activeProxy]);
+
+  useEffect(() => {
+    if (!activeProxy || !proxyReady) return;
+    setReady(0);
+    post({ method: UI.sandboxResourceReady, params: { html: doc } });
+  }, [activeProxy, proxyReady, doc, post]);
 
   // The watchdog: ping a ready frame, stop one that has gone quiet. A reply
   // (or anything the frame says) counts; the frame is stopped by its holder
@@ -198,10 +226,16 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
 
   const open = mounted && font !== undefined;
   useEffect(() => {
-    if (!open || ready) return undefined;
+    if (!open || !activeProxy || proxyReady) return undefined;
+    const timer = setTimeout(() => setProxyFailed(true), PROXY_WITHIN_MS);
+    return () => clearTimeout(timer);
+  }, [open, activeProxy, proxyReady]);
+
+  useEffect(() => {
+    if (!open || ready || (activeProxy && !proxyReady)) return undefined;
     const timer = setTimeout(() => failed.current?.(FAILURE.timeout, ""), READY_WITHIN_MS);
     return () => clearTimeout(timer);
-  }, [open, ready]);
+  }, [open, ready, activeProxy, proxyReady]);
 
   useEffect(() => () => post({ id: "teardown", method: UI.teardown, params: { reason: "unmounted" } }), [post]);
 
@@ -210,8 +244,9 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
     <iframe
       ref={frame}
       title={label}
-      srcDoc={doc}
-      sandbox="allow-scripts"
+      {...(activeProxy
+        ? { src: activeProxy.url, sandbox: "allow-scripts allow-same-origin" }
+        : { srcDoc: doc, sandbox: "allow-scripts" })}
       className={cn("block w-full border-0 bg-transparent", className)}
       // A frame whose colour scheme differs from its page's gets an opaque
       // canvas: in dark mode, white under a page that never set its own, and

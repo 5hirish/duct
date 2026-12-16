@@ -289,3 +289,26 @@ def test_a_file_name_only_one_reading_fits_is_taken_as_meant():
     from agents.artifacts.runtime import build_app_report
     built, problems = build_app_report("t", {"files": {"App_jsx": SOURCE, "Bars_jsx": BARS}, "entry": "App_jsx"}, RUN, manifest=MANIFEST)
     assert problems == [] and built["app"]["entry"] == "App.jsx", problems
+
+
+def test_sucrase_in_quickjs_catches_jsx_and_tsx_syntax_errors_before_storage():
+    from agents.artifacts._sucrase import SUCRASE_VERSION
+    from agents.artifacts.app import compile_app_files
+
+    pkg = json.loads((APP_SRC.parent / "package.json").read_text(encoding="utf-8"))
+    assert SUCRASE_VERSION == pkg["dependencies"]["sucrase"]
+
+    broken = {"entry": "App.jsx", "files": {"App.jsx": "export default function App() { return <div>; }"}}
+    built, problems = build_app_report("t", broken, RUN, manifest=MANIFEST)
+    assert built is None
+    assert any("app/files/App.jsx:" in p and "Unterminated JSX" in p for p in problems), problems
+
+    tsx = (
+        'import { useState } from "react";\n'
+        'export default function App({ data }: { data: { verdict: string } }) {\n'
+        '  const [n, setN] = useState<number>(0);\n'
+        '  return <main onClick={() => setN(n + 1)}>{data.verdict}</main>;\n'
+        '}\n'
+    )
+    compiled, tsx_problems = compile_app_files({"App.tsx": tsx})
+    assert tsx_problems == [] and "React.createElement" in compiled["App.tsx"]

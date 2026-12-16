@@ -14,6 +14,12 @@ A path is a string into `data` (`"pages"`, `"goal.value"`); a block sorts, filte
   - `value`: key of each row's number
   - `format`: as KpiTile
   - `title`: what the bars rank
+- `<CategoryBar>`: Parts of a whole as a segmented bar with percentages.
+  - `rows`: path in the run or an array
+  - `label`: key of each segment's name (default "label")
+  - `value`: key of each segment's number (default "value")
+  - `format`: as KpiTile
+  - `title`: what the bar splits
 - `<Caveats>`: The limits of the data, in a closed disclosure.
   - `items`: path in the run or an array of lines
   - `title`: default: What this can't tell you
@@ -32,6 +38,12 @@ A path is a string into `data` (`"pages"`, `"goal.value"`); a block sorts, filte
   - `compareLabel`: words before the compared number ("vs target", "vs last month")
   - `format`: "number" | "compact" | "percent" | "currency:EUR" | "delta"
   - `better`: "up" or "down": which way is good
+- `<Tracker>`: Sequential status strip (ok, warn, fail, off) across days or checks.
+  - `rows`: path in the run or an array
+  - `label`: key of each tick's label (default "label")
+  - `status`: key holding "ok" | "warn" | "fail" | "off" (default "status")
+  - `detail`: optional detail shown on hover
+  - `title`: what the strip tracks
 - `useRun()` the run, `useHost()` theme and locale, `pick(data, path)`, `format(value, kind, locale)`.
 
 ## duct/ui: shadcn
@@ -66,6 +78,7 @@ Styled with Tailwind classes, as in shadcn. `cn(...)` merges classes.
 - RadioGroup, RadioGroupItem
 - ScrollBar, ScrollArea
 - HoverCard, HoverCardTrigger, HoverCardContent
+- Combobox
 
 ## duct/host: what the app reaches through Duct
 

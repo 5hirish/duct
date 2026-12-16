@@ -57,6 +57,11 @@ msgstr "“{text}” · {length} Zeichen, zu kurz, um viel zu sagen"
 msgid "“I just want to know if the ads are working.”"
 msgstr "„Ich will einfach nur wissen, ob die Ads funktionieren.“"
 
+#. placeholder {0}: fmtPct(step.drop)
+#: src/components/artifacts/blocks/Funnel.jsx
+msgid "({0} drop)"
+msgstr "({0} Rückgang)"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "(done)"
 msgstr "(erledigt)"
@@ -145,6 +150,11 @@ msgstr "{0, plural, one {# Zahl stimmt mit ihrer Quelle überein} other {Alle # 
 msgid "{0, plural, one {# finding} other {# findings}}"
 msgstr "{0, plural, one {# Befund} other {# Befunde}}"
 
+#. placeholder {0}: counts.fail
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "{0, plural, one {# issue} other {# issues}}"
+msgstr "{0, plural, one {# Problem} other {# Probleme}}"
+
 #. placeholder {0}: entries.length
 #: src/components/canvas/FilePreview.jsx
 msgid "{0, plural, one {# item} other {# items}}"
@@ -176,6 +186,11 @@ msgstr "{0, plural, one {# weitere Änderung} other {# weitere Änderungen}}"
 #: src/components/content/PlanStrategy.jsx
 msgid "{0, plural, one {# more than last plan} other {# more than last plan}}"
 msgstr "{0, plural, one {# mehr als der letzte Plan} other {# mehr als der letzte Plan}}"
+
+#. placeholder {0}: counts.ok
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "{0, plural, one {# on track} other {# on track}}"
+msgstr "{0, plural, one {# im Plan} other {# im Plan}}"
 
 #. placeholder {0}: first.pages
 #: src/components/artifacts/blocks/ActionCards.jsx
@@ -226,6 +241,11 @@ msgstr "{0, plural, one {# Sache, die so bleiben kann} other {# Dinge, die so bl
 #: src/app/(app)/activity/page.jsx
 msgid "{0, plural, one {# thing today} other {# things today}}"
 msgstr "{0, plural, one {# Ding heute} other {# Dinge heute}}"
+
+#. placeholder {0}: counts.warn
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "{0, plural, one {# watch} other {# watch}}"
+msgstr "{0, plural, one {# beobachten} other {# beobachten}}"
 
 #. placeholder {0}: words.length
 #: src/components/editor/EditorWorkspace.jsx
@@ -349,6 +369,11 @@ msgstr "{0} von {source}"
 #: src/components/editor/EditorWorkspace.jsx
 #~ msgid "{0} from {source} · not applied yet"
 #~ msgstr ""
+
+#. placeholder {0}: fmtPct(step.ofPrev)
+#: src/components/artifacts/blocks/Funnel.jsx
+msgid "{0} from previous step"
+msgstr "{0} vom vorherigen Schritt"
 
 #. placeholder {0}: docs.length
 #: src/components/insights/InsightsWorkspace.jsx
@@ -2694,6 +2719,10 @@ msgstr "Agenten schlagen Änderungen für deine Konten vor, und du gibst sie fre
 msgid "Agents propose; nothing runs until you approve it here."
 msgstr "Agenten schlagen vor; nichts läuft, bis du es hier freigibst."
 
+#: src/components/artifacts/blocks/Comparison.jsx
+msgid "Ahead"
+msgstr "Vorne"
+
 #: src/lib/siteHealthCopy.js
 msgid "AI search"
 msgstr "KI-Suche"
@@ -2719,6 +2748,7 @@ msgid "all"
 msgstr "alle"
 
 #: src/app/(app)/artifacts/page.jsx
+#: src/components/artifacts/blocks/DataTable.jsx
 #: src/components/connections/ConnectorBrowser.jsx
 #: src/components/content/PlanBoard.jsx
 #: src/components/content/PlanList.jsx
@@ -8423,6 +8453,10 @@ msgstr "In deinem Schlüsselbund"
 msgid "in your second color"
 msgstr "in deiner zweiten Farbe"
 
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "Inactive"
+msgstr "Inaktiv"
+
 #: src/app/(app)/execute/page.jsx
 #~ msgid "Include {name}"
 #~ msgstr "{name} einschließen"
@@ -8540,6 +8574,10 @@ msgstr "Rentiert sich Duct?"
 #: src/components/audit/QuickCheck.jsx
 msgid "Is it fast?"
 msgstr "Ist sie schnell?"
+
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "Issue"
+msgstr "Problem"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Issue distribution across all findings"
@@ -11209,6 +11247,10 @@ msgstr "Auf diesem Gerät"
 #: src/lib/modelTiers.js
 msgid "On this server"
 msgstr "Auf diesem Server"
+
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "On track"
+msgstr "Im Plan"
 
 #: src/components/editor/NewVideoDialog.jsx
 msgid "On your own model keys. Audio and transcript leave this computer, the video stays."
@@ -18340,6 +18382,7 @@ msgstr "war „{replacedTitle}“ bis {replacedUntil}"
 #~ msgstr "War: {was}"
 
 #: src/components/artifacts/blocks/ReportParts.jsx
+#: src/components/artifacts/blocks/Tracker.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Watch"
 msgstr "Ansehen"

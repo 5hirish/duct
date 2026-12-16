@@ -8,9 +8,10 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Accordion as AccordionPrimitive, HoverCard as HoverCardPrimitive, RadioGroup as RadioGroupPrimitive, ScrollArea as ScrollAreaPrimitive, Toggle as TogglePrimitive, ToggleGroup as ToggleGroupPrimitive } from "radix-ui"
-import { ChevronDownIcon, CircleIcon } from "lucide-react"
+import { CheckIcon, ChevronDownIcon, ChevronsUpDownIcon, CircleIcon, SearchIcon, XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 
 // --- Accordion ---------------------------------------------------------------
 
@@ -190,10 +191,214 @@ function HoverCardContent({ className, align = "center", sideOffset = 4, ...prop
   )
 }
 
+// --- Combobox ----------------------------------------------------------------
+
+type ComboboxOption = string | { value: string; label?: string; disabled?: boolean }
+
+interface ComboboxProps {
+  options: ComboboxOption[];
+  value?: string | string[];
+  defaultValue?: string | string[];
+  onValueChange?: (value: any) => void;
+  multiple?: boolean;
+  placeholder?: string;
+  searchPlaceholder?: string;
+  emptyText?: string;
+  disabled?: boolean;
+  className?: string;
+  contentClassName?: string;
+  "aria-label"?: string;
+}
+
+function Combobox({
+  options = [],
+  value,
+  defaultValue,
+  onValueChange,
+  multiple = false,
+  placeholder = "Select…",
+  searchPlaceholder = "Search…",
+  emptyText = "No matches.",
+  disabled = false,
+  className,
+  contentClassName,
+  "aria-label": ariaLabel,
+}: ComboboxProps) {
+  const listId = React.useId();
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const [open, setOpen] = React.useState(false);
+  const [query, setQuery] = React.useState("");
+  const [active, setActive] = React.useState(0);
+  const [internal, setInternal] = React.useState<string | string[]>(() => defaultValue ?? (multiple ? [] : ""));
+
+  const controlled = value !== undefined;
+  const current = controlled ? value : internal;
+  const selectedList = React.useMemo(
+    () => (Array.isArray(current) ? current : current ? [String(current)] : []),
+    [current]
+  );
+
+  const normalized = React.useMemo(
+    () =>
+      (Array.isArray(options) ? options : []).map((opt) =>
+        typeof opt === "string"
+          ? { value: opt, label: opt, disabled: false }
+          : { value: String(opt?.value ?? ""), label: String(opt?.label ?? opt?.value ?? ""), disabled: Boolean(opt?.disabled) }
+      ),
+    [options]
+  );
+
+  const filtered = React.useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return q ? normalized.filter((o) => o.label.toLowerCase().includes(q) || o.value.toLowerCase().includes(q)) : normalized;
+  }, [normalized, query]);
+
+  React.useEffect(() => {
+    setActive(0);
+  }, [query, open]);
+
+  const commit = (next: string | string[]) => {
+    if (!controlled) setInternal(next);
+    onValueChange?.(next);
+  };
+
+  const toggle = (val: string) => {
+    if (multiple) {
+      const has = selectedList.includes(val);
+      commit(has ? selectedList.filter((v) => v !== val) : [...selectedList, val]);
+    } else {
+      commit(val);
+      setOpen(false);
+      setQuery("");
+    }
+  };
+
+  const selectedLabels = selectedList.map((v) => normalized.find((o) => o.value === v)?.label || v);
+  const summary =
+    selectedLabels.length === 0
+      ? placeholder
+      : multiple && selectedLabels.length > 2
+        ? `${selectedLabels.length} selected`
+        : selectedLabels.join(", ");
+
+  const onInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!filtered.length) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActive((i) => (i + 1) % filtered.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((i) => (i - 1 + filtered.length) % filtered.length);
+    } else if (e.key === "Enter") {
+      const target = filtered[active];
+      if (target && !target.disabled) {
+        e.preventDefault();
+        toggle(target.value);
+      }
+    }
+  };
+
+  return (
+    <Popover open={open} onOpenChange={(next) => { setOpen(next); if (!next) setQuery(""); }}>
+      <PopoverAnchor asChild>
+        <div
+          className={cn(
+            "flex min-h-11 w-full items-center rounded-lg border border-control bg-transparent shadow-xs transition-[color,box-shadow]",
+            "has-[button[role=combobox]:focus-visible]:border-ring has-[button[role=combobox]:focus-visible]:ring-[3px] has-[button[role=combobox]:focus-visible]:ring-ring/50",
+            disabled && "cursor-not-allowed opacity-50",
+            className
+          )}
+        >
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              role="combobox"
+              aria-expanded={open}
+              aria-controls={listId}
+              aria-label={ariaLabel || placeholder}
+              disabled={disabled}
+              className={cn(
+                "flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg bg-transparent px-3 py-2 text-left text-sm outline-none disabled:cursor-not-allowed",
+                selectedLabels.length === 0 ? "text-muted-foreground" : "text-foreground"
+              )}
+            >
+              <span className="min-w-0 flex-1 truncate">{summary}</span>
+              <ChevronsUpDownIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </button>
+          </PopoverTrigger>
+          {multiple && selectedList.length > 0 && !disabled && (
+            <button
+              type="button"
+              aria-label="Clear selection"
+              onClick={() => commit([])}
+              className="mr-1.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <XIcon className="size-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </PopoverAnchor>
+      <PopoverContent
+        align="start"
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          inputRef.current?.focus();
+        }}
+        style={{ width: "var(--radix-popover-trigger-width)" }}
+        className={cn("min-w-56 p-1.5", contentClassName)}
+      >
+        <div className="flex items-center gap-2 border-b border-border px-2 pb-1.5">
+          <SearchIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={onInputKeyDown}
+            placeholder={searchPlaceholder}
+            aria-label={searchPlaceholder}
+            className="h-8 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+          />
+        </div>
+        <div id={listId} role="listbox" aria-multiselectable={multiple || undefined} className="mt-1 flex max-h-60 flex-col gap-0.5 overflow-y-auto">
+          {filtered.length === 0 ? (
+            <p className="px-2 py-3 text-center text-xs text-muted-foreground">{emptyText}</p>
+          ) : (
+            filtered.map((opt, idx) => {
+              const checked = selectedList.includes(opt.value);
+              const focused = idx === active;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="option"
+                  aria-selected={checked}
+                  disabled={opt.disabled}
+                  onMouseEnter={() => setActive(idx)}
+                  onClick={() => toggle(opt.value)}
+                  className={cn(
+                    "flex min-h-9 w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors outline-none",
+                    "disabled:pointer-events-none disabled:opacity-50",
+                    focused ? "bg-accent text-accent-foreground" : checked ? "font-medium text-foreground hover:bg-accent/60" : "text-foreground hover:bg-accent/60"
+                  )}
+                >
+                  <span className="min-w-0 flex-1 truncate">{opt.label}</span>
+                  {checked && <CheckIcon className="size-4 shrink-0 text-brand" aria-hidden="true" />}
+                </button>
+              );
+            })
+          )}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 export {
   Accordion, AccordionItem, AccordionTrigger, AccordionContent,
   Toggle, toggleVariants, ToggleGroup, ToggleGroupItem,
   RadioGroup, RadioGroupItem,
   ScrollArea, ScrollBar,
   HoverCard, HoverCardTrigger, HoverCardContent,
+  Combobox,
 }

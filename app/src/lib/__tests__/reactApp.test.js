@@ -9,7 +9,7 @@ import { compile } from "tailwindcss";
 import { FRAME_KIT } from "../frameKit.gen";
 import { framePolicy, withFramePolicy } from "../framePolicy";
 import { appStyles, candidatesOf } from "../frameStyles";
-import { APP_RUNTIME, appFolder, compileApp, documentFor, kitSources, needsCharts, requiredBy, resolveFile } from "../reactApp";
+import { APP_RUNTIME, appBuildKey, appFolder, compileApp, createAppBuildCache, documentFor, kitSources, needsCharts, requiredBy, resolveFile } from "../reactApp";
 
 const ORIGIN = "https://getduct.ai";
 
@@ -117,6 +117,29 @@ describe("an app the agent built", () => {
     expect(doc.indexOf("Content-Security-Policy")).toBeLessThan(doc.indexOf(font));
     expect(doc.indexOf(font)).toBeLessThan(doc.indexOf("<html"));
   });
+
+  it("caches compiled app builds by content key and evicts failures or oldest entries", async () => {
+    const k1 = appBuildKey({ manifest: row.meta.manifest, app: row.meta.app, schema: row.meta.schema, strings: { a: "1" }, origin: ORIGIN });
+    const k2 = appBuildKey({ manifest: row.meta.manifest, app: row.meta.app, schema: row.meta.schema, strings: { a: "1" }, origin: ORIGIN });
+    const k3 = appBuildKey({ manifest: row.meta.manifest, app: { ...row.meta.app, files: { ...row.meta.app.files, "App.jsx": "// changed" } }, schema: row.meta.schema, strings: { a: "1" }, origin: ORIGIN });
+    expect(k1).toBe(k2);
+    expect(k1).not.toBe(k3);
+
+    const cache = createAppBuildCache(2);
+    let runs = 0;
+    const hit1 = await cache.get("a", () => ({ page: `v${++runs}` }));
+    const hit2 = await cache.get("a", () => ({ page: `v${++runs}` }));
+    expect(hit1).toEqual({ page: "v1" });
+    expect(hit2).toEqual({ page: "v1" });
+    expect(runs).toBe(1);
+
+    await expect(cache.get("bad", () => Promise.reject(new Error("boom")))).rejects.toThrow("boom");
+    await cache.get("b", () => ({ page: "b" }));
+    await cache.get("c", () => ({ page: "c" }));
+    expect(cache.size()).toBe(2);
+    const rebuilt = await cache.get("a", () => ({ page: `v${++runs}` }));
+    expect(rebuilt).toEqual({ page: "v2" });
+  });
 });
 
 describe("the frame kit's rules", () => {
@@ -136,5 +159,30 @@ describe("the frame kit's rules", () => {
     for (const cls of [".grid", ".gap-4", ".underline", ".p-2", ".rounded-xl"]) expect(css).toContain(cls);
     expect(css).not.toContain(".gap-8");
     expect(candidatesOf('cn("a b", c ? "d" : "e")')).toEqual(expect.arrayContaining(["a", "b", "d", "e"]));
+  });
+
+  it("compiles an app importing Combobox from duct/ui alongside CategoryBar and Tracker from duct/blocks", () => {
+    const app = {
+      entry: "App.jsx",
+      files: {
+        "App.jsx": [
+          'import { useState } from "react";',
+          'import { Combobox } from "duct/ui";',
+          'import { CategoryBar, Tracker } from "duct/blocks";',
+          "export default function App() {",
+          '  const [picked, setPicked] = useState([]);',
+          "  return (",
+          "    <div>",
+          '      <Combobox multiple options={["Search", "Social"]} value={picked} onValueChange={setPicked} />',
+          '      <CategoryBar rows="mix" />',
+          '      <Tracker rows="days" />',
+          "    </div>",
+          "  );",
+          "}",
+        ].join("\n"),
+      },
+    };
+    const { problems } = compileApp(app, transform);
+    expect(problems).toEqual([]);
   });
 });

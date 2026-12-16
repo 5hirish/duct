@@ -690,3 +690,178 @@ def test_edits_to_an_app_name_its_files_and_a_null_drops_a_run_key():
     _, problems = apply_edits(base, [{"file": "Chart.jsx", "find": "x", "replace": "y"}])
     assert problems == ["edits/0/file: no file 'Chart.jsx'; the app's files are App.jsx, Bars.jsx"]
     assert merge_run({"verdict": "v", "caveats": ["c"]}, {"caveats": None, "rows": [1]}) == ({"verdict": "v", "rows": [1]}, [])
+
+
+# ---------------------------------------------------------------------------
+# Declarative interactivity (Tabs, Table column filters) & schema hardening
+# ---------------------------------------------------------------------------
+
+def test_tabs_and_table_filters_compile_to_valid_layout_and_schema():
+    from agents.artifacts.runtime import keep_media
+
+    sections = [
+        {
+            "id": "breakdowns",
+            "block": "Tabs",
+            "title": "Where traffic moved",
+            "tabs": [
+                {"id": "by_channel", "label": "By channel", "block": "BarList", "title": "Organic leads visits"},
+                {
+                    "id": "by_page",
+                    "label": "By page",
+                    "block": "Table",
+                    "title": "Landing pages",
+                    "searchable": True,
+                    "columns": [
+                        {"field": "page", "title": "Page"},
+                        {"field": "channel", "title": "Channel", "filter": True},
+                        {"field": "visits", "title": "Visits", "format": "number"},
+                    ],
+                },
+                {"id": "actions", "label": "Next steps", "block": "ActionList", "title": "What to do"},
+            ],
+        },
+    ]
+    run = {
+        "title": "Traffic breakdown",
+        "window": {"from": "2026-11-01", "to": "2026-11-30"},
+        "verdict": "Organic blog pages bring 68% of visits.",
+        "breakdowns": {
+            "by_channel": {"items": [{"label": "Organic", "value": 680}, {"label": "Paid", "value": 320}]},
+            "by_page": {"rows": [{"page": "/blog", "channel": "Organic", "visits": 500}]},
+            "actions": {"items": [{"title": "Add sign-up CTA on top blog posts"}]},
+        },
+    }
+    built, problems = build_report("Traffic breakdown", sections, run, story=True)
+    assert problems == [], problems
+    assert _keys(built["schema"], set()) - _app_schema_keywords() == set()
+    by_id = {c["id"]: c for c in built["layout"]["components"]}
+    assert by_id["breakdowns"]["component"] == "Tabs"
+    assert by_id["breakdowns"]["children"] == ["breakdowns__by_channel", "breakdowns__by_page", "breakdowns__actions"]
+    assert by_id["breakdowns__by_page"]["rows"] == {"@path": "/breakdowns/by_page/rows"}
+    assert by_id["breakdowns__by_page"]["searchable"] is True
+    assert by_id["breakdowns__by_page"]["columns"][1]["filter"] is True
+
+    # Story checks run inside Tabs too.
+    bad_action = {**run, "breakdowns": {**run["breakdowns"], "actions": {"items": [{"title": "The blog needs a form"}]}}}
+    _, story_problems = build_report("Traffic breakdown", sections, bad_action, story=True)
+    assert any("run/breakdowns/actions/items/0/title: start with what to do" in p for p in story_problems), story_problems
+
+    # keep_media preserves Media tabs inside Tabs.
+    media_sections = [
+        {
+            "id": "views",
+            "block": "Tabs",
+            "title": "Creative",
+            "tabs": [
+                {"id": "stats", "label": "Stats", "block": "BarList", "title": "Top posts"},
+                {"id": "stills", "label": "Stills", "block": "Media", "title": "Creatives"},
+            ],
+        }
+    ]
+    asset_id = "11111111-1111-1111-1111-111111111111"
+    kept = keep_media(
+        media_sections,
+        {"views": {"stills": {"items": [{"asset": asset_id}]}}},
+        {"views": {"stats": {"items": []}, "stills": {"items": []}}},
+    )
+    assert kept["views"]["stills"] == {"items": [{"asset": asset_id}]}
+
+
+def test_tabs_validation_rejects_invalid_definitions():
+    assert any("2 to 4 tabs" in p for p in check_sections([
+        {"id": "t", "block": "Tabs", "title": "One", "tabs": [{"id": "a", "label": "A", "block": "BarList", "title": "T"}]},
+    ]))
+    assert any("one of " in p for p in check_sections([
+        {
+            "id": "t", "block": "Tabs", "title": "Nested",
+            "tabs": [
+                {"id": "a", "label": "A", "block": "Tabs", "title": "T"},
+                {"id": "b", "label": "B", "block": "BarList", "title": "T2"},
+            ],
+        }
+    ]))
+
+
+def test_derive_schema_handles_null_objects_and_week_two_population():
+    from agents.artifacts.runtime import build_page_report
+
+    run = {
+        **PAGE_RUN,
+        "caveat": None,
+        "segments": [
+            {"name": "Blog", "meta": {"owner": "Priya"}},
+            {"name": "Pricing", "meta": None},
+        ],
+        "mixed": ["note", {"count": 2}],
+    }
+    built, problems = build_page_report("t", PAGE, run)
+    assert problems == [], problems
+    # Week-2 refresh can populate a field that started null on day 1.
+    week2 = {**run, "caveat": "Tracking fixed on 12 Dec", "segments": [{"name": "Blog", "meta": None}]}
+    refreshed, refresh_problems = build_page_report("t", PAGE, week2, schema=built["schema"])
+    assert refresh_problems == [], refresh_problems
+    assert refreshed["run"]["caveat"] == "Tracking fixed on 12 Dec"
+
+
+def test_multi_series_chart_funnel_comparison_category_bar_and_tracker_build_and_read():
+    from tests.eval.qa.reading import read_report
+
+    sections = [
+        {"id": "trend", "block": "Chart", "title": "Paid vs Organic sign-ups rose"},
+        {"id": "funnel", "block": "Funnel", "title": "Sign-up drop-off is at activation"},
+        {"id": "ab", "block": "Comparison", "title": "Pricing headline B lifted sign-ups"},
+        {"id": "mix", "block": "CategoryBar", "title": "Search takes 62% of spend"},
+        {"id": "health", "block": "Tracker", "title": "Daily target pacing stayed green"},
+    ]
+    run = {
+        "title": "Acquisition breakdown",
+        "window": {"from": "2026-11-01", "to": "2026-11-30"},
+        "verdict": "Headline B wins; fix onboarding step 3.",
+        "trend": {
+            "unit": "sign-ups",
+            "series": [
+                {"label": "Organic", "points": [{"date": "2026-11-01", "value": 40}, {"date": "2026-11-15", "value": 58}]},
+                {"label": "Paid", "points": [{"date": "2026-11-01", "value": 25}, {"date": "2026-11-15", "value": 31}]},
+            ],
+        },
+        "funnel": {
+            "unit": "users",
+            "items": [{"label": "Visited", "value": 1000}, {"label": "Signed up", "value": 180}, {"label": "Activated", "value": 45}],
+            "highlight": "Activated",
+        },
+        "ab": {
+            "left": {"label": "Headline A", "badge": "Control"},
+            "right": {"label": "Headline B", "badge": "Winner"},
+            "winner": "right",
+            "rows": [{"label": "Conversion", "left": "2.1%", "right": "3.4%", "delta": "+62%", "tone": "good"}],
+        },
+        "mix": {"unit": "$", "items": [{"label": "Search", "value": 620}, {"label": "Social", "value": 380}]},
+        "health": {
+            "summary": "2 ok, 1 watch",
+            "items": [
+                {"label": "Nov 1", "status": "ok"},
+                {"label": "Nov 2", "status": "ok"},
+                {"label": "Nov 3", "status": "warn", "detail": "CPC spike"},
+            ],
+        },
+    }
+    built, problems = build_report(run["title"], sections, run, story=True)
+    assert problems == [], problems
+    assert _keys(built["schema"], set()) - _app_schema_keywords() == set()
+    drawn = _app_blocks() | {"Column"}
+    assert {c["component"] for c in built["layout"]["components"]} <= drawn
+
+    text = read_report(built["layout"], built["run"])
+    assert "Organic: 40 sign-ups on Nov 1 to 58 on Nov 15" in text
+    assert "1. Visited: 1,000 users" in text and "25% from prev" in text
+    assert "Headline A vs Headline B (Ahead: Headline B)" in text
+    assert "Search: 620 $ 62%" in text
+    assert "3 slots (2 ok, 1 warn)" in text
+
+
+def test_chart_requires_points_or_series():
+    sections = [{"id": "trend", "block": "Chart", "title": "Traffic trend held"}]
+    bad_run = {"title": "t", "window": {"from": "2026-11-01", "to": "2026-11-30"}, "verdict": "Traffic held steady.", "trend": {"unit": "visits"}}
+    built, problems = build_report("t", sections, bad_run)
+    assert built is None and any("give points (single line) or series" in p for p in problems)

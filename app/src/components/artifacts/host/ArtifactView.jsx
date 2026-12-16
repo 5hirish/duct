@@ -9,15 +9,20 @@ import { blockPointer } from "@/lib/pins";
 import ActionCards from "../blocks/ActionCards";
 import ActionList from "../blocks/ActionList";
 import BarList from "../blocks/BarList";
+import CategoryBar from "../blocks/CategoryBar";
 import Chart from "../blocks/Chart";
+import Comparison from "../blocks/Comparison";
 import DataTable from "../blocks/DataTable";
 import Details from "../blocks/Details";
+import Funnel from "../blocks/Funnel";
 import KpiStrip from "../blocks/KpiStrip";
 import Media from "../blocks/Media";
 import Overview from "../blocks/Overview";
 import SignalList from "../blocks/SignalList";
 import Sources from "../blocks/Sources";
 import Summary from "../blocks/Summary";
+import Tabs from "../blocks/Tabs";
+import Tracker from "../blocks/Tracker";
 import OwnBlock from "./OwnBlock";
 import AppView from "./AppView";
 import PageView from "./PageView";
@@ -28,7 +33,10 @@ import PageView from "./PageView";
 // The first three are the audit's (#630); the rest are what a growth report
 // is made of (#645). A layout says "Table"; the file is DataTable because
 // ui/table already owns the name.
-const BLOCKS = { Overview, ActionCards, Details, Summary, KpiStrip, Chart, BarList, Table: DataTable, SignalList, ActionList, Media, Sources };
+const BLOCKS = {
+  Overview, ActionCards, Details, Summary, KpiStrip, Chart, BarList, Funnel, Comparison, CategoryBar, Tracker,
+  Table: DataTable, SignalList, ActionList, Media, Sources, Tabs,
+};
 
 // Why an artifact could not be shown, in the person's words. The codes are
 // lib/artifactFormat.js FAILURE.
@@ -138,6 +146,7 @@ export default function ArtifactView({ artifact, run, copy = {}, names = {}, onA
     onPick: setPicked,
     onAction,
     busy,
+    shown: (id) => Boolean(byId[id] && shown(byId[id], run)),
     // An own block, by the id its holder names: the page, its slice of the
     // run, and the label a screen reader is given.
     own: (id, { input, ...props }) => {

@@ -86,22 +86,22 @@ BUILD_REPORT_DESCRIPTION = f"""Put an analysis in a report the person keeps: the
 
 Use it when the answer is more than one fact: a channel's cost against what it brings, one page's decline, a campaign comparison, a decision and the numbers behind it. Do not use it for a one-off fact, and read the data first: every number in the report must be one this conversation gave you, from FetchData, a file the person attached, a page you opened or the person.
 
-Write it as a page: first load the report skill (or dashboard, for a page to check weekly) and ui-ux with LoadTools, then send "page" (one HTML document, CSS and JS inline, loading nothing), "run" and "manifest", with no sections. The page reads every figure from the run Duct sends it, so a refresh redraws it; Duct derives the run's schema and refuses a page that loads anything or types in a figure the run does not hold.
-
-Write it as an app when the person will explore, filter, compare or try what-ifs rather than read one answer: load the app skill and ui-ux, then send "app" ({{"entry": "App.jsx", "files": {{"App.jsx": source}}}}: React, the entry exporting a component that takes {{ data, host }}), "run" and "manifest", with no page or sections. Duct hands the app the run, and refuses one that loads anything, imports more than React and its own files, or copies the run's figures into its source.
-
-Sections of Duct's own blocks are the fallback, for when a page will not pass. Each section is one block:
+Write it with sections of Duct's own blocks first for standard reports, rankings, trends and multi-view breakdowns: pass "sections" and "run" (with no page or app). They render fast, adapt to phones, translate automatically, and let the reader pin comments to individual blocks. Each section is one block:
 {catalogue_lines()}
 Duct checks: at most {STORY_MAX_SECTIONS} sections; finding and action titles of {LINE_MAX_WORDS} words or fewer, each thing to do starting with a verb; lists show three and fold the rest.
+
+Write it as a page only when the answer needs a bespoke visual layout that Duct's blocks cannot carry: first load the report skill (or dashboard, for a page to check weekly) and ui-ux with LoadTools, then send "page" (one HTML document, CSS and JS inline, loading nothing), "run" and "manifest", with no sections. The page reads every figure from the run Duct sends it, so a refresh redraws it; Duct derives the run's schema and refuses a page that loads anything or types in a figure the run does not hold.
+
+Write it as an app when the person will explore, calculate, try what-ifs or call tools interactively rather than read one report: load the app skill and ui-ux, then send "app" ({{"entry": "App.jsx", "files": {{"App.jsx": source}}}}: React, the entry exporting a component that takes {{ data, host }}), "run" and "manifest", with no page or sections. Duct hands the app the run, and refuses one that loads anything, imports more than React and its own files, or copies the run's figures into its source.
 
 Either way the verdict is {VERDICT_MAX_WORDS} words or fewer.
 
 Arguments:
 - title: what the report answers, in the person's words.
-- run: the data, written before the page or app. Always "verdict" first (the answer with its number and what to do), then "title" and "window": {{"from": "YYYY-MM-DD", "to": "YYYY-MM-DD"}}. Optional "summary", "takeaway", "sources": [{{"id", "label"?, "status": "read"|"failed"|"skipped"|"empty", "window"?, "note"?}}] (id is the connector's id, "file" for an attached file, "web" for a page), "could_not_check": [strings], "method_note". Then one key per section id holding that block's data, null when its data could not be read; for a page, the keys it reads.
+- run: the data, written before the page or app. Always "verdict" first (the answer with its number and what to do), then "title" and "window": {{"from": "YYYY-MM-DD", "to": "YYYY-MM-DD"}}. Optional "summary", "takeaway", "sources": [{{"id", "label"?, "status": "read"|"failed"|"skipped"|"empty", "window"?, "note"?}}] (id is the connector's id, "file" for an attached file, "web" for a page), "could_not_check": [strings], "method_note". Then one key per section id holding that block's data (for Tabs, an object keyed by each tab's id), null when its data could not be read; for a page, the keys it reads.
+- sections: in reading order. Each is {{"id", "block", "title"}}; a Table adds "columns": [{{"field", "title", "format"?: "number"|"percent"|"decimal"|"change"|"text", "against"?, "filter"?: true}}] (plus optional "searchable": true) and a Tabs section adds "tabs": [{{"id", "label", "block", "title", "columns"?}}]. A "change" column names "field" and "against" and Duct subtracts: never put a difference you computed in a row. Leave empty when you send a page or app.
 - page, manifest: the report as a page; manifest is {{"description": what it answers and for whom, "display": ["page"]}}.
 - app: the report as an app, with manifest as for a page.
-- sections: for the fallback only, in reading order. Each is {{"id", "block", "title"}}; a Table must add "columns": [{{"field", "title", "format"?: "number"|"percent"|"decimal"|"change"|"text", "against"?}}]. A "change" column names "field" and "against" and Duct subtracts: never put a difference you computed in a row.
 - report: to revise a report you built earlier, its artifact_id. Empty for a new one.
 - edits: to revise a page or app, or fix a refused one, send only what changes, with no page or app: [{{"file": "page.html" or the app file, "find": text that occurs once in it, "replace": its new text}}], and in "run" only the top-level keys that change (null drops one); [] changes the run alone. They patch your last refused attempt, else the report named in "report".
 
@@ -123,7 +123,7 @@ class BuildReportArgs(BaseModel):
     )
     manifest: dict[str, Any] | None = Field(None, description='With a page or an app: {"description": what it answers and for whom, "display": ["page"]}.')
     sections: list[dict[str, Any]] = Field(
-        default_factory=list, description="The sections, in reading order: id, block, title (+ columns for a Table). Leave empty when you send a page."
+        default_factory=list, description="The sections, in reading order: id, block, title (+ columns for a Table, tabs for Tabs). Leave empty when you send a page or app."
     )
     report: str = Field("", description="artifact_id of a report built earlier, to store this as its next version. Empty for a new one.")
     edits: list[dict[str, Any]] | None = Field(

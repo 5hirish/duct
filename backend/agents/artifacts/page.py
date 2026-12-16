@@ -320,8 +320,13 @@ _SCALAR = {bool: "boolean", int: "number", float: "number", str: "string"}
 
 def _merge(schemas: list[dict]) -> dict:
     """One schema for the items of a list, from each item's."""
-    objects = [s for s in schemas if s.get("type") == ["object", "null"]]
-    if objects and len(objects) == len(schemas):
+    # Unconstrained `{}` comes from a `null` placeholder on day 1; merge concrete
+    # shapes so one null item does not erase an object or array schema.
+    concrete = [s for s in schemas if s]
+    if not concrete:
+        return {}
+    objects = [s for s in concrete if s.get("type") == ["object", "null"]]
+    if objects and len(objects) == len(concrete):
         keys: dict[str, list[dict]] = {}
         for s in objects:
             for key, sub in s["properties"].items():
@@ -333,12 +338,22 @@ def _merge(schemas: list[dict]) -> dict:
             "additionalProperties": False,
             "properties": {k: _merge(v) for k, v in keys.items()},
         }
-    types = sorted({t for s in schemas for t in (s["type"] if isinstance(s["type"], list) else [s["type"]])} | {"null"})
+    types = sorted(
+        {
+            t
+            for s in concrete
+            for t in (s["type"] if isinstance(s.get("type"), list) else ([s["type"]] if s.get("type") else []))
+        }
+        | {"null"}
+    )
     if "array" in types and len(types) == 2:
-        items = [s["items"] for s in schemas if "items" in s]
+        items = [s["items"] for s in concrete if "items" in s]
         return {"type": ["array", "null"], **({"items": _merge(items)} if items else {})}
-    # Two shapes under one key: say only what is sure.
-    return {"type": [t for t in types if t not in ("object", "array")] or ["null"]} if "object" in types or "array" in types else {"type": types}
+    # Mixed shapes under one key (e.g. a string and an object): leave unconstrained
+    # rather than stripping object/array and failing valid items.
+    if "object" in types or "array" in types:
+        return {}
+    return {"type": types}
 
 
 def derive_schema(value: Any) -> dict:
@@ -353,7 +368,8 @@ def derive_schema(value: Any) -> dict:
     if isinstance(value, list):
         return {"type": ["array", "null"], **({"items": _merge([derive_schema(v) for v in value])} if value else {})}
     kind = _SCALAR.get(type(value))
-    return {"type": [kind, "null"]} if kind else {"type": ["null"]}
+    # A field that is null on run #1 stays open so a later refresh can fill it.
+    return {"type": [kind, "null"]} if kind else {}
 
 
 def report_schema(run: dict, envelope: dict) -> dict:

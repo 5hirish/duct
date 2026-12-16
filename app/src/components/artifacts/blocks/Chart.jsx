@@ -2,36 +2,143 @@
 
 import { useId } from "react";
 import { useLingui } from "@lingui/react/macro";
-import { chartEmphasis } from "@/lib/reportStory";
+import { chartEmphasis, multiSeriesChart } from "@/lib/reportStory";
 import { compactNumber, formatDate, formatNumber } from "@/lib/format";
 import { CardFrame } from "./ReportParts";
 
 const W = 600;
 const H = 180;
+const SERIES_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
+// Distinct stroke patterns alongside color so adjacent series stay distinguishable in greyscale (WCAG 1.4.1).
+const SERIES_DASHES = [undefined, "6 3", "2 2", "8 3 2 3", "10 3"];
+
+function MultiSeriesChart({ block }) {
+  const { i18n } = useLingui();
+  const x = block.spec?.encoding?.x?.field || "date";
+  const { series, top, floor, startDate, endDate, marks } = multiSeriesChart(
+    block.series,
+    { marks: block.marks },
+    x,
+  );
+  if (!series.length) return null;
+  const locale = i18n.locale;
+  const unit = block.unit || "";
+  const py = (v) => 6 + (1 - (v - floor) / (top - floor || 1)) * (H - 6);
+  const pct = (v) => `${(v * 100).toFixed(2)}%`;
+  const hang = (at) => (at > 0.45 ? { right: `calc(100% - ${pct(at)} + 0.375rem)` } : { left: `calc(${pct(at)} + 0.375rem)` });
+  const day = (d) => formatDate(d, { withYear: false, locale });
+  const label = `${block.title || ""}: ${series
+    .map((s) => {
+      const first = s.points[0];
+      const last = s.points[s.points.length - 1];
+      return `${s.label}: ${formatNumber(first.value, { locale })} ${unit} to ${formatNumber(last.value, { locale })} ${unit}`.trim();
+    })
+    .join("; ")}${marks.map((m) => `; ${m.label}`).join("")}`;
+
+  return (
+    <CardFrame block={block}>
+      <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+        {series.map((s, idx) => {
+          const color = SERIES_COLORS[idx % SERIES_COLORS.length];
+          const dash = SERIES_DASHES[idx % SERIES_DASHES.length];
+          const lastVal = s.points[s.points.length - 1]?.value;
+          return (
+            <li key={s.id} className="inline-flex items-center gap-1.5">
+              <svg width="16" height="6" viewBox="0 0 16 6" aria-hidden>
+                <line x1="0" y1="3" x2="16" y2="3" stroke={color} strokeWidth="2.5" strokeDasharray={dash} strokeLinecap="round" />
+              </svg>
+              <span className="font-medium text-foreground">{s.label}</span>
+              <span className="text-muted-foreground tabular-nums">
+                {formatNumber(lastVal, { locale })}
+                {unit ? ` ${unit}` : ""}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="flex gap-2">
+        <div className="flex w-9 shrink-0 flex-col justify-between text-right text-2xs text-muted-foreground tabular-nums" aria-hidden>
+          <span>{compactNumber(Math.round(top))}</span>
+          <span>{compactNumber(Math.round(floor))}</span>
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className={marks.length ? "relative mt-6 h-44" : "relative h-44"} role="img" aria-label={label}>
+            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block size-full overflow-visible" aria-hidden>
+              {series.map((s, idx) => {
+                const color = SERIES_COLORS[idx % SERIES_COLORS.length];
+                const dash = SERIES_DASHES[idx % SERIES_DASHES.length];
+                const d = s.points
+                  .map((p, k) => `${k ? "L" : "M"}${(s.xs[k] * W).toFixed(1)} ${py(p.value).toFixed(1)}`)
+                  .join(" ");
+                return (
+                  <path
+                    key={s.id}
+                    d={d}
+                    fill="none"
+                    stroke={color}
+                    strokeWidth="2"
+                    strokeDasharray={dash}
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                );
+              })}
+              {marks.map((m) => (
+                <line
+                  key={`${m.date}-${m.label}`}
+                  x1={m.at * W}
+                  x2={m.at * W}
+                  y1={-24}
+                  y2={H}
+                  stroke="var(--primary)"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 4"
+                  vectorEffect="non-scaling-stroke"
+                />
+              ))}
+            </svg>
+            {marks.map((m) => (
+              <span key={`${m.date}-${m.label}`} className="absolute -top-6 whitespace-nowrap text-xs font-medium text-brand" style={hang(m.at)}>
+                {m.label}
+              </span>
+            ))}
+            {series.map((s, idx) => {
+              const lastIdx = s.points.length - 1;
+              const lastVal = s.points[lastIdx]?.value;
+              const color = SERIES_COLORS[idx % SERIES_COLORS.length];
+              return (
+                <span
+                  key={s.id}
+                  className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card"
+                  style={{ left: pct(s.xs[lastIdx]), top: pct(py(lastVal) / H), backgroundColor: color }}
+                />
+              );
+            })}
+          </div>
+          <div className="mt-1.5 flex justify-between border-t border-border pt-1.5 text-xs text-muted-foreground">
+            <span>{day(startDate)}</span>
+            <span>{day(endDate)}</span>
+          </div>
+        </div>
+      </div>
+    </CardFrame>
+  );
+}
 
 /**
- * One series over time, as a line.
+ * One or more series over time, as lines.
  *
- * The layout says what to draw in Vega-Lite's own words (`spec.mark`,
- * `spec.encoding.x.field`), a strict subset of it: a line, a date across and
- * a number up. It is drawn here as plain SVG with no chart library, because
- * a report loads with the screen it is on and one line does not need 100 kB
- * to draw. The path stretches with its card; the words beside it do not.
- *
- * What a library would add and this does not: a tooltip under the pointer.
- * The lowest, highest, first and last values are written out instead, and
- * the whole series is there for a screen reader as a sentence.
- *
- * A line can say its point (#791). `marks` are events drawn on it, a dashed
- * rule and its label ("Tax guide drops, 28 Nov"); `highlight` is the one
- * point the title names, "last" or a date, labelled with its value. With
- * either, the line goes grey and only what the title is about keeps the
- * accent: the stretch from the first event on, and the highlighted point.
- * With neither it is drawn as it always was, so an older report reads the same.
+ * Single-series renders from `block.data` (`points`), preserving highlight +
+ * event emphasis. Multi-series renders from `block.series` (`[{ label, points }]`)
+ * with shared Y bounds, union timestamps, and distinct `--chart-1..5` + dash patterns.
  */
 export default function Chart({ block }) {
   const { i18n } = useLingui();
   const gradient = useId();
+  if (Array.isArray(block.series) && block.series.length > 0) {
+    return <MultiSeriesChart block={block} />;
+  }
   const rows = Array.isArray(block.data) ? block.data : [];
   const x = block.spec?.encoding?.x?.field || "date";
   const y = block.spec?.encoding?.y?.field || "value";

@@ -548,6 +548,8 @@ export const UI = {
   contextChanged: "ui/notifications/host-context-changed",
   sizeChanged: "ui/notifications/size-changed",
   teardown: "ui/resource-teardown",
+  sandboxProxyReady: "ui/notifications/sandbox-proxy-ready",
+  sandboxResourceReady: "ui/notifications/sandbox-resource-ready",
 };
 
 // Two things the spec has no word for. Its 76 style variables hold no accent

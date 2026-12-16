@@ -8,14 +8,16 @@ data, held to a schema Duct derives from it as it does for a page report
 (``page.py``); the app is a component of that run, and a weekly refresh
 writes a new run and never touches the app.
 
-Where it is built
------------------
-Here, nothing is. The backend runs no JavaScript, and adding a JS engine to
-the API image and the desktop sidecar to compile a few hundred lines is a
-cost with no reader. The app compiles it when it draws it (Sucrase, in
-``app/src/lib/reactApp.js``) and runs it in the own-block sandbox: scripts,
-no origin, no network, the React runtime and Duct's glue written into the
-page. So what this module can promise is what can be read off the source:
+Where it is checked and built
+----------------------------
+Syntax, JSX/TSX compilation and ``require(...)`` extraction run here before
+storage via ``quickjs`` + the bundled Sucrase transpiler
+(``agents/artifacts/_sucrase.py``, generated from ``app/node_modules/sucrase``
+by ``app/scripts/build-sucrase.mjs``), matching the browser's ``compileApp``
+(``app/src/lib/reactApp.js``) 1:1. The app builds the final browser bundle at
+draw time with Tailwind CSS and the React/frame-kit runtime, and runs it in
+the own-block sandbox: scripts, no origin, no network. So what this module
+promises before storing is:
 
 * **Nothing loads from outside**: the same patterns as a page, over every
   file. The frame policy is the real guard.
@@ -49,15 +51,14 @@ page. So what this module can promise is what can be read off the source:
   source calls, or a store it uses, that the manifest does not declare is
   refused (``check_capabilities``); the host refuses it again at run time.
 
-A syntax error is not caught here: the app shows the run's verdict and one
-line in its place and records why. That is the gap a JS engine would close.
-
 Framework-free. The tool that calls it is ``agents/insights/report_tools.py``.
 """
 
 from __future__ import annotations
 
+import json
 import re
+import threading
 from typing import Any
 
 from agents.artifacts.page import DATA, MAX_DESCRIPTION, MAX_TITLE, _known, _NUMBER, _OUTSIDE, _specific, _value, run_figures
@@ -89,6 +90,65 @@ _KIT = ("duct/ui", "duct/charts", "duct/blocks", "duct/host", "lucide-react", "r
 _PROVIDED = frozenset({"react", "react-dom", "react-dom/client", "react/jsx-runtime", *_KIT})
 _STORAGE = re.compile(r"\b(?:localStorage|sessionStorage|indexedDB|document\.cookie)\b")
 _DEFAULT = re.compile(r"\bexport\s+default\b")
+_REQUIRE = re.compile(r"""\brequire\(\s*(['"])([^'"]+)\1\s*\)""")
+_TLS = threading.local()
+
+
+def _sucrase_compiler():
+    """Return a thread-local Sucrase compile function running in QuickJS, or None."""
+    fn = getattr(_TLS, "compile", False)
+    if fn is not False:
+        return fn
+    try:
+        import quickjs
+
+        from agents.artifacts._sucrase import SUCRASE_JS
+    except ImportError:
+        _TLS.compile = None
+        return None
+    ctx = quickjs.Context()
+    ctx.set_time_limit(2)
+    ctx.eval(SUCRASE_JS)
+    ctx.eval(
+        """function __compile(code, filePath, isTs) {
+  try {
+    var out = __sucrase.transform(code, {
+      transforms: isTs ? ["jsx", "typescript", "imports"] : ["jsx", "imports"],
+      jsxPragma: "React.createElement",
+      jsxFragmentPragma: "React.Fragment",
+      production: true,
+      filePath: filePath
+    });
+    return JSON.stringify({ ok: true, code: out.code });
+  } catch (err) {
+    return JSON.stringify({ ok: false, error: String((err && err.message) || err) });
+  }
+}"""
+    )
+    fn = ctx.get("__compile")
+    _TLS.ctx = ctx  # keep Context alive on this thread alongside its callable
+    _TLS.compile = fn
+    return fn
+
+
+def compile_app_files(files: dict[str, str]) -> tuple[dict[str, str], list[str]]:
+    """Compile each app file with Sucrase in QuickJS, matching browser ``compileApp``."""
+    compile_fn = _sucrase_compiler()
+    if compile_fn is None:
+        return {}, []
+    compiled: dict[str, str] = {}
+    problems: list[str] = []
+    for name, text in files.items():
+        if not isinstance(text, str):
+            continue
+        raw = compile_fn(text, name, name.endswith((".ts", ".tsx")))
+        result = json.loads(raw)
+        if result.get("ok"):
+            compiled[name] = result.get("code") or ""
+        else:
+            err = str(result.get("error") or "compile failed").splitlines()[0][:200]
+            problems.append(f"app/files/{name}: {err}")
+    return compiled, problems
 #: How many rows a table or list shows before "Show all N".
 OPEN_ROWS = 10
 _ROWS = re.compile(r"""<(?:tr|li)\b|role\s*=\s*["'](?:row|listitem)["']""")
@@ -252,6 +312,8 @@ def check_app(app: Any, run: Any) -> list[str]:
     size = sum(len(t) for t in files.values())
     if size > MAX_SOURCE_CHARS:
         problems.append(f"app/files: {size} characters in all, at most {MAX_SOURCE_CHARS}")
+    compiled, compile_problems = compile_app_files(files)
+    problems += compile_problems
     figures = run_figures(run)
     for name, text in files.items():
         at = f"app/files/{name}"
@@ -259,7 +321,10 @@ def check_app(app: Any, run: Any) -> list[str]:
             if found := pattern.search(text):
                 problems.append(f"{at}: loads or calls something outside the app ({found.group(0).strip()!r}); it is handed its data and loads nothing")
                 break
-        for spec in sorted({next(g for g in m.groups()[1::2] if g) for m in _IMPORT.finditer(text)}):
+        specs = {next(g for g in m.groups()[1::2] if g) for m in _IMPORT.finditer(text)}
+        if name in compiled:
+            specs.update(m.group(2) for m in _REQUIRE.finditer(compiled[name]))
+        for spec in sorted(specs):
             if spec not in _PROVIDED and not _resolves(spec, names):
                 problems.append(f"{at}: imports {spec!r}; import only from \"react\", the kit ({', '.join(_KIT)}) and the app's own files (\"./Chart\")")
         if found := _STORAGE.search(text):
@@ -427,5 +492,5 @@ def source_labels(entities: list[str]) -> list[str]:
 
 __all__ = [
     "DISPLAYS", "ENTRY", "MAX_FILES", "MAX_SOURCE_CHARS", "OPEN_ROWS", "RUNTIME", "SOURCE_DIR",
-    "build_manifest", "check_app", "check_capabilities", "check_manifest", "check_opening",
+    "build_manifest", "check_app", "check_capabilities", "check_manifest", "check_opening", "compile_app_files",
 ]

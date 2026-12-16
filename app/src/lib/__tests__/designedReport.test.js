@@ -84,4 +84,17 @@ describe("a designed report written as a page", () => {
     expect(pageHeight(10 ** 7)).toBe(MAX_PAGE_HEIGHT);
     expect(pageHeight("x")).toBe(1);
   });
+
+  it("walks Tabs children in shownBlocks", () => {
+    const layout = {
+      components: [
+        { id: "root", component: "Column", children: ["views"] },
+        { id: "views", component: "Tabs", children: ["views__a", "views__b"], tabs: [{ id: "a", label: "A", child: "views__a" }, { id: "b", label: "B", child: "views__b" }], when: { "@path": "/views" } },
+        { id: "views__a", component: "BarList", items: { "@path": "/views/a/items" }, when: { "@path": "/views/a/items" } },
+        { id: "views__b", component: "BarList", items: { "@path": "/views/b/items" }, when: { "@path": "/views/b/items" } },
+      ],
+    };
+    const ids = shownBlocks(layout, { views: { a: { items: [{ label: "x", value: 1 }] }, b: { items: [] } } });
+    expect(ids).toEqual(["root", "views", "views__a"]);
+  });
 });

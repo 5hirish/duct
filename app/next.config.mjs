@@ -1,5 +1,6 @@
 import { withPostHogConfig } from "@posthog/nextjs-config";
 import { linguiMacroSwcPlugin } from "@lingui/swc-plugin/options";
+import { sandboxFrameOrigin } from "./src/lib/sandboxProxy.js";
 
 const DEV = process.env.NODE_ENV === "development";
 
@@ -28,7 +29,8 @@ const SCRIPT_SOURCES = [
  * a model's page makes inherits that page's policy in Chromium and WebKit,
  * so it can send nothing either; `check:frame-policy` tries it.
  */
-const FRAME_SOURCES = ["'self'", "blob:", "https://challenges.cloudflare.com"];
+const SANDBOX_ORIGIN = sandboxFrameOrigin(process.env.NEXT_PUBLIC_SANDBOX_URL);
+const FRAME_SOURCES = ["'self'", "blob:", "https://challenges.cloudflare.com", ...(SANDBOX_ORIGIN ? [SANDBOX_ORIGIN] : [])];
 
 /**
  * Security headers on every response the worker renders.

@@ -42,6 +42,9 @@ python-dotenv = "^1.2"
 # already in the lock, pulled in by the MCP SDK; named here because Duct now
 # imports it directly and a transitive package can leave without notice.
 jsonschema = "^4.26"
+# Pre-store JSX/TSX compile verification for agent-built React apps (agents/artifacts/app.py),
+# running the same Sucrase bundle the browser compiles with (~1 MB wheel, no Node needed).
+quickjs = "^1.19.4"
 pydantic = "^2.14"
 pydantic-settings = "^2.16"
 langchain = "^1.4.7"

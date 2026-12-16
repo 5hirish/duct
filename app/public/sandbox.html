@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duct Sandbox</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+</style>
+</head>
+<body>
+<script>
+(function () {
+  "use strict";
+  if (window.parent === window) return;
+
+  // Determine the expected parent origin from document.referrer if available.
+  var expectedOrigin = "";
+  try {
+    if (document.referrer) expectedOrigin = new URL(document.referrer).origin;
+  } catch (_) {}
+
+  var hostOrigin = expectedOrigin;
+  var inner = null;
+  var READY = "ui/notifications/sandbox-proxy-ready";
+  var RESOURCE = "ui/notifications/sandbox-resource-ready";
+
+  function mount(html) {
+    if (inner) inner.remove();
+    inner = document.createElement("iframe");
+    // Restrict the inner frame strictly to scripts (opaque null origin).
+    inner.setAttribute("sandbox", "allow-scripts");
+    inner.setAttribute("title", "Sandboxed artifact");
+    inner.srcdoc = typeof html === "string" ? html : "";
+    document.body.appendChild(inner);
+  }
+
+  window.addEventListener("message", function (e) {
+    var msg = e.data;
+    if (!msg || msg.jsonrpc !== "2.0") return;
+
+    if (e.source === window.parent) {
+      if (e.origin === "null") return;
+      if (hostOrigin && e.origin !== hostOrigin) return;
+      if (!hostOrigin) hostOrigin = e.origin;
+
+      if (msg.method === RESOURCE) {
+        mount(msg.params && msg.params.html);
+        return;
+      }
+      if (inner && inner.contentWindow) {
+        inner.contentWindow.postMessage(msg, "*");
+      }
+      return;
+    }
+
+    if (inner && e.source === inner.contentWindow && hostOrigin) {
+      window.parent.postMessage(msg, hostOrigin);
+    }
+  });
+
+  window.parent.postMessage({ jsonrpc: "2.0", method: READY }, hostOrigin || "*");
+})();
+</script>
+</body>
+</html>
