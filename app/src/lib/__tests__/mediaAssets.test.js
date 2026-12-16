@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { boardMediaIds } from "../canvasFrames";
-import { addMedia, assetIdOf, isClip, mediaRatio, mediaTitle } from "../mediaAssets";
+import { addMedia, assetIdOf, isAnimatedRaster, isAudio, isClip, isSvg, mediaRatio, mediaTitle } from "../mediaAssets";
 
 const ID = "0b7e6c1a-1111-4222-8333-444455556666";
 const made = (id, extra = {}) => ({ media: { id, url: `/uploads/${id}.png`, mime_type: "image/png", params: {}, ...extra } });
@@ -30,5 +30,15 @@ describe("pictures and clips on the canvas", () => {
     expect([isClip(media), mediaTitle(media), mediaRatio(media)]).toEqual([true, "Kettle", "16 / 9"]);
     expect(mediaTitle({ prompt: "a kettle boils" })).toBe("a kettle boils");
     expect(mediaRatio({})).toBe("");
+  });
+
+  it("identifies audio, SVG, and animated rasters by MIME type", () => {
+    expect(isAudio({ mime_type: "audio/mpeg" })).toBe(true);
+    expect(isAudio({ mime_type: "image/png" })).toBe(false);
+    expect(isSvg({ mime_type: "image/svg+xml" })).toBe(true);
+    expect(isSvg({ mime_type: "image/png" })).toBe(false);
+    expect(isAnimatedRaster({ mime_type: "image/gif" })).toBe(true);
+    expect(isAnimatedRaster({ mime_type: "image/webp", params: { animated: true } })).toBe(true);
+    expect(isAnimatedRaster({ mime_type: "image/png" })).toBe(false);
   });
 });

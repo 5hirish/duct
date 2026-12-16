@@ -777,6 +777,15 @@ export async function getAsset(assetId) {
   return jsonOrThrow(res);
 }
 
+/** Stream binary bytes for a project asset (used for host-to-sandbox blob hydration & brand fonts). */
+export async function getAssetContent(assetId) {
+  const res = await fetch(`${BASE}/api/content/assets/${encodeURIComponent(assetId)}/content`, { headers: backendAuthedHeaders() });
+  if (!res.ok) await throwForStatus(res);
+  const buffer = await res.arrayBuffer();
+  const mimeType = (res.headers.get("content-type") || "application/octet-stream").split(";")[0].trim().toLowerCase();
+  return { buffer, mimeType };
+}
+
 export async function uploadAsset(projectId, assetType, file) {
   const form = new FormData();
   form.append("project_id", projectId);

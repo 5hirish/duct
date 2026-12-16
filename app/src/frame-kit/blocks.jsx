@@ -15,12 +15,13 @@
 // frame is drawn alone. `doc` on each block is what the app skill's kit
 // reference says about it (scripts/build-frame-kit.mjs writes it from these).
 
-import { createContext, useContext, useId, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { renderDiagram } from "./host";
 
-const ENGLISH = { showAll: "Show all {n}", showFewer: "Show fewer", sortBy: "Sort by", total: "Total", caveats: "What this can't tell you" };
+const ENGLISH = { showAll: "Show all {n}", showFewer: "Show fewer", sortBy: "Sort by", total: "Total", caveats: "What this can't tell you", renderingDiagram: "Rendering diagram…" };
 const OPEN_ROWS = 10;
 
 const RunContext = createContext({ data: null, host: {} });
@@ -404,5 +405,59 @@ Tracker.doc = {
     status: "key holding \"ok\" | \"warn\" | \"fail\" | \"off\" (default \"status\")",
     detail: "optional detail shown on hover",
     title: "what the strip tracks",
+  },
+};
+
+/** Mermaid diagram rendered safely via the host without adding bundle bloat. */
+export function Diagram({ chart, title, note, className }) {
+  const data = useRun();
+  const { words } = useWords();
+  const source = typeof chart === "string" ? (pick(data, chart) ?? chart) : "";
+  const text = typeof source === "string" ? source.trim() : "";
+  const container = useRef(null);
+  const [svg, setSvg] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!text) return undefined;
+    let alive = true;
+    setError("");
+    renderDiagram(text).then(
+      (clean) => { if (alive) setSvg(clean); },
+      (err) => { if (alive) setError(err?.message || "Diagram failed"); },
+    );
+    return () => { alive = false; };
+  }, [text]);
+
+  useEffect(() => {
+    const host = container.current;
+    if (!host || !svg || typeof DOMParser === "undefined") return;
+    const parsed = new DOMParser().parseFromString(svg, "image/svg+xml");
+    if (parsed?.documentElement?.localName === "svg") {
+      host.replaceChildren(document.importNode(parsed.documentElement, true));
+    }
+  }, [svg]);
+
+  if (!text) return null;
+  return (
+    <div className={cn("flex flex-col gap-2", className)}>
+      {title ? <p className="font-medium">{title}</p> : null}
+      {error ? (
+        <pre className="overflow-x-auto rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">{text}</pre>
+      ) : (
+        <div ref={container} className="overflow-x-auto rounded-lg border border-border bg-background p-3">
+          {!svg ? <span className="text-xs text-muted-foreground">{words.renderingDiagram}</span> : null}
+        </div>
+      )}
+      {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
+    </div>
+  );
+}
+Diagram.doc = {
+  summary: "Flowchart, sequence, or architecture diagram (Mermaid source, host-rendered SVG).",
+  props: {
+    chart: "path in the run or raw Mermaid definition string",
+    title: "what the diagram shows",
+    note: "optional takeaway under the diagram",
   },
 };

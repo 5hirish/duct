@@ -5,9 +5,9 @@
 
 export const FRAME_KIT = {
   "core": {
-    "path": "/frame-kit/kit-abbf385cf3ec.js",
-    "integrity": "sha384-3nEvwQkhvKoV+LdKnA1FyNTn5R2Su9pLbQcWPHioIXkGd2AMmiIxUjDdzv9YPoWA",
-    "bytes": 355452
+    "path": "/frame-kit/kit-179390d5d9b4.js",
+    "integrity": "sha384-xeVZyRB99aSjjl/6AgesPfZT0eWomFJe3xm6D7Jl8gZXtbzJLq8aQcz20G873Dhj",
+    "bytes": 357553
   },
   "charts": {
     "path": "/frame-kit/charts-deaf71324060.js",
@@ -15,9 +15,9 @@ export const FRAME_KIT = {
     "bytes": 698562
   },
   "css": {
-    "path": "/frame-kit/kit-5ceec87ec3cd.css",
-    "integrity": "sha384-YkfBs47Oi/7jCAiG65I+XxJG3b8sUc3ZQN83BJpUYJI7iTHvKm/qB8lYZz1i32cY",
-    "bytes": 90977
+    "path": "/frame-kit/kit-232519b4bdf3.css",
+    "integrity": "sha384-qr9jyMSsG+qUI0ipaQLaGNR29YTAfAlEPkuE8V+QlDJe5452vrcm0pG9wJ6Ma3Zy",
+    "bytes": 91158
   },
   "tailwind": {
     "path": "/frame-kit/tailwind-95e462e9a31e.json",

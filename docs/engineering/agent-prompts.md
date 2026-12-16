@@ -1062,7 +1062,7 @@ a low score; the user decides.
 That is how this one job is done. What it is for is still the goal you settled with the person: where a step does not serve it, skip the step. Their next message may be about something else, and then the skill is not.
 ```
 
-### Skill, the visuals · ~3,339 tokens
+### Skill, the visuals · ~3,391 tokens
 
 What LoadTools answers when the canvas agent loads it. The steps are its own file (`backend/agents/skills/library/`); the rules after them are Content Studio's, unchanged. Pictures and clips are made on the person's own key, one at a time.
 
@@ -1075,7 +1075,7 @@ Every picture and every second of a clip is paid for on the person's own key. So
 **Say where it goes first:**
 
 - **On the board, for no post:** generate_image with no slide, or generate_video with on_its_own when a post is open. Give it a title of a few words and the shape of what it is for: 16:9 for a page or a talk, 1:1 for a feed, 9:16 for a phone. It stands on the board.
-- **In a report or a brief:** make it on the board as above, then put its id in. A report takes a Media section (BuildReport). A brief takes it in Markdown, on a line of its own: `![what it shows](duct://assets/<id>)`; write that brief as Markdown, since an HTML page cannot load it. Never put any other address in a picture.
+- **In a report, app, or brief:** make it on the board as above, then put its id in. A report takes a Media section (BuildReport). A brief takes it in Markdown on a line of its own (`![what it shows](duct://assets/<id>)` for images, GIFs, SVGs, audio, and video clips) or in an HTML document or page (`<img src="duct://assets/<id>" alt="...">`, `<video src="duct://assets/<id>" muted loop autoplay playsinline>`). A React app reads it with `useAsset("duct://assets/<id>")`. Never put an external address in media.
 - **One to change:** edit_image for a small miss, a new one for a big one. On the board the new version takes the old one's place, and a report that holds the old id needs the new one. For a slide, open its post if it is not open and read fetch_slide_context first.
 - **A post's pictures, or its clip:** the steps below.
 
@@ -1639,7 +1639,8 @@ Write it with sections of Duct's own blocks first for standard reports, rankings
 - Table: rows compared on the columns you declare. Data: {"rows": [{<each column field>: string|number|null}], "note"?, "source"?} (up to 25 rows)
 - SignalList: what moved: wins, risks, things to watch. Data: {"items": [{"kind": "win"|"risk"|"watch", "title", "impact"?, "action"?, "source"?}]} (up to 8)
 - ActionList: what to do next, in order. Data: {"items": [{"title", "detail"?, "size"?, "effort"?, "check"?}]} (up to 8)
-- Media: pictures and clips this project already has, side by side. Data: {"items": [{"asset": the id an image or video tool gave back, "caption"?}], "note"?} (1 to 6; only ids you were given)
+- Media: pictures, GIFs, audio and clips this project already has, side by side. Data: {"items": [{"asset": the id an image, audio, or video tool gave back, "caption"?}], "note"?} (1 to 6; only ids you were given)
+- Diagram: a Mermaid flowchart, sequence or architecture diagram rendered safely on host. Data: {"chart": "flowchart LR\nA-->B", "note"?, "source"?}
 - Tabs: 2 to 4 views a reader switches between (e.g. by channel vs by page), keeping the page compact. Data: {<tab id>: <that tab block's data>} — declare "tabs": [{"id", "label", "block", "title", "columns"?}] on the section
 Duct checks: at most 6 sections; finding and action titles of 12 words or fewer, each thing to do starting with a verb; lists show three and fold the rest.
 

@@ -168,6 +168,9 @@ import { exportClip, recordType } from "@/lib/stageExport";
 import { brandValues } from "@/lib/carouselBrand";
 import { SAMPLE_BRAND } from "@/lib/__fixtures__/carouselBrand.mjs";
 import CarouselLook from "@/components/content/CarouselLook";
+import BrandFontsField from "@/components/content/BrandFontsField";
+import { MarkdownView } from "@/components/artifacts/ArtifactRenderer";
+import { AssetBytesLoader, BrandFontsContext } from "@/hooks/useFrameMedia";
 import { ARTIFACTS } from "@/artifacts/index.gen";
 import SAMPLE_CAROUSEL from "@/artifacts/carousel/sample.json";
 import SAMPLE_SHORT from "@/artifacts/captioned-short/sample.json";
@@ -1182,6 +1185,343 @@ function CanvasMediaScene() {
         ]}
       />
     </AssetLoader.Provider>
+  );
+}
+
+const HYDRATE_GIF_ID    = "0b7e6c1a-2222-4222-8333-444455556661";
+const HYDRATE_SVG_ID    = "0b7e6c1a-2222-4222-8333-444455556662";
+const HYDRATE_WAV_ID    = "0b7e6c1a-2222-4222-8333-444455556663";
+const HYDRATE_MP4_ID    = "0b7e6c1a-2222-4222-8333-444455556664";
+const HYDRATE_POSTER_ID = "0b7e6c1a-2222-4222-8333-444455556665";
+const HYDRATE_FONT_ID   = "0b7e6c1a-2222-4222-8333-444455556666";
+
+const SAMPLE_INLINE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" width="240" height="64"><rect width="240" height="64" rx="10" fill="rgb(31,28,25)"/><circle cx="32" cy="32" r="14" fill="rgb(235,94,40)"/><rect x="58" y="20" width="112" height="10" rx="5" fill="rgb(247,244,239)"/><rect x="58" y="36" width="76" height="8" rx="4" fill="rgb(180,171,160)"/></svg>`;
+
+function b64ToBuffer(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+  return out.buffer;
+}
+
+function previewCarouselFontBuffer() {
+  const page = String(ARTIFACTS["duct/artifacts/carousel"]?.page || "");
+  const m = /data:font\/woff2;base64,([^")]+)/.exec(page);
+  return m ? b64ToBuffer(m[1]) : new Uint8Array(0).buffer;
+}
+
+function previewAnimatedGifBuffer() {
+  // Valid 24x24 2-frame looping GIF89a (NETSCAPE2.0) alternating warm orange and charcoal frames
+  // encoded with uncompressed Clear-code blocks so every browser decodes a crisp visual tile.
+  const w = 24, h = 24;
+  const encodeBlock = (colorIndex) => {
+    const out = [2]; // LZW min code size = 2
+    const total = w * h;
+    for (let i = 0; i < total; i += 64) {
+      const chunk = Math.min(64, total - i);
+      out.push(chunk + 1, 0x04); // Clear code (4) before chunk of pixel indices (3-bit packed? No, use 8-bit code size 7 for 1:1 literal bytes!)
+    }
+    return out;
+  };
+  void encodeBlock;
+  // Use 7-bit LZW code size (minCodeSize = 7, clear = 128, eoi = 129) where every pixel byte fits in 1 byte (0x00 or 0x01)!
+  const lzwSolid = (pixel) => {
+    const data = [7]; // LZW minimum code size 7
+    // First sub-block: clear(128) + 125 pixels (2..126 bytes), or pack simple 126 bytes per sub-block:
+    // Actually packed 8-bit codes with clear every 124 pixels so code width stays 8 bits!
+    let rem = w * h;
+    while (rem > 0) {
+      const n = Math.min(120, rem);
+      rem -= n;
+      const bytes = [0x80, ...new Array(n).fill(pixel)];
+      if (rem === 0) bytes.push(0x81); // EOI
+      data.push(bytes.length, ...bytes);
+    }
+    data.push(0); // block terminator
+    return data;
+  };
+  const palette = new Array(128 * 3).fill(0);
+  palette[0] = 0xeb; palette[1] = 0x5e; palette[2] = 0x28; // index 0: Duct orange
+  palette[3] = 0x2a; palette[4] = 0x25; palette[5] = 0x21; // index 1: warm charcoal
+  return new Uint8Array([
+    0x47,0x49,0x46,0x38,0x39,0x61, w,0x00,h,0x00, 0x86,0x00,0x00, ...palette,
+    0x21,0xff,0x0b, 0x4e,0x45,0x54,0x53,0x43,0x41,0x50,0x45,0x32,0x2e,0x30, 0x03,0x01,0x00,0x00,0x00,
+    0x21,0xf9,0x04,0x04,0x46,0x00,0x00,0x00, 0x2c,0x00,0x00,0x00,0x00, w,0x00,h,0x00, 0x00, ...lzwSolid(0),
+    0x21,0xf9,0x04,0x04,0x46,0x00,0x00,0x00, 0x2c,0x00,0x00,0x00,0x00, w,0x00,h,0x00, 0x00, ...lzwSolid(1),
+    0x3b,
+  ]).buffer;
+}
+
+function previewWavBuffer() {
+  const sampleRate = 8000;
+  const count = 16000; // 2.0 seconds so player displays 0:00 / 0:02
+  const buf = new ArrayBuffer(44 + count);
+  const view = new DataView(buf);
+  const writeStr = (off, s) => { for (let i = 0; i < s.length; i += 1) view.setUint8(off + i, s.charCodeAt(i)); };
+  writeStr(0, "RIFF"); view.setUint32(4, 36 + count, true); writeStr(8, "WAVE");
+  writeStr(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true);
+  writeStr(36, "data"); view.setUint32(40, count, true);
+  for (let i = 0; i < count; i += 1) view.setUint8(44 + i, 128 + Math.round(28 * Math.sin((2 * Math.PI * 440 * i) / sampleRate)));
+  return buf;
+}
+
+function useHydrationPreviewAssets() {
+  const [binaries, setBinaries] = useState(null);
+  useEffect(() => {
+    let live = true;
+    const gifBuf = previewAnimatedGifBuffer();
+    const svgBuf = new TextEncoder().encode(SAMPLE_INLINE_SVG).buffer;
+    const wavBuf = previewWavBuffer();
+    const fontBuf = previewCarouselFontBuffer();
+    Promise.all([
+      fetch(`${window.location.origin}/art/preview-clip.mp4`).then((r) => r.arrayBuffer()).catch(() => new Uint8Array(0).buffer),
+      fetch(`${window.location.origin}/art/mosaic/otium.webp`).then((r) => r.arrayBuffer()).catch(() => new Uint8Array(0).buffer),
+    ]).then(([mp4Buf, posterBuf]) => {
+      if (!live) return;
+      setBinaries({
+        [HYDRATE_GIF_ID]: { id: HYDRATE_GIF_ID, uri: `duct://assets/${HYDRATE_GIF_ID}`, mimeType: "image/gif", buffer: gifBuf, posterBuffer: posterBuf, posterMime: "image/webp", title: "Launch animation loop", aspectRatio: "16 / 9", animated: true },
+        [HYDRATE_SVG_ID]: { id: HYDRATE_SVG_ID, uri: `duct://assets/${HYDRATE_SVG_ID}`, mimeType: "image/svg+xml", buffer: svgBuf, title: "Brand vector mark", aspectRatio: "16 / 9", animated: false },
+        [HYDRATE_WAV_ID]: { id: HYDRATE_WAV_ID, uri: `duct://assets/${HYDRATE_WAV_ID}`, mimeType: "audio/wav", buffer: wavBuf, title: "Voiceover take", animated: false },
+        [HYDRATE_MP4_ID]: { id: HYDRATE_MP4_ID, uri: `duct://assets/${HYDRATE_MP4_ID}`, mimeType: "video/mp4", buffer: mp4Buf, posterBuffer: posterBuf, posterMime: "image/webp", title: "Kettle loop", aspectRatio: "9 / 16", animated: false },
+        [HYDRATE_POSTER_ID]: { id: HYDRATE_POSTER_ID, uri: `duct://assets/${HYDRATE_POSTER_ID}`, mimeType: "image/webp", buffer: posterBuf, title: "First-frame poster", animated: false },
+        [HYDRATE_FONT_ID]: { id: HYDRATE_FONT_ID, uri: `duct://assets/${HYDRATE_FONT_ID}`, mimeType: "font/woff2", buffer: fontBuf, title: "Playfair Display", animated: false },
+      });
+    });
+    return () => { live = false; };
+  }, []);
+
+  const loadBytes = useCallback(async (id) => {
+    const hit = binaries?.[id];
+    if (!hit) throw new Error("not loaded");
+    return { ...hit, buffer: hit.buffer.slice(0), posterBuffer: hit.posterBuffer ? hit.posterBuffer.slice(0) : null };
+  }, [binaries]);
+
+  const loadAssetMeta = useCallback(async (id) => {
+    const origin = window.location.origin;
+    if (id === HYDRATE_GIF_ID) {
+      return {
+        id, mime_type: "image/gif",
+        url: URL.createObjectURL(new Blob([previewAnimatedGifBuffer()], { type: "image/gif" })),
+        params: { title: "Launch animation loop", first_frame_url: `${origin}/art/mosaic/otium.webp` },
+      };
+    }
+    if (id === HYDRATE_SVG_ID) {
+      return {
+        id, mime_type: "image/svg+xml",
+        url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(SAMPLE_INLINE_SVG)}`,
+        params: { title: "Vector campaign badge" },
+      };
+    }
+    if (id === HYDRATE_WAV_ID) {
+      return {
+        id, mime_type: "audio/wav",
+        url: URL.createObjectURL(new Blob([previewWavBuffer()], { type: "audio/wav" })),
+        params: { title: "Podcast ad read (take 2)" },
+      };
+    }
+    if (id === HYDRATE_MP4_ID) {
+      return {
+        id, mime_type: "video/mp4",
+        url: `${origin}/art/preview-clip.mp4`,
+        params: { title: "Product loop clip", first_frame_url: `${origin}/art/mosaic/otium.webp` },
+      };
+    }
+    throw new Error("not found");
+  }, []);
+
+  return { binaries, loadBytes, loadAssetMeta };
+}
+
+const PREVIEW_BRAND_FONTS = {
+  heading: { asset_id: HYDRATE_FONT_ID, family: "Playfair Display" },
+};
+
+function BrandFontsScene() {
+  const [fonts, setFonts] = useState(PREVIEW_BRAND_FONTS);
+  const loadFontBytes = useCallback(async () => ({
+    buffer: previewCarouselFontBuffer(),
+    mimeType: "font/woff2",
+  }), []);
+  return (
+    <div className="@container mx-auto max-w-2xl p-4">
+      <BrandFontsField
+        projectId="preview-project"
+        value={fonts}
+        onChange={setFonts}
+        loadFontBytes={loadFontBytes}
+      />
+    </div>
+  );
+}
+
+const HYDRATION_MARKDOWN = `# Multi-format brief hydration
+
+Animated raster (honors reduced motion with poster + Play GIF), vector SVG mark, audio clip, and Mermaid architecture diagram:
+
+![Launch animation loop](duct://assets/${HYDRATE_GIF_ID})
+
+![Vector campaign badge](duct://assets/${HYDRATE_SVG_ID})
+
+![Podcast ad read](duct://assets/${HYDRATE_WAV_ID})
+
+\`\`\`mermaid
+flowchart LR
+  Asset["duct://assets/id"] --> Host["Host Fetch + Auth"]
+  Host -->|Transferable ArrayBuffer| Frame["Sandboxed Blob URL"]
+\`\`\`
+`;
+
+const HYDRATION_HTML_BRIEF = `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  body { margin: 0; padding: 20px; font-family: var(--duct-font-body, "DM Sans", system-ui, sans-serif); color: rgb(28, 25, 23); background: rgb(250, 249, 246); }
+  h2 { font-family: var(--duct-font-heading, "DM Sans", serif); font-size: 26px; margin: 0 0 8px; letter-spacing: -0.02em; }
+  p { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: rgb(87, 83, 78); }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  figure { margin: 0; padding: 12px; border: 1px solid rgb(231, 229, 228); border-radius: 10px; background: white; }
+  figcaption { margin-top: 8px; font-size: 12px; color: rgb(120, 113, 108); }
+  img, video, audio { width: 100%; border-radius: 6px; display: block; }
+  [data-mermaid] { margin-top: 16px; padding: 12px; border: 1px solid rgb(231, 229, 228); border-radius: 10px; background: white; overflow-x: auto; }
+</style>
+</head>
+<body>
+  <h2>Brand Typography & Sealed Asset Hydration</h2>
+  <p>Headline rendered in custom uploaded Playfair Display WOFF2; SVG, GIF, video, and audio hydrated over postMessage with zero iframe network fetches.</p>
+  <div class="grid">
+    <figure><img src="duct://assets/${HYDRATE_SVG_ID}" alt="Uploaded brand badge" /><figcaption>SVG loaded inside &lt;img&gt;</figcaption></figure>
+    <figure><img src="duct://assets/${HYDRATE_GIF_ID}" alt="Animated GIF preview" /><figcaption>Animated GIF + poster fallback</figcaption></figure>
+    <figure><video src="duct://assets/${HYDRATE_MP4_ID}" muted controls playsinline></video><figcaption>Hydrated MP4 clip + poster</figcaption></figure>
+  </div>
+  <figure style="margin-top:14px"><audio controls src="duct://assets/${HYDRATE_WAV_ID}"></audio><figcaption>Audio waveform playback</figcaption></figure>
+  <div data-mermaid="flowchart LR&#10; Brief[HTML Brief] --> Bridge[Host Bridge]&#10; Bridge --> Mermaid[Sanitized SVG]"></div>
+</body>
+</html>`;
+
+const DIAGRAM_REPORT_ROW = {
+  ...DESIGNED_ROW,
+  id: "canvas-diagram-report",
+  title: "Canvas hydration architecture",
+  version: 1,
+  structured_json: {
+    ...DESIGNED_FIXTURE.run,
+    flow: {
+      chart: "flowchart LR\n  Member[Project Member Auth] --> Host[Host Asset Loader]\n  Host -->|Cloned ArrayBuffer| Sandbox[Sandboxed Frame]",
+      note: "Rendered lazily on the host with Mermaid strict mode + DOMPurify.",
+      source: "Canvas runtime",
+    },
+  },
+  meta: {
+    ...DESIGNED_FIXTURE.meta,
+    schema: {
+      ...DESIGNED_FIXTURE.meta.schema,
+      properties: {
+        ...DESIGNED_FIXTURE.meta.schema.properties,
+        flow: { type: "object", properties: { chart: { type: "string" }, note: { type: "string" }, source: { type: "string" } } },
+      },
+    },
+    layout: {
+      ...DESIGNED_FIXTURE.meta.layout,
+      components: [
+        { id: "root", component: "Column", children: ["summary", "flow"] },
+        ...DESIGNED_FIXTURE.meta.layout.components.filter((c) => c.id === "summary"),
+        { id: "flow", component: "Diagram", title: "Cross-origin hydration pipeline", chart: { "@path": "/flow/chart" }, note: { "@path": "/flow/note" }, source: { "@path": "/flow/source" } },
+      ],
+    },
+  },
+};
+
+const APP_MEDIA_SOURCE = `import { useAsset } from "duct/host";
+import { Diagram, KpiTile } from "duct/blocks";
+
+export default function App({ data }) {
+  const svg = useAsset("duct://assets/${HYDRATE_SVG_ID}");
+  const clip = useAsset("duct://assets/${HYDRATE_MP4_ID}");
+  return (
+    <div className="space-y-4">
+      <div className="space-y-1">
+        <h2 className="text-xl font-semibold tracking-tight" style={{ fontFamily: "var(--duct-font-heading, var(--sans))" }}>
+          {data.verdict}
+        </h2>
+        <p className="text-sm text-muted-foreground">Custom brand typography + hydrated media + Mermaid block inside a React app.</p>
+      </div>
+      <div className="grid gap-3 @sm:grid-cols-2">
+        <div className="rounded-lg border border-border p-3">
+          {svg.url ? <img src={svg.url} alt="Brand mark" className="w-full rounded" /> : <p className="text-xs text-muted-foreground">Loading SVG...</p>}
+        </div>
+        <div className="rounded-lg border border-border p-3">
+          {clip.url ? <video src={clip.url} poster={clip.posterUrl || undefined} muted controls playsInline className="w-full max-h-52 rounded bg-black object-contain" /> : <p className="text-xs text-muted-foreground">Loading clip...</p>}
+        </div>
+      </div>
+      <KpiTile label="Hydrated assets" value="assetCount" />
+      <Diagram title="App hydration flow" chart={"sequenceDiagram\\n  App->>Host: useAsset(duct://assets/...)\\n  Host-->>App: Cloned ArrayBuffer -> blob: URL\\n  App->>Host: renderDiagram(mermaid)\\n  Host-->>App: DOMPurify SVG"} />
+    </div>
+  );
+}
+`;
+
+const APP_MEDIA_ROW = {
+  ...BUDGET_ROW,
+  id: "5b1f7e2a-app-media",
+  group_id: "5b1f7e2a-app-media-g",
+  title: "Studio app with useAsset, Diagram, and Brand Fonts",
+  meta: {
+    artifact_id: "duct/artifacts/runtime",
+    artifact_version: "1.1.0",
+    layout: null,
+    schema: { type: "object" },
+    app: { entry: "App.jsx", files: { "App.jsx": APP_MEDIA_SOURCE } },
+    manifest: {
+      ...BUDGET_ROW.meta.manifest,
+      title: "Studio app with useAsset, Diagram, and Brand Fonts",
+      capabilities: { tools: [], entities: [], sources: ["Canvas Studio"] },
+    },
+  },
+  structured_json: {
+    title: "Studio app with useAsset, Diagram, and Brand Fonts",
+    window: { from: "2026-12-01", to: "2026-12-16" },
+    verdict: "Hydrate SVG, video, diagrams, and custom brand fonts cleanly inside React apps",
+    assetCount: 2,
+  },
+};
+
+function CanvasHydrationScene() {
+  const { binaries, loadBytes, loadAssetMeta } = useHydrationPreviewAssets();
+  if (!binaries) return null;
+  return (
+    <BrandFontsContext.Provider value={PREVIEW_BRAND_FONTS}>
+      <AssetBytesLoader.Provider value={loadBytes}>
+        <AssetLoader.Provider value={loadAssetMeta}>
+          <div className="space-y-6 p-4">
+            <div className="rounded-lg border border-border p-4">
+              <MarkdownView source={HYDRATION_MARKDOWN} />
+            </div>
+            <div className="h-[56rem] overflow-hidden rounded-lg border border-border">
+              <BriefPane
+                brief={{ title: "Sealed HTML hydration", version: 2, format: "html", content: HYDRATION_HTML_BRIEF }}
+                projectId="preview"
+                schedule={null}
+              />
+            </div>
+            <StoredReportScene row={DIAGRAM_REPORT_ROW} />
+          </div>
+        </AssetLoader.Provider>
+      </AssetBytesLoader.Provider>
+    </BrandFontsContext.Provider>
+  );
+}
+
+function MediaAppScene() {
+  const { binaries, loadBytes } = useHydrationPreviewAssets();
+  if (!binaries) return null;
+  return (
+    <BrandFontsContext.Provider value={PREVIEW_BRAND_FONTS}>
+      <AssetBytesLoader.Provider value={loadBytes}>
+        <StoredReportScene row={APP_MEDIA_ROW} />
+      </AssetBytesLoader.Provider>
+    </BrandFontsContext.Provider>
   );
 }
 
@@ -4165,6 +4505,14 @@ export const SCENES = [
     render: () => <CarouselLookScene />,
   },
   {
+    id: "brand-fonts",
+    group: "Brand",
+    title: "Custom brand fonts uploaded for heading and body copy",
+    state: "heading font filled with Playfair Display specimen · body font empty slot",
+    note: "Renders BrandFontsField with a real decoded WOFF2 font loaded via CSS Font Loading API and validated CSS family naming alongside the empty body font upload slot.",
+    render: () => <BrandFontsScene />,
+  },
+  {
     id: "stage-carousel-stills",
     group: "Artifacts",
     title: "The pictures a carousel publishes",
@@ -6232,6 +6580,14 @@ export const SCENES = [
     render: () => <StoredReportScene row={COMBOBOX_APP_ROW} />,
   },
   {
+    id: "designed-report-app-media",
+    state: "useAsset + Diagram + BrandFontsContext in sandboxed React app",
+    group: "InsightsWorkspace",
+    title: "React app with useAsset, Diagram, and custom brand fonts",
+    note: "Verifies binary ArrayBuffer hydration into same-origin blob: URLs via duct/host useAsset, host-rendered Mermaid Diagram blocks, and Playfair Display heading typography injected via frameFont.",
+    render: () => <MediaAppScene />,
+  },
+  {
     id: "designed-report-app-host",
     state: "an app that calls its host: live numbers and saved scenarios",
     group: "InsightsWorkspace",
@@ -6355,6 +6711,14 @@ export const SCENES = [
     title: "The canvas with pictures and clips on it",
     note: "What the visuals skill makes for no post: each stands on the desk under its name (two side by side in the phone column). Below, the same two in a report (the Media section) and one in a Markdown brief. Everything names a picture by its id, so a deleted one says so and a picture at an outside address is a link, never drawn. Check: a tall clip stops at a screen's height, the download control is reachable at 390px, and a picture opens full screen from the board and the report.",
     render: () => <CanvasMediaScene />,
+  },
+  {
+    id: "canvas-media-hydration",
+    state: "animated GIF + poster, uploaded SVG in <img>, audio, video, Mermaid fence & Diagram block, custom Brand Fonts in SealedHtmlFrame",
+    group: "Canvas",
+    title: "Canvas full media, SVG, Diagram, and custom Brand Font hydration",
+    note: "Exercises MarkdownView, SealedHtmlFrame, and Diagram report block end-to-end with animated GIFs (reduced-motion poster toggle), SVG in <img>, WAV audio, MP4 video, host-rendered Mermaid, and custom WOFF2 brand fonts.",
+    render: () => <CanvasHydrationScene />,
   },
   {
     id: "canvas-board-videos",

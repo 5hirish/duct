@@ -82,6 +82,7 @@ def test_content_routes_registered():
         "/api/content/uploads",
         "/api/content/assets",
         "/api/content/assets/{asset_id}",
+        "/api/content/assets/{asset_id}/content",
         # PostBridge
         "/api/content/social-accounts",
         "/api/content/vendor-keys/{vendor}",
@@ -106,6 +107,7 @@ def test_content_routes_registered():
         ("GET",    "/api/content/plans?project_id={uuid}",                   None),
         ("GET",    "/api/content/posts?project_id={uuid}",                   None),
         ("GET",    "/api/content/assets?project_id={uuid}",                  None),
+        ("GET",    "/api/content/assets/{uuid}/content",                     None),
         ("GET",    "/api/content/social-accounts?project_id={uuid}",         None),
         ("GET",    "/api/content/vendor-keys/apify?project_id={uuid}",       None),
         ("PUT",    "/api/content/vendor-keys/apify",                         {"api_key": "x" * 12}),

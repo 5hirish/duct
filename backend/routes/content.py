@@ -55,6 +55,7 @@ from starlette.status import HTTP_409_CONFLICT
 
 from agents.content.assessment import reassess_post
 from agents.brand.channels import channel_payload, primary_channel, resolve as resolve_channel
+from agents.brand.fonts import FONT_TYPES, font_asset_ids, font_problems, resolve_font_mime
 from agents.content.plan_period import PlanPeriod, requested_period
 from agents.content.carousel_brand import carousel_problems, look_for_new_post, post_look
 from agents.brand.voice_rules import VoiceRules, voice_problems, voice_rules_of
@@ -1116,7 +1117,7 @@ class BrandContextIn(BaseModel):
         # The voice fields are read into every text draft, so their caps are
         # held here too, not only by the Brand tab that normally sends them.
         # And the carousel look: its colours end up in a stylesheet.
-        problems = [*voice_problems(v), *carousel_problems(v)]
+        problems = [*voice_problems(v), *carousel_problems(v), *font_problems(v)]
         if problems:
             raise ValueError(" ".join(problems))
         return v
@@ -1175,6 +1176,18 @@ def put_brand_context(
 ) -> BrandContextOut:
     proj = _project_for_user(db, user, project_id)
     if body.content_brand is not None:
+        font_ids = font_asset_ids(body.content_brand)
+        if font_ids:
+            found_fonts = {
+                row.id: row
+                for row in db.exec(
+                    select(ContentAsset).where(ContentAsset.project_id == project_id, ContentAsset.id.in_(font_ids))
+                ).scalars().all()
+            }
+            for fid in font_ids:
+                asset_row = found_fonts.get(fid)
+                if not asset_row or (not asset_row.mime_type.startswith("font/") and asset_row.asset_type != "font"):
+                    raise HTTPException(422, f"Brand font asset {fid} was not found as a font in this project.")
         proj.content_brand = body.content_brand
     if body.content_pillars is not None:
         # The person's own list, labelled theirs: a crawl or an outside
@@ -2719,10 +2732,33 @@ def delete_avatar(
 # ---------------------------------------------------------------------------
 
 
-_ALLOWED_ASSET_TYPES = {"logo", "background", "reference", "upload", "discovered_reference"}
-_ALLOWED_MIME = {"image/png", "image/jpeg", "image/webp"}
-_MIME_TO_EXT = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
-_MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MB
+_ALLOWED_ASSET_TYPES = {"logo", "background", "reference", "upload", "discovered_reference", "media", "font"}
+_ALLOWED_MIME = {
+    "image/png", "image/jpeg", "image/webp", "image/gif", "image/avif", "image/apng", "image/svg+xml",
+    "video/mp4", "video/webm", "video/quicktime",
+    "audio/mpeg", "audio/mp4", "audio/x-m4a", "audio/wav", "audio/x-wav", "audio/ogg", "audio/webm",
+}
+_MIME_TO_EXT = {
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "image/webp": "webp",
+    "image/gif": "gif",
+    "image/avif": "avif",
+    "image/apng": "apng",
+    "image/svg+xml": "svg",
+    "video/mp4": "mp4",
+    "video/webm": "webm",
+    "video/quicktime": "mov",
+    "audio/mpeg": "mp3",
+    "audio/mp4": "m4a",
+    "audio/x-m4a": "m4a",
+    "audio/wav": "wav",
+    "audio/x-wav": "wav",
+    "audio/ogg": "ogg",
+    "audio/webm": "webm",
+    **{mime: ext for mime, (ext, _) in FONT_TYPES.items()},
+}
+_MAX_UPLOAD_BYTES = 25 * 1024 * 1024  # 25 MB (matches PREVIEW_MAX_BYTES)
 
 
 class ContentAssetOut(BaseModel):
@@ -2772,13 +2808,26 @@ async def upload_asset(
         raise HTTPException(400, f"asset_type must be one of {sorted(_ALLOWED_ASSET_TYPES)}")
     _project_for_user(db, user, project_id)
 
-    mime = (file.content_type or "").lower()
-    if mime not in _ALLOWED_MIME:
-        raise HTTPException(400, f"content_type must be one of {sorted(_ALLOWED_MIME)}")
-
     body = await file.read()
     if len(body) > _MAX_UPLOAD_BYTES:
         raise HTTPException(413, f"File too large (max {_MAX_UPLOAD_BYTES} bytes).")
+
+    raw_mime = (file.content_type or "").split(";", 1)[0].strip().lower()
+    if asset_type == "font":
+        mime = resolve_font_mime(raw_mime, file.filename or "", body)
+        if not mime:
+            raise HTTPException(400, f"Uploaded font must be valid woff2, woff, or ttf (got {raw_mime or 'unknown'}).")
+    else:
+        mime = raw_mime
+        if mime not in _ALLOWED_MIME:
+            raise HTTPException(400, f"content_type must be one of {sorted(_ALLOWED_MIME)}")
+        if mime == "image/svg+xml":
+            try:
+                head = body[:4096].decode("utf-8", errors="strict")
+            except UnicodeDecodeError as exc:
+                raise HTTPException(400, "SVG upload must be valid UTF-8.") from exc
+            if "<svg" not in head.lower():
+                raise HTTPException(400, "SVG upload must contain an <svg element.")
 
     ext = _MIME_TO_EXT.get(mime, "bin")
     safe_name = (file.filename or "upload").rsplit("/", 1)[-1].replace(" ", "-")
@@ -2834,6 +2883,28 @@ def get_asset(
     report's Media section, a picture in a Markdown brief. They hold the id and
     never an address, so nothing a model writes can point the app elsewhere."""
     return _asset_out(_row_for_user(db, user, ContentAsset, asset_id, "Asset"))
+
+
+@router.get("/content/assets/{asset_id}/content")
+def get_asset_content(
+    asset_id: UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(db_session),
+) -> Response:
+    """Stream raw bytes for an asset a project member may view inside Canvas/frames."""
+    asset = _row_for_user(db, user, ContentAsset, asset_id, "Asset")
+    data = storage.get_bytes(asset.url)
+    if data is None:
+        raise HTTPException(404, "Asset content not found.")
+    return Response(
+        content=data,
+        media_type=asset.mime_type or "application/octet-stream",
+        headers={
+            "Cache-Control": "private, max-age=3600",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src 'none'; sandbox",
+        },
+    )
 
 
 @router.delete("/content/assets/{asset_id}")

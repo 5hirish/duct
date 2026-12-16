@@ -22,6 +22,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CONTENT_LANGUAGES } from "@/lib/userProfile";
 import { getBrandContext, putBrandContext } from "@/lib/contentApi";
+import BrandFontsField, { BRAND_FONT_FAMILY_RE, cleanBrandFonts } from "@/components/content/BrandFontsField";
 import { RULES_KEY, SAMPLES_KEY, cleanSamples } from "@/lib/voiceRules";
 import WritingSamples from "@/components/content/WritingSamples";
 import VoiceRulesFields from "@/components/content/VoiceRulesFields";
@@ -112,6 +113,7 @@ export default function BrandContextForm({ projectId, onSaved }) {
   const [primaryColor, setPrimaryColor]     = useState("");
   const [secondaryColor, setSecondaryColor] = useState("");
   const [style, setStyle]                   = useState("");
+  const [brandFonts, setBrandFonts]         = useState({});
 
   useEffect(() => {
     if (!projectId) return;
@@ -150,6 +152,8 @@ export default function BrandContextForm({ projectId, onSaved }) {
         const look = b.content_brand?.[BRAND_KEY];
         setCarouselOn(Boolean(look));
         setCarouselHeadline(look?.values?.headline === "serif" ? "serif" : "sans");
+        const rawFonts = b.content_brand?.fonts;
+        setBrandFonts(rawFonts && typeof rawFonts === "object" ? rawFonts : {});
         setLoaded(true);
       } catch (e) {
         if (!cancelled) setError(e.message || t`Couldn't load brand context.`);
@@ -197,6 +201,14 @@ export default function BrandContextForm({ projectId, onSaved }) {
       // The brand's version of the carousel template, saved against the
       // template this app ships; switched off, it is removed.
       delete kept[BRAND_KEY];
+      delete kept.fonts;
+      for (const slot of ["heading", "body"]) {
+        const entry = brandFonts?.[slot];
+        if (entry?.asset_id && !BRAND_FONT_FAMILY_RE.test(String(entry.family || "").trim())) {
+          throw new Error(t`Brand font family names must be 1-60 letters, numbers, spaces, hyphens, or underscores.`);
+        }
+      }
+      const cleanedFonts = cleanBrandFonts(brandFonts);
       const look = carouselOn
         ? brandToSave((await import("@/artifacts/index.gen")).ARTIFACTS["duct/artifacts/carousel"], {
             primary: primaryColor,
@@ -215,6 +227,7 @@ export default function BrandContextForm({ projectId, onSaved }) {
         [SAMPLES_KEY]: cleanSamples(samples),
         ...(rulesCustomised && rules ? { [RULES_KEY]: rules } : {}),
         ...(look ? { [BRAND_KEY]: look } : {}),
+        ...(cleanedFonts ? { fonts: cleanedFonts } : {}),
       };
       const updated = await putBrandContext(projectId, {
         tagline:     tagline.trim(),
@@ -500,6 +513,9 @@ export default function BrandContextForm({ projectId, onSaved }) {
           <Input value={style} onChange={e => setStyle(e.target.value)}
             placeholder={t`editorial / minimal / bold`} />
         </Field>
+        <div className="border-t border-border/60 pt-4">
+          <BrandFontsField projectId={projectId} value={brandFonts} onChange={setBrandFonts} />
+        </div>
         <div className="border-t border-border/60 pt-4">
           <CarouselLook
             on={carouselOn}

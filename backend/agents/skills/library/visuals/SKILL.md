@@ -14,7 +14,7 @@ Every picture and every second of a clip is paid for on the person's own key. So
 **Say where it goes first:**
 
 - **On the board, for no post:** generate_image with no slide, or generate_video with on_its_own when a post is open. Give it a title of a few words and the shape of what it is for: 16:9 for a page or a talk, 1:1 for a feed, 9:16 for a phone. It stands on the board.
-- **In a report or a brief:** make it on the board as above, then put its id in. A report takes a Media section (BuildReport). A brief takes it in Markdown, on a line of its own: `![what it shows](duct://assets/<id>)`; write that brief as Markdown, since an HTML page cannot load it. Never put any other address in a picture.
+- **In a report, app, or brief:** make it on the board as above, then put its id in. A report takes a Media section (BuildReport). A brief takes it in Markdown on a line of its own (`![what it shows](duct://assets/<id>)` for images, GIFs, SVGs, audio, and video clips) or in an HTML document or page (`<img src="duct://assets/<id>" alt="...">`, `<video src="duct://assets/<id>" muted loop autoplay playsinline>`). A React app reads it with `useAsset("duct://assets/<id>")`. Never put an external address in media.
 - **One to change:** edit_image for a small miss, a new one for a big one. On the board the new version takes the old one's place, and a report that holds the old id needs the new one. For a slide, open its post if it is not open and read fetch_slide_context first.
 - **A post's pictures, or its clip:** the steps below.
 

@@ -14,6 +14,7 @@ import Chart from "../blocks/Chart";
 import Comparison from "../blocks/Comparison";
 import DataTable from "../blocks/DataTable";
 import Details from "../blocks/Details";
+import Diagram from "../blocks/Diagram";
 import Funnel from "../blocks/Funnel";
 import KpiStrip from "../blocks/KpiStrip";
 import Media from "../blocks/Media";
@@ -34,7 +35,7 @@ import PageView from "./PageView";
 // is made of (#645). A layout says "Table"; the file is DataTable because
 // ui/table already owns the name.
 const BLOCKS = {
-  Overview, ActionCards, Details, Summary, KpiStrip, Chart, BarList, Funnel, Comparison, CategoryBar, Tracker,
+  Overview, ActionCards, Details, Summary, KpiStrip, Chart, BarList, Funnel, Comparison, CategoryBar, Tracker, Diagram,
   Table: DataTable, SignalList, ActionList, Media, Sources, Tabs,
 };
 

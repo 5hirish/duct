@@ -290,12 +290,19 @@ def _tabs(b: dict) -> list[str]:
     return _lines(b.get("title"), ", ".join(tabs) if tabs else "")
 
 
+def _diagram(b: dict) -> list[str]:
+    chart = b.get("chart") or b.get("source")
+    if not isinstance(chart, str) or not chart.strip():
+        return []
+    return _lines(" · ".join(_lines(b.get("title"), b.get("source"))), b.get("note"), chart.strip())
+
+
 #: One reader for each block a designed report can hold (``CATALOGUE`` in
 #: ``agents/artifacts/runtime.py``), and the two every report has.
 READERS = {
     "Summary": _summary, "KpiStrip": _kpis, "Chart": _chart, "BarList": _bars,
     "Funnel": _funnel, "Comparison": _comparison, "CategoryBar": _category_bar, "Tracker": _tracker,
-    "Tabs": _tabs, "Table": _table, "SignalList": _signals, "ActionList": _actions, "Media": _media, "Sources": _sources,
+    "Tabs": _tabs, "Table": _table, "SignalList": _signals, "ActionList": _actions, "Media": _media, "Diagram": _diagram, "Sources": _sources,
 }
 
 

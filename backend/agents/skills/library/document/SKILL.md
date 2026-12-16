@@ -19,11 +19,11 @@ A document is read by someone who did not ask the question: the accountant, a co
 - **Headings that state their point** ("Ads spend fell 18% in November", never "Overview"). The headings alone tell the story.
 - **Short paragraphs**: one idea each, three lines at most. Lists for steps and comparisons, a small table for figures side by side; prose only for the why.
 - **Every number with its source and window**, and beside a comparison (last month, the budget, "1 in 3"). Only figures this conversation gave you.
-- **One graphic, only where it saves words**: a table, or in an HTML document one inline SVG chart. The craft skills for it came with this one.
+- **One graphic, only where it saves words**: a table, a fenced \`\`\`mermaid\`\`\` diagram, or in an HTML document an inline SVG chart, `<div data-mermaid>` diagram, or generated asset (`duct://assets/<id>`). The craft skills for it came with this one.
 - **The reader's words**: the recipient's job, not ours. No tool names they would not know, no "insights", no filler.
 - **Length follows the content**: a memo fits a screen; a page to send fits two.
 
-**Format.** Markdown unless the person prefers HTML (the `<deliverable_format>` block) or asks for it. An HTML document is one file with its CSS inline and loads nothing. A picture goes in as `![what it shows](duct://assets/<id>)` in Markdown, from an id a tool gave you.
+**Format.** Markdown unless the person prefers HTML (the `<deliverable_format>` block) or asks for it. An HTML document is one file with its CSS inline and loads nothing from outside (Duct hydrates `duct://assets/<id>`, `[data-mermaid]`, and the project's brand fonts inside the sealed frame). Media goes in as `![what it shows](duct://assets/<id>)` in Markdown or `src="duct://assets/<id>"` in HTML, from an id a tool gave you.
 
 **Changing one** is writing it again whole as its next version, and saying in chat what changed.
 

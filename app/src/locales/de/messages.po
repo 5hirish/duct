@@ -3674,6 +3674,10 @@ msgstr "Blog / Artikel"
 msgid "Blog and newsletter posts from your Toolbox"
 msgstr "Blog- und Newsletter-Beiträge aus deinem Werkzeugkasten"
 
+#: src/components/content/BrandFontsField.jsx
+msgid "Body font"
+msgstr "Fließtextschrift"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Bold"
 msgstr "Fett"
@@ -3690,6 +3694,14 @@ msgstr "Marke"
 #: src/components/content/BrandContextForm.jsx
 msgid "Brand context"
 msgstr "Markenkontext"
+
+#: src/components/content/BrandContextForm.jsx
+msgid "Brand font family names must be 1-60 letters, numbers, spaces, hyphens, or underscores."
+msgstr "Marken-Schriftfamilien müssen 1–60 Buchstaben, Ziffern, Leerzeichen, Bindestriche oder Unterstriche enthalten."
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Brand fonts"
+msgstr "Markenschriften"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 #: src/components/content/BrandContextForm.jsx
@@ -5053,6 +5065,10 @@ msgstr "Unterhaltung"
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Conversations"
 msgstr "Unterhaltungen"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Conversion climbed cleanly across organic and referral channels."
+msgstr "Die Conversion stieg stetig über organische und Empfehlungskanäle."
 
 #: src/components/GoogleAdsReport.js
 msgid "Conversions"
@@ -7356,6 +7372,18 @@ msgstr "Weiterleitungen werden verfolgt …"
 msgid "Follows"
 msgstr "Follower"
 
+#: src/components/content/BrandFontsField.jsx
+msgid "Font family name"
+msgstr "Name der Schriftfamilie"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Font files must be 2.5 MB or smaller."
+msgstr "Schriftdateien dürfen maximal 2,5 MB groß sein."
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Font upload failed."
+msgstr "Upload der Schriftart fehlgeschlagen."
+
 #: src/components/settings/AgentAccess.jsx
 msgid "For an agent that can't open a browser, such as CI or a remote machine. Duct shows a token once, and it works for a year."
 msgstr "Für einen Agenten, der keinen Browser öffnen kann, wie CI oder eine Remote-Maschine. Duct zeigt ein Token einmal an, und es funktioniert für ein Jahr."
@@ -7993,6 +8021,10 @@ msgstr "Du hast viele?"
 #: src/components/settings/AgentAccess.jsx
 msgid "Header for any agent"
 msgstr "Header für jeden Agenten"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Heading font"
+msgstr "Überschriftenschrift"
 
 #: src/lib/growthReportCopy.js
 msgid "Headline numbers"
@@ -12334,9 +12366,17 @@ msgstr "Pläne, Briefings und jeder Beitrag werden in dieser Sprache geschrieben
 msgid "Play"
 msgstr "Abspielen"
 
+#: src/components/media/AssetMedia.jsx
+msgid "Play animation"
+msgstr "Animation abspielen"
+
 #: src/components/editor/CutTranscript.jsx
 msgid "Play from {time}"
 msgstr "Ab {time} abspielen"
+
+#: src/components/media/AssetMedia.jsx
+msgid "Play GIF"
+msgstr "GIF abspielen"
 
 #: src/components/editor/PlayerFrame.jsx
 msgid "Play the recording"
@@ -12878,6 +12918,10 @@ msgstr "Zusammenfügen"
 #: src/app/(app)/connections/page.jsx
 msgid "qa-, @yourcompany.com, test-account"
 msgstr "qa-, @yourcompany.com, Testkonto"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Quarterly growth report"
+msgstr "Quartalsweiser Wachstumsbericht"
 
 #: src/lib/searchGrowthCopy.js
 msgid "Queries that moved"
@@ -13524,6 +13568,10 @@ msgstr "{name} aus diesem Chat entfernen"
 msgid "Remove {removalTarget}?"
 msgstr "{removalTarget} entfernen?"
 
+#: src/components/content/BrandFontsField.jsx
+msgid "Remove font"
+msgstr "Schriftart entfernen"
+
 #: src/components/editor/VideoCard.jsx
 msgid "Remove from the editor"
 msgstr "Aus dem Editor entfernen"
@@ -13593,6 +13641,7 @@ msgstr "Eine Folie gerendert"
 #~ msgstr "Auf diesem Computer gerendert und neben deiner Aufnahme gespeichert. Das Original bleibt unverändert."
 
 #: src/components/artifacts/ArtifactRenderer.jsx
+#: src/components/artifacts/host/AppView.jsx
 msgid "Rendering diagram…"
 msgstr "Diagramm wird gerendert…"
 
@@ -13611,6 +13660,10 @@ msgstr "Wiederholen"
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Repeated hashtags: {at}"
 msgstr "Wiederholte Hashtags: {at}"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Replace font"
+msgstr "Schriftart ersetzen"
 
 #: src/components/editor/EditorWorkspace.jsx
 msgid "Replace this cut list?"
@@ -17946,6 +17999,18 @@ msgstr "Aktualisiert {updated}"
 msgid "Updated {when}"
 msgstr "Aktualisiert {when}"
 
+#: src/components/content/BrandFontsField.jsx
+msgid "Upload a valid WOFF2, WOFF, or TTF font file."
+msgstr "Lade eine gültige WOFF2-, WOFF- oder TTF-Schriftdatei hoch."
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Upload font"
+msgstr "Schriftart hochladen"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Upload WOFF2, WOFF, or TTF files (up to 2.5 MB) to style generated pages, briefs, and apps."
+msgstr "Lade WOFF2-, WOFF- oder TTF-Dateien (bis 2,5 MB) hoch, um generierte Seiten, Briefings und Apps zu gestalten."
+
 #: src/app/(app)/settings/models/page.jsx
 #: src/app/(app)/usage/page.jsx
 #: src/components/AppSidebar.jsx
@@ -17959,6 +18024,10 @@ msgstr "Nutzung"
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Use {projectName}'s context"
 msgstr "Nutze den Kontext von {projectName}"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Use 1-60 letters, numbers, spaces, hyphens, or underscores, starting with a letter or digit."
+msgstr "Verwende 1–60 Buchstaben, Ziffern, Leerzeichen, Bindestriche oder Unterstriche und beginne mit einem Buchstaben oder einer Ziffer."
 
 #: src/components/content/AccountsTab.jsx
 #~ msgid "Use a different PostBridge key"

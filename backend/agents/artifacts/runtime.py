@@ -76,6 +76,7 @@ COLUMN_FORMATS = ("number", "percent", "decimal", "change", "text")
 ONE_OFF_SOURCES = frozenset({"file", "web"})
 
 MEDIA_BLOCK = "Media"
+DIAGRAM_BLOCK = "Diagram"
 MAX_MEDIA = 6
 _ASSET = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
 
@@ -284,6 +285,13 @@ def _media(_: dict) -> dict:
     return _section(["items"], {"items": _list(item, least=1, most=MAX_MEDIA), "note": _NOTE})
 
 
+def _diagram(_: dict) -> dict:
+    return _section(
+        ["chart"],
+        {"chart": {"type": "string", "minLength": 4, "maxLength": 12000}, "note": _NOTE, "source": _SOURCE},
+    )
+
+
 def _at(section_id: str, field: str) -> dict:
     return {"@path": f"/{section_id}/{field}"}
 
@@ -362,6 +370,17 @@ def _table_block(s: dict, prefix: str | None = None) -> dict:
 def _media_block(s: dict, prefix: str | None = None) -> dict:
     sid = prefix or s["id"]
     return {"component": MEDIA_BLOCK, "items": _at(sid, "items"), "note": _at(sid, "note"), "when": _at(sid, "items")}
+
+
+def _diagram_block(s: dict, prefix: str | None = None) -> dict:
+    sid = prefix or s["id"]
+    return {
+        "component": DIAGRAM_BLOCK,
+        "chart": _at(sid, "chart"),
+        "note": _at(sid, "note"),
+        "source": _at(sid, "source"),
+        "when": _at(sid, "chart"),
+    }
 
 
 #: How many findings or actions a designed report shows before "See N more":
@@ -465,10 +484,16 @@ CATALOGUE: dict[str, dict[str, Any]] = {
         "block": _action_block,
     },
     MEDIA_BLOCK: {
-        "use": "pictures and clips this project already has, side by side",
-        "shape": '{"items": [{"asset": the id an image or video tool gave back, "caption"?}], "note"?} (1 to 6; only ids you were given)',
+        "use": "pictures, GIFs, audio and clips this project already has, side by side",
+        "shape": '{"items": [{"asset": the id an image, audio, or video tool gave back, "caption"?}], "note"?} (1 to 6; only ids you were given)',
         "schema": _media,
         "block": _media_block,
+    },
+    DIAGRAM_BLOCK: {
+        "use": "a Mermaid flowchart, sequence or architecture diagram rendered safely on host",
+        "shape": '{"chart": "flowchart LR\\nA-->B", "note"?, "source"?}',
+        "schema": _diagram,
+        "block": _diagram_block,
     },
     TABS_BLOCK: {
         "use": "2 to 4 views a reader switches between (e.g. by channel vs by page), keeping the page compact",
@@ -945,6 +970,7 @@ def is_page_report(meta: Any) -> bool:
 
 __all__ = [
     "CATALOGUE",
+    "DIAGRAM_BLOCK",
     "LINE_MAX_WORDS",
     "MAX_SECTIONS",
     "MEDIA_BLOCK",
