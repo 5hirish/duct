@@ -86,17 +86,25 @@ export function watchConnection(onChange) {
   let stopped = false;
   const controller = new AbortController();
 
+  const emit = (next, prev) => {
+    window.dispatchEvent(new CustomEvent("duct:connection", { detail: { status: next, prev } }));
+  };
+
   const check = async () => {
     if (stopped) return;
     const next = await probe({ signal: controller.signal });
     if (stopped || next === current) return;
+    const prev = current;
     current = next;
+    emit(next, prev);
     onChange(next);
   };
 
   const onOffline = () => {
     if (current === STATUS.OFFLINE) return;
+    const prev = current;
     current = STATUS.OFFLINE;
+    emit(STATUS.OFFLINE, prev);
     onChange(STATUS.OFFLINE);
   };
 
@@ -113,6 +121,24 @@ export function watchConnection(onChange) {
     stopPolling();
     window.removeEventListener("offline", onOffline);
     window.removeEventListener("online", check);
+  };
+}
+
+/**
+ * Subscribe to connection recovery transitions so stalled views can automatically
+ * retry transient failures when connectivity or the local server returns.
+ */
+export function onConnectionRecovered(callback) {
+  if (typeof window === "undefined") return () => {};
+  const onStatus = (event) => {
+    if (event?.detail?.status === STATUS.OK) callback();
+  };
+  const onOnline = () => callback();
+  window.addEventListener("duct:connection", onStatus);
+  window.addEventListener("online", onOnline);
+  return () => {
+    window.removeEventListener("duct:connection", onStatus);
+    window.removeEventListener("online", onOnline);
   };
 }
 

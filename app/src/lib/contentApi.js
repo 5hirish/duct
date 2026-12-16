@@ -17,6 +17,7 @@ import {
 } from "./api.js";
 import { throwForStatus } from "./authFetch.js";
 import { cached, invalidate } from "./contentCache.js";
+import { invalidateOfflinePrefix, readThroughImmutable, readWithOfflineFallback } from "./offlineCache.js";
 import { feedRequest } from "./contentFeed.js";
 import { preferencesForMessage } from "./userPreferences.js";
 
@@ -238,13 +239,15 @@ export { consumeSseStream, parseSseDataFrame } from "./sse.js";
 // ---------------------------------------------------------------------------
 
 export async function getBrandContext(projectId) {
-  return cached(`brand:${projectId}`, TTL_BRAND, async () => {
-    const res = await fetch(
-      `${BASE}/api/content/brand?project_id=${encodeURIComponent(projectId)}`,
-      { headers: backendAuthedHeaders() },
-    );
-    return jsonOrThrow(res);
-  });
+  return readWithOfflineFallback(`brand:${projectId}`, () =>
+    cached(`brand:${projectId}`, TTL_BRAND, async () => {
+      const res = await fetch(
+        `${BASE}/api/content/brand?project_id=${encodeURIComponent(projectId)}`,
+        { headers: backendAuthedHeaders() },
+      );
+      return jsonOrThrow(res);
+    }),
+  );
 }
 
 export async function putBrandContext(projectId, body) {
@@ -258,6 +261,7 @@ export async function putBrandContext(projectId, body) {
   );
   const out = await jsonOrThrow(res);
   invalidate(`brand:${projectId}`);
+  void invalidateOfflinePrefix(`brand:${projectId}`);
   return out;
 }
 
@@ -773,17 +777,21 @@ export async function listAssets(projectId, { assetType, postId } = {}) {
 
 /** One picture or clip, by its id (lib/mediaAssets.js is who asks). */
 export async function getAsset(assetId) {
-  const res = await fetch(`${BASE}/api/content/assets/${encodeURIComponent(assetId)}`, { headers: backendAuthedHeaders() });
-  return jsonOrThrow(res);
+  return readThroughImmutable(`asset:${assetId}`, async () => {
+    const res = await fetch(`${BASE}/api/content/assets/${encodeURIComponent(assetId)}`, { headers: backendAuthedHeaders() });
+    return jsonOrThrow(res);
+  });
 }
 
 /** Stream binary bytes for a project asset (used for host-to-sandbox blob hydration & brand fonts). */
 export async function getAssetContent(assetId) {
-  const res = await fetch(`${BASE}/api/content/assets/${encodeURIComponent(assetId)}/content`, { headers: backendAuthedHeaders() });
-  if (!res.ok) await throwForStatus(res);
-  const buffer = await res.arrayBuffer();
-  const mimeType = (res.headers.get("content-type") || "application/octet-stream").split(";")[0].trim().toLowerCase();
-  return { buffer, mimeType };
+  return readThroughImmutable(`asset-content:${assetId}`, async () => {
+    const res = await fetch(`${BASE}/api/content/assets/${encodeURIComponent(assetId)}/content`, { headers: backendAuthedHeaders() });
+    if (!res.ok) await throwForStatus(res);
+    const buffer = await res.arrayBuffer();
+    const mimeType = (res.headers.get("content-type") || "application/octet-stream").split(";")[0].trim().toLowerCase();
+    return { buffer, mimeType };
+  });
 }
 
 export async function uploadAsset(projectId, assetType, file) {

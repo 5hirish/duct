@@ -37,8 +37,10 @@
  */
 
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { CalendarDays, ChartColumn, Download, FileText, Film, Image as ImageIcon, PenLine } from "lucide-react";
+import { CalendarDays, ChartColumn, Download, FileText, Film, Image as ImageIcon, PenLine, RefreshCw } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { Button } from "@/components/ui/button";
+import { onConnectionRecovered } from "@/lib/connection";
 import { MarkdownView } from "@/components/artifacts/ArtifactRenderer";
 import PinLayer from "@/components/artifacts/PinLayer";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
@@ -182,6 +184,30 @@ export function useBoardFrames({
   const { i18n, t } = useLingui();
   const fresh = !writing && live?.content && !liveCovered(docs, live) ? live : null;
   const load = useMemo(() => cacheLoads(loadFrame), [loadFrame]);
+
+  // Pre-warm offscreen board frames gently (concurrency 2) so persistent
+  // IndexedDB cache already holds their contents before the server goes away.
+  useEffect(() => {
+    const targets = [...docs]
+      .sort(byOldest)
+      .filter((doc) => doc?.id && (frameFormat(doc) !== FrameFormat.FILE || fetchesBytes(doc)));
+    if (targets.length === 0) return undefined;
+    let cancelled = false;
+    let cursor = 0;
+    const CONCURRENCY = 2;
+    const worker = async () => {
+      while (!cancelled && cursor < targets.length) {
+        const doc = targets[cursor];
+        cursor += 1;
+        await load(doc).catch(() => {});
+      }
+    };
+    const workers = Math.min(CONCURRENCY, targets.length);
+    for (let i = 0; i < workers; i += 1) {
+      void worker();
+    }
+    return () => { cancelled = true; };
+  }, [docs, load]);
 
   return useMemo(() => {
     const out = [];
@@ -451,7 +477,15 @@ function StoredBody({ doc, title, pins, onOpen, loadFrame }) {
   const readOn = () => (focusFrame ? focusFrame(doc.group_id || doc.id) : onOpen?.(doc));
   const [frame, setFrame] = useState(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [nearRef, near] = useNearViewport();
+  const frameRef = useRef({ docId: null, value: null });
+
+  // Automatically retry stalled frames as soon as connectivity or local backend recovers.
+  useEffect(() => {
+    if (!failed) return undefined;
+    return onConnectionRecovered(() => setAttempt((n) => n + 1));
+  }, [failed]);
 
   // `doc.id` is the group's newest version, so a revision is a new id and a
   // refetch: the frame redraws itself when the agent rewrites what it holds.
@@ -460,20 +494,40 @@ function StoredBody({ doc, title, pins, onOpen, loadFrame }) {
     let cancelled = false;
     setFailed(false);
     loadFrame(doc)
-      .then((loaded) => { if (!cancelled) setFrame(loaded); })
-      .catch(() => { if (!cancelled) setFailed(true); });
+      .then((loaded) => {
+        if (cancelled) return;
+        frameRef.current = { docId: doc.id, value: loaded };
+        setFrame(loaded);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        const alreadyLoaded = frameRef.current.docId === doc.id && frameRef.current.value != null;
+        if (!alreadyLoaded) setFailed(true);
+      });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doc.id, loadFrame, near]);
+  }, [doc.id, loadFrame, near, attempt]);
 
   return (
     <div ref={nearRef} className="h-full">
       {failed ? (
         <ZoomBox>
-          <p className="flex items-center gap-2 px-4 py-6 text-sm text-muted-foreground">
-            <FileText className="size-4 shrink-0" aria-hidden="true" />
-            <Trans>This one could not be loaded. Open it to try again.</Trans>
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-muted-foreground">
+            <p className="flex items-center gap-2">
+              <FileText className="size-4 shrink-0" aria-hidden="true" />
+              <Trans>This one could not be loaded.</Trans>
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setAttempt((n) => n + 1)}
+              className="min-h-11 gap-1.5 text-foreground"
+            >
+              <RefreshCw className="size-3.5" aria-hidden="true" />
+              <Trans>Retry</Trans>
+            </Button>
+          </div>
         </ZoomBox>
       ) : !frame ? (
         <ZoomBox>

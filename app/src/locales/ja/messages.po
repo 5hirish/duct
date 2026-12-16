@@ -13877,6 +13877,7 @@ msgstr "言い直し"
 msgid "Retakes"
 msgstr "言い直し"
 
+#: src/components/canvas/CanvasFrames.jsx
 #: src/components/ConnectionBanner.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Retry"
@@ -17280,8 +17281,12 @@ msgid "This mutates the live account. Applied changes record a rollback handle."
 msgstr "これはライブアカウントを変更します。適用された変更はロールバックハンドルを記録します。"
 
 #: src/components/canvas/CanvasFrames.jsx
-msgid "This one could not be loaded. Open it to try again."
-msgstr "読み込めませんでした。開いてもう一度お試しください。"
+msgid "This one could not be loaded."
+msgstr "読み込めませんでした。"
+
+#: src/components/canvas/CanvasFrames.jsx
+#~ msgid "This one could not be loaded. Open it to try again."
+#~ msgstr "読み込めませんでした。開いてもう一度お試しください。"
 
 #: src/components/insights/ToolApproval.jsx
 msgid "This only reads from {serverName}. Allow all reads and Duct stops asking for look-ups and queries here; anything that changes data still asks. Turn it off any time in the Toolbox."
