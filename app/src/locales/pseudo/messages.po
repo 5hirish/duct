@@ -57,6 +57,11 @@ msgstr ""
 msgid "“I just want to know if the ads are working.”"
 msgstr ""
 
+#. placeholder {0}: fmtPct(step.drop)
+#: src/components/artifacts/blocks/Funnel.jsx
+msgid "({0} drop)"
+msgstr ""
+
 #: src/components/settings/AgentAccess.jsx
 msgid "(done)"
 msgstr ""
@@ -145,6 +150,11 @@ msgstr ""
 msgid "{0, plural, one {# finding} other {# findings}}"
 msgstr ""
 
+#. placeholder {0}: counts.fail
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "{0, plural, one {# issue} other {# issues}}"
+msgstr ""
+
 #. placeholder {0}: entries.length
 #: src/components/canvas/FilePreview.jsx
 msgid "{0, plural, one {# item} other {# items}}"
@@ -175,6 +185,11 @@ msgstr ""
 #. placeholder {0}: row.change
 #: src/components/content/PlanStrategy.jsx
 msgid "{0, plural, one {# more than last plan} other {# more than last plan}}"
+msgstr ""
+
+#. placeholder {0}: counts.ok
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "{0, plural, one {# on track} other {# on track}}"
 msgstr ""
 
 #. placeholder {0}: first.pages
@@ -225,6 +240,11 @@ msgstr ""
 #. placeholder {0}: today.count
 #: src/app/(app)/activity/page.jsx
 msgid "{0, plural, one {# thing today} other {# things today}}"
+msgstr ""
+
+#. placeholder {0}: counts.warn
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "{0, plural, one {# watch} other {# watch}}"
 msgstr ""
 
 #. placeholder {0}: words.length
@@ -349,6 +369,11 @@ msgstr ""
 #: src/components/editor/EditorWorkspace.jsx
 #~ msgid "{0} from {source} · not applied yet"
 #~ msgstr ""
+
+#. placeholder {0}: fmtPct(step.ofPrev)
+#: src/components/artifacts/blocks/Funnel.jsx
+msgid "{0} from previous step"
+msgstr ""
 
 #. placeholder {0}: docs.length
 #: src/components/insights/InsightsWorkspace.jsx
@@ -2686,6 +2711,10 @@ msgstr ""
 
 #: src/lib/projectsApi.js
 msgid "Agents propose; nothing runs until you approve it here."
+msgstr ""
+
+#: src/components/artifacts/blocks/Comparison.jsx
+msgid "Ahead"
 msgstr ""
 
 #: src/lib/siteHealthCopy.js
@@ -8418,6 +8447,10 @@ msgstr ""
 msgid "in your second color"
 msgstr ""
 
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "Inactive"
+msgstr ""
+
 #: src/app/(app)/execute/page.jsx
 #~ msgid "Include {name}"
 #~ msgstr ""
@@ -8534,6 +8567,10 @@ msgstr ""
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Is it fast?"
+msgstr ""
+
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "Issue"
 msgstr ""
 
 #: src/components/audit/AuditReportV1.jsx
@@ -11204,6 +11241,10 @@ msgstr ""
 
 #: src/lib/modelTiers.js
 msgid "On this server"
+msgstr ""
+
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "On track"
 msgstr ""
 
 #: src/components/editor/NewVideoDialog.jsx
@@ -18336,6 +18377,7 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/artifacts/blocks/ReportParts.jsx
+#: src/components/artifacts/blocks/Tracker.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Watch"
 msgstr ""

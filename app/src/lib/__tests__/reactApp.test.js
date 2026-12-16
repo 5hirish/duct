@@ -160,4 +160,29 @@ describe("the frame kit's rules", () => {
     expect(css).not.toContain(".gap-8");
     expect(candidatesOf('cn("a b", c ? "d" : "e")')).toEqual(expect.arrayContaining(["a", "b", "d", "e"]));
   });
+
+  it("compiles an app importing Combobox from duct/ui alongside CategoryBar and Tracker from duct/blocks", () => {
+    const app = {
+      entry: "App.jsx",
+      files: {
+        "App.jsx": [
+          'import { useState } from "react";',
+          'import { Combobox } from "duct/ui";',
+          'import { CategoryBar, Tracker } from "duct/blocks";',
+          "export default function App() {",
+          '  const [picked, setPicked] = useState([]);',
+          "  return (",
+          "    <div>",
+          '      <Combobox multiple options={["Search", "Social"]} value={picked} onValueChange={setPicked} />',
+          '      <CategoryBar rows="mix" />',
+          '      <Tracker rows="days" />',
+          "    </div>",
+          "  );",
+          "}",
+        ].join("\n"),
+      },
+    };
+    const { problems } = compileApp(app, transform);
+    expect(problems).toEqual([]);
+  });
 });

@@ -134,15 +134,31 @@ def _kpis(b: dict) -> list[str]:
 
 
 def _chart(b: dict) -> list[str]:
+    unit = b.get("unit") or ""
+    series = [s for s in b.get("series") or [] if isinstance(s, dict) and len(s.get("points") or []) >= 2]
+    if series:
+        parts = []
+        for s in series:
+            pts = [p for p in s.get("points") or [] if isinstance(p, dict) and _is_number(p.get("value"))]
+            if len(pts) < 2:
+                continue
+            first, last = pts[0], pts[-1]
+            parts.append(
+                f"{s.get('label')}: {number(first['value'])} {unit}".rstrip()
+                + f" on {day(first.get('date'), year=False)} to {number(last['value'])} on {day(last.get('date'), year=False)}"
+            )
+        if not parts:
+            return []
+        return _lines(" · ".join(_lines(b.get("title"), b.get("source"))), "; ".join(parts), b.get("note"))
     points = [p for p in b.get("data") or [] if isinstance(p, dict) and _is_number(p.get("value"))]
     if len(points) < 2:
         return []
     first, last = points[0], points[-1]
     values = [p["value"] for p in points]
-    line = (f"A line of {len(points)} points: {number(first['value'])} {b.get('unit') or ''}".rstrip()
+    line = (f"A line of {len(points)} points: {number(first['value'])} {unit}".rstrip()
             + f" on {day(first.get('date'), year=False)}, {number(last['value'])} on {day(last.get('date'), year=False)}. "
             f"Lowest {number(min(values))}, highest {number(max(values))}.")
-    return _lines(" · ".join(_lines(b.get("title"), b.get("source"))), line, b.get("note"))
+    return _lines(" · ".join(_lines(b.get('title'), b.get('source'))), line, b.get("note"))
 
 
 def _bars(b: dict) -> list[str]:
@@ -216,11 +232,70 @@ def _sources(b: dict) -> list[str]:
     return out
 
 
+def _funnel(b: dict) -> list[str]:
+    items = [i for i in b.get("items") or [] if isinstance(i, dict) and _is_number(i.get("value"))]
+    if not items:
+        return []
+    first = items[0]["value"]
+    out = _lines(" · ".join(_lines(b.get("title"), b.get("source"))))
+    for idx, item in enumerate(items):
+        prev = items[idx - 1]["value"] if idx > 0 else None
+        of_prev = percent(item["value"] / prev, 0) if prev and prev > 0 else None
+        of_first = percent(item["value"] / first, 0) if idx > 0 and first > 0 else None
+        out.append(" ".join(_lines(
+            f"{idx + 1}. {item.get('label')}:", number(item["value"]), b.get("unit"),
+            of_prev and f"({of_prev} from prev)", of_first and f"({of_first} of entry)",
+        )))
+    return out + _lines(b.get("note"))
+
+
+def _comparison(b: dict) -> list[str]:
+    left, right = b.get("left") or {}, b.get("right") or {}
+    rows = b.get("rows") or []
+    if not rows and not left.get("label") and not right.get("label"):
+        return []
+    out = _lines(" · ".join(_lines(b.get("title"), b.get("source"))))
+    header = f"{left.get('label', 'Left')} vs {right.get('label', 'Right')}"
+    if b.get("winner") in ("left", "right"):
+        header += f" (Ahead: {left.get('label') if b['winner'] == 'left' else right.get('label')})"
+    out.append(header)
+    for row in rows:
+        out.append(" ".join(_lines(f"{row.get('label')}: {row.get('left')} vs {row.get('right')}", row.get("delta"))))
+    return out + _lines(b.get("note"))
+
+
+def _category_bar(b: dict) -> list[str]:
+    items = [i for i in b.get("items") or [] if isinstance(i, dict) and _is_number(i.get("value"))]
+    total = sum(i["value"] for i in items)
+    if not items or total <= 0:
+        return []
+    out = _lines(" · ".join(_lines(b.get("title"), b.get("source"))))
+    for item in items:
+        share = item["value"] / total
+        out.append(" ".join(_lines(f"{item.get('label')}:", number(item["value"]), b.get("unit"), percent(share, 1 if share < 0.1 else 0))))
+    return out + _lines(b.get("note"))
+
+
+def _tracker(b: dict) -> list[str]:
+    items = [i for i in b.get("items") or [] if isinstance(i, dict)]
+    if not items:
+        return []
+    counts = {k: sum(1 for i in items if i.get("status") == k) for k in ("ok", "warn", "fail", "off")}
+    summary = ", ".join(f"{v} {k}" for k, v in counts.items() if v > 0)
+    return _lines(" · ".join(_lines(b.get("title"), b.get("source"))), b.get("summary"), f"{len(items)} slots ({summary})", b.get("note"))
+
+
+def _tabs(b: dict) -> list[str]:
+    tabs = [t.get("label") for t in b.get("tabs") or [] if isinstance(t, dict) and t.get("label")]
+    return _lines(b.get("title"), ", ".join(tabs) if tabs else "")
+
+
 #: One reader for each block a designed report can hold (``CATALOGUE`` in
 #: ``agents/artifacts/runtime.py``), and the two every report has.
 READERS = {
-    "Summary": _summary, "KpiStrip": _kpis, "Chart": _chart, "BarList": _bars, "Table": _table,
-    "SignalList": _signals, "ActionList": _actions, "Media": _media, "Sources": _sources,
+    "Summary": _summary, "KpiStrip": _kpis, "Chart": _chart, "BarList": _bars,
+    "Funnel": _funnel, "Comparison": _comparison, "CategoryBar": _category_bar, "Tracker": _tracker,
+    "Tabs": _tabs, "Table": _table, "SignalList": _signals, "ActionList": _actions, "Media": _media, "Sources": _sources,
 }
 
 
@@ -238,6 +313,12 @@ def read_report(layout: dict, run: dict) -> str:
         if block.get("component") == "Column":
             for child in block.get("children") or []:
                 draw(child)
+        elif block.get("component") == "Tabs":
+            if block.get("title"):
+                parts.append(str(block["title"]))
+            for tab in block.get("tabs") or []:
+                if isinstance(tab, dict) and tab.get("child"):
+                    draw(tab["child"])
         elif reader := READERS.get(block.get("component")):
             if lines := reader(_resolve(block, run)):
                 parts.append("\n".join(lines))

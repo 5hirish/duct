@@ -120,11 +120,21 @@ def _chart(_: dict) -> dict:
         "additionalProperties": False,
         "properties": {"date": _DATE, "label": {"type": "string", "minLength": 1, "maxLength": 60}},
     }
+    series_entry = {
+        "type": "object",
+        "required": ["label", "points"],
+        "additionalProperties": False,
+        "properties": {
+            "label": {"type": "string", "minLength": 1, "maxLength": 80},
+            "points": _list(_POINT, least=2, most=120),
+        },
+    }
     return _section(
-        ["unit", "points"],
+        ["unit"],
         {
             "unit": _UNIT,
             "points": _list(_POINT, least=2, most=120),
+            "series": _list(series_entry, least=2, most=5),
             # The one point the title names: "last", or one of the dates.
             "highlight": {"type": "string", "pattern": r"^(last|\d{4}-\d{2}-\d{2})$"},
             "marks": _list(mark, most=MAX_MARKS),
@@ -148,6 +158,93 @@ def _bars(_: dict) -> dict:
     return _section(
         ["items"],
         {"unit": _UNIT, "items": _list(bar, most=12), "highlight": {"type": "string", "maxLength": 240}, "note": _NOTE, "source": _SOURCE},
+    )
+
+
+def _funnel(_: dict) -> dict:
+    stage = {
+        "type": "object",
+        "required": ["label", "value"],
+        "additionalProperties": False,
+        "properties": {
+            "label": {"type": "string", "minLength": 1, "maxLength": 240},
+            "value": {"type": "number", "minimum": 0},
+            "sub": {"type": "string", "maxLength": 80},
+        },
+    }
+    return _section(
+        ["items"],
+        {"unit": _UNIT, "items": _list(stage, least=2, most=8), "highlight": {"type": "string", "maxLength": 240}, "note": _NOTE, "source": _SOURCE},
+    )
+
+
+def _comparison(_: dict) -> dict:
+    side = {
+        "type": "object",
+        "required": ["label"],
+        "additionalProperties": False,
+        "properties": {
+            "label": {"type": "string", "minLength": 1, "maxLength": 120},
+            "badge": {"type": "string", "maxLength": 40},
+            "summary": {"type": "string", "maxLength": 240},
+        },
+    }
+    row = {
+        "type": "object",
+        "required": ["label", "left", "right"],
+        "additionalProperties": False,
+        "properties": {
+            "label": {"type": "string", "minLength": 1, "maxLength": 120},
+            "left": {"type": ["string", "number", "null"], "maxLength": 160},
+            "right": {"type": ["string", "number", "null"], "maxLength": 160},
+            "delta": {"type": "string", "maxLength": 60},
+            "tone": {"type": "string", "enum": ["good", "bad", "neutral"]},
+        },
+    }
+    return _section(
+        ["left", "right", "rows"],
+        {
+            "left": side,
+            "right": side,
+            "winner": {"type": "string", "enum": ["left", "right", "tie"]},
+            "rows": _list(row, least=1, most=12),
+            "note": _NOTE,
+            "source": _SOURCE,
+        },
+    )
+
+
+def _category_bar(_: dict) -> dict:
+    item = {
+        "type": "object",
+        "required": ["label", "value"],
+        "additionalProperties": False,
+        "properties": {
+            "label": {"type": "string", "minLength": 1, "maxLength": 120},
+            "value": {"type": "number", "minimum": 0},
+            "tone": {"type": "string", "enum": ["good", "warning", "bad", "neutral"]},
+        },
+    }
+    return _section(
+        ["items"],
+        {"unit": _UNIT, "items": _list(item, least=2, most=8), "highlight": {"type": "string", "maxLength": 120}, "note": _NOTE, "source": _SOURCE},
+    )
+
+
+def _tracker(_: dict) -> dict:
+    tick = {
+        "type": "object",
+        "required": ["label", "status"],
+        "additionalProperties": False,
+        "properties": {
+            "label": {"type": "string", "minLength": 1, "maxLength": 80},
+            "status": {"type": "string", "enum": ["ok", "warn", "fail", "off"]},
+            "detail": {"type": "string", "maxLength": 160},
+        },
+    }
+    return _section(
+        ["items"],
+        {"items": _list(tick, least=3, most=45), "summary": {"type": "string", "maxLength": 160}, "note": _NOTE, "source": _SOURCE},
     )
 
 
@@ -205,12 +302,13 @@ def _chart_block(s: dict, prefix: str | None = None) -> dict:
     return {
         "component": "Chart",
         "data": _at(sid, "points"),
+        "series": _at(sid, "series"),
         **_fields(sid, "unit", "highlight", "marks", "note", "source"),
         "spec": {
             "mark": "line",
             "encoding": {"x": {"field": "date", "type": "temporal"}, "y": {"field": "value", "type": "quantitative"}},
         },
-        "when": _at(sid, "points"),
+        "when": _at(sid, "unit"),
     }
 
 
@@ -222,6 +320,26 @@ def _bar_block(s: dict, prefix: str | None = None) -> dict:
         "when": _at(sid, "items"),
         "compare": "total",
     }
+
+
+def _funnel_block(s: dict, prefix: str | None = None) -> dict:
+    sid = prefix or s["id"]
+    return {"component": "Funnel", **_fields(sid, "items", "unit", "highlight", "note", "source"), "when": _at(sid, "items")}
+
+
+def _comparison_block(s: dict, prefix: str | None = None) -> dict:
+    sid = prefix or s["id"]
+    return {"component": "Comparison", **_fields(sid, "left", "right", "winner", "rows", "note", "source"), "when": _at(sid, "rows")}
+
+
+def _category_bar_block(s: dict, prefix: str | None = None) -> dict:
+    sid = prefix or s["id"]
+    return {"component": "CategoryBar", **_fields(sid, "items", "unit", "highlight", "note", "source"), "when": _at(sid, "items")}
+
+
+def _tracker_block(s: dict, prefix: str | None = None) -> dict:
+    sid = prefix or s["id"]
+    return {"component": "Tracker", **_fields(sid, "items", "summary", "note", "source"), "when": _at(sid, "items")}
 
 
 def _table_block(s: dict, prefix: str | None = None) -> dict:
@@ -293,8 +411,8 @@ CATALOGUE: dict[str, dict[str, Any]] = {
         "block": _kpi_block,
     },
     "Chart": {
-        "use": "one number over time, as a line",
-        "shape": '{"unit", "points": [{"date": "YYYY-MM-DD", "value": number >= 0}] (2 to 120), "highlight"?: "last" or a date, "marks"?: [{"date", "label"}] (events drawn on the line, up to 3), "note"?, "source"?}',
+        "use": "one or more numbers over time, as lines",
+        "shape": '{"unit", "points": [{"date": "YYYY-MM-DD", "value": number >= 0}] (2 to 120) OR "series": [{"label", "points": [{"date", "value"}]}] (2 to 5 series), "highlight"?: "last" or a date (single series), "marks"?: [{"date", "label"}] (events drawn on the line, up to 3), "note"?, "source"?}',
         "schema": _chart,
         "block": _chart_block,
     },
@@ -303,6 +421,30 @@ CATALOGUE: dict[str, dict[str, Any]] = {
         "shape": '{"unit"?, "items": [{"label", "value": number >= 0, "sub"?}] (up to 12), "highlight"?: one label, "note"?, "source"?}',
         "schema": _bars,
         "block": _bar_block,
+    },
+    "Funnel": {
+        "use": "sequential stages of a funnel, showing entry share and step-to-step conversion",
+        "shape": '{"unit"?, "items": [{"label", "value": number >= 0, "sub"?}] (2 to 8 in stage order), "highlight"?: one label, "note"?, "source"?}',
+        "schema": _funnel,
+        "block": _funnel_block,
+    },
+    "Comparison": {
+        "use": "two options, periods, or creatives compared side by side",
+        "shape": '{"left": {"label", "badge"?, "summary"?}, "right": {"label", "badge"?, "summary"?}, "winner"?: "left"|"right"|"tie", "rows": [{"label", "left", "right", "delta"?, "tone"?: "good"|"bad"|"neutral"}] (1 to 12), "note"?, "source"?}',
+        "schema": _comparison,
+        "block": _comparison_block,
+    },
+    "CategoryBar": {
+        "use": "parts of a whole as one segmented horizontal bar with percentages",
+        "shape": '{"unit"?, "items": [{"label", "value": number >= 0, "tone"?: "good"|"warning"|"bad"|"neutral"}] (2 to 8), "highlight"?: one label, "note"?, "source"?}',
+        "schema": _category_bar,
+        "block": _category_bar_block,
+    },
+    "Tracker": {
+        "use": "sequential status ticks across days, checks, or slots",
+        "shape": '{"items": [{"label", "status": "ok"|"warn"|"fail"|"off", "detail"?}] (3 to 45), "summary"?, "note"?, "source"?}',
+        "schema": _tracker,
+        "block": _tracker_block,
     },
     "Table": {
         "use": "rows compared on the columns you declare",
@@ -681,6 +823,9 @@ def build_report(title: str, sections: Any, run: Any, *, story: bool = False) ->
     fitted, adjusted = fit_run(schema, data)
     # "/: msg" is the root; anything else is a pointer into the run.
     problems = [f"run{p[1:]}" if p.startswith("/:") else f"run{p}" for p in check_run(schema, fitted)]
+    for s, prefix, held in _iter_leaves(sections, fitted):
+        if s.get("block") == "Chart" and isinstance(held, dict) and not held.get("points") and not held.get("series"):
+            problems.append(f"{prefix}: give points (single line) or series (multiple lines)")
     if story:
         problems += check_story(sections, fitted)
     if problems:

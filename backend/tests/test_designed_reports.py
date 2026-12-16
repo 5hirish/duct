@@ -802,3 +802,66 @@ def test_derive_schema_handles_null_objects_and_week_two_population():
     refreshed, refresh_problems = build_page_report("t", PAGE, week2, schema=built["schema"])
     assert refresh_problems == [], refresh_problems
     assert refreshed["run"]["caveat"] == "Tracking fixed on 12 Dec"
+
+
+def test_multi_series_chart_funnel_comparison_category_bar_and_tracker_build_and_read():
+    from tests.eval.qa.reading import read_report
+
+    sections = [
+        {"id": "trend", "block": "Chart", "title": "Paid vs Organic sign-ups rose"},
+        {"id": "funnel", "block": "Funnel", "title": "Sign-up drop-off is at activation"},
+        {"id": "ab", "block": "Comparison", "title": "Pricing headline B lifted sign-ups"},
+        {"id": "mix", "block": "CategoryBar", "title": "Search takes 62% of spend"},
+        {"id": "health", "block": "Tracker", "title": "Daily target pacing stayed green"},
+    ]
+    run = {
+        "title": "Acquisition breakdown",
+        "window": {"from": "2026-11-01", "to": "2026-11-30"},
+        "verdict": "Headline B wins; fix onboarding step 3.",
+        "trend": {
+            "unit": "sign-ups",
+            "series": [
+                {"label": "Organic", "points": [{"date": "2026-11-01", "value": 40}, {"date": "2026-11-15", "value": 58}]},
+                {"label": "Paid", "points": [{"date": "2026-11-01", "value": 25}, {"date": "2026-11-15", "value": 31}]},
+            ],
+        },
+        "funnel": {
+            "unit": "users",
+            "items": [{"label": "Visited", "value": 1000}, {"label": "Signed up", "value": 180}, {"label": "Activated", "value": 45}],
+            "highlight": "Activated",
+        },
+        "ab": {
+            "left": {"label": "Headline A", "badge": "Control"},
+            "right": {"label": "Headline B", "badge": "Winner"},
+            "winner": "right",
+            "rows": [{"label": "Conversion", "left": "2.1%", "right": "3.4%", "delta": "+62%", "tone": "good"}],
+        },
+        "mix": {"unit": "$", "items": [{"label": "Search", "value": 620}, {"label": "Social", "value": 380}]},
+        "health": {
+            "summary": "2 ok, 1 watch",
+            "items": [
+                {"label": "Nov 1", "status": "ok"},
+                {"label": "Nov 2", "status": "ok"},
+                {"label": "Nov 3", "status": "warn", "detail": "CPC spike"},
+            ],
+        },
+    }
+    built, problems = build_report(run["title"], sections, run, story=True)
+    assert problems == [], problems
+    assert _keys(built["schema"], set()) - _app_schema_keywords() == set()
+    drawn = _app_blocks() | {"Column"}
+    assert {c["component"] for c in built["layout"]["components"]} <= drawn
+
+    text = read_report(built["layout"], built["run"])
+    assert "Organic: 40 sign-ups on Nov 1 to 58 on Nov 15" in text
+    assert "1. Visited: 1,000 users" in text and "25% from prev" in text
+    assert "Headline A vs Headline B (Ahead: Headline B)" in text
+    assert "Search: 620 $ 62%" in text
+    assert "3 slots (2 ok, 1 warn)" in text
+
+
+def test_chart_requires_points_or_series():
+    sections = [{"id": "trend", "block": "Chart", "title": "Traffic trend held"}]
+    bad_run = {"title": "t", "window": {"from": "2026-11-01", "to": "2026-11-30"}, "verdict": "Traffic held steady.", "trend": {"unit": "visits"}}
+    built, problems = build_report("t", sections, bad_run)
+    assert built is None and any("give points (single line) or series" in p for p in problems)

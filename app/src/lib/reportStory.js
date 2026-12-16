@@ -61,3 +61,85 @@ export const SHORT_VERDICT_WORDS = 15;
 export function isShortVerdict(text) {
   return typeof text === "string" && text.trim().split(/\s+/).filter(Boolean).length <= SHORT_VERDICT_WORDS;
 }
+
+/**
+ * Shared geometry for a multi-series time chart: union date range, global
+ * `[floor, top]` Y bounds, normalized `[0..1]` x-positions per series, and
+ * aligned event marks. Non-numeric or malformed points are dropped per series.
+ */
+export function multiSeriesChart(series, { marks = [] } = {}, x = "date") {
+  const cleaned = (Array.isArray(series) ? series : [])
+    .map((s, idx) => ({
+      id: s?.id || s?.label || `series-${idx}`,
+      label: String(s?.label || ""),
+      points: (Array.isArray(s?.points) ? s.points : []).filter(
+        (p) => p && typeof p.value === "number" && Number.isFinite(p.value) && p?.[x],
+      ),
+    }))
+    .filter((s) => s.points.length >= 2);
+  if (!cleaned.length) {
+    return { series: [], top: 0, floor: 0, startDate: "", endDate: "", marks: [] };
+  }
+  const allPoints = cleaned.flatMap((s) => s.points);
+  const allTimes = allPoints.map((p) => time(p[x])).filter(Number.isFinite);
+  const firstTime = allTimes.length ? Math.min(...allTimes) : 0;
+  const lastTime = allTimes.length ? Math.max(...allTimes) : 0;
+  const span = lastTime - firstTime || DAY;
+  const at = (t) => Math.min(1, Math.max(0, (t - firstTime) / span));
+
+  const values = allPoints.map((p) => p.value);
+  const top = Math.max(...values);
+  const low = Math.min(...values);
+  const floor = Math.max(0, low - (top - low) * 0.25);
+
+  const mapped = cleaned.map((s) => {
+    const pts = [...s.points].sort((a, b) => {
+      const ta = time(a[x]);
+      const tb = time(b[x]);
+      return Number.isFinite(ta) && Number.isFinite(tb) ? ta - tb : String(a[x]).localeCompare(String(b[x]));
+    });
+    const xs = pts.map((p, i) => {
+      const t = time(p[x]);
+      return Number.isFinite(t) ? at(t) : pts.length > 1 ? i / (pts.length - 1) : 0;
+    });
+    return { ...s, points: pts, xs };
+  });
+
+  let startDate = "";
+  let endDate = "";
+  for (const s of mapped) {
+    const first = s.points[0]?.[x] || "";
+    const last = s.points[s.points.length - 1]?.[x] || "";
+    if (!startDate || (first && time(first) < time(startDate))) startDate = first;
+    if (!endDate || (last && time(last) > time(endDate))) endDate = last;
+  }
+
+  const placedMarks = (Array.isArray(marks) ? marks : [])
+    .map((m) => ({ ...m, at: at(time(m?.date)) }))
+    .filter((m) => Number.isFinite(m.at) && m.label);
+
+  return { series: mapped, top, floor, startDate, endDate, marks: placedMarks };
+}
+
+/**
+ * Funnel stages in declared order: entry share (`ofFirst`), step-to-step
+ * conversion (`ofPrev`, null on stage 0), and drop-off ratio (`drop`).
+ */
+export function funnelSteps(items) {
+  const list = (Array.isArray(items) ? items : []).filter((i) => typeof i?.value === "number" && Number.isFinite(i.value));
+  if (!list.length) return [];
+  const first = list[0].value;
+  const peak = Math.max(...list.map((i) => i.value), 0) || 1;
+  return list.map((item, idx) => {
+    const prev = idx > 0 ? list[idx - 1].value : null;
+    const ofPrev = prev != null && prev > 0 ? item.value / prev : null;
+    const ofFirst = first > 0 ? item.value / first : null;
+    return {
+      ...item,
+      widthPct: Math.max(2, (item.value / peak) * 100),
+      ofPrev,
+      drop: ofPrev != null ? 1 - ofPrev : null,
+      ofFirst,
+    };
+  });
+}

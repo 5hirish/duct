@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { shownBlocks, validate } from "../artifactFormat";
-import { chartEmphasis, foldItems, isShortVerdict, sharedSource } from "../reportStory";
+import { chartEmphasis, foldItems, funnelSteps, isShortVerdict, multiSeriesChart, sharedSource } from "../reportStory";
 
 describe("a folded list", () => {
   const items = ["a", "b", "c", "d", "e"];
@@ -90,5 +90,42 @@ describe("a designed report in the story shape", () => {
     expect(validate(schema, { clicks: { ...run.clicks, highlight: "yesterday" } }).length).toBeGreaterThan(0);
     const layout = { components: [{ id: "root", component: "Column", children: ["clicks"] }, { id: "clicks", component: "Chart", when: { "@path": "/clicks/points" } }] };
     expect(shownBlocks(layout, run)).toContain("clicks");
+  });
+});
+
+describe("multiSeriesChart", () => {
+  it("aligns multiple series onto shared union dates and shared y bounds", () => {
+    const out = multiSeriesChart(
+      [
+        { label: "Organic", points: [{ date: "2026-11-01", value: 100 }, { date: "2026-11-11", value: 200 }] },
+        { label: "Paid", points: [{ date: "2026-11-06", value: 50 }, { date: "2026-11-11", value: 150 }] },
+      ],
+      { marks: [{ date: "2026-11-06", label: "Ad launch" }] },
+    );
+    expect(out.series).toHaveLength(2);
+    expect(out.startDate).toBe("2026-11-01");
+    expect(out.endDate).toBe("2026-11-11");
+    expect(out.series[0].xs).toEqual([0, 1]);
+    expect(out.series[1].xs).toEqual([0.5, 1]);
+    expect(out.top).toBe(200);
+    expect(out.floor).toBe(12.5);
+    expect(out.marks[0].at).toBe(0.5);
+  });
+});
+
+describe("funnelSteps", () => {
+  it("preserves declared step order and computes entry share and step-to-step conversion", () => {
+    const steps = funnelSteps([
+      { label: "Visited", value: 1000 },
+      { label: "Signed up", value: 250 },
+      { label: "Activated", value: 50 },
+    ]);
+    expect(steps.map((s) => s.label)).toEqual(["Visited", "Signed up", "Activated"]);
+    expect(steps[0].ofPrev).toBe(null);
+    expect(steps[1].ofPrev).toBe(0.25);
+    expect(steps[1].drop).toBe(0.75);
+    expect(steps[2].ofPrev).toBe(0.2);
+    expect(steps[2].ofFirst).toBe(0.05);
+    expect(steps[0].widthPct).toBe(100);
   });
 });

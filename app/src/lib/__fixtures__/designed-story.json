@@ -70,6 +70,9 @@
           "data": {
             "@path": "/clicks/points"
           },
+          "series": {
+            "@path": "/clicks/series"
+          },
           "unit": {
             "@path": "/clicks/unit"
           },
@@ -99,7 +102,7 @@
             }
           },
           "when": {
-            "@path": "/clicks/points"
+            "@path": "/clicks/unit"
           }
         },
         {
@@ -248,8 +251,7 @@
             "null"
           ],
           "required": [
-            "unit",
-            "points"
+            "unit"
           ],
           "additionalProperties": false,
           "properties": {
@@ -275,6 +277,49 @@
                   "value": {
                     "type": "number",
                     "minimum": 0
+                  }
+                }
+              },
+              "minItems": 2
+            },
+            "series": {
+              "type": "array",
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "required": [
+                  "label",
+                  "points"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "points": {
+                    "type": "array",
+                    "maxItems": 120,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "date",
+                        "value"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "date": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "value": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      }
+                    },
+                    "minItems": 2
                   }
                 }
               },
@@ -634,75 +679,21 @@
     "watch": {
       "items": [
         {
-          "kind": "risk",
-          "title": "Paid homepage visits convert at a quarter of pricing's rate",
-          "impact": "682 paid visits at 1.5%, against 6% on pricing.",
-          "action": "Point the homepage ads at pricing"
-        },
-        {
           "kind": "watch",
           "title": "Performance Max takes 71% of ad spend",
-          "impact": "EUR 1.07 back per euro, against 2.75 on brand search.",
           "action": "Compare it with brand search"
-        },
-        {
-          "kind": "win",
-          "title": "The sign-up page converts 25% of its visits",
-          "impact": "The same for paid, search and direct visitors."
-        },
-        {
-          "kind": "watch",
-          "title": "Google Ads sees 4,626 clicks, Analytics 2,047 visits",
-          "impact": "44% of clicks, where about 90% is normal.",
-          "action": "Check consent and click tagging"
         }
       ]
     },
     "next": {
       "items": [
         {
-          "title": "Check what the 900 counts",
-          "detail": "Compare new accounts with Analytics' 105 a week.",
-          "size": "Sets the size of the job",
-          "effort": "Under an hour"
+          "title": "Check what the 900 counts"
         },
         {
-          "title": "Add a sign-up box to your two biggest posts",
-          "detail": "They bring 2,755 of 8,849 blog visits.",
-          "size": "About 88 sign-ups a month per point",
-          "effort": "A few hours",
-          "check": "Blog conversion rate in two weeks"
-        },
-        {
-          "title": "Point your homepage ads at pricing",
-          "size": "Up to about 30 sign-ups a month",
-          "effort": "30 minutes"
-        },
-        {
-          "title": "Close the tracking gap",
-          "effort": "One to two hours"
-        },
-        {
-          "title": "Pause new templated posts",
-          "effort": "None"
+          "title": "Add a sign-up box to your two biggest posts"
         }
       ]
-    },
-    "could_not_check": [
-      "Whether Analytics' conversions are exactly sign-ups.",
-      "Why the tax guide lost rank."
-    ],
-    "sources": [
-      {
-        "id": "ga4",
-        "label": "Google Analytics 4",
-        "status": "read"
-      },
-      {
-        "id": "gsc",
-        "label": "Google Search Console",
-        "status": "read"
-      }
-    ]
+    }
   }
 }

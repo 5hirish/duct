@@ -57,6 +57,11 @@ msgstr "“{text}” · {length} characters, too short to say much"
 msgid "“I just want to know if the ads are working.”"
 msgstr "“I just want to know if the ads are working.”"
 
+#. placeholder {0}: fmtPct(step.drop)
+#: src/components/artifacts/blocks/Funnel.jsx
+msgid "({0} drop)"
+msgstr "({0} drop)"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "(done)"
 msgstr "(done)"
@@ -145,6 +150,11 @@ msgstr "{0, plural, one {# figure matches its source} other {All # figures match
 msgid "{0, plural, one {# finding} other {# findings}}"
 msgstr "{0, plural, one {# finding} other {# findings}}"
 
+#. placeholder {0}: counts.fail
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "{0, plural, one {# issue} other {# issues}}"
+msgstr "{0, plural, one {# issue} other {# issues}}"
+
 #. placeholder {0}: entries.length
 #: src/components/canvas/FilePreview.jsx
 msgid "{0, plural, one {# item} other {# items}}"
@@ -176,6 +186,11 @@ msgstr "{0, plural, one {# more change} other {# more changes}}"
 #: src/components/content/PlanStrategy.jsx
 msgid "{0, plural, one {# more than last plan} other {# more than last plan}}"
 msgstr "{0, plural, one {# more than last plan} other {# more than last plan}}"
+
+#. placeholder {0}: counts.ok
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "{0, plural, one {# on track} other {# on track}}"
+msgstr "{0, plural, one {# on track} other {# on track}}"
 
 #. placeholder {0}: first.pages
 #: src/components/artifacts/blocks/ActionCards.jsx
@@ -226,6 +241,11 @@ msgstr "{0, plural, one {# thing to leave alone} other {# things to leave alone}
 #: src/app/(app)/activity/page.jsx
 msgid "{0, plural, one {# thing today} other {# things today}}"
 msgstr "{0, plural, one {# thing today} other {# things today}}"
+
+#. placeholder {0}: counts.warn
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "{0, plural, one {# watch} other {# watch}}"
+msgstr "{0, plural, one {# watch} other {# watch}}"
 
 #. placeholder {0}: words.length
 #: src/components/editor/EditorWorkspace.jsx
@@ -349,6 +369,11 @@ msgstr "{0} from {source}"
 #: src/components/editor/EditorWorkspace.jsx
 #~ msgid "{0} from {source} · not applied yet"
 #~ msgstr "{0} from {source} · not applied yet"
+
+#. placeholder {0}: fmtPct(step.ofPrev)
+#: src/components/artifacts/blocks/Funnel.jsx
+msgid "{0} from previous step"
+msgstr "{0} from previous step"
 
 #. placeholder {0}: docs.length
 #: src/components/insights/InsightsWorkspace.jsx
@@ -2693,6 +2718,10 @@ msgstr "Agents propose changes to your accounts and you approve them. Every chan
 #: src/lib/projectsApi.js
 msgid "Agents propose; nothing runs until you approve it here."
 msgstr "Agents propose; nothing runs until you approve it here."
+
+#: src/components/artifacts/blocks/Comparison.jsx
+msgid "Ahead"
+msgstr "Ahead"
 
 #: src/lib/siteHealthCopy.js
 msgid "AI search"
@@ -8424,6 +8453,10 @@ msgstr "In your keychain"
 msgid "in your second color"
 msgstr "in your second color"
 
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "Inactive"
+msgstr "Inactive"
+
 #: src/app/(app)/execute/page.jsx
 #~ msgid "Include {name}"
 #~ msgstr "Include {name}"
@@ -8541,6 +8574,10 @@ msgstr "Is Duct earning its keep?"
 #: src/components/audit/QuickCheck.jsx
 msgid "Is it fast?"
 msgstr "Is it fast?"
+
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "Issue"
+msgstr "Issue"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Issue distribution across all findings"
@@ -11211,6 +11248,10 @@ msgstr "On this device"
 #: src/lib/modelTiers.js
 msgid "On this server"
 msgstr "On this server"
+
+#: src/components/artifacts/blocks/Tracker.jsx
+msgid "On track"
+msgstr "On track"
 
 #: src/components/editor/NewVideoDialog.jsx
 msgid "On your own model keys. Audio and transcript leave this computer, the video stays."
@@ -18342,6 +18383,7 @@ msgstr "was “{replacedTitle}” until {replacedUntil}"
 #~ msgstr "Was: {was}"
 
 #: src/components/artifacts/blocks/ReportParts.jsx
+#: src/components/artifacts/blocks/Tracker.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Watch"
 msgstr "Watch"
