@@ -13,6 +13,7 @@
 // only here (`check:design`'s `no-hardcoded-token-key`).
 
 import { BASE, backendApiKey, backendIdentity } from "./api.js";
+import { clearOfflineCache, setOfflineNamespaceProvider } from "./offlineCache.js";
 import { isDesktopShell } from "./shell.js";
 
 /** localStorage key holding the Google Sign-In JWT, in a browser. */
@@ -126,7 +127,19 @@ export function clearAuthToken() {
   } catch {
     /* nothing stored is the state we wanted anyway */
   }
+  void clearOfflineCache();
 }
+
+/** Current cache partition `(issuer::user)` so accounts & backends never collide. */
+export function offlineCacheNamespace() {
+  const token = authToken();
+  const payload = token ? decodeJwtPayload(token) : null;
+  const sub = payload?.sub || payload?.user_id || payload?.email || "guest";
+  const issuer = backendIdentity() || "default";
+  return `${issuer}::${sub}`;
+}
+
+setOfflineNamespaceProvider(offlineCacheNamespace);
 
 export function hasAuthToken() {
   return Boolean(authToken());

@@ -13876,6 +13876,7 @@ msgstr "Toma repetida"
 msgid "Retakes"
 msgstr "Tomas repetidas"
 
+#: src/components/canvas/CanvasFrames.jsx
 #: src/components/ConnectionBanner.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Retry"
@@ -17279,8 +17280,12 @@ msgid "This mutates the live account. Applied changes record a rollback handle."
 msgstr "Esto modifica la cuenta en vivo. Los cambios aplicados registran un identificador de reversión."
 
 #: src/components/canvas/CanvasFrames.jsx
-msgid "This one could not be loaded. Open it to try again."
-msgstr "No se pudo cargar. Ábrelo para intentarlo de nuevo."
+msgid "This one could not be loaded."
+msgstr "No se pudo cargar."
+
+#: src/components/canvas/CanvasFrames.jsx
+#~ msgid "This one could not be loaded. Open it to try again."
+#~ msgstr "No se pudo cargar. Ábrelo para intentarlo de nuevo."
 
 #: src/components/insights/ToolApproval.jsx
 msgid "This only reads from {serverName}. Allow all reads and Duct stops asking for look-ups and queries here; anything that changes data still asks. Turn it off any time in the Toolbox."

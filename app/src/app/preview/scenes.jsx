@@ -17,7 +17,7 @@
 // scene covers, so "did anyone look at the error case" is answerable by
 // reading the list.
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import ContextCompressionCard from "@/components/ContextCompressionCard.jsx";
 import FrontDoor from "@/components/onboarding/FrontDoor";
@@ -1522,6 +1522,21 @@ function MediaAppScene() {
         <StoredReportScene row={APP_MEDIA_ROW} />
       </AssetBytesLoader.Provider>
     </BrandFontsContext.Provider>
+  );
+}
+
+function CanvasOfflineRecoveryScene() {
+  const recoveredRef = useRef(false);
+  const loadRecoverable = useCallback(async (doc) => {
+    if (doc.id === CANVAS_DOCS[1].id && !recoveredRef.current) {
+      throw new TypeError("Failed to fetch");
+    }
+    return loadCanvasFrame(doc);
+  }, []);
+  return (
+    <div onClickCapture={() => { recoveredRef.current = true; }}>
+      <CanvasBoardScene loadFrame={loadRecoverable} />
+    </div>
   );
 }
 
@@ -6719,6 +6734,14 @@ export const SCENES = [
     title: "Canvas full media, SVG, Diagram, and custom Brand Font hydration",
     note: "Exercises MarkdownView, SealedHtmlFrame, and Diagram report block end-to-end with animated GIFs (reduced-motion poster toggle), SVG in <img>, WAV audio, MP4 video, host-rendered Mermaid, and custom WOFF2 brand fonts.",
     render: () => <CanvasHydrationScene />,
+  },
+  {
+    id: "canvas-offline-recovery",
+    state: "one frame cached, one failed while offline with Retry recovery",
+    group: "Canvas",
+    title: "Canvas offline failure card and Retry recovery",
+    note: "Second frame fails on initial fetch (as when backend stops before preload finishes), showing the Retry button cleanly without crashing; clicking Retry once recovers the Markdown frame in place.",
+    render: () => <CanvasOfflineRecoveryScene />,
   },
   {
     id: "canvas-board-videos",

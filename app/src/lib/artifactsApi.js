@@ -6,6 +6,7 @@
 
 import { authedFetch, authedRequest } from "./authFetch";
 import { saveBlob } from "./download";
+import { invalidateOfflinePrefix, readThroughImmutable, readWithOfflineFallback } from "./offlineCache";
 
 export function listArtifacts({ projectId, kind = "", agentType = "", conversationId = "", limit = 50 } = {}) {
   const params = new URLSearchParams({ project_id: projectId });
@@ -13,19 +14,31 @@ export function listArtifacts({ projectId, kind = "", agentType = "", conversati
   if (agentType) params.set("agent_type", agentType);
   if (conversationId) params.set("conversation_id", conversationId);
   if (limit) params.set("limit", String(limit));
-  return authedRequest(`/api/user/artifacts?${params}`);
+  const qs = params.toString();
+  return readWithOfflineFallback(`artifacts:list:${qs}`, () => authedRequest(`/api/user/artifacts?${qs}`));
 }
 
 export function getArtifact(artifactId) {
-  return authedRequest(`/api/user/artifacts/${artifactId}`);
+  return readThroughImmutable(`artifact:row:${artifactId}`, () => authedRequest(`/api/user/artifacts/${artifactId}`));
 }
 
 export function listArtifactVersions(artifactId) {
-  return authedRequest(`/api/user/artifacts/${artifactId}/versions`);
+  return readWithOfflineFallback(
+    `artifacts:versions:${artifactId}`,
+    () => authedRequest(`/api/user/artifacts/${artifactId}/versions`),
+  );
 }
 
-export function deleteArtifact(artifactId) {
-  return authedRequest(`/api/user/artifacts/${artifactId}`, { method: "DELETE" });
+export async function deleteArtifact(artifactId) {
+  const out = await authedRequest(`/api/user/artifacts/${artifactId}`, { method: "DELETE" });
+  await Promise.all([
+    invalidateOfflinePrefix(`artifact:row:${artifactId}`),
+    invalidateOfflinePrefix(`artifact:content:${artifactId}`),
+    invalidateOfflinePrefix(`artifact:blob:${artifactId}`),
+    invalidateOfflinePrefix(`artifacts:versions:${artifactId}`),
+    invalidateOfflinePrefix("artifacts:list:"),
+  ]);
+  return out;
 }
 
 /** Resolve a slug / group id / version id / pasted URL to the latest version. */
@@ -56,8 +69,10 @@ export async function exportArtifact(artifact, format) {
 
 /** Raw stored bytes as text (freehand HTML, markdown, …). Throws on 404. */
 export async function getArtifactContent(artifactId) {
-  const res = await authedFetch(`/api/user/artifacts/${artifactId}/content`);
-  return res.text();
+  return readThroughImmutable(`artifact:content:${artifactId}`, async () => {
+    const res = await authedFetch(`/api/user/artifacts/${artifactId}/content`);
+    return res.text();
+  });
 }
 
 /** Trigger a browser download of the artifact's stored file. */
@@ -69,7 +84,13 @@ export async function downloadArtifact(artifact) {
 /** A stored file's bytes as a Blob of its own type (a file on the canvas's
  *  board, lib/filePreview.js). The type is the row's, never sniffed. */
 export async function getArtifactBlob(artifact) {
-  const res = await authedFetch(`/api/user/artifacts/${artifact.id}/content`);
-  const bytes = await res.arrayBuffer();
-  return new Blob([bytes], { type: artifact.content_type || "application/octet-stream" });
+  const cached = await readThroughImmutable(`artifact:blob:${artifact.id}`, async () => {
+    const res = await authedFetch(`/api/user/artifacts/${artifact.id}/content`);
+    const buffer = await res.arrayBuffer();
+    return {
+      buffer,
+      mimeType: artifact.content_type || "application/octet-stream",
+    };
+  });
+  return new Blob([cached.buffer], { type: cached.mimeType || "application/octet-stream" });
 }

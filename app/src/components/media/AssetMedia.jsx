@@ -8,12 +8,12 @@
  * because Markdown puts a picture inside a paragraph.
  */
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ImageOff } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Lightbox } from "@/components/ui/lightbox";
 import { mediaUrl } from "@/lib/contentApi";
-import { isAnimatedRaster, isAudio, isClip, loadAsset, mediaRatio, mediaTitle } from "@/lib/mediaAssets";
+import { isAnimatedRaster, isAudio, isClip, loadAsset, loadAssetBytes, mediaRatio, mediaTitle } from "@/lib/mediaAssets";
 import { cn } from "@/lib/utils";
 
 /** How an id becomes an asset. /preview hands in its own, having no API. */
@@ -27,6 +27,9 @@ export default function AssetMedia({ asset, id = "", alt = "", zoom = false, cla
   const [open, setOpen] = useState(false);
   const [playingGif, setPlayingGif] = useState(false);
   const [prefersReduced, setPrefersReduced] = useState(false);
+  const [blobUrl, setBlobUrl] = useState("");
+  const [mediaError, setMediaError] = useState(false);
+  const fallbackRef = useRef({ key: "", activeUrl: "", attempted: false });
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
@@ -51,14 +54,59 @@ export default function AssetMedia({ asset, id = "", alt = "", zoom = false, cla
 
   const shown = asset || found;
   const name = alt || mediaTitle(shown) || t`Picture`;
+  const mediaKey = `${shown?.id || ""}:${shown?.url || ""}`;
 
-  if (!shown) {
+  useEffect(() => {
+    setBlobUrl("");
+    setMediaError(false);
+    fallbackRef.current.key = mediaKey;
+    fallbackRef.current.attempted = false;
+    return () => {
+      if (fallbackRef.current.activeUrl) {
+        URL.revokeObjectURL(fallbackRef.current.activeUrl);
+        fallbackRef.current.activeUrl = "";
+      }
+    };
+  }, [mediaKey]);
+
+  const handleMediaError = () => {
+    const ref = fallbackRef.current;
+    if (ref.attempted || !shown?.id || typeof URL?.createObjectURL !== "function") {
+      setMediaError(true);
+      return;
+    }
+    ref.attempted = true;
+    const requestKey = mediaKey;
+    loadAssetBytes(shown.id)
+      .then((content) => {
+        const buffer = content?.buffer;
+        if (!buffer || ref.key !== requestKey) {
+          if (ref.key === requestKey) setMediaError(true);
+          return;
+        }
+        const url = URL.createObjectURL(
+          new Blob([buffer], { type: content.mimeType || shown.mime_type || "application/octet-stream" }),
+        );
+        if (ref.key !== requestKey) {
+          URL.revokeObjectURL(url);
+          return;
+        }
+        if (ref.activeUrl) URL.revokeObjectURL(ref.activeUrl);
+        ref.activeUrl = url;
+        setBlobUrl(url);
+      })
+      .catch(() => {
+        if (ref.key === requestKey) setMediaError(true);
+      });
+  };
+
+  if (!shown || mediaError) {
     return (
       <span
-        role={gone ? undefined : "status"}
+        role={!shown && !gone ? "status" : undefined}
         className={cn("flex min-h-32 w-full items-center justify-center gap-2 rounded-lg bg-muted/50 p-4 text-sm text-muted-foreground", className)}
       >
-        {gone ? (
+        {gone || mediaError ? (
           <>
             <ImageOff className="size-4 shrink-0" aria-hidden="true" />
             <Trans>This picture could not be loaded.</Trans>
@@ -68,7 +116,7 @@ export default function AssetMedia({ asset, id = "", alt = "", zoom = false, cla
     );
   }
 
-  const src = mediaUrl(shown.url);
+  const src = blobUrl || mediaUrl(shown.url);
   // Its room is held before it arrives, so nothing under it jumps.
   const style = mediaRatio(shown) ? { aspectRatio: mediaRatio(shown) } : undefined;
   const fit = cn("mx-auto block max-h-[32rem] max-w-full rounded-lg object-contain", className);
@@ -77,7 +125,7 @@ export default function AssetMedia({ asset, id = "", alt = "", zoom = false, cla
     return (
       <span className={cn("flex w-full flex-col gap-1.5 rounded-lg border border-border bg-muted/30 p-3", className)}>
         {name && <span className="text-xs font-medium text-foreground">{name}</span>}
-        <audio controls preload="metadata" src={src} aria-label={name} className="w-full" />
+        <audio controls preload="metadata" src={src} onError={handleMediaError} aria-label={name} className="w-full" />
       </span>
     );
   }
@@ -88,11 +136,12 @@ export default function AssetMedia({ asset, id = "", alt = "", zoom = false, cla
       <video
         // With no poster WebKit shows black until played; the fragment makes
         // it draw a first frame (see PostVideo).
-        src={poster ? src : `${src}#t=0.1`}
+        src={poster || blobUrl ? src : `${src}#t=0.1`}
         poster={poster ? mediaUrl(poster) : undefined}
         controls
         playsInline
         preload="metadata"
+        onError={handleMediaError}
         aria-label={name}
         style={style}
         className={cn(fit, "bg-black")}
@@ -102,9 +151,9 @@ export default function AssetMedia({ asset, id = "", alt = "", zoom = false, cla
 
   const animated = isAnimatedRaster(shown);
   const poster = shown.params?.first_frame_url ? mediaUrl(shown.params.first_frame_url) : "";
-  const pausedGif = animated && prefersReduced && poster && !playingGif;
+  const pausedGif = animated && prefersReduced && poster && !playingGif && !blobUrl;
   // eslint-disable-next-line @next/next/no-img-element
-  const picture = <img src={pausedGif ? poster : src} alt={name} loading="lazy" style={style} className={fit} />;
+  const picture = <img src={pausedGif ? poster : src} alt={name} loading="lazy" onError={handleMediaError} style={style} className={fit} />;
 
   if (pausedGif) {
     return (

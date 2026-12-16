@@ -3,6 +3,7 @@ import { consumeSseStream } from "./sse.js";
 // Bearer JWT minted by Google Sign-In. Optional: signed-out sessions omit it and
 // the backend personalises only when a valid token is present.
 import { authToken } from "./authFetch.js";
+import { readWithOfflineFallback } from "./offlineCache.js";
 
 const configuredBase = process.env.NEXT_PUBLIC_API_BASE?.trim();
 const normalizedConfiguredBase = configuredBase?.replace(/\/+$/, "");
@@ -477,23 +478,36 @@ export async function listAgentConversations(agentType, { projectId, artifactTyp
   if (artifactType) qs.set("artifact_type", artifactType);
   if (artifactId) qs.set("artifact_id", artifactId);
   if (includeArchived) qs.set("include_archived", "true");
-  const res = await fetch(
-    `${BASE}/api/agents/${encodeURIComponent(agentType)}/conversations?${qs.toString()}`,
-    { headers: backendAuthedHeaders() }
-  );
-  if (!res.ok) throw new Error(`List conversations failed: ${res.status}`);
-  return res.json();
+  const key = `conv:list:${agentType}:${qs.toString()}`;
+  return readWithOfflineFallback(key, async () => {
+    const res = await fetch(
+      `${BASE}/api/agents/${encodeURIComponent(agentType)}/conversations?${qs.toString()}`,
+      { headers: backendAuthedHeaders() }
+    );
+    if (!res.ok) {
+      const err = new Error(`List conversations failed: ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+    return res.json();
+  });
 }
 
 /** Fetch a conversation + its event log for UI rehydration.
  * Returns { conversation, events: [{ seq, kind, data, created_at }] }. */
 export async function getAgentConversation(agentType, conversationId) {
-  const res = await fetch(
-    `${BASE}/api/agents/${encodeURIComponent(agentType)}/conversations/${encodeURIComponent(conversationId)}`,
-    { headers: backendAuthedHeaders() }
-  );
-  if (!res.ok) throw new Error(`Get conversation failed: ${res.status}`);
-  return res.json();
+  return readWithOfflineFallback(`conv:row:${agentType}:${conversationId}`, async () => {
+    const res = await fetch(
+      `${BASE}/api/agents/${encodeURIComponent(agentType)}/conversations/${encodeURIComponent(conversationId)}`,
+      { headers: backendAuthedHeaders() }
+    );
+    if (!res.ok) {
+      const err = new Error(`Get conversation failed: ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+    return res.json();
+  });
 }
 
 /** What a conversation's durable thread is doing: { status, pauses, todos }.
