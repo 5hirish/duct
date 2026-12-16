@@ -186,7 +186,7 @@ export default function AppView({ artifact, run, label, theme, onFailure }) {
   // `{n}` stays a placeholder: the block puts the row count there.
   const strings = useMemo(() => {
     const n = "{n}";
-    return { showAll: t`Show all ${n}`, showFewer: t`Show fewer`, sortBy: t`Sort by`, total: t`Total`, caveats: t`What this can't tell you` };
+    return { showAll: t`Show all ${n}`, showFewer: t`Show fewer`, sortBy: t`Sort by`, total: t`Total`, caveats: t`What this can't tell you`, renderingDiagram: t`Rendering diagram…` };
   }, [t]);
   const [built, setBuilt] = useState(null);
   useEffect(() => {

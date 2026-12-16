@@ -36,6 +36,18 @@
     document.body.appendChild(inner);
   }
 
+  function collectBuffers(params) {
+    if (!params || !params.assets || typeof params.assets !== "object") return [];
+    var out = [];
+    Object.keys(params.assets).forEach(function (k) {
+      var item = params.assets[k];
+      if (!item) return;
+      if (item.buffer instanceof ArrayBuffer) out.push(item.buffer);
+      if (item.posterBuffer instanceof ArrayBuffer) out.push(item.posterBuffer);
+    });
+    return out;
+  }
+
   window.addEventListener("message", function (e) {
     var msg = e.data;
     if (!msg || msg.jsonrpc !== "2.0") return;
@@ -50,7 +62,9 @@
         return;
       }
       if (inner && inner.contentWindow) {
-        inner.contentWindow.postMessage(msg, "*");
+        var transfer = collectBuffers(msg.params);
+        if (transfer.length) inner.contentWindow.postMessage(msg, "*", transfer);
+        else inner.contentWindow.postMessage(msg, "*");
       }
       return;
     }

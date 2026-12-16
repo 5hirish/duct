@@ -558,6 +558,9 @@ export const UI = {
 // notification under the same prefix. Any other host drops both.
 export const META_THEME = "ai.getduct/theme";
 export const PICK = "ai.getduct/notifications/pick";
+export const ASSETS_HYDRATE = "ai.getduct/assets/hydrate";
+export const ASSETS_REQUEST = "ai.getduct/assets/request";
+export const DIAGRAM_RENDER = "ai.getduct/diagrams/render";
 
 // A stage is the third. MCP keeps what its spec does not name under
 // `experimental` in the capabilities each side declares at `ui/initialize`,

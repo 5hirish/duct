@@ -161,28 +161,34 @@ describe("the frame kit's rules", () => {
     expect(candidatesOf('cn("a b", c ? "d" : "e")')).toEqual(expect.arrayContaining(["a", "b", "d", "e"]));
   });
 
-  it("compiles an app importing Combobox from duct/ui alongside CategoryBar and Tracker from duct/blocks", () => {
+  it("compiles an app importing Combobox from duct/ui alongside CategoryBar, Tracker, and Diagram from duct/blocks plus useAsset from duct/host", () => {
     const app = {
       entry: "App.jsx",
       files: {
         "App.jsx": [
           'import { useState } from "react";',
+          'import { useAsset } from "duct/host";',
           'import { Combobox } from "duct/ui";',
-          'import { CategoryBar, Tracker } from "duct/blocks";',
+          'import { CategoryBar, Diagram, Tracker } from "duct/blocks";',
           "export default function App() {",
           '  const [picked, setPicked] = useState([]);',
+          '  const asset = useAsset("duct://assets/11111111-1111-4111-8111-111111111111");',
           "  return (",
           "    <div>",
+          '      {asset.url && <img src={asset.url} alt="demo" />}',
           '      <Combobox multiple options={["Search", "Social"]} value={picked} onValueChange={setPicked} />',
           '      <CategoryBar rows="mix" />',
           '      <Tracker rows="days" />',
+          '      <Diagram chart={"flowchart LR\\nA-->B"} />',
           "    </div>",
           "  );",
           "}",
         ].join("\n"),
       },
     };
-    const { problems } = compileApp(app, transform);
+    const { problems, page } = build(app);
     expect(problems).toEqual([]);
+    expect(page).toContain("--duct-font-body");
+    expect(page).toContain("--duct-font-heading");
   });
 });

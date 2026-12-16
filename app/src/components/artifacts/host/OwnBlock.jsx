@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { APPS_PROTOCOL, FAILURE, LOG, META_THEME, PICK, UI, clipLog } from "@/lib/artifactFormat";
-import { frameFont, readHost } from "@/lib/artifactHost";
+import { readHost } from "@/lib/artifactHost";
+import { HYDRATION_BOOT_SCRIPT, extractAssetIds, prepareHydratableHtml } from "@/lib/assetHydration";
 import { withFramePolicy } from "@/lib/framePolicy";
 import { kitSources } from "@/lib/reactApp";
 import { resolveSandboxProxy } from "@/lib/sandboxProxy";
+import { useBrandFontHead, useFrameMediaBridge } from "@/hooks/useFrameMedia";
 import { cn } from "@/lib/utils";
 
 // How long a block has to say it is ready. A page that has not shaken hands
@@ -14,9 +16,6 @@ const READY_WITHIN_MS = 5000;
 // How long to wait for the cross-origin sandbox proxy to load before falling
 // back to an in-process srcdoc sandbox (e.g. offline desktop or unreachable DNS).
 const PROXY_WITHIN_MS = 2500;
-// How long the frame waits for Duct's font before it opens without it. The
-// face is read once per page load, from the browser's cache.
-const FONT_WITHIN_MS = 1500;
 // The watchdog (`watchdog`, an app's frame): a `ping` every PING_EVERY_MS once
 // the page is ready, and a frame that leaves one unanswered for
 // PING_WITHIN_MS is stopped. Long enough for a heavy redraw or a big table
@@ -81,18 +80,8 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
     return () => observer.disconnect();
   }, []);
-  // Duct's type, handed in as a data URL (lib/artifactHost.js `frameFont`):
-  // undefined while it is read, "" when it cannot be.
-  const [font, setFont] = useState(undefined);
-  useEffect(() => {
-    let live = true;
-    const timer = setTimeout(() => live && setFont((f) => (f === undefined ? "" : f)), FONT_WITHIN_MS);
-    frameFont().then((css) => live && setFont((f) => (f === undefined ? css : f)));
-    return () => {
-      live = false;
-      clearTimeout(timer);
-    };
-  }, []);
+  // Host font CSS (DM Sans + optional project custom brand fonts), read and cached.
+  const font = useBrandFontHead();
   // Cross-origin MCP Apps sandbox proxy (lib/sandboxProxy.js), resolved
   // after mount so SSR and first render match. Falls back to srcDoc if unset,
   // same-origin, or unreachable offline.
@@ -107,9 +96,16 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
   // Target the verified proxy origin when running cross-origin; a null-origin
   // srcdoc frame only accepts "*".
   const post = useCallback(
-    (message) => frame.current?.contentWindow?.postMessage({ jsonrpc: "2.0", ...message }, activeProxy ? activeProxy.origin : "*"),
+    (message, transfer = []) => {
+      const target = frame.current?.contentWindow;
+      if (!target) return;
+      const origin = activeProxy ? activeProxy.origin : "*";
+      if (transfer.length) target.postMessage({ jsonrpc: "2.0", ...message }, origin, transfer);
+      else target.postMessage({ jsonrpc: "2.0", ...message }, origin);
+    },
     [activeProxy],
   );
+  const { hydrate, handleMessage: handleMediaMessage } = useFrameMediaBridge(post);
   const accents = useMemo(() => ({ primary: theme?.primary, secondary: theme?.secondary }), [theme?.primary, theme?.secondary]);
   // The orange fill and the colour of words on it, the same in light and
   // dark, as variables any page can use before its first message arrives:
@@ -118,7 +114,10 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
   useEffect(() => setFills(fillVariables(readHost(accents).accents)), [accents]);
   // An app's page links the kit's files on this origin (lib/reactApp.js);
   // the policy allows exactly those, by address, and nothing else.
-  const doc = useMemo(() => withFramePolicy(page, (font || "") + fills, typeof window === "undefined" ? [] : kitSources(window.location.origin)), [page, font, fills]);
+  const doc = useMemo(
+    () => withFramePolicy(prepareHydratableHtml(page), (font || "") + fills + HYDRATION_BOOT_SCRIPT, typeof window === "undefined" ? [] : kitSources(window.location.origin)),
+    [page, font, fills],
+  );
 
   // The page speaks first, the moment it loads, so the host has to be
   // listening before the frame exists. A frame in the server's markup loads
@@ -178,6 +177,8 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
         picked.current?.(typeof m.params?.id === "string" ? m.params.id : null);
       } else if (m.method === LOG) {
         if (m.params?.level === "error") failed.current?.(FAILURE.block, clipLog(m.params?.data));
+      } else if (handleMediaMessage(m)) {
+        return;
       } else if (m.id != null) {
         // Nothing else is granted here: a tool call, a message in the
         // person's voice, a link to open. Refused by name, and recorded.
@@ -187,7 +188,7 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [post, accents, canCall, activeProxy]);
+  }, [post, accents, canCall, activeProxy, handleMediaMessage]);
 
   useEffect(() => {
     if (!activeProxy || !proxyReady) return;
@@ -222,7 +223,9 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
     const host = readHost(accents);
     post({ method: UI.contextChanged, params: host.context });
     post({ method: UI.toolResult, params: { content: [], structuredContent: JSON.parse(json), _meta: { [META_THEME]: host.accents } } });
-  }, [ready, json, themeTick, post, accents]);
+    const ids = [...new Set([...extractAssetIds(page), ...extractAssetIds(json)])];
+    if (ids.length) hydrate(ids);
+  }, [ready, json, page, themeTick, post, accents, hydrate]);
 
   const open = mounted && font !== undefined;
   useEffect(() => {

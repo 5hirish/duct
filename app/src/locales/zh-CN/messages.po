@@ -3328,6 +3328,10 @@ msgstr "博客 / 文章"
 msgid "Blog and newsletter posts from your Toolbox"
 msgstr "来自你工具箱的博客和通讯帖子"
 
+#: src/components/content/BrandFontsField.jsx
+msgid "Body font"
+msgstr "正文字体"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Bold"
 msgstr "粗体"
@@ -3344,6 +3348,14 @@ msgstr "品牌"
 #: src/components/content/BrandContextForm.jsx
 msgid "Brand context"
 msgstr "品牌语境"
+
+#: src/components/content/BrandContextForm.jsx
+msgid "Brand font family names must be 1-60 letters, numbers, spaces, hyphens, or underscores."
+msgstr "品牌字体族名称必须包含 1 到 60 个字母、数字、空格、连字符或下划线。"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Brand fonts"
+msgstr "品牌字体"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 #: src/components/content/BrandContextForm.jsx
@@ -4581,6 +4593,10 @@ msgstr "对话"
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Conversations"
 msgstr "对话"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Conversion climbed cleanly across organic and referral channels."
+msgstr "自然流量和引荐渠道的转化率稳步提升。"
 
 #: src/components/GoogleAdsReport.js
 msgid "Conversions"
@@ -6699,6 +6715,18 @@ msgstr "正在跟踪重定向…"
 msgid "Follows"
 msgstr "关注者"
 
+#: src/components/content/BrandFontsField.jsx
+msgid "Font family name"
+msgstr "字体族名称"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Font files must be 2.5 MB or smaller."
+msgstr "字体文件大小不能超过 2.5 MB。"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Font upload failed."
+msgstr "字体上传失败。"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "For an agent that can't open a browser, such as CI or a remote machine. Duct shows a token once, and it works for a year."
 msgstr "适用于无法打开浏览器的智能体，例如 CI 或远程机器。Duct 会显示一次令牌，有效期为一年。"
@@ -7279,6 +7307,10 @@ msgstr "有很多个？"
 #: src/components/settings/AgentAccess.jsx
 msgid "Header for any agent"
 msgstr "任何智能体的标题"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Heading font"
+msgstr "标题字体"
 
 #: src/lib/growthReportCopy.js
 msgid "Headline numbers"
@@ -11262,9 +11294,17 @@ msgstr "计划、简报和每条帖子都用这种语言撰写。"
 msgid "Play"
 msgstr "播放"
 
+#: src/components/media/AssetMedia.jsx
+msgid "Play animation"
+msgstr "播放动画"
+
 #: src/components/editor/CutTranscript.jsx
 msgid "Play from {time}"
 msgstr "从 {time} 播放"
+
+#: src/components/media/AssetMedia.jsx
+msgid "Play GIF"
+msgstr "播放 GIF"
 
 #: src/components/editor/PlayerFrame.jsx
 msgid "Play the recording"
@@ -11766,6 +11806,10 @@ msgstr "整合中"
 #: src/app/(app)/connections/page.jsx
 msgid "qa-, @yourcompany.com, test-account"
 msgstr "qa-、@yourcompany.com、test-account"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Quarterly growth report"
+msgstr "季度增长报告"
 
 #: src/lib/searchGrowthCopy.js
 msgid "Queries that moved"
@@ -12365,6 +12409,10 @@ msgstr "从此对话中移除 {name}"
 msgid "Remove {removalTarget}?"
 msgstr "移除 {removalTarget}？"
 
+#: src/components/content/BrandFontsField.jsx
+msgid "Remove font"
+msgstr "移除字体"
+
 #: src/components/editor/VideoCard.jsx
 msgid "Remove from the editor"
 msgstr "从编辑器中移除"
@@ -12434,6 +12482,7 @@ msgstr "渲染了幻灯片"
 #~ msgstr "在此电脑上渲染，并保存在录制文件旁边。原文件不会改动。"
 
 #: src/components/artifacts/ArtifactRenderer.jsx
+#: src/components/artifacts/host/AppView.jsx
 msgid "Rendering diagram…"
 msgstr "正在渲染图表…"
 
@@ -12452,6 +12501,10 @@ msgstr "重复"
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Repeated hashtags: {at}"
 msgstr "重复的标签：{at}"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Replace font"
+msgstr "替换字体"
 
 #: src/components/editor/EditorWorkspace.jsx
 msgid "Replace this cut list?"
@@ -16515,6 +16568,18 @@ msgstr "已更新 {updated}"
 msgid "Updated {when}"
 msgstr "已更新 {when}"
 
+#: src/components/content/BrandFontsField.jsx
+msgid "Upload a valid WOFF2, WOFF, or TTF font file."
+msgstr "请上传有效的 WOFF2、WOFF 或 TTF 字体文件。"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Upload font"
+msgstr "上传字体"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Upload WOFF2, WOFF, or TTF files (up to 2.5 MB) to style generated pages, briefs, and apps."
+msgstr "上传 WOFF2、WOFF 或 TTF 文件（最大 2.5 MB），用于设置生成页面、简报和应用的样式。"
+
 #: src/app/(app)/settings/models/page.jsx
 #: src/app/(app)/usage/page.jsx
 #: src/components/AppSidebar.jsx
@@ -16524,6 +16589,10 @@ msgstr "用量"
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Use {projectName}'s context"
 msgstr "使用 {projectName} 的上下文"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Use 1-60 letters, numbers, spaces, hyphens, or underscores, starting with a letter or digit."
+msgstr "请输入 1 到 60 个字母、数字、空格、连字符或下划线，且以字母或数字开头。"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Use a token"

@@ -38,9 +38,9 @@ import ComposerDials, { TierDial } from "@/components/workspace/ComposerDials";
 import { ShowFrameProvider } from "@/components/workspace/FrameLink";
 import SplitWorkspace from "@/components/workspace/SplitWorkspace";
 import { AUTONOMY_ASK, AUTONOMY_OPTIONS } from "@/lib/projectsApi";
-import { withFramePolicy } from "@/lib/framePolicy";
 import { getProjectById } from "@/lib/projects";
 import { MarkdownView } from "@/components/artifacts/ArtifactRenderer";
+import SealedHtmlFrame from "@/components/artifacts/host/SealedHtmlFrame";
 import { ArtifactGallery } from "@/components/artifacts/ArtifactCards";
 import PinLayer from "@/components/artifacts/PinLayer";
 import CanvasBoard from "@/components/canvas/CanvasBoard";
@@ -929,11 +929,9 @@ export function BriefPane({ brief, writing, empty, loading, pins = null, project
   const title = brief.title || t`Growth brief`;
   if (brief.format === "html") {
     return (
-      <iframe
+      <SealedHtmlFrame
         title={title}
-        srcDoc={withFramePolicy(brief.content)}
-        // See ArtifactRenderer: scripts on, same-origin off, requests blocked.
-        sandbox="allow-scripts allow-modals"
+        html={brief.content}
         className="h-full w-full border-0 bg-white"
       />
     );

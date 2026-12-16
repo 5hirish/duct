@@ -43,6 +43,7 @@ import { MarkdownView } from "@/components/artifacts/ArtifactRenderer";
 import PinLayer from "@/components/artifacts/PinLayer";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import DraftView from "@/components/artifacts/host/DraftView";
+import SealedHtmlFrame from "@/components/artifacts/host/SealedHtmlFrame";
 import PlanViewport from "@/components/content/PlanViewport";
 import PostViewport from "@/components/content/PostViewport";
 import PublishModal from "@/components/content/PublishModal";
@@ -58,7 +59,6 @@ import { PlanStatus, PostStatus } from "@/lib/contentEnums";
 import { mediaUrl } from "@/lib/contentApi";
 import { fetchesBytes, fileFrame, previewKind } from "@/lib/filePreview";
 import { formatBytes, relativeTime } from "@/lib/format";
-import { withFramePolicy } from "@/lib/framePolicy";
 import { isClip, mediaTitle } from "@/lib/mediaAssets";
 import { draftReady, draftRevises, draftStoredAs } from "@/lib/reportDraft";
 import { cn } from "@/lib/utils";
@@ -521,11 +521,9 @@ export function FrameBody({ frame, title, pins, onReadOn, doc = null }) {
   if (frame.format === FrameFormat.HTML) {
     return (
       <ZoomBox clip>
-        <iframe
+        <SealedHtmlFrame
           title={title}
-          srcDoc={withFramePolicy(frame.content)}
-          // See ArtifactRenderer: scripts on, same-origin off, requests blocked.
-          sandbox="allow-scripts allow-modals"
+          html={frame.content}
           className={cn("w-full rounded-b-xl border-0 bg-white", focused ? "h-full" : WINDOW)}
         />
       </ZoomBox>

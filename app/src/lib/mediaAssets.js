@@ -8,7 +8,7 @@
  * That is the rule HTML briefs already live under (lib/framePolicy.js).
  */
 
-import { getAsset } from "./contentApi";
+import { getAsset, getAssetContent } from "./contentApi";
 
 const ASSET_URI = /^duct:\/\/assets\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/;
 
@@ -17,7 +17,13 @@ export function assetIdOf(uri) {
   return ASSET_URI.exec(String(uri || "").trim().toLowerCase())?.[1] || "";
 }
 
-export const isClip = (asset) => String(asset?.mime_type || "").startsWith("video/");
+export const isClip = (asset) => String(asset?.mime_type || "").toLowerCase().startsWith("video/");
+export const isAudio = (asset) => String(asset?.mime_type || "").toLowerCase().startsWith("audio/");
+export const isSvg = (asset) => String(asset?.mime_type || "").toLowerCase().split(";")[0].trim() === "image/svg+xml";
+export const isAnimatedRaster = (asset) => {
+  const mime = String(asset?.mime_type || "").toLowerCase().split(";")[0].trim();
+  return mime === "image/gif" || mime === "image/apng" || (mime === "image/webp" && Boolean(asset?.params?.animated));
+};
 
 /** What a picture or clip is called: the name the agent gave it, else what it was made from. */
 export function mediaTitle(asset) {
@@ -33,6 +39,7 @@ export function mediaRatio(asset) {
 // An asset never changes under its id (a changed picture is a new one), so it
 // is asked for once a page. A failure is forgotten, so the next look tries again.
 const asked = new Map();
+const askedBytes = new Map();
 
 /** The asset called `id`, from the API. */
 export function loadAsset(id) {
@@ -43,6 +50,38 @@ export function loadAsset(id) {
     }));
   }
   return asked.get(id);
+}
+
+/** Binary bytes + MIME type for `id`, cached across frames in the session. */
+export function loadAssetBytes(id) {
+  if (!askedBytes.has(id)) {
+    askedBytes.set(id, getAssetContent(id).catch((err) => {
+      askedBytes.delete(id);
+      throw err;
+    }));
+  }
+  return askedBytes.get(id);
+}
+
+/** Metadata + binary payload (+ optional first-frame poster) for sandbox hydration. */
+export async function loadAssetHydration(id) {
+  const [meta, content] = await Promise.all([loadAsset(id), loadAssetBytes(id)]);
+  let poster = null;
+  const posterRef = meta?.params?.first_frame_asset_id || assetIdOf(meta?.params?.first_frame_url);
+  if (posterRef) {
+    poster = await loadAssetBytes(posterRef).catch(() => null);
+  }
+  return {
+    id,
+    uri: `duct://assets/${id}`,
+    mimeType: content.mimeType || String(meta?.mime_type || "application/octet-stream").split(";")[0].trim().toLowerCase(),
+    buffer: content.buffer,
+    posterBuffer: poster?.buffer || null,
+    posterMime: poster?.mimeType || "",
+    title: mediaTitle(meta),
+    aspectRatio: mediaRatio(meta),
+    animated: isAnimatedRaster(meta),
+  };
 }
 
 /** `media`, newest first, after one MEDIA_ADDED: a new frame on top, or in

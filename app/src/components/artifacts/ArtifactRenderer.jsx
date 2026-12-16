@@ -11,8 +11,9 @@ import remarkGfm from "remark-gfm";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { MarkdownMedia, mediaUrlTransform } from "@/components/media/markdownMedia";
 import { Skeleton, SkeletonDocument } from "@/components/ui/skeleton";
+import { renderSanitizedMermaid } from "@/lib/assetHydration";
 import { cn } from "@/lib/utils";
-import { withFramePolicy } from "@/lib/framePolicy";
+import SealedHtmlFrame from "./host/SealedHtmlFrame";
 
 // This module is imported for `MarkdownView` and `svgDataUrl` by screens that
 // never draw a chart or a report, and two of these pull in Recharts. Each is
@@ -64,8 +65,17 @@ function safeJson(text) {
   }
 }
 
+function MarkdownPre({ children, ...props }) {
+  const child = Array.isArray(children) ? children[0] : children;
+  const cls = child?.props?.className;
+  if (typeof cls === "string" && /\blanguage-mermaid\b/.test(cls)) {
+    return <MermaidView source={String(child.props.children || "").replace(/\n$/, "")} />;
+  }
+  return <pre {...props}>{children}</pre>;
+}
+
 const MARKDOWN_PLUGINS = [remarkGfm];
-const MARKDOWN_COMPONENTS = { img: MarkdownMedia };
+const MARKDOWN_COMPONENTS = { img: MarkdownMedia, pre: MarkdownPre };
 
 /** Markdown, typeset. `className` carries the measure and the padding, because
  *  the same renderer draws a thumbnail, a pane-width document and an inline
@@ -92,34 +102,31 @@ export function MermaidView({ source }) {
   const { t } = useLingui();
   const [svg, setSvg] = useState("");
   const [error, setError] = useState("");
+  const [dark, setDark] = useState(
+    () => typeof document !== "undefined" && document.documentElement.classList.contains("dark"),
+  );
+
+  useEffect(() => {
+    if (typeof document === "undefined") return undefined;
+    const root = document.documentElement;
+    const sync = () => setDark(root.classList.contains("dark"));
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(root, { attributes: true, attributeFilter: ["class"] });
+    return () => obs.disconnect();
+  }, []);
 
   useEffect(() => {
     let alive = true;
-    (async () => {
-      try {
-        const mermaid = (await import("mermaid")).default;
-        mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "neutral" });
-        const { svg: rendered } = await mermaid.render(
-          `mmd-${Math.random().toString(36).slice(2)}`,
-          source
-        );
-        // Diagram source is agent-authored (untrusted): mermaid strict mode
-        // sanitizes labels, and DOMPurify re-sanitizes the SVG output.
-        const DOMPurify = (await import("dompurify")).default;
-        // No foreignObject: strict mode renders plain-text labels, so pure
-        // SVG profiles suffice and HTML-in-SVG stays blocked.
-        const clean = DOMPurify.sanitize(rendered, {
-          USE_PROFILES: { svg: true, svgFilters: true },
-        });
-        if (alive) setSvg(clean);
-      } catch (err) {
-        if (alive) setError(err.message || t`Mermaid render failed.`);
-      }
-    })();
+    setError("");
+    renderSanitizedMermaid(source, { dark }).then(
+      (clean) => { if (alive) setSvg(clean); },
+      (err) => { if (alive) setError(err?.message || t`Mermaid render failed.`); },
+    );
     return () => {
       alive = false;
     };
-  }, [source, t]);
+  }, [source, dark, t]);
 
   if (error) {
     return (
@@ -130,7 +137,7 @@ export function MermaidView({ source }) {
     );
   }
   if (!svg) return <p className="app-subtle text-sm p-2"><Trans>Rendering diagram…</Trans></p>;
-  // Mermaid output with securityLevel "strict" sanitizes labels/links.
+  // Mermaid output with securityLevel "strict" + DOMPurify sanitizes SVG tags/attrs.
   return <div className="overflow-x-auto p-2" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
@@ -300,15 +307,9 @@ export default function ArtifactRenderer({ artifact, content }) {
   if (ct === CONTENT_TYPES.HTML) {
     if (content == null) return <SkeletonDocument className="p-2" label={t`Loading the artifact`} />;
     return (
-      <iframe
+      <SealedHtmlFrame
+        html={content}
         title={artifact.title || t`Artifact`}
-        srcDoc={withFramePolicy(content)}
-        // Scripts run so a brief's chart or sortable table works; same-origin
-        // is withheld so the page runs in an opaque origin with no reach into
-        // the app, its cookies or its storage. The old pair (same-origin, no
-        // scripts) was the inert version of the unsafe combination. The frame
-        // policy stops the page loading or sending anything (lib/framePolicy).
-        sandbox="allow-scripts allow-modals"
         className="block h-[74vh] w-full rounded-lg border border-border bg-card"
       />
     );

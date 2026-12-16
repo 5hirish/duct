@@ -3674,6 +3674,10 @@ msgstr "ブログ / 記事"
 msgid "Blog and newsletter posts from your Toolbox"
 msgstr "ツールボックスのブログおよびニュースレターの投稿"
 
+#: src/components/content/BrandFontsField.jsx
+msgid "Body font"
+msgstr "本文フォント"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Bold"
 msgstr "太字"
@@ -3690,6 +3694,14 @@ msgstr "ブランド"
 #: src/components/content/BrandContextForm.jsx
 msgid "Brand context"
 msgstr "ブランドコンテキスト"
+
+#: src/components/content/BrandContextForm.jsx
+msgid "Brand font family names must be 1-60 letters, numbers, spaces, hyphens, or underscores."
+msgstr "ブランドフォントのファミリー名は、英数字・スペース・ハイフン・アンダースコアの 1〜60 文字で指定してください。"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Brand fonts"
+msgstr "ブランドフォント"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 #: src/components/content/BrandContextForm.jsx
@@ -5053,6 +5065,10 @@ msgstr "会話"
 #: src/components/insights/desk/DeskLists.jsx
 msgid "Conversations"
 msgstr "会話"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Conversion climbed cleanly across organic and referral channels."
+msgstr "オーガニックおよびリファラルチャネル全体でコンバージョンが着実に増加しました。"
 
 #: src/components/GoogleAdsReport.js
 msgid "Conversions"
@@ -7356,6 +7372,18 @@ msgstr "リダイレクトをたどっています…"
 msgid "Follows"
 msgstr "フォロワー"
 
+#: src/components/content/BrandFontsField.jsx
+msgid "Font family name"
+msgstr "フォントファミリー名"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Font files must be 2.5 MB or smaller."
+msgstr "フォントファイルは 2.5 MB 以下にしてください。"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Font upload failed."
+msgstr "フォントのアップロードに失敗しました。"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "For an agent that can't open a browser, such as CI or a remote machine. Duct shows a token once, and it works for a year."
 msgstr "CI やリモートマシンなど、ブラウザを開けないエージェント向けです。Duct はトークンを一度だけ表示し、1年間有効です。"
@@ -7993,6 +8021,10 @@ msgstr "たくさんありますか？"
 #: src/components/settings/AgentAccess.jsx
 msgid "Header for any agent"
 msgstr "任意のエージェント用ヘッダー"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Heading font"
+msgstr "見出しフォント"
 
 #: src/lib/growthReportCopy.js
 msgid "Headline numbers"
@@ -12335,9 +12367,17 @@ msgstr "プラン、ブリーフ、すべての投稿がこの言語で書かれ
 msgid "Play"
 msgstr "再生"
 
+#: src/components/media/AssetMedia.jsx
+msgid "Play animation"
+msgstr "アニメーションを再生"
+
 #: src/components/editor/CutTranscript.jsx
 msgid "Play from {time}"
 msgstr "{time}から再生"
+
+#: src/components/media/AssetMedia.jsx
+msgid "Play GIF"
+msgstr "GIF を再生"
 
 #: src/components/editor/PlayerFrame.jsx
 msgid "Play the recording"
@@ -12879,6 +12919,10 @@ msgstr "まとめているところ"
 #: src/app/(app)/connections/page.jsx
 msgid "qa-, @yourcompany.com, test-account"
 msgstr "qa-, @yourcompany.com, test-account"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Quarterly growth report"
+msgstr "四半期成長レポート"
 
 #: src/lib/searchGrowthCopy.js
 msgid "Queries that moved"
@@ -13525,6 +13569,10 @@ msgstr "このチャットから {name} を削除"
 msgid "Remove {removalTarget}?"
 msgstr "{removalTarget}を削除しますか？"
 
+#: src/components/content/BrandFontsField.jsx
+msgid "Remove font"
+msgstr "フォントを削除"
+
 #: src/components/editor/VideoCard.jsx
 msgid "Remove from the editor"
 msgstr "エディタから削除"
@@ -13594,6 +13642,7 @@ msgstr "スライドをレンダリング"
 #~ msgstr "このコンピュータでレンダリングし、録画と同じ場所に保存します。元のファイルはそのままです。"
 
 #: src/components/artifacts/ArtifactRenderer.jsx
+#: src/components/artifacts/host/AppView.jsx
 msgid "Rendering diagram…"
 msgstr "図をレンダリング中…"
 
@@ -13612,6 +13661,10 @@ msgstr "繰り返す"
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Repeated hashtags: {at}"
 msgstr "重複するハッシュタグ: {at}"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Replace font"
+msgstr "フォントを変更"
 
 #: src/components/editor/EditorWorkspace.jsx
 msgid "Replace this cut list?"
@@ -17947,6 +18000,18 @@ msgstr "更新日: {updated}"
 msgid "Updated {when}"
 msgstr "更新: {when}"
 
+#: src/components/content/BrandFontsField.jsx
+msgid "Upload a valid WOFF2, WOFF, or TTF font file."
+msgstr "有効な WOFF2、WOFF、または TTF フォントファイルをアップロードしてください。"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Upload font"
+msgstr "フォントをアップロード"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Upload WOFF2, WOFF, or TTF files (up to 2.5 MB) to style generated pages, briefs, and apps."
+msgstr "生成されたページ、ブリーフ、アプリのスタイル用に WOFF2・WOFF・TTF ファイル (最大 2.5 MB) をアップロードします。"
+
 #: src/app/(app)/settings/models/page.jsx
 #: src/app/(app)/usage/page.jsx
 #: src/components/AppSidebar.jsx
@@ -17960,6 +18025,10 @@ msgstr "使用状況"
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Use {projectName}'s context"
 msgstr "{projectName}のコンテキストを使用する"
+
+#: src/components/content/BrandFontsField.jsx
+msgid "Use 1-60 letters, numbers, spaces, hyphens, or underscores, starting with a letter or digit."
+msgstr "先頭を英数字として、英数字・スペース・ハイフン・アンダースコアで 1〜60 文字を入力してください。"
 
 #: src/components/content/AccountsTab.jsx
 #~ msgid "Use a different PostBridge key"

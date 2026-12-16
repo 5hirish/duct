@@ -170,3 +170,43 @@ export function useTool(name, args = {}) {
   const reload = useCallback(() => setTick((n) => n + 1), []);
   return { ...state, reload };
 }
+
+/**
+ * Resolve a `duct://assets/<uuid>` reference inside a sandboxed app into a
+ * local `blob:` URL (image, animated GIF/WebP, SVG for `<img>`, video, audio).
+ * Returns `{ url, posterUrl, mimeType, title, aspectRatio, animated, loading, error }`.
+ */
+export function useAsset(uri) {
+  const read = () => {
+    const bridge = typeof window !== "undefined" ? window.__ductHydrate : null;
+    if (!uri || !bridge) return { loading: false, error: uri && !bridge ? "Host unavailable" : null, asset: null };
+    return bridge.get(uri);
+  };
+  const [state, setState] = useState(read);
+  useEffect(() => {
+    setState(read());
+    const bridge = typeof window !== "undefined" ? window.__ductHydrate : null;
+    if (!bridge || typeof bridge.subscribe !== "function") return undefined;
+    return bridge.subscribe(() => setState(read()));
+  }, [uri]);
+  return {
+    url: state.asset?.url || "",
+    posterUrl: state.asset?.posterUrl || "",
+    mimeType: state.asset?.mimeType || "",
+    title: state.asset?.title || "",
+    aspectRatio: state.asset?.aspectRatio || "",
+    animated: Boolean(state.asset?.animated),
+    loading: state.loading,
+    error: state.error,
+  };
+}
+
+/**
+ * Render Mermaid source via the host's DOMPurify-sanitized renderer (keeps zero
+ * Mermaid runtime bytes in `frame-kit`). Falls back when opened outside Duct.
+ */
+export function renderDiagram(source) {
+  const bridge = typeof window !== "undefined" ? window.__ductHydrate : null;
+  if (bridge && typeof bridge.renderDiagram === "function") return bridge.renderDiagram(source);
+  return Promise.reject(new HostError("This app is not open in Duct", "no_host"));
+}

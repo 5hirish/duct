@@ -31,6 +31,10 @@ A path is a string into `data` (`"pages"`, `"goal.value"`); a block sorts, filte
   - `limit`: rows at first, at most 10
   - `sum`: key or keys to total in a last row
   - `label`: what the table is, said above it
+- `<Diagram>`: Flowchart, sequence, or architecture diagram (Mermaid source, host-rendered SVG).
+  - `chart`: path in the run or raw Mermaid definition string
+  - `title`: what the diagram shows
+  - `note`: optional takeaway under the diagram
 - `<KpiTile>`: One headline number, with its comparison.
   - `label`: what the number is
   - `value`: path in the run ("goal.value") or a number

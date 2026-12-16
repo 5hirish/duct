@@ -140,7 +140,7 @@ const inert = (code) => String(code).replace(/<\/(script)/gi, "<\\/$1").replace(
 // app's CSS can use (`var(--color-text-primary)`, `var(--duct-brand)`). In
 // Tailwind's base layer, so any class (`text-primary-foreground` on a
 // button) outranks it, as it would in the app.
-const BASE_CSS = `@layer base{:root{color-scheme:light;accent-color:var(--duct-primary,auto)}*,*::before,*::after{box-sizing:border-box}html,body{margin:0}body{font-family:"DM Sans",ui-sans-serif,system-ui,sans-serif;font-size:16px;line-height:1.5;color:var(--color-text-primary,CanvasText);background:var(--color-background-primary,Canvas);-webkit-font-smoothing:antialiased}button,input,select,textarea{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--duct-brand,Highlight);outline-offset:2px}}`;
+const BASE_CSS = `@layer base{:root{color-scheme:light;accent-color:var(--duct-primary,auto)}*,*::before,*::after{box-sizing:border-box}html,body{margin:0}body{font-family:var(--duct-font-body,"DM Sans",ui-sans-serif,system-ui,sans-serif);font-size:16px;line-height:1.5;color:var(--color-text-primary,CanvasText);background:var(--color-background-primary,Canvas);-webkit-font-smoothing:antialiased}h1,h2,h3,h4{font-family:var(--duct-font-heading,var(--duct-font-body,"DM Sans",ui-sans-serif,system-ui,sans-serif))}button,input,select,textarea{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--duct-brand,Highlight);outline-offset:2px}}`;
 
 // Duct's glue, the one script in the page Duct wrote. The handshake, the
 // size and the teardown are the report skill's bridge; the rest loads the

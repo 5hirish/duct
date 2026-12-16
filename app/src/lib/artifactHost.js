@@ -94,24 +94,78 @@ function latinFace() {
   return null;
 }
 
+const FONT_FAMILY_RE = /^[A-Za-z0-9][A-Za-z0-9 _-]{0,59}$/;
+const FONT_FORMAT = { "font/woff2": "woff2", "font/woff": "woff", "font/ttf": "truetype" };
+const MAX_BRAND_FONT_BYTES = 2_500_000;
+const brandFontCache = new Map();
+
+function toBase64(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+}
+
 async function readFace() {
   const face = latinFace();
   if (!face) return "";
   const res = await fetch(face.url);
   if (!res.ok) return "";
-  const bytes = new Uint8Array(await res.arrayBuffer());
-  let binary = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   const weight = face.weight.replace(/[^0-9 ]/g, "").trim() || "400";
-  return `<style>@font-face{font-family:"${FAMILY}";font-style:normal;font-weight:${weight};font-display:block;src:url(data:font/woff2;base64,${btoa(binary)}) format("woff2")}</style>`;
+  return `<style>@font-face{font-family:"${FAMILY}";font-style:normal;font-weight:${weight};font-display:block;src:url(data:font/woff2;base64,${toBase64(await res.arrayBuffer())}) format("woff2")}</style>`;
+}
+
+async function readBrandFonts(brandFonts, loadBytes) {
+  if (!brandFonts || typeof brandFonts !== "object") return "";
+  const load = loadBytes || (await import("./mediaAssets.js")).loadAssetBytes;
+  const rules = [];
+  const vars = [];
+  const seen = new Set();
+  for (const [slot, cssVar] of [["heading", "--duct-font-heading"], ["body", "--duct-font-body"]]) {
+    const entry = brandFonts[slot];
+    const family = typeof entry?.family === "string" ? entry.family.trim() : "";
+    const assetId = typeof entry?.asset_id === "string" ? entry.asset_id.trim() : "";
+    if (!family || !assetId || !FONT_FAMILY_RE.test(family)) continue;
+    const loaded = await load(assetId).catch(() => null);
+    if (!loaded?.buffer || loaded.buffer.byteLength > MAX_BRAND_FONT_BYTES) continue;
+    const mime = String(loaded.mimeType || "font/woff2").split(";")[0].trim().toLowerCase();
+    const fmt = FONT_FORMAT[mime];
+    if (!fmt) continue;
+    if (!seen.has(`${family}:${assetId}`)) {
+      seen.add(`${family}:${assetId}`);
+      rules.push(`@font-face{font-family:"${family}";font-style:normal;font-weight:100 900;font-display:swap;src:url(data:${mime};base64,${toBase64(loaded.buffer)}) format("${fmt}")}`);
+    }
+    vars.push(`${cssVar}:"${family}","${FAMILY}",ui-sans-serif,system-ui,sans-serif`);
+  }
+  if (!vars.length) return "";
+  const bodyCss = brandFonts.body?.family ? "body{font-family:var(--duct-font-body)}" : "";
+  const headCss = brandFonts.heading?.family ? "h1,h2,h3,h4{font-family:var(--duct-font-heading)}" : "";
+  return `<style>${rules.join("")}:root{${vars.join(";")}}${bodyCss}${headCss}</style>`;
 }
 
 /**
- * The `<style>` that gives a frame Duct's type, read once per page load, or
- * "" when the face cannot be found or read (the frame keeps the system
- * font). For `withFramePolicy(page, head)`.
+ * The `<style>` that gives a frame Duct's type (plus any project brand fonts
+ * from `content_brand.fonts`), read once and cached, or "" when unavailable.
+ * For `withFramePolicy(page, head)`.
  */
-export function frameFont() {
+export function frameFont(brandFonts = null, { loadBytes } = {}) {
   if (!font) font = readFace().catch(() => "");
-  return font;
+  const hId = brandFonts?.heading?.asset_id || "";
+  const hFam = brandFonts?.heading?.family || "";
+  const bId = brandFonts?.body?.asset_id || "";
+  const bFam = brandFonts?.body?.family || "";
+  if (!hId && !bId) return font;
+  if (loadBytes) {
+    return Promise.all([font, readBrandFonts(brandFonts, loadBytes).catch(() => "")])
+      .then(([base, brand]) => `${base}${brand}`);
+  }
+  const key = `${hId}:${hFam}|${bId}:${bFam}`;
+  if (!brandFontCache.has(key)) {
+    brandFontCache.set(
+      key,
+      Promise.all([font, readBrandFonts(brandFonts, loadBytes).catch(() => "")])
+        .then(([base, brand]) => `${base}${brand}`),
+    );
+  }
+  return brandFontCache.get(key);
 }
