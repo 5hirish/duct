@@ -60,7 +60,7 @@ msgstr "“Só quero saber se os anúncios estão funcionando.”"
 #. placeholder {0}: fmtPct(step.drop)
 #: src/components/artifacts/blocks/Funnel.jsx
 msgid "({0} drop)"
-msgstr ""
+msgstr "({0} de queda)"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "(done)"
@@ -153,7 +153,7 @@ msgstr "{0, plural, one {# constatação} other {# constatações}}"
 #. placeholder {0}: counts.fail
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "{0, plural, one {# issue} other {# issues}}"
-msgstr ""
+msgstr "{0, plural, one {# problema} other {# problemas}}"
 
 #. placeholder {0}: entries.length
 #: src/components/canvas/FilePreview.jsx
@@ -190,7 +190,7 @@ msgstr "{0, plural, one {# a mais que o plano anterior} other {# a mais que o pl
 #. placeholder {0}: counts.ok
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "{0, plural, one {# on track} other {# on track}}"
-msgstr ""
+msgstr "{0, plural, one {# no ritmo} other {# no ritmo}}"
 
 #. placeholder {0}: first.pages
 #: src/components/artifacts/blocks/ActionCards.jsx
@@ -245,7 +245,7 @@ msgstr "{0, plural, one {# item hoje} other {# itens hoje}}"
 #. placeholder {0}: counts.warn
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "{0, plural, one {# watch} other {# watch}}"
-msgstr ""
+msgstr "{0, plural, one {# em observação} other {# em observação}}"
 
 #. placeholder {0}: words.length
 #: src/components/editor/EditorWorkspace.jsx
@@ -373,7 +373,7 @@ msgstr "{0} de {source}"
 #. placeholder {0}: fmtPct(step.ofPrev)
 #: src/components/artifacts/blocks/Funnel.jsx
 msgid "{0} from previous step"
-msgstr ""
+msgstr "{0} em relação à etapa anterior"
 
 #. placeholder {0}: docs.length
 #: src/components/insights/InsightsWorkspace.jsx
@@ -2721,7 +2721,7 @@ msgstr "Agentes propõem; nada é executado até você aprovar aqui."
 
 #: src/components/artifacts/blocks/Comparison.jsx
 msgid "Ahead"
-msgstr ""
+msgstr "À frente"
 
 #: src/lib/siteHealthCopy.js
 msgid "AI search"
@@ -8455,7 +8455,7 @@ msgstr "na sua segunda cor"
 
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "Inactive"
-msgstr ""
+msgstr "Inativo"
 
 #: src/app/(app)/execute/page.jsx
 #~ msgid "Include {name}"
@@ -8577,7 +8577,7 @@ msgstr "É rápido?"
 
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "Issue"
-msgstr ""
+msgstr "Problema"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Issue distribution across all findings"
@@ -11251,7 +11251,7 @@ msgstr "Neste servidor"
 
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "On track"
-msgstr ""
+msgstr "No ritmo"
 
 #: src/components/editor/NewVideoDialog.jsx
 msgid "On your own model keys. Audio and transcript leave this computer, the video stays."

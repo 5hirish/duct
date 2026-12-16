@@ -50,7 +50,7 @@ msgstr "“我只想知道广告效果如何。”"
 #. placeholder {0}: fmtPct(step.drop)
 #: src/components/artifacts/blocks/Funnel.jsx
 msgid "({0} drop)"
-msgstr ""
+msgstr "(下降 {0})"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "(done)"
@@ -143,7 +143,7 @@ msgstr "{0, plural, one {# 项发现} other {# 项发现}}"
 #. placeholder {0}: counts.fail
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "{0, plural, one {# issue} other {# issues}}"
-msgstr ""
+msgstr "{0, plural, one {# 个问题} other {# 个问题}}"
 
 #. placeholder {0}: entries.length
 #: src/components/canvas/FilePreview.jsx
@@ -180,7 +180,7 @@ msgstr "{0, plural, other {比上个计划多 #}}"
 #. placeholder {0}: counts.ok
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "{0, plural, one {# on track} other {# on track}}"
-msgstr ""
+msgstr "{0, plural, one {# 项正常} other {# 项正常}}"
 
 #. placeholder {0}: first.pages
 #: src/components/artifacts/blocks/ActionCards.jsx
@@ -230,7 +230,7 @@ msgstr "{0, plural, one {# 项动态} other {# 项动态}}"
 #. placeholder {0}: counts.warn
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "{0, plural, one {# watch} other {# watch}}"
-msgstr ""
+msgstr "{0, plural, one {# 项需关注} other {# 项需关注}}"
 
 #. placeholder {0}: words.length
 #: src/components/editor/EditorWorkspace.jsx
@@ -352,7 +352,7 @@ msgstr "{0}，原长 {source}"
 #. placeholder {0}: fmtPct(step.ofPrev)
 #: src/components/artifacts/blocks/Funnel.jsx
 msgid "{0} from previous step"
-msgstr ""
+msgstr "较上一步 {0}"
 
 #. placeholder {0}: docs.length
 #: src/components/insights/InsightsWorkspace.jsx
@@ -2465,7 +2465,7 @@ msgstr "智能体提出；在你在此批准之前，不会运行任何操作。
 
 #: src/components/artifacts/blocks/Comparison.jsx
 msgid "Ahead"
-msgstr ""
+msgstr "领先"
 
 #: src/lib/siteHealthCopy.js
 msgid "AI search"
@@ -7701,7 +7701,7 @@ msgstr "使用你的辅色"
 
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "Inactive"
-msgstr ""
+msgstr "未启用"
 
 #: src/app/(app)/execute/page.jsx
 #~ msgid "Include {name}"
@@ -7815,7 +7815,7 @@ msgstr "够快吗？"
 
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "Issue"
-msgstr ""
+msgstr "问题"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Issue distribution across all findings"
@@ -10263,7 +10263,7 @@ msgstr "在此服务器上"
 
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "On track"
-msgstr ""
+msgstr "正常"
 
 #: src/components/editor/NewVideoDialog.jsx
 msgid "On your own model keys. Audio and transcript leave this computer, the video stays."

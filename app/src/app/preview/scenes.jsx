@@ -543,6 +543,328 @@ function AppHostScene() {
   );
 }
 
+// Report blocks added beyond Chart/BarList/Table/KpiStrip: Multi-series Chart,
+// Funnel, Comparison, CategoryBar, and Tracker (45 daily ticks to test phone width).
+const EXTENDED_TRACKER_DAYS = Array.from({ length: 45 }, (_, i) => {
+  const day = `Nov ${i + 1}`;
+  if (i === 14 || i === 15) return { label: day, status: "fail", detail: "Spend spike (+88%)" };
+  if (i === 7 || i === 22 || i === 33) return { label: day, status: "warn", detail: "CPA above target" };
+  if (i === 28) return { label: day, status: "off", detail: "Campaign paused" };
+  return { label: day, status: "ok", detail: "Within CPA target" };
+});
+
+const EXTENDED_BLOCKS_ROW = {
+  id: "6c1f5d1e-extended",
+  group_id: "6c1f5d1e-extended-g",
+  title: "Acquisition efficiency across channels",
+  version: 1,
+  content: "",
+  content_type: "application/vnd.duct.artifact-run+json",
+  meta: {
+    artifact_id: "duct/artifacts/runtime",
+    artifact_version: "1.1.0",
+    schema: { type: "object" },
+    layout: {
+      version: "1.0",
+      catalogId: "https://getduct.ai/catalogs/report/v1/catalog.json",
+      components: [
+        {
+          id: "root",
+          component: "Column",
+          children: [
+            "summary",
+            "channel_cpa",
+            "onboarding_funnel",
+            "campaign_split",
+            "spend_mix",
+            "cpa_streak",
+            "sources",
+          ],
+        },
+        {
+          id: "summary",
+          component: "Summary",
+          verdict: { "@path": "/verdict" },
+          summary: { "@path": "/summary" },
+          takeaway: { "@path": "/takeaway" },
+          window: { "@path": "/window" },
+        },
+        {
+          id: "channel_cpa",
+          title: "Search CPA held steady while paid social climbed after Nov 14",
+          component: "Chart",
+          data: { "@path": "/channel_cpa/points" },
+          series: { "@path": "/channel_cpa/series" },
+          unit: { "@path": "/channel_cpa/unit" },
+          highlight: { "@path": "/channel_cpa/highlight" },
+          marks: { "@path": "/channel_cpa/marks" },
+          note: { "@path": "/channel_cpa/note" },
+          source: { "@path": "/channel_cpa/source" },
+          spec: { mark: "line", encoding: { x: { field: "date", type: "temporal" }, y: { field: "value", type: "quantitative" } } },
+          when: { "@path": "/channel_cpa/unit" },
+        },
+        {
+          id: "onboarding_funnel",
+          title: "Signup and activation funnel",
+          component: "Funnel",
+          items: { "@path": "/onboarding_funnel/items" },
+          unit: { "@path": "/onboarding_funnel/unit" },
+          highlight: { "@path": "/onboarding_funnel/highlight" },
+          note: { "@path": "/onboarding_funnel/note" },
+          source: { "@path": "/onboarding_funnel/source" },
+          when: { "@path": "/onboarding_funnel/items" },
+        },
+        {
+          id: "campaign_split",
+          title: "Brand search vs Non-brand search",
+          component: "Comparison",
+          left: { "@path": "/campaign_split/left" },
+          right: { "@path": "/campaign_split/right" },
+          winner: { "@path": "/campaign_split/winner" },
+          rows: { "@path": "/campaign_split/rows" },
+          note: { "@path": "/campaign_split/note" },
+          source: { "@path": "/campaign_split/source" },
+          when: { "@path": "/campaign_split/rows" },
+        },
+        {
+          id: "spend_mix",
+          title: "Spend allocation by channel",
+          component: "CategoryBar",
+          items: { "@path": "/spend_mix/items" },
+          unit: { "@path": "/spend_mix/unit" },
+          highlight: { "@path": "/spend_mix/highlight" },
+          note: { "@path": "/spend_mix/note" },
+          source: { "@path": "/spend_mix/source" },
+          when: { "@path": "/spend_mix/items" },
+        },
+        {
+          id: "cpa_streak",
+          title: "Daily CPA target status (45 days)",
+          component: "Tracker",
+          items: { "@path": "/cpa_streak/items" },
+          summary: { "@path": "/cpa_streak/summary" },
+          note: { "@path": "/cpa_streak/note" },
+          source: { "@path": "/cpa_streak/source" },
+          when: { "@path": "/cpa_streak/items" },
+        },
+        {
+          id: "sources",
+          component: "Sources",
+          sources: { "@path": "/sources" },
+          gaps: { "@path": "/could_not_check" },
+          method: { "@path": "/method_note" },
+          when: { "@path": "/sources" },
+        },
+      ],
+    },
+  },
+  structured_json: {
+    title: "Acquisition efficiency across channels",
+    window: { from: "2026-10-18", to: "2026-12-01" },
+    verdict: "Shift 30% of paid social spend into non-brand search before December.",
+    summary: "Non-brand search stayed under $52 per trial while paid social rose 46% after the creative swap.",
+    takeaway: "Non-brand search converts trials at half the cost of paid social.",
+    channel_cpa: {
+      unit: "$",
+      series: [
+        {
+          label: "Non-brand search",
+          points: [
+            { date: "2026-11-01", value: 44 },
+            { date: "2026-11-08", value: 46 },
+            { date: "2026-11-15", value: 49 },
+            { date: "2026-11-22", value: 51 },
+            { date: "2026-11-29", value: 48 },
+          ],
+        },
+        {
+          label: "Paid social (video & carousels)",
+          points: [
+            { date: "2026-11-01", value: 68 },
+            { date: "2026-11-08", value: 74 },
+            { date: "2026-11-15", value: 96 },
+            { date: "2026-11-22", value: 109 },
+            { date: "2026-11-29", value: 104 },
+          ],
+        },
+        {
+          label: "Partner newsletter",
+          points: [
+            { date: "2026-11-01", value: 55 },
+            { date: "2026-11-08", value: 58 },
+            { date: "2026-11-15", value: 53 },
+            { date: "2026-11-22", value: 54 },
+            { date: "2026-11-29", value: 50 },
+          ],
+        },
+      ],
+      marks: [{ date: "2026-11-15", label: "Creative swap" }],
+      note: "Weekly blended cost per started trial.",
+      source: "Google Ads · Meta Ads",
+    },
+    onboarding_funnel: {
+      unit: "users",
+      highlight: "Trial started",
+      items: [
+        { label: "Landing page visitors (all campaigns)", value: 18420, sub: "Unique sessions" },
+        { label: "Pricing & comparison page viewed on mobile or desktop", value: 6140 },
+        { label: "Trial started", value: 921, sub: "Biggest drop from pricing" },
+        { label: "First report exported", value: 488 },
+      ],
+      note: "Biggest drop is between pricing view and trial start.",
+      source: "GA4",
+    },
+    campaign_split: {
+      left: { label: "Brand search", badge: "Saturated", summary: "94% impression share, overlaps organic" },
+      right: { label: "Non-brand search", badge: "Winner", summary: "Incremental net-new founders" },
+      winner: "right",
+      rows: [
+        { label: "Spend", left: "$1,420", right: "$3,180", delta: "+$1,760", tone: "neutral" },
+        { label: "Started trials", left: "34", right: "66", delta: "+94%", tone: "good" },
+        { label: "Cost per trial", left: "$41.76", right: "$48.18", delta: "+$6.42", tone: "bad" },
+        { label: "Net-new share", left: "18%", right: "84%", delta: "+66 pts", tone: "good" },
+      ],
+      source: "Google Ads · GA4",
+    },
+    spend_mix: {
+      unit: "$",
+      highlight: "Non-brand search",
+      items: [
+        { label: "Non-brand search", value: 3180 },
+        { label: "Paid social — video & carousels", value: 2640 },
+        { label: "Brand search", value: 1420 },
+        { label: "Partner newsletter", value: 680, tone: "good" },
+      ],
+      source: "Google Ads · Meta Ads",
+    },
+    cpa_streak: {
+      summary: "91.1% on track",
+      items: EXTENDED_TRACKER_DAYS,
+      source: "Google Ads",
+    },
+    sources: [{ id: "google_ads", status: "read", window: "Oct 18 to Dec 1" }],
+    could_not_check: ["Creative view-through attribution beyond 7 days"],
+  },
+};
+
+const COMBOBOX_APP_SOURCE = `import { useMemo, useState } from "react";
+import { Badge, Card, CardContent, CardHeader, CardTitle, Combobox } from "duct/ui";
+import { CategoryBar, Tracker } from "duct/blocks";
+
+const CHANNELS = [
+  { value: "google", label: "Google Non-Brand" },
+  { value: "meta", label: "Meta Paid Social" },
+  { value: "newsletter", label: "Partner Newsletter" },
+  { value: "brand", label: "Google Brand Search" },
+];
+
+const METRICS = [
+  { value: "spend", label: "Ad Spend ($)" },
+  { value: "trials", label: "Started Trials" },
+];
+
+export default function App({ data }) {
+  const [selectedChannels, setSelectedChannels] = useState(["google", "meta", "newsletter"]);
+  const [metric, setMetric] = useState("spend");
+
+  const filteredSpend = useMemo(
+    () => (data.channel_rows || []).filter((r) => selectedChannels.includes(r.id)),
+    [data.channel_rows, selectedChannels]
+  );
+
+  return (
+    <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6">
+      <header className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="outline">Interactive explorer</Badge>
+          <span className="text-xs text-muted-foreground">{selectedChannels.length} channels active</span>
+        </div>
+        <h1 className="text-2xl font-bold leading-tight">{data.verdict}</h1>
+      </header>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs font-medium text-muted-foreground">Channels (multi-select Combobox)</span>
+          <Combobox
+            multiple
+            options={CHANNELS}
+            value={selectedChannels}
+            onValueChange={setSelectedChannels}
+            placeholder="Pick channels…"
+            searchPlaceholder="Filter channels…"
+            aria-label="Filter channels"
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs font-medium text-muted-foreground">Metric (single-select Combobox)</span>
+          <Combobox
+            options={METRICS}
+            value={metric}
+            onValueChange={setMetric}
+            placeholder="Pick metric…"
+            searchPlaceholder="Search metrics…"
+            aria-label="Select metric"
+          />
+        </div>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">{metric === "spend" ? "Spend split across selected channels" : "Trials across selected channels"}</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-6">
+          <CategoryBar
+            rows={filteredSpend}
+            label="label"
+            value={metric}
+            format={metric === "spend" ? "currency:USD" : "number"}
+          />
+          <Tracker
+            title="14-day channel pacing status"
+            rows={data.tracker_rows || []}
+          />
+        </CardContent>
+      </Card>
+    </main>
+  );
+}
+`;
+
+const COMBOBOX_APP_ROW = {
+  ...BUDGET_ROW,
+  id: "5b1f7e2a-combobox",
+  group_id: "5b1f7e2a-combobox-g",
+  title: "Channel explorer with Combobox & blocks",
+  meta: {
+    artifact_id: "duct/artifacts/runtime",
+    artifact_version: "1.1.0",
+    layout: null,
+    schema: { type: "object" },
+    app: { entry: "App.jsx", files: { "App.jsx": COMBOBOX_APP_SOURCE } },
+    manifest: {
+      ...BUDGET_ROW.meta.manifest,
+      title: "Channel explorer with Combobox & blocks",
+      capabilities: { tools: [], entities: [], sources: ["Google Ads", "Meta Ads"] },
+    },
+  },
+  structured_json: {
+    title: "Channel explorer with Combobox & blocks",
+    window: { from: "2026-11-01", to: "2026-11-30" },
+    verdict: "Compare spend mix and daily pacing across selected acquisition channels",
+    channel_rows: [
+      { id: "google", label: "Google Non-Brand", spend: 3180, trials: 66 },
+      { id: "meta", label: "Meta Paid Social", spend: 2640, trials: 25 },
+      { id: "newsletter", label: "Partner Newsletter", spend: 680, trials: 14 },
+      { id: "brand", label: "Google Brand Search", spend: 1420, trials: 34 },
+    ],
+    tracker_rows: Array.from({ length: 14 }, (_, i) => ({
+      label: `Nov ${i + 15}`,
+      status: i === 6 ? "fail" : i === 3 || i === 10 ? "warn" : "ok",
+      detail: i === 6 ? "CPA spike" : "Within range",
+    })),
+  },
+};
+
 function StoredReportScene({ row }) {
   const brief = { title: row.title, version: row.version, format: "run", content: "", row };
   return (
@@ -5870,6 +6192,14 @@ export const SCENES = [
     render: () => <StoredReportScene row={STORY_ROW} />,
   },
   {
+    id: "designed-report-extended-blocks",
+    state: "multi-series chart · funnel · comparison · category bar · 45-day tracker",
+    group: "InsightsWorkspace",
+    title: "Extended report blocks: Multi-series Chart, Funnel, Comparison, CategoryBar & Tracker",
+    note: "Covers every analytical block added on feat/genui-report-hardening rendered through StoredArtifactRun and ArtifactView: multi-series Chart with event mark and dash patterns, Funnel with long stage name and highlight, Comparison cards/rows, CategoryBar with muted non-highlighted segments, and a 45-day Tracker (the schema max) checked at 390px.",
+    render: () => <StoredReportScene row={EXTENDED_BLOCKS_ROW} />,
+  },
+  {
     id: "pins-on-a-page",
     state: "a designed page in its sealed frame",
     group: "Comment pins",
@@ -5892,6 +6222,14 @@ export const SCENES = [
     title: "An app the agent built: a keyword explorer",
     note: "When the person will explore rather than read one answer (issue 795): the agent wrote React source (App.jsx and Bars.jsx) and a run of Solo's 30 search terms; the app compiles it here with Sucrase and runs it in the own-block sandbox with the React runtime written into the page, so it loads nothing. Its state is its own: the band filter, the search box and the sort change the table and the chart together. Every figure is the run's (Data tab), so a weekly refresh redraws the same app. Check: DM Sans in the frame, light and dark from the host, 44pt controls, the table scrolls in its own box at 390, and a build that fails shows the verdict and one line.",
     render: () => <StoredReportScene row={APP_ROW} />,
+  },
+  {
+    id: "designed-report-app-combobox",
+    state: "interactive Combobox (multi + single), CategoryBar and Tracker in duct/ui",
+    group: "InsightsWorkspace",
+    title: "A React app using Combobox, CategoryBar and Tracker",
+    note: "Exercises Combobox (single & multi-select, filter search, clear control) from duct/ui and CategoryBar + Tracker from duct/blocks inside the sandboxed React app iframe compiled via Sucrase.",
+    render: () => <StoredReportScene row={COMBOBOX_APP_ROW} />,
   },
   {
     id: "designed-report-app-host",

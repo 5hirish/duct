@@ -44,12 +44,14 @@ export default function Funnel({ block }) {
                 </div>
               )}
               <div className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="min-w-0">
-                  <span className="mr-1.5 text-xs text-muted-foreground tabular-nums">{i + 1}.</span>
-                  <span className={cn("font-medium", marked && accent && "font-semibold text-brand")}>
-                    {step.label}
+                <span className="flex min-w-0 items-baseline gap-1.5">
+                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{i + 1}.</span>
+                  <span className="min-w-0">
+                    <span className={cn("font-medium", marked && accent && "font-semibold text-brand")}>
+                      {step.label}
+                    </span>
+                    {step.sub && <span className="block text-xs text-muted-foreground">{step.sub}</span>}
                   </span>
-                  {step.sub && <span className="block pl-5 text-xs text-muted-foreground">{step.sub}</span>}
                 </span>
                 <span className={cn("shrink-0 text-right tabular-nums", marked && accent && "font-semibold")}>
                   {formatNumber(step.value, { locale: i18n.locale })}

@@ -25,12 +25,13 @@ export default function Tracker({ block }) {
     const key = STATUS[item?.status] ? item.status : "off";
     counts[key] += 1;
   }
+  const dense = items.length > 24;
 
   return (
     <CardFrame block={block}>
       <div className="flex flex-col gap-2">
         <div
-          className="flex h-7 w-full items-stretch gap-1"
+          className={cn("flex h-7 w-full items-stretch", dense ? "gap-0.5" : "gap-1")}
           role="list"
           aria-label={block.title || undefined}
         >
@@ -44,7 +45,7 @@ export default function Tracker({ block }) {
                 role="listitem"
                 title={tip}
                 aria-label={tip}
-                className={cn("min-w-1 flex-1 rounded-xs transition-opacity hover:opacity-80", meta.bar)}
+                className={cn(dense ? "min-w-0.5 flex-1 rounded-xs transition-opacity hover:opacity-80" : "min-w-1 flex-1 rounded-xs transition-opacity hover:opacity-80", meta.bar)}
               />
             );
           })}

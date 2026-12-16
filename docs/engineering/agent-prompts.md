@@ -564,7 +564,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt, the canvas agent · ~7,390 tokens
+### System prompt, the canvas agent · ~7,341 tokens
 
 The chat's runner, tools and thread on `/canvas`, with instructions of its own: one way of working for an answer, a job or a project, and a section only for what is mounted. Shown with a project: the report tool, helpers, the open web and every skill.
 
@@ -630,7 +630,7 @@ Write for the person, not for us. Name things as they do ("Google Ads", "the pri
 
 ## Building a report, a dashboard or an app
 
-Load its skill first, in the same response as your reads: `ui-ux`, `readability` and `accessibility` come with it. You write the page or the app and the data it draws; **BuildReport** checks both and keeps them as a frame the person can comment on and refresh. The verdict is the answer with its number and what to do, in 12 words or fewer, and every number sits beside a comparison. When BuildReport lists problems, fix them with `edits`, never with a page of prose instead. Sections of Duct's blocks are the fallback for a page that will not pass after two tries.
+Use **BuildReport** `sections` first for standard reports, trends and tables (`Tabs` groups views; `filter: true` filters `Table` columns). Load `report` or `dashboard` + `ui-ux`/`readability`/`accessibility` only for custom `page` layouts blocks cannot express, or `app` for interactive tools. Keep verdicts ≤ 12 words with comparisons; fix refusals with `edits` (or `sections` fallback).
 
 ## Writing a brief
 
@@ -1628,28 +1628,33 @@ Put an analysis in a report the person keeps: they can comment on any part of it
 
 Use it when the answer is more than one fact: a channel's cost against what it brings, one page's decline, a campaign comparison, a decision and the numbers behind it. Do not use it for a one-off fact, and read the data first: every number in the report must be one this conversation gave you, from FetchData, a file the person attached, a page you opened or the person.
 
-Write it as a page: first load the report skill (or dashboard, for a page to check weekly) and ui-ux with LoadTools, then send "page" (one HTML document, CSS and JS inline, loading nothing), "run" and "manifest", with no sections. The page reads every figure from the run Duct sends it, so a refresh redraws it; Duct derives the run's schema and refuses a page that loads anything or types in a figure the run does not hold.
-
-Write it as an app when the person will explore, filter, compare or try what-ifs rather than read one answer: load the app skill and ui-ux, then send "app" ({"entry": "App.jsx", "files": {"App.jsx": source}}: React, the entry exporting a component that takes { data, host }), "run" and "manifest", with no page or sections. Duct hands the app the run, and refuses one that loads anything, imports more than React and its own files, or copies the run's figures into its source.
-
-Sections of Duct's own blocks are the fallback, for when a page will not pass. Each section is one block:
+Write it with sections of Duct's own blocks first for standard reports, rankings, trends and multi-view breakdowns: pass "sections" and "run" (with no page or app). They render fast, adapt to phones, translate automatically, and let the reader pin comments to individual blocks. Each section is one block:
 - KpiStrip: a row of headline numbers. Data: {"items": [{"label", "value", "delta"?, "tone"?: "good"|"bad"|"neutral", "source"?}]} (1 to 8 items; value and delta are display strings)
-- Chart: one number over time, as a line. Data: {"unit", "points": [{"date": "YYYY-MM-DD", "value": number >= 0}] (2 to 120), "highlight"?: "last" or a date, "marks"?: [{"date", "label"}] (events drawn on the line, up to 3), "note"?, "source"?}
+- Chart: one or more numbers over time, as lines. Data: {"unit", "points": [{"date": "YYYY-MM-DD", "value": number >= 0}] (2 to 120) OR "series": [{"label", "points": [{"date", "value"}]}] (2 to 5 series), "highlight"?: "last" or a date (single series), "marks"?: [{"date", "label"}] (events drawn on the line, up to 3), "note"?, "source"?}
 - BarList: a ranking or the parts of a whole, largest first. Data: {"unit"?, "items": [{"label", "value": number >= 0, "sub"?}] (up to 12), "highlight"?: one label, "note"?, "source"?}
+- Funnel: sequential stages of a funnel, showing entry share and step-to-step conversion. Data: {"unit"?, "items": [{"label", "value": number >= 0, "sub"?}] (2 to 8 in stage order), "highlight"?: one label, "note"?, "source"?}
+- Comparison: two options, periods, or creatives compared side by side. Data: {"left": {"label", "badge"?, "summary"?}, "right": {"label", "badge"?, "summary"?}, "winner"?: "left"|"right"|"tie", "rows": [{"label", "left", "right", "delta"?, "tone"?: "good"|"bad"|"neutral"}] (1 to 12), "note"?, "source"?}
+- CategoryBar: parts of a whole as one segmented horizontal bar with percentages. Data: {"unit"?, "items": [{"label", "value": number >= 0, "tone"?: "good"|"warning"|"bad"|"neutral"}] (2 to 8), "highlight"?: one label, "note"?, "source"?}
+- Tracker: sequential status ticks across days, checks, or slots. Data: {"items": [{"label", "status": "ok"|"warn"|"fail"|"off", "detail"?}] (3 to 45), "summary"?, "note"?, "source"?}
 - Table: rows compared on the columns you declare. Data: {"rows": [{<each column field>: string|number|null}], "note"?, "source"?} (up to 25 rows)
 - SignalList: what moved: wins, risks, things to watch. Data: {"items": [{"kind": "win"|"risk"|"watch", "title", "impact"?, "action"?, "source"?}]} (up to 8)
 - ActionList: what to do next, in order. Data: {"items": [{"title", "detail"?, "size"?, "effort"?, "check"?}]} (up to 8)
 - Media: pictures and clips this project already has, side by side. Data: {"items": [{"asset": the id an image or video tool gave back, "caption"?}], "note"?} (1 to 6; only ids you were given)
+- Tabs: 2 to 4 views a reader switches between (e.g. by channel vs by page), keeping the page compact. Data: {<tab id>: <that tab block's data>} — declare "tabs": [{"id", "label", "block", "title", "columns"?}] on the section
 Duct checks: at most 6 sections; finding and action titles of 12 words or fewer, each thing to do starting with a verb; lists show three and fold the rest.
+
+Write it as a page only when the answer needs a bespoke visual layout that Duct's blocks cannot carry: first load the report skill (or dashboard, for a page to check weekly) and ui-ux with LoadTools, then send "page" (one HTML document, CSS and JS inline, loading nothing), "run" and "manifest", with no sections. The page reads every figure from the run Duct sends it, so a refresh redraws it; Duct derives the run's schema and refuses a page that loads anything or types in a figure the run does not hold.
+
+Write it as an app when the person will explore, calculate, try what-ifs or call tools interactively rather than read one report: load the app skill and ui-ux, then send "app" ({"entry": "App.jsx", "files": {"App.jsx": source}}: React, the entry exporting a component that takes { data, host }), "run" and "manifest", with no page or sections. Duct hands the app the run, and refuses one that loads anything, imports more than React and its own files, or copies the run's figures into its source.
 
 Either way the verdict is 12 words or fewer.
 
 Arguments:
 - title: what the report answers, in the person's words.
-- run: the data, written before the page or app. Always "verdict" first (the answer with its number and what to do), then "title" and "window": {"from": "YYYY-MM-DD", "to": "YYYY-MM-DD"}. Optional "summary", "takeaway", "sources": [{"id", "label"?, "status": "read"|"failed"|"skipped"|"empty", "window"?, "note"?}] (id is the connector's id, "file" for an attached file, "web" for a page), "could_not_check": [strings], "method_note". Then one key per section id holding that block's data, null when its data could not be read; for a page, the keys it reads.
+- run: the data, written before the page or app. Always "verdict" first (the answer with its number and what to do), then "title" and "window": {"from": "YYYY-MM-DD", "to": "YYYY-MM-DD"}. Optional "summary", "takeaway", "sources": [{"id", "label"?, "status": "read"|"failed"|"skipped"|"empty", "window"?, "note"?}] (id is the connector's id, "file" for an attached file, "web" for a page), "could_not_check": [strings], "method_note". Then one key per section id holding that block's data (for Tabs, an object keyed by each tab's id), null when its data could not be read; for a page, the keys it reads.
+- sections: in reading order. Each is {"id", "block", "title"}; a Table adds "columns": [{"field", "title", "format"?: "number"|"percent"|"decimal"|"change"|"text", "against"?, "filter"?: true}] (plus optional "searchable": true) and a Tabs section adds "tabs": [{"id", "label", "block", "title", "columns"?}]. A "change" column names "field" and "against" and Duct subtracts: never put a difference you computed in a row. Leave empty when you send a page or app.
 - page, manifest: the report as a page; manifest is {"description": what it answers and for whom, "display": ["page"]}.
 - app: the report as an app, with manifest as for a page.
-- sections: for the fallback only, in reading order. Each is {"id", "block", "title"}; a Table must add "columns": [{"field", "title", "format"?: "number"|"percent"|"decimal"|"change"|"text", "against"?}]. A "change" column names "field" and "against" and Duct subtracts: never put a difference you computed in a row.
 - report: to revise a report you built earlier, its artifact_id. Empty for a new one.
 - edits: to revise a page or app, or fix a refused one, send only what changes, with no page or app: [{"file": "page.html" or the app file, "find": text that occurs once in it, "replace": its new text}], and in "run" only the top-level keys that change (null drops one); [] changes the run alone. They patch your last refused attempt, else the report named in "report".
 

@@ -11,7 +11,7 @@ import { Accordion as AccordionPrimitive, HoverCard as HoverCardPrimitive, Radio
 import { CheckIcon, ChevronDownIcon, ChevronsUpDownIcon, CircleIcon, SearchIcon, XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 
 // --- Accordion ---------------------------------------------------------------
 
@@ -225,6 +225,7 @@ function Combobox({
   "aria-label": ariaLabel,
 }: ComboboxProps) {
   const listId = React.useId();
+  const inputRef = React.useRef<HTMLInputElement>(null);
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [active, setActive] = React.useState(0);
@@ -299,45 +300,57 @@ function Combobox({
 
   return (
     <Popover open={open} onOpenChange={(next) => { setOpen(next); if (!next) setQuery(""); }}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          role="combobox"
-          aria-expanded={open}
-          aria-controls={listId}
-          aria-label={ariaLabel || placeholder}
-          disabled={disabled}
+      <PopoverAnchor asChild>
+        <div
           className={cn(
-            "flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-control bg-transparent px-3 py-2 text-left text-sm shadow-xs transition-[color,box-shadow] outline-none",
-            "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
-            selectedLabels.length === 0 ? "text-muted-foreground" : "text-foreground",
+            "flex min-h-11 w-full items-center rounded-lg border border-control bg-transparent shadow-xs transition-[color,box-shadow]",
+            "has-[button[role=combobox]:focus-visible]:border-ring has-[button[role=combobox]:focus-visible]:ring-[3px] has-[button[role=combobox]:focus-visible]:ring-ring/50",
+            disabled && "cursor-not-allowed opacity-50",
             className
           )}
         >
-          <span className="min-w-0 flex-1 truncate">{summary}</span>
-          <span className="flex shrink-0 items-center gap-1">
-            {multiple && selectedList.length > 0 && (
-              <span
-                role="button"
-                tabIndex={-1}
-                aria-label="Clear selection"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  commit([]);
-                }}
-                className="rounded-sm p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
-                <XIcon className="size-3.5" aria-hidden="true" />
-              </span>
-            )}
-            <ChevronsUpDownIcon className="size-4 text-muted-foreground" aria-hidden="true" />
-          </span>
-        </button>
-      </PopoverTrigger>
-      <PopoverContent align="start" className={cn("w-(--radix-popover-trigger-width) min-w-56 p-1.5", contentClassName)}>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              role="combobox"
+              aria-expanded={open}
+              aria-controls={listId}
+              aria-label={ariaLabel || placeholder}
+              disabled={disabled}
+              className={cn(
+                "flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg bg-transparent px-3 py-2 text-left text-sm outline-none disabled:cursor-not-allowed",
+                selectedLabels.length === 0 ? "text-muted-foreground" : "text-foreground"
+              )}
+            >
+              <span className="min-w-0 flex-1 truncate">{summary}</span>
+              <ChevronsUpDownIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </button>
+          </PopoverTrigger>
+          {multiple && selectedList.length > 0 && !disabled && (
+            <button
+              type="button"
+              aria-label="Clear selection"
+              onClick={() => commit([])}
+              className="mr-1.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <XIcon className="size-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </PopoverAnchor>
+      <PopoverContent
+        align="start"
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          inputRef.current?.focus();
+        }}
+        style={{ width: "var(--radix-popover-trigger-width)" }}
+        className={cn("min-w-56 p-1.5", contentClassName)}
+      >
         <div className="flex items-center gap-2 border-b border-border px-2 pb-1.5">
           <SearchIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
           <input
+            ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -345,10 +358,9 @@ function Combobox({
             placeholder={searchPlaceholder}
             aria-label={searchPlaceholder}
             className="h-8 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-            autoFocus
           />
         </div>
-        <div id={listId} role="listbox" aria-multiselectable={multiple || undefined} className="mt-1 max-h-60 overflow-y-auto">
+        <div id={listId} role="listbox" aria-multiselectable={multiple || undefined} className="mt-1 flex max-h-60 flex-col gap-0.5 overflow-y-auto">
           {filtered.length === 0 ? (
             <p className="px-2 py-3 text-center text-xs text-muted-foreground">{emptyText}</p>
           ) : (
@@ -367,7 +379,7 @@ function Combobox({
                   className={cn(
                     "flex min-h-9 w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors outline-none",
                     "disabled:pointer-events-none disabled:opacity-50",
-                    focused || checked ? "bg-accent text-accent-foreground" : "text-foreground hover:bg-accent/60"
+                    focused ? "bg-accent text-accent-foreground" : checked ? "font-medium text-foreground hover:bg-accent/60" : "text-foreground hover:bg-accent/60"
                   )}
                 >
                   <span className="min-w-0 flex-1 truncate">{opt.label}</span>

@@ -60,7 +60,7 @@ msgstr "「広告が機能しているか知りたいだけです。」"
 #. placeholder {0}: fmtPct(step.drop)
 #: src/components/artifacts/blocks/Funnel.jsx
 msgid "({0} drop)"
-msgstr ""
+msgstr "({0} 減)"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "(done)"
@@ -153,7 +153,7 @@ msgstr "{0, plural, one {# 件の指摘事項} other {# 件の指摘事項}}"
 #. placeholder {0}: counts.fail
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "{0, plural, one {# issue} other {# issues}}"
-msgstr ""
+msgstr "{0, plural, one {# 件の問題} other {# 件の問題}}"
 
 #. placeholder {0}: entries.length
 #: src/components/canvas/FilePreview.jsx
@@ -190,7 +190,7 @@ msgstr "{0, plural, other {# 前回のプランより多い}}"
 #. placeholder {0}: counts.ok
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "{0, plural, one {# on track} other {# on track}}"
-msgstr ""
+msgstr "{0, plural, one {# 件が順調} other {# 件が順調}}"
 
 #. placeholder {0}: first.pages
 #: src/components/artifacts/blocks/ActionCards.jsx
@@ -245,7 +245,7 @@ msgstr "{0, plural, other {本日 #件}}"
 #. placeholder {0}: counts.warn
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "{0, plural, one {# watch} other {# watch}}"
-msgstr ""
+msgstr "{0, plural, one {# 件を注視} other {# 件を注視}}"
 
 #. placeholder {0}: words.length
 #: src/components/editor/EditorWorkspace.jsx
@@ -373,7 +373,7 @@ msgstr "{0}（元は {source}）"
 #. placeholder {0}: fmtPct(step.ofPrev)
 #: src/components/artifacts/blocks/Funnel.jsx
 msgid "{0} from previous step"
-msgstr ""
+msgstr "前ステップ比 {0}"
 
 #. placeholder {0}: docs.length
 #: src/components/insights/InsightsWorkspace.jsx
@@ -2721,7 +2721,7 @@ msgstr "エージェントが提案します。ここで承認されるまで何
 
 #: src/components/artifacts/blocks/Comparison.jsx
 msgid "Ahead"
-msgstr ""
+msgstr "優勢"
 
 #: src/lib/siteHealthCopy.js
 msgid "AI search"
@@ -8455,7 +8455,7 @@ msgstr "セカンダリカラーで"
 
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "Inactive"
-msgstr ""
+msgstr "非アクティブ"
 
 #: src/app/(app)/execute/page.jsx
 #~ msgid "Include {name}"
@@ -8577,7 +8577,7 @@ msgstr "表示は速いですか？"
 
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "Issue"
-msgstr ""
+msgstr "問題"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Issue distribution across all findings"
@@ -11251,7 +11251,7 @@ msgstr "このサーバー上"
 
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "On track"
-msgstr ""
+msgstr "順調"
 
 #: src/components/editor/NewVideoDialog.jsx
 msgid "On your own model keys. Audio and transcript leave this computer, the video stays."

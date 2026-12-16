@@ -22,7 +22,7 @@ function OptionHeader({ side, winner }) {
           <span
             className={cn(
               "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-medium",
-              winner ? "bg-primary/15 text-brand" : "bg-muted text-muted-foreground",
+              winner ? "bg-brand text-brand-foreground" : "bg-muted text-muted-foreground",
             )}
           >
             {winner && <Check className="size-3" aria-hidden />}

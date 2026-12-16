@@ -370,10 +370,11 @@ export function Tracker({ rows, label: labelKey = "label", status: statusKey = "
   const data = useRun();
   const items = listOf(rows, data);
   if (!items.length) return null;
+  const dense = items.length > 24;
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       {title ? <p className="font-medium">{title}</p> : null}
-      <div className="flex h-7 w-full items-stretch gap-1" role="list" aria-label={title || undefined}>
+      <div className={cn("flex h-7 w-full items-stretch", dense ? "gap-0.5" : "gap-1")} role="list" aria-label={title || undefined}>
         {items.map((r, i) => {
           const st = String(r?.[statusKey] || "off");
           const tip = [r?.[labelKey], st, r?.[detailKey]].filter(Boolean).join(" · ");
@@ -383,7 +384,7 @@ export function Tracker({ rows, label: labelKey = "label", status: statusKey = "
               role="listitem"
               title={tip}
               aria-label={tip}
-              className={cn("min-w-1 flex-1 rounded-xs transition-opacity hover:opacity-80", TRACKER_BAR[st] || TRACKER_BAR.off)}
+              className={cn(dense ? "min-w-0.5 flex-1 rounded-xs transition-opacity hover:opacity-80" : "min-w-1 flex-1 rounded-xs transition-opacity hover:opacity-80", TRACKER_BAR[st] || TRACKER_BAR.off)}
             />
           );
         })}
