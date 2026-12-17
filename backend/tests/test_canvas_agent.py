@@ -324,3 +324,21 @@ def test_the_canvas_agent_is_told_its_board_only_when_it_changed(monkeypatch):
     assert "<board>" in str(first) and str(again) == "And then?" and "v2" in str(moved)
     # Off the canvas nothing is read.
     assert agents_routes._refresh_board(SimpleNamespace(screen="", conversation_id=uuid.uuid4()), "Hi") == "Hi"
+
+
+def test_a_persons_edit_is_told_once(monkeypatch):
+    """In any chat, on the canvas or not: a brief is written in both."""
+    import contextlib
+    import uuid
+    from types import SimpleNamespace
+
+    import routes.agents as agents_routes
+    import service.artifact_store as store
+
+    row = SimpleNamespace(id=uuid.uuid4(), version=2, title="Trials")
+    monkeypatch.setattr(store, "person_edits", lambda db, conversation_id, told: [] if row.id in told else [(row, "-fell 12%\n+fell 9%")])
+    monkeypatch.setattr(agents_routes, "db_session", lambda: iter([contextlib.nullcontext()]))
+    session = SimpleNamespace(screen="", conversation_id=uuid.uuid4(), session_id="s")
+    first = agents_routes._refresh_edits(session, "Shorten it.")
+    assert "+fell 9%" in first and first.endswith("Shorten it.")
+    assert agents_routes._refresh_edits(session, "And then?") == "And then?"

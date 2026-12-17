@@ -1,0 +1,56 @@
+/* Printing one document out of the app (components/artifacts/ExportMenu.jsx).
+ *
+ * The document is copied to the end of <body> and <html data-printing> is set
+ * for as long as the dialog is open. Only then is the app hidden: a plain
+ * Ctrl+P, and the audit report's own print, are left as they were. */
+
+.print-sheet {
+  display: none;
+}
+
+/* Its own sheet, so the margin is this document's and no other print's. */
+@page duct-document {
+  margin: 14mm 0;
+}
+
+@media print {
+  html[data-printing="document"],
+  html[data-printing="document"] body {
+    height: auto;
+    overflow: visible;
+    background: white;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  html[data-printing="document"] body > *:not(.print-sheet) {
+    display: none !important;
+  }
+
+  html[data-printing="document"] .print-sheet {
+    display: block;
+    page: duct-document;
+    /* A screen's type is large on paper: this fits about a fifth more a sheet. */
+    zoom: 0.85;
+    container-type: inline-size;
+  }
+
+  /* A card, a row and a figure stay whole; a heading stays with what it names. */
+  html[data-printing="document"] .print-sheet :is([data-slot="card"], tr, figure, li) {
+    break-inside: avoid;
+  }
+
+  html[data-printing="document"] .print-sheet :is(h1, h2, h3) {
+    break-after: avoid;
+  }
+
+  html[data-printing="document"] .print-sheet svg {
+    max-width: 100%;
+  }
+
+  /* What is for working with the document, not reading it: a table's filter
+   * box and the sort marks beside its column names. */
+  html[data-printing="document"] .print-sheet :is(input, select, [data-pin-ui], button > svg) {
+    display: none;
+  }
+}

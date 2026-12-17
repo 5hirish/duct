@@ -1073,6 +1073,10 @@ msgstr "{n} días atrás"
 #~ msgid "{name} · Members"
 #~ msgstr "{name} · Miembros"
 
+#: src/components/artifacts/ExportMenu.jsx
+msgid "{name} (.csv)"
+msgstr "{name} (.csv)"
+
 #: src/components/connections/FirstSourceCelebration.jsx
 msgid "{name} is connected."
 msgstr "{name} está conectado."
@@ -2133,6 +2137,10 @@ msgstr "Una propuesta nueva empieza de cero. Los cortes que desactivaste y los q
 #: src/components/ReloadToast.jsx
 msgid "A new version of Duct is ready"
 msgstr "Una nueva versión de Duct está lista"
+
+#: src/components/insights/BriefEditor.jsx
+msgid "A newer version was written while you were editing. Your text is still here. Saving puts it on top, and the other one stays in the versions."
+msgstr "Se escribió una versión más nueva mientras editabas. Tu texto sigue aquí. Al guardar queda encima, y la otra se conserva en las versiones."
 
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "A one-off: project memory is neither read nor written. The report is still saved."
@@ -3801,6 +3809,10 @@ msgstr "Crea una app interactiva en tu lienzo, para usar en lugar de leer: explo
 msgid "Builds an interactive dashboard to check every week: the few numbers you watch, what changed, and filters to look closer."
 msgstr "Crea un panel interactivo para consultar cada semana: las pocas cifras que sigues, qué cambió y filtros para mirar más de cerca."
 
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Builds on {rests}"
+msgstr "Se basa en {rests}"
+
 #: src/components/insights/desk/DeskNextDone.jsx
 msgid "Built"
 msgstr "Creado"
@@ -3964,6 +3976,7 @@ msgstr "No se puede leer tu clave"
 #: src/components/editor/NewVideoDialog.jsx
 #: src/components/editor/RecordSetup.jsx
 #: src/components/editor/WordMenu.jsx
+#: src/components/insights/BriefEditor.jsx
 #: src/components/memory/MemoryTimeline.jsx
 #: src/components/onboarding/ProviderStep.jsx
 #: src/components/ProjectMembers.jsx
@@ -6006,7 +6019,7 @@ msgstr "Descargar {title}"
 msgid "Download HTML report"
 msgstr "Descargar informe HTML"
 
-#: src/components/insights/InsightsWorkspace.jsx
+#: src/components/artifacts/ExportMenu.jsx
 msgid "Download this document"
 msgstr "Descargar este documento"
 
@@ -6692,6 +6705,10 @@ msgstr "Editarla"
 msgid "Edit project context"
 msgstr "Editar contexto del proyecto"
 
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "Edit this document"
+msgstr "Editar este documento"
+
 #: src/components/settings/AgentAbilities.jsx
 msgid "Edit your project when you ask, and every edit can be undone in Duct"
 msgstr "Editar tu proyecto cuando se lo pidas, y cada cambio se puede deshacer en Duct"
@@ -6711,6 +6728,10 @@ msgstr "editado por ti"
 #: src/app/(app)/editor/page.jsx
 msgid "Edited on your desktop"
 msgstr "Editado en tu escritorio"
+
+#: src/components/insights/BriefEditor.jsx
+msgid "Editing {title}"
+msgstr "Editando {title}"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Editing a video on your computer"
@@ -7961,6 +7982,7 @@ msgstr "Basado en los datos de {accountName}"
 #~ msgid "Growth"
 #~ msgstr "Crecimiento"
 
+#: src/components/artifacts/ExportMenu.jsx
 #: src/components/canvas/CanvasFrames.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Growth brief"
@@ -8981,6 +9003,10 @@ msgstr "Se apoya en"
 msgid "Learned"
 msgstr "Aprendido"
 
+#: src/components/insights/BriefEditor.jsx
+msgid "Leave"
+msgstr "Salir"
+
 #: src/components/editor/PlayerFrame.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Leave full screen"
@@ -9005,6 +9031,10 @@ msgstr "Abandonar este proyecto"
 #: src/components/ProjectMembers.jsx
 msgid "Leave this project?"
 msgstr "¿Abandonar este proyecto?"
+
+#: src/components/insights/BriefEditor.jsx
+msgid "Leave without saving?"
+msgstr "¿Salir sin guardar?"
 
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Left out:"
@@ -9571,6 +9601,10 @@ msgstr "Mapeando la estructura de tu sitio"
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "Markdown"
 #~ msgstr "Markdown"
+
+#: src/components/artifacts/ExportMenu.jsx
+msgid "Markdown file"
+msgstr "Archivo Markdown"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Marked as posted"
@@ -12623,6 +12657,10 @@ msgstr "Segmento principal"
 msgid "Primary SEO goal"
 msgstr "Objetivo SEO principal"
 
+#: src/components/artifacts/ExportMenu.jsx
+msgid "Print or save as PDF"
+msgstr "Imprimir o guardar como PDF"
+
 #: src/components/audit/AuditReport.jsx
 msgid "Print report"
 msgstr "Imprimir informe"
@@ -14316,6 +14354,7 @@ msgstr "Sin serifa"
 #: src/components/content/AccountsTab.jsx
 #: src/components/content/DiscoverPage.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/insights/BriefEditor.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Save"
 msgstr "Guardar"
@@ -14355,6 +14394,10 @@ msgstr "Error al guardar."
 #: src/app/(app)/connections/page.jsx
 msgid "Save manager account"
 msgstr "Guardar cuenta de administrador"
+
+#: src/components/insights/BriefEditor.jsx
+msgid "Save mine on top"
+msgstr "Guardar la mía encima"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Save my copy"
@@ -16152,6 +16195,7 @@ msgstr "Sistema"
 msgid "System User access token"
 msgstr "Token de acceso de usuario del sistema"
 
+#: src/components/artifacts/ExportMenu.jsx
 #: src/components/insight-blocks/TableBlock.jsx
 msgid "Table"
 msgstr "Tabla"
@@ -16334,9 +16378,17 @@ msgstr "Esa conexión no se completó. El enlace dura dos minutos y solo sirve p
 msgid "That connection expired or was started from another account. Connect again."
 msgstr "Esa conexión caducó o se inició desde otra cuenta. Conecta de nuevo."
 
+#: src/components/insights/BriefEditor.jsx
+msgid "That could not be saved. Your text is still here, so try again."
+msgstr "No se pudo guardar. Tu texto sigue aquí, así que inténtalo de nuevo."
+
 #: src/components/editor/copy.js
 msgid "That did not work on this computer. Try again."
 msgstr "Eso no funcionó en este equipo. Vuelve a intentarlo."
+
+#: src/components/artifacts/ExportMenu.jsx
+msgid "That did not work. Try again."
+msgstr "No ha funcionado. Inténtalo de nuevo."
 
 #: src/components/content/VendorKeyForm.jsx
 msgid "That didn't connect. Check the key and try again."
@@ -18532,6 +18584,10 @@ msgstr "Estamos alcanzando un límite de tasa; espera un minuto e inténtalo de 
 msgid "Weakest: {0}, {1}"
 msgstr "Más débil: {0}, {1}"
 
+#: src/components/artifacts/ExportMenu.jsx
+msgid "Web page (.html)"
+msgstr "Página web (.html)"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Website"
 msgstr "Sitio web"
@@ -19734,6 +19790,10 @@ msgstr "Tu mejor hora en {channelLabel}, de {posts} publicaciones con números."
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Your business"
 msgstr "Tu negocio"
+
+#: src/components/insights/BriefEditor.jsx
+msgid "Your changes to this document will be lost."
+msgstr "Se perderán tus cambios en este documento."
 
 #: src/components/connections/ProviderCard.jsx
 msgid "your ChatGPT account"

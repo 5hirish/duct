@@ -24,7 +24,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Database, Download, FileText, LayoutGrid, Maximize2, Minimize2 } from "lucide-react";
+import { Database, FileText, LayoutGrid, Maximize2, Minimize2, PenLine } from "lucide-react";
 import { msg } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { ActivityRow } from "@/components/workspace/ActivityRow";
@@ -42,8 +42,10 @@ import { getProjectById } from "@/lib/projects";
 import { MarkdownView } from "@/components/artifacts/ArtifactRenderer";
 import SealedHtmlFrame from "@/components/artifacts/host/SealedHtmlFrame";
 import { ArtifactGallery } from "@/components/artifacts/ArtifactCards";
+import ExportMenu from "@/components/artifacts/ExportMenu";
 import PinLayer from "@/components/artifacts/PinLayer";
 import CanvasBoard from "@/components/canvas/CanvasBoard";
+import BriefEditor from "@/components/insights/BriefEditor";
 import BriefWriting from "@/components/insights/BriefWriting";
 import ReportSchedule from "@/components/insights/ReportSchedule";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
@@ -62,11 +64,10 @@ import { addVideo, boardVideos } from "../../lib/boardVideos";
 import { getPost } from "../../lib/contentApi";
 import { Phase } from "../../lib/agentPhase";
 import { InsightsEvent } from "../../lib/insightsEvents";
-import { briefFile, frontMatterTitle, sniffFormat, stripFrontMatter } from "../../lib/brief";
+import { editableVersion, frontMatterTitle, sniffFormat, stripFrontMatter } from "../../lib/brief";
 import { Row } from "../../lib/agentSession";
 import { dataSourceRollup } from "../../lib/toolActivity";
 import { loadPreferences, preferencesForMessage } from "../../lib/userPreferences";
-import { saveText } from "../../lib/download";
 import { useChatFolders } from "../../hooks/useChatFolders";
 
 const AGENT_TYPE = "insights";
@@ -351,6 +352,7 @@ export default function InsightsWorkspace({
             /* a version whose bytes are gone still belongs in the picker */
           }
           return {
+            id: row.id,
             version: row.version,
             label: `Version ${row.version}`,
             title: row.title || "Growth brief",
@@ -423,15 +425,6 @@ export default function InsightsWorkspace({
     return () => { cancelled = true; };
   }, [threadId, projectId, artifactId, docsRefresh, openGroup, board]);
 
-  // The bytes are already here, so saving one is a rename rather than a
-  // fetch — which also means a version still streaming could be saved, and a
-  // stored one needs no round trip.
-  function downloadBrief() {
-    if (!shown?.content) return;
-    const file = briefFile(shown, t`Growth brief`);
-    saveText(shown.content, file.name, file.type);
-  }
-
   function showGallery() {
     openTokenRef.current += 1;  // drop a load still in flight
     setOpening(false);
@@ -450,6 +443,20 @@ export default function InsightsWorkspace({
   }
 
   const shown = versions.length ? versions[selected < 0 ? versions.length - 1 : selected] : null;
+
+  // Edited by hand: the newest version of a stored Markdown document. The one
+  // just written is in memory without its id until the list has it.
+  const [editing, setEditing] = useState(null);
+  const editable = editableVersion({ shown, versions, docs });
+  const startEditing = () => {
+    setFocused(false);
+    setEditing(editable);
+  };
+  const savedEdit = (row) => {
+    setEditing(null);
+    setDocsRefresh((n) => n + 1);
+    openGroup(row.id);
+  };
 
   // A frame named in the chat (lib/frameLinks.js): back to the board from
   // whatever was open, and the board moves to it. An id the list does not
@@ -594,8 +601,10 @@ export default function InsightsWorkspace({
     />
   );
 
-  const viewport = (
-    <div className="flex h-full min-h-0 flex-col">
+  const viewport = editing ? (
+    <BriefEditor brief={editing} onSaved={savedEdit} onClose={() => setEditing(null)} />
+  ) : (
+    <div className="flex h-full min-h-0 flex-col" data-export-scope="">
       <ArtifactPaneHeader
         pane={pane}
         onPane={setPane}
@@ -605,7 +614,8 @@ export default function InsightsWorkspace({
         docCount={gallery || onBoard ? 0 : docs.length}
         onShowGallery={showGallery}
         board={board}
-        onDownload={!onBoard && shown?.content ? downloadBrief : null}
+        exporting={!onBoard && !gallery && !writing ? shown : null}
+        onEdit={!onBoard && !gallery && !writing && editable ? startEditing : null}
         onFocus={!onBoard && shown?.content ? () => setFocused(true) : null}
         versions={gallery || onBoard ? [] : versions}
         selected={selected}
@@ -656,7 +666,6 @@ export default function InsightsWorkspace({
         brief={shown}
         title={docTitle}
         sub={shown ? t`v${shown.version}` : ""}
-        onDownload={downloadBrief}
       />
     </div>
   );
@@ -729,7 +738,9 @@ export function ArtifactPaneHeader({
   status = "",
   docCount = 0,
   onShowGallery,
-  onDownload,
+  // The stored version the download menu is for, or null for none.
+  exporting = null,
+  onEdit,
   onFocus,
   versions = [],
   selected = -1,
@@ -774,9 +785,8 @@ export function ArtifactPaneHeader({
             <span className="tabular-nums">{docCount}</span>
           </button>
         )}
-        {onBrief && onDownload && (
-          <IconAction icon={Download} label={t`Download this document`} onClick={onDownload} />
-        )}
+        {onBrief && onEdit && <IconAction icon={PenLine} label={t`Edit this document`} onClick={onEdit} />}
+        {onBrief && exporting && <ExportMenu brief={exporting} className={ICON_ACTION} />}
         {onBrief && onFocus && (
           // Reading, rather than working: the document over the whole window,
           // with the chat, the rail and the rest of the app out of the way.
@@ -954,11 +964,12 @@ export function BriefPane({ brief, writing, empty, loading, pins = null, project
  * declares `container-type`, and a `fixed` overlay rendered inside one is
  * positioned against the pane rather than the window.
  */
-export function DocumentFocus({ open, onOpenChange, brief, title = "", sub = "", onDownload }) {
+export function DocumentFocus({ open, onOpenChange, brief, title = "", sub = "" }) {
   const { t } = useLingui();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        data-export-scope=""
         showCloseButton={false}
         // Pinned to all four edges, not centred-and-sized. `inset-0` alone
         // defines the box, so there is no width or height for the browser to
@@ -976,9 +987,7 @@ export function DocumentFocus({ open, onOpenChange, brief, title = "", sub = "",
           <span className="truncate text-xs font-medium">{title}</span>
           {sub && <span className="shrink-0 text-2xs text-muted-foreground">{sub}</span>}
           <div className="ml-auto flex shrink-0 items-center gap-1">
-            {onDownload && (
-              <IconAction icon={Download} label={t`Download this document`} onClick={onDownload} />
-            )}
+            <ExportMenu brief={brief} className={ICON_ACTION} />
             <DialogClose asChild>
               <button
                 type="button"
@@ -1006,7 +1015,7 @@ export function DocumentFocus({ open, onOpenChange, brief, title = "", sub = "",
 function DocumentPage({ children }) {
   return (
     <div className="h-full overflow-y-auto bg-muted/30">
-      <div className="mx-auto min-h-full w-full max-w-3xl bg-card">{children}</div>
+      <div data-export-root="" className="mx-auto min-h-full w-full max-w-3xl bg-card">{children}</div>
     </div>
   );
 }

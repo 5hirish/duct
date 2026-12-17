@@ -58,6 +58,7 @@ import { artboardOf } from "@/lib/artboards";
 import { downloadArtifact, getArtifact, getArtifactBlob, getArtifactContent } from "@/lib/artifactsApi";
 import { frontMatterTitle, sniffFormat, stripFrontMatter } from "@/lib/brief";
 import { FrameFormat, frameFormat, liveCovered } from "@/lib/canvasFrames";
+import { frameKeyOf } from "@/lib/frameLinks";
 import { CACHED_ENTRY_MAX_BYTES } from "@/lib/offlineCache";
 import { PlanStatus, PostStatus } from "@/lib/contentEnums";
 import { mediaUrl } from "@/lib/contentApi";
@@ -178,8 +179,8 @@ const byOldest = (a, b) => String(a.created_at || "").localeCompare(String(b.cre
  * Every frame the board draws, in desk order. Props are CanvasBoard's.
  * Each frame: `key` (stable across reloads, the saved layout's key), `kind`,
  * `title`, `meta`, `onOpen` (the workspace's document view), `download`,
- * `transient` (drawn from memory and replaced by a stored frame later, so
- * never saved), and `body`, an element that draws the same in every mode.
+ * `buildsOn` (the keys of the frames it rests on), `transient` (drawn from
+ * memory and replaced by a stored frame later, so never saved), and `body`, an element that draws the same in every mode.
  */
 export function useBoardFrames({
   docs, writing, draft = null, live, onOpen, onOpenLive, loadFrame, pins, plan, sessionId, onSendMessage, posts, onPostChanged, media, videos = [], openVideo, idle, failed,
@@ -245,6 +246,7 @@ export function useBoardFrames({
         key: doc.group_id || doc.id,
         kind: KIND_OF_FORMAT[frameFormat(doc)] || FrameKind.DOC,
         artboard: artboardOf(doc),
+        buildsOn: doc.builds_on,
         // A report takes comment pins; on the desk their toggle is in the
         // frame's title bar rather than over the shrunken report.
         commentable: Boolean(pins) && frameFormat(doc) === FrameFormat.RUN,
@@ -261,6 +263,8 @@ export function useBoardFrames({
         // A run's width, so the stored report lands in the same box.
         kind: FrameKind.RUN,
         artboard: draft.artboard,
+        // Named by the ids the agent was given, which are the frames' own.
+        buildsOn: (draft.buildsOn || []).map((id) => frameKeyOf(docs, id)).filter(Boolean),
         writing: true,
         transient: true,
         title: draft.title,

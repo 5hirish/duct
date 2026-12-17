@@ -6,9 +6,11 @@ import {
   ZOOM_MIN,
   bounds,
   clampZoom,
+  familyOrder,
   fitView,
   inView,
   inheritPlaces,
+  linkBetween,
   overlaps,
   packFrames,
   panBy,
@@ -350,5 +352,32 @@ describe("placing a frame where it was asked for", () => {
     const wall = { x: 300, y: 0, w: 400, h: 400 };
     const at = placeAt([wall], size, { x: 250, y: 40 });
     expect(overlaps({ ...at, ...size }, wall)).toBe(false);
+  });
+});
+
+describe("frames that build on one another", () => {
+  const keys = (frames) => familyOrder(frames).map((f) => f.key);
+  it("puts each one straight after the frame it builds on", () => {
+    expect(keys([
+      { key: "data" }, { key: "other" },
+      { key: "cost", buildsOn: ["data"] },
+      { key: "plan", buildsOn: ["cost", "other"] },
+      { key: "blog", buildsOn: ["data"] },
+    ])).toEqual(["data", "cost", "plan", "blog", "other"]);
+  });
+  it("loses no frame to a link that goes nowhere, to itself or in a circle", () => {
+    expect(keys([{ key: "a", buildsOn: ["gone"] }, { key: "b", buildsOn: ["b"] }])).toEqual(["a", "b"]);
+    expect(keys([{ key: "a", buildsOn: ["b"] }, { key: "b", buildsOn: ["a"] }]).sort()).toEqual(["a", "b"]);
+  });
+
+  const from = { x: 0, y: 0, w: 100, h: 400 };
+  it("leaves by the side that faces the other frame", () => {
+    expect(linkBetween(from, { x: 164, y: 0, w: 100, h: 100 }).end).toEqual({ x: 154, y: 60 });
+    expect(linkBetween(from, { x: -164, y: 0, w: 100, h: 100 }).end).toEqual({ x: -54, y: 60 });
+    expect(linkBetween(from, { x: 0, y: 464, w: 60, h: 100 })).toEqual({ d: "M 30 400 C 30 427 30 427 30 454", end: { x: 30, y: 454 } });
+  });
+  it("draws nothing between frames that overlap or are not placed", () => {
+    expect(linkBetween(from, { x: 50, y: 50, w: 100, h: 100 })).toBe(null);
+    expect(linkBetween(from, undefined)).toBe(null);
   });
 });

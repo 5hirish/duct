@@ -57,6 +57,7 @@ function fromArgs(id, args, whole) {
     id,
     title: isText(args.title) ? args.title.trim() : "",
     ...(artboardNamed(args.artboard) ? { artboard: args.artboard } : {}),
+    ...(Array.isArray(args.builds_on) && args.builds_on.length ? { buildsOn: args.builds_on.filter(isText) } : {}),
     run: isObject(args.run) ? args.run : {},
     page: isText(args.page) ? args.page : "",
     app: isObject(args.app) ? args.app : null,

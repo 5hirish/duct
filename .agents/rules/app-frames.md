@@ -72,6 +72,16 @@ the document itself. Everything a model wrote is untrusted: it runs in
   (`staticPage`, a frame with `sandbox=""`), an app shows its run's figures
   and compiles only once stored, and the stored frame `succeeds` the draft
   and takes its place (`inheritPlaces`). `/preview`: `canvas-board-draft-*`.
+- **A frame that builds on another sits beside it, with a line between**
+  (`builds_on` on each row of a conversation's list, `familyOrder` and
+  `linkBetween` in `lib/canvasLayout.js`, `DeskLinks`): drawn from what the
+  agent named, never guessed here. `/preview`: `canvas-board-family`.
+- **What a document leaves Duct as is one menu** (`artifacts/ExportMenu.jsx`,
+  `lib/artifactExport.js`). A page as a file keeps `withFramePolicy` and
+  carries its own stand-in host; a page prints itself from a sandboxed frame,
+  and what Duct draws is printed as a copy (`styles/print.css`).
+- **A Markdown brief is edited in its pane** (`insights/BriefEditor.jsx`), the
+  newest version only. `/preview`: `brief-editor`.
 - **A frame named in the chat is a link to it** (`lib/frameLinks.js`,
   `workspace/FrameLink.jsx`): it holds the frame's id, never an address. The
   board answers `look` by moving there and ringing it, and `bringRight` opens

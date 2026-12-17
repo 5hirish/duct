@@ -991,6 +991,15 @@ def is_page_report(meta: Any) -> bool:
     return isinstance(meta, dict) and isinstance(meta.get("page"), str) and bool(meta["page"])
 
 
+def fills_again(meta: Any) -> bool:
+    """Whether a stored report has something a refresh can fill with a new
+    run: its sections, or the page or app it keeps. Never a designed piece,
+    which has no numbers to read again. One answer for the schedule and for
+    the run it starts: the route asked for sections alone, and refused a page
+    the app had offered to refresh."""
+    return isinstance(meta, dict) and not meta.get("artboard") and (bool(meta.get("sections")) or is_page_report(meta) or is_app_report(meta))
+
+
 __all__ = [
     "CATALOGUE",
     "DIAGRAM_BLOCK",
@@ -1009,6 +1018,7 @@ __all__ = [
     "build_report",
     "build_schema",
     "can_refresh",
+    "fills_again",
     "catalogue_lines",
     "check_sections",
     "check_story",
