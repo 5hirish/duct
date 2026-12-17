@@ -14,7 +14,7 @@
  * chunk, on a fence that may be half-arrived.
  */
 
-import { slugify } from "./slug";
+import { slugify } from "./slug.js";
 
 // A *leading* fence only. `---` is ordinary markdown for a section break, and
 // eating one of those would delete the top of the brief.

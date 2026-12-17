@@ -15,6 +15,9 @@
 // reaches the outside host, and on an inline script that did not run, since a
 // policy that also stopped the charts would be broken the other way.
 //
+// The file a page is saved as (lib/artifactExport.js `sealedFile`) has no app
+// around it and no header, so it is opened here with neither.
+//
 //   npm run dev                         # or `next start`, as CI does
 //   npm run check:frame-policy          # both engines
 //   ENGINES=chromium npm run check:frame-policy
@@ -24,6 +27,7 @@ import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { withFramePolicy } from "../src/lib/framePolicy.js";
+import { sealedFile } from "../src/lib/artifactExport.js";
 
 const REPO = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const req = createRequire(import.meta.url);
@@ -95,6 +99,15 @@ for (const engine of ENGINES) {
     const ran = await page.evaluate(() => window.__ran);
     for (const path of reached) failures.push(`${engine}: a framed page reached the outside (${path})`);
     if (!ran.includes(true)) failures.push(`${engine}: the framed page's inline script did not run or could not read its canvas`);
+    // The saved file, on its own. Its frame's parent is the file, so the
+    // script's word that it ran is heard there.
+    const onBoard = reached.length;
+    await page.route(`${HOST}/saved`, (route) => route.fulfill({ status: 200, contentType: "text/html", body: sealedFile(withFramePolicy(HOSTILE), "Saved") }));
+    await page.addInitScript(() => { window.__ran = []; addEventListener("message", (e) => window.__ran.push(e.data && e.data.ran)); });
+    await page.goto(`${HOST}/saved`);
+    await page.waitForTimeout(2000);
+    for (const path of reached.slice(onBoard)) failures.push(`${engine}: a saved page reached the outside (${path})`);
+    if (!(await page.evaluate(() => window.__ran)).includes(true)) failures.push(`${engine}: the saved page's inline script did not run`);
     console.log(`${engine}: ${reached.length ? `leaked ${reached.join(", ")}` : "nothing left the frames"}; inline script ${ran.includes(true) ? "ran" : "did not run"}`);
   } finally {
     await browser.close();

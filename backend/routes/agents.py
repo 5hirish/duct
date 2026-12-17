@@ -902,7 +902,7 @@ def _refresh_edits(session: Any, content: str | list) -> str | list:
     told = getattr(session, "edits_told", None) or set()
     try:
         with next(db_session()) as db:
-            edits = [(row, diff) for row, diff in person_edits(db, getattr(session, "conversation_id", None)) if row.id not in told]
+            edits = person_edits(db, getattr(session, "conversation_id", None), told)
             block = person_edits_block(edits)
             session.edits_told = told | {row.id for row, _ in edits}
     except Exception:  # noqa: BLE001 — as a missed board

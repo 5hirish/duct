@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ExportFormat, assetsIn, exportName, exportsFor, inlineAssets, printable, standInHost, standalonePage, tableCsv, tablesOf } from "../artifactExport";
+import { ExportFormat, assetsIn, exportName, exportsFor, inlineAssets, printable, sealedFile, standInHost, standalonePage, tableCsv, tablesOf } from "../artifactExport";
 
 const ID = "0b7e6c1a-1111-4222-8333-444455556661";
 const layout = {
@@ -48,6 +48,15 @@ describe("a page as one file", () => {
   it("holds no data for a brief, and cannot be ended by what the run says", () => {
     expect(standalonePage({ page: "<p>hi</p>" })).not.toContain("<script");
     expect(standInHost({ run: { a: "</script><script>alert(1)" } }).match(/<\/script>/g)).toHaveLength(1);
+  });
+
+  it("is saved inside a frame that may go nowhere, and cannot end it", () => {
+    const file = sealedFile('<p title="a">hi</p></iframe><script>x()</script>', 'A "plan" <b>');
+    expect(file).toMatch(/Content-Security-Policy" content="[^"]*frame-src 'none'/);
+    expect(file).toContain('<iframe sandbox="allow-scripts"');
+    expect(file.match(/<\/iframe>/g)).toHaveLength(1);
+    expect(file).not.toContain("<script>");
+    expect(file).toContain("<title>A &quot;plan&quot; &lt;b></title>");
   });
 
   it("leaves a picture that would not load empty", () => {

@@ -336,7 +336,7 @@ def test_a_persons_edit_is_told_once(monkeypatch):
     import service.artifact_store as store
 
     row = SimpleNamespace(id=uuid.uuid4(), version=2, title="Trials")
-    monkeypatch.setattr(store, "person_edits", lambda db, conversation_id: [(row, "-fell 12%\n+fell 9%")])
+    monkeypatch.setattr(store, "person_edits", lambda db, conversation_id, told: [] if row.id in told else [(row, "-fell 12%\n+fell 9%")])
     monkeypatch.setattr(agents_routes, "db_session", lambda: iter([contextlib.nullcontext()]))
     session = SimpleNamespace(screen="", conversation_id=uuid.uuid4(), session_id="s")
     first = agents_routes._refresh_edits(session, "Shorten it.")

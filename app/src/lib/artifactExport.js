@@ -6,9 +6,9 @@
  *   pictures, clips, diagrams and type are written into it, and so is its
  *   run: a page asks its host for its data (the MCP Apps handshake,
  *   host/OwnBlock.jsx), and a file has no host, so a small one travels with
- *   it (`standInHost`). It keeps the frame policy (lib/framePolicy.js): a
- *   model wrote it, and it can no more send what it holds from somebody's
- *   desktop than it could from the board.
+ *   it (`standInHost`). It keeps the frame policy (lib/framePolicy.js), and a
+ *   frame around it (`sealedFile`): a model wrote it, and it can no more send
+ *   what it holds from somebody's desktop than it could from the board.
  * - **PDF** is the browser's own print dialog. A page prints itself at its own
  *   size (`printable`): a slide a sheet, a landing page one long one, a
  *   report on paper. A report of Duct's blocks or a brief is printed from what
@@ -26,7 +26,7 @@ import { APPS_PROTOCOL, META_THEME, UI, resolve } from "./artifactFormat.js";
 import { artboardNamed } from "./artboards.js";
 import { extractAssetIds } from "./assetHydration.js";
 import { briefFile } from "./brief.js";
-import { withFramePolicy } from "./framePolicy.js";
+import { framePolicy, withFramePolicy } from "./framePolicy.js";
 
 export const ExportFormat = Object.freeze({ SOURCE: "source", HTML: "html", PDF: "pdf", CSV: "csv" });
 
@@ -102,6 +102,21 @@ export function standalonePage({ page, run = null, head = "", context = {}, acce
   const host = run ? standInHost({ run: JSON.parse(inlineAssets(JSON.stringify(run), urls)), context, accents }) : "";
   const utf8 = /<meta[^>]+charset/i.test(page) ? "" : '<meta charset="utf-8">';
   return withFramePolicy(inlineAssets(page, urls), utf8 + head + host);
+}
+
+const escaped = (text) => String(text ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+/**
+ * `page` (a `standalonePage`) as the file a person saves: inside a frame of
+ * Duct's own. Its policy stops every request but one, the page sending itself
+ * to an address that carries what it holds. On the board the app's `frame-src`
+ * stops that; in a file this outer document does, so the page never is the
+ * document somebody opens. The frame inherits the outer policy, so that allows
+ * what a page may do and no more. Held by `npm run check:frame-policy`.
+ */
+export function sealedFile(page, title = "") {
+  const policy = `${framePolicy()}; frame-src 'none'; form-action 'none'; base-uri 'none'`;
+  return `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${policy}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escaped(title)}</title><style>html,body{margin:0;height:100%}iframe{display:block;width:100%;height:100%;border:0}</style></head><body><iframe sandbox="allow-scripts" title="${escaped(title)}" srcdoc="${escaped(page)}"></iframe></body></html>`;
 }
 
 /** The assets a page and its run name. */

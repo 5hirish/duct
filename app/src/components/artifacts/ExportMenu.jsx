@@ -7,7 +7,7 @@ import { ARTIFACTS } from "@/artifacts/index.gen";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import { artboardOf } from "@/lib/artboards";
-import { ExportFormat, PRINTED, assetsIn, exportName, exportsFor, printable, standalonePage, tableCsv, tablesOf } from "@/lib/artifactExport";
+import { ExportFormat, PRINTED, assetsIn, exportName, exportsFor, printable, sealedFile, standalonePage, tableCsv, tablesOf } from "@/lib/artifactExport";
 import { frameFont, readHost } from "@/lib/artifactHost";
 import { renderSanitizedMermaid } from "@/lib/assetHydration";
 import { briefFile } from "@/lib/brief";
@@ -170,7 +170,7 @@ export default function ExportMenu({ brief, className, loadBytes = loadAssetByte
     const file = briefFile(brief, t`Growth brief`);
     saveText(brief.content, file.name, file.type);
   };
-  const savePage = () => build((html) => saveText(html, exportName(brief, "html"), "text/html"));
+  const savePage = () => build((html) => saveText(sealedFile(html, brief.title), exportName(brief, "html"), "text/html"));
   const print = (scope) => {
     if (source) build((html) => printPage(html, parts.artboard, brief.title || ""));
     else if (scope) printDocument(scope);
