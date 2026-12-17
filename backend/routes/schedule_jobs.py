@@ -254,13 +254,13 @@ def _window_days(meta: dict) -> int:
 def _designed_head(project_id, report) -> object | None:
     """The newest version of the report a refresh names, while it is still a
     designed report in this project with sections to fill or a page to redraw."""
-    from agents.artifacts.runtime import RUNTIME_KIND, is_app_report, is_page_report
+    from agents.artifacts.runtime import RUNTIME_KIND, fills_again
     from db.session import get_session as db_session
     from service.artifact_store import resolve_reference
 
     with next(db_session()) as db:
         head = resolve_reference(db, project_id, str(report or ""))
-        if head is None or head.kind != RUNTIME_KIND or not ((head.meta or {}).get("sections") or is_page_report(head.meta) or is_app_report(head.meta)):
+        if head is None or head.kind != RUNTIME_KIND or not fills_again(head.meta):
             return None
         db.expunge(head)
         return head

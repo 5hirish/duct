@@ -26,7 +26,7 @@ import routes.schedule_jobs as jobs
 import routes.schedules as schedule_routes  # bound before any test patches get_session
 import service.artifact_store as store
 from db.session import get_session as get_session_dep
-from agents.artifacts.runtime import ONE_OFF_SOURCES, build_report
+from agents.artifacts.runtime import RUNTIME_KIND, ONE_OFF_SOURCES, build_report
 from agents.insights.artifact_run import parse_designed_run
 from agents.insights.prompts.autonomous import designed_plan_block
 from models.artifact import Artifact
@@ -292,6 +292,24 @@ def test_a_refresh_schedule_names_a_designed_report_in_this_project(engine, proj
     for ref, project_id in ((str(memo_id), project.id), (str(uuid.uuid4()), project.id), (str(report.id), other_id)):
         res = api.post("/api/user/schedules", json={**base, "project_id": str(project_id), "config": {"report": ref}})
         assert res.status_code == 422, (ref, res.text)
+
+
+@pytest.mark.parametrize("meta, status", [
+    ({"page": "<html>"}, 201), ({"app": {"entry": "App.jsx", "files": {"App.jsx": "x"}}}, 201),
+    ({"page": "<html>", "artboard": "desktop"}, 422), ({}, 422),
+])
+def test_a_page_or_an_app_refreshes_weekly_and_a_designed_piece_does_not(engine, project, meta, status):
+    with Session(engine) as db:
+        row = Artifact(project_id=project.id, agent_type="insights", kind=RUNTIME_KIND, title=TITLE, group_id=uuid.uuid4(),
+                       structured_json={"verdict": "v"}, meta=meta)
+        db.add(row)
+        db.commit()
+        ref = str(row.id)
+    res = _client(engine, project.user_id).post("/api/user/schedules", json={
+        "job": sched.JobKind.INSIGHTS_REFRESH_REPORT, "cadence": "weekly", "weekday": 0,
+        "project_id": str(project.id), "config": {"report": ref},
+    })
+    assert res.status_code == status, res.text
 
 
 @pytest.mark.parametrize("read, refreshable", [

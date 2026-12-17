@@ -39,14 +39,14 @@ def _check_config(job: str, config: dict, *, project_id: UUID, db: Session) -> d
     """A job's own settings, validated where they are written, so a run never
     fails on a typo saved a week earlier."""
     if job == sched.JobKind.INSIGHTS_REFRESH_REPORT:
-        from agents.artifacts.runtime import RUNTIME_KIND, can_refresh
+        from agents.artifacts.runtime import RUNTIME_KIND, can_refresh, fills_again
         from service.artifact_store import resolve_reference
 
         # Only a report the agent designed: a shipped report refreshes from
-        # its own tab, and a memo has no sections to fill again. A report in
+        # its own tab, and a memo has nothing to fill again. A report in
         # another project reads as missing, never as someone else's.
         head = resolve_reference(db, project_id, str(config.get("report") or ""))
-        if head is None or head.kind != RUNTIME_KIND or not (head.meta or {}).get("sections"):
+        if head is None or head.kind != RUNTIME_KIND or not fills_again(head.meta):
             raise HTTPException(422, "report must name a report Duct designed in this project")
         if not can_refresh(head.structured_json):
             raise HTTPException(422, "this report was built from a file or a web page, so there is nothing to read again")
