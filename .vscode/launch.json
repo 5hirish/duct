@@ -215,12 +215,18 @@
       // skips refreezing a sidecar this run will not start. It has to reach
       // the app through `open --env`: launchd does not inherit this shell.
       //
+      // Editor Studio's engine comes inside a released app, not this bundle, so
+      // it is built here (under a second, needs bun) and named in
+      // DUCT_ENGINE_BIN, with the ffmpeg on this machine (`brew install
+      // ffmpeg`). Without bun the app still opens, and the editor says this
+      // version does not include it.
+      //
       // This session ends at once, so Stop cannot close the app and no
       // postDebugTask can attach: quit it, or run "Desktop: stop Duct Dev app".
       "name": "Desktop dev app",
       "type": "node-terminal",
       "request": "launch",
-      "command": "DUCT_SKIP_SIDECAR_CHECK=1 npm run build:dev && until curl -sf http://localhost:3003 >/dev/null 2>&1; do sleep 1; done && open --env DUCT_NO_DEV_SIDECAR=1 --stderr /tmp/duct-desktop.log 'src-tauri/target/debug/bundle/macos/Duct Dev.app' && echo 'log: tail -f /tmp/duct-desktop.log'",
+      "command": "(npm --prefix ../engine run build || echo 'no editor in this run: building it needs bun') && DUCT_SKIP_SIDECAR_CHECK=1 npm run build:dev && until curl -sf http://localhost:3003 >/dev/null 2>&1; do sleep 1; done && open --env \"DUCT_ENGINE_BIN=${workspaceFolder}/engine/dist/duct-engine\" --env DUCT_NO_DEV_SIDECAR=1 --stderr /tmp/duct-desktop.log 'src-tauri/target/debug/bundle/macos/Duct Dev.app' && echo 'log: tail -f /tmp/duct-desktop.log'",
       "cwd": "${workspaceFolder}/desktop",
       "presentation": { "hidden": true }
     },
@@ -240,7 +246,7 @@
       "name": "Desktop dev app, prod data",
       "type": "node-terminal",
       "request": "launch",
-      "command": "npm run build:dev && until curl -sf http://localhost:3003 >/dev/null 2>&1; do sleep 1; done && open --env \"DUCT_ENV_FILE=${workspaceFolder}/backend/.env.prod\" --stderr /tmp/duct-desktop.log 'src-tauri/target/debug/bundle/macos/Duct Dev.app' && echo 'log: tail -f /tmp/duct-desktop.log'",
+      "command": "(npm --prefix ../engine run build || echo 'no editor in this run: building it needs bun') && npm run build:dev && until curl -sf http://localhost:3003 >/dev/null 2>&1; do sleep 1; done && open --env \"DUCT_ENGINE_BIN=${workspaceFolder}/engine/dist/duct-engine\" --env \"DUCT_ENV_FILE=${workspaceFolder}/backend/.env.prod\" --stderr /tmp/duct-desktop.log 'src-tauri/target/debug/bundle/macos/Duct Dev.app' && echo 'log: tail -f /tmp/duct-desktop.log'",
       "cwd": "${workspaceFolder}/desktop",
       "presentation": { "hidden": true }
     }
