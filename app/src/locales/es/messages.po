@@ -2670,6 +2670,10 @@ msgstr "Anuncios cuenta 2.310 conversiones. Stripe liquidó 1.402."
 #~ msgid "Ads says 4,212. Stripe settled 1,890."
 #~ msgstr "Ads dice 4.212. Stripe liquidó 1.890."
 
+#: src/app/(auth)/page.js
+msgid "Ads that bring nobody"
+msgstr "Anuncios que no traen a nadie"
+
 #: src/components/models/AdvancedSettings.jsx
 msgid "Advanced"
 msgstr "Avanzado"
@@ -6417,8 +6421,12 @@ msgstr "Duct lee \"la semana pasada\" y \"ayer\" en {chosenZone}."
 #~ msgstr "Duct lee \"la semana pasada\" y \"ayer\" en {chosenZone}{offsetSuffix}."
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Duct reads it the way a search engine does."
-msgstr "Duct lo lee como un motor de búsqueda."
+#~ msgid "Duct reads it the way a search engine does."
+#~ msgstr "Duct lo lee como un motor de búsqueda."
+
+#: src/components/onboarding/FrontDoor.jsx
+msgid "Duct reads it the way Google does and shows what to fix first."
+msgstr "Duct lo lee como lo hace Google y te muestra qué arreglar primero."
 
 #: src/components/editor/EditorWorkspace.jsx
 #~ msgid "Duct reads the transcript and proposes what to cut. Nothing is cut until you apply."
@@ -6483,6 +6491,10 @@ msgstr "Duct envía cada tarea al nivel que merece. Elige qué va en cada uno."
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Duct should open automatically. If it doesn’t, use the button below."
 msgstr "Duct debería abrirse automáticamente. Si no lo hace, usa el botón de abajo."
+
+#: src/app/(auth)/page.js
+msgid "Duct shows you. You decide."
+msgstr "Duct te lo muestra. Tú decides."
 
 #: src/components/editor/CutItDown.jsx
 msgid "Duct transcribes it, then marks what to cut. Nothing is cut until you apply."
@@ -7238,6 +7250,10 @@ msgstr "Buscar modelos"
 msgid "Find stories"
 msgstr "Buscar historias"
 
+#: src/app/(auth)/page.js
+msgid "Find the ad wasting your money."
+msgstr "Encuentra el anuncio que te hace perder dinero."
+
 #: src/app/(start)/start/page.jsx
 msgid "Find the searches I could win"
 msgstr "Encontrar las búsquedas que podría ganar"
@@ -7522,8 +7538,12 @@ msgid "Français"
 msgstr "Français"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Free · No account"
-msgstr "Gratis · Sin cuenta"
+#~ msgid "Free · No account"
+#~ msgstr "Gratis · Sin cuenta"
+
+#: src/components/onboarding/FrontDoor.jsx
+msgid "Free · No sign-up"
+msgstr "Gratis · Sin registro"
 
 #: src/components/editor/EditorDesktopHero.jsx
 msgid "Free during the beta, on your own model keys. Recordings and renders stay on your computer."
@@ -10942,6 +10962,10 @@ msgstr "No llegó nada"
 msgid "Nothing changed. You can close this tab."
 msgstr "Nada ha cambiado. Puedes cerrar esta pestaña."
 
+#: src/app/(auth)/page.js
+msgid "Nothing changes without your yes"
+msgstr "Nada cambia sin tu sí"
+
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Nothing checked yet."
 #~ msgstr "Nada revisado aún."
@@ -12031,6 +12055,10 @@ msgstr "Las páginas responden en {ttfb} ms de media"
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Pages excluded from the index. Verify these are intentional."
 #~ msgstr "Páginas excluidas del índice. Verifica que sean intencionales."
+
+#: src/app/(auth)/page.js
+msgid "Pages Google skips"
+msgstr "Páginas que Google pasa por alto"
 
 #: src/lib/searchGrowthCopy.js
 msgid "Pages that moved"
@@ -14865,7 +14893,6 @@ msgstr "Mira cómo le fue a cada publicación"
 msgid "see more"
 msgstr "ver más"
 
-#: src/app/(auth)/page.js
 #: src/app/(start)/start/page.jsx
 msgid "See what Google sees."
 msgstr "Mira lo que ve Google."
@@ -17125,8 +17152,8 @@ msgid "Then back to {agent} on this computer."
 msgstr "Luego de vuelta a {agent} en este equipo."
 
 #: src/app/(auth)/page.js
-msgid "Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
-msgstr "Después conecta Google Ads y Stripe, y Duct te muestra qué anuncio está malgastando dinero."
+#~ msgid "Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
+#~ msgstr "Después conecta Google Ads y Stripe, y Duct te muestra qué anuncio está malgastando dinero."
 
 #: src/components/settings/AgentAccess.jsx
 #~ msgid "Then run <0>opencode mcp auth duct</0>."

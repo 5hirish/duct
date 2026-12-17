@@ -568,8 +568,15 @@ function SignInContent() {
         <Threshold
           panel={MOSAIC.fons}
           className="front-threshold"
-          headline={<Trans>See what Google sees.</Trans>}
-          lede={<Trans>Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money.</Trans>}
+          headline={<Trans>Find the ad wasting your money.</Trans>}
+          lede={<Trans>Duct shows you. You decide.</Trans>}
+          promises={
+            <>
+              <li><Trans>Ads that bring nobody</Trans></li>
+              <li><Trans>Pages Google skips</Trans></li>
+              <li><Trans>Nothing changes without your yes</Trans></li>
+            </>
+          }
         >
           <Aqueduct steps={steps} reached={0} className="start-aqueduct" />
         </Threshold>

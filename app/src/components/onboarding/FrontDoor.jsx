@@ -23,7 +23,8 @@ import { Label } from "@/components/ui/label";
  * this, where it is a promise and not a demand.
  *
  * The **"Free, and no account needed" hint** under the field is the eyebrow
- * above the headline now: read before the field, it removes the reason not to
+ * above the headline now ("No sign-up", not "No account": the check makes a
+ * guest record, but she never signs up or types an email): read before the field, it removes the reason not to
  * type; read after, it was a footnote. The slot under the field is the
  * error's alone.
  *
@@ -36,7 +37,7 @@ export default function FrontDoor({ url, onUrlChange, error, onSubmit }) {
   return (
     <div className="front-offer">
       <p className="start-eyebrow" id="landing-site-url-hint">
-        <Trans>Free · No account</Trans>
+        <Trans>Free · No sign-up</Trans>
       </p>
       <h1 className="landing-start-headline">
         <Trans>Start with your website.</Trans>
@@ -44,7 +45,7 @@ export default function FrontDoor({ url, onUrlChange, error, onSubmit }) {
 
       {/* The one thing the headline does not say: how, and how long. */}
       <p className="landing-start-sub">
-        <Trans>Duct reads it the way a search engine does.</Trans> <Trans>About ten seconds.</Trans>
+        <Trans>Duct reads it the way Google does and shows what to fix first.</Trans> <Trans>About ten seconds.</Trans>
       </p>
 
       <form onSubmit={onSubmit} className="landing-start-form">

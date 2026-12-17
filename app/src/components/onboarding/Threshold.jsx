@@ -7,13 +7,15 @@ import MosaicPanel from "@/components/MosaicPanel";
  * only the stage beside it.
  *
  * A panel, one headline, one line and three promises, then whatever the
- * caller hangs at the foot (the aqueduct). The promises are the same on every
- * screen on purpose: they are what does not change while the stage does.
+ * caller hangs at the foot (the aqueduct). The promises stay put through the
+ * steps on purpose: they are what does not change while the stage does. The
+ * front door passes its own, which name what she came for (the ad, the
+ * pages, her yes); the steps keep these, which say how the check works.
  *
  * Hidden below 64rem by `.start-threshold-inner`, where the frame is one
  * column and the stage has to be the first thing read.
  */
-export default function Threshold({ panel, headline, lede, children, className = "" }) {
+export default function Threshold({ panel, headline, lede, promises, children, className = "" }) {
   return (
     <aside className={`start-threshold ${className}`.trim()}>
       <div className="start-threshold-inner">
@@ -21,9 +23,13 @@ export default function Threshold({ panel, headline, lede, children, className =
         <h2 className="start-headline">{headline}</h2>
         <p className="start-lede">{lede}</p>
         <ul className="start-promises start-promises--tiles">
-          <li><Trans>Reads your site the way Google does</Trans></li>
-          <li><Trans>Answers first, asks second</Trans></li>
-          <li><Trans>The full audit in about three minutes</Trans></li>
+          {promises || (
+            <>
+              <li><Trans>Reads your site the way Google does</Trans></li>
+              <li><Trans>Answers first, asks second</Trans></li>
+              <li><Trans>The full audit in about three minutes</Trans></li>
+            </>
+          )}
         </ul>
       </div>
       {children}

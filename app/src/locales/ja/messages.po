@@ -2670,6 +2670,10 @@ msgstr "Ads は2,310件のコンバージョンをカウントしています。
 #~ msgid "Ads says 4,212. Stripe settled 1,890."
 #~ msgstr "広告では4,212。Stripeでは1,890が決済されました。"
 
+#: src/app/(auth)/page.js
+msgid "Ads that bring nobody"
+msgstr "誰も連れてこない広告"
+
 #: src/components/models/AdvancedSettings.jsx
 msgid "Advanced"
 msgstr "詳細設定"
@@ -6417,8 +6421,12 @@ msgstr "Ductは{chosenZone}で「先週」と「昨日」を読み取ります�
 #~ msgstr "Ductは{chosenZone}{offsetSuffix}で「先週」と「昨日」を読み取ります。"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Duct reads it the way a search engine does."
-msgstr "Ductは検索エンジンと同じように読み込みます。"
+#~ msgid "Duct reads it the way a search engine does."
+#~ msgstr "Ductは検索エンジンと同じように読み込みます。"
+
+#: src/components/onboarding/FrontDoor.jsx
+msgid "Duct reads it the way Google does and shows what to fix first."
+msgstr "DuctがGoogleと同じように読み取り、最初に直すべき点を示します。"
 
 #: src/components/editor/EditorWorkspace.jsx
 #~ msgid "Duct reads the transcript and proposes what to cut. Nothing is cut until you apply."
@@ -6483,6 +6491,10 @@ msgstr "Ductは各ジョブを適切なランクに送ります。それぞれ�
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Duct should open automatically. If it doesn’t, use the button below."
 msgstr "Ductは自動的に開くはずです。開かない場合は、下のボタンを使用してください。"
+
+#: src/app/(auth)/page.js
+msgid "Duct shows you. You decide."
+msgstr "Ductが示し、あなたが決めます。"
 
 #: src/components/editor/CutItDown.jsx
 msgid "Duct transcribes it, then marks what to cut. Nothing is cut until you apply."
@@ -7238,6 +7250,10 @@ msgstr "モデルを探す"
 msgid "Find stories"
 msgstr "ストーリーを探す"
 
+#: src/app/(auth)/page.js
+msgid "Find the ad wasting your money."
+msgstr "お金を無駄にしている広告を見つけましょう。"
+
 #: src/app/(start)/start/page.jsx
 msgid "Find the searches I could win"
 msgstr "上位を狙える検索を探す"
@@ -7522,8 +7538,12 @@ msgid "Français"
 msgstr "Français"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Free · No account"
-msgstr "無料 · アカウント不要"
+#~ msgid "Free · No account"
+#~ msgstr "無料 · アカウント不要"
+
+#: src/components/onboarding/FrontDoor.jsx
+msgid "Free · No sign-up"
+msgstr "無料 · 登録不要"
 
 #: src/components/editor/EditorDesktopHero.jsx
 msgid "Free during the beta, on your own model keys. Recordings and renders stay on your computer."
@@ -10943,6 +10963,10 @@ msgstr "何も返ってきませんでした"
 msgid "Nothing changed. You can close this tab."
 msgstr "変更はありませんでした。このタブを閉じることができます。"
 
+#: src/app/(auth)/page.js
+msgid "Nothing changes without your yes"
+msgstr "あなたの承認なしには何も変わりません"
+
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Nothing checked yet."
 #~ msgstr "まだ何もチェックされていません。"
@@ -12032,6 +12056,10 @@ msgstr "ページの平均応答速度は {ttfb} ms です"
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Pages excluded from the index. Verify these are intentional."
 #~ msgstr "インデックスから除外されたページ。これらが意図的であることを確認してください。"
+
+#: src/app/(auth)/page.js
+msgid "Pages Google skips"
+msgstr "Googleに見落とされるページ"
 
 #: src/lib/searchGrowthCopy.js
 msgid "Pages that moved"
@@ -14866,7 +14894,6 @@ msgstr "すべての投稿の成果を確認"
 msgid "see more"
 msgstr "もっと見る"
 
-#: src/app/(auth)/page.js
 #: src/app/(start)/start/page.jsx
 msgid "See what Google sees."
 msgstr "Googleに見えているものを確認しましょう。"
@@ -17126,8 +17153,8 @@ msgid "Then back to {agent} on this computer."
 msgstr "その後、このコンピューターの{agent}に戻ります。"
 
 #: src/app/(auth)/page.js
-msgid "Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
-msgstr "そのあとGoogle AdsとStripeを接続すると、どの広告が費用を無駄にしているかをDuctがお見せします。"
+#~ msgid "Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
+#~ msgstr "そのあとGoogle AdsとStripeを接続すると、どの広告が費用を無駄にしているかをDuctがお見せします。"
 
 #: src/components/settings/AgentAccess.jsx
 #~ msgid "Then run <0>opencode mcp auth duct</0>."

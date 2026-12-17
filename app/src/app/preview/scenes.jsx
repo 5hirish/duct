@@ -1729,8 +1729,15 @@ function FrontDoorScene({ error = "", expired = false, notice = null }) {
       <Threshold
         panel={MOSAIC.fons}
         className="front-threshold"
-        headline="See what Google sees."
-        lede="Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
+        headline="Find the ad wasting your money."
+        lede="Duct shows you. You decide."
+        promises={
+          <>
+            <li>Ads that bring nobody</li>
+            <li>Pages Google skips</li>
+            <li>Nothing changes without your yes</li>
+          </>
+        }
       >
         <Aqueduct steps={steps} reached={0} className="start-aqueduct" />
       </Threshold>
