@@ -135,3 +135,10 @@
 /* The source view is the same monospace the rest of the app uses for code. */
 .spec-editor .cm-editor { font-family: var(--font-mono); font-size: 0.8125rem; }
 .spec-editor .cm-sourceView .cm-scroller { max-height: 56vh; }
+
+/* A brief edited in its pane (components/insights/BriefEditor.jsx): the pane
+ * scrolls, so the document is as tall as it is, and the page is the frame. */
+.brief-editor .mdxeditor { border: 0; border-radius: 0; background: transparent; overflow: visible; }
+.brief-editor .mdxeditor-root-contenteditable { max-height: none; overflow: visible; }
+.brief-editor .spec-editor-content { padding: 1.25rem 1.5rem 3rem; }
+.brief-editor .spec-editor-content h2 { padding-left: 0; border-left: 0; }

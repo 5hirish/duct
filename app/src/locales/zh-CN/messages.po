@@ -990,6 +990,10 @@ msgstr "{n} 天"
 msgid "{n} days back"
 msgstr "{n} 天前"
 
+#: src/components/artifacts/ExportMenu.jsx
+msgid "{name} (.csv)"
+msgstr "{name} (.csv)"
+
 #: src/components/connections/FirstSourceCelebration.jsx
 msgid "{name} is connected."
 msgstr "{name} 已连接。"
@@ -1945,6 +1949,10 @@ msgstr "新的提议会从头开始。你关闭的删减和自己添加的删减
 #: src/components/ReloadToast.jsx
 msgid "A new version of Duct is ready"
 msgstr "Duct 的新版本已就绪"
+
+#: src/components/insights/BriefEditor.jsx
+msgid "A newer version was written while you were editing. Your text is still here. Saving puts it on top, and the other one stays in the versions."
+msgstr "你编辑期间产生了一个更新的版本。你的文字仍在这里。保存后它会成为最新版本，另一个仍保留在版本记录中。"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "A one-off. The report is still saved."
@@ -3451,6 +3459,10 @@ msgstr "在你的画布上构建交互式应用，供你使用而非仅供阅读
 msgid "Builds an interactive dashboard to check every week: the few numbers you watch, what changed, and filters to look closer."
 msgstr "构建每周查看的交互式仪表盘：展示你关注的少数数据、发生的变更，以及便于深入查看的筛选器。"
 
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Builds on {rests}"
+msgstr "基于 {rests}"
+
 #: src/components/insights/desk/DeskNextDone.jsx
 msgid "Built"
 msgstr "已构建"
@@ -3606,6 +3618,7 @@ msgstr "无法读取你的密钥"
 #: src/components/editor/NewVideoDialog.jsx
 #: src/components/editor/RecordSetup.jsx
 #: src/components/editor/WordMenu.jsx
+#: src/components/insights/BriefEditor.jsx
 #: src/components/memory/MemoryTimeline.jsx
 #: src/components/onboarding/ProviderStep.jsx
 #: src/components/ProjectMembers.jsx
@@ -5454,7 +5467,7 @@ msgstr "下载 {title}"
 msgid "Download HTML report"
 msgstr "下载 HTML 报告"
 
-#: src/components/insights/InsightsWorkspace.jsx
+#: src/components/artifacts/ExportMenu.jsx
 msgid "Download this document"
 msgstr "下载此文档"
 
@@ -6084,6 +6097,10 @@ msgstr "编辑"
 msgid "Edit project context"
 msgstr "编辑项目上下文"
 
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "Edit this document"
+msgstr "编辑此文档"
+
 #: src/components/settings/AgentAbilities.jsx
 msgid "Edit your project when you ask, and every edit can be undone in Duct"
 msgstr "在你提问时编辑你的项目，Duct 中的每次编辑都可以撤消"
@@ -6103,6 +6120,10 @@ msgstr "由你编辑"
 #: src/app/(app)/editor/page.jsx
 msgid "Edited on your desktop"
 msgstr "在桌面应用中剪辑"
+
+#: src/components/insights/BriefEditor.jsx
+msgid "Editing {title}"
+msgstr "正在编辑 {title}"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Editing a video on your computer"
@@ -7251,6 +7272,7 @@ msgstr "看懂了"
 msgid "Grounded in the data from {accountName}"
 msgstr "基于 {accountName} 的数据"
 
+#: src/components/artifacts/ExportMenu.jsx
 #: src/components/canvas/CanvasFrames.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Growth brief"
@@ -8211,6 +8233,10 @@ msgstr "依赖于"
 msgid "Learned"
 msgstr "已学习"
 
+#: src/components/insights/BriefEditor.jsx
+msgid "Leave"
+msgstr "离开"
+
 #: src/components/editor/PlayerFrame.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Leave full screen"
@@ -8235,6 +8261,10 @@ msgstr "离开此项目"
 #: src/components/ProjectMembers.jsx
 msgid "Leave this project?"
 msgstr "离开此项目？"
+
+#: src/components/insights/BriefEditor.jsx
+msgid "Leave without saving?"
+msgstr "不保存就离开？"
 
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Left out:"
@@ -8737,6 +8767,10 @@ msgstr "正在映射你的日期主题…"
 #: src/components/audit/AuditReport.jsx
 msgid "Mapping your site structure"
 msgstr "正在映射你的网站结构"
+
+#: src/components/artifacts/ExportMenu.jsx
+msgid "Markdown file"
+msgstr "Markdown 文件"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Marked as posted"
@@ -11531,6 +11565,10 @@ msgstr "主要细分市场"
 msgid "Primary SEO goal"
 msgstr "主要 SEO 目标"
 
+#: src/components/artifacts/ExportMenu.jsx
+msgid "Print or save as PDF"
+msgstr "打印或存为 PDF"
+
 #: src/components/audit/AuditReport.jsx
 msgid "Print report"
 msgstr "打印报告"
@@ -13129,6 +13167,7 @@ msgstr "无衬线"
 #: src/components/content/AccountsTab.jsx
 #: src/components/content/DiscoverPage.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/insights/BriefEditor.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Save"
 msgstr "保存"
@@ -13168,6 +13207,10 @@ msgstr "保存失败。"
 #: src/app/(app)/connections/page.jsx
 msgid "Save manager account"
 msgstr "保存管理员账户"
+
+#: src/components/insights/BriefEditor.jsx
+msgid "Save mine on top"
+msgstr "将我的保存为最新"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Save my copy"
@@ -14809,6 +14852,7 @@ msgstr "系统"
 msgid "System User access token"
 msgstr "系统用户访问令牌"
 
+#: src/components/artifacts/ExportMenu.jsx
 #: src/components/insight-blocks/TableBlock.jsx
 msgid "Table"
 msgstr "表格"
@@ -14979,9 +15023,17 @@ msgstr "该连接未完成。链接有效期为两分钟，且仅适用于发起
 msgid "That connection expired or was started from another account. Connect again."
 msgstr "该连接已过期或由其他账户发起。请重新连接。"
 
+#: src/components/insights/BriefEditor.jsx
+msgid "That could not be saved. Your text is still here, so try again."
+msgstr "无法保存。你的文字仍在这里，请重试。"
+
 #: src/components/editor/copy.js
 msgid "That did not work on this computer. Try again."
 msgstr "在此电脑上未能完成。请重试。"
+
+#: src/components/artifacts/ExportMenu.jsx
+msgid "That did not work. Try again."
+msgstr "未能成功，请重试。"
 
 #: src/components/content/VendorKeyForm.jsx
 msgid "That didn't connect. Check the key and try again."
@@ -17065,6 +17117,10 @@ msgstr "已达到速率限制——请稍等一分钟再试。"
 msgid "Weakest: {0}, {1}"
 msgstr "最弱项：{0}，{1}"
 
+#: src/components/artifacts/ExportMenu.jsx
+msgid "Web page (.html)"
+msgstr "网页 (.html)"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Website"
 msgstr "网站"
@@ -18183,6 +18239,10 @@ msgstr "你在 {channelLabel} 上的最佳时段，来自 {posts} 篇带数据�
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Your business"
 msgstr "你的业务"
+
+#: src/components/insights/BriefEditor.jsx
+msgid "Your changes to this document will be lost."
+msgstr "你对此文档的更改将会丢失。"
 
 #: src/components/connections/ProviderCard.jsx
 msgid "your ChatGPT account"

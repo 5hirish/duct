@@ -39,6 +39,7 @@ const CLEAN = new Set([
   "layout-grids.css",
   "mode-selector.css",
   // The SEO page's free score: stones and a ring, no type of its own.
+  "print.css",
   "quick-check.css",
   // `.status-pill`, lifted out of ads-report.css so the five call sites that
   // are not the report stop inheriting a report's palette. Came out clean.

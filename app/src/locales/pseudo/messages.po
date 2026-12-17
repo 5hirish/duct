@@ -1073,6 +1073,10 @@ msgstr ""
 #~ msgid "{name} · Members"
 #~ msgstr ""
 
+#: src/components/artifacts/ExportMenu.jsx
+msgid "{name} (.csv)"
+msgstr ""
+
 #: src/components/connections/FirstSourceCelebration.jsx
 msgid "{name} is connected."
 msgstr ""
@@ -2126,6 +2130,10 @@ msgstr ""
 
 #: src/components/ReloadToast.jsx
 msgid "A new version of Duct is ready"
+msgstr ""
+
+#: src/components/insights/BriefEditor.jsx
+msgid "A newer version was written while you were editing. Your text is still here. Saving puts it on top, and the other one stays in the versions."
 msgstr ""
 
 #: src/app/(app)/audit/seo/page.jsx
@@ -3795,6 +3803,10 @@ msgstr ""
 msgid "Builds an interactive dashboard to check every week: the few numbers you watch, what changed, and filters to look closer."
 msgstr ""
 
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Builds on {rests}"
+msgstr ""
+
 #: src/components/insights/desk/DeskNextDone.jsx
 msgid "Built"
 msgstr ""
@@ -3958,6 +3970,7 @@ msgstr ""
 #: src/components/editor/NewVideoDialog.jsx
 #: src/components/editor/RecordSetup.jsx
 #: src/components/editor/WordMenu.jsx
+#: src/components/insights/BriefEditor.jsx
 #: src/components/memory/MemoryTimeline.jsx
 #: src/components/onboarding/ProviderStep.jsx
 #: src/components/ProjectMembers.jsx
@@ -6000,7 +6013,7 @@ msgstr ""
 msgid "Download HTML report"
 msgstr ""
 
-#: src/components/insights/InsightsWorkspace.jsx
+#: src/components/artifacts/ExportMenu.jsx
 msgid "Download this document"
 msgstr ""
 
@@ -6686,6 +6699,10 @@ msgstr ""
 msgid "Edit project context"
 msgstr ""
 
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "Edit this document"
+msgstr ""
+
 #: src/components/settings/AgentAbilities.jsx
 msgid "Edit your project when you ask, and every edit can be undone in Duct"
 msgstr ""
@@ -6704,6 +6721,10 @@ msgstr ""
 
 #: src/app/(app)/editor/page.jsx
 msgid "Edited on your desktop"
+msgstr ""
+
+#: src/components/insights/BriefEditor.jsx
+msgid "Editing {title}"
 msgstr ""
 
 #: src/components/workspace/ActivityRow.jsx
@@ -7955,6 +7976,7 @@ msgstr ""
 #~ msgid "Growth"
 #~ msgstr ""
 
+#: src/components/artifacts/ExportMenu.jsx
 #: src/components/canvas/CanvasFrames.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Growth brief"
@@ -8975,6 +8997,10 @@ msgstr ""
 msgid "Learned"
 msgstr ""
 
+#: src/components/insights/BriefEditor.jsx
+msgid "Leave"
+msgstr ""
+
 #: src/components/editor/PlayerFrame.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Leave full screen"
@@ -8998,6 +9024,10 @@ msgstr ""
 
 #: src/components/ProjectMembers.jsx
 msgid "Leave this project?"
+msgstr ""
+
+#: src/components/insights/BriefEditor.jsx
+msgid "Leave without saving?"
 msgstr ""
 
 #: src/components/execution/ChangeSetCard.jsx
@@ -9565,6 +9595,10 @@ msgstr ""
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "Markdown"
 #~ msgstr ""
+
+#: src/components/artifacts/ExportMenu.jsx
+msgid "Markdown file"
+msgstr ""
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Marked as posted"
@@ -12618,6 +12652,10 @@ msgstr ""
 msgid "Primary SEO goal"
 msgstr ""
 
+#: src/components/artifacts/ExportMenu.jsx
+msgid "Print or save as PDF"
+msgstr ""
+
 #: src/components/audit/AuditReport.jsx
 msgid "Print report"
 msgstr ""
@@ -14311,6 +14349,7 @@ msgstr ""
 #: src/components/content/AccountsTab.jsx
 #: src/components/content/DiscoverPage.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/insights/BriefEditor.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Save"
 msgstr ""
@@ -14349,6 +14388,10 @@ msgstr ""
 
 #: src/app/(app)/connections/page.jsx
 msgid "Save manager account"
+msgstr ""
+
+#: src/components/insights/BriefEditor.jsx
+msgid "Save mine on top"
 msgstr ""
 
 #: src/components/content/FormatLibrary.jsx
@@ -16147,6 +16190,7 @@ msgstr ""
 msgid "System User access token"
 msgstr ""
 
+#: src/components/artifacts/ExportMenu.jsx
 #: src/components/insight-blocks/TableBlock.jsx
 msgid "Table"
 msgstr ""
@@ -16329,8 +16373,16 @@ msgstr ""
 msgid "That connection expired or was started from another account. Connect again."
 msgstr ""
 
+#: src/components/insights/BriefEditor.jsx
+msgid "That could not be saved. Your text is still here, so try again."
+msgstr ""
+
 #: src/components/editor/copy.js
 msgid "That did not work on this computer. Try again."
+msgstr ""
+
+#: src/components/artifacts/ExportMenu.jsx
+msgid "That did not work. Try again."
 msgstr ""
 
 #: src/components/content/VendorKeyForm.jsx
@@ -18527,6 +18579,10 @@ msgstr ""
 msgid "Weakest: {0}, {1}"
 msgstr ""
 
+#: src/components/artifacts/ExportMenu.jsx
+msgid "Web page (.html)"
+msgstr ""
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Website"
 msgstr ""
@@ -19728,6 +19784,10 @@ msgstr ""
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Your business"
+msgstr ""
+
+#: src/components/insights/BriefEditor.jsx
+msgid "Your changes to this document will be lost."
 msgstr ""
 
 #: src/components/connections/ProviderCard.jsx

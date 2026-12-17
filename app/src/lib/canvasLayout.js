@@ -282,6 +282,66 @@ export function packFrames(frames, size = { w: 1600, h: 1000 }, padding = 40) {
   return close.reduce((a, b) => (b.area < a.area - 1e-6 ? b : a)).out;
 }
 
+/**
+ * The frames with related work together (#812): each one straight after the
+ * first frame it builds on (`buildsOn`, keys), so the packer puts them side by
+ * side. Frames that build on nothing keep their order, and so do siblings.
+ */
+export function familyOrder(frames) {
+  const shown = new Set(frames.map((f) => f.key));
+  const parentOf = (f) => f.buildsOn?.find((key) => key !== f.key && shown.has(key));
+  const children = new Map();
+  for (const f of frames) {
+    const parent = parentOf(f);
+    if (parent) children.set(parent, [...(children.get(parent) || []), f]);
+  }
+  const out = new Set();
+  const add = (f) => {
+    if (out.has(f)) return;
+    out.add(f);
+    (children.get(f.key) || []).forEach(add);
+  };
+  frames.filter((f) => !parentOf(f)).forEach(add);
+  // A circle has no first frame; the backend never sends one, and if it did
+  // no frame may go missing.
+  frames.forEach(add);
+  return [...out];
+}
+
+// How far down its side a line meets a frame: clear of the rounded corner
+// however far out the desk is zoomed.
+const LINK_DROP = 60;
+// How far short of the newer frame it stops, so the dot there is seen whole.
+const LINK_GAP = 10;
+
+/**
+ * The line from a frame to one that builds on it, as an SVG path in world
+ * pixels and the point it ends at, or null when the two overlap. It leaves by
+ * the side that faces the other, so it never crosses the frames it joins.
+ */
+export function linkBetween(from, to) {
+  if (!from || !to || overlaps(from, to)) return null;
+  const right = from.x + from.w;
+  const bottom = from.y + from.h;
+  const across = to.x >= right || to.x + to.w <= from.x;
+  let a;
+  let b;
+  if (across) {
+    const after = to.x >= right;
+    a = { x: after ? right : from.x, y: from.y + LINK_DROP };
+    b = { x: after ? to.x - LINK_GAP : to.x + to.w + LINK_GAP, y: to.y + LINK_DROP };
+  } else {
+    // One above the other: down (or up) the middle of what they share.
+    const x = (Math.max(from.x, to.x) + Math.min(right, to.x + to.w)) / 2;
+    const below = to.y >= bottom;
+    a = { x, y: below ? bottom : from.y };
+    b = { x, y: below ? to.y - LINK_GAP : to.y + to.h + LINK_GAP };
+  }
+  const mid = across ? (a.x + b.x) / 2 : (a.y + b.y) / 2;
+  const bend = across ? `${mid} ${a.y} ${mid} ${b.y}` : `${a.x} ${mid} ${b.x} ${mid}`;
+  return { d: `M ${a.x} ${a.y} C ${bend} ${b.x} ${b.y}`, end: b };
+}
+
 // How close to the largest zoom a tighter pack may be and still win.
 const NEAR_BEST = 0.95;
 
@@ -349,7 +409,6 @@ function viewOf(raw) {
   return { x: raw.x, y: raw.y, z: raw.z };
 }
 
-/** An empty layout: every frame placed automatically, the view fitted. */
 /**
  * Places handed down: a frame that `succeeds` another (a report that was
  * being written, now stored) takes that frame's place when it has none of
@@ -367,6 +426,7 @@ export function inheritPlaces(positions, frames) {
   return next;
 }
 
+/** An empty layout: every frame placed automatically, the view fitted. */
 export function emptyLayout() {
   return { frames: {}, view: null };
 }

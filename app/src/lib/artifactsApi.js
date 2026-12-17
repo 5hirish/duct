@@ -52,6 +52,17 @@ export function restoreArtifactVersion(artifactId) {
   return authedRequest(`/api/user/artifacts/${artifactId}/restore`, { method: "POST" });
 }
 
+/** The person's own edit of a Markdown document, as its next version. Throws
+ *  with `status` 409 when a newer version than `expectedVersion` exists. */
+export async function reviseArtifact(artifactId, { content, expectedVersion }) {
+  const row = await authedRequest(`/api/user/artifacts/${artifactId}/revise`, {
+    method: "POST",
+    body: { content, expected_version: expectedVersion },
+  });
+  await Promise.all([invalidateOfflinePrefix("artifacts:versions:"), invalidateOfflinePrefix("artifacts:list:")]);
+  return row;
+}
+
 /** Unified diff of a version against another ("prev" = previous version). */
 export function diffArtifact(artifactId, against = "prev") {
   const params = new URLSearchParams({ against });

@@ -85,6 +85,7 @@ import { FormatCard, FormatDetailSheet, FormatEditorSheet } from "@/components/c
 import { DeskConnectFirst } from "@/components/insights/desk/DeskCards";
 import FirstSourceCelebration from "@/components/connections/FirstSourceCelebration";
 import SplitWorkspace from "@/components/workspace/SplitWorkspace";
+import BriefEditor from "@/components/insights/BriefEditor";
 import { ArtifactPaneHeader, BriefPane, DataPane, DocumentFocus } from "@/components/insights/InsightsWorkspace";
 import CanvasBoard from "@/components/canvas/CanvasBoard";
 import { ShowFrameProvider } from "@/components/workspace/FrameLink";
@@ -96,11 +97,10 @@ import CanvasTabs from "@/components/canvas/CanvasTabs";
 import { ActivityGroup, ActivityRow } from "@/components/workspace/ActivityRow";
 import { MemoryRecall } from "@/components/workspace/MemoryRows";
 import { activitiesFromEvents, contextActivity, dataSourceRollup } from "@/lib/toolActivity";
-import { briefFile, sniffFormat } from "@/lib/brief";
+import { sniffFormat } from "@/lib/brief";
 import { FrameFormat, frameFormat } from "@/lib/canvasFrames";
 import { fileFrame } from "@/lib/filePreview";
 import { foldDraft } from "@/lib/reportDraft";
-import { saveText } from "@/lib/download";
 import { ArtifactGallery } from "@/components/artifacts/ArtifactCards";
 import { ChartJsonView } from "@/components/artifacts/ArtifactRenderer";
 import { DESK_SCENARIOS, deskScenario } from "@/lib/__fixtures__/deskScenarios.mjs";
@@ -872,8 +872,8 @@ const COMBOBOX_APP_ROW = {
 function StoredReportScene({ row }) {
   const brief = { title: row.title, version: row.version, format: "run", content: "", row };
   return (
-    <div className="@container flex flex-col overflow-hidden rounded-xl border border-border">
-      <ArtifactPaneHeader pane="brief" onPane={() => {}} title={brief.title} status={`v${brief.version}`} />
+    <div className="@container flex flex-col overflow-hidden rounded-xl border border-border" data-export-scope="">
+      <ArtifactPaneHeader pane="brief" onPane={() => {}} title={brief.title} status={`v${brief.version}`} exporting={brief} />
       <BriefPane brief={brief} projectId="preview" schedule={null} />
     </div>
   );
@@ -884,6 +884,31 @@ function qaBrief(row) {
   const content = row.content || "";
   const format = stored === FrameFormat.RUN ? "run" : stored === FrameFormat.HTML ? "html" : sniffFormat(content);
   return { title: row.title || "", version: row.version || 1, format, content: format === "run" ? "" : content, row };
+}
+
+/** The first save is beaten to it by a version Duct wrote; the next one lands. */
+function BriefEditorScene() {
+  const tries = useRef(0);
+  const [said, setSaid] = useState("");
+  const revise = async () => {
+    tries.current += 1;
+    if (tries.current % 2) throw Object.assign(new Error("newer"), { status: 409 });
+    return { version: 4 };
+  };
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="@container h-[40rem] overflow-hidden rounded-xl border border-border">
+        <BriefEditor
+          brief={{ id: "b", version: 2, title: "Why trials fell in November", content: `---\ntitle: Why trials fell\n---\n${BRIEF_MARKDOWN}` }}
+          revise={revise}
+          newest={async () => 3}
+          onSaved={(row) => setSaid(`Saved as v${row.version}`)}
+          onClose={() => setSaid("Closed")}
+        />
+      </div>
+      <p className="text-sm text-muted-foreground">{said}</p>
+    </div>
+  );
 }
 
 function QaArtifactScene() {
@@ -1105,6 +1130,22 @@ const LINKED = [
 const LINKED_DOCS = LINKED.map(([title, id], i) => ({
   ...CANVAS_DOCS[i % 2 ? 0 : 1], id: i % 2 ? DESIGNED_ROW.id : `canvas-linked-${i}`, group_id: id, title, version: 1, created_at: `2026-12-05T0${i + 1}:00:00Z`,
 }));
+// The same six as one job left them: the budget rests on two of the reports,
+// and one question stands alone.
+const RESTS_ON = { 1: [0], 3: [1], 4: [0], 5: [1, 3] };
+const FAMILY_DOCS = LINKED_DOCS.map((doc, i) => ({ ...doc, builds_on: (RESTS_ON[i] || []).map((n) => LINKED[n][1]) }));
+/** The last frame lands a moment after the rest, beside what it builds on. */
+function CanvasFamilyScene() {
+  const [docs, setDocs] = useState(() => FAMILY_DOCS.slice(0, -1));
+  return (
+    <div className="flex flex-col gap-2">
+      <Button size="sm" variant="outline" className="self-start" disabled={docs.length === FAMILY_DOCS.length} onClick={() => setDocs(FAMILY_DOCS)}>
+        Add next month’s budget
+      </Button>
+      <CanvasBoardScene docs={docs} tall />
+    </div>
+  );
+}
 const LINKED_CHAT = [
   { role: ChatRow.USER, text: "Where does next month's ad budget come from?" },
   { role: ChatRow.ASSISTANT, text: `Brand search stays at what it spends now, **€1,115**, and Performance Max gets **€60 a day**. The cap was decided in [${LINKED[3][0]}](duct://frames/${LINKED[3][1]}): a sign-up from it costs €19.55, over your €12 target.\n\nThe sum itself is in [${LINKED[5][0]}](duct://frames/${LINKED[5][1]}).` },
@@ -1840,7 +1881,7 @@ function ArtifactPaneScene({ format = "html", docCount = GALLERY_DOCS.length }) 
     { version: 2, label: "Update 2" },
   ];
   return (
-    <div className="@container flex h-[34rem] flex-col overflow-hidden rounded-xl border border-border">
+    <div className="@container flex h-[34rem] flex-col overflow-hidden rounded-xl border border-border" data-export-scope="">
       <ArtifactPaneHeader
         pane={pane}
         onPane={setPane}
@@ -1849,7 +1890,7 @@ function ArtifactPaneScene({ format = "html", docCount = GALLERY_DOCS.length }) 
         status={shelf ? "in this thread" : ""}
         docCount={shelf ? 0 : docCount}
         onShowGallery={() => setShelf(true)}
-        onDownload={shelf ? null : () => saveBrief(brief)}
+        exporting={shelf ? null : brief}
         onFocus={shelf ? null : () => setFocused(true)}
         versions={shelf ? [] : versions}
         selected={selected}
@@ -1883,17 +1924,9 @@ function ArtifactPaneScene({ format = "html", docCount = GALLERY_DOCS.length }) 
         brief={brief}
         title={brief.title}
         sub="v2"
-        onDownload={() => saveBrief(brief)}
       />
     </div>
   );
-}
-
-// The real save, not a stub: a download control whose scene does nothing is a
-// scene that cannot answer whether the file comes out named correctly.
-function saveBrief(brief) {
-  const file = briefFile(brief);
-  saveText(brief.content, file.name, file.type);
 }
 
 // Opens on mount: the scene *is* the overlay, so there is nothing to click
@@ -1915,7 +1948,6 @@ function DocumentFocusScene() {
         brief={brief}
         title={brief.title}
         sub="v2"
-        onDownload={() => saveBrief(brief)}
       />
     </div>
   );
@@ -6669,6 +6701,14 @@ export const SCENES = [
     render: () => <CanvasFrameLinksScene />,
   },
   {
+    id: "canvas-board-family",
+    state: "a job’s frames, each beside the one it builds on",
+    group: "Canvas",
+    title: "A board that shows what came from what",
+    note: "Issue 812. BuildReport names the frames a report rests on (builds_on), and the list gives each frame its own (GET /api/user/artifacts with a conversation). A frame lands beside the first one it builds on, the automatic arrangement keeps a family together, and one thin line runs from each to what came of it, with a dot at the newer end. The line is under the frames, as thin at 20% as at 100%, and follows a frame while it is dragged. A screen reader hears “Builds on …” on the frame. Press the button: the budget lands beside the report it rests on, with two lines into it. Check: “Is the invoice template worth more work?” has no line, and no line crosses the two frames it joins.",
+    render: () => <CanvasFamilyScene />,
+  },
+  {
     id: "canvas-board-writing",
     state: "a brief arriving",
     group: "Canvas",
@@ -6691,6 +6731,30 @@ export const SCENES = [
     title: "A designed piece in a pane",
     note: "The same landing page where there is less room than its 1280: drawn whole and scaled, as the library and a card show it.",
     render: () => <StoredReportScene row={DESIGNED_PIECE.row} />,
+  },
+  {
+    id: "brief-editor",
+    state: "a Markdown brief being edited",
+    group: "InsightsWorkspace",
+    title: "Editing a document by hand",
+    note: "The pencil in the pane’s strip, on the newest version of a Markdown document. The same editor a content format uses. Save writes the next version and Duct is told what changed before it answers again; the older versions stay. Save is off until something is changed, and leaving with changes asks. Here the first Save meets a newer version, so the note and “Save mine on top” show; the second one saves. Check: the toolbar stays in view while the document scrolls, and at 390px it wraps and Save is still on screen.",
+    render: () => <BriefEditorScene />,
+  },
+  {
+    id: "designed-piece-deck",
+    state: "a deck the agent designed, in a pane",
+    group: "InsightsWorkspace",
+    title: "A deck, and what it leaves as",
+    note: "The download menu on a deck: a web page as one file, and print or PDF, where each slide is a sheet of its own size (1280 by 720).",
+    render: () => <StoredReportScene row={PIECE_ROWS.find((row) => row.meta.artboard === "slides")} />,
+  },
+  {
+    id: "designed-report-tables",
+    state: "a report with a table",
+    group: "InsightsWorkspace",
+    title: "A report’s tables, as CSV",
+    note: "The download menu on a report with a table: each table is a CSV with the numbers the run holds, not the rounded ones on screen, and a cell that would be a formula in a spreadsheet is kept as text.",
+    render: () => <StoredReportScene row={{ ...DESIGNED_ROW, version: 2 }} />,
   },
   {
     id: "canvas-board-draft-page",
@@ -6871,7 +6935,7 @@ export const SCENES = [
     state: "an HTML brief · tabs and shelf live",
     group: "InsightsWorkspace",
     title: "The artifact pane, whole",
-    note: "The right pane as the thread shows it: one chrome strip, then the document, floor to ceiling. It used to be a strip of tabs, a second strip restating the version the picker already named, and the document in a card inside a 1rem margin, capped at 74vh so it scrolled inside a pane that scrolled too. Click the tabs and the shelf button — both work here.",
+    note: "The download control is a menu of what this document can leave Duct as (ExportMenu.jsx, lib/artifactExport.js): Markdown, a web page as one file, print or PDF, and each table of a report as CSV; an app offers nothing, and the desktop shell prints only what is not in a frame. The right pane as the thread shows it: one chrome strip, then the document, floor to ceiling. It used to be a strip of tabs, a second strip restating the version the picker already named, and the document in a card inside a 1rem margin, capped at 74vh so it scrolled inside a pane that scrolled too. Click the tabs and the shelf button — both work here.",
     render: () => <ArtifactPaneScene />,
   },
   {

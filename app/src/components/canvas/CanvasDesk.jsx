@@ -13,7 +13,8 @@
  *   (lib/canvasLayout.js); a frame with no saved place, or a missing or
  *   broken layout, is placed automatically: packed in the order the session
  *   made them into a block the shape of the desk, and each new frame in free
- *   space beside the last.
+ *   space beside the last. A frame that builds on another goes beside that
+ *   one instead, with a line between the two (DeskLinks).
  * - **Looking closer.** Double-click a title bar, or pick a frame from the
  *   toolbar, to zoom to it; its corner button opens it alone over the desk
  *   with "Back to desk".
@@ -49,13 +50,14 @@ import {
 import {
   ZOOM_STEP,
   bounds,
-  emptyLayout,
+  familyOrder,
   fitView,
   frameHeight,
   inheritPlaces,
   frameWidth,
   inView,
   keepInView,
+  linkBetween,
   lostView,
   packFrames,
   panBy,
@@ -307,6 +309,9 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
   const [gliding, setGliding] = useState(false);
   const settle = useRef(0);
   const glide = useRef(0);
+  // The lines between frames, told of a drag and of a new height directly, so
+  // neither draws the whole desk again.
+  const links = useRef(NO_LINKS);
   useEffect(
     () => () => {
       clearTimeout(settle.current);
@@ -345,7 +350,7 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
           clearTimeout(glide.current);
           glide.current = setTimeout(() => setGliding(false), GLIDE_MS);
         }
-        next = packFrames(frames.map((f) => packable(f, sizes.current)), room(), EDGE);
+        next = packFrames(familyOrder(frames).map((f) => packable(f, sizes.current)), room(), EDGE);
         packed.current = true;
       } else {
         let anchor = null;
@@ -363,7 +368,9 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
           const asked = landing.current;
           landing.current = null;
           if (asked) landed.current = frame.key;
-          const beside = asked?.beside && next[asked.beside] ? frames.find((f) => f.key === asked.beside) : null;
+          // Beside what the person pointed at, else beside what it builds on.
+          const near = [asked?.beside, ...(frame.buildsOn || [])].find((key) => key && next[key]);
+          const beside = near ? frames.find((f) => f.key === near) : null;
           next[frame.key] = asked?.spot
             ? placeAt(rects, box, asked.spot)
             : placeFrame(rects, box, beside ? rectOf(beside, next[beside.key]) : anchor);
@@ -562,13 +569,14 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
       const was = sizes.current.get(key);
       sizes.current.set(key, h);
       if (was !== undefined && Math.abs(was - h) < 1) return;
+      links.current.resized();
       if (!untouched()) return;
       clearTimeout(settle.current);
       settle.current = setTimeout(() => {
         const current = positionsRef.current;
         if (!current || !untouched()) return;
         const next = repackLayout({
-          frames: framesRef.current.map((f) => packable(f, sizes.current)),
+          frames: familyOrder(framesRef.current).map((f) => packable(f, sizes.current)),
           current,
           size: room(),
           auto: true,
@@ -601,7 +609,7 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
   );
 
   const rearrange = () => {
-    const next = packFrames(frames.map((f) => packable(f, sizes.current)), room(), EDGE);
+    const next = packFrames(familyOrder(frames).map((f) => packable(f, sizes.current)), room(), EDGE);
     setPositions(next);
     save(next);
     const rects = frames.map((f) => rectOf(f, next[f.key]));
@@ -824,6 +832,7 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
           </p>
           <FrameModeProvider value={FrameMode.DESK}>
             <div className="absolute" style={{ left: "calc(var(--desk-x) * 1px)", top: "calc(var(--desk-y) * 1px)" }}>
+              {positions && <DeskLinks handle={links} frames={frames} positions={positions} sizes={sizes} hidden={gliding} />}
               {positions &&
                 frames.map((frame, i) =>
                   positions[frame.key] ? (
@@ -842,6 +851,8 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
                       onFront={bringFront}
                       getZoom={() => view.get().z}
                       onMoved={moveFrame}
+                      onDrag={(to) => links.current.dragged(frame.key, to)}
+                      buildsOn={(frame.buildsOn || []).map((key) => frames.find((f) => f.key === key)?.title).filter(Boolean)}
                       onSize={measured}
                       gliding={gliding}
                       onFocus={() => focusFrame(frame.key)}
@@ -895,6 +906,64 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
 }
 
 const NO_KEYS = [];
+const NO_LINKS = { dragged: () => {}, resized: () => {} };
+// Heights change many times while a report draws; the lines follow once.
+const LINKS_SETTLE_MS = 120;
+
+/**
+ * One quiet line from each frame to the ones that build on it (#812), under
+ * the frames, so related work reads as related wherever it has been dragged.
+ * Drawn in world pixels and scaled with the desk; the stroke is not, so it is
+ * as thin at 20% as at 100%. The frame says the same in words to a screen
+ * reader (DeskFrame's `buildsOn`).
+ */
+function DeskLinks({ handle, frames, positions, sizes, hidden }) {
+  const [drag, setDrag] = useState(null);
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    let timer = 0;
+    handle.current = {
+      dragged: (key, at) => setDrag(at ? { key, at } : null),
+      resized: () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => redraw((n) => n + 1), LINKS_SETTLE_MS);
+      },
+    };
+    return () => {
+      clearTimeout(timer);
+      handle.current = NO_LINKS;
+    };
+  }, [handle]);
+
+  const boxes = new Map();
+  for (const frame of frames) {
+    const at = drag?.key === frame.key ? drag.at : positions[frame.key];
+    // Its height without the room kept for a zoomed-out title bar, so a line
+    // out of the bottom starts at the frame's edge rather than under it.
+    if (at) boxes.set(frame.key, { ...at, w: frameWidth(frame.kind, frame.artboard), h: heightOf(frame, sizes.current) - BAR_ROOM + BAR_WORLD });
+  }
+  const lines = frames.flatMap((frame) =>
+    (frame.buildsOn || []).map((key) => ({ id: `${key}>${frame.key}`, ...linkBetween(boxes.get(key), boxes.get(frame.key)) })).filter((l) => l.d),
+  );
+  if (lines.length === 0) return null;
+  return (
+    <svg
+      aria-hidden="true"
+      width="1"
+      height="1"
+      className={cn("pointer-events-none absolute left-0 top-0 origin-top-left overflow-visible text-muted-foreground transition-opacity motion-reduce:transition-none", hidden && "opacity-0")}
+      style={{ transform: "scale(var(--desk-z))" }}
+    >
+      {lines.map(({ id, d, end }) => (
+        <g key={id} data-desk-link={id} fill="none" stroke="currentColor" strokeLinecap="round">
+          <path d={d} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          {/* A dot where the newer frame is: a line of no length, round-capped, so it keeps its size at any zoom. */}
+          <path d={`M ${end.x} ${end.y} h 0.01`} strokeWidth="8" vectorEffect="non-scaling-stroke" />
+        </g>
+      ))}
+    </svg>
+  );
+}
 
 // The title bar is 40 world pixels at 100% but never under 32 screen pixels
 // (BAR), so zoomed out it takes more of the world than that. Frames are
@@ -983,8 +1052,8 @@ function usePinToggle(ref, enabled) {
 
 /** One frame on the desk: a title bar that is its handle, then what it holds
  *  at the desk's zoom. */
-function DeskFrame({ frame, index, at, front, live = false, pointed = false, marked = false, onPick = null, onComment = null, commentOff = false, gliding, onFront, getZoom, onMoved, onSize, onFocus, onZoomTo }) {
-  const { t } = useLingui();
+function DeskFrame({ frame, index, at, front, live = false, pointed = false, marked = false, onPick = null, onComment = null, commentOff = false, gliding, onFront, getZoom, onMoved, onDrag, buildsOn = NO_KEYS, onSize, onFocus, onZoomTo }) {
+  const { t, i18n } = useLingui();
   const card = useRef(null);
   const heading = useRef(null);
   const [dragging, setDragging] = useState(false);
@@ -993,6 +1062,7 @@ function DeskFrame({ frame, index, at, front, live = false, pointed = false, mar
   const title = frame.title;
   const step = index + 1;
   const width = frameWidth(frame.kind, frame.artboard);
+  const rests = new Intl.ListFormat(i18n.locale, { type: "conjunction" }).format(buildsOn);
 
   useEffect(() => {
     const el = card.current;
@@ -1057,6 +1127,7 @@ function DeskFrame({ frame, index, at, front, live = false, pointed = false, mar
       to = { x: snap(at.x + (ev.clientX - from.x) / z), y: snap(at.y + (ev.clientY - from.y) / z) };
       el.style.left = `calc(var(--desk-z) * ${to.x}px)`;
       el.style.top = `calc(var(--desk-z) * ${to.y}px)`;
+      onDrag(to);
     };
     const end = () => {
       bar.removeEventListener("pointermove", move);
@@ -1064,6 +1135,7 @@ function DeskFrame({ frame, index, at, front, live = false, pointed = false, mar
       bar.removeEventListener("pointercancel", end);
       setDragging(false);
       if (moved) onMoved(frame.key, to);
+      onDrag(null);
     };
     bar.addEventListener("pointermove", move);
     bar.addEventListener("pointerup", end);
@@ -1075,6 +1147,7 @@ function DeskFrame({ frame, index, at, front, live = false, pointed = false, mar
       ref={card}
       role="group"
       aria-label={title}
+      aria-description={rests ? t`Builds on ${rests}` : undefined}
       data-desk-frame={frame.key}
       data-live={live || undefined}
       onPointerDownCapture={() => onFront(frame.key)}

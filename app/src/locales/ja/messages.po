@@ -1073,6 +1073,10 @@ msgstr "{n}日前まで"
 #~ msgid "{name} · Members"
 #~ msgstr "{name} · メンバー"
 
+#: src/components/artifacts/ExportMenu.jsx
+msgid "{name} (.csv)"
+msgstr "{name} (.csv)"
+
 #: src/components/connections/FirstSourceCelebration.jsx
 msgid "{name} is connected."
 msgstr "{name}が接続されました。"
@@ -2133,6 +2137,10 @@ msgstr "新しい提案は最初からやり直します。オフにしたカッ
 #: src/components/ReloadToast.jsx
 msgid "A new version of Duct is ready"
 msgstr "Ductの新しいバージョンが利用可能です"
+
+#: src/components/insights/BriefEditor.jsx
+msgid "A newer version was written while you were editing. Your text is still here. Saving puts it on top, and the other one stays in the versions."
+msgstr "編集中に新しいバージョンが作成されました。あなたの文章はここに残っています。保存すると最新になり、もう一方もバージョンに残ります。"
 
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "A one-off: project memory is neither read nor written. The report is still saved."
@@ -3801,6 +3809,10 @@ msgstr "キャンバス上に、読むためではなく実際に操作するイ
 msgid "Builds an interactive dashboard to check every week: the few numbers you watch, what changed, and filters to look closer."
 msgstr "毎週確認するインタラクティブなダッシュボードを構築します。追跡対象の指標、変更点、詳細を確認するためのフィルターを表示します。"
 
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Builds on {rests}"
+msgstr "{rests}に基づく"
+
 #: src/components/insights/desk/DeskNextDone.jsx
 msgid "Built"
 msgstr "作成済み"
@@ -3964,6 +3976,7 @@ msgstr "キーを読み取れません"
 #: src/components/editor/NewVideoDialog.jsx
 #: src/components/editor/RecordSetup.jsx
 #: src/components/editor/WordMenu.jsx
+#: src/components/insights/BriefEditor.jsx
 #: src/components/memory/MemoryTimeline.jsx
 #: src/components/onboarding/ProviderStep.jsx
 #: src/components/ProjectMembers.jsx
@@ -6006,7 +6019,7 @@ msgstr "{title} をダウンロード"
 msgid "Download HTML report"
 msgstr "HTMLレポートをダウンロード"
 
-#: src/components/insights/InsightsWorkspace.jsx
+#: src/components/artifacts/ExportMenu.jsx
 msgid "Download this document"
 msgstr "このドキュメントをダウンロードする"
 
@@ -6692,6 +6705,10 @@ msgstr "編集する"
 msgid "Edit project context"
 msgstr "プロジェクトコンテキストを編集"
 
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "Edit this document"
+msgstr "このドキュメントを編集"
+
 #: src/components/settings/AgentAbilities.jsx
 msgid "Edit your project when you ask, and every edit can be undone in Duct"
 msgstr "頼んだときにプロジェクトを編集すること（どの変更も Duct で元に戻せます）"
@@ -6711,6 +6728,10 @@ msgstr "あなたが編集しました"
 #: src/app/(app)/editor/page.jsx
 msgid "Edited on your desktop"
 msgstr "デスクトップで編集"
+
+#: src/components/insights/BriefEditor.jsx
+msgid "Editing {title}"
+msgstr "{title}を編集中"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Editing a video on your computer"
@@ -7961,6 +7982,7 @@ msgstr "{accountName}のデータに基づいています"
 #~ msgid "Growth"
 #~ msgstr "グロース"
 
+#: src/components/artifacts/ExportMenu.jsx
 #: src/components/canvas/CanvasFrames.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Growth brief"
@@ -8981,6 +9003,10 @@ msgstr "活用"
 msgid "Learned"
 msgstr "学んだこと"
 
+#: src/components/insights/BriefEditor.jsx
+msgid "Leave"
+msgstr "離れる"
+
 #: src/components/editor/PlayerFrame.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Leave full screen"
@@ -9005,6 +9031,10 @@ msgstr "このプロジェクトを離れる"
 #: src/components/ProjectMembers.jsx
 msgid "Leave this project?"
 msgstr "このプロジェクトを離れますか？"
+
+#: src/components/insights/BriefEditor.jsx
+msgid "Leave without saving?"
+msgstr "保存せずに離れますか？"
 
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Left out:"
@@ -9571,6 +9601,10 @@ msgstr "サイト構造をマッピング中"
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "Markdown"
 #~ msgstr "Markdown"
+
+#: src/components/artifacts/ExportMenu.jsx
+msgid "Markdown file"
+msgstr "Markdownファイル"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Marked as posted"
@@ -12624,6 +12658,10 @@ msgstr "主要なセグメント"
 msgid "Primary SEO goal"
 msgstr "主要なSEO目標"
 
+#: src/components/artifacts/ExportMenu.jsx
+msgid "Print or save as PDF"
+msgstr "印刷またはPDFとして保存"
+
 #: src/components/audit/AuditReport.jsx
 msgid "Print report"
 msgstr "レポートを印刷"
@@ -14317,6 +14355,7 @@ msgstr "サンセリフ"
 #: src/components/content/AccountsTab.jsx
 #: src/components/content/DiscoverPage.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/insights/BriefEditor.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Save"
 msgstr "保存"
@@ -14356,6 +14395,10 @@ msgstr "保存に失敗しました。"
 #: src/app/(app)/connections/page.jsx
 msgid "Save manager account"
 msgstr "マネージャーアカウントを保存"
+
+#: src/components/insights/BriefEditor.jsx
+msgid "Save mine on top"
+msgstr "自分の版を最新として保存"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Save my copy"
@@ -16153,6 +16196,7 @@ msgstr "システム"
 msgid "System User access token"
 msgstr "システムユーザーアクセストークン"
 
+#: src/components/artifacts/ExportMenu.jsx
 #: src/components/insight-blocks/TableBlock.jsx
 msgid "Table"
 msgstr "テーブル"
@@ -16335,9 +16379,17 @@ msgstr "接続が完了しませんでした。リンクの有効期間は2分�
 msgid "That connection expired or was started from another account. Connect again."
 msgstr "その接続は期限切れになったか、別のアカウントから開始されました。もう一度接続してください。"
 
+#: src/components/insights/BriefEditor.jsx
+msgid "That could not be saved. Your text is still here, so try again."
+msgstr "保存できませんでした。文章はここに残っているので、もう一度お試しください。"
+
 #: src/components/editor/copy.js
 msgid "That did not work on this computer. Try again."
 msgstr "このコンピュータではうまくいきませんでした。もう一度お試しください。"
+
+#: src/components/artifacts/ExportMenu.jsx
+msgid "That did not work. Try again."
+msgstr "うまくいきませんでした。もう一度お試しください。"
 
 #: src/components/content/VendorKeyForm.jsx
 msgid "That didn't connect. Check the key and try again."
@@ -18533,6 +18585,10 @@ msgstr "レート制限に達しています。1分待ってからもう一度�
 msgid "Weakest: {0}, {1}"
 msgstr "最弱: {0}、{1}"
 
+#: src/components/artifacts/ExportMenu.jsx
+msgid "Web page (.html)"
+msgstr "ウェブページ (.html)"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Website"
 msgstr "ウェブサイト"
@@ -19735,6 +19791,10 @@ msgstr "{channelLabel}での最高の時間、{posts}件の数字付き投稿か
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Your business"
 msgstr "あなたのビジネス"
+
+#: src/components/insights/BriefEditor.jsx
+msgid "Your changes to this document will be lost."
+msgstr "このドキュメントへの変更は失われます。"
 
 #: src/components/connections/ProviderCard.jsx
 msgid "your ChatGPT account"

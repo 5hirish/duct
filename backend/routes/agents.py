@@ -783,6 +783,7 @@ async def send_message(
     content = _refresh_autonomy(session, content)
     content = _refresh_format(session, content, msg.artifact_format)
     content = _refresh_folders(session, content)
+    content = await asyncio.to_thread(_refresh_edits, session, content)
     content = await asyncio.to_thread(_refresh_board, session, content)
     if memory:
         content = _prepend_context(content, memory)
@@ -891,6 +892,23 @@ def _refresh_board(session: Any, content: str | list) -> str | list:
         return content
     session.board_stated = block
     return _prepend_context(content, block)
+
+
+def _refresh_edits(session: Any, content: str | list) -> str | list:
+    """Tell the agent what the person changed in its documents, once per
+    version (``artifact_store.person_edits``), in every chat that has any."""
+    from service.artifact_store import person_edits, person_edits_block
+
+    told = getattr(session, "edits_told", None) or set()
+    try:
+        with next(db_session()) as db:
+            edits = [(row, diff) for row, diff in person_edits(db, getattr(session, "conversation_id", None)) if row.id not in told]
+            block = person_edits_block(edits)
+            session.edits_told = told | {row.id for row, _ in edits}
+    except Exception:  # noqa: BLE001 — as a missed board
+        logger.warning("agents: edits unread for session %s", getattr(session, "session_id", ""), exc_info=True)
+        return content
+    return _prepend_context(content, block) if block else content
 
 
 def _refresh_folders(session: Any, content: str | list) -> str | list:

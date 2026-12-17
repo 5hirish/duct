@@ -69,7 +69,7 @@ export default function StoredArtifactRun({ artifact, legacy = false, className,
     );
   }
   return (
-    <div className={className}>
+    <div className={className} data-export-root="">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
         <ArtifactView artifact={known} run={run} copy={ARTIFACT_COPY[id]} onFailure={onFailure} pinnable={pinnable} />
       </div>

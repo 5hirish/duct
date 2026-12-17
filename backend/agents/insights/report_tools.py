@@ -143,10 +143,16 @@ BUILDS_ON_LINE = """
 - builds_on: the artifact_ids on the board this report rests on: frames whose finding, figure or data it uses, never one that is only about the same subject. [] when it rests on none."""
 
 
-class MappedReportArgs(BuildReportArgs):
+class _BuildsOn(BaseModel):
     builds_on: list[str] | None = Field(
         None, description="artifact_ids of the frames on the board this report rests on; [] for none."
     )
+
+
+class MappedReportArgs(BuildReportArgs, _BuildsOn):
+    """``builds_on`` is the last base so that it is the first field: it is
+    written before the title, and the frame is drawn beside the one it rests
+    on from its first line, rather than moving there once stored."""
 
 
 def _connector_names() -> dict[str, str]:
@@ -241,7 +247,7 @@ EAGER_INPUT_STREAMING = "eager_input_streaming"
 
 #: What of a call's arguments the writing frame draws. The manifest is for
 #: Duct, not the reader, so it stays behind.
-DRAFT_FIELDS = ("title", "artboard", "run", "page", "app", "sections", "report", "edits")
+DRAFT_FIELDS = ("builds_on", "title", "artboard", "run", "page", "app", "sections", "report", "edits")
 
 
 class ReportDrafts:

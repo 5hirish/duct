@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { writingProgress } from "../brief";
+import { editableVersion, writingProgress } from "../brief";
 
 describe("writingProgress", () => {
   it("reads the title and the last section to have closed", () => {
@@ -27,5 +27,21 @@ describe("writingProgress", () => {
     expect(writingProgress("<h1>Title</h1><h2>Find")).toEqual({ title: "Title", section: "" });
     expect(writingProgress("")).toEqual({ title: "", section: "" });
     expect(writingProgress(undefined)).toEqual({ title: "", section: "" });
+  });
+});
+
+describe("what a person can edit by hand", () => {
+  const v = (version, more) => ({ version, title: "Trials", format: "markdown", content: "# a", ...more });
+  it("is the newest stored version of a Markdown document", () => {
+    const stored = v(2, { id: "two" });
+    expect(editableVersion({ shown: stored, versions: [v(1, { id: "one" }), stored] })).toBe(stored);
+    expect(editableVersion({ shown: v(1, { id: "one" }), versions: [v(1), stored] })).toBe(null);
+    expect(editableVersion({ shown: v(2, { id: "two", format: "html" }) })).toBe(null);
+    expect(editableVersion({ shown: null })).toBe(null);
+  });
+  it("takes the stored id for one this session just wrote, and waits until there is one", () => {
+    const doc = { id: "x", version: 1, title: "Trials", content_type: "text/markdown" };
+    expect(editableVersion({ shown: v(1), docs: [doc] }).id).toBe("x");
+    expect(editableVersion({ shown: v(2), docs: [doc] })).toBe(null);
   });
 });

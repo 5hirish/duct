@@ -55,6 +55,15 @@ the format is: `docs/engineering/artifact-format.md`.
 - **One built only from an attached file or a web page cannot go on a weekly
   refresh**: `can_refresh`, checked by `routes/schedules.py` (a 422) and
   mirrored by the app (`tests/test_report_refresh.py`).
+- **What fills again is one answer** (`fills_again`, for the schedule route and
+  the job it starts): sections, a page or an app, never a designed piece.
+- **A person edits a Markdown document into its next version**
+  (`POST /api/user/artifacts/{id}/revise`, 409 when a newer one exists), and
+  the agent is told what changed, once, ahead of the next message
+  (`person_edits`, `_refresh_edits` in `routes/agents.py`): it holds only the
+  text it wrote. A version the agent writes takes the group's next number, not
+  its session's (`ArtifactPersister._next_version`), or it is lost
+  (`tests/test_artifact_store.py`).
 - **A report forms on the canvas while it is written.** The canvas chat passes
   `ReportDrafts` to `stream_agent`, which hands it BuildReport's arguments
   parsed so far (`ToolArgStream` in `agents/core/lc.py`), sent as

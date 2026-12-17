@@ -24,7 +24,7 @@ from agents.core import lc
 from agents.core.activity import ActivityKind
 from agents.core.events import AgentEvent
 from agents.core.lc import ToolArgStream, partial_arguments, stream_agent
-from agents.insights.report_tools import BUILD_REPORT_TOOL, BuildReportArgs, ReportDrafts
+from agents.insights.report_tools import BUILD_REPORT_TOOL, BuildReportArgs, MappedReportArgs, ReportDrafts
 from agents.insights.v1.runner import AutonomousInsightsRunner
 from agents.models import ModelName, Provider
 from models.auth import User
@@ -195,6 +195,8 @@ def test_the_schema_asks_for_the_title_and_the_run_before_the_page_or_app():
     order = list(BuildReportArgs.model_json_schema()["properties"])
     assert order[:5] == ["title", "artboard", "run", "page", "app"]
     assert "verdict first" in BuildReportArgs.model_fields["run"].description
+    # On a board what it rests on comes first, so its frame opens in its place.
+    assert list(MappedReportArgs.model_json_schema()["properties"]) == ["builds_on", *order]
 
 
 async def test_the_apps_fixture_is_the_shape_drafts_are_sent_in(emitted):

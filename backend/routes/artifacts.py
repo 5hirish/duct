@@ -10,7 +10,7 @@ from __future__ import annotations
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlmodel import Session
 from starlette.status import HTTP_404_NOT_FOUND
@@ -18,12 +18,15 @@ from starlette.status import HTTP_404_NOT_FOUND
 from db.session import get_session
 from models.artifact import Artifact
 from models.auth import User
-from service.artifact_store import artifact_type, delete_artifact_group, latest_versions
+from service.artifact_store import artifact_type, board_links, delete_artifact_group, latest_versions
 from service.auth import get_current_user
 from service.membership import get_project_for_user
 from service.storage import get_private_bytes
 
 router = APIRouter(tags=["artifacts"])
+
+#: Far past any document a person edits by hand, and a bound on the row.
+EDIT_MAX_CHARS = 400_000
 
 
 def _serialize(row: Artifact, *, version_count: int | None = None) -> dict:
@@ -71,7 +74,8 @@ def list_artifacts(
     user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> list[dict]:
-    """Latest version per artifact group, newest first."""
+    """Latest version per artifact group, newest first. One conversation's
+    list is a board, so each row also says which groups it builds on (#812)."""
     get_project_for_user(project_id, user, session)
     stmt = select(Artifact).where(Artifact.project_id == project_id)
     if kind:
@@ -84,10 +88,15 @@ def list_artifacts(
     counts: dict[UUID, int] = {}
     for row in rows:
         counts[row.group_id] = counts.get(row.group_id, 0) + 1
-    return [
-        _serialize(row, version_count=counts[row.group_id])
-        for row in latest_versions(rows)[: max(1, min(limit, 200))]
-    ]
+    # Read off every version, oldest first: a refresh names nothing.
+    links = board_links(rows[::-1]) if conversation_id is not None else None
+    out = []
+    for row in latest_versions(rows)[: max(1, min(limit, 200))]:
+        item = _serialize(row, version_count=counts[row.group_id])
+        if links is not None:
+            item["builds_on"] = [str(group) for group in links.get(row.group_id, [])]
+        out.append(item)
+    return out
 
 
 @router.get("/resolve")
@@ -132,6 +141,42 @@ def restore_artifact_version(
 
     new_head = restore_version(session, row, user_id=user.id)
     return _serialize(new_head)
+
+
+class ArtifactEdit(BaseModel):
+    """A person's own edit of a document: the whole text, and the version it
+    was made on, so it never lands on one they have not seen."""
+
+    content: str = Field(min_length=1, max_length=EDIT_MAX_CHARS)
+    expected_version: int = Field(ge=1)
+
+
+@router.post("/{artifact_id}/revise", status_code=201)
+def revise_artifact_by_hand(
+    artifact_id: UUID,
+    body: ArtifactEdit,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> dict:
+    """The next version of a Markdown document, written by a person. Every
+    earlier version stays. 409 with ``version`` when somebody (Duct, another
+    member) wrote one since ``expected_version``.
+
+    Markdown alone: a report is a run held to its schema and a page is code,
+    so both change by asking for it."""
+    from service.artifact_store import FILE_KIND, ArtifactConflict, revise_artifact
+
+    row = _get_readable(session, user, artifact_id)
+    if row.content_type != "text/markdown" or row.kind == FILE_KIND:
+        raise HTTPException(status_code=422, detail="Only a Markdown document can be edited here")
+    try:
+        head = revise_artifact(
+            session, row, content=body.content, label="Edited by hand", expected_version=body.expected_version,
+            user_id=user.id, by_person=True,
+        )
+    except ArtifactConflict as exc:
+        raise HTTPException(status_code=409, detail={"message": "A newer version was written", "version": exc.latest.version}) from exc
+    return _serialize(head)
 
 
 @router.get("/{artifact_id}/diff")

@@ -109,3 +109,17 @@ export function briefFile(brief, fallbackTitle = "brief") {
   const version = brief?.version;
   return { name: version ? `${stem}-v${version}.${ext}` : `${stem}.${ext}`, type };
 }
+
+/**
+ * The version a person can edit by hand, with its stored id, or null: the
+ * newest one of a Markdown document, which is what is on screen. One this
+ * session just wrote has no id of its own, and takes the stored document's
+ * once the thread's list (`docs`) holds that version of that title.
+ */
+export function editableVersion({ shown, versions = [], docs = [] }) {
+  if (!shown?.content || shown.format !== "markdown") return null;
+  if (versions.some((v) => v.version > shown.version)) return null;
+  if (shown.id) return shown;
+  const stored = docs.find((d) => (d.content_type || "").includes("markdown") && d.version === shown.version && d.title === shown.title);
+  return stored ? { ...shown, id: stored.id } : null;
+}
