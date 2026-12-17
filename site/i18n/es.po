@@ -1474,7 +1474,7 @@ msgid ""
 msgstr ""
 "No desde tu agente. Los informes programados se ejecutan en Duct con una clave guardada, porque el agente de nadie se ejecuta a las 3 a. m."
 
-#: connect-agent.html
+#: connect-agent.html open-source.html
 msgid "Not now"
 msgstr "Ahora no"
 
@@ -2226,7 +2226,7 @@ msgid ""
 msgstr ""
 "Para quien hace el marketing en los huecos que deja todo lo demás, sin un analista a quien preguntar."
 
-#: index.html
+#: index.html open-source.html
 msgid "Approve"
 msgstr "Aprobar"
 
@@ -6358,8 +6358,20 @@ msgid "Your chats<0>Insights and Content Studio, in any project</0>"
 msgstr "Tus chats<0>Insights y Content Studio, en cualquier proyecto</0>"
 
 #: open-source.html
+msgid "$610 last month, no signups"
+msgstr "610 $ el mes pasado, sin registros"
+
+#: open-source.html
+msgid "<0/>A model on your computer"
+msgstr "<0/>Un modelo en tu ordenador"
+
+#: open-source.html
 msgid "<0/>Anthropic"
 msgstr "<0/>Anthropic"
+
+#: open-source.html
+msgid "<0/>Anthropic key"
+msgstr "<0/>Clave de Anthropic"
 
 #: open-source.html
 msgid "<0/>Google Gemini"
@@ -6382,6 +6394,10 @@ msgid "<0/>Your ChatGPT plan"
 msgstr "<0/>Tu plan de ChatGPT"
 
 #: open-source.html
+msgid "<0/>Your ChatGPT plan<1><2/></1>"
+msgstr "<0/>Tu plan de ChatGPT<1><2/></1>"
+
+#: open-source.html
 msgid "<0/>xAI"
 msgstr "<0/>xAI"
 
@@ -6391,24 +6407,6 @@ msgid ""
 "A Roman town in mosaic: townspeople gathered at three public fountains, with a full water tank on each side."
 msgstr ""
 "Una ciudad romana en mosaico: gente reunida en tres fuentes públicas, con un depósito de agua lleno a cada lado."
-
-#. img alt
-#: open-source.html
-msgid ""
-"A mosaic of a closed sluice gate: water waits on one side, a pigeon on the dry other side"
-msgstr ""
-"Un mosaico de una compuerta cerrada: el agua espera a un lado y una paloma está en el otro lado, seco"
-
-#. img alt
-#: open-source.html
-msgid "A mosaic of a fountain cut open, so the water’s whole path shows"
-msgstr ""
-"Un mosaico de una fuente abierta por la mitad, que deja ver todo el recorrido del agua"
-
-#. img alt
-#: open-source.html
-msgid "A mosaic of one water channel filling four different vessels"
-msgstr "Un mosaico de un canal de agua que llena cuatro recipientes distintos"
 
 #: open-source.html
 msgid ""
@@ -6468,6 +6466,10 @@ msgid "Free to use, and every line is public."
 msgstr "Gratis, y cada línea es pública."
 
 #: open-source.html
+msgid "GNU AGPL v3"
+msgstr "GNU AGPL v3"
+
+#: open-source.html
 msgid "Host it yourself"
 msgstr "Alójalo tú"
 
@@ -6508,6 +6510,10 @@ msgstr "Abre el README"
 #: open-source.html
 msgid "Open to the whole town. <0>Run by you.</0>"
 msgstr "Abierto a toda la ciudad. <0>Gestionado por ti.</0>"
+
+#: open-source.html
+msgid "Pause “PMax Freelancers”"
+msgstr "Pausar «PMax Freelancers»"
 
 #: open-source.html
 msgid "Questions about <0>open source</0>"
@@ -6556,6 +6562,10 @@ msgid "Use the AI you already have"
 msgstr "Usa la IA que ya tienes"
 
 #: open-source.html
+msgid "Waiting for you <0><1/>Google Ads</0>"
+msgstr "Esperando tu respuesta <0><1/>Google Ads</0>"
+
+#: open-source.html
 msgid "Which licence is Duct under?"
 msgstr "¿Con qué licencia se distribuye Duct?"
 
@@ -6574,6 +6584,10 @@ msgid ""
 "Yes. The AGPL allows commercial use. If you change Duct and run your changed version as a service for other people, you share those changes under the same licence."
 msgstr ""
 "Sí. La AGPL permite el uso comercial. Si cambias Duct y ofreces tu versión modificada como servicio a otras personas, compartes esos cambios bajo la misma licencia."
+
+#: open-source.html
+msgid "Your AI"
+msgstr "Tu IA"
 
 #: open-source.html
 msgid "Your ChatGPT plan, your own key, or a model you run."
@@ -12524,6 +12538,21 @@ msgstr "← Volver"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Empezar de nuevo"
+
+#. img alt
+#~ msgid ""
+#~ "A mosaic of a closed sluice gate: water waits on one side, a pigeon on the dry other side"
+#~ msgstr ""
+#~ "Un mosaico de una compuerta cerrada: el agua espera a un lado y una paloma está en el otro lado, seco"
+
+#. img alt
+#~ msgid "A mosaic of a fountain cut open, so the water’s whole path shows"
+#~ msgstr ""
+#~ "Un mosaico de una fuente abierta por la mitad, que deja ver todo el recorrido del agua"
+
+#. img alt
+#~ msgid "A mosaic of one water channel filling four different vessels"
+#~ msgstr "Un mosaico de un canal de agua que llena cuatro recipientes distintos"
 
 #~ msgid ".github/PULL_REQUEST_TEMPLATE.md"
 #~ msgstr ".github/PULL_REQUEST_TEMPLATE.md"

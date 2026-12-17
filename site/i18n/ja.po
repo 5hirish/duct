@@ -1426,7 +1426,7 @@ msgid ""
 "Not from your agent. Scheduled briefs run in Duct on a saved key, because nobody's agent runs at 3am."
 msgstr "エージェントからは実行されません。午前3時に稼働するエージェントはないため、スケジュールされたブリーフは保存されたキーでDuct内で実行されます。"
 
-#: connect-agent.html
+#: connect-agent.html open-source.html
 msgid "Not now"
 msgstr "今はしない"
 
@@ -2143,7 +2143,7 @@ msgid ""
 "Anyone fitting marketing into the gaps between everything else, with no analyst to ask."
 msgstr "ほかの仕事の合間にマーケティングをこなし、相談できるアナリストがいない方のために。"
 
-#: index.html
+#: index.html open-source.html
 msgid "Approve"
 msgstr "承認する"
 
@@ -6131,8 +6131,20 @@ msgid "Your chats<0>Insights and Content Studio, in any project</0>"
 msgstr "チャット<0>すべてのプロジェクトのインサイトと Content Studio</0>"
 
 #: open-source.html
+msgid "$610 last month, no signups"
+msgstr "先月 610 ドル、登録ゼロ"
+
+#: open-source.html
+msgid "<0/>A model on your computer"
+msgstr "<0/>お使いのコンピューター上のモデル"
+
+#: open-source.html
 msgid "<0/>Anthropic"
 msgstr "<0/>Anthropic"
+
+#: open-source.html
+msgid "<0/>Anthropic key"
+msgstr "<0/>Anthropic のキー"
 
 #: open-source.html
 msgid "<0/>Google Gemini"
@@ -6155,6 +6167,10 @@ msgid "<0/>Your ChatGPT plan"
 msgstr "<0/>お使いの ChatGPT プラン"
 
 #: open-source.html
+msgid "<0/>Your ChatGPT plan<1><2/></1>"
+msgstr "<0/>お使いの ChatGPT プラン<1><2/></1>"
+
+#: open-source.html
 msgid "<0/>xAI"
 msgstr "<0/>xAI"
 
@@ -6163,22 +6179,6 @@ msgstr "<0/>xAI"
 msgid ""
 "A Roman town in mosaic: townspeople gathered at three public fountains, with a full water tank on each side."
 msgstr "モザイク画のローマの町：三つの公共の泉に人々が集まり、両側には水で満ちた貯水槽があります。"
-
-#. img alt
-#: open-source.html
-msgid ""
-"A mosaic of a closed sluice gate: water waits on one side, a pigeon on the dry other side"
-msgstr "閉じた水門のモザイク：片側で水が待ち、乾いた反対側にはハトがいます"
-
-#. img alt
-#: open-source.html
-msgid "A mosaic of a fountain cut open, so the water’s whole path shows"
-msgstr "断面を見せた泉のモザイク。水の通り道がすべて見えます"
-
-#. img alt
-#: open-source.html
-msgid "A mosaic of one water channel filling four different vessels"
-msgstr "一本の水路が四つの異なる器を満たすモザイク"
 
 #: open-source.html
 msgid ""
@@ -6236,6 +6236,10 @@ msgid "Free to use, and every line is public."
 msgstr "無料で使えて、コードはすべて公開されています。"
 
 #: open-source.html
+msgid "GNU AGPL v3"
+msgstr "GNU AGPL v3"
+
+#: open-source.html
 msgid "Host it yourself"
 msgstr "自分でホストする"
 
@@ -6275,6 +6279,10 @@ msgstr "README を開く"
 #: open-source.html
 msgid "Open to the whole town. <0>Run by you.</0>"
 msgstr "町のみんなに開かれ、<0>動かすのはあなた。</0>"
+
+#: open-source.html
+msgid "Pause “PMax Freelancers”"
+msgstr "「PMax Freelancers」を一時停止"
 
 #: open-source.html
 msgid "Questions about <0>open source</0>"
@@ -6322,6 +6330,10 @@ msgid "Use the AI you already have"
 msgstr "今お使いの AI をそのまま"
 
 #: open-source.html
+msgid "Waiting for you <0><1/>Google Ads</0>"
+msgstr "承認待ち <0><1/>Google Ads</0>"
+
+#: open-source.html
 msgid "Which licence is Duct under?"
 msgstr "Duct のライセンスは何ですか？"
 
@@ -6340,6 +6352,10 @@ msgid ""
 "Yes. The AGPL allows commercial use. If you change Duct and run your changed version as a service for other people, you share those changes under the same licence."
 msgstr ""
 "はい。AGPL は商用利用を認めています。Duct を変更し、その変更版を他の人向けのサービスとして運用する場合は、変更内容を同じライセンスで公開します。"
+
+#: open-source.html
+msgid "Your AI"
+msgstr "AI"
 
 #: open-source.html
 msgid "Your ChatGPT plan, your own key, or a model you run."
@@ -12004,6 +12020,19 @@ msgstr "← 戻る"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 最初からやり直す"
+
+#. img alt
+#~ msgid ""
+#~ "A mosaic of a closed sluice gate: water waits on one side, a pigeon on the dry other side"
+#~ msgstr "閉じた水門のモザイク：片側で水が待ち、乾いた反対側にはハトがいます"
+
+#. img alt
+#~ msgid "A mosaic of a fountain cut open, so the water’s whole path shows"
+#~ msgstr "断面を見せた泉のモザイク。水の通り道がすべて見えます"
+
+#. img alt
+#~ msgid "A mosaic of one water channel filling four different vessels"
+#~ msgstr "一本の水路が四つの異なる器を満たすモザイク"
 
 #~ msgid ".github/PULL_REQUEST_TEMPLATE.md"
 #~ msgstr ".github/PULL_REQUEST_TEMPLATE.md"

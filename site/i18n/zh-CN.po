@@ -1413,7 +1413,7 @@ msgid ""
 "Not from your agent. Scheduled briefs run in Duct on a saved key, because nobody's agent runs at 3am."
 msgstr "并非来自你的智能体。定时简报会在 Duct 中基于保存的密钥运行，因为没有人的智能体会在凌晨 3 点运行。"
 
-#: connect-agent.html
+#: connect-agent.html open-source.html
 msgid "Not now"
 msgstr "暂不"
 
@@ -2123,7 +2123,7 @@ msgid ""
 "Anyone fitting marketing into the gaps between everything else, with no analyst to ask."
 msgstr "为那些在各种事务的间隙里做营销、身边又没有分析师可问的人而做。"
 
-#: index.html
+#: index.html open-source.html
 msgid "Approve"
 msgstr "批准"
 
@@ -6003,8 +6003,20 @@ msgid "Your chats<0>Insights and Content Studio, in any project</0>"
 msgstr "你的聊天<0>任何项目中的洞察与 Content Studio</0>"
 
 #: open-source.html
+msgid "$610 last month, no signups"
+msgstr "上月花费 610 美元，零注册"
+
+#: open-source.html
+msgid "<0/>A model on your computer"
+msgstr "<0/>你电脑上的模型"
+
+#: open-source.html
 msgid "<0/>Anthropic"
 msgstr "<0/>Anthropic"
+
+#: open-source.html
+msgid "<0/>Anthropic key"
+msgstr "<0/>Anthropic 密钥"
 
 #: open-source.html
 msgid "<0/>Google Gemini"
@@ -6027,6 +6039,10 @@ msgid "<0/>Your ChatGPT plan"
 msgstr "<0/>你的 ChatGPT 订阅"
 
 #: open-source.html
+msgid "<0/>Your ChatGPT plan<1><2/></1>"
+msgstr "<0/>你的 ChatGPT 订阅<1><2/></1>"
+
+#: open-source.html
 msgid "<0/>xAI"
 msgstr "<0/>xAI"
 
@@ -6035,22 +6051,6 @@ msgstr "<0/>xAI"
 msgid ""
 "A Roman town in mosaic: townspeople gathered at three public fountains, with a full water tank on each side."
 msgstr "一座马赛克风格的罗马小城：人们聚在三座公共喷泉旁，两侧各有一个装满水的水箱。"
-
-#. img alt
-#: open-source.html
-msgid ""
-"A mosaic of a closed sluice gate: water waits on one side, a pigeon on the dry other side"
-msgstr "一幅关闭的水闸马赛克：水在一侧等待，干燥的另一侧站着一只鸽子"
-
-#. img alt
-#: open-source.html
-msgid "A mosaic of a fountain cut open, so the water’s whole path shows"
-msgstr "一幅剖开的喷泉马赛克，能看到水流经过的全部路径"
-
-#. img alt
-#: open-source.html
-msgid "A mosaic of one water channel filling four different vessels"
-msgstr "一幅马赛克：一条水渠灌满四个不同的容器"
 
 #: open-source.html
 msgid ""
@@ -6107,6 +6107,10 @@ msgid "Free to use, and every line is public."
 msgstr "免费使用，每一行代码都公开。"
 
 #: open-source.html
+msgid "GNU AGPL v3"
+msgstr "GNU AGPL v3"
+
+#: open-source.html
 msgid "Host it yourself"
 msgstr "自己托管"
 
@@ -6146,6 +6150,10 @@ msgstr "打开 README"
 #: open-source.html
 msgid "Open to the whole town. <0>Run by you.</0>"
 msgstr "向全城开放。<0>由你掌控。</0>"
+
+#: open-source.html
+msgid "Pause “PMax Freelancers”"
+msgstr "暂停“PMax Freelancers”"
 
 #: open-source.html
 msgid "Questions about <0>open source</0>"
@@ -6192,6 +6200,10 @@ msgid "Use the AI you already have"
 msgstr "用你已有的 AI"
 
 #: open-source.html
+msgid "Waiting for you <0><1/>Google Ads</0>"
+msgstr "等待你确认 <0><1/>Google Ads</0>"
+
+#: open-source.html
 msgid "Which licence is Duct under?"
 msgstr "Duct 使用什么许可证？"
 
@@ -6209,6 +6221,10 @@ msgstr ""
 msgid ""
 "Yes. The AGPL allows commercial use. If you change Duct and run your changed version as a service for other people, you share those changes under the same licence."
 msgstr "可以。AGPL 允许商业使用。如果你修改了 Duct，并把修改后的版本作为服务提供给他人，就需要以相同的许可证公开这些修改。"
+
+#: open-source.html
+msgid "Your AI"
+msgstr "你的 AI"
 
 #: open-source.html
 msgid "Your ChatGPT plan, your own key, or a model you run."
@@ -11785,6 +11801,19 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#. img alt
+#~ msgid ""
+#~ "A mosaic of a closed sluice gate: water waits on one side, a pigeon on the dry other side"
+#~ msgstr "一幅关闭的水闸马赛克：水在一侧等待，干燥的另一侧站着一只鸽子"
+
+#. img alt
+#~ msgid "A mosaic of a fountain cut open, so the water’s whole path shows"
+#~ msgstr "一幅剖开的喷泉马赛克，能看到水流经过的全部路径"
+
+#. img alt
+#~ msgid "A mosaic of one water channel filling four different vessels"
+#~ msgstr "一幅马赛克：一条水渠灌满四个不同的容器"
 
 #~ msgid ".github/PULL_REQUEST_TEMPLATE.md"
 #~ msgstr ".github/PULL_REQUEST_TEMPLATE.md"

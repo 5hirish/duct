@@ -69,9 +69,29 @@
 .os-sec h2 { font-size: 40px; line-height: 1.12; letter-spacing: -0.8px; max-width: 760px; }
 .os-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 40px; }
 .os-card { border: 1px solid #e8e6e2; border-radius: 12px; padding: 0 28px 28px; overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(13,15,26,.04), 0 8px 24px -12px rgba(13,15,26,.10); display: flex; flex-direction: column; }
-.os-card img { display: block; width: calc(100% + 56px); max-width: none; height: auto; margin: 0 -28px 26px; }
 .os-card b { display: block; font-family: var(--serif); font-size: 28px; line-height: 1.18; letter-spacing: -0.4px; margin-bottom: 14px; text-wrap: balance; }
 .os-card p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--navy-2); flex: 1; }
+.os-vis { margin: 0 -28px 26px; height: 210px; padding: 22px 28px; background: var(--off, #f7f7f6); border-bottom: 1px solid #eeece8; display: flex; align-items: center; justify-content: center; }
+.os-ui { width: 100%; max-width: 300px; background: #fff; border: 1px solid #e8e6e2; border-radius: 12px; box-shadow: 0 10px 24px -14px rgba(13,15,26,.22); font-size: 13px; color: var(--navy); }
+.os-ui-h { padding: 10px 14px; border-bottom: 1px solid #efede9; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--navy-3); display: flex; justify-content: space-between; align-items: center; }
+.os-ui-row { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid #f3f1ee; }
+.os-ui-row:last-child { border-bottom: 0; }
+.os-ui-row svg { flex: none; }
+.os-ui-row.on { background: color-mix(in srgb, var(--orange-ink) 6%, #fff); font-weight: 600; }
+.os-ui-row .tick { margin-left: auto; width: 16px; height: 16px; border-radius: 50%; background: var(--orange-ink); color: #fff; display: grid; place-items: center; }
+.os-ui-b { padding: 14px; display: grid; gap: 8px; }
+.os-ui-b strong { font-size: 14px; line-height: 1.35; }
+.os-ui-b span { color: var(--navy-3); font-size: 12.5px; }
+.os-ui-act { display: flex; gap: 8px; margin-top: 4px; }
+.os-ui-act i { font-style: normal; height: 30px; padding: 0 14px; border-radius: 8px; display: inline-flex; align-items: center; font-weight: 600; font-size: 12.5px; border: 1px solid #e2dfda; }
+.os-ui-act i.go { background: var(--orange-ink); border-color: var(--orange-ink); color: #fff; }
+.os-ui-code { margin: 0; padding: 12px 14px; font: 11.5px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--navy-2); white-space: pre; overflow: hidden; }
+.os-ui-code b { font: inherit; color: var(--orange-ink); display: inline; margin: 0; }
+.os-lic { display: flex; align-items: center; gap: 14px; padding: 20px; }
+.os-lic-seal { width: 48px; height: 48px; flex: none; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--orange-ink) 10%, #fff); color: var(--orange-ink); }
+.os-lic strong { display: block; font-size: 17px; letter-spacing: -.01em; }
+.os-lic span { font-size: 12.5px; color: var(--navy-3); }
+.os-pill { font-size: 10.5px; font-weight: 600; letter-spacing: 0; text-transform: none; padding: 2px 8px; border: 1px solid #e2dfda; border-radius: 10px; color: var(--navy-2); }
 .os-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 40px; }
 .os-tile { position: relative; overflow: hidden; border-radius: 12px; padding: 32px; background: var(--off, #f7f7f6); }
 .os-tile-pick { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--orange-ink) 45%, transparent); }
@@ -130,13 +150,13 @@
 </div>
 </section>
 
-<!-- THREE PROMISES: one mosaic each -->
+<!-- THREE PROMISES: each shows the part of Duct it promises (decorative, aria-hidden) -->
 <section class="os-sec">
 <h2>Abierto a toda la ciudad. <em>Gestionado por ti.</em></h2>
 <div class="os-three">
-<div class="os-card"><img src="/assets/art/os-vessels.webp" width="1040" height="698" loading="lazy" decoding="async" alt="Un mosaico de un canal de agua que llena cuatro recipientes distintos"/><b>Trae tu propia IA</b><p>Tu plan de ChatGPT, tu propia clave o un modelo que ejecutas tú.</p></div>
-<div class="os-card"><img src="/assets/art/os-sluice.webp" width="1040" height="698" loading="lazy" decoding="async" alt="Un mosaico de una compuerta cerrada: el agua espera a un lado y una paloma está en el otro lado, seco"/><b>Trabaja bajo tu control</b><p>Nada cambia en tus cuentas hasta que dices que sí.</p></div>
-<div class="os-card"><img src="/assets/art/os-fountain.webp" width="1040" height="698" loading="lazy" decoding="async" alt="Un mosaico de una fuente abierta por la mitad, que deja ver todo el recorrido del agua"/><b>Abierto como en código abierto</b><p>Gratis, y cada línea es pública.</p></div>
+<div class="os-card"><div class="os-vis" aria-hidden="true"><div class="os-ui"><div class="os-ui-h">Tu IA</div><div class="os-ui-row on"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>Tu plan de ChatGPT<span class="tick"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="os-ui-row"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M17.3041 3.541h-3.6718l6.696 16.918H24Zm-10.6082 0L0 20.459h3.7442l1.3693-3.5527h7.0052l1.3693 3.5528h3.7442L10.5363 3.5409Zm-.3712 10.2232 2.2914-5.9456 2.2914 5.9456Z"/></svg>Clave de Anthropic</div><div class="os-ui-row"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Un modelo en tu ordenador</div></div></div><b>Trae tu propia IA</b><p>Tu plan de ChatGPT, tu propia clave o un modelo que ejecutas tú.</p></div>
+<div class="os-card"><div class="os-vis" aria-hidden="true"><div class="os-ui"><div class="os-ui-h">Esperando tu respuesta <span class="os-pill" style="display:inline-flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" stroke-linecap="round"><path d="M12 5 6 16" stroke="#FBBC04" stroke-width="6"/><path d="m12 5 6 11" stroke="#4285F4" stroke-width="6"/><circle cx="6" cy="17" r="3.2" fill="#34A853"/></svg>Google Ads</span></div><div class="os-ui-b"><strong>Pausar «PMax Freelancers»</strong><span>610 $ el mes pasado, sin registros</span><div class="os-ui-act"><i class="go">Aprobar</i><i>Ahora no</i></div></div></div></div><b>Trabaja bajo tu control</b><p>Nada cambia en tus cuentas hasta que dices que sí.</p></div>
+<div class="os-card"><div class="os-vis" aria-hidden="true"><div class="os-ui"><div class="os-lic"><span class="os-lic-seal"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span><div><strong>GNU AGPL v3</strong><span>Código abierto</span></div></div></div></div><b>Abierto como en código abierto</b><p>Gratis, y cada línea es pública.</p></div>
 </div>
 </section>
 
