@@ -1,6 +1,6 @@
 # Building and changing agents
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-14
+**Author:** Shirish Kadam · **Updated:** 2026-12-17
 
 Duct's agent rulebook on LangChain 1.x, LangGraph and `deepagents`: 71 rules,
 each naming its primitive and its enforcing test, plus 13 ranked gaps, five
@@ -283,7 +283,7 @@ model call, which saves a round trip and removes the guess.
 |---|---|---|
 | Offline tests drive the real harness with a canned model and assert events, tool names and payloads, never prompt prose. | `ToolCallingFake`, `emitted` | `make test` |
 | What is *sent* to the model is tested too: byte-stable prefix across calls, history and reasoning kept, effort passed. The Claude Code regressions of April 2026 were exactly these. | `RecordingFake` (`tests/fakes.py`); the "Model defaults" section of [`make dump-prompts`](agent-prompts.md) | `tests/test_request_invariants.py` (both rungs and the insights runner); `prompts.yml` fails a default changed without the dump |
-| A prompt, model default, effort or harness change is judged k times against a baseline, on synthetic accounts, before it merges. Binary markers gate; 1–5 scores are logged. | `tests/eval/gate.py`, `tests/eval/cases/`, `make agent-eval` (DeepSeek V4 Flash on OpenRouter, GLM 5.3 Flash judging) | `agent-eval.yml` on harness PRs (it runs on every push to a ready PR, so open agent PRs as drafts while iterating), in shadow until an A/A window; `tests/test_eval_gate.py` holds the gate's own logic. One provider today; the per-provider matrix is tier 2 |
+| A prompt, model default, effort or harness change is judged k times against a baseline, on synthetic accounts, before it merges. Binary markers gate; 1–5 scores are logged. | `tests/eval/gate.py`, `tests/eval/cases/`, `make agent-eval` (DeepSeek V4 Flash on OpenRouter, GLM 5.3 Flash judging) | `agent-eval.yml` on harness PRs (it pays only when the PR changes what a case sends a model, and runs on main weekly; open agent PRs as drafts while iterating), in shadow until an A/A window; `tests/test_eval_gate.py` holds the gate's own logic. One provider today; the per-provider matrix is tier 2 |
 | One span per model call and one per tool call, at one choke point. | `ReportedRetryMiddleware` (model); `awrap_tool_call` middleware (tool) | five binders span their own tools today (gap, runner-up) |
 
 ### Maintenance

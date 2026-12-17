@@ -614,10 +614,11 @@ async def test_the_trace_keeps_why_each_report_was_refused():
 
 
 # ---------------------------------------------------------------------------
-# An empty account, and the fallback's own baseline
+# An empty account, the budget, and a second model's baseline
 # ---------------------------------------------------------------------------
 
 _BROKE = "crashed: PaymentRequiredResponseError: This request requires more credits, or fewer max_tokens."
+_CAPPED = "crashed: GoogleRateLimitError: 429 Your project has exceeded its monthly spending cap."
 
 
 def _crashed(*failures: str) -> list:
@@ -630,8 +631,10 @@ def test_an_empty_account_is_told_apart_from_an_agent_that_crashed():
     from tests.eval.gate import Trial, out_of_credits
 
     assert out_of_credits(_crashed(_BROKE, _BROKE, _BROKE))
-    assert not out_of_credits(_crashed(_BROKE, "crashed: RuntimeError: the agent broke"))
-    assert not out_of_credits([*_crashed(_BROKE), Trial(case_id="c", n=2)])  # one trial ran
+    assert out_of_credits([*_crashed(_BROKE), Trial(case_id="c", n=2)])  # it emptied partway
+    assert out_of_credits(_crashed(_CAPPED))
+    assert not out_of_credits(_crashed("crashed: RuntimeError: the agent broke"))
+    assert not out_of_credits(_crashed("crashed: GoogleRateLimitError: 429 Too Many Requests, retry in 20s"))
     assert not out_of_credits([])
 
 
@@ -641,7 +644,7 @@ def test_a_second_model_keeps_its_baseline_beside_the_first():
     baselines = {"insights/x": {"model": "deepseek/deepseek-v4-flash", "pass_rate": 0.8}}
     assert baseline_key(baselines, "insights/x", "deepseek/deepseek-v4-flash") == "insights/x"
     assert baseline_key(baselines, "insights/x", "gemini-3.8-flash") == "insights/x@gemini-3.8-flash"
-    # A case only the fallback has measured keeps the plain id free for the primary.
+    # A case only the second model has measured keeps the plain id free for the primary.
     assert baseline_key({}, "insights/x", "gemini-3.8-flash", primary="deepseek/deepseek-v4-flash") == "insights/x@gemini-3.8-flash"
     assert baseline_key({}, "insights/x", "deepseek/deepseek-v4-flash", primary="deepseek/deepseek-v4-flash") == "insights/x"
     # No baseline of its own yet: the first one comes back, and decide calls it a mismatch.
@@ -650,59 +653,116 @@ def test_a_second_model_keeps_its_baseline_beside_the_first():
     assert baseline_for(baselines, "insights/x", "gemini-3.8-flash")["pass_rate"] == 0.7
 
 
-def _run_script(monkeypatch, tmp_path, empty: set[str], keys: dict[str, str]) -> tuple[int, str, list[str]]:
-    """The eval script's main with every trial faked: a provider in ``empty``
-    answers 402, any other passes. Returns the exit code, the step summary and
-    the models that ran."""
+def _run_script(monkeypatch, tmp_path, *args: str, answers=None, problems=()) -> tuple[int, str, list]:
+    """The eval script's main with every trial faked. ``answers`` makes a trial
+    from (case, n), a pass by default; ``problems`` is what preflight found.
+    Returns the exit code, the step summary and the cases run, as called."""
     import importlib
 
     import db.session
+    import tests.eval.judge as judge_module
     from tests.eval import gate
 
     monkeypatch.setenv("DATABASE_URL", __import__("os").environ.get("DATABASE_URL", ""))
     script = importlib.import_module("scripts.agent_eval")
     monkeypatch.setattr(db.session, "init_db", lambda: None)
-    for name in ("OPENROUTER_API_KEY", "GOOGLE_GENAI_API_KEY", "DUCT_JUDGE_PROVIDER", "DUCT_JUDGE_MODEL"):
-        monkeypatch.delenv(name, raising=False)
-    for name, value in keys.items():
-        monkeypatch.setenv(name, value)
-    monkeypatch.setattr("agents.engines.resolve_provider_key", lambda provider, **_: (_ for _ in ()).throw(
-        __import__("agents.engines", fromlist=["ProviderKeyRequired"]).ProviderKeyRequired(provider)))
-    ran: list[str] = []
+    monkeypatch.setattr(judge_module, "preflight", lambda *_a, **_kw: list(problems))
+    monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
+    monkeypatch.setenv("GOOGLE_GENAI_API_KEY", "g-key")
+    ran: list = []
 
-    def fake_run_trials(case, ns, *, provider, model, **_):
-        ran.append(model)
-        broke = provider.value in empty
-        return [gate.Trial(case_id=case.id, n=n, failures=[_BROKE] if broke else [],
-                           crash_code="unknown" if broke else "", passed=not broke) for n in ns]
+    def fake_run_trials(case, ns, *, model, **_):
+        ran.append((case, model))
+        return [(answers or (lambda c, n: gate.Trial(case_id=c.id, n=n, passed=True)))(case, n) for n in ns]
 
     monkeypatch.setattr(gate, "run_trials", fake_run_trials)
     summary = tmp_path / "summary.md"
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
-    code = script.main(["--no-judge", "--no-rerun", "--out", str(tmp_path / "out.jsonl")])
+    code = script.main(["--no-rerun", "--out", str(tmp_path / "out.jsonl"), *args])
     return code, summary.read_text() if summary.exists() else "", ran
 
 
-def test_an_empty_openrouter_account_moves_the_run_to_gemini(monkeypatch, tmp_path):
-    code, summary, ran = _run_script(
-        monkeypatch, tmp_path, empty={"openrouter"},
-        keys={"OPENROUTER_API_KEY": "or-key", "GOOGLE_GENAI_API_KEY": "g-key"},
-    )
-    assert code == 0
-    assert ran[0] == "deepseek/deepseek-v4-flash" and set(ran[1:]) == {"gemini-3.8-flash"}
-    assert "out of credits" in summary and "Ran on the fallback, gemini-3.8-flash" in summary
+def test_an_account_that_cannot_pay_is_skipped_before_a_trial_runs(monkeypatch, tmp_path):
+    """Never on another model instead: the stand-in cost eighteen times as much."""
+    code, summary, ran = _run_script(monkeypatch, tmp_path, problems=[_BROKE])
+    assert code == 0 and "Eval skipped" in summary
+    assert ran == []
 
 
-def test_with_every_account_empty_the_eval_is_skipped_not_failed(monkeypatch, tmp_path):
-    code, summary, _ = _run_script(
-        monkeypatch, tmp_path, empty={"openrouter", "google_genai"},
-        keys={"OPENROUTER_API_KEY": "or-key", "GOOGLE_GENAI_API_KEY": "g-key"},
-    )
-    assert code == 0
-    assert "Eval skipped" in summary
+def test_a_model_that_is_down_is_not_passed_off_as_an_empty_account(monkeypatch, tmp_path):
+    code, summary, ran = _run_script(monkeypatch, tmp_path, problems=["agent m: AuthenticationError: bad key"])
+    assert code == 2 and "bad key" in summary and ran == []
 
 
-def test_without_a_fallback_key_an_empty_account_is_skipped(monkeypatch, tmp_path):
-    code, summary, ran = _run_script(monkeypatch, tmp_path, empty={"openrouter"}, keys={"OPENROUTER_API_KEY": "or-key"})
-    assert code == 0 and "Eval skipped" in summary and "no google_genai key" in summary
-    assert set(ran) == {"deepseek/deepseek-v4-flash"}
+def test_an_account_that_empties_partway_voids_the_run(monkeypatch, tmp_path):
+    from tests.eval.gate import Trial
+
+    def second_trial_is_refused(case, n):
+        return _crashed(_BROKE)[0] if n == 2 else Trial(case_id=case.id, n=n, passed=True)
+
+    code, summary, ran = _run_script(monkeypatch, tmp_path, answers=second_trial_is_refused)
+    assert code == 0 and "void" in summary
+    assert len(ran) == 1  # the next case is not started on an empty account
+
+
+def test_no_batch_of_trials_can_pass_the_budget(monkeypatch, tmp_path):
+    """Trials run at once, so the budget is shared out before they start, and
+    the judge's calls come out of the same money."""
+    from tests.eval.gate import Trial
+
+    def costs(case, n):
+        return Trial(case_id=case.id, n=n, passed=True, cost_usd=0.01, judge_cost_usd=0.01)
+
+    _, _, ran = _run_script(monkeypatch, tmp_path, "--budget", "0.12", answers=costs)
+    assert [round(case.cost_cap_usd, 3) for case, _ in ran] == [0.04, 0.02]
+
+
+# ---------------------------------------------------------------------------
+# The fingerprint: what a case would send, without sending it
+# ---------------------------------------------------------------------------
+
+def _hash(*cases, model: str = "deepseek/deepseek-v4-flash") -> str:
+    from tests.eval.fingerprint import fingerprint
+
+    return fingerprint(list(cases), provider=Provider.OPENROUTER, model=model)
+
+
+@pytest.fixture
+def no_database(monkeypatch):
+    import db.session as session_module
+
+    monkeypatch.setattr(session_module, "get_engine", lambda: make_sqlite_engine())
+
+
+def test_the_fingerprint_holds_still_and_moves_with_the_prompt(no_database, monkeypatch):
+    from agents.insights.v1 import runner as insights_runner
+
+    before = _hash(SESSIONS_LOOKUP)
+    assert _hash(SESSIONS_LOOKUP) == before
+    assert _hash(dataclasses.replace(SESSIONS_LOOKUP, question="How many sessions?")) != before
+    assert _hash(dataclasses.replace(SESSIONS_LOOKUP, forbid_tools=("task",))) != before  # graded differently
+    assert _hash(SESSIONS_LOOKUP, model="z-ai/glm-5.3-flash") != before
+
+    # An effort or temperature change sends the same words and is not the same run.
+    real = insights_runner.resolve_chat_model
+    monkeypatch.setattr(insights_runner, "resolve_chat_model", lambda *a, **kw: real(*a[:3], 0.1, **kw))
+    assert _hash(SESSIONS_LOOKUP) != before
+
+
+def test_the_fingerprint_reads_the_verifier_too(no_database, monkeypatch):
+    from tests.eval.fingerprint import case_requests
+
+    sent = case_requests(ORGANIC, provider=Provider.OPENROUTER, model="deepseek/deepseek-v4-flash")
+    assert len({json.dumps(r["messages"][0]) for r in sent["requests"]}) == 2  # the analyst's prompt and its own
+
+
+def test_a_case_that_did_not_run_has_no_fingerprint(no_database, monkeypatch):
+    """Cannot tell is never "the same": the caller pays for the eval."""
+    from agents.insights.v1.runner import AutonomousInsightsRunner
+
+    async def broken(*_a, **_kw):
+        raise RuntimeError("the agent broke")
+
+    monkeypatch.setattr(AutonomousInsightsRunner, "run_session", broken)
+    with pytest.raises(RuntimeError, match="stopped early"):
+        _hash(SESSIONS_LOOKUP)

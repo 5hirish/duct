@@ -140,6 +140,9 @@ class Trial:
     figures: int = 0
     figures_traced: int = 0
     judge: dict | None = None
+    #: What grading it cost. Beside ``cost_usd``, never in it: a baseline's
+    #: median is the agent's alone.
+    judge_cost_usd: float = 0.0
     brief: str = ""
     #: What else sits on the board beside pages (a proposed plan), in words for the judge.
     board: str = ""
@@ -633,16 +636,23 @@ def _judge(
 ) -> None:
     """The judge's markers on a trial. The brief against the insights rubric,
     unless a caller hands in another ``rubric`` and the ``artifact`` it reads."""
+    from tests.eval.client import choose_text_judge
     from tests.eval.judge import evaluate
+    from tests.eval.meter import meter
     from tests.eval.rubrics.insights_brief import insights_brief_rubric, render_brief_artifact
 
     outcome: dict[str, Any] = {}
+
+    def bill(usage: dict) -> None:
+        trial.judge_cost_usd += usage["cost_usd"]
 
     def verdict() -> None:
         # A verdict that leaves markers out is the judge failing, not the
         # brief: on 2026-09-28 one came back with all eight missing and the
         # gate failed a brief the judge never read.
         try:
+            # This thread's own context, so the agent's calls are not billed here.
+            meter(choose_text_judge(trial.agent_model).model, bill)
             for _ in range(JUDGE_ATTEMPTS):
                 outcome["card"] = evaluate(
                     rubric or insights_brief_rubric(case.markers),
@@ -796,16 +806,25 @@ def decide(case_id: str, trials: list[Trial], baseline: dict | None, *, model: s
 
 # OpenRouter answers an account that cannot pay for the call with a 402
 # ("This request requires more credits, or fewer max_tokens"), which the SDK
-# raises as PaymentRequiredResponseError. Not the agent's failure, and not a
-# reason to show the gate red: the run moves to the fallback, or says it was
-# skipped.
-_OUT_OF_CREDITS = re.compile(r"PaymentRequired|requires more credits|insufficient credits|\b402\b", re.I)
+# raises as PaymentRequiredResponseError; Google answers a project past its
+# own limit with a 429 that names the "monthly spending cap", beside 429s that
+# are only a busy minute. Not the agent's failure, and not a reason to show
+# the gate red: the run says it was skipped.
+_OUT_OF_CREDITS = re.compile(
+    r"PaymentRequired|requires more credits|insufficient credits|spending cap|\b402\b", re.I
+)
+
+
+def names_no_credit(text: str) -> bool:
+    """Whether a provider's refusal says the account cannot pay."""
+    return bool(_OUT_OF_CREDITS.search(text))
 
 
 def out_of_credits(trials: list[Trial]) -> bool:
-    """Whether every trial crashed because the provider account is empty."""
-    return bool(trials) and all(
-        t.crash_code and any(_OUT_OF_CREDITS.search(f) for f in t.failures if f.startswith("crashed:"))
+    """Whether the account emptied during these trials: any one that crashed on
+    it leaves too few to judge the agent by."""
+    return any(
+        t.crash_code and any(names_no_credit(f) for f in t.failures if f.startswith("crashed:"))
         for t in trials
     )
 
@@ -813,8 +832,8 @@ def out_of_credits(trials: list[Trial]) -> bool:
 def baseline_key(baselines: dict, case_id: str, model: str, *, primary: str = "") -> str:
     """Where a case's baseline on ``model`` is kept. The plain case id belongs
     to the model the gate runs on (``primary``, or whichever was measured
-    first); any other model's sits beside it as ``case@model``, so the
-    fallback is judged against its own numbers and never takes the primary's
+    first); any other model's sits beside it as ``case@model``, so a run on
+    it is judged against its own numbers and never takes the primary's
     place on a case the primary has not been measured on yet."""
     first = baselines.get(case_id)
     if first:
