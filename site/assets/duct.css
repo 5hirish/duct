@@ -29,6 +29,14 @@
 
 html { scroll-behavior: smooth; }
 
+/* A click to another page of the site is one short cross-fade, with the header held still, instead of a blank
+   and a repaint. A browser without it (Firefox) loads the page as before. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  #nav { view-transition-name: site-nav; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .18s; }
+}
+
 /* Skip to content (shared; used on marketing + blog pages) */
 .skip-link {
   position: absolute; top: -100%; left: 16px; z-index: 300;
@@ -224,7 +232,7 @@ padding: 5px 14px; border-radius: var(--pill);
 border: 1.5px solid var(--orange);
 font-size: 12px; font-weight: 500; color: var(--orange-ink);
 white-space: nowrap; max-width: 100%;
-margin-bottom: 40px; animation: fadeUp .5s ease both;
+margin-bottom: 40px;
 }
 .hero-pill-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
 h1 {
@@ -232,20 +240,17 @@ font-family: var(--serif);
 font-size: clamp(44px, 6.4vw, 76px);
 line-height: 1.04; letter-spacing: -2px; color: var(--navy);
 max-width: 980px; margin-bottom: 24px;
-animation: fadeUp .5s .08s ease both;
 }
 h1 em { font-style: italic; color: var(--orange); }
 .hero-sub {
 font-size: 18px; font-weight: 300; color: var(--navy-3);
 max-width: 500px; line-height: 1.72; margin: 0 auto 36px;
-animation: fadeUp .5s .16s ease both;
 }
 .hero-form {
 display: flex; align-items: center; justify-content: center;
 gap: 10px; flex-wrap: wrap;
-animation: fadeUp .5s .24s ease both;
 }
-.hero-footnote { font-size: 12px; color: var(--navy-3); margin-top: 16px; animation: fadeUp .5s .32s ease both; }
+.hero-footnote { font-size: 12px; color: var(--navy-3); margin-top: 16px; }
 
 /* ── PRODUCT SHOT ── a README screenshot, a page's one heavy element. The shots
    already carry their own frame and shadow (scripts/shots/shoot.mjs), so no chrome here;
@@ -402,7 +407,6 @@ footer:not(.footer-expanded) { padding: 44px 52px; border-top: 1px solid var(--b
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
 /* ── ANIMATIONS ── */
-@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity .55s ease, transform .55s ease; }
 .reveal.in { opacity: 1; transform: translateY(0); }
 /* Without scripting nothing adds .in, and every revealed section stayed at
@@ -733,9 +737,9 @@ a.cl-version:hover { background: rgba(255, 92, 0, .14); }
 .ig-hub-hero { padding-bottom: 32px; }
 .ig-hub-hero h1 { font-size: clamp(40px, 5.6vw, 68px); }
 .ig-hub-hero .hero-sub { max-width: 560px; }
-.ig-logos { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 24px; max-width: 720px; margin: 0 auto 36px; animation: fadeUp .5s .24s ease both; }
+.ig-logos { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 24px; max-width: 720px; margin: 0 auto 36px; }
 .ig-logos img { display: block; width: 30px; height: 30px; }
-.ig-stats { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; max-width: 880px; margin: 0 auto; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--white); animation: fadeUp .5s .32s ease both; }
+.ig-stats { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; max-width: 880px; margin: 0 auto; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--white); }
 .ig-stats li { padding: 20px 16px; text-align: center; border-right: 1px solid var(--border); }
 .ig-stats li:last-child { border-right: 0; }
 .ig-stats b { display: block; font-family: var(--serif); font-size: 40px; font-weight: 400; line-height: 1; color: var(--navy); font-variant-numeric: lining-nums; }
@@ -779,19 +783,19 @@ a.cl-version:hover { background: rgba(255, 92, 0, .14); }
 .ig-hero { max-width: 1264px; margin: 0 auto; padding: 116px 52px 64px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px; align-items: center; }
 .ig-hero h1 { font-size: clamp(38px, 4.4vw, 56px); margin-bottom: 20px; }
 .ig-hero .hero-sub { max-width: 520px; margin: 0 0 28px; }
-.ig-crumbs { display: flex; align-items: center; gap: 8px; margin-bottom: 22px; font-size: 13px; color: var(--navy-3); animation: fadeUp .5s ease both; }
+.ig-crumbs { display: flex; align-items: center; gap: 8px; margin-bottom: 22px; font-size: 13px; color: var(--navy-3); }
 .ig-crumbs a { color: var(--navy-3); text-decoration: none; }
 .ig-crumbs a:hover { color: var(--navy); }
 .ig-crumbs [aria-current] { color: var(--navy); font-weight: 500; }
-.ig-lockup { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; animation: fadeUp .5s .04s ease both; }
+.ig-lockup { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
 .ig-lockup img { display: block; width: 40px; height: 40px; }
 .ig-plus { font-size: 20px; font-weight: 300; color: var(--navy-3); }
 .ig-lockup .logo { font-size: 26px; }
-.ig-cta { display: flex; flex-wrap: wrap; gap: 10px; animation: fadeUp .5s .24s ease both; }
-.ig-facts { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; max-width: 540px; margin-top: 30px; animation: fadeUp .5s .32s ease both; }
+.ig-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.ig-facts { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; max-width: 540px; margin-top: 30px; }
 .ig-facts li { display: flex; align-items: center; gap: 9px; font-size: 13.5px; line-height: 1.4; color: var(--navy-2); }
 .ig-facts .ic { width: 16px; height: 16px; color: var(--orange); }
-.ig-alias { margin-top: 14px; font-size: 12.5px; color: var(--navy-3); animation: fadeUp .5s .32s ease both; }
+.ig-alias { margin-top: 14px; font-size: 12.5px; color: var(--navy-3); }
 
 .ig-mock { margin: 0; }
 .ig-mock-panel { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 36px 30px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--off); box-shadow: 0 24px 64px rgba(13,15,26,.08); font-size: 13px; color: var(--navy); }

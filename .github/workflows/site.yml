@@ -22,6 +22,8 @@ on:
       - 'scripts/check_changelog_sync.py'
       - '.github/workflows/site.yml'
       - 'scripts/i18n/**'
+      # puts the header and footer into the pages that are tested and deployed
+      - 'scripts/inline_site_partials.mjs'
       # The integrations generator and its copy. A backend change that stales
       # the pages is caught by the same check in backend.yml instead.
       - 'scripts/build_integrations.py'
@@ -270,7 +272,9 @@ jobs:
           PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'duct' }}
         run: |
           set -euo pipefail
-          npx --yes wrangler@4 pages deploy site \
+          # the same copy the e2e tests ran on: every page with its header and footer inside
+          node scripts/inline_site_partials.mjs "$RUNNER_TEMP/site"
+          npx --yes wrangler@4 pages deploy "$RUNNER_TEMP/site" \
             --project-name "$PROJECT" \
             --branch main \
             --commit-dirty=true
