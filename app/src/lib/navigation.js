@@ -68,14 +68,6 @@ export const NAV_SECTIONS = [
         matchPrefix: "/audit/seo",
       },
       {
-        key: "tiktok_studio",
-        label: msg`Content Studio`,
-        icon: PenLine,
-        href: "/content",
-        available: true,
-        matchPrefix: "/content",
-      },
-      {
         // Cutting a recording by its transcript (#599). Listed in a browser
         // too: the page there says the desktop app does the editing.
         key: "editor",
@@ -85,6 +77,14 @@ export const NAV_SECTIONS = [
         available: true,
         matchPrefix: "/editor",
         tag: "beta",
+      },
+      {
+        key: "tiktok_studio",
+        label: msg`Content Studio`,
+        icon: PenLine,
+        href: "/content",
+        available: true,
+        matchPrefix: "/content",
       },
       {
         key: "changes",
