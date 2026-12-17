@@ -4,7 +4,8 @@
     python3 design/home-film/build.py --check   # fail if the committed file is stale
 
 The six beats below are the camera's stops: where it looks (x, y in world px), how close (scale),
-and when it holds, in percent of the 30 second film. The page's scroll walks that film; the words
+and when it holds, in percent of the 30 second film. The page's scroll walks that film, at
+the pace set by the storyboard (STORY in runtime.js); the words
 for each beat are the page's own `.hb` sections, so they are translated with the page.
 """
 import json
@@ -35,6 +36,7 @@ def render() -> str:
         f"  var PAL = {json.dumps(pal, separators=(',', ':'))};\n"
         f"  var BEATS = {json.dumps([list(b) for b in BEATS], separators=(',', ':'))};\n"
         f"  var FRAG = {json.dumps(world.FRAG)};\n"
+        f"  var CROWD = {json.dumps(world.crowd(), separators=(',', ':'))};\n"
         f"  var ART = '{world.rle(world.grid())}';"
     )
     src = (HERE / "runtime.js").read_text()

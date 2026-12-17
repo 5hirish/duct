@@ -278,11 +278,6 @@ msgstr "29,00 $ im Monat"
 
 #: assets/*.js
 msgctxt "js"
-msgid "14 new paying customers this month"
-msgstr "14 neue zahlende Kunden diesen Monat"
-
-#: assets/*.js
-msgctxt "js"
 msgid "Accept"
 msgstr "Akzeptieren"
 
@@ -438,6 +433,11 @@ msgstr "Navigationsmenü öffnen"
 
 #: assets/*.js
 msgctxt "js"
+msgid "Pause the motion"
+msgstr "Bewegung anhalten"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Paused"
 msgstr "Pausiert"
 
@@ -473,6 +473,11 @@ msgstr "Anmeldungen"
 
 #: assets/*.js
 msgctxt "js"
+msgid "Skip the story"
+msgstr "Geschichte überspringen"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Solutions"
 msgstr "Lösungen"
 
@@ -480,6 +485,11 @@ msgstr "Lösungen"
 msgctxt "js"
 msgid "Stop this one"
 msgstr "Diese stoppen"
+
+#: assets/*.js
+msgctxt "js"
+msgid "The story"
+msgstr "Die Geschichte"
 
 #: assets/*.js
 msgctxt "js"
@@ -502,6 +512,11 @@ msgstr ""
 msgctxt "js"
 msgid "Weekly Marketing Brief Generator"
 msgstr "Wöchentlicher Marketing-Briefing-Generator"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Win new customers, not just clicks"
+msgstr "Gewinne neue Kunden, nicht nur Klicks"
 
 #: assets/*.js
 msgctxt "js"
@@ -2403,10 +2418,6 @@ msgid "<0/>Google Analytics"
 msgstr "<0/>Google Analytics"
 
 #: index.html
-msgid "<0>14 new paying customers this month.</0> Counted by Stripe."
-msgstr "<0>14 neue zahlende Kunden diesen Monat.</0> Gezählt von Stripe."
-
-#: index.html
 msgid "<0></0> Works with your ChatGPT plan"
 msgstr "<0></0> Läuft mit deinem ChatGPT-Abo"
 
@@ -2415,6 +2426,10 @@ msgid ""
 "<0>Pause the ad “Booking app”</0><1>Saves about $610 a month. Resume it any time.</1>"
 msgstr ""
 "<0>Anzeige „Booking app“ pausieren</0><1>Spart etwa 610 $ im Monat. Du kannst sie jederzeit fortsetzen.</1>"
+
+#: index.html
+msgid "<0>Win new customers, not just clicks.</0> Stripe counts every one."
+msgstr "<0>Gewinne neue Kunden, nicht nur Klicks.</0> Stripe zählt jeden einzelnen."
 
 #: index.html
 msgid ""
@@ -12879,6 +12894,13 @@ msgstr "← Zurück"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Neu beginnen"
+
+#~ msgctxt "js"
+#~ msgid "14 new paying customers this month"
+#~ msgstr "14 neue zahlende Kunden diesen Monat"
+
+#~ msgid "<0>14 new paying customers this month.</0> Counted by Stripe."
+#~ msgstr "<0>14 neue zahlende Kunden diesen Monat.</0> Gezählt von Stripe."
 
 #~ msgid "Fields audited Sep 24, 2026"
 #~ msgstr "Felder geprüft 24. Sep 2026"
