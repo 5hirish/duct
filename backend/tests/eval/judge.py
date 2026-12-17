@@ -338,7 +338,7 @@ def preflight(
         try:
             resolve_chat_model(provider, model, api_key).invoke(ping)
         except Exception as exc:  # noqa: BLE001 — any failure here is the answer
-            problems.append(f"agent {model}: {type(exc).__name__}: {str(exc)[:160]}")
+            problems.append(f"agent {model}: {type(exc).__name__}: {str(exc)[:400]}")
     if not judge:
         return problems
     refused = []
@@ -346,7 +346,7 @@ def preflight(
         try:
             text_judge_model(judge).invoke(ping)
         except Exception as exc:  # noqa: BLE001
-            refused.append(f"{judge.provider}/{judge.model}: {type(exc).__name__}: {str(exc)[:120]}")
+            refused.append(f"{judge.provider}/{judge.model}: {type(exc).__name__}: {str(exc)[:400]}")
             continue
         os.environ["DUCT_JUDGE_PROVIDER"], os.environ["DUCT_JUDGE_MODEL"] = judge.provider, judge.model
         if refused:

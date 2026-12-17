@@ -18,7 +18,7 @@
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
-<meta property="article:modified_time" content="2026-12-15T00:00:00+00:00"/>
+<meta property="article:modified_time" content="2026-12-17T00:00:00+00:00"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Agent output QA — Duct docs"/>
 <meta name="twitter:description" content="How Duct tests agents whose output is subjective, a brief or a post, with an LLM-as-judge harness: the trials, the rubric, the judge&#x27;s biases and mitigations."/>
@@ -33,7 +33,7 @@
   "headline": "Agent output QA",
   "description": "How Duct tests agents whose output is subjective, a brief or a post, with an LLM-as-judge harness: the trials, the rubric, the judge's biases and mitigations.",
   "url": "https://getduct.ai/docs/agent-evaluation",
-  "dateModified": "2026-12-15T00:00:00+00:00",
+  "dateModified": "2026-12-17T00:00:00+00:00",
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -204,7 +204,7 @@
 <p class="tag">Docs · Guide</p>
 <h1>Agent output QA</h1>
 <div class="doc-meta">
-<span>Updated 2026-12-15</span>
+<span>Updated 2026-12-17</span>
 <span>Shirish Kadam, Claude</span>
 <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-evaluation.md" rel="noopener">Source: docs/engineering/agent-evaluation.md</a>
 <a href="https://github.com/5hirish/duct/edit/main/docs/engineering/agent-evaluation.md" rel="noopener">Edit on GitHub</a>
@@ -222,7 +222,7 @@
 <li><a href="#the-canvas-eval-reads-as-the-customer">The canvas eval reads as the customer</a></li>
 <li><a href="#add-a-case">Add a case</a></li>
 <li><a href="#re-record-a-baseline">Re-record a baseline</a></li>
-<li><a href="#an-empty-account-is-a-skip-not-a-red">An empty account is a skip, not a red</a></li>
+<li><a href="#we-pay-only-when-a-model-would-see-a-difference">We pay only when a model would see a difference</a></li>
 <li><a href="#reference">Reference</a></li>
 </ol>
 </div>
@@ -243,7 +243,7 @@
 <thead><tr><th scope="col">Tier</th><th scope="col">Runs</th><th scope="col">Checks</th><th scope="col">Lives in</th></tr></thead>
 <tbody>
 <tr><td>0</td><td>Every PR, offline, free</td><td>The request sent: system prompt and tool schemas byte-stable across calls, history append-only; the gate's own arithmetic; model, tier, effort and run limits in the prompt dump</td><td><code>tests/test_request_invariants.py</code>, <code>tests/test_eval_gate.py</code>, <code>make dump-prompts</code></td></tr>
-<tr><td>1</td><td>PRs touching agent code, memory, profile or the lock, and merges to main that do. Shadow (reports, never blocks) until an A/A window on main shows no false FAIL</td><td>Each case on a synthetic account: three trials on a PR, six on main, a verdict against its baseline</td><td><code>make agent-eval</code>, <code>agent-eval.yml</code></td></tr>
+<tr><td>1</td><td>PRs that change what a case sends a model, and main once a week. Shadow (reports, never blocks) until an A/A window on main shows no false FAIL</td><td>Each case on a synthetic account: three trials on a PR, six on main, a verdict against its baseline</td><td><code>make agent-eval</code>, <code>agent-eval.yml</code></td></tr>
 <tr><td>2</td><td>Nightly and weekly</td><td>Provider matrix, harder capability cases, private replays</td><td>Not built; see the <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/2026-09-27-agent-eval-gating-design.md#design">design record</a></td></tr>
 </tbody>
 </table></div>
@@ -304,13 +304,24 @@
 <p>Only in its own ratchet PR, after a change you mean to keep.</p>
 <ol>
 <li><strong>Run enough trials.</strong> Three six-trial runs of one agent spread from 3 to 5 passes, so the current baseline pools 18.</li>
-<li><strong>Write it.</strong> <code>make agent-eval ARGS="-k 18 --write-baseline"</code> records pass rate, medians, model and date in <code>tests/eval/baselines.json</code>.</li>
+<li><strong>Write it.</strong> <code>make agent-eval ARGS="-k 18 --budget 1 --write-baseline"</code> records pass rate, medians, model and date in <code>tests/eval/baselines.json</code>.</li>
 <li><strong>Put the numbers in the PR body,</strong> and nothing else in the diff.</li>
 </ol>
 <blockquote><p><strong>Remember:</strong> yes/no checks gate, scores inform, and a case passes when it passes as often as before.</p></blockquote>
-<h2 id="an-empty-account-is-a-skip-not-a-red">An empty account is a skip, not a red</h2>
-<p>When every trial of the first case crashes on OpenRouter's 402 ("requires more credits"), the run moves to <code>FALLBACK</code> in <code>scripts/agent_eval.py</code>: Gemini Flash on Google's own key, judged against its own <code>case@model</code> baseline. Its text judge is Gemini's Lite rung, the agent's own family, because no third family has a key in CI; each verdict notes it.</p>
-<p>With that account empty too, or no key for it, the summary says "Eval skipped" and the job passes: an empty account is not a broken agent. To record the fallback's baseline, set <code>DUCT_JUDGE_PROVIDER=google_genai</code> and <code>DUCT_JUDGE_MODEL=gemini-3.5-flash-lite</code>, then <code>make agent-eval ARGS="--provider google_genai --model gemini-3.8-flash -k 12 --write-baseline"</code>.</p>
+<h2 id="we-pay-only-when-a-model-would-see-a-difference">We pay only when a model would see a difference</h2>
+<div class="table-wrap" role="region" aria-label="Table: Step, Costs, Stops the run when" tabindex="0"><table>
+<thead><tr><th scope="col">Step</th><th scope="col">Costs</th><th scope="col">Stops the run when</th></tr></thead>
+<tbody>
+<tr><td>1. Path filter</td><td>Nothing</td><td>No agent, memory, profile, lock or eval file changed</td></tr>
+<tr><td>2. Fingerprint</td><td>Nothing, offline</td><td>Every case would send the model the same requests as the base commit</td></tr>
+<tr><td>3. Preflight</td><td>Two tiny calls</td><td>The agent's or the judge's account cannot pay</td></tr>
+<tr><td>4. Budget</td><td>$0.25 a run at most</td><td>A trial passes its share of what is left</td></tr>
+</tbody>
+</table></div>
+<p>The fingerprint runs each case through the real runner with a scripted model and hashes the prompts, tool schemas, model settings, graders and transport packages. Over the last 45 commits that passed the path filter, 28 sent exactly what their base did.</p>
+<blockquote><p><strong>Gotcha:</strong> the hash cannot see what only a live model sets off, such as a retry or a refusal from a tool the script never calls. The weekly run on main covers that; add the <code>run-evals</code> label to force one on a PR.</p></blockquote>
+<p><strong>An empty account is a skip, never a dearer model.</strong> The summary says "Eval skipped" and the job passes. Until 2026-12-17 an empty OpenRouter account moved the run to Gemini 3.8 Flash at about eighteen times the price: $12.05 of the $12.79 CI spent on agent trials in a week.</p>
+<p><strong>A cheaper agent model would save almost nothing.</strong> On our own token mix a trial costs about $0.004 on V4 Flash and $0.002 on the cheapest newer DeepSeek, and switching takes a fresh 18-trial baseline for each case. The provider's prompt cache already serves 70% of input.</p>
 <h2 id="reference">Reference</h2>
 <p>Files in <code>backend/</code>:</p>
 <div class="table-wrap" role="region" aria-label="Table: File, Holds" tabindex="0"><table>
@@ -327,6 +338,7 @@
 <tr><td><a href="https://github.com/5hirish/duct/tree/main/backend/tests/eval/rubrics/"><code>tests/eval/rubrics/</code></a></td><td><code>insights_brief.py</code> (binary markers gate), <code>content_post.py</code>, <code>audit_report.py</code>. A renderer shows the judge the whole deliverable: the audit judge once failed two reports for an empty-looking roadmap because the renderer printed the phase labels without their tasks</td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/baselines.json"><code>tests/eval/baselines.json</code></a></td><td>One entry per case and model: pass rate, medians, trials, provider, model, date. The first model's sits under the case id, another's under <code>case@model</code></td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/memory_recall.py"><code>tests/eval/memory_recall.py</code></a></td><td>The judge-free memory retrieval eval (50 questions, five axes), run by <code>tests/test_memory_retrieval.py</code></td></tr>
+<tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/fingerprint.py"><code>tests/eval/fingerprint.py</code></a></td><td>What the cases would send a model, as one hash; printed by <code>scripts/eval_fingerprint.py</code></td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/scripts/agent_eval.py"><code>scripts/agent_eval.py</code></a></td><td>The CLI behind <code>make agent-eval</code>; points <code>DATABASE_URL</code> at a throwaway SQLite, never a real database</td></tr>
 </tbody>
 </table></div>
@@ -334,7 +346,7 @@
 <div class="table-wrap" role="region" aria-label="Table: Consumer, Runs, Judge, Trigger" tabindex="0"><table>
 <thead><tr><th scope="col">Consumer</th><th scope="col">Runs</th><th scope="col">Judge</th><th scope="col">Trigger</th></tr></thead>
 <tbody>
-<tr><td>The eval gate (<code>agent-eval.yml</code>, <code>make agent-eval</code>)</td><td>The insights case on Solo's accounts</td><td>Text judge</td><td>Agent PRs and merges to main; triggers below</td></tr>
+<tr><td>The eval gate (<code>agent-eval.yml</code>, <code>make agent-eval</code>)</td><td>The insights cases on Solo's accounts</td><td>Text judge</td><td>Agent PRs and main weekly; triggers below</td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/test_content_post_e2e.py"><code>tests/test_content_post_e2e.py</code></a></td><td>The real content agent drafts a post, generates a slide image and is judged. A second test drives plan mode (enrichment, research sub-agents, WebSearch) with no rubric: one real plan must land</td><td>Gemini vision judge</td><td><code>content-eval.yml</code>, manual, a Claude leg and a Gemini leg (<code>DUCT_EVAL_PROVIDER</code>, Claude by default)</td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/tests/test_audit_eval.py"><code>tests/test_audit_eval.py</code></a></td><td>A real audit of a site you own, per candidate model</td><td>Text judge, or Gemini without an OpenRouter key</td><td>By hand, <code>-m live</code></td></tr>
 <tr><td><a href="https://github.com/5hirish/duct/blob/main/backend/scripts/canvas_eval.py"><code>scripts/canvas_eval.py</code></a></td><td>The canvas agent's jobs on Solo's accounts and an invented web, by kind (<code>--kind goal</code>, <code>web</code>, <code>report</code>, <code>project</code>, <code>skill</code>). A report and a project run twice, with the answer check and without (the <code>in-a-project-unchecked</code> arm), compared paired by job. <code>rejudge</code>, <code>label</code> and <code>calibrate</code> judge a stored run again and hold the judge to a person. Gemini 3.8 Flash by default; <code>--provider anthropic --model claude-sonnet-5-5</code> runs it on Claude</td><td>Text judge, picture judge, and code checks</td><td>By hand, paid, after a change to the canvas agent's instructions, a skill or what ends in a report</td></tr>
@@ -348,9 +360,11 @@
 <thead><tr><th scope="col">Setting</th><th scope="col">Value</th></tr></thead>
 <tbody>
 <tr><td>Paths</td><td><code>backend/agents/**</code> minus <code>content/</code> and <code>audit/</code> (no case covers them yet); <code>service/memory.py</code>; <code>service/profile.py</code>; <code>poetry.lock</code>; <code>tests/eval/**</code>; <code>scripts/agent_eval.py</code>; the workflow itself</td></tr>
-<tr><td>Draft PRs</td><td>Run only with the <code>run-evals</code> label</td></tr>
+<tr><td>Same requests as the base</td><td>Skipped (<code>scripts/eval_fingerprint.py</code>)</td></tr>
+<tr><td><code>run-evals</code> label</td><td>Runs a draft, and a PR whose requests did not change; no other label starts a run</td></tr>
+<tr><td>Main</td><td>Mondays 05:23 UTC, and by hand. It ran on every merge until 2026-12-17, repeating what the PR had just measured</td></tr>
 <tr><td>Depth</td><td>PR: <code>--no-rerun</code> (on 2026-09-30 an unchanged agent came back INCONCLUSIVE at 3/6 and 4/6, so a re-run doubled the price of a noisy read); main: <code>-k 6</code></td></tr>
-<tr><td>Secret</td><td><code>OPENROUTER_API_KEY</code>; without it the job says so and passes. <code>GEMINI_API_KEY</code> pays for the fallback</td></tr>
+<tr><td>Secret</td><td><code>OPENROUTER_API_KEY</code>; without it, or with its account empty, the job says so and passes</td></tr>
 <tr><td>Shadow</td><td><code>continue-on-error</code> until an A/A window on unchanged main shows no false FAIL; making the check required is the owner's decision, in its own PR</td></tr>
 </tbody>
 </table></div>
@@ -377,9 +391,8 @@
 <tr><td><code>-k</code></td><td>3</td><td>Trials per case</td></tr>
 <tr><td><code>--no-rerun</code></td><td>off</td><td>No three more trials after INCONCLUSIVE</td></tr>
 <tr><td><code>--write-baseline</code></td><td>off</td><td>Record this run in <code>baselines.json</code>, under <code>case@model</code> when the case already has another model's</td></tr>
-<tr><td><code>--no-fallback</code></td><td>off</td><td>Stay on the model given when its account is empty</td></tr>
 <tr><td><code>--no-judge</code></td><td>off</td><td>Deterministic checks only</td></tr>
-<tr><td><code>--budget</code> (<code>DUCT_EVAL_BUDGET_USD</code>)</td><td>$3</td><td>Run budget, checked before each batch; judge calls (about a cent) are not counted</td></tr>
+<tr><td><code>--budget</code> (<code>DUCT_EVAL_BUDGET_USD</code>)</td><td>$0.25</td><td>Shared out between a batch's trials before they start, judge calls included. Another model needs more: about $1 for a Gemini 3.8 Flash run</td></tr>
 <tr><td><code>--out</code></td><td><code>eval-results.jsonl</code></td><td>One JSON line per trial</td></tr>
 <tr><td><code>--agent</code>, <code>--case</code></td><td>all</td><td>Which cases run</td></tr>
 <tr><td>Per-case caps</td><td>$1, 40 model calls, 15 minutes (the Solo case: $0.60)</td><td>Stop a runaway trial. A case's trials run at once, each on its own thread, so a run takes about as long as its slowest trial; one that will not stop is abandoned (a stalled OpenRouter stream once held a run for three hours). The judge gets 5 minutes</td></tr>

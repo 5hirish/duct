@@ -1,9 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { ASSETS_HYDRATE, ASSETS_REQUEST, DIAGRAM_RENDER, clipLog } from "@/lib/artifactFormat";
 import { frameFont } from "@/lib/artifactHost";
-import { buildTransferPayload, renderSanitizedMermaid } from "@/lib/assetHydration";
+import { ASSETS_PER_REQUEST, buildTransferPayload, renderSanitizedMermaid } from "@/lib/assetHydration";
 import { getBrandContext } from "@/lib/contentApi";
 import { assetIdOf, loadAssetHydration } from "@/lib/mediaAssets";
 import { getActiveProject, getActiveProjectId } from "@/lib/projects";
@@ -24,18 +24,21 @@ export function useBrandFontHead() {
   const overrideFonts = useContext(BrandFontsContext);
   const loadBytes = useContext(AssetBytesLoader);
   const customLoader = loadBytes && loadBytes !== loadAssetHydration ? loadBytes : undefined;
-  const activeProject = getActiveProject();
+  // Both read and parse localStorage, so the fonts are a new object on every
+  // render: keyed by what they say, or a frame that redraws asks again.
   const activeId = getActiveProjectId();
+  const savedKey = JSON.stringify(getActiveProject()?.content_brand?.fonts || null);
+  const savedFonts = useMemo(() => JSON.parse(savedKey), [savedKey]);
   const [fetchedFonts, setFetchedFonts] = useState(null);
 
   const effectiveFonts =
     overrideFonts !== undefined
       ? overrideFonts
-      : activeProject?.content_brand?.fonts || fetchedFonts;
+      : savedFonts || fetchedFonts;
 
   useEffect(() => {
     if (overrideFonts !== undefined) return undefined;
-    if (activeProject?.content_brand?.fonts || !activeId) return undefined;
+    if (savedFonts || !activeId) return undefined;
     let alive = true;
     getBrandContext(activeId)
       .then((res) => {
@@ -43,7 +46,7 @@ export function useBrandFontHead() {
       })
       .catch(() => {});
     return () => { alive = false; };
-  }, [overrideFonts, activeProject, activeId]);
+  }, [overrideFonts, savedFonts, activeId]);
 
   const [font, setFont] = useState(undefined);
   useEffect(() => {
@@ -109,7 +112,7 @@ export function useFrameMediaBridge(post) {
   const handleMessage = useCallback(
     (m) => {
       if (m?.method === ASSETS_REQUEST) {
-        const uris = Array.isArray(m.params?.uris) ? m.params.uris.slice(0, 32) : [];
+        const uris = Array.isArray(m.params?.uris) ? m.params.uris.slice(0, ASSETS_PER_REQUEST) : [];
         hydrate(uris);
         return true;
       }

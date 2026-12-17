@@ -18,7 +18,7 @@
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
-<meta property="article:modified_time" content="2026-12-14T00:00:00+00:00"/>
+<meta property="article:modified_time" content="2026-12-17T00:00:00+00:00"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Building and changing agents — Duct docs"/>
 <meta name="twitter:description" content="How an agent is built and changed in Duct on LangChain, LangGraph and deepagents: the rules, the primitive behind each, what enforces it, and the checklists."/>
@@ -33,7 +33,7 @@
   "headline": "Building and changing agents",
   "description": "How an agent is built and changed in Duct on LangChain, LangGraph and deepagents: the rules, the primitive behind each, what enforces it, and the checklists.",
   "url": "https://getduct.ai/docs/agent-engineering",
-  "dateModified": "2026-12-14T00:00:00+00:00",
+  "dateModified": "2026-12-17T00:00:00+00:00",
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -204,7 +204,7 @@
 <p class="tag">Docs · Guide</p>
 <h1>Building and changing agents</h1>
 <div class="doc-meta">
-<span>Updated 2026-12-14</span>
+<span>Updated 2026-12-17</span>
 <span>Shirish Kadam</span>
 <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-engineering.md" rel="noopener">Source: docs/engineering/agent-engineering.md</a>
 <a href="https://github.com/5hirish/duct/edit/main/docs/engineering/agent-engineering.md" rel="noopener">Edit on GitHub</a>
@@ -453,7 +453,7 @@
 <tbody>
 <tr><td>Offline tests drive the real harness with a canned model and assert events, tool names and payloads, never prompt prose.</td><td><code>ToolCallingFake</code>, <code>emitted</code></td><td><code>make test</code></td></tr>
 <tr><td>What is <em>sent</em> to the model is tested too: byte-stable prefix across calls, history and reasoning kept, effort passed. The Claude Code regressions of April 2026 were exactly these.</td><td><code>RecordingFake</code> (<code>tests/fakes.py</code>); the "Model defaults" section of <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/agent-prompts.md"><code>make dump-prompts</code></a></td><td><code>tests/test_request_invariants.py</code> (both rungs and the insights runner); <code>prompts.yml</code> fails a default changed without the dump</td></tr>
-<tr><td>A prompt, model default, effort or harness change is judged k times against a baseline, on synthetic accounts, before it merges. Binary markers gate; 1–5 scores are logged.</td><td><code>tests/eval/gate.py</code>, <code>tests/eval/cases/</code>, <code>make agent-eval</code> (DeepSeek V4 Flash on OpenRouter, GLM 5.3 Flash judging)</td><td><code>agent-eval.yml</code> on harness PRs (it runs on every push to a ready PR, so open agent PRs as drafts while iterating), in shadow until an A/A window; <code>tests/test_eval_gate.py</code> holds the gate's own logic. One provider today; the per-provider matrix is tier 2</td></tr>
+<tr><td>A prompt, model default, effort or harness change is judged k times against a baseline, on synthetic accounts, before it merges. Binary markers gate; 1–5 scores are logged.</td><td><code>tests/eval/gate.py</code>, <code>tests/eval/cases/</code>, <code>make agent-eval</code> (DeepSeek V4 Flash on OpenRouter, GLM 5.3 Flash judging)</td><td><code>agent-eval.yml</code> on harness PRs (it pays only when the PR changes what a case sends a model, and runs on main weekly; open agent PRs as drafts while iterating), in shadow until an A/A window; <code>tests/test_eval_gate.py</code> holds the gate's own logic. One provider today; the per-provider matrix is tier 2</td></tr>
 <tr><td>One span per model call and one per tool call, at one choke point.</td><td><code>ReportedRetryMiddleware</code> (model); <code>awrap_tool_call</code> middleware (tool)</td><td>five binders span their own tools today (gap, runner-up)</td></tr>
 </tbody>
 </table></div>
