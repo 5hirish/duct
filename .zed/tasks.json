@@ -70,6 +70,7 @@
     "command": "npm",
     "args": ["run", "dev:local"],
     "cwd": "$ZED_WORKTREE_ROOT/desktop",
+    "env": { "DUCT_DEV_SIDECAR": "1" },
     "allow_concurrent_runs": false
   },
   {

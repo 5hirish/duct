@@ -447,9 +447,9 @@ exit 1"#,
     /// real clip. Not in the default run because it needs the 110 MB helper
     /// built first; `engine/test/compiled.test.js` covers the helper alone.
     #[test]
-    #[ignore = "needs a built helper: npm --prefix engine run build, then DUCT_ENGINE_BIN=<repo>/engine/dist/duct-engine cargo test --lib -- --ignored"]
+    #[ignore = "needs a built helper: npm --prefix engine run build, then cargo test --lib -- --ignored"]
     fn the_real_helper_probes_renders_and_stops_through_the_shell() {
-        let found = helper::locate().expect("DUCT_ENGINE_BIN names a built helper");
+        let found = helper::locate().expect("a helper built into engine/dist, or named by DUCT_ENGINE_BIN");
         let info = helper::version(&found).unwrap();
         assert!(info.ffmpeg && info.jobs.iter().any(|j| j == "render"));
         let root = tempfile::tempdir().unwrap();

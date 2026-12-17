@@ -77,7 +77,9 @@ cd backend && poetry install --with dev
 npm --prefix desktop run sidecar   # ~3 min, writes backend/dist/duct-sidecar/; the hooks stay silent until this exists
 ```
 
-The shell starts it on a loopback port and the web app repoints at it
+Run it with `DUCT_DEV_SIDECAR=1 npm run dev:local`: a debug build starts a
+freeze only when asked, so one left on disk never shadows the API. The shell
+starts it on a loopback port and the web app repoints at it
 ([how](AGENTS.md)). Alembic owns its schema, so every migration must also run
 on SQLite ([rules](AGENTS.md)).
 
@@ -210,6 +212,8 @@ key are Duct's legal identity, so a fork builds unsigned or signs with its own.
 |---|---|---|
 | `DUCT_SKIP_SIDECAR_CHECK=1` | Any sidecar build | Bundle a known-stale freeze anyway |
 | `DUCT_SIDECAR_BIN` | Running the shell | Use a sidecar built elsewhere |
+| `DUCT_DEV_SIDECAR=1` | A debug build | Run the freeze in `backend/dist/`; without it a dev build is the thin client |
+| `DUCT_ENGINE_BIN` | A debug build | Use this Editor Studio helper instead of `engine/dist/duct-engine` |
 | `GOOGLE_DESKTOP_OAUTH_CLIENT_ID`, `_SECRET` | `backend/.env.local`, baked by `build.rs` | Google installed-app sign-in client |
 | `NEXT_PUBLIC_SHELL_SCHEME` | `app/.env.local` | Which shell the relay page hands the sign-in code to |
 | `NEXT_PUBLIC_ANALYTICS_PROVIDER` | Web app build | `posthog`, `gtm`, both (comma-separated) or `none`; unset runs whichever has its key |

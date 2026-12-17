@@ -50,7 +50,7 @@ export async function openApp(business = KESTREL) {
   // leave a window and a port behind. No sidecar: the window talks to the API
   // this run started, so it tests this checkout and not the last freeze.
   const child = spawn(APP, [], {
-    env: { ...process.env, TAURI_WEBDRIVER_PORT: String(PORT), DUCT_NO_DEV_SIDECAR: "1" },
+    env: { ...process.env, TAURI_WEBDRIVER_PORT: String(PORT) },
     stdio: ["ignore", "ignore", "ignore"],
   });
   const quit = () => child.exitCode === null && child.kill("SIGTERM");

@@ -100,10 +100,11 @@
       // server itself (beforeDevCommand). The first time, run the "Desktop:
       // Build sidecar" task; after that `predev:local` refreezes whenever the
       // backend has moved ahead, which costs ~3 min on that run.
+      // DUCT_DEV_SIDECAR=1 is what lets a debug build run that freeze.
       "name": "Desktop, self-host (sidecar)",
       "type": "node-terminal",
       "request": "launch",
-      "command": "npm run dev:local",
+      "command": "DUCT_DEV_SIDECAR=1 npm run dev:local",
       "cwd": "${workspaceFolder}/desktop",
       "presentation": { "group": "2-desktop", "order": 4 }
     },
@@ -209,24 +210,25 @@
       // deep link works. Rebuilds are incremental (~15 s) and web changes still
       // hot-reload.
       //
-      // DUCT_NO_DEV_SIDECAR keeps the shell off the frozen backend in
-      // backend/dist (desktop/src-tauri/src/sidecar.rs), so the window talks
-      // to the same API as a browser tab on :3003, and DUCT_SKIP_SIDECAR_CHECK
-      // skips refreezing a sidecar this run will not start. It has to reach
-      // the app through `open --env`: launchd does not inherit this shell.
+      // A debug build leaves the frozen backend in backend/dist alone unless
+      // DUCT_DEV_SIDECAR is set (desktop/src-tauri/src/sidecar.rs), so the
+      // window talks to the same API as a browser tab on :3003, and
+      // DUCT_SKIP_SIDECAR_CHECK skips refreezing a sidecar this run will not
+      // start.
       //
       // Editor Studio's engine comes inside a released app, not this bundle, so
-      // it is built here (under a second, needs bun) and named in
-      // DUCT_ENGINE_BIN, with the ffmpeg on this machine (`brew install
+      // it is built here (under a second, needs bun) into engine/dist, where a
+      // debug build finds it with the ffmpeg on this machine (`brew install
       // ffmpeg`). Without bun the app still opens, and the editor says this
-      // version does not include it.
+      // version does not include it. Neither needs `open --env`, so Duct Dev
+      // opened later from the Dock behaves the same.
       //
       // This session ends at once, so Stop cannot close the app and no
       // postDebugTask can attach: quit it, or run "Desktop: stop Duct Dev app".
       "name": "Desktop dev app",
       "type": "node-terminal",
       "request": "launch",
-      "command": "(npm --prefix ../engine run build || echo 'no editor in this run: building it needs bun') && DUCT_SKIP_SIDECAR_CHECK=1 npm run build:dev && until curl -sf http://localhost:3003 >/dev/null 2>&1; do sleep 1; done && open --env \"DUCT_ENGINE_BIN=${workspaceFolder}/engine/dist/duct-engine\" --env DUCT_NO_DEV_SIDECAR=1 --stderr /tmp/duct-desktop.log 'src-tauri/target/debug/bundle/macos/Duct Dev.app' && echo 'log: tail -f /tmp/duct-desktop.log'",
+      "command": "(npm --prefix ../engine run build || echo 'no editor in this run: building it needs bun') && DUCT_SKIP_SIDECAR_CHECK=1 npm run build:dev && until curl -sf http://localhost:3003 >/dev/null 2>&1; do sleep 1; done && open --stderr /tmp/duct-desktop.log 'src-tauri/target/debug/bundle/macos/Duct Dev.app' && echo 'log: tail -f /tmp/duct-desktop.log'",
       "cwd": "${workspaceFolder}/desktop",
       "presentation": { "hidden": true }
     },
@@ -236,8 +238,9 @@
       // backend/dist, which embodies backend/.env.prod. `prebuild:dev`
       // refreezes it first when the backend has moved ahead (~3 min).
       //
-      // `open --env` is the only way the sidecar learns which env file to
-      // read, since launchd does not inherit this shell. Keep that argument
+      // `open --env` is the only way the shell learns to run it
+      // (DUCT_DEV_SIDECAR) and the sidecar which env file to read, since
+      // launchd does not inherit this shell. Keep that argument
       // quoted: VS Code substitutes ${workspaceFolder} as literal text before
       // the shell parses the line, so a workspace path with a space otherwise
       // splits into a bogus second operand and a truncated DUCT_ENV_FILE that
@@ -246,7 +249,7 @@
       "name": "Desktop dev app, prod data",
       "type": "node-terminal",
       "request": "launch",
-      "command": "(npm --prefix ../engine run build || echo 'no editor in this run: building it needs bun') && npm run build:dev && until curl -sf http://localhost:3003 >/dev/null 2>&1; do sleep 1; done && open --env \"DUCT_ENGINE_BIN=${workspaceFolder}/engine/dist/duct-engine\" --env \"DUCT_ENV_FILE=${workspaceFolder}/backend/.env.prod\" --stderr /tmp/duct-desktop.log 'src-tauri/target/debug/bundle/macos/Duct Dev.app' && echo 'log: tail -f /tmp/duct-desktop.log'",
+      "command": "(npm --prefix ../engine run build || echo 'no editor in this run: building it needs bun') && npm run build:dev && until curl -sf http://localhost:3003 >/dev/null 2>&1; do sleep 1; done && open --env DUCT_DEV_SIDECAR=1 --env \"DUCT_ENV_FILE=${workspaceFolder}/backend/.env.prod\" --stderr /tmp/duct-desktop.log 'src-tauri/target/debug/bundle/macos/Duct Dev.app' && echo 'log: tail -f /tmp/duct-desktop.log'",
       "cwd": "${workspaceFolder}/desktop",
       "presentation": { "hidden": true }
     }
