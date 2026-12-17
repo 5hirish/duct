@@ -1,6 +1,12 @@
 import { msg } from "@lingui/core/macro";
 import { CalendarClock, Clapperboard, FileText, History, House, LayoutPanelTop, PenLine, Plug, Search, ShieldCheck } from "lucide-react";
 
+/** The words a place's `tag` can be. */
+export const NAV_TAGS = {
+  new: msg({ message: "New", context: "tag beside a feature in the sidebar" }),
+  beta: msg({ message: "Beta", context: "tag beside a feature in the sidebar" }),
+};
+
 /**
  * Where you can go in the app — the single source of truth.
  *
@@ -13,6 +19,11 @@ import { CalendarClock, Clapperboard, FileText, History, House, LayoutPanelTop, 
  * `available: false` items are skipped by both. The sidebar used to show them
  * dimmed with a "Soon" pill, which put two dead entries in the primary nav;
  * a feature that does not exist yet is not a place you can go.
+ *
+ * `tag` is the small word beside a place's name in the sidebar (`NAV_TAGS`):
+ * `new` for one that people who already know Duct have not seen yet, `beta`
+ * for one still finding its shape. Take `new` off with the next place that
+ * earns it; two at once and neither is news.
  *
  * `label` on a section and on an item is a Lingui descriptor, not a string:
  * render it with `i18n._(item.label)` from `useLingui()`. A `t` here would be
@@ -46,6 +57,7 @@ export const NAV_SECTIONS = [
         href: "/canvas",
         available: true,
         matchPrefix: "/canvas",
+        tag: "new",
       },
       {
         key: "seo_audit",
@@ -72,6 +84,7 @@ export const NAV_SECTIONS = [
         href: "/editor",
         available: true,
         matchPrefix: "/editor",
+        tag: "beta",
       },
       {
         key: "changes",

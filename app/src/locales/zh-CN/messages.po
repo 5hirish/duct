@@ -3304,6 +3304,11 @@ msgstr "最佳模型"
 msgid "Best times"
 msgstr "最佳时间"
 
+#: src/lib/navigation.js
+msgctxt "tag beside a feature in the sidebar"
+msgid "Beta"
+msgstr "测试版"
+
 #: src/components/content/SynthesisPanel.jsx
 msgid "Beyond the ones you searched, on two posts or more"
 msgstr "除了你搜索的，在两个或更多帖子中"
@@ -9208,6 +9213,11 @@ msgstr "从未使用"
 #: src/lib/breadcrumbs.js
 msgid "New"
 msgstr "新建"
+
+#: src/lib/navigation.js
+msgctxt "tag beside a feature in the sidebar"
+msgid "New"
+msgstr "新"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "New accounts start at $0. Add a small amount on the billing page — an audit costs cents — then verify again."
