@@ -532,7 +532,7 @@ def connector_page(c: dict, copy, by_id: dict) -> str:
 <ul class="ig-ops">
 {op_rows}
 </ul>
-<p class="ig-note">{"Every one rolls back. " if every_rollback else ""}By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log. <a href="/doctrine">How approval works</a></p>
+<p class="ig-note">{"Every one rolls back. " if every_rollback else ""}By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log.</p>
 </div>"""
     else:
         changes = f"""<div class="ig-col ig-readonly">

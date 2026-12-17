@@ -1,10 +1,12 @@
 # Engineering
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-12
+**Author:** Shirish Kadam · **Updated:** 2026-12-17
 
 How Duct is built, by what you want to do. References are kept current;
 dated records are frozen on the day they were written (the rule is in
 [`../README.md`](../README.md#naming)).
+
+Start with [the doctrine](doctrine.md): the seven positions the project is built on, each beside the file that enforces it.
 
 ## Build and change an agent
 

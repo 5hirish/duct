@@ -93,7 +93,7 @@ msgid "Content Studio"
 msgstr "Content Studio"
 
 #. link title
-#: about.html compare.html connect-agent.html doctrine.html index.html mcp.html open-source.html skills.html
+#: about.html compare.html connect-agent.html index.html mcp.html open-source.html skills.html
 msgid "Duct Blog"
 msgstr "Duct 博客"
 
@@ -127,7 +127,7 @@ msgid ""
 "Free with your own keys or the ChatGPT plan you already pay for. Star the repo if it helps, open an issue if it does not."
 msgstr "支持使用你自己的密钥或已订阅的 ChatGPT 计划免费使用。如果有所帮助，欢迎给仓库点个 Star；若有不便，欢迎提交 issue。"
 
-#: about.html compare.html connect-agent.html doctrine.html download.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html download.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Home"
 msgstr "主页"
 
@@ -200,7 +200,7 @@ msgstr "Shirish Kadam"
 msgid "Shirish Kadam, maintainer of Duct"
 msgstr "Shirish Kadam，Duct 的维护者"
 
-#: about.html compare.html connect-agent.html doctrine.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Skip to content"
 msgstr "跳到内容"
 
@@ -1702,227 +1702,6 @@ msgstr "新定价页面上线的日期"
 msgid "“The new pricing page shipped on November 12.”"
 msgstr "“新定价页面于 11 月 12 日上线。”"
 
-#: doctrine.html
-msgid ".github/PULL_REQUEST_TEMPLATE.md"
-msgstr ".github/PULL_REQUEST_TEMPLATE.md"
-
-#: doctrine.html
-msgid "5hirish/duct"
-msgstr "5hirish/duct"
-
-#: doctrine.html
-msgid "<0>.github/<1/><2>PULL_REQUEST_TEMPLATE.md</2></0><3>Agents welcome</3>"
-msgstr "<0>.github/<1/><2>PULL_REQUEST_TEMPLATE.md</2></0><3>欢迎智能体贡献</3>"
-
-#: doctrine.html
-msgid "<0>backend/<1/>agents/<2/><3>tiers.py</3></0><4>Your model</4>"
-msgstr "<0>backend/<1/>agents/<2/><3>tiers.py</3></0><4>你的模型</4>"
-
-#: doctrine.html
-msgid ""
-"<0>backend/<1/>agents/<2/>core/<3/>ports/<4/><5>__init__.py</5></0><6>Rent the framework</6>"
-msgstr ""
-"<0>backend/<1/>agents/<2/>core/<3/>ports/<4/><5>__init__.py</5></0><6>租用框架</6>"
-
-#: doctrine.html
-msgid "<0>backend/<1/>service/<2/><3>membership.py</3></0><4>The why</4>"
-msgstr "<0>backend/<1/>service/<2/><3>membership.py</3></0><4>原因与初衷</4>"
-
-#: doctrine.html
-msgid ""
-"<0>backend/<1/>service/<2/>execution/<3/><4>policy.py</4></0><5>You approve</5>"
-msgstr "<0>backend/<1/>service/<2/>execution/<3/><4>policy.py</4></0><5>由你批准</5>"
-
-#: doctrine.html
-msgid ""
-"<0>backend/<1/>tests/<2/><3>test_harness_boundaries.py</3></0><4>Two uses first</4>"
-msgstr "<0>backend/<1/>tests/<2/><3>test_harness_boundaries.py</3></0><4>两次使用原则</4>"
-
-#: doctrine.html
-msgid ""
-"<0>backend/<1/>tests/<2/><3>test_route_auth_boundaries.py</3></0><4>Members only</4>"
-msgstr "<0>backend/<1/>tests/<2/><3>test_route_auth_boundaries.py</3></0><4>仅限成员</4>"
-
-#. img alt
-#: doctrine.html
-msgid ""
-"A change-set card waiting for you: pause one campaign, add two negative keywords, one budget raise blocked by a guardrail, Reject and Approve buttons"
-msgstr "等待你处理的变更集卡片：暂停一个广告系列、添加两个否定关键字、一项被防护栏阻止的预算提升，以及“拒绝”和“批准”按钮"
-
-#: doctrine.html
-msgid ""
-"A comment that restates the line below it teaches people to skip comments. The ones worth writing name the threat, the failure or the option that lost."
-msgstr "重复下方代码含义的注释会教会人们跳过注释。值得写的注释应当指出潜在威胁、失败原因或被弃用的选项。"
-
-#: doctrine.html
-msgid ""
-"A short list of reversible changes may apply on their own, and only if you turn that on."
-msgstr "一小部分可逆的变更可能会自动应用，且仅当你开启该功能时才会如此。"
-
-#: doctrine.html
-msgid ""
-"A test walks every route and fails on one without a signed-in user, unless a written reason sits beside it."
-msgstr "测试会遍历每个路由，如果存在未要求用户登录的路由且旁边未注明原因，测试将失败。"
-
-#: doctrine.html
-msgid "Abstract on the second use."
-msgstr "在第二次使用时进行抽象。"
-
-#: doctrine.html
-msgid ""
-"Agent frameworks change every week. Duct's prompts, tools and scoring are plain Python, and a test fails if a framework import appears outside the few adapter files."
-msgstr "智能体框架每周都在变化。Duct 的提示词、工具和评分均为纯 Python 实现，如果框架导入出现在少数适配器文件之外，测试就会失败。"
-
-#: doctrine.html
-msgid "Agent-written pull requests are welcome."
-msgstr "欢迎智能体撰写的拉取请求。"
-
-#: doctrine.html
-msgid "An API key is not permission."
-msgstr "API 密钥不等于权限。"
-
-#: doctrine.html
-msgid "Anything destructive waits for your click, at every setting."
-msgstr "无论如何设置，任何破坏性操作都需要等待你点击确认。"
-
-#: doctrine.html
-msgid ""
-"Bring a key from Anthropic, OpenAI, Google, xAI or OpenRouter, or run a local model. You pick three models; Duct decides which job needs which."
-msgstr ""
-"使用来自 Anthropic、OpenAI、Google、xAI 或 OpenRouter 的密钥，或者运行本地模型。你挑选 3 个模型；Duct 决定具体任务使用哪一个。"
-
-#: doctrine.html
-msgid "Comments carry the why."
-msgstr "注释解释缘由。"
-
-#: doctrine.html
-msgid "Disagree with one? Say so in public."
-msgstr "有不同意见？公开提出来。"
-
-#: doctrine.html partials/nav-simple.html
-msgid "Doctrine"
-msgstr "Doctrine"
-
-#: doctrine.html
-msgid ""
-"Duct can prepare a change to your ads or analytics. No tool lets it approve one, so it cannot be talked into it."
-msgstr "Duct 可以为你的广告或分析工具准备变更。没有任何工具允许它自行批准变更，因此无法说服它这样做。"
-
-#: doctrine.html
-msgid ""
-"Each of these is a default with a reason. If the reason is wrong, the reason should change."
-msgstr "这里的每一项默认设置都有其依据。如果依据有误，就应当修改依据。"
-
-#: doctrine.html
-msgid ""
-"In code agents help write, that reasoning is what the next change gets checked against. <0>STYLE.md</0> cites this one as the model."
-msgstr "在智能体协助编写的代码中，这一依据是检查下一次变更的标准。<0>STYLE.md</0> 将此列为范本。"
-
-#: doctrine.html
-msgid ""
-"One implementation is a guess. Two is a fact. The shared adapters were pulled out when a second agent needed them, and the allowlist says which one."
-msgstr "一次实现是猜测。两次实现才是事实。当第二个智能体需要共享适配器时，这些适配器才被提取出来，并由白名单指定使用哪一个。"
-
-#: doctrine.html
-msgid "Read the code →"
-msgstr "阅读代码 →"
-
-#: doctrine.html
-msgid "Rent the agent framework. Never marry it."
-msgstr "租用智能体框架，绝不绑定终生。"
-
-#: doctrine.html
-msgid ""
-"Seven beliefs Duct is built on, each beside the file that makes it true. If the code ever disagrees with this page, that is a bug, and I would like <0>the issue</0>."
-msgstr "Duct 构建所依据的 7 个信念，每个信念旁都有实现它的文件。如果代码与此页面不符，那就是一个 bug，欢迎提交 <0>issue</0>。"
-
-#. meta twitter:description
-#: doctrine.html
-msgid "Seven opinions Duct is built on, each with the file that enforces it."
-msgstr "Duct 所基于的七项原则，每项原则都附有强制执行它的文件。"
-
-#. meta og:description
-#: doctrine.html
-msgid ""
-"Seven opinions Duct is built on, each with the file that enforces it. An agent that can propose changes to production but cannot approve them, and six other positions."
-msgstr "Duct 所基于的七项原则，每项原则都附有强制执行它的文件。一个可以提议更改生产环境但不能批准更改的智能体，以及其他六项立场。"
-
-#. meta description
-#: doctrine.html
-msgid ""
-"Seven opinions Duct is built on, each with the file that enforces it: approval before action, a rented agent harness, and why agent-written code is welcome."
-msgstr "Duct 所基于的七项原则，每项原则都附有强制执行它的文件：先批准后行动、租用智能体线束，以及为何欢迎智能体编写的代码。"
-
-#: doctrine.html
-msgid "Start a discussion →"
-msgstr "开始讨论 →"
-
-#: doctrine.html
-msgid "Strong opinions, held in <0>code</0>"
-msgstr "融入<0>代码</0>的明确主张"
-
-#: doctrine.html
-msgid "The Duct Doctrine"
-msgstr "Duct Doctrine"
-
-#. meta og:title
-#. meta twitter:title
-#: doctrine.html
-msgid "The Duct Doctrine — What This Project Believes, and Why"
-msgstr "Duct Doctrine——此项目所信奉的理念及原因"
-
-#: doctrine.html
-msgid "The agent proposes. You approve."
-msgstr "智能体提议。你来批准。"
-
-#: doctrine.html
-msgid ""
-"The app's key ships to the browser, so it proves which app is calling, never who. Every project route checks that you are a member, and a stranger gets a 404."
-msgstr "应用的密钥会发送至浏览器，因此它只能证明是哪个应用在调用，而无法证明是谁在调用。每个项目路由都会检查你是否为成员，非成员将收到 404 错误。"
-
-#: doctrine.html
-msgid ""
-"The desktop app keeps your keys in the OS keychain. For no Duct servers at all, <0>the self-host build</0> runs the whole backend on your machine."
-msgstr "桌面应用会将你的密钥保存在操作系统密钥链中。如果完全不想使用任何 Duct 服务器，<0>自托管版本</0>可以在你的机器上运行整个后端。"
-
-#. div aria-label
-#: doctrine.html
-msgid "The seven beliefs and their files"
-msgstr "7 个信念及其对应文件"
-
-#: doctrine.html
-msgid ""
-"The template asks where an agent helped, so the reviewer knows where to look hardest. Nothing is rejected for ticking it."
-msgstr "模板会询问智能体在何处提供了协助，以便审查者知道重点查看哪里。勾选此项不会导致任何提交被拒绝。"
-
-#: doctrine.html
-msgid "Your keys, your choice of model."
-msgstr "你的密钥，你的模型选择。"
-
-#: doctrine.html
-msgid "backend/agents/core/ports/__init__.py"
-msgstr "backend/agents/core/ports/__init__.py"
-
-#: doctrine.html
-msgid "backend/agents/tiers.py"
-msgstr "backend/agents/tiers.py"
-
-#: doctrine.html
-msgid "backend/service/execution/policy.py"
-msgstr "backend/service/execution/policy.py"
-
-#: doctrine.html
-msgid "backend/service/membership.py"
-msgstr "backend/service/membership.py"
-
-#: doctrine.html
-msgid "backend/tests/test_harness_boundaries.py"
-msgstr "backend/tests/test_harness_boundaries.py"
-
-#: doctrine.html
-msgid "backend/tests/test_route_auth_boundaries.py"
-msgstr "backend/tests/test_route_auth_boundaries.py"
-
 #: download.html
 msgid ".AppImage"
 msgstr ".AppImage"
@@ -3341,8 +3120,8 @@ msgstr "事件名称必须精确。"
 
 #: integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
 msgid ""
-"Every one rolls back. By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log. <0>How approval works</0>"
-msgstr "每项变更都可回滚。默认情况下，每项变更都需你点击应用：它会以预览形式显示所影响的内容，并记录在活动日志中。<0>批准工作原理</0>"
+"Every one rolls back. By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log."
+msgstr "每项变更都可回滚。默认情况下，每项变更都需你点击应用：它会以预览形式显示所影响的内容，并记录在活动日志中。"
 
 #: integrations/ga4.html
 msgid "Fields audited Dec 15, 2026"
@@ -6521,10 +6300,6 @@ msgstr "Cookie 设置"
 #: partials/footer-expanded.html
 msgid "Discussions"
 msgstr "讨论"
-
-#: partials/footer-expanded.html
-msgid "Docs"
-msgstr "文档"
 
 #: partials/footer-expanded.html
 msgid "Download for Desktop"
@@ -12010,6 +11785,186 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#~ msgid ".github/PULL_REQUEST_TEMPLATE.md"
+#~ msgstr ".github/PULL_REQUEST_TEMPLATE.md"
+
+#~ msgid "5hirish/duct"
+#~ msgstr "5hirish/duct"
+
+#~ msgid "<0>.github/<1/><2>PULL_REQUEST_TEMPLATE.md</2></0><3>Agents welcome</3>"
+#~ msgstr "<0>.github/<1/><2>PULL_REQUEST_TEMPLATE.md</2></0><3>欢迎智能体贡献</3>"
+
+#~ msgid "<0>backend/<1/>agents/<2/><3>tiers.py</3></0><4>Your model</4>"
+#~ msgstr "<0>backend/<1/>agents/<2/><3>tiers.py</3></0><4>你的模型</4>"
+
+#~ msgid ""
+#~ "<0>backend/<1/>agents/<2/>core/<3/>ports/<4/><5>__init__.py</5></0><6>Rent the framework</6>"
+#~ msgstr ""
+#~ "<0>backend/<1/>agents/<2/>core/<3/>ports/<4/><5>__init__.py</5></0><6>租用框架</6>"
+
+#~ msgid "<0>backend/<1/>service/<2/><3>membership.py</3></0><4>The why</4>"
+#~ msgstr "<0>backend/<1/>service/<2/><3>membership.py</3></0><4>原因与初衷</4>"
+
+#~ msgid ""
+#~ "<0>backend/<1/>service/<2/>execution/<3/><4>policy.py</4></0><5>You approve</5>"
+#~ msgstr "<0>backend/<1/>service/<2/>execution/<3/><4>policy.py</4></0><5>由你批准</5>"
+
+#~ msgid ""
+#~ "<0>backend/<1/>tests/<2/><3>test_harness_boundaries.py</3></0><4>Two uses first</4>"
+#~ msgstr "<0>backend/<1/>tests/<2/><3>test_harness_boundaries.py</3></0><4>两次使用原则</4>"
+
+#~ msgid ""
+#~ "<0>backend/<1/>tests/<2/><3>test_route_auth_boundaries.py</3></0><4>Members only</4>"
+#~ msgstr "<0>backend/<1/>tests/<2/><3>test_route_auth_boundaries.py</3></0><4>仅限成员</4>"
+
+#. img alt
+#~ msgid ""
+#~ "A change-set card waiting for you: pause one campaign, add two negative keywords, one budget raise blocked by a guardrail, Reject and Approve buttons"
+#~ msgstr "等待你处理的变更集卡片：暂停一个广告系列、添加两个否定关键字、一项被防护栏阻止的预算提升，以及“拒绝”和“批准”按钮"
+
+#~ msgid ""
+#~ "A comment that restates the line below it teaches people to skip comments. The ones worth writing name the threat, the failure or the option that lost."
+#~ msgstr "重复下方代码含义的注释会教会人们跳过注释。值得写的注释应当指出潜在威胁、失败原因或被弃用的选项。"
+
+#~ msgid ""
+#~ "A short list of reversible changes may apply on their own, and only if you turn that on."
+#~ msgstr "一小部分可逆的变更可能会自动应用，且仅当你开启该功能时才会如此。"
+
+#~ msgid ""
+#~ "A test walks every route and fails on one without a signed-in user, unless a written reason sits beside it."
+#~ msgstr "测试会遍历每个路由，如果存在未要求用户登录的路由且旁边未注明原因，测试将失败。"
+
+#~ msgid "Abstract on the second use."
+#~ msgstr "在第二次使用时进行抽象。"
+
+#~ msgid ""
+#~ "Agent frameworks change every week. Duct's prompts, tools and scoring are plain Python, and a test fails if a framework import appears outside the few adapter files."
+#~ msgstr "智能体框架每周都在变化。Duct 的提示词、工具和评分均为纯 Python 实现，如果框架导入出现在少数适配器文件之外，测试就会失败。"
+
+#~ msgid "Agent-written pull requests are welcome."
+#~ msgstr "欢迎智能体撰写的拉取请求。"
+
+#~ msgid "An API key is not permission."
+#~ msgstr "API 密钥不等于权限。"
+
+#~ msgid "Anything destructive waits for your click, at every setting."
+#~ msgstr "无论如何设置，任何破坏性操作都需要等待你点击确认。"
+
+#~ msgid ""
+#~ "Bring a key from Anthropic, OpenAI, Google, xAI or OpenRouter, or run a local model. You pick three models; Duct decides which job needs which."
+#~ msgstr ""
+#~ "使用来自 Anthropic、OpenAI、Google、xAI 或 OpenRouter 的密钥，或者运行本地模型。你挑选 3 个模型；Duct 决定具体任务使用哪一个。"
+
+#~ msgid "Comments carry the why."
+#~ msgstr "注释解释缘由。"
+
+#~ msgid "Disagree with one? Say so in public."
+#~ msgstr "有不同意见？公开提出来。"
+
+#~ msgid "Doctrine"
+#~ msgstr "Doctrine"
+
+#~ msgid ""
+#~ "Duct can prepare a change to your ads or analytics. No tool lets it approve one, so it cannot be talked into it."
+#~ msgstr "Duct 可以为你的广告或分析工具准备变更。没有任何工具允许它自行批准变更，因此无法说服它这样做。"
+
+#~ msgid ""
+#~ "Each of these is a default with a reason. If the reason is wrong, the reason should change."
+#~ msgstr "这里的每一项默认设置都有其依据。如果依据有误，就应当修改依据。"
+
+#~ msgid ""
+#~ "In code agents help write, that reasoning is what the next change gets checked against. <0>STYLE.md</0> cites this one as the model."
+#~ msgstr "在智能体协助编写的代码中，这一依据是检查下一次变更的标准。<0>STYLE.md</0> 将此列为范本。"
+
+#~ msgid ""
+#~ "One implementation is a guess. Two is a fact. The shared adapters were pulled out when a second agent needed them, and the allowlist says which one."
+#~ msgstr "一次实现是猜测。两次实现才是事实。当第二个智能体需要共享适配器时，这些适配器才被提取出来，并由白名单指定使用哪一个。"
+
+#~ msgid "Read the code →"
+#~ msgstr "阅读代码 →"
+
+#~ msgid "Rent the agent framework. Never marry it."
+#~ msgstr "租用智能体框架，绝不绑定终生。"
+
+#~ msgid ""
+#~ "Seven beliefs Duct is built on, each beside the file that makes it true. If the code ever disagrees with this page, that is a bug, and I would like <0>the issue</0>."
+#~ msgstr "Duct 构建所依据的 7 个信念，每个信念旁都有实现它的文件。如果代码与此页面不符，那就是一个 bug，欢迎提交 <0>issue</0>。"
+
+#. meta twitter:description
+#~ msgid "Seven opinions Duct is built on, each with the file that enforces it."
+#~ msgstr "Duct 所基于的七项原则，每项原则都附有强制执行它的文件。"
+
+#. meta og:description
+#~ msgid ""
+#~ "Seven opinions Duct is built on, each with the file that enforces it. An agent that can propose changes to production but cannot approve them, and six other positions."
+#~ msgstr "Duct 所基于的七项原则，每项原则都附有强制执行它的文件。一个可以提议更改生产环境但不能批准更改的智能体，以及其他六项立场。"
+
+#. meta description
+#~ msgid ""
+#~ "Seven opinions Duct is built on, each with the file that enforces it: approval before action, a rented agent harness, and why agent-written code is welcome."
+#~ msgstr "Duct 所基于的七项原则，每项原则都附有强制执行它的文件：先批准后行动、租用智能体线束，以及为何欢迎智能体编写的代码。"
+
+#~ msgid "Start a discussion →"
+#~ msgstr "开始讨论 →"
+
+#~ msgid "Strong opinions, held in <0>code</0>"
+#~ msgstr "融入<0>代码</0>的明确主张"
+
+#~ msgid "The Duct Doctrine"
+#~ msgstr "Duct Doctrine"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "The Duct Doctrine — What This Project Believes, and Why"
+#~ msgstr "Duct Doctrine——此项目所信奉的理念及原因"
+
+#~ msgid "The agent proposes. You approve."
+#~ msgstr "智能体提议。你来批准。"
+
+#~ msgid ""
+#~ "The app's key ships to the browser, so it proves which app is calling, never who. Every project route checks that you are a member, and a stranger gets a 404."
+#~ msgstr "应用的密钥会发送至浏览器，因此它只能证明是哪个应用在调用，而无法证明是谁在调用。每个项目路由都会检查你是否为成员，非成员将收到 404 错误。"
+
+#~ msgid ""
+#~ "The desktop app keeps your keys in the OS keychain. For no Duct servers at all, <0>the self-host build</0> runs the whole backend on your machine."
+#~ msgstr "桌面应用会将你的密钥保存在操作系统密钥链中。如果完全不想使用任何 Duct 服务器，<0>自托管版本</0>可以在你的机器上运行整个后端。"
+
+#. div aria-label
+#~ msgid "The seven beliefs and their files"
+#~ msgstr "7 个信念及其对应文件"
+
+#~ msgid ""
+#~ "The template asks where an agent helped, so the reviewer knows where to look hardest. Nothing is rejected for ticking it."
+#~ msgstr "模板会询问智能体在何处提供了协助，以便审查者知道重点查看哪里。勾选此项不会导致任何提交被拒绝。"
+
+#~ msgid "Your keys, your choice of model."
+#~ msgstr "你的密钥，你的模型选择。"
+
+#~ msgid "backend/agents/core/ports/__init__.py"
+#~ msgstr "backend/agents/core/ports/__init__.py"
+
+#~ msgid "backend/agents/tiers.py"
+#~ msgstr "backend/agents/tiers.py"
+
+#~ msgid "backend/service/execution/policy.py"
+#~ msgstr "backend/service/execution/policy.py"
+
+#~ msgid "backend/service/membership.py"
+#~ msgstr "backend/service/membership.py"
+
+#~ msgid "backend/tests/test_harness_boundaries.py"
+#~ msgstr "backend/tests/test_harness_boundaries.py"
+
+#~ msgid "backend/tests/test_route_auth_boundaries.py"
+#~ msgstr "backend/tests/test_route_auth_boundaries.py"
+
+#~ msgid ""
+#~ "Every one rolls back. By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log. <0>How approval works</0>"
+#~ msgstr "每项变更都可回滚。默认情况下，每项变更都需你点击应用：它会以预览形式显示所影响的内容，并记录在活动日志中。<0>批准工作原理</0>"
+
+#~ msgid "Docs"
+#~ msgstr "文档"
 
 #~ msgid "5hirish/<0>duct</0>"
 #~ msgstr "5hirish/<0>duct</0>"

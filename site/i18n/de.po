@@ -99,7 +99,7 @@ msgid "Content Studio"
 msgstr "Content Studio"
 
 #. link title
-#: about.html compare.html connect-agent.html doctrine.html index.html mcp.html open-source.html skills.html
+#: about.html compare.html connect-agent.html index.html mcp.html open-source.html skills.html
 msgid "Duct Blog"
 msgstr "Duct Blog"
 
@@ -137,7 +137,7 @@ msgid ""
 msgstr ""
 "Kostenlos mit deinen eigenen Keys oder dem ChatGPT-Tarif, für den du bereits bezahlst. Gib dem Repo einen Stern, wenn es hilft, erstelle ein Issue, wenn nicht."
 
-#: about.html compare.html connect-agent.html doctrine.html download.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html download.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Home"
 msgstr "Startseite"
 
@@ -216,7 +216,7 @@ msgstr "Shirish Kadam"
 msgid "Shirish Kadam, maintainer of Duct"
 msgstr "Shirish Kadam, Maintainer von Duct"
 
-#: about.html compare.html connect-agent.html doctrine.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Skip to content"
 msgstr "Zum Inhalt springen"
 
@@ -1784,246 +1784,6 @@ msgstr "der Tag, an dem die neue Preisseite veröffentlicht wurde"
 msgid "“The new pricing page shipped on November 12.”"
 msgstr "„Die neue Preisseite wurde am 12. November veröffentlicht.“"
 
-#: doctrine.html
-msgid ".github/PULL_REQUEST_TEMPLATE.md"
-msgstr ".github/PULL_REQUEST_TEMPLATE.md"
-
-#: doctrine.html
-msgid "5hirish/duct"
-msgstr "5hirish/duct"
-
-#: doctrine.html
-msgid "<0>.github/<1/><2>PULL_REQUEST_TEMPLATE.md</2></0><3>Agents welcome</3>"
-msgstr "<0>.github/<1/><2>PULL_REQUEST_TEMPLATE.md</2></0><3>Agenten willkommen</3>"
-
-#: doctrine.html
-msgid "<0>backend/<1/>agents/<2/><3>tiers.py</3></0><4>Your model</4>"
-msgstr "<0>backend/<1/>agents/<2/><3>tiers.py</3></0><4>Dein Modell</4>"
-
-#: doctrine.html
-msgid ""
-"<0>backend/<1/>agents/<2/>core/<3/>ports/<4/><5>__init__.py</5></0><6>Rent the framework</6>"
-msgstr ""
-"<0>backend/<1/>agents/<2/>core/<3/>ports/<4/><5>__init__.py</5></0><6>Miete das Framework</6>"
-
-#: doctrine.html
-msgid "<0>backend/<1/>service/<2/><3>membership.py</3></0><4>The why</4>"
-msgstr "<0>backend/<1/>service/<2/><3>membership.py</3></0><4>Das Warum</4>"
-
-#: doctrine.html
-msgid ""
-"<0>backend/<1/>service/<2/>execution/<3/><4>policy.py</4></0><5>You approve</5>"
-msgstr ""
-"<0>backend/<1/>service/<2/>execution/<3/><4>policy.py</4></0><5>Du gibst frei</5>"
-
-#: doctrine.html
-msgid ""
-"<0>backend/<1/>tests/<2/><3>test_harness_boundaries.py</3></0><4>Two uses first</4>"
-msgstr ""
-"<0>backend/<1/>tests/<2/><3>test_harness_boundaries.py</3></0><4>Zuerst zwei Verwendungen</4>"
-
-#: doctrine.html
-msgid ""
-"<0>backend/<1/>tests/<2/><3>test_route_auth_boundaries.py</3></0><4>Members only</4>"
-msgstr ""
-"<0>backend/<1/>tests/<2/><3>test_route_auth_boundaries.py</3></0><4>Nur für Mitglieder</4>"
-
-#. img alt
-#: doctrine.html
-msgid ""
-"A change-set card waiting for you: pause one campaign, add two negative keywords, one budget raise blocked by a guardrail, Reject and Approve buttons"
-msgstr ""
-"Eine Änderungssatz-Karte wartet auf dich: eine Kampagne pausieren, zwei ausschließende Keywords hinzufügen, eine Budgeterhöhung durch eine Schutzplanke blockiert, Schaltflächen Ablehnen und Freigeben"
-
-#: doctrine.html
-msgid ""
-"A comment that restates the line below it teaches people to skip comments. The ones worth writing name the threat, the failure or the option that lost."
-msgstr ""
-"Ein Kommentar, der die Zeile darunter wiederholt, lehrt Leute, Kommentare zu überspringen. Diejenigen, die es wert sind, geschrieben zu werden, nennen die Bedrohung, den Fehler oder die Option, die verloren hat."
-
-#: doctrine.html
-msgid ""
-"A short list of reversible changes may apply on their own, and only if you turn that on."
-msgstr ""
-"Eine kurze Liste umkehrbarer Änderungen kann sich von selbst anwenden, und nur wenn du das aktivierst."
-
-#: doctrine.html
-msgid ""
-"A test walks every route and fails on one without a signed-in user, unless a written reason sits beside it."
-msgstr ""
-"Ein Test durchläuft jede Route und schlägt bei einer ohne angemeldeten Benutzer fehl, es sei denn, eine schriftliche Begründung steht daneben."
-
-#: doctrine.html
-msgid "Abstract on the second use."
-msgstr "Abstrahiere bei der zweiten Nutzung."
-
-#: doctrine.html
-msgid ""
-"Agent frameworks change every week. Duct's prompts, tools and scoring are plain Python, and a test fails if a framework import appears outside the few adapter files."
-msgstr ""
-"Agenten-Frameworks ändern sich jede Woche. Die Prompts, Werkzeuge und das Scoring von Duct sind einfaches Python, und ein Test schlägt fehl, wenn ein Framework-Import außerhalb der wenigen Adapterdateien erscheint."
-
-#: doctrine.html
-msgid "Agent-written pull requests are welcome."
-msgstr "Von Agenten geschriebene Pull-Requests sind willkommen."
-
-#: doctrine.html
-msgid "An API key is not permission."
-msgstr "Ein API-Schlüssel ist keine Berechtigung."
-
-#: doctrine.html
-msgid "Anything destructive waits for your click, at every setting."
-msgstr "Alles Destruktive wartet auf deinen Klick, bei jeder Einstellung."
-
-#: doctrine.html
-msgid ""
-"Bring a key from Anthropic, OpenAI, Google, xAI or OpenRouter, or run a local model. You pick three models; Duct decides which job needs which."
-msgstr ""
-"Bringe einen Key von Anthropic, OpenAI, Google, xAI oder OpenRouter mit oder führe ein lokales Modell aus. Du wählst drei Modelle; Duct entscheidet, welche Aufgabe welches braucht."
-
-#: doctrine.html
-msgid "Comments carry the why."
-msgstr "Kommentare enthalten das Warum."
-
-#: doctrine.html
-msgid "Disagree with one? Say so in public."
-msgstr "Stimmst du nicht zu? Sag es öffentlich."
-
-#: doctrine.html partials/nav-simple.html
-msgid "Doctrine"
-msgstr "Doctrine"
-
-#: doctrine.html
-msgid ""
-"Duct can prepare a change to your ads or analytics. No tool lets it approve one, so it cannot be talked into it."
-msgstr ""
-"Duct kann eine Änderung an deinen Ads oder Analytics vorbereiten. Kein Tool erlaubt es ihm, eine freizugeben, also kann man es nicht dazu überreden."
-
-#: doctrine.html
-msgid ""
-"Each of these is a default with a reason. If the reason is wrong, the reason should change."
-msgstr ""
-"Jedes davon ist ein Standard mit einem Grund. Wenn der Grund falsch ist, sollte sich der Grund ändern."
-
-#: doctrine.html
-msgid ""
-"In code agents help write, that reasoning is what the next change gets checked against. <0>STYLE.md</0> cites this one as the model."
-msgstr ""
-"In Code, den Agenten mit schreiben, wird die nächste Änderung an dieser Begründung gemessen. <0>STYLE.md</0> führt dies als Vorbild an."
-
-#: doctrine.html
-msgid ""
-"One implementation is a guess. Two is a fact. The shared adapters were pulled out when a second agent needed them, and the allowlist says which one."
-msgstr ""
-"Eine Implementierung ist eine Vermutung. Zwei sind eine Tatsache. Die geteilten Adapter wurden herausgezogen, als ein zweiter Agent sie brauchte, und die Allowlist sagt, welcher."
-
-#: doctrine.html
-msgid "Read the code →"
-msgstr "Code lesen →"
-
-#: doctrine.html
-msgid "Rent the agent framework. Never marry it."
-msgstr "Miete das Agent-Framework. Heirate es niemals."
-
-#: doctrine.html
-msgid ""
-"Seven beliefs Duct is built on, each beside the file that makes it true. If the code ever disagrees with this page, that is a bug, and I would like <0>the issue</0>."
-msgstr ""
-"Sieben Überzeugungen, auf denen Duct aufbaut, jede neben der Datei, die sie wahr macht. Wenn der Code dieser Seite jemals widerspricht, ist das ein Bug, und ich hätte gerne <0>das Issue</0>."
-
-#. meta twitter:description
-#: doctrine.html
-msgid "Seven opinions Duct is built on, each with the file that enforces it."
-msgstr ""
-"Sieben Meinungen, auf denen Duct basiert, jeweils mit der Datei, die sie durchsetzt."
-
-#. meta og:description
-#: doctrine.html
-msgid ""
-"Seven opinions Duct is built on, each with the file that enforces it. An agent that can propose changes to production but cannot approve them, and six other positions."
-msgstr ""
-"Sieben Meinungen, auf denen Duct basiert, jeweils mit der Datei, die sie durchsetzt. Ein Agent, der Änderungen an der Produktion vorschlagen, aber nicht freigeben kann, und sechs weitere Positionen."
-
-#. meta description
-#: doctrine.html
-msgid ""
-"Seven opinions Duct is built on, each with the file that enforces it: approval before action, a rented agent harness, and why agent-written code is welcome."
-msgstr ""
-"Sieben Prinzipien hinter Duct, je mit der Datei, die sie durchsetzt: Freigabe vor Aktion, ein gemietetes Agenten-Harness, und warum Agenten-Code willkommen ist."
-
-#: doctrine.html
-msgid "Start a discussion →"
-msgstr "Diskussion starten →"
-
-#: doctrine.html
-msgid "Strong opinions, held in <0>code</0>"
-msgstr "Feste Überzeugungen, festgehalten in <0>Code</0>"
-
-#: doctrine.html
-msgid "The Duct Doctrine"
-msgstr "Die Duct Doctrine"
-
-#. meta og:title
-#. meta twitter:title
-#: doctrine.html
-msgid "The Duct Doctrine — What This Project Believes, and Why"
-msgstr "Die Duct Doctrine — woran dieses Projekt glaubt und warum"
-
-#: doctrine.html
-msgid "The agent proposes. You approve."
-msgstr "Der Agent schlägt vor. Du gibst frei."
-
-#: doctrine.html
-msgid ""
-"The app's key ships to the browser, so it proves which app is calling, never who. Every project route checks that you are a member, and a stranger gets a 404."
-msgstr ""
-"Der Key der App wird an den Browser geliefert, belegt also, welche App anruft, nie wer. Jede Projekt-Route prüft, ob du Mitglied bist, und Fremde erhalten einen 404-Fehler."
-
-#: doctrine.html
-msgid ""
-"The desktop app keeps your keys in the OS keychain. For no Duct servers at all, <0>the self-host build</0> runs the whole backend on your machine."
-msgstr ""
-"Die Desktop-App speichert deine Keys im Schlüsselbund deines Betriebssystems. Um gar keine Duct-Server zu nutzen, führt <0>der Self-Host-Build</0> das gesamte Backend auf deinem Rechner aus."
-
-#. div aria-label
-#: doctrine.html
-msgid "The seven beliefs and their files"
-msgstr "Die sieben Überzeugungen und ihre Dateien"
-
-#: doctrine.html
-msgid ""
-"The template asks where an agent helped, so the reviewer knows where to look hardest. Nothing is rejected for ticking it."
-msgstr ""
-"Die Vorlage fragt, wo ein Agent geholfen hat, damit Reviewer wissen, wo sie am genauesten hinschauen müssen. Nichts wird abgelehnt, nur weil es angekreuzt ist."
-
-#: doctrine.html
-msgid "Your keys, your choice of model."
-msgstr "Deine Keys, deine Modellwahl."
-
-#: doctrine.html
-msgid "backend/agents/core/ports/__init__.py"
-msgstr "backend/agents/core/ports/__init__.py"
-
-#: doctrine.html
-msgid "backend/agents/tiers.py"
-msgstr "backend/agents/tiers.py"
-
-#: doctrine.html
-msgid "backend/service/execution/policy.py"
-msgstr "backend/service/execution/policy.py"
-
-#: doctrine.html
-msgid "backend/service/membership.py"
-msgstr "backend/service/membership.py"
-
-#: doctrine.html
-msgid "backend/tests/test_harness_boundaries.py"
-msgstr "backend/tests/test_harness_boundaries.py"
-
-#: doctrine.html
-msgid "backend/tests/test_route_auth_boundaries.py"
-msgstr "backend/tests/test_route_auth_boundaries.py"
-
 #: download.html
 msgid ".AppImage"
 msgstr ".AppImage"
@@ -3523,9 +3283,9 @@ msgstr "Ereignisnamen sind exakt."
 
 #: integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
 msgid ""
-"Every one rolls back. By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log. <0>How approval works</0>"
+"Every one rolls back. By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log."
 msgstr ""
-"Jede kann zurückgenommen werden. Standardmäßig wartet jede Änderung auf dein Anwenden: Sie kommt als Vorschau dessen, was sie betrifft, und landet im Aktivitätsprotokoll. <0>Wie die Freigabe funktioniert</0>"
+"Jede kann zurückgenommen werden. Standardmäßig wartet jede Änderung auf dein Anwenden: Sie kommt als Vorschau dessen, was sie betrifft, und landet im Aktivitätsprotokoll."
 
 #: integrations/ga4.html
 msgid "Fields audited Dec 15, 2026"
@@ -6925,10 +6685,6 @@ msgstr "Cookie-Einstellungen"
 #: partials/footer-expanded.html
 msgid "Discussions"
 msgstr "Diskussionen"
-
-#: partials/footer-expanded.html
-msgid "Docs"
-msgstr "Dokumentation"
 
 #: partials/footer-expanded.html
 msgid "Download for Desktop"
@@ -12765,6 +12521,206 @@ msgstr "← Zurück"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Neu beginnen"
+
+#~ msgid ".github/PULL_REQUEST_TEMPLATE.md"
+#~ msgstr ".github/PULL_REQUEST_TEMPLATE.md"
+
+#~ msgid "5hirish/duct"
+#~ msgstr "5hirish/duct"
+
+#~ msgid "<0>.github/<1/><2>PULL_REQUEST_TEMPLATE.md</2></0><3>Agents welcome</3>"
+#~ msgstr "<0>.github/<1/><2>PULL_REQUEST_TEMPLATE.md</2></0><3>Agenten willkommen</3>"
+
+#~ msgid "<0>backend/<1/>agents/<2/><3>tiers.py</3></0><4>Your model</4>"
+#~ msgstr "<0>backend/<1/>agents/<2/><3>tiers.py</3></0><4>Dein Modell</4>"
+
+#~ msgid ""
+#~ "<0>backend/<1/>agents/<2/>core/<3/>ports/<4/><5>__init__.py</5></0><6>Rent the framework</6>"
+#~ msgstr ""
+#~ "<0>backend/<1/>agents/<2/>core/<3/>ports/<4/><5>__init__.py</5></0><6>Miete das Framework</6>"
+
+#~ msgid "<0>backend/<1/>service/<2/><3>membership.py</3></0><4>The why</4>"
+#~ msgstr "<0>backend/<1/>service/<2/><3>membership.py</3></0><4>Das Warum</4>"
+
+#~ msgid ""
+#~ "<0>backend/<1/>service/<2/>execution/<3/><4>policy.py</4></0><5>You approve</5>"
+#~ msgstr ""
+#~ "<0>backend/<1/>service/<2/>execution/<3/><4>policy.py</4></0><5>Du gibst frei</5>"
+
+#~ msgid ""
+#~ "<0>backend/<1/>tests/<2/><3>test_harness_boundaries.py</3></0><4>Two uses first</4>"
+#~ msgstr ""
+#~ "<0>backend/<1/>tests/<2/><3>test_harness_boundaries.py</3></0><4>Zuerst zwei Verwendungen</4>"
+
+#~ msgid ""
+#~ "<0>backend/<1/>tests/<2/><3>test_route_auth_boundaries.py</3></0><4>Members only</4>"
+#~ msgstr ""
+#~ "<0>backend/<1/>tests/<2/><3>test_route_auth_boundaries.py</3></0><4>Nur für Mitglieder</4>"
+
+#. img alt
+#~ msgid ""
+#~ "A change-set card waiting for you: pause one campaign, add two negative keywords, one budget raise blocked by a guardrail, Reject and Approve buttons"
+#~ msgstr ""
+#~ "Eine Änderungssatz-Karte wartet auf dich: eine Kampagne pausieren, zwei ausschließende Keywords hinzufügen, eine Budgeterhöhung durch eine Schutzplanke blockiert, Schaltflächen Ablehnen und Freigeben"
+
+#~ msgid ""
+#~ "A comment that restates the line below it teaches people to skip comments. The ones worth writing name the threat, the failure or the option that lost."
+#~ msgstr ""
+#~ "Ein Kommentar, der die Zeile darunter wiederholt, lehrt Leute, Kommentare zu überspringen. Diejenigen, die es wert sind, geschrieben zu werden, nennen die Bedrohung, den Fehler oder die Option, die verloren hat."
+
+#~ msgid ""
+#~ "A short list of reversible changes may apply on their own, and only if you turn that on."
+#~ msgstr ""
+#~ "Eine kurze Liste umkehrbarer Änderungen kann sich von selbst anwenden, und nur wenn du das aktivierst."
+
+#~ msgid ""
+#~ "A test walks every route and fails on one without a signed-in user, unless a written reason sits beside it."
+#~ msgstr ""
+#~ "Ein Test durchläuft jede Route und schlägt bei einer ohne angemeldeten Benutzer fehl, es sei denn, eine schriftliche Begründung steht daneben."
+
+#~ msgid "Abstract on the second use."
+#~ msgstr "Abstrahiere bei der zweiten Nutzung."
+
+#~ msgid ""
+#~ "Agent frameworks change every week. Duct's prompts, tools and scoring are plain Python, and a test fails if a framework import appears outside the few adapter files."
+#~ msgstr ""
+#~ "Agenten-Frameworks ändern sich jede Woche. Die Prompts, Werkzeuge und das Scoring von Duct sind einfaches Python, und ein Test schlägt fehl, wenn ein Framework-Import außerhalb der wenigen Adapterdateien erscheint."
+
+#~ msgid "Agent-written pull requests are welcome."
+#~ msgstr "Von Agenten geschriebene Pull-Requests sind willkommen."
+
+#~ msgid "An API key is not permission."
+#~ msgstr "Ein API-Schlüssel ist keine Berechtigung."
+
+#~ msgid "Anything destructive waits for your click, at every setting."
+#~ msgstr "Alles Destruktive wartet auf deinen Klick, bei jeder Einstellung."
+
+#~ msgid ""
+#~ "Bring a key from Anthropic, OpenAI, Google, xAI or OpenRouter, or run a local model. You pick three models; Duct decides which job needs which."
+#~ msgstr ""
+#~ "Bringe einen Key von Anthropic, OpenAI, Google, xAI oder OpenRouter mit oder führe ein lokales Modell aus. Du wählst drei Modelle; Duct entscheidet, welche Aufgabe welches braucht."
+
+#~ msgid "Comments carry the why."
+#~ msgstr "Kommentare enthalten das Warum."
+
+#~ msgid "Disagree with one? Say so in public."
+#~ msgstr "Stimmst du nicht zu? Sag es öffentlich."
+
+#~ msgid "Doctrine"
+#~ msgstr "Doctrine"
+
+#~ msgid ""
+#~ "Duct can prepare a change to your ads or analytics. No tool lets it approve one, so it cannot be talked into it."
+#~ msgstr ""
+#~ "Duct kann eine Änderung an deinen Ads oder Analytics vorbereiten. Kein Tool erlaubt es ihm, eine freizugeben, also kann man es nicht dazu überreden."
+
+#~ msgid ""
+#~ "Each of these is a default with a reason. If the reason is wrong, the reason should change."
+#~ msgstr ""
+#~ "Jedes davon ist ein Standard mit einem Grund. Wenn der Grund falsch ist, sollte sich der Grund ändern."
+
+#~ msgid ""
+#~ "In code agents help write, that reasoning is what the next change gets checked against. <0>STYLE.md</0> cites this one as the model."
+#~ msgstr ""
+#~ "In Code, den Agenten mit schreiben, wird die nächste Änderung an dieser Begründung gemessen. <0>STYLE.md</0> führt dies als Vorbild an."
+
+#~ msgid ""
+#~ "One implementation is a guess. Two is a fact. The shared adapters were pulled out when a second agent needed them, and the allowlist says which one."
+#~ msgstr ""
+#~ "Eine Implementierung ist eine Vermutung. Zwei sind eine Tatsache. Die geteilten Adapter wurden herausgezogen, als ein zweiter Agent sie brauchte, und die Allowlist sagt, welcher."
+
+#~ msgid "Read the code →"
+#~ msgstr "Code lesen →"
+
+#~ msgid "Rent the agent framework. Never marry it."
+#~ msgstr "Miete das Agent-Framework. Heirate es niemals."
+
+#~ msgid ""
+#~ "Seven beliefs Duct is built on, each beside the file that makes it true. If the code ever disagrees with this page, that is a bug, and I would like <0>the issue</0>."
+#~ msgstr ""
+#~ "Sieben Überzeugungen, auf denen Duct aufbaut, jede neben der Datei, die sie wahr macht. Wenn der Code dieser Seite jemals widerspricht, ist das ein Bug, und ich hätte gerne <0>das Issue</0>."
+
+#. meta twitter:description
+#~ msgid "Seven opinions Duct is built on, each with the file that enforces it."
+#~ msgstr ""
+#~ "Sieben Meinungen, auf denen Duct basiert, jeweils mit der Datei, die sie durchsetzt."
+
+#. meta og:description
+#~ msgid ""
+#~ "Seven opinions Duct is built on, each with the file that enforces it. An agent that can propose changes to production but cannot approve them, and six other positions."
+#~ msgstr ""
+#~ "Sieben Meinungen, auf denen Duct basiert, jeweils mit der Datei, die sie durchsetzt. Ein Agent, der Änderungen an der Produktion vorschlagen, aber nicht freigeben kann, und sechs weitere Positionen."
+
+#. meta description
+#~ msgid ""
+#~ "Seven opinions Duct is built on, each with the file that enforces it: approval before action, a rented agent harness, and why agent-written code is welcome."
+#~ msgstr ""
+#~ "Sieben Prinzipien hinter Duct, je mit der Datei, die sie durchsetzt: Freigabe vor Aktion, ein gemietetes Agenten-Harness, und warum Agenten-Code willkommen ist."
+
+#~ msgid "Start a discussion →"
+#~ msgstr "Diskussion starten →"
+
+#~ msgid "Strong opinions, held in <0>code</0>"
+#~ msgstr "Feste Überzeugungen, festgehalten in <0>Code</0>"
+
+#~ msgid "The Duct Doctrine"
+#~ msgstr "Die Duct Doctrine"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "The Duct Doctrine — What This Project Believes, and Why"
+#~ msgstr "Die Duct Doctrine — woran dieses Projekt glaubt und warum"
+
+#~ msgid "The agent proposes. You approve."
+#~ msgstr "Der Agent schlägt vor. Du gibst frei."
+
+#~ msgid ""
+#~ "The app's key ships to the browser, so it proves which app is calling, never who. Every project route checks that you are a member, and a stranger gets a 404."
+#~ msgstr ""
+#~ "Der Key der App wird an den Browser geliefert, belegt also, welche App anruft, nie wer. Jede Projekt-Route prüft, ob du Mitglied bist, und Fremde erhalten einen 404-Fehler."
+
+#~ msgid ""
+#~ "The desktop app keeps your keys in the OS keychain. For no Duct servers at all, <0>the self-host build</0> runs the whole backend on your machine."
+#~ msgstr ""
+#~ "Die Desktop-App speichert deine Keys im Schlüsselbund deines Betriebssystems. Um gar keine Duct-Server zu nutzen, führt <0>der Self-Host-Build</0> das gesamte Backend auf deinem Rechner aus."
+
+#. div aria-label
+#~ msgid "The seven beliefs and their files"
+#~ msgstr "Die sieben Überzeugungen und ihre Dateien"
+
+#~ msgid ""
+#~ "The template asks where an agent helped, so the reviewer knows where to look hardest. Nothing is rejected for ticking it."
+#~ msgstr ""
+#~ "Die Vorlage fragt, wo ein Agent geholfen hat, damit Reviewer wissen, wo sie am genauesten hinschauen müssen. Nichts wird abgelehnt, nur weil es angekreuzt ist."
+
+#~ msgid "Your keys, your choice of model."
+#~ msgstr "Deine Keys, deine Modellwahl."
+
+#~ msgid "backend/agents/core/ports/__init__.py"
+#~ msgstr "backend/agents/core/ports/__init__.py"
+
+#~ msgid "backend/agents/tiers.py"
+#~ msgstr "backend/agents/tiers.py"
+
+#~ msgid "backend/service/execution/policy.py"
+#~ msgstr "backend/service/execution/policy.py"
+
+#~ msgid "backend/service/membership.py"
+#~ msgstr "backend/service/membership.py"
+
+#~ msgid "backend/tests/test_harness_boundaries.py"
+#~ msgstr "backend/tests/test_harness_boundaries.py"
+
+#~ msgid "backend/tests/test_route_auth_boundaries.py"
+#~ msgstr "backend/tests/test_route_auth_boundaries.py"
+
+#~ msgid ""
+#~ "Every one rolls back. By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log. <0>How approval works</0>"
+#~ msgstr ""
+#~ "Jede kann zurückgenommen werden. Standardmäßig wartet jede Änderung auf dein Anwenden: Sie kommt als Vorschau dessen, was sie betrifft, und landet im Aktivitätsprotokoll. <0>Wie die Freigabe funktioniert</0>"
+
+#~ msgid "Docs"
+#~ msgstr "Dokumentation"
 
 #~ msgid "5hirish/<0>duct</0>"
 #~ msgstr "5hirish/<0>duct</0>"

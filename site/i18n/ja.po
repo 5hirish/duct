@@ -96,7 +96,7 @@ msgid "Content Studio"
 msgstr "Content Studio"
 
 #. link title
-#: about.html compare.html connect-agent.html doctrine.html index.html mcp.html open-source.html skills.html
+#: about.html compare.html connect-agent.html index.html mcp.html open-source.html skills.html
 msgid "Duct Blog"
 msgstr "Ductブログ"
 
@@ -132,7 +132,7 @@ msgid ""
 msgstr ""
 "ご自身のキー、または既にご契約中のChatGPTプランがあれば無料で使用できます。役立ったらリポジトリにスターを、問題があればIssueを作成してください。"
 
-#: about.html compare.html connect-agent.html doctrine.html download.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html download.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Home"
 msgstr "ホーム"
 
@@ -206,7 +206,7 @@ msgstr "Shirish Kadam"
 msgid "Shirish Kadam, maintainer of Duct"
 msgstr "Ductのメンテナー、Shirish Kadam"
 
-#: about.html compare.html connect-agent.html doctrine.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Skip to content"
 msgstr "コンテンツへスキップ"
 
@@ -1716,238 +1716,6 @@ msgstr "新しい料金ページが公開された日"
 msgid "“The new pricing page shipped on November 12.”"
 msgstr "「新しい料金ページは11月12日に公開されました。」"
 
-#: doctrine.html
-msgid ".github/PULL_REQUEST_TEMPLATE.md"
-msgstr ".github/PULL_REQUEST_TEMPLATE.md"
-
-#: doctrine.html
-msgid "5hirish/duct"
-msgstr "5hirish/duct"
-
-#: doctrine.html
-msgid "<0>.github/<1/><2>PULL_REQUEST_TEMPLATE.md</2></0><3>Agents welcome</3>"
-msgstr "<0>.github/<1/><2>PULL_REQUEST_TEMPLATE.md</2></0><3>エージェント歓迎</3>"
-
-#: doctrine.html
-msgid "<0>backend/<1/>agents/<2/><3>tiers.py</3></0><4>Your model</4>"
-msgstr "<0>backend/<1/>agents/<2/><3>tiers.py</3></0><4>独自のモデル</4>"
-
-#: doctrine.html
-msgid ""
-"<0>backend/<1/>agents/<2/>core/<3/>ports/<4/><5>__init__.py</5></0><6>Rent the framework</6>"
-msgstr ""
-"<0>backend/<1/>agents/<2/>core/<3/>ports/<4/><5>__init__.py</5></0><6>フレームワークを借用</6>"
-
-#: doctrine.html
-msgid "<0>backend/<1/>service/<2/><3>membership.py</3></0><4>The why</4>"
-msgstr "<0>backend/<1/>service/<2/><3>membership.py</3></0><4>その理由</4>"
-
-#: doctrine.html
-msgid ""
-"<0>backend/<1/>service/<2/>execution/<3/><4>policy.py</4></0><5>You approve</5>"
-msgstr "<0>backend/<1/>service/<2/>execution/<3/><4>policy.py</4></0><5>あなたが承認する</5>"
-
-#: doctrine.html
-msgid ""
-"<0>backend/<1/>tests/<2/><3>test_harness_boundaries.py</3></0><4>Two uses first</4>"
-msgstr ""
-"<0>backend/<1/>tests/<2/><3>test_harness_boundaries.py</3></0><4>まずは2度の利用から</4>"
-
-#: doctrine.html
-msgid ""
-"<0>backend/<1/>tests/<2/><3>test_route_auth_boundaries.py</3></0><4>Members only</4>"
-msgstr ""
-"<0>backend/<1/>tests/<2/><3>test_route_auth_boundaries.py</3></0><4>メンバー限定</4>"
-
-#. img alt
-#: doctrine.html
-msgid ""
-"A change-set card waiting for you: pause one campaign, add two negative keywords, one budget raise blocked by a guardrail, Reject and Approve buttons"
-msgstr ""
-"承認待ちの変更セットカード：キャンペーン1件の停止、除外キーワード2件の追加、ガードレールでブロックされた予算引き上げ1件、「却下」および「承認する」ボタン"
-
-#: doctrine.html
-msgid ""
-"A comment that restates the line below it teaches people to skip comments. The ones worth writing name the threat, the failure or the option that lost."
-msgstr ""
-"下の行をそのまま言い直すコメントは、コメントを読み飛ばす癖をつけさせます。書く価値があるのは、脅威、失敗、あるいは採用されなかった選択肢を明記したコメントです。"
-
-#: doctrine.html
-msgid ""
-"A short list of reversible changes may apply on their own, and only if you turn that on."
-msgstr "復元可能な変更の短いリストは、その機能をオンにした場合にのみ、自動的に適用されることがあります。"
-
-#: doctrine.html
-msgid ""
-"A test walks every route and fails on one without a signed-in user, unless a written reason sits beside it."
-msgstr "テストはすべてのルートを検証し、理由が明記されていない限り、サインインしていないユーザーがいるルートで失敗します。"
-
-#: doctrine.html
-msgid "Abstract on the second use."
-msgstr "2回目の使用で抽象化。"
-
-#: doctrine.html
-msgid ""
-"Agent frameworks change every week. Duct's prompts, tools and scoring are plain Python, and a test fails if a framework import appears outside the few adapter files."
-msgstr ""
-"エージェントフレームワークは毎週変更されます。Ductのプロンプト、ツール、スコアリングは純粋なPythonであり、わずかなアダプターファイル以外でフレームワークのインポートが行われるとテストが失敗します。"
-
-#: doctrine.html
-msgid "Agent-written pull requests are welcome."
-msgstr "エージェントが作成したプルリクエストを歓迎します。"
-
-#: doctrine.html
-msgid "An API key is not permission."
-msgstr "APIキーは権限ではありません。"
-
-#: doctrine.html
-msgid "Anything destructive waits for your click, at every setting."
-msgstr "どのような設定であっても、破壊的な操作はユーザーのクリックを待ちます。"
-
-#: doctrine.html
-msgid ""
-"Bring a key from Anthropic, OpenAI, Google, xAI or OpenRouter, or run a local model. You pick three models; Duct decides which job needs which."
-msgstr ""
-"Anthropic、OpenAI、Google、xAI、OpenRouterのキーを持参するか、ローカルモデルを実行できます。モデルを3つ選択すると、Ductがどのタスクにどのモデルが必要かを判断します。"
-
-#: doctrine.html
-msgid "Comments carry the why."
-msgstr "コメントには理由を記載します。"
-
-#: doctrine.html
-msgid "Disagree with one? Say so in public."
-msgstr "異論がありますか？公の場で表明してください。"
-
-#: doctrine.html partials/nav-simple.html
-msgid "Doctrine"
-msgstr "Doctrine"
-
-#: doctrine.html
-msgid ""
-"Duct can prepare a change to your ads or analytics. No tool lets it approve one, so it cannot be talked into it."
-msgstr "Ductは広告やアナリティクスへの変更を準備できます。これを承認させるツールはないため、説得されて承認することはありません。"
-
-#: doctrine.html
-msgid ""
-"Each of these is a default with a reason. If the reason is wrong, the reason should change."
-msgstr "これらいずれも理由のあるデフォルト設定です。理由が誤っている場合は、理由を変更すべきです。"
-
-#: doctrine.html
-msgid ""
-"In code agents help write, that reasoning is what the next change gets checked against. <0>STYLE.md</0> cites this one as the model."
-msgstr ""
-"エージェントの作成を支援するコードにおいて、その根拠が次の変更の検証基準となります。<0>STYLE.md</0>では、これをモデルとして引用しています。"
-
-#: doctrine.html
-msgid ""
-"One implementation is a guess. Two is a fact. The shared adapters were pulled out when a second agent needed them, and the allowlist says which one."
-msgstr "1つの実装は推測です。2つは事実です。2つ目のエージェントが必要とした際に共有アダプターが抽出され、アロウリストでどれかを指定します。"
-
-#: doctrine.html
-msgid "Read the code →"
-msgstr "コードを読む →"
-
-#: doctrine.html
-msgid "Rent the agent framework. Never marry it."
-msgstr "エージェントフレームワークはレンタルしましょう。決して執着してはいけません。"
-
-#: doctrine.html
-msgid ""
-"Seven beliefs Duct is built on, each beside the file that makes it true. If the code ever disagrees with this page, that is a bug, and I would like <0>the issue</0>."
-msgstr ""
-"Ductが基づいている7つの信念は、それぞれそれを実現するファイルの横に記載されています。コードがこのページと一致しない場合はバグですので、<0>Issue</0>の報告をお願いします。"
-
-#. meta twitter:description
-#: doctrine.html
-msgid "Seven opinions Duct is built on, each with the file that enforces it."
-msgstr "Ductが基づく7つの意見。それぞれを強制するファイル付き。"
-
-#. meta og:description
-#: doctrine.html
-msgid ""
-"Seven opinions Duct is built on, each with the file that enforces it. An agent that can propose changes to production but cannot approve them, and six other positions."
-msgstr "Ductが基づく7つの意見。それぞれを強制するファイル付き。本番環境への変更を提案できるが承認できないエージェント、およびその他の6つの立場。"
-
-#. meta description
-#: doctrine.html
-msgid ""
-"Seven opinions Duct is built on, each with the file that enforces it: approval before action, a rented agent harness, and why agent-written code is welcome."
-msgstr ""
-"Ductが基づく7つの原則。それぞれを強制するファイル、アクション前の承認、レンタルエージェントハーネス、そしてエージェントが書いたコードが歓迎される理由。"
-
-#: doctrine.html
-msgid "Start a discussion →"
-msgstr "議論を開始する →"
-
-#: doctrine.html
-msgid "Strong opinions, held in <0>code</0>"
-msgstr "<0>コード</0>に込められた強い意見"
-
-#: doctrine.html
-msgid "The Duct Doctrine"
-msgstr "Duct Doctrine"
-
-#. meta og:title
-#. meta twitter:title
-#: doctrine.html
-msgid "The Duct Doctrine — What This Project Believes, and Why"
-msgstr "Duct Doctrine — このプロジェクトが信じること、そしてその理由"
-
-#: doctrine.html
-msgid "The agent proposes. You approve."
-msgstr "エージェントが提案し、あなたが承認します。"
-
-#: doctrine.html
-msgid ""
-"The app's key ships to the browser, so it proves which app is calling, never who. Every project route checks that you are a member, and a stranger gets a 404."
-msgstr ""
-"アプリのキーはブラウザに送信されるため、呼び出しているアプリを証明しますが、人物を証明することはありません。すべてのプロジェクトルートでメンバーシップが確認され、部外者には404が返されます。"
-
-#: doctrine.html
-msgid ""
-"The desktop app keeps your keys in the OS keychain. For no Duct servers at all, <0>the self-host build</0> runs the whole backend on your machine."
-msgstr ""
-"デスクトップアプリはキーをOSのキーチェーンに保存します。Ductサーバーをまったく使用しない場合は、<0>セルフホストビルド</0>によりマシン上でバックエンド全体を実行できます。"
-
-#. div aria-label
-#: doctrine.html
-msgid "The seven beliefs and their files"
-msgstr "7つの信念とそのファイル"
-
-#: doctrine.html
-msgid ""
-"The template asks where an agent helped, so the reviewer knows where to look hardest. Nothing is rejected for ticking it."
-msgstr ""
-"テンプレートではエージェントがどの部分を支援したかを尋ねるため、レビュー担当者はどこを最も重点的に確認すべきかが分かります。チェックを入れたことで却下されることはありません。"
-
-#: doctrine.html
-msgid "Your keys, your choice of model."
-msgstr "キーもモデルの選択も、あなた次第です。"
-
-#: doctrine.html
-msgid "backend/agents/core/ports/__init__.py"
-msgstr "backend/agents/core/ports/__init__.py"
-
-#: doctrine.html
-msgid "backend/agents/tiers.py"
-msgstr "backend/agents/tiers.py"
-
-#: doctrine.html
-msgid "backend/service/execution/policy.py"
-msgstr "backend/service/execution/policy.py"
-
-#: doctrine.html
-msgid "backend/service/membership.py"
-msgstr "backend/service/membership.py"
-
-#: doctrine.html
-msgid "backend/tests/test_harness_boundaries.py"
-msgstr "backend/tests/test_harness_boundaries.py"
-
-#: doctrine.html
-msgid "backend/tests/test_route_auth_boundaries.py"
-msgstr "backend/tests/test_route_auth_boundaries.py"
-
 #: download.html
 msgid ".AppImage"
 msgstr ".AppImage"
@@ -3396,9 +3164,9 @@ msgstr "イベント名は正確です。"
 
 #: integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
 msgid ""
-"Every one rolls back. By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log. <0>How approval works</0>"
+"Every one rolls back. By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log."
 msgstr ""
-"すべてロールバック可能です。デフォルトでは、各変更は「適用する」を待機します。変更は影響する内容のプレビューとして表示され、アクティビティログに記録されます。<0>承認の仕組み</0>"
+"すべてロールバック可能です。デフォルトでは、各変更は「適用する」を待機します。変更は影響する内容のプレビューとして表示され、アクティビティログに記録されます。"
 
 #: integrations/ga4.html
 msgid "Fields audited Dec 15, 2026"
@@ -6664,10 +6432,6 @@ msgstr "Cookie設定"
 #: partials/footer-expanded.html
 msgid "Discussions"
 msgstr "ディスカッション"
-
-#: partials/footer-expanded.html
-msgid "Docs"
-msgstr "ドキュメント"
 
 #: partials/footer-expanded.html
 msgid "Download for Desktop"
@@ -12240,6 +12004,198 @@ msgstr "← 戻る"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 最初からやり直す"
+
+#~ msgid ".github/PULL_REQUEST_TEMPLATE.md"
+#~ msgstr ".github/PULL_REQUEST_TEMPLATE.md"
+
+#~ msgid "5hirish/duct"
+#~ msgstr "5hirish/duct"
+
+#~ msgid "<0>.github/<1/><2>PULL_REQUEST_TEMPLATE.md</2></0><3>Agents welcome</3>"
+#~ msgstr "<0>.github/<1/><2>PULL_REQUEST_TEMPLATE.md</2></0><3>エージェント歓迎</3>"
+
+#~ msgid "<0>backend/<1/>agents/<2/><3>tiers.py</3></0><4>Your model</4>"
+#~ msgstr "<0>backend/<1/>agents/<2/><3>tiers.py</3></0><4>独自のモデル</4>"
+
+#~ msgid ""
+#~ "<0>backend/<1/>agents/<2/>core/<3/>ports/<4/><5>__init__.py</5></0><6>Rent the framework</6>"
+#~ msgstr ""
+#~ "<0>backend/<1/>agents/<2/>core/<3/>ports/<4/><5>__init__.py</5></0><6>フレームワークを借用</6>"
+
+#~ msgid "<0>backend/<1/>service/<2/><3>membership.py</3></0><4>The why</4>"
+#~ msgstr "<0>backend/<1/>service/<2/><3>membership.py</3></0><4>その理由</4>"
+
+#~ msgid ""
+#~ "<0>backend/<1/>service/<2/>execution/<3/><4>policy.py</4></0><5>You approve</5>"
+#~ msgstr "<0>backend/<1/>service/<2/>execution/<3/><4>policy.py</4></0><5>あなたが承認する</5>"
+
+#~ msgid ""
+#~ "<0>backend/<1/>tests/<2/><3>test_harness_boundaries.py</3></0><4>Two uses first</4>"
+#~ msgstr ""
+#~ "<0>backend/<1/>tests/<2/><3>test_harness_boundaries.py</3></0><4>まずは2度の利用から</4>"
+
+#~ msgid ""
+#~ "<0>backend/<1/>tests/<2/><3>test_route_auth_boundaries.py</3></0><4>Members only</4>"
+#~ msgstr ""
+#~ "<0>backend/<1/>tests/<2/><3>test_route_auth_boundaries.py</3></0><4>メンバー限定</4>"
+
+#. img alt
+#~ msgid ""
+#~ "A change-set card waiting for you: pause one campaign, add two negative keywords, one budget raise blocked by a guardrail, Reject and Approve buttons"
+#~ msgstr ""
+#~ "承認待ちの変更セットカード：キャンペーン1件の停止、除外キーワード2件の追加、ガードレールでブロックされた予算引き上げ1件、「却下」および「承認する」ボタン"
+
+#~ msgid ""
+#~ "A comment that restates the line below it teaches people to skip comments. The ones worth writing name the threat, the failure or the option that lost."
+#~ msgstr ""
+#~ "下の行をそのまま言い直すコメントは、コメントを読み飛ばす癖をつけさせます。書く価値があるのは、脅威、失敗、あるいは採用されなかった選択肢を明記したコメントです。"
+
+#~ msgid ""
+#~ "A short list of reversible changes may apply on their own, and only if you turn that on."
+#~ msgstr "復元可能な変更の短いリストは、その機能をオンにした場合にのみ、自動的に適用されることがあります。"
+
+#~ msgid ""
+#~ "A test walks every route and fails on one without a signed-in user, unless a written reason sits beside it."
+#~ msgstr "テストはすべてのルートを検証し、理由が明記されていない限り、サインインしていないユーザーがいるルートで失敗します。"
+
+#~ msgid "Abstract on the second use."
+#~ msgstr "2回目の使用で抽象化。"
+
+#~ msgid ""
+#~ "Agent frameworks change every week. Duct's prompts, tools and scoring are plain Python, and a test fails if a framework import appears outside the few adapter files."
+#~ msgstr ""
+#~ "エージェントフレームワークは毎週変更されます。Ductのプロンプト、ツール、スコアリングは純粋なPythonであり、わずかなアダプターファイル以外でフレームワークのインポートが行われるとテストが失敗します。"
+
+#~ msgid "Agent-written pull requests are welcome."
+#~ msgstr "エージェントが作成したプルリクエストを歓迎します。"
+
+#~ msgid "An API key is not permission."
+#~ msgstr "APIキーは権限ではありません。"
+
+#~ msgid "Anything destructive waits for your click, at every setting."
+#~ msgstr "どのような設定であっても、破壊的な操作はユーザーのクリックを待ちます。"
+
+#~ msgid ""
+#~ "Bring a key from Anthropic, OpenAI, Google, xAI or OpenRouter, or run a local model. You pick three models; Duct decides which job needs which."
+#~ msgstr ""
+#~ "Anthropic、OpenAI、Google、xAI、OpenRouterのキーを持参するか、ローカルモデルを実行できます。モデルを3つ選択すると、Ductがどのタスクにどのモデルが必要かを判断します。"
+
+#~ msgid "Comments carry the why."
+#~ msgstr "コメントには理由を記載します。"
+
+#~ msgid "Disagree with one? Say so in public."
+#~ msgstr "異論がありますか？公の場で表明してください。"
+
+#~ msgid "Doctrine"
+#~ msgstr "Doctrine"
+
+#~ msgid ""
+#~ "Duct can prepare a change to your ads or analytics. No tool lets it approve one, so it cannot be talked into it."
+#~ msgstr "Ductは広告やアナリティクスへの変更を準備できます。これを承認させるツールはないため、説得されて承認することはありません。"
+
+#~ msgid ""
+#~ "Each of these is a default with a reason. If the reason is wrong, the reason should change."
+#~ msgstr "これらいずれも理由のあるデフォルト設定です。理由が誤っている場合は、理由を変更すべきです。"
+
+#~ msgid ""
+#~ "In code agents help write, that reasoning is what the next change gets checked against. <0>STYLE.md</0> cites this one as the model."
+#~ msgstr ""
+#~ "エージェントの作成を支援するコードにおいて、その根拠が次の変更の検証基準となります。<0>STYLE.md</0>では、これをモデルとして引用しています。"
+
+#~ msgid ""
+#~ "One implementation is a guess. Two is a fact. The shared adapters were pulled out when a second agent needed them, and the allowlist says which one."
+#~ msgstr "1つの実装は推測です。2つは事実です。2つ目のエージェントが必要とした際に共有アダプターが抽出され、アロウリストでどれかを指定します。"
+
+#~ msgid "Read the code →"
+#~ msgstr "コードを読む →"
+
+#~ msgid "Rent the agent framework. Never marry it."
+#~ msgstr "エージェントフレームワークはレンタルしましょう。決して執着してはいけません。"
+
+#~ msgid ""
+#~ "Seven beliefs Duct is built on, each beside the file that makes it true. If the code ever disagrees with this page, that is a bug, and I would like <0>the issue</0>."
+#~ msgstr ""
+#~ "Ductが基づいている7つの信念は、それぞれそれを実現するファイルの横に記載されています。コードがこのページと一致しない場合はバグですので、<0>Issue</0>の報告をお願いします。"
+
+#. meta twitter:description
+#~ msgid "Seven opinions Duct is built on, each with the file that enforces it."
+#~ msgstr "Ductが基づく7つの意見。それぞれを強制するファイル付き。"
+
+#. meta og:description
+#~ msgid ""
+#~ "Seven opinions Duct is built on, each with the file that enforces it. An agent that can propose changes to production but cannot approve them, and six other positions."
+#~ msgstr "Ductが基づく7つの意見。それぞれを強制するファイル付き。本番環境への変更を提案できるが承認できないエージェント、およびその他の6つの立場。"
+
+#. meta description
+#~ msgid ""
+#~ "Seven opinions Duct is built on, each with the file that enforces it: approval before action, a rented agent harness, and why agent-written code is welcome."
+#~ msgstr ""
+#~ "Ductが基づく7つの原則。それぞれを強制するファイル、アクション前の承認、レンタルエージェントハーネス、そしてエージェントが書いたコードが歓迎される理由。"
+
+#~ msgid "Start a discussion →"
+#~ msgstr "議論を開始する →"
+
+#~ msgid "Strong opinions, held in <0>code</0>"
+#~ msgstr "<0>コード</0>に込められた強い意見"
+
+#~ msgid "The Duct Doctrine"
+#~ msgstr "Duct Doctrine"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "The Duct Doctrine — What This Project Believes, and Why"
+#~ msgstr "Duct Doctrine — このプロジェクトが信じること、そしてその理由"
+
+#~ msgid "The agent proposes. You approve."
+#~ msgstr "エージェントが提案し、あなたが承認します。"
+
+#~ msgid ""
+#~ "The app's key ships to the browser, so it proves which app is calling, never who. Every project route checks that you are a member, and a stranger gets a 404."
+#~ msgstr ""
+#~ "アプリのキーはブラウザに送信されるため、呼び出しているアプリを証明しますが、人物を証明することはありません。すべてのプロジェクトルートでメンバーシップが確認され、部外者には404が返されます。"
+
+#~ msgid ""
+#~ "The desktop app keeps your keys in the OS keychain. For no Duct servers at all, <0>the self-host build</0> runs the whole backend on your machine."
+#~ msgstr ""
+#~ "デスクトップアプリはキーをOSのキーチェーンに保存します。Ductサーバーをまったく使用しない場合は、<0>セルフホストビルド</0>によりマシン上でバックエンド全体を実行できます。"
+
+#. div aria-label
+#~ msgid "The seven beliefs and their files"
+#~ msgstr "7つの信念とそのファイル"
+
+#~ msgid ""
+#~ "The template asks where an agent helped, so the reviewer knows where to look hardest. Nothing is rejected for ticking it."
+#~ msgstr ""
+#~ "テンプレートではエージェントがどの部分を支援したかを尋ねるため、レビュー担当者はどこを最も重点的に確認すべきかが分かります。チェックを入れたことで却下されることはありません。"
+
+#~ msgid "Your keys, your choice of model."
+#~ msgstr "キーもモデルの選択も、あなた次第です。"
+
+#~ msgid "backend/agents/core/ports/__init__.py"
+#~ msgstr "backend/agents/core/ports/__init__.py"
+
+#~ msgid "backend/agents/tiers.py"
+#~ msgstr "backend/agents/tiers.py"
+
+#~ msgid "backend/service/execution/policy.py"
+#~ msgstr "backend/service/execution/policy.py"
+
+#~ msgid "backend/service/membership.py"
+#~ msgstr "backend/service/membership.py"
+
+#~ msgid "backend/tests/test_harness_boundaries.py"
+#~ msgstr "backend/tests/test_harness_boundaries.py"
+
+#~ msgid "backend/tests/test_route_auth_boundaries.py"
+#~ msgstr "backend/tests/test_route_auth_boundaries.py"
+
+#~ msgid ""
+#~ "Every one rolls back. By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log. <0>How approval works</0>"
+#~ msgstr ""
+#~ "すべてロールバック可能です。デフォルトでは、各変更は「適用する」を待機します。変更は影響する内容のプレビューとして表示され、アクティビティログに記録されます。<0>承認の仕組み</0>"
+
+#~ msgid "Docs"
+#~ msgstr "ドキュメント"
 
 #~ msgid "5hirish/<0>duct</0>"
 #~ msgstr "5hirish/<0>duct</0>"

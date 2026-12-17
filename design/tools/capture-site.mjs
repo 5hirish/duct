@@ -49,7 +49,6 @@ export const PAGES = [
   { id: "seo-audit", path: "/seo-audit", title: "SEO audit" },
   { id: "download", path: "/download", title: "Download" },
   { id: "open-source", path: "/open-source", title: "Open source" },
-  { id: "doctrine", path: "/doctrine", title: "Doctrine" },
   { id: "about", path: "/about", title: "About" },
   { id: "integrations", path: "/integrations/", title: "Integrations" },
   { id: "tools", path: "/tools/", title: "Free tools" },
