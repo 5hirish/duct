@@ -7988,25 +7988,9 @@ msgid "<0/>solobudget.app"
 msgstr "<0/>solobudget.app"
 
 #: seo-audit.html
-msgid "<0>1</0>Find"
-msgstr "<0>1</0>Finden"
-
-#: seo-audit.html
-msgid "<0>2</0>Let in"
-msgstr "<0>2</0>Hineinlassen"
-
-#: seo-audit.html
 msgid "<0>3 fixes</0>, starting with one sentence that says who your site is for."
 msgstr ""
 "<0>3 Korrekturen</0>, angefangen mit einem Satz, der sagt, für wen deine Website ist."
-
-#: seo-audit.html
-msgid "<0>3</0>Read"
-msgstr "<0>3</0>Lesen"
-
-#: seo-audit.html
-msgid "<0>4</0>Rank"
-msgstr "<0>4</0>Ranken"
 
 #: seo-audit.html
 msgid "<0></0> Free · No account · 10 seconds"
@@ -8029,14 +8013,6 @@ msgid ""
 "<0>About 3 minutes.</0> In the free desktop app it runs on your ChatGPT plan. In your browser, on an API key, at about a cent."
 msgstr ""
 "<0>Etwa 3 Minuten.</0> In der kostenlosen Desktop-App läuft es über dein ChatGPT-Abo. Im Browser mit einem API-Schlüssel, für etwa einen Cent."
-
-#: seo-audit.html
-msgid "<0>Free check</0> · 10 seconds · looks at these three"
-msgstr "<0>Kostenloser Check</0> · 10 Sekunden · prüft diese drei"
-
-#: seo-audit.html
-msgid "<0>Full audit</0> · about 3 minutes"
-msgstr "<0>Vollständiges Audit</0> · etwa 3 Minuten"
 
 #: seo-audit.html
 msgid ""
@@ -8133,16 +8109,8 @@ msgid "Google can find solobudget.app. It just has very little to read."
 msgstr "Google findet solobudget.app. Es gibt dort nur sehr wenig zu lesen."
 
 #: seo-audit.html
-msgid "Google finds little to read"
-msgstr "Google findet wenig zu lesen"
-
-#: seo-audit.html
 msgid "Google gets stuck in one of four places."
 msgstr "Google bleibt an einer von vier Stellen hängen."
-
-#: seo-audit.html
-msgid "Google hasn’t found it yet"
-msgstr "Google hat sie noch nicht gefunden"
 
 #: seo-audit.html
 msgid ""
@@ -8165,10 +8133,6 @@ msgstr "Wie lange dauert es, bis Google meine Änderungen zeigt?"
 #: seo-audit.html
 msgid "Invoice template"
 msgstr "Rechnungsvorlage"
-
-#: seo-audit.html
-msgid "It’s there, just buried"
-msgstr "Sie ist da, nur verschüttet"
 
 #: seo-audit.html
 msgid "Late payment letter"
@@ -8266,10 +8230,6 @@ msgstr "Solo Budget"
 #: seo-audit.html
 msgid "Solo Budget<0>https://solobudget.app</0>"
 msgstr "Solo Budget<0>https://solobudget.app</0>"
-
-#: seo-audit.html
-msgid "Something keeps Google out"
-msgstr "Etwas sperrt Google aus"
 
 #: seo-audit.html
 msgid "The answer"
@@ -12535,6 +12495,36 @@ msgstr "← Zurück"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Neu beginnen"
+
+#~ msgid "<0>Free check</0> · 10 seconds · looks at these three"
+#~ msgstr "<0>Kostenloser Check</0> · 10 Sekunden · prüft diese drei"
+
+#~ msgid "<0>Full audit</0> · about 3 minutes"
+#~ msgstr "<0>Vollständiges Audit</0> · etwa 3 Minuten"
+
+#~ msgid "<0>1</0>Find"
+#~ msgstr "<0>1</0>Finden"
+
+#~ msgid "<0>2</0>Let in"
+#~ msgstr "<0>2</0>Hineinlassen"
+
+#~ msgid "<0>3</0>Read"
+#~ msgstr "<0>3</0>Lesen"
+
+#~ msgid "<0>4</0>Rank"
+#~ msgstr "<0>4</0>Ranken"
+
+#~ msgid "Google finds little to read"
+#~ msgstr "Google findet wenig zu lesen"
+
+#~ msgid "Google hasn’t found it yet"
+#~ msgstr "Google hat sie noch nicht gefunden"
+
+#~ msgid "It’s there, just buried"
+#~ msgstr "Sie ist da, nur verschüttet"
+
+#~ msgid "Something keeps Google out"
+#~ msgstr "Etwas sperrt Google aus"
 
 #. img alt
 #~ msgid ""

@@ -7697,24 +7697,8 @@ msgid "<0/>solobudget.app"
 msgstr "<0/>solobudget.app"
 
 #: seo-audit.html
-msgid "<0>1</0>Find"
-msgstr "<0>1</0>見つける"
-
-#: seo-audit.html
-msgid "<0>2</0>Let in"
-msgstr "<0>2</0>入れる"
-
-#: seo-audit.html
 msgid "<0>3 fixes</0>, starting with one sentence that says who your site is for."
 msgstr "<0>修正は3つ</0>。まずは、サイトが誰のためのものかを1文で書くことから。"
-
-#: seo-audit.html
-msgid "<0>3</0>Read"
-msgstr "<0>3</0>読む"
-
-#: seo-audit.html
-msgid "<0>4</0>Rank"
-msgstr "<0>4</0>順位"
 
 #: seo-audit.html
 msgid "<0></0> Free · No account · 10 seconds"
@@ -7736,14 +7720,6 @@ msgstr "<0></0>足りないページ"
 msgid ""
 "<0>About 3 minutes.</0> In the free desktop app it runs on your ChatGPT plan. In your browser, on an API key, at about a cent."
 msgstr "<0>約3分。</0>無料のデスクトップアプリではChatGPTのプランで動きます。ブラウザではAPIキーを使い、費用は約1セントです。"
-
-#: seo-audit.html
-msgid "<0>Free check</0> · 10 seconds · looks at these three"
-msgstr "<0>無料チェック</0>・10秒・この3つを確認"
-
-#: seo-audit.html
-msgid "<0>Full audit</0> · about 3 minutes"
-msgstr "<0>フル監査</0>・約3分"
 
 #: seo-audit.html
 msgid ""
@@ -7836,16 +7812,8 @@ msgid "Google can find solobudget.app. It just has very little to read."
 msgstr "Googleはsolobudget.appを見つけられます。ただ、読む内容がほとんどありません。"
 
 #: seo-audit.html
-msgid "Google finds little to read"
-msgstr "Googleが読める内容が少ない"
-
-#: seo-audit.html
 msgid "Google gets stuck in one of four places."
 msgstr "Googleがつまずくのは4か所のどれかです。"
-
-#: seo-audit.html
-msgid "Google hasn’t found it yet"
-msgstr "Googleがまだ見つけていない"
 
 #: seo-audit.html
 msgid ""
@@ -7867,10 +7835,6 @@ msgstr "Googleに変更が反映されるまでどのくらいかかりますか
 #: seo-audit.html
 msgid "Invoice template"
 msgstr "請求書テンプレート"
-
-#: seo-audit.html
-msgid "It’s there, just buried"
-msgstr "表示はされるが埋もれている"
 
 #: seo-audit.html
 msgid "Late payment letter"
@@ -7967,10 +7931,6 @@ msgstr "Solo Budget"
 #: seo-audit.html
 msgid "Solo Budget<0>https://solobudget.app</0>"
 msgstr "Solo Budget<0>https://solobudget.app</0>"
-
-#: seo-audit.html
-msgid "Something keeps Google out"
-msgstr "何かがGoogleを締め出している"
 
 #: seo-audit.html
 msgid "The answer"
@@ -12020,6 +11980,36 @@ msgstr "← 戻る"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 最初からやり直す"
+
+#~ msgid "<0>Free check</0> · 10 seconds · looks at these three"
+#~ msgstr "<0>無料チェック</0>・10秒・この3つを確認"
+
+#~ msgid "<0>Full audit</0> · about 3 minutes"
+#~ msgstr "<0>フル監査</0>・約3分"
+
+#~ msgid "<0>1</0>Find"
+#~ msgstr "<0>1</0>見つける"
+
+#~ msgid "<0>2</0>Let in"
+#~ msgstr "<0>2</0>入れる"
+
+#~ msgid "<0>3</0>Read"
+#~ msgstr "<0>3</0>読む"
+
+#~ msgid "<0>4</0>Rank"
+#~ msgstr "<0>4</0>順位"
+
+#~ msgid "Google finds little to read"
+#~ msgstr "Googleが読める内容が少ない"
+
+#~ msgid "Google hasn’t found it yet"
+#~ msgstr "Googleがまだ見つけていない"
+
+#~ msgid "It’s there, just buried"
+#~ msgstr "表示はされるが埋もれている"
+
+#~ msgid "Something keeps Google out"
+#~ msgstr "何かがGoogleを締め出している"
 
 #. img alt
 #~ msgid ""
