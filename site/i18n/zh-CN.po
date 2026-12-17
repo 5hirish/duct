@@ -259,11 +259,6 @@ msgstr "每月 29.00 美元"
 
 #: assets/*.js
 msgctxt "js"
-msgid "14 new paying customers this month"
-msgstr "本月新增 14 位付费客户"
-
-#: assets/*.js
-msgctxt "js"
 msgid "Accept"
 msgstr "接受"
 
@@ -419,6 +414,11 @@ msgstr "打开导航菜单"
 
 #: assets/*.js
 msgctxt "js"
+msgid "Pause the motion"
+msgstr "暂停动画"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Paused"
 msgstr "已暂停"
 
@@ -454,6 +454,11 @@ msgstr "注册数"
 
 #: assets/*.js
 msgctxt "js"
+msgid "Skip the story"
+msgstr "跳过故事"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Solutions"
 msgstr "解决方案"
 
@@ -461,6 +466,11 @@ msgstr "解决方案"
 msgctxt "js"
 msgid "Stop this one"
 msgstr "停掉这条"
+
+#: assets/*.js
+msgctxt "js"
+msgid "The story"
+msgstr "故事"
 
 #: assets/*.js
 msgctxt "js"
@@ -483,6 +493,11 @@ msgstr ""
 msgctxt "js"
 msgid "Weekly Marketing Brief Generator"
 msgstr "每周营销简报生成器"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Win new customers, not just clicks"
+msgstr "赢得新客户，而不只是点击"
 
 #: assets/*.js
 msgctxt "js"
@@ -2281,10 +2296,6 @@ msgid "<0/>Google Analytics"
 msgstr "<0/>Google Analytics"
 
 #: index.html
-msgid "<0>14 new paying customers this month.</0> Counted by Stripe."
-msgstr "<0>本月新增 14 位付费客户。</0>由 Stripe 统计。"
-
-#: index.html
 msgid "<0></0> Works with your ChatGPT plan"
 msgstr "<0></0> 支持你的 ChatGPT 计划"
 
@@ -2292,6 +2303,10 @@ msgstr "<0></0> 支持你的 ChatGPT 计划"
 msgid ""
 "<0>Pause the ad “Booking app”</0><1>Saves about $610 a month. Resume it any time.</1>"
 msgstr "<0>暂停广告“Booking app”</0><1>每月约省 610 美元。随时可以恢复。</1>"
+
+#: index.html
+msgid "<0>Win new customers, not just clicks.</0> Stripe counts every one."
+msgstr "<0>赢得新客户，而不只是点击。</0>Stripe 会逐一计数。"
 
 #: index.html
 msgid ""
@@ -12115,6 +12130,13 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#~ msgctxt "js"
+#~ msgid "14 new paying customers this month"
+#~ msgstr "本月新增 14 位付费客户"
+
+#~ msgid "<0>14 new paying customers this month.</0> Counted by Stripe."
+#~ msgstr "<0>本月新增 14 位付费客户。</0>由 Stripe 统计。"
 
 #~ msgid "Fields audited Sep 24, 2026"
 #~ msgstr "字段审计日期：2026 年 9 月 24 日"

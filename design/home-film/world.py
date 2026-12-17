@@ -254,6 +254,28 @@ def grid():
     return rows
 
 
+# the part of the grid the people stand in, with room above them to jump
+CROWD = (4280, 1115, 5160, 1200)
+
+
+def crowd():
+    """What runtime.js needs to redraw the people as they wave and jump: the wall behind them, and who they are."""
+    global PEOPLE
+    x0, y0, x1, y1 = CROWD
+    everyone, PEOPLE = PEOPLE, []
+    try:
+        wall = [[world_cell(x + T / 2, y + T / 2) for x in range(x0, x1, T)] for y in range(y0, y1, T)]
+    finally:
+        PEOPLE = everyone
+    return {
+        "at": [(x0 - ORG[0]) // T, (y0 - ORG[1]) // T, (x1 - x0) // T, (y1 - y0) // T],
+        "wall": rle(wall),
+        "sprites": SPRITES,
+        # column of the left edge inside the region, then figure, tunic, skin, mirrored
+        "who": [[(p[0] - x0) / T, *p[1:]] for p in everyone],
+    }
+
+
 def rle(rows):
     flat = [c for r in rows for c in r]
     out, i = [], 0
