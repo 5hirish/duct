@@ -224,7 +224,7 @@ def first_screen(model: Model, evidence: Evidence, scenario: Scenario | None, fo
 
 
 def picture(shot: Path) -> dict:
-    return {"type": "image_url", "image_url": f"data:image/png;base64,{base64.b64encode(shot.read_bytes()).decode()}"}
+    return {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{base64.b64encode(shot.read_bytes()).decode()}"}}
 
 
 def the_work(evidence: Evidence) -> str:

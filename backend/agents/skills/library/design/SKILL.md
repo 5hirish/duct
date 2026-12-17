@@ -30,7 +30,7 @@ A report tells the person what is true. A piece makes somebody else want somethi
 - Pictures and clips by id (`<img src="duct://assets/<id>" alt="…">`), from one they have or one the visuals skill makes. No picture yet: draw the shape with CSS and say so, never a grey box labelled "image".
 - Screens to click through are an app: send `app` with `artboard`, two to six screens, every button on the main path working.
 
-**What it claims.** Every price, customer, quote and number comes from the person, their site or this conversation. One you need and do not have is a placeholder that reads as one ("[customer quote]"). Never invent a testimonial, a logo or a result. BuildReport names the figures no source gave: say in chat which are placeholders.
+**What it claims.** Everything the page says the product is, does, costs or promises comes from `<business_context>`, the person, their site or this conversation: a feature, a price, a trial, "no credit card", a setup time, who uses it. Leave out what you do not know, and build the page from what you do; three true sections beat six of brackets. Only what the page cannot do without is a placeholder that reads as one ("[customer quote]"). Figures in a drawn screen are examples: label them so. Before you say what is true on it, open the stored page and list every claim no source gave, the ones behind a tab or a click too.
 
 **Then** call **BuildReport** with `title`, `artboard`, `page` (or `app`) and `manifest: {"description": what it is and who it is for, "display": ["page"]}`; a `run` only when it shows figures from this conversation. Change it with `edits`, never a resend.
 
