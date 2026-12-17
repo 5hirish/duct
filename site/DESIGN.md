@@ -302,6 +302,15 @@ The vocabulary is small and consistent — keep it that way:
   momentum let go. Keys, the scrollbar and links are never held. The rail beside it goes to any beat, skips the story
   and pauses all motion. Zoomed in or with reduced motion, the stills are
   the page.
+- **A phone gets its own cut of the story, never the wide film shrunk.**
+  One beat a screen: the heading, one close picture, then the line or the
+  card, and a dash for each of the seven stops. One swipe is one beat, and
+  the browser's own scroll snapping does it; a slow drag goes on to the next
+  beat too, never back. The approval waits for a tap
+  on Approve (or the next swipe), so its buttons are real there, 44px tall.
+  Words are never scaled. Each picture is fitted to the room its words leave
+  (`CLOSE` in `runtime.js`), so check 360x560, 390x664 and 820x1080. Under
+  540px of height, the stills are the page.
 - Nothing else. No parallax, no scroll-jacking, no decorative loops.
   Transitions stay ≤.3s, ease-out, transform/opacity (Kowalski).
 - **`prefers-reduced-motion` must cover all of it** — today it covers

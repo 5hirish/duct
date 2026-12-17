@@ -267,6 +267,11 @@ msgstr "月額29.00ドル"
 
 #: assets/*.js
 msgctxt "js"
+msgid "$610 a month stays with you."
+msgstr "月610ドルが手元に残ります。"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Accept"
 msgstr "同意する"
 
@@ -429,6 +434,11 @@ msgstr "動きを止める"
 msgctxt "js"
 msgid "Paused"
 msgstr "一時停止中"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Paused."
+msgstr "一時停止しました。"
 
 #: assets/*.js
 msgctxt "js"

@@ -277,6 +277,11 @@ msgstr "US$ 29,00 por mês"
 
 #: assets/*.js
 msgctxt "js"
+msgid "$610 a month stays with you."
+msgstr "US$ 610 por mês ficam com você."
+
+#: assets/*.js
+msgctxt "js"
 msgid "Accept"
 msgstr "Aceitar"
 
@@ -439,6 +444,11 @@ msgstr "Pausar o movimento"
 msgctxt "js"
 msgid "Paused"
 msgstr "Pausada"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Paused."
+msgstr "Pausado."
 
 #: assets/*.js
 msgctxt "js"
