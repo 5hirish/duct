@@ -361,6 +361,7 @@ async def _run_one(
     from agents.core.events import AgentEvent
     from agents.insights.setup import render_data_sources
     from models.execution import AUTONOMY_ASK
+    from tests.eval.models import call_cost
 
     trial.agent_model = str(getattr(model, "value", model) or "")
     events: list[dict] = []
@@ -371,7 +372,9 @@ async def _run_one(
 
     def bill(usage: dict) -> None:
         trial.model_calls += 1
-        trial.cost_usd += float(usage.get("cost_usd") or 0.0)
+        trial.cost_usd += float(usage.get("cost_usd") or 0.0) or call_cost(
+            trial.agent_model, **{k: int(usage.get(k) or 0) for k in ("input_tokens", "output_tokens", "cache_read_tokens")}
+        )
         trial.input_tokens += int(usage.get("input_tokens") or 0)
         trial.output_tokens += int(usage.get("output_tokens") or 0)
         trial.cache_read_tokens += int(usage.get("cache_read_tokens") or 0)

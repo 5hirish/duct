@@ -223,6 +223,7 @@
 <li><a href="#add-a-case">Add a case</a></li>
 <li><a href="#re-record-a-baseline">Re-record a baseline</a></li>
 <li><a href="#we-pay-only-when-a-model-would-see-a-difference">We pay only when a model would see a difference</a></li>
+<li><a href="#two-models-one-at-each-end">Two models, one at each end</a></li>
 <li><a href="#reference">Reference</a></li>
 </ol>
 </div>
@@ -315,13 +316,21 @@
 <tr><td>1. Path filter</td><td>Nothing</td><td>No agent, memory, profile, lock or eval file changed</td></tr>
 <tr><td>2. Fingerprint</td><td>Nothing, offline</td><td>Every case would send the model the same requests as the base commit</td></tr>
 <tr><td>3. Preflight</td><td>Two tiny calls</td><td>The agent's or the judge's account cannot pay</td></tr>
-<tr><td>4. Budget</td><td>$0.25 a run at most</td><td>A trial passes its share of what is left</td></tr>
+<tr><td>4. Budget</td><td>$0.35 a model at most; a PR's run is about $0.10</td><td>A trial passes its share of what is left</td></tr>
 </tbody>
 </table></div>
 <p>The fingerprint runs each case through the real runner with a scripted model and hashes the prompts, tool schemas, model settings, graders and transport packages. Over the last 45 commits that passed the path filter, 28 sent exactly what their base did.</p>
 <blockquote><p><strong>Gotcha:</strong> the hash cannot see what only a live model sets off, such as a retry or a refusal from a tool the script never calls. The weekly run on main covers that; add the <code>run-evals</code> label to force one on a PR.</p></blockquote>
 <p><strong>An empty account is a skip, never a dearer model.</strong> The summary says "Eval skipped" and the job passes. Until 2026-12-17 an empty OpenRouter account moved the run to Gemini 3.8 Flash at about eighteen times the price: $12.05 of the $12.79 CI spent on agent trials in a week.</p>
-<p><strong>A cheaper agent model would save almost nothing.</strong> On our own token mix a trial costs about $0.004 on V4 Flash and $0.002 on the cheapest newer DeepSeek, and switching takes a fresh 18-trial baseline for each case. The provider's prompt cache already serves 70% of input.</p>
+<h2 id="two-models-one-at-each-end">Two models, one at each end</h2>
+<div class="table-wrap" role="region" aria-label="Table: , Model, Why" tabindex="0"><table>
+<thead><tr><th scope="col"></th><th scope="col">Model</th><th scope="col">Why</th></tr></thead>
+<tbody>
+<tr><td>Capable</td><td>DeepSeek V4.1 Flash, build 1214</td><td>40.6 on Artificial Analysis's Intelligence Index, above DeepSeek V4 Pro (23) at about a tenth of its list price</td></tr>
+<tr><td>Everyday</td><td>GPT-6 Luna</td><td>18 to 28 by effort, and Duct's Light rung on an OpenAI key, so what it fails at somebody meets</td></tr>
+</tbody>
+</table></div>
+<p>A clear instruction can help a small model and hold a capable one back; one model shows only its own side. Each is held to its own baseline, and a FAIL on either is a FAIL. Change the pair in <a href="https://github.com/5hirish/duct/blob/main/backend/tests/eval/models.py"><code>tests/eval/models.py</code></a>.</p>
 <h2 id="reference">Reference</h2>
 <p>Files in <code>backend/</code>:</p>
 <div class="table-wrap" role="region" aria-label="Table: File, Holds" tabindex="0"><table>
@@ -384,7 +393,7 @@
 <div class="table-wrap" role="region" aria-label="Table: Flag or setting, Default, Does" tabindex="0"><table>
 <thead><tr><th scope="col">Flag or setting</th><th scope="col">Default</th><th scope="col">Does</th></tr></thead>
 <tbody>
-<tr><td><code>--provider</code>, <code>--model</code> (<code>DUCT_EVAL_PROVIDER</code>, <code>DUCT_EVAL_MODEL</code>)</td><td><code>openrouter</code>, <code>deepseek/deepseek-v4-flash</code></td><td>The agent under test</td></tr>
+<tr><td><code>--provider</code>, <code>--model</code> (<code>DUCT_EVAL_PROVIDER</code>, <code>DUCT_EVAL_MODEL</code>)</td><td><code>openrouter</code>, both gate models</td><td>The agent under test; a model with no known price is refused</td></tr>
 <tr><td><code>DUCT_JUDGE_PROVIDER</code>, <code>DUCT_JUDGE_MODEL</code></td><td><code>openrouter</code>, <code>z-ai/glm-5.3-flash</code></td><td>The text judge</td></tr>
 <tr><td><code>TEXT_JUDGE_ROUTING</code></td><td>fp8 or better, hosts that take every parameter</td><td>Of 33 OpenRouter hosts, seven cannot make the verdict's tool call and five run fp4</td></tr>
 <tr><td><code>TEXT_JUDGE_REASONING</code></td><td>low</td><td>At default depth GLM thought 11 to 20k tokens per brief, ran past five minutes, and sometimes answered in prose with no verdict</td></tr>
@@ -392,7 +401,7 @@
 <tr><td><code>--no-rerun</code></td><td>off</td><td>No three more trials after INCONCLUSIVE</td></tr>
 <tr><td><code>--write-baseline</code></td><td>off</td><td>Record this run in <code>baselines.json</code>, under <code>case@model</code> when the case already has another model's</td></tr>
 <tr><td><code>--no-judge</code></td><td>off</td><td>Deterministic checks only</td></tr>
-<tr><td><code>--budget</code> (<code>DUCT_EVAL_BUDGET_USD</code>)</td><td>$0.25</td><td>Shared out between a batch's trials before they start, judge calls included. Another model needs more: about $1 for a Gemini 3.8 Flash run</td></tr>
+<tr><td><code>--budget</code> (<code>DUCT_EVAL_BUDGET_USD</code>)</td><td>$0.35</td><td>Each model's own, shared out between a batch's trials before they start, judge calls included. Another model needs more: about $1 for a Gemini 3.8 Flash run</td></tr>
 <tr><td><code>--out</code></td><td><code>eval-results.jsonl</code></td><td>One JSON line per trial</td></tr>
 <tr><td><code>--agent</code>, <code>--case</code></td><td>all</td><td>Which cases run</td></tr>
 <tr><td>Per-case caps</td><td>$1, 40 model calls, 15 minutes (the Solo case: $0.60)</td><td>Stop a runaway trial. A case's trials run at once, each on its own thread, so a run takes about as long as its slowest trial; one that will not stop is abandoned (a stalled OpenRouter stream once held a run for three hours). The judge gets 5 minutes</td></tr>
@@ -405,13 +414,17 @@
 <tr><td>2026-09-28</td><td>DeepSeek V4 Pro</td><td>DeepSeek V4 Pro</td><td>First gate. A trial cost $0.03 to 0.11, a PR run of 3 to 6 trials about $0.25</td></tr>
 <tr><td>2026-09-29</td><td></td><td></td><td>Every push to a busy PR ran it; the CI key's credits emptied in two days</td></tr>
 <tr><td>2026-09-30</td><td>DeepSeek V4 Flash, about a sixth of the cost per trial</td><td>GLM 5.3 Flash: a different family, above V4 Pro on Artificial Analysis's Intelligence Index (42 against 36) at a fifth of the price</td><td>Cost, and no judge grading its own kind. Re-grading 43 stored briefs, GLM agreed with Pro on 96% of checks; every difference was GLM failing a brief Pro had passed, and on the briefs read by hand GLM was right: Pro passed briefs that never said the tax guide fell</td></tr>
+<tr><td>2026-12-17</td><td>DeepSeek V4.1 Flash (1214) and GPT-6 Luna, in place of V4 Flash</td><td>GLM 5.3 Flash</td><td>One model at each end. V4 Flash had left the index and passed the brief 78% of the time; Qwen4 35B, cheaper still, passed it 4 times in 6</td></tr>
 </tbody>
 </table></div>
 <p>The baseline today:</p>
 <div class="table-wrap" role="region" aria-label="Table: Case, Model, Trials, Passed, Median cost, Median calls, Recorded" tabindex="0"><table>
 <thead><tr><th scope="col">Case</th><th scope="col">Model</th><th scope="col">Trials</th><th scope="col">Passed</th><th scope="col">Median cost</th><th scope="col">Median calls</th><th scope="col">Recorded</th></tr></thead>
 <tbody>
-<tr><td><code>insights/solo-organic-slip</code></td><td><code>deepseek/deepseek-v4-flash</code></td><td>18</td><td>14 (0.778)</td><td>$0.0052</td><td>4</td><td>2026-09-30</td></tr>
+<tr><td><code>insights/solo-organic-slip</code></td><td><code>deepseek/deepseek-v4.1-flash-1214</code></td><td>18</td><td>18 (1.0)</td><td>$0.0221</td><td>3.5</td><td>2026-12-17</td></tr>
+<tr><td><code>insights/solo-organic-slip</code></td><td><code>openai/gpt-6-luna</code></td><td>18</td><td>17 (0.944)</td><td>$0.0062</td><td>5</td><td>2026-12-17</td></tr>
+<tr><td><code>insights/solo-sessions-lookup</code></td><td><code>deepseek/deepseek-v4.1-flash-1214</code></td><td>18</td><td>18 (1.0)</td><td>$0.0022</td><td>2</td><td>2026-12-17</td></tr>
+<tr><td><code>insights/solo-sessions-lookup</code></td><td><code>openai/gpt-6-luna</code></td><td>18</td><td>18 (1.0)</td><td>$0.0011</td><td>2</td><td>2026-12-17</td></tr>
 </tbody>
 </table></div>
 <p>Directions not yet built:</p>

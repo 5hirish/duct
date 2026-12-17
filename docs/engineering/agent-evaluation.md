@@ -103,7 +103,7 @@ Only in its own ratchet PR, after a change you mean to keep.
 | 1. Path filter | Nothing | No agent, memory, profile, lock or eval file changed |
 | 2. Fingerprint | Nothing, offline | Every case would send the model the same requests as the base commit |
 | 3. Preflight | Two tiny calls | The agent's or the judge's account cannot pay |
-| 4. Budget | $0.25 a run at most | A trial passes its share of what is left |
+| 4. Budget | $0.35 a model at most; a PR's run is about $0.10 | A trial passes its share of what is left |
 
 The fingerprint runs each case through the real runner with a scripted model and hashes the prompts, tool schemas, model settings, graders and transport packages. Over the last 45 commits that passed the path filter, 28 sent exactly what their base did.
 
@@ -111,7 +111,14 @@ The fingerprint runs each case through the real runner with a scripted model and
 
 **An empty account is a skip, never a dearer model.** The summary says "Eval skipped" and the job passes. Until 2026-12-17 an empty OpenRouter account moved the run to Gemini 3.8 Flash at about eighteen times the price: $12.05 of the $12.79 CI spent on agent trials in a week.
 
-**A cheaper agent model would save almost nothing.** On our own token mix a trial costs about $0.004 on V4 Flash and $0.002 on the cheapest newer DeepSeek, and switching takes a fresh 18-trial baseline for each case. The provider's prompt cache already serves 70% of input.
+## Two models, one at each end
+
+| | Model | Why |
+|---|---|---|
+| Capable | DeepSeek V4.1 Flash, build 1214 | 40.6 on Artificial Analysis's Intelligence Index, above DeepSeek V4 Pro (23) at about a tenth of its list price |
+| Everyday | GPT-6 Luna | 18 to 28 by effort, and Duct's Light rung on an OpenAI key, so what it fails at somebody meets |
+
+A clear instruction can help a small model and hold a capable one back; one model shows only its own side. Each is held to its own baseline, and a FAIL on either is a FAIL. Change the pair in [`tests/eval/models.py`](../../backend/tests/eval/models.py).
 
 ## Reference
 
@@ -172,7 +179,7 @@ CLI flags and settings (`scripts/agent_eval.py`):
 
 | Flag or setting | Default | Does |
 |---|---|---|
-| `--provider`, `--model` (`DUCT_EVAL_PROVIDER`, `DUCT_EVAL_MODEL`) | `openrouter`, `deepseek/deepseek-v4-flash` | The agent under test |
+| `--provider`, `--model` (`DUCT_EVAL_PROVIDER`, `DUCT_EVAL_MODEL`) | `openrouter`, both gate models | The agent under test; a model with no known price is refused |
 | `DUCT_JUDGE_PROVIDER`, `DUCT_JUDGE_MODEL` | `openrouter`, `z-ai/glm-5.3-flash` | The text judge |
 | `TEXT_JUDGE_ROUTING` | fp8 or better, hosts that take every parameter | Of 33 OpenRouter hosts, seven cannot make the verdict's tool call and five run fp4 |
 | `TEXT_JUDGE_REASONING` | low | At default depth GLM thought 11 to 20k tokens per brief, ran past five minutes, and sometimes answered in prose with no verdict |
@@ -180,7 +187,7 @@ CLI flags and settings (`scripts/agent_eval.py`):
 | `--no-rerun` | off | No three more trials after INCONCLUSIVE |
 | `--write-baseline` | off | Record this run in `baselines.json`, under `case@model` when the case already has another model's |
 | `--no-judge` | off | Deterministic checks only |
-| `--budget` (`DUCT_EVAL_BUDGET_USD`) | $0.25 | Shared out between a batch's trials before they start, judge calls included. Another model needs more: about $1 for a Gemini 3.8 Flash run |
+| `--budget` (`DUCT_EVAL_BUDGET_USD`) | $0.35 | Each model's own, shared out between a batch's trials before they start, judge calls included. Another model needs more: about $1 for a Gemini 3.8 Flash run |
 | `--out` | `eval-results.jsonl` | One JSON line per trial |
 | `--agent`, `--case` | all | Which cases run |
 | Per-case caps | $1, 40 model calls, 15 minutes (the Solo case: $0.60) | Stop a runaway trial. A case's trials run at once, each on its own thread, so a run takes about as long as its slowest trial; one that will not stop is abandoned (a stalled OpenRouter stream once held a run for three hours). The judge gets 5 minutes |
@@ -192,12 +199,16 @@ Model history:
 | 2026-09-28 | DeepSeek V4 Pro | DeepSeek V4 Pro | First gate. A trial cost $0.03 to 0.11, a PR run of 3 to 6 trials about $0.25 |
 | 2026-09-29 | | | Every push to a busy PR ran it; the CI key's credits emptied in two days |
 | 2026-09-30 | DeepSeek V4 Flash, about a sixth of the cost per trial | GLM 5.3 Flash: a different family, above V4 Pro on Artificial Analysis's Intelligence Index (42 against 36) at a fifth of the price | Cost, and no judge grading its own kind. Re-grading 43 stored briefs, GLM agreed with Pro on 96% of checks; every difference was GLM failing a brief Pro had passed, and on the briefs read by hand GLM was right: Pro passed briefs that never said the tax guide fell |
+| 2026-12-17 | DeepSeek V4.1 Flash (1214) and GPT-6 Luna, in place of V4 Flash | GLM 5.3 Flash | One model at each end. V4 Flash had left the index and passed the brief 78% of the time; Qwen4 35B, cheaper still, passed it 4 times in 6 |
 
 The baseline today:
 
 | Case | Model | Trials | Passed | Median cost | Median calls | Recorded |
 |---|---|---|---|---|---|---|
-| `insights/solo-organic-slip` | `deepseek/deepseek-v4-flash` | 18 | 14 (0.778) | $0.0052 | 4 | 2026-09-30 |
+| `insights/solo-organic-slip` | `deepseek/deepseek-v4.1-flash-1214` | 18 | 18 (1.0) | $0.0221 | 3.5 | 2026-12-17 |
+| `insights/solo-organic-slip` | `openai/gpt-6-luna` | 18 | 17 (0.944) | $0.0062 | 5 | 2026-12-17 |
+| `insights/solo-sessions-lookup` | `deepseek/deepseek-v4.1-flash-1214` | 18 | 18 (1.0) | $0.0022 | 2 | 2026-12-17 |
+| `insights/solo-sessions-lookup` | `openai/gpt-6-luna` | 18 | 18 (1.0) | $0.0011 | 2 | 2026-12-17 |
 
 Directions not yet built:
 

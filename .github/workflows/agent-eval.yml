@@ -6,10 +6,11 @@ name: Agent Eval
 # tier (request invariants, the gate's own plumbing) runs in backend.yml with
 # every other offline test.
 #
-# DeepSeek V4 Flash on OpenRouter for the agent and GLM 5.3 Flash for the
-# judge, a different family so it is not grading its own kind. A trial is
-# about a cent and up to five minutes; a run takes as long as its slowest one,
-# and a PR's costs about $0.03. No database: scripts/agent_eval.py points DATABASE_URL at a throwaway
+# Two agents, one at each end of what Duct's users run: DeepSeek V4.1 Flash
+# (1214) and GPT-6 Luna, one after the other (tests/eval/models.py says why).
+# GLM 5.3 Flash judges, a different family so it is not grading its own kind.
+# A trial is a cent or two and up to five minutes; a PR's run costs about
+# $0.10. No database: scripts/agent_eval.py points DATABASE_URL at a throwaway
 # SQLite.
 #
 # PAID ONLY WHEN A MODEL WOULD SEE A DIFFERENCE. The path filter is the cheap
@@ -89,7 +90,7 @@ jobs:
 
     env:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-      DUCT_EVAL_BUDGET_USD: "0.25"
+      DUCT_EVAL_BUDGET_USD: "0.35"  # for each model
 
     steps:
       - name: Checkout repository

@@ -53,12 +53,15 @@ _MINTED = re.compile(
 _NO_KEY = "fingerprint-no-key"
 
 
-def fingerprint(cases: list[Case], *, provider: Any, model: str) -> str:
-    """The hash for ``cases`` on ``model``. Raises when a case did not run."""
+def fingerprint(cases: list[Case], *, provider: Any, models: tuple[str, ...]) -> str:
+    """The hash for ``cases`` on every one of ``models``. Raises when a case did not run."""
     parts: dict[str, Any] = {
         "graders": {name: _sha((BACKEND / name).read_bytes()) for name in GRADERS},
         "transport": transport_versions(BACKEND / "poetry.lock"),
-        "cases": {case.id: case_requests(case, provider=provider, model=model) for case in cases},
+        "cases": {
+            f"{case.id} on {model}": case_requests(case, provider=provider, model=model)
+            for model in models for case in cases
+        },
     }
     return _sha(_canonical(parts).encode())
 

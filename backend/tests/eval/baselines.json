@@ -1,11 +1,11 @@
 {
   "insights/solo-organic-slip": {
-    "median_cost_usd": 0.0052,
-    "median_model_calls": 4.0,
-    "model": "deepseek/deepseek-v4-flash",
-    "pass_rate": 0.778,
+    "median_cost_usd": 0.0221,
+    "median_model_calls": 3.5,
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "pass_rate": 1.0,
     "provider": "openrouter",
-    "recorded": "2026-09-30",
+    "recorded": "2026-12-17",
     "trials": 18
   },
   "insights/solo-organic-slip@gemini-3.8-flash": {
@@ -17,6 +17,24 @@
     "recorded": "2026-12-14",
     "trials": 12
   },
+  "insights/solo-organic-slip@openai/gpt-6-luna": {
+    "median_cost_usd": 0.0062,
+    "median_model_calls": 5.0,
+    "model": "openai/gpt-6-luna",
+    "pass_rate": 0.944,
+    "provider": "openrouter",
+    "recorded": "2026-12-17",
+    "trials": 18
+  },
+  "insights/solo-sessions-lookup": {
+    "median_cost_usd": 0.0022,
+    "median_model_calls": 2.0,
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "pass_rate": 1.0,
+    "provider": "openrouter",
+    "recorded": "2026-12-17",
+    "trials": 18
+  },
   "insights/solo-sessions-lookup@gemini-3.8-flash": {
     "median_cost_usd": 0.0207,
     "median_model_calls": 2.0,
@@ -25,5 +43,14 @@
     "provider": "google_genai",
     "recorded": "2026-12-14",
     "trials": 12
+  },
+  "insights/solo-sessions-lookup@openai/gpt-6-luna": {
+    "median_cost_usd": 0.0011,
+    "median_model_calls": 2.0,
+    "model": "openai/gpt-6-luna",
+    "pass_rate": 1.0,
+    "provider": "openrouter",
+    "recorded": "2026-12-17",
+    "trials": 18
   }
 }
