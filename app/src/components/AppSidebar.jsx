@@ -84,7 +84,7 @@ import {
 import { faviconUrl } from "@/lib/favicon";
 import { CONNECTORS_CHANGED } from "@/lib/connectorsApi";
 import { TOOLBOX_COUNT, countToolbox } from "@/lib/toolboxCount";
-import { NAV_SECTIONS } from "@/lib/navigation";
+import { NAV_SECTIONS, NAV_TAGS } from "@/lib/navigation";
 import { runsUnder } from "@/lib/liveRuns";
 import { useLiveRuns } from "@/hooks/useLiveRuns";
 import { useScheduledWaiting } from "@/hooks/useScheduledWaiting";
@@ -647,6 +647,56 @@ function useConnectionCount() {
   return count;
 }
 
+/**
+ * One place in the sidebar. Its tag sits against its name and what is
+ * happening there sits at the far edge, so a run working in a new place shows both.
+ */
+export function NavRow({ item, active = false, working = false, waiting = 0, count = 0 }) {
+  const { t, i18n } = useLingui();
+  const Icon = item.icon;
+  const label = i18n._(item.label);
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton asChild isActive={active} tooltip={label}>
+        <Link href={item.href}>
+          <Icon className="size-4" />
+          <span>{label}</span>
+          {item.tag && (
+            <span
+              className={cn(
+                "shrink-0 rounded-full px-2 text-2xs font-medium leading-5 group-data-[collapsible=icon]:hidden",
+                item.tag === "new" ? "bg-primary/10 text-brand" : "border border-sidebar-border text-muted-foreground"
+              )}
+            >
+              {i18n._(NAV_TAGS[item.tag])}
+            </span>
+          )}
+          {working ? (
+            <span
+              role="img"
+              aria-label={t`Working…`}
+              className="ml-auto size-2 shrink-0 animate-pulse rounded-full bg-primary group-data-[collapsible=icon]:hidden"
+            />
+          ) : waiting > 0 ? (
+            // A proposal waiting on the person is the one count here that
+            // asks for something, so it carries the brand ink.
+            <span
+              className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-2xs font-semibold tabular-nums text-primary-foreground group-data-[collapsible=icon]:hidden"
+              aria-label={t`${waiting} waiting on you`}
+            >
+              {waiting}
+            </span>
+          ) : count > 0 ? (
+            <span className="ml-auto text-xs tabular-nums text-muted-foreground group-data-[collapsible=icon]:hidden">
+              {count}
+            </span>
+          ) : null}
+        </Link>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  );
+}
+
 export default function AppSidebar() {
   const pathname = usePathname();
   const { t, i18n } = useLingui();
@@ -716,44 +766,21 @@ export default function AppSidebar() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   {section.items.map((item) => {
-                    const Icon = item.icon;
-                    const active = isActive(item);
-                    const label = i18n._(item.label);
                     const working = runsUnder(liveRuns, item.matchPrefix).length > 0;
 
                     if (!item.available) return null;
                     const count = item.badge === "connections" ? connectionCount : 0;
-                    // A proposal waiting on the person is the one count here
-                    // that asks for something, so it carries the brand ink.
                     const waiting = item.badge === "scheduled" ? scheduledWaiting : 0;
 
                     return (
-                      <SidebarMenuItem key={item.key}>
-                        <SidebarMenuButton asChild isActive={active} tooltip={label}>
-                          <Link href={item.href}>
-                            <Icon className="size-4" />
-                            <span>{label}</span>
-                            {working ? (
-                              <span
-                                role="img"
-                                aria-label={t`Working…`}
-                                className="ml-auto size-2 shrink-0 animate-pulse rounded-full bg-primary group-data-[collapsible=icon]:hidden"
-                              />
-                            ) : waiting > 0 ? (
-                              <span
-                                className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-2xs font-semibold tabular-nums text-primary-foreground group-data-[collapsible=icon]:hidden"
-                                aria-label={t`${waiting} waiting on you`}
-                              >
-                                {waiting}
-                              </span>
-                            ) : count > 0 ? (
-                              <span className="ml-auto text-xs tabular-nums text-muted-foreground group-data-[collapsible=icon]:hidden">
-                                {count}
-                              </span>
-                            ) : null}
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
+                      <NavRow
+                        key={item.key}
+                        item={item}
+                        active={isActive(item)}
+                        working={working}
+                        waiting={waiting}
+                        count={count}
+                      />
                     );
                   })}
                 </SidebarMenu>

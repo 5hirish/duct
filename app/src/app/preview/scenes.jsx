@@ -228,7 +228,9 @@ import { DeepAuditCard, QuickCheckGroups, QuickCheckQuestions, QuickCheckScan, Q
 import QuickAnswer from "@/components/audit/QuickAnswer";
 import ProviderStep from "@/components/onboarding/ProviderStep";
 import { SOLO_QUICK_CHECK, SOLO_QUICK_CHECK_WAITING } from "@/lib/__fixtures__/quickCheck.mjs";
-import { AccountMenuItems, NotificationRow } from "@/components/AppSidebar";
+import { SidebarMenu, SidebarProvider } from "@/components/ui/sidebar";
+import { NAV_SECTIONS } from "@/lib/navigation";
+import { AccountMenuItems, NavRow, NotificationRow } from "@/components/AppSidebar";
 import { LanguageMenuItem } from "@/components/LanguageMenu";
 import {
   DropdownMenu,
@@ -7104,6 +7106,31 @@ export const SCENES = [
         <span className="text-xs text-muted-foreground">No details prop — decorative only, as on a thread that hasn&rsquo;t started</span>
         <ContextRing used={0} />
       </Row>
+    ),
+  },
+  {
+    id: "nav-tags",
+    state: "the Work section, with every mark a row can carry",
+    group: "AppSidebar",
+    title: "The sidebar's places, with New and Beta",
+    note: "A tag sits against the name; what is happening there (a run working, proposals waiting, sources connected) sits at the far edge, so Canvas shows both here. New is tinted, Beta is an outline: one is news, the other a caveat. Check that no row wraps in German or Japanese.",
+    render: () => (
+      <SidebarProvider className="min-h-0">
+        <div className="w-64 rounded-xl border border-sidebar-border bg-sidebar p-2 text-sidebar-foreground">
+          <SidebarMenu>
+            {NAV_SECTIONS[0].items.map((item) => (
+              <NavRow
+                key={item.key}
+                item={item}
+                active={item.key === "editor"}
+                working={item.key === "canvas"}
+                waiting={item.badge === "scheduled" ? 2 : 0}
+                count={item.badge === "connections" ? 8 : 0}
+              />
+            ))}
+          </SidebarMenu>
+        </div>
+      </SidebarProvider>
     ),
   },
   {

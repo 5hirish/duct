@@ -3642,6 +3642,11 @@ msgstr "Best model"
 msgid "Best times"
 msgstr "Best times"
 
+#: src/lib/navigation.js
+msgctxt "tag beside a feature in the sidebar"
+msgid "Beta"
+msgstr "Beta"
+
 #: src/components/memory/MemoryTimeline.jsx
 #~ msgid "Between"
 #~ msgstr "Between"
@@ -10086,6 +10091,11 @@ msgid "Never used"
 msgstr "Never used"
 
 #: src/lib/breadcrumbs.js
+msgid "New"
+msgstr "New"
+
+#: src/lib/navigation.js
+msgctxt "tag beside a feature in the sidebar"
 msgid "New"
 msgstr "New"
 
