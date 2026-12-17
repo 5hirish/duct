@@ -59,7 +59,7 @@ describe("asset hydration helpers", () => {
     const window = {};
     const parent = { postMessage: (m) => sent.push(m) };
     const document = { readyState: "complete", body, documentElement: { classList: { contains: () => false } } };
-    const code = HYDRATION_BOOT_SCRIPT.replace(/^<script>/, "").replace(/<\/script>$/, "");
+    const code = HYDRATION_BOOT_SCRIPT.slice("<script>".length, -"</script>".length);
     new Function("window", "parent", "document", "addEventListener", "matchMedia", "MutationObserver", code)(
       window, parent, document, () => {}, () => ({ matches: false }), undefined,
     );
