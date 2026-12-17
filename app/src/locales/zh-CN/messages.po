@@ -5198,12 +5198,21 @@ msgstr "描述"
 #~ msgstr "取消全选 ({selectedCount}/{approvableCount} 已选)"
 
 #: src/lib/connectorCatalog.js
+#: src/lib/skills.js
 msgid "Design"
 msgstr "设计"
 
 #: src/lib/skills.js
+msgid "Design a landing page for our new plan."
+msgstr "为我们的新方案设计一个落地页。"
+
+#: src/lib/skills.js
 msgid "Design craft"
 msgstr "设计工艺"
+
+#: src/lib/skills.js
+msgid "Designs something to show: a landing page, a client deck, or the screens of an app, in your brand and at its real size."
+msgstr "设计可以拿出来展示的作品：落地页、客户演示文稿或应用界面，使用你的品牌风格，按实际尺寸呈现。"
 
 #: src/components/canvas/CanvasDesk.jsx
 msgid "Desk"
@@ -5512,6 +5521,10 @@ msgstr "拖动空白工作台或滚动来移动。双指捏合，或按住 Ctrl 
 #: src/components/workspace/SplitWorkspace.jsx
 msgid "Drag to resize — double-click to reset, arrow keys to nudge"
 msgstr "拖动以调整大小——双击重置，方向键微调"
+
+#: src/components/artifacts/host/DraftView.jsx
+msgid "Drawing it"
+msgstr "正在绘制"
 
 #. placeholder {0}: meta.model
 #: src/components/workspace/ActivityRow.jsx
@@ -15211,6 +15224,10 @@ msgstr "删减清单在应用过程中发生了变化。请审阅后重新应用
 #: src/lib/skills.js
 msgid "The dashboard appears on your canvas. Set it to refresh weekly and the same page redraws with each week's numbers."
 msgstr "仪表盘会显示在你的画布上。设置为每周刷新，同一页面将用每周的新数据重新绘制。"
+
+#: src/lib/skills.js
+msgid "The design appears on your canvas. Comment on any part to change it, and Duct says which words are placeholders."
+msgstr "设计会显示在你的画布上。在任意部分留言即可修改，Duct 会告诉你哪些文字是占位内容。"
 
 #: src/lib/skills.js
 msgid "The document appears on your canvas. Ask for a change and Duct writes the next version."

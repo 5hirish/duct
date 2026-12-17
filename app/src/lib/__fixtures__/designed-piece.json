@@ -1,0 +1,734 @@
+{
+  "row": {
+    "id": "7d2a0c55-piece",
+    "group_id": "7d2a0c55-piece-g",
+    "title": "Kestrel landing page",
+    "version": 1,
+    "content_type": "application/vnd.duct.artifact-run+json",
+    "created_at": "2026-12-16T10:00:00Z",
+    "meta": {
+      "artifact_id": "duct/artifacts/runtime",
+      "artifact_version": "1.0.0",
+      "layout": null,
+      "sections": [],
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "A report Duct's agent wrote as a page",
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "window": {
+            "type": "object",
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            }
+          },
+          "verdict": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 640
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 1800
+          },
+          "takeaway": {
+            "type": "string",
+            "maxLength": 480
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/source"
+            }
+          },
+          "could_not_check": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "method_note": {
+            "type": "string",
+            "maxLength": 1800
+          }
+        },
+        "$defs": {
+          "kpi": {
+            "type": "object",
+            "required": [
+              "label",
+              "value"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              },
+              "delta": {
+                "type": "string",
+                "maxLength": 96
+              },
+              "tone": {
+                "enum": [
+                  "good",
+                  "bad",
+                  "neutral"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "now": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "before": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "signal": {
+            "type": "object",
+            "required": [
+              "kind",
+              "title"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "win",
+                  "risk",
+                  "watch"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "impact": {
+                "type": "string",
+                "maxLength": 640
+              },
+              "action": {
+                "type": "string",
+                "maxLength": 640
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 160
+              }
+            }
+          },
+          "action": {
+            "type": "object",
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 960
+              },
+              "size": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "effort": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "check": {
+                "type": "string",
+                "maxLength": 320
+              }
+            }
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "id",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "read",
+                  "failed",
+                  "skipped",
+                  "empty"
+                ]
+              },
+              "window": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 480
+              }
+            }
+          }
+        }
+      },
+      "page": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Kestrel</title><style>\n*{box-sizing:border-box}body{margin:0;font:400 18px/1.55 var(--duct-font-body,\"DM Sans\",system-ui,sans-serif);color:#17302a;background:#f4efe4}\nnav{display:flex;justify-content:space-between;align-items:center;padding:28px 72px}nav b{font-size:22px;letter-spacing:-.02em}\na.go{display:inline-block;background:#17302a;color:#f4efe4;text-decoration:none;font-weight:600;padding:16px 26px;border-radius:999px}\nheader{display:grid;grid-template-columns:7fr 5fr;gap:64px;align-items:end;padding:56px 72px 88px}\nh1{font:600 84px/1 var(--duct-font-heading,\"DM Sans\",system-ui,sans-serif);letter-spacing:-.045em;margin:0 0 28px}\nheader p{font-size:22px;max-width:34ch;margin:0 0 36px}.slip{background:#fffdf8;border-radius:6px;padding:32px;transform:rotate(-2deg);box-shadow:0 24px 60px -30px #17302a88}\n.slip div{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #17302a22}.slip strong{color:#a03a12}\nsection{background:#17302a;color:#f4efe4;padding:88px 72px}section h2{font-size:44px;line-height:1.1;letter-spacing:-.03em;max-width:18ch;margin:0 0 40px}\nol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:120px 1fr;padding:22px 0;border-top:1px solid #f4efe433;font-size:22px}li span{color:#e9b872}\n</style></head><body>\n<nav><b>Kestrel</b><a class=\"go\" href=\"#start\">Start free</a></nav>\n<header><div><h1>Invoices that chase themselves.</h1><p>You did the work. Kestrel asks for the money, politely, until it arrives.</p><a class=\"go\" href=\"#start\">Send your first invoice</a></div>\n<div class=\"slip\"><div><span>Invoice</span><span>[number]</span></div><div><span>Sent</span><span>Monday</span></div><div><span>Reminded</span><span>Thursday</span></div><div><strong>Paid</strong><strong>Friday</strong></div></div></header>\n<section><h2>What happens after you press send</h2><ol><li><span>Monday</span>Your client gets the invoice, in your name.</li><li><span>Thursday</span>No payment yet, so a short, friendly note goes out.</li><li><span>Friday</span>Paid. You hear about it once.</li></ol></section>\n</body></html>",
+      "manifest": {
+        "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+        "id": "duct/artifacts/runtime",
+        "version": "1.1.0",
+        "title": "Kestrel landing page",
+        "description": "A landing page for freelancers who hate chasing invoices",
+        "display": [
+          "page"
+        ],
+        "app": {
+          "kind": "static",
+          "entry": "page.html",
+          "data": "data.schema.json"
+        }
+      },
+      "artboard": "desktop"
+    },
+    "structured_json": {
+      "title": "Kestrel landing page"
+    }
+  },
+  "deck": {
+    "id": "7d2a0c55-deck",
+    "group_id": "7d2a0c55-deck-g",
+    "title": "Kestrel for agencies",
+    "version": 1,
+    "content_type": "application/vnd.duct.artifact-run+json",
+    "created_at": "2026-12-16T10:00:00Z",
+    "meta": {
+      "artifact_id": "duct/artifacts/runtime",
+      "artifact_version": "1.0.0",
+      "layout": null,
+      "sections": [],
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "A report Duct's agent wrote as a page",
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "window": {
+            "type": "object",
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            }
+          },
+          "verdict": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 640
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 1800
+          },
+          "takeaway": {
+            "type": "string",
+            "maxLength": 480
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/source"
+            }
+          },
+          "could_not_check": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "method_note": {
+            "type": "string",
+            "maxLength": 1800
+          }
+        },
+        "$defs": {
+          "kpi": {
+            "type": "object",
+            "required": [
+              "label",
+              "value"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              },
+              "delta": {
+                "type": "string",
+                "maxLength": 96
+              },
+              "tone": {
+                "enum": [
+                  "good",
+                  "bad",
+                  "neutral"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "now": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "before": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "signal": {
+            "type": "object",
+            "required": [
+              "kind",
+              "title"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "win",
+                  "risk",
+                  "watch"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "impact": {
+                "type": "string",
+                "maxLength": 640
+              },
+              "action": {
+                "type": "string",
+                "maxLength": 640
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 160
+              }
+            }
+          },
+          "action": {
+            "type": "object",
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 960
+              },
+              "size": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "effort": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "check": {
+                "type": "string",
+                "maxLength": 320
+              }
+            }
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "id",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "read",
+                  "failed",
+                  "skipped",
+                  "empty"
+                ]
+              },
+              "window": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 480
+              }
+            }
+          }
+        }
+      },
+      "page": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Kestrel for agencies</title><style>*{box-sizing:border-box}body{margin:0;font:400 24px/1.4 'DM Sans',system-ui,sans-serif;color:#17302a;background:#f4efe4}h1,h2{letter-spacing:-.03em;line-height:1.05;margin:0}section{height:720px;padding:80px 96px;display:flex;flex-direction:column;justify-content:space-between}section:nth-child(even){background:#17302a;color:#f4efe4}h2{font-size:76px;font-weight:600;max-width:15ch}</style></head><body><section data-slide><p>Kestrel for agencies</p><h2>Your clients pay late because nobody asks twice.</h2><p>[your name]</p></section><section data-slide><p>What changes</p><h2>Kestrel asks on Thursday, so you do not have to.</h2><p>In your name, in your words</p></section><section data-slide><p>Next step</p><h2>Try it on one client this week.</h2><p>[link]</p></section></body></html>",
+      "manifest": {
+        "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+        "id": "duct/artifacts/runtime",
+        "version": "1.1.0",
+        "title": "Kestrel for agencies",
+        "description": "A pitch to agencies, three slides",
+        "display": [
+          "page"
+        ],
+        "app": {
+          "kind": "static",
+          "entry": "page.html",
+          "data": "data.schema.json"
+        }
+      },
+      "artboard": "slides"
+    },
+    "structured_json": {
+      "title": "Kestrel for agencies"
+    }
+  },
+  "phone": {
+    "id": "7d2a0c55-phone",
+    "group_id": "7d2a0c55-phone-g",
+    "title": "Kestrel, the home screen",
+    "version": 1,
+    "content_type": "application/vnd.duct.artifact-run+json",
+    "created_at": "2026-12-16T10:00:00Z",
+    "meta": {
+      "artifact_id": "duct/artifacts/runtime",
+      "artifact_version": "1.0.0",
+      "layout": null,
+      "sections": [],
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "A report Duct's agent wrote as a page",
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "window": {
+            "type": "object",
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            }
+          },
+          "verdict": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 640
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 1800
+          },
+          "takeaway": {
+            "type": "string",
+            "maxLength": 480
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/source"
+            }
+          },
+          "could_not_check": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "method_note": {
+            "type": "string",
+            "maxLength": 1800
+          }
+        },
+        "$defs": {
+          "kpi": {
+            "type": "object",
+            "required": [
+              "label",
+              "value"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              },
+              "delta": {
+                "type": "string",
+                "maxLength": 96
+              },
+              "tone": {
+                "enum": [
+                  "good",
+                  "bad",
+                  "neutral"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "now": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "before": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "signal": {
+            "type": "object",
+            "required": [
+              "kind",
+              "title"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "win",
+                  "risk",
+                  "watch"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "impact": {
+                "type": "string",
+                "maxLength": 640
+              },
+              "action": {
+                "type": "string",
+                "maxLength": 640
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 160
+              }
+            }
+          },
+          "action": {
+            "type": "object",
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 960
+              },
+              "size": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "effort": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "check": {
+                "type": "string",
+                "maxLength": 320
+              }
+            }
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "id",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "read",
+                  "failed",
+                  "skipped",
+                  "empty"
+                ]
+              },
+              "window": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 480
+              }
+            }
+          }
+        }
+      },
+      "page": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Kestrel, the home screen</title><style>*{box-sizing:border-box}body{margin:0;font:400 24px/1.4 'DM Sans',system-ui,sans-serif;color:#17302a;background:#f4efe4}h1,h2{letter-spacing:-.03em;line-height:1.05;margin:0}main{height:844px;padding:64px 24px 24px;display:flex;flex-direction:column;gap:20px}h1{font-size:38px}ul{list-style:none;margin:0;padding:0;font-size:17px}li{display:flex;justify-content:space-between;padding:18px 0;border-top:1px solid #17302a33}button{margin-top:auto;font:600 18px 'DM Sans',system-ui;min-height:56px;border:0;border-radius:999px;background:#17302a;color:#f4efe4}</style></head><body><main><h1>Two clients owe you money.</h1><ul><li><span>[client]</span><span>Reminder goes Thursday</span></li><li><span>[client]</span><span>Opened today</span></li></ul><button>Send an invoice</button></main></body></html>",
+      "manifest": {
+        "$schema": "https://getduct.ai/schemas/artifact/v1.json",
+        "id": "duct/artifacts/runtime",
+        "version": "1.1.0",
+        "title": "Kestrel, the home screen",
+        "description": "The app's first screen",
+        "display": [
+          "page"
+        ],
+        "app": {
+          "kind": "static",
+          "entry": "page.html",
+          "data": "data.schema.json"
+        }
+      },
+      "artboard": "phone"
+    },
+    "structured_json": {
+      "title": "Kestrel, the home screen"
+    }
+  }
+}

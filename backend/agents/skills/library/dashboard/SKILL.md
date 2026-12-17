@@ -1,6 +1,6 @@
 ---
 name: dashboard
-description: Builds an interactive dashboard checked every week on data that refreshes: the few numbers watched, what changed, and controls to look closer (a period, a filter). Not for a one-off answer (report).
+description: Designs a weekly dashboard as a page of its own, when they want something creative or a better design overall. Not for an ordinary dashboard: that is BuildReport's sections, with no skill.
 metadata:
   title: Dashboard
   publisher: Duct
@@ -12,7 +12,7 @@ metadata:
 
 A dashboard is opened for ten seconds on a Monday. It answers "is anything off, and what changed?" before it answers anything else. You write one HTML page that draws the run Duct sends it; the person sets it to refresh weekly, and each Monday a new run of the same shape redraws the same page. Make it interactive where that saves a question: a switch between this week and last month, a filter by channel, a click from a number to the rows behind it. The answer still shows before anyone touches a control.
 
-**Pick it** when the objective is to watch ("keep an eye on sign-ups", "a weekly view of ads"), not to decide once. A question with one answer is a **report**.
+**Pick it** when the objective is to watch ("a weekly view of ads") and the person asked for a design of its own. Any other dashboard, and a change to part of one, is BuildReport's `sections`. A question with one answer is a **report**.
 
 **The data contract.** The run is the data; the page holds none. Duct derives a schema from the first run and holds every refresh to it, so name keys for what they hold, never for this week, and give every figure the period before beside it.
 - The report's own fields: `title`, `window: {from, to}`, `verdict` (what changed this period, 12 words or fewer), `summary`, `sources`, `could_not_check`.

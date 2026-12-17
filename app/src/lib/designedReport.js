@@ -20,8 +20,13 @@
  * Or the agent built an app (#795): the row carries a `react` manifest and
  * the source (`meta.app`: `{ entry, files }`), which the host builds into a
  * page when it draws it (lib/reactApp.js) and draws the same way.
+ *
+ * Either may be a piece somebody designed, not an analysis
+ * (`meta.artboard`, lib/artboards.js): the agent writes no bridge into a
+ * designed page, so Duct's is added here, after the page has been checked.
  */
 
+import { ARTBOARD_BRIDGE, artboardOf } from "./artboards.js";
 import { checkBundle, validateManifest } from "./artifactFormat.js";
 
 export const RUNTIME_ARTIFACT_ID = "duct/artifacts/runtime";
@@ -33,8 +38,10 @@ export const RUNTIME_ARTIFACT_ID = "duct/artifacts/runtime";
 export const ONE_OFF_SOURCES = ["file", "web"];
 
 /** Whether fresh numbers could ever come for this report. One that names no
- *  source is given the benefit of the doubt. */
+ *  source is given the benefit of the doubt. A designed piece has no
+ *  numbers to read again. */
 export function canRefresh(row) {
+  if (artboardOf(row)) return false;
   const sources = row?.structured_json?.sources;
   const read = (Array.isArray(sources) ? sources : []).filter((s) => s?.status === "read").map((s) => s.id);
   return !read.length || read.some((id) => !ONE_OFF_SOURCES.includes(id));
@@ -60,7 +67,7 @@ function pageArtifact(row) {
   };
   const problems = [...validateManifest(manifest), ...checkBundle(manifest, files)];
   if (manifest.app?.kind !== "static" || manifest.stage) problems.unshift("/app: a page report is a static app with no stage");
-  return { manifest, layout: null, schema, blocks: { [entry]: page }, broken: problems[0] || "" };
+  return { manifest, layout: null, schema, blocks: { [entry]: artboardOf(row) ? page + ARTBOARD_BRIDGE : page }, broken: problems[0] || "" };
 }
 
 /** An app the agent built, as an artifact of the `react` kind, or null. Its

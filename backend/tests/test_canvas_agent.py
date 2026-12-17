@@ -9,6 +9,7 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 from sqlmodel import Session
 
+from agents.core.context import BusinessContext
 from agents.insights.prompts.autonomous import (
     AUTONOMY_POSTURE,
     CAPABILITIES_UNATTENDED,
@@ -229,6 +230,7 @@ async def _start(monkeypatch, emitted, body, *, project_id=None, session=None, u
     run = setup.InsightsRun(
         provider=Provider.GOOGLE_GENAI, model=ModelName.GEMINI_3_8_FLASH, api_key="x", summary_key="",
         project_id=project_id, configured_autonomy="ask", autonomy="ask", website="https://solo.example",
+        business=BusinessContext(business_name="Solo", business_model="€7.99 a month"),
     )
     monkeypatch.setattr(runner_module, "AutonomousInsightsRunner", Runner)
     for name, fake in {
@@ -257,6 +259,13 @@ async def test_only_a_canvas_session_is_told_the_site_and_given_a_search_key(mon
     assert ran["canvas"] is bool(screen) and ran["gemini_api_key"] == key
     assert bool(ran["website"]) is bool(site)
     assert ("Website:" in ran["business_context"]) is bool(site) and site in ran["business_context"]
+
+
+@pytest.mark.parametrize("screen", [SCREEN_CANVAS, ""])
+async def test_a_chat_whose_request_says_nothing_of_the_business_is_told_what_the_project_does(monkeypatch, emitted, screen):
+    """The app sends none, and a landing page then priced a €7.99 product at €9."""
+    ran = await _start(monkeypatch, emitted, {"prompt": "q", "screen": screen})
+    assert "Business model: €7.99 a month" in ran["business_context"]
 
 
 @pytest.mark.parametrize("screen, resume, told", [(SCREEN_CANVAS, False, True), (SCREEN_CANVAS, True, False), ("", False, False)])

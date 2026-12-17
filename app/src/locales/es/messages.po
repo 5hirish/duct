@@ -5718,12 +5718,21 @@ msgstr "Descripción"
 #~ msgstr "Deseleccionar todo ({selectedCount}/{approvableCount} seleccionados)"
 
 #: src/lib/connectorCatalog.js
+#: src/lib/skills.js
 msgid "Design"
 msgstr "Diseño"
 
 #: src/lib/skills.js
+msgid "Design a landing page for our new plan."
+msgstr "Diseña una página de destino para nuestro nuevo plan."
+
+#: src/lib/skills.js
 msgid "Design craft"
 msgstr "Oficio de diseño"
+
+#: src/lib/skills.js
+msgid "Designs something to show: a landing page, a client deck, or the screens of an app, in your brand and at its real size."
+msgstr "Diseña algo para enseñar: una página de destino, una presentación para un cliente o las pantallas de una app, con tu marca y a su tamaño real."
 
 #: src/components/canvas/CanvasDesk.jsx
 msgid "Desk"
@@ -6068,6 +6077,10 @@ msgstr "Arrastra el escritorio vacío o desplázate para moverte. Pellizca, o ma
 #: src/components/workspace/SplitWorkspace.jsx
 msgid "Drag to resize — double-click to reset, arrow keys to nudge"
 msgstr "Arrastra para redimensionar — doble clic para reiniciar, teclas de flecha para ajustar"
+
+#: src/components/artifacts/host/DraftView.jsx
+msgid "Drawing it"
+msgstr "Dibujándolo"
 
 #. placeholder {0}: meta.model
 #: src/components/workspace/ActivityRow.jsx
@@ -16574,6 +16587,10 @@ msgstr "La lista de cortes cambió mientras se aplicaba. Revísala y aplícala d
 #: src/lib/skills.js
 msgid "The dashboard appears on your canvas. Set it to refresh weekly and the same page redraws with each week's numbers."
 msgstr "El panel aparece en tu lienzo. Configúralo para actualizarse semanalmente y la misma página se redibuja con los números de cada semana."
+
+#: src/lib/skills.js
+msgid "The design appears on your canvas. Comment on any part to change it, and Duct says which words are placeholders."
+msgstr "El diseño aparece en tu lienzo. Comenta cualquier parte para cambiarla y Duct te dice qué palabras son provisionales."
 
 #: src/lib/skills.js
 msgid "The document appears on your canvas. Ask for a change and Duct writes the next version."

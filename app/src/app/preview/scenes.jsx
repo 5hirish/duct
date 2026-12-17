@@ -148,6 +148,7 @@ import { markResolved, pinThreads, threadsOn } from "@/lib/pins";
 import DESIGNED_FIXTURE from "@/lib/__fixtures__/designed-report.json";
 import DESIGNED_STORY from "@/lib/__fixtures__/designed-story.json";
 import PAGE_REPORT from "@/lib/__fixtures__/page-report.json";
+import DESIGNED_PIECE from "@/lib/__fixtures__/designed-piece.json";
 import REPORT_DRAFT from "@/lib/__fixtures__/report-draft.json";
 import REPORT_DRAFT_STORED from "@/lib/__fixtures__/report-draft-stored.json";
 import REACT_APP from "@/lib/__fixtures__/react-app.json";
@@ -1004,6 +1005,15 @@ async function loadCanvasFrame(doc) {
   if (doc.id === "canvas-media-brief") return { format: "markdown", content: MEDIA_BRIEF };
   return { format: "markdown", content: BRIEF_MARKDOWN };
 }
+
+// Pieces the agent designed (lib/artboards.js), as stored: a landing page, a
+// three-slide deck and a phone screen, beside a report.
+const PIECE_ROWS = [DESIGNED_PIECE.row, DESIGNED_PIECE.deck, DESIGNED_PIECE.phone];
+const PIECE_DOCS = [CANVAS_DOCS[0], ...PIECE_ROWS.map((row, i) => ({ ...row, has_content: false, created_at: `2026-12-16T10:0${i}:00Z` }))];
+const loadPiece = async (doc) => {
+  const row = PIECE_ROWS.find((r) => r.id === doc.id);
+  return row ? { format: "run", row } : loadCanvasFrame(doc);
+};
 
 // Files on the board (lib/filePreview.js): what a person attached and what
 // the agent wrote, each a row of kind `file` whose bytes come from here.
@@ -6575,7 +6585,7 @@ export const SCENES = [
     state: "a report written as a page",
     group: "InsightsWorkspace",
     title: "A report the agent wrote as a page",
-    note: "The default for a report (issue 791): a static artifact the agent wrote with the report and ui-ux skills, drawn in the own-block sandbox at the height the page reports, its colours from the host so it follows light and dark. Every figure on it comes from the run (Data tab), so a weekly refresh redraws the same page. Check: no inner scrollbar, no white canvas in dark, and a page that fails shows its verdict and one line instead of a blank box.",
+    note: "A report the person asked to have designed (issue 791); any other is Duct's own blocks. A static artifact the agent wrote with the report and ui-ux skills, drawn in the own-block sandbox at the height the page reports, its colours from the host so it follows light and dark. Every figure on it comes from the run (Data tab), so a weekly refresh redraws the same page. Check: no inner scrollbar, no white canvas in dark, and a page that fails shows its verdict and one line instead of a blank box.",
     render: () => <StoredReportScene row={PAGE_ROW} />,
   },
   {
@@ -6665,6 +6675,22 @@ export const SCENES = [
     title: "The canvas while a brief is being written",
     note: "The live brief is a frame marked “being written”, beside the documents already stored (above them in the phone column). When its closing tag lands it becomes a stored frame in the same place.",
     render: () => <CanvasBoardScene docs={CANVAS_DOCS.slice(0, 1)} writing={"---\ntitle: Why trials fell in November\n---\n" + BRIEF_MARKDOWN.slice(0, 600)} />,
+  },
+  {
+    id: "canvas-board-pieces",
+    state: "a landing page, a deck and a phone screen beside a report",
+    group: "Canvas",
+    title: "Designed pieces, each at the size it was designed for",
+    note: "A page the agent designed rather than an analysis (meta.artboard, lib/artboards.js): the landing page is 1280 wide, each slide 1280 by 720, the phone screen 390, and a report keeps its column. Edge to edge, with no report margin and no verdict. Check: no scrollbar inside a frame, no empty band under a piece, and in the phone's column and the focused view each is whole and scaled down, never reflowed.",
+    render: () => <CanvasBoardScene docs={PIECE_DOCS} loadFrame={loadPiece} conversationId="preview-pieces" tall />,
+  },
+  {
+    id: "designed-piece",
+    state: "a landing page the agent designed, outside the board",
+    group: "InsightsWorkspace",
+    title: "A designed piece in a pane",
+    note: "The same landing page where there is less room than its 1280: drawn whole and scaled, as the library and a card show it.",
+    render: () => <StoredReportScene row={DESIGNED_PIECE.row} />,
   },
   {
     id: "canvas-board-draft-page",

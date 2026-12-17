@@ -17,10 +17,11 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Callable
 from uuid import UUID
 
+from agents.core.context import BusinessContext, business_context_from_project
 from agents.core.events import AgentEvent
 from agents.core.prompts import xml_block
 from agents.engines import resolve_job_run, resolve_run_model
@@ -74,6 +75,9 @@ class InsightsRun:
     # The project's own site, for the canvas agent, which opens pages; and
     # whether Duct's key pays, which decides whose key a web search spends.
     website: str = ""
+    # What the project's page says about the business, for a request that
+    # carries none of it.
+    business: BusinessContext = field(default_factory=BusinessContext)
     billed_to_duct: bool = False
 
     # What the verifier runs on. ``Job.VERIFICATION`` sits a tier below
@@ -165,6 +169,7 @@ def resolve_run(
     scoped: UUID | None = None
     configured = AUTONOMY_ASK
     website = ""
+    business = BusinessContext()
     if project_id and user_id:
         try:
             candidate = UUID(str(project_id))
@@ -174,6 +179,7 @@ def resolve_run(
                     row = db.get(Project, candidate)
                     configured = normalize_autonomy(getattr(row, "autonomy_level", ""))
                     website = str(getattr(row, "url", "") or "")
+                    business = business_context_from_project(row)
                     scoped = candidate
             if role is None:
                 logger.warning(
@@ -199,6 +205,7 @@ def resolve_run(
         verify_model=verify_model,
         verify_api_key=verify_api_key,
         website=website,
+        business=business,
         billed_to_duct=job.source in ("cloud", "subscription"),
     )
 

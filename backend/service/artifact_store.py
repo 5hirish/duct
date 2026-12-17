@@ -749,6 +749,7 @@ def store_designed_report(
             "sections": built.get("sections") or [],
             **({"page": built["page"], "manifest": built["manifest"]} if built.get("page") else {}),
             **({"app": built["app"], "manifest": built["manifest"]} if built.get("app") else {}),
+            **({"artboard": built["artboard"]} if built.get("artboard") else {}),
             "date_from": str(window.get("from") or ""),
             "date_to": str(window.get("to") or ""),
             "adjusted": [str(a) for a in built.get("adjusted") or []],
@@ -884,6 +885,8 @@ def artifact_type(row: Artifact) -> ArtifactType:
         app = meta.get("app")
         if isinstance(app, dict) and app.get("files"):
             return "app"
+        if meta.get("artboard"):
+            return "document"  # a designed page or a deck: something to send
         tiles = (row.structured_json or {}).get("tiles")
         return "dashboard" if isinstance(tiles, list) and tiles else "report"
     return _KIND_TYPE.get(row.kind, "other")

@@ -37,7 +37,7 @@
  */
 
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { CalendarDays, ChartColumn, Download, FileText, Film, Image as ImageIcon, PenLine, RefreshCw } from "lucide-react";
+import { CalendarDays, ChartColumn, Download, FileText, Film, Image as ImageIcon, LayoutTemplate, PenLine, RefreshCw } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { onConnectionRecovered } from "@/lib/connection";
@@ -54,6 +54,7 @@ import AssetMedia from "@/components/media/AssetMedia";
 import VideoFrameBody, { videoLength } from "@/components/canvas/VideoFrame";
 import { SkeletonDocument } from "@/components/ui/skeleton";
 import { useNearViewport } from "@/hooks/useNearViewport";
+import { artboardOf } from "@/lib/artboards";
 import { downloadArtifact, getArtifact, getArtifactBlob, getArtifactContent } from "@/lib/artifactsApi";
 import { frontMatterTitle, sniffFormat, stripFrontMatter } from "@/lib/brief";
 import { FrameFormat, frameFormat, liveCovered } from "@/lib/canvasFrames";
@@ -129,6 +130,7 @@ export function frameIcon(frame) {
   if (frame.kind === FrameKind.MEDIA) return frame.clip ? Film : ImageIcon;
   if (frame.kind === FrameKind.FILE) return fileIcon(frame.preview);
   if (frame.writing) return PenLine;
+  if (frame.artboard) return LayoutTemplate;
   return KIND_ICON[frame.kind] || FileText;
 }
 
@@ -242,6 +244,7 @@ export function useBoardFrames({
       out.push({
         key: doc.group_id || doc.id,
         kind: KIND_OF_FORMAT[frameFormat(doc)] || FrameKind.DOC,
+        artboard: artboardOf(doc),
         // A report takes comment pins; on the desk their toggle is in the
         // frame's title bar rather than over the shrunken report.
         commentable: Boolean(pins) && frameFormat(doc) === FrameFormat.RUN,
@@ -257,6 +260,7 @@ export function useBoardFrames({
         key: DRAFT_FRAME,
         // A run's width, so the stored report lands in the same box.
         kind: FrameKind.RUN,
+        artboard: draft.artboard,
         writing: true,
         transient: true,
         title: draft.title,
@@ -559,7 +563,9 @@ export function FrameBody({ frame, title, pins, onReadOn, doc = null }) {
     const report = frame.row;
     const reportId = report?.id || "";
     const body = <StoredArtifactRun artifact={report} pinnable={Boolean(pins)} className="px-4 py-5 @md:px-6" />;
-    if (!pins) return <ZoomBox>{body}</ZoomBox>;
+    // Edge to edge, so the frame's rounded corners have to cut it.
+    const edge = Boolean(artboardOf(report));
+    if (!pins) return <ZoomBox clip={edge}>{body}</ZoomBox>;
     const layer = (
       <PinLayer
         threads={pins.threads.filter((th) => th.pin.artifact_id === reportId)}
@@ -571,10 +577,10 @@ export function FrameBody({ frame, title, pins, onReadOn, doc = null }) {
         screen="canvas"
         className={barOwnsPins(mode) ? DESK_PINS : undefined}
       >
-        <ZoomBox>{body}</ZoomBox>
+        <ZoomBox clip={edge}>{body}</ZoomBox>
       </PinLayer>
     );
-    return focused ? <div className="mx-auto w-full max-w-3xl">{layer}</div> : layer;
+    return focused ? <div className={cn("mx-auto w-full", edge ? "max-w-7xl py-4 @md:py-6" : "max-w-3xl")}>{layer}</div> : layer;
   }
   if (frame.format === FrameFormat.HTML) {
     return (

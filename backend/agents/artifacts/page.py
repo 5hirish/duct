@@ -372,10 +372,11 @@ def derive_schema(value: Any) -> dict:
     return {"type": [kind, "null"]} if kind else {}
 
 
-def report_schema(run: dict, envelope: dict) -> dict:
+def report_schema(run: dict, envelope: dict, *, required: tuple[str, ...] = ("title", "window", "verdict")) -> dict:
     """The schema of a page report's run: the report's own fields as every
     designed report has them (``envelope``, the shared definitions), the
-    rest read off the run."""
+    rest read off the run. ``required`` is which of its own fields it must
+    have: a designed piece (``artboard.py``) has a title and no verdict."""
     props = dict(envelope["properties"])
     for key, value in run.items():
         if key not in props:
@@ -384,7 +385,7 @@ def report_schema(run: dict, envelope: dict) -> dict:
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "A report Duct's agent wrote as a page",
         "type": "object",
-        "required": ["title", "window", "verdict", *[k for k in run if k not in envelope["properties"]]],
+        "required": [*required, *[k for k in run if k not in envelope["properties"]]],
         "additionalProperties": False,
         "properties": props,
         "$defs": envelope["$defs"],

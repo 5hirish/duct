@@ -56,6 +56,7 @@ from uuid import UUID
 from pydantic import BaseModel, Field
 
 from agents.artifacts.app import normalize_app
+from agents.artifacts.artboard import ARTBOARDS
 from agents.artifacts.patch import apply_edits, merge_run
 from agents.artifacts.runtime import (
     CATALOGUE,
@@ -86,15 +87,17 @@ BUILD_REPORT_DESCRIPTION = f"""Put an analysis in a report the person keeps: the
 
 Use it when the answer is more than one fact: a channel's cost against what it brings, one page's decline, a campaign comparison, a decision and the numbers behind it. Do not use it for a one-off fact, and read the data first: every number in the report must be one this conversation gave you, from FetchData, a file the person attached, a page you opened or the person.
 
-Write it with sections of Duct's own blocks first for standard reports, rankings, trends and multi-view breakdowns: pass "sections" and "run" (with no page or app). They render fast, adapt to phones, translate automatically, and let the reader pin comments to individual blocks. Each section is one block:
+Write it with sections of Duct's own blocks, the default for every report and dashboard, and for a change to part of one: pass "sections" and "run" (with no page or app). They render fast, adapt to phones, translate automatically, and let the reader pin comments to individual blocks. Each section is one block:
 {catalogue_lines()}
 Duct checks: at most {STORY_MAX_SECTIONS} sections; finding and action titles of {LINE_MAX_WORDS} words or fewer, each thing to do starting with a verb; lists show three and fold the rest.
 
-Write it as a page only when the answer needs a bespoke visual layout that Duct's blocks cannot carry: first load the report skill (or dashboard, for a page to check weekly) and ui-ux with LoadTools, then send "page" (one HTML document, CSS and JS inline, loading nothing), "run" and "manifest", with no sections. The page reads every figure from the run Duct sends it, so a refresh redraws it; Duct derives the run's schema and refuses a page that loads anything or types in a figure the run does not hold.
+Write it as a page only when the person asks for, or clearly wants, something creative or a better design overall: first load the report skill (or dashboard, for a page to check weekly) and ui-ux with LoadTools, then send "page" (one HTML document, CSS and JS inline, loading nothing), "run" and "manifest", with no sections. The page reads every figure from the run Duct sends it, so a refresh redraws it; Duct derives the run's schema and refuses a page that loads anything or types in a figure the run does not hold.
 
 Write it as an app when the person will explore, calculate, try what-ifs or call tools interactively rather than read one report: load the app skill and ui-ux, then send "app" ({{"entry": "App.jsx", "files": {{"App.jsx": source}}}}: React, the entry exporting a component that takes {{ data, host }}), "run" and "manifest", with no page or sections. Duct hands the app the run, and refuses one that loads anything, imports more than React and its own files, or copies the run's figures into its source.
 
 Either way the verdict is {VERDICT_MAX_WORDS} words or fewer.
+
+Something designed rather than an analysis (a landing page, a one-pager, a deck, an app's screens) names its "artboard" and is sent as a page or an app: {"; ".join(f"{name}, {what}" for name, what in ARTBOARDS.items())}. Load the design skill first. It needs no verdict, window or run, and no reading budget applies.
 
 Arguments:
 - title: what the report answers, in the person's words.
@@ -102,6 +105,7 @@ Arguments:
 - sections: in reading order. Each is {{"id", "block", "title"}}; a Table adds "columns": [{{"field", "title", "format"?: "number"|"percent"|"decimal"|"change"|"text", "against"?, "filter"?: true}}] (plus optional "searchable": true) and a Tabs section adds "tabs": [{{"id", "label", "block", "title", "columns"?}}]. A "change" column names "field" and "against" and Duct subtracts: never put a difference you computed in a row. Leave empty when you send a page or app.
 - page, manifest: the report as a page; manifest is {{"description": what it answers and for whom, "display": ["page"]}}.
 - app: the report as an app, with manifest as for a page.
+- artboard: only for a designed piece: {", ".join(ARTBOARDS)}. A revision keeps the one it has.
 - report: to revise a report you built earlier, its artifact_id. Empty for a new one.
 - edits: to revise a page or app, or fix a refused one, send only what changes, with no page or app: [{{"file": "page.html" or the app file, "find": text that occurs once in it, "replace": its new text}}], and in "run" only the top-level keys that change (null drops one); [] changes the run alone. They patch your last refused attempt, else the report named in "report".
 
@@ -113,6 +117,7 @@ class BuildReportArgs(BaseModel):
     # write (``ReportDrafts``): the title and the run, verdict first, land
     # on the board seconds in, ahead of a page that takes a minute.
     title: str = Field("", description="What the report answers, in the person's words.")
+    artboard: str = Field("", description=f"For a designed piece, not an analysis: {', '.join(ARTBOARDS)}. Empty for a report.")
     run: dict[str, Any] | None = Field(
         None,
         description="The data, written before the page or app: verdict first, then title, window, optional fields, then one key per section id (or whatever keys your page reads). With edits, only the keys that change.",
@@ -216,6 +221,7 @@ def _stored_base(project_id: UUID, report: str) -> tuple[dict | None, str]:
             "report": str(row.group_id),
             **({"app": meta["app"]} if is_app_report(meta) else {"page": meta["page"]}),
             "run": dict(row.structured_json or {}),
+            "artboard": str(meta.get("artboard") or ""),
             "manifest": {"description": given.get("description") or "", "display": given.get("display") or ["page"]},
         }, ""
 
@@ -235,7 +241,7 @@ EAGER_INPUT_STREAMING = "eager_input_streaming"
 
 #: What of a call's arguments the writing frame draws. The manifest is for
 #: Duct, not the reader, so it stays behind.
-DRAFT_FIELDS = ("title", "run", "page", "app", "sections", "report", "edits")
+DRAFT_FIELDS = ("title", "artboard", "run", "page", "app", "sections", "report", "edits")
 
 
 class ReportDrafts:
@@ -324,7 +330,7 @@ def build_report_tools_lc(
     attempts = {"n": 0}
     kept = {} if kept is None else kept
 
-    async def reply(row: Any, adjusted: list) -> str:
+    async def reply(row: Any, adjusted: list, unsourced: list | None = None) -> str:
         from agents.core.artifact_tools import artifact_card
         from service.artifact_store import frame_link
 
@@ -336,16 +342,21 @@ def build_report_tools_lc(
                 logger.debug("%s: report card emit failed", log_prefix, exc_info=True)
         # The frame's own link, to paste where the answer names it.
         link = frame_link(row.title or "Report", row.group_id)
-        return json.dumps({"stored": card, "link": link, "adjusted": adjusted}, indent=2)
+        return json.dumps({
+            "stored": card, "link": link, "adjusted": adjusted,
+            # A fact for the agent, not a refusal (agents/artifacts/artboard.py).
+            **({"figures_with_no_source": unsourced, "about_them": "say in chat which are placeholders for the person to replace"} if unsourced else {}),
+        }, indent=2)
 
     async def build(
         title: str = "", run: dict | None = None, sections: list | None = None, report: str = "", page: str = "",
         manifest: dict | None = None, app: dict | None = None, edits: list | None = None,
-        builds_on: list | None = None,
+        builds_on: list | None = None, artboard: str = "",
     ) -> str:
         with tool_span(tool_name=BUILD_REPORT_TOOL, agent_name=log_prefix):
             attempts["n"] += 1
             sections = sections or []
+            artboard = (artboard or "").strip().lower()
             call_id = current_tool_call_id()
             origin, asked = None, (report or "").strip()
             if edits is not None:
@@ -376,24 +387,28 @@ def build_report_tools_lc(
                 page, app = changed.get("page", ""), changed.get("app")
                 manifest = manifest if manifest is not None else origin.get("manifest")
                 report = origin["report"]
+                artboard = artboard or origin.get("artboard", "")
             named = named_sources(run, _connector_names())
             if sum(map(bool, (page.strip(), app, sections))) > 1:
                 built, problems = None, ["sections: a page or an app draws the whole report; send one of page, app or sections"]
+            elif artboard and not app and not page.strip():
+                built, problems = None, ["artboard: a designed piece is a page or an app, not sections"]
             elif app:
                 usable = await _mcp_tools_for(user_id, manifest)
-                built, problems = build_app_report(title, app, named, manifest=manifest, story=True, mcp_tools=usable)
+                built, problems = build_app_report(title, app, named, manifest=manifest, story=True, mcp_tools=usable, artboard=artboard)
             elif page.strip():
-                built, problems = build_page_report(title, page, named, manifest=manifest, story=True)
+                built, problems = build_page_report(title, page, named, manifest=manifest, story=True, artboard=artboard)
             else:
                 built, problems = build_report(title, sections, named, story=True)
             if built is not None and not built.get("page") and not built.get("app"):
                 missing = await asyncio.to_thread(_missing_assets, project_id, media_assets(sections, built["run"]))
                 problems = [f"no picture or clip {a} in this project: use an id a tool gave back" for a in missing]
             if problems:
-                if bool(page.strip()) != bool(app) and not sections and isinstance(run, dict):
+                if bool(page.strip()) != bool(app) and not sections and (isinstance(run, dict) or artboard):
                     # Kept for the repair: the next call sends what changes.
                     kept["refused"] = {
-                        "report": (report or "").strip(), "asked": asked or (origin or {}).get("asked", ""), "run": run, "manifest": manifest, "call": call_id,
+                        "report": (report or "").strip(), "asked": asked or (origin or {}).get("asked", ""), "run": {**({"title": title.strip()} if title.strip() else {}), **(run or {})}, "manifest": manifest, "call": call_id,
+                        "artboard": artboard,
                         # Kept as checked: the files' names normalized, so
                         # edits name what the refusal named ("App_jsx" sent,
                         # "App.jsx" refused; Gemini, 2026-12-12).
@@ -446,7 +461,7 @@ def build_report_tools_lc(
             kept.pop("refused", None)
             if frames_read:
                 frames_read.clear()
-            answer = await reply(row, built["adjusted"])
+            answer = await reply(row, built["adjusted"], built.get("unsourced"))
             if on_built is not None:
                 try:
                     on_built({
@@ -455,6 +470,7 @@ def build_report_tools_lc(
                         "blocks": sorted({s["block"] for s in sections if s.get("block") in CATALOGUE}),
                         "version": row.version,
                         "kind": "app" if built.get("app") else "page" if built.get("page") else "layout",
+                        **({"artboard": built["artboard"]} if built.get("artboard") else {}),
                     })
                 except Exception:  # noqa: BLE001 — analytics never breaks a run
                     logger.debug("%s: report analytics failed", log_prefix, exc_info=True)

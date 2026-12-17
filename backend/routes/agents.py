@@ -2299,7 +2299,12 @@ async def _start_insights(
     # The canvas agent opens pages, so it is told which site is theirs. The
     # address comes from the project, never from the request.
     canvas = req.screen == SCREEN_CANVAS
+    # The app sends none of it for a chat, so the project's own answers. Until
+    # 2026-12-17 a chat was told only the address, and a landing page it drew
+    # priced a €7.99 product at €9.
     context = BusinessContext.coerce(req.business_context)
+    if context == BusinessContext():
+        context = run.business.model_copy()
     context.website = run.website if canvas else ""
     business_context = format_business_context(context)
 

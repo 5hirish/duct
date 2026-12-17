@@ -865,7 +865,8 @@ def build_report(title: str, sections: Any, run: Any, *, story: bool = False) ->
 
 
 def build_page_report(
-    title: str, page: Any, run: Any, *, manifest: Any = None, schema: dict | None = None, story: bool = False
+    title: str, page: Any, run: Any, *, manifest: Any = None, schema: dict | None = None, story: bool = False,
+    artboard: str = "",
 ) -> tuple[dict | None, list[str]]:
     """The stored shape of a report the agent wrote as a page
     (``agents/artifacts/page.py``), or the problems that stop it.
@@ -874,9 +875,16 @@ def build_page_report(
     ``schema`` and the stored page: the run is held to the schema, and the
     page, already checked once, is kept as it was. ``story`` holds a new
     report's verdict to the story shape, as ``build_report`` does.
+    ``artboard`` makes it a designed piece (``agents/artifacts/artboard.py``),
+    held to that module's checks and to none made for an analysis.
     """
+    from agents.artifacts.artboard import check_artboard, check_piece, unsourced_figures
     from agents.artifacts.page import build_manifest, check_manifest, check_page, check_reading, report_schema
 
+    if artboard:
+        if problems := check_artboard(artboard):
+            return None, problems
+        run, story = run or {}, False
     if not isinstance(run, dict):
         return None, ["run: must be a JSON object"]
     data = dict(run)
@@ -885,11 +893,11 @@ def build_page_report(
     fresh = schema is None
     problems = check_manifest(manifest) if fresh else []
     if fresh:
-        problems += check_page(page, data)
+        problems += check_piece(page, artboard) if artboard else check_page(page, data)
         bad_ids = [k for k in data if k not in RESERVED and not _ID.match(k)]
         if bad_ids:
             problems.append(f"run: keys are lowercase letters, digits and _, starting with a letter: {', '.join(map(repr, bad_ids[:4]))}")
-    held = schema if schema is not None else report_schema(data, build_schema([]))
+    held = schema if schema is not None else report_schema(data, build_schema([]), **({"required": ("title",)} if artboard else {}))
     fitted, adjusted = fit_run(held, data)
     problems += [f"run{p[1:]}" if p.startswith("/:") else f"run{p}" for p in check_run(held, fitted)]
     if story:
@@ -905,13 +913,14 @@ def build_page_report(
         "adjusted": adjusted,
         "sections": [],
         "page": page,
+        **({"artboard": artboard, "unsourced": unsourced_figures(page, fitted)} if artboard else {}),
         "manifest": build_manifest(RUNTIME_ARTIFACT_ID, RUNTIME_VERSION, data.get("title") or title, manifest),
     }, []
 
 
 def build_app_report(
     title: str, app: Any, run: Any, *, manifest: Any = None, schema: dict | None = None, story: bool = False,
-    mcp_tools: frozenset[str] = frozenset(),
+    mcp_tools: frozenset[str] = frozenset(), artboard: str = "",
 ) -> tuple[dict | None, list[str]]:
     """The stored shape of an app the agent built (``agents/artifacts/app.py``),
     or the problems that stop it.
@@ -920,10 +929,19 @@ def build_app_report(
     new app has its schema read off its run; a refresh passes the stored
     ``schema`` and the stored app, and only the run is checked and new.
     ``mcp_tools`` is what the builder may declare from their MCP servers.
+    ``artboard`` makes it a prototype, as it makes a page a designed piece.
     """
+    from agents.artifacts.artboard import SLIDES, check_artboard, check_height
     from agents.artifacts.app import build_manifest, check_app, check_capabilities, check_manifest, normalize_app
     from agents.artifacts.page import check_reading, report_schema
 
+    if artboard:
+        problems = check_artboard(artboard)
+        if artboard == SLIDES:
+            problems = ["artboard: a deck is a page, not an app"]
+        if problems:
+            return None, problems
+        run, story = run or {}, False
     if not isinstance(run, dict):
         return None, ["run: must be a JSON object"]
     data = dict(run)
@@ -932,13 +950,17 @@ def build_app_report(
     fresh = schema is None
     if fresh:
         app = normalize_app(app)
+        if artboard and isinstance(app, dict) and isinstance(app.get("files"), dict):
+            heights = [p for name, text in app["files"].items() if isinstance(text, str) for p in check_height(text, f"app/files/{name}")]
+            if heights:
+                return None, heights[:12]
     problems = (check_manifest(manifest) + check_app(app, data)) if fresh else []
     if fresh:
         problems += check_capabilities(manifest, (app or {}).get("files") if isinstance(app, dict) else None, mcp_tools=mcp_tools)
         bad_ids = [k for k in data if k not in RESERVED and not _ID.match(k)]
         if bad_ids:
             problems.append(f"run: keys are lowercase letters, digits and _, starting with a letter: {', '.join(map(repr, bad_ids[:4]))}")
-    held = schema if schema is not None else report_schema(data, build_schema([]))
+    held = schema if schema is not None else report_schema(data, build_schema([]), **({"required": ("title",)} if artboard else {}))
     fitted, adjusted = fit_run(held, data)
     problems += [f"run{p[1:]}" if p.startswith("/:") else f"run{p}" for p in check_run(held, fitted)]
     if story:
@@ -954,6 +976,7 @@ def build_app_report(
         "adjusted": adjusted,
         "sections": [],
         "app": kept,
+        **({"artboard": artboard} if artboard else {}),
         "manifest": build_manifest(RUNTIME_ARTIFACT_ID, RUNTIME_VERSION, data.get("title") or title, manifest, kept["entry"]),
     }, []
 

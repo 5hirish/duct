@@ -508,12 +508,20 @@ def readability(title: str, page: dict | None) -> list[Measure]:
 # -- over a run --------------------------------------------------------------------------
 
 
+def is_piece(artifact: dict) -> bool:
+    """A landing page, a deck or an app's screens (``meta.artboard``): it has
+    no verdict, findings or reading budget to be held to."""
+    return bool((artifact.get("meta") or {}).get("artboard"))
+
+
 def designed(artifact: dict) -> bool:
     """A report the agent designed: sections, its own page, or both. A
     report Duct ships keeps its layout in the app, and is not held to these."""
     from agents.artifacts.runtime import RUNTIME_ARTIFACT_ID
 
     meta = artifact.get("meta") or {}
+    if is_piece(artifact):
+        return False
     return bool(meta.get("layout") or meta.get("page")) or meta.get("artifact_id") == RUNTIME_ARTIFACT_ID
 
 
@@ -546,7 +554,9 @@ def measure(data: dict) -> list[Measure]:
     for artifact in latest(data.get("artifacts") or []).values():
         name = name_of(artifact)
         if name not in held and page.get(name):
-            out += readability(artifact.get("title") or "the page", page[name])
+            read = readability(artifact.get("title") or "the page", page[name])
+            # Text cut off is wrong on anything; the rest are a report's rules.
+            out += [m for m in read if m.rule == "nothing_clipped"] if is_piece(artifact) else read
     return out
 
 

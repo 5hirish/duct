@@ -28,9 +28,11 @@ the format is: `docs/engineering/artifact-format.md`.
   `agents/artifacts/_bundle.py` is generated from `app/src/artifacts/` by
   `npm --prefix app run artifacts:build`; never edit it, and
   `tests/test_artifact_runs.py` fails when it is stale.
-- **A report the agent designs is a page it writes, or sections, never a
-  layout** (`agents/artifacts/runtime.py`, `agents/artifacts/page.py`, the
-  insights chat's `BuildReport`). A page is a `static` artifact: Duct derives
+- **A report is sections of Duct's blocks; a page only when the person wants
+  something creative or a better design overall**, and a change to part of a
+  report stays in blocks. The agent never writes a layout
+  (`agents/artifacts/runtime.py`, `agents/artifacts/page.py`, the insights
+  chat's `BuildReport`). A page is a `static` artifact: Duct derives
   the schema from its run, refuses a page that loads anything or types in a
   figure the run lacks, and a refresh writes a new run for the same page.
   Sections name catalogue blocks; Duct builds the layout and derives the
@@ -39,6 +41,13 @@ the format is: `docs/engineering/artifact-format.md`.
   titles, verbs first), and a new page to the reading budgets of the
   `readability` skill (`check_reading`: 250 words of prose, 25 a line, each
   figure under three times); a refresh is held to neither
+  (`tests/test_designed_reports.py`).
+- **A piece somebody designed names its artboard, and none of the above
+  holds it** (`agents/artifacts/artboard.py`, the `design` skill): a landing
+  page, a deck or an app's screens has no verdict, window or reading budget. It
+  still loads nothing, sizes nothing by `vh`, and has the figures no source
+  gave named to the agent, not refused. `meta.artboard` keeps it through every
+  edit, and the names match `ARTBOARDS` in `app/src/lib/artboards.js`
   (`tests/test_designed_reports.py`).
 - **A revision or a repair of a page or app is `edits`** against the last
   refused attempt or the stored report, never a resend, and every check runs on

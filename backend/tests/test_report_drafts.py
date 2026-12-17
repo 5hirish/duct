@@ -193,7 +193,7 @@ async def test_a_stored_call_names_its_artifact_and_a_refused_one_counts_its_lin
 
 def test_the_schema_asks_for_the_title_and_the_run_before_the_page_or_app():
     order = list(BuildReportArgs.model_json_schema()["properties"])
-    assert order[:4] == ["title", "run", "page", "app"]
+    assert order[:5] == ["title", "artboard", "run", "page", "app"]
     assert "verdict first" in BuildReportArgs.model_fields["run"].description
 
 

@@ -410,3 +410,24 @@ def test_a_brief_is_held_to_readability_too():
     assert {m.rule for m in measured if m.ok is False and m.decides} == {
         "nothing_clipped", "page_length", "chart_count", "figures_repeated"}
     assert story.reports({"artifacts": [brief]}) == []
+
+
+def test_a_designed_piece_is_held_to_no_report_rule_but_text_cut_off():
+    """A landing page failed a run for its length and its missing chart."""
+    piece = _own_page({"title": "Landing"})
+    piece["meta"] |= {"artboard": "desktop"}
+    name = f"{piece['slug']}-v{piece['version']}"
+    measured = story.measure({"artifacts": [piece], "screen": {"story": {name: {"1440": UNREADABLE}}}})
+    assert {m.rule for m in measured} <= {"nothing_clipped"}
+
+
+def test_a_picture_is_sent_in_the_shape_every_vendor_reads(tmp_path):
+    """Claude's client indexes ``image_url["url"]``; a bare string lost every picture of a run."""
+    from langchain_anthropic.chat_models import _format_messages
+    from langchain_core.messages import HumanMessage
+
+    from tests.eval.qa.experts import picture
+
+    (shot := tmp_path / "a.png").write_bytes(b"png")
+    _, sent = _format_messages([HumanMessage(content=[picture(shot)])], model="claude-sonnet-5-5")
+    assert sent[0]["content"][0]["type"] == "image"

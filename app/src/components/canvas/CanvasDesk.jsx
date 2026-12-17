@@ -287,7 +287,7 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
   }, [conversationId]);
 
   const rectOf = useCallback(
-    (frame, at) => ({ x: at.x, y: at.y, w: frameWidth(frame.kind), h: heightOf(frame, sizes.current) }),
+    (frame, at) => ({ x: at.x, y: at.y, w: frameWidth(frame.kind, frame.artboard), h: heightOf(frame, sizes.current) }),
     [],
   );
 
@@ -359,7 +359,7 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
             const known = frames.find((f) => f.key === key);
             return known ? rectOf(known, at) : { x: at.x, y: at.y, w: frameWidth(FrameKind.DOC), h: frameHeight(FrameKind.DOC) + BAR_ROOM - BAR_WORLD };
           });
-          const box = { w: frameWidth(frame.kind), h: heightOf(frame, sizes.current) };
+          const box = { w: frameWidth(frame.kind, frame.artboard), h: heightOf(frame, sizes.current) };
           const asked = landing.current;
           landing.current = null;
           if (asked) landed.current = frame.key;
@@ -906,7 +906,7 @@ const BAR_ROOM = 32 / FIRST_LOOK_MIN;
 /** A frame's height on the desk for placing: what it holds (measured once
  *  drawn, else the guess for its kind) and room for its title bar. */
 function heightOf(frame, measured) {
-  const body = measured.get(frame.key) ?? frameHeight(frame.kind) - BAR_WORLD;
+  const body = measured.get(frame.key) ?? frameHeight(frame.kind, frame.artboard) - BAR_WORLD;
   return body + BAR_ROOM;
 }
 
@@ -920,7 +920,7 @@ const GROWS = new Set([FrameKind.RUN, FrameKind.DOC, FrameKind.MEDIA, FrameKind.
 function packable(frame, measured) {
   return {
     key: frame.key,
-    w: frameWidth(frame.kind),
+    w: frameWidth(frame.kind, frame.artboard),
     h: heightOf(frame, measured),
     grows: GROWS.has(frame.kind),
     measured: measured.has(frame.key),
@@ -992,7 +992,7 @@ function DeskFrame({ frame, index, at, front, live = false, pointed = false, mar
   const Icon = frameIcon(frame);
   const title = frame.title;
   const step = index + 1;
-  const width = frameWidth(frame.kind);
+  const width = frameWidth(frame.kind, frame.artboard);
 
   useEffect(() => {
     const el = card.current;

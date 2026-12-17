@@ -27,6 +27,9 @@ const PAGE_HEIGHT = "h-[40rem]";
  *   skeleton; it is compiled once stored, where its files are whole.
  * - Sections, or a body not begun, are a skeleton of a report's shape.
  *
+ * A designed piece (`artboard`) has no verdict to wait for, so it has no
+ * headline of Duct's over it.
+ *
  * A refused draft keeps what it showed and says how many lines are being
  * fixed. No spinner: the skeleton's sheen is the only motion, and it stops
  * under reduced motion (styles/skeleton.css).
@@ -36,7 +39,7 @@ export default function DraftView({ draft, className }) {
   const run = draft.run || {};
   return (
     <div className={cn("flex flex-col gap-5", className)}>
-      {verdict ? (
+      {draft.artboard ? null : verdict ? (
         <Summary block={{ verdict, summary: typeof run.summary === "string" ? run.summary : "", window: run.window }} />
       ) : (
         <div className="flex flex-col gap-2">
@@ -58,6 +61,7 @@ function DraftStatus({ draft }) {
   if (fixing) line = <Plural value={draft.problems || 1} one="Fixing # line" other="Fixing # lines" />;
   else if (draft.state === DraftState.STORED) line = <Trans>Saved</Trans>;
   else if (draft.state === DraftState.CHECKING) line = <Trans>Checking it</Trans>;
+  else if (draft.artboard) line = <Trans>Drawing it</Trans>;
   else if (app) line = <Trans>Building the app</Trans>;
   else line = <Trans>Writing the report</Trans>;
   return (
