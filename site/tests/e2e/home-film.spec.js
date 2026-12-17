@@ -1,7 +1,9 @@
 const { test, expect } = require("@playwright/test");
 
 // The homepage story on a wide screen: it comes to rest on a beat, never blocks a gesture, and every
-// part of it can be reached, skipped or stopped. `__filmSoft` lets the film run without a GPU.
+// part of it can be reached, skipped or stopped. `__filmSoft` lets the film run without a GPU, and the mosaic itself
+// is not painted: these tests are about behaviour, and a CI machine paints it at seconds a frame. `__draws` counts
+// the frames it would have painted.
 test.skip(({ isMobile }) => isMobile, "phones get the stills");
 test.setTimeout(90_000);
 
@@ -14,7 +16,10 @@ const shown = (page) => page.evaluate(() =>
 async function open(page, media = {}) {
   await page.setViewportSize(WIDE);
   await page.emulateMedia(media);
-  await page.addInitScript(() => { window.__filmSoft = true; });
+  await page.addInitScript(() => {
+    window.__filmSoft = true; window.__draws = 0;
+    WebGLRenderingContext.prototype.drawArrays = () => { window.__draws++; };
+  });
   await page.goto("/");
 }
 async function film(page) {
@@ -122,9 +127,6 @@ test("the subscriptions arrive and the town cheers on their own, without more sc
 test("the town stays alive down to the footer, and can be paused there", async ({ page }) => {
   await film(page);
   await page.evaluate(() => {
-    const draw = WebGLRenderingContext.prototype.drawArrays;
-    window.__draws = 0;
-    WebGLRenderingContext.prototype.drawArrays = function (...a) { window.__draws++; return draw.apply(this, a); };
     window.scrollTo({ top: document.querySelector("#cta").getBoundingClientRect().bottom + scrollY - innerHeight, behavior: "instant" });
   });
   await page.waitForTimeout(3000);
@@ -143,8 +145,11 @@ test("a swipe out of the story lands on the next section", async ({ page }) => {
   await page.mouse.move(600, 400);
   await place(page, 96.5);
   await page.waitForTimeout(400);
-  await Promise.all(Array.from({ length: 10 }, () => page.mouse.wheel(0, 400)));   // one swipe, not ten
-  // 4,000px asked for, which is past the whole next section
+  // one swipe, the way a trackpad sends it: a push that dies away over about half a second
+  const sent = [];
+  for (let d = 260; d > 8; d *= 0.9) { sent.push(page.mouse.wheel(0, d)); await page.waitForTimeout(16); }
+  await Promise.all(sent);
+  // about 2,500px asked for, which is past the whole next section
   await page.waitForTimeout(2500);
   await expect(page.locator("#what h2")).toBeInViewport();
 });
