@@ -22,11 +22,11 @@ async function film(page, options) {
   await expect(page.locator(".film-phone .film-rail")).toBeVisible();
 }
 // a finger, not a script: the browser's own scrolling and snapping answer it
-async function swipe(page, share = -0.35) {
+async function swipe(page, share = -0.35, speed = 1600) {
   const { width, height } = page.viewportSize();
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Input.synthesizeScrollGesture", {
-    x: width / 2, y: height * (share < 0 ? 0.7 : 0.3), yDistance: height * share, speed: 1600, gestureSourceType: "touch", preventFling: false,
+    x: width / 2, y: height * (share < 0 ? 0.7 : 0.3), yDistance: height * share, speed, gestureSourceType: "touch", preventFling: speed < 1000,
   });
 }
 
@@ -41,6 +41,18 @@ test("one swipe is one beat, down the story and back", async ({ page }) => {
   }
   await swipe(page, 0.35);
   await expect.poll(() => at(page), { timeout: 20_000 }).toBe(5);
+});
+
+test("a slow, short drag moves on too, and is never pulled back", async ({ page }) => {
+  await film(page);
+  for (const stop of [1, 2, 3]) {
+    await swipe(page, -0.15, 300);
+    await expect.poll(() => at(page), { timeout: 20_000 }).toBe(stop);
+    await page.waitForTimeout(900);
+    expect(await at(page)).toBe(stop);
+  }
+  await swipe(page, 0.15, 300);
+  await expect.poll(() => at(page), { timeout: 20_000 }).toBe(2);
 });
 
 test("the story waits for Approve, acts on it, and rolls back", async ({ page }) => {

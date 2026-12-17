@@ -305,7 +305,8 @@ The vocabulary is small and consistent — keep it that way:
 - **A phone gets its own cut of the story, never the wide film shrunk.**
   One beat a screen: the heading, one close picture, then the line or the
   card, and a dash for each of the seven stops. One swipe is one beat, and
-  the browser's own scroll snapping does it. The approval waits for a tap
+  the browser's own scroll snapping does it; a slow drag goes on to the next
+  beat too, never back. The approval waits for a tap
   on Approve (or the next swipe), so its buttons are real there, 44px tall.
   Words are never scaled. Each picture is fitted to the room its words leave
   (`CLOSE` in `runtime.js`), so check 360x560, 390x664 and 820x1080. Under

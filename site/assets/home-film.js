@@ -659,6 +659,50 @@
     window.addEventListener(t, function (e) { held = e.touches.length > 0; arm(); }, { passive: true });
   });
 
+  // A flick on a phone carries the page to the next stop by itself. A slow drag has no momentum, and the browser
+  // would pull it back to where it started, again and again: the page feels stuck. So a drag that was clearly
+  // meant goes on to the next stop the way the finger was going. The snapping is off while a finger drags slowly,
+  // because Safari picks its snap the moment the finger lifts and lets nothing overrule it.
+  var MEANT = 0.06, FLICK = 0.4;   // of a screen; and px a ms, above which the browser's own momentum takes it
+  var touch = null, back = 0;
+  function snap(on) { document.documentElement.classList.toggle('film-snap', on && !gone); }
+  function stopNow() { return conv(target(), 2, 1) / SWIPE; }
+  function goTo(n) {
+    var y = window.pageYOffset, to = n < STOPS.length ? Math.round(yAt(STOPS[n][1])) : first ? Math.round(y + first.getBoundingClientRect().top - 30) : y;
+    window.scrollTo({ top: to, behavior: 'smooth' });
+    // the snapping comes back once the page is there, or it would cut the glide short
+    var tries = 0;
+    clearInterval(back);
+    back = setInterval(function () { if (Math.abs(window.pageYOffset - to) < 2 || ++tries > 12) { clearInterval(back); snap(true); } }, 100);
+  }
+  if (phone) {
+    window.addEventListener('touchstart', function (e) {
+      clearInterval(back);
+      var y = e.touches[0].clientY;
+      // only inside the story: past it the page scrolls freely
+      touch = e.touches.length === 1 && outAt() < 0.03 ? { y: y, stop: Math.round(stopNow()), last: y, from: e.timeStamp, when: e.timeStamp, speed: FLICK } : null;
+      if (!touch) snap(true);
+    }, { passive: true });
+    window.addEventListener('touchmove', function (e) {
+      if (!touch) return;
+      var y = e.touches[0].clientY, dt = e.timeStamp - touch.when;
+      if (dt <= 0) return;
+      touch.speed = 0.5 * touch.speed + 0.5 * Math.abs(y - touch.last) / dt; touch.last = y; touch.when = e.timeStamp;
+      if (e.timeStamp - touch.from > 60) snap(touch.speed >= FLICK);
+    }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(function (type) {
+      window.addEventListener(type, function (e) {
+        var t = touch; touch = null;
+        if (!t || gone || e.touches.length) return;
+        var moved = t.y - t.last, meant = Math.abs(moved) >= MEANT * H;
+        function on() { var q = Math.round(stopNow()); goTo(moved > 0 ? Math.max(t.stop + 1, q) : Math.max(0, Math.min(t.stop - 1, q))); }
+        if (!document.documentElement.classList.contains('film-snap')) return meant ? on() : goTo(t.stop);
+        // a flick, or a tap. A flick too weak to get there was pulled back, so it is helped on its way
+        if (meant) setTimeout(function () { if (!touch && !gone && outAt() < 0.03 && Math.abs(stopNow() - t.stop) < 0.03) on(); }, 500);
+      }, { passive: true });
+    });
+  }
+
   // a keyboard reader tabbing to a beat's link is brought to that beat, so the focus is never on a hidden line
   frame.addEventListener('focusin', function (e) {
     for (var b = 0; b < beats.length; b++) {
