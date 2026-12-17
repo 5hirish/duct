@@ -13,14 +13,22 @@ const STORE_NAME = "entries";
 const DB_VERSION = 1;
 const MAX_L1_ENTRIES = 200;
 const MAX_IDB_ENTRIES = 350;
-const MAX_IDB_ENTRY_BYTES = 8 * 1024 * 1024;
+/** The largest value kept, in memory or on disk. A longer clip is read again. */
+export const CACHED_ENTRY_MAX_BYTES = 8 * 1024 * 1024;
+// Counting entries alone let 200 pictures of 8 MB sit in memory at once.
+const MAX_L1_BYTES = 48 * 1024 * 1024;
 const TRIM_EVERY = 25;
 
+// key -> { value, bytes }, least recently read first.
 const l1 = new Map();
+let l1Bytes = 0;
 const inflight = new Map();
 let namespaceProvider = () => "default";
 let dbPromise = null;
 let writeCount = 0;
+// Moves on at every sign-out, so a read that began before one is never kept
+// after it: the answer still reaches whoever asked, and nothing is stored.
+let epoch = 0;
 
 /** Register `(issuer::subject)` namespace provider (`authFetch.js`). */
 export function setOfflineNamespaceProvider(fn) {
@@ -53,16 +61,33 @@ function approxBytes(value) {
   try {
     return JSON.stringify(value).length * 2;
   } catch {
-    return MAX_IDB_ENTRY_BYTES + 1;
+    return CACHED_ENTRY_MAX_BYTES + 1;
   }
 }
 
-function setL1(sKey, value) {
-  if (l1.has(sKey)) l1.delete(sKey);
-  l1.set(sKey, value);
-  while (l1.size > MAX_L1_ENTRIES) {
-    l1.delete(l1.keys().next().value);
+function dropL1(sKey) {
+  const held = l1.get(sKey);
+  if (!held) return;
+  l1.delete(sKey);
+  l1Bytes -= held.bytes;
+}
+
+function setL1(sKey, value, bytes = approxBytes(value)) {
+  dropL1(sKey);
+  if (bytes > CACHED_ENTRY_MAX_BYTES) return;
+  l1.set(sKey, { value, bytes });
+  l1Bytes += bytes;
+  while (l1.size > MAX_L1_ENTRIES || l1Bytes > MAX_L1_BYTES) {
+    dropL1(l1.keys().next().value);
   }
+}
+
+/** Keep what a read brought back, unless somebody signed out while it ran. */
+function keep(sKey, value, began) {
+  if (value === undefined || began !== epoch) return;
+  const bytes = approxBytes(value);
+  setL1(sKey, value, bytes);
+  if (bytes <= CACHED_ENTRY_MAX_BYTES) void idbPut(sKey, value, began);
 }
 
 function openDb() {
@@ -127,10 +152,9 @@ async function trimIdb(db) {
   }
 }
 
-async function idbPut(sKey, value) {
-  if (approxBytes(value) > MAX_IDB_ENTRY_BYTES) return;
+async function idbPut(sKey, value, began) {
   const db = await openDb();
-  if (!db) return;
+  if (!db || began !== epoch) return;
   await new Promise((resolve) => {
     try {
       const tx = db.transaction(STORE_NAME, "readwrite");
@@ -140,6 +164,8 @@ async function idbPut(sKey, value) {
         if (writeCount % TRIM_EVERY === 0) void trimIdb(db);
         resolve();
       };
+      // A full disk aborts the write without an error event.
+      tx.onabort = () => resolve();
       tx.onerror = () => resolve();
     } catch {
       resolve();
@@ -149,12 +175,13 @@ async function idbPut(sKey, value) {
 
 async function readCached(sKey) {
   if (l1.has(sKey)) {
-    const hit = l1.get(sKey);
-    setL1(sKey, hit);
-    return { hit: true, value: hit };
+    const { value, bytes } = l1.get(sKey);
+    setL1(sKey, value, bytes);
+    return { hit: true, value };
   }
+  const began = epoch;
   const disk = await idbGet(sKey);
-  if (disk !== undefined) {
+  if (disk !== undefined && began === epoch) {
     setL1(sKey, disk);
     return { hit: true, value: disk };
   }
@@ -171,16 +198,14 @@ export async function readThroughImmutable(key, fetcher) {
   if (existing.hit) return existing.value;
 
   if (inflight.has(sKey)) return inflight.get(sKey);
+  const began = epoch;
   const promise = (async () => {
     try {
       const value = await fetcher();
-      if (value !== undefined) {
-        setL1(sKey, value);
-        void idbPut(sKey, value);
-      }
+      keep(sKey, value, began);
       return value;
     } finally {
-      inflight.delete(sKey);
+      if (inflight.get(sKey) === promise) inflight.delete(sKey);
     }
   })();
   inflight.set(sKey, promise);
@@ -193,12 +218,10 @@ export async function readThroughImmutable(key, fetcher) {
  */
 export async function readWithOfflineFallback(key, fetcher) {
   const sKey = scopedKey(key);
+  const began = epoch;
   try {
     const value = await fetcher();
-    if (value !== undefined) {
-      setL1(sKey, value);
-      void idbPut(sKey, value);
-    }
+    keep(sKey, value, began);
     return value;
   } catch (err) {
     if (!isTransientError(err)) throw err;
@@ -211,7 +234,7 @@ export async function readWithOfflineFallback(key, fetcher) {
 /** Remove matching cached keys in the current namespace (after delete/update). */
 export async function invalidateOfflinePrefix(prefix) {
   const fullPrefix = scopedKey(prefix);
-  for (const k of l1.keys()) if (k.startsWith(fullPrefix)) l1.delete(k);
+  for (const k of l1.keys()) if (k.startsWith(fullPrefix)) dropL1(k);
   for (const k of inflight.keys()) if (k.startsWith(fullPrefix)) inflight.delete(k);
   const db = await openDb();
   if (!db) return;
@@ -238,7 +261,9 @@ export async function invalidateOfflinePrefix(prefix) {
 
 /** Clear all L1 + IndexedDB entries (invoked on sign-out and session switches). */
 export function clearOfflineCache() {
+  epoch += 1;
   l1.clear();
+  l1Bytes = 0;
   inflight.clear();
   return openDb().then((db) => {
     if (!db) return undefined;

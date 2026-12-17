@@ -7,6 +7,7 @@ vi.mock("../api.js", () => ({
 }));
 
 import {
+  CACHED_ENTRY_MAX_BYTES,
   clearOfflineCache,
   invalidateOfflinePrefix,
   isTransientError,
@@ -62,6 +63,40 @@ describe("offlineCache", () => {
   afterEach(async () => {
     await clearOfflineCache();
     delete globalThis.window;
+  });
+
+  it("never hands the next person what a read in flight at sign-out brings back", async () => {
+    let finish;
+    const reading = readThroughImmutable("artifact:row:1", () => new Promise((resolve) => { finish = resolve; }));
+    await Promise.resolve();
+    await Promise.resolve();
+    await vi.waitFor(() => expect(finish).toBeTypeOf("function"));
+    await clearOfflineCache();
+    finish({ title: "Private" });
+    expect(await reading).toEqual({ title: "Private" });
+
+    const again = vi.fn(async () => ({ title: "Asked again" }));
+    expect(await readThroughImmutable("artifact:row:1", again)).toEqual({ title: "Asked again" });
+    expect(again).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a bounded number of bytes in memory, oldest out first", async () => {
+    const mb = (n) => async () => ({ buffer: new ArrayBuffer(n * 1024 * 1024), mimeType: "video/mp4" });
+    for (let i = 0; i < 8; i += 1) await readThroughImmutable(`asset-content:${i}`, mb(7));
+    const first = vi.fn(mb(7));
+    await readThroughImmutable("asset-content:0", first);
+    expect(first).toHaveBeenCalledTimes(1);
+
+    const last = vi.fn(mb(7));
+    await readThroughImmutable("asset-content:7", last);
+    expect(last).not.toHaveBeenCalled();
+  });
+
+  it("holds nothing too large to be kept on disk", async () => {
+    const big = vi.fn(async () => ({ buffer: new ArrayBuffer(CACHED_ENTRY_MAX_BYTES + 1), mimeType: "video/mp4" }));
+    await readThroughImmutable("asset-content:big", big);
+    await readThroughImmutable("asset-content:big", big);
+    expect(big).toHaveBeenCalledTimes(2);
   });
 
   it("classifies network and 5xx errors as transient, never 401/403/404 or SessionExpiredError", () => {

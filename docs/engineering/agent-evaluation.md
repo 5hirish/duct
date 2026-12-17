@@ -1,6 +1,6 @@
 # Agent output QA
 
-**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-15
+**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-17
 
 Duct's agents write briefs, audits and posts, so no test can assert the one right answer. This is how we learn whether a change made an agent worse, before it merges.
 
@@ -17,7 +17,7 @@ Duct's agents write briefs, audits and posts, so no test can assert the one righ
 | Tier | Runs | Checks | Lives in |
 |---|---|---|---|
 | 0 | Every PR, offline, free | The request sent: system prompt and tool schemas byte-stable across calls, history append-only; the gate's own arithmetic; model, tier, effort and run limits in the prompt dump | `tests/test_request_invariants.py`, `tests/test_eval_gate.py`, `make dump-prompts` |
-| 1 | PRs touching agent code, memory, profile or the lock, and merges to main that do. Shadow (reports, never blocks) until an A/A window on main shows no false FAIL | Each case on a synthetic account: three trials on a PR, six on main, a verdict against its baseline | `make agent-eval`, `agent-eval.yml` |
+| 1 | PRs that change what a case sends a model, and main once a week. Shadow (reports, never blocks) until an A/A window on main shows no false FAIL | Each case on a synthetic account: three trials on a PR, six on main, a verdict against its baseline | `make agent-eval`, `agent-eval.yml` |
 | 2 | Nightly and weekly | Provider matrix, harder capability cases, private replays | Not built; see the [design record](2026-09-27-agent-eval-gating-design.md#design) |
 
 To judge a whole conversation by hand, or find what to improve, use the
@@ -91,24 +91,27 @@ The canvas agent's eval judges each job as the persona who asked, pictures what 
 Only in its own ratchet PR, after a change you mean to keep.
 
 1. **Run enough trials.** Three six-trial runs of one agent spread from 3 to 5 passes, so the current baseline pools 18.
-2. **Write it.** `make agent-eval ARGS="-k 18 --write-baseline"` records pass rate, medians, model and date in `tests/eval/baselines.json`.
+2. **Write it.** `make agent-eval ARGS="-k 18 --budget 1 --write-baseline"` records pass rate, medians, model and date in `tests/eval/baselines.json`.
 3. **Put the numbers in the PR body,** and nothing else in the diff.
 
 > **Remember:** yes/no checks gate, scores inform, and a case passes when it passes as often as before.
 
-## An empty account is a skip, not a red
+## We pay only when a model would see a difference
 
-When every trial of the first case crashes on OpenRouter's 402 ("requires
-more credits"), the run moves to `FALLBACK` in `scripts/agent_eval.py`:
-Gemini Flash on Google's own key, judged against its own `case@model`
-baseline. Its text judge is Gemini's Lite rung, the agent's own family,
-because no third family has a key in CI; each verdict notes it.
+| Step | Costs | Stops the run when |
+|---|---|---|
+| 1. Path filter | Nothing | No agent, memory, profile, lock or eval file changed |
+| 2. Fingerprint | Nothing, offline | Every case would send the model the same requests as the base commit |
+| 3. Preflight | Two tiny calls | The agent's or the judge's account cannot pay |
+| 4. Budget | $0.25 a run at most | A trial passes its share of what is left |
 
-With that account empty too, or no key for it, the summary says "Eval
-skipped" and the job passes: an empty account is not a broken agent. To
-record the fallback's baseline, set `DUCT_JUDGE_PROVIDER=google_genai` and
-`DUCT_JUDGE_MODEL=gemini-3.5-flash-lite`, then
-`make agent-eval ARGS="--provider google_genai --model gemini-3.8-flash -k 12 --write-baseline"`.
+The fingerprint runs each case through the real runner with a scripted model and hashes the prompts, tool schemas, model settings, graders and transport packages. Over the last 45 commits that passed the path filter, 28 sent exactly what their base did.
+
+> **Gotcha:** the hash cannot see what only a live model sets off, such as a retry or a refusal from a tool the script never calls. The weekly run on main covers that; add the `run-evals` label to force one on a PR.
+
+**An empty account is a skip, never a dearer model.** The summary says "Eval skipped" and the job passes. Until 2026-12-17 an empty OpenRouter account moved the run to Gemini 3.8 Flash at about eighteen times the price: $12.05 of the $12.79 CI spent on agent trials in a week.
+
+**A cheaper agent model would save almost nothing.** On our own token mix a trial costs about $0.004 on V4 Flash and $0.002 on the cheapest newer DeepSeek, and switching takes a fresh 18-trial baseline for each case. The provider's prompt cache already serves 70% of input.
 
 ## Reference
 
@@ -127,13 +130,14 @@ Files in `backend/`:
 | [`tests/eval/rubrics/`](../../backend/tests/eval/rubrics/) | `insights_brief.py` (binary markers gate), `content_post.py`, `audit_report.py`. A renderer shows the judge the whole deliverable: the audit judge once failed two reports for an empty-looking roadmap because the renderer printed the phase labels without their tasks |
 | [`tests/eval/baselines.json`](../../backend/tests/eval/baselines.json) | One entry per case and model: pass rate, medians, trials, provider, model, date. The first model's sits under the case id, another's under `case@model` |
 | [`tests/eval/memory_recall.py`](../../backend/tests/eval/memory_recall.py) | The judge-free memory retrieval eval (50 questions, five axes), run by `tests/test_memory_retrieval.py` |
+| [`tests/eval/fingerprint.py`](../../backend/tests/eval/fingerprint.py) | What the cases would send a model, as one hash; printed by `scripts/eval_fingerprint.py` |
 | [`scripts/agent_eval.py`](../../backend/scripts/agent_eval.py) | The CLI behind `make agent-eval`; points `DATABASE_URL` at a throwaway SQLite, never a real database |
 
 Consumers of the harness:
 
 | Consumer | Runs | Judge | Trigger |
 |---|---|---|---|
-| The eval gate (`agent-eval.yml`, `make agent-eval`) | The insights case on Solo's accounts | Text judge | Agent PRs and merges to main; triggers below |
+| The eval gate (`agent-eval.yml`, `make agent-eval`) | The insights cases on Solo's accounts | Text judge | Agent PRs and main weekly; triggers below |
 | [`tests/test_content_post_e2e.py`](../../backend/tests/test_content_post_e2e.py) | The real content agent drafts a post, generates a slide image and is judged. A second test drives plan mode (enrichment, research sub-agents, WebSearch) with no rubric: one real plan must land | Gemini vision judge | `content-eval.yml`, manual, a Claude leg and a Gemini leg (`DUCT_EVAL_PROVIDER`, Claude by default) |
 | [`tests/test_audit_eval.py`](../../backend/tests/test_audit_eval.py) | A real audit of a site you own, per candidate model | Text judge, or Gemini without an OpenRouter key | By hand, `-m live` |
 | [`scripts/canvas_eval.py`](../../backend/scripts/canvas_eval.py) | The canvas agent's jobs on Solo's accounts and an invented web, by kind (`--kind goal`, `web`, `report`, `project`, `skill`). A report and a project run twice, with the answer check and without (the `in-a-project-unchecked` arm), compared paired by job. `rejudge`, `label` and `calibrate` judge a stored run again and hold the judge to a person. Gemini 3.8 Flash by default; `--provider anthropic --model claude-sonnet-5-5` runs it on Claude | Text judge, picture judge, and code checks | By hand, paid, after a change to the canvas agent's instructions, a skill or what ends in a report |
@@ -146,9 +150,11 @@ Tier 1 triggers (`.github/workflows/agent-eval.yml`):
 | Setting | Value |
 |---|---|
 | Paths | `backend/agents/**` minus `content/` and `audit/` (no case covers them yet); `service/memory.py`; `service/profile.py`; `poetry.lock`; `tests/eval/**`; `scripts/agent_eval.py`; the workflow itself |
-| Draft PRs | Run only with the `run-evals` label |
+| Same requests as the base | Skipped (`scripts/eval_fingerprint.py`) |
+| `run-evals` label | Runs a draft, and a PR whose requests did not change; no other label starts a run |
+| Main | Mondays 05:23 UTC, and by hand. It ran on every merge until 2026-12-17, repeating what the PR had just measured |
 | Depth | PR: `--no-rerun` (on 2026-09-30 an unchanged agent came back INCONCLUSIVE at 3/6 and 4/6, so a re-run doubled the price of a noisy read); main: `-k 6` |
-| Secret | `OPENROUTER_API_KEY`; without it the job says so and passes. `GEMINI_API_KEY` pays for the fallback |
+| Secret | `OPENROUTER_API_KEY`; without it, or with its account empty, the job says so and passes |
 | Shadow | `continue-on-error` until an A/A window on unchanged main shows no false FAIL; making the check required is the owner's decision, in its own PR |
 
 Where a failed trial's evidence is:
@@ -173,9 +179,8 @@ CLI flags and settings (`scripts/agent_eval.py`):
 | `-k` | 3 | Trials per case |
 | `--no-rerun` | off | No three more trials after INCONCLUSIVE |
 | `--write-baseline` | off | Record this run in `baselines.json`, under `case@model` when the case already has another model's |
-| `--no-fallback` | off | Stay on the model given when its account is empty |
 | `--no-judge` | off | Deterministic checks only |
-| `--budget` (`DUCT_EVAL_BUDGET_USD`) | $3 | Run budget, checked before each batch; judge calls (about a cent) are not counted |
+| `--budget` (`DUCT_EVAL_BUDGET_USD`) | $0.25 | Shared out between a batch's trials before they start, judge calls included. Another model needs more: about $1 for a Gemini 3.8 Flash run |
 | `--out` | `eval-results.jsonl` | One JSON line per trial |
 | `--agent`, `--case` | all | Which cases run |
 | Per-case caps | $1, 40 model calls, 15 minutes (the Solo case: $0.60) | Stop a runaway trial. A case's trials run at once, each on its own thread, so a run takes about as long as its slowest trial; one that will not stop is abandoned (a stalled OpenRouter stream once held a run for three hours). The judge gets 5 minutes |

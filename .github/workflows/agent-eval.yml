@@ -8,18 +8,23 @@ name: Agent Eval
 #
 # DeepSeek V4 Flash on OpenRouter for the agent and GLM 5.3 Flash for the
 # judge, a different family so it is not grading its own kind. A trial is
-# about half a cent and five minutes; a run takes as long as its slowest one.
-# A draft PR runs only with the run-evals label, so iterate as a draft and
-# mark it ready once. No database: scripts/agent_eval.py points DATABASE_URL
-# at a throwaway SQLite.
+# about a cent and up to five minutes; a run takes as long as its slowest one,
+# and a PR's costs about $0.03. No database: scripts/agent_eval.py points DATABASE_URL at a throwaway
+# SQLite.
+#
+# PAID ONLY WHEN A MODEL WOULD SEE A DIFFERENCE. The path filter is the cheap
+# first cut; then scripts/eval_fingerprint.py hashes, offline, what every case
+# would send a model, here and on the base commit. The same hash means the
+# same requests, so the run stops there. Over the 45 commits to 17 December
+# 2026 that passed the filter, 28 were the same. The run-evals label runs it
+# anyway, and runs a draft, which is otherwise skipped.
 #
 # A PR gets the quick read: three trials, and an INCONCLUSIVE is reported,
 # not re-run (on 2026-09-30 unchanged agents came back 3/6 and 4/6, so the
-# re-run bought noise at double the price). A merge to main gets six trials:
-# the record an A/A window is read from, and what the next baseline is
-# checked against. Both skip a change the only case cannot see: the
-# content and audit agents are not on the insights agent's path. When a
-# case for either lands, its directory comes off the exclusions below.
+# re-run bought noise at double the price). Main gets six trials once a week:
+# the record an A/A window is read from, what the next baseline is checked
+# against, and what catches a change the hash cannot see. It ran on every
+# merge until 2026-12-17, straight after the PR had measured the same code.
 #
 # SHADOW until an A/A window shows no false FAILs on an unchanged main: the job
 # reports, and continue-on-error keeps it from blocking. Removing that line and
@@ -27,15 +32,13 @@ name: Agent Eval
 #
 # Needs the repository secret OPENROUTER_API_KEY, ideally a dedicated key with
 # a spend limit set on OpenRouter. Without it (a fork, or before it is added)
-# the job says so and passes. When that account is out of credits the run
-# moves to Gemini Flash on GEMINI_API_KEY, judged against its own baseline,
-# and with neither able to pay it says "Eval skipped" and passes: an empty
-# account is not a broken agent (scripts/agent_eval.py, FALLBACK).
+# the job says so and passes, and the same when its account is empty: that is
+# not a broken agent, and no dearer model stands in (scripts/agent_eval.py).
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, labeled]
-    paths: &eval-paths
+    paths:
       - 'backend/agents/**'
       - '!backend/agents/content/**'
       - '!backend/agents/audit/**'
@@ -48,9 +51,8 @@ on:
       - '!backend/tests/eval/arch/**'
       - 'backend/scripts/agent_eval.py'
       - '.github/workflows/agent-eval.yml'
-  push:
-    branches: [main]
-    paths: *eval-paths
+  schedule:
+    - cron: '23 5 * * 1'  # Mondays, 05:23 UTC
   workflow_dispatch:
 
 permissions:
@@ -59,11 +61,13 @@ permissions:
 jobs:
   eval:
     name: Agent eval (shadow)
-    # A draft runs only when asked, with the run-evals label.
+    # A draft runs only when asked, with the run-evals label, and no other
+    # label starts a run: adding "backend" to a ready PR used to pay for one.
     if: >-
       github.event_name != 'pull_request' ||
-      !github.event.pull_request.draft ||
-      contains(github.event.pull_request.labels.*.name, 'run-evals')
+      (github.event.action != 'labeled' && !github.event.pull_request.draft) ||
+      (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'run-evals')) ||
+      github.event.label.name == 'run-evals'
     # On the job, not the workflow: a workflow-level group is joined before
     # the `if` above is read, so a run that is about to skip still cancels
     # the one in progress. On 2026-09-30 a push and "ready for review" landed
@@ -71,7 +75,7 @@ jobs:
     # still a draft, and it cancelled the ready run and then skipped itself:
     # no eval at all. A skipped job never joins a job-level group.
     # A PR's newer push supersedes its older run; main's runs queue instead,
-    # since each merge's six trials are the record, not a draft of it.
+    # since its six trials are the record, not a draft of it.
     concurrency:
       group: agent-eval-${{ github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -85,15 +89,13 @@ jobs:
 
     env:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-      # The fallback's key, under the name only the eval script reads: as
-      # GEMINI_API_KEY it would also switch on the image judge for the main
-      # run, and that run would no longer match its baseline.
-      GOOGLE_GENAI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      DUCT_EVAL_BUDGET_USD: "3"
+      DUCT_EVAL_BUDGET_USD: "0.25"
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2  # HEAD^1 of a PR's merge commit is the base to compare with
 
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
@@ -106,7 +108,26 @@ jobs:
       - name: Install backend dependencies
         run: poetry install --with dev
 
+      # A base without the script, or a run that raises, leaves a hash empty:
+      # "cannot tell" pays for the eval.
+      - name: Compare what the model would see
+        id: compare
+        if: >-
+          github.event_name == 'pull_request' &&
+          !contains(github.event.pull_request.labels.*.name, 'run-evals')
+        run: |
+          python="$(poetry env info --executable)"
+          git worktree add --quiet --detach "$RUNNER_TEMP/base" HEAD^1
+          ours="$("$python" scripts/eval_fingerprint.py)" || ours=""
+          base="$(cd "$RUNNER_TEMP/base/backend" && "$python" scripts/eval_fingerprint.py)" || base=""
+          echo "this PR: ${ours:-unknown}; base: ${base:-unknown}"
+          if [ -n "$ours" ] && [ "$ours" = "$base" ]; then
+            echo "same=true" >> "$GITHUB_OUTPUT"
+            echo "**Eval skipped:** this change sends the model exactly what main does. Add the \`run-evals\` label to run it anyway." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Run the eval gate
+        if: steps.compare.outputs.same != 'true'
         run: |
           if [ -z "$OPENROUTER_API_KEY" ]; then
             echo "No OPENROUTER_API_KEY secret; skipping the paid eval." | tee -a "$GITHUB_STEP_SUMMARY"

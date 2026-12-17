@@ -312,3 +312,16 @@ def test_sucrase_in_quickjs_catches_jsx_and_tsx_syntax_errors_before_storage():
     )
     compiled, tsx_problems = compile_app_files({"App.tsx": tsx})
     assert tsx_problems == [] and "React.createElement" in compiled["App.tsx"]
+
+
+def test_a_compiler_that_gives_up_never_costs_the_person_their_app(monkeypatch):
+    """QuickJS raises past its time limit, which no ``try`` inside it catches.
+    The browser compiles the app again when it draws it, so a check that could
+    not run is skipped, never a crashed BuildReport."""
+    import agents.artifacts.app as app_module
+
+    def gives_up(*_args):
+        raise RuntimeError("InternalError: interrupted")
+
+    monkeypatch.setattr(app_module, "_sucrase_compiler", lambda: gives_up)
+    assert app_module.compile_app_files({"App.jsx": "export default () => null"}) == ({}, [])
