@@ -226,9 +226,10 @@ test("zooming in or turning on reduced motion brings back the stills at the same
   await expect(page.locator(".hb-3 h2")).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
+  // zoomed back out, the film returns at the beat it left
   await page.setViewportSize(WIDE);
-  await page.reload();
   await expect(page.locator(".film-rail")).toBeVisible();
+  await expect.poll(async () => (await shown(page))[2], { timeout: 20_000 }).toBe(1);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".film-run")).toHaveCount(0);
 });

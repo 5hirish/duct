@@ -127,3 +127,64 @@ test("a phone on its side gets the stills", async ({ page }) => {
   await expect(page.locator(".hb-6 h2")).toBeVisible();
   await expect(page.locator(".film-rail")).toHaveCount(0);
 });
+
+const UPRIGHT = { width: 390, height: 664 }, SIDEWAYS = { width: 844, height: 390 };
+
+test("turned on its side and back, the film returns at the same beat", async ({ page }) => {
+  await film(page, { size: UPRIGHT });
+  // the fifth stop is the second half of the fourth beat: the approval that was given stays given
+  for (const [stop, beat] of [[2, 3], [4, 4], [6, 6]]) {
+    await page.locator(".film-dot").nth(stop).tap();
+    await expect.poll(() => at(page), { timeout: 20_000 }).toBe(stop);
+    await page.waitForTimeout(900);
+    await page.setViewportSize(SIDEWAYS);
+    await expect(page.locator(".film-run")).toHaveCount(0);
+    await expect(page.locator(`.hb-${beat} h2`)).toBeInViewport();
+    await page.setViewportSize(UPRIGHT);
+    await expect(page.locator(".film-phone .film-rail")).toBeVisible();
+    await expect.poll(() => at(page), { timeout: 20_000 }).toBe(stop);
+    await expect(page.locator(".film-run, .film-rail")).toHaveCount(2);
+    await expect(page.locator(".hb-gap")).toHaveCount(6);
+  }
+  expect(await page.evaluate(() => document.documentElement.classList.contains("film-snap"))).toBe(true);
+  await swipe(page, 0.35);
+  await expect.poll(() => at(page), { timeout: 20_000 }).toBe(5);
+  await page.waitForTimeout(900);
+  expect(await at(page)).toBe(5);
+});
+
+test("read on while sideways, the film opens where the reader is, and stays paused", async ({ page }) => {
+  await film(page, { size: UPRIGHT });
+  await page.getByRole("button", { name: "Pause the motion" }).first().tap();
+  await page.setViewportSize(SIDEWAYS);
+  await expect(page.locator(".film-run")).toHaveCount(0);
+  await page.evaluate(() => document.querySelector(".hb-5").scrollIntoView({ behavior: "instant" }));
+  await page.waitForTimeout(500);   // the place is noted once the page is still
+  await page.setViewportSize(UPRIGHT);
+  await expect.poll(() => at(page), { timeout: 20_000 }).toBe(5);
+  await expect(page.locator(".film-pause")).toHaveAttribute("aria-pressed", "true");
+
+  await page.setViewportSize(SIDEWAYS);
+  await expect(page.locator(".film-run")).toHaveCount(0);
+  await page.evaluate(() => document.querySelector("#what").scrollIntoView({ behavior: "instant" }));
+  await page.waitForTimeout(500);   // the place is noted once the page is still
+  await page.setViewportSize(UPRIGHT);
+  await expect(page.locator(".film-run")).toHaveCount(1);
+  expect(Math.abs(await page.evaluate(() => document.querySelector("#what").getBoundingClientRect().top))).toBeLessThan(80);
+});
+
+test("opened sideways, the film comes when the phone is turned upright", async ({ page }) => {
+  await open(page, { size: SIDEWAYS });
+  await page.evaluate(() => document.querySelector(".hb-3").scrollIntoView({ behavior: "instant" }));
+  await page.waitForTimeout(200);
+  await page.setViewportSize(UPRIGHT);
+  await expect(page.locator(".film-phone .film-rail")).toBeVisible();
+  await expect.poll(() => at(page), { timeout: 20_000 }).toBe(2);
+});
+
+test("a browser bar folding away does not bring the film", async ({ page }) => {
+  await open(page, { size: { width: 360, height: 520 } });
+  await page.setViewportSize({ width: 360, height: 580 });
+  await page.waitForTimeout(600);
+  await expect(page.locator(".film-rail")).toHaveCount(0);
+});

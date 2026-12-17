@@ -589,9 +589,25 @@
 (function () {
   var root = document.documentElement;
   function stills() { root.classList.remove('film-wanted'); }
+  function film(turned) {
+    var s = document.createElement('script'); s.src = '/assets/home-film.js'; s.defer = true; s.onerror = stills;
+    if (turned) s.setAttribute('data-turned', '');
+    document.body.appendChild(s);
+  }
   if (root.classList.contains('film-wanted')) {
-    var s = document.createElement('script'); s.src = '/assets/home-film.js'; s.defer = true; s.onerror = stills; document.body.appendChild(s);
+    film();
     setTimeout(function () { if (!document.querySelector('.film-on')) stills(); }, 6000);
+  } else if (window.matchMedia) {
+    // opened on a phone held sideways: the film comes when the phone is turned upright, and opens where the reader
+    // is. A short window that only grew taller is a browser bar folding away, and changes nothing.
+    var side = matchMedia('(orientation: landscape)'), room = matchMedia('(min-width: 1180px), (min-height: 540px)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+    var turned = side.matches, look = function () {
+      turned = turned || side.matches;
+      if (!turned || !room.matches || calm.matches) return;
+      window.removeEventListener('resize', look); if (room.removeEventListener) room.removeEventListener('change', look);
+      film(true);
+    };
+    window.addEventListener('resize', look); if (room.addEventListener) room.addEventListener('change', look);
   }
   // the pause control for the changing audience word
   var pause = document.querySelector('.hk-pause'), rot = document.querySelector('.hk-rot');
