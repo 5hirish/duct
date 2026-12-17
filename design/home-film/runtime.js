@@ -15,9 +15,11 @@
  * finger that outruns the film has its extra momentum let go (`holdBack`), so a hard swipe cannot skip the story;
  * keys, the scrollbar, links and assistive tools are never held. The pace is the storyboard (`STORY`), and what
  * a moment causes plays on the clock (`ACTS`). A rail of buttons goes to each beat, past the story, or stops all
- * motion. Zoomed in, or with reduced motion turned on later, the stills come back.
+ * motion. Zoomed in, turned on its side, or with reduced motion turned on later, the stills come back; once the
+ * window has room again the film is built afresh, where the reader is (`waitToReturn`). `was` is what it is told
+ * then: the place to open at, and whether the motion was paused.
  */
-(function () {
+(function film(was) {
   'use strict';
   /*@@DATA@@*/
   var ductT = window.ductT || function (s) { var m = window.DUCT_I18N; return (m && m[s]) || s; };
@@ -31,7 +33,29 @@
   // the same two questions decide `film-wanted` in site/index.html
   var wide = window.matchMedia('(min-width: 1180px)'), calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   var tall = window.matchMedia('(min-height: 540px)'), phone = !wide.matches;
+  var sideways = window.matchMedia('(orientation: landscape)');
   if ((phone && !tall.matches) || calm.matches) return stills();
+  // The page was opened with no room for the film and has it now (see the loader in site/index.html)
+  var script = document.currentScript;
+  if (!was && script && script.hasAttribute('data-turned')) was = { place: placeNow() };
+  var hadFocus = document.activeElement;
+  if (was) document.documentElement.classList.add('film-wanted');
+  // Which part of the stills is being read, and how far through it; nothing while the page is at its top
+  function placeNow() {
+    if (story.getBoundingClientRect().top >= 0) return null;
+    var parts = [].slice.call(story.querySelectorAll('.hb'));
+    for (var el = story.nextElementSibling; el; el = el.nextElementSibling) parts.push(el);
+    el = parts.filter(function (p) { return p.getBoundingClientRect().bottom > 0.4 * window.innerHeight; })[0];
+    if (!el) return null;
+    var box = el.getBoundingClientRect();
+    return { el: el, through: Math.max(0, -box.top / box.height) };
+  }
+  // the film can leave and be built again, so what it hangs on the window goes with it
+  var heard = [];
+  function listen(el, type, act, how) {
+    if (!el.addEventListener) return;
+    el.addEventListener(type, act, how); heard.push(function () { el.removeEventListener(type, act, how); });
+  }
 
   var canvas = document.createElement('canvas');
   var gl = null;
@@ -180,7 +204,7 @@
   // the rail leaves with the story, but the town goes on moving behind the sections after it, so its pause does too
   var farPause = document.createElement('button'); farPause.type = 'button'; farPause.className = 'hk-pause film-far-pause'; farPause.hidden = true;
   farPause.setAttribute('aria-label', ductT('Pause the motion')); farPause.addEventListener('click', togglePause);
-  pauseBtn.setAttribute('aria-pressed', 'false'); farPause.setAttribute('aria-pressed', 'false');
+  [pauseBtn, farPause].forEach(function (b) { b.setAttribute('aria-pressed', String(!!(was && was.paused))); });
   // The stops: where the story rests, as [beat, film percent]. On a phone the fourth beat is two screens, before
   // the press and after it, so the story can wait there for the reader's answer.
   var STOPS = phone ? [[0, 0], [1, 20.5], [2, 35.5], [3, 50], [3, 64], [4, 73.5], [5, 89.5]]
@@ -244,6 +268,8 @@
   // the film's styles hang off .film-on: on the run for the stage and the beats in it, on the story for its height
   runEl.classList.add('film-on'); story.classList.add('film-on');
   if (phone) { runEl.classList.add('film-phone'); }
+  refocus(hadFocus);
+  function refocus(el) { if (el && el !== document.activeElement && document.contains(el)) el.focus({ preventScroll: true }); }
   var anims = [];
 
   // the animations that belong to an act (below) take its clock; the rest take the scroll's
@@ -252,8 +278,9 @@
   // ── size: the drawing is 1440 x 900; the frame keeps its height and the world widens to fill the screen ──
   // On a phone nothing is scaled: the words are the page's own sizes, and each beat's picture fills what they leave.
   var W = 0, H = 0, k = 1, VW = 1440, VH = 900, bands = [], sharp = 1;
-  // A phone's height changes as its browser bars come and go, which is no reason to leave; turning it on its side is
-  function fits() { return tall.matches || window.innerWidth === W; }
+  // A phone's height changes as its browser bars come and go, which is no reason to leave; turning it on its side is.
+  // Asked of the media queries and not of the old size: Safari updates the two at different moments of a turn
+  function fits() { return tall.matches || !sideways.matches; }
   function resize() {
     W = stage.clientWidth; H = stage.clientHeight;
     k = phone ? 1 : Math.min(W / 1440, H / 900); VW = W / k; VH = H / k;
@@ -432,7 +459,7 @@
   // of the screen: .film-out is 55vh tall, so that is when the pull-back is a little past half way
   var OUT = phone ? [0.06, 0.32] : [0.35, 0.7];   // on a phone .film-out is shorter, so the next section is near
   var sec = target(), o = outAt(), t0 = performance.now(), raf = 0, live = true, dirty = true, shown = -1, still = false;
-  var paused = false, resting = false, cut = true, gone = false, at = -1, clock = 0, last = t0;
+  var paused = !!(was && was.paused), resting = false, cut = true, gone = false, at = -1, clock = 0, last = t0;
   // A phone that cannot keep up gets a softer picture, twice at most, rather than a slow one
   var slow = 0, seen = 0;
   function easeOff(dt) {
@@ -538,9 +565,10 @@
     if (live && !still) raf = requestAnimationFrame(draw);
   }
   function wake() { if (!raf && live && !gone) raf = requestAnimationFrame(draw); }
-  window.addEventListener('scroll', wake, { passive: true });
+  listen(window, 'scroll', wake, { passive: true });
+  var watch = null;
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) { live = es[0].isIntersecting; if (live) wake(); }, { rootMargin: '200px 0px' }).observe(runEl);
+    watch = new IntersectionObserver(function (es) { live = es[0].isIntersecting; if (live) wake(); }, { rootMargin: '200px 0px' }); watch.observe(runEl);
   }
 
   // ── coming to rest on a beat ──
@@ -626,7 +654,7 @@
   }
   function soon() { clearTimeout(rest); if (armed) rest = setTimeout(settle, wait); }
   function arm() { if (stopGlide()) wait = REST_AFTER_TAKEOVER; armed = true; soon(); }
-  window.addEventListener('scroll', function () {
+  listen(window, 'scroll', function () {
     var y = window.pageYOffset;
     // half a screen at once, with no wheel or finger behind it, is a link, find-in-page or a screen reader: that
     // move is not part of the swipe before it, so it is neither held back nor settled,
@@ -635,7 +663,7 @@
     if (y !== lastY) down = y > lastY;
     lastY = y; soon();
   }, { passive: true });
-  window.addEventListener('wheel', function (e) { if (!e.ctrlKey && e.deltaY) {
+  listen(window, 'wheel', function (e) { if (!e.ctrlKey && e.deltaY) {
       // a pause, or a push well above the fading momentum, is a new swipe. A push counts only once the page has
       // landed: a busy page merges wheel events, and a merged one looks like a push
       var t = e.timeStamp, d = Math.abs(e.deltaY);   // when the hand moved, which on a busy page is earlier than now
@@ -643,15 +671,15 @@
       lastHand = t; lastDelta = d; lastWheel = performance.now();
       arm(); swiping = !phone;
     } }, { passive: true });
-  window.addEventListener('keydown', function (e) {
+  listen(window, 'keydown', function (e) {
     swiping = leaving = false;
     // with a modifier held these belong to the browser or a screen reader
     if (!e.ctrlKey && !e.altKey && !e.metaKey && /^(ArrowUp|ArrowDown|PageUp|PageDown| )$/.test(e.key)) arm();
   });
-  window.addEventListener('touchstart', function () { held = true; swiping = !phone; newSwipe(); if (stopGlide()) wait = REST_AFTER_TAKEOVER; }, { passive: true });
-  window.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'touch') swiping = leaving = false; stopGlide(); }, { passive: true });
+  listen(window, 'touchstart', function () { held = true; swiping = !phone; newSwipe(); if (stopGlide()) wait = REST_AFTER_TAKEOVER; }, { passive: true });
+  listen(window, 'pointerdown', function (e) { if (e.pointerType !== 'touch') swiping = leaving = false; stopGlide(); }, { passive: true });
   ['touchend', 'touchcancel'].forEach(function (t) {
-    window.addEventListener(t, function (e) { held = e.touches.length > 0; arm(); }, { passive: true });
+    listen(window, t, function (e) { held = e.touches.length > 0; arm(); }, { passive: true });
   });
 
   // A flick on a phone carries the page to the next stop by itself. A slow drag has no momentum, and the browser
@@ -671,14 +699,14 @@
     back = setInterval(function () { if (Math.abs(window.pageYOffset - to) < 2 || ++tries > 12) { clearInterval(back); snap(true); } }, 100);
   }
   if (phone) {
-    window.addEventListener('touchstart', function (e) {
+    listen(window, 'touchstart', function (e) {
       clearInterval(back);
       var y = e.touches[0].clientY;
       // only inside the story: past it the page scrolls freely
       touch = e.touches.length === 1 && outAt() < 0.03 ? { y: y, stop: Math.round(stopNow()), last: y, from: e.timeStamp, when: e.timeStamp, speed: FLICK } : null;
       if (!touch) snap(true);
     }, { passive: true });
-    window.addEventListener('touchmove', function (e) {
+    listen(window, 'touchmove', function (e) {
       if (!touch) return;
       var y = e.touches[0].clientY, dt = e.timeStamp - touch.when;
       if (dt <= 0) return;
@@ -686,7 +714,7 @@
       if (e.timeStamp - touch.from > 60) snap(touch.speed >= FLICK);
     }, { passive: true });
     ['touchend', 'touchcancel'].forEach(function (type) {
-      window.addEventListener(type, function (e) {
+      listen(window, type, function (e) {
         var t = touch; touch = null;
         if (!t || gone || e.touches.length) return;
         // where the finger lifted: on a busy phone the last moves can be missing
@@ -700,7 +728,7 @@
   }
 
   // a keyboard reader tabbing to a beat's link is brought to that beat, so the focus is never on a hidden line
-  frame.addEventListener('focusin', function (e) {
+  listen(frame, 'focusin', function (e) {
     for (var b = 0; b < beats.length; b++) {
       if (beats[b].contains(e.target)) { if (b !== shown) seek(STOPS.filter(function (s) { return s[0] === b; })[0][1], false); return; }
     }
@@ -711,9 +739,11 @@
   // its stills, at the same beat and with the focus where it was.
   function leave() {
     if (gone || (phone ? !wide.matches && fits() && !calm.matches : wide.matches && !calm.matches)) return;
-    var r = runEl.getBoundingClientRect(), o1 = outAt(), focus = document.activeElement;
-    var keep = r.top >= 0 ? null : o1 > 0 ? after.filter(function (el) { return el.getBoundingClientRect().bottom > 0; })[0] : beats[Math.max(0, at)];
-    gone = true; stopGlide(); cancelAnimationFrame(raf); clearTimeout(rest);
+    // `o` as last drawn: measured now, the new window's height would say the last beat was already left
+    var r = runEl.getBoundingClientRect(), o1 = o, focus = document.activeElement;
+    var keep = r.top >= 0 ? null : o1 > 0 ? after.filter(function (el) { return el.getBoundingClientRect().bottom > 0; })[0] : beats[STOPS[Math.max(0, at)][0]];
+    gone = true; stopGlide(); cancelAnimationFrame(raf); clearTimeout(rest); clearInterval(back);
+    heard.forEach(function (off) { off(); }); if (watch) watch.disconnect();
     beats.forEach(function (b) { b.style.opacity = b.style.transform = ''; b.classList.remove('is-on'); story.appendChild(b); });
     cur.remove(); story.classList.remove('film-on'); story.style.height = '';
     [story].concat(after).forEach(function (el) { runEl.parentNode.insertBefore(el, runEl); });
@@ -721,12 +751,41 @@
     document.documentElement.classList.remove('film-snap');
     runEl.remove(); stills();
     var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
-    if (focus && focus !== document.activeElement && document.contains(focus)) focus.focus({ preventScroll: true });
+    refocus(focus);
     if (keep) window.scrollTo({ top: window.pageYOffset + keep.getBoundingClientRect().top, behavior: 'instant' });
+    waitToReturn(Math.max(0, at));
   }
-  [wide, calm, tall].forEach(function (q) { if (q.addEventListener) q.addEventListener('change', leave); });
-  window.addEventListener('resize', function () { if (gone) return; resize(); wake(); });
+  // The stills are the page for now. When the window has room for the cut that left (the phone is upright again,
+  // the zoom is back), that cut returns where the reader is. The place is noted while they read, once the page has
+  // been still for a moment, because a turn lays the page out anew and moves it before anyone is told.
+  function waitToReturn(stop) {
+    var left = placeNow(), place = left, reading = 0, coming = 0;
+    heard = [];
+    function room() { return !calm.matches && (phone ? !wide.matches && tall.matches : wide.matches); }
+    listen(window, 'scroll', function () {
+      clearTimeout(reading); reading = setTimeout(function () { if (!room()) place = placeNow(); }, 200);
+    }, { passive: true });
+    function look() {
+      if (!room()) return;
+      clearTimeout(reading); clearTimeout(coming);
+      coming = setTimeout(function () {
+        if (!room()) return;
+        heard.forEach(function (off) { off(); });
+        // still on the beat the film left from: open on the same screen of it, so an approval given stays given
+        film({ place: place, paused: paused, stop: place && left && place.el === left.el ? stop : null });
+      }, 150);
+    }
+    listen(window, 'resize', look); [wide, calm, tall].forEach(function (q) { listen(q, 'change', look); });
+  }
+  [wide, calm, tall, sideways].forEach(function (q) { listen(q, 'change', leave); });
+  listen(window, 'resize', function () { if (gone) return; resize(); wake(); });
   resize();
+  if (was && was.place) open(was.place, was.stop);
+  function open(place, stop) {
+    var b = beats.indexOf(place.el), box = place.el.getBoundingClientRect();
+    if (b < 0) return window.scrollTo({ top: Math.round(window.pageYOffset + box.top + place.through * box.height), behavior: 'instant' });
+    seek((stop != null ? STOPS[stop] : STOPS.filter(function (s) { return s[0] === b; })[0])[1], false);
+  }
   // last, once everything has its height: the browser keeps hold of what it first snapped to while a page moves
   if (phone) document.documentElement.classList.add('film-snap');
   wake();

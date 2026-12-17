@@ -310,7 +310,8 @@ The vocabulary is small and consistent — keep it that way:
   on Approve (or the next swipe), so its buttons are real there, 44px tall.
   Words are never scaled. Each picture is fitted to the room its words leave
   (`CLOSE` in `runtime.js`), so check 360x560, 390x664 and 820x1080. Under
-  540px of height, the stills are the page.
+  540px of height (a phone on its side), the stills are the page; turned
+  upright again, the film returns at the same beat, without a reload.
 - Nothing else. No parallax, no scroll-jacking, no decorative loops.
   Transitions stay ≤.3s, ease-out, transform/opacity (Kowalski).
 - **`prefers-reduced-motion` must cover all of it** — today it covers
