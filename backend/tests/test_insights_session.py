@@ -1338,3 +1338,23 @@ def test_the_general_purpose_helper_is_supplied_and_read_only(monkeypatch):
     # Same objects as the parent's, so the helper shares its scoping closure.
     parent = {id(t) for t in built["tools"]}
     assert all(id(t) in parent for t in by_name[GENERAL_PURPOSE_SUBAGENT]["tools"])
+
+
+def test_a_run_carries_what_the_project_says_about_the_business(monkeypatch):
+    from types import SimpleNamespace
+
+    from agents.core.context import business_context_from_project
+    from agents.insights import setup
+    from agents.models import ModelName, Provider
+    from agents.engines import JobRun
+    from models.project import Project
+
+    row = Project(name="Solo", url="https://solo.example", business_model="€7.99 a month", pitch="Budgeting")
+    monkeypatch.setattr(setup, "db_session", lambda: iter([__import__("contextlib").nullcontext(SimpleNamespace(get=lambda *_: row))]))
+    monkeypatch.setattr(setup, "member_role", lambda *_: "owner")
+    monkeypatch.setattr(setup, "resolve_job_run", lambda *_a, **_kw: JobRun(
+        provider=Provider.OPENAI, model=ModelName.GPT_5_MINI, api_key="k", source="header"))
+    monkeypatch.setattr(setup, "stored_keys_for", lambda _uid: {})
+
+    run = setup.resolve_run(user_id=uuid.uuid4(), project_id=str(uuid.uuid4()), user_keys={})
+    assert run.business == business_context_from_project(row) and run.business.business_model == "€7.99 a month"
