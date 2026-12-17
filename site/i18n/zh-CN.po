@@ -2260,7 +2260,7 @@ msgid ""
 "Worth being precise about, because “private” is a word everyone uses and few explain."
 msgstr "值得精确说明，因为“私有”是一个人人使用却鲜有人解释的词。"
 
-#: download.html open-source.html
+#: download.html
 msgid "Yes"
 msgstr "是"
 
@@ -2424,7 +2424,7 @@ msgid ""
 "Free to use, or host it yourself. The code is public, so anyone can check what it does with your accounts."
 msgstr "免费使用，也可以自己托管。代码是公开的，任何人都能查看它对你的账户做了什么。"
 
-#: index.html
+#: index.html open-source.html
 msgid "Free · No account, no credit card · Windows and Linux too"
 msgstr "免费 · 无需账户，无需信用卡 · 也支持 Windows 和 Linux"
 
@@ -2535,7 +2535,7 @@ msgid "The price"
 msgstr "价格"
 
 #. img alt
-#: index.html
+#: index.html open-source.html
 msgid "The town and its two aqueducts, far off."
 msgstr "远处的小镇和它的两条水道桥。"
 
@@ -6224,24 +6224,6 @@ msgid "Your chats<0>Insights and Content Studio, in any project</0>"
 msgstr "你的聊天<0>任何项目中的洞察与 Content Studio</0>"
 
 #: open-source.html
-msgid "5hirish/<0>duct</0>"
-msgstr "5hirish/<0>duct</0>"
-
-#: open-source.html
-msgid "<0/> Read the source"
-msgstr "<0/> 查看源码"
-
-#: open-source.html
-msgid ""
-"<0/><1><2>5hirish/<3>duct</3></2><4>The agents, connectors, prompts, approval gate and desktop shell.</4></1><5>github.com</5>"
-msgstr ""
-"<0/><1><2>5hirish/<3>duct</3></2><4>智能体、连接器、提示词、批准关卡和桌面外壳。</4></1><5>github.com</5>"
-
-#: open-source.html
-msgid "<0/>A model you run"
-msgstr "<0/>你自己运行的模型"
-
-#: open-source.html
 msgid "<0/>Anthropic"
 msgstr "<0/>Anthropic"
 
@@ -6250,89 +6232,82 @@ msgid "<0/>Google Gemini"
 msgstr "<0/>Google Gemini"
 
 #: open-source.html
+msgid "<0/>Ollama"
+msgstr "<0/>Ollama"
+
+#: open-source.html
 msgid "<0/>OpenAI"
 msgstr "<0/>OpenAI"
 
 #: open-source.html
-msgid ""
-"<0>The doctrine</0> links every rule like this one to the file that enforces it."
-msgstr "<0>Doctrine</0> 将像这样的每条规则都链接到执行它的文件。"
+msgid "<0/>OpenRouter"
+msgstr "<0/>OpenRouter"
 
 #: open-source.html
-msgid "<0>app/</0><1>Next.js</1><2>Every screen you click.</2>"
-msgstr "<0>app/</0><1>Next.js</1><2>你点击的每个界面。</2>"
+msgid "<0/>Your ChatGPT plan"
+msgstr "<0/>你的 ChatGPT 订阅"
 
 #: open-source.html
-msgid ""
-"<0>backend/agents/</0><1>Python</1><2>Three agents, their prompts in plain text.</2>"
-msgstr "<0>backend/agents/</0><1>Python</1><2>三个智能体及其纯文本提示词。</2>"
-
-#: open-source.html
-msgid "<0>connectors.py</0><1>Read your tools.</1>"
-msgstr "<0>connectors.py</0><1>读取你的工具。</1>"
-
-#: open-source.html
-msgid ""
-"<0>desktop/</0><1>Rust</1><2>The app you download. Your model keys stay in its keychain.</2>"
-msgstr "<0>desktop/</0><1>Rust</1><2>你下载的应用。你的模型密钥保存在其钥匙串中。</2>"
-
-#: open-source.html
-msgid "<0>policy.py</0><1>The gate</1><2>Changes wait for your Apply.</2>"
-msgstr "<0>policy.py</0><1>关卡</1><2>变更等待你的应用。</2>"
+msgid "<0/>xAI"
+msgstr "<0/>xAI"
 
 #. img alt
 #: open-source.html
 msgid ""
-"A change set waiting for approval: pause a Performance Max campaign and add two negative keywords, with Reject and Approve and apply buttons"
-msgstr "等待批准的变更集：暂停一个 Performance Max 系列并添加两个否定关键字，包含拒绝、批准和应用按钮"
+"A Roman town in mosaic: townspeople gathered at three public fountains, with a full water tank on each side."
+msgstr "一座马赛克风格的罗马小城：人们聚在三座公共喷泉旁，两侧各有一个装满水的水箱。"
+
+#. img alt
+#: open-source.html
+msgid ""
+"A mosaic of a closed sluice gate: water waits on one side, a pigeon on the dry other side"
+msgstr "一幅关闭的水闸马赛克：水在一侧等待，干燥的另一侧站着一只鸽子"
+
+#. img alt
+#: open-source.html
+msgid "A mosaic of a fountain cut open, so the water’s whole path shows"
+msgstr "一幅剖开的喷泉马赛克，能看到水流经过的全部路径"
+
+#. img alt
+#: open-source.html
+msgid "A mosaic of one water channel filling four different vessels"
+msgstr "一幅马赛克：一条水渠灌满四个不同的容器"
 
 #: open-source.html
 msgid ""
-"A paid plan will come later for teams that would rather not hold keys. Nothing open today moves behind it."
-msgstr "后续将为不想自行保管密钥的团队推出付费计划。目前开源的内容不会转为付费。"
-
-#: open-source.html
-msgid "Account with Duct"
-msgstr "Duct 账号"
-
-#: open-source.html
-msgid "All 14 →"
-msgstr "全部 14 个 →"
-
-#. meta og:description
-#: open-source.html
-msgid ""
-"An agent that reads your whole business should be one you can read. Duct is open source end to end: download it, or clone it and run it yourself."
-msgstr "一个能读取你整个业务的智能体，也应该是一个你可以读取的智能体。Duct 端到端开源：下载它，或者克隆它并自行运行。"
-
-#: open-source.html
-msgid "Bring a key from"
-msgstr "自备来自以下服务的密钥"
-
-#: open-source.html
-msgid "Can I run Duct without an account?"
-msgstr "我可以在没有账户的情况下运行 Duct 吗？"
-
-#: open-source.html
-msgid "Can I use Duct commercially or fork it?"
-msgstr "我可以使用 Duct 进行商业用途或分叉它吗？"
-
-#: open-source.html
-msgid "Clone it, add one key, start it."
-msgstr "克隆代码库，添加一个密钥，启动即可。"
-
-#: open-source.html
-msgid "Database and upgrades"
-msgstr "数据库与升级"
-
-#: open-source.html
-msgid "Desktop app<0>Where most people start</0>"
-msgstr "桌面应用<0>大多数人的起点</0>"
+"AGPL-3.0. Older releases keep the licence they shipped with: the desktop app up to 0.8.1 and the CLI up to 0.1.1 are MIT."
+msgstr "AGPL-3.0。旧版本保留发布时的许可证：桌面应用 0.8.1 及以前、CLI 0.1.1 及以前为 MIT。"
 
 #: open-source.html
 msgid ""
-"Download the app and we run the service behind it. Clone the repository and every part is yours."
-msgstr "下载应用，由我们运行背后的服务。克隆仓库，所有部分都归你所有。"
+"An AI agent for your marketing, free and open source. Use it, change it, or run your own."
+msgstr "为你的营销工作打造的 AI 智能体，免费且开源。直接用、改代码，或自己运行一套。"
+
+#: open-source.html
+msgid "Bring your own AI"
+msgstr "自带 AI"
+
+#: open-source.html
+msgid "Can I use Duct for my business?"
+msgstr "我可以把 Duct 用于商业用途吗？"
+
+#: open-source.html tools/index.html
+msgid "Do I need an account?"
+msgstr "我需要账户吗？"
+
+#: open-source.html
+msgid "Download the app"
+msgstr "下载应用"
+
+#: open-source.html
+msgid "Drink at the fountain, <0>or lay your own pipe.</0>"
+msgstr "在喷泉边取水，<0>或者自己铺一条水管。</0>"
+
+#. meta description
+#: open-source.html
+msgid ""
+"Duct is a free, open-source AI marketing agent under the AGPL. Use your ChatGPT plan or your own AI key, download the app, or host every part yourself."
+msgstr "Duct 是一款基于 AGPL 的免费开源 AI 营销智能体。可用你的 ChatGPT 订阅或自己的 AI 密钥，下载应用，或者自己托管全部组件。"
 
 #: open-source.html
 msgid "Duct is open source"
@@ -6341,229 +6316,124 @@ msgstr "Duct 是开源的"
 #. meta og:title
 #. meta twitter:title
 #: open-source.html
-msgid "Duct is open source — AGPL, self-hostable, bring your own keys"
-msgstr "Duct 是开源的——AGPL，可自托管，自带密钥"
+msgid "Duct is open source: a free AI marketing agent"
+msgstr "Duct 已开源：免费的 AI 营销智能体"
 
 #: open-source.html
-msgid ""
-"Either way, we never hold an AI key of yours. The rest is in the <0>privacy policy</0>."
-msgstr "无论哪种方式，我们都绝不会保存你的 AI 密钥。其余内容参见 <0>privacy policy</0>。"
+msgid "Easiest"
+msgstr "最简单"
 
 #: open-source.html
-msgid "Encrypted on Duct's service"
-msgstr "在 Duct 的服务上加密"
+msgid "Free to use, and every line is public."
+msgstr "免费使用，每一行代码都公开。"
 
 #: open-source.html
-msgid ""
-"Every part of Duct is in one public repository under the AGPL license. Download it and we run the service, or clone it and run all of it yourself."
-msgstr "Duct 的每一个部分都托管在遵循 AGPL 许可证的公开仓库中。下载它，由我们运行服务；或者克隆它，完全由你自己运行。"
+msgid "Host it yourself"
+msgstr "自己托管"
 
 #: open-source.html
-msgid ""
-"Five commands from an empty folder to Duct on your machine. The <0>README</0> covers the rest."
-msgstr "从空文件夹到在你机器上运行 Duct，只需 5 条命令。<0>README</0> 涵盖了其余内容。"
-
-#: open-source.html
-msgid "Free with your own keys. Always."
-msgstr "使用自己的密钥免费。永远如此。"
-
-#: open-source.html
-msgid "Free with your own model keys."
-msgstr "使用你自己的模型密钥免费。"
-
-#: open-source.html
-msgid ""
-"Google Ads, GA4 and Search Console need your own Google OAuth client before they connect, and the database, backups and upgrades are yours to run."
-msgstr ""
-"Google Ads、GA4 和 Search Console 需要先使用你自己的 Google OAuth 客户端才能连接，且数据库、备份和升级均由你自己运行。"
-
-#. img alt
-#: open-source.html privacy.html
-msgid "Google Analytics"
-msgstr "Google Analytics"
-
-#: open-source.html
-msgid "Host it as a server"
-msgstr "将其作为服务器托管"
-
-#. figure aria-label
-#: open-source.html
-msgid "How Duct's parts connect, from the app you download to your tools"
-msgstr "Duct 各部分如何连接：从你下载的应用到你的工具"
-
-#: open-source.html
-msgid "How do I contribute?"
-msgstr "我如何贡献？"
-
-#: open-source.html
-msgid "In your keychain"
-msgstr "在你的钥匙串中"
+msgid "How do I help?"
+msgstr "我能怎么帮忙？"
 
 #: open-source.html
 msgid "Is Duct really free?"
 msgstr "Duct 真的免费吗？"
 
 #: open-source.html
-msgid "It reads your whole business. <0>So you can read it.</0>"
-msgstr "它读取你的整个业务。<0>以便你能阅读它。</0>"
+msgid "Most people start here. Mac, Windows and Linux, no account needed."
+msgstr "大多数人从这里开始。支持 Mac、Windows 和 Linux，无需账号。"
 
 #: open-source.html
-msgid "None"
-msgstr "无"
+msgid ""
+"No. The desktop app needs no account and no credit card. If you host Duct yourself, nothing about you reaches us at all."
+msgstr "不需要。桌面应用无需账号，也无需信用卡。如果你自己托管 Duct，关于你的任何信息都不会到达我们这里。"
 
 #: open-source.html
-msgid "On your machine"
-msgstr "在你的机器上"
+msgid "Nothing changes in your accounts until you say yes."
+msgstr "在你点头之前，你的账户里什么都不会改变。"
 
 #: open-source.html
-msgid "On your machine or server"
-msgstr "在你的机器或服务器上"
-
-#: open-source.html
-msgid "One invite"
-msgstr "1 个邀请"
+msgid "Open as in Open Source"
+msgstr "开放，就是开源的那种开放"
 
 #: open-source.html partials/footer-expanded.html partials/nav-home.html partials/nav-simple.html
 msgid "Open source"
 msgstr "开源"
 
+#: open-source.html
+msgid "Open the README"
+msgstr "打开 README"
+
+#: open-source.html
+msgid "Open to the whole town. <0>Run by you.</0>"
+msgstr "向全城开放。<0>由你掌控。</0>"
+
+#: open-source.html
+msgid "Questions about <0>open source</0>"
+msgstr "关于<0>开源</0>的问题"
+
+#. meta og:description
 #. meta twitter:description
 #: open-source.html
 msgid ""
-"Open source end to end. Keys stay in your keychain. Download it and we run the service, or clone it and nothing touches us. Free with your own keys."
-msgstr "端到端开源。密钥保留在你的钥匙串中。下载它，我们运行服务；或克隆它，我们不会接触任何东西。免费，自带密钥。"
+"Rome's water was free at the fountain. So is Duct: an open-source AI marketing agent you can use, change, or run yourself."
+msgstr "罗马的水在喷泉边是免费的。Duct 也一样：一款你可以使用、修改或自己运行的开源 AI 营销智能体。"
 
 #: open-source.html
-msgid "OpenRouter"
-msgstr "OpenRouter"
-
-#: open-source.html
-msgid "Questions people ask"
-msgstr "常见问题"
-
-#: open-source.html
-msgid "Read it before you connect a thing."
-msgstr "在连接任何工具前请先阅读。"
-
-#: open-source.html
-msgid "Same code. Two ways to run it."
-msgstr "相同的代码。两种运行方式。"
-
-#. div aria-label
-#: open-source.html
-msgid "Self-host commands"
-msgstr "自托管命令"
-
-#: open-source.html
-msgid "Self-hosted<0>For a rule about where data lives</0>"
-msgstr "自托管<0>适用于数据存放规则要求</0>"
+msgid "Rome’s water was free at the fountain. <0>So is Duct.</0>"
+msgstr "罗马的水在喷泉边是免费的。<0>Duct 也一样。</0>"
 
 #: open-source.html
 msgid ""
-"Start with <0>CONTRIBUTING.md</0>. The roadmap is a public board, and a pull request written with an agent is welcome if it says where the agent helped."
+"Run every part on your own computer or server. The README walks you through it."
+msgstr "在你自己的电脑或服务器上运行每个部分。README 会一步步带你完成。"
+
+#: open-source.html
+msgid "See the code on GitHub →"
+msgstr "在 GitHub 上查看代码 →"
+
+#: open-source.html
+msgid ""
+"Star the repository, report what breaks, or suggest what Duct should do next in <0>Discussions</0>. Code is welcome too: start with <1>CONTRIBUTING.md</1>."
 msgstr ""
-"从 <0>CONTRIBUTING.md</0> 开始。路线图是公开看板，如果说明了智能体提供帮助的位置，我们欢迎通过智能体编写的 pull request。"
+"给仓库点个星标，报告出问题的地方，或者在 <0>Discussions</0> 里建议 Duct 下一步该做什么。也欢迎贡献代码：从 <1>CONTRIBUTING.md</1> 开始。"
 
 #: open-source.html
 msgid ""
-"Start with CONTRIBUTING.md. The roadmap is a public board, and a pull request written with an agent is welcome if it says where the agent helped."
-msgstr "从 CONTRIBUTING.md 开始。路线图是公开看板，如果说明了智能体提供帮助的位置，我们欢迎通过智能体编写的 pull request。"
-
-#: open-source.html
-msgid "Teammates and other computers"
-msgstr "团队成员和其他计算机"
-
-#: open-source.html
-msgid "The agent proposes. Only you can apply."
-msgstr "智能体提议。只有你能应用。"
-
-#: open-source.html
-msgid ""
-"These are all the tools an agent gets for changing your accounts. None of them approves a change. The one that acts alone is rollback, which only undoes a change you applied."
-msgstr "这些是智能体用于修改你账户的所有工具。没有任何工具能批准变更。唯一能单独运行的是回滚，它仅用于撤销你已应用的变更。"
-
-#: open-source.html
-msgid "Tool logins, briefs, memory"
-msgstr "工具登录信息、简报、记忆"
-
-#: open-source.html
-msgid "We run them"
-msgstr "由我们运行"
-
-#: open-source.html
-msgid "What do I give up by self-hosting?"
-msgstr "选择自托管会失去什么？"
-
-#: open-source.html
-msgid "Where a change stops: your Approve button."
-msgstr "变更止步之处：你的批准按钮。"
-
-#: open-source.html
-msgid ""
-"Why Duct is open source, what runs where in the desktop app versus a self-hosted install, how to self-host it, and what will and will not cost money."
-msgstr "Duct 为何开源，桌面应用与自托管安装中什么在哪里运行，如何自托管，以及什么会和不会产生费用。"
-
-#. meta description
-#: open-source.html
-msgid ""
-"Why Duct is open source: AGPL licensed end to end, model keys in your own keychain, self-host in five commands, and a plain answer to what will cost money."
-msgstr "Duct 为何开源：AGPL 许可证端到端，模型密钥保存在你自己的钥匙串中，五条命令即可自托管，以及关于什么会产生费用的明确答案。"
-
-#: open-source.html
-msgid ""
-"Yes. Clone the repository, run <0>make setup</0>, add one model key and start the backend and the app. No account with Duct is involved."
-msgstr "是的。克隆仓库，运行 <0>make setup</0>，添加一个模型密钥并启动后端和应用。无需涉及 Duct 账号。"
-
-#: open-source.html
-msgid ""
-"Yes. Clone the repository, run make setup, add one model key and start the backend and the app. No account with Duct is involved."
-msgstr "是的。克隆仓库，运行 make setup，添加一个模型密钥并启动后端和应用。无需涉及 Duct 账号。"
-
-#: open-source.html
-msgid ""
-"Yes. Duct is open source under the AGPL and free with your own model keys. You pay your model provider directly, or sign in with the ChatGPT plan you already have."
-msgstr "是的。Duct 采用 AGPL 许可证，使用你自己的模型密钥免费。你直接向模型提供商付费，或者使用现有的 ChatGPT 方案登录。"
-
-#: open-source.html
-msgid ""
-"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
+"Star the repository, report what breaks, or suggest what Duct should do next in Discussions. Code is welcome too: start with CONTRIBUTING.md."
 msgstr ""
-"是的。AGPL 允许商业使用、修改和重新分发。如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。v0.8.1 及之前的桌面版和 0.1.1 及之前的 getduct CLI 仍为 MIT。例外情况是 <0>docs/guides</0> 下的第三方文档以及 Duct 的名称和标识。"
+"给仓库点个星标，报告出问题的地方，或者在 Discussions 里建议 Duct 下一步该做什么。也欢迎贡献代码：从 CONTRIBUTING.md 开始。"
+
+#: open-source.html
+msgid "The water’s running. <0>Help yourself.</0>"
+msgstr "水已经流出来了。<0>请自便。</0>"
+
+#: open-source.html
+msgid "Use the AI you already have"
+msgstr "用你已有的 AI"
+
+#: open-source.html
+msgid "Which licence is Duct under?"
+msgstr "Duct 使用什么许可证？"
+
+#: open-source.html
+msgid "Works under your control"
+msgstr "一切由你掌控"
 
 #: open-source.html
 msgid ""
-"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 stay MIT. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
+"Yes. Duct is free to download and use, and the code stays open. You pay your AI provider directly, or sign in with the ChatGPT plan you already have. A paid hosted plan comes later, and nothing that is free today moves behind it."
 msgstr ""
-"是的。AGPL 允许商业使用、修改和重新分发。如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。v0.8.1 及之前的桌面版和 0.1.1 及之前的 getduct CLI 仍为 MIT。例外情况是 docs/guides 下的第三方文档以及 Duct 的名称和标识。"
+"是的。Duct 可以免费下载和使用，代码始终开放。你直接向 AI 服务商付费，或者用你已有的 ChatGPT 订阅登录。付费托管方案以后才会推出，今天免费的功能不会被挪到付费方案里。"
 
 #: open-source.html
 msgid ""
-"You pay your model provider for what you use, or use the ChatGPT plan you already have. Duct charges nothing."
-msgstr "你按实际用量向模型提供商付费，或使用你现有的 ChatGPT 方案。Duct 不收取任何费用。"
+"Yes. The AGPL allows commercial use. If you change Duct and run your changed version as a service for other people, you share those changes under the same licence."
+msgstr "可以。AGPL 允许商业使用。如果你修改了 Duct，并把修改后的版本作为服务提供给他人，就需要以相同的许可证公开这些修改。"
 
 #: open-source.html
-msgid "You run them"
-msgstr "由你运行"
-
-#: open-source.html
-msgid "Your model keys"
-msgstr "你的模型密钥"
-
-#: open-source.html
-msgid "Your tools"
-msgstr "你的工具"
-
-#: open-source.html
-msgid "backend/agents/tools/execution_tools.py"
-msgstr "backend/agents/tools/execution_tools.py"
-
-#: open-source.html
-msgid "terminal"
-msgstr "终端"
-
-#: open-source.html
-msgid "xAI"
-msgstr "xAI"
+msgid "Your ChatGPT plan, your own key, or a model you run."
+msgstr "你的 ChatGPT 订阅、你自己的密钥，或你自己运行的模型。"
 
 #: partials/cta-blog.html
 msgid ""
@@ -7345,6 +7215,10 @@ msgstr "Google（Analytics 和 Tag Manager）"
 msgid ""
 "Google Ads campaigns, ad groups, search terms, and performance metrics (clicks, impressions, cost, conversions, ROAS), plus device and geographic segmentation"
 msgstr "Google Ads 广告系列、广告组、搜索词和效果指标（点击、展示、费用、转化、ROAS），以及设备和地理细分"
+
+#: privacy.html
+msgid "Google Analytics"
+msgstr "Google Analytics"
 
 #: privacy.html
 msgid "Google Analytics 4 admin settings"
@@ -10782,10 +10656,6 @@ msgid "Cost per thousand impressions, spend scenarios, and efficiency targets."
 msgstr "每千次展示成本、支出情景和效率目标。"
 
 #: tools/index.html
-msgid "Do I need an account?"
-msgstr "我需要账户吗？"
-
-#: tools/index.html
 msgid "Duct free tools"
 msgstr "Duct 免费工具"
 
@@ -12140,6 +12010,250 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#~ msgid "5hirish/<0>duct</0>"
+#~ msgstr "5hirish/<0>duct</0>"
+
+#~ msgid "<0/> Read the source"
+#~ msgstr "<0/> 查看源码"
+
+#~ msgid ""
+#~ "<0/><1><2>5hirish/<3>duct</3></2><4>The agents, connectors, prompts, approval gate and desktop shell.</4></1><5>github.com</5>"
+#~ msgstr ""
+#~ "<0/><1><2>5hirish/<3>duct</3></2><4>智能体、连接器、提示词、批准关卡和桌面外壳。</4></1><5>github.com</5>"
+
+#~ msgid "<0/>A model you run"
+#~ msgstr "<0/>你自己运行的模型"
+
+#~ msgid ""
+#~ "<0>The doctrine</0> links every rule like this one to the file that enforces it."
+#~ msgstr "<0>Doctrine</0> 将像这样的每条规则都链接到执行它的文件。"
+
+#~ msgid "<0>app/</0><1>Next.js</1><2>Every screen you click.</2>"
+#~ msgstr "<0>app/</0><1>Next.js</1><2>你点击的每个界面。</2>"
+
+#~ msgid ""
+#~ "<0>backend/agents/</0><1>Python</1><2>Three agents, their prompts in plain text.</2>"
+#~ msgstr "<0>backend/agents/</0><1>Python</1><2>三个智能体及其纯文本提示词。</2>"
+
+#~ msgid "<0>connectors.py</0><1>Read your tools.</1>"
+#~ msgstr "<0>connectors.py</0><1>读取你的工具。</1>"
+
+#~ msgid ""
+#~ "<0>desktop/</0><1>Rust</1><2>The app you download. Your model keys stay in its keychain.</2>"
+#~ msgstr "<0>desktop/</0><1>Rust</1><2>你下载的应用。你的模型密钥保存在其钥匙串中。</2>"
+
+#~ msgid "<0>policy.py</0><1>The gate</1><2>Changes wait for your Apply.</2>"
+#~ msgstr "<0>policy.py</0><1>关卡</1><2>变更等待你的应用。</2>"
+
+#. img alt
+#~ msgid ""
+#~ "A change set waiting for approval: pause a Performance Max campaign and add two negative keywords, with Reject and Approve and apply buttons"
+#~ msgstr "等待批准的变更集：暂停一个 Performance Max 系列并添加两个否定关键字，包含拒绝、批准和应用按钮"
+
+#~ msgid ""
+#~ "A paid plan will come later for teams that would rather not hold keys. Nothing open today moves behind it."
+#~ msgstr "后续将为不想自行保管密钥的团队推出付费计划。目前开源的内容不会转为付费。"
+
+#~ msgid "Account with Duct"
+#~ msgstr "Duct 账号"
+
+#~ msgid "All 14 →"
+#~ msgstr "全部 14 个 →"
+
+#. meta og:description
+#~ msgid ""
+#~ "An agent that reads your whole business should be one you can read. Duct is open source end to end: download it, or clone it and run it yourself."
+#~ msgstr "一个能读取你整个业务的智能体，也应该是一个你可以读取的智能体。Duct 端到端开源：下载它，或者克隆它并自行运行。"
+
+#~ msgid "Bring a key from"
+#~ msgstr "自备来自以下服务的密钥"
+
+#~ msgid "Can I run Duct without an account?"
+#~ msgstr "我可以在没有账户的情况下运行 Duct 吗？"
+
+#~ msgid "Can I use Duct commercially or fork it?"
+#~ msgstr "我可以使用 Duct 进行商业用途或分叉它吗？"
+
+#~ msgid "Clone it, add one key, start it."
+#~ msgstr "克隆代码库，添加一个密钥，启动即可。"
+
+#~ msgid "Database and upgrades"
+#~ msgstr "数据库与升级"
+
+#~ msgid "Desktop app<0>Where most people start</0>"
+#~ msgstr "桌面应用<0>大多数人的起点</0>"
+
+#~ msgid ""
+#~ "Download the app and we run the service behind it. Clone the repository and every part is yours."
+#~ msgstr "下载应用，由我们运行背后的服务。克隆仓库，所有部分都归你所有。"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Duct is open source — AGPL, self-hostable, bring your own keys"
+#~ msgstr "Duct 是开源的——AGPL，可自托管，自带密钥"
+
+#~ msgid ""
+#~ "Either way, we never hold an AI key of yours. The rest is in the <0>privacy policy</0>."
+#~ msgstr "无论哪种方式，我们都绝不会保存你的 AI 密钥。其余内容参见 <0>privacy policy</0>。"
+
+#~ msgid "Encrypted on Duct's service"
+#~ msgstr "在 Duct 的服务上加密"
+
+#~ msgid ""
+#~ "Every part of Duct is in one public repository under the AGPL license. Download it and we run the service, or clone it and run all of it yourself."
+#~ msgstr "Duct 的每一个部分都托管在遵循 AGPL 许可证的公开仓库中。下载它，由我们运行服务；或者克隆它，完全由你自己运行。"
+
+#~ msgid ""
+#~ "Five commands from an empty folder to Duct on your machine. The <0>README</0> covers the rest."
+#~ msgstr "从空文件夹到在你机器上运行 Duct，只需 5 条命令。<0>README</0> 涵盖了其余内容。"
+
+#~ msgid "Free with your own keys. Always."
+#~ msgstr "使用自己的密钥免费。永远如此。"
+
+#~ msgid "Free with your own model keys."
+#~ msgstr "使用你自己的模型密钥免费。"
+
+#~ msgid ""
+#~ "Google Ads, GA4 and Search Console need your own Google OAuth client before they connect, and the database, backups and upgrades are yours to run."
+#~ msgstr ""
+#~ "Google Ads、GA4 和 Search Console 需要先使用你自己的 Google OAuth 客户端才能连接，且数据库、备份和升级均由你自己运行。"
+
+#~ msgid "Host it as a server"
+#~ msgstr "将其作为服务器托管"
+
+#. figure aria-label
+#~ msgid "How Duct's parts connect, from the app you download to your tools"
+#~ msgstr "Duct 各部分如何连接：从你下载的应用到你的工具"
+
+#~ msgid "How do I contribute?"
+#~ msgstr "我如何贡献？"
+
+#~ msgid "In your keychain"
+#~ msgstr "在你的钥匙串中"
+
+#~ msgid "It reads your whole business. <0>So you can read it.</0>"
+#~ msgstr "它读取你的整个业务。<0>以便你能阅读它。</0>"
+
+#~ msgid "None"
+#~ msgstr "无"
+
+#~ msgid "On your machine"
+#~ msgstr "在你的机器上"
+
+#~ msgid "On your machine or server"
+#~ msgstr "在你的机器或服务器上"
+
+#~ msgid "One invite"
+#~ msgstr "1 个邀请"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "Open source end to end. Keys stay in your keychain. Download it and we run the service, or clone it and nothing touches us. Free with your own keys."
+#~ msgstr "端到端开源。密钥保留在你的钥匙串中。下载它，我们运行服务；或克隆它，我们不会接触任何东西。免费，自带密钥。"
+
+#~ msgid "OpenRouter"
+#~ msgstr "OpenRouter"
+
+#~ msgid "Questions people ask"
+#~ msgstr "常见问题"
+
+#~ msgid "Read it before you connect a thing."
+#~ msgstr "在连接任何工具前请先阅读。"
+
+#~ msgid "Same code. Two ways to run it."
+#~ msgstr "相同的代码。两种运行方式。"
+
+#. div aria-label
+#~ msgid "Self-host commands"
+#~ msgstr "自托管命令"
+
+#~ msgid "Self-hosted<0>For a rule about where data lives</0>"
+#~ msgstr "自托管<0>适用于数据存放规则要求</0>"
+
+#~ msgid ""
+#~ "Start with <0>CONTRIBUTING.md</0>. The roadmap is a public board, and a pull request written with an agent is welcome if it says where the agent helped."
+#~ msgstr ""
+#~ "从 <0>CONTRIBUTING.md</0> 开始。路线图是公开看板，如果说明了智能体提供帮助的位置，我们欢迎通过智能体编写的 pull request。"
+
+#~ msgid ""
+#~ "Start with CONTRIBUTING.md. The roadmap is a public board, and a pull request written with an agent is welcome if it says where the agent helped."
+#~ msgstr "从 CONTRIBUTING.md 开始。路线图是公开看板，如果说明了智能体提供帮助的位置，我们欢迎通过智能体编写的 pull request。"
+
+#~ msgid "Teammates and other computers"
+#~ msgstr "团队成员和其他计算机"
+
+#~ msgid "The agent proposes. Only you can apply."
+#~ msgstr "智能体提议。只有你能应用。"
+
+#~ msgid ""
+#~ "These are all the tools an agent gets for changing your accounts. None of them approves a change. The one that acts alone is rollback, which only undoes a change you applied."
+#~ msgstr "这些是智能体用于修改你账户的所有工具。没有任何工具能批准变更。唯一能单独运行的是回滚，它仅用于撤销你已应用的变更。"
+
+#~ msgid "Tool logins, briefs, memory"
+#~ msgstr "工具登录信息、简报、记忆"
+
+#~ msgid "We run them"
+#~ msgstr "由我们运行"
+
+#~ msgid "What do I give up by self-hosting?"
+#~ msgstr "选择自托管会失去什么？"
+
+#~ msgid "Where a change stops: your Approve button."
+#~ msgstr "变更止步之处：你的批准按钮。"
+
+#~ msgid ""
+#~ "Why Duct is open source, what runs where in the desktop app versus a self-hosted install, how to self-host it, and what will and will not cost money."
+#~ msgstr "Duct 为何开源，桌面应用与自托管安装中什么在哪里运行，如何自托管，以及什么会和不会产生费用。"
+
+#. meta description
+#~ msgid ""
+#~ "Why Duct is open source: AGPL licensed end to end, model keys in your own keychain, self-host in five commands, and a plain answer to what will cost money."
+#~ msgstr "Duct 为何开源：AGPL 许可证端到端，模型密钥保存在你自己的钥匙串中，五条命令即可自托管，以及关于什么会产生费用的明确答案。"
+
+#~ msgid ""
+#~ "Yes. Clone the repository, run <0>make setup</0>, add one model key and start the backend and the app. No account with Duct is involved."
+#~ msgstr "是的。克隆仓库，运行 <0>make setup</0>，添加一个模型密钥并启动后端和应用。无需涉及 Duct 账号。"
+
+#~ msgid ""
+#~ "Yes. Clone the repository, run make setup, add one model key and start the backend and the app. No account with Duct is involved."
+#~ msgstr "是的。克隆仓库，运行 make setup，添加一个模型密钥并启动后端和应用。无需涉及 Duct 账号。"
+
+#~ msgid ""
+#~ "Yes. Duct is open source under the AGPL and free with your own model keys. You pay your model provider directly, or sign in with the ChatGPT plan you already have."
+#~ msgstr "是的。Duct 采用 AGPL 许可证，使用你自己的模型密钥免费。你直接向模型提供商付费，或者使用现有的 ChatGPT 方案登录。"
+
+#~ msgid ""
+#~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
+#~ msgstr ""
+#~ "是的。AGPL 允许商业使用、修改和重新分发。如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。v0.8.1 及之前的桌面版和 0.1.1 及之前的 getduct CLI 仍为 MIT。例外情况是 <0>docs/guides</0> 下的第三方文档以及 Duct 的名称和标识。"
+
+#~ msgid ""
+#~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 stay MIT. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
+#~ msgstr ""
+#~ "是的。AGPL 允许商业使用、修改和重新分发。如果你把修改后的版本作为服务提供给他人，需要以同一许可证公开你的修改。v0.8.1 及之前的桌面版和 0.1.1 及之前的 getduct CLI 仍为 MIT。例外情况是 docs/guides 下的第三方文档以及 Duct 的名称和标识。"
+
+#~ msgid ""
+#~ "You pay your model provider for what you use, or use the ChatGPT plan you already have. Duct charges nothing."
+#~ msgstr "你按实际用量向模型提供商付费，或使用你现有的 ChatGPT 方案。Duct 不收取任何费用。"
+
+#~ msgid "You run them"
+#~ msgstr "由你运行"
+
+#~ msgid "Your model keys"
+#~ msgstr "你的模型密钥"
+
+#~ msgid "Your tools"
+#~ msgstr "你的工具"
+
+#~ msgid "backend/agents/tools/execution_tools.py"
+#~ msgstr "backend/agents/tools/execution_tools.py"
+
+#~ msgid "terminal"
+#~ msgstr "终端"
+
+#~ msgid "xAI"
+#~ msgstr "xAI"
 
 #~ msgctxt "js"
 #~ msgid "14 new paying customers this month"

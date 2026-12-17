@@ -2289,7 +2289,7 @@ msgid ""
 "Worth being precise about, because “private” is a word everyone uses and few explain."
 msgstr "「プライベート」という言葉は誰もが使いますが、説明する人は少ないため、正確に説明する価値があります。"
 
-#: download.html open-source.html
+#: download.html
 msgid "Yes"
 msgstr "はい"
 
@@ -2455,7 +2455,7 @@ msgid ""
 "Free to use, or host it yourself. The code is public, so anyone can check what it does with your accounts."
 msgstr "無料で使えます。自分でホストすることもできます。コードは公開されているので、あなたのアカウントで何をしているかを誰でも確認できます。"
 
-#: index.html
+#: index.html open-source.html
 msgid "Free · No account, no credit card · Windows and Linux too"
 msgstr "無料 · アカウント不要、クレジットカード不要 · WindowsやLinuxでも利用可能"
 
@@ -2568,7 +2568,7 @@ msgid "The price"
 msgstr "料金"
 
 #. img alt
-#: index.html
+#: index.html open-source.html
 msgid "The town and its two aqueducts, far off."
 msgstr "遠くに見える町と2本の水道橋。"
 
@@ -6363,24 +6363,6 @@ msgid "Your chats<0>Insights and Content Studio, in any project</0>"
 msgstr "チャット<0>すべてのプロジェクトのインサイトと Content Studio</0>"
 
 #: open-source.html
-msgid "5hirish/<0>duct</0>"
-msgstr "5hirish/<0>duct</0>"
-
-#: open-source.html
-msgid "<0/> Read the source"
-msgstr "<0/> ソースコードを読む"
-
-#: open-source.html
-msgid ""
-"<0/><1><2>5hirish/<3>duct</3></2><4>The agents, connectors, prompts, approval gate and desktop shell.</4></1><5>github.com</5>"
-msgstr ""
-"<0/><1><2>5hirish/<3>duct</3></2><4>エージェント、コネクタ、プロンプト、承認ゲート、デスクトップシェル。</4></1><5>github.com</5>"
-
-#: open-source.html
-msgid "<0/>A model you run"
-msgstr "<0/>自身で実行するモデル"
-
-#: open-source.html
 msgid "<0/>Anthropic"
 msgstr "<0/>Anthropic"
 
@@ -6389,90 +6371,83 @@ msgid "<0/>Google Gemini"
 msgstr "<0/>Google Gemini"
 
 #: open-source.html
+msgid "<0/>Ollama"
+msgstr "<0/>Ollama"
+
+#: open-source.html
 msgid "<0/>OpenAI"
 msgstr "<0/>OpenAI"
 
 #: open-source.html
-msgid ""
-"<0>The doctrine</0> links every rule like this one to the file that enforces it."
-msgstr "<0>Doctrine</0> は、このようなすべてのルールを、それを適用するファイルにリンクします。"
+msgid "<0/>OpenRouter"
+msgstr "<0/>OpenRouter"
 
 #: open-source.html
-msgid "<0>app/</0><1>Next.js</1><2>Every screen you click.</2>"
-msgstr "<0>app/</0><1>Next.js</1><2>クリックするすべての画面。</2>"
+msgid "<0/>Your ChatGPT plan"
+msgstr "<0/>お使いの ChatGPT プラン"
 
 #: open-source.html
-msgid ""
-"<0>backend/agents/</0><1>Python</1><2>Three agents, their prompts in plain text.</2>"
-msgstr "<0>backend/agents/</0><1>Python</1><2>3つのエージェントと、プレーンテキストのプロンプト。</2>"
-
-#: open-source.html
-msgid "<0>connectors.py</0><1>Read your tools.</1>"
-msgstr "<0>connectors.py</0><1>ツールの読み取り。</1>"
-
-#: open-source.html
-msgid ""
-"<0>desktop/</0><1>Rust</1><2>The app you download. Your model keys stay in its keychain.</2>"
-msgstr "<0>desktop/</0><1>Rust</1><2>ダウンロードするアプリ。モデルキーはキーチェーンに保持されます。</2>"
-
-#: open-source.html
-msgid "<0>policy.py</0><1>The gate</1><2>Changes wait for your Apply.</2>"
-msgstr "<0>policy.py</0><1>ゲート</1><2>変更は「適用する」の操作を待ちます。</2>"
+msgid "<0/>xAI"
+msgstr "<0/>xAI"
 
 #. img alt
 #: open-source.html
 msgid ""
-"A change set waiting for approval: pause a Performance Max campaign and add two negative keywords, with Reject and Approve and apply buttons"
-msgstr "承認待ちの変更セット：Performance Max キャンペーンの一時停止と2つの除外キーワードの追加（拒否、承認する、適用するボタン付き）"
+"A Roman town in mosaic: townspeople gathered at three public fountains, with a full water tank on each side."
+msgstr "モザイク画のローマの町：三つの公共の泉に人々が集まり、両側には水で満ちた貯水槽があります。"
+
+#. img alt
+#: open-source.html
+msgid ""
+"A mosaic of a closed sluice gate: water waits on one side, a pigeon on the dry other side"
+msgstr "閉じた水門のモザイク：片側で水が待ち、乾いた反対側にはハトがいます"
+
+#. img alt
+#: open-source.html
+msgid "A mosaic of a fountain cut open, so the water’s whole path shows"
+msgstr "断面を見せた泉のモザイク。水の通り道がすべて見えます"
+
+#. img alt
+#: open-source.html
+msgid "A mosaic of one water channel filling four different vessels"
+msgstr "一本の水路が四つの異なる器を満たすモザイク"
 
 #: open-source.html
 msgid ""
-"A paid plan will come later for teams that would rather not hold keys. Nothing open today moves behind it."
-msgstr "キーの管理を望まないチーム向けに、有料プランが後日提供される予定です。現在オープンソースとして公開されている機能が有料化されることはありません。"
+"AGPL-3.0. Older releases keep the licence they shipped with: the desktop app up to 0.8.1 and the CLI up to 0.1.1 are MIT."
+msgstr "AGPL-3.0 です。古いリリースは公開時のライセンスのままです。デスクトップアプリは 0.8.1 まで、CLI は 0.1.1 まで MIT です。"
 
-#: open-source.html
-msgid "Account with Duct"
-msgstr "Duct アカウント"
-
-#: open-source.html
-msgid "All 14 →"
-msgstr "全 14 件 →"
-
-#. meta og:description
 #: open-source.html
 msgid ""
-"An agent that reads your whole business should be one you can read. Duct is open source end to end: download it, or clone it and run it yourself."
+"An AI agent for your marketing, free and open source. Use it, change it, or run your own."
+msgstr "マーケティングのための AI エージェント。無料でオープンソースです。そのまま使うことも、変更することも、自分で動かすこともできます。"
+
+#: open-source.html
+msgid "Bring your own AI"
+msgstr "使う AI は自由に"
+
+#: open-source.html
+msgid "Can I use Duct for my business?"
+msgstr "Duct をビジネスで使えますか？"
+
+#: open-source.html tools/index.html
+msgid "Do I need an account?"
+msgstr "アカウントは必要ですか？"
+
+#: open-source.html
+msgid "Download the app"
+msgstr "アプリをダウンロード"
+
+#: open-source.html
+msgid "Drink at the fountain, <0>or lay your own pipe.</0>"
+msgstr "泉の水を飲むか、<0>自分で水道管を引くか。</0>"
+
+#. meta description
+#: open-source.html
+msgid ""
+"Duct is a free, open-source AI marketing agent under the AGPL. Use your ChatGPT plan or your own AI key, download the app, or host every part yourself."
 msgstr ""
-"お客様のビジネス全体を読み取るエージェントは、お客様が読み取れるものであるべきです。Ductはエンドツーエンドでオープンソースです。ダウンロードするか、クローンしてご自身で実行してください。"
-
-#: open-source.html
-msgid "Bring a key from"
-msgstr "以下のサービスからキーを持参"
-
-#: open-source.html
-msgid "Can I run Duct without an account?"
-msgstr "アカウントなしでDuctを実行できますか？"
-
-#: open-source.html
-msgid "Can I use Duct commercially or fork it?"
-msgstr "Ductを商用利用したり、フォークしたりできますか？"
-
-#: open-source.html
-msgid "Clone it, add one key, start it."
-msgstr "クローンして、キーを1つ追加し、起動します。"
-
-#: open-source.html
-msgid "Database and upgrades"
-msgstr "データベースとアップグレード"
-
-#: open-source.html
-msgid "Desktop app<0>Where most people start</0>"
-msgstr "デスクトップアプリ<0>多くの方がここから開始します</0>"
-
-#: open-source.html
-msgid ""
-"Download the app and we run the service behind it. Clone the repository and every part is yours."
-msgstr "アプリをダウンロードすれば、弊社がサービスを実行します。リポジトリをクローンすれば、すべてのパーツがあなたのものになります。"
+"Duct は AGPL の無料オープンソース AI マーケティングエージェントです。ChatGPT プランや自分の AI キーで使え、アプリのダウンロードもすべての自前ホストもできます。"
 
 #: open-source.html
 msgid "Duct is open source"
@@ -6481,238 +6456,126 @@ msgstr "Ductはオープンソースです"
 #. meta og:title
 #. meta twitter:title
 #: open-source.html
-msgid "Duct is open source — AGPL, self-hostable, bring your own keys"
-msgstr "Ductはオープンソース — AGPLライセンス、セルフホスト可能、独自のキーを使用"
+msgid "Duct is open source: a free AI marketing agent"
+msgstr "Duct はオープンソース：無料の AI マーケティングエージェント"
 
 #: open-source.html
-msgid ""
-"Either way, we never hold an AI key of yours. The rest is in the <0>privacy policy</0>."
-msgstr "いずれの方法でも、お客様のAIキーを弊社が保持することはありません。詳細は<0>プライバシーポリシー</0>をご覧ください。"
+msgid "Easiest"
+msgstr "いちばん簡単"
 
 #: open-source.html
-msgid "Encrypted on Duct's service"
-msgstr "Ductのサービス上で暗号化"
+msgid "Free to use, and every line is public."
+msgstr "無料で使えて、コードはすべて公開されています。"
 
 #: open-source.html
-msgid ""
-"Every part of Duct is in one public repository under the AGPL license. Download it and we run the service, or clone it and run all of it yourself."
-msgstr ""
-"Ductのすべてのパーツは、AGPLライセンスの1つの公開リポジトリに収められています。ダウンロードして弊社にサービスを実行させるか、クローンしてすべてをご自身で実行できます。"
+msgid "Host it yourself"
+msgstr "自分でホストする"
 
 #: open-source.html
-msgid ""
-"Five commands from an empty folder to Duct on your machine. The <0>README</0> covers the rest."
-msgstr "空のフォルダからお使いのマシンでDuctを動かすまで5つのコマンド。<0>README</0>に詳細が記載されています。"
-
-#: open-source.html
-msgid "Free with your own keys. Always."
-msgstr "ご自身のキーを使えば無料。いつでも。"
-
-#: open-source.html
-msgid "Free with your own model keys."
-msgstr "ご自身のモデルキーを使えば無料。"
-
-#: open-source.html
-msgid ""
-"Google Ads, GA4 and Search Console need your own Google OAuth client before they connect, and the database, backups and upgrades are yours to run."
-msgstr ""
-"Google Ads、GA4、Search Consoleの接続には独自のGoogle OAuthクライアントが必要です。また、データベース、バックアップ、アップグレードの運用はご自身で行います。"
-
-#. img alt
-#: open-source.html privacy.html
-msgid "Google Analytics"
-msgstr "Google Analytics"
-
-#: open-source.html
-msgid "Host it as a server"
-msgstr "サーバーとしてホスト"
-
-#. figure aria-label
-#: open-source.html
-msgid "How Duct's parts connect, from the app you download to your tools"
-msgstr "ダウンロードしたアプリからツールまで、Ductのパーツがどのように接続するか"
-
-#: open-source.html
-msgid "How do I contribute?"
-msgstr "貢献するにはどうすればよいですか？"
-
-#: open-source.html
-msgid "In your keychain"
-msgstr "キーチェーン内"
+msgid "How do I help?"
+msgstr "どう協力できますか？"
 
 #: open-source.html
 msgid "Is Duct really free?"
 msgstr "Ductは本当に無料ですか？"
 
 #: open-source.html
-msgid "It reads your whole business. <0>So you can read it.</0>"
-msgstr "ビジネス全体を読み取ります。<0>だから、あなたもそれを理解できます。</0>"
+msgid "Most people start here. Mac, Windows and Linux, no account needed."
+msgstr "ほとんどの方はここから始めます。Mac、Windows、Linux に対応し、アカウントは不要です。"
 
 #: open-source.html
-msgid "None"
-msgstr "なし"
+msgid ""
+"No. The desktop app needs no account and no credit card. If you host Duct yourself, nothing about you reaches us at all."
+msgstr "いいえ。デスクトップアプリにアカウントもクレジットカードも不要です。Duct を自分でホストすれば、あなたに関する情報は一切こちらに届きません。"
 
 #: open-source.html
-msgid "On your machine"
-msgstr "お使いのマシン上"
+msgid "Nothing changes in your accounts until you say yes."
+msgstr "あなたが承認するまで、アカウントには何も変更が加わりません。"
 
 #: open-source.html
-msgid "On your machine or server"
-msgstr "お使いのマシンまたはサーバー上"
-
-#: open-source.html
-msgid "One invite"
-msgstr "1件の招待"
+msgid "Open as in Open Source"
+msgstr "オープンソースの名のとおりオープン"
 
 #: open-source.html partials/footer-expanded.html partials/nav-home.html partials/nav-simple.html
 msgid "Open source"
 msgstr "オープンソース"
 
+#: open-source.html
+msgid "Open the README"
+msgstr "README を開く"
+
+#: open-source.html
+msgid "Open to the whole town. <0>Run by you.</0>"
+msgstr "町のみんなに開かれ、<0>動かすのはあなた。</0>"
+
+#: open-source.html
+msgid "Questions about <0>open source</0>"
+msgstr "<0>オープンソース</0>についての質問"
+
+#. meta og:description
 #. meta twitter:description
 #: open-source.html
 msgid ""
-"Open source end to end. Keys stay in your keychain. Download it and we run the service, or clone it and nothing touches us. Free with your own keys."
+"Rome's water was free at the fountain. So is Duct: an open-source AI marketing agent you can use, change, or run yourself."
 msgstr ""
-"エンドツーエンドでオープンソース。キーはキーチェーンに保存されます。ダウンロードすれば弊社がサービスを運用し、クローンすれば弊社は何も関与しません。独自のキーで無料です。"
+"ローマの水は泉で無料でした。Duct も同じです。使うことも、変更することも、自分で動かすこともできるオープンソースの AI マーケティングエージェントです。"
 
 #: open-source.html
-msgid "OpenRouter"
-msgstr "OpenRouter"
-
-#: open-source.html
-msgid "Questions people ask"
-msgstr "よくある質問"
-
-#: open-source.html
-msgid "Read it before you connect a thing."
-msgstr "接続する前にご一読ください。"
-
-#: open-source.html
-msgid "Same code. Two ways to run it."
-msgstr "同じコード。2つの実行方法。"
-
-#. div aria-label
-#: open-source.html
-msgid "Self-host commands"
-msgstr "セルフホストコマンド"
-
-#: open-source.html
-msgid "Self-hosted<0>For a rule about where data lives</0>"
-msgstr "セルフホスト<0>データの所在に関する規則向け</0>"
+msgid "Rome’s water was free at the fountain. <0>So is Duct.</0>"
+msgstr "ローマの水は泉で無料でした。<0>Duct も同じです。</0>"
 
 #: open-source.html
 msgid ""
-"Start with <0>CONTRIBUTING.md</0>. The roadmap is a public board, and a pull request written with an agent is welcome if it says where the agent helped."
-msgstr ""
-"<0>CONTRIBUTING.md</0>から始めましょう。ロードマップは公開ボードであり、エージェントが支援した箇所が明記されていれば、エージェントを使って作成されたプルリクエストも歓迎します。"
+"Run every part on your own computer or server. The README walks you through it."
+msgstr "すべての部分を自分のコンピューターやサーバーで動かせます。手順は README にあります。"
+
+#: open-source.html
+msgid "See the code on GitHub →"
+msgstr "GitHub でコードを見る →"
 
 #: open-source.html
 msgid ""
-"Start with CONTRIBUTING.md. The roadmap is a public board, and a pull request written with an agent is welcome if it says where the agent helped."
+"Star the repository, report what breaks, or suggest what Duct should do next in <0>Discussions</0>. Code is welcome too: start with <1>CONTRIBUTING.md</1>."
 msgstr ""
-"CONTRIBUTING.mdから始めましょう。ロードマップは公開ボードであり、エージェントが支援した箇所が明記されていれば、エージェントを使って作成されたプルリクエストも歓迎します。"
-
-#: open-source.html
-msgid "Teammates and other computers"
-msgstr "チームメンバーやその他のコンピュータ"
-
-#: open-source.html
-msgid "The agent proposes. Only you can apply."
-msgstr "提案はエージェントが。適用できるのはあなただけ。"
+"リポジトリにスターを付けたり、不具合を報告したり、Duct に次にしてほしいことを <0>Discussions</0> で提案したりしてください。コードでの貢献も歓迎です。まずは <1>CONTRIBUTING.md</1> をご覧ください。"
 
 #: open-source.html
 msgid ""
-"These are all the tools an agent gets for changing your accounts. None of them approves a change. The one that acts alone is rollback, which only undoes a change you applied."
+"Star the repository, report what breaks, or suggest what Duct should do next in Discussions. Code is welcome too: start with CONTRIBUTING.md."
 msgstr ""
-"これらは、エージェントがアカウントを変更するために取得するすべてのツールです。変更を承認するツールはありません。単独で動作する唯一のツールはロールバックで、適用した変更のみを元に戻します。"
+"リポジトリにスターを付けたり、不具合を報告したり、Duct に次にしてほしいことを Discussions で提案したりしてください。コードでの貢献も歓迎です。まずは CONTRIBUTING.md をご覧ください。"
 
 #: open-source.html
-msgid "Tool logins, briefs, memory"
-msgstr "ツールのログイン情報、ブリーフ、メモリ"
+msgid "The water’s running. <0>Help yourself.</0>"
+msgstr "水は流れています。<0>ご自由にどうぞ。</0>"
 
 #: open-source.html
-msgid "We run them"
-msgstr "弊社が実行"
+msgid "Use the AI you already have"
+msgstr "今お使いの AI をそのまま"
 
 #: open-source.html
-msgid "What do I give up by self-hosting?"
-msgstr "セルフホストで失われるものは何ですか？"
+msgid "Which licence is Duct under?"
+msgstr "Duct のライセンスは何ですか？"
 
 #: open-source.html
-msgid "Where a change stops: your Approve button."
-msgstr "変更が停止する場所：あなたの承認ボタン。"
+msgid "Works under your control"
+msgstr "あなたの管理のもとで動きます"
 
 #: open-source.html
 msgid ""
-"Why Duct is open source, what runs where in the desktop app versus a self-hosted install, how to self-host it, and what will and will not cost money."
+"Yes. Duct is free to download and use, and the code stays open. You pay your AI provider directly, or sign in with the ChatGPT plan you already have. A paid hosted plan comes later, and nothing that is free today moves behind it."
 msgstr ""
-"Ductがオープンソースである理由、デスクトップアプリとセルフホストインストールで何がどこで実行されるか、セルフホストの方法、そして費用がかかるものとかからないもの。"
-
-#. meta description
-#: open-source.html
-msgid ""
-"Why Duct is open source: AGPL licensed end to end, model keys in your own keychain, self-host in five commands, and a plain answer to what will cost money."
-msgstr ""
-"Ductがオープンソースである理由：エンドツーエンドでAGPLライセンス、モデルキーは独自のキーチェーンに、5つのコマンドでセルフホスト、そして費用がかかるものへの明確な回答。"
+"はい。Duct は無料でダウンロードして使え、コードは公開され続けます。AI プロバイダーへ直接支払うか、お持ちの ChatGPT プランでサインインします。有料のホスト型プランは後日提供予定ですが、今日無料のものがその有料プランに移ることはありません。"
 
 #: open-source.html
 msgid ""
-"Yes. Clone the repository, run <0>make setup</0>, add one model key and start the backend and the app. No account with Duct is involved."
+"Yes. The AGPL allows commercial use. If you change Duct and run your changed version as a service for other people, you share those changes under the same licence."
 msgstr ""
-"はい。リポジトリをクローンし、<0>make setup</0>を実行し、モデルキーを1つ追加して、バックエンドとアプリを起動します。Ductのアカウントは一切不要です。"
+"はい。AGPL は商用利用を認めています。Duct を変更し、その変更版を他の人向けのサービスとして運用する場合は、変更内容を同じライセンスで公開します。"
 
 #: open-source.html
-msgid ""
-"Yes. Clone the repository, run make setup, add one model key and start the backend and the app. No account with Duct is involved."
-msgstr ""
-"はい。リポジトリをクローンし、make setupを実行し、モデルキーを1つ追加して、バックエンドとアプリを起動します。Ductのアカウントは一切不要です。"
-
-#: open-source.html
-msgid ""
-"Yes. Duct is open source under the AGPL and free with your own model keys. You pay your model provider directly, or sign in with the ChatGPT plan you already have."
-msgstr ""
-"はい。DuctはAGPLライセンスであり、ご自身のモデルキーを使えば無料です。モデルプロバイダーに直接支払うか、すでにお持ちのChatGPTプランでサインインします。"
-
-#: open-source.html
-msgid ""
-"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
-msgstr ""
-"はい。AGPLは商用利用、変更、再配布を許可しています。変更したバージョンを他者向けのサービスとして運用する場合は、その変更を同じライセンスで公開します。v0.8.1までのデスクトップ版と0.1.1までのgetduct CLIはMITのままです。例外は<0>docs/guides</0>以下のサードパーティドキュメント、およびDuctの名称とマークです。"
-
-#: open-source.html
-msgid ""
-"Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 stay MIT. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
-msgstr ""
-"はい。AGPLは商用利用、変更、再配布を許可しています。変更したバージョンを他者向けのサービスとして運用する場合は、その変更を同じライセンスで公開します。v0.8.1までのデスクトップ版と0.1.1までのgetduct CLIはMITのままです。例外はdocs/guides以下のサードパーティドキュメント、およびDuctの名称とマークです。"
-
-#: open-source.html
-msgid ""
-"You pay your model provider for what you use, or use the ChatGPT plan you already have. Duct charges nothing."
-msgstr "使用した分だけモデルプロバイダーに支払うか、すでにお持ちのChatGPTプランを使用します。Ductからの請求はありません。"
-
-#: open-source.html
-msgid "You run them"
-msgstr "ご自身で実行"
-
-#: open-source.html
-msgid "Your model keys"
-msgstr "ご自身のモデルキー"
-
-#: open-source.html
-msgid "Your tools"
-msgstr "お使いのツール"
-
-#: open-source.html
-msgid "backend/agents/tools/execution_tools.py"
-msgstr "backend/agents/tools/execution_tools.py"
-
-#: open-source.html
-msgid "terminal"
-msgstr "ターミナル"
-
-#: open-source.html
-msgid "xAI"
-msgstr "xAI"
+msgid "Your ChatGPT plan, your own key, or a model you run."
+msgstr "お使いの ChatGPT プラン、自分のキー、または自分で動かすモデル。"
 
 #: partials/cta-blog.html
 msgid ""
@@ -7512,6 +7375,10 @@ msgid ""
 "Google Ads campaigns, ad groups, search terms, and performance metrics (clicks, impressions, cost, conversions, ROAS), plus device and geographic segmentation"
 msgstr ""
 "Google Adsキャンペーン、広告グループ、検索語句、パフォーマンス指標（クリック数、インプレッション数、費用、コンバージョン数、ROAS）、およびデバイスと地域セグメンテーション"
+
+#: privacy.html
+msgid "Google Analytics"
+msgstr "Google Analytics"
 
 #: privacy.html
 msgid "Google Analytics 4 admin settings"
@@ -11001,10 +10868,6 @@ msgid "Cost per thousand impressions, spend scenarios, and efficiency targets."
 msgstr "インプレッション単価、支出シナリオ、および効率目標。"
 
 #: tools/index.html
-msgid "Do I need an account?"
-msgstr "アカウントは必要ですか？"
-
-#: tools/index.html
 msgid "Duct free tools"
 msgstr "Duct 無料ツール"
 
@@ -12377,6 +12240,260 @@ msgstr "← 戻る"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 最初からやり直す"
+
+#~ msgid "5hirish/<0>duct</0>"
+#~ msgstr "5hirish/<0>duct</0>"
+
+#~ msgid "<0/> Read the source"
+#~ msgstr "<0/> ソースコードを読む"
+
+#~ msgid ""
+#~ "<0/><1><2>5hirish/<3>duct</3></2><4>The agents, connectors, prompts, approval gate and desktop shell.</4></1><5>github.com</5>"
+#~ msgstr ""
+#~ "<0/><1><2>5hirish/<3>duct</3></2><4>エージェント、コネクタ、プロンプト、承認ゲート、デスクトップシェル。</4></1><5>github.com</5>"
+
+#~ msgid "<0/>A model you run"
+#~ msgstr "<0/>自身で実行するモデル"
+
+#~ msgid ""
+#~ "<0>The doctrine</0> links every rule like this one to the file that enforces it."
+#~ msgstr "<0>Doctrine</0> は、このようなすべてのルールを、それを適用するファイルにリンクします。"
+
+#~ msgid "<0>app/</0><1>Next.js</1><2>Every screen you click.</2>"
+#~ msgstr "<0>app/</0><1>Next.js</1><2>クリックするすべての画面。</2>"
+
+#~ msgid ""
+#~ "<0>backend/agents/</0><1>Python</1><2>Three agents, their prompts in plain text.</2>"
+#~ msgstr "<0>backend/agents/</0><1>Python</1><2>3つのエージェントと、プレーンテキストのプロンプト。</2>"
+
+#~ msgid "<0>connectors.py</0><1>Read your tools.</1>"
+#~ msgstr "<0>connectors.py</0><1>ツールの読み取り。</1>"
+
+#~ msgid ""
+#~ "<0>desktop/</0><1>Rust</1><2>The app you download. Your model keys stay in its keychain.</2>"
+#~ msgstr "<0>desktop/</0><1>Rust</1><2>ダウンロードするアプリ。モデルキーはキーチェーンに保持されます。</2>"
+
+#~ msgid "<0>policy.py</0><1>The gate</1><2>Changes wait for your Apply.</2>"
+#~ msgstr "<0>policy.py</0><1>ゲート</1><2>変更は「適用する」の操作を待ちます。</2>"
+
+#. img alt
+#~ msgid ""
+#~ "A change set waiting for approval: pause a Performance Max campaign and add two negative keywords, with Reject and Approve and apply buttons"
+#~ msgstr "承認待ちの変更セット：Performance Max キャンペーンの一時停止と2つの除外キーワードの追加（拒否、承認する、適用するボタン付き）"
+
+#~ msgid ""
+#~ "A paid plan will come later for teams that would rather not hold keys. Nothing open today moves behind it."
+#~ msgstr "キーの管理を望まないチーム向けに、有料プランが後日提供される予定です。現在オープンソースとして公開されている機能が有料化されることはありません。"
+
+#~ msgid "Account with Duct"
+#~ msgstr "Duct アカウント"
+
+#~ msgid "All 14 →"
+#~ msgstr "全 14 件 →"
+
+#. meta og:description
+#~ msgid ""
+#~ "An agent that reads your whole business should be one you can read. Duct is open source end to end: download it, or clone it and run it yourself."
+#~ msgstr ""
+#~ "お客様のビジネス全体を読み取るエージェントは、お客様が読み取れるものであるべきです。Ductはエンドツーエンドでオープンソースです。ダウンロードするか、クローンしてご自身で実行してください。"
+
+#~ msgid "Bring a key from"
+#~ msgstr "以下のサービスからキーを持参"
+
+#~ msgid "Can I run Duct without an account?"
+#~ msgstr "アカウントなしでDuctを実行できますか？"
+
+#~ msgid "Can I use Duct commercially or fork it?"
+#~ msgstr "Ductを商用利用したり、フォークしたりできますか？"
+
+#~ msgid "Clone it, add one key, start it."
+#~ msgstr "クローンして、キーを1つ追加し、起動します。"
+
+#~ msgid "Database and upgrades"
+#~ msgstr "データベースとアップグレード"
+
+#~ msgid "Desktop app<0>Where most people start</0>"
+#~ msgstr "デスクトップアプリ<0>多くの方がここから開始します</0>"
+
+#~ msgid ""
+#~ "Download the app and we run the service behind it. Clone the repository and every part is yours."
+#~ msgstr "アプリをダウンロードすれば、弊社がサービスを実行します。リポジトリをクローンすれば、すべてのパーツがあなたのものになります。"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Duct is open source — AGPL, self-hostable, bring your own keys"
+#~ msgstr "Ductはオープンソース — AGPLライセンス、セルフホスト可能、独自のキーを使用"
+
+#~ msgid ""
+#~ "Either way, we never hold an AI key of yours. The rest is in the <0>privacy policy</0>."
+#~ msgstr "いずれの方法でも、お客様のAIキーを弊社が保持することはありません。詳細は<0>プライバシーポリシー</0>をご覧ください。"
+
+#~ msgid "Encrypted on Duct's service"
+#~ msgstr "Ductのサービス上で暗号化"
+
+#~ msgid ""
+#~ "Every part of Duct is in one public repository under the AGPL license. Download it and we run the service, or clone it and run all of it yourself."
+#~ msgstr ""
+#~ "Ductのすべてのパーツは、AGPLライセンスの1つの公開リポジトリに収められています。ダウンロードして弊社にサービスを実行させるか、クローンしてすべてをご自身で実行できます。"
+
+#~ msgid ""
+#~ "Five commands from an empty folder to Duct on your machine. The <0>README</0> covers the rest."
+#~ msgstr "空のフォルダからお使いのマシンでDuctを動かすまで5つのコマンド。<0>README</0>に詳細が記載されています。"
+
+#~ msgid "Free with your own keys. Always."
+#~ msgstr "ご自身のキーを使えば無料。いつでも。"
+
+#~ msgid "Free with your own model keys."
+#~ msgstr "ご自身のモデルキーを使えば無料。"
+
+#~ msgid ""
+#~ "Google Ads, GA4 and Search Console need your own Google OAuth client before they connect, and the database, backups and upgrades are yours to run."
+#~ msgstr ""
+#~ "Google Ads、GA4、Search Consoleの接続には独自のGoogle OAuthクライアントが必要です。また、データベース、バックアップ、アップグレードの運用はご自身で行います。"
+
+#~ msgid "Host it as a server"
+#~ msgstr "サーバーとしてホスト"
+
+#. figure aria-label
+#~ msgid "How Duct's parts connect, from the app you download to your tools"
+#~ msgstr "ダウンロードしたアプリからツールまで、Ductのパーツがどのように接続するか"
+
+#~ msgid "How do I contribute?"
+#~ msgstr "貢献するにはどうすればよいですか？"
+
+#~ msgid "In your keychain"
+#~ msgstr "キーチェーン内"
+
+#~ msgid "It reads your whole business. <0>So you can read it.</0>"
+#~ msgstr "ビジネス全体を読み取ります。<0>だから、あなたもそれを理解できます。</0>"
+
+#~ msgid "None"
+#~ msgstr "なし"
+
+#~ msgid "On your machine"
+#~ msgstr "お使いのマシン上"
+
+#~ msgid "On your machine or server"
+#~ msgstr "お使いのマシンまたはサーバー上"
+
+#~ msgid "One invite"
+#~ msgstr "1件の招待"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "Open source end to end. Keys stay in your keychain. Download it and we run the service, or clone it and nothing touches us. Free with your own keys."
+#~ msgstr ""
+#~ "エンドツーエンドでオープンソース。キーはキーチェーンに保存されます。ダウンロードすれば弊社がサービスを運用し、クローンすれば弊社は何も関与しません。独自のキーで無料です。"
+
+#~ msgid "OpenRouter"
+#~ msgstr "OpenRouter"
+
+#~ msgid "Questions people ask"
+#~ msgstr "よくある質問"
+
+#~ msgid "Read it before you connect a thing."
+#~ msgstr "接続する前にご一読ください。"
+
+#~ msgid "Same code. Two ways to run it."
+#~ msgstr "同じコード。2つの実行方法。"
+
+#. div aria-label
+#~ msgid "Self-host commands"
+#~ msgstr "セルフホストコマンド"
+
+#~ msgid "Self-hosted<0>For a rule about where data lives</0>"
+#~ msgstr "セルフホスト<0>データの所在に関する規則向け</0>"
+
+#~ msgid ""
+#~ "Start with <0>CONTRIBUTING.md</0>. The roadmap is a public board, and a pull request written with an agent is welcome if it says where the agent helped."
+#~ msgstr ""
+#~ "<0>CONTRIBUTING.md</0>から始めましょう。ロードマップは公開ボードであり、エージェントが支援した箇所が明記されていれば、エージェントを使って作成されたプルリクエストも歓迎します。"
+
+#~ msgid ""
+#~ "Start with CONTRIBUTING.md. The roadmap is a public board, and a pull request written with an agent is welcome if it says where the agent helped."
+#~ msgstr ""
+#~ "CONTRIBUTING.mdから始めましょう。ロードマップは公開ボードであり、エージェントが支援した箇所が明記されていれば、エージェントを使って作成されたプルリクエストも歓迎します。"
+
+#~ msgid "Teammates and other computers"
+#~ msgstr "チームメンバーやその他のコンピュータ"
+
+#~ msgid "The agent proposes. Only you can apply."
+#~ msgstr "提案はエージェントが。適用できるのはあなただけ。"
+
+#~ msgid ""
+#~ "These are all the tools an agent gets for changing your accounts. None of them approves a change. The one that acts alone is rollback, which only undoes a change you applied."
+#~ msgstr ""
+#~ "これらは、エージェントがアカウントを変更するために取得するすべてのツールです。変更を承認するツールはありません。単独で動作する唯一のツールはロールバックで、適用した変更のみを元に戻します。"
+
+#~ msgid "Tool logins, briefs, memory"
+#~ msgstr "ツールのログイン情報、ブリーフ、メモリ"
+
+#~ msgid "We run them"
+#~ msgstr "弊社が実行"
+
+#~ msgid "What do I give up by self-hosting?"
+#~ msgstr "セルフホストで失われるものは何ですか？"
+
+#~ msgid "Where a change stops: your Approve button."
+#~ msgstr "変更が停止する場所：あなたの承認ボタン。"
+
+#~ msgid ""
+#~ "Why Duct is open source, what runs where in the desktop app versus a self-hosted install, how to self-host it, and what will and will not cost money."
+#~ msgstr ""
+#~ "Ductがオープンソースである理由、デスクトップアプリとセルフホストインストールで何がどこで実行されるか、セルフホストの方法、そして費用がかかるものとかからないもの。"
+
+#. meta description
+#~ msgid ""
+#~ "Why Duct is open source: AGPL licensed end to end, model keys in your own keychain, self-host in five commands, and a plain answer to what will cost money."
+#~ msgstr ""
+#~ "Ductがオープンソースである理由：エンドツーエンドでAGPLライセンス、モデルキーは独自のキーチェーンに、5つのコマンドでセルフホスト、そして費用がかかるものへの明確な回答。"
+
+#~ msgid ""
+#~ "Yes. Clone the repository, run <0>make setup</0>, add one model key and start the backend and the app. No account with Duct is involved."
+#~ msgstr ""
+#~ "はい。リポジトリをクローンし、<0>make setup</0>を実行し、モデルキーを1つ追加して、バックエンドとアプリを起動します。Ductのアカウントは一切不要です。"
+
+#~ msgid ""
+#~ "Yes. Clone the repository, run make setup, add one model key and start the backend and the app. No account with Duct is involved."
+#~ msgstr ""
+#~ "はい。リポジトリをクローンし、make setupを実行し、モデルキーを1つ追加して、バックエンドとアプリを起動します。Ductのアカウントは一切不要です。"
+
+#~ msgid ""
+#~ "Yes. Duct is open source under the AGPL and free with your own model keys. You pay your model provider directly, or sign in with the ChatGPT plan you already have."
+#~ msgstr ""
+#~ "はい。DuctはAGPLライセンスであり、ご自身のモデルキーを使えば無料です。モデルプロバイダーに直接支払うか、すでにお持ちのChatGPTプランでサインインします。"
+
+#~ msgid ""
+#~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 stay MIT. The exceptions are third-party documentation under <0>docs/guides</0> and the Duct name and mark."
+#~ msgstr ""
+#~ "はい。AGPLは商用利用、変更、再配布を許可しています。変更したバージョンを他者向けのサービスとして運用する場合は、その変更を同じライセンスで公開します。v0.8.1までのデスクトップ版と0.1.1までのgetduct CLIはMITのままです。例外は<0>docs/guides</0>以下のサードパーティドキュメント、およびDuctの名称とマークです。"
+
+#~ msgid ""
+#~ "Yes. The AGPL allows commercial use, changes and redistribution. If you run a changed version as a service for others, you publish your changes under the same license. Desktop releases up to v0.8.1 and the getduct CLI up to 0.1.1 stay MIT. The exceptions are third-party documentation under docs/guides and the Duct name and mark."
+#~ msgstr ""
+#~ "はい。AGPLは商用利用、変更、再配布を許可しています。変更したバージョンを他者向けのサービスとして運用する場合は、その変更を同じライセンスで公開します。v0.8.1までのデスクトップ版と0.1.1までのgetduct CLIはMITのままです。例外はdocs/guides以下のサードパーティドキュメント、およびDuctの名称とマークです。"
+
+#~ msgid ""
+#~ "You pay your model provider for what you use, or use the ChatGPT plan you already have. Duct charges nothing."
+#~ msgstr "使用した分だけモデルプロバイダーに支払うか、すでにお持ちのChatGPTプランを使用します。Ductからの請求はありません。"
+
+#~ msgid "You run them"
+#~ msgstr "ご自身で実行"
+
+#~ msgid "Your model keys"
+#~ msgstr "ご自身のモデルキー"
+
+#~ msgid "Your tools"
+#~ msgstr "お使いのツール"
+
+#~ msgid "backend/agents/tools/execution_tools.py"
+#~ msgstr "backend/agents/tools/execution_tools.py"
+
+#~ msgid "terminal"
+#~ msgstr "ターミナル"
+
+#~ msgid "xAI"
+#~ msgstr "xAI"
 
 #~ msgctxt "js"
 #~ msgid "14 new paying customers this month"
