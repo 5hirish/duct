@@ -113,13 +113,15 @@ JOB_TIER: dict[Job, Tier] = {
 # models rather than a vendor's own ladder, so picking three on the user's
 # behalf would be inventing one rather than naming one.
 PROVIDER_TRIPLES: dict[Provider, dict[Tier, ModelName]] = {
-    # Google — the shipped default. A real three-rung ladder: Pro, Flash,
+    # Google — the shipped default. A real three-rung ladder: Neon, Hydrogen,
     # Flash-Lite. All three verified against the live ListModels response and
     # a real generateContent call, because a default that names a model id
-    # Google does not serve 404s on every fresh install.
+    # Google does not serve 404s on every fresh install. Carbon is the Max
+    # model and not Heavy: at `high` the two score 60.1 and 59.8 on Artificial
+    # Analysis's index (2026-12-17), and Neon costs a quarter less.
     Provider.GOOGLE_GENAI: {
-        Tier.HEAVY: ModelName.GEMINI_3_1_PRO_PREVIEW,
-        Tier.STANDARD: ModelName.GEMINI_3_8_FLASH,
+        Tier.HEAVY: ModelName.GEMINI_4_NEON,
+        Tier.STANDARD: ModelName.GEMINI_4_HYDROGEN,
         Tier.LIGHT: ModelName.GEMINI_3_5_FLASH_LITE,
     },
     Provider.ANTHROPIC: {
@@ -162,9 +164,9 @@ PROVIDER_TRIPLES: dict[Provider, dict[Tier, ModelName]] = {
     },
 }
 
-# One rung above Heavy, and never a tier. Two vendors sell a model priced above
-# their own Heavy default (Fable, Astra: two to five times it), and the
-# question was where they go. Not a fourth tier: a tier is a slot every job
+# One rung above Heavy, and never a tier. Three vendors sell a model priced above
+# their own Heavy default (Fable and Astra at two to five times it, Carbon at a
+# third more), and the question was where they go. Not a fourth tier: a tier is a slot every job
 # can be assigned to, and no job deserves that price every time. So "max" is a
 # composer choice for one message, and a switch on one scheduled brief, both
 # asked for by the person and both shown only when a key reaches one of these.
@@ -179,6 +181,7 @@ MAX_TIER = "max"
 TOP_MODELS: dict[Provider, ModelName] = {
     Provider.ANTHROPIC: ModelName.CLAUDE_FABLE,
     Provider.OPENAI: ModelName.GPT_6_ASTRA,
+    Provider.GOOGLE_GENAI: ModelName.GEMINI_4_CARBON,
 }
 
 

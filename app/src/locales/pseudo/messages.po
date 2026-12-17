@@ -1590,8 +1590,12 @@ msgid "{top} answers your next message, then this goes back to Auto"
 msgstr ""
 
 #: src/components/workspace/ComposerDials.jsx
-msgid "{top}, the strongest model your key reaches. Several times Heavy's price"
+msgid "{top}, the strongest model your key reaches. Costs more than Heavy, sometimes several times more"
 msgstr ""
+
+#: src/components/workspace/ComposerDials.jsx
+#~ msgid "{top}, the strongest model your key reaches. Several times Heavy's price"
+#~ msgstr ""
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "{toReview, plural, one {# to review} other {# to review}}"
@@ -19300,7 +19304,11 @@ msgid "Writes briefs with Duct's method and saves them"
 msgstr ""
 
 #: src/components/insights/ReportSchedule.jsx
-msgid "Writes each refresh with {topModel}, the strongest model your key reaches, at several times the price."
+#~ msgid "Writes each refresh with {topModel}, the strongest model your key reaches, at several times the price."
+#~ msgstr ""
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Writes each refresh with {topModel}, the strongest model your key reaches. It costs more, sometimes several times more."
 msgstr ""
 
 #: src/lib/skills.js

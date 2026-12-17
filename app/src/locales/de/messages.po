@@ -1590,8 +1590,12 @@ msgid "{top} answers your next message, then this goes back to Auto"
 msgstr "{top} antwortet auf deine nächste Nachricht, danach wechselt es zurück zu Auto"
 
 #: src/components/workspace/ComposerDials.jsx
-msgid "{top}, the strongest model your key reaches. Several times Heavy's price"
-msgstr "{top}, das stärkste Modell, das dein Schlüssel erreicht. Ein Vielfaches des Preises von Heavy."
+msgid "{top}, the strongest model your key reaches. Costs more than Heavy, sometimes several times more"
+msgstr "{top}, das stärkste Modell, das dein Schlüssel erreicht. Kostet mehr als Heavy, manchmal ein Vielfaches"
+
+#: src/components/workspace/ComposerDials.jsx
+#~ msgid "{top}, the strongest model your key reaches. Several times Heavy's price"
+#~ msgstr "{top}, das stärkste Modell, das dein Schlüssel erreicht. Ein Vielfaches des Preises von Heavy."
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "{toReview, plural, one {# to review} other {# to review}}"
@@ -19305,8 +19309,12 @@ msgid "Writes briefs with Duct's method and saves them"
 msgstr "Schreibt Briefings nach Ducts Methode und speichert sie"
 
 #: src/components/insights/ReportSchedule.jsx
-msgid "Writes each refresh with {topModel}, the strongest model your key reaches, at several times the price."
-msgstr "Erstellt jede Aktualisierung mit {topModel}, dem stärksten Modell, das dein Schlüssel erreicht, zu einem Vielfachen des Preises."
+#~ msgid "Writes each refresh with {topModel}, the strongest model your key reaches, at several times the price."
+#~ msgstr "Erstellt jede Aktualisierung mit {topModel}, dem stärksten Modell, das dein Schlüssel erreicht, zu einem Vielfachen des Preises."
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Writes each refresh with {topModel}, the strongest model your key reaches. It costs more, sometimes several times more."
+msgstr "Erstellt jede Aktualisierung mit {topModel}, dem stärksten Modell, das dein Schlüssel erreicht. Es kostet mehr, manchmal ein Vielfaches."
 
 #: src/lib/skills.js
 msgid "Writes the memo, one-pager or page to send that you ask for, with the answer in its first two sentences."

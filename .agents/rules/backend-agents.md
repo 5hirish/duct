@@ -53,8 +53,8 @@ paths are relative to `backend/`.
   every agent and mid-chat: the route calls `redial`, and the runner builds its
   agent again on the same thread. A new agent calls `arm` where it resolves its
   model (`agents/core/dials.py`, `tests/test_dials.py`). Max is the vendor's
-  top model (Fable, Astra), never a fourth tier: the composer offers it for
-  one message and a weekly refresh offers it as a switch, both only when a key
+  top model (Fable, Astra, Carbon), never a fourth tier: the composer offers it
+  for one message and a weekly refresh offers it as a switch, both only when a key
   reaches one, and a Max nobody can serve runs as Heavy (`MAX_TIER`,
   `TOP_MODELS` in `agents/tiers.py`).
 - **An improvement to one agent is owed to every agent**: the date, the

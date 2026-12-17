@@ -427,7 +427,7 @@
 
 /* The picker gets a whole row and the credential chip sits under it. Sharing
    a line worked until the trigger also carried a provider mark, after which a
-   three-column card truncated every id to "gemini-3.1-pro…". The model id is
+   three-column card truncated every id to "gemini-4-hydro…". The model id is
    the one thing on this card that must stay readable — it is the answer to
    the question the page exists to ask. */
 .mt-tier-control {

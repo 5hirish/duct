@@ -413,6 +413,7 @@ def test_a_chosen_tier_beats_the_operators_generate_model(monkeypatch):
     [
         (Provider.ANTHROPIC, "sk-ant-api03-x", ModelName.CLAUDE_FABLE),
         (Provider.OPENAI, "sk-proj-x", ModelName.GPT_6_ASTRA),
+        (Provider.GOOGLE_GENAI, "AIza-x", ModelName.GEMINI_4_CARBON),
     ],
 )
 def test_max_runs_the_vendors_top_model(monkeypatch, provider, key, top):
@@ -426,17 +427,17 @@ def test_max_runs_the_vendors_top_model(monkeypatch, provider, key, top):
 
 
 def test_max_with_no_top_model_is_heavy(monkeypatch):
-    """Google sells nothing above its Heavy default, so Max on a Google key
-    alone is exactly a Heavy run: never a cost the person cannot see."""
+    """xAI sells one model, so Max on an xAI key alone is exactly a Heavy run:
+    never a cost the person cannot see."""
     import config
     from agents.engines import resolve_job_run
     from agents.tiers import MAX_TIER
 
     monkeypatch.setattr(config, "allow_server_provider_keys", lambda: False)
-    keys = {Provider.GOOGLE_GENAI: "AIza-x"}
+    keys = {Provider.XAI: "xai-x"}
     heavy = resolve_job_run(Job.ANALYSIS, user_keys=keys, tier_override="heavy")
     top = resolve_job_run(Job.ANALYSIS, user_keys=keys, tier_override=MAX_TIER)
-    assert (top.model, top.tier) == (heavy.model, heavy.tier) == (DEFAULT_TIER_MODELS[Tier.HEAVY], "heavy")
+    assert (top.model, top.tier) == (heavy.model, heavy.tier) == (ModelName.GROK_4_7, "heavy")
 
 
 def test_max_prefers_the_vendor_of_the_heavy_pick():
@@ -447,7 +448,8 @@ def test_max_prefers_the_vendor_of_the_heavy_pick():
     assert top_model({"heavy": ModelName.CLAUDE_OPUS.value}, both) == (Provider.ANTHROPIC, ModelName.CLAUDE_FABLE)
     # Heavy on a vendor with no top model: the first vendor that has one.
     assert top_model({}, frozenset({Provider.OPENAI})) == (Provider.OPENAI, ModelName.GPT_6_ASTRA)
-    assert top_model({}, frozenset({Provider.GOOGLE_GENAI})) is None
+    assert top_model({}, frozenset({Provider.GOOGLE_GENAI})) == (Provider.GOOGLE_GENAI, ModelName.GEMINI_4_CARBON)
+    assert top_model({}, frozenset({Provider.XAI})) is None
 
 
 def test_a_top_model_is_never_the_heavy_default_under_another_name():

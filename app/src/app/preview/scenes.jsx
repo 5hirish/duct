@@ -3011,8 +3011,8 @@ function DeskRaceScene() {
 
 const MODEL_CATALOGUE = {
   models: [
-    { id: "gemini-3.1-pro-preview", label: "Gemini 3.1 Pro (preview)", provider: "google_genai", engines: ["v1"] },
-    { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash", provider: "google_genai", engines: ["v1"] },
+    { id: "gemini-4-neon", label: "Gemini 4 Neon", provider: "google_genai", engines: ["v1"] },
+    { id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen", provider: "google_genai", engines: ["v1"] },
     { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite", provider: "google_genai", engines: ["v1"] },
     { id: "claude-opus-5-5", label: "Claude Opus 5.5", provider: "anthropic", engines: ["v1"] },
     { id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5", provider: "anthropic", engines: ["v1"] },
@@ -3021,8 +3021,8 @@ const MODEL_CATALOGUE = {
     { id: "gpt-6-luna", label: "GPT-6 Luna", provider: "openai", engines: ["v1"] },
   ],
   tiers: [
-    { id: "heavy", default_model: "gemini-3.1-pro-preview", jobs: ["analysis", "audit"] },
-    { id: "standard", default_model: "gemini-3.8-flash", jobs: ["verification", "synthesis", "drafting", "chat"] },
+    { id: "heavy", default_model: "gemini-4-neon", jobs: ["analysis", "audit"] },
+    { id: "standard", default_model: "gemini-4-hydrogen", jobs: ["verification", "synthesis", "drafting", "chat"] },
     { id: "light", default_model: "gemini-3.5-flash-lite", jobs: ["research", "memory", "recap"] },
   ],
   image_models: [
@@ -3039,7 +3039,7 @@ const MODEL_CATALOGUE = {
   video_provider_order: ["google_genai", "openrouter"],
   provider_triples: {
     anthropic: { heavy: "claude-opus-5-5", standard: "claude-sonnet-5-5", light: "claude-haiku-5-5" },
-    google_genai: { heavy: "gemini-3.1-pro-preview", standard: "gemini-3.8-flash", light: "gemini-3.5-flash-lite" },
+    google_genai: { heavy: "gemini-4-neon", standard: "gemini-4-hydrogen", light: "gemini-3.5-flash-lite" },
   },
 };
 
@@ -3064,7 +3064,7 @@ const USAGE_WITH_PLAN = {
   total: { calls: 67, plan_calls: 41, input_tokens: 4_100_000, output_tokens: 132_000, cached_tokens: 3_500_000, total_tokens: 4_232_000, cost_usd: 0.42 },
   by_agent: [{ key: "content", calls: 67, plan_calls: 41, total_tokens: 4_232_000, cached_tokens: 3_500_000, cost_usd: 0.42 }],
   by_model: [
-    { key: "Gemini 3.8 Flash", calls: 26, plan_calls: 0, total_tokens: 1_600_000, cached_tokens: 1_200_000, cost_usd: 0.42 },
+    { key: "Gemini 4 Hydrogen", calls: 26, plan_calls: 0, total_tokens: 1_600_000, cached_tokens: 1_200_000, cost_usd: 0.42 },
     { key: "GPT-6.1 Sol", calls: 41, plan_calls: 41, total_tokens: 2_632_000, cached_tokens: 2_300_000, cost_usd: null },
   ],
   by_provider: [
@@ -3075,14 +3075,14 @@ const USAGE_WITH_PLAN = {
 };
 
 const MODEL_PICKS = {
-  heavy: "gemini-3.1-pro-preview",
-  standard: "gemini-3.8-flash",
+  heavy: "gemini-4-neon",
+  standard: "gemini-4-hydrogen",
   light: "gemini-3.5-flash-lite",
 };
 
 const MODEL_PREVIEW_OK = {
-  heavy: { id: "heavy", provider: "google_genai", model: "gemini-3.1-pro-preview", runnable: true },
-  standard: { id: "standard", provider: "google_genai", model: "gemini-3.8-flash", runnable: true },
+  heavy: { id: "heavy", provider: "google_genai", model: "gemini-4-neon", runnable: true },
+  standard: { id: "standard", provider: "google_genai", model: "gemini-4-hydrogen", runnable: true },
   light: { id: "light", provider: "google_genai", model: "gemini-3.5-flash-lite", runnable: true },
 };
 
@@ -3104,7 +3104,7 @@ const MODEL_PREVIEW_BLOCKED = {
     model: "claude-opus-5-5",
     runnable: false,
     reason: "no_credential",
-    serves: { model: "gemini-3.8-flash", engine_default: false },
+    serves: { model: "gemini-4-hydrogen", engine_default: false },
   },
 };
 
@@ -6548,7 +6548,7 @@ export const SCENES = [
     state: "refreshing weekly · written by the best model",
     group: "InsightsWorkspace",
     title: "The weekly refresh, written by the best model",
-    note: "Issue 811. Once the refresh is set and a key reaches a vendor's top model, the bar offers Best model: each Monday's analysis on Claude Fable 5.2 instead of Heavy, at several times the price, which the tooltip says. While it is on, the line names the model, so the cost is never a surprise. With no such key (a Google key alone) the switch is not there. Flip it: here the save fails without a backend and the switch goes back, which is what a failed save does in the app. Check: at 390px the switch and Manage wrap under the line, never over the verdict.",
+    note: "Issue 811. Once the refresh is set and a key reaches a vendor's top model, the bar offers Best model: each Monday's analysis on Claude Fable 5.2 instead of Heavy, at a higher price, which the tooltip says. While it is on, the line names the model, so the cost is never a surprise. With no such key (an xAI key alone) the switch is not there. Flip it: here the save fails without a backend and the switch goes back, which is what a failed save does in the app. Check: at 390px the switch and Manage wrap under the line, never over the verdict.",
     render: () => (
       <DesignedReportScene
         schedule={{ id: "s7", job: "insights.refresh_report", weekday: 0, at_time: "09:00", enabled: true, config: { report: "g1", best_model: true } }}

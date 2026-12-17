@@ -70,7 +70,7 @@ Generated from `agents/tiers.py`, `agents/thinking.py`, `agents/models.py` and e
 
 | Provider | Heavy | Standard | Light |
 |----------|---|---|---|
-| google_genai (default) | `gemini-3.1-pro-preview` | `gemini-3.8-flash` | `gemini-3.5-flash-lite` |
+| google_genai (default) | `gemini-4-neon` | `gemini-4-hydrogen` | `gemini-3.5-flash-lite` |
 | anthropic | `claude-opus-5-5` | `claude-sonnet-5-5` | `claude-haiku-5-5` |
 | openai | `gpt-6.1-sol` | `gpt-6.1-sol` | `gpt-6-luna` |
 | openrouter | `moonshotai/kimi-k3` | `deepseek/deepseek-v4-pro-0813` | `deepseek/deepseek-v4.1-flash` |
@@ -78,8 +78,8 @@ Generated from `agents/tiers.py`, `agents/thinking.py`, `agents/models.py` and e
 
 | Model | Default effort | Window | Duct budget | $ in / out per M |
 |---|---|---:|---:|---:|
-| `gemini-3.1-pro-preview` | high | 1,048,576 | 1,048,576 | 2 / 12 |
-| `gemini-3.8-flash` | medium | 1,048,576 | 1,048,576 | 0.75 / 3.75 |
+| `gemini-4-neon` | high | 1,048,576 | 1,048,576 | 3 / 15 |
+| `gemini-4-hydrogen` | high | 1,048,576 | 1,048,576 | 1.5 / 7.5 |
 | `gemini-3.5-flash-lite` | minimal | 1,048,576 | 1,048,576 | 0.3 / 2.5 |
 | `claude-opus-5-5` | medium | 1,000,000 | 200,000 | 4 / 20 |
 | `claude-sonnet-5-5` | high | 1,000,000 | 200,000 | 2 / 10 |

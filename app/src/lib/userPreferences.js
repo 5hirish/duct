@@ -19,7 +19,7 @@ export const PREFS_DEFAULTS = {
   // How hard the model should think, in Duct's four rungs rather than the
   // provider's words. Balanced since 2026-12-08: a chat waits on every answer,
   // and the providers' own default is their slowest everyday rung (high on
-  // Sonnet 5.5 and Gemini 3.1 Pro), which a lookup paid for in full. "" is
+  // Sonnet 5.5 and Gemini 4 Neon), which a lookup paid for in full. "" is
   // still a stop on the dial (Auto: send nothing, the model's own default) —
   // see backend/agents/thinking.py for why the server never fills it in.
   thinking: "balanced",
@@ -83,7 +83,7 @@ export const ONE_MESSAGE_TIER = "max";
 /**
  * The preferences a message is sent with. The same as `loadPreferences`,
  * except that Max answers only the message it was picked for: sending one
- * puts the dial back on Auto, so a price several times Heavy's never carries
+ * puts the dial back on Auto, so a price above Heavy's never carries
  * on into a chat nobody is watching the dial of.
  */
 export function preferencesForMessage() {

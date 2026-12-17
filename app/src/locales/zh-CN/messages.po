@@ -1467,8 +1467,12 @@ msgid "{top} answers your next message, then this goes back to Auto"
 msgstr "{top} 将回答你的下一条消息，随后切回 Auto"
 
 #: src/components/workspace/ComposerDials.jsx
-msgid "{top}, the strongest model your key reaches. Several times Heavy's price"
-msgstr "{top}，你的密钥可调用的最强模型。价格是 Heavy 的数倍"
+msgid "{top}, the strongest model your key reaches. Costs more than Heavy, sometimes several times more"
+msgstr "{top}，你的密钥可调用的最强模型。价格高于 Heavy，有时是其数倍"
+
+#: src/components/workspace/ComposerDials.jsx
+#~ msgid "{top}, the strongest model your key reaches. Several times Heavy's price"
+#~ msgstr "{top}，你的密钥可调用的最强模型。价格是 Heavy 的数倍"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "{toReview, plural, one {# to review} other {# to review}}"
@@ -17782,8 +17786,12 @@ msgid "Writes briefs with Duct's method and saves them"
 msgstr "以 Duct 的方法撰写简报并保存"
 
 #: src/components/insights/ReportSchedule.jsx
-msgid "Writes each refresh with {topModel}, the strongest model your key reaches, at several times the price."
-msgstr "每次更新均由 {topModel} 撰写，这是你的密钥可调用的最强模型，价格为其数倍。"
+#~ msgid "Writes each refresh with {topModel}, the strongest model your key reaches, at several times the price."
+#~ msgstr "每次更新均由 {topModel} 撰写，这是你的密钥可调用的最强模型，价格为其数倍。"
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Writes each refresh with {topModel}, the strongest model your key reaches. It costs more, sometimes several times more."
+msgstr "每次更新均由 {topModel} 撰写，这是你的密钥可调用的最强模型。费用更高，有时是数倍。"
 
 #: src/lib/skills.js
 msgid "Writes the memo, one-pager or page to send that you ask for, with the answer in its first two sentences."
