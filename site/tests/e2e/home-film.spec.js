@@ -4,7 +4,7 @@ const { test, expect } = require("@playwright/test");
 // part of it can be reached, skipped or stopped. `__filmSoft` lets the film run without a GPU, and the mosaic itself
 // is not painted: these tests are about behaviour, and a CI machine paints it at seconds a frame. `__draws` counts
 // the frames it would have painted.
-test.skip(({ isMobile }) => isMobile, "phones get the stills");
+test.skip(({ isMobile }) => isMobile, "phones have their own cut: home-film-phone.spec.js");
 test.setTimeout(90_000);
 
 const WIDE = { width: 1280, height: 800 };

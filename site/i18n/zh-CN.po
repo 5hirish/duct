@@ -259,6 +259,11 @@ msgstr "每月 29.00 美元"
 
 #: assets/*.js
 msgctxt "js"
+msgid "$610 a month stays with you."
+msgstr "每月 610 美元留在你手里。"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Accept"
 msgstr "接受"
 
@@ -421,6 +426,11 @@ msgstr "暂停动画"
 msgctxt "js"
 msgid "Paused"
 msgstr "已暂停"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Paused."
+msgstr "已暂停。"
 
 #: assets/*.js
 msgctxt "js"

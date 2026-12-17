@@ -2,9 +2,13 @@
  * walked by the page's own scroll. Generated into site/assets/home-film.js by design/home-film/build.py;
  * edit this file and world.py, then run the build.
  *
- * What it does: the six `.hb` sections are the page without this script (and on phones, with reduced
- * motion, or without WebGL). On a wide screen this script moves their words into one sticky stage, draws
- * the world behind them, and maps the scroll position inside `.story` to a point on the 30 second film.
+ * What it does: the six `.hb` sections are the page without this script (with reduced motion, without WebGL,
+ * or in a window too short for a picture and its words). This script moves their words into one sticky stage,
+ * draws the world behind them, and maps the scroll position inside `.story` to a point on the 30 second film.
+ *
+ * A narrow screen (a phone, a tablet held upright) gets the same film in its own cut, marked `phone` below: one
+ * beat a screen, words above a close picture, and one swipe from each beat to the next. There the browser's own
+ * scroll snapping does the settling, and the story waits for Approve to be pressed, or for the next swipe.
  *
  * The scroll is the browser's own, with two things added. A wheel, key or touch scroll that comes to rest between
  * two beats, where no line can be read, glides on to the beat it was heading for (`settle`). And a wheel or a
@@ -24,8 +28,10 @@
   // fetched. Every way out of this script that leaves the stills as the page takes that mark back.
   function stills() { document.documentElement.classList.remove('film-wanted'); }
   if (!story || !window.matchMedia || !window.requestAnimationFrame) return stills();
+  // the same two questions decide `film-wanted` in site/index.html
   var wide = window.matchMedia('(min-width: 1180px)'), calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (!wide.matches || calm.matches) return stills();
+  var tall = window.matchMedia('(min-height: 540px)'), phone = !wide.matches;
+  if ((phone && !tall.matches) || calm.matches) return stills();
 
   var canvas = document.createElement('canvas');
   var gl = null;
@@ -175,10 +181,15 @@
   var farPause = document.createElement('button'); farPause.type = 'button'; farPause.className = 'hk-pause film-far-pause'; farPause.hidden = true;
   farPause.setAttribute('aria-label', ductT('Pause the motion')); farPause.addEventListener('click', togglePause);
   pauseBtn.setAttribute('aria-pressed', 'false'); farPause.setAttribute('aria-pressed', 'false');
-  var dots = beats.map(function (b, n) {
-    return railButton('film-dot', b.querySelector('h1, h2').textContent.trim(), function () {
-      seek(restAt(n), !paused && Math.abs(n - at) === 1);
-    });
+  // The stops: where the story rests, as [beat, film percent]. On a phone the fourth beat is two screens, before
+  // the press and after it, so the story can wait there for the reader's answer.
+  var STOPS = phone ? [[0, 0], [1, 20.5], [2, 35.5], [3, 50], [3, 64], [4, 73.5], [5, 89.5]]
+    : beats.map(function (b, n) { return [n, null]; });   // filled in below, from the wide screen's own times
+  var ASK = 3, DONE = 4;   // the two halves of the fourth beat, on a phone
+  var PAUSED = [ductT('Paused.'), ductT('$610 a month stays with you.')];
+  var dots = STOPS.map(function (s, n) {
+    var name = phone && n === DONE ? PAUSED.join(' ') : beats[s[0]].querySelector('h1, h2').textContent.trim();
+    return railButton('film-dot', name, function () { seek(s[1], !paused && Math.abs(n - at) === 1); });
   });
   railButton('film-skip', ductT('Skip the story'), function () {
     var h = first && first.querySelector('h2'); if (!h) return;
@@ -190,6 +201,33 @@
   cur.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M5 3l14 8.5-6.2 1.3 3.6 6.6-2.6 1.4-3.6-6.7L5.6 18.6z" fill="#14171c" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
   var cap4 = beats[3].querySelector('.hb-cap'); if (cap4) cap4.appendChild(cur);
   stage.appendChild(canvas); stage.appendChild(world); stage.appendChild(frame);
+  var gaps = [], paid = null, undo = [];
+  if (phone) phoneCut();
+  // The phone's own parts. A gap in each beat's words is where its picture shows; the card's buttons are real; the
+  // heading becomes the answer; and the subscriptions land on the picture, at the size of a phone's notifications.
+  // `undo` puts the page's markup back if the stills return.
+  function phoneCut() {
+    beats.forEach(function (b) {
+      var gap = document.createElement('div'); gap.className = 'hb-gap'; gap.setAttribute('aria-hidden', 'true');
+      var cap = b.querySelector('.hb-cap'); cap.insertBefore(gap, cap.querySelector('h1, h2').nextSibling); gaps.push(gap);
+    });
+    gaps[5].appendChild(world.querySelector('.notes'));
+    var h = beats[3].querySelector('h2'); paid = document.createElement('p'); paid.className = 'hb-paid';
+    paid.innerHTML = esc(PAUSED[0]) + ' <em>' + esc(PAUSED[1]) + '</em>'; 
+    // both headings sit in one cell, as tall as the taller, in every language
+    var ask = document.createElement('div'); ask.className = 'hb-ask'; h.parentNode.insertBefore(ask, h); ask.appendChild(h); ask.appendChild(paid);
+    var btns = beats[3].querySelector('.hb-card-btns'), done = beats[3].querySelector('.hb-card-done');
+    [btns, done].forEach(function (el) { el.removeAttribute('aria-hidden'); undo.push(function () { el.setAttribute('aria-hidden', 'true'); }); });
+    function real(span, act) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = span.className; b.textContent = span.textContent;
+      b.addEventListener('click', act); span.parentNode.replaceChild(b, span);
+      undo.push(function () { b.parentNode.replaceChild(span, b); });
+    }
+    real(btns.children[0], function () { seek(STOPS[DONE + 1][1], false); });   // no: nothing changes, the story goes on
+    real(btns.children[1], function () { seek(STOPS[DONE][1], true); });
+    real(done.querySelector('.hb-card-undo'), function () { seek(STOPS[ASK][1], true); });
+    undo.push(function () { ask.parentNode.insertBefore(h, ask); h.style.opacity = ''; gaps.concat(ask).forEach(function (el) { el.remove(); }); });
+  }
   // One run holds the stage, the story's scroll, the pull-back, and everything after the story down to the
   // close. The stage stays pinned through all of it: the town recedes, the page's last sections scroll up
   // over it, and where the run ends the skyline comes to rest on the footer.
@@ -205,20 +243,32 @@
   var farHold = document.createElement('div'); farHold.className = 'film-far'; farHold.appendChild(farPause); runEl.insertBefore(farHold, out.nextSibling);
   // the film's styles hang off .film-on: on the run for the stage and the beats in it, on the story for its height
   runEl.classList.add('film-on'); story.classList.add('film-on');
+  if (phone) { runEl.classList.add('film-phone'); }
   var anims = [];
 
   // the animations that belong to an act (below) take its clock; the rest take the scroll's
   var clocks;
 
   // ── size: the drawing is 1440 x 900; the frame keeps its height and the world widens to fill the screen ──
-  var W = 0, H = 0, k = 1, VW = 1440, VH = 900;
+  // On a phone nothing is scaled: the words are the page's own sizes, and each beat's picture fills what they leave.
+  var W = 0, H = 0, k = 1, VW = 1440, VH = 900, bands = [], sharp = 1;
+  // A phone's height changes as its browser bars come and go, which is no reason to leave; turning it on its side is
+  function fits() { return tall.matches || window.innerWidth === W; }
   function resize() {
     W = stage.clientWidth; H = stage.clientHeight;
-    k = Math.min(W / 1440, H / 900); VW = W / k; VH = H / k;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.8e6 / (W * H)));
+    k = phone ? 1 : Math.min(W / 1440, H / 900); VW = W / k; VH = H / k;
+    var dpr = sharp * Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.8e6 / (W * H)));
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(U.uRes, canvas.width, canvas.height); gl.uniform2f(U.uView, VW, VH);
+    if (phone) {
+      bands = gaps.map(function (g) {
+        var top = 0;
+        for (var el = g; el && el !== frame; el = el.offsetParent) top += el.offsetTop;
+        return [top, top + g.offsetHeight];
+      });
+      dirty = true; return;
+    }
     var fx = (W - 1440 * k) / 2, fy = (H - 900 * k) / 2;
     frame.style.transform = 'translate(' + fx.toFixed(1) + 'px,' + fy.toFixed(1) + 'px) scale(' + k.toFixed(4) + ')';
     // the rail lives in the frame for its reading order, but keeps its own size at the screen's right edge
@@ -231,6 +281,7 @@
   // THE STORYBOARD. One row a moment: where it ends in the film (percent), how much scroll it gets (percent of a
   // screen), and the least time it takes to play (seconds), however hard the swipe. Moments that carry the story
   // get room; travel between them does not. Change the pacing here and nowhere else.
+  var SWIPE = 60;   // how far apart the phone's stops are: close enough that the browser always snaps to one
   var STORY = [
     [12, 40, 0.35],      // 1 the promise: read it
     [20, 55, 0.8],      //   travel: the water runs out along the aqueduct
@@ -244,6 +295,8 @@
     [89, 55, 0.8],      //   travel: in to the square
     [97, 70, 2.4]       // 6 the subscriptions: they arrive by themselves (see ACTS), this is the room to watch them
   ];
+  // The phone's storyboard: a swipe to each stop, all the same length, so one swipe is always one beat.
+  if (phone) STORY = STOPS.slice(1).map(function (s, n) { return [s[1], SWIPE, n === ASK ? 0.4 : 1.1]; });
   // Two moments play out, they are not travel: the press (the card is read, the cursor comes and approves, the
   // card answers, the leak closes, the ad goes to Paused), and the customers it brings (the subscriptions land, the tanks fill, the town cheers). Scrolling
   // reaches them; from there each runs on the clock, whether the page moves or not. `from` and `to` are film
@@ -252,6 +305,7 @@
     { from: 49.5, to: 62.2, rate: 2.6, at: 0, names: /^(cur4|rip4|go4|ask4|done4|swt|swk|shake|before2|after2)$/ },
     { from: 89, to: 96.2, rate: 1.9, at: 0, names: /^(nt\d|ncount)$/ }
   ];
+  if (phone) ACTS[0].from = PRESS - 0.6;   // the reader pressed, or swiped on: no cursor has to travel first
   // Parts of the ad's card are `display: none` from far off, and a browser makes new animations for what comes
   // back. So they are collected again whenever the camera's distance class changes: driving the old ones left the
   // switch on Enabled for good.
@@ -282,6 +336,10 @@
     }
   }
   story.style.height = (100 + SCROLL) + 'vh';
+  if (phone) STOPS.forEach(function (s, n) {
+    var el = document.createElement('i'); el.className = 'film-stop'; el.style.top = n * SWIPE + 'vh'; story.appendChild(el);
+    undo.push(function () { el.remove(); });
+  });
   // when each beat's words start to arrive, and when they are all there
   var COME = BEATS.map(function (z, n) { return n === 3 ? 47 : z[3]; }), FULL = [0, 20, 35, 49.5, 73, 89];
   function ease(u) { return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
@@ -304,6 +362,37 @@
       }
     }
     return holdAt(BEATS.length - 1, Math.min(pct, 97));
+  }
+  // ── the phone's camera and words ──
+  // What each beat's picture must hold, in world px: [x, y of the middle, width, height]. It is fitted into the gap
+  // between the beat's words, so a short phone and a tablet both see all of it. One arch, not eight: the wide
+  // shots of the big screen would make the tiles too small to see.
+  var CLOSE = [[500, 715, 500, 340], [1900, 985, 1040, 560], [1900, 990, 440, 470], [1900, 990, 440, 470], [5560, 925, 780, 620], [4740, 950, 1340, 620]];
+  function closeUp(b) {
+    var c = CLOSE[b], top = bands[b][0], end = bands[b][1], tall = end - top;
+    // on a very short screen it stays close and shows less, rather than small; the leak keeps its crack in view
+    var s = Math.max(Math.min(W / c[2], tall / c[3]), W / (1.35 * c[2])), y = c[1];
+    if ((b === 2 || b === 3) && tall / s < c[3]) y = c[1] - c[3] / 2 + tall / s / 2;
+    return [c[0], y - ((top + end) / 2 - VH / 2) / s, s, top, end];
+  }
+  // between two stops: 0 at the first, 1 at the second, with a soft start and landing
+  function between(q) { var n = Math.min(STOPS.length - 2, Math.floor(q)), u = Math.min(1, q - n); return [n, u * u * (3 - 2 * u)]; }
+  function camPhone(q) {
+    var p = between(q), a = closeUp(STOPS[p[0]][0]), z = closeUp(STOPS[p[0] + 1][0]), u = p[1];
+    var out = a.map(function (v, n) { return v + (z[n] - v) * u; });
+    out[2] = Math.exp(Math.log(a[2]) + (Math.log(z[2]) - Math.log(a[2])) * u);
+    // the centre is moved by the band's own place on the screen, at the scale of the moment
+    var mid = function (c) { return c[1] + ((c[3] + c[4]) / 2 - VH / 2) / c[2]; };
+    out[1] = mid(a) + (mid(z) - mid(a)) * u - ((out[3] + out[4]) / 2 - VH / 2) / out[2];
+    return out;
+  }
+  // one beat's words are gone before the next one's come
+  function capPhone(b, q) {
+    var d = 9, way = 0;
+    STOPS.forEach(function (s, n) { if (s[0] === b && Math.abs(q - n) < Math.abs(d)) d = q - n; });
+    if (b === 3 && q > ASK && q < DONE) d = 0;
+    way = Math.min(1, Math.max(0, (0.48 - Math.abs(d)) / 0.3));
+    return [way, (d > 0 ? -10 : 10) * (1 - way)];
   }
   // a beat's words come in from COME to FULL, hold, and leave over 2.5%; the first is there from the start
   function capAt(b, pct) {
@@ -338,12 +427,20 @@
   }
   // the far shot: the whole town and both arcades, standing on the bottom edge of the screen
   var GROUND = 1205;
-  function farCam() { var s = 0.27; return [4740, GROUND - (VH / 2 - 14) / s, s]; }
+  function farCam() { var s = phone ? Math.min(0.27, Math.max(0.2, W / 1750)) : 0.27; return [4740, GROUND - (VH / 2 - 14) / s, s]; }
   // the last beat's words, its cards and the rail leave together, and only as the next section reaches the bottom
   // of the screen: .film-out is 55vh tall, so that is when the pull-back is a little past half way
-  var OUT = [0.35, 0.7];
+  var OUT = phone ? [0.06, 0.32] : [0.35, 0.7];   // on a phone .film-out is shorter, so the next section is near
   var sec = target(), o = outAt(), t0 = performance.now(), raf = 0, live = true, dirty = true, shown = -1, still = false;
   var paused = false, resting = false, cut = true, gone = false, at = -1, clock = 0, last = t0;
+  // A phone that cannot keep up gets a softer picture, twice at most, rather than a slow one
+  var slow = 0, seen = 0;
+  function easeOff(dt) {
+    if (sharp < 0.5 || dt >= 100) return;   // a frame that long is a pause, not a slow phone
+    slow += dt; if (++seen < 30) return;
+    if (slow / seen > 40) { sharp *= 0.7; resize(); }
+    slow = seen = 0;
+  }
   function draw(now) {
     raf = 0;
     if (gone) return;
@@ -351,6 +448,7 @@
     if (resting && now - last < 38) { raf = requestAnimationFrame(draw); return; }
     var goal = target();
     var dt = Math.min(100, Math.max(0, now - last)); last = now;
+    if (phone && !window.__filmSoft && !resting) easeOff(dt);
     if (!paused) clock += dt;   // the water's time; it stands still while paused
     // Ease toward the scroll so a notch of the wheel glides instead of jumping. Timed, so a 120 Hz screen gets the
     // same film as a 60 Hz one; tighter in a glide, which is smooth already, so words and page arrive together.
@@ -371,7 +469,15 @@
     var og = outAt(), ostep = (og - o) * (cut || window.__filmOut != null ? 1 : follow);
     if (leaving && !cut) ostep = Math.min(ostep, dt / 800);   // the pull-back has its own least time, like a moment
     o += ostep; cut = false; if (Math.abs(og - o) < 0.002) o = og;
-    var cam = camAt(pct), ko = ease(Math.min(1, o / 0.9));
+    var q = phone ? conv(pct, 0, 1) / SWIPE : 0;
+    var cam = phone ? camPhone(q) : camAt(pct), picTop = cam[3], ko = ease(Math.min(1, o / 0.9));
+    if (phone) {
+      // the picture is a band between the words; as the town pulls back it opens to the whole screen
+      var top = cam[3] * (1 - ko), low = cam[4] + (H - cam[4]) * ko, dp = canvas.height / H;
+      gl.disable(gl.SCISSOR_TEST); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, Math.round((H - low) * dp), canvas.width, Math.round((low - top) * dp));
+      world.style.clipPath = 'inset(' + top.toFixed(1) + 'px 0 ' + (H - low).toFixed(1) + 'px)';
+    }
     if (ko > 0) {
       var f = farCam();
       cam = [cam[0] + (f[0] - cam[0]) * ko, cam[1] + (f[1] - cam[1]) * ko, Math.exp(Math.log(cam[2]) + (Math.log(f[2]) - Math.log(cam[2])) * ko)];
@@ -390,8 +496,9 @@
     gl.uniform1f(U.uFill2, won < 70 ? 0.6 : won < 86 ? 0.6 + 0.12 * (won - 70) / 16 : won < 93.5 ? 0.72 + 0.28 * (won - 86) / 7.5 : 1);
     var gk = pct < 82 ? 0 : pct < 87 ? ease((pct - 82) / 5) : 1;
     var gx = -60 + 540 * gk, gy = 30 + 325 * gk;
+    if (phone) { gx = 0; gy = picTop * 1440 / VW; }   // the top left corner of the picture
     // as the town pulls back, the warm light drifts to the middle, where the close's button will be
-    gl.uniform2f(U.uGlow, gx + (VW / 2 * 1440 / VW - gx) * ko, gy + (300 - gy) * ko);
+    gl.uniform2f(U.uGlow, gx + (VW / 2 * 1440 / VW - gx) * ko, gy + (300 * (phone ? 1440 / VW : 1) - gy) * ko);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     var near = cam[2] < 0.65 ? 'wdom far' : cam[2] < 1.1 ? 'wdom mid' : 'wdom near';
     if (wdom.className !== near) { wdom.className = near; collect(); setTimes(pct); }
@@ -399,7 +506,7 @@
     wdom.style.transform = 'translate(' + (k * (VW / 2 - cam[0] * cam[2])).toFixed(1) + 'px,' + (k * (VH / 2 - cam[1] * cam[2])).toFixed(1) + 'px) scale(' + (k * cam[2]).toFixed(4) + ')';
     var on = -1;
     for (var b = 0; b < beats.length; b++) {
-      var s = capAt(b, pct);
+      var s = phone ? capPhone(b, q) : capAt(b, pct);
       if (b === beats.length - 1 && o > 0) { s = [s[0] * left, -14 * (1 - left)]; }
       beats[b].style.opacity = s[0].toFixed(3);
       beats[b].style.transform = s[1] ? 'translateY(' + s[1].toFixed(1) + 'px)' : '';
@@ -410,7 +517,13 @@
       shown = on;
     }
     var here = 0;
-    while (here < BEATS.length - 1 && pct >= COME[here + 1]) here++;
+    if (phone) {
+      here = Math.round(q);
+      // the heading answers once the leak has stopped; the buttons that can be pressed are the ones that show
+      var said = Math.min(1, Math.max(0, (act - 60.4) / 1.2)), ask = beats[3].querySelector('h2');
+      ask.style.opacity = Math.max(0, 1 - 2 * said); paid.style.opacity = Math.max(0, 2 * said - 1);
+      beats[3].classList.toggle('is-done', act > PRESS + 1);
+    } else while (here < BEATS.length - 1 && pct >= COME[here + 1]) here++;
     if (here !== at) {
       at = here;
       dots.forEach(function (d, n) { if (n === at) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
@@ -433,6 +546,8 @@
   // ── coming to rest on a beat ──
   // where a beat rests: its words are fully in, and everything it has to show is still ahead
   function restAt(b) { return b === 0 ? 0 : FULL[b] + 0.5; }
+  if (!phone) STOPS.forEach(function (s) { s[1] = restAt(s[0]); });
+  // the page at stop n on a phone is a whole number of swipes down; the browser snaps to the same places
   function yAt(pct) { var r = story.getBoundingClientRect(); return window.pageYOffset + r.top + conv(pct, 0, 1) / SCROLL * (r.height - H); }
   if (window.__filmSoft) window.__filmY = yAt;   // for the tests: where on the page a moment of the film is
   // A swipe may run ahead of the film by this much of a screen, and the rest of its momentum is let go: the stage
@@ -458,6 +573,8 @@
   function yOut(v) { return window.pageYOffset + out.getBoundingClientRect().top - H + v * H; }
   function seek(pct, glide) {
     stopGlide();
+    // on a phone the browser draws the glide: it owns the snapping, and would fight one drawn here
+    if (glide && phone) return window.scrollTo({ top: Math.round(yAt(pct)), behavior: 'smooth' });
     if (glide) return glideTo(yAt(pct), conv(pct, 0, 2));
     cut = true; window.scrollTo({ top: Math.round(yAt(pct)), behavior: 'instant' }); wake();
   }
@@ -488,6 +605,14 @@
   var REST = 350, REST_AFTER_TAKEOVER = 1200, wait = REST;
   function settle() {
     if (held || !armed) return;
+    if (phone) {
+      // scroll-snap settles the beats. The way out of the story is longer than it reaches, and half way there is an
+      // empty screen, so a swipe that stops in it goes on to the next section, or back to the last beat
+      armed = false; wait = REST;
+      var edge = first && first.getBoundingClientRect().top - 30, begun = outAt();
+      if (paused || calm.matches || !first || begun < 0.03 || edge < 2) return;
+      return window.scrollTo({ top: down ? window.pageYOffset + edge : Math.round(yAt(STOPS[STOPS.length - 1][1])), behavior: 'smooth' });
+    }
     // let the film finish what the swipe asked for before taking it any further
     if (!paused && Math.abs(target() - sec) > 0.05) { rest = setTimeout(settle, 60); return; }
     armed = swiping = leaving = false; wait = REST;
@@ -506,7 +631,7 @@
     // half a screen at once, with no wheel or finger behind it, is a link, find-in-page or a screen reader: that
     // move is not part of the swipe before it, so it is neither held back nor settled,
     // and the film cuts to it
-    if (!held && !gliding && Math.abs(y - lastY) > H / 2 && performance.now() - lastWheel > 250) { armed = swiping = leaving = false; cut = true; }
+    if (!held && !gliding && Math.abs(y - lastY) > H * (phone ? 1.2 : 0.5) && performance.now() - lastWheel > 250) { armed = swiping = leaving = false; cut = true; }
     if (y !== lastY) down = y > lastY;
     lastY = y; soon();
   }, { passive: true });
@@ -516,14 +641,14 @@
       var t = e.timeStamp, d = Math.abs(e.deltaY);   // when the hand moved, which on a busy page is earlier than now
       if (t - lastHand > 120 || (d > lastDelta * 1.6 + 20 && (landed || !leaving))) newSwipe();
       lastHand = t; lastDelta = d; lastWheel = performance.now();
-      arm(); swiping = true;
+      arm(); swiping = !phone;
     } }, { passive: true });
   window.addEventListener('keydown', function (e) {
     swiping = leaving = false;
     // with a modifier held these belong to the browser or a screen reader
     if (!e.ctrlKey && !e.altKey && !e.metaKey && /^(ArrowUp|ArrowDown|PageUp|PageDown| )$/.test(e.key)) arm();
   });
-  window.addEventListener('touchstart', function () { held = swiping = true; newSwipe(); if (stopGlide()) wait = REST_AFTER_TAKEOVER; }, { passive: true });
+  window.addEventListener('touchstart', function () { held = true; swiping = !phone; newSwipe(); if (stopGlide()) wait = REST_AFTER_TAKEOVER; }, { passive: true });
   window.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'touch') swiping = leaving = false; stopGlide(); }, { passive: true });
   ['touchend', 'touchcancel'].forEach(function (t) {
     window.addEventListener(t, function (e) { held = e.touches.length > 0; arm(); }, { passive: true });
@@ -532,7 +657,7 @@
   // a keyboard reader tabbing to a beat's link is brought to that beat, so the focus is never on a hidden line
   frame.addEventListener('focusin', function (e) {
     for (var b = 0; b < beats.length; b++) {
-      if (beats[b].contains(e.target)) { if (b !== shown) seek(restAt(b), false); return; }
+      if (beats[b].contains(e.target)) { if (b !== shown) seek(STOPS.filter(function (s) { return s[0] === b; })[0][1], false); return; }
     }
   });
 
@@ -540,20 +665,24 @@
   // narrow for the film (which is what zooming in does), or reduced motion is turned on, the page goes back to
   // its stills, at the same beat and with the focus where it was.
   function leave() {
-    if (gone || (wide.matches && !calm.matches)) return;
+    if (gone || (phone ? !wide.matches && fits() && !calm.matches : wide.matches && !calm.matches)) return;
     var r = runEl.getBoundingClientRect(), o1 = outAt(), focus = document.activeElement;
     var keep = r.top >= 0 ? null : o1 > 0 ? after.filter(function (el) { return el.getBoundingClientRect().bottom > 0; })[0] : beats[Math.max(0, at)];
     gone = true; stopGlide(); cancelAnimationFrame(raf); clearTimeout(rest);
     beats.forEach(function (b) { b.style.opacity = b.style.transform = ''; b.classList.remove('is-on'); story.appendChild(b); });
     cur.remove(); story.classList.remove('film-on'); story.style.height = '';
     [story].concat(after).forEach(function (el) { runEl.parentNode.insertBefore(el, runEl); });
+    undo.forEach(function (put) { put(); });
+    document.documentElement.classList.remove('film-snap');
     runEl.remove(); stills();
     var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
     if (focus && focus !== document.activeElement && document.contains(focus)) focus.focus({ preventScroll: true });
     if (keep) window.scrollTo({ top: window.pageYOffset + keep.getBoundingClientRect().top, behavior: 'instant' });
   }
-  [wide, calm].forEach(function (q) { if (q.addEventListener) q.addEventListener('change', leave); });
+  [wide, calm, tall].forEach(function (q) { if (q.addEventListener) q.addEventListener('change', leave); });
   window.addEventListener('resize', function () { if (gone) return; resize(); wake(); });
   resize();
+  // last, once everything has its height: the browser keeps hold of what it first snapped to while a page moves
+  if (phone) document.documentElement.classList.add('film-snap');
   wake();
 })();
