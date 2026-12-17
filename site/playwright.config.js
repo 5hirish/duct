@@ -1,6 +1,9 @@
 const { defineConfig, devices } = require("@playwright/test");
 const path = require("path");
+const os = require("os");
 const { PORT } = require("./tests/e2e/port");
+
+const BUILT = path.join(os.tmpdir(), `duct-site-${PORT}`);
 
 module.exports = defineConfig({
   testDir: "./tests/e2e",
@@ -22,7 +25,9 @@ module.exports = defineConfig({
     video: "retain-on-failure",
   },
   webServer: {
-    command: `node "${path.resolve(__dirname, "tests/e2e/static-server.js")}"`,
+    // what is tested is what is deployed: the pages with their header and footer inside
+    command: `node "${path.resolve(__dirname, "../scripts/inline_site_partials.mjs")}" "${BUILT}" && node "${path.resolve(__dirname, "tests/e2e/static-server.js")}"`,
+    env: { SITE_ROOT: BUILT },
     port: PORT,
     reuseExistingServer: false,
     timeout: 30 * 1000,

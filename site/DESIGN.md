@@ -277,7 +277,11 @@ The vocabulary is small and consistent — keep it that way:
 
 - Scroll-reveal (`.reveal`, opacity + 24px rise, .55s) for section
   entrances, staggered ≤.32s; hover lift `-2px` buttons / `-3px` cards;
-  `fadeUp` in the hero; the marquee; the logo-dot pulse.
+  the marquee; the logo-dot pulse.
+- **A page is there when it opens.** Nothing in its first screen starts
+  hidden and fades in: that reads as a flash on every click. Going from page
+  to page is one .18s cross-fade with the header held still
+  (`@view-transition` in `duct.css`).
 - **Mock choreography**: a CSS product mock may play its proof once, when
   its card reveals (the homepage `#ai-marketing-agent` cards: sources join
   into an answer, a cursor presses Apply, the log records it). Each step is
@@ -415,7 +419,7 @@ the *landing-page* tells:
   leaves them hidden, and nav/footer/CTAs all arrive via `duct-partials.js`
   fetch.
 - **`prefers-reduced-motion`** covers 3 demo transitions; extend to
-  `.reveal`, `fadeUp`, the marquee, the logo pulse, smooth scroll.
+  `.reveal`, the marquee, the logo pulse, smooth scroll.
 - **Dead code**: `.quotes`/`.qcard` family; `.prose pre` unexercised (no post has a code block yet).
 - **Five shadow recipes, no shadow tokens; no spacing scale** — tokenize
   when a page is touched, don't add a sixth.

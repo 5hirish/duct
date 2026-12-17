@@ -3,7 +3,8 @@ const fs = require("fs");
 const path = require("path");
 
 const { PORT: port } = require("./port");
-const root = path.resolve(__dirname, "..", "..");
+// the built copy (scripts/inline_site_partials.mjs), or the source when run by hand
+const root = process.env.SITE_ROOT || path.resolve(__dirname, "..", "..");
 
 const routeMap = {
   "/": "index.html",
