@@ -38,6 +38,7 @@ const CLEAN = new Set([
   "forms.css",
   "layout-grids.css",
   "mode-selector.css",
+  "onboarding.css",
   // The SEO page's free score: stones and a ring, no type of its own.
   "print.css",
   "quick-check.css",

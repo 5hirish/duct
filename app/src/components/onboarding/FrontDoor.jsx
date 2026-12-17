@@ -52,12 +52,12 @@ export default function FrontDoor({ url, onUrlChange, error, onSubmit }) {
           <Trans>Your website</Trans>
         </Label>
         <div className="start-url">
-          <Globe className="start-url-icon size-4" aria-hidden />
+          <Globe className="start-url-icon size-5" aria-hidden />
           <Input
             id="landing-site-url"
             inputMode="url"
             autoComplete="url"
-            placeholder={t`acme.com`}
+            placeholder={t`yoursite.com`}
             value={url}
             onChange={(e) => onUrlChange(e.target.value)}
             aria-invalid={error ? true : undefined}

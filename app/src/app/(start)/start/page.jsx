@@ -19,7 +19,7 @@
 // The first submit mints a guest (lib/guest.js); there is no "start" click
 // that does nothing visible. Design in docs/engineering/2026-09-08-smart-onboarding-plan.md.
 // The water in the aqueduct strip is the state: it reaches an arch when that
-// step's data does.
+// step does.
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -40,7 +40,7 @@ import { preferencesForMessage } from "@/lib/userPreferences";
 import { modelPayload } from "@/lib/modelTiers";
 import { PROJECT_EXISTING, PROJECT_NEW, openAuditSession, seoCheckPath } from "@/lib/auditSession";
 import { hydrateProjectsFromBackend, projectsForSite } from "@/lib/projects";
-import { headlineCode, siteHost } from "@/lib/quickCheck";
+import { CheckStatus, headlineCode, siteHost } from "@/lib/quickCheck";
 import { ensureGuest, isSignedInUser } from "../../../lib/guest";
 import {
   DocumentError,
@@ -381,12 +381,12 @@ function StartPageContent() {
   // becomes an anonymous {0} the translator cannot place.
   const httpStatus = site?.http_status;
   const targetProjectName = target.project?.name;
-  const crawlDone = crawl?.state === "done";
   // The twelve free checks of the page just read. Null for a site that
   // turned the crawler away: there is nothing honest to grade.
   const result = crawl?.quick_check || null;
   const checks = result?.checks || [];
   const host = siteHost(site?.url || "");
+  const hasFailures = checks.some((check) => check.status === CheckStatus.FAIL);
 
   // The stones, one a beat, then the answer once every stone has had its
   // turn and the crawl plan has answered, or has kept us long enough.
@@ -410,17 +410,8 @@ function StartPageContent() {
     answerTracked.current = true;
     trackEvent(AnalyticsEvent.OnboardingAnswerShown, { [AnalyticsParam.Reason]: headlineCode(checks) });
   }, [answered, checks]);
-  const water = verified?.skipped
-    ? 1.9
-    : verified
-      ? 3
-      : siteFound
-        ? crawlDone
-          ? 1.6
-          : 1.25
-        : busy
-          ? 0.35
-          : 0;
+  // One arch when her answer is in, two once she is choosing how to go on.
+  const reached = !siteFound ? 0 : step === STEP.PROVIDER ? 2 : 1;
   const steps = [
     { key: "answer", label: t`Your answer`, state: siteFound ? STEP_DONE : STEP_ACTIVE },
     {
@@ -452,7 +443,17 @@ function StartPageContent() {
           changes only the stage. SALVE greets you once you are through. */}
       <Threshold
         panel={MOSAIC.salve}
-        headline={result ? <Trans>What Google sees on {host}</Trans> : <Trans>See what Google sees.</Trans>}
+        headline={
+          // Her question, when a check failed; a site that passes is already
+          // showing up, so asking it there would be untrue.
+          hasFailures ? (
+            <Trans>Why isn&rsquo;t {host} showing up on Google?</Trans>
+          ) : result ? (
+            <Trans>What Google sees on {host}</Trans>
+          ) : (
+            <Trans>See what Google sees.</Trans>
+          )
+        }
         lede={
           <Trans>
             Here is what a search engine sees, in about ten seconds, with no account. If you want
@@ -460,7 +461,7 @@ function StartPageContent() {
           </Trans>
         }
       >
-        <Aqueduct steps={steps} water={water} className="start-aqueduct" />
+        <Aqueduct steps={steps} reached={reached} className="start-aqueduct" />
       </Threshold>
 
       {/* ── The stage ─────────────────────────────────────────────────── */}
@@ -480,13 +481,13 @@ function StartPageContent() {
               <div className="grid gap-1.5">
                 <Label htmlFor="site-url"><Trans>Your website</Trans></Label>
                 <div className="start-url">
-                  <Globe className="start-url-icon size-4" aria-hidden />
+                  <Globe className="start-url-icon size-5" aria-hidden />
                   <Input
                     id="site-url"
                     inputMode="url"
                     autoComplete="url"
                     autoFocus
-                    placeholder={t`acme.com`}
+                    placeholder={t`yoursite.com`}
                     value={url}
                     onChange={(e) => setUrl(e.target.value)}
                     aria-invalid={error ? true : undefined}

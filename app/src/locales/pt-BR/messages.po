@@ -2404,8 +2404,8 @@ msgstr "Contas via {primaryLabel}"
 
 #: src/app/(start)/start/page.jsx
 #: src/components/onboarding/FrontDoor.jsx
-msgid "acme.com"
-msgstr "acme.com"
+#~ msgid "acme.com"
+#~ msgstr "acme.com"
 
 #: src/components/content/SynthesisPanel.jsx
 msgid "Across {total, plural, one {# post} other {# posts}} · median engagement {median}"
@@ -5063,6 +5063,10 @@ msgstr "Continue de onde parou."
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Continue with ChatGPT"
 msgstr "Continuar com ChatGPT"
+
+#: src/components/onboarding/SignInCard.jsx
+msgid "Continue with Google"
+msgstr "Continuar com o Google"
 
 #: src/app/(auth)/page.js
 #~ msgid "Continue with your Google account"
@@ -19138,6 +19142,10 @@ msgstr "Por que meus cliques de busca mudaram este mês?"
 msgid "Why Duct suggests it"
 msgstr "Por que o Duct sugere isso"
 
+#: src/app/(start)/start/page.jsx
+msgid "Why isn’t {host} showing up on Google?"
+msgstr "Por que {host} não aparece no Google?"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Why it matters"
 msgstr "Por que importa"
@@ -20162,6 +20170,8 @@ msgid "Yours"
 msgstr "O seu"
 
 #: src/app/(app)/audit/seo/page.jsx
+#: src/app/(start)/start/page.jsx
+#: src/components/onboarding/FrontDoor.jsx
 msgid "yoursite.com"
 msgstr "seusite.com.br"
 

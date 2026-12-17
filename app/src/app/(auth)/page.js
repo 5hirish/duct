@@ -40,6 +40,7 @@ import { BASE } from "../../lib/api";
 import { isDesktopShell, getShellInfo, openExternal } from "../../lib/shell";
 import { isLocalBackendActive } from "../../lib/localBackend.js";
 import Aqueduct, { STEP_TODO } from "@/components/onboarding/Aqueduct";
+import LanguageMenu from "@/components/LanguageMenu";
 import FrontDoor from "@/components/onboarding/FrontDoor";
 import SignInCard from "@/components/onboarding/SignInCard";
 import Threshold from "@/components/onboarding/Threshold";
@@ -551,13 +552,14 @@ function SignInContent() {
   return (
     <div className="front">
       {/* The same bar `/start` has, so the frame does not move when the button
-          is pressed. The language menu is the (auth) layout's, fixed in this
-          bar's right corner; the padding keeps "Sign in" clear of it. */}
+          is pressed. */}
       <header className="front-header">
         <span className="logo">
           {WORDMARK}
           <span className="logo-mark" aria-hidden="true" />
         </span>
+        <div className="flex-1" />
+        <LanguageMenu compact />
         <a href="#signin-card" className="front-header-signin">
           <Trans>Sign in</Trans>
         </a>
@@ -569,7 +571,7 @@ function SignInContent() {
           headline={<Trans>See what Google sees.</Trans>}
           lede={<Trans>Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money.</Trans>}
         >
-          <Aqueduct steps={steps} water={0} className="start-aqueduct" />
+          <Aqueduct steps={steps} reached={0} className="start-aqueduct" />
         </Threshold>
         <section className="start-stage">
           {/* An ended session came back for one thing, so sign-in leads. In

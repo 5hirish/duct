@@ -1,6 +1,6 @@
 # App routes: what each screen does and why it is shaped that way
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-15
+**Author:** Shirish Kadam · **Updated:** 2026-12-17
 
 Every route in `app/src/app/`, with the decisions a change to it must keep.
 The route table in [`app/AGENTS.md`](../../app/AGENTS.md) is the index; this is
@@ -62,8 +62,8 @@ the report.
 shell: the story column (`components/onboarding/Threshold.jsx`, shared with
 the front door) with the `salve` mosaic and the aqueduct strip
 (`components/onboarding/Aqueduct.jsx`) on the left, the step on the right.
-The aqueduct is the progress indicator: water reaches an arch when that step's
-data does. Blue is water and nothing else on the page is blue. The six-stone
+The aqueduct is the progress indicator, three pictures from the design canvas:
+water reaches an arch when that step does. Blue is water and nothing else on the page is blue. The six-stone
 palette is the `--tessera-*` tokens in `styles/onboarding.css`, and the one
 celebration (`TesseraBurst`) is made of them. Design and phases:
 [2026-09-08-smart-onboarding-plan.md](2026-09-08-smart-onboarding-plan.md).

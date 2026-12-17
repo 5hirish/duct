@@ -2192,8 +2192,8 @@ msgstr "通过 {primaryLabel} 的账户"
 
 #: src/app/(start)/start/page.jsx
 #: src/components/onboarding/FrontDoor.jsx
-msgid "acme.com"
-msgstr "acme.com"
+#~ msgid "acme.com"
+#~ msgstr "acme.com"
 
 #: src/components/content/SynthesisPanel.jsx
 msgid "Across {total, plural, one {# post} other {# posts}} · median engagement {median}"
@@ -4607,6 +4607,10 @@ msgstr "从上次停下的地方继续。"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Continue with ChatGPT"
 msgstr "继续使用 ChatGPT"
+
+#: src/components/onboarding/SignInCard.jsx
+msgid "Continue with Google"
+msgstr "使用 Google 继续"
 
 #: src/lib/breadcrumbs.js
 msgid "Conversation"
@@ -17638,6 +17642,10 @@ msgstr "为什么本月我的搜索点击量发生了变化？"
 msgid "Why Duct suggests it"
 msgstr "Duct 的建议原因"
 
+#: src/app/(start)/start/page.jsx
+msgid "Why isn’t {host} showing up on Google?"
+msgstr "为什么 {host} 没有出现在 Google 上？"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Why it matters"
 msgstr "重要性"
@@ -18590,6 +18598,8 @@ msgid "Yours"
 msgstr "你的"
 
 #: src/app/(app)/audit/seo/page.jsx
+#: src/app/(start)/start/page.jsx
+#: src/components/onboarding/FrontDoor.jsx
 msgid "yoursite.com"
 msgstr "yoursite.com"
 

@@ -1732,7 +1732,7 @@ function FrontDoorScene({ error = "", expired = false, notice = null }) {
         headline="See what Google sees."
         lede="Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
       >
-        <Aqueduct steps={steps} water={0} className="start-aqueduct" />
+        <Aqueduct steps={steps} reached={0} className="start-aqueduct" />
       </Threshold>
       <section className="start-stage">
         <div className="start-stage-inner front-stage">{expired ? [signIn, or, offer] : [offer, or, signIn]}</div>

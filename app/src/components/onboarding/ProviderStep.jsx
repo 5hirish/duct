@@ -21,12 +21,13 @@
 // person is ready, and the SEO page's card simply closes.
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, CreditCard, ExternalLink, Eye, EyeOff, KeyRound, Monitor } from "lucide-react";
+import { ArrowRight, Check, CreditCard, ExternalLink, Eye, EyeOff, KeyRound, Monitor } from "lucide-react";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { verifyProvider } from "../../lib/onboardingApi";
@@ -354,6 +355,7 @@ export default function ProviderStep({
           <div className="flex gap-2">
             <Input
               id="provider-key"
+              className="start-key-input"
               type={revealed ? "text" : "password"}
               autoComplete="off"
               spellCheck={false}
@@ -389,13 +391,8 @@ export default function ProviderStep({
             </a>
           </p>
           {!desktop && (
-            <label className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
-              <input
-                type="checkbox"
-                className="mt-0.5"
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)}
-              />
+            <label className="mt-3 flex items-start gap-2 text-sm text-foreground">
+              <Checkbox checked={remember} onCheckedChange={(on) => setRemember(on === true)} />
               <span>
                 <Trans>Remember it on Duct, encrypted, so the next audit doesn&rsquo;t ask again.</Trans>
               </span>
@@ -443,6 +440,7 @@ export default function ProviderStep({
         <Button type="button" onClick={verify} disabled={anyBusy}>
           {busy && <Spinner className="size-4" />}
           {busy ? <Trans>Checking…</Trans> : startLabel || <Trans>Verify & continue</Trans>}
+          {!busy && <ArrowRight className="size-4" aria-hidden />}
         </Button>
         <Button type="button" variant="ghost" onClick={onSkip} disabled={anyBusy}>
           {skipLabel || <Trans>Skip for now</Trans>}
