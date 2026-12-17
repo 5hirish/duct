@@ -2404,8 +2404,8 @@ msgstr "Konten via {primaryLabel}"
 
 #: src/app/(start)/start/page.jsx
 #: src/components/onboarding/FrontDoor.jsx
-msgid "acme.com"
-msgstr "acme.com"
+#~ msgid "acme.com"
+#~ msgstr "acme.com"
 
 #: src/components/content/SynthesisPanel.jsx
 msgid "Across {total, plural, one {# post} other {# posts}} · median engagement {median}"
@@ -2669,6 +2669,10 @@ msgstr "Ads zählt 2.310 Conversions. Stripe hat 1.402 abgerechnet."
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Ads says 4,212. Stripe settled 1,890."
 #~ msgstr "Ads sagt 4.212. Stripe hat 1.890 abgerechnet."
+
+#: src/app/(auth)/page.js
+msgid "Ads that bring nobody"
+msgstr "Anzeigen, die niemanden bringen"
 
 #: src/components/models/AdvancedSettings.jsx
 msgid "Advanced"
@@ -5064,6 +5068,10 @@ msgstr "Mach dort weiter, wo du aufgehört hast."
 msgid "Continue with ChatGPT"
 msgstr "Mit ChatGPT fortfahren"
 
+#: src/components/onboarding/SignInCard.jsx
+msgid "Continue with Google"
+msgstr "Mit Google fortfahren"
+
 #: src/app/(auth)/page.js
 #~ msgid "Continue with your Google account"
 #~ msgstr "Weiter mit deinem Google-Konto"
@@ -6413,8 +6421,12 @@ msgstr "Duct liest „letzte Woche“ und „gestern“ in {chosenZone}."
 #~ msgstr "Duct liest „letzte Woche“ und „gestern“ in {chosenZone}{offsetSuffix}."
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Duct reads it the way a search engine does."
-msgstr "Duct liest es wie eine Suchmaschine."
+#~ msgid "Duct reads it the way a search engine does."
+#~ msgstr "Duct liest es wie eine Suchmaschine."
+
+#: src/components/onboarding/FrontDoor.jsx
+msgid "Duct reads it the way Google does and shows what to fix first."
+msgstr "Duct liest sie so, wie Google es tut, und zeigt dir, was du zuerst beheben solltest."
 
 #: src/components/editor/EditorWorkspace.jsx
 #~ msgid "Duct reads the transcript and proposes what to cut. Nothing is cut until you apply."
@@ -6479,6 +6491,10 @@ msgstr "Duct sendet jeden Job an die Stufe, die er verdient. Wähle, was auf jed
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Duct should open automatically. If it doesn’t, use the button below."
 msgstr "Duct sollte sich automatisch öffnen. Falls nicht, nutze den Button unten."
+
+#: src/app/(auth)/page.js
+msgid "Duct shows you. You decide."
+msgstr "Duct zeigt es dir. Du entscheidest."
 
 #: src/components/editor/CutItDown.jsx
 msgid "Duct transcribes it, then marks what to cut. Nothing is cut until you apply."
@@ -7234,6 +7250,10 @@ msgstr "Modelle suchen"
 msgid "Find stories"
 msgstr "Geschichten finden"
 
+#: src/app/(auth)/page.js
+msgid "Find the ad wasting your money."
+msgstr "Finde die Anzeige, die dein Geld verbrennt."
+
 #: src/app/(start)/start/page.jsx
 msgid "Find the searches I could win"
 msgstr "Suchanfragen finden, die ich gewinnen kann"
@@ -7518,8 +7538,12 @@ msgid "Français"
 msgstr "Französisch"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Free · No account"
-msgstr "Kostenlos · Kein Konto"
+#~ msgid "Free · No account"
+#~ msgstr "Kostenlos · Kein Konto"
+
+#: src/components/onboarding/FrontDoor.jsx
+msgid "Free · No sign-up"
+msgstr "Kostenlos · Ohne Anmeldung"
 
 #: src/components/editor/EditorDesktopHero.jsx
 msgid "Free during the beta, on your own model keys. Recordings and renders stay on your computer."
@@ -10938,6 +10962,10 @@ msgstr "Nichts zurückgekommen"
 msgid "Nothing changed. You can close this tab."
 msgstr "Nichts geändert. Du kannst diesen Tab schließen."
 
+#: src/app/(auth)/page.js
+msgid "Nothing changes without your yes"
+msgstr "Nichts ändert sich ohne dein Ja"
+
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Nothing checked yet."
 #~ msgstr "Noch nichts geprüft."
@@ -12027,6 +12055,10 @@ msgstr "Seiten antworten im Schnitt in {ttfb} ms"
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Pages excluded from the index. Verify these are intentional."
 #~ msgstr "Seiten, die vom Index ausgeschlossen sind. Überprüfe, ob dies beabsichtigt ist."
+
+#: src/app/(auth)/page.js
+msgid "Pages Google skips"
+msgstr "Seiten, die Google übergeht"
 
 #: src/lib/searchGrowthCopy.js
 msgid "Pages that moved"
@@ -14861,7 +14893,6 @@ msgstr "Sieh, wie jeder Beitrag lief"
 msgid "see more"
 msgstr "mehr anzeigen"
 
-#: src/app/(auth)/page.js
 #: src/app/(start)/start/page.jsx
 msgid "See what Google sees."
 msgstr "Sieh, was Google sieht."
@@ -17121,8 +17152,8 @@ msgid "Then back to {agent} on this computer."
 msgstr "Dann zurück zu {agent} auf diesem Computer."
 
 #: src/app/(auth)/page.js
-msgid "Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
-msgstr "Verbinde danach Google Ads und Stripe, und Duct zeigt dir, welche Anzeige Geld verschwendet."
+#~ msgid "Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
+#~ msgstr "Verbinde danach Google Ads und Stripe, und Duct zeigt dir, welche Anzeige Geld verschwendet."
 
 #: src/components/settings/AgentAccess.jsx
 #~ msgid "Then run <0>opencode mcp auth duct</0>."
@@ -19137,6 +19168,10 @@ msgstr "Warum haben sich meine Such-Klicks diesen Monat verändert?"
 msgid "Why Duct suggests it"
 msgstr "Warum Duct dies vorschlägt"
 
+#: src/app/(start)/start/page.jsx
+msgid "Why isn’t {host} showing up on Google?"
+msgstr "Warum erscheint {host} nicht bei Google?"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Why it matters"
 msgstr "Warum es wichtig ist"
@@ -20161,6 +20196,8 @@ msgid "Yours"
 msgstr "Deins"
 
 #: src/app/(app)/audit/seo/page.jsx
+#: src/app/(start)/start/page.jsx
+#: src/components/onboarding/FrontDoor.jsx
 msgid "yoursite.com"
 msgstr "deineseite.de"
 

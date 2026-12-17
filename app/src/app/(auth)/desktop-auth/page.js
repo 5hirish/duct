@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import LanguageMenu from "@/components/LanguageMenu";
 import { Button } from "@/components/ui/button";
 
 // Relay page for the desktop app's two browser-based OAuth flows: signing in to
@@ -294,6 +295,11 @@ function DesktopAuthContent() {
 export default function DesktopAuthPage() {
   return (
     <Suspense fallback={null}>
+      {/* Someone who arrived in the wrong language has to be able to fix that
+          before they can read anything else. */}
+      <div className="fixed right-3 top-3 z-20">
+        <LanguageMenu compact />
+      </div>
       <DesktopAuthContent />
     </Suspense>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { UserRound } from "lucide-react";
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import GoogleSignInButton, { TONE_LIGHT } from "@/components/GoogleSignInButton";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -32,6 +32,7 @@ export default function SignInCard({
   turnstile = null,
   notice = null,
 }) {
+  const { t } = useLingui();
   return (
     <section id="signin-card" className="front-signin" aria-labelledby="signin-heading">
       <span className="front-signin-icon" aria-hidden="true">
@@ -53,6 +54,7 @@ export default function SignInCard({
 
         <GoogleSignInButton
           tone={TONE_LIGHT}
+          label={t`Continue with Google`}
           className="front-signin-button"
           onClick={onSignIn}
           disabled={busy}

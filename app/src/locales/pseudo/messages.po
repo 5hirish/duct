@@ -2398,8 +2398,8 @@ msgstr ""
 
 #: src/app/(start)/start/page.jsx
 #: src/components/onboarding/FrontDoor.jsx
-msgid "acme.com"
-msgstr ""
+#~ msgid "acme.com"
+#~ msgstr ""
 
 #: src/components/content/SynthesisPanel.jsx
 msgid "Across {total, plural, one {# post} other {# posts}} · median engagement {median}"
@@ -2663,6 +2663,10 @@ msgstr ""
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Ads says 4,212. Stripe settled 1,890."
 #~ msgstr ""
+
+#: src/app/(auth)/page.js
+msgid "Ads that bring nobody"
+msgstr ""
 
 #: src/components/models/AdvancedSettings.jsx
 msgid "Advanced"
@@ -5058,6 +5062,10 @@ msgstr ""
 msgid "Continue with ChatGPT"
 msgstr ""
 
+#: src/components/onboarding/SignInCard.jsx
+msgid "Continue with Google"
+msgstr ""
+
 #: src/app/(auth)/page.js
 #~ msgid "Continue with your Google account"
 #~ msgstr ""
@@ -6407,7 +6415,11 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Duct reads it the way a search engine does."
+#~ msgid "Duct reads it the way a search engine does."
+#~ msgstr ""
+
+#: src/components/onboarding/FrontDoor.jsx
+msgid "Duct reads it the way Google does and shows what to fix first."
 msgstr ""
 
 #: src/components/editor/EditorWorkspace.jsx
@@ -6472,6 +6484,10 @@ msgstr ""
 
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Duct should open automatically. If it doesn’t, use the button below."
+msgstr ""
+
+#: src/app/(auth)/page.js
+msgid "Duct shows you. You decide."
 msgstr ""
 
 #: src/components/editor/CutItDown.jsx
@@ -7228,6 +7244,10 @@ msgstr ""
 msgid "Find stories"
 msgstr ""
 
+#: src/app/(auth)/page.js
+msgid "Find the ad wasting your money."
+msgstr ""
+
 #: src/app/(start)/start/page.jsx
 msgid "Find the searches I could win"
 msgstr ""
@@ -7512,7 +7532,11 @@ msgid "Français"
 msgstr ""
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Free · No account"
+#~ msgid "Free · No account"
+#~ msgstr ""
+
+#: src/components/onboarding/FrontDoor.jsx
+msgid "Free · No sign-up"
 msgstr ""
 
 #: src/components/editor/EditorDesktopHero.jsx
@@ -10933,6 +10957,10 @@ msgstr ""
 msgid "Nothing changed. You can close this tab."
 msgstr ""
 
+#: src/app/(auth)/page.js
+msgid "Nothing changes without your yes"
+msgstr ""
+
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Nothing checked yet."
 #~ msgstr ""
@@ -12022,6 +12050,10 @@ msgstr ""
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Pages excluded from the index. Verify these are intentional."
 #~ msgstr ""
+
+#: src/app/(auth)/page.js
+msgid "Pages Google skips"
+msgstr ""
 
 #: src/lib/searchGrowthCopy.js
 msgid "Pages that moved"
@@ -14856,7 +14888,6 @@ msgstr ""
 msgid "see more"
 msgstr ""
 
-#: src/app/(auth)/page.js
 #: src/app/(start)/start/page.jsx
 msgid "See what Google sees."
 msgstr ""
@@ -17116,8 +17147,8 @@ msgid "Then back to {agent} on this computer."
 msgstr ""
 
 #: src/app/(auth)/page.js
-msgid "Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
-msgstr ""
+#~ msgid "Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
+#~ msgstr ""
 
 #: src/components/settings/AgentAccess.jsx
 #~ msgid "Then run <0>opencode mcp auth duct</0>."
@@ -19132,6 +19163,10 @@ msgstr ""
 msgid "Why Duct suggests it"
 msgstr ""
 
+#: src/app/(start)/start/page.jsx
+msgid "Why isn’t {host} showing up on Google?"
+msgstr ""
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Why it matters"
 msgstr ""
@@ -20156,6 +20191,8 @@ msgid "Yours"
 msgstr ""
 
 #: src/app/(app)/audit/seo/page.jsx
+#: src/app/(start)/start/page.jsx
+#: src/components/onboarding/FrontDoor.jsx
 msgid "yoursite.com"
 msgstr ""
 

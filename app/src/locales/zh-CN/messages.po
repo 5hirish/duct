@@ -2192,8 +2192,8 @@ msgstr "通过 {primaryLabel} 的账户"
 
 #: src/app/(start)/start/page.jsx
 #: src/components/onboarding/FrontDoor.jsx
-msgid "acme.com"
-msgstr "acme.com"
+#~ msgid "acme.com"
+#~ msgstr "acme.com"
 
 #: src/components/content/SynthesisPanel.jsx
 msgid "Across {total, plural, one {# post} other {# posts}} · median engagement {median}"
@@ -2425,6 +2425,10 @@ msgstr "广告 API 密钥"
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Ads counts 2,310 conversions. Stripe settled 1,402."
 msgstr "广告统计 2,310 次转化。Stripe 结算 1,402 次。"
+
+#: src/app/(auth)/page.js
+msgid "Ads that bring nobody"
+msgstr "带不来任何人的广告"
 
 #: src/components/models/AdvancedSettings.jsx
 msgid "Advanced"
@@ -4608,6 +4612,10 @@ msgstr "从上次停下的地方继续。"
 msgid "Continue with ChatGPT"
 msgstr "继续使用 ChatGPT"
 
+#: src/components/onboarding/SignInCard.jsx
+msgid "Continue with Google"
+msgstr "使用 Google 继续"
+
 #: src/lib/breadcrumbs.js
 msgid "Conversation"
 msgstr "对话"
@@ -5829,8 +5837,12 @@ msgid "Duct reads \"last week\" and \"yesterday\" in {chosenZone}."
 msgstr "Duct 在 {chosenZone} 中读取“上周”和“昨天”。"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Duct reads it the way a search engine does."
-msgstr "Duct 以搜索引擎的方式读取它。"
+#~ msgid "Duct reads it the way a search engine does."
+#~ msgstr "Duct 以搜索引擎的方式读取它。"
+
+#: src/components/onboarding/FrontDoor.jsx
+msgid "Duct reads it the way Google does and shows what to fix first."
+msgstr "Duct 像 Google 一样读取它，并告诉你先修什么。"
 
 #: src/components/editor/EditorWorkspace.jsx
 #~ msgid "Duct reads the transcript and proposes what to cut. Nothing is cut until you apply."
@@ -5891,6 +5903,10 @@ msgstr "Duct 将每个任务发送到其应有的层级。选择每个层级上�
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Duct should open automatically. If it doesn’t, use the button below."
 msgstr "Duct 应该会自动打开。如果未打开，请使用下方按钮。"
+
+#: src/app/(auth)/page.js
+msgid "Duct shows you. You decide."
+msgstr "Duct 告诉你，由你决定。"
 
 #: src/components/editor/CutItDown.jsx
 msgid "Duct transcribes it, then marks what to cut. Nothing is cut until you apply."
@@ -6577,6 +6593,10 @@ msgstr "查找模型"
 msgid "Find stories"
 msgstr "查找故事"
 
+#: src/app/(auth)/page.js
+msgid "Find the ad wasting your money."
+msgstr "找出浪费你钱的那条广告。"
+
 #: src/app/(start)/start/page.jsx
 msgid "Find the searches I could win"
 msgstr "找出我能赢下的搜索词"
@@ -6849,8 +6869,12 @@ msgid "Français"
 msgstr "法语"
 
 #: src/components/onboarding/FrontDoor.jsx
-msgid "Free · No account"
-msgstr "免费 · 无需账号"
+#~ msgid "Free · No account"
+#~ msgstr "免费 · 无需账号"
+
+#: src/components/onboarding/FrontDoor.jsx
+msgid "Free · No sign-up"
+msgstr "免费 · 无需注册"
 
 #: src/components/editor/EditorDesktopHero.jsx
 msgid "Free during the beta, on your own model keys. Recordings and renders stay on your computer."
@@ -10003,6 +10027,10 @@ msgstr "没有返回任何内容"
 msgid "Nothing changed. You can close this tab."
 msgstr "未作任何更改。你可以关闭此标签页。"
 
+#: src/app/(auth)/page.js
+msgid "Nothing changes without your yes"
+msgstr "没有你的同意，什么都不会改"
+
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Nothing connected yet."
 msgstr "尚未连接任何内容。"
@@ -10975,6 +11003,10 @@ msgstr "页面平均响应时间为 {ttfb} 毫秒"
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Pages excluded from the index. Verify these are intentional."
 #~ msgstr "已从索引中排除的页面。请验证这些是否是故意的。"
+
+#: src/app/(auth)/page.js
+msgid "Pages Google skips"
+msgstr "被 Google 跳过的页面"
 
 #: src/lib/searchGrowthCopy.js
 msgid "Pages that moved"
@@ -13658,7 +13690,6 @@ msgstr "查看每篇帖子表现如何"
 msgid "see more"
 msgstr "查看更多"
 
-#: src/app/(auth)/page.js
 #: src/app/(start)/start/page.jsx
 msgid "See what Google sees."
 msgstr "看看 Google 看到了什么。"
@@ -15746,8 +15777,8 @@ msgid "Then back to {agent} on this computer."
 msgstr "然后返回此电脑上的 {agent}。"
 
 #: src/app/(auth)/page.js
-msgid "Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
-msgstr "然后连接 Google Ads 和 Stripe，Duct 会告诉你哪条广告在浪费钱。"
+#~ msgid "Then connect Google Ads and Stripe, and Duct shows you which ad is wasting money."
+#~ msgstr "然后连接 Google Ads 和 Stripe，Duct 会告诉你哪条广告在浪费钱。"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Then sign in from duct's entry in Cursor's MCP settings."
@@ -17638,6 +17669,10 @@ msgstr "为什么本月我的搜索点击量发生了变化？"
 msgid "Why Duct suggests it"
 msgstr "Duct 的建议原因"
 
+#: src/app/(start)/start/page.jsx
+msgid "Why isn’t {host} showing up on Google?"
+msgstr "为什么 {host} 没有出现在 Google 上？"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Why it matters"
 msgstr "重要性"
@@ -18590,6 +18625,8 @@ msgid "Yours"
 msgstr "你的"
 
 #: src/app/(app)/audit/seo/page.jsx
+#: src/app/(start)/start/page.jsx
+#: src/components/onboarding/FrontDoor.jsx
 msgid "yoursite.com"
 msgstr "yoursite.com"
 

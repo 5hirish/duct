@@ -84,10 +84,31 @@
   box-shadow: 0 1px 2px oklch(0.2 0.03 265 / 0.06), 0 18px 40px -28px oklch(0.25 0.04 265 / 0.35);
 }
 
+/* The desktop app opens at 800px tall, where a two-line question and the arches
+   need every pixel of the column. */
+@media (min-width: 64rem) and (max-height: 56rem) {
+  .start-threshold {
+    gap: 1rem;
+    padding-block: 2rem 1.25rem;
+  }
+
+  .start-threshold-inner {
+    gap: 0.75rem;
+  }
+}
+
+/* A short laptop window has no room for the panel and the arches both. The
+   arches stay: they say where she is, and the panel only greets. */
+@media (max-height: 49.9375rem) {
+  .start-mosaic {
+    display: none;
+  }
+}
+
 .start-headline {
   font-size: 1.5rem;
   line-height: 1.2;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -105,19 +126,14 @@
   margin: 0.25rem 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.8125rem;
-  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  color: var(--foreground);
 }
 
 .start-promises li {
   display: flex;
   align-items: center;
   gap: 0.625rem;
-}
-
-.start-promises svg {
-  color: var(--tessera-ochre);
-  flex-shrink: 0;
 }
 
 /* A terracotta tessera for a bullet, where the promise needs no icon of its
@@ -130,7 +146,7 @@
   height: 0.5rem;
   margin-inline: 0.25rem;
   border-radius: 2px 1px 2px 1px;
-  background: var(--tessera-terracotta);
+  background: var(--brand);
   transform: rotate(8deg);
 }
 
@@ -154,7 +170,7 @@
 
 .start-stage-inner {
   width: 100%;
-  max-width: 30rem;
+  max-width: 32.5rem;
   margin-inline: auto;
 }
 
@@ -164,14 +180,14 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--tessera-ochre);
+  color: var(--brand);
   margin-bottom: 0.5rem;
 }
 
 .start-title {
-  font-size: 1.5rem;
+  font-size: 1.875rem;
   line-height: 1.2;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
@@ -197,9 +213,21 @@
 }
 
 .start-url-input {
-  height: 2.75rem;
-  padding-left: 2.5rem;
+  height: 3rem;
+  padding-left: 2.75rem;
+  border-radius: 0.75rem;
   font-size: 1rem;
+}
+
+/* White, not the app's grey fill: on this page the field is the one thing to
+   type in, and grey reads as switched off. */
+.start-url-input,
+.start-key-input {
+  background: var(--card);
+}
+
+.start-key-input {
+  height: 2.5rem;
 }
 
 /* The twelve stones while the checks come in: a card the size the answer
@@ -533,111 +561,42 @@
 
 /* ── Aqueduct ────────────────────────────────────────────────── */
 .aqueduct {
-  --aq-stone: var(--tessera-cream);
-  --aq-joint: color-mix(in oklch, var(--tessera-grey) 55%, transparent);
-  --aq-void: var(--start-ground);
-  --aq-bed: color-mix(in oklch, var(--tessera-grey) 40%, var(--tessera-cream));
-  --aq-line: var(--tessera-ochre);
-  --aq-line-active: color-mix(in oklch, var(--tessera-ochre) 70%, var(--tessera-basalt));
-  --aq-water: var(--tessera-glass);
-  --aq-dry: var(--tessera-terracotta);
-  --aq-ground: var(--tessera-grey);
   width: 100%;
-  margin-inline: auto;
 }
 
-/* On a dark ground the masonry has to be stone in shadow, not a cream
-   slab: the strip goes near the page's own surface and the ochre arches
-   and the water carry the contrast instead. */
-.dark .aqueduct {
-  --aq-stone: oklch(0.3 0.012 80);
-  --aq-joint: oklch(0.4 0.012 80 / 0.7);
-  --aq-bed: oklch(0.36 0.012 80);
-  --aq-ground: oklch(0.42 0.012 80);
+.aqueduct-strip {
+  position: relative;
+  aspect-ratio: 480 / 150;
+  overflow: hidden;
+  border-radius: 0.375rem;
 }
 
-.aqueduct-svg {
-  display: block;
+.aqueduct-strip img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
 }
 
-.aqueduct-stone {
-  fill: var(--aq-stone);
+/* The next picture arrives over the one before it, so the water and the arch
+   appear in place and nothing else seems to move. */
+.aqueduct-strip img + img {
+  animation: aqueduct-fill 900ms ease-out both;
 }
 
-.aqueduct-joint {
-  fill: none;
-  stroke: var(--aq-joint);
-  stroke-width: 1;
-}
-
-.aqueduct-void {
-  fill: var(--aq-void);
-}
-
-.aqueduct-bed {
-  fill: var(--aq-bed);
-}
-
-.aqueduct-ground {
-  fill: var(--aq-ground);
-}
-
-.aqueduct-water {
-  fill: var(--aq-water);
-  transition: width 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.aqueduct-glint {
-  fill: oklch(1 0 0 / 0.35);
-  transition: width 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-/* While water is mid-channel the surface drifts: the one loop on the page,
-   and only while the crawl is genuinely moving. */
-.aqueduct-flowing .aqueduct-glint {
-  animation: aqueduct-drift 2.4s linear infinite;
-}
-
-@keyframes aqueduct-drift {
+@keyframes aqueduct-fill {
   from {
-    opacity: 0.25;
-  }
-  50% {
-    opacity: 0.55;
-  }
-  to {
-    opacity: 0.25;
+    opacity: 0;
   }
 }
 
-.aqueduct-dry {
-  fill: var(--aq-dry);
-}
-
-.aqueduct-arch {
-  fill: none;
-  stroke: var(--aq-line);
-  stroke-width: 9;
-  stroke-linejoin: round;
-  opacity: 0.55;
-  transition: stroke 300ms ease, opacity 300ms ease;
-}
-
-.aqueduct-arch-active,
-.aqueduct-arch-done {
-  opacity: 1;
-}
-
-.aqueduct-arch-active {
-  stroke: var(--aq-line-active);
+/* Stone in shadow, not a bright slab, on a dark ground. */
+.dark .aqueduct-strip {
+  filter: brightness(0.72);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aqueduct-water,
-  .aqueduct-glint,
-  .aqueduct-arch,
+  .aqueduct-strip img + img,
   .start-site,
   .start-chip {
     transition: none;
