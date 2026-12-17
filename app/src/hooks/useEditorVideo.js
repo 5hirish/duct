@@ -26,6 +26,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AnalyticsEvent, AnalyticsParam, trackEvent } from "../lib/analytics";
 import {
   applyCut,
   correctWords,
@@ -153,6 +154,11 @@ export function useEditorVideo(videoId, { notices } = {}) {
     return next;
   }, []);
 
+  // Every problem the person is shown, counted in the one place they all pass.
+  useEffect(() => {
+    if (problem) trackEvent(AnalyticsEvent.EditorStepFailed, { [AnalyticsParam.Step]: problem.step, [AnalyticsParam.Code]: problem.code });
+  }, [problem]);
+
   const idle = useCallback(() => {
     jobRef.current = null;
     setPhase(null);
@@ -217,7 +223,7 @@ export function useEditorVideo(videoId, { notices } = {}) {
     if (record.job === EditorJob.CUT) {
       keep(await applyCut(videoId, record.listId, compiledBody(result)));
     } else if (record.job === EditorJob.RENDER) {
-      keep(await recordRender(videoId, result.out, result.seconds));
+      keep(await recordRender(videoId, result.out, result.seconds, record.startedAt));
       if (noticesRef.current?.rendered) notifyIfAway({ ...noticesRef.current.rendered, tag: `editor-render-${videoId}` });
     } else if (record.job === EditorJob.UPLOAD) {
       // The file is at the scheduler. The post is made with the words that
