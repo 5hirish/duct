@@ -29,6 +29,9 @@ export const AgentEvent = Object.freeze({
   // The agent asks to see a video post's first two seconds: the browser
   // samples the clip and posts the stills back (lib/clipCapture.js).
   OPENING_STILLS_REQUESTED:   "opening_stills_requested",
+  // The agent asks to see a piece it designed: the app draws the stored version
+  // and posts the pictures back (lib/pieceCamera.js).
+  PIECE_LOOK_REQUESTED:       "piece_look_requested",
   // The agent asks the desktop app to do one thing in a folder attached to
   // the chat (backend agents/core/device.py; answered by lib/deviceBridge.js).
   DEVICE_CALL:                "device_call",

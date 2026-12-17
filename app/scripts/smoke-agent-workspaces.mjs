@@ -18,7 +18,7 @@
 // in the mock's timing, not a reason to take the journey out again.
 import { chromium } from "../../site/node_modules/playwright/index.mjs";
 import { randomUUID } from "node:crypto";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 
 const APP = process.env.APP || "http://localhost:3003";
 const MOCK = process.env.MOCK || "http://localhost:8012";
@@ -147,6 +147,18 @@ await page.getByText("I proposed two changes above.").waitFor({ timeout: 30000 }
 await page.getByRole("heading", { name: "Signups brief" }).waitFor({ timeout: 15000 });
 console.log("canvas: second tab and back, answered, brief on the board; status:", await status());
 await shot("canvas-2-board");
+
+// The agent asks to see a piece it designed: this browser draws the stored
+// version and posts the pictures (lib/pieceCamera.js). Nothing on screen says
+// so when it fails, and the agent only hears that the piece went unseen.
+const PIECE = JSON.parse(readFileSync(new URL("../src/lib/__fixtures__/designed-piece.json", import.meta.url), "utf8")).row;
+await context.route(/\/api\/user\/artifacts\/piece-1$/, (route) => route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" }, json: { ...PIECE, id: "piece-1" } }));
+const answered = page.waitForRequest((r) => r.method() === "POST" && /\/looks\/look-1$/.test(r.url()), { timeout: 30000 });
+await fetch(`${MOCK}/__mock/emit`, { method: "POST", body: JSON.stringify({ event: "piece_look_requested", look_id: "look-1", artifact_id: "piece-1" }) });
+const look = (await answered).postDataJSON();
+// A blank sheet is a picture too, and packs to almost nothing.
+if (look.problem || look.pictures.length !== 1 || look.pictures[0].length < 40_000) throw new Error(`the piece was not photographed: ${look.pictures.length} picture(s), ${look.pictures[0]?.length || 0} characters, "${look.problem}"`);
+console.log("canvas: the agent was shown the piece it designed;", `${look.drawn} of ${look.whole} px`);
 
 // A reload stays on the session on screen. The router has to know the
 // address the canvas wrote: when it did not, any refresh of its own put the

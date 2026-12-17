@@ -83,7 +83,7 @@ addEventListener("message", function (e) {
   else if (e.data.method === "${UI.initialized}") {
     say({ method: "${UI.toolInput}", params: { arguments: {} } });
     say({ method: "${UI.toolResult}", params: ${inScript(result)} });
-  }
+  } else if (e.data.method && e.data.id != null) say({ id: e.data.id, error: { code: -32601, message: "Not open in Duct" } });
 });
 })();</script>`;
 }

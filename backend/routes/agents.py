@@ -41,6 +41,7 @@ from starlette.status import HTTP_429_TOO_MANY_REQUESTS
 
 from uuid import UUID
 
+from agents.artifacts.look import LOOK_MAX_PICTURES, MAX_LOOK_BYTES
 from agents.audit.events import AuditEvent
 from agents.audit.schema import AuditRequest
 from agents.audit.crawl import create_audit_session
@@ -734,6 +735,9 @@ async def send_message(
     # synchronous queries here stall every other open stream while they run.
     decisions = await take_decisions(session)
 
+    if (looks := getattr(session, "looks", None)) is not None:
+        looks.person_wrote()
+
     # Before the posture below, which follows from the model.
     await redial(
         session, tier=msg.tier, thinking=msg.thinking,
@@ -1032,6 +1036,45 @@ async def answer_device_call(
     _core_session.touch_session(session)
     if not device.resolve_device_call(session, call_id, result):
         raise HTTPException(409, "Nothing is waiting for that call.")
+    return {"status": "ok"}
+
+
+class LookAnswer(BaseModel):
+    """A designed piece as the app drew it (app/src/lib/pieceCamera.js).
+    ``Looks`` checks each picture before a model is handed it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    pictures: list[str] = Field(default_factory=list, max_length=LOOK_MAX_PICTURES)
+    drawn: int | None = None
+    whole: int | None = None
+    problem: str = ""
+
+
+@router.post("/{agent_type}/sessions/{session_id}/looks/{look_id}")
+async def answer_look(
+    agent_type: str,
+    session_id: str,
+    look_id: str,
+    request: Request,
+    user: User | None = Depends(get_current_user_optional),
+) -> dict:
+    """Hand the app's pictures of a piece to the agent waiting to see it
+    (``agents/artifacts/look.py``). 404 and 409 as for a device call; one too
+    large is answered as unseen, so the agent does not wait out the clock."""
+    session = _owned_session(session_id, agent_type, user)
+    raw = await request.body()
+    if len(raw) > MAX_LOOK_BYTES:
+        answer: dict = {}
+    else:
+        try:
+            answer = LookAnswer.model_validate_json(raw).model_dump()
+        except ValidationError as exc:
+            raise HTTPException(422, "Not a picture of a piece.") from exc
+    _core_session.touch_session(session)
+    looks = getattr(session, "looks", None)
+    if looks is None or not looks.answer(look_id, answer):
+        raise HTTPException(409, "Nothing is waiting for that picture.")
     return {"status": "ok"}
 
 

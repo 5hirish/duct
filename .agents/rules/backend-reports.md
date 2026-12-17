@@ -49,6 +49,12 @@ the format is: `docs/engineering/artifact-format.md`.
   gave named to the agent, not refused. `meta.artboard` keeps it through every
   edit, and the names match `ARTBOARDS` in `app/src/lib/artboards.js`
   (`tests/test_designed_reports.py`).
+- **The canvas agent sees a piece it designed once, before it is done**
+  (`agents/artifacts/look.py`): BuildReport's own result carries pictures the
+  person's open app took, on a model that reads images. One look a piece for
+  each message, so the fix is a round and not a loop. With no app to ask, it is
+  told the piece went unseen. Never in an unattended run, the insights chat or a
+  helper (`tests/test_piece_look.py`).
 - **A revision or a repair of a page or app is `edits`** against the last
   refused attempt or the stored report, never a resend, and every check runs on
   the result (`agents/artifacts/patch.py`).

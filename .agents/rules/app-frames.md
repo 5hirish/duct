@@ -34,7 +34,7 @@ the document itself. Everything a model wrote is untrusted: it runs in
   `validateManifest` and `checkBundle` before `host/PageView.jsx` draws it in
   `OwnBlock`'s sandbox at the height the page reports.
 - **An app**: a `react` manifest and its source in `meta.app`, which
-  `host/AppView.jsx` builds at draw time (`lib/reactApp.js`: Sucrase,
+  `host/AppView.jsx` builds at draw time (`lib/appPage.js`, `lib/reactApp.js`: Sucrase,
   Tailwind for the app's own classes (`lib/frameStyles.js`), then one page
   that links the kit and carries Duct's glue), holds to `checkBundle` with
   the kit's addresses as its only way out, and hands to `PageView`.
@@ -44,6 +44,11 @@ the document itself. Everything a model wrote is untrusted: it runs in
   sizes its frame by it (`frameWidth`), and a designed page gets Duct's bridge
   because the agent writes none. `/preview`: `canvas-board-pieces`,
   `designed-piece`.
+- **The agent is shown a piece it designed by this browser**
+  (`lib/pieceCamera.js`, on `piece_look_requested`): the page runs once more in
+  a clear frame, hands its document over, and is drawn as an image, so nothing
+  a model wrote enters this document. The smoke test takes one. `/preview`:
+  `designed-piece-look-*`.
 - **The kit** (`app/src/frame-kit/`: `duct/ui`, `duct/charts`, `duct/blocks`,
   icons, on Preact's compat layer) is built by
   `app/scripts/build-frame-kit.mjs` into `public/frame-kit/` (gitignored, on
@@ -77,8 +82,9 @@ the document itself. Everything a model wrote is untrusted: it runs in
   `linkBetween` in `lib/canvasLayout.js`, `DeskLinks`): drawn from what the
   agent named, never guessed here. `/preview`: `canvas-board-family`.
 - **What a document leaves Duct as is one menu** (`artifacts/ExportMenu.jsx`,
-  `lib/artifactExport.js`). A page as a file keeps `withFramePolicy` and
-  carries its own stand-in host; a page prints itself from a sandboxed frame,
+  `lib/artifactExport.js`). A page as a file keeps `withFramePolicy`,
+  carries its own stand-in host and sits in a frame of Duct's (`sealedFile`),
+  which is what stops it sending itself elsewhere; a page prints itself from a sandboxed frame,
   and what Duct draws is printed as a copy (`styles/print.css`).
 - **A Markdown brief is edited in its pane** (`insights/BriefEditor.jsx`), the
   newest version only. `/preview`: `brief-editor`.
