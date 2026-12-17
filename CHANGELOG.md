@@ -26,6 +26,10 @@ published without one. The same script, with no arguments, holds
 
 ### Added
 
+- **Your canvas looks the same on every computer.** Where you put each frame is
+  kept with the conversation, so opening it on another device shows the board
+  as you arranged it. Zoom stays with each screen.
+
 - **Edit a document where you read it.** Click into a brief and type. There is
   no edit mode and no Save button: it saves itself, and every earlier version
   stays under its title. Pick some words to comment on them, and Duct makes the

@@ -1182,7 +1182,7 @@ async function loadFileFrame(doc) {
   return { format: FrameFormat.FILE, file: await fileFrame(doc, blob ? await blob() : null) };
 }
 
-function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", draft = null, loading = false, planStatus = "", posts = [], media = [], videos = [], openVideo, conversationId = "", tall = false, loadFrame = loadCanvasFrame }) {
+function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", draft = null, loading = false, planStatus = "", posts = [], media = [], videos = [], openVideo, conversationId = "", tall = false, loadFrame = loadCanvasFrame, layoutStore = null }) {
   const plan = useMemo(() => (planStatus ? planPayload({ scenario: "fresh", status: planStatus }) : null), [planStatus]);
   const [rows, setRows] = useState([]);
   const threads = useMemo(() => pinThreads(rows).filter((th) => !th.resolved), [rows]);
@@ -1195,6 +1195,7 @@ function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", draft = null, load
     <div className={`@container overflow-hidden rounded-xl border border-border ${tall ? "h-[calc(100dvh-2rem)] min-h-[32rem]" : "h-[46rem]"}`}>
       <CanvasBoard
         conversationId={conversationId}
+        layoutStore={layoutStore}
         docs={docs}
         writing={writing}
         draft={draft}
@@ -1712,6 +1713,38 @@ function CanvasDeskScene() {
       <CanvasBoardScene
         tall
         conversationId="preview-desk"
+        planStatus="proposed"
+        posts={[{ ...LINKEDIN_POST, status: "pending" }]}
+        media={media}
+      />
+    </AssetLoader.Provider>
+  );
+}
+
+/** The same desk opened on a second device: the arrangement comes from the
+ *  conversation, played here by what was arranged in the canvas-desk scene. */
+const ELSEWHERE_ID = "8d3f2a10-5c4b-4e7a-9f21-0b6c7d8e9f01";
+const elsewhereStore = {
+  loadLayout: async () => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem("duct:canvas_layout:preview-desk") || "null");
+      return saved ? { frames: saved.frames, at: Date.now() } : null;
+    } catch {
+      return null;
+    }
+  },
+  saveLayout: async (id, layout) => layout,
+};
+
+function CanvasDeskElsewhereScene() {
+  const [media, setMedia] = useState([]);
+  useEffect(() => setMedia(CANVAS_MEDIA.slice(0, 1).map(fromHere)), []);
+  return (
+    <AssetLoader.Provider value={loadCanvasAsset}>
+      <CanvasBoardScene
+        tall
+        conversationId={ELSEWHERE_ID}
+        layoutStore={elsewhereStore}
         planStatus="proposed"
         posts={[{ ...LINKEDIN_POST, status: "pending" }]}
         media={media}
@@ -6772,8 +6805,16 @@ export const SCENES = [
     state: "five frames of four kinds, on the desk",
     group: "Canvas",
     title: "The canvas desk: pan, zoom and arrange a session's frames",
-    note: "The right pane of /canvas on a computer or tablet (issue 794). Every frame the session made sits on one desk, packed in the order it made them (the plan first) into a block the shape of the desk, and a new one lands in free space beside the last. The title bar shrinks with the zoom to a readable floor, holds a Comment button, and shows a cut title whole on hover. Drag the empty desk or scroll to move; pinch, Ctrl or ⌘ and scroll, the toolbar or the keys (+, −, 0, 1) to zoom; the hand tool or a held Space pans over frames. A frame moves by its title bar, and its place is kept for this conversation in the browser: move one, reload, it is still there. Double-click a title bar, or pick it under Frames, to zoom to it; its corner button opens it alone with “Back to desk”. Comment pins on the report land on the part they name at any zoom. A pan stops with 40% of the box still showing frames, and once they are left behind (zoomed far out, or mostly off screen) “Back to your frames” appears above the toolbar. A frame that holds a page (a report, an app, a PDF) hands the wheel and a pinch to the desk until it is clicked; clicked, it is ringed and takes the pointer until the empty desk is clicked or Escape. Below 768px of window the board is the phone's column instead. Check: a pin dropped at 50% sits on its block at 100%, and the toolbar is whole at 820.",
+    note: "The right pane of /canvas on a computer or tablet (issue 794). Every frame the session made sits on one desk, packed in the order it made them (the plan first) into a block the shape of the desk, and a new one lands in free space beside the last. The title bar shrinks with the zoom to a readable floor, holds a Comment button, and shows a cut title whole on hover. Drag the empty desk or scroll to move; pinch, Ctrl or ⌘ and scroll, the toolbar or the keys (+, −, 0, 1) to zoom; the hand tool or a held Space pans over frames. A frame moves by its title bar, and its place is kept for this conversation, in the browser and on the conversation for other devices (see canvas-desk-elsewhere): move one, reload, it is still there. Double-click a title bar, or pick it under Frames, to zoom to it; its corner button opens it alone with “Back to desk”. Comment pins on the report land on the part they name at any zoom. A pan stops with 40% of the box still showing frames, and once they are left behind (zoomed far out, or mostly off screen) “Back to your frames” appears above the toolbar. A frame that holds a page (a report, an app, a PDF) hands the wheel and a pinch to the desk until it is clicked; clicked, it is ringed and takes the pointer until the empty desk is clicked or Escape. Below 768px of window the board is the phone's column instead. Check: a pin dropped at 50% sits on its block at 100%, and the toolbar is whole at 820.",
     render: () => <CanvasDeskScene />,
+  },
+  {
+    id: "canvas-desk-elsewhere",
+    state: "opened on another device",
+    group: "Canvas",
+    title: "The same arrangement on every device",
+    note: "Where the frames sit is kept on the conversation as well as in the browser (issue 812), so a second computer opens the board as it was arranged. Positions only: the zoom and pan stay with the screen they were set on. The browser's copy draws the first paint; the conversation's replaces it when it was arranged later, and a fresh device sends nothing until it has read the conversation's, so its automatic pack never overwrites a real arrangement. Check: move frames in the canvas-desk scene, open this one, and they sit the same way.",
+    render: () => <CanvasDeskElsewhereScene />,
   },
   {
     id: "canvas-board",

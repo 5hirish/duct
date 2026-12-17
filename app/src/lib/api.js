@@ -548,6 +548,31 @@ export async function patchAgentConversation(agentType, conversationId, patch) {
   return res.json();
 }
 
+/** Where a conversation's frames sit on the canvas: { frames, at } or null. */
+export async function getConversationLayout(agentType, conversationId) {
+  const res = await fetch(
+    `${BASE}/api/agents/${encodeURIComponent(agentType)}/conversations/${encodeURIComponent(conversationId)}/layout`,
+    { headers: backendAuthedHeaders() }
+  );
+  if (!res.ok) throw new Error(`Get layout failed: ${res.status}`);
+  return (await res.json()).layout;
+}
+
+/** Keep the canvas arrangement on the conversation, for the person's other devices. */
+export async function putConversationLayout(agentType, conversationId, layout) {
+  const res = await fetch(
+    `${BASE}/api/agents/${encodeURIComponent(agentType)}/conversations/${encodeURIComponent(conversationId)}/layout`,
+    {
+      method: "PUT",
+      headers: backendAuthedHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(layout),
+      keepalive: true,
+    }
+  );
+  if (!res.ok) throw new Error(`Save layout failed: ${res.status}`);
+  return (await res.json()).layout;
+}
+
 /** Archive a conversation (start-fresh support). */
 export async function archiveAgentConversation(agentType, conversationId) {
   const res = await fetch(

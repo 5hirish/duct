@@ -65,6 +65,8 @@ import {
   lostView,
   packFrames,
   panBy,
+  parseRemoteLayout,
+  remoteIsNewer,
   placeAt,
   placeFrame,
   readLayout,
@@ -74,6 +76,7 @@ import {
   writeLayout,
   zoomAt,
 } from "@/lib/canvasLayout";
+import { getConversationLayout, putConversationLayout } from "@/lib/api";
 import { isTypingTarget } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
 import { DownloadLink, FocusFrameProvider, FrameKind, FrameMode, FrameModeProvider, TRANSIENT_FRAMES, frameIcon } from "./CanvasFrames";
@@ -156,7 +159,25 @@ function useViewStore() {
   return store.current;
 }
 
-export default function CanvasDesk({ frames, conversationId = "", look = null, onLooked, pins = null, idle = false }) {
+// The canvas is the insights agent's; its arrangement lives on that conversation.
+const loadDeskLayout = (id) => getConversationLayout("insights", id);
+const saveDeskLayout = (id, layout) => putConversationLayout("insights", id, layout);
+// How long the arrangement rests before it is sent for the other devices.
+const REMOTE_SAVE_MS = 1500;
+// A conversation the server keeps has a UUID; previews and fixtures use names
+// and keep their arrangement in the browser alone.
+const KEPT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default function CanvasDesk({
+  frames,
+  conversationId = "",
+  look = null,
+  onLooked,
+  pins = null,
+  idle = false,
+  loadLayout = loadDeskLayout,
+  saveLayout = saveDeskLayout,
+}) {
   const { t } = useLingui();
   const view = useViewStore();
   const root = useRef(null);
@@ -265,13 +286,33 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
 
   // ── Where each frame sits ─────────────────────────────────────────────
   // Saving: positions as they change, the view a moment after it settles.
+  // This browser keeps everything (localStorage, read before first paint);
+  // the conversation keeps the frames' places for the person's other devices
+  // (#812). Nothing is sent until the conversation's copy has been read, or a
+  // fresh device's automatic pack would overwrite the real arrangement.
   const persisted = useRef({ frames: {}, view: null });
+  const localAt = useRef(0);
+  const refit = useRef(false);
+  const remoteRead = useRef(false);
+  const pushTimer = useRef(0);
+  const pushNow = useCallback(() => {
+    clearTimeout(pushTimer.current);
+    pushTimer.current = 0;
+    if (!KEPT_ID.test(conversationId) || !remoteRead.current) return;
+    saveLayout(conversationId, { frames: persisted.current.frames, at: Date.now() }).catch(() => {});
+  }, [conversationId, saveLayout]);
+  const pushSoon = useCallback(() => {
+    if (!KEPT_ID.test(conversationId) || !remoteRead.current) return;
+    clearTimeout(pushTimer.current);
+    pushTimer.current = setTimeout(pushNow, REMOTE_SAVE_MS);
+  }, [conversationId, pushNow]);
   const save = useCallback(
     (nextPositions) => {
       persisted.current = { ...persisted.current, frames: dropTransient(nextPositions) };
       writeLayout(conversationId, persisted.current);
+      pushSoon();
     },
-    [conversationId],
+    [conversationId, pushSoon],
   );
   const positionsRef = useRef(null);
   positionsRef.current = positions;
@@ -281,6 +322,8 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
   // given its id keeps what was arranged before it, and saves it.
   useLayoutEffect(() => {
     const saved = readLayout(conversationId);
+    localAt.current = saved?.at || 0;
+    remoteRead.current = false;
     if (saved) {
       setPositions(saved.frames);
       setSavedView(saved.view);
@@ -289,6 +332,36 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
     const held = positionsRef.current;
     setPositions(held || {});
     if (held) save(held);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversationId]);
+
+  // Then the conversation's copy: taken when it was arranged later than this
+  // browser's, otherwise this browser's is sent up. A change still waiting
+  // when the desk closes is sent on the way out.
+  useEffect(() => {
+    if (!KEPT_ID.test(conversationId)) return undefined;
+    let live = true;
+    loadLayout(conversationId)
+      .then(parseRemoteLayout, () => null)
+      .then((remote) => {
+        if (!live) return;
+        remoteRead.current = true;
+        if (remoteIsNewer(localAt.current, remote)) {
+          persisted.current = { ...persisted.current, frames: remote.frames };
+          writeLayout(conversationId, persisted.current);
+          // A person arranged these: the desk no longer repacks them, and a
+          // view it chose itself is fitted to them once they are in place.
+          packed.current = false;
+          refit.current = !looked.current || view.get() === autoView.current;
+          setPositions(remote.frames);
+        } else if (Object.keys(persisted.current.frames).length) {
+          pushSoon();
+        }
+      });
+    return () => {
+      live = false;
+      if (pushTimer.current) pushNow();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId]);
 
@@ -415,6 +488,13 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
     (animate = true, minZoom) => goTo(fitView(placedRects(), room(), { padding: EDGE, maxZoom: 1, minZoom }), animate),
     [goTo, placedRects],
   );
+  // Fitted again once an arrangement from the conversation has landed.
+  useEffect(() => {
+    if (!refit.current) return;
+    refit.current = false;
+    fit(true, FIRST_LOOK_MIN);
+    autoView.current = view.get();
+  }, [positions, fit, view]);
 
   // Pans and zooms stop short of losing the frames (keepInView); the store
   // applies it to every view it is handed, gestures and keys alike.

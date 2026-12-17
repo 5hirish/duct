@@ -11,10 +11,13 @@
  * layout are tested without a browser. Only `readLayout` and `writeLayout`
  * touch storage.
  *
- * A layout is kept per conversation in this browser, the way the open tabs
- * are: no table knows where a frame was put, and a second device arranges its
- * own. It is versioned, and anything that does not parse as the current
- * version is dropped for the automatic arrangement rather than half-read.
+ * A layout is kept per conversation in this browser, which draws the first
+ * paint, and the frames' places are also kept on the conversation (GET/PUT
+ * .../conversations/{id}/layout, #812) so a second device opens the same
+ * arrangement: the newer one wins (`remoteIsNewer`). The view is never sent:
+ * a zoom belongs to the screen it was set on. A layout is versioned, and
+ * anything that does not parse as the current version is dropped for the
+ * automatic arrangement rather than half-read.
  */
 
 import { artboardNamed } from "./artboards.js";
@@ -453,7 +456,23 @@ export function parseLayout(raw) {
       if (key && at) frames[key] = at;
     }
   }
-  return { frames, view: viewOf(data.view) };
+  return { frames, view: viewOf(data.view), at: finite(data.at) && data.at > 0 ? data.at : 0 };
+}
+
+/**
+ * The arrangement kept on the conversation (GET .../layout: frames and when
+ * they were arranged, no view), as a layout, or null when there is none.
+ */
+export function parseRemoteLayout(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const layout = parseLayout({ ...raw, v: LAYOUT_VERSION, view: null });
+  return layout && Object.keys(layout.frames).length ? layout : null;
+}
+
+/** Whether the conversation's arrangement should replace this browser's:
+ *  only when it was arranged later (on another device, most often). */
+export function remoteIsNewer(localAt, remote) {
+  return Boolean(remote && remote.at > (localAt || 0));
 }
 
 export function serializeLayout(layout, now = Date.now()) {

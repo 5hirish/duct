@@ -204,3 +204,30 @@ def test_a_malformed_conversation_id_is_a_404_not_a_crash(db, owner):
 
 def test_a_malformed_project_id_is_rejected(db, owner):
     assert client(db, owner).get(f"{_url()}?project_id=not-a-uuid").status_code == 422
+
+
+# ---------------------------------------------------------------------------
+# The canvas arrangement (#812)
+# ---------------------------------------------------------------------------
+
+def test_a_member_keeps_the_canvas_arrangement_on_the_conversation(db, conversation, owner):
+    """Saved from one device, read from another; out of the list views."""
+    layout = {"frames": {"report:a": {"x": 12.4, "y": -30}}, "at": 1700000000000}
+    put = client(db, owner).put(_url() + f"/{conversation.id}/layout", json=layout)
+    assert put.status_code == 200
+    got = client(db, owner).get(_url() + f"/{conversation.id}/layout").json()["layout"]
+    assert got == {"frames": {"report:a": {"x": 12, "y": -30}}, "at": 1700000000000}
+    row = client(db, owner).get(_url() + f"/{conversation.id}").json()["conversation"]
+    assert "desk" not in row["meta"]
+
+
+def test_a_stranger_can_neither_read_nor_move_the_frames(db, conversation, stranger):
+    path = _url() + f"/{conversation.id}/layout"
+    assert client(db, stranger).get(path).status_code == 404
+    assert client(db, stranger).put(path, json={"frames": {}}).status_code == 404
+
+
+def test_a_layout_out_of_bounds_is_refused(db, conversation, owner):
+    path = _url() + f"/{conversation.id}/layout"
+    far = {"frames": {"a": {"x": 1e9, "y": 0}}}
+    assert client(db, owner).put(path, json=far).status_code == 422
