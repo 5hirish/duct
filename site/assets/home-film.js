@@ -694,7 +694,8 @@
       window.addEventListener(type, function (e) {
         var t = touch; touch = null;
         if (!t || gone || e.touches.length) return;
-        var moved = t.y - t.last, meant = Math.abs(moved) >= MEANT * H;
+        // where the finger lifted: on a busy phone the last moves can be missing
+        var moved = t.y - e.changedTouches[0].clientY, meant = Math.abs(moved) >= MEANT * H;
         function on() { var q = Math.round(stopNow()); goTo(moved > 0 ? Math.max(t.stop + 1, q) : Math.max(0, Math.min(t.stop - 1, q))); }
         if (!document.documentElement.classList.contains('film-snap')) return meant ? on() : goTo(t.stop);
         // a flick, or a tap. A flick too weak to get there was pulled back, so it is helped on its way

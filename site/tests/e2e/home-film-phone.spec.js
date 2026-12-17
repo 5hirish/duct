@@ -21,13 +21,20 @@ async function film(page, options) {
   await open(page, options);
   await expect(page.locator(".film-phone .film-rail")).toBeVisible();
 }
-// a finger, not a script: the browser's own scrolling and snapping answer it
+// A finger, not a script: touch points go in, and the browser's own scrolling and snapping answer them. (Chrome's
+// ready-made Input.synthesizeScrollGesture moved nothing on the CI machine.) `speed` is px a second.
 async function swipe(page, share = -0.35, speed = 1600) {
   const { width, height } = page.viewportSize();
   const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Input.synthesizeScrollGesture", {
-    x: width / 2, y: height * (share < 0 ? 0.7 : 0.3), yDistance: height * share, speed, gestureSourceType: "touch", preventFling: speed < 1000,
-  });
+  const from = height * (share < 0 ? 0.7 : 0.3), steps = Math.max(4, Math.round((Math.abs(share) * height) / speed / 0.016));
+  const send = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: y == null ? [] : [{ x: width / 2, y }] });
+  await send("touchStart", from);
+  for (let i = 1; i <= steps; i++) {
+    await send("touchMove", from + (height * share * i) / steps);
+    await page.waitForTimeout(16);
+  }
+  await send("touchEnd");
+  await cdp.detach();
 }
 
 test("one swipe is one beat, down the story and back", async ({ page }) => {
