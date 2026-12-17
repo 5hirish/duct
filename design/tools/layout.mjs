@@ -13,7 +13,8 @@
 // is designed and not built (🔵), designs in review (🟡), and reference
 // pages. A workspace page reads top to bottom: one numbered row per
 // situation at 1440, then the same screens at every size. When a ticket
-// ships, its screens get captured here and its page goes.
+// ships, its screens get captured here and its page turns 🟢: it stays, with
+// its comments, as the record of why the screen looks the way it does.
 //
 // The canvas serves duct-app.css but none of the pictures or fonts: assets.mjs
 // runs next and moves them onto the canvas's asset store.
@@ -60,6 +61,9 @@ const PAGES = [
     ["The desk, and the command palette", ["home", "palette", "nav-sheet"]],
     ["Insights workspace: a brief", ["insights-session", "insights-focus"]],
   ] },
+  { id: "canvas", name: "Canvas", rows: [
+    ["A blank tab, and a session with its board", ["canvas", "canvas-session"]],
+  ] },
   { id: "seo-audit", name: "SEO Audit", rows: [
     ["The free score", ["seo-audit", "seo-audit-score"]],
     ["The report, and sharing it", ["audit-workspace", "audit-share"]],
@@ -79,6 +83,11 @@ const PAGES = [
     ["A plan, and changes to it", ["plan-session", "plan-session-change", "plan-session-change-saved", "content-plan"]],
     ["A post, and a posted one", ["content-session", "post-view"]],
   ] },
+  { id: "editor-studio", name: "Editor Studio", rows: [
+    ["Your videos, a new one, and recording in Duct", ["editor-built", "editor-built-new", "editor-built-record"]],
+    ["Review the cuts, then publish", ["editor-built-cut", "editor-built-publish"]],
+    ["In a browser: get the desktop app", ["editor-built-web"]],
+  ] },
   { id: "library", name: "Library", group: "Library", rows: [
     ["Documents", ["documents", "document"]],
     ["Activity and memory", ["activity", "memory", "project-memory"]],
@@ -94,6 +103,7 @@ const PAGES = [
 const GAP_X = 80; // between frames in a row
 const GAP_Y = 120; // between rows
 const TITLE_ROOM = 300; // a row's title1 note sits this far above it
+const COVER_HEIGHT = 1120; // room for two columns of pages
 const BUILT_PER_ROW = 2; // a screen at eight sizes is ~5,500px across
 // How big each picture is drawn in an "Every size" board: a phone 1:1, a
 // tablet or laptop at half, a wide screen at 960 across so a 4K shot does
@@ -194,7 +204,7 @@ copyFileSync(join(OUT, "boards", "duct-app.css"), join(PROJECT, "duct-app.css"))
 // The app's frame: every board imports one sidebar and one top bar (shell.mjs)
 // rather than carrying a copy, so no board can drift from the app's. A board
 // that still carries one means shell.mjs has not run on this capture.
-const copies = readdirSync(join(OUT, "boards")).filter((f) => f.endsWith(".dc.html") && carriesSidebar(readFileSync(join(OUT, "boards", f), "utf8")));
+const copies = readdirSync(join(OUT, "boards")).filter((f) => f.endsWith(".dc.html") && f !== `${SIDEBAR}.dc.html` && carriesSidebar(readFileSync(join(OUT, "boards", f), "utf8")));
 if (copies.length) {
   throw new Error(`${copies.length} board(s) carry their own sidebar (${copies.slice(0, 3).join(", ")}…): run\n` +
     `  node design/tools/shell.mjs ${join(OUT, "boards")} --proposed-from <the live canvas's ${SIDEBAR}.dc.html>`);
@@ -253,7 +263,8 @@ const reference = (p) => /^(🌐|📐|🧱|📚|🗄|🎨|🧩)/.test(p.name);
 canvas.pages = [
   { id: "cover", name: "📌 Cover" },
   ...PAGES.map((p) => ({ id: p.id, name: `${SHIPPED} ${p.name}` })),
-  ...theirs.filter((p) => !reference(p)),
+  ...theirs.filter((p) => !reference(p) && p.name.startsWith(SHIPPED)),
+  ...theirs.filter((p) => !reference(p) && !p.name.startsWith(SHIPPED)),
   ...theirs.filter(reference),
 ];
 // The frame's boards sit on the Components page, which library.mjs fills.
@@ -290,7 +301,7 @@ const keptNotes = Object.fromEntries(
 
 // The cover lists every page with its status and how many boards it holds.
 const allBoards = { ...boards, ...keptBoards };
-boards["Cover.dc.html"] = { x: 0, y: 0, w: 1440, h: 900, title: "Start here", page: "cover" };
+boards["Cover.dc.html"] = { x: 0, y: 0, w: 1440, h: COVER_HEIGHT, title: "Start here", page: "cover" };
 owned.add("Cover.dc.html");
 writeFileSync(join(PROJECT, "Cover.dc.html"), coverBoard(canvas.pages, allBoards, canvas.designSystems?.find((d) => d.namespace === "duct")?.artifact));
 
@@ -318,11 +329,15 @@ function isOwnedNote(id) {
 function coverBoard(pages, all, dsUrl) {
   const STATUS = [
     ["🟢", "Shipped: matches the app", "#2f8f4e", false],
+    ["record", "Shipped tickets: the designs behind them", "#2f8f4e", false],
     ["🔵", "Tickets, designed and not built: one page each", "#3567c8", false],
     ["🟡", "In review", "#c98a12", false],
     ["ref", "Reference", "#7a7168", true],
   ];
-  const statusOf = (p) => (STATUS.find(([e]) => p.name.startsWith(e))?.[0]) || "ref";
+  const statusOf = (p) => {
+    const status = STATUS.find(([e]) => p.name.startsWith(e))?.[0] || "ref";
+    return status === SHIPPED && !OWNED_PAGES.has(p.id) ? "record" : status;
+  };
   const boardsOn = (id) => Object.values(all).filter((b) => b.page === id).length;
   const label = (p) => p.name.replace(/^\S+\s/, "");
   const link = (href, name, note) =>
@@ -359,12 +374,12 @@ body{margin:0}
 a:hover span:first-child{color:#b4541c}
 </style>
 </helmet>
-<div style="width: 1440px; height: 900px; box-sizing: border-box; padding: 72px 80px; display: grid; grid-template-columns: 500px 1fr; gap: 88px; background: #faf8f5; color: #29241f; font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif">
+<div style="width: 1440px; height: ${COVER_HEIGHT}px; box-sizing: border-box; padding: 72px 80px; display: grid; grid-template-columns: 500px 1fr; gap: 88px; background: #faf8f5; color: #29241f; font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif">
 <div style="display: flex; flex-direction: column; gap: 36px">
 <div style="display: flex; flex-direction: column; gap: 14px">
 <span style="font-size: 13px; font-weight: 600; color: #b4541c; letter-spacing: 0.02em">Duct · design canvas</span>
 <h1 style="margin: 0; font-size: 54px; line-height: 1.04; font-weight: 700; letter-spacing: -0.02em">The app as built, and what comes next</h1>
-<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #4a433b">One page per workspace. A green page matches the app today, captured from main${esc(commit)} on ${esc(day)}. A blue page is one ticket's design, not built yet: when it ships, its screens are captured onto their green page and the ticket's page goes.</p>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #4a433b">One page per workspace. A green page matches the app today, captured from main${esc(commit)} on ${esc(day)}. A blue page is one ticket's design, not built yet: when it ships, its screens are captured onto their green page, and the ticket's page turns green and stays as the record.</p>
 </div>
 <div style="display: flex; flex-direction: column; gap: 12px">
 <h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #6f665c">How to read a page</h2>
@@ -384,7 +399,7 @@ ${groups}
 </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":${COVER_HEIGHT}}}'>
 class Component extends DCLogic {
 renderVals() { return {}; }
 }

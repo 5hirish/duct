@@ -281,15 +281,18 @@ export const SCREENS = [
     },
   },
   { id: "scheduled", group: "Work", title: "Scheduled", route: "/scheduled", open: framed("/scheduled") },
+  // The editor-built ids keep clear of the boards #599 was designed on
+  // (editor, editor-new, ...): a screen's id is its board's name on the canvas,
+  // and a refresh would overwrite the design.
   {
-    id: "editor", group: "Work", title: "Editor Studio", route: "/editor",
+    id: "editor-built", group: "Work", title: "Editor Studio", route: "/editor",
     open: async (ctx) => {
       await desktopShell(ctx.page, ctx.fixtures.EDITOR_SHELL);
       await framed("/editor")(ctx);
     },
   },
   {
-    id: "editor-new", group: "Work", title: "Editor Studio · new video", route: "/editor#new",
+    id: "editor-built-new", group: "Work", title: "Editor Studio · new video", route: "/editor#new",
     open: async (ctx) => {
       await desktopShell(ctx.page, ctx.fixtures.EDITOR_SHELL);
       await framed("/editor#new")(ctx);
@@ -299,7 +302,7 @@ export const SCREENS = [
     },
   },
   {
-    id: "editor-record", group: "Work", title: "Editor Studio · record a video", route: "/editor#record",
+    id: "editor-built-record", group: "Work", title: "Editor Studio · record a video", route: "/editor#record",
     open: async (ctx) => {
       await desktopShell(ctx.page, ctx.fixtures.EDITOR_SHELL, { recorder: true });
       await framed("/editor#record")(ctx);
@@ -311,7 +314,7 @@ export const SCREENS = [
     },
   },
   {
-    id: "editor-video", group: "Work", title: "Editor Studio · reviewing the cuts", route: "/editor/:id",
+    id: "editor-built-cut", group: "Work", title: "Editor Studio · reviewing the cuts", route: "/editor/:id",
     link: ({ fixtures }) => `/editor/${fixtures.SHOWCASE.editorVideoId}`,
     open: async (ctx) => {
       await desktopShell(ctx.page, ctx.fixtures.EDITOR_SHELL);
@@ -320,7 +323,7 @@ export const SCREENS = [
     },
   },
   {
-    id: "editor-publish", group: "Work", title: "Editor Studio · the render and the publishing kit", route: "/editor/:id#publish",
+    id: "editor-built-publish", group: "Work", title: "Editor Studio · the render and the publishing kit", route: "/editor/:id#publish",
     link: ({ fixtures }) => `/editor/${fixtures.SHOWCASE.editorRenderedId}`,
     open: async (ctx) => {
       await desktopShell(ctx.page, ctx.fixtures.EDITOR_SHELL);
@@ -331,7 +334,7 @@ export const SCREENS = [
   },
   // A browser has no recordings to edit: the page says what the desktop app
   // does and lists the project's videos to read.
-  { id: "editor-web", group: "Work", title: "Editor Studio · in a browser", route: "/editor", open: framed("/editor") },
+  { id: "editor-built-web", group: "Work", title: "Editor Studio · in a browser", route: "/editor", open: framed("/editor") },
   { id: "toolbox", group: "Work", title: "Toolbox", route: "/connections", open: framed("/connections") },
   {
     id: "toolbox-oauth", group: "Work", title: "Toolbox · a connected tool", route: "/connections#ga4",

@@ -48,7 +48,8 @@ The canvas is organised like a Figma file, and its cover lists every page by sta
 | --- | --- | --- |
 | 📌 Cover | | every page, with how many boards it holds |
 | 🟢 a workspace (Front door, Home & Insights, SEO Audit, Content Studio…) | matches the app | numbered rows of editable boards, then the same screens at every size |
-| 🔵 #NNN · a ticket | designed, not built | that ticket's boards, and a note saying where they go when it ships |
+| 🟢 #NNN · a shipped ticket | merged | the designs it was built from, its comments, and a note naming the pull requests |
+| 🔵 #NNN · a ticket | designed, not built | that ticket's boards |
 | 🟡 a design | in review | a proposal no ticket has accepted yet |
 | 📚 Personas, 🎨 Foundations, 🧩 Components | reference | who a design is for, the theme, the parts |
 | 🌐 Site | reference | getduct.ai's pages |
@@ -59,7 +60,7 @@ With access, the loop is the one above with a board in the middle:
 
 1. Find the screen on its workspace's page.
 2. Design on a copy beside it, or on the ticket's 🔵 page when the change has a ticket. A refresh replaces the originals, never a copy.
-3. Build from the approved board, link it in the PR. When it ships, refresh the canvas: its screens come in on the 🟢 page, and the ticket's page and its boards go.
+3. Build from the approved board, link it in the PR. **The day it merges, update the canvas**: capture its screens onto the 🟢 page, turn the ticket's page 🟢, and say in its note which pull requests shipped it and what did not. The page stays, with its comments, as the record of the design. A ticket that shipped in part stays 🔵 for what is left.
 
 ## Every design is for one person
 
