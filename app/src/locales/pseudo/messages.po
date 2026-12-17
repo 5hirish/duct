@@ -5712,11 +5712,20 @@ msgstr ""
 #~ msgstr ""
 
 #: src/lib/connectorCatalog.js
+#: src/lib/skills.js
 msgid "Design"
 msgstr ""
 
 #: src/lib/skills.js
+msgid "Design a landing page for our new plan."
+msgstr ""
+
+#: src/lib/skills.js
 msgid "Design craft"
+msgstr ""
+
+#: src/lib/skills.js
+msgid "Designs something to show: a landing page, a client deck, or the screens of an app, in your brand and at its real size."
 msgstr ""
 
 #: src/components/canvas/CanvasDesk.jsx
@@ -6061,6 +6070,10 @@ msgstr ""
 
 #: src/components/workspace/SplitWorkspace.jsx
 msgid "Drag to resize — double-click to reset, arrow keys to nudge"
+msgstr ""
+
+#: src/components/artifacts/host/DraftView.jsx
+msgid "Drawing it"
 msgstr ""
 
 #. placeholder {0}: meta.model
@@ -16568,6 +16581,10 @@ msgstr ""
 
 #: src/lib/skills.js
 msgid "The dashboard appears on your canvas. Set it to refresh weekly and the same page redraws with each week's numbers."
+msgstr ""
+
+#: src/lib/skills.js
+msgid "The design appears on your canvas. Comment on any part to change it, and Duct says which words are placeholders."
 msgstr ""
 
 #: src/lib/skills.js

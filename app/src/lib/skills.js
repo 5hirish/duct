@@ -69,6 +69,14 @@ export const SKILLS = [
     waits: msg`The app appears on your canvas. It only reads the numbers Duct gave it, and a weekly refresh brings it new ones.`,
   },
   {
+    name: "design",
+    publisher: DUCT_PUBLISHER,
+    title: msg`Design`,
+    description: msg`Designs something to show: a landing page, a client deck, or the screens of an app, in your brand and at its real size.`,
+    ask: msg`Design a landing page for our new plan.`,
+    waits: msg`The design appears on your canvas. Comment on any part to change it, and Duct says which words are placeholders.`,
+  },
+  {
     name: "document",
     publisher: DUCT_PUBLISHER,
     title: msg`Document`,

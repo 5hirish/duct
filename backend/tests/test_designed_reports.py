@@ -865,3 +865,90 @@ def test_chart_requires_points_or_series():
     bad_run = {"title": "t", "window": {"from": "2026-11-01", "to": "2026-11-30"}, "verdict": "Traffic held steady.", "trend": {"unit": "visits"}}
     built, problems = build_report("t", sections, bad_run)
     assert built is None and any("give points (single line) or series" in p for p in problems)
+
+
+# -- a piece somebody designed, not an analysis (agents/artifacts/artboard.py) --
+
+LANDING = (
+    "<!doctype html><html><head><style>body{margin:0}</style></head><body>"
+    "<h1>Invoices that chase themselves, so you can get back to the work you are paid for</h1>"
+    "<p>From €29 a month, with 14 days free.</p></body></html>"
+)
+DECK = "<!doctype html><html><body>" + "<section data-slide><h1>One point</h1></section>" * 3 + "</body></html>"
+
+
+def test_a_designed_piece_needs_no_verdict_window_or_run():
+    from agents.artifacts.runtime import build_page_report
+
+    built, problems = build_page_report("Kestrel landing page", LANDING, None, story=True, artboard="desktop")
+    assert problems == [] and built["artboard"] == "desktop"
+    assert built["run"] == {"title": "Kestrel landing page"} and built["schema"]["required"] == ["title"]
+    # The same page as a report is held to everything a report is.
+    assert build_page_report("Kestrel landing page", LANDING, {}, story=True)[0] is None
+
+
+def test_a_figure_no_source_gave_is_named_and_one_the_run_holds_is_not():
+    from agents.artifacts.runtime import build_page_report
+
+    built, _ = build_page_report("Landing", LANDING, {"price": 29}, artboard="desktop")
+    assert built["unsourced"] == ["14"]
+
+
+@pytest.mark.parametrize(("page", "artboard", "said"), [
+    (LANDING.replace("margin:0", "min-height:100vh"), "desktop", "viewport"),
+    (LANDING.replace("<p>", '<img src="https://example.com/a.png"><p>'), "desktop", "outside"),
+    (LANDING, "slides", "0 slides"),
+    (DECK.replace("</body>", "<section data-slide></section>" * 18 + "</body>"), "slides", "21 slides"),
+    (LANDING, "billboard", "phone, desktop, slides"),
+])
+def test_what_a_piece_is_still_refused_for(page, artboard, said):
+    from agents.artifacts.runtime import build_page_report
+
+    built, problems = build_page_report("Piece", page, {}, artboard=artboard)
+    assert built is None and any(said in p for p in problems), problems
+
+
+def test_a_prototype_is_an_app_held_to_its_source_and_not_to_a_verdict():
+    from agents.artifacts.runtime import build_app_report
+
+    def app(source):
+        return {"entry": "App.jsx", "files": {"App.jsx": source}}
+
+    good = 'export default function App() { return <main className="min-h-[844px]">Hello</main>; }'
+    built, problems = build_app_report("Screens", app(good), None, story=True, artboard="phone")
+    assert problems == [] and built["artboard"] == "phone"
+    tall = app(good.replace("min-h-[844px]", "min-h-screen"))
+    assert "viewport" in build_app_report("Screens", tall, None, artboard="phone")[1][0]
+    assert build_app_report("Screens", app(good), None, artboard="slides")[0] is None
+
+
+def test_the_artboards_are_the_ones_the_app_draws():
+    from agents.artifacts.artboard import ARTBOARDS
+
+    source = (APP / "lib" / "artboards.js").read_text(encoding="utf-8")
+    assert re.findall(r"^  (\w+): Object\.freeze\(", source, re.M) == list(ARTBOARDS)
+
+
+async def test_a_piece_is_stored_with_its_artboard_and_keeps_it_through_an_edit(engine, project):
+    built: list = []
+    tool = _tool(project, [], built)
+    first = json.loads(await tool.ainvoke({"title": "Kestrel landing page", "artboard": "desktop", "page": LANDING}))
+    assert first["figures_with_no_source"] == ["14", "29"] and built[-1]["artboard"] == "desktop"
+
+    second = json.loads(await tool.ainvoke({
+        "report": first["stored"]["artifact_id"],
+        "edits": [{"file": "page.html", "find": "chase themselves", "replace": "send themselves"}],
+    }))["stored"]
+    assert second["version"] == 2
+    with Session(engine) as db:
+        row = db.get(Artifact, uuid.UUID(second["artifact_id"]))
+        assert row.meta["artboard"] == "desktop" and "send themselves" in row.meta["page"]
+        assert store.artifact_type(row) == "document"
+
+
+async def test_a_refused_piece_is_fixed_with_edits_and_is_still_a_piece(project):
+    tool = _tool(project, [], [])
+    page = LANDING.replace("margin:0", "min-height:100vh")
+    assert "viewport" in await tool.ainvoke({"title": "Landing", "artboard": "phone", "page": page})
+    fixed = json.loads(await tool.ainvoke({"edits": [{"file": "page.html", "find": "min-height:100vh", "replace": "min-height:800px"}]}))
+    assert fixed["stored"]["version"] == 1

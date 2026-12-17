@@ -1,6 +1,6 @@
 ---
 name: report
-description: Builds a page that answers one question: the verdict, the picture that proves it, and what to do. Not for numbers checked every week (dashboard) or data to explore (app).
+description: Designs a report as a page of its own, when they want something creative or a better design overall. Not for an ordinary report: that is BuildReport's sections, with no skill.
 metadata:
   title: Report
   publisher: Duct
@@ -12,7 +12,7 @@ metadata:
 
 A report answers one question someone asked, so they can act on it. People decide in its first line whether to read on, and close a page that looks long. You write one HTML page that draws the run Duct sends it.
 
-**Pick it** when the person asked a question and the answer is a decision ("where do I start", "is this channel worth it"). A page they will check every week is a **dashboard**.
+**Pick it** when the person asked for a design of its own ("make it look special", "redesign this report"). Any other report, and a change to part of one (an order, a chart, a highlight), is BuildReport's `sections`. A designed page they will check every week is a **dashboard**.
 
 **The data contract.** The run is the data; the page holds none. Duct derives a schema from the run you send and keeps both, and a refresh sends a new run of the same shape to the same page.
 - The report's own fields: `title`, `window: {from, to}`, `verdict`, `summary`, `sources: [{id, label?, status}]`, `could_not_check`, `method_note`.

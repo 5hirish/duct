@@ -5718,12 +5718,21 @@ msgstr "Beschreibung"
 #~ msgstr "Alle abwählen ({selectedCount}/{approvableCount} ausgewählt)"
 
 #: src/lib/connectorCatalog.js
+#: src/lib/skills.js
 msgid "Design"
 msgstr "Design"
 
 #: src/lib/skills.js
+msgid "Design a landing page for our new plan."
+msgstr "Gestalte eine Landingpage für unseren neuen Tarif."
+
+#: src/lib/skills.js
 msgid "Design craft"
 msgstr "Design-Handwerk"
+
+#: src/lib/skills.js
+msgid "Designs something to show: a landing page, a client deck, or the screens of an app, in your brand and at its real size."
+msgstr "Gestaltet etwas zum Vorzeigen: eine Landingpage, eine Kundenpräsentation oder die Bildschirme einer App, in deiner Marke und in Originalgröße."
 
 #: src/components/canvas/CanvasDesk.jsx
 msgid "Desk"
@@ -6068,6 +6077,10 @@ msgstr "Zieh den leeren Schreibtisch oder scrolle, um dich zu bewegen. Zoomen mi
 #: src/components/workspace/SplitWorkspace.jsx
 msgid "Drag to resize — double-click to reset, arrow keys to nudge"
 msgstr "Ziehen zum Ändern der Größe — Doppelklick zum Zurücksetzen, Pfeiltasten zum Verschieben"
+
+#: src/components/artifacts/host/DraftView.jsx
+msgid "Drawing it"
+msgstr "Wird gezeichnet"
 
 #. placeholder {0}: meta.model
 #: src/components/workspace/ActivityRow.jsx
@@ -16574,6 +16587,10 @@ msgstr "Die Schnittliste hat sich während des Anwendens geändert. Sieh sie dur
 #: src/lib/skills.js
 msgid "The dashboard appears on your canvas. Set it to refresh weekly and the same page redraws with each week's numbers."
 msgstr "Das Dashboard erscheint auf deiner Canvas. Richte es so ein, dass es sich wöchentlich aktualisiert, und dieselbe Seite zeichnet sich mit den Zahlen jeder Woche neu."
+
+#: src/lib/skills.js
+msgid "The design appears on your canvas. Comment on any part to change it, and Duct says which words are placeholders."
+msgstr "Das Design erscheint auf deinem Canvas. Kommentiere eine beliebige Stelle, um sie zu ändern, und Duct sagt dir, welche Wörter Platzhalter sind."
 
 #: src/lib/skills.js
 msgid "The document appears on your canvas. Ask for a change and Duct writes the next version."

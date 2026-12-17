@@ -38,6 +38,12 @@ the document itself. Everything a model wrote is untrusted: it runs in
   Tailwind for the app's own classes (`lib/frameStyles.js`), then one page
   that links the kit and carries Duct's glue), holds to `checkBundle` with
   the kit's addresses as its only way out, and hands to `PageView`.
+- **A designed piece** is a page or an app whose row names an artboard
+  (`meta.artboard`, `lib/artboards.js`): `host/Artboard.jsx` draws it edge to
+  edge at that width and scales it down whole where there is less, the desk
+  sizes its frame by it (`frameWidth`), and a designed page gets Duct's bridge
+  because the agent writes none. `/preview`: `canvas-board-pieces`,
+  `designed-piece`.
 - **The kit** (`app/src/frame-kit/`: `duct/ui`, `duct/charts`, `duct/blocks`,
   icons, on Preact's compat layer) is built by
   `app/scripts/build-frame-kit.mjs` into `public/frame-kit/` (gitignored, on

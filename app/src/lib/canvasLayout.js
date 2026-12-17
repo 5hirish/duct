@@ -17,6 +17,8 @@
  * version is dropped for the automatic arrangement rather than half-read.
  */
 
+import { artboardNamed } from "./artboards.js";
+
 export const LAYOUT_VERSION = 1;
 const KEY_PREFIX = "duct:canvas_layout:";
 // Layouts are small, but one per conversation adds up; past this many the
@@ -60,12 +62,14 @@ export const FRAME_HEIGHT = Object.freeze({
   file: 600,
 });
 
-export function frameWidth(kind) {
-  return FRAME_WIDTH[kind] || FRAME_WIDTH.doc;
+/** `artboard` is the surface a designed piece names (lib/artboards.js), which
+ *  is its size whatever kind of document holds it. */
+export function frameWidth(kind, artboard = "") {
+  return artboardNamed(artboard)?.w || FRAME_WIDTH[kind] || FRAME_WIDTH.doc;
 }
 
-export function frameHeight(kind) {
-  return FRAME_HEIGHT[kind] || FRAME_HEIGHT.doc;
+export function frameHeight(kind, artboard = "") {
+  return artboardNamed(artboard)?.h || FRAME_HEIGHT[kind] || FRAME_HEIGHT.doc;
 }
 
 const finite = (n) => typeof n === "number" && Number.isFinite(n);

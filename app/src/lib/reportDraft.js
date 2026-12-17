@@ -25,6 +25,7 @@
  */
 
 import { StepStatus } from "./agentSteps";
+import { artboardNamed } from "./artboards";
 
 export const DraftState = Object.freeze({
   WRITING: "writing",   // the call's arguments are arriving
@@ -55,6 +56,7 @@ function fromArgs(id, args, whole) {
   return {
     id,
     title: isText(args.title) ? args.title.trim() : "",
+    ...(artboardNamed(args.artboard) ? { artboard: args.artboard } : {}),
     run: isObject(args.run) ? args.run : {},
     page: isText(args.page) ? args.page : "",
     app: isObject(args.app) ? args.app : null,

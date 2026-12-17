@@ -21,7 +21,7 @@ from agents.content.v1.writer import build_writer_tools_lc, restore_writer
 from agents.core.deep_session import RunLimits, tool_sources_middleware
 from agents.models import ModelName, Provider, model_sees_images
 from agents.tools.video.tools import EDIT_VIDEO
-from agents.skills import ACCESSIBILITY, APP, CONTENT_PLANNER, DASHBOARD, DOCUMENT, POST_WRITER, READABILITY, REPORT, UI_UX, VIDEO_EDITOR, VISUALS, builtin_skills, skill_guidance, skill_reference
+from agents.skills import ACCESSIBILITY, APP, CONTENT_PLANNER, DASHBOARD, DESIGN, DOCUMENT, POST_WRITER, READABILITY, REPORT, UI_UX, VIDEO_EDITOR, VISUALS, builtin_skills, skill_guidance, skill_reference
 
 
 @dataclass
@@ -86,6 +86,7 @@ def build_canvas_skills(
         # stays mounted on the canvas: loading one brings its words alone.
         REPORT: ({}, ""),
         DASHBOARD: ({}, ""),
+        DESIGN: ({}, ""),
         UI_UX: ({}, ""),
         READABILITY: ({}, ""),
         # An app reads the kit it may import with its steps: generated from

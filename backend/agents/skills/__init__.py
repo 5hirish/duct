@@ -65,6 +65,9 @@ VISUALS = "visuals"
 REPORT = "report"
 DASHBOARD = "dashboard"
 DOCUMENT = "document"
+#: A piece to show or send (agents/artifacts/artboard.py): its own look, so
+#: not the craft skills, which are Duct's.
+DESIGN = "design"
 UI_UX = "ui-ux"
 READABILITY = "readability"
 #: An app the person uses (a keyword explorer): React source and its run.

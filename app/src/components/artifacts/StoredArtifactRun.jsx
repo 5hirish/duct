@@ -5,9 +5,11 @@ import { Trans } from "@lingui/react/macro";
 import { ARTIFACTS } from "@/artifacts/index.gen";
 import { Card } from "@/components/ui/card";
 import { trackEvent } from "@/lib/analytics";
+import { artboardOf } from "@/lib/artboards";
 import { ARTIFACT_COPY } from "@/lib/artifactCopy";
 import { RUNTIME_ARTIFACT_ID, designedArtifact } from "@/lib/designedReport";
 import { runFromLegacyReport } from "@/lib/legacyGrowthReport";
+import Artboard from "./host/Artboard";
 import ArtifactView from "./host/ArtifactView";
 
 /**
@@ -25,6 +27,9 @@ import ArtifactView from "./host/ArtifactView";
  * (lib/legacyGrowthReport.js), so every growth report is drawn by the same
  * layout. One whose numbers cannot be read is not drawn wrong: the person
  * gets its verdict and is told to refresh it.
+ *
+ * A designed piece (lib/artboards.js) is drawn edge to edge at its own
+ * width: the padding in `className` is a report's margin, not its.
  */
 export default function StoredArtifactRun({ artifact, legacy = false, className, pinnable = false }) {
   const fromLegacy = useMemo(
@@ -53,6 +58,14 @@ export default function StoredArtifactRun({ artifact, legacy = false, className,
       <Card variant="quiet" className={className}>
         <p className="text-sm"><Trans>This report was written for a newer version of Duct. Reload the page to open it.</Trans></p>
       </Card>
+    );
+  }
+  const artboard = designed ? artboardOf(artifact) : "";
+  if (artboard) {
+    return (
+      <Artboard name={artboard}>
+        <ArtifactView artifact={known} run={run} onFailure={onFailure} pinnable={pinnable} />
+      </Artboard>
     );
   }
   return (

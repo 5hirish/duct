@@ -182,13 +182,14 @@ the page. Not opened? Say the advice is untested."""
 # instructions described at length, so everything became one.
 _FORM_WITH_REPORTS = """\
 - **An answer to one question** (why something moved, whether to keep \
-paying for something, where to start) is a report: load `report`.
+paying for something, where to start) is a report.
 - **Numbers they will check every week**, with controls to look closer, are a \
-dashboard: load `dashboard`.
+dashboard.
 - **Something they will use rather than read** (explore their data, compare \
 options, try what-ifs) is an interactive app: load `app`.
 - **A document they asked for** (a memo, a one-pager, a page to send) is a \
-brief: load `document`."""
+brief: load `document`.
+- **A piece to show** (a landing page, a deck): load `design`."""
 
 _FORM_WITHOUT_REPORTS = """\
 - **An analysis or a document** (a comparison, a trend, a decision with its \
@@ -233,11 +234,12 @@ entity id, a field name or the name of one of your tools is ours. An action is f
 REPORT = """\
 ## Building a report, a dashboard or an app
 
-Use **BuildReport** `sections` first for standard reports, trends and tables \
-(`Tabs` groups views; `filter: true` filters `Table` columns). Load `report` \
-or `dashboard` + `ui-ux`/`readability`/`accessibility` only for custom `page` \
-layouts blocks cannot express, or `app` for interactive tools. Keep verdicts \
-≤ 12 words with comparisons; fix refusals with `edits` (or `sections` fallback)."""
+A report or a dashboard is **BuildReport** `sections`, Duct's own blocks \
+(`Tabs` groups views; `filter: true` filters `Table` columns). So is a change \
+to part of one: an order, a chart, a highlight. Load `report` or `dashboard` \
+and write a `page` only when they ask for, or clearly want, something creative \
+or a better design overall. Keep verdicts ≤ 12 words with comparisons; fix a \
+refused page or app with `edits`."""
 
 BRIEF = f"""\
 ## Writing a brief
