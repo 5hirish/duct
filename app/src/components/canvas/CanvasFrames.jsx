@@ -57,6 +57,7 @@ import { useNearViewport } from "@/hooks/useNearViewport";
 import { downloadArtifact, getArtifact, getArtifactBlob, getArtifactContent } from "@/lib/artifactsApi";
 import { frontMatterTitle, sniffFormat, stripFrontMatter } from "@/lib/brief";
 import { FrameFormat, frameFormat, liveCovered } from "@/lib/canvasFrames";
+import { CACHED_ENTRY_MAX_BYTES } from "@/lib/offlineCache";
 import { PlanStatus, PostStatus } from "@/lib/contentEnums";
 import { mediaUrl } from "@/lib/contentApi";
 import { fetchesBytes, fileFrame, previewKind } from "@/lib/filePreview";
@@ -190,7 +191,10 @@ export function useBoardFrames({
   useEffect(() => {
     const targets = [...docs]
       .sort(byOldest)
-      .filter((doc) => doc?.id && (frameFormat(doc) !== FrameFormat.FILE || fetchesBytes(doc)));
+      // A file too big to keep would be downloaded for nothing: it waits
+      // until it is looked at.
+      .filter((doc) => doc?.id && (frameFormat(doc) !== FrameFormat.FILE
+        || (fetchesBytes(doc) && (doc.size_bytes ?? 0) <= CACHED_ENTRY_MAX_BYTES)));
     if (targets.length === 0) return undefined;
     let cancelled = false;
     let cursor = 0;

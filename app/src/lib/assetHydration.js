@@ -9,6 +9,10 @@
 
 const ASSET_URI_RE = /duct:\/\/assets\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi;
 
+/** How many assets one `ai.getduct/assets/request` names; the host answers no
+ *  more (hooks/useFrameMedia.js), so a page with more asks in batches. */
+export const ASSETS_PER_REQUEST = 32;
+
 /** Return unique lowercase UUIDs referenced via `duct://assets/<uuid>` in `text`. */
 export function extractAssetIds(text) {
   const seen = new Set();
@@ -133,7 +137,9 @@ function requestMissing(uris) {
       need.push(k);
     }
   });
-  if (need.length) sendHost({ method: "ai.getduct/assets/request", params: { uris: need } });
+  for (var i = 0; i < need.length; i += ${ASSETS_PER_REQUEST}) {
+    sendHost({ method: "ai.getduct/assets/request", params: { uris: need.slice(i, i + ${ASSETS_PER_REQUEST}) } });
+  }
 }
 
 function applyUrl(el, attr, item) {

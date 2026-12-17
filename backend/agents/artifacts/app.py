@@ -57,6 +57,7 @@ Framework-free. The tool that calls it is ``agents/insights/report_tools.py``.
 from __future__ import annotations
 
 import json
+import logging
 import re
 import threading
 from typing import Any
@@ -92,6 +93,7 @@ _STORAGE = re.compile(r"\b(?:localStorage|sessionStorage|indexedDB|document\.coo
 _DEFAULT = re.compile(r"\bexport\s+default\b")
 _REQUIRE = re.compile(r"""\brequire\(\s*(['"])([^'"]+)\1\s*\)""")
 _TLS = threading.local()
+logger = logging.getLogger(__name__)
 
 
 def _sucrase_compiler():
@@ -133,7 +135,11 @@ def _sucrase_compiler():
 
 def compile_app_files(files: dict[str, str]) -> tuple[dict[str, str], list[str]]:
     """Compile each app file with Sucrase in QuickJS, matching browser ``compileApp``."""
-    compile_fn = _sucrase_compiler()
+    try:
+        compile_fn = _sucrase_compiler()
+    except Exception:  # noqa: BLE001 — loading it has the same time limit
+        logger.warning("the compile check could not start", exc_info=True)
+        return {}, []
     if compile_fn is None:
         return {}, []
     compiled: dict[str, str] = {}
@@ -141,8 +147,11 @@ def compile_app_files(files: dict[str, str]) -> tuple[dict[str, str], list[str]]
     for name, text in files.items():
         if not isinstance(text, str):
             continue
-        raw = compile_fn(text, name, name.endswith((".ts", ".tsx")))
-        result = json.loads(raw)
+        try:
+            result = json.loads(compile_fn(text, name, name.endswith((".ts", ".tsx"))))
+        except Exception:  # noqa: BLE001 — past its time limit QuickJS raises; the browser compiles it again
+            logger.warning("compile check gave up on %s (%d characters)", name, len(text), exc_info=True)
+            continue
         if result.get("ok"):
             compiled[name] = result.get("code") or ""
         else:

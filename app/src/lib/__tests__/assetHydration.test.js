@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { frameFont } from "../artifactHost";
-import { buildTransferPayload, extractAssetIds, HYDRATION_BOOT_SCRIPT, prepareHydratableHtml } from "../assetHydration";
+import { ASSETS_PER_REQUEST, buildTransferPayload, extractAssetIds, HYDRATION_BOOT_SCRIPT, prepareHydratableHtml } from "../assetHydration";
 import { cleanBrandFonts, defaultFontFamily } from "../../components/content/BrandFontsField";
 
 const GIF_ID = "11111111-1111-4111-8111-111111111111";
@@ -47,6 +47,25 @@ describe("asset hydration helpers", () => {
       posterMime: "image/png",
       animated: true,
     });
+  });
+
+  it("asks for every picture on a page, however many, in batches the host answers", () => {
+    const sent = [];
+    const pictures = Array.from({ length: 70 }, (_, i) => {
+      const attrs = { "data-duct-src": `duct://assets/${String(i).padStart(8, "0")}-1111-4111-8111-111111111111` };
+      return { nodeType: 1, localName: "img", getAttribute: (k) => attrs[k] ?? null, setAttribute: (k, v) => { attrs[k] = v; } };
+    });
+    const body = { nodeType: 1, localName: "body", getAttribute: () => null, setAttribute() {}, querySelectorAll: () => pictures };
+    const window = {};
+    const parent = { postMessage: (m) => sent.push(m) };
+    const document = { readyState: "complete", body, documentElement: { classList: { contains: () => false } } };
+    const code = HYDRATION_BOOT_SCRIPT.replace(/^<script>/, "").replace(/<\/script>$/, "");
+    new Function("window", "parent", "document", "addEventListener", "matchMedia", "MutationObserver", code)(
+      window, parent, document, () => {}, () => ({ matches: false }), undefined,
+    );
+    const asked = sent.filter((m) => m.method === "ai.getduct/assets/request").map((m) => m.params.uris);
+    expect(Math.max(...asked.map((uris) => uris.length))).toBeLessThanOrEqual(ASSETS_PER_REQUEST);
+    expect(new Set(asked.flat()).size).toBe(70);
   });
 
   it("restricts uploaded SVG hydration inside the sandbox script strictly to <img>", () => {
