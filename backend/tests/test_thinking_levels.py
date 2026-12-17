@@ -43,6 +43,7 @@ from agents.thinking import (
         ("gpt-6-astra", ["low", "medium", "high", "xhigh"]),
         # Gemini stops at high, so the top two rungs collapse.
         ("gemini-3.8-flash", ["low", "medium", "high", "high"]),
+        ("gemini-4-hydrogen", ["low", "medium", "high", "high"]),  # no `minimal`: a 400
         # …and the lite model has a rung below low.
         ("gemini-3.5-flash-lite", ["minimal", "medium", "high", "high"]),
         # xAI publishes the full ladder and cannot turn reasoning off, so all

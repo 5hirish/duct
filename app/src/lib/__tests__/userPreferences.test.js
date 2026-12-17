@@ -69,7 +69,7 @@ describe("what a message carries", () => {
   });
 });
 
-// Max is the vendor's top model at several times Heavy's price, so it answers
+// Max is the vendor's top model, dearer than Heavy, so it answers
 // the message it was picked for and the dial goes back to Auto.
 describe("the one-message tier", () => {
   beforeEach(() => browser());

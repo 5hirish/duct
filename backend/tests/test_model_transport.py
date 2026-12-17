@@ -113,6 +113,10 @@ def test_known_openrouter_slug_resolves_to_the_enum():
         (Provider.OPENAI, "gpt-5.6-sol", ModelName.GPT_6_1_SOL),
         (Provider.OPENAI, "gpt-5.6-terra", ModelName.GPT_6_1_SOL),
         (Provider.OPENAI, "gpt-5.6-luna", ModelName.GPT_6_LUNA),
+        # Not Carbon: twice the price of what they chose.
+        (Provider.GOOGLE_GENAI, "gemini-3.1-pro-preview", ModelName.GEMINI_4_HYDROGEN),
+        # Half Hydrogen's price until January, so a pick of it stays put.
+        (Provider.GOOGLE_GENAI, "gemini-3.8-flash", ModelName.GEMINI_3_8_FLASH),
         (Provider.XAI, "grok-4.6", ModelName.GROK_4_7),
         (Provider.OPENROUTER, "anthropic/claude-opus-5", ModelName.OR_CLAUDE_OPUS),
         (Provider.OPENROUTER, "deepseek/deepseek-v4-pro", ModelName.OR_DEEPSEEK_V4_PRO),
@@ -235,6 +239,7 @@ def test_a_model_without_bound_thinking_is_sent_nothing_new():
         (Provider.OPENROUTER, ModelName.OR_CLAUDE_OPUS, False),
         (Provider.ANTHROPIC, ModelName.CLAUDE_HAIKU, False),
         (Provider.GOOGLE_GENAI, ModelName.GEMINI_3_5_FLASH_LITE, True),
+        (Provider.GOOGLE_GENAI, ModelName.GEMINI_4_HYDROGEN, False),
     ],
 )
 def test_a_temperature_reaches_only_a_model_that_takes_one(provider, model, kept):
@@ -492,6 +497,8 @@ def test_no_fallback_pair_loops_back():
         # Bottom of its family — nothing sensible to step down to.
         (Provider.ANTHROPIC, ModelName.CLAUDE_HAIKU, ()),
         (Provider.GOOGLE_GENAI, ModelName.GEMINI_3_8_FLASH, (ModelName.GEMINI_3_5_FLASH_LITE,)),
+        # Past Neon, which a free-tier key cannot call either.
+        (Provider.GOOGLE_GENAI, ModelName.GEMINI_4_CARBON, (ModelName.GEMINI_4_HYDROGEN,)),
         # Bottom of the Gemini family since 2.5 Flash-Lite was retired.
         (Provider.GOOGLE_GENAI, ModelName.GEMINI_3_5_FLASH_LITE, ()),
         # Bottom of the OpenAI family by price: nothing cheaper to step to.

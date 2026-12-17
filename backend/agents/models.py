@@ -85,16 +85,25 @@ class ModelName(str, Enum):
     # — the published shutdown dates are "earliest possible" and drift both
     # ways (gemini-3.1-flash-lite-preview is still served past its date, while
     # gemini-3.1-flash-preview is already gone and was dropped from here).
-    # The only current-generation Pro, and the Heavy rung of the shipped
-    # default triple. Still a `-preview` id because Google has published no
-    # stable 3.x Pro; verified against the live ListModels response and a real
-    # generateContent call rather than taken from the docs.
-    GEMINI_3_1_PRO_PREVIEW = "gemini-3.1-pro-preview"
+    #
+    # The Gemini 4 family, each verified with a real generateContent call on
+    # 2026-12-17. Only Hydrogen answers a key on Google's free tier, which is
+    # why it is the Standard rung of the shipped default. Neon is Heavy, and
+    # Carbon the Max model (agents/tiers.py).
+    # gemini-4-argon is left out: Google routes it to Carbon since 15 December.
+    GEMINI_4_CARBON = "gemini-4-carbon"
+    GEMINI_4_NEON = "gemini-4-neon"
+    GEMINI_4_HYDROGEN = "gemini-4-hydrogen"
+    # Off the default triple but still offered: at half Hydrogen's price until
+    # 1 January 2027 (SCHEDULED_PRICES) a saved pick of it must not be moved.
+    # From then the two cost the same, and it can retire into Hydrogen.
     GEMINI_3_8_FLASH = "gemini-3.8-flash"
     GEMINI_3_5_FLASH_LITE = "gemini-3.5-flash-lite"
     # gemini-2.5-flash left on 2026-12-05: Google already answers it with a
     # newer model, so the id no longer says what runs. RETIRED_MODELS sends a
     # saved pick to 3.5 Flash-Lite, the Light rung at the same price.
+    # gemini-3.1-pro-preview left on 2026-12-17: Google answers it with a 404
+    # while its deprecations page still lists it.
     
     # Anthropic. Fable 5.2 is the most capable widely released model, above the
     # Opus tier and priced accordingly ($8/$40 against Opus 5.5's $4/$20) —
@@ -406,7 +415,7 @@ class AspectRatio(StrEnum):
 # Default provider → model mapping
 DEFAULT_MODELS = {
     Provider.OPENAI: ModelName.GPT_5_MINI,
-    Provider.GOOGLE_GENAI: ModelName.GEMINI_3_8_FLASH,
+    Provider.GOOGLE_GENAI: ModelName.GEMINI_4_HYDROGEN,
     Provider.ANTHROPIC: ModelName.CLAUDE_SONNET,
     Provider.OPENROUTER: ModelName.OR_DEEPSEEK_V4_1_FLASH,
     Provider.XAI: ModelName.GROK_4_7,
@@ -440,7 +449,11 @@ MODEL_FALLBACK: dict[ModelName, tuple[ModelName, ...]] = {
     ModelName.CLAUDE_OPUS:           (ModelName.CLAUDE_SONNET,),
     ModelName.CLAUDE_SONNET:         (ModelName.CLAUDE_HAIKU,),
     # Google
-    ModelName.GEMINI_3_1_PRO_PREVIEW: (ModelName.GEMINI_3_8_FLASH,),
+    # Past Neon on purpose: Google's free tier serves neither it nor Carbon, so
+    # a step to Neon would leave Heavy dead on a free key.
+    ModelName.GEMINI_4_CARBON:       (ModelName.GEMINI_4_HYDROGEN,),
+    ModelName.GEMINI_4_NEON:         (ModelName.GEMINI_4_HYDROGEN,),
+    ModelName.GEMINI_4_HYDROGEN:     (ModelName.GEMINI_3_5_FLASH_LITE,),
     # 3.5 Flash-Lite is the bottom of the family: 2.5 Flash-Lite was retired
     # (generateContent 404s "no longer available to new users" while
     # ListModels still lists it — which is why only a generate call counts as
@@ -485,7 +498,9 @@ PUBLISHED_WINDOW: dict[ModelName, int] = {
     ModelName.GPT_5_MINI: 272_000,
     ModelName.GPT_4O: 128_000,
     ModelName.GPT_4O_MINI: 128_000,
-    ModelName.GEMINI_3_1_PRO_PREVIEW: 1_048_576,
+    ModelName.GEMINI_4_CARBON: 1_048_576,
+    ModelName.GEMINI_4_NEON: 1_048_576,
+    ModelName.GEMINI_4_HYDROGEN: 1_048_576,
     ModelName.GEMINI_3_8_FLASH: 1_048_576,
     ModelName.GEMINI_3_5_FLASH_LITE: 1_048_576,
     ModelName.CLAUDE_FABLE: 1_000_000,
@@ -554,7 +569,10 @@ PRICING: dict[ModelName, ModelPrice] = {
     ModelName.GPT_5_MINI: ModelPrice(0.25, 2.0, 0.025),
     ModelName.GPT_4O: ModelPrice(2.5, 10.0, 1.25),
     ModelName.GPT_4O_MINI: ModelPrice(0.15, 0.6, 0.075),
-    ModelName.GEMINI_3_1_PRO_PREVIEW: ModelPrice(2.0, 12.0, 0.2),
+    # A cached token is 5% of input on Gemini 4, not the 10% of Gemini 3.
+    ModelName.GEMINI_4_CARBON: ModelPrice(4.0, 20.0, 0.2),
+    ModelName.GEMINI_4_NEON: ModelPrice(3.0, 15.0, 0.15),
+    ModelName.GEMINI_4_HYDROGEN: ModelPrice(1.5, 7.5, 0.075),
     ModelName.GEMINI_3_8_FLASH: ModelPrice(0.75, 3.75, 0.075),
     ModelName.GEMINI_3_5_FLASH_LITE: ModelPrice(0.3, 2.5, 0.03),
     ModelName.CLAUDE_FABLE: ModelPrice(8.0, 40.0, 0.2, 10.0),
@@ -584,9 +602,13 @@ PRICING: dict[ModelName, ModelPrice] = {
 
 # Price changes a provider has announced with a date, so the table is right
 # on the day without anyone remembering to edit it. Google doubles Gemini 3.8
-# Flash on 2027-01-01 (aistudio.google.com/docs/pricing, read 2026-12-14).
+# Flash on 2027-01-01, and from 2027-01-12 charges 1.25x input to write
+# Gemini 4's cache (aistudio.google.com/docs/pricing, read 2026-12-17).
 SCHEDULED_PRICES: dict[ModelName, tuple[date, ModelPrice]] = {
     ModelName.GEMINI_3_8_FLASH: (date(2027, 1, 1), ModelPrice(1.5, 7.5, 0.15)),
+    ModelName.GEMINI_4_CARBON: (date(2027, 1, 12), ModelPrice(4.0, 20.0, 0.2, 5.0)),
+    ModelName.GEMINI_4_NEON: (date(2027, 1, 12), ModelPrice(3.0, 15.0, 0.15, 3.75)),
+    ModelName.GEMINI_4_HYDROGEN: (date(2027, 1, 12), ModelPrice(1.5, 7.5, 0.075, 1.875)),
 }
 
 
@@ -633,6 +655,8 @@ RETIRED_MODELS: dict[str, RetiredModel] = {
     "gpt-5.6-terra": RetiredModel(ModelName.GPT_6_1_SOL, 400_000, None, ModelPrice(2.0, 12.0, 0.2, 2.5)),
     "gpt-5.6-luna": RetiredModel(ModelName.GPT_6_LUNA, 400_000, None, ModelPrice(0.2, 1.2, 0.02, 0.25)),
     "grok-4.6": RetiredModel(ModelName.GROK_4_7, 500_000, 500_000, ModelPrice(2.0, 6.0, 0.5)),
+    # To Hydrogen, not Carbon, which costs twice what 3.1 Pro did.
+    "gemini-3.1-pro-preview": RetiredModel(ModelName.GEMINI_4_HYDROGEN, 1_048_576, 1_048_576, ModelPrice(2.0, 12.0, 0.2)),
     "gemini-2.5-flash": RetiredModel(ModelName.GEMINI_3_5_FLASH_LITE, 1_000_000, 1_048_576, ModelPrice(0.3, 2.5, 0.03)),
     # Also the agent-eval model: scripts/agent_eval.py names the slug and hands
     # it to the runner directly, so the eval stays on the build its baseline
@@ -819,11 +843,11 @@ def resolve_provider(name: str | None) -> Provider:
 def resolve_model(name: str | None, provider: Provider) -> ModelName:
     """Resolve a string to a ModelName enum, defaulting per provider."""
     if not name:
-        return DEFAULT_MODELS.get(provider, ModelName.GEMINI_3_8_FLASH)
+        return DEFAULT_MODELS.get(provider, ModelName.GEMINI_4_HYDROGEN)
     try:
         return ModelName(current_model_id(name))
     except ValueError:
-        return DEFAULT_MODELS.get(provider, ModelName.GEMINI_3_8_FLASH)
+        return DEFAULT_MODELS.get(provider, ModelName.GEMINI_4_HYDROGEN)
 
 
 # Which provider serves a model id, by the shape of the id itself.
@@ -970,13 +994,15 @@ def binds_thinking_to_conversation(model: "ModelName | str | None") -> bool:
 # langchain-anthropic raises before the request leaves. Callers pass one anyway — 0 for the
 # key-verify call and the memory pass — so the transport drops it for these
 # rather than every caller carrying the list. GPT-6 takes a temperature back
-# only at reasoning effort `none`, which Duct never sends.
+# only at reasoning effort `none`, which Duct never sends. Gemini 4 accepts one
+# and ignores it, and Google's migration guide says to stop sending it.
 _FIXED_SAMPLING_PREFIXES: tuple[str, ...] = (
     "claude-fable-",
     "claude-opus-5",
     "claude-sonnet-5",
     "claude-haiku-5",
     "gpt-6",
+    "gemini-4",
 )
 
 
@@ -1041,7 +1067,9 @@ MODEL_SEES_IMAGES: dict[str, bool] = {
     ModelName.GPT_5_MINI.value: True,
     ModelName.GPT_4O.value: True,
     ModelName.GPT_4O_MINI.value: True,
-    ModelName.GEMINI_3_1_PRO_PREVIEW.value: True,
+    ModelName.GEMINI_4_CARBON.value: True,
+    ModelName.GEMINI_4_NEON.value: True,
+    ModelName.GEMINI_4_HYDROGEN.value: True,
     ModelName.GEMINI_3_8_FLASH.value: True,
     ModelName.GEMINI_3_5_FLASH_LITE.value: True,
     ModelName.CLAUDE_FABLE.value: True,
@@ -1091,7 +1119,9 @@ MODEL_LABELS: dict[str, str] = {
     ModelName.GPT_5_MINI.value: "GPT-5 mini",
     ModelName.GPT_4O.value: "GPT-4o",
     ModelName.GPT_4O_MINI.value: "GPT-4o mini",
-    ModelName.GEMINI_3_1_PRO_PREVIEW.value: "Gemini 3.1 Pro (preview)",
+    ModelName.GEMINI_4_CARBON.value: "Gemini 4 Carbon",
+    ModelName.GEMINI_4_NEON.value: "Gemini 4 Neon",
+    ModelName.GEMINI_4_HYDROGEN.value: "Gemini 4 Hydrogen",
     ModelName.GEMINI_3_8_FLASH.value: "Gemini 3.8 Flash",
     ModelName.GEMINI_3_5_FLASH_LITE.value: "Gemini 3.5 Flash-Lite",
     ModelName.CLAUDE_FABLE.value: "Claude Fable 5.2",

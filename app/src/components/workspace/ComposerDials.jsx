@@ -65,7 +65,7 @@ const AUTO = "auto";
 const TIER_ICONS = { max: Gem, heavy: Anvil, standard: Scale, light: Feather };
 
 // One rung above Heavy, for this message: the vendor's top model (Fable,
-// Astra). Not a tier (backend/agents/tiers.py MAX_TIER): no job gets it by
+// Astra, Carbon). Not a tier (backend/agents/tiers.py MAX_TIER): no job gets it by
 // default, and the choice is offered only when a key reaches one, so nobody
 // picks a rung that quietly runs as Heavy.
 const MAX = "max";
@@ -320,7 +320,7 @@ export function TierDial({ engine = DEFAULT_ENGINE, agent = "insights", deferred
               checked={isMax}
               onSelect={() => saveTier(MAX)}
               label={t`Max`}
-              blurb={top ? t`${top}, the strongest model your key reaches. Several times Heavy's price` : t`No key reaches a top model, so this runs as Heavy`}
+              blurb={top ? t`${top}, the strongest model your key reaches. Costs more than Heavy, sometimes several times more` : t`No key reaches a top model, so this runs as Heavy`}
             />
           )}
           {TIERS.map((option) => (

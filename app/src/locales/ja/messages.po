@@ -1590,8 +1590,12 @@ msgid "{top} answers your next message, then this goes back to Auto"
 msgstr "{top}が次のメッセージに回答すると、Autoに戻ります"
 
 #: src/components/workspace/ComposerDials.jsx
-msgid "{top}, the strongest model your key reaches. Several times Heavy's price"
-msgstr "{top}はキーで利用できる最強のモデルです。Heavyの数倍の価格です"
+msgid "{top}, the strongest model your key reaches. Costs more than Heavy, sometimes several times more"
+msgstr "{top}はキーで利用できる最強のモデルです。Heavyより高く、数倍になることもあります"
+
+#: src/components/workspace/ComposerDials.jsx
+#~ msgid "{top}, the strongest model your key reaches. Several times Heavy's price"
+#~ msgstr "{top}はキーで利用できる最強のモデルです。Heavyの数倍の価格です"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "{toReview, plural, one {# to review} other {# to review}}"
@@ -19306,8 +19310,12 @@ msgid "Writes briefs with Duct's method and saves them"
 msgstr "Ductの手法でブリーフを作成して保存します"
 
 #: src/components/insights/ReportSchedule.jsx
-msgid "Writes each refresh with {topModel}, the strongest model your key reaches, at several times the price."
-msgstr "キーで利用できる最強のモデル{topModel}を使用し、数倍の費用で毎回の更新を執筆します。"
+#~ msgid "Writes each refresh with {topModel}, the strongest model your key reaches, at several times the price."
+#~ msgstr "キーで利用できる最強のモデル{topModel}を使用し、数倍の費用で毎回の更新を執筆します。"
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Writes each refresh with {topModel}, the strongest model your key reaches. It costs more, sometimes several times more."
+msgstr "キーで利用できる最強のモデル{topModel}で毎回の更新を執筆します。費用は高くなり、数倍になることもあります。"
 
 #: src/lib/skills.js
 msgid "Writes the memo, one-pager or page to send that you ask for, with the answer in its first two sentences."

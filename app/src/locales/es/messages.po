@@ -1590,8 +1590,12 @@ msgid "{top} answers your next message, then this goes back to Auto"
 msgstr "{top} responde a tu siguiente mensaje, luego esto vuelve a Auto"
 
 #: src/components/workspace/ComposerDials.jsx
-msgid "{top}, the strongest model your key reaches. Several times Heavy's price"
-msgstr "{top}, el modelo más potente al que llega tu clave. Varias veces el precio de Heavy"
+msgid "{top}, the strongest model your key reaches. Costs more than Heavy, sometimes several times more"
+msgstr "{top}, el modelo más potente al que llega tu clave. Cuesta más que Heavy, a veces varias veces más"
+
+#: src/components/workspace/ComposerDials.jsx
+#~ msgid "{top}, the strongest model your key reaches. Several times Heavy's price"
+#~ msgstr "{top}, el modelo más potente al que llega tu clave. Varias veces el precio de Heavy"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "{toReview, plural, one {# to review} other {# to review}}"
@@ -19305,8 +19309,12 @@ msgid "Writes briefs with Duct's method and saves them"
 msgstr "Escribe informes con el método de Duct y los guarda"
 
 #: src/components/insights/ReportSchedule.jsx
-msgid "Writes each refresh with {topModel}, the strongest model your key reaches, at several times the price."
-msgstr "Escribe cada actualización con {topModel}, el modelo más potente al que llega tu clave, a varias veces el precio."
+#~ msgid "Writes each refresh with {topModel}, the strongest model your key reaches, at several times the price."
+#~ msgstr "Escribe cada actualización con {topModel}, el modelo más potente al que llega tu clave, a varias veces el precio."
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Writes each refresh with {topModel}, the strongest model your key reaches. It costs more, sometimes several times more."
+msgstr "Escribe cada actualización con {topModel}, el modelo más potente al que llega tu clave. Cuesta más, a veces varias veces más."
 
 #: src/lib/skills.js
 msgid "Writes the memo, one-pager or page to send that you ask for, with the answer in its first two sentences."

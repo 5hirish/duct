@@ -73,14 +73,11 @@ AUTO_POSTURE_MODEL_PREFIXES: tuple[str, ...] = (
     # The OpenAI Heavy and Standard rungs since 2026-09-29. Missing, every
     # OpenAI `auto` project would have run at `assisted` with no signal why.
     "gpt-6",
-    # "gemini-3-pro" matches nothing Google actually serves — the 3.x Pro line
-    # ships as `gemini-3.1-pro-preview`, which does not start with it. Left in
-    # place for whenever a bare `gemini-3-pro` appears; the 3.1 entry is the one
-    # that matches today, and it has to, because that model is now the Heavy
-    # rung of the default triple. Without it every default install would run
-    # `auto` projects at `assisted` and nothing would say why.
-    "gemini-3-pro",
-    "gemini-3.1-pro",
+    # The Heavy rung of the default triple, and the Max model over it. Missing,
+    # every default install would run `auto` projects at `assisted` and nothing
+    # would say why. Hydrogen is a Standard model and stays off, as 3.8 Flash did.
+    "gemini-4-neon",
+    "gemini-4-carbon",
 )
 
 

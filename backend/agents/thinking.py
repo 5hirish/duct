@@ -206,9 +206,12 @@ MODEL_THINKING: dict[str, ThinkingSupport] = {
 
     # --- Google. thinking_level is Gemini 3 and later; the 2.5 line takes a
     # token budget instead and rejects a level outright.
-    # Promoted from the loose-string block below when it joined the catalogue
-    # as the Heavy rung of the default triple.
-    ModelName.GEMINI_3_1_PRO_PREVIEW: _gemini((LOW, MEDIUM, HIGH), HIGH),
+    # Gemini 4 answers `minimal` with a 400. Neon and Hydrogen also take
+    # `xhigh`, which the installed langchain-google-genai refuses before the
+    # request leaves, so Exhaustive is `high` until it learns the word.
+    ModelName.GEMINI_4_CARBON: _gemini((LOW, MEDIUM, HIGH), HIGH),
+    ModelName.GEMINI_4_NEON: _gemini((LOW, MEDIUM, HIGH), HIGH),
+    ModelName.GEMINI_4_HYDROGEN: _gemini((LOW, MEDIUM, HIGH), HIGH),
     ModelName.GEMINI_3_8_FLASH: _gemini((LOW, MEDIUM, HIGH), MEDIUM),
     ModelName.GEMINI_3_5_FLASH_LITE: _gemini((MINIMAL, LOW, MEDIUM, HIGH), MINIMAL),
 

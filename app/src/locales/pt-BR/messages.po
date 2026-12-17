@@ -1590,8 +1590,12 @@ msgid "{top} answers your next message, then this goes back to Auto"
 msgstr "{top} responde à sua próxima mensagem, depois volta para o Auto"
 
 #: src/components/workspace/ComposerDials.jsx
-msgid "{top}, the strongest model your key reaches. Several times Heavy's price"
-msgstr "{top}, o modelo mais forte que sua chave alcança. Várias vezes o preço do Heavy"
+msgid "{top}, the strongest model your key reaches. Costs more than Heavy, sometimes several times more"
+msgstr "{top}, o modelo mais forte que sua chave alcança. Custa mais que o Heavy, às vezes várias vezes mais"
+
+#: src/components/workspace/ComposerDials.jsx
+#~ msgid "{top}, the strongest model your key reaches. Several times Heavy's price"
+#~ msgstr "{top}, o modelo mais forte que sua chave alcança. Várias vezes o preço do Heavy"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "{toReview, plural, one {# to review} other {# to review}}"
@@ -19306,8 +19310,12 @@ msgid "Writes briefs with Duct's method and saves them"
 msgstr "Escreve resumos com o método do Duct e os salva"
 
 #: src/components/insights/ReportSchedule.jsx
-msgid "Writes each refresh with {topModel}, the strongest model your key reaches, at several times the price."
-msgstr "Escreve cada atualização com {topModel}, o modelo mais forte que sua chave alcança, por várias vezes o preço."
+#~ msgid "Writes each refresh with {topModel}, the strongest model your key reaches, at several times the price."
+#~ msgstr "Escreve cada atualização com {topModel}, o modelo mais forte que sua chave alcança, por várias vezes o preço."
+
+#: src/components/insights/ReportSchedule.jsx
+msgid "Writes each refresh with {topModel}, the strongest model your key reaches. It costs more, sometimes several times more."
+msgstr "Escreve cada atualização com {topModel}, o modelo mais forte que sua chave alcança. Custa mais, às vezes várias vezes mais."
 
 #: src/lib/skills.js
 msgid "Writes the memo, one-pager or page to send that you ask for, with the answer in its first two sentences."

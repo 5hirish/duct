@@ -94,7 +94,7 @@ ENGINE_DEFAULT_PROVIDER: dict[Engine, Provider] = {
 # Default model for each (engine, provider) pair when GENERATE_MODEL is unset
 ENGINE_DEFAULT_MODEL: dict[tuple[Engine, Provider], ModelName] = {
     # v1 — LangChain (all providers native)
-    (Engine.V1, Provider.GOOGLE_GENAI): ModelName.GEMINI_3_8_FLASH,
+    (Engine.V1, Provider.GOOGLE_GENAI): ModelName.GEMINI_4_HYDROGEN,
     (Engine.V1, Provider.ANTHROPIC):    ModelName.CLAUDE_SONNET,
     (Engine.V1, Provider.OPENAI):       ModelName.GPT_5_MINI,
     (Engine.V1, Provider.OPENROUTER):   ModelName.OR_DEEPSEEK_V4_1_FLASH,
@@ -244,7 +244,7 @@ def resolve_engine_model(
     """
     default = ENGINE_DEFAULT_MODEL.get(
         (engine, provider),
-        ENGINE_DEFAULT_MODEL.get((engine, ENGINE_DEFAULT_PROVIDER[engine]), ModelName.GEMINI_3_8_FLASH),
+        ENGINE_DEFAULT_MODEL.get((engine, ENGINE_DEFAULT_PROVIDER[engine]), ModelName.GEMINI_4_HYDROGEN),
     )
     if provider is Provider.OLLAMA:
         # No catalogue and no fixed default: a picked tag runs as picked, and

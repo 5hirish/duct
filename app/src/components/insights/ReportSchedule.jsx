@@ -30,7 +30,7 @@ import { fetchThinking } from "@/lib/thinking";
  * yet", an object is the schedule. The preview passes it; the app does not.
  *
  * Best model: once the refresh is set, a switch writes it with the vendor's
- * top model (Fable, Astra) instead of Heavy, at several times the price
+ * top model (Fable, Astra, Carbon) instead of Heavy, at a higher price
  * (backend/agents/tiers.py MAX_TIER). Shown only when a key reaches one, and
  * the line names the model while it is on, so the cost is never a surprise.
  * `topModel` stands in for the server the same way: undefined asks it.
@@ -128,7 +128,7 @@ export default function ReportSchedule({ projectId, report, schedule: given, top
             </label>
           </TooltipTrigger>
           <TooltipContent className="max-w-56">
-            <Trans>Writes each refresh with {topModel}, the strongest model your key reaches, at several times the price.</Trans>
+            <Trans>Writes each refresh with {topModel}, the strongest model your key reaches. It costs more, sometimes several times more.</Trans>
           </TooltipContent>
         </Tooltip>
       )}

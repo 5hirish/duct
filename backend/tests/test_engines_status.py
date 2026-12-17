@@ -113,10 +113,12 @@ def test_the_composer_offers_max_only_where_a_key_reaches_a_top_model(client_wit
     claude = {"X-Provider-Anthropic": "sk-ant-api03-unused"}
     assert top(claude, agent="insights") == ("Claude Fable 5.2", "Claude Opus 5.5")
     assert top(claude, agent="insights", tier="max") == ("Claude Fable 5.2", "Claude Fable 5.2")
-    # Google sells nothing above Heavy: no Max, and a stale "max" runs as Heavy.
     gemini = {"X-Provider-Gemini": "AIza-unused"}
-    label, heavy = top(gemini, agent="insights", tier="max")
-    assert label == "" and heavy == top(gemini, agent="insights", tier="heavy")[1]
+    assert top(gemini, agent="insights") == ("Gemini 4 Carbon", "Gemini 4 Neon")
+    # xAI sells nothing above Heavy: no Max, and a stale "max" runs as Heavy.
+    xai = {"X-Provider-XAI": "xai-unused"}
+    label, heavy = top(xai, agent="insights", tier="max")
+    assert label == "" and heavy == top(xai, agent="insights", tier="heavy")[1]
 
 
 def test_the_composer_names_no_model_before_there_is_a_key(client_with_env):
