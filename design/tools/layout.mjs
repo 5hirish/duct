@@ -63,6 +63,11 @@ const PAGES = [
   ] },
   { id: "canvas", name: "Canvas", rows: [
     ["A blank tab, and a session with its board", ["canvas", "canvas-session"]],
+    ["Starting", ["state-canvas-start", "state-canvas-tabs", "state-canvas-from-content-studio", "state-canvas-board-empty"]],
+    ["The board: arrange, connect, comment, jump", ["state-canvas-desk", "state-canvas-board-family", "state-canvas-comments", "state-canvas-frame-links"]],
+    ["While Duct works, and when it fails", ["state-canvas-board-draft-page", "state-canvas-board-draft-app", "state-canvas-board-draft-fixing", "state-canvas-offline-recovery"]],
+    ["What lands on the board", ["state-canvas-board-pieces", "state-canvas-board-plan", "state-canvas-board-posts", "state-canvas-board-media", "state-canvas-board-files", "state-canvas-board-videos"]],
+    ["One thing, opened", ["state-designed-report-story", "state-designed-report-app", "state-designed-report-app-consent", "state-designed-report-tables", "state-brief-markdown", "state-doc-editor", "state-doc-editor-library"]],
   ] },
   { id: "seo-audit", name: "SEO Audit", rows: [
     ["The free score", ["seo-audit", "seo-audit-score"]],
@@ -157,7 +162,7 @@ for (const page of PAGES) {
     y += tallest + GAP_Y + TITLE_ROOM;
   }
   // The same screens at every size, under them.
-  const shots = page.rows.flatMap(([, ids]) => ids).filter((id) => Object.keys(manifest.screens[id]?.shots || {}).length);
+  const shots = page.rows.flatMap(([, ids]) => ids).filter((id) => Object.keys(manifest.screens[id]?.shots || {}).length > 1);
   if (shots.length) {
     n += 1;
     const titleY = y - TITLE_ROOM;

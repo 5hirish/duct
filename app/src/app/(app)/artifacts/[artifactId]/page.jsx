@@ -7,9 +7,12 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Ellipsis } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
-import ArtifactRenderer, { CONTENT_TYPES, UnifiedDiffView } from "@/components/artifacts/ArtifactRenderer";
+import ArtifactRenderer, { CONTENT_TYPES, MarkdownView, UnifiedDiffView } from "@/components/artifacts/ArtifactRenderer";
+import DocEditor from "@/components/docs/DocEditor";
+import { VersionMenu } from "@/components/insights/InsightsWorkspace";
 import { Button } from "@/components/ui/button";
 import { SkeletonDocument } from "@/components/ui/skeleton";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -23,7 +26,12 @@ import {
   listArtifactVersions,
   restoreArtifactVersion,
 } from "../../../../lib/artifactsApi";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { SaveState } from "@/hooks/useAutosave";
+import { canvasHref } from "@/lib/canvasLinks";
+import { FILE_KIND } from "@/lib/filePreview";
 import { startAuditResume } from "../../../../lib/auditResume";
+import { stripFrontMatter } from "@/lib/brief";
 import { createMemory } from "@/lib/memoryApi";
 import { Page, PageHeader } from "@/components/ui/page";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -41,6 +49,14 @@ function exportFormatsFor(artifact) {
  * whose evidence points back at this artifact version and, when the reader
  * highlighted inside a section, that section. The agent extracts findings on
  * its own; this is where a human says "that one, specifically". */
+const remember = (artifact, words) =>
+  createMemory({
+    projectId: artifact.project_id,
+    kind: "conclusion",
+    title: words.slice(0, 200),
+    source_refs: [{ artifact_id: artifact.id, slug: artifact.slug, version: artifact.version, source: "user" }],
+  });
+
 function RememberFromArtifact({ artifact }) {
   const { t } = useLingui();
   const [state, setState] = useState("idle"); // idle | saving | saved | error
@@ -53,19 +69,7 @@ function RememberFromArtifact({ artifact }) {
     }
     setState("saving");
     try {
-      await createMemory({
-        projectId: artifact.project_id,
-        kind: "conclusion",
-        title: selected.slice(0, 200),
-        source_refs: [
-          {
-            artifact_id: artifact.id,
-            slug: artifact.slug,
-            version: artifact.version,
-            source: "user",
-          },
-        ],
-      });
+      await remember(artifact, selected);
       setState("saved");
     } catch {
       setState("error");
@@ -100,8 +104,17 @@ export default function ArtifactViewerPage() {
   const [showChanges, setShowChanges] = useState(false);
   const [diff, setDiff] = useState(null); // {diff, base_version, target_version, summary?}
 
+  const [saving, setSaving] = useState(SaveState.IDLE);
+  const [note, setNote] = useState("");
+  // The version on screen. The document's own save gives it a new id, which
+  // the address follows without reading the page again.
+  const onScreen = useRef("");
+
   useEffect(() => {
-    if (!artifactId) return;
+    if (!artifactId || artifactId === onScreen.current) return undefined;
+    onScreen.current = artifactId;
+    setSaving(SaveState.IDLE);
+    setNote("");
     let alive = true;
     setArtifact(null);
     setContent(null);
@@ -126,9 +139,11 @@ export default function ArtifactViewerPage() {
       .catch((err) => alive && setError(err.message || t`Artifact not found.`));
     return () => {
       alive = false;
+      if (onScreen.current === artifactId) onScreen.current = "";
     };
   }, [artifactId]);
 
+  const ordered = [...versions].sort((a, b) => a.version - b.version);
   const isHead = versions.length === 0 || versions[0]?.id === artifact?.id;
 
   async function toggleChanges() {
@@ -174,6 +189,30 @@ export default function ArtifactViewerPage() {
   }
 
   const exportFormats = exportFormatsFor(artifact);
+  // A Markdown document is the page: edited where it is read when it is the
+  // newest version, with one menu for what is done to the file itself.
+  const isDoc = artifact?.content_type === CONTENT_TYPES.MARKDOWN && artifact.kind !== FILE_KIND;
+  const doc = useMemo(
+    () => (isDoc && content != null ? { id: artifact.id, groupId: artifact.group_id, version: artifact.version, title: artifact.title, content } : null),
+    [isDoc, artifact, content],
+  );
+
+  function savedEdit(row, text) {
+    onScreen.current = row.id;
+    setArtifact(row);
+    setContent(text);
+    setVersions((all) => [row, ...all.filter((v) => v.version !== row.version)]);
+    window.history.replaceState(null, "", `/artifacts/${row.id}`);
+  }
+  async function openNewest() {
+    const [newest] = await listArtifactVersions(artifact.id).catch(() => []);
+    if (newest) router.push(`/artifacts/${newest.id}`);
+  }
+  async function rememberWords(words) {
+    const ok = await remember(artifact, words.replace(/\s+/g, " ").trim()).then(() => true, () => false);
+    setNote(ok ? t`Remembered` : t`Could not remember`);
+  }
+  const saved = { [SaveState.SAVING]: t`Saving…`, [SaveState.SAVED]: t`Saved` }[saving];
 
   // Plain identifiers for the diff header: a member expression inside a
   // message becomes `{0}` in the catalogue, which a translator cannot read.
@@ -191,13 +230,43 @@ export default function ArtifactViewerPage() {
       {dialog}
       <PageHeader
         back={{ href: "/artifacts", label: t`Documents` }}
-        title={artifact?.title || t`Document`}
+        size={isDoc ? "document" : "default"}
+        title={
+          isDoc && versions.length > 1 ? (
+            <VersionMenu
+              title={artifact.title}
+              versions={ordered.map((v) => ({ version: v.version, byPerson: Boolean(v.meta?.by_person), at: v.created_at }))}
+              selected={ordered.findIndex((v) => v.id === artifact.id)}
+              onSelect={(i) => router.push(`/artifacts/${ordered[i].id}`)}
+              className="-ml-1.5 text-sm"
+            />
+          ) : artifact?.title || t`Document`
+        }
         status={
-          artifact?.slug
+          isDoc ? note || saved || null : artifact?.slug
             ? `${artifact.slug} · v${artifact.version}${artifact.meta?.label ? ` · ${artifact.meta.label}` : ""}`
             : null
         }
-        actions={
+        actions={isDoc ? (
+          <>
+            {!isHead && (
+              <Button size="sm" variant="outline" onClick={handleRestore} disabled={busy}><Trans>Use this version</Trans></Button>
+            )}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="icon-sm" variant="ghost" aria-label={t`More`} title={t`More`}><Ellipsis /></Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {versions.length > 1 && (
+                  <DropdownMenuItem onSelect={toggleChanges}>{showChanges ? <Trans>Hide changes</Trans> : <Trans>Show changes</Trans>}</DropdownMenuItem>
+                )}
+                <DropdownMenuItem onSelect={() => downloadArtifact(artifact).catch((e) => setError(e.message))}><Trans>Download</Trans></DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem variant="destructive" disabled={busy} onSelect={handleDelete}><Trans>Delete</Trans></DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
+        ) : (
         <>
           {versions.length > 1 && (
             <Select value={artifact?.id || ""} onValueChange={(id) => router.push(`/artifacts/${id}`)}>
@@ -262,7 +331,7 @@ export default function ArtifactViewerPage() {
             <Trans>Delete</Trans>
           </Button>
         </>
-        }
+        )}
       />
 
       {error && (
@@ -295,7 +364,29 @@ export default function ArtifactViewerPage() {
         </div>
       )}
 
-      {artifact && !showChanges && <ArtifactRenderer artifact={artifact} content={content} />}
+      {artifact && !showChanges && isDoc && (
+        // As wide as a column of text is worth, and as tall as the screen,
+        // so its tools stand at the foot of it.
+        <div className="@container mx-auto flex min-h-[calc(100svh-12rem)] w-full max-w-3xl flex-col *:flex-1">
+          {!doc ? (
+            <SkeletonDocument label={t`Loading the artifact`} />
+          ) : isHead ? (
+            <DocEditor
+              key={doc.groupId}
+              doc={doc}
+              projectId={artifact.project_id}
+              onSaved={savedEdit}
+              onState={setSaving}
+              onNewer={openNewest}
+              onAsk={() => router.push(canvasHref({ docId: onScreen.current }))}
+              remember={rememberWords}
+            />
+          ) : (
+            <MarkdownView source={stripFrontMatter(content)} page className="max-w-none px-6 py-8 @2xl:px-12" />
+          )}
+        </div>
+      )}
+      {artifact && !showChanges && !isDoc && <ArtifactRenderer artifact={artifact} content={content} />}
     </Page>
   );
 }

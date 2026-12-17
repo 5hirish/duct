@@ -1017,6 +1017,10 @@ msgstr "{maxDays, plural, one {Up to # post} other {Up to # posts}}"
 msgid "{messageCount, plural, one {# message} other {# messages}}"
 msgstr "{messageCount, plural, one {# message} other {# messages}}"
 
+#: src/components/docs/DocTools.jsx
+msgid "{minutes} min read"
+msgstr "{minutes} min read"
+
 #: src/components/content/PlanProgress.jsx
 msgid "{missed, plural, one {# missed} other {# missed}}"
 msgstr "{missed, plural, one {# missed} other {# missed}}"
@@ -1134,10 +1138,10 @@ msgid "{name} was not attached — the limit is {max} MB per file."
 msgstr "{name} was not attached — the limit is {max} MB per file."
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "{named} (a tool you connected)"
-msgstr "{named} (a tool you connected)"
+#~ msgid "{named} (a tool you connected)"
+#~ msgstr "{named} (a tool you connected)"
 
-#: src/components/artifacts/host/AppView.jsx
+#: src/components/artifacts/host/AppAccess.jsx
 msgid "{named} data"
 msgstr "{named} data"
 
@@ -1569,6 +1573,10 @@ msgstr "{tierName} jobs run on <0>{servesName}</0> — this engine's default."
 msgid "{tierName} jobs run on <0>{servesName}</0> until you add a key."
 msgstr "{tierName} jobs run on <0>{servesName}</0> until you add a key."
 
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "{title}, versions"
+msgstr "{title}, versions"
+
 #: src/components/audit/QuickAnswer.jsx
 #~ msgid "{titleLength} characters, Google cuts it near 60"
 #~ msgstr "{titleLength} characters, Google cuts it near 60"
@@ -1709,6 +1717,10 @@ msgstr "{waiting} waiting on you"
 msgid "{warns, plural, one {One more is worth a look.} other {# more are worth a look.}}"
 msgstr "{warns, plural, one {One more is worth a look.} other {# more are worth a look.}}"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "{what} in {server}"
+msgstr "{what} in {server}"
+
 #: src/components/execution/ChangeSetCard.jsx
 msgid "{where} · Approved, not applied yet"
 msgstr "{where} · Approved, not applied yet"
@@ -1724,6 +1736,10 @@ msgstr "{windowCurrent} vs previous (indexed)"
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{wordCount} words"
 msgstr "{wordCount} words"
+
+#: src/components/docs/DocTools.jsx
+msgid "{words, plural, one {# word} other {# words}}"
+msgstr "{words, plural, one {# word} other {# words}}"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "{words} words in the first response"
@@ -2018,6 +2034,10 @@ msgstr "46 were your own team testing"
 msgid "7 days"
 msgstr "7 days"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "8–14 Sep · Google Ads, Stripe"
+msgstr "8–14 Sep · Google Ads, Stripe"
+
 #: src/lib/usageApi.js
 msgid "90 days"
 msgstr "90 days"
@@ -2139,8 +2159,12 @@ msgid "A new version of Duct is ready"
 msgstr "A new version of Duct is ready"
 
 #: src/components/insights/BriefEditor.jsx
-msgid "A newer version was written while you were editing. Your text is still here. Saving puts it on top, and the other one stays in the versions."
-msgstr "A newer version was written while you were editing. Your text is still here. Saving puts it on top, and the other one stays in the versions."
+#~ msgid "A newer version was written while you were editing. Your text is still here. Saving puts it on top, and the other one stays in the versions."
+#~ msgstr "A newer version was written while you were editing. Your text is still here. Saving puts it on top, and the other one stays in the versions."
+
+#: src/components/docs/DocEditor.jsx
+msgid "A newer version was written while you were typing. Both stay in the versions."
+msgstr "A newer version was written while you were typing. Both stay in the versions."
 
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "A one-off: project memory is neither read nor written. The report is still saved."
@@ -2362,6 +2386,10 @@ msgstr "Accept replaces your plan from today on; posts already drafted stay."
 msgid "Accept saves this as your plan."
 msgstr "Accept saves this as your plan."
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Access"
+msgstr "Access"
+
 #: src/lib/skills.js
 msgid "Accessibility"
 msgstr "Accessibility"
@@ -2453,6 +2481,10 @@ msgstr "Adaptive thinking"
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Add"
 msgstr "Add"
+
+#: src/components/artifacts/PinCard.jsx
+msgid "Add a comment…"
+msgstr "Add a comment…"
 
 #: src/components/content/TextPostEditor.jsx
 msgid "Add a first comment"
@@ -2617,6 +2649,10 @@ msgstr "Add this to <0>~/.cursor/mcp.json</0>."
 #: src/components/settings/AgentAccess.jsx
 msgid "Add to Cursor"
 msgstr "Add to Cursor"
+
+#: src/components/docs/DocTools.jsx
+msgid "Add to this document"
+msgstr "Add to this document"
 
 #: src/components/editor/CutItDown.jsx
 #~ msgid "Add your OpenRouter key"
@@ -2851,7 +2887,7 @@ msgstr "All your projects"
 msgid "All, including ones you add later"
 msgstr "All, including ones you add later"
 
-#: src/components/artifacts/host/AppView.jsx
+#: src/components/artifacts/host/AppAccess.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
 msgid "Allow"
@@ -3074,6 +3110,7 @@ msgid "Apify is connected. Posts you save in Discover shape the plan's topics."
 msgstr "Apify is connected. Posts you save in Discover shape the plan's topics."
 
 #: src/app/(app)/artifacts/page.jsx
+#: src/components/canvas/CanvasStart.jsx
 #: src/components/editor/RecordSetup.jsx
 #: src/lib/skills.js
 msgid "App"
@@ -3268,8 +3305,8 @@ msgid "Artifact not found."
 msgstr "Artifact not found."
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Artifact version"
-msgstr "Artifact version"
+#~ msgid "Artifact version"
+#~ msgstr "Artifact version"
 
 #: src/app/(app)/activity/page.jsx
 #~ msgid "Artifacts"
@@ -3319,6 +3356,7 @@ msgstr "Ask about this insight"
 msgid "Ask about your growth data…"
 msgstr "Ask about your growth data…"
 
+#: src/components/docs/DocTools.jsx
 #: src/components/insights/desk/DeskComposer.jsx
 msgid "Ask Duct"
 msgstr "Ask Duct"
@@ -3338,6 +3376,10 @@ msgstr "Ask first again"
 #: src/components/content/PostViewport.jsx
 msgid "Ask for a change to slide {n}"
 msgstr "Ask for a change to slide {n}"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Ask for anything here. Duct makes it from your own numbers and puts it on your canvas."
+msgstr "Ask for anything here. Duct makes it from your own numbers and puts it on your canvas."
 
 #: src/components/connections/SkillTiles.jsx
 msgid "Ask for it on the canvas, in your own words:"
@@ -3391,6 +3433,10 @@ msgstr "Asking for the post"
 #: src/components/audit/QuickCheck.jsx
 msgid "Asking whether search engines are welcome…"
 msgstr "Asking whether search engines are welcome…"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Asks every time"
+msgstr "Asks every time"
 
 #: src/components/insights/InsightsWorkspace.jsx
 #~ msgid "Asks freely · nothing applies without you"
@@ -3544,8 +3590,8 @@ msgid "Back"
 msgstr "Back"
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Back to canvas"
-msgstr "Back to canvas"
+#~ msgid "Back to canvas"
+#~ msgstr "Back to canvas"
 
 #: src/components/canvas/CanvasDesk.jsx
 msgid "Back to desk"
@@ -3691,11 +3737,16 @@ msgstr "Blog / Articles"
 msgid "Blog and newsletter posts from your Toolbox"
 msgstr "Blog and newsletter posts from your Toolbox"
 
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "Board"
+msgstr "Board"
+
 #: src/components/content/BrandFontsField.jsx
 msgid "Body font"
 msgstr "Body font"
 
 #: src/app/(app)/project/[projectId]/page.jsx
+#: src/components/docs/DocTools.jsx
 msgid "Bold"
 msgstr "Bold"
 
@@ -3777,6 +3828,10 @@ msgstr "Browser sign-in works with Duct's hosted service. This Duct runs on your
 msgid "Build it"
 msgstr "Build it"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Build me a calculator for my ad budget"
+msgstr "Build me a calculator for my ad budget"
+
 #: src/components/audit/AuditReport.jsx
 #: src/components/PipelineProgress.jsx
 msgid "Building report"
@@ -3838,6 +3893,10 @@ msgstr "Built"
 msgid "Built-in"
 msgstr "Built-in"
 
+#: src/components/docs/DocTools.jsx
+msgid "Bulleted"
+msgstr "Bulleted"
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "business"
 msgstr "business"
@@ -3877,6 +3936,10 @@ msgstr "By continuing you agree to the <0>Terms</0> and <1>Privacy Policy</1>."
 #: src/components/activity/ActivityEntry.jsx
 msgid "by Duct"
 msgstr "by Duct"
+
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "By hand"
+msgstr "By hand"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "By hashtag"
@@ -3981,7 +4044,6 @@ msgstr "Can't read your key"
 #: src/components/editor/NewVideoDialog.jsx
 #: src/components/editor/RecordSetup.jsx
 #: src/components/editor/WordMenu.jsx
-#: src/components/insights/BriefEditor.jsx
 #: src/components/memory/MemoryTimeline.jsx
 #: src/components/onboarding/ProviderStep.jsx
 #: src/components/ProjectMembers.jsx
@@ -4025,6 +4087,10 @@ msgstr "Capture durable business context that applies across paid, organic, and 
 #: src/components/connections/ToolboxHero.jsx
 msgid "carousel"
 msgstr "carousel"
+
+#: src/components/canvas/CanvasStart.jsx
+#~ msgid "Carousel"
+#~ msgstr "Carousel"
 
 #: src/components/content/PlanViewport.jsx
 msgid "Casting your narrator…"
@@ -4088,6 +4154,7 @@ msgstr "Changed in the account after you approved it, so it was not applied. Ask
 
 #: src/app/(app)/activity/page.jsx
 #: src/app/(app)/execute/page.jsx
+#: src/components/artifacts/host/AppAccess.jsx
 #: src/components/execution/ChangeSetSheet.jsx
 #: src/lib/breadcrumbs.js
 #: src/lib/navigation.js
@@ -4103,8 +4170,12 @@ msgid "Changes apply to future drafts that pull this format."
 msgstr "Changes apply to future drafts that pull this format."
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "changes it proposes for your approval"
-msgstr "changes it proposes for your approval"
+#~ msgid "changes it proposes for your approval"
+#~ msgstr "changes it proposes for your approval"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Changes it suggests"
+msgstr "Changes it suggests"
 
 #: src/components/content/PlanChanges.jsx
 msgid "changes to"
@@ -4269,6 +4340,10 @@ msgstr "Checking your invitation…"
 msgid "Checking…"
 msgstr "Checking…"
 
+#: src/components/docs/DocTools.jsx
+msgid "Checklist"
+msgstr "Checklist"
+
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "Chimes, videos, music"
 #~ msgstr "Chimes, videos, music"
@@ -4420,8 +4495,8 @@ msgstr "Click a time to play from there, a struck phrase to keep it, or any word
 #~ msgstr "Click a time to play from there. Click a struck phrase to keep it, or any two words to cut between them."
 
 #: src/components/canvas/DeskComments.jsx
-msgid "Click another frame to add it"
-msgstr "Click another frame to add it"
+#~ msgid "Click another frame to add it"
+#~ msgstr "Click another frame to add it"
 
 #: src/components/canvas/CanvasDesk.jsx
 msgid "Click or drag"
@@ -4500,6 +4575,10 @@ msgstr "Close this tab. The session keeps running and stays in Home."
 msgid "Closed"
 msgstr "Closed"
 
+#: src/components/docs/DocTools.jsx
+msgid "Code"
+msgstr "Code"
+
 #: src/components/ProjectMembers.jsx
 msgid "Collaborator"
 msgstr "Collaborator"
@@ -4556,8 +4635,10 @@ msgstr "Commands for Codex"
 msgid "Commands for OpenCode"
 msgstr "Commands for OpenCode"
 
+#: src/components/artifacts/PinCard.jsx
 #: src/components/artifacts/PinLayer.jsx
 #: src/components/canvas/CanvasDesk.jsx
+#: src/components/docs/DocTools.jsx
 msgid "Comment"
 msgstr "Comment"
 
@@ -5132,6 +5213,10 @@ msgstr "copy"
 msgid "Copy"
 msgstr "Copy"
 
+#: src/components/docs/DocTools.jsx
+msgid "Copy as Markdown"
+msgstr "Copy as Markdown"
+
 #: src/components/AppErrorPanel.jsx
 msgid "Copy debug info"
 msgstr "Copy debug info"
@@ -5557,8 +5642,8 @@ msgid "Data Export API token"
 msgstr "Data Export API token"
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "data it saves"
-msgstr "data it saves"
+#~ msgid "data it saves"
+#~ msgstr "data it saves"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Data residency"
@@ -5726,6 +5811,10 @@ msgstr "Dependency bumps"
 #: src/components/audit/QuickCheck.jsx
 msgid "Describe each image in a few words. Screen readers and image search read them."
 msgstr "Describe each image in a few words. Screen readers and image search read them."
+
+#: src/components/docs/DocTools.jsx
+msgid "Describe it, Duct makes it…"
+msgstr "Describe it, Duct makes it…"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Describe your brand"
@@ -5941,6 +6030,10 @@ msgstr "dismissed"
 msgid "Display name"
 msgstr "Display name"
 
+#: src/components/docs/DocTools.jsx
+msgid "Divider"
+msgstr "Divider"
+
 #: src/lib/siteHealthCopy.js
 msgid "Do these next"
 msgstr "Do these next"
@@ -5965,6 +6058,7 @@ msgstr "document"
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/activity/ActivityEntry.jsx
+#: src/components/docs/DocEditor.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/lib/skills.js
@@ -5991,6 +6085,10 @@ msgstr "Does Google understand it?"
 #: src/components/audit/QuickCheck.jsx
 msgid "Does it look good when shared?"
 msgstr "Does it look good when shared?"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Don’t allow"
+msgstr "Don’t allow"
 
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "Don’t have time to fix these? Duct can execute <0>{totalFixes}</0> of them for you."
@@ -6122,6 +6220,7 @@ msgid "Drop to attach"
 msgstr "Drop to attach"
 
 #: src/components/artifacts/PinCard.jsx
+#: src/components/insights/InsightsWorkspace.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Duct"
 msgstr "Duct"
@@ -6321,8 +6420,8 @@ msgid "Duct is reading it now. Ask your first question while it does."
 msgstr "Duct is reading it now. Ask your first question while it does."
 
 #: src/components/artifacts/PinCard.jsx
-msgid "Duct is reading your comment…"
-msgstr "Duct is reading your comment…"
+#~ msgid "Duct is reading your comment…"
+#~ msgstr "Duct is reading your comment…"
 
 #: src/components/audit/QuickAnswer.jsx
 msgid "Duct is still reading the rest."
@@ -6331,6 +6430,10 @@ msgstr "Duct is still reading the rest."
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Duct is waiting on your answer"
 msgstr "Duct is waiting on your answer"
+
+#: src/components/canvas/CanvasFrames.jsx
+msgid "Duct isn’t answering right now. Nothing is lost, and it opens by itself once Duct is back."
+msgstr "Duct isn’t answering right now. Nothing is lost, and it opens by itself once Duct is back."
 
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Duct keeps what a reader would notice and asks which stories to tell. Your plan changes only when you accept."
@@ -6690,6 +6793,10 @@ msgstr "Edit"
 msgid "Edit {title}"
 msgstr "Edit {title}"
 
+#: src/components/docs/DocEditor.jsx
+msgid "Edit as text"
+msgstr "Edit as text"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "Edit format"
 msgstr "Edit format"
@@ -6710,9 +6817,13 @@ msgstr "Edit it"
 msgid "Edit project context"
 msgstr "Edit project context"
 
+#: src/components/docs/DocEditorInner.jsx
+msgid "Edit the diagram"
+msgstr "Edit the diagram"
+
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Edit this document"
-msgstr "Edit this document"
+#~ msgid "Edit this document"
+#~ msgstr "Edit this document"
 
 #: src/components/settings/AgentAbilities.jsx
 msgid "Edit your project when you ask, and every edit can be undone in Duct"
@@ -6735,8 +6846,8 @@ msgid "Edited on your desktop"
 msgstr "Edited on your desktop"
 
 #: src/components/insights/BriefEditor.jsx
-msgid "Editing {title}"
-msgstr "Editing {title}"
+#~ msgid "Editing {title}"
+#~ msgstr "Editing {title}"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Editing a video on your computer"
@@ -7299,8 +7410,12 @@ msgid "Finish the security check above, then try again."
 msgstr "Finish the security check above, then try again."
 
 #: src/components/canvas/CanvasStart.jsx
-msgid "Finish this or change it. Nothing runs until you press Start."
-msgstr "Finish this or change it. Nothing runs until you press Start."
+#~ msgid "Finish this or change it. Nothing runs until you press Start."
+#~ msgstr "Finish this or change it. Nothing runs until you press Start."
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Finish this or change it. Nothing runs until you send it."
+msgstr "Finish this or change it. Nothing runs until you send it."
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Finished a side task"
@@ -7597,6 +7712,10 @@ msgstr "From project context"
 msgid "From the MCP Registry"
 msgstr "From the MCP Registry"
 
+#: src/components/docs/DocTools.jsx
+msgid "From this computer…"
+msgstr "From this computer…"
+
 #: src/components/content/PlanDayOne.jsx
 #~ msgid "From what you shipped"
 #~ msgstr "From what you shipped"
@@ -7608,6 +7727,10 @@ msgstr "From your agent"
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "From your files"
 msgstr "From your files"
+
+#: src/components/docs/DocTools.jsx
+msgid "From your library…"
+msgstr "From your library…"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "From your site"
@@ -7630,6 +7753,10 @@ msgstr "Full screen"
 #: src/components/content/PlanChanges.jsx
 msgid "Funnel stage"
 msgstr "Funnel stage"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Gained"
+msgstr "Gained"
 
 #: src/components/onboarding/ProviderStep.jsx
 #~ msgid "Gemini · a free tier covers a first audit"
@@ -8065,6 +8192,10 @@ msgstr "Have many?"
 #: src/components/settings/AgentAccess.jsx
 msgid "Header for any agent"
 msgstr "Header for any agent"
+
+#: src/components/docs/DocTools.jsx
+msgid "Heading"
+msgstr "Heading"
 
 #: src/components/content/BrandFontsField.jsx
 msgid "Heading font"
@@ -8724,8 +8855,8 @@ msgid "It may have been cleared from this browser."
 msgstr "It may have been cleared from this browser."
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "It reads with your own access, only the read-only tools Duct trusts. What it reads stays with you: other members of this project never see it."
-msgstr "It reads with your own access, only the read-only tools Duct trusts. What it reads stays with you: other members of this project never see it."
+#~ msgid "It reads with your own access, only the read-only tools Duct trusts. What it reads stays with you: other members of this project never see it."
+#~ msgstr "It reads with your own access, only the read-only tools Duct trusts. What it reads stays with you: other members of this project never see it."
 
 #: src/components/settings/AgentAccess.jsx
 msgid "It reads your README and docs, shows you what it will send, then drafts the project. Review it in Duct afterwards; every field says where it came from."
@@ -8739,6 +8870,10 @@ msgstr "It refused the saved API key. Reconnect with a new one to use it again."
 #: src/components/content/PublishReviewPanel.jsx
 msgid "It set out to say: {0}"
 msgstr "It set out to say: {0}"
+
+#: src/components/canvas/CanvasFrames.jsx
+msgid "It was deleted, or it’s in a project you’re no longer in."
+msgstr "It was deleted, or it’s in a project you’re no longer in."
 
 #: src/components/settings/AgentAbilities.jsx
 #~ msgid "It will be able to"
@@ -8779,6 +8914,10 @@ msgstr "It's on its way to {to}. The link appears on the post once the platform 
 #: src/lib/userProfile.js
 msgid "Italiano"
 msgstr "Italiano"
+
+#: src/components/docs/DocTools.jsx
+msgid "Italic"
+msgstr "Italic"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "its creator left the project"
@@ -8855,6 +8994,10 @@ msgstr "Keep it separate — start a new project instead"
 msgid "Keep me signed in for 30 days"
 msgstr "Keep me signed in for 30 days"
 
+#: src/components/docs/DocEditor.jsx
+msgid "Keep mine"
+msgstr "Keep mine"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Keep one H1 that names what you do and make the others H2."
 msgstr "Keep one H1 that names what you do and make the others H2."
@@ -8923,6 +9066,10 @@ msgstr "Keyword"
 msgid "Keyword volume, difficulty and backlinks for the topics you ask about."
 msgstr "Keyword volume, difficulty and backlinks for the topics you ask about."
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Know what you can spend"
+msgstr "Know what you can spend"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "knowledgeable friend, science-backed, real results"
 msgstr "knowledgeable friend, science-backed, real results"
@@ -8934,6 +9081,10 @@ msgstr "KPI strip"
 #: src/app/(app)/connections/page.jsx
 msgid "Label only — the token already selects the project."
 msgstr "Label only — the token already selects the project."
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Landing page"
+msgstr "Landing page"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Landing Pages"
@@ -9009,8 +9160,8 @@ msgid "Learned"
 msgstr "Learned"
 
 #: src/components/insights/BriefEditor.jsx
-msgid "Leave"
-msgstr "Leave"
+#~ msgid "Leave"
+#~ msgstr "Leave"
 
 #: src/components/editor/PlayerFrame.jsx
 #: src/components/insights/InsightsWorkspace.jsx
@@ -9038,8 +9189,8 @@ msgid "Leave this project?"
 msgstr "Leave this project?"
 
 #: src/components/insights/BriefEditor.jsx
-msgid "Leave without saving?"
-msgstr "Leave without saving?"
+#~ msgid "Leave without saving?"
+#~ msgstr "Leave without saving?"
 
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Left out:"
@@ -9073,9 +9224,13 @@ msgstr "Let Duct see where you click"
 msgid "Let the coding agent in your repo describe your product to Duct."
 msgstr "Let the coding agent in your repo describe your product to Duct."
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Let this app read {what} in {server}?"
+msgstr "Let this app read {what} in {server}?"
+
 #: src/components/artifacts/host/AppView.jsx
-msgid "Let this app use {server}?"
-msgstr "Let this app use {server}?"
+#~ msgid "Let this app use {server}?"
+#~ msgstr "Let this app use {server}?"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Let’s get your desk set up."
@@ -9129,6 +9284,7 @@ msgid "Linear"
 msgstr "Linear"
 
 #: src/components/content/AccountsTab.jsx
+#: src/components/docs/DocTools.jsx
 msgid "Link"
 msgstr "Link"
 
@@ -9174,6 +9330,7 @@ msgid "Links"
 msgstr "Links"
 
 #: src/components/content/PlanBoard.jsx
+#: src/components/docs/DocTools.jsx
 msgid "List"
 msgstr "List"
 
@@ -9466,6 +9623,10 @@ msgstr "Looks good, make slide {nextN}"
 msgid "Looks right"
 msgstr "Looks right"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Lost"
+msgstr "Lost"
+
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Low"
 msgstr "Low"
@@ -9522,9 +9683,21 @@ msgstr "Made with any recorder, or your phone. The video stays on this computer.
 msgid "Make"
 msgstr "Make"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Make a 12-second video of the new feature"
+msgstr "Make a 12-second video of the new feature"
+
 #: src/lib/skills.js
 msgid "Make a 30 second vertical short from the recording in my folder."
 msgstr "Make a 30 second vertical short from the recording in my folder."
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Make a landing page for freelancers"
+msgstr "Make a landing page for freelancers"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Make a landing page for my best customers"
+msgstr "Make a landing page for my best customers"
 
 #: src/lib/skills.js
 msgid "Make a picture for the top of this report."
@@ -9673,6 +9846,7 @@ msgstr "Measuring E-E-A-T signals…"
 
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/content/FormatLibrary.jsx
+#: src/components/docs/DocTools.jsx
 msgid "Media"
 msgstr "Media"
 
@@ -9912,6 +10086,8 @@ msgstr "Monthly plan"
 #~ msgid "Monthly plans, post drafts, formats, and analytics for {projectName}."
 #~ msgstr "Monthly plans, post drafts, formats, and analytics for {projectName}."
 
+#: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/components/docs/DocTools.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "More"
 msgstr "More"
@@ -9931,6 +10107,10 @@ msgstr "More for {title}"
 #: src/components/audit/QuickAnswer.jsx
 msgid "More than one headline on the page"
 msgstr "More than one headline on the page"
+
+#: src/components/docs/DocTools.jsx
+msgid "More to add"
+msgstr "More to add"
 
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "More tools"
@@ -9959,6 +10139,10 @@ msgstr "Most saved"
 #: src/components/insights/ToolApproval.jsx
 msgid "Move {toolName} from {serverName} to the Trash?"
 msgstr "Move {toolName} from {serverName} to the Trash?"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Move €300 to brand search?"
+msgstr "Move €300 to brand search?"
 
 #: src/components/insights/ToolApproval.jsx
 msgid "Move to Trash"
@@ -10487,6 +10671,10 @@ msgstr "No other tag repeats across these posts."
 #~ msgid "No payment now — we’ll scope and quote first."
 #~ msgstr "No payment now — we’ll scope and quote first."
 
+#: src/components/docs/AssetPicker.jsx
+msgid "No pictures yet"
+msgstr "No pictures yet"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "No pillar-attributed posts yet."
 msgstr "No pillar-attributed posts yet."
@@ -10792,7 +10980,6 @@ msgstr "Not my site"
 msgid "Not my voice"
 msgstr "Not my voice"
 
-#: src/components/artifacts/host/AppView.jsx
 #: src/components/editor/NewTakeNotice.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
@@ -11221,6 +11408,10 @@ msgstr "Now asks for a sign-in"
 #~ msgid "Now click the last word to cut, or the same word again to cut only it. Esc cancels."
 #~ msgstr "Now click the last word to cut, or the same word again to cut only it. Esc cancels."
 
+#: src/components/docs/DocTools.jsx
+msgid "Numbered"
+msgstr "Numbered"
+
 #: src/lib/memoryApi.js
 msgid "Numbers"
 msgstr "Numbers"
@@ -11294,12 +11485,12 @@ msgid "On"
 msgstr "On"
 
 #: src/components/artifacts/PinLayer.jsx
-msgid "On <0>{openLabel}</0>"
-msgstr "On <0>{openLabel}</0>"
+#~ msgid "On <0>{openLabel}</0>"
+#~ msgstr "On <0>{openLabel}</0>"
 
 #: src/components/canvas/DeskComments.jsx
-msgid "On an empty spot"
-msgstr "On an empty spot"
+#~ msgid "On an empty spot"
+#~ msgstr "On an empty spot"
 
 #: src/components/TelemetryCard.jsx
 msgid "On by default, so a crash tells us something without you having to report it."
@@ -11436,8 +11627,8 @@ msgid "One sentence on what you do."
 msgstr "One sentence on what you do."
 
 #: src/components/canvas/CanvasStart.jsx
-msgid "One session reads your tools, writes the report and proposes the fix. Everything it writes lands on this page, and you correct any part by clicking on it."
-msgstr "One session reads your tools, writes the report and proposes the fix. Everything it writes lands on this page, and you correct any part by clicking on it."
+#~ msgid "One session reads your tools, writes the report and proposes the fix. Everything it writes lands on this page, and you correct any part by clicking on it."
+#~ msgstr "One session reads your tools, writes the report and proposes the fix. Everything it writes lands on this page, and you correct any part by clicking on it."
 
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "One site or account. Everything I check hangs off it."
@@ -11546,6 +11737,10 @@ msgstr "Only you"
 #: src/components/editor/copy.js
 msgid "Only you can see it."
 msgstr "Only you can see it."
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Only you see what it reads from your own tools."
+msgstr "Only you see what it reads from your own tools."
 
 #: src/components/connections/McpServers.jsx
 #~ msgid "Only your own chats use your servers, in any project. People you share a project with connect their own."
@@ -11901,8 +12096,8 @@ msgid "or paste an API key"
 msgstr "or paste an API key"
 
 #: src/components/canvas/CanvasStart.jsx
-msgid "Or pick one up"
-msgstr "Or pick one up"
+#~ msgid "Or pick one up"
+#~ msgstr "Or pick one up"
 
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "Or use"
@@ -12292,6 +12487,7 @@ msgstr "Picking the hook…"
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/artifacts/ArtifactCards.jsx
 #: src/components/canvas/CanvasFrames.jsx
+#: src/components/docs/AssetPicker.jsx
 #: src/components/media/AssetMedia.jsx
 msgid "Picture"
 msgstr "Picture"
@@ -12768,8 +12964,8 @@ msgid "Project invitation"
 msgstr "Project invitation"
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "project memory"
-msgstr "project memory"
+#~ msgid "project memory"
+#~ msgstr "project memory"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Project not found. It may have been deleted, or you may not be a member."
@@ -13013,6 +13209,10 @@ msgstr "Quit and reopen Duct. If it keeps happening, the app bundle may be incom
 msgid "Quota fallback and context compression"
 msgstr "Quota fallback and context compression"
 
+#: src/components/docs/DocTools.jsx
+msgid "Quote"
+msgstr "Quote"
+
 #: src/lib/growthReportCopy.js
 msgid "Rage clicks"
 msgstr "Rage clicks"
@@ -13198,6 +13398,10 @@ msgstr "Reading what you shipped"
 msgid "Reading what you've already said…"
 msgstr "Reading what you've already said…"
 
+#: src/components/artifacts/PinCard.jsx
+msgid "Reading your comment…"
+msgstr "Reading your comment…"
+
 #: src/lib/auditEvents.js
 msgid "Reading your documents"
 msgstr "Reading your documents"
@@ -13219,6 +13423,10 @@ msgstr "Reading…"
 #: src/components/settings/AgentAccess.jsx
 msgid "README, docs, landing copy"
 msgstr "README, docs, landing copy"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Reads"
+msgstr "Reads"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Reads {names}. The first report takes a minute or two and is kept for a day."
@@ -13442,6 +13650,10 @@ msgstr "Recurring hashtags"
 msgid "Redirects"
 msgstr "Redirects"
 
+#: src/components/docs/DocTools.jsx
+msgid "Redo"
+msgstr "Redo"
+
 #: src/components/connections/ProjectEntitySelect.jsx
 #: src/components/content/AccountsTab.jsx
 msgid "Refresh"
@@ -13561,6 +13773,10 @@ msgstr "Remember it on Duct, encrypted, so the next audit doesn’t ask again."
 msgid "Remember selection"
 msgstr "Remember selection"
 
+#: src/components/docs/DocTools.jsx
+msgid "Remember this"
+msgstr "Remember this"
+
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Remember this audit"
 msgstr "Remember this audit"
@@ -13577,6 +13793,7 @@ msgstr "Remember this key on Duct"
 #~ msgid "Remember this session"
 #~ msgstr "Remember this session"
 
+#: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/workspace/MemoryRows.jsx
 msgid "Remembered"
 msgstr "Remembered"
@@ -13748,8 +13965,8 @@ msgid "Replaces:"
 msgstr "Replaces:"
 
 #: src/components/artifacts/PinCard.jsx
-msgid "Reply"
-msgstr "Reply"
+#~ msgid "Reply"
+#~ msgstr "Reply"
 
 #: src/components/content/TextPostEditor.jsx
 msgid "Reply {n}"
@@ -13759,9 +13976,14 @@ msgstr "Reply {n}"
 msgid "reply {r}"
 msgstr "reply {r}"
 
+#: src/components/artifacts/PinCard.jsx
+msgid "Reply…"
+msgstr "Reply…"
+
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/activity/ActivityEntry.jsx
 #: src/components/audit/AuditWorkspace.jsx
+#: src/components/canvas/CanvasStart.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/LocalInsightDetail.jsx
 #: src/components/memory/MemoryTimeline.jsx
@@ -13942,7 +14164,6 @@ msgstr "Retake"
 msgid "Retakes"
 msgstr "Retakes"
 
-#: src/components/canvas/CanvasFrames.jsx
 #: src/components/ConnectionBanner.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Retry"
@@ -13955,6 +14176,10 @@ msgstr "retrying in 15 minutes"
 #: src/lib/mcpServers.js
 msgid "Returning errors"
 msgstr "Returning errors"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Returns up, signups down"
+msgstr "Returns up, signups down"
 
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "Reusable post recipes the drafting agent pulls at generation time."
@@ -14365,7 +14590,6 @@ msgstr "Sans serif"
 #: src/components/content/AccountsTab.jsx
 #: src/components/content/DiscoverPage.jsx
 #: src/components/content/PostViewport.jsx
-#: src/components/insights/BriefEditor.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Save"
 msgstr "Save"
@@ -14407,8 +14631,8 @@ msgid "Save manager account"
 msgstr "Save manager account"
 
 #: src/components/insights/BriefEditor.jsx
-msgid "Save mine on top"
-msgstr "Save mine on top"
+#~ msgid "Save mine on top"
+#~ msgstr "Save mine on top"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Save my copy"
@@ -14434,12 +14658,14 @@ msgstr "Save with the words on it"
 msgid "Save-worthiness"
 msgstr "Save-worthiness"
 
+#: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/app/(app)/settings/models/page.jsx
 #: src/app/(app)/settings/profile/page.jsx
 #: src/components/artifacts/host/DraftView.jsx
 #: src/components/content/AccountsTab.jsx
 #: src/components/content/DiscoverPage.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/insights/InsightsWorkspace.jsx
 msgid "Saved"
 msgstr "Saved"
 
@@ -14533,6 +14759,7 @@ msgstr "Saving records the clip with its words, so it takes as long as the clip.
 msgid "Saving to {to}'s TikTok drafts…"
 msgstr "Saving to {to}'s TikTok drafts…"
 
+#: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/content/AccountsTab.jsx
 #: src/components/content/BrandContextForm.jsx
 #: src/components/content/DiscoverPage.jsx
@@ -14541,8 +14768,13 @@ msgstr "Saving to {to}'s TikTok drafts…"
 #: src/components/content/PostMetricsForm.jsx
 #: src/components/content/PostViewport.jsx
 #: src/components/content/WordsOnScreen.jsx
+#: src/components/insights/InsightsWorkspace.jsx
 msgid "Saving…"
 msgstr "Saving…"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Say it in your own words. Duct changes the document, and the one you have now stays in its versions."
+msgstr "Say it in your own words. Duct changes the document, and the one you have now stays in its versions."
 
 #: src/components/canvas/CanvasStart.jsx
 msgid "Say it in your own words. Duct changes the post, and it goes out only when you publish it."
@@ -14846,6 +15078,10 @@ msgstr "Security check failed to load. Refresh and try again."
 msgid "Security verification"
 msgstr "Security verification"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "See all"
+msgstr "See all"
+
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "See all {total}"
 msgstr "See all {total}"
@@ -14960,6 +15196,7 @@ msgstr "Select your current milestone..."
 msgid "Self-hosted API URL"
 msgstr "Self-hosted API URL"
 
+#: src/components/artifacts/PinCard.jsx
 #: src/components/ChatSidebar.jsx
 #: src/components/content/PlanViewport.jsx
 #: src/components/content/PostViewport.jsx
@@ -14977,8 +15214,8 @@ msgid "Send invite"
 msgstr "Send invite"
 
 #: src/components/artifacts/PinCard.jsx
-msgid "Send to Duct"
-msgstr "Send to Duct"
+#~ msgid "Send to Duct"
+#~ msgstr "Send to Duct"
 
 #: src/components/editor/PublishCard.jsx
 #~ msgid "Sending a video from Duct needs a newer version of the desktop app. Update Duct, or copy the kit into the platform yourself."
@@ -15337,6 +15574,14 @@ msgstr "Show slide {0}"
 #~ msgid "Show superseded"
 #~ msgstr "Show superseded"
 
+#: src/components/docs/DocEditorInner.jsx
+msgid "Show the diagram"
+msgstr "Show the diagram"
+
+#: src/components/docs/DocEditor.jsx
+msgid "Show the newer one"
+msgstr "Show the newer one"
+
 #: src/components/content/PublishModal.jsx
 msgid "Show the whole caption"
 msgstr "Show the whole caption"
@@ -15551,6 +15796,10 @@ msgstr "Signing in..."
 msgid "Signup funnel"
 msgstr "Signup funnel"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "signups"
+msgstr "signups"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Signups and activation"
 msgstr "Signups and activation"
@@ -15637,6 +15886,10 @@ msgstr "Skipping is fine — Duct will say what it couldn’t check."
 #: src/components/connections/ToolboxHero.jsx
 msgid "slide"
 msgstr "slide"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Slide"
+msgstr "Slide"
 
 #: src/components/content/PublishReviewPanel.jsx
 msgid "slide {n}"
@@ -15768,6 +16021,10 @@ msgstr "Something on this Mac stopped the recording. Try again, and if it happen
 #: src/components/settings/AgentConsent.jsx
 msgid "Something went wrong"
 msgstr "Something went wrong"
+
+#: src/components/canvas/CanvasFrames.jsx
+msgid "Something went wrong on Duct’s side. Nothing is lost."
+msgstr "Something went wrong on Duct’s side. Nothing is lost."
 
 #: src/components/AppSidebar.jsx
 #~ msgid "Soon"
@@ -15934,6 +16191,10 @@ msgstr "Start with your website."
 #~ msgid "Start with your website. Duct reads it, audits it, and builds your project from what it finds. An account can wait until there is something worth keeping."
 #~ msgstr "Start with your website. Duct reads it, audits it, and builds your project from what it finds. An account can wait until there is something worth keeping."
 
+#: src/components/docs/DocEditor.jsx
+msgid "Start writing…"
+msgstr "Start writing…"
+
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Starting audit…"
 msgstr "Starting audit…"
@@ -15958,6 +16219,10 @@ msgstr "Status"
 #: src/components/connections/ProviderCard.jsx
 msgid "Stay connected"
 msgstr "Stay connected"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Stays in Duct"
+msgstr "Stays in Duct"
 
 #: src/app/(start)/start/page.jsx
 msgid "Step I of III · Your answer"
@@ -15992,7 +16257,6 @@ msgid "Still watching at 3 s (%)"
 msgstr "Still watching at 3 s (%)"
 
 #: src/app/(app)/editor/page.jsx
-#: src/components/artifacts/host/AppView.jsx
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr "Stop"
@@ -16002,8 +16266,8 @@ msgid "Stop sending"
 msgstr "Stop sending"
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "Stop this app using your {server} connection"
-msgstr "Stop this app using your {server} connection"
+#~ msgid "Stop this app using your {server} connection"
+#~ msgstr "Stop this app using your {server} connection"
 
 #: src/components/audit/AuditReport.jsx
 msgid "stopped"
@@ -16108,6 +16372,10 @@ msgstr "Sub-agent"
 #~ msgid "Sub-agents"
 #~ msgstr "Sub-agents"
 
+#: src/components/docs/DocTools.jsx
+msgid "Subheading"
+msgstr "Subheading"
+
 #: src/components/AppSidebar.jsx
 msgid "Suggest an improvement"
 msgstr "Suggest an improvement"
@@ -16207,6 +16475,7 @@ msgid "System User access token"
 msgstr "System User access token"
 
 #: src/components/artifacts/ExportMenu.jsx
+#: src/components/docs/DocTools.jsx
 #: src/components/insight-blocks/TableBlock.jsx
 msgid "Table"
 msgstr "Table"
@@ -16341,6 +16610,7 @@ msgstr "Tested on your last {posts} posts: no better than a coin at ranking thei
 msgid "Testing…"
 msgstr "Testing…"
 
+#: src/components/docs/DocTools.jsx
 #: src/lib/contentEnums.js
 msgid "Text"
 msgstr "Text"
@@ -16390,8 +16660,8 @@ msgid "That connection expired or was started from another account. Connect agai
 msgstr "That connection expired or was started from another account. Connect again."
 
 #: src/components/insights/BriefEditor.jsx
-msgid "That could not be saved. Your text is still here, so try again."
-msgstr "That could not be saved. Your text is still here, so try again."
+#~ msgid "That could not be saved. Your text is still here, so try again."
+#~ msgstr "That could not be saved. Your text is still here, so try again."
 
 #: src/components/editor/copy.js
 msgid "That did not work on this computer. Try again."
@@ -17090,8 +17360,12 @@ msgid "The video was not published. Check your connection, then publish again."
 msgstr "The video was not published. Check your connection, then publish again."
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "the web"
-msgstr "the web"
+#~ msgid "the web"
+#~ msgstr "the web"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "The web"
+msgstr "The web"
 
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "The window you picked"
@@ -17104,6 +17378,10 @@ msgstr "The window you were recording closed, so the recording stopped."
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
 msgstr "The words on screen"
+
+#: src/components/docs/DocTools.jsx
+msgid "The words you picked"
+msgstr "The words you picked"
 
 #: src/lib/modelTiers.js
 msgid "The work you act on"
@@ -17169,6 +17447,10 @@ msgstr "These folders work now, but did not save to this chat. Reopened later, i
 msgid "These slides are not in the shape their template expects, so they are not shown."
 msgstr "These slides are not in the shape their template expects, so they are not shown."
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "They left within a week."
+msgstr "They left within a week."
+
 #: src/components/ProjectMembers.jsx
 msgid "They lose access immediately. Anything they already created stays with the project. You can invite them again later."
 msgstr "They lose access immediately. Anything they already created stays with the project. You can invite them again later."
@@ -17212,8 +17494,8 @@ msgid "This API key isn't allowed to use that model. Pick another under Settings
 msgstr "This API key isn't allowed to use that model. Pick another under Settings → Models & providers."
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "This app asks to use your {server} connection."
-msgstr "This app asks to use your {server} connection."
+#~ msgid "This app asks to use your {server} connection."
+#~ msgstr "This app asks to use your {server} connection."
 
 #: src/components/artifacts/host/PageView.jsx
 msgid "This app could not be drawn. Ask Duct to build it again."
@@ -17282,6 +17564,10 @@ msgstr "This copy of Duct is older than MCP servers. Update it to connect them."
 #: src/app/(app)/settings/profile/page.jsx
 msgid "This device"
 msgstr "This device"
+
+#: src/components/canvas/CanvasFrames.jsx
+msgid "This didn’t open"
+msgstr "This didn’t open"
 
 #: src/components/content/SpecEditorInner.jsx
 msgid "This document uses markup the visual editor can’t show, so you’re editing it as text. Nothing was changed."
@@ -17364,8 +17650,8 @@ msgid "This mutates the live account. Applied changes record a rollback handle."
 msgstr "This mutates the live account. Applied changes record a rollback handle."
 
 #: src/components/canvas/CanvasFrames.jsx
-msgid "This one could not be loaded."
-msgstr "This one could not be loaded."
+#~ msgid "This one could not be loaded."
+#~ msgstr "This one could not be loaded."
 
 #: src/components/canvas/CanvasFrames.jsx
 #~ msgid "This one could not be loaded. Open it to try again."
@@ -17840,15 +18126,21 @@ msgstr "Trust signals"
 #~ msgstr "Try"
 
 #: src/components/AppErrorPanel.jsx
+#: src/components/canvas/CanvasFrames.jsx
 #: src/components/connections/McpConnectors.jsx
 #: src/components/connections/ProviderCard.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/docs/DocEditor.jsx
 #: src/components/editor/EditorProblemNotice.jsx
 #: src/components/editor/PublishControls.jsx
 #: src/components/execution/ChangeSetCard.jsx
 #: src/components/LoadError.jsx
 msgid "Try again"
 msgstr "Try again"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Try it free"
+msgstr "Try it free"
 
 #: src/app/(app)/audit/seo/page.jsx
 msgid "Try the full audit anyway"
@@ -17893,6 +18185,10 @@ msgstr "Turn on opens <0>{where}</0>"
 #: src/components/content/PublishModal.jsx
 msgid "Turn on TikTok's AI-generated label there too: a draft can't carry it."
 msgstr "Turn on TikTok's AI-generated label there too: a draft can't carry it."
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Turn this week’s numbers into a carousel"
+msgstr "Turn this week’s numbers into a carousel"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "Turned down"
@@ -17944,6 +18240,7 @@ msgid "Understood"
 msgstr "Understood"
 
 #: src/components/activity/UndoEdit.jsx
+#: src/components/docs/DocTools.jsx
 #: src/components/workspace/MemoryRows.jsx
 msgid "Undo"
 msgstr "Undo"
@@ -18178,7 +18475,9 @@ msgstr "Use this plan"
 msgid "Use this take"
 msgstr "Use this take"
 
+#: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/insights/InsightsWorkspace.jsx
 msgid "Use this version"
 msgstr "Use this version"
 
@@ -18195,12 +18494,12 @@ msgid "Used {used}"
 msgstr "Used {used}"
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "Uses your {server} connection."
-msgstr "Uses your {server} connection."
+#~ msgid "Uses your {server} connection."
+#~ msgstr "Uses your {server} connection."
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "Uses: {list}"
-msgstr "Uses: {list}"
+#~ msgid "Uses: {list}"
+#~ msgstr "Uses: {list}"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Using {projectName}"
@@ -18261,8 +18560,8 @@ msgid "v{version}"
 msgstr "v{version}"
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "v{version} — {label}"
-msgstr "v{version} — {label}"
+#~ msgid "v{version} — {label}"
+#~ msgstr "v{version} — {label}"
 
 #: src/components/insights/InsightsWorkspace.jsx
 #~ msgid "v{version} · {label}"
@@ -18355,6 +18654,7 @@ msgid "via Duct"
 msgstr "via Duct"
 
 #: src/components/canvas/CanvasFrames.jsx
+#: src/components/canvas/CanvasStart.jsx
 #: src/lib/contentEnums.js
 msgid "Video"
 msgstr "Video"
@@ -18655,6 +18955,10 @@ msgstr "What an X or LinkedIn draft never does. Duct's defaults until you change
 msgid "What are you growing?"
 msgstr "What are you growing?"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "What are you trying to fix today?"
+msgstr "What are you trying to fix today?"
+
 #: src/app/(app)/execute/page.jsx
 msgid "What autonomy allows"
 msgstr "What autonomy allows"
@@ -18703,9 +19007,17 @@ msgstr "What Duct did"
 #~ msgid "What Duct knows about this project. Agents read it before every run — confirm, correct, or pin a fact so it stays in view."
 #~ msgstr "What Duct knows about this project. Agents read it before every run — confirm, correct, or pin a fact so it stays in view."
 
+#: src/components/docs/AssetPicker.jsx
+msgid "What Duct makes and what you add shows up here."
+msgstr "What Duct makes and what you add shows up here."
+
 #: src/components/content/PlanDayOne.jsx
 msgid "What Duct plans from"
 msgstr "What Duct plans from"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "What Duct remembers"
+msgstr "What Duct remembers"
 
 #: src/components/models/UsagePanel.jsx
 #~ msgid "What Duct spent running your agents. These are charges on your own provider key — Duct never bills them."
@@ -18759,6 +19071,10 @@ msgstr "What it can do"
 msgid "What it is for"
 msgstr "What it is for"
 
+#: src/components/artifacts/host/AppAccess.jsx
+#~ msgid "What it reads from your own tools, only you see."
+#~ msgstr "What it reads from your own tools, only you see."
+
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "What it tried to change"
 msgstr "What it tried to change"
@@ -18792,6 +19108,10 @@ msgstr "What kind of post this recipe makes."
 msgid "What moved"
 msgstr "What moved"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "What one signup cost us"
+msgstr "What one signup cost us"
+
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "What shape the brief takes"
 #~ msgstr "What shape the brief takes"
@@ -18801,8 +19121,12 @@ msgid "What shipped"
 msgstr "What shipped"
 
 #: src/components/artifacts/PinLayer.jsx
-msgid "What should change here?"
-msgstr "What should change here?"
+#~ msgid "What should change here?"
+#~ msgstr "What should change here?"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "What should change in this document?"
+msgstr "What should change in this document?"
 
 #: src/components/canvas/CanvasStart.jsx
 msgid "What should change in this post?"
@@ -18821,24 +19145,28 @@ msgid "What should Duct call you?"
 msgstr "What should Duct call you?"
 
 #: src/components/canvas/DeskComments.jsx
-msgid "What should Duct do with these?"
-msgstr "What should Duct do with these?"
+#~ msgid "What should Duct do with these?"
+#~ msgstr "What should Duct do with these?"
 
 #: src/components/canvas/DeskComments.jsx
-msgid "What should Duct do with this?"
-msgstr "What should Duct do with this?"
+#~ msgid "What should Duct do with this?"
+#~ msgstr "What should Duct do with this?"
 
 #: src/components/canvas/DeskComments.jsx
-msgid "What should go here?"
-msgstr "What should go here?"
+#~ msgid "What should go here?"
+#~ msgstr "What should go here?"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "What should I fix on my site first?"
 msgstr "What should I fix on my site first?"
 
+#: src/components/docs/DocEditor.jsx
+msgid "What should the picture show?"
+msgstr "What should the picture show?"
+
 #: src/components/canvas/CanvasStart.jsx
-msgid "What should this session get done?"
-msgstr "What should this session get done?"
+#~ msgid "What should this session get done?"
+#~ msgstr "What should this session get done?"
 
 #: src/components/content/TextPostEditor.jsx
 msgid "What the {label} feed shows before “see more”"
@@ -18855,6 +19183,10 @@ msgstr "What the check answers"
 #: src/components/content/PlanStrategy.jsx
 msgid "What the plan bets on"
 msgstr "What the plan bets on"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "What this app can use"
+msgstr "What this app can use"
 
 #: src/components/artifacts/host/AppView.jsx
 msgid "What this can't tell you"
@@ -18924,6 +19256,10 @@ msgstr "What you get"
 #: src/app/(app)/connections/page.jsx
 msgid "What you published: a blog, a Substack, a changelog page, YouTube uploads."
 msgstr "What you published: a blog, a Substack, a changelog page, YouTube uploads."
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "What you save in it"
+msgstr "What you save in it"
 
 #: src/components/editor/RecordPermissions.jsx
 #~ msgid "What you show and what your Mac plays"
@@ -19058,6 +19394,10 @@ msgstr "Which {label} account?"
 msgid "Which agent do you use?"
 msgstr "Which agent do you use?"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Which blog posts bring paying customers?"
+msgstr "Which blog posts bring paying customers?"
+
 #: src/components/workspace/ComposerDials.jsx
 msgid "Which model each tier means is set in Settings → Models"
 msgstr "Which model each tier means is set in Settings → Models"
@@ -19130,9 +19470,17 @@ msgstr "Who this persona is"
 msgid "Who your posts are for. The pre-publish review plays each one, says why they'd scroll past, and which opening would stop them."
 msgstr "Who your posts are for. The pre-publish review plays each one, says why they'd scroll past, and which opening would stop them."
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Why are signups down when ad returns are up?"
+msgstr "Why are signups down when ad returns are up?"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Why did my search clicks change this month?"
 msgstr "Why did my search clicks change this month?"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Why did signups drop last week?"
+msgstr "Why did signups drop last week?"
 
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "Why Duct suggests it"
@@ -19705,6 +20053,10 @@ msgstr "You’re a collaborator on this project. Only the owner can change who h
 msgid "You're offline"
 msgstr "You're offline"
 
+#: src/components/canvas/CanvasFrames.jsx
+msgid "You’re offline. Nothing is lost, and it opens by itself once you’re back."
+msgstr "You’re offline. Nothing is lost, and it opens by itself once you’re back."
+
 #. placeholder {0}: update.currentVersion
 #: src/components/UpdateToast.jsx
 msgid "You’re on {0}. Updating restarts the app."
@@ -19733,6 +20085,10 @@ msgstr "Your {planName} plan"
 #: src/components/ChatSidebar.jsx
 msgid "your account"
 msgstr "your account"
+
+#: src/components/canvas/CanvasFrames.jsx
+msgid "Your account can’t open it. Ask someone in the project to check your access."
+msgstr "Your account can’t open it. Ask someone in the project to check your access."
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Your accounts"
@@ -19802,9 +20158,13 @@ msgstr "Your best hour on {channelLabel}, from {posts} posts with numbers."
 msgid "Your business"
 msgstr "Your business"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Your canvases"
+msgstr "Your canvases"
+
 #: src/components/insights/BriefEditor.jsx
-msgid "Your changes to this document will be lost."
-msgstr "Your changes to this document will be lost."
+#~ msgid "Your changes to this document will be lost."
+#~ msgstr "Your changes to this document will be lost."
 
 #: src/components/connections/ProviderCard.jsx
 msgid "your ChatGPT account"
@@ -19840,8 +20200,12 @@ msgid "Your company"
 msgstr "Your company"
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "your connected data"
-msgstr "your connected data"
+#~ msgid "your connected data"
+#~ msgstr "your connected data"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Your connected data"
+msgstr "Your connected data"
 
 #: src/components/ConnectionBanner.jsx
 msgid "Your connection is fine but Duct's servers are not responding. This is usually brief."
@@ -19939,6 +20303,14 @@ msgstr "Your key was charged {charged} across {earlierCalls, plural, one {# mode
 msgid "Your last change was not saved. Check your connection."
 msgstr "Your last change was not saved. Check your connection."
 
+#: src/components/docs/DocEditor.jsx
+msgid "Your last changes are not saved yet. They are still here."
+msgstr "Your last changes are not saved yet. They are still here."
+
+#: src/components/docs/AssetPicker.jsx
+msgid "Your library"
+msgstr "Your library"
+
 #: src/components/audit/QuickAnswer.jsx
 msgid "Your link on Google"
 msgstr "Your link on Google"
@@ -20021,8 +20393,12 @@ msgid "your profile"
 msgstr "your profile"
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "your project's details"
-msgstr "your project's details"
+#~ msgid "your project's details"
+#~ msgstr "your project's details"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Your project’s details"
+msgstr "Your project’s details"
 
 #: src/app/(app)/settings/profile/page.jsx
 #~ msgid "Your projects"

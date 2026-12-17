@@ -48,7 +48,7 @@ const start = {
   insights: async (browser, project) => {
     if (canvas) {
       await open(browser, `/canvas?project=${project.id}`);
-      const box = browser.$('textarea[aria-label="What should this session get done?"]');
+      const box = browser.$('textarea[aria-label="What are you trying to fix today?"]');
       await box.waitForDisplayed();
       await box.setValue(scenario.opening);
       await browser.$("button=Start").click();

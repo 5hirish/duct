@@ -24,10 +24,11 @@ storage, db        60 writes a minute per app  a write is a row and a log
 A result past ``MAX_RESULT_BYTES`` is refused rather than cut, so an app never
 draws half a table as if it were whole.
 
-A member's own MCP tools need that member's yes, per app and server
-(``allow_server``, from a prompt the host draws outside the frame; the app
-cannot raise it), and are refused with ``needs_consent`` until then. Such an
-app keeps its storage per member and may not declare a tool that would carry
+A member's own MCP tools need that member's yes, per app and tool
+(``answer_permission``, from a prompt the host draws outside the frame; the
+app cannot raise it), and are refused with ``needs_consent`` until then. Duct's
+own reads of the project need no yes, and a member can turn each off for
+themselves. A no is kept: ``turned_off`` until they turn it on. Such an app keeps its storage per member and may not declare a tool that would carry
 what those tools returned to anyone else (``catalogue.NOT_WITH_PERSONAL``).
 
 Writes leave an ``activity_logs`` row (``app.data_saved``), one per member,
@@ -52,7 +53,10 @@ from models.auth import McpToken, User
 from models.project import Project
 from service.activity import log_activity
 from service.app_host import sqlite as app_sql
-from service.app_host.catalogue import CATALOGUE, MAX_DECLARED, MAX_ENTITIES, NOT_WITH_PERSONAL, mcp_parts, personal
+from service.app_host.catalogue import (
+    CATALOGUE, MAX_DECLARED, MAX_ENTITIES, NOT_WITH_PERSONAL, USES_DATA, USES_MEMORY, USES_PROJECT, USES_WEB,
+    mcp_parts, permission_of, personal,
+)
 from service.app_host.store import (
     DB_MAX_BYTES, KV_MAX_BYTES, StaleWrite, StorageRefused, store_for,
 )
@@ -342,13 +346,6 @@ def _propose(ctx: AppCall, arguments: dict) -> dict:
 def _mcp(ctx: AppCall, server: str, tool: str, arguments: dict) -> dict:
     from agents.core.mcp_tools import ConnectedTools
 
-    # The member's own connection: never used by an app they have not
-    # allowed, for this server, themselves (allow_server, from the host's
-    # prompt; the app cannot ask for it).
-    if not store_for(ctx.session, ctx.project.id, ctx.app_id).grant_has(ctx.user.id, server):
-        return refused(
-            "needs_consent", f"This app asks to use your {server} connection. Allow it in Duct, beside the app.", server=server,
-        )
     if (limit := _limited(_MCP, str(ctx.user.id))) is not None:
         return limit
     _release(ctx)
@@ -360,32 +357,43 @@ def _mcp(ctx: AppCall, server: str, tool: str, arguments: dict) -> dict:
     return ok({k: v for k, v in answer.items() if k in ("written_by_outsiders", "server", "tool", "content", "structured")})
 
 
-def allow_server(ctx: AppCall, server: str) -> bool:
-    """The member allows this app to call their own ``server``, from the
-    host's prompt. Only a server the app declared; recorded and revocable."""
-    if not any((p := mcp_parts(t)) and p[0] == server for t in ctx.tools):
-        raise StorageRefused(f"This app does not use {server!r}.", code="not_declared")
-    added = store_for(ctx.session, ctx.project.id, ctx.app_id).grant_set(ctx.user.id, server)
-    if added:
+def answer_permission(ctx: AppCall, permission: str, allowed: bool) -> bool:
+    """Keep the member's yes or no to one thing this app uses
+    (``catalogue.permission_of``): from the host's prompt or from "What this
+    app can use", never from the app. Only what it declared; recorded."""
+    if permission not in {permission_of(t) for t in ctx.tools} - {""}:
+        raise StorageRefused(f"This app does not use {permission!r}.", code="not_declared")
+    changed = store_for(ctx.session, ctx.project.id, ctx.app_id).grant_set(ctx.user.id, permission, allowed)
+    if changed:
         log_activity(
-            ctx.session, category="project", action="app.mcp_allowed", source="user", project_id=ctx.project.id, user_id=ctx.user.id,
-            target_type="artifact", target_id=str(ctx.app.id), summary=f"Let “{ctx.app.title}” use your {server} connection",
-            data={"server": server, "app_id": str(ctx.app_id)},
+            ctx.session, category="project", action="app.access_allowed" if allowed else "app.access_refused", source="user",
+            project_id=ctx.project.id, user_id=ctx.user.id, target_type="artifact", target_id=str(ctx.app.id),
+            summary=f"{'Let' if allowed else 'Stopped'} “{ctx.app.title}” {'use' if allowed else 'using'} {_named(permission)}",
+            data={"permission": permission, "app_id": str(ctx.app_id)},
         )
     ctx.session.commit()
-    return added
+    return changed
 
 
-def revoke_server(ctx: AppCall, server: str) -> bool:
-    gone = store_for(ctx.session, ctx.project.id, ctx.app_id).grant_drop(ctx.user.id, server)
-    if gone:
-        log_activity(
-            ctx.session, category="project", action="app.mcp_revoked", source="user", project_id=ctx.project.id, user_id=ctx.user.id,
-            target_type="artifact", target_id=str(ctx.app.id), summary=f"Stopped “{ctx.app.title}” using your {server} connection",
-            data={"server": server, "app_id": str(ctx.app_id)},
-        )
-    ctx.session.commit()
-    return gone
+def _named(permission: str) -> str:
+    if parts := mcp_parts(permission):
+        return f"{parts[1]} in {parts[0]}"
+    return {USES_DATA: "your connected data", USES_PROJECT: "your project's details", USES_MEMORY: "project memory", USES_WEB: "the web"}[permission]
+
+
+def access_of(ctx: AppCall) -> dict[str, Any]:
+    """What this member answered, and the names and addresses of their own
+    servers the app uses, for the prompt and the list the host draws."""
+    from agents.core.mcp_tools import ConnectedTools
+
+    uses = {p[0] for t in ctx.tools if (p := mcp_parts(t))}
+    allowed = store_for(ctx.session, ctx.project.id, ctx.app_id).grants_of(ctx.user.id)
+    asked = {permission_of(t) for t in ctx.tools}
+    servers = asyncio.run(ConnectedTools(ctx.user.id, trusted_only=True).servers()) if uses else []
+    return {
+        "allowed": {name: yes for name, yes in allowed.items() if name in asked},
+        "servers": {s.key: {"name": s.name, "url": s.url} for s in servers if s.key in uses},
+    }
 
 
 # -- the one entry point ---------------------------------------------------------------------
@@ -402,8 +410,17 @@ def run_call(ctx: AppCall, name: Any, arguments: Any) -> dict[str, Any]:
     if ctx.personal and name in NOT_WITH_PERSONAL:
         # The build refuses the pair; a manifest from before the rule meets it here.
         return refused("not_allowed", f"An app that calls your own tools cannot use {name}.")
+    parts = mcp_parts(name)
+    if permission := permission_of(name):
+        said = store_for(ctx.session, ctx.project.id, ctx.app_id).grant_of(ctx.user.id, permission)
+        if said is False:
+            return refused("turned_off", "You turned this off for this app. Turn it on under Access.")
+        if said is None and parts:
+            # The member's own connection: never used by an app they have
+            # not allowed, for this tool, themselves.
+            return refused("needs_consent", f"This app asks to use {parts[1]} in {parts[0]}. Allow it in Duct, beside the app.", permission=permission)
     try:
-        if parts := mcp_parts(name):
+        if parts:
             return _cap(_mcp(ctx, parts[0], parts[1], arguments))
         if name not in CATALOGUE:
             return refused("not_declared", f"{name!r} is not a tool an app can call.")
@@ -419,4 +436,4 @@ def run_call(ctx: AppCall, name: Any, arguments: Any) -> dict[str, Any]:
         return refused(exc.code, str(exc))
 
 
-__all__ = ["MAX_RESULT_BYTES", "AppCall", "allow_server", "declared", "ok", "refused", "revoke_server", "run_call"]
+__all__ = ["MAX_RESULT_BYTES", "AppCall", "access_of", "answer_permission", "declared", "ok", "refused", "run_call"]

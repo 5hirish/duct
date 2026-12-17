@@ -158,9 +158,13 @@ export function PageHeader({
             ref={titleRef}
             className={cn(
               "min-w-0 text-balance",
-              hero
-                ? "font-display text-4xl leading-tight tracking-tight"
-                : "text-2xl font-semibold leading-tight tracking-tight"
+              // A page that is one document: its own heading is the title, and
+              // this one only names the file.
+              size === "document"
+                ? "text-sm font-semibold"
+                : hero
+                  ? "font-display text-4xl leading-tight tracking-tight"
+                  : "text-2xl font-semibold leading-tight tracking-tight"
             )}
           >
             {title}

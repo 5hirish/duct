@@ -2302,7 +2302,16 @@ async def _start_insights(
     # ------------------------------------------------------------------
     start_version = 0
     group_id = None
+    about_document = ""
     if project_uuid is not None:
+        if req.document_id is not None and not req.resume:
+            from service.artifact_store import start_on_document
+
+            try:
+                if found := await asyncio.to_thread(start_on_document, project_uuid, req.document_id):
+                    about_document, group_id, start_version = found
+            except Exception:  # noqa: BLE001 — the person's question still runs without it
+                logger.warning("agents: chat not started on document %s", req.document_id, exc_info=True)
         if req.resume and conv_id is not None:
             # Resume extends the conversation's existing brief rather than
             # starting a second one. (group_id, version) is unique, so the
@@ -2482,7 +2491,7 @@ async def _start_insights(
                 emit_fn,
                 session=session,
                 prompt=req.prompt,
-                about_post=about_post,
+                about_post=about_post or about_document,
                 business_context=business_context,
                 # Who is being answered, and how they want it written. Resolved
                 # from the saved profile, which is why it is read here rather

@@ -1136,7 +1136,7 @@ def build_insights_user_prompt(
     # blocks and just before the request (agents/core/turn.py).
     if artifact_plan:
         ctx.set("artifact_plan", artifact_plan)
-    # The post a canvas chat was started from, placed the same way.
+    # The post or document a canvas chat was started from, placed the same way.
     if about_post:
         ctx.set("post_on_the_board", about_post)
     return build_turn(

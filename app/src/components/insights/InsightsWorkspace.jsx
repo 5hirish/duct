@@ -24,7 +24,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Database, FileText, LayoutGrid, Maximize2, Minimize2, PenLine } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Database, FileText, History, LayoutGrid, Maximize2, Minimize2 } from "lucide-react";
 import { msg } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { ActivityRow } from "@/components/workspace/ActivityRow";
@@ -32,6 +32,7 @@ import { CONNECTOR_NAMES, LOGOS } from "@/components/connections/logos";
 import AgentChat from "@/components/workspace/AgentChat";
 import EmptyState from "@/components/ui/empty-state";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { SkeletonDocument } from "@/components/ui/skeleton";
 import ComposerDials, { TierDial } from "@/components/workspace/ComposerDials";
@@ -39,18 +40,21 @@ import { ShowFrameProvider } from "@/components/workspace/FrameLink";
 import SplitWorkspace from "@/components/workspace/SplitWorkspace";
 import { AUTONOMY_ASK, AUTONOMY_OPTIONS } from "@/lib/projectsApi";
 import { getProjectById } from "@/lib/projects";
+import { relativeTime } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { MarkdownView } from "@/components/artifacts/ArtifactRenderer";
 import SealedHtmlFrame from "@/components/artifacts/host/SealedHtmlFrame";
 import { ArtifactGallery } from "@/components/artifacts/ArtifactCards";
 import ExportMenu from "@/components/artifacts/ExportMenu";
 import PinLayer from "@/components/artifacts/PinLayer";
 import CanvasBoard from "@/components/canvas/CanvasBoard";
-import BriefEditor from "@/components/insights/BriefEditor";
+import DocEditor from "@/components/docs/DocEditor";
+import { SaveState } from "@/hooks/useAutosave";
 import BriefWriting from "@/components/insights/BriefWriting";
 import ReportSchedule from "@/components/insights/ReportSchedule";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import { useAgentSession } from "../../hooks/useAgentSession";
-import { getArtifact, getArtifactContent, listArtifacts, listArtifactVersions, resolveArtifact } from "../../lib/artifactsApi";
+import { getArtifact, getArtifactContent, listArtifacts, listArtifactVersions, resolveArtifact, restoreArtifactVersion } from "../../lib/artifactsApi";
 import { frameKeyOf } from "../../lib/frameLinks";
 import { AgentEvent } from "../../lib/agentEvents";
 import { PlanStatus } from "../../lib/contentEnums";
@@ -97,6 +101,8 @@ export default function InsightsWorkspace({
   sessionKey = "",
   postId = "",
   post = null,
+  // And the stored document it was opened on, beside the chat from the start.
+  documentId = "",
 }) {
   const { t } = useLingui();
   // onEvent is created once, so it reads the mode from a ref.
@@ -168,8 +174,9 @@ export default function InsightsWorkspace({
       // tools, told about the board its briefs and reports land on.
       ...(board ? { screen: "canvas" } : {}),
       ...(postId && !conversationId ? { post_id: postId } : {}),
+      ...(documentId && !conversationId ? { document_id: documentId } : {}),
     }),
-    [projectId, initialPrompt, conversationId, board, postId],
+    [projectId, initialPrompt, conversationId, board, postId, documentId],
   );
 
   const onEvent = useCallback((event, { sessionId } = {}) => {
@@ -348,7 +355,7 @@ export default function InsightsWorkspace({
             } catch {
               /* drawn as "could not be shown" rather than dropped */
             }
-            return { version: row.version, label: `Version ${row.version}`, title: row.title || "", format: "run", content: "", row: full };
+            return { id: row.id, version: row.version, byPerson: Boolean(row.meta?.by_person), at: row.created_at, label: `Version ${row.version}`, title: row.title || "", format: "run", content: "", row: full };
           }
           let content = "";
           try {
@@ -358,7 +365,10 @@ export default function InsightsWorkspace({
           }
           return {
             id: row.id,
+            groupId: row.group_id,
             version: row.version,
+            byPerson: Boolean(row.meta?.by_person),
+            at: row.created_at,
             label: `Version ${row.version}`,
             title: row.title || "Growth brief",
             // The stored MIME type is authoritative; sniffing is the fallback
@@ -391,8 +401,9 @@ export default function InsightsWorkspace({
   // From the desk, where opening a brief means opening the thread that
   // argued for it: the named document goes straight into the pane.
   useEffect(() => {
-    if (artifactId) openGroup(artifactId);
-  }, [artifactId, openGroup]);
+    const named = artifactId || documentId;
+    if (named) openGroup(named);
+  }, [artifactId, documentId, openGroup]);
 
   // A thread's documents are its own whether it was reopened or started in
   // this tab. Listing only the reopened ones left a live session with no way
@@ -449,16 +460,29 @@ export default function InsightsWorkspace({
 
   const shown = versions.length ? versions[selected < 0 ? versions.length - 1 : selected] : null;
 
-  // Edited by hand: the newest version of a stored Markdown document. The one
-  // just written is in memory without its id until the list has it.
-  const [editing, setEditing] = useState(null);
-  const editable = editableVersion({ shown, versions, docs });
-  const startEditing = () => {
-    setFocused(false);
-    setEditing(editable);
-  };
-  const savedEdit = (row) => {
-    setEditing(null);
+  // The newest version of a stored Markdown document is edited where it is
+  // read and saves itself (docs/DocEditor.jsx). The one just written is in
+  // memory without its id until the list has it, and takes it then.
+  const [saving, setSaving] = useState(SaveState.IDLE);
+  const newest = shown?.format === "markdown" && !versions.some((v) => v.version > shown.version) ? shown : null;
+  const stored = newest && editableVersion({ shown, versions, docs });
+  const storedId = stored?.id || "";
+  const storedGroup = stored?.groupId || versions.find((v) => v.groupId)?.groupId || "";
+  const doc = useMemo(
+    () => newest && { id: storedId, groupId: storedGroup, version: newest.version, title: newest.title, content: newest.content },
+    [newest, storedId, storedGroup],
+  );
+  const savedEdit = useCallback((row, content) => {
+    setVersions((prev) => [
+      ...prev.filter((v) => v.version !== row.version),
+      { id: row.id, groupId: row.group_id, version: row.version, byPerson: true, at: row.created_at, label: `Version ${row.version}`, title: row.title || "", format: "markdown", content },
+    ].sort((a, b) => a.version - b.version));
+    setSelected(-1);
+    setDocsRefresh((n) => n + 1);
+  }, []);
+  const restore = async () => {
+    const row = await restoreArtifactVersion(shown.id).catch(() => null);
+    if (!row) return;
     setDocsRefresh((n) => n + 1);
     openGroup(row.id);
   };
@@ -606,21 +630,21 @@ export default function InsightsWorkspace({
     />
   );
 
-  const viewport = editing ? (
-    <BriefEditor brief={editing} onSaved={savedEdit} onClose={() => setEditing(null)} />
-  ) : (
+  const inDocument = !onBoard && !gallery;
+  const viewport = (
     <div className="flex h-full min-h-0 flex-col" data-export-scope="">
       <ArtifactPaneHeader
         pane={pane}
         onPane={setPane}
         dataCount={sources.reduce((n, g) => n + g.rows.length, 0)}
         title={onBoard ? "" : gallery ? t`All documents` : docTitle}
+        saving={inDocument && doc && !writing ? saving : SaveState.IDLE}
         status={onBoard ? "" : writing ? t`being written` : gallery ? t`${docs.length} in this thread` : ""}
         docCount={gallery || onBoard ? 0 : docs.length}
         onShowGallery={showGallery}
         board={board}
         exporting={!onBoard && !gallery && !writing ? shown : null}
-        onEdit={!onBoard && !gallery && !writing && editable ? startEditing : null}
+        onRestore={inDocument && !writing && shown?.id && versions.at(-1) !== shown ? restore : null}
         onFocus={!onBoard && shown?.content ? () => setFocused(true) : null}
         versions={gallery || onBoard ? [] : versions}
         selected={selected}
@@ -661,7 +685,18 @@ export default function InsightsWorkspace({
             <ArtifactGallery docs={docs} onOpen={(doc) => openGroup(doc.id)} />
           </div>
         ) : (
-          <BriefPane brief={shown} writing={writing} empty={!hasBrief} loading={loadingBrief} pins={pins} projectId={projectId} />
+          <BriefPane
+            brief={shown}
+            doc={doc}
+            onSaved={savedEdit}
+            onSaving={setSaving}
+            onNewer={openGroup}
+            writing={writing}
+            empty={!hasBrief}
+            loading={loadingBrief}
+            pins={pins}
+            projectId={projectId}
+          />
         )}
       </div>
 
@@ -745,8 +780,11 @@ export function ArtifactPaneHeader({
   onShowGallery,
   // The stored version the download menu is for, or null for none.
   exporting = null,
-  onEdit,
+  // On an older version: make it the newest again.
+  onRestore = null,
   onFocus,
+  // How the document's own saving stands (hooks/useAutosave.js).
+  saving = SaveState.IDLE,
   versions = [],
   selected = -1,
   onSelect,
@@ -756,70 +794,105 @@ export function ArtifactPaneHeader({
 }) {
   const { t } = useLingui();
   const onBrief = pane === "brief";
+  // A document open on the canvas: the way back to the board stands where
+  // the board's tabs were, and the strip is the document's.
+  const overBoard = board && onBrief && Boolean(title) && Boolean(onShowGallery);
+  const saved = { [SaveState.SAVING]: t`Saving…`, [SaveState.SAVED]: t`Saved` }[saving];
   return (
     <div className="flex shrink-0 items-center gap-1 border-b border-border/60 px-2 py-1.5">
-      <PaneTab active={onBrief} onClick={() => onPane("brief")}>
-        {board ? <Trans>Canvas</Trans> : <Trans>Artifact</Trans>}
-      </PaneTab>
-      <PaneTab active={pane === "data"} onClick={() => onPane("data")}>
-        <Trans>Data</Trans>{dataCount ? ` · ${dataCount}` : ""}
-      </PaneTab>
+      {overBoard ? (
+        <button
+          type="button"
+          onClick={onShowGallery}
+          aria-label={t`Back to the canvas`}
+          className="flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
+          <Trans>Board</Trans>
+        </button>
+      ) : (
+        <>
+          <PaneTab active={onBrief} onClick={() => onPane("brief")}>
+            {board ? <Trans>Canvas</Trans> : <Trans>Artifact</Trans>}
+          </PaneTab>
+          <PaneTab active={pane === "data"} onClick={() => onPane("data")}>
+            <Trans>Data</Trans>{dataCount ? ` · ${dataCount}` : ""}
+          </PaneTab>
+        </>
+      )}
 
       {onBrief && (title || status) && (
-        // Below a pane of ~28rem the title truncated to three letters while
-        // still taking the room the controls needed, so it stands down.
-        <p className="ml-1 hidden min-w-0 flex-1 items-baseline gap-1.5 border-l border-border/60 pl-2.5 @md:flex">
-          <span className="truncate text-xs font-medium" title={title}>{title}</span>
-          {status && <span className="shrink-0 text-2xs text-muted-foreground">{status}</span>}
-        </p>
+        <div className="ml-1 flex min-w-0 flex-1 items-center gap-1.5 border-l border-border/60 pl-1.5">
+          {versions.length > 1 ? (
+            <VersionMenu title={title} versions={versions} selected={selected} onSelect={onSelect} />
+          ) : (
+            // Alone it stands down below a pane of ~28rem, where it truncated
+            // to three letters while taking the room the controls needed.
+            <span className="hidden truncate pl-1 text-xs font-medium @md:inline" title={title}>{title}</span>
+          )}
+          {(saved || status) && <span role={saved ? "status" : undefined} className="hidden shrink-0 text-2xs text-muted-foreground @md:inline">{saved || status}</span>}
+        </div>
       )}
 
       <div className="ml-auto flex shrink-0 items-center gap-1">
-        {onBrief && docCount > 0 && onShowGallery && (
+        {onBrief && onRestore && (
+          <Button size="xs" variant="outline" onClick={onRestore}><Trans>Use this version</Trans></Button>
+        )}
+        {onBrief && !board && docCount > 0 && onShowGallery && (
           // The shelf. A thread writes several documents and the pane shows
           // one; without this the others were reachable only by reopening the
           // thread, and in a live session not at all.
           <button
             type="button"
             onClick={onShowGallery}
-            aria-label={board ? t`Back to the canvas` : t`All documents in this thread`}
+            aria-label={t`All documents in this thread`}
             className="flex items-center gap-1.5 rounded-md px-2 py-1 text-2xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <LayoutGrid className="size-3.5" aria-hidden="true" />
-            <span className="hidden @md:inline">{board ? <Trans>Back to canvas</Trans> : <Trans>All documents</Trans>}</span>
+            <span className="hidden @md:inline"><Trans>All documents</Trans></span>
             <span className="tabular-nums">{docCount}</span>
           </button>
         )}
-        {onBrief && onEdit && <IconAction icon={PenLine} label={t`Edit this document`} onClick={onEdit} />}
         {onBrief && exporting && <ExportMenu brief={exporting} className={ICON_ACTION} />}
         {onBrief && onFocus && (
           // Reading, rather than working: the document over the whole window,
           // with the chat, the rail and the rest of the app out of the way.
           <IconAction icon={Maximize2} label={t`Read full screen`} onClick={onFocus} />
         )}
-        {onBrief && versions.length > 1 && (
-          <select
-            value={selected < 0 ? versions.length - 1 : selected}
-            aria-label={t`Artifact version`}
-            onChange={(e) => onSelect(Number(e.target.value))}
-            // The global select reset draws its chevron 0.75rem from the
-            // right edge; `px-2` put the label underneath it, which is why
-            // this one read "v2 — Update⌄2".
-            className="max-w-[11rem] truncate rounded-md border border-input bg-background py-1 pl-2 pr-7 text-2xs"
-          >
-            {versions.map((v, i) => {
-              const version = v.version;
-              const label = v.label || t`Version ${version}`;
-              return (
-                <option key={version} value={i}>
-                  {t`v${version} — ${label}`}
-                </option>
-              );
-            })}
-          </select>
-        )}
       </div>
     </div>
+  );
+}
+
+/** The document's name, and behind it every version it has had: whose each
+ *  one is and when, newest first. */
+export function VersionMenu({ title, versions, selected = -1, onSelect, className }) {
+  const { t, i18n } = useLingui();
+  const on = selected < 0 ? versions.length - 1 : selected;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" title={title} aria-label={t`${title}, versions`} className={cn("flex min-w-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs font-semibold outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-muted", className)}>
+          <span className="truncate">{title}</span>
+          <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="max-h-80 w-64">
+        {versions.map((v, i) => ({ v, i })).reverse().map(({ v, i }) => {
+          const version = v.version;
+          const when = v.at ? relativeTime(v.at, { locale: i18n.locale }) : "";
+          return (
+            <DropdownMenuItem key={version} onSelect={() => onSelect(i)} aria-current={i === on || undefined}>
+              {i === on ? <Check /> : <History />}
+              <span className="flex-1 truncate"><Trans>Version {version}</Trans></span>
+              <span className="text-xs text-muted-foreground">
+                {v.byPerson ? <Trans>By hand</Trans> : <Trans>Duct</Trans>}{when && `, ${when}`}
+              </span>
+            </DropdownMenuItem>
+          );
+        })}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -868,7 +941,12 @@ function PaneTab({ active, onClick, children }) {
 // A stored run of an artifact (backend service/artifact_store.py ARTIFACT_RUN_JSON).
 const RUN_TYPE = "application/vnd.duct.artifact-run+json";
 
-export function BriefPane({ brief, writing, empty, loading, pins = null, projectId = "", schedule, topModel }) {
+export function BriefPane({
+  brief, writing, empty, loading, pins = null, projectId = "", schedule, topModel,
+  // The stored document to edit in place, when this is the newest version of
+  // one (docs/DocEditor.jsx).
+  doc = null, onSaved, onSaving, onNewer,
+}) {
   const { t } = useLingui();
   // While it streams there is no parsed version yet, so the front matter has
   // to come off here and the format has to be read from the bytes.
@@ -878,7 +956,7 @@ export function BriefPane({ brief, writing, empty, loading, pins = null, project
     return (
       <DocumentPage>
         {sniffFormat(live) === "markdown" ? (
-          <MarkdownView source={live} className="max-w-none px-6 py-5" />
+          <MarkdownView source={live} page className="max-w-none px-6 py-8 @2xl:px-12" />
         ) : (
           // Markup is not something to watch arrive: the title, the section
           // being written and the page's shape, until the page itself lands.
@@ -951,9 +1029,24 @@ export function BriefPane({ brief, writing, empty, loading, pins = null, project
       />
     );
   }
+  if (doc) {
+    return (
+      <DocumentPage>
+        <DocEditor
+          key={doc.groupId || "new"}
+          doc={doc}
+          projectId={projectId}
+          onSaved={onSaved}
+          onState={onSaving}
+          onNewer={() => onNewer?.(doc.id)}
+          comments={pins && { ...pins, threads: pins.threads.filter((th) => th.pin.artifact_id === doc.groupId) }}
+        />
+      </DocumentPage>
+    );
+  }
   return (
     <DocumentPage>
-      <MarkdownView source={brief.content} className="max-w-none px-6 py-5" />
+      <MarkdownView source={brief.content} page className="max-w-none px-6 py-8 @2xl:px-12" />
     </DocumentPage>
   );
 }
@@ -1014,13 +1107,12 @@ export function DocumentFocus({ open, onOpenChange, brief, title = "", sub = "" 
 }
 
 /** The page a written brief sits on. One surface, floor to ceiling, centred
- *  on a muted desk when the pane is wider than a column of text is worth —
- *  which is the whole distinction from the chat beside it, since `card` and
- *  `background` are the same white in the light theme. */
+ *  when the pane is wider than a column of text is worth. The page that is
+ *  read is the page that is typed in (docs/DocEditor.jsx). */
 function DocumentPage({ children }) {
   return (
-    <div className="h-full overflow-y-auto bg-muted/30">
-      <div data-export-root="" className="mx-auto min-h-full w-full max-w-3xl bg-card">{children}</div>
+    <div className="@container h-full overflow-y-auto bg-card">
+      <div data-export-root="" className="mx-auto flex min-h-full w-full max-w-3xl flex-col *:flex-1">{children}</div>
     </div>
   );
 }

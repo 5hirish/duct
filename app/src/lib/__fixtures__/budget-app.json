@@ -302,7 +302,10 @@
           ],
           "sources": [
             "Google Ads"
-          ]
+          ],
+          "reasons": {
+            "fetch_data": "Fills in what you spend now."
+          }
         }
       }
     },

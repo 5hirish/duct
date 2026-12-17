@@ -58,5 +58,6 @@
 @import "./styles/spec-editor.css";
 @import "./styles/feed.css";
 @import "./styles/editor.css";
+@import "./styles/canvas-start.css";
 @import "./styles/quick-check.css";
 @import "./styles/print.css";

@@ -1,0 +1,236 @@
+"use client";
+
+/**
+ * What an app may use, asked and shown by the host: outside the frame, so an
+ * app can neither raise the question nor answer it.
+ *
+ * `useAppAccess` keeps the person's answers (`/api/user/apps/{id}/grants`).
+ * A tool on their own server waits for a yes, asked the first time the app
+ * calls it and never again after a no. `AccessPrompt` is that question.
+ * `AccessButton` lists everything the app uses with its reasons, a switch for
+ * each read, and says which changes ask every time. In /preview (an injected
+ * host) the answers live in memory.
+ *
+ * Duct writes the question from the tool's own name; the app writes only the
+ * reason under it, so it cannot call a tool something it is not.
+ */
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Brain, Database, FolderOpen, Globe, PencilLine } from "lucide-react";
+import { Trans, useLingui } from "@lingui/react/macro";
+import EntityAvatar from "@/components/connections/EntityAvatar";
+import { CONNECTOR_NAMES, LOGOS } from "@/components/connections/logos";
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Switch } from "@/components/ui/switch";
+import { ASK_TINT, AskHeading } from "@/components/workspace/AskCard";
+import { accessOf, appGrantsPath, toolWords } from "@/lib/appHost";
+import { authedRequest } from "@/lib/authFetch";
+import { serverSite } from "@/lib/mcpServers";
+import { cn } from "@/lib/utils";
+
+export function useAppAccess(artifact, injected) {
+  const access = useMemo(() => accessOf(artifact.manifest), [artifact.manifest]);
+  const remote = !injected && artifact.rowId && access.reads.length > 0 ? artifact.rowId : "";
+  const [allowed, setAllowed] = useState({});
+  const [servers, setServers] = useState(injected?.servers || {});
+  // Questions not answered yet, oldest first: an app may need two at once.
+  const [asking, setAsking] = useState([]);
+  const waiting = useRef(new Map());
+
+  const keep = useCallback((answer) => {
+    setAllowed(answer?.allowed || {});
+    setServers(answer?.servers || {});
+  }, []);
+  useEffect(() => {
+    if (!remote) return undefined;
+    let live = true;
+    authedRequest(appGrantsPath(remote)).then((answer) => live && keep(answer), () => {});
+    return () => {
+      live = false;
+    };
+  }, [remote, keep]);
+
+  /** Keep a yes or a no; resolves to whether it was kept. */
+  const set = useCallback(async (permission, yes) => {
+    if (!remote) {
+      setAllowed((all) => ({ ...all, [permission]: yes }));
+      return true;
+    }
+    try {
+      keep(await authedRequest(appGrantsPath(remote), { method: "PUT", body: { permission, allowed: yes } }));
+      return true;
+    } catch {
+      return false;
+    }
+  }, [remote, keep]);
+
+  const askConsent = useCallback((permission) => {
+    if (!waiting.current.has(permission)) {
+      const question = {};
+      question.promise = new Promise((resolve) => { question.resolve = resolve; });
+      waiting.current.set(permission, question);
+      setAsking((all) => [...all, permission]);
+    }
+    return waiting.current.get(permission).promise;
+  }, []);
+  const answer = useCallback(async (permission, yes) => {
+    const kept = await set(permission, yes);
+    waiting.current.get(permission)?.resolve(yes && kept);
+    waiting.current.delete(permission);
+    setAsking((all) => all.filter((each) => each !== permission));
+  }, [set]);
+
+  return { ...access, allowed, servers, set, askConsent, answer, asking: access.reads.find((row) => row.permission === asking[0]) || null };
+}
+
+const ICONS = { project: FolderOpen, memory: Brain, web: Globe, changes: PencilLine, storage: Database };
+
+/** The tool's own mark, at the size of the chat's card. */
+function Mark({ row, servers }) {
+  const { i18n } = useLingui();
+  if (row.code === "mcp") return <EntityAvatar url={serverSite(servers[row.server]?.url)} name={servers[row.server]?.name || row.server} />;
+  const connector = Object.keys(CONNECTOR_NAMES).find((id) => i18n._(CONNECTOR_NAMES[id]) === row.sources?.[0]);
+  const Icon = ICONS[row.code] || Database;
+  return (
+    <span className="conn-entity-avatar [&_svg]:size-3.5" aria-hidden="true">
+      {LOGOS[connector] || <Icon />}
+    </span>
+  );
+}
+
+function useRowName(servers) {
+  const { t, i18n } = useLingui();
+  return (row) => {
+    if (row.code === "mcp") {
+      const words = toolWords(row.tool);
+      const what = words.charAt(0).toUpperCase() + words.slice(1);
+      const server = servers[row.server]?.name || row.server;
+      return t`${what} in ${server}`;
+    }
+    if (row.code === "data") {
+      const named = new Intl.ListFormat(i18n.locale, { type: "conjunction" }).format(row.sources || []);
+      return named ? t`${named} data` : t`Your connected data`;
+    }
+    if (row.code === "project") return t`Your project’s details`;
+    if (row.code === "memory") return t`What Duct remembers`;
+    if (row.code === "web") return t`The web`;
+    if (row.code === "storage") return t`What you save in it`;
+    return t`Changes it suggests`;
+  };
+}
+
+/** The question, floating at the bottom of the window under the app that asks. */
+export function AccessPrompt({ access, anchor }) {
+  const { t } = useLingui();
+  const { asking, servers, answer } = access;
+  const [place, setPlace] = useState(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    setBusy(false);
+    if (!asking || !anchor.current) {
+      setPlace(null);
+      return;
+    }
+    // The middle of the part of the app that is on screen.
+    const box = anchor.current.getBoundingClientRect();
+    const centre = (Math.max(box.left, 0) + Math.min(box.right, window.innerWidth)) / 2;
+    // A dialog lets nothing outside it be pressed, so there it goes inside.
+    setPlace({ into: anchor.current.closest('[role="dialog"]') || document.body, centre });
+  }, [asking, anchor]);
+  if (!asking || !place) return null;
+
+  const what = toolWords(asking.tool);
+  const server = servers[asking.server]?.name || asking.server;
+  const respond = (yes) => {
+    setBusy(true);
+    answer(asking.permission, yes);
+  };
+  return createPortal(
+    <div className="pointer-events-none fixed inset-x-4 bottom-6 z-50">
+      <div
+        role="alertdialog"
+        aria-label={t`Let this app read ${what} in ${server}?`}
+        className="pointer-events-auto relative left-(--at) w-full max-w-sm -translate-x-1/2 overflow-hidden rounded-xl bg-popover shadow-lg"
+        style={{ "--at": `clamp(min(12rem, 50%), ${place.centre - 16}px, max(100% - 12rem, 50%))` }}
+      >
+        <div className={cn("space-y-3 rounded-xl border p-4", ASK_TINT)}>
+          <AskHeading mark={<Mark row={asking} servers={servers} />} reason={asking.reason}>
+            <Trans>Let this app read {what} in {server}?</Trans>
+          </AskHeading>
+          <div className="flex flex-wrap gap-2 pl-7.5">
+            <Button size="sm" className="pointer-coarse:h-11" disabled={busy} onClick={() => respond(true)}><Trans>Allow</Trans></Button>
+            <Button size="sm" variant="secondary" className="pointer-coarse:h-11" disabled={busy} onClick={() => respond(false)}><Trans>Don’t allow</Trans></Button>
+          </div>
+        </div>
+      </div>
+    </div>,
+    place.into,
+  );
+}
+
+function AccessRow({ row, access, name, children }) {
+  return (
+    <li className="flex min-h-11 items-center gap-2.5 py-1.5">
+      <Mark row={row} servers={access.servers} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium break-words">{name}</span>
+        {row.reason && <span className="block text-xs text-pretty text-muted-foreground">{row.reason}</span>}
+      </span>
+      {children}
+    </li>
+  );
+}
+
+/** Everything the app uses, and the switch for each thing it reads. */
+export function AccessButton({ access }) {
+  const { reads, changes, allowed, set } = access;
+  const nameOf = useRowName(access.servers);
+  if (!reads.length && !changes.length) return null;
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline" size="sm" className="pointer-coarse:h-11"><Trans>Access</Trans></Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="grid w-96 max-w-[calc(100vw-2rem)] gap-4 p-4">
+        <p className="text-sm font-semibold"><Trans>What this app can use</Trans></p>
+        {reads.length > 0 && (
+          <section>
+            <h3 className="text-xs text-muted-foreground"><Trans>Reads</Trans></h3>
+            <ul>
+              {reads.map((row) => {
+                const name = nameOf(row);
+                // A tool of the person's own is off until they say yes; what
+                // Duct reads for the project is on until they say no.
+                const on = row.code === "mcp" ? allowed[row.permission] === true : allowed[row.permission] !== false;
+                return (
+                  <AccessRow key={row.permission} row={row} access={access} name={name}>
+                    <Switch checked={on} onCheckedChange={(yes) => set(row.permission, yes)} aria-label={name} />
+                  </AccessRow>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+        {changes.length > 0 && (
+          <section>
+            <h3 className="text-xs text-muted-foreground"><Trans>Changes</Trans></h3>
+            <ul>
+              {changes.map((row) => (
+                <AccessRow key={row.permission} row={row} access={access} name={nameOf(row)}>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {row.code === "storage" ? <Trans>Stays in Duct</Trans> : <Trans>Asks every time</Trans>}
+                  </span>
+                </AccessRow>
+              ))}
+            </ul>
+          </section>
+        )}
+        {reads.some((row) => row.code === "mcp") && (
+          <p className="text-xs text-pretty text-muted-foreground"><Trans>Only you see what it reads from your own tools.</Trans></p>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}

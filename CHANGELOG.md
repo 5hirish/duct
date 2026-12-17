@@ -24,6 +24,26 @@ published without one. The same script, with no arguments, holds
 
 ## [Unreleased]
 
+### Added
+
+- **Edit a document where you read it.** Click into a brief and type. There is
+  no edit mode and no Save button: it saves itself, and every earlier version
+  stays under its title. Pick some words to comment on them, and Duct makes the
+  change. From Documents, Ask Duct opens a chat with the document beside it.
+- **The canvas opens on something to do.** Say what you are trying to fix, or
+  start from a report, a carousel, an app, a page or a video. Your last
+  canvases are below, each as a small picture of what is on it.
+- **An app asks before it uses a tool, when it needs it, and says why.** Allow
+  or not, once per tool. Access on the app lists everything it can use, and
+  turns any of it off.
+
+### Changed
+
+- **The canvas shows your work, not boxes round it.** Pictures, clips and
+  pages stand on the desk as they are, with one line of title above and their
+  tools only on the one you pick. Comments are one small card everywhere, and
+  when something does not load, Duct says why and what to do.
+
 ### Fixed
 
 - **Stop, then keep talking.** Stopping an answer used to break the chat: the

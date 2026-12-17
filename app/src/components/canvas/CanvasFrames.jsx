@@ -28,6 +28,9 @@
  *    static, or an app's figures, under "being written"; it becomes the
  *    stored report in the same place (lib/reportDraft.js).
  *
+ * A frame is `bare` when what it holds is a picture of something already (a
+ * photo, a clip, a page somebody designed): no box is drawn round it.
+ *
  * `useBoardFrames` turns the session's documents into one list of frames
  * (`{ key, kind, title, body, … }`), in the order the desk lays them out:
  * the plan, then what the session wrote, oldest first. A body reads where it
@@ -37,9 +40,11 @@
  */
 
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { CalendarDays, ChartColumn, Download, FileText, Film, Image as ImageIcon, LayoutTemplate, PenLine, RefreshCw } from "lucide-react";
+import { CalendarDays, ChartColumn, Download, FileText, Film, Image as ImageIcon, LayoutTemplate, PenLine } from "lucide-react";
+import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
+import { ErrorCard } from "@/components/ui/error-card";
 import { onConnectionRecovered } from "@/lib/connection";
 import { MarkdownView } from "@/components/artifacts/ArtifactRenderer";
 import PinLayer from "@/components/artifacts/PinLayer";
@@ -62,8 +67,9 @@ import { frameKeyOf } from "@/lib/frameLinks";
 import { CACHED_ENTRY_MAX_BYTES } from "@/lib/offlineCache";
 import { PlanStatus, PostStatus } from "@/lib/contentEnums";
 import { mediaUrl } from "@/lib/contentApi";
-import { fetchesBytes, fileFrame, previewKind } from "@/lib/filePreview";
+import { Preview, fetchesBytes, fileFrame, previewKind } from "@/lib/filePreview";
 import { formatBytes, relativeTime } from "@/lib/format";
+import { LoadError, canRetry, loadError } from "@/lib/loadError";
 import { isClip, mediaTitle } from "@/lib/mediaAssets";
 import { draftReady, draftRevises, draftStoredAs } from "@/lib/reportDraft";
 import { cn } from "@/lib/utils";
@@ -246,6 +252,7 @@ export function useBoardFrames({
         key: doc.group_id || doc.id,
         kind: KIND_OF_FORMAT[frameFormat(doc)] || FrameKind.DOC,
         artboard: artboardOf(doc),
+        bare: Boolean(artboardOf(doc)),
         buildsOn: doc.builds_on,
         // A report takes comment pins; on the desk their toggle is in the
         // frame's title bar rather than over the shrunken report.
@@ -263,6 +270,7 @@ export function useBoardFrames({
         // A run's width, so the stored report lands in the same box.
         kind: FrameKind.RUN,
         artboard: draft.artboard,
+        bare: Boolean(draft.artboard),
         // Named by the ids the agent was given, which are the frames' own.
         buildsOn: (draft.buildsOn || []).map((id) => frameKeyOf(docs, id)).filter(Boolean),
         writing: true,
@@ -310,6 +318,7 @@ export function useBoardFrames({
       out.push({
         key: made.id,
         kind: FrameKind.MEDIA,
+        bare: true,
         clip,
         title,
         meta: clip && seconds ? t`${seconds} s` : null,
@@ -323,6 +332,7 @@ export function useBoardFrames({
       out.push({
         key: video.id,
         kind: FrameKind.VIDEO,
+        bare: true,
         title: video.title || t`Video`,
         meta: videoLength(video),
         body: <VideoFrameBody video={video} open={openVideo} />,
@@ -333,6 +343,8 @@ export function useBoardFrames({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [docs, writing, draft, fresh, onOpen, onOpenLive, load, pins, plan, sessionId, onSendMessage, posts, onPostChanged, media, videos, openVideo, idle, failed, i18n.locale]);
 }
+
+const BARE_PREVIEWS = new Set([Preview.IMAGE, Preview.VIDEO]);
 
 /** A file's frame: its name, what it is and how big, a download, and the
  *  same pins a report takes. The workspace's document view is for briefs,
@@ -345,6 +357,7 @@ function fileDocFrame(doc, { pins, load, i18n, t }) {
     key: doc.group_id || doc.id,
     kind: FrameKind.FILE,
     preview: previewKind(doc.content_type, title),
+    bare: BARE_PREVIEWS.has(previewKind(doc.content_type, title)),
     commentable: Boolean(pins),
     title,
     meta: version > 1 ? t`v${version} · ${facts}` : facts,
@@ -389,7 +402,7 @@ function Zoomed({ clip, children }) {
     return () => watch.disconnect();
   }, []);
   return (
-    <div ref={outer} className={cn("relative", clip && "overflow-hidden rounded-b-xl")}>
+    <div ref={outer} className={cn("relative", clip && "overflow-hidden rounded-xl")}>
       <div
         ref={inner}
         className="@container absolute left-0 top-0 origin-top-left"
@@ -445,8 +458,8 @@ function MediaBody({ media }) {
   const focused = useFrameMode() === FrameMode.FOCUS;
   return (
     <ZoomBox>
-      <div className={focused ? "mx-auto w-full max-w-3xl p-6" : "p-3"}>
-        <AssetMedia asset={media} zoom />
+      <div className={focused ? "mx-auto w-full max-w-3xl p-6" : undefined}>
+        <AssetMedia asset={media} zoom className={focused ? undefined : "max-h-none w-full rounded-xl"} />
       </div>
     </ZoomBox>
   );
@@ -472,7 +485,7 @@ function WritingBody({ writing }) {
   const live = useMemo(() => stripFrontMatter(writing), [writing]);
   return (
     <ZoomBox>
-      <div className={focused ? "mx-auto w-full max-w-3xl" : `${CLIP} overflow-y-auto rounded-b-xl`}>
+      <div className={focused ? "mx-auto w-full max-w-3xl" : `${CLIP} overflow-y-auto rounded-xl`}>
         {sniffFormat(live) === "markdown" ? (
           <MarkdownView source={live} className="max-w-none px-4 py-4 @md:px-6" />
         ) : (
@@ -488,7 +501,7 @@ function StoredBody({ doc, title, pins, onOpen, loadFrame }) {
   const focusFrame = useContext(FocusFrameContext);
   const readOn = () => (focusFrame ? focusFrame(doc.group_id || doc.id) : onOpen?.(doc));
   const [frame, setFrame] = useState(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [nearRef, near] = useNearViewport();
   const frameRef = useRef({ docId: null, value: null });
@@ -504,17 +517,17 @@ function StoredBody({ doc, title, pins, onOpen, loadFrame }) {
   useEffect(() => {
     if (!near) return undefined;
     let cancelled = false;
-    setFailed(false);
+    setFailed("");
     loadFrame(doc)
       .then((loaded) => {
         if (cancelled) return;
         frameRef.current = { docId: doc.id, value: loaded };
         setFrame(loaded);
       })
-      .catch(() => {
+      .catch((err) => {
         if (cancelled) return;
         const alreadyLoaded = frameRef.current.docId === doc.id && frameRef.current.value != null;
-        if (!alreadyLoaded) setFailed(true);
+        if (!alreadyLoaded) setFailed(loadError(err));
       });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -523,24 +536,9 @@ function StoredBody({ doc, title, pins, onOpen, loadFrame }) {
   return (
     <div ref={nearRef} className="h-full">
       {failed ? (
-        <ZoomBox>
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-muted-foreground">
-            <p className="flex items-center gap-2">
-              <FileText className="size-4 shrink-0" aria-hidden="true" />
-              <Trans>This one could not be loaded.</Trans>
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setAttempt((n) => n + 1)}
-              className="min-h-11 gap-1.5 text-foreground"
-            >
-              <RefreshCw className="size-3.5" aria-hidden="true" />
-              <Trans>Retry</Trans>
-            </Button>
-          </div>
-        </ZoomBox>
+        // At its own size whatever the zoom: a failure that cannot be read
+        // is a blank frame.
+        <FrameError code={failed} onRetry={() => setAttempt((n) => n + 1)} />
       ) : !frame ? (
         <ZoomBox>
           <SkeletonDocument className="px-4 py-5 @md:px-6" label={t`Loading ${title}`} />
@@ -549,6 +547,33 @@ function StoredBody({ doc, title, pins, onOpen, loadFrame }) {
         <FrameBody frame={frame} title={title} pins={pins} onReadOn={readOn} doc={doc} />
       )}
     </div>
+  );
+}
+
+const FAILED_WHY = {
+  [LoadError.OFFLINE]: msg`You’re offline. Nothing is lost, and it opens by itself once you’re back.`,
+  [LoadError.UNREACHABLE]: msg`Duct isn’t answering right now. Nothing is lost, and it opens by itself once Duct is back.`,
+  [LoadError.GONE]: msg`It was deleted, or it’s in a project you’re no longer in.`,
+  [LoadError.NO_ACCESS]: msg`Your account can’t open it. Ask someone in the project to check your access.`,
+  [LoadError.FAILED]: msg`Something went wrong on Duct’s side. Nothing is lost.`,
+};
+
+function FrameError({ code, onRetry }) {
+  const { i18n } = useLingui();
+  return (
+    <ErrorCard
+      className="border-transparent"
+      title={<Trans>This didn’t open</Trans>}
+      action={
+        canRetry(code) && (
+          <Button type="button" variant="outline" size="sm" className="pointer-coarse:h-11" onClick={onRetry}>
+            <Trans>Try again</Trans>
+          </Button>
+        )
+      }
+    >
+      {i18n._(FAILED_WHY[code])}
+    </ErrorCard>
   );
 }
 
@@ -592,7 +617,7 @@ export function FrameBody({ frame, title, pins, onReadOn, doc = null }) {
         <SealedHtmlFrame
           title={title}
           html={frame.content}
-          className={cn("w-full rounded-b-xl border-0 bg-white", focused ? "h-full" : WINDOW)}
+          className={cn("w-full rounded-xl border-0 bg-white", focused ? "h-full" : WINDOW)}
         />
       </ZoomBox>
     );
@@ -659,11 +684,11 @@ function ClippedMarkdown({ source, onReadOn }) {
 
   return (
     <div className="relative">
-      <div ref={box} className={`${CLIP} overflow-hidden rounded-b-xl`}>
+      <div ref={box} className={`${CLIP} overflow-hidden rounded-xl`}>
         <MarkdownView source={stripFrontMatter(source)} className="max-w-none px-4 py-4 @md:px-6" />
       </div>
       {clipped && (
-        <div className="absolute inset-x-0 bottom-0 flex justify-center rounded-b-xl bg-gradient-to-t from-card via-card/90 to-transparent pb-3 pt-12">
+        <div className="absolute inset-x-0 bottom-0 flex justify-center rounded-xl bg-gradient-to-t from-card via-card/90 to-transparent pb-3 pt-12">
           <button
             type="button"
             onClick={onReadOn}

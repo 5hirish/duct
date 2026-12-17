@@ -1,6 +1,6 @@
 # The artifact format: a folder that Duct can show, keep and refresh
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-12
+**Author:** Shirish Kadam · **Updated:** 2026-12-17
 
 An artifact is a small thing Duct shows a person and keeps for them: a report
 today, a widget or a small app later. It is one folder in an open shape, so
@@ -291,14 +291,21 @@ is. The agent writes none of this: the kit's `duct/host` has `callTool`,
 `useTool`, `useStored`, `storage` and `db`.
 
 **Declared at build, checked twice.** The manifest's `capabilities.tools`
-names each tool, `entities` the FetchData ids `fetch_data` may read, and Duct
+names each tool, `reasons` says in one sentence what the person gets from it, `entities` the FetchData ids `fetch_data` may read, and Duct
 adds `sources` (their names, for the frame). `agents/artifacts/app.py`
 refuses a name that is not in the catalogue
 (`service/app_host/catalogue.py`), an MCP tool that is not a trusted preset's
 read-only one, and a call or store in the source the manifest does not
 declare. The host refuses anything else before Duct is asked, and the route
-refuses it again. The frame shows the list: "Uses: Google Ads data, data it
-saves".
+refuses it again.
+
+**Asked when it is needed, one tool at a time.** The first time an app calls
+a tool on the viewer's own server, the host asks with the app's reason, in a
+card outside the frame. Duct writes the question and the app only the reason,
+so an app cannot name the tool as something it is not. Both answers are kept
+(`GET` and `PUT /api/user/apps/{id}/grants`): a no is not asked again. The
+app's Access button lists everything it uses, with a switch for each read,
+and says which changes ask every time.
 
 | Tool | Reaches | Limit |
 |---|---|---|
@@ -307,7 +314,7 @@ saves".
 | `db` (`sql` or `batch`) | SQLite per app and project, run by the backend | 5 MB, 1.5 s a query, 1,000 rows |
 | `web_search`, `web_fetch` | Search on the owner's own key; addresses WebReach allows | 10 and 30 in 10 minutes |
 | `propose_change` | A change set, `source="app"`, which policy never applies | 10 an hour |
-| `mcp/<server>/<tool>` | The viewer's own server, a trusted preset's read-only tool | Their yes per app; 30 a minute |
+| `mcp/<server>/<tool>` | The viewer's own server, a trusted preset's read-only tool | Their yes per app and tool; 30 a minute |
 
 Every call also counts against 120 a minute per member and 240 per address,
 and in the host 30 per 10 seconds and 4 at once per frame. An answer past

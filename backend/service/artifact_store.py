@@ -34,11 +34,12 @@ import re
 
 from collections.abc import Callable, Collection
 from dataclasses import dataclass, field
+from datetime import UTC, timedelta
 from typing import Any, Literal
 from urllib.parse import urlparse
 from uuid import UUID, uuid4
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
 from agents.audit.schema import AuditReport, VersionedReport
@@ -773,9 +774,12 @@ def revise_artifact(
     conversation_id: UUID | None = None,
     tool_call_id: str = "",
     by_person: bool = False,
+    replaces: UUID | None = None,
 ) -> Artifact:
     """Append a new full-snapshot version to head's group. ``by_person`` marks
     one somebody wrote in the app, which the agent is told of (``person_edits``).
+    ``replaces`` is the save before this one in the same sitting, which this
+    one takes the place of (``_write_over``) instead of adding a version.
 
     Optimistic concurrency: when expected_version is given and the group has
     moved past it, raises ArtifactConflict carrying the newer head."""
@@ -790,6 +794,8 @@ def revise_artifact(
     err = _validate_content(current.content_type, content)
     if err:
         raise ValueError(err)
+    if by_person and replaces == current.id and (row := _write_over(db, current, content.encode("utf-8"), user_id)):
+        return row
     version = current.version + 1
     date = utcnow().strftime("%Y-%m-%d")
     ext = extension_for(current.content_type)
@@ -812,6 +818,63 @@ def revise_artifact(
         tool_call_id=tool_call_id,
         activity_source="user" if by_person else "agent",
     )
+
+
+#: A document saves itself as it is typed in: saves this close together, by one
+#: person, are one version.
+SITTING = timedelta(minutes=30)
+
+
+def _write_over(db, saved: Artifact, data: bytes, user_id: UUID | None) -> Artifact | None:
+    """``saved`` with the newer text, under a new id, or None when it is not
+    this person's own recent edit. The id changes because a version is read as
+    never changing: the app and its offline cache keep one by its id, and the
+    agent is told of an edit by it."""
+    if not (saved.meta or {}).get(BY_PERSON) or saved.user_id != user_id or saved.created_at.replace(tzinfo=UTC) < utcnow() - SITTING:
+        return None
+    was, fresh, group, old_key = saved.id, uuid4(), saved.group_id, saved.storage_key
+    at = f"projects/{saved.project_id}/artifacts/{group}"
+    stem = f"v{saved.version}"
+    key = put_private(f"{at}/{stem}-{fresh}.{extension_for(saved.content_type)}", data, saved.content_type)
+    db.expunge(saved)
+    moved = db.execute(
+        update(Artifact).where(Artifact.id == was)
+        .values(id=fresh, storage_key=key, size_bytes=len(data), checksum=hashlib.sha256(data).hexdigest())
+        .execution_options(synchronize_session=False)
+    )
+    db.commit()
+    if not moved.rowcount:
+        # Another save took its place first; the caller's text is not on it.
+        delete_private(key)
+        raise ArtifactConflict(latest_of_group(db, group) or saved)
+    delete_private(old_key)
+    delete_private(f"{at}/exports/{stem}.md")
+    row = db.get(Artifact, fresh)
+    record_artifact_memory(db, row)
+    db.refresh(row)
+    return row
+
+
+def start_on_document(project_id: UUID, artifact_id: UUID) -> tuple[str, UUID, int] | None:
+    """A chat started from a stored Markdown document, open beside it: what to
+    tell the agent in its first turn, and the group and version a rewrite
+    carries on from. None for one that is gone, another project's or not
+    Markdown, and the chat is then an ordinary one."""
+    with next(db_session()) as db:
+        row = db.get(Artifact, artifact_id)
+        head = latest_of_group(db, row.group_id) if row is not None and row.project_id == project_id else None
+        if head is None or head.content_type != "text/markdown":
+            return None
+        title = " ".join((head.title or "untitled").split())[:160].replace("<", "&lt;")
+        return (
+            "<document_beside_the_chat>\n"
+            f"They started this chat from a document, open beside it: \"{title}\" (artifact {head.id}, version {head.version}). "
+            "What they ask is about this document unless they say otherwise. You have not read it: GetArtifact with that id "
+            "does. A change they ask for is its next version: write the whole document again in Markdown, as you write a "
+            "brief, with only that changed.\n"
+            "</document_beside_the_chat>",
+            head.group_id, head.version,
+        )
 
 
 #: ``meta`` key of a version a person wrote or restored, never carried on to

@@ -174,8 +174,8 @@ export const ARTIFACT_SCHEMA = {
     },
     // What an app the agent built may ask its host for (lib/appHost.js):
     // the tools it calls through MCP Apps' `tools/call`, the FetchData
-    // entities `fetch_data` may read, and the names of their sources, which
-    // Duct fills. Checked by the backend at build and again on each call.
+    // entities `fetch_data` may read, the names of their sources, which
+    // Duct fills, and why it needs each tool, which the person is shown. Checked by the backend at build and again on each call.
     capabilities: {
       type: "object",
       additionalProperties: false,
@@ -183,6 +183,7 @@ export const ARTIFACT_SCHEMA = {
         tools: { type: "array", maxItems: 12, items: { type: "string", pattern: "^([a-z][a-z0-9_]{0,40}|mcp/[a-z0-9][a-z0-9_.-]{0,40}/[A-Za-z0-9_.-]{1,64})$" } },
         entities: { type: "array", maxItems: 8, items: { type: "string", pattern: "^[a-z][a-z0-9_]{0,63}$" } },
         sources: { type: "array", maxItems: 8, items: { type: "string", minLength: 1, maxLength: 80 } },
+        reasons: { type: "object", additionalProperties: { type: "string", minLength: 1, maxLength: 120 } },
       },
     },
     skills: {

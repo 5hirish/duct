@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { transform } from "sucrase";
-import { CALL_LIMITS, capabilitiesOf, createAppCaller, personalServers, usesOf } from "../appHost.js";
+import { accessOf, CALL_LIMITS, capabilitiesOf, createAppCaller, toolWords } from "../appHost.js";
 import { checkBundle, validateManifest } from "../artifactFormat.js";
 import { designedArtifact } from "../designedReport.js";
 import { appFolder, compileApp, documentFor, kitSources } from "../reactApp.js";
@@ -12,21 +12,25 @@ const answer = (structuredContent, isError = false) => ({ content: [], structure
 describe("what an app declares", () => {
   it("reads tools, entities and sources, dropping what is not a tool name", () => {
     const caps = capabilitiesOf(manifest(["storage", "fetch_data", "mcp/openseo/keyword_volume", "../etc", 7], { entities: ["campaign_performance"], sources: ["Google Ads"] }));
-    expect(caps).toEqual({ tools: ["storage", "fetch_data", "mcp/openseo/keyword_volume"], entities: ["campaign_performance"], sources: ["Google Ads"] });
-    expect(capabilitiesOf({})).toEqual({ tools: [], entities: [], sources: [] });
+    expect(caps).toEqual({ tools: ["storage", "fetch_data", "mcp/openseo/keyword_volume"], entities: ["campaign_performance"], sources: ["Google Ads"], reasons: {} });
+    expect(capabilitiesOf({})).toEqual({ tools: [], entities: [], sources: [], reasons: {} });
   });
 
-  it("says what it uses in a fixed order, with the sources and servers named", () => {
-    const uses = usesOf(manifest(["storage", "web_fetch", "search_memory", "fetch_data", "mcp/openseo/keyword_volume"], { sources: ["Google Ads"] }));
-    expect(uses).toEqual([
-      { code: "data", names: ["Google Ads"] },
-      { code: "memory", names: [] },
-      { code: "web", names: [] },
-      { code: "mcp", names: ["openseo"] },
-      { code: "storage", names: [] },
+  it("lists what it reads a row at a time, and what it changes apart", () => {
+    const { reads, changes } = accessOf(manifest(["storage", "web_fetch", "web_search", "fetch_data", "propose_change", "mcp/openseo/get_keywords"], {
+      sources: ["Google Ads"], reasons: { "mcp/openseo/get_keywords": " Shows how often a word is searched. ", web_search: "Finds rivals." },
+    }));
+    expect(reads).toEqual([
+      { permission: "mcp/openseo/get_keywords", code: "mcp", server: "openseo", tool: "get_keywords", reason: "Shows how often a word is searched." },
+      { permission: "data", code: "data", reason: "", sources: ["Google Ads"] },
+      { permission: "web", code: "web", reason: "Finds rivals." },
     ]);
-    expect(usesOf({})).toEqual([]);
-    expect(personalServers(manifest(["mcp/openseo/a", "mcp/openseo/b", "storage"]))).toEqual(["openseo"]);
+    expect(changes.map((row) => row.code)).toEqual(["changes", "storage"]);
+    expect(accessOf({})).toEqual({ reads: [], changes: [] });
+  });
+
+  it("says a vendor's tool name in words", () => {
+    expect(["get_keyword_metrics", "keyword_volume", "listSites", "search", "get-page.info"].map(toolWords)).toEqual(["keyword metrics", "keyword volume", "sites", "search", "page info"]);
   });
 });
 
@@ -91,7 +95,7 @@ describe("the host's caller", () => {
     };
     const call = createAppCaller({ manifest: manifest(["mcp/openseo/keyword_volume"]), send, askConsent });
     expect(await call("tools/call", { name: "mcp/openseo/keyword_volume", arguments: {} })).toEqual(answer({ volume: 1300 }));
-    expect(asked).toEqual(["openseo"]);
+    expect(asked).toEqual(["mcp/openseo/keyword_volume"]);
 
     const no = createAppCaller({ manifest: manifest(["mcp/openseo/keyword_volume"]), send: async () => answer({ code: "needs_consent", server: "openseo" }, true), askConsent: async () => false });
     expect((await no("tools/call", { name: "mcp/openseo/keyword_volume" })).structuredContent.code).toBe("needs_consent");

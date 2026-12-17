@@ -1,0 +1,31 @@
+/* The canvas's start (components/canvas/CanvasStart.jsx): a desk, what lands
+ * on it, and the ducts that carry a question there. The motion says where a
+ * request goes; under reduced motion the same picture stands still.
+ */
+
+.canvas-desk {
+  background-color: color-mix(in oklch, var(--primary) 3%, var(--background));
+  background-image: radial-gradient(color-mix(in oklch, var(--foreground) 14%, transparent) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.canvas-desk-small { background-size: 12px 12px; }
+
+.canvas-example {
+  rotate: var(--tilt, 0deg);
+  transition: rotate 200ms ease-out, translate 200ms ease-out;
+  animation: canvas-land 280ms ease-out backwards;
+}
+.canvas-example:focus-visible { rotate: 0deg; }
+@media (hover: hover) {
+  .canvas-example:hover { rotate: 0deg; translate: 0 -0.375rem; }
+}
+
+.canvas-flow { animation: canvas-flow 1.2s linear infinite; }
+
+@keyframes canvas-flow { to { stroke-dashoffset: -16; } }
+@keyframes canvas-land { from { opacity: 0; translate: 0 1rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas-example, .canvas-flow { animation: none; transition: none; }
+}

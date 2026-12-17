@@ -85,7 +85,8 @@ import { FormatCard, FormatDetailSheet, FormatEditorSheet } from "@/components/c
 import { DeskConnectFirst } from "@/components/insights/desk/DeskCards";
 import FirstSourceCelebration from "@/components/connections/FirstSourceCelebration";
 import SplitWorkspace from "@/components/workspace/SplitWorkspace";
-import BriefEditor from "@/components/insights/BriefEditor";
+import DocEditor from "@/components/docs/DocEditor";
+import { SaveState } from "@/hooks/useAutosave";
 import { ArtifactPaneHeader, BriefPane, DataPane, DocumentFocus } from "@/components/insights/InsightsWorkspace";
 import CanvasBoard from "@/components/canvas/CanvasBoard";
 import { ShowFrameProvider } from "@/components/workspace/FrameLink";
@@ -522,20 +523,25 @@ const CONSENT_ROW = {
   meta: {
     ...BUDGET_ROW.meta,
     app: { entry: "App.jsx", files: { "App.jsx": CONSENT_SOURCE } },
-    manifest: { ...BUDGET_ROW.meta.manifest, capabilities: { tools: ["mcp/openseo/keyword_volume"] } },
+    manifest: { ...BUDGET_ROW.meta.manifest, capabilities: {
+      tools: ["mcp/openseo/keyword_volume", "fetch_data", "propose_change"],
+      entities: ["campaign_performance"],
+      sources: ["Google Ads"],
+      reasons: { "mcp/openseo/keyword_volume": "It shows how often “budget app” is searched.", fetch_data: "Fills in what you spend now.", propose_change: "Sets the budget you pick." },
+    } },
   },
 };
 
 function AppConsentScene() {
   const [asked] = useState(() => ({ once: false }));
-  const send = useCallback(async () => {
+  const send = useMemo(() => Object.assign(async () => {
     await new Promise((resolve) => setTimeout(resolve, 200));
     if (!asked.once) {
       asked.once = true;
-      return { content: [], structuredContent: { code: "needs_consent", server: "openseo", error: "asks" }, isError: true };
+      return { content: [], structuredContent: { code: "needs_consent", error: "asks" }, isError: true };
     }
     return { content: [], structuredContent: { structured: { volume: 1300 } }, isError: false };
-  }, [asked]);
+  }, { servers: { openseo: { name: "OpenSEO", url: "https://app.openseo.so/mcp" } } }), [asked]);
   return (
     <AppHostContext.Provider value={send}>
       <StoredReportScene row={CONSENT_ROW} />
@@ -891,25 +897,83 @@ function qaBrief(row) {
   return { title: row.title || "", version: row.version || 1, format, content: format === "run" ? "" : content, row };
 }
 
-/** The first save is beaten to it by a version Duct wrote; the next one lands. */
-function BriefEditorScene() {
+const DOC_TEXT = `# Return on ads is up. Signups are down. One campaign explains both.
+
+Return on ad spend is up 14% this week, and signups fell 9%. Both are true. The campaign behind the rise, PMax Freelancers, brings in Android users, and most of them leave within a week.
+
+## Who stayed
+
+| Source | Signups | Cost each | Here after a week |
+| --- | ---: | ---: | ---: |
+| PMax Freelancers | 94 | €19.40 | 11% |
+| Brand search | 128 | €8.70 | 46% |
+| Organic search | 203 | | 52% |
+
+## What to do this week
+
+1. Pause **PMax Freelancers**. It costs €19.40 a signup against a €12 target.
+2. Keep [brand search](https://ads.google.com) on at €8.70.
+3. Leave the Legacy brand campaign alone, as you asked in August.
+
+- [x] Read the campaign report
+- [ ] Tell the freelancer
+
+\`\`\`mermaid
+graph LR
+  A[Ad] --> B[Signup]
+  B --> C[Stays a week]
+\`\`\`
+`;
+const DOC_QUOTE = "The campaign behind the rise, PMax Freelancers, brings in Android users, and most of them leave within a week.";
+const DOC_THREAD = {
+  id: "pin-doc", resolved: false, waiting: false,
+  pin: { thread_id: "pin-doc", artifact_id: "g", block: "text", label: "the words they picked", quote: DOC_QUOTE },
+  messages: [
+    { role: "user", text: "Did they leave because of the new sign-up form?" },
+    { role: "assistant", text: "Partly. Clarity shows rage clicks on it, on Android only. I added that line." },
+  ],
+};
+
+/** The pane as it is beside a chat. `beaten` has Duct write a version first,
+ *  so the first save meets it; `broken` is text the editor cannot model. */
+function DocEditorScene({ beaten = false, broken = false, documents = false }) {
   const tries = useRef(0);
+  const [saving, setSaving] = useState(SaveState.IDLE);
   const [said, setSaid] = useState("");
+  const [doc] = useState(() => ({ id: "v2", groupId: "g", version: 2, title: "Signups brief, 8 to 14 Sep", content: `---\ntitle: x\n---\n${broken ? "# A page\n\n<Widget {...\n" : DOC_TEXT}` }));
+  const [threads, setThreads] = useState([DOC_THREAD]);
   const revise = async () => {
     tries.current += 1;
-    if (tries.current % 2) throw Object.assign(new Error("newer"), { status: 409 });
-    return { version: 4 };
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    if (beaten && tries.current === 1) throw Object.assign(new Error("newer"), { status: 409 });
+    return { id: `v-${tries.current}`, group_id: "g", version: beaten ? 4 : 3, title: doc.title };
   };
+  const versions = [
+    { version: 1, at: "2026-12-14T09:00:00Z" }, { version: 2, at: "2026-12-17T09:00:00Z" },
+  ];
   return (
     <div className="flex flex-col gap-2">
-      <div className="@container h-[40rem] overflow-hidden rounded-xl border border-border">
-        <BriefEditor
-          brief={{ id: "b", version: 2, title: "Why trials fell in November", content: `---\ntitle: Why trials fell\n---\n${BRIEF_MARKDOWN}` }}
-          revise={revise}
-          newest={async () => 3}
-          onSaved={(row) => setSaid(`Saved as v${row.version}`)}
-          onClose={() => setSaid("Closed")}
-        />
+      <div className="@container flex h-[48rem] flex-col overflow-hidden rounded-xl border border-border">
+        <ArtifactPaneHeader pane="brief" onPane={() => {}} board title={doc.title} saving={saving} versions={versions} onSelect={() => {}} docCount={3} onShowGallery={() => {}} />
+        <div className="@container min-h-0 flex-1 overflow-y-auto bg-card">
+          <div className="mx-auto flex min-h-full max-w-3xl flex-col *:flex-1">
+            <DocEditor
+              doc={doc}
+              projectId="preview"
+              revise={revise}
+              newest={async () => ({ id: "v3", version: 3 })}
+              onState={setSaving}
+              onNewer={() => setSaid("Shows version 3")}
+              onAsk={documents ? () => setSaid("Opens a chat about it") : undefined}
+              remember={documents ? (words) => setSaid(`Remembers “${words}”`) : undefined}
+              comments={documents ? null : {
+                threads,
+                onSend: (text, pin) => setThreads((all) => [...all.filter((th) => th.id !== pin.thread_id), { id: pin.thread_id, pin, messages: [...(all.find((th) => th.id === pin.thread_id)?.messages || []), { role: "user", text }], waiting: true }]),
+                onResolve: (pin) => setThreads((all) => all.filter((th) => th.id !== pin.thread_id)),
+              }}
+            />
+          </div>
+        </div>
       </div>
       <p className="text-sm text-muted-foreground">{said}</p>
     </div>
@@ -971,6 +1035,8 @@ const CANVAS_CONVERSATIONS = [
   { id: "cv-3", title: "Which landing pages earn their traffic", status: "active", run_status: "completed", last_active_at: "2026-12-03T15:00:00Z" },
   { id: "cv-4", title: "A longer session title that has to give way to the status beside it", status: "active", run_status: "completed", last_active_at: "2026-11-28T11:00:00Z" },
 ];
+// What is on each, by conversation: `cv-4` has nothing on it yet.
+const CANVAS_ART = { "cv-1": ["report", "app", "doc"], "cv-2": ["report"], "cv-3": ["page", "page", "table", "slide", "video"] };
 const CANVAS_TABS = {
   tabs: [
     { key: "t1", conversationId: "cv-1", prompt: "" },
@@ -1624,6 +1690,7 @@ function CanvasOfflineRecoveryScene() {
 }
 
 const noConversations = async () => [];
+const noDocuments = async () => [];
 const loadPreviewPost = async () => LINKEDIN_POST;
 // A 9:16 short Duct cut in a folder, and a recording whose cuts wait.
 const CANVAS_VIDEOS = [
@@ -6681,7 +6748,7 @@ export const SCENES = [
     state: "an app that calls its host: live numbers and saved scenarios",
     group: "InsightsWorkspace",
     title: "An app that reads live numbers and keeps its scenarios",
-    note: "A budget planner the agent could build: it declares fetch_data (campaign_performance) and storage in its manifest, so the line above it says what it uses, and it asks Duct for both through duct/host (MCP Apps tools/call over postMessage, held to the manifest and the limits by lib/appHost.js). Here the host is faked: this month's spend arrives after a moment, and two saved scenarios load from storage. Change a budget, name it and save: the list keeps it while the scene is open. Check: the Uses line, the live line filling in, Load and Delete with names, 44pt controls, 390 and dark.",
+    note: "A budget planner the agent could build: it declares fetch_data (campaign_performance) and storage in its manifest, listed with its reasons under Access, and it asks Duct for both through duct/host (MCP Apps tools/call over postMessage, held to the manifest and the limits by lib/appHost.js). Here the host is faked: this month's spend arrives after a moment, and two saved scenarios load from storage. Change a budget, name it and save: the list keeps it while the scene is open. Check: Access, the live line filling in, Load and Delete with names, 44pt controls, 390 and dark.",
     render: () => <AppHostScene />,
   },
   {
@@ -6689,7 +6756,7 @@ export const SCENES = [
     state: "an app asks to use the person's own MCP server",
     group: "InsightsWorkspace",
     title: "An app asks to use your own connection",
-    note: "An app that declares mcp/openseo/keyword_volume: its first call is refused with needs_consent, and the host (AppView), not the app, asks beside the frame. Allow sends the call again and the frame fills in; the line under Uses then says the connection is in use, with Stop. The yes is this person's, for this app, recorded and revocable (POST and DELETE /api/user/apps/{id}/grants); here it lives in memory. Check: the prompt is outside the frame, Allow and Not now are 44pt, the frame waits rather than failing.",
+    note: "An app that declares mcp/openseo/keyword_volume: its first call is refused with needs_consent, and the host (host/AppAccess.jsx), not the app, asks with the app’s reason in a card at the bottom of the window. Allow sends the call again and the frame fills in. Access lists everything it uses, with a switch for each read; changes say they ask every time. The answers are this person’s, for this app and tool (GET and PUT /api/user/apps/{id}/grants); here they live in memory. Check: the card is outside the frame and under the app that asks, the frame waits rather than failing, and Don’t allow is not asked again.",
     render: () => <AppConsentScene />,
   },
   {
@@ -6765,12 +6832,33 @@ export const SCENES = [
     render: () => <StoredReportScene row={DESIGNED_PIECE.row} />,
   },
   {
-    id: "brief-editor",
-    state: "a Markdown brief being edited",
+    id: "doc-editor",
+    state: "beside its chat, with a comment",
     group: "InsightsWorkspace",
-    title: "Editing a document by hand",
-    note: "The pencil in the pane’s strip, on the newest version of a Markdown document. The same editor a content format uses. Save writes the next version and Duct is told what changed before it answers again; the older versions stay. Save is off until something is changed, and leaving with changes asks. Here the first Save meets a newer version, so the note and “Save mine on top” show; the second one saves. Check: the toolbar stays in view while the document scrolls, and at 390px it wraps and Save is still on screen.",
-    render: () => <BriefEditorScene />,
+    title: "A document edited where it is read",
+    note: "Click and type: no edit mode, no Save. It saves itself after a pause and the strip says so; saves in one sitting are one version. The bar adds things where the cursor is (at the end if it was never in the text). Picking words shows bold, italic, link and Comment; a comment goes to Duct with the words, and its mark follows them. Check: opening the page saves nothing, the diagram is drawn, the bar stays in view while the document scrolls, and at 390px its labels go and it fits.",
+    render: () => <DocEditorScene />,
+  },
+  {
+    id: "doc-editor-newer",
+    state: "Duct wrote a version while you typed",
+    group: "InsightsWorkspace",
+    title: "Two people on one document",
+    note: "Type, then wait: the first save meets a newer version. Nothing is overwritten; the person keeps theirs on top or takes the newer one.",
+    render: () => <DocEditorScene beaten />,
+  },
+  {
+    id: "doc-editor-documents",
+    state: "opened from Documents · text the editor cannot show",
+    group: "InsightsWorkspace",
+    title: "A document in Documents",
+    note: "No chat beside it, so no comments: Ask Duct starts one with the document open, and picked words can be remembered. Below, markup the editor would lose is read as it is and edited as text.",
+    render: () => (
+      <div className="flex flex-col gap-6">
+        <DocEditorScene documents />
+        <DocEditorScene broken />
+      </div>
+    ),
   },
   {
     id: "designed-piece-deck",
@@ -6930,13 +7018,18 @@ export const SCENES = [
   },
   {
     id: "canvas-start",
-    state: "a blank tab",
+    state: "a blank tab · the first time",
     group: "Canvas",
-    title: "A blank canvas tab: say what you want done, or pick a session up",
-    note: "Nothing is created until Start: a tab opened and closed costs nothing on the person’s key. Below, the project’s recent sessions that are not already open, each with what it is doing. Check: at 390px the status never pushes the title to zero width.",
+    title: "A blank canvas tab: the question, what Duct could make, and your earlier canvases",
+    note: "Nothing is created until Start: a tab opened and closed costs nothing on the person’s key. An example puts its question in the box. The placeholder types itself through six questions and stops for good once something is typed, or stands still under reduced motion. An earlier canvas is a picture of the kinds of thing on it, never of their content. Check: under 70rem the examples are a row below the box and nothing overlaps the headline; at 390px the box is whole.",
     render: () => (
-      <div className="@container h-[40rem] max-w-3xl overflow-hidden rounded-xl border border-border">
-        <CanvasStart recent={CANVAS_CONVERSATIONS} onStart={() => {}} onOpen={() => {}} />
+      <div className="flex flex-col gap-6">
+        <div className="@container h-[52rem] overflow-hidden rounded-xl border border-border">
+          <CanvasStart recent={CANVAS_CONVERSATIONS} art={CANVAS_ART} onStart={() => {}} onOpen={() => {}} />
+        </div>
+        <div className="@container h-[44rem] overflow-hidden rounded-xl border border-border">
+          <CanvasStart onStart={() => {}} onOpen={() => {}} />
+        </div>
       </div>
     ),
   },
@@ -6949,10 +7042,10 @@ export const SCENES = [
     render: () => (
       <div className="flex flex-col gap-6">
         <div className="h-[26rem] overflow-hidden rounded-xl border border-border">
-          <CanvasWorkspace projectId="preview-new" loadConversations={noConversations} request={{ ask: "Write a LinkedIn post about " }} />
+          <CanvasWorkspace projectId="preview-new" loadConversations={noConversations} loadDocuments={noDocuments} request={{ ask: "Write a LinkedIn post about " }} />
         </div>
         <div className="h-[44rem] overflow-hidden rounded-xl border border-border">
-          <CanvasWorkspace projectId="preview-post" loadConversations={noConversations} loadPost={loadPreviewPost} request={{ postId: LINKEDIN_POST.id }} />
+          <CanvasWorkspace projectId="preview-post" loadConversations={noConversations} loadDocuments={noDocuments} loadPost={loadPreviewPost} request={{ postId: LINKEDIN_POST.id }} />
         </div>
       </div>
     ),

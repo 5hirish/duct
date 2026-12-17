@@ -938,6 +938,10 @@ msgstr "{maxDays, plural, one {最多 # 个帖子} other {最多 # 个帖子}}"
 msgid "{messageCount, plural, one {# message} other {# messages}}"
 msgstr "{messageCount, plural, other {# 条消息}}"
 
+#: src/components/docs/DocTools.jsx
+msgid "{minutes} min read"
+msgstr "阅读约 {minutes} 分钟"
+
 #: src/components/content/PlanProgress.jsx
 msgid "{missed, plural, one {# missed} other {# missed}}"
 msgstr "{missed, plural, other {# 个已错过}}"
@@ -1051,10 +1055,10 @@ msgid "{name} was not attached — the limit is {max} MB per file."
 msgstr "{name} 未附加——每个文件限制为 {max} MB。"
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "{named} (a tool you connected)"
-msgstr "{named}（你连接的工具）"
+#~ msgid "{named} (a tool you connected)"
+#~ msgstr "{named}（你连接的工具）"
 
-#: src/components/artifacts/host/AppView.jsx
+#: src/components/artifacts/host/AppAccess.jsx
 msgid "{named} data"
 msgstr "{named} 数据"
 
@@ -1446,6 +1450,10 @@ msgstr "{tierName} 任务在 <0>{servesName}</0> 上运行——这是此引擎�
 msgid "{tierName} jobs run on <0>{servesName}</0> until you add a key."
 msgstr "{tierName} 任务在 <0>{servesName}</0> 上运行，直到你添加密钥。"
 
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "{title}, versions"
+msgstr "{title}，版本"
+
 #: src/components/audit/QuickAnswer.jsx
 #~ msgid "{titleLength} characters, Google cuts it near 60"
 #~ msgstr ""
@@ -1578,6 +1586,10 @@ msgstr "{waiting} 项等你处理"
 msgid "{warns, plural, one {One more is worth a look.} other {# more are worth a look.}}"
 msgstr "{warns, plural, one {另有 1 项值得看看。} other {另有 # 项值得看看。}}"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "{what} in {server}"
+msgstr "{server} 中的 {what}"
+
 #: src/components/execution/ChangeSetCard.jsx
 msgid "{where} · Approved, not applied yet"
 msgstr "{where} · 已批准，尚未应用"
@@ -1593,6 +1605,10 @@ msgstr "{windowCurrent} 对比之前（已索引）"
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{wordCount} words"
 msgstr "{wordCount} 字"
+
+#: src/components/docs/DocTools.jsx
+msgid "{words, plural, one {# word} other {# words}}"
+msgstr "{words, plural, one {# 个词} other {# 个词}}"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "{words} words in the first response"
@@ -1842,6 +1858,10 @@ msgstr "46 是你团队的测试"
 msgid "7 days"
 msgstr "7 天"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "8–14 Sep · Google Ads, Stripe"
+msgstr "9月8日–14日 · Google Ads、Stripe"
+
 #: src/lib/usageApi.js
 msgid "90 days"
 msgstr "90 天"
@@ -1951,8 +1971,12 @@ msgid "A new version of Duct is ready"
 msgstr "Duct 的新版本已就绪"
 
 #: src/components/insights/BriefEditor.jsx
-msgid "A newer version was written while you were editing. Your text is still here. Saving puts it on top, and the other one stays in the versions."
-msgstr "你编辑期间产生了一个更新的版本。你的文字仍在这里。保存后它会成为最新版本，另一个仍保留在版本记录中。"
+#~ msgid "A newer version was written while you were editing. Your text is still here. Saving puts it on top, and the other one stays in the versions."
+#~ msgstr "你编辑期间产生了一个更新的版本。你的文字仍在这里。保存后它会成为最新版本，另一个仍保留在版本记录中。"
+
+#: src/components/docs/DocEditor.jsx
+msgid "A newer version was written while you were typing. Both stay in the versions."
+msgstr "你输入时出现了更新的版本。两个版本都会保留。"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "A one-off. The report is still saved."
@@ -2154,6 +2178,10 @@ msgstr "接受后，你的计划将从今天起被替换；已起草的帖子将
 msgid "Accept saves this as your plan."
 msgstr "接受后，此内容将保存为你的计划。"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Access"
+msgstr "访问"
+
 #: src/lib/skills.js
 msgid "Accessibility"
 msgstr "无障碍"
@@ -2241,6 +2269,10 @@ msgstr "适应性思维"
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Add"
 msgstr "添加"
+
+#: src/components/artifacts/PinCard.jsx
+msgid "Add a comment…"
+msgstr "添加评论…"
 
 #: src/components/content/TextPostEditor.jsx
 msgid "Add a first comment"
@@ -2377,6 +2409,10 @@ msgstr "将此添加到 <0>~/.cursor/mcp.json</0>。"
 #: src/components/settings/AgentAccess.jsx
 msgid "Add to Cursor"
 msgstr "添加到 Cursor"
+
+#: src/components/docs/DocTools.jsx
+msgid "Add to this document"
+msgstr "添加到此文档"
 
 #: src/components/editor/CutItDown.jsx
 #~ msgid "Add your OpenRouter key"
@@ -2586,7 +2622,7 @@ msgstr "你的所有项目"
 msgid "All, including ones you add later"
 msgstr "全部，包含你以后添加的项目"
 
-#: src/components/artifacts/host/AppView.jsx
+#: src/components/artifacts/host/AppAccess.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
 msgid "Allow"
@@ -2793,6 +2829,7 @@ msgid "Apify is connected. Posts you save in Discover shape the plan's topics."
 msgstr "Apify 已连接。你在发现中保存的帖子会决定计划的主题。"
 
 #: src/app/(app)/artifacts/page.jsx
+#: src/components/canvas/CanvasStart.jsx
 #: src/components/editor/RecordSetup.jsx
 #: src/lib/skills.js
 msgid "App"
@@ -2971,8 +3008,8 @@ msgid "Artifact not found."
 msgstr "成果文档未找到。"
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Artifact version"
-msgstr "成果文档版本"
+#~ msgid "Artifact version"
+#~ msgstr "成果文档版本"
 
 #: src/app/(app)/activity/page.jsx
 #~ msgid "Artifacts"
@@ -3018,6 +3055,7 @@ msgstr "询问此洞察"
 msgid "Ask about your growth data…"
 msgstr "询问你的增长数据…"
 
+#: src/components/docs/DocTools.jsx
 #: src/components/insights/desk/DeskComposer.jsx
 msgid "Ask Duct"
 msgstr "询问 Duct"
@@ -3037,6 +3075,10 @@ msgstr "再次先询问"
 #: src/components/content/PostViewport.jsx
 msgid "Ask for a change to slide {n}"
 msgstr "要求修改幻灯片 {n}"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Ask for anything here. Duct makes it from your own numbers and puts it on your canvas."
+msgstr "在这里提出任何需求。Duct 会用你自己的数据来制作，并放到你的画布上。"
 
 #: src/components/connections/SkillTiles.jsx
 msgid "Ask for it on the canvas, in your own words:"
@@ -3082,6 +3124,10 @@ msgstr "正在请求发布"
 #: src/components/audit/QuickCheck.jsx
 msgid "Asking whether search engines are welcome…"
 msgstr "正在确认搜索引擎是否受欢迎…"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Asks every time"
+msgstr "每次都会询问"
 
 #: src/components/insights/InsightsWorkspace.jsx
 #~ msgid "Asks freely · nothing applies without you"
@@ -3219,8 +3265,8 @@ msgid "Back"
 msgstr "返回"
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Back to canvas"
-msgstr "返回画布"
+#~ msgid "Back to canvas"
+#~ msgstr "返回画布"
 
 #: src/components/canvas/CanvasDesk.jsx
 msgid "Back to desk"
@@ -3345,11 +3391,16 @@ msgstr "博客 / 文章"
 msgid "Blog and newsletter posts from your Toolbox"
 msgstr "来自你工具箱的博客和通讯帖子"
 
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "Board"
+msgstr "画板"
+
 #: src/components/content/BrandFontsField.jsx
 msgid "Body font"
 msgstr "正文字体"
 
 #: src/app/(app)/project/[projectId]/page.jsx
+#: src/components/docs/DocTools.jsx
 msgid "Bold"
 msgstr "粗体"
 
@@ -3427,6 +3478,10 @@ msgstr "浏览器登录适用于 Duct 的托管服务。此 Duct 在你的计算
 msgid "Build it"
 msgstr "生成"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Build me a calculator for my ad budget"
+msgstr "给我做一个广告预算计算器"
+
 #: src/components/audit/AuditReport.jsx
 #: src/components/PipelineProgress.jsx
 msgid "Building report"
@@ -3488,6 +3543,10 @@ msgstr "已构建"
 msgid "Built-in"
 msgstr "内置"
 
+#: src/components/docs/DocTools.jsx
+msgid "Bulleted"
+msgstr "项目符号"
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "business"
 msgstr "业务"
@@ -3523,6 +3582,10 @@ msgstr "继续即表示你同意<0>条款</0>和<1>隐私政策</1>。"
 #: src/components/activity/ActivityEntry.jsx
 msgid "by Duct"
 msgstr "由 Duct"
+
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "By hand"
+msgstr "手动编辑"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "By hashtag"
@@ -3623,7 +3686,6 @@ msgstr "无法读取你的密钥"
 #: src/components/editor/NewVideoDialog.jsx
 #: src/components/editor/RecordSetup.jsx
 #: src/components/editor/WordMenu.jsx
-#: src/components/insights/BriefEditor.jsx
 #: src/components/memory/MemoryTimeline.jsx
 #: src/components/onboarding/ProviderStep.jsx
 #: src/components/ProjectMembers.jsx
@@ -3663,6 +3725,10 @@ msgstr "捕获适用于付费、自然和产品智能用例的持久业务背景
 #: src/components/connections/ToolboxHero.jsx
 msgid "carousel"
 msgstr "轮播"
+
+#: src/components/canvas/CanvasStart.jsx
+#~ msgid "Carousel"
+#~ msgstr "轮播图"
 
 #: src/components/content/PlanViewport.jsx
 msgid "Casting your narrator…"
@@ -3722,6 +3788,7 @@ msgstr "在你批准后，账户中发生了更改，因此未应用。请请求
 
 #: src/app/(app)/activity/page.jsx
 #: src/app/(app)/execute/page.jsx
+#: src/components/artifacts/host/AppAccess.jsx
 #: src/components/execution/ChangeSetSheet.jsx
 #: src/lib/breadcrumbs.js
 #: src/lib/navigation.js
@@ -3737,8 +3804,12 @@ msgid "Changes apply to future drafts that pull this format."
 msgstr "更改将应用于未来使用此格式的草稿。"
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "changes it proposes for your approval"
-msgstr "提议由你批准的变更"
+#~ msgid "changes it proposes for your approval"
+#~ msgstr "提议由你批准的变更"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Changes it suggests"
+msgstr "它建议的更改"
 
 #: src/components/content/PlanChanges.jsx
 msgid "changes to"
@@ -3895,6 +3966,10 @@ msgstr "正在检查你的邀请…"
 msgid "Checking…"
 msgstr "正在检查…"
 
+#: src/components/docs/DocTools.jsx
+msgid "Checklist"
+msgstr "清单"
+
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "Chimes, videos, music"
 #~ msgstr "提示音、视频、音乐"
@@ -4038,8 +4113,8 @@ msgstr "点击时间可从该处播放，点击划掉的内容可保留，点击
 #~ msgstr "点击时间从该处播放。点击划线短语以保留，或点击任意两个词以剪切它们之间的内容。"
 
 #: src/components/canvas/DeskComments.jsx
-msgid "Click another frame to add it"
-msgstr "点击另一个框架即可添加"
+#~ msgid "Click another frame to add it"
+#~ msgstr "点击另一个框架即可添加"
 
 #: src/components/canvas/CanvasDesk.jsx
 msgid "Click or drag"
@@ -4118,6 +4193,10 @@ msgstr "关闭此标签页。会话会继续运行，并保留在主页中。"
 msgid "Closed"
 msgstr "已关闭"
 
+#: src/components/docs/DocTools.jsx
+msgid "Code"
+msgstr "代码"
+
 #: src/components/ProjectMembers.jsx
 msgid "Collaborator"
 msgstr "协作者"
@@ -4170,8 +4249,10 @@ msgstr "Codex 命令"
 msgid "Commands for OpenCode"
 msgstr "OpenCode 命令"
 
+#: src/components/artifacts/PinCard.jsx
 #: src/components/artifacts/PinLayer.jsx
 #: src/components/canvas/CanvasDesk.jsx
+#: src/components/docs/DocTools.jsx
 msgid "Comment"
 msgstr "评论"
 
@@ -4660,6 +4741,10 @@ msgstr "复制"
 msgid "Copy"
 msgstr "复制"
 
+#: src/components/docs/DocTools.jsx
+msgid "Copy as Markdown"
+msgstr "复制为 Markdown"
+
 #: src/components/AppErrorPanel.jsx
 msgid "Copy debug info"
 msgstr "复制调试信息"
@@ -5057,8 +5142,8 @@ msgid "Data Export API token"
 msgstr "数据导出 API 令牌"
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "data it saves"
-msgstr "其保存的数据"
+#~ msgid "data it saves"
+#~ msgstr "其保存的数据"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Data residency"
@@ -5206,6 +5291,10 @@ msgstr "依赖更新"
 #: src/components/audit/QuickCheck.jsx
 msgid "Describe each image in a few words. Screen readers and image search read them."
 msgstr "用几个词描述每张图片。屏幕阅读器和图片搜索都会读取它们。"
+
+#: src/components/docs/DocTools.jsx
+msgid "Describe it, Duct makes it…"
+msgstr "描述一下，由 Duct 制作…"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Describe your brand"
@@ -5393,6 +5482,10 @@ msgstr "已忽略"
 msgid "Display name"
 msgstr "显示名称"
 
+#: src/components/docs/DocTools.jsx
+msgid "Divider"
+msgstr "分隔线"
+
 #: src/lib/siteHealthCopy.js
 msgid "Do these next"
 msgstr "下一步操作"
@@ -5417,6 +5510,7 @@ msgstr "文档"
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/activity/ActivityEntry.jsx
+#: src/components/docs/DocEditor.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/lib/skills.js
@@ -5443,6 +5537,10 @@ msgstr "Google 看得懂吗？"
 #: src/components/audit/QuickCheck.jsx
 msgid "Does it look good when shared?"
 msgstr "分享出去好看吗？"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Don’t allow"
+msgstr "不允许"
 
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "Don’t have time to fix these? Duct can execute <0>{totalFixes}</0> of them for you."
@@ -5566,6 +5664,7 @@ msgid "Drop to attach"
 msgstr "拖放以附加"
 
 #: src/components/artifacts/PinCard.jsx
+#: src/components/insights/InsightsWorkspace.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Duct"
 msgstr "Duct"
@@ -5757,8 +5856,8 @@ msgid "Duct is reading it now. Ask your first question while it does."
 msgstr "Duct 正在读取它。在它读取时提出你的第一个问题。"
 
 #: src/components/artifacts/PinCard.jsx
-msgid "Duct is reading your comment…"
-msgstr "Duct 正在阅读你的评论…"
+#~ msgid "Duct is reading your comment…"
+#~ msgstr "Duct 正在阅读你的评论…"
 
 #: src/components/audit/QuickAnswer.jsx
 msgid "Duct is still reading the rest."
@@ -5767,6 +5866,10 @@ msgstr "Duct 还在读取其余页面。"
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Duct is waiting on your answer"
 msgstr "Duct 正在等待你的回答"
+
+#: src/components/canvas/CanvasFrames.jsx
+msgid "Duct isn’t answering right now. Nothing is lost, and it opens by itself once Duct is back."
+msgstr "Duct 暂时没有响应。没有丢失任何内容，恢复后会自动打开。"
 
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Duct keeps what a reader would notice and asks which stories to tell. Your plan changes only when you accept."
@@ -6082,6 +6185,10 @@ msgstr "编辑"
 msgid "Edit {title}"
 msgstr "编辑 {title}"
 
+#: src/components/docs/DocEditor.jsx
+msgid "Edit as text"
+msgstr "以文本方式编辑"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "Edit format"
 msgstr "编辑格式"
@@ -6102,9 +6209,13 @@ msgstr "编辑"
 msgid "Edit project context"
 msgstr "编辑项目上下文"
 
+#: src/components/docs/DocEditorInner.jsx
+msgid "Edit the diagram"
+msgstr "编辑图表"
+
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "Edit this document"
-msgstr "编辑此文档"
+#~ msgid "Edit this document"
+#~ msgstr "编辑此文档"
 
 #: src/components/settings/AgentAbilities.jsx
 msgid "Edit your project when you ask, and every edit can be undone in Duct"
@@ -6127,8 +6238,8 @@ msgid "Edited on your desktop"
 msgstr "在桌面应用中剪辑"
 
 #: src/components/insights/BriefEditor.jsx
-msgid "Editing {title}"
-msgstr "正在编辑 {title}"
+#~ msgid "Editing {title}"
+#~ msgstr "正在编辑 {title}"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Editing a video on your computer"
@@ -6642,8 +6753,12 @@ msgid "Finish the security check above, then try again."
 msgstr "完成上方的安全检查，然后重试。"
 
 #: src/components/canvas/CanvasStart.jsx
-msgid "Finish this or change it. Nothing runs until you press Start."
-msgstr "把这句话写完，或者改掉它。按下“开始”之前不会运行任何东西。"
+#~ msgid "Finish this or change it. Nothing runs until you press Start."
+#~ msgstr "把这句话写完，或者改掉它。按下“开始”之前不会运行任何东西。"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Finish this or change it. Nothing runs until you send it."
+msgstr "补充完整或修改它。发送之前不会运行任何操作。"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Finished a side task"
@@ -6924,6 +7039,10 @@ msgstr "从项目上下文"
 msgid "From the MCP Registry"
 msgstr "从 MCP 注册表"
 
+#: src/components/docs/DocTools.jsx
+msgid "From this computer…"
+msgstr "从这台电脑…"
+
 #: src/components/content/PlanDayOne.jsx
 #~ msgid "From what you shipped"
 #~ msgstr "根据你已发布的内容"
@@ -6935,6 +7054,10 @@ msgstr "来自你的智能体"
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "From your files"
 msgstr "从你的文件"
+
+#: src/components/docs/DocTools.jsx
+msgid "From your library…"
+msgstr "从你的素材库…"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "From your site"
@@ -6957,6 +7080,10 @@ msgstr "全屏"
 #: src/components/content/PlanChanges.jsx
 msgid "Funnel stage"
 msgstr "漏斗阶段"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Gained"
+msgstr "获得"
 
 #: src/components/onboarding/ProviderStep.jsx
 #~ msgid "Gemini · a free tier covers a first audit"
@@ -7351,6 +7478,10 @@ msgstr "有很多个？"
 #: src/components/settings/AgentAccess.jsx
 msgid "Header for any agent"
 msgstr "任何智能体的标题"
+
+#: src/components/docs/DocTools.jsx
+msgid "Heading"
+msgstr "标题"
 
 #: src/components/content/BrandFontsField.jsx
 msgid "Heading font"
@@ -7962,8 +8093,8 @@ msgid "It may have been cleared from this browser."
 msgstr "它可能已从此浏览器中清除。"
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "It reads with your own access, only the read-only tools Duct trusts. What it reads stays with you: other members of this project never see it."
-msgstr "它使用你自己的权限读取，仅限 Duct 信任的只读工具。读取的内容仅留在你这里：此项目的其他成员永远看不到。"
+#~ msgid "It reads with your own access, only the read-only tools Duct trusts. What it reads stays with you: other members of this project never see it."
+#~ msgstr "它使用你自己的权限读取，仅限 Duct 信任的只读工具。读取的内容仅留在你这里：此项目的其他成员永远看不到。"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "It reads your README and docs, shows you what it will send, then drafts the project. Review it in Duct afterwards; every field says where it came from."
@@ -7977,6 +8108,10 @@ msgstr "它拒绝了保存的 API 密钥。请使用新密钥重新连接以再�
 #: src/components/content/PublishReviewPanel.jsx
 msgid "It set out to say: {0}"
 msgstr "本意是：{0}"
+
+#: src/components/canvas/CanvasFrames.jsx
+msgid "It was deleted, or it’s in a project you’re no longer in."
+msgstr "它已被删除，或位于你已不在其中的项目里。"
 
 #: src/components/settings/AgentAbilities.jsx
 #~ msgid "It will be able to"
@@ -8017,6 +8152,10 @@ msgstr "正在发送至 {to}。平台确认后，链接将显示在帖子中。"
 #: src/lib/userProfile.js
 msgid "Italiano"
 msgstr "意大利语"
+
+#: src/components/docs/DocTools.jsx
+msgid "Italic"
+msgstr "斜体"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "its creator left the project"
@@ -8089,6 +8228,10 @@ msgstr "保持独立——而是启动一个新项目"
 msgid "Keep me signed in for 30 days"
 msgstr "保持登录 30 天"
 
+#: src/components/docs/DocEditor.jsx
+msgid "Keep mine"
+msgstr "保留我的版本"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Keep one H1 that names what you do and make the others H2."
 msgstr "保留一个写明你做什么的 H1，其余改为 H2。"
@@ -8157,6 +8300,10 @@ msgstr "关键词"
 msgid "Keyword volume, difficulty and backlinks for the topics you ask about."
 msgstr "针对你查询的主题的关键词搜索量、难度和反向链接。"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Know what you can spend"
+msgstr "知道你能花多少"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "knowledgeable friend, science-backed, real results"
 msgstr "知识渊博的朋友，科学依据，真实结果"
@@ -8168,6 +8315,10 @@ msgstr "KPI 条"
 #: src/app/(app)/connections/page.jsx
 msgid "Label only — the token already selects the project."
 msgstr "仅标签——令牌已选择项目。"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Landing page"
+msgstr "落地页"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Landing Pages"
@@ -8239,8 +8390,8 @@ msgid "Learned"
 msgstr "已学习"
 
 #: src/components/insights/BriefEditor.jsx
-msgid "Leave"
-msgstr "离开"
+#~ msgid "Leave"
+#~ msgstr "离开"
 
 #: src/components/editor/PlayerFrame.jsx
 #: src/components/insights/InsightsWorkspace.jsx
@@ -8268,8 +8419,8 @@ msgid "Leave this project?"
 msgstr "离开此项目？"
 
 #: src/components/insights/BriefEditor.jsx
-msgid "Leave without saving?"
-msgstr "不保存就离开？"
+#~ msgid "Leave without saving?"
+#~ msgstr "不保存就离开？"
 
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Left out:"
@@ -8295,9 +8446,13 @@ msgstr "让 Duct 知道你点击的位置"
 msgid "Let the coding agent in your repo describe your product to Duct."
 msgstr "让你的代码仓库中的编码智能体向 Duct 描述你的产品。"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Let this app read {what} in {server}?"
+msgstr "允许此应用读取 {server} 中的 {what} 吗？"
+
 #: src/components/artifacts/host/AppView.jsx
-msgid "Let this app use {server}?"
-msgstr "允许此应用使用 {server}？"
+#~ msgid "Let this app use {server}?"
+#~ msgstr "允许此应用使用 {server}？"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Let’s get your desk set up."
@@ -8343,6 +8498,7 @@ msgid "Linear"
 msgstr "Linear"
 
 #: src/components/content/AccountsTab.jsx
+#: src/components/docs/DocTools.jsx
 msgid "Link"
 msgstr "链接"
 
@@ -8372,6 +8528,7 @@ msgid "Links"
 msgstr "链接"
 
 #: src/components/content/PlanBoard.jsx
+#: src/components/docs/DocTools.jsx
 msgid "List"
 msgstr "列表"
 
@@ -8644,6 +8801,10 @@ msgstr "看起来不错，制作幻灯片 {nextN}"
 msgid "Looks right"
 msgstr "看起来正确"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Lost"
+msgstr "流失"
+
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Low"
 msgstr "低"
@@ -8696,9 +8857,21 @@ msgstr "可用任何录制工具或手机录制。视频留在此电脑上。"
 msgid "Make"
 msgstr "制作"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Make a 12-second video of the new feature"
+msgstr "为新功能制作一段 12 秒的视频"
+
 #: src/lib/skills.js
 msgid "Make a 30 second vertical short from the recording in my folder."
 msgstr "从我文件夹中的录像制作一个 30 秒的竖屏短视频。"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Make a landing page for freelancers"
+msgstr "为自由职业者制作一个落地页"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Make a landing page for my best customers"
+msgstr "为我最好的客户制作一个落地页"
 
 #: src/lib/skills.js
 msgid "Make a picture for the top of this report."
@@ -8830,6 +9003,7 @@ msgstr "正在衡量 E-E-A-T 信号…"
 
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/content/FormatLibrary.jsx
+#: src/components/docs/DocTools.jsx
 msgid "Media"
 msgstr "媒体"
 
@@ -9045,6 +9219,8 @@ msgstr "月"
 msgid "Monthly plan"
 msgstr "月度计划"
 
+#: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/components/docs/DocTools.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "More"
 msgstr "更多"
@@ -9060,6 +9236,10 @@ msgstr "{title} 的更多操作"
 #: src/components/audit/QuickAnswer.jsx
 msgid "More than one headline on the page"
 msgstr "页面上不止一个主标题"
+
+#: src/components/docs/DocTools.jsx
+msgid "More to add"
+msgstr "添加更多"
 
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "More tools"
@@ -9084,6 +9264,10 @@ msgstr "最多收藏"
 #: src/components/insights/ToolApproval.jsx
 msgid "Move {toolName} from {serverName} to the Trash?"
 msgstr "将 {serverName} 中的 {toolName} 移至废纸篓？"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Move €300 to brand search?"
+msgstr "把 €300 转到品牌搜索？"
 
 #: src/components/insights/ToolApproval.jsx
 msgid "Move to Trash"
@@ -9595,6 +9779,10 @@ msgstr "这些帖子中没有其他重复标签。"
 #~ msgid "No payment now — we’ll scope and quote first."
 #~ msgstr "暂无需付款——我们会先确定范围并报价。"
 
+#: src/components/docs/AssetPicker.jsx
+msgid "No pictures yet"
+msgstr "还没有图片"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "No pillar-attributed posts yet."
 msgstr "暂无归属于核心主题的帖子。"
@@ -9868,7 +10056,6 @@ msgstr "不是我的网站"
 msgid "Not my voice"
 msgstr "不是我的风格"
 
-#: src/components/artifacts/host/AppView.jsx
 #: src/components/editor/NewTakeNotice.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
@@ -10237,6 +10424,10 @@ msgstr "现在需要登录"
 #~ msgid "Now click the last word to cut, or the same word again to cut only it. Esc cancels."
 #~ msgstr "现在点击要删减的最后一个词，或再次点击同一个词以只删减它。按 Esc 取消。"
 
+#: src/components/docs/DocTools.jsx
+msgid "Numbered"
+msgstr "编号"
+
 #: src/lib/memoryApi.js
 msgid "Numbers"
 msgstr "数字"
@@ -10306,12 +10497,12 @@ msgid "On"
 msgstr "开"
 
 #: src/components/artifacts/PinLayer.jsx
-msgid "On <0>{openLabel}</0>"
-msgstr "关于 <0>{openLabel}</0>"
+#~ msgid "On <0>{openLabel}</0>"
+#~ msgstr "关于 <0>{openLabel}</0>"
 
 #: src/components/canvas/DeskComments.jsx
-msgid "On an empty spot"
-msgstr "在空白处"
+#~ msgid "On an empty spot"
+#~ msgstr "在空白处"
 
 #: src/components/TelemetryCard.jsx
 msgid "On by default, so a crash tells us something without you having to report it."
@@ -10431,8 +10622,8 @@ msgid "One sentence on what you do."
 msgstr "一句话描述你的工作。"
 
 #: src/components/canvas/CanvasStart.jsx
-msgid "One session reads your tools, writes the report and proposes the fix. Everything it writes lands on this page, and you correct any part by clicking on it."
-msgstr "一个会话读取你的工具、撰写报告并提出修改建议。它写的所有内容都会出现在这个页面上，你点击任意部分即可纠正。"
+#~ msgid "One session reads your tools, writes the report and proposes the fix. Everything it writes lands on this page, and you correct any part by clicking on it."
+#~ msgstr "一个会话读取你的工具、撰写报告并提出修改建议。它写的所有内容都会出现在这个页面上，你点击任意部分即可纠正。"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "One-line description — what this pillar covers."
@@ -10529,6 +10720,10 @@ msgstr "仅你可见"
 #: src/components/editor/copy.js
 msgid "Only you can see it."
 msgstr "只有你能看到。"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Only you see what it reads from your own tools."
+msgstr "只有你能看到它从你自己的工具中读取的内容。"
 
 #: src/components/connections/McpConnectDialog.jsx
 #~ msgid "Only your own insights chats use it, in any project. Scheduled briefs don’t call MCP connectors yet."
@@ -10848,8 +11043,8 @@ msgid "or paste an API key"
 msgstr "或粘贴 API 密钥"
 
 #: src/components/canvas/CanvasStart.jsx
-msgid "Or pick one up"
-msgstr "或继续之前的会话"
+#~ msgid "Or pick one up"
+#~ msgstr "或继续之前的会话"
 
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "Or use"
@@ -11223,6 +11418,7 @@ msgstr "正在选择钩子…"
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/artifacts/ArtifactCards.jsx
 #: src/components/canvas/CanvasFrames.jsx
+#: src/components/docs/AssetPicker.jsx
 #: src/components/media/AssetMedia.jsx
 msgid "Picture"
 msgstr "图片"
@@ -11667,8 +11863,8 @@ msgid "Project invitation"
 msgstr "项目邀请"
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "project memory"
-msgstr "项目记忆"
+#~ msgid "project memory"
+#~ msgstr "项目记忆"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Project not found. It may have been deleted, or you may not be a member."
@@ -11900,6 +12096,10 @@ msgstr "退出并重新打开 Duct。如果问题持续存在，应用包可能�
 msgid "Quota fallback and context compression"
 msgstr "配额回退和上下文压缩"
 
+#: src/components/docs/DocTools.jsx
+msgid "Quote"
+msgstr "引用"
+
 #: src/lib/growthReportCopy.js
 msgid "Rage clicks"
 msgstr "愤怒点击"
@@ -12081,6 +12281,10 @@ msgstr "正在读取你已发布的内容"
 msgid "Reading what you've already said…"
 msgstr "正在阅读你已经说过的内容…"
 
+#: src/components/artifacts/PinCard.jsx
+msgid "Reading your comment…"
+msgstr "正在阅读你的评论…"
+
 #: src/lib/auditEvents.js
 msgid "Reading your documents"
 msgstr "正在阅读你的文档"
@@ -12102,6 +12306,10 @@ msgstr "正在阅读…"
 #: src/components/settings/AgentAccess.jsx
 msgid "README, docs, landing copy"
 msgstr "README、文档、落地页文案"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Reads"
+msgstr "读取"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Reads {names}. The first report takes a minute or two and is kept for a day."
@@ -12299,6 +12507,10 @@ msgstr "常用话题标签"
 msgid "Redirects"
 msgstr "重定向"
 
+#: src/components/docs/DocTools.jsx
+msgid "Redo"
+msgstr "重做"
+
 #: src/components/connections/ProjectEntitySelect.jsx
 #: src/components/content/AccountsTab.jsx
 msgid "Refresh"
@@ -12410,6 +12622,10 @@ msgstr "在 Duct 上加密保存，下次审计无需再次输入。"
 msgid "Remember selection"
 msgstr "记住选择"
 
+#: src/components/docs/DocTools.jsx
+msgid "Remember this"
+msgstr "记住这个"
+
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Remember this audit"
 msgstr "记住此审计"
@@ -12422,6 +12638,7 @@ msgstr "在 Duct 上记住此端点，以便计划运行可以使用它。"
 msgid "Remember this key on Duct"
 msgstr "在 Duct 上记住此密钥"
 
+#: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/workspace/MemoryRows.jsx
 msgid "Remembered"
 msgstr "已记住"
@@ -12588,8 +12805,8 @@ msgid "Replaces:"
 msgstr "替换："
 
 #: src/components/artifacts/PinCard.jsx
-msgid "Reply"
-msgstr "回复"
+#~ msgid "Reply"
+#~ msgstr "回复"
 
 #: src/components/content/TextPostEditor.jsx
 msgid "Reply {n}"
@@ -12599,9 +12816,14 @@ msgstr "回复 {n}"
 msgid "reply {r}"
 msgstr "回复 {r}"
 
+#: src/components/artifacts/PinCard.jsx
+msgid "Reply…"
+msgstr "回复…"
+
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/activity/ActivityEntry.jsx
 #: src/components/audit/AuditWorkspace.jsx
+#: src/components/canvas/CanvasStart.jsx
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/LocalInsightDetail.jsx
 #: src/components/memory/MemoryTimeline.jsx
@@ -12782,7 +13004,6 @@ msgstr "重说"
 msgid "Retakes"
 msgstr "重说"
 
-#: src/components/canvas/CanvasFrames.jsx
 #: src/components/ConnectionBanner.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Retry"
@@ -12795,6 +13016,10 @@ msgstr "15 分钟后重试"
 #: src/lib/mcpServers.js
 msgid "Returning errors"
 msgstr "返回错误"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Returns up, signups down"
+msgstr "回报上升，注册下降"
 
 #: src/lib/connectorCatalog.js
 msgid "Revenue"
@@ -13177,7 +13402,6 @@ msgstr "无衬线"
 #: src/components/content/AccountsTab.jsx
 #: src/components/content/DiscoverPage.jsx
 #: src/components/content/PostViewport.jsx
-#: src/components/insights/BriefEditor.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Save"
 msgstr "保存"
@@ -13219,8 +13443,8 @@ msgid "Save manager account"
 msgstr "保存管理员账户"
 
 #: src/components/insights/BriefEditor.jsx
-msgid "Save mine on top"
-msgstr "将我的保存为最新"
+#~ msgid "Save mine on top"
+#~ msgstr "将我的保存为最新"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Save my copy"
@@ -13246,12 +13470,14 @@ msgstr "连同文字一起保存"
 msgid "Save-worthiness"
 msgstr "保存价值"
 
+#: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/app/(app)/settings/models/page.jsx
 #: src/app/(app)/settings/profile/page.jsx
 #: src/components/artifacts/host/DraftView.jsx
 #: src/components/content/AccountsTab.jsx
 #: src/components/content/DiscoverPage.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/insights/InsightsWorkspace.jsx
 msgid "Saved"
 msgstr "已保存"
 
@@ -13341,6 +13567,7 @@ msgstr "保存时会连同文字一起录制片段，所以耗时与片段一样
 msgid "Saving to {to}'s TikTok drafts…"
 msgstr "正在保存至 {to} 的 TikTok 草稿…"
 
+#: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/content/AccountsTab.jsx
 #: src/components/content/BrandContextForm.jsx
 #: src/components/content/DiscoverPage.jsx
@@ -13349,8 +13576,13 @@ msgstr "正在保存至 {to} 的 TikTok 草稿…"
 #: src/components/content/PostMetricsForm.jsx
 #: src/components/content/PostViewport.jsx
 #: src/components/content/WordsOnScreen.jsx
+#: src/components/insights/InsightsWorkspace.jsx
 msgid "Saving…"
 msgstr "正在保存…"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Say it in your own words. Duct changes the document, and the one you have now stays in its versions."
+msgstr "用你自己的话说就行。Duct 会修改文档，当前的版本会保留下来。"
 
 #: src/components/canvas/CanvasStart.jsx
 msgid "Say it in your own words. Duct changes the post, and it goes out only when you publish it."
@@ -13642,6 +13874,10 @@ msgstr "安全检查加载失败。请刷新并重试。"
 msgid "Security verification"
 msgstr "安全验证"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "See all"
+msgstr "查看全部"
+
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "See all {total}"
 msgstr "查看全部 {total}"
@@ -13744,6 +13980,7 @@ msgstr "选择你当前的里程碑…"
 msgid "Self-hosted API URL"
 msgstr "自托管 API URL"
 
+#: src/components/artifacts/PinCard.jsx
 #: src/components/ChatSidebar.jsx
 #: src/components/content/PlanViewport.jsx
 #: src/components/content/PostViewport.jsx
@@ -13761,8 +13998,8 @@ msgid "Send invite"
 msgstr "发送邀请"
 
 #: src/components/artifacts/PinCard.jsx
-msgid "Send to Duct"
-msgstr "发送给 Duct"
+#~ msgid "Send to Duct"
+#~ msgstr "发送给 Duct"
 
 #: src/components/editor/PublishCard.jsx
 #~ msgid "Sending a video from Duct needs a newer version of the desktop app. Update Duct, or copy the kit into the platform yourself."
@@ -14077,6 +14314,14 @@ msgstr "在画布上显示"
 msgid "Show slide {0}"
 msgstr "显示幻灯片 {0}"
 
+#: src/components/docs/DocEditorInner.jsx
+msgid "Show the diagram"
+msgstr "显示图表"
+
+#: src/components/docs/DocEditor.jsx
+msgid "Show the newer one"
+msgstr "显示较新的版本"
+
 #: src/components/content/PublishModal.jsx
 msgid "Show the whole caption"
 msgstr "显示完整文案"
@@ -14255,6 +14500,10 @@ msgstr "正在登录..."
 msgid "Signup funnel"
 msgstr "注册漏斗"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "signups"
+msgstr "个注册"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Signups and activation"
 msgstr "注册与激活"
@@ -14340,6 +14589,10 @@ msgstr "跳过没关系——Duct 会说明它无法检查的内容。"
 
 #: src/components/connections/ToolboxHero.jsx
 msgid "slide"
+msgstr "幻灯片"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Slide"
 msgstr "幻灯片"
 
 #: src/components/content/PublishReviewPanel.jsx
@@ -14464,6 +14717,10 @@ msgstr "这台 Mac 上的某些原因中断了录制。请重试，如果连续�
 #: src/components/settings/AgentConsent.jsx
 msgid "Something went wrong"
 msgstr "出错了"
+
+#: src/components/canvas/CanvasFrames.jsx
+msgid "Something went wrong on Duct’s side. Nothing is lost."
+msgstr "Duct 这边出了问题。没有丢失任何内容。"
 
 #: src/components/artifacts/host/AppView.jsx
 msgid "Sort by"
@@ -14614,6 +14871,10 @@ msgstr "从你的网站开始。"
 #~ msgid "Start with your website. Duct reads it, audits it, and builds your project from what it finds. An account can wait until there is something worth keeping."
 #~ msgstr "从你的网站开始。Duct 会读取、审计它，并根据发现的内容构建你的项目。账户可以等到有值得保留的内容时再创建。"
 
+#: src/components/docs/DocEditor.jsx
+msgid "Start writing…"
+msgstr "开始书写…"
+
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Starting audit…"
 msgstr "正在开始审计……"
@@ -14638,6 +14899,10 @@ msgstr "状态"
 #: src/components/connections/ProviderCard.jsx
 msgid "Stay connected"
 msgstr "保持连接"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Stays in Duct"
+msgstr "仅保存在 Duct 中"
 
 #: src/app/(start)/start/page.jsx
 msgid "Step I of III · Your answer"
@@ -14672,7 +14937,6 @@ msgid "Still watching at 3 s (%)"
 msgstr "3 秒时仍在观看 (%)"
 
 #: src/app/(app)/editor/page.jsx
-#: src/components/artifacts/host/AppView.jsx
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr "停止"
@@ -14682,8 +14946,8 @@ msgid "Stop sending"
 msgstr "停止发送"
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "Stop this app using your {server} connection"
-msgstr "停止此应用使用你的 {server} 连接"
+#~ msgid "Stop this app using your {server} connection"
+#~ msgstr "停止此应用使用你的 {server} 连接"
 
 #: src/components/audit/AuditReport.jsx
 msgid "stopped"
@@ -14780,6 +15044,10 @@ msgstr "风格"
 msgid "Sub-agent"
 msgstr "子智能体"
 
+#: src/components/docs/DocTools.jsx
+msgid "Subheading"
+msgstr "副标题"
+
 #: src/components/AppSidebar.jsx
 msgid "Suggest an improvement"
 msgstr "建议改进"
@@ -14863,6 +15131,7 @@ msgid "System User access token"
 msgstr "系统用户访问令牌"
 
 #: src/components/artifacts/ExportMenu.jsx
+#: src/components/docs/DocTools.jsx
 #: src/components/insight-blocks/TableBlock.jsx
 msgid "Table"
 msgstr "表格"
@@ -14993,6 +15262,7 @@ msgstr "已根据你最近的 {posts} 条帖子测试：对真实 {metric} 的�
 msgid "Testing…"
 msgstr "正在测试…"
 
+#: src/components/docs/DocTools.jsx
 #: src/lib/contentEnums.js
 msgid "Text"
 msgstr "文本"
@@ -15034,8 +15304,8 @@ msgid "That connection expired or was started from another account. Connect agai
 msgstr "该连接已过期或由其他账户发起。请重新连接。"
 
 #: src/components/insights/BriefEditor.jsx
-msgid "That could not be saved. Your text is still here, so try again."
-msgstr "无法保存。你的文字仍在这里，请重试。"
+#~ msgid "That could not be saved. Your text is still here, so try again."
+#~ msgstr "无法保存。你的文字仍在这里，请重试。"
 
 #: src/components/editor/copy.js
 msgid "That did not work on this computer. Try again."
@@ -15714,7 +15984,11 @@ msgid "The video was not published. Check your connection, then publish again."
 msgstr "视频未发布。请检查网络连接，然后重新发布。"
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "the web"
+#~ msgid "the web"
+#~ msgstr "网络"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "The web"
 msgstr "网络"
 
 #: src/components/editor/RecordSetup.jsx
@@ -15728,6 +16002,10 @@ msgstr "你正在录制的窗口已关闭，所以录制停止了。"
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
 msgstr "画面上的文字"
+
+#: src/components/docs/DocTools.jsx
+msgid "The words you picked"
+msgstr "你选中的文字"
 
 #: src/lib/modelTiers.js
 msgid "The work you act on"
@@ -15785,6 +16063,10 @@ msgstr "这些文件夹当前可用，但未保存到此对话。稍后重新打
 msgid "These slides are not in the shape their template expects, so they are not shown."
 msgstr "这些幻灯片不符合其模板要求的格式，因此未显示。"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "They left within a week."
+msgstr "他们一周内就离开了。"
+
 #: src/components/ProjectMembers.jsx
 msgid "They lose access immediately. Anything they already created stays with the project. You can invite them again later."
 msgstr "他们会立即失去访问权限。他们已创建的任何内容都将保留在项目中。你以后可以再次邀请他们。"
@@ -15824,8 +16106,8 @@ msgid "This API key isn't allowed to use that model. Pick another under Settings
 msgstr "此 API 密钥不允许使用该模型。请在“设置”→“模型与提供商”下选择另一个。"
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "This app asks to use your {server} connection."
-msgstr "此应用请求使用你的 {server} 连接。"
+#~ msgid "This app asks to use your {server} connection."
+#~ msgstr "此应用请求使用你的 {server} 连接。"
 
 #: src/components/artifacts/host/PageView.jsx
 msgid "This app could not be drawn. Ask Duct to build it again."
@@ -15894,6 +16176,10 @@ msgstr "此 Duct 版本比 MCP 服务器旧。请更新以连接它们。"
 #: src/app/(app)/settings/profile/page.jsx
 msgid "This device"
 msgstr "此设备"
+
+#: src/components/canvas/CanvasFrames.jsx
+msgid "This didn’t open"
+msgstr "未能打开"
 
 #: src/components/content/SpecEditorInner.jsx
 msgid "This document uses markup the visual editor can’t show, so you’re editing it as text. Nothing was changed."
@@ -15972,8 +16258,8 @@ msgid "This mutates the live account. Applied changes record a rollback handle."
 msgstr "这将修改实时账户。已应用的变更会记录一个回滚句柄。"
 
 #: src/components/canvas/CanvasFrames.jsx
-msgid "This one could not be loaded."
-msgstr "无法加载。"
+#~ msgid "This one could not be loaded."
+#~ msgstr "无法加载。"
 
 #: src/components/canvas/CanvasFrames.jsx
 #~ msgid "This one could not be loaded. Open it to try again."
@@ -16428,15 +16714,21 @@ msgid "Trust signals"
 msgstr "信任信号"
 
 #: src/components/AppErrorPanel.jsx
+#: src/components/canvas/CanvasFrames.jsx
 #: src/components/connections/McpConnectors.jsx
 #: src/components/connections/ProviderCard.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/docs/DocEditor.jsx
 #: src/components/editor/EditorProblemNotice.jsx
 #: src/components/editor/PublishControls.jsx
 #: src/components/execution/ChangeSetCard.jsx
 #: src/components/LoadError.jsx
 msgid "Try again"
 msgstr "重试"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Try it free"
+msgstr "免费试用"
 
 #: src/app/(app)/audit/seo/page.jsx
 msgid "Try the full audit anyway"
@@ -16477,6 +16769,10 @@ msgstr "“开启”会打开 <0>{where}</0>"
 #: src/components/content/PublishModal.jsx
 msgid "Turn on TikTok's AI-generated label there too: a draft can't carry it."
 msgstr "也请在那里开启 TikTok 的“AI 生成”标签：草稿无法带上它。"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Turn this week’s numbers into a carousel"
+msgstr "把本周的数据做成轮播图"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "Turned down"
@@ -16520,6 +16816,7 @@ msgid "Understood"
 msgstr "已理解"
 
 #: src/components/activity/UndoEdit.jsx
+#: src/components/docs/DocTools.jsx
 #: src/components/workspace/MemoryRows.jsx
 msgid "Undo"
 msgstr "撤消"
@@ -16734,7 +17031,9 @@ msgstr "使用此套餐"
 msgid "Use this take"
 msgstr "使用此版本"
 
+#: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/content/PostViewport.jsx
+#: src/components/insights/InsightsWorkspace.jsx
 msgid "Use this version"
 msgstr "使用此版本"
 
@@ -16751,12 +17050,12 @@ msgid "Used {used}"
 msgstr "使用了 {used}"
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "Uses your {server} connection."
-msgstr "使用你的 {server} 连接。"
+#~ msgid "Uses your {server} connection."
+#~ msgstr "使用你的 {server} 连接。"
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "Uses: {list}"
-msgstr "使用：{list}"
+#~ msgid "Uses: {list}"
+#~ msgstr "使用：{list}"
 
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Using {projectName}"
@@ -16817,8 +17116,8 @@ msgid "v{version}"
 msgstr "v{version}"
 
 #: src/components/insights/InsightsWorkspace.jsx
-msgid "v{version} — {label}"
-msgstr "v{version}——{label}"
+#~ msgid "v{version} — {label}"
+#~ msgstr "v{version}——{label}"
 
 #: src/components/canvas/CanvasFrames.jsx
 msgid "v{version} · {when}"
@@ -16903,6 +17202,7 @@ msgid "via Duct"
 msgstr "通过 Duct"
 
 #: src/components/canvas/CanvasFrames.jsx
+#: src/components/canvas/CanvasStart.jsx
 #: src/lib/contentEnums.js
 msgid "Video"
 msgstr "视频"
@@ -17179,6 +17479,10 @@ msgstr "X 或 LinkedIn 草稿从未做到的。Duct 的默认设置，直到你�
 msgid "What are you growing?"
 msgstr "你正在推动什么增长？"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "What are you trying to fix today?"
+msgstr "你今天想解决什么问题？"
+
 #: src/app/(app)/execute/page.jsx
 msgid "What autonomy allows"
 msgstr "自主性带来的可能"
@@ -17219,9 +17523,17 @@ msgstr "成功是什么样的？"
 msgid "What Duct did"
 msgstr "Duct 做了什么"
 
+#: src/components/docs/AssetPicker.jsx
+msgid "What Duct makes and what you add shows up here."
+msgstr "Duct 制作的和你添加的内容都会显示在这里。"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "What Duct plans from"
 msgstr "Duct 计划来源"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "What Duct remembers"
+msgstr "Duct 记住的内容"
 
 #: src/components/content/AccountsTab.jsx
 msgid "What Duct writes for {label}"
@@ -17271,6 +17583,10 @@ msgstr "它能做什么"
 msgid "What it is for"
 msgstr "用途"
 
+#: src/components/artifacts/host/AppAccess.jsx
+#~ msgid "What it reads from your own tools, only you see."
+#~ msgstr ""
+
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "What it tried to change"
 msgstr "尝试变更的内容"
@@ -17304,13 +17620,21 @@ msgstr "此配方生成的帖子类型。"
 msgid "What moved"
 msgstr "变动情况"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "What one signup cost us"
+msgstr "一个注册花了我们多少"
+
 #: src/lib/contentFeedLabels.js
 msgid "What shipped"
 msgstr "已发布的内容"
 
 #: src/components/artifacts/PinLayer.jsx
-msgid "What should change here?"
-msgstr "这里应该改什么？"
+#~ msgid "What should change here?"
+#~ msgstr "这里应该改什么？"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "What should change in this document?"
+msgstr "这份文档需要改什么？"
 
 #: src/components/canvas/CanvasStart.jsx
 msgid "What should change in this post?"
@@ -17329,24 +17653,28 @@ msgid "What should Duct call you?"
 msgstr "Duct 应该如何称呼你？"
 
 #: src/components/canvas/DeskComments.jsx
-msgid "What should Duct do with these?"
-msgstr "想让 Duct 怎么处理这些？"
+#~ msgid "What should Duct do with these?"
+#~ msgstr "想让 Duct 怎么处理这些？"
 
 #: src/components/canvas/DeskComments.jsx
-msgid "What should Duct do with this?"
-msgstr "想让 Duct 怎么处理它？"
+#~ msgid "What should Duct do with this?"
+#~ msgstr "想让 Duct 怎么处理它？"
 
 #: src/components/canvas/DeskComments.jsx
-msgid "What should go here?"
-msgstr "这里应该放什么？"
+#~ msgid "What should go here?"
+#~ msgstr "这里应该放什么？"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "What should I fix on my site first?"
 msgstr "我应该优先修复网站上的什么问题？"
 
+#: src/components/docs/DocEditor.jsx
+msgid "What should the picture show?"
+msgstr "图片应该展示什么？"
+
 #: src/components/canvas/CanvasStart.jsx
-msgid "What should this session get done?"
-msgstr "这个会话要完成什么？"
+#~ msgid "What should this session get done?"
+#~ msgstr "这个会话要完成什么？"
 
 #: src/components/content/TextPostEditor.jsx
 msgid "What the {label} feed shows before “see more”"
@@ -17363,6 +17691,10 @@ msgstr "这项检查回答什么"
 #: src/components/content/PlanStrategy.jsx
 msgid "What the plan bets on"
 msgstr "计划的重点"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "What this app can use"
+msgstr "此应用可以使用的内容"
 
 #: src/components/artifacts/host/AppView.jsx
 msgid "What this can't tell you"
@@ -17428,6 +17760,10 @@ msgstr "你将获得什么"
 #: src/app/(app)/connections/page.jsx
 msgid "What you published: a blog, a Substack, a changelog page, YouTube uploads."
 msgstr "你发布的内容：博客、Substack、更新日志页面、YouTube 上传。"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "What you save in it"
+msgstr "你在其中保存的内容"
 
 #: src/components/editor/RecordPermissions.jsx
 #~ msgid "What you show and what your Mac plays"
@@ -17558,6 +17894,10 @@ msgstr "哪个 {label} 账号？"
 msgid "Which agent do you use?"
 msgstr "你使用哪个智能体？"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Which blog posts bring paying customers?"
+msgstr "哪些博客文章带来了付费客户？"
+
 #: src/components/workspace/ComposerDials.jsx
 msgid "Which model each tier means is set in Settings → Models"
 msgstr "每个层级对应的模型在“设置”→“模型”中设置"
@@ -17630,9 +17970,17 @@ msgstr "此受众画像是谁"
 msgid "Who your posts are for. The pre-publish review plays each one, says why they'd scroll past, and which opening would stop them."
 msgstr "你的帖子面向的受众。发布前审查会模拟每个用户角色，说明他们为何会划过，以及哪个开头能让他们停留。"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Why are signups down when ad returns are up?"
+msgstr "广告回报上升了，为什么注册量却下降了？"
+
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Why did my search clicks change this month?"
 msgstr "为什么本月我的搜索点击量发生了变化？"
+
+#: src/components/canvas/CanvasStart.jsx
+msgid "Why did signups drop last week?"
+msgstr "上周注册量为何下降？"
 
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "Why Duct suggests it"
@@ -18173,6 +18521,10 @@ msgstr "你是此项目的协作者。只有所有者才能更改访问权限。
 msgid "You're offline"
 msgstr "你已离线"
 
+#: src/components/canvas/CanvasFrames.jsx
+msgid "You’re offline. Nothing is lost, and it opens by itself once you’re back."
+msgstr "你处于离线状态。没有丢失任何内容，恢复联网后会自动打开。"
+
 #. placeholder {0}: update.currentVersion
 #: src/components/UpdateToast.jsx
 msgid "You’re on {0}. Updating restarts the app."
@@ -18201,6 +18553,10 @@ msgstr "你的 {planName} 方案"
 #: src/components/ChatSidebar.jsx
 msgid "your account"
 msgstr "你的账户"
+
+#: src/components/canvas/CanvasFrames.jsx
+msgid "Your account can’t open it. Ask someone in the project to check your access."
+msgstr "你的账户无法打开它。请让项目中的成员检查你的访问权限。"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Your accounts"
@@ -18250,9 +18606,13 @@ msgstr "你在 {channelLabel} 上的最佳时段，来自 {posts} 篇带数据�
 msgid "Your business"
 msgstr "你的业务"
 
+#: src/components/canvas/CanvasStart.jsx
+msgid "Your canvases"
+msgstr "你的画布"
+
 #: src/components/insights/BriefEditor.jsx
-msgid "Your changes to this document will be lost."
-msgstr "你对此文档的更改将会丢失。"
+#~ msgid "Your changes to this document will be lost."
+#~ msgstr "你对此文档的更改将会丢失。"
 
 #: src/components/connections/ProviderCard.jsx
 msgid "your ChatGPT account"
@@ -18288,7 +18648,11 @@ msgid "Your company"
 msgstr "你的公司"
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "your connected data"
+#~ msgid "your connected data"
+#~ msgstr "你已连接的数据"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Your connected data"
 msgstr "你已连接的数据"
 
 #: src/components/ConnectionBanner.jsx
@@ -18383,6 +18747,14 @@ msgstr "你的密钥在过去 {widest} 天内，在 {earlierCalls, plural, other
 msgid "Your last change was not saved. Check your connection."
 msgstr "你的上一次更改未保存。请检查网络连接。"
 
+#: src/components/docs/DocEditor.jsx
+msgid "Your last changes are not saved yet. They are still here."
+msgstr "你最近的更改尚未保存，但仍保留在这里。"
+
+#: src/components/docs/AssetPicker.jsx
+msgid "Your library"
+msgstr "你的素材库"
+
 #: src/components/audit/QuickAnswer.jsx
 msgid "Your link on Google"
 msgstr "你在 Google 上的链接"
@@ -18461,7 +18833,11 @@ msgid "your profile"
 msgstr "你的个人资料"
 
 #: src/components/artifacts/host/AppView.jsx
-msgid "your project's details"
+#~ msgid "your project's details"
+#~ msgstr "你的项目详情"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Your project’s details"
 msgstr "你的项目详情"
 
 #: src/components/TelemetryCard.jsx

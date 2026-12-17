@@ -30,6 +30,7 @@ const CLEAN = new Set([
   // The consent page's water channel: a drawing, no type of its own.
   "agent-consent.css",
   "base.css",
+  "canvas-start.css",
   "connector-tiles.css",
   "editor.css",
   // The feed and schedule drawings (#561, #562): stones and stripes, no type

@@ -90,6 +90,7 @@ const RULES = [
       // palette, and the previews of what a slide style looks like.
       ["components/content/BrandContextForm.jsx", "placeholders showing the user's own brand hexes"],
       ["components/content/StyleGallery.jsx", "previews of what each slide style paints"],
+      ["components/canvas/CanvasArt.jsx", "small pictures of pages, slides and clips, on their own paper in both themes"],
       // Off-screen render surfaces and exported artwork: a slide is a picture
       // with its own ground, and it is captured, not displayed.
       ["lib/slideCapture.js", "the off-screen capture frame, never on screen"],
