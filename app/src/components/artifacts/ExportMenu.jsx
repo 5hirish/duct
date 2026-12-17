@@ -7,64 +7,17 @@ import { ARTIFACTS } from "@/artifacts/index.gen";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import { artboardOf } from "@/lib/artboards";
-import { ExportFormat, PRINTED, assetsIn, exportName, exportsFor, printable, sealedFile, standalonePage, tableCsv, tablesOf } from "@/lib/artifactExport";
-import { frameFont, readHost } from "@/lib/artifactHost";
-import { renderSanitizedMermaid } from "@/lib/assetHydration";
+import { ExportFormat, PRINTED, exportName, exportsFor, printable, sealedFile, tableCsv, tablesOf } from "@/lib/artifactExport";
+import { wholePage } from "@/lib/artifactPage";
 import { briefFile } from "@/lib/brief";
 import { RUNTIME_ARTIFACT_ID, designedArtifact } from "@/lib/designedReport";
 import { saveText } from "@/lib/download";
 import { loadAssetBytes } from "@/lib/mediaAssets";
-import { getActiveProject } from "@/lib/projects";
 import { isDesktopShell } from "@/lib/shell";
 
 // A print dialog can be left open for a while; the frame behind it goes when
 // it says it is done, or after this.
 const PRINT_FRAME_MS = 10 * 60 * 1000;
-
-const dataUrl = ({ buffer, mimeType }) =>
-  new Promise((done, fail) => {
-    const reader = new FileReader();
-    reader.onload = () => done(String(reader.result));
-    reader.onerror = () => fail(reader.error);
-    reader.readAsDataURL(new Blob([buffer], { type: mimeType || "application/octet-stream" }));
-  });
-
-/** Duct's colours in light, whatever theme the person works in: what they
- *  send is read on paper and on other people's screens. */
-function inLight(read) {
-  const root = document.documentElement;
-  const dark = root.classList.contains("dark");
-  root.classList.remove("dark");
-  try {
-    return read();
-  } finally {
-    if (dark) root.classList.add("dark");
-  }
-}
-
-/** The page's `data-mermaid` diagrams, drawn: a file has no host to draw them. */
-async function withDiagrams(page) {
-  if (!page.includes("data-mermaid")) return page;
-  // Parsed, never run: a DOMParser document has no window.
-  const doc = new DOMParser().parseFromString(page, "text/html");
-  for (const el of doc.querySelectorAll("[data-mermaid]")) {
-    el.innerHTML = await renderSanitizedMermaid(el.getAttribute("data-mermaid")).catch(() => "");
-    el.removeAttribute("data-mermaid");
-  }
-  return `<!doctype html>${doc.documentElement.outerHTML}`;
-}
-
-async function buildPage({ page, run, theme }, loadBytes) {
-  const ids = assetsIn(page, run);
-  const [drawn, head, loaded] = await Promise.all([
-    withDiagrams(page),
-    frameFont(getActiveProject()?.content_brand?.fonts || null).catch(() => ""),
-    Promise.all(ids.map((id) => loadBytes(id).then(dataUrl).catch(() => ""))),
-  ]);
-  const { context, accents } = inLight(() => readHost(theme));
-  const fills = `<style>:root{--duct-primary:${accents.primary};--duct-on-primary:${accents.onPrimary}}</style>`;
-  return standalonePage({ page: drawn, run, head: head + fills, context, accents, urls: Object.fromEntries(ids.map((id, i) => [id, loaded[i]])) });
-}
 
 /** Print a model's page from a sandboxed frame, which prints itself: the app
  *  cannot reach into it, and it cannot reach the app. */
@@ -159,7 +112,7 @@ export default function ExportMenu({ brief, className, loadBytes = loadAssetByte
     setBusy(true);
     setFailed(false);
     try {
-      finish(await buildPage({ page: source, run: parts.format === "run" ? parts.run : null, theme: parts.theme }, loadBytes));
+      finish(await wholePage({ page: source, run: parts.format === "run" ? parts.run : null, theme: parts.theme }, loadBytes));
     } catch {
       setFailed(true);
     } finally {

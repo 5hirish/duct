@@ -6,45 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { appCallPath, appGrantsPath, capabilitiesOf, createAppCaller, personalServers, usesOf } from "@/lib/appHost";
-import { FAILURE, checkBundle } from "@/lib/artifactFormat";
+import { buildApp } from "@/lib/appPage";
+import { FAILURE } from "@/lib/artifactFormat";
 import { authedRequest } from "@/lib/authFetch";
-import { FRAME_KIT } from "@/lib/frameKit.gen";
-import { appStyles } from "@/lib/frameStyles";
-import { appBuildKey, appFolder, compileApp, createAppBuildCache, documentFor, kitSources } from "@/lib/reactApp";
 import PageView from "./PageView";
-
-// The theme an app's own Tailwind classes compile against, from the kit's
-// files on this origin, read once per page load and checked by its hash.
-let tailwind = null;
-function kitTailwind() {
-  tailwind ||= fetch(FRAME_KIT.tailwind.path, { integrity: FRAME_KIT.tailwind.integrity }).then((r) => {
-    if (!r.ok) throw new Error(`the kit's theme did not load (${r.status})`);
-    return r.json();
-  });
-  tailwind.catch(() => (tailwind = null));
-  return tailwind;
-}
-
-const compiledApps = createAppBuildCache();
-
-/**
- * Build an app's page from its source (lib/reactApp.js): the compiler and
- * Tailwind's load with the first app drawn, never with the screen. Results are
- * cached by content hash so switching tabs or opening focused view is instant.
- */
-function buildApp({ manifest, app, schema }, strings) {
-  const origin = window.location.origin;
-  const key = appBuildKey({ manifest, app, schema, strings, origin });
-  return compiledApps.get(key, async () => {
-    const [{ transform }, { compile }, theme] = await Promise.all([import("sucrase"), import("tailwindcss"), kitTailwind()]);
-    const { modules, problems } = compileApp(app, transform);
-    if (problems.length) return { problem: problems[0] };
-    const css = await appStyles(Object.values(app.files || {}), { compile, tailwind: theme });
-    const page = documentFor({ modules, entry: app.entry, kit: { origin }, css, title: manifest.title, strings });
-    const broken = checkBundle(manifest, appFolder({ manifest, app, schema, page }), { allow: kitSources(origin) });
-    return broken.length ? { problem: broken[0] } : { page };
-  });
-}
 
 /**
  * Where an app's calls go: `(artifact, { name, arguments })` resolving to a

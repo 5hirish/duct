@@ -20,6 +20,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from agents.artifacts.look import Looks
 from agents.core.artifacts import Finding, Narrative, RecommendedAction
 from agents.core.context import BusinessContext
 from agents.core.session import BaseAgentSession, register_session
@@ -266,6 +267,8 @@ class InsightsSession(BaseAgentSession):
 
     # The frames GetArtifact returned since the last report was stored.
     frames_read: list[str] = field(default_factory=list)
+    # The pictures asked for of pieces this chat designed (agents/artifacts/look.py).
+    looks: Looks = field(default_factory=Looks)
 
     # The content planner working in this chat (agents/content/v1/planner.py):
     # a ContentSession of its own holding the period and the proposal the

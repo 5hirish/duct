@@ -125,6 +125,14 @@ const server = http.createServer(async (req, res) => {
   if (!path.includes("/stream")) log("→", req.method, path);
 
   if (path === "/__mock/messages" && req.method === "GET") return json(res, 200, received);
+  // One event on every stream that is open, for what the agent asks of the app
+  // in the middle of a turn and no recording holds.
+  if (path === "/__mock/emit" && req.method === "POST") {
+    const event = await readBody(req);
+    const open = [...sessions.values()].filter((s) => s.res);
+    for (const s of open) s.res.write(`data: ${JSON.stringify({ ...event, agent_type: s.type, session_id: s.id })}\n\n`);
+    return json(res, 200, { sent: open.length });
+  }
   // A change set the fixtures proposed, as GET /api/execute/{id} returns it.
   const proposed = path.match(/^\/api\/execute\/([^/]+)$/);
   if (proposed && req.method === "GET") {

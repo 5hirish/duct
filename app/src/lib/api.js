@@ -409,6 +409,16 @@ export async function postDeviceCallResult(agentType, sessionId, callId, result)
   return res.status;
 }
 
+/** Hand the agent the pictures of a piece it asked to see (lib/pieceCamera.js;
+ *  backend `POST …/looks/{look_id}`). A 409 is as for a device call. */
+export async function postPieceLook(agentType, sessionId, lookId, answer) {
+  const res = await fetch(
+    `${BASE}/api/agents/${encodeURIComponent(agentType)}/sessions/${encodeURIComponent(sessionId)}/looks/${encodeURIComponent(lookId)}`,
+    { method: "POST", headers: backendAuthedHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(answer) },
+  );
+  return res.status;
+}
+
 /**
  * The folders on this computer a chat may work in: `[{ grant_id, name }]`,
  * the grant id the shell issued and the folder's name. Replaces the list.

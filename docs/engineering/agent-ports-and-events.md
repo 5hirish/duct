@@ -1,6 +1,6 @@
 # Agent ports and the event contract
 
-**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-13
+**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-17
 
 **Status:** implemented. Source of truth is the code: [`ports/__init__.py`](../../backend/agents/core/ports/__init__.py) declares the ports; [`events.py`](../../backend/agents/core/events.py) holds the vocabulary and the AG-UI map.
 
@@ -139,6 +139,7 @@ Tables only; the linked code is the source of truth.
 | `account_selection_required` | `Custom` | Pause: which account, property or site. `connector_id`, `label`, `candidates` |
 | `tool_approval_required` | `Custom` | Pause: a connected MCP tool its server does not mark read-only. Server, tool, reason, argument preview |
 | `slide_render_requested` | `Custom` | The agent asks the browser to rasterize a slide |
+| `piece_look_requested` | `Custom` | The agent asks the app for a picture of a piece it designed. `look_id`, `artifact_id`; answered on `POST …/looks/{look_id}` |
 | `artifact_chunk` | `Custom` | Token inside `<duct_artifact>` |
 | `artifact_version` | `Custom` | New version of the primary artifact: full payload, `version_id`, label |
 | `artifact_updated` | `Custom` | Compact artifact card for the transcript; no payload |

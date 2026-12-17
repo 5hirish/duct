@@ -94,13 +94,15 @@ from agents.core.mcp_tools import build_mcp_tools_lc
 from agents.core.memory_tools import build_memory_tools_lc
 from agents.core.quota import credential_identity
 from agents.core.session import BaseAgentSession, take_turn_cut
+from agents.core.tool_calls import current_tool_call_id
 from agents.core.turn import current_date_block
 from agents.core.web_reach import WebReach
 from agents.core.web_tools import WEB_FETCH_TOOL, build_web_search_tool_lc, build_web_tools_lc
+from agents.artifacts.look import Look
 from agents.insights.brief import DEFAULT_FORMAT, parse_brief
 from agents.insights.artifact_run import RUN_FORMAT, ParsedRun, parse_run
 from agents.insights.data_tools import build_data_tools_lc, build_skill_tools_lc
-from agents.insights.report_tools import ReportDrafts, build_report_tools_lc
+from agents.insights.report_tools import BUILD_REPORT_TOOL, ReportDrafts, build_report_tools_lc
 from agents.insights.scratch_pages import ScratchPages
 from agents.insights.spawn import SPAWN_TOOL
 from agents.insights.setup import reachable_catalogs_block, verify_coverage_block
@@ -512,8 +514,7 @@ class AutonomousInsightsRunner:
             kept = getattr(session, "report_drafts", None) if session is not None else None
             if session is not None and kept is None:
                 kept = session.report_drafts = {}
-            report_tools = build_report_tools_lc(
-                project_id,
+            report_args = dict(
                 user_id=user_id,
                 conversation_id=conversation_id,
                 agent_type=str(AgentType.INSIGHTS),
@@ -525,6 +526,7 @@ class AutonomousInsightsRunner:
                 on_a_board=self._canvas,
                 frames_read=getattr(session, "frames_read", None),
             )
+            report_tools = build_report_tools_lc(project_id, **report_args, look=self._looks(session, emit))
             tools += report_tools
         # The canvas draws a report while it is written (``ReportDrafts``);
         # read by the chat loop below, which streams nothing without it.
@@ -556,8 +558,11 @@ class AutonomousInsightsRunner:
             if chat and self._canvas and session is not None:
                 roster = getattr(session, "helpers", None) or Roster()
                 session.helpers = roster
+            # A helper's BuildReport shows it nothing: it may run on a model
+            # that reads no images, and its loop would keep the pictures.
+            unseeing = build_report_tools_lc(project_id, **report_args) if report_tools else []
             spawn_tools = build_spawn_tool_lc(
-                tools=[*tools, *helper_web],
+                tools=[*(t for t in tools if t not in report_tools), *unseeing, *helper_web],
                 llm=verify_llm or llm,
                 model=(self._verify[1] if verify_llm is not None and self._verify else self.model),
                 emit=emit,
@@ -958,6 +963,23 @@ class AutonomousInsightsRunner:
 
             await restore_board(session, emit)
         await loop.run(opening, resume=is_resume, chat_idle_timeout=chat_idle_timeout)
+
+    def _looks(self, session: Any, emit: Callable | None) -> Callable | None:
+        """What shows the canvas agent a piece it designed
+        (``agents/artifacts/look.py``), or None where nobody's app could draw
+        it or the model could not see it."""
+        if not self._canvas or session is None or emit is None or not model_sees_images(self.model):
+            return None
+
+        async def _look(row: Any, answer: str) -> Look | None:
+            # The piece is stored: its frame stops saying it is being written
+            # while the agent waits for the picture.
+            await ReportDrafts(emit).result(current_tool_call_id() or "", BUILD_REPORT_TOOL, answer, False)
+            return await session.looks.at(
+                emit, artifact_id=str(row.id), group_id=str(row.group_id), app=bool((row.meta or {}).get("app")),
+            )
+
+        return _look
 
     def _summariser_model(self, llm: Any) -> Any:
         """The model an emergency compaction summarises with: the injected one

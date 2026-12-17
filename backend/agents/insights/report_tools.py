@@ -50,13 +50,14 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from typing import Any, Callable
+from typing import Any, Awaitable, Callable
 from uuid import UUID
 
 from pydantic import BaseModel, Field
 
 from agents.artifacts.app import normalize_app
 from agents.artifacts.artboard import ARTBOARDS
+from agents.artifacts.look import Look
 from agents.artifacts.patch import apply_edits, merge_run
 from agents.artifacts.runtime import (
     CATALOGUE,
@@ -281,6 +282,9 @@ class ReportDrafts:
         ))
 
     async def result(self, call_id: str, name: str, result: Any, is_error: bool) -> None:
+        # With pictures (``look``) the reply is the last of several blocks.
+        if isinstance(result, list) and result and isinstance(result[-1], dict):
+            result = result[-1].get("text")
         text = result if isinstance(result, str) else ""
         stored = None
         if not is_error and not text.startswith(_REFUSED):
@@ -313,6 +317,7 @@ def build_report_tools_lc(
     stream_arguments: bool = False,
     on_a_board: bool = False,
     frames_read: list[str] | None = None,
+    look: Callable[[Any, str], Awaitable[Look | None]] | None = None,
 ) -> list:
     """BuildReport as a StructuredTool, or nothing without a project.
 
@@ -327,6 +332,10 @@ def build_report_tools_lc(
     agent; a dict of the tool's own without one. ``on_a_board`` adds
     ``builds_on``, and ``frames_read`` holds the frames GetArtifact returned
     since the last report: what it rests on when the agent names nothing (#812).
+    ``look(row, answer)`` gives the pictures of a designed piece once it is
+    stored (``agents/artifacts/look.py``): the reply then leads with them.
+    Given only to an agent whose model reads images and whose loop drops them
+    from the thread once seen.
     """
     from langchain_core.tools import StructuredTool
 
@@ -358,7 +367,7 @@ def build_report_tools_lc(
         title: str = "", run: dict | None = None, sections: list | None = None, report: str = "", page: str = "",
         manifest: dict | None = None, app: dict | None = None, edits: list | None = None,
         builds_on: list | None = None, artboard: str = "",
-    ) -> str:
+    ) -> str | list[dict]:
         with tool_span(tool_name=BUILD_REPORT_TOOL, agent_name=log_prefix):
             attempts["n"] += 1
             sections = sections or []
@@ -481,7 +490,22 @@ def build_report_tools_lc(
                 except Exception:  # noqa: BLE001 — analytics never breaks a run
                     logger.debug("%s: report analytics failed", log_prefix, exc_info=True)
             attempts["n"] = 0
-            return answer
+            if look is None or not built.get("artboard"):
+                return answer
+            try:
+                seen = await look(row, answer)
+            except Exception:  # noqa: BLE001 — the piece is stored either way
+                logger.warning("%s: a piece could not be looked at", log_prefix, exc_info=True)
+                seen = None
+            if seen is None:
+                return answer
+            answer = json.dumps({**json.loads(answer), "look": seen.note}, indent=2)
+            if not seen.pictures:
+                return answer
+            return [
+                *({"type": "image", "base64": picture, "mime_type": "image/jpeg"} for picture in seen.pictures),
+                {"type": "text", "text": answer},
+            ]
 
     return [
         StructuredTool.from_function(

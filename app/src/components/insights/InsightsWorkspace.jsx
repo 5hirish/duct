@@ -55,6 +55,8 @@ import { frameKeyOf } from "../../lib/frameLinks";
 import { AgentEvent } from "../../lib/agentEvents";
 import { PlanStatus } from "../../lib/contentEnums";
 import { pinPayload, pinThreads } from "../../lib/pins";
+import { postPieceLook } from "../../lib/api";
+import { answerPieceLook } from "../../lib/pieceCamera";
 import { answerOpeningStills, answerSlideRender, changePost, drawPostEvent, focusSlide } from "../../lib/postStream";
 import { boardMediaIds, boardPostIds, heldPlan } from "../../lib/canvasFrames";
 import { FILE_KIND } from "../../lib/filePreview";
@@ -251,6 +253,9 @@ export default function InsightsWorkspace({
         break;
       case AgentEvent.OPENING_STILLS_REQUESTED:
         answerOpeningStills(event, sessionId);
+        break;
+      case AgentEvent.PIECE_LOOK_REQUESTED:
+        answerPieceLook(event, { agentType: AGENT_TYPE, sessionId, load: getArtifact, post: postPieceLook });
         break;
       case AgentEvent.ARTIFACT_UPDATED: {
         // A report the agent built (BuildReport): open it, as a brief opens.

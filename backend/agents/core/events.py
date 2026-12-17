@@ -65,6 +65,7 @@ class AgentEvent(StrEnum):
     TOOL_APPROVAL_REQUIRED = "tool_approval_required"
     SLIDE_RENDER_REQUESTED = "slide_render_requested"  # agent asks the browser to rasterize a slide
     OPENING_STILLS_REQUESTED = "opening_stills_requested"  # agent asks the browser for a clip's first two seconds as stills
+    PIECE_LOOK_REQUESTED = "piece_look_requested"  # agent asks the app for a picture of a piece it designed (agents/artifacts/look.py)
     DEVICE_CALL = "device_call"  # agent asks the desktop app to do one thing in an attached folder (agents/core/device.py)
 
     # Progress / todos
@@ -364,6 +365,7 @@ AG_UI_EVENT: dict[AgentEvent, str] = {
     AgentEvent.TOOL_APPROVAL_REQUIRED: "Custom",
     AgentEvent.SLIDE_RENDER_REQUESTED: "Custom",
     AgentEvent.OPENING_STILLS_REQUESTED: "Custom",
+    AgentEvent.PIECE_LOOK_REQUESTED: "Custom",
     AgentEvent.DEVICE_CALL: "Custom",
     AgentEvent.ARTIFACT_CHUNK:        "Custom",
     AgentEvent.ARTIFACT_VERSION:      "Custom",

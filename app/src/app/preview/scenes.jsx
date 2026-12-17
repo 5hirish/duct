@@ -149,12 +149,15 @@ import DESIGNED_FIXTURE from "@/lib/__fixtures__/designed-report.json";
 import DESIGNED_STORY from "@/lib/__fixtures__/designed-story.json";
 import PAGE_REPORT from "@/lib/__fixtures__/page-report.json";
 import DESIGNED_PIECE from "@/lib/__fixtures__/designed-piece.json";
+import HARD_PAGE from "@/lib/__fixtures__/hard-piece.json";
 import REPORT_DRAFT from "@/lib/__fixtures__/report-draft.json";
 import REPORT_DRAFT_STORED from "@/lib/__fixtures__/report-draft-stored.json";
 import REACT_APP from "@/lib/__fixtures__/react-app.json";
 import BUDGET_APP from "@/lib/__fixtures__/budget-app.json";
 import { AppHostContext } from "@/components/artifacts/host/AppView";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
+import { photographPiece } from "@/lib/pieceCamera";
+import { Skeleton } from "@/components/ui/skeleton";
 import SEARCH_GROWTH_SAMPLE from "@/artifacts/search-growth/sample.json";
 import SEARCH_GROWTH_QUIET from "@/artifacts/search-growth/tests/runs/nothing-moved.json";
 import GROWTH_OVERVIEW_SAMPLE from "@/artifacts/growth-overview/sample.json";
@@ -1035,6 +1038,33 @@ async function loadCanvasFrame(doc) {
 // three-slide deck and a phone screen, beside a report.
 const PIECE_ROWS = [DESIGNED_PIECE.row, DESIGNED_PIECE.deck, DESIGNED_PIECE.phone];
 const PIECE_DOCS = [CANVAS_DOCS[0], ...PIECE_ROWS.map((row, i) => ({ ...row, has_content: false, created_at: `2026-12-16T10:0${i}:00Z` }))];
+const HARD_PIECE = {
+  ...DESIGNED_PIECE.row, id: "hard-piece", title: "Hard to photograph",
+  meta: { ...DESIGNED_PIECE.row.meta, page: HARD_PAGE.page },
+};
+const LOOKED_AT = { page: DESIGNED_PIECE.row, deck: DESIGNED_PIECE.deck, phone: DESIGNED_PIECE.phone, app: { ...REACT_APP.row, meta: { ...REACT_APP.row.meta, artboard: "desktop" } }, hard: HARD_PIECE, broken: { ...HARD_PIECE, meta: { ...HARD_PIECE.meta, page: '<!doctype html><html><body><h1>Half</h1><script>nothing.here()</script></body></html>' } } };
+
+/** A piece as the agent is shown it (lib/pieceCamera.js), taken in this browser. */
+function PieceLookScene({ piece }) {
+  const [look, setLook] = useState(null);
+  useEffect(() => {
+    let live = true;
+    photographPiece(LOOKED_AT[piece]).catch((error) => ({ pictures: [], problem: error.message })).then((taken) => live && setLook(taken));
+    return () => {
+      live = false;
+    };
+  }, [piece]);
+  if (!look) return <Skeleton className="h-96 w-full" />;
+  return (
+    <div data-look={piece} data-pictures={look.pictures.length} data-drawn={look.drawn} data-whole={look.whole} data-problem={look.problem} className="flex flex-col gap-4">
+      {look.problem && <p className="text-sm">{look.problem}</p>}
+      {look.pictures.map((picture, i) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={i} src={`data:image/jpeg;base64,${picture}`} alt={`Picture ${i + 1} of ${look.pictures.length}`} className="w-full max-w-4xl border border-border" />
+      ))}
+    </div>
+  );
+}
 const loadPiece = async (doc) => {
   const row = PIECE_ROWS.find((r) => r.id === doc.id);
   return row ? { format: "run", row } : loadCanvasFrame(doc);
@@ -6748,6 +6778,21 @@ export const SCENES = [
     note: "The download menu on a deck: a web page as one file, and print or PDF, where each slide is a sheet of its own size (1280 by 720).",
     render: () => <StoredReportScene row={PIECE_ROWS.find((row) => row.meta.artboard === "slides")} />,
   },
+  ...Object.entries({
+    page: "a landing page, cut into slices of its own size",
+    deck: "a deck, as contact sheets",
+    phone: "a phone's screens",
+    app: "an app, on its opening screen, with its charts drawn",
+    hard: "a page that arrives late and runs past one look",
+    broken: "a page whose script fails",
+  }).map(([piece, state]) => ({
+    id: `designed-piece-look-${piece}`,
+    state,
+    group: "InsightsWorkspace",
+    title: "What the agent sees of a piece it designed",
+    note: "Once a designed piece is stored, this browser photographs it and the agent is handed these pictures before it says it is done (lib/pieceCamera.js). Nobody else sees them. Check: everything that fades in or waits for a scroll is there, the type is the piece’s own, and a page that failed says why.",
+    render: () => <PieceLookScene piece={piece} />,
+  })),
   {
     id: "designed-report-tables",
     state: "a report with a table",
