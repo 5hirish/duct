@@ -41,6 +41,7 @@ from tests.eval.gate import (
     trial_record,
     wilson_interval,
 )
+from tests.eval.models import CAPABLE, GATE_MODELS, call_cost, is_priced
 from tests.fakes import ToolCallingFake
 
 TODAY = date(2026, 9, 28)
@@ -702,7 +703,8 @@ def test_an_account_that_empties_partway_voids_the_run(monkeypatch, tmp_path):
 
     code, summary, ran = _run_script(monkeypatch, tmp_path, answers=second_trial_is_refused)
     assert code == 0 and "void" in summary
-    assert len(ran) == 1  # the next case is not started on an empty account
+    # The next case is not started on an empty account; preflight, faked here, guards the next model.
+    assert [case.id for case, _ in ran] == [ORGANIC.id] * len(GATE_MODELS)
 
 
 def test_no_batch_of_trials_can_pass_the_budget(monkeypatch, tmp_path):
@@ -714,7 +716,29 @@ def test_no_batch_of_trials_can_pass_the_budget(monkeypatch, tmp_path):
         return Trial(case_id=case.id, n=n, passed=True, cost_usd=0.01, judge_cost_usd=0.01)
 
     _, _, ran = _run_script(monkeypatch, tmp_path, "--budget", "0.12", answers=costs)
-    assert [round(case.cost_cap_usd, 3) for case, _ in ran] == [0.04, 0.02]
+    assert [round(case.cost_cap_usd, 3) for case, _ in ran] == [0.04, 0.02] * len(GATE_MODELS)  # each model its own
+
+
+def test_the_gate_runs_both_models_or_the_one_it_is_given(monkeypatch, tmp_path):
+    _, summary, ran = _run_script(monkeypatch, tmp_path)
+    assert list(dict.fromkeys(model for _, model in ran)) == list(GATE_MODELS)
+    assert all(model in summary for model in GATE_MODELS)
+    written = [json.loads(line)["model"] for line in (tmp_path / "out.jsonl").read_text().splitlines()]
+    assert set(written) == set(GATE_MODELS)
+
+    _, _, ran = _run_script(monkeypatch, tmp_path, "--model", "gemini-3.8-flash")
+    assert {model for _, model in ran} == {"gemini-3.8-flash"}
+
+
+def test_a_model_with_no_price_is_refused_for_a_budget_cannot_hold_it(monkeypatch, tmp_path):
+    """An unpriced call counts as free: a screening of two such models reported $0.00."""
+    code, summary, ran = _run_script(monkeypatch, tmp_path, "--model", "acme/unheard-of")
+    assert code == 2 and "no price for acme/unheard-of" in summary and ran == []
+
+
+def test_a_gate_model_duct_does_not_offer_is_still_billed():
+    assert all(is_priced(model) for model in GATE_MODELS)
+    assert call_cost(CAPABLE, input_tokens=1_000_000, output_tokens=0, cache_read_tokens=0) == pytest.approx(0.15)
 
 
 # ---------------------------------------------------------------------------
@@ -724,7 +748,7 @@ def test_no_batch_of_trials_can_pass_the_budget(monkeypatch, tmp_path):
 def _hash(*cases, model: str = "deepseek/deepseek-v4-flash") -> str:
     from tests.eval.fingerprint import fingerprint
 
-    return fingerprint(list(cases), provider=Provider.OPENROUTER, model=model)
+    return fingerprint(list(cases), provider=Provider.OPENROUTER, models=(model,))
 
 
 @pytest.fixture

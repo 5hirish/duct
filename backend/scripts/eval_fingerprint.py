@@ -31,11 +31,11 @@ def main() -> int:
     init_db()
 
     from agents.models import Provider
-    from scripts.agent_eval import DEFAULT_MODEL, DEFAULT_PROVIDER
     from tests.eval.cases import cases_for
     from tests.eval.fingerprint import fingerprint
+    from tests.eval.models import GATE_MODELS, PROVIDER
 
-    print(fingerprint(cases_for(), provider=Provider(DEFAULT_PROVIDER), model=DEFAULT_MODEL))
+    print(fingerprint(cases_for(), provider=Provider(PROVIDER), models=GATE_MODELS))
     return 0
 
 

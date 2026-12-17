@@ -141,7 +141,7 @@ session-bundle: ## Pull one agent session for review: make session-bundle ID=<co
 session-replay: ## Re-run a bundled session on its own data with today's prompt/model: make session-replay BUNDLE=<dir> [ARGS="--model ... --tier heavy"]
 	cd backend && poetry run python scripts/session_replay.py "$(BUNDLE)" $(ARGS)
 
-agent-eval: ## Paid eval gate, k=3 on synthetic accounts (DeepSeek V4 Flash on OpenRouter, GLM 5.3 Flash judging): make agent-eval [ARGS="-k 1 --agent insights"]
+agent-eval: ## Paid eval gate, k=3 on synthetic accounts (DeepSeek V4.1 Flash and GPT-6 Luna on OpenRouter, GLM 5.3 Flash judging): make agent-eval [ARGS="-k 1 --agent insights"]
 	cd backend && poetry run python scripts/agent_eval.py $(ARGS)
 
 arch-eval: ## Paid, except "plan": one agent against a lead with specialists on the same tasks (docs/engineering/one-agent-or-specialists.md): make arch-eval [ARGS="run --split dev -k 1"]
