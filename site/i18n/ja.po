@@ -267,11 +267,6 @@ msgstr "月額29.00ドル"
 
 #: assets/*.js
 msgctxt "js"
-msgid "14 new paying customers this month"
-msgstr "今月の新規有料顧客14人"
-
-#: assets/*.js
-msgctxt "js"
 msgid "Accept"
 msgstr "同意する"
 
@@ -427,6 +422,11 @@ msgstr "ナビゲーションメニューを開く"
 
 #: assets/*.js
 msgctxt "js"
+msgid "Pause the motion"
+msgstr "動きを止める"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Paused"
 msgstr "一時停止中"
 
@@ -462,6 +462,11 @@ msgstr "サインアップ"
 
 #: assets/*.js
 msgctxt "js"
+msgid "Skip the story"
+msgstr "ストーリーをスキップ"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Solutions"
 msgstr "ソリューション"
 
@@ -469,6 +474,11 @@ msgstr "ソリューション"
 msgctxt "js"
 msgid "Stop this one"
 msgstr "これを止める"
+
+#: assets/*.js
+msgctxt "js"
+msgid "The story"
+msgstr "ストーリー"
 
 #: assets/*.js
 msgctxt "js"
@@ -491,6 +501,11 @@ msgstr ""
 msgctxt "js"
 msgid "Weekly Marketing Brief Generator"
 msgstr "週次マーケティングブリーフ生成ツール"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Win new customers, not just clicks"
+msgstr "クリックだけでなく、新しいお客様を"
 
 #: assets/*.js
 msgctxt "js"
@@ -2311,10 +2326,6 @@ msgid "<0/>Google Analytics"
 msgstr "<0/>Google Analytics"
 
 #: index.html
-msgid "<0>14 new paying customers this month.</0> Counted by Stripe."
-msgstr "<0>今月の新規有料顧客は14人。</0>Stripeが数えました。"
-
-#: index.html
 msgid "<0></0> Works with your ChatGPT plan"
 msgstr "<0></0> ChatGPTのプランで使えます"
 
@@ -2322,6 +2333,10 @@ msgstr "<0></0> ChatGPTのプランで使えます"
 msgid ""
 "<0>Pause the ad “Booking app”</0><1>Saves about $610 a month. Resume it any time.</1>"
 msgstr "<0>広告「Booking app」を一時停止</0><1>月に約610ドルの節約になります。いつでも再開できます。</1>"
+
+#: index.html
+msgid "<0>Win new customers, not just clicks.</0> Stripe counts every one."
+msgstr "<0>クリックだけでなく、新しいお客様を。</0>Stripe が一人ひとり数えます。"
 
 #: index.html
 msgid ""
@@ -12352,6 +12367,13 @@ msgstr "← 戻る"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 最初からやり直す"
+
+#~ msgctxt "js"
+#~ msgid "14 new paying customers this month"
+#~ msgstr "今月の新規有料顧客14人"
+
+#~ msgid "<0>14 new paying customers this month.</0> Counted by Stripe."
+#~ msgstr "<0>今月の新規有料顧客は14人。</0>Stripeが数えました。"
 
 #~ msgid "Fields audited Sep 24, 2026"
 #~ msgstr "2026年9月24日に監査されたフィールド"

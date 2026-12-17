@@ -285,7 +285,19 @@ The vocabulary is small and consistent — keep it that way:
   4s and never replays. Keyframes fill backwards and hang off `.in`, so a
   visitor without scripts or with reduced motion gets the finished frame.
   The only loop allowed is the aqueduct's water (`.channel`, or its dashed
-  stroke inside a mock), because the water is the brand, not decoration.
+  stroke inside a mock), because the water is the brand, not decoration;
+  on the homepage, also its townspeople, who are the new customers. Both
+  stop with the story's pause button.
+- **The homepage story settles, it never locks.** A wheel, key or touch
+  scroll that stops between two beats glides on to the one it was heading
+  for; any new input takes over. Its pace is a storyboard (`STORY` in
+  `design/home-film/runtime.js`): each moment has its scroll and the least
+  time it takes to play. Scroll moves the camera and the words; what a click
+  causes (the leak closing, the ad pausing, the customers arriving) then
+  plays by itself. And a swipe that outruns the film has its extra
+  momentum let go. Keys, the scrollbar and links are never held. The rail beside it goes to any beat, skips the story
+  and pauses all motion. Zoomed in or with reduced motion, the stills are
+  the page.
 - Nothing else. No parallax, no scroll-jacking, no decorative loops.
   Transitions stay ≤.3s, ease-out, transform/opacity (Kowalski).
 - **`prefers-reduced-motion` must cover all of it** — today it covers
