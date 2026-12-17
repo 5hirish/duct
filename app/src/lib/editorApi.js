@@ -8,6 +8,7 @@
 // person's speech model. No localStorage mirror: the list a person applied is the
 // server's record, and a stale copy of it would be a wrong cut.
 
+import { AnalyticsEvent, AnalyticsParam, trackEvent } from "./analytics";
 import { authedFetch, authedRequest } from "./authFetch";
 import { providerKeyHeaders } from "./providerKeys";
 
@@ -20,15 +21,24 @@ async function onOwnKey(path, body) {
   return res.json();
 }
 
+// Counted once the server has the step, so an event is always something that
+// happened; `params` reads the numbers off the video that came back.
+async function counted(event, request, params) {
+  const video = await request;
+  trackEvent(event, params?.(video));
+  return video;
+}
+
 export function listVideos(projectId) {
   return authedRequest(`${PATH}?project_id=${encodeURIComponent(projectId)}`);
 }
 
 export function addVideo({ projectId, title, folder, path, probe }) {
-  return authedRequest(PATH, {
+  const request = authedRequest(PATH, {
     method: "POST",
     body: { project_id: projectId, title, folder: { grant_id: folder.grant_id, name: folder.name }, path, probe },
   });
+  return counted(AnalyticsEvent.EditorVideoAdded, request, () => ({ [AnalyticsParam.Duration]: Math.round(probe.seconds) }));
 }
 
 export function getVideo(id) {
@@ -56,7 +66,11 @@ export function speechPiece(mp3) {
 }
 
 export function putTranscript(id, transcript) {
-  return authedRequest(`${PATH}/${id}/transcript`, { method: "PUT", body: transcript });
+  const request = authedRequest(`${PATH}/${id}/transcript`, { method: "PUT", body: transcript });
+  return counted(AnalyticsEvent.EditorVideoTranscribed, request, () => ({
+    [AnalyticsParam.Words]: transcript.captions.length,
+    [AnalyticsParam.Duration]: Math.round(transcript.seconds),
+  }));
 }
 
 /** Ask for a cut list at `level`. It replaces the list on screen and cuts nothing. */
@@ -66,7 +80,10 @@ export function correctWords(id, words) {
 }
 
 export function proposeCut(id, level) {
-  return onOwnKey(`${PATH}/${id}/cut/propose`, { level });
+  return counted(AnalyticsEvent.EditorCutProposed, onOwnKey(`${PATH}/${id}/cut/propose`, { level }), (video) => ({
+    [AnalyticsParam.Level]: level,
+    [AnalyticsParam.Cuts]: video.cut.cuts.length,
+  }));
 }
 
 /** The list as the person left it (`editBody` in `lib/editor.js`). */
@@ -76,16 +93,31 @@ export function putCut(id, body) {
 
 /** The person pressed Apply on the list named `listId`, compiled on this computer. */
 export function applyCut(id, listId, compiled) {
-  return authedRequest(`${PATH}/${id}/apply`, { method: "POST", body: { list_id: listId, compiled } });
+  const request = authedRequest(`${PATH}/${id}/apply`, { method: "POST", body: { list_id: listId, compiled } });
+  return counted(AnalyticsEvent.EditorCutApplied, request, (video) => {
+    const refused = video.cut.cuts.filter((c) => c.off).length;
+    return {
+      [AnalyticsParam.Level]: video.cut.level,
+      [AnalyticsParam.Cuts]: video.cut.cuts.length - refused,
+      [AnalyticsParam.SwitchedOff]: refused,
+      [AnalyticsParam.DurationBefore]: Math.round(compiled.seconds.source),
+      [AnalyticsParam.Duration]: Math.round(compiled.seconds.cut),
+    };
+  });
 }
 
-/** This computer finished the file at `out`, a path inside the folder. */
-export function recordRender(id, out, seconds) {
-  return authedRequest(`${PATH}/${id}/render`, { method: "POST", body: { out, seconds } });
+/** This computer finished the file at `out`, a path inside the folder, `startedAt` (ms) being when it began. */
+export function recordRender(id, out, seconds, startedAt) {
+  const took = Math.round((Date.now() - startedAt) / 1000);
+  const request = authedRequest(`${PATH}/${id}/render`, { method: "POST", body: { out, seconds } });
+  return counted(AnalyticsEvent.EditorVideoRendered, request, () => ({
+    [AnalyticsParam.Duration]: Math.round(seconds),
+    [AnalyticsParam.Took]: took,
+  }));
 }
 
 export function writeKit(id) {
-  return onOwnKey(`${PATH}/${id}/kit`);
+  return counted(AnalyticsEvent.EditorKitWritten, onOwnKey(`${PATH}/${id}/kit`));
 }
 
 export function putKit(id, kit) {
@@ -108,5 +140,8 @@ export function uploadTicket(id, account, bytes) {
 
 /** The person pressed Publish: post the file this computer sent, with the words on the card. */
 export function publishVideo(id, card) {
-  return authedRequest(`${PATH}/${id}/publish`, { method: "POST", body: card });
+  return counted(AnalyticsEvent.EditorPublished, authedRequest(`${PATH}/${id}/publish`, { method: "POST", body: card }), (video) => ({
+    [AnalyticsParam.Destination]: video.publish?.platform,
+    [AnalyticsParam.State]: video.publish?.state,
+  }));
 }

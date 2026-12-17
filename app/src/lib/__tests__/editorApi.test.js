@@ -1,0 +1,66 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const server = vi.hoisted(() => ({
+  answer: null,
+  async reply() {
+    if (server.answer instanceof Error) throw server.answer;
+    return server.answer;
+  },
+}));
+vi.mock("../authFetch", () => ({ authedRequest: server.reply, authedFetch: async () => ({ json: server.reply }) }));
+vi.mock("../providerKeys", () => ({ providerKeyHeaders: async () => ({}) }));
+vi.mock("../analytics", async (real) => ({ ...(await real()), trackEvent: vi.fn() }));
+
+import { trackEvent } from "../analytics";
+import { addVideo, applyCut, proposeCut, publishVideo, putTranscript, recordRender, writeKit } from "../editorApi.js";
+
+const cut = { level: "medium", cuts: [{ off: false }, { off: true }, {}] };
+const sent = async (answer, call) => {
+  server.answer = answer;
+  expect(await call()).toBe(answer);
+  return trackEvent.mock.calls;
+};
+
+describe("the editor's funnel", () => {
+  beforeEach(() => trackEvent.mockClear());
+
+  it("counts a recording added by its length, never its name or where it is", async () => {
+    const add = () => addVideo({ projectId: "p", title: "Secret launch", folder: { grant_id: "g", name: "Clients" }, path: "acme.mp4", probe: { seconds: 61.6 } });
+    expect(await sent({ id: "v" }, add)).toEqual([["editor_video_added", { duration: 62 }]]);
+  });
+
+  it("counts the words, not what they say", async () => {
+    const put = () => putTranscript("v", { model: "m", seconds: 9.8, captions: [{ text: "hello" }, { text: "there" }] });
+    expect(await sent({ id: "v" }, put)).toEqual([["editor_video_transcribed", { words: 2, duration: 10 }]]);
+  });
+
+  it("counts what was proposed, and what was refused before Apply", async () => {
+    await sent({ cut }, () => proposeCut("v", "medium"));
+    await sent({ cut }, () => applyCut("v", "list", { seconds: { source: 100.2, cut: 80.1 } }));
+    expect(trackEvent.mock.calls).toEqual([
+      ["editor_cut_proposed", { level: "medium", cuts: 3 }],
+      ["editor_cut_applied", { level: "medium", cuts: 2, switched_off: 1, duration_before: 100, duration: 80 }],
+    ]);
+  });
+
+  it("counts how long the person waited for a render", async () => {
+    vi.useFakeTimers({ now: 100_000 });
+    expect(await sent({ id: "v" }, () => recordRender("v", "a.edited.mp4", 80, 10_000))).toEqual([["editor_video_rendered", { duration: 80, took: 90 }]]);
+    vi.useRealTimers();
+  });
+
+  it("counts a publish by where it went, under a name the computer's platform does not use", async () => {
+    await sent({ id: "v" }, () => writeKit("v"));
+    await sent({ publish: { platform: "youtube", state: "publishing", title: "Secret" } }, () => publishVideo("v", {}));
+    expect(trackEvent.mock.calls).toEqual([
+      ["editor_kit_written", undefined],
+      ["editor_published", { destination: "youtube", state: "publishing" }],
+    ]);
+  });
+
+  it("counts nothing the server refused", async () => {
+    server.answer = new Error("stale");
+    await expect(applyCut("v", "list", { seconds: { source: 1, cut: 1 } })).rejects.toThrow("stale");
+    expect(trackEvent).not.toHaveBeenCalled();
+  });
+});

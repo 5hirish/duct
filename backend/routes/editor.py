@@ -44,7 +44,6 @@ from models.project import Project
 from service import editor as videos
 from service import editor_publish as publishing
 from service import speech
-from service.analytics import capture_event
 from service.auth import get_current_user, get_user_provider_keys
 from service.membership import get_project_for_user, get_project_row_for_user
 from service.model_settings import get_model_settings
@@ -422,7 +421,6 @@ def add_video(
         path=body.path,
         probe=body.probe.model_dump(),
     )
-    capture_event("editor_video_added", {"seconds": round(body.probe.seconds)})
     return _full(video)
 
 
@@ -537,7 +535,6 @@ def put_transcript(
         )
     except videos.EditorConflict as exc:
         raise _conflict(exc) from exc
-    capture_event("editor_video_transcribed", {"words": len(body.captions), "seconds": round(body.seconds)})
     return _full(video)
 
 
@@ -584,12 +581,6 @@ async def propose_cut(
     except cut_list.CutProposalFailed as exc:
         raise HTTPException(HTTP_502_BAD_GATEWAY, detail=error_payload(exc)) from exc
     video = videos.set_cut(session, _video(session, user, video_id), proposal)
-    capture_event("editor_cut_proposed", {
-        "level": body.level.value,
-        "words": len(words),
-        "cuts": len(proposal["cuts"]),
-        "set_aside": sum(proposal["notes"].values()),
-    })
     return _full(video)
 
 
@@ -634,13 +625,6 @@ def apply_cut(
         video = videos.apply(session, video, user, list_id=body.list_id, compiled=body.compiled.model_dump())
     except videos.EditorConflict as exc:
         raise _conflict(exc) from exc
-    capture_event("editor_cut_applied", {
-        "level": video.cut.get("level"),
-        "cuts": sum(1 for c in video.cut["cuts"] if not c.get("off")),
-        "switched_off": sum(1 for c in video.cut["cuts"] if c.get("off")),
-        "seconds_before": round(body.compiled.seconds.source),
-        "seconds_after": round(body.compiled.seconds.cut),
-    })
     return _full(video)
 
 
@@ -663,7 +647,6 @@ def record_render(
         video = videos.record_render(session, video, user, out=body.out, seconds=body.seconds)
     except videos.EditorConflict as exc:
         raise _conflict(exc) from exc
-    capture_event("editor_video_rendered", {"seconds": round(body.seconds)})
     return _full(video)
 
 
@@ -695,7 +678,6 @@ async def write_kit(
         video = videos.set_kit(session, _video(session, user, video_id), kit)
     except videos.EditorConflict as exc:
         raise _conflict(exc) from exc
-    capture_event("editor_kit_written")
     return _full(video)
 
 
@@ -823,6 +805,4 @@ async def publish_video(
         )
     except videos.EditorConflict as exc:
         raise _conflict(exc) from exc
-    state = video.publish["state"]
-    capture_event("editor_published", {"platform": held.get("platform"), "state": state})
     return _full(video)

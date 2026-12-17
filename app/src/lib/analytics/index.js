@@ -205,6 +205,24 @@ export const AnalyticsEvent = {
   EditorRecordCompleted: "editor_record_completed",
   EditorRecordFailed: "editor_record_failed",
 
+  // The editor's funnel (#599), each sent once the server has recorded the
+  // step (lib/editorApi.js): added → transcribed → proposed → applied →
+  // rendered → published. Sent from here and not the backend, because Editor
+  // Studio runs only in the desktop app, where the Preferences switch is the
+  // person's whole say over what is sent. Never a title, a path or a word.
+  // `switched_off` over `cuts` on applied is how much of the proposal people
+  // refuse; `took` on rendered, by `platform`, is whether their laptops cope.
+  EditorVideoAdded: "editor_video_added",
+  EditorVideoTranscribed: "editor_video_transcribed",
+  EditorCutProposed: "editor_cut_proposed",
+  EditorCutApplied: "editor_cut_applied",
+  EditorVideoRendered: "editor_video_rendered",
+  EditorKitWritten: "editor_kit_written",
+  EditorPublished: "editor_published",
+  // A step that ended in a problem the person was shown: `step` and `code`
+  // (hooks/useEditorVideo.js), never the message.
+  EditorStepFailed: "editor_step_failed",
+
   // The GitHub star ask (#539, components/StarAsk.jsx). Three events because
   // the one question is shown → starred, and whether the second showing
   // ever earns its place. `method` on a star is where it came from
@@ -234,7 +252,16 @@ export const AnalyticsParam = {
   Screen: "screen",       // where it happened (a session started, an artifact made, a comment pin dropped): "workspace" | "canvas"
   Tabs: "tabs",           // sessions open on the canvas when one was started or opened
   Tracks: "tracks",       // a recording's tracks, comma-separated: screen,camera,mic,sound
-  Duration: "duration",   // a recording's length in whole seconds
+  Duration: "duration",   // a recording's or a finished video's length in whole seconds
+  DurationBefore: "duration_before", // a recording's length before its cuts, beside `duration` after them
+  Took: "took",           // whole seconds the person waited for a render
+  Words: "words",         // words in a transcript
+  Level: "level",         // how hard a cut was asked for: light | medium | heavy
+  Cuts: "cuts",           // cuts in a list: all of them on proposed, the ones left on when applied
+  SwitchedOff: "switched_off", // cuts the person refused before Apply
+  Step: "step",           // where the editor stopped: transcribe | propose | cut | render | kit | publish | …
+  State: "state",         // a published video: publishing | published | failed
+  Destination: "destination", // where a video was published: "youtube". Not `platform`, which is the computer's, on every event
 };
 
 /**
