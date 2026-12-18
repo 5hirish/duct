@@ -67,6 +67,10 @@ def storage_backend() -> str:
 # What a server keeping files on its own disk loses, said once so the startup
 # log and the health check say the same thing.
 EPHEMERAL_STORAGE = "ephemeral_storage"
+EPHEMERAL_STORAGE_MESSAGE = (
+    "Files are kept on this server's own disk and are lost on every deploy. "
+    "Set the R2_* variables (backend/service/storage.py)."
+)
 
 
 def storage_problem() -> str | None:
