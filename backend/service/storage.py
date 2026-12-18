@@ -64,6 +64,26 @@ def storage_backend() -> str:
     return "local"
 
 
+# What a server keeping files on its own disk loses, said once so the startup
+# log and the health check say the same thing.
+EPHEMERAL_STORAGE = "ephemeral_storage"
+
+
+def storage_problem() -> str | None:
+    """``EPHEMERAL_STORAGE`` when files would vanish on the next deploy, else None.
+
+    Local disk is durable on a developer's machine (``app_env`` local) and in
+    the desktop sidecar (the user's own disk). Anywhere else it is a container's
+    scratch disk: production and staging ran that way until 2026-12-18, without
+    R2 settings or a volume, and every redeploy wiped every brief and image while
+    the health check said "ok".
+    """
+    cfg = get_configs()
+    if storage_backend() == "local" and not cfg.duct_local and cfg.app_env != "local":
+        return EPHEMERAL_STORAGE
+    return None
+
+
 def _r2_configured(cfg) -> bool:
     return bool(
         cfg.r2_account_id and cfg.r2_access_key_id

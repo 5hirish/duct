@@ -351,7 +351,7 @@ def _content_response(row: Artifact, *, as_attachment: bool) -> Response:
         )
     data = get_private_bytes(row.storage_key)
     if data is None:
-        # Named, so the board can say the file is missing (app/src/lib/frameFailure.js)
+        # Named, so the board can say the file is missing (app/src/lib/loadError.js)
         # instead of "could not be loaded": locally, two servers on one database
         # each keep files on their own disk.
         raise HTTPException(

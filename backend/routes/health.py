@@ -8,6 +8,7 @@ from fastapi import APIRouter
 
 from config import get_configs
 from routes.schemas import HealthResponse, RootLinks, RootResponse
+from service.storage import storage_problem
 
 router = APIRouter(tags=["health"])
 
@@ -30,6 +31,12 @@ def root() -> RootResponse:
     return RootResponse(version=_package_version(), links=links)
 
 
-@router.get("/health", response_model=HealthResponse)
+@router.get("/health", response_model=HealthResponse, response_model_exclude_none=True)
 def health() -> HealthResponse:
+    """Always a 200 while the server answers: Railway's deploy healthcheck reads
+    this, and failing it would block the very deploy that fixes a problem. A
+    problem turns the status to "degraded" for a monitor to catch instead."""
+    problem = storage_problem()
+    if problem:
+        return HealthResponse(status="degraded", problems=[problem])
     return HealthResponse()
