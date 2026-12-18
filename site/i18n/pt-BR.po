@@ -1456,7 +1456,7 @@ msgstr "Sua conta de IA"
 msgid "Your AI, your numbers. <0>Three steps away.</0>"
 msgstr "Sua IA, seus números. <0>A três passos.</0>"
 
-#: download.html
+#: download.html index.html
 msgid "<0></0>Goal: find the ad that spends and brings nobody"
 msgstr "<0></0>Objetivo: achar o anúncio que gasta e não traz ninguém"
 
@@ -1476,7 +1476,7 @@ msgstr "Apple silicon e Intel · macOS 13 ou posterior"
 msgid "Approve"
 msgstr "Aprovar"
 
-#: download.html
+#: download.html index.html
 msgid "Ask about your marketing…"
 msgstr "Pergunte sobre seu marketing…"
 
@@ -1484,15 +1484,15 @@ msgstr "Pergunte sobre seu marketing…"
 msgid "Ask your question"
 msgstr "Faça sua pergunta"
 
-#: download.html
+#: download.html index.html
 msgid "Booking app"
 msgstr "Booking app"
 
-#: download.html
+#: download.html index.html
 msgid "Brand search"
 msgstr "Brand search"
 
-#: download.html
+#: download.html index.html
 msgid "Canvas"
 msgstr "Canvas"
 
@@ -1562,7 +1562,7 @@ msgid "Duct reads your tools and answers with the numbers it used."
 msgstr "O Duct lê suas ferramentas e responde com os números que usou."
 
 #. div aria-label
-#: download.html
+#: download.html index.html
 msgid ""
 "Duct’s canvas: you ask which ad is wasting money. Duct answers that one ad spent $610 and brought nobody, shows a report and a spend chart on the board, and pauses the ad after you approve."
 msgstr ""
@@ -1596,13 +1596,13 @@ msgstr "Grátis · Entre com o Google · Sem cartão de crédito <0></0>"
 msgid "From download <0>to your first answer.</0>"
 msgstr "Do download <0>à sua primeira resposta.</0>"
 
-#: download.html
+#: download.html index.html
 msgid ""
 "Google Ads counted no sign-ups from it in November, and Stripe shows no new customer from it. Pause it and move the money to the ad that works."
 msgstr ""
 "O Google Ads não contou nenhum cadastro dele em novembro, e o Stripe não mostra nenhum cliente novo vindo dele. Pause e leve o dinheiro para o anúncio que funciona."
 
-#: download.html
+#: download.html index.html
 msgid "Google Ads · Stripe · 1–30 Nov"
 msgstr "Google Ads · Stripe · 1–30 nov"
 
@@ -1636,11 +1636,11 @@ msgid ""
 msgstr ""
 "Não. O Duct propõe uma mudança, diz o que ela faz e quanto economiza, e espera. Nada muda nas suas contas até você aprovar."
 
-#: download.html open-source.html
+#: download.html index.html open-source.html
 msgid "Not now"
 msgstr "Agora não"
 
-#: download.html
+#: download.html index.html
 msgid ""
 "One ad spent <0>$610</0> last month and brought nobody. The numbers are on the board."
 msgstr ""
@@ -1650,11 +1650,11 @@ msgstr ""
 msgid "Open the file you downloaded, then sign in with your Google account."
 msgstr "Abra o arquivo que você baixou e entre com sua conta Google."
 
-#: download.html
+#: download.html index.html
 msgid "Pause the ad “Booking app”"
 msgstr "Pausar o anúncio “Booking app”"
 
-#: download.html
+#: download.html index.html
 msgid "Photographers near me"
 msgstr "Photographers near me"
 
@@ -1662,7 +1662,7 @@ msgstr "Photographers near me"
 msgid "Questions before <0>you download</0>"
 msgstr "Perguntas antes de <0>baixar</0>"
 
-#: download.html
+#: download.html index.html
 msgid "Report · Which ad is wasting money?"
 msgstr "Relatório · Qual anúncio está desperdiçando dinheiro?"
 
@@ -1674,11 +1674,11 @@ msgstr "Reverter"
 msgid "Run it yourself →"
 msgstr "Rode você mesmo →"
 
-#: download.html
+#: download.html index.html
 msgid "Saves about $610 a month. Resume it any time."
 msgstr "Economiza cerca de $610 por mês. Retome quando quiser."
 
-#: download.html
+#: download.html index.html
 msgid "Sign-ups per ad, November"
 msgstr "Cadastros por anúncio, novembro"
 
@@ -1696,7 +1696,7 @@ msgstr "Onde ficam meus dados?"
 msgid "Which AI does it use?"
 msgstr "Qual IA ele usa?"
 
-#: download.html
+#: download.html index.html
 msgid "Which ad is wasting money?"
 msgstr "Qual anúncio está desperdiçando dinheiro?"
 
@@ -1742,7 +1742,7 @@ msgid ""
 msgstr ""
 "A sua. Cole uma chave da OpenAI, Anthropic, Gemini ou OpenRouter, ou entre com o plano do ChatGPT que você já tem. Sua chave fica no chaveiro do seu computador, e quem cobra é o seu provedor, não nós."
 
-#: download.html
+#: download.html index.html
 msgid "“Booking app” spent $610 and brought no sign-ups."
 msgstr "“Booking app” gastou $610 e não trouxe nenhum cadastro."
 
@@ -1750,7 +1750,7 @@ msgstr "“Booking app” gastou $610 e não trouxe nenhum cadastro."
 msgid "✓ Applied by you. It is in your log."
 msgstr "✓ Aplicado por você. Está no seu registro."
 
-#: download.html
+#: download.html index.html
 msgid "✓ Booking app paused"
 msgstr "✓ Booking app pausado"
 
@@ -2000,6 +2000,11 @@ msgstr "O arco rachado de perto, ainda vazando."
 msgid "The price"
 msgstr "O preço"
 
+#: index.html
+msgid "The real app. Ask, see the numbers it used, approve the fix."
+msgstr ""
+"O app de verdade. Pergunte, veja os números que ele usou e aprove a correção."
+
 #. img alt
 #: index.html
 msgid ""
@@ -2022,6 +2027,10 @@ msgstr ""
 #: index.html
 msgid "Then do more of <0>what works.</0>"
 msgstr "Depois, faça mais do <0>que funciona.</0>"
+
+#: index.html
+msgid "This is Duct. <0>One question, start to finish.</0>"
+msgstr "Este é o Duct. <0>Uma pergunta, do começo ao fim.</0>"
 
 #. img alt
 #: index.html
