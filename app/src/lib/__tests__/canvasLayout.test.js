@@ -23,7 +23,12 @@ import {
   serializeLayout,
   toWorld,
   writeLayout,
-  zoomAt, keepInView, lostView } from "../canvasLayout";
+  zoomAt,
+  keepInView,
+  lostView,
+  parseRemoteLayout,
+  remoteIsNewer,
+} from "../canvasLayout";
 
 describe("zoom maths", () => {
   it("keeps the point under the pointer where it was", () => {
@@ -274,7 +279,7 @@ describe("saved layout", () => {
       frames: { good: { x: 1, y: 2 }, nan: { x: "a", y: 1 }, far: { x: 1e9, y: 0 }, none: null },
       view: { x: 0, y: 0, z: 99 },
     });
-    expect(parseLayout(raw)).toEqual({ frames: { good: { x: 1, y: 2 } }, view: null });
+    expect(parseLayout(raw)).toEqual({ frames: { good: { x: 1, y: 2 } }, view: null, at: 0 });
   });
 
   describe("in localStorage", () => {
@@ -379,5 +384,29 @@ describe("frames that build on one another", () => {
   it("draws nothing between frames that overlap or are not placed", () => {
     expect(linkBetween(from, { x: 50, y: 50, w: 100, h: 100 })).toBe(null);
     expect(linkBetween(from, undefined)).toBe(null);
+  });
+});
+
+describe("the arrangement kept on the conversation (issue 812)", () => {
+  it("reads the frames and when they were arranged, and nothing else", () => {
+    const remote = parseRemoteLayout({ frames: { a: { x: 10, y: 20 }, bad: { x: "no" } }, at: 500, view: { x: 1, y: 1, z: 1 } });
+    expect(remote).toEqual({ frames: { a: { x: 10, y: 20 } }, view: null, at: 500 });
+  });
+
+  it("is nothing when the conversation holds no places", () => {
+    expect(parseRemoteLayout(null)).toBeNull();
+    expect(parseRemoteLayout({ frames: {}, at: 9 })).toBeNull();
+  });
+
+  it("replaces this browser's only when it was arranged later", () => {
+    const remote = { frames: { a: { x: 0, y: 0 } }, at: 200 };
+    expect(remoteIsNewer(100, remote)).toBe(true);
+    expect(remoteIsNewer(300, remote)).toBe(false);
+    expect(remoteIsNewer(0, null)).toBe(false);
+  });
+
+  it("keeps when a browser's layout was saved", () => {
+    const back = parseLayout(serializeLayout({ frames: { a: { x: 1, y: 2 } } }, 1234));
+    expect(back.at).toBe(1234);
   });
 });

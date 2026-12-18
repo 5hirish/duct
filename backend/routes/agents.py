@@ -31,11 +31,11 @@ import logging
 import time
 import uuid
 from collections.abc import AsyncGenerator, Iterator
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 from sqlmodel import Session
 from starlette.status import HTTP_429_TOO_MANY_REQUESTS
 
@@ -1432,7 +1432,8 @@ def _conversation_summary(conv) -> dict:
         "run_error": conv.run_error,
         "pinned": conv.pinned,
         "last_seq": conv.last_seq,
-        "meta": conv.meta or {},
+        # The canvas arrangement has its own endpoint and stays out of every list.
+        "meta": {k: v for k, v in (conv.meta or {}).items() if k != DESK_META_KEY},
         "created_at": conv.created_at.isoformat() if conv.created_at else None,
         "last_active_at": conv.last_active_at.isoformat() if conv.last_active_at else None,
     }
@@ -1606,6 +1607,70 @@ async def patch_agent_conversation(
         db.commit()
         db.refresh(conv)
         return _conversation_summary(conv)
+
+
+# Where the frames sit on a canvas, kept on the conversation so a second
+# device opens the same arrangement (#812). Positions only: the pan and zoom
+# belong to the screen they were set on and stay in that browser.
+DESK_META_KEY = "desk"
+DESK_FAR = 1_000_000
+DESK_MAX_FRAMES = 500
+
+FrameKey = Annotated[str, StringConstraints(min_length=1, max_length=200)]
+
+
+class DeskSpot(BaseModel):
+    x: float = Field(ge=-DESK_FAR, le=DESK_FAR)
+    y: float = Field(ge=-DESK_FAR, le=DESK_FAR)
+
+
+class DeskLayout(BaseModel):
+    frames: dict[FrameKey, DeskSpot] = Field(default_factory=dict, max_length=DESK_MAX_FRAMES)
+    # When it was arranged (ms since the epoch), so a browser can tell whose is newer.
+    at: int = Field(default=0, ge=0)
+
+
+def _desk_of(conv) -> dict | None:
+    raw = (conv.meta or {}).get(DESK_META_KEY)
+    if not raw:
+        return None
+    try:
+        return DeskLayout.model_validate(raw).model_dump()
+    except ValidationError:
+        return None
+
+
+@router.get("/{agent_type}/conversations/{conversation_id}/layout")
+async def get_conversation_layout(
+    agent_type: str,
+    conversation_id: str,
+    user: User = Depends(get_current_user),
+) -> dict:
+    """Where this conversation's frames sit on the canvas, or null."""
+    with next(db_session()) as db:
+        conv = _conversation_for_user(db, user, agent_type, conversation_id)
+        return {"layout": _desk_of(conv)}
+
+
+@router.put("/{agent_type}/conversations/{conversation_id}/layout")
+async def put_conversation_layout(
+    agent_type: str,
+    conversation_id: str,
+    body: DeskLayout,
+    user: User = Depends(get_current_user),
+) -> dict:
+    """Keep the canvas arrangement. The latest write wins."""
+    with next(db_session()) as db:
+        conv = _conversation_for_user(db, user, agent_type, conversation_id)
+        desk = {
+            "frames": {k: {"x": round(v.x), "y": round(v.y)} for k, v in body.frames.items()},
+            "at": body.at,
+        }
+        # A new dict, so the JSON column sees the change.
+        conv.meta = {**(conv.meta or {}), DESK_META_KEY: desk}
+        db.add(conv)
+        db.commit()
+        return {"layout": desk}
 
 
 @router.post("/{agent_type}/conversations/{conversation_id}/archive")

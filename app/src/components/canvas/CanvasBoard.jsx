@@ -113,6 +113,9 @@ export default function CanvasBoard({
   // at the same one again moves there again; `onLooked` once it has.
   look = null,
   onLooked,
+  // Where the conversation's arrangement is read and kept (CanvasDesk's
+  // defaults are the API); a prop so /preview can play a second device.
+  layoutStore = null,
 }) {
   const { t } = useLingui();
   const phone = useIsMobile();
@@ -142,7 +145,7 @@ export default function CanvasBoard({
     );
   }
 
-  if (!phone) return <CanvasDesk frames={frames} conversationId={conversationId} look={look} onLooked={onLooked} pins={pins} idle={idle} />;
+  if (!phone) return <CanvasDesk frames={frames} conversationId={conversationId} look={look} onLooked={onLooked} pins={pins} idle={idle} {...layoutStore} />;
   return <CanvasColumn frames={frames} look={look} onLooked={onLooked} />;
 }
 
