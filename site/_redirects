@@ -1,6 +1,5 @@
 /blog /blog/ 308
 /changelog /changelog/ 308
-/docs /docs/ 308
 
 # The three audience pages, retired 2026-12 (#708): they answered who Duct is for,
 # and nobody searched for who. Two go to the homepage; the SEO and content one goes
@@ -23,3 +22,27 @@
 /zh-cn/for-paid-ads /zh-cn/ 301
 /zh-cn/for-product-intelligence /zh-cn/ 301
 /zh-cn/for-organic-growth /zh-cn/seo-audit 301
+
+# The doctrine and the docs pages, retired 2026-12: no search demand (119 and 51
+# impressions in six months, 1 click between them) and written for contributors,
+# not the persona. The doctrine lives on in docs/engineering/doctrine.md, the fact
+# sheets in docs/. Both go to the open source page, which answers the same trust
+# question in the persona's words.
+/doctrine /open-source 301
+/es/doctrine /es/open-source 301
+/pt-br/doctrine /pt-br/open-source 301
+/de/doctrine /de/open-source 301
+/ja/doctrine /ja/open-source 301
+/zh-cn/doctrine /zh-cn/open-source 301
+/docs /open-source 301
+/docs/* /open-source 301
+
+# /mcp (your own MCP servers in Duct), folded into /connect-agent 2026-12: 19
+# impressions and no clicks in six months, and the same idea as that page in the
+# other direction. It is now that page's "Works the other way too" section.
+/mcp /connect-agent 301
+/es/mcp /es/connect-agent 301
+/pt-br/mcp /pt-br/connect-agent 301
+/de/mcp /de/connect-agent 301
+/ja/mcp /ja/connect-agent 301
+/zh-cn/mcp /zh-cn/connect-agent 301

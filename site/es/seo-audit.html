@@ -122,20 +122,15 @@ mark.bad { background: var(--bad-bg); box-shadow: 0 2px 0 var(--orange); color: 
 mark.good { background: var(--good-bg); box-shadow: 0 2px 0 var(--good); color: #14532d; }
 
 /* ── Four places Google gets stuck ── */
-.sa-path { background: var(--off); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-.steps { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.sa-path { background: #fff; }
+.steps { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .steps > li { display: flex; flex-direction: column; }
-.step-hd { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: center; margin-bottom: 16px; }
-.step-hd img { display: block; width: 84px; height: 84px; border-radius: 4px; box-shadow: 0 4px 12px rgba(13,15,26,.14); }
-.step-n { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--navy-3); }
-.step-n b { font-family: var(--serif); font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--orange); }
-.steps h3 { margin: 6px 0 0; font-family: var(--serif); font-size: 19px; line-height: 1.25; font-weight: 400; color: var(--navy); }
-.seen { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
-.seen-pic { height: 176px; padding: 14px; background: #faf7f1; border-bottom: 1px solid var(--border); }
-.seen-what { margin: 14px 16px 2px; font-size: 15.5px; font-weight: 600; line-height: 1.35; color: var(--navy); }
-.seen-why { margin: 0 16px 16px; font-size: 14px; line-height: 1.45; color: var(--navy-3); }
+.seen { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 1px solid #e8e6e2; border-radius: 12px; box-shadow: 0 1px 2px rgba(13,15,26,.04), 0 8px 24px -12px rgba(13,15,26,.10); }
+.seen-pic { display: flex; align-items: center; height: 196px; padding: 20px; background: var(--off, #f7f7f6); border-bottom: 1px solid #eeece8; }
+.seen-what { margin: 24px 22px 10px; font-family: var(--serif); font-size: 22px; font-weight: 400; line-height: 1.2; letter-spacing: -0.2px; color: var(--navy); text-wrap: balance; }
+.seen-why { margin: 0 22px 24px; font-size: 15px; line-height: 1.55; color: var(--navy-2); }
 /* A small search results page */
-.ms { box-sizing: border-box; width: 100%; min-height: 146px; padding: 10px 12px 12px; background: #fff; border: 1px solid #e2dccf; border-radius: 8px; box-shadow: 0 2px 6px rgba(80,60,30,.08); font-family: Arial, sans-serif; }
+.ms { box-sizing: border-box; width: 100%; min-height: 146px; padding: 10px 12px 12px; background: #fff; border: 1px solid #e8e6e2; border-radius: 10px; box-shadow: 0 1px 2px rgba(13,15,26,.04), 0 10px 24px -14px rgba(13,15,26,.18); font-family: Arial, sans-serif; }
 .ms p { margin: 0; }
 .ms .ms-q { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; padding: 5px 11px; border-radius: 100px; box-shadow: 0 1px 4px rgba(32,33,36,.18); font-size: 12.5px; color: var(--g-ink); white-space: nowrap; overflow: hidden; }
 .ms-q .ic { flex: 0 0 auto; font-size: 13px; color: #4285f4; }
@@ -151,11 +146,6 @@ mark.good { background: var(--good-bg); box-shadow: 0 2px 0 var(--good); color: 
 .ms-pg .on { background: #fdf5f0; box-shadow: inset 0 0 0 1.5px var(--orange); color: var(--bad-ink); font-weight: 700; }
 .ms .ms-you { padding: 3px 8px; border-radius: 5px; background: #fdf5f0; box-shadow: inset 0 0 0 1.5px var(--orange); font-size: 13px; color: var(--g-link); }
 /* Which checks see which place */
-.covers { display: grid; grid-template-columns: 3fr 1fr; gap: 20px; margin-top: 26px; }
-.covers p { position: relative; margin: 0; padding-top: 14px; text-align: center; font-size: 13.5px; color: var(--navy); }
-.covers p::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; border: 2px solid var(--navy); border-bottom: 0; border-radius: 3px 3px 0 0; opacity: .55; }
-.covers p.is-full::before { border-color: var(--orange); opacity: .8; }
-.covers b { font-weight: 600; }
 
 /* ── Every problem comes with its fix ── */
 .sa-fix .sa-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; align-items: center; }
@@ -246,7 +236,6 @@ mark.good { background: var(--good-bg); box-shadow: 0 2px 0 var(--good); color: 
 @media (max-width: 960px) {
   .sa { padding: 64px 24px; }
   .steps { grid-template-columns: 1fr 1fr; }
-  .covers { grid-template-columns: 1fr; }
   .sa-fix .sa-in, .sa-full .sa-in { grid-template-columns: 1fr; gap: 32px; }
 }
 @media (max-width: 860px) {
@@ -333,26 +322,18 @@ mark.good { background: var(--good-bg); box-shadow: 0 2px 0 var(--good); color: 
 <p class="sa-lead">Tu sitio tiene que ser encontrado, dejar entrar, leerse y posicionarse. La revisión gratis muestra dónde se detiene.</p>
 <ol class="steps">
 <li>
-<div class="step-hd"><img src="/assets/art/cdiv.webp" width="640" height="640" alt="" aria-hidden="true" loading="lazy" decoding="async"/><div><p class="step-n"><b>1</b>Encontrar</p><h3>Google aún no lo ha encontrado</h3></div></div>
 <div class="seen"><div class="seen-pic" aria-hidden="true"><div class="ms"><p class="ms-q"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#search"/></svg>solobudget.app</p><p class="ms-none"><mark class="bad">Tu búsqueda no obtuvo ningún resultado.</mark></p></div></div><p class="seen-what">Tu propio nombre no encuentra nada</p><p class="seen-why">La revisión no encontró una lista de tus páginas para Google.</p></div>
 </li>
 <li>
-<div class="step-hd"><img src="/assets/art/cave-canem.webp" width="640" height="640" alt="" aria-hidden="true" loading="lazy" decoding="async"/><div><p class="step-n"><b>2</b>Entrar</p><h3>Algo deja fuera a Google</h3></div></div>
 <div class="seen"><div class="seen-pic" aria-hidden="true"><div class="ms"><p class="ms-q"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#search"/></svg>solo budget app</p><p class="ms-site"><i>S</i>solobudget.app</p><p class="ms-t">Solo Budget</p><p class="ms-d"><mark class="bad">No hay información disponible sobre esta página.</mark></p></div></div><p class="seen-what">Aparece, sin nada bajo el enlace</p><p class="seen-why">Un ajuste de tu sitio está dejando fuera a Google.</p></div>
 </li>
 <li>
-<div class="step-hd"><img src="/assets/art/nihil.webp" width="640" height="640" alt="" aria-hidden="true" loading="lazy" decoding="async"/><div><p class="step-n"><b>3</b>Leer</p><h3>Google encuentra poco que leer</h3></div></div>
 <div class="seen"><div class="seen-pic" aria-hidden="true"><div class="ms"><p class="ms-q"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#search"/></svg>solo budget app</p><p class="ms-site"><i>S</i>solobudget.app</p><p class="ms-t">Solo Budget</p><p class="ms-d"><mark class="bad">Inicio Funciones Precios Iniciar sesión Empieza gratis</mark> Presupuestos …</p></div></div><p class="seen-what">Tu menú, donde debería ir tu propuesta</p><p class="seen-why">38 palabras y ningún titular. Muy poco que leer.</p></div>
 </li>
 <li>
-<div class="step-hd"><img src="/assets/art/infra.webp" width="640" height="640" alt="" aria-hidden="true" loading="lazy" decoding="async"/><div><p class="step-n"><b>4</b>Posicionar</p><h3>Está, pero enterrado</h3></div></div>
 <div class="seen"><div class="seen-pic" aria-hidden="true"><div class="ms"><p class="ms-q"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#search"/></svg>app de presupuesto para freelancers</p><ol class="ms-rank"><li>Rival A</li><li>Rival B</li><li>Rival C</li></ol><p class="ms-pg"><span>1</span><span class="on">2</span><span>3</span><span>Siguiente</span></p><p class="ms-you">Solo Budget</p></div></div><p class="seen-what">Los rivales van primero</p><p class="seen-why">La auditoría completa muestra qué cubren sus páginas y las tuyas no.</p></div>
 </li>
 </ol>
-<div class="covers">
-<p><b>Revisión gratis</b> · 10 segundos · mira estos tres</p>
-<p class="is-full"><b>Auditoría completa</b> · unos 3 minutos</p>
-</div>
 </div>
 </section>
 

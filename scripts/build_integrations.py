@@ -532,7 +532,7 @@ def connector_page(c: dict, copy, by_id: dict) -> str:
 <ul class="ig-ops">
 {op_rows}
 </ul>
-<p class="ig-note">{"Every one rolls back. " if every_rollback else ""}By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log. <a href="/doctrine">How approval works</a></p>
+<p class="ig-note">{"Every one rolls back. " if every_rollback else ""}By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log.</p>
 </div>"""
     else:
         changes = f"""<div class="ig-col ig-readonly">
@@ -772,7 +772,7 @@ def hub_page(copy, by_id: dict) -> str:
 <aside class="ig-ask reveal">
 <div>
 <h2>Missing <em>yours?</em></h2>
-<p>Name the tool and the question you want it to answer. Connectors get built when a question needs one. If it runs an MCP server, <a href="/mcp">connect that yourself</a> today.</p>
+<p>Name the tool and the question you want it to answer. Connectors get built when a question needs one. If it runs an MCP server, <a href="/connect-agent#your-tools">connect that yourself</a> today.</p>
 </div>
 <a class="btn btn-dark" href="{DISCUSSIONS}" rel="noopener">Ask on GitHub {icon('arrow-right')}</a>
 </aside>

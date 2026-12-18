@@ -16,8 +16,7 @@ const SITE = path.join(__dirname, "..", "..");
 
 // Content pages that must render but are not required to be linked from the
 // home page's own nav (they live in the footer and the simple nav).
-const contentRoutes = ["/about", "/open-source", "/mcp", "/connect-agent", "/skills", "/doctrine", "/changelog/", "/tools/", "/tools/cpa-calculator",
-  "/docs/", "/docs/data-model", "/docs/architecture", "/docs/embed/architecture"];
+const contentRoutes = ["/about", "/open-source", "/connect-agent", "/skills", "/changelog/", "/tools/", "/tools/cpa-calculator"];
 
 const POST_PATH = "/blog/why-your-seo-metrics-arent-telling-you-the-full-story";
 
@@ -77,6 +76,40 @@ test("the retired audience pages redirect, in every language", () => {
       expect(fs.existsSync(file), `${rule.to} exists`).toBeTruthy();
       expect(fs.existsSync(path.join(SITE, lang, `${slug}.html`)), `${slug}.html is gone`).toBeFalsy();
     }
+  }
+});
+
+// Retired 2026-12 for lack of search demand: the doctrine (in every language) and
+// the English-only docs pages both land on the open source page; /mcp folds into /connect-agent.
+test("the doctrine and docs pages redirect to open source, /mcp to connect-agent", () => {
+  const rules = new Map(
+    fs.readFileSync(path.join(SITE, "_redirects"), "utf8")
+      .split("\n")
+      .map((line) => line.trim().split(/\s+/))
+      .filter((parts) => parts.length === 3 && parts[0].startsWith("/"))
+      .map(([from, to, code]) => [from, { to, code }]),
+  );
+  const expected = [["/docs", "/open-source"], ["/docs/*", "/open-source"]];
+  for (const lang of LANGS) {
+    const prefix = lang ? `/${lang}` : "";
+    expected.push([`${prefix}/doctrine`, `${prefix}/open-source`]);
+    expect(fs.existsSync(path.join(SITE, lang, "doctrine.html")), `${prefix}/doctrine.html is gone`).toBeFalsy();
+    expect(fs.existsSync(path.join(SITE, lang, "open-source.html")), `${prefix}/open-source exists`).toBeTruthy();
+  }
+  for (const [from, to] of expected) {
+    const rule = rules.get(from);
+    expect(rule, `${from} has a rule`).toBeTruthy();
+    expect(rule.code).toBe("301");
+    expect(rule.to).toBe(to);
+  }
+  expect(fs.existsSync(path.join(SITE, "docs")), "site/docs/ is gone").toBeFalsy();
+  for (const lang of LANGS) {
+    const prefix = lang ? `/${lang}` : "";
+    const rule = rules.get(`${prefix}/mcp`);
+    expect(rule, `${prefix}/mcp has a rule`).toBeTruthy();
+    expect(rule.code).toBe("301");
+    expect(rule.to).toBe(`${prefix}/connect-agent`);
+    expect(fs.existsSync(path.join(SITE, lang, "mcp.html")), `${prefix}/mcp.html is gone`).toBeFalsy();
   }
 });
 

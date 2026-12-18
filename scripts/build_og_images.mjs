@@ -37,18 +37,15 @@ const PAGES = {
   "compare": { title: "Claude Cowork, n8n or Duct?", sub: "Three good tools, three different jobs. Where each one is the right call." },
   "download": { title: "The whole picture, in one window.", sub: "Mac, Windows and Linux. Free, open source, your own keys.", shot: "insights-session.webp" },
   "seo-audit": { title: "Why isn't your website showing up on Google?", sub: "A free check: what Google sees on your site, and what to fix. No account.", shot: "audit-report.webp" },
-  "mcp": { title: "Bring your own MCP servers.", sub: "OpenSEO, Notion, Linear, PostHog or any public server, called by Duct's agent." },
   "skills": { kicker: "Agent skills", title: "Is your site ready to launch? Ask your agent.", sub: "launch-check reads the page and the code, scores six areas and ranks three fixes." },
-  "connect-agent": { title: "Use Duct from your agent.", sub: "Claude Code, Codex, Cursor and more: one address, one Allow in your browser." },
+  "connect-agent": { title: "Ask Claude or ChatGPT about your marketing.", sub: "Add Duct in three steps. Your AI reads your ads and revenue, with Duct's totals." },
   "open-source": { title: "Open source, AGPL, your own keys.", sub: "What runs where, how to self-host it, and a plain answer on what will cost money." },
   "about": { title: "Built because my tools wouldn't talk.", sub: "Why an agent that reads your whole business is open source." },
-  "doctrine": { title: "The Duct doctrine.", sub: "Seven opinions the project is built on, each linked to the file that enforces it." },
   "privacy": { title: "Privacy policy.", sub: "What Duct stores, where, and what never leaves your machine." },
   "terms": { title: "Terms of service.", sub: "The terms for the hosted app and the desktop download." },
   "changelog": { title: "What changed in Duct.", sub: "Release notes, newest first: connectors, agents, desktop builds." },
   "tools": { title: "Free tools for growth teams.", sub: "Calculators and generators that run in your browser. No account." },
   "blog": { title: "What your tools don't tell you on their own.", sub: "Growth without a data team, and an open-source agent built in the open." },
-  "docs": { title: "The fact sheets behind Duct.", sub: "The data model, the agent contract, where credentials live, and a map of the code. Generated from the repository." },
   // The integrations pages are generated (scripts/build_integrations.py), which
   // refuses a connector page whose card is missing; `logo` is a file in
   // site/assets/icons, drawn on a white tile where a shot would go.
@@ -219,21 +216,7 @@ async function card(slug, { title, accent, sub, shot, art, kicker, logo, scene: 
   return size_;
 }
 
-// Fact sheets take their title from the document itself (its h1) and the line
-// under it from docs/factsheets.json, the same description their page carries
-// (scripts/build_docs.py refuses a page whose card is missing).
-function docsCards() {
-  const cards = {};
-  for (const page of JSON.parse(readFileSync(join(REPO, "docs/factsheets.json"), "utf8"))) {
-    const text = readFileSync(join(REPO, page.source), "utf8");
-    const m = page.source.endsWith(".html") ? text.match(/<h1[^>]*>(.*?)<\/h1>/) : text.match(/^# (.+)$/m);
-    if (!m) throw new Error(`${page.source}: no title (an h1) to draw`);
-    cards[`docs/${page.slug}`] = { kicker: "Docs", title: m[1].trim(), sub: page.description };
-  }
-  return cards;
-}
-
-const ALL = { ...PAGES, ...blogCards(), ...docsCards() };
+const ALL = { ...PAGES, ...blogCards() };
 const only = process.argv.slice(2);
 for (const slug of only) if (!ALL[slug]) throw new Error(`${slug}: no such card`);
 const drawn = Object.entries(ALL).filter(([slug]) => !only.length || only.includes(slug));

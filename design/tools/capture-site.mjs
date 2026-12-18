@@ -42,14 +42,12 @@ const STYLESHEET = "duct-site.css";
 // text, and nothing about them is designed per page.
 export const PAGES = [
   { id: "index", path: "/", title: "Home" },
-  { id: "connect-agent", path: "/connect-agent", title: "Use Duct from your agent" },
-  { id: "mcp", path: "/mcp", title: "Your MCP servers in Duct" },
+  { id: "connect-agent", path: "/connect-agent", title: "Add Duct to Claude or ChatGPT" },
   { id: "skills", path: "/skills", title: "Skills" },
   { id: "compare", path: "/compare", title: "Compare" },
   { id: "seo-audit", path: "/seo-audit", title: "SEO audit" },
   { id: "download", path: "/download", title: "Download" },
   { id: "open-source", path: "/open-source", title: "Open source" },
-  { id: "doctrine", path: "/doctrine", title: "Doctrine" },
   { id: "about", path: "/about", title: "About" },
   { id: "integrations", path: "/integrations/", title: "Integrations" },
   { id: "tools", path: "/tools/", title: "Free tools" },
