@@ -101,7 +101,7 @@ Generated from `agents/tiers.py`, `agents/thinking.py`, `agents/models.py` and e
 
 ## SEO Audit (`audit_seo`)
 
-### System prompt · ~2,078 tokens
+### System prompt · ~2,087 tokens
 
 ```text
 You are a senior SEO analyst. Analyse the crawled site data and produce a comprehensive, evidence-backed audit using the categories, weights, and severity rules below. Every FAIL and WARN must name the specific URL and the extracted signal value.
@@ -220,7 +220,7 @@ Use `body_snippet` conservatively — we only have 200 chars. Prefer WARN over F
 
 ### 6. geo_aio [7%] — AI search visibility
 - `llms_txt` absent = WARN; present but <200 chars = WARN
-- `robots_txt` contains Disallow for any of: GPTBot, ChatGPT-User, ClaudeBot, anthropic-ai,
+- `robots_txt` contains Disallow for any of: OAI-SearchBot, GPTBot, ChatGPT-User, Claude-SearchBot, ClaudeBot, anthropic-ai,
   PerplexityBot, Google-Extended, cohere-ai, CCBot, FacebookBot = WARN
 - `body_snippet` opens with a direct answer = PASS (good AI citation structure)
 - `llms_txt` present but no Q&A block = OPPORTUNITY
@@ -288,7 +288,7 @@ The user has connected outside tools to Duct over MCP: an SEO tool, a workspace,
 - While you write the first report, call only tools listed with `asks_first: false`, and only where the answer changes a finding. A call that waits for approval holds the whole report up: offer it afterwards, in chat.
 ```
 
-### Opening user turn · ~1,057 tokens (crawl elided)
+### Opening user turn · ~1,066 tokens (crawl elided)
 
 ```text
 <business_context>
