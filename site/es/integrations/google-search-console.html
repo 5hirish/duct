@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="Ruta de navegación"><a href="/es/integrations/">Integraciones</a><span aria-hidden="true">/</span><span aria-current="page">Google Search Console</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/googlesearchconsole.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>Search Console, <em>hasta la consulta que convierte.</em></h1>
 <p class="hero-sub">Duct lee las consultas y páginas en Search Console, y qué consulta llega a qué página, luego lo une a GA4. Así puede decir cuánto vale la búsqueda orgánica, no solo cuánto hay de ella.</p>
@@ -99,7 +98,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Preguntar</p>
 <h2>Preguntas que puedes <em>simplemente hacer</em></h2>
 </div>
 <ul class="ig-qs">
@@ -111,16 +109,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Acceso</p>
-<h2>Lo que lee. <em>Lo que puede cambiar.</em></h2>
+<h2>Lo que lee. <em>Lo que nunca toca.</em></h2>
 </div>
-<div class="ig-cols reveal">
+<figure class="igf reveal">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/googlesearchconsole.svg" width="40" height="40" alt=""/></span><span>Google Search Console</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">Lee cuatro conjuntos de datos</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><span class="igf-x">✕</span><p class="igf-lab">Nunca escribe</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+<p class="igf-sub">Duct no tiene operaciones de cambio para Search Console, así que no puede editar nada en Search Console. Aun así, puede recomendarte un cambio para que lo hagas tú.</p>
+</figure>
+<div class="ig-cols is-one reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>Qué lee</h3>
+<h3>Lo que lee</h3>
 <ul class="ig-reads">
 <li><b>Rendimiento de consulta de GSC</b><span class="ig-fields"><span>consulta</span><span>clics</span><span>impresiones</span><span>CTR</span><span>pos. media</span></span></li>
 <li><b>Rendimiento de página de GSC</b><span class="ig-fields"><span>página</span><span>clics</span><span>impresiones</span><span>CTR</span><span>pos. media</span></span></li>
@@ -129,11 +138,7 @@
 </ul>
 <p class="ig-note">API de Search Console (searchconsole-v1) · campos auditados 1 dic 2026 · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/gsc.py" rel="noopener">lee la fuente</a></p>
 </div>
-<div class="ig-col ig-readonly">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>Qué puede cambiar</h3>
-<p class="ig-readonly-big">Nada.</p>
-<p>Duct no tiene operaciones de cambio para Search Console, así que no puede editar nada en Search Console. Aun así, puede recomendarte un cambio para que lo hagas tú.</p>
-</div>
+
 </div>
 </div>
 </section>
@@ -142,14 +147,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Conocimiento</p>
 <h2>Lo que Duct ya sabe <em>sobre Search Console</em></h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>La cola larga es donde está el trabajo.</h3><p>Search Console ordena por clics y devuelve 25.000 filas a la vez. Si se lee poco, las impresiones de cero clics, la lista de lo que hay que escribir a continuación, desaparecen. Duct lee dos páginas, hasta 50.000 filas.</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>La mayoría de los clics vienen sin una consulta.</h3><p>Google oculta las consultas raras, así que la tabla de páginas muestra varias veces los clics de la tabla de consultas. Duct usa las páginas para el cuánto, y las consultas para los términos.</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>Los últimos tres días no son definitivos.</h3><p>Los datos finales ponen a cero los días más recientes, lo que parece un precipicio. Duct pide todos los datos, para que la semana termine donde realmente termina.</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>La consulta por página es la única vista de canibalización.</h3><p>Dos de tus páginas dividiendo una consulta no aparece en ningún otro lugar. Duct lee la consulta y la página juntas.</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>La cola larga es donde está el trabajo.</h3><p>Search Console ordena por clics y devuelve 25.000 filas a la vez. Si se lee poco, las impresiones de cero clics, la lista de lo que hay que escribir a continuación, desaparecen. Duct lee dos páginas, hasta 50.000 filas.</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>La mayoría de los clics vienen sin una consulta.</h3><p>Google oculta las consultas raras, así que la tabla de páginas muestra varias veces los clics de la tabla de consultas. Duct usa las páginas para el cuánto, y las consultas para los términos.</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>Los últimos tres días no son definitivos.</h3><p>Los datos finales ponen a cero los días más recientes, lo que parece un precipicio. Duct pide todos los datos, para que la semana termine donde realmente termina.</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>La consulta por página es la única vista de canibalización.</h3><p>Dos de tus páginas dividiendo una consulta no aparece en ningún otro lugar. Duct lee la consulta y la página juntas.</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/gsc.md" rel="noopener">Lee las notas de Search Console con las que trabaja el agente de Duct <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -159,7 +163,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Mejor juntos</p>
 <h2>Lo que Search Console responde <em>con un socio</em></h2>
 </div>
 <div class="ig-pairs">
@@ -174,7 +177,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Configuración</p>
 <h2>Conecta Search Console <em>en tres pasos</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -183,17 +185,21 @@
 <li><span class="ig-step-n">3</span><p>Elige la propiedad que lee este proyecto.</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Solo lectura: Duct solicita a Google acceso de lectura a Search Console y no tiene operaciones de cambio en Search Console.</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Las claves y tokens se almacenan cifrados por la API alojada de Duct, nunca en tu navegador, y puedes eliminar una conexión en cualquier momento. Una versión autoalojada los mantiene en tu propia máquina.</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Iniciar sesión con Google</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Solo lectura</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>Guardado cifrado</span></li>
+</ul>
+<p>Solo lectura: Duct solicita a Google acceso de lectura a Search Console y no tiene operaciones de cambio en Search Console.</p>
+<p>Las claves y tokens se almacenan cifrados por la API alojada de Duct, nunca en tu navegador, y puedes eliminar una conexión en cualquier momento. Una versión autoalojada los mantiene en tu propia máquina.</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">FAQ</p>
 <h2>Search Console, <em>respondido</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -217,8 +223,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/es/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>Todas tus herramientas. <em>Una respuesta.</em></h2>
+<a class="btn btn-orange btn-lg" href="/es/download" data-duct-download>Descargar Duct ↓</a>
+<p class="foot-note">macOS, Windows y Linux · Gratis · Sin tarjeta de crédito</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="La ciudad y sus dos acueductos, a lo lejos."/>
+</section>
 
 </main>
 

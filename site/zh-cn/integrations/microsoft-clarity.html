@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="面包屑"><a href="/zh-cn/integrations/">集成</a><span aria-hidden="true">/</span><span aria-current="page">Microsoft Clarity</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/clarity.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>Clarity，<em>点击后发生了什么。</em></h1>
 <p class="hero-sub">你的广告报告了点击。Clarity 看到接下来发生的事情：狂点、无效点击、用户秒退、脚本失败。Duct 将其与 GA4 和你的广告系列一起读取，并指出浪费点击的页面。</p>
@@ -99,7 +98,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">提问</p>
 <h2>你可以<em>直接提问</em>的问题</h2>
 </div>
 <ul class="ig-qs">
@@ -111,26 +109,33 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">访问</p>
-<h2>它读取的内容。<em>它能更改的内容。</em></h2>
+<h2>它读取的内容。<em>它从不触碰的内容。</em></h2>
 </div>
-<div class="ig-cols reveal">
+<figure class="igf reveal">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/clarity.svg" width="40" height="40" alt=""/></span><span>Microsoft Clarity</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">读取一个数据集</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><span class="igf-x">✕</span><p class="igf-lab">从不写入</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+<p class="igf-sub">Duct 没有 Clarity 修改操作，因此无法编辑 Clarity 中的任何内容。它仍然可以为你推荐在那里进行的更改。</p>
+</figure>
+<div class="ig-cols is-one reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>它读取什么</h3>
+<h3>它读取的内容</h3>
 <ul class="ig-reads">
 <li><b>Clarity 着陆页摩擦</b><span class="ig-fields"><span>流量</span><span>互动</span><span>摩擦</span><span>页面</span><span>按 URL 划分的摩擦</span><span>会话</span><span>狂点会话百分比</span><span>无效点击会话百分比</span></span></li>
 </ul>
 <p class="ig-note">Clarity Data Export API (clarity-export-data-v1) · 字段审计日期：2026 年 11 月 29 日 · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/clarity.py" rel="noopener">阅读源代码</a></p>
 </div>
-<div class="ig-col ig-readonly">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>它可以更改什么</h3>
-<p class="ig-readonly-big">无。</p>
-<p>Duct 没有 Clarity 修改操作，因此无法编辑 Clarity 中的任何内容。它仍然可以为你推荐在那里进行的更改。</p>
-</div>
+
 </div>
 </div>
 </section>
@@ -139,14 +144,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">知识</p>
 <h2>Duct 已经了解的<em>关于 Clarity</em>的信息</h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>Clarity 保留三天数据。</h3><p>它的 API 只返回最近一到三天的数据，所以它是一个健康检查，而不是历史记录。Duct 会读取它以了解当前发生的情况，并在需要关注时每天读取。</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>每天十次调用，很困难。</h3><p>Clarity 允许每个项目每天十次 API 请求，Duct 读取一次需要两次，因此 Duct 从不轮询。达到限制意味着要等到明天，而不是重试。</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>机器人包含在会话中。</h3><p>Clarity 会将机器人会话与其他会话一起计数。Duct 在计算任何比率之前会将其剔除。</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>按份额比较，而不是按数量比较。</h3><p>摩擦数据是指至少发生过一次摩擦的会话所占的比例。Duct 会根据这个比例来比较页面，这样繁忙的页面就不会因为繁忙而显得更差。</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>Clarity 保留三天数据。</h3><p>它的 API 只返回最近一到三天的数据，所以它是一个健康检查，而不是历史记录。Duct 会读取它以了解当前发生的情况，并在需要关注时每天读取。</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>每天十次调用，很困难。</h3><p>Clarity 允许每个项目每天十次 API 请求，Duct 读取一次需要两次，因此 Duct 从不轮询。达到限制意味着要等到明天，而不是重试。</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>机器人包含在会话中。</h3><p>Clarity 会将机器人会话与其他会话一起计数。Duct 在计算任何比率之前会将其剔除。</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>按份额比较，而不是按数量比较。</h3><p>摩擦数据是指至少发生过一次摩擦的会话所占的比例。Duct 会根据这个比例来比较页面，这样繁忙的页面就不会因为繁忙而显得更差。</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/clarity.md" rel="noopener">阅读 Duct 智能体工作的 Clarity 笔记 <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -156,7 +160,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">协同更好</p>
 <h2>Clarity <em>与合作伙伴</em>的回复</h2>
 </div>
 <div class="ig-pairs">
@@ -171,7 +174,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">设置</p>
 <h2>连接 Clarity <em>分三步</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -180,17 +182,21 @@
 <li><span class="ig-step-n">3</span><p>在 Duct 中，打开工具箱，选择 Microsoft Clarity 并粘贴令牌。</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>只读：导出令牌只能读取，Duct 没有 Clarity 修改操作。</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>导出令牌</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>只读</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>加密存储</span></li>
+</ul>
+<p>只读：导出令牌只能读取，Duct 没有 Clarity 修改操作。</p>
+<p>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">常见问题</p>
 <h2>Clarity，<em>已回答</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -214,8 +220,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/zh-cn/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>所有工具，<em>一个答案。</em></h2>
+<a class="btn btn-orange btn-lg" href="/zh-cn/download" data-duct-download>下载 Duct ↓</a>
+<p class="foot-note">macOS、Windows 和 Linux · 免费 · 无需信用卡</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="远处的小镇和它的两条水道桥。"/>
+</section>
 
 </main>
 

@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="Breadcrumb"><a href="/de/integrations/">Integrationen</a><span aria-hidden="true">/</span><span aria-current="page">Google Ads</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/google-ads.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>Google Ads, <em>neben deinem Umsatz gelesen.</em></h1>
 <p class="hero-sub">Duct verknüpft deine Kampagnen und Suchbegriffe mit GA4 und Stripe und schlägt dann Änderungen vor. Acht Arten von Änderungen, und jede wartet auf dein Anwenden.</p>
@@ -101,7 +100,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Fragen</p>
 <h2>Fragen, die du <em>einfach stellen kannst</em></h2>
 </div>
 <ul class="ig-qs">
@@ -113,16 +111,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Zugriff</p>
 <h2>Was es liest. <em>Was es ändern kann.</em></h2>
 </div>
+<figure class="igf reveal is-writer">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/google-ads.svg" width="40" height="40" alt=""/></span><span>Google Ads</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">Liest fünf Datensätze</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><p class="igf-lab">Jede Änderung wartet standardmäßig auf dein Anwenden</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+
+</figure>
 <div class="ig-cols reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>Was es liest</h3>
+<h3>Was es liest</h3>
 <ul class="ig-reads">
 <li><b>Kampagnenleistung</b><span class="ig-fields"><span>Kampagne</span><span>Ausgaben</span><span>Klicks</span><span>Impressionen</span><span>Conversions</span><span>Conversion-Wert</span><span>ROAS</span><span>Kosten pro Conversion</span><span>CTR</span><span>Vorgeschlagene Aktion</span></span></li>
 <li><b>Suchbegriffe</b><span class="ig-fields"><span>Suchbegriff</span><span>Kampagne</span><span>Übereinstimmungstyp</span><span>Ausgaben</span><span>Klicks</span><span>Conversions</span><span>Kosten pro Conversion</span><span>ROAS</span><span>CTR</span></span></li>
@@ -133,7 +142,7 @@
 <p class="ig-note">Google Ads API v26 · geprüfte Felder 29. Nov. 2026 · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/google_ads.py" rel="noopener">Quellcode lesen</a></p>
 </div>
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>Was es ändern kann</h3>
+<h3>Was es ändern kann</h3>
 <ul class="ig-ops">
 <li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg><span class="ig-op">Negative Keywords hinzufügen</span><span class="ig-badges"><span class="ig-badge is-auto">Kann sich im unterstützten Modus selbst anwenden</span></span></li>
 <li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg><span class="ig-op">Kampagne pausieren</span><span class="ig-badges"></span></li>
@@ -154,14 +163,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Wissen</p>
 <h2>Was Duct bereits <em>über Google Ads</em> weiß</h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>Entfernt ist für immer, daher pausiert Duct.</h3><p>Google Ads kann eine entfernte Kampagne, Anzeigengruppe oder ein Keyword nicht wiederherstellen. Duct schlägt nur eine Pause vor, die zurückgenommen werden kann.</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>Geteilte Budgets bewegen sich zusammen.</h3><p>Änderst du ein geteiltes Budget, ändern sich auch alle Kampagnen, die es nutzen. Die Vorschau zeigt, wie viele Kampagnen betroffen sind, bevor du anwendest.</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>Deine Freigabe gilt für die Zahl, die du gesehen hast.</h3><p>Wenn jemand Budget, Gebot oder Status ändert, nachdem du freigegeben hast, lehnt Duct es ab, darüber anzuwenden.</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>Jede Plattform beansprucht denselben Verkauf.</h3><p>Google zählt den letzten Klick, Meta zählt einen Sieben-Tage-Klick und eine Ein-Tages-Ansicht, und beide zählen denselben Kauf. Duct gleicht die Gesamtsumme mit Stripe ab.</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>Entfernt ist für immer, daher pausiert Duct.</h3><p>Google Ads kann eine entfernte Kampagne, Anzeigengruppe oder ein Keyword nicht wiederherstellen. Duct schlägt nur eine Pause vor, die zurückgenommen werden kann.</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>Geteilte Budgets bewegen sich zusammen.</h3><p>Änderst du ein geteiltes Budget, ändern sich auch alle Kampagnen, die es nutzen. Die Vorschau zeigt, wie viele Kampagnen betroffen sind, bevor du anwendest.</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>Deine Freigabe gilt für die Zahl, die du gesehen hast.</h3><p>Wenn jemand Budget, Gebot oder Status ändert, nachdem du freigegeben hast, lehnt Duct es ab, darüber anzuwenden.</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>Jede Plattform beansprucht denselben Verkauf.</h3><p>Google zählt den letzten Klick, Meta zählt einen Sieben-Tage-Klick und eine Ein-Tages-Ansicht, und beide zählen denselben Kauf. Duct gleicht die Gesamtsumme mit Stripe ab.</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/google_ads.md" rel="noopener">Lies die Google Ads-Notizen, aus denen Ducts Agent arbeitet <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -171,7 +179,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Gemeinsam besser</p>
 <h2>Was Google Ads <em>mit einem Partner</em> beantwortet</h2>
 </div>
 <div class="ig-pairs">
@@ -186,7 +193,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Einrichtung</p>
 <h2>Google Ads verbinden <em>in drei Schritten</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -195,17 +201,21 @@
 <li><span class="ig-step-n">3</span><p>Wähle das Konto aus, das dieses Projekt liest. Bei einem Manager-Konto (MCC) füge dessen ID hinzu, und Duct liest die darunter liegenden Konten.</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Google Ads bietet eine API-Berechtigung an, die Änderungen einschließt; es gibt keine schreibgeschützte Option. Ducts Limit liegt stattdessen in seinem Code: Der Agent hat kein Tool, das eine Änderung freigibt, daher kann er höchstens eine vorschlagen.</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Schlüssel und Tokens werden verschlüsselt von Ducts gehosteter API gespeichert, niemals in deinem Browser, und du kannst eine Verbindung jederzeit entfernen. Ein Self-Host-Build speichert sie auf deiner eigenen Maschine.</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Mit Google anmelden</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Acht Arten von Änderungen</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>Verschlüsselt gespeichert</span></li>
+</ul>
+<p>Google Ads bietet eine API-Berechtigung an, die Änderungen einschließt; es gibt keine schreibgeschützte Option. Ducts Limit liegt stattdessen in seinem Code: Der Agent hat kein Tool, das eine Änderung freigibt, daher kann er höchstens eine vorschlagen.</p>
+<p>Schlüssel und Tokens werden verschlüsselt von Ducts gehosteter API gespeichert, niemals in deinem Browser, und du kannst eine Verbindung jederzeit entfernen. Ein Self-Host-Build speichert sie auf deiner eigenen Maschine.</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">FAQ</p>
 <h2>Google Ads, <em>beantwortet</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -233,8 +243,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/de/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>Alle deine Tools. <em>Eine Antwort.</em></h2>
+<a class="btn btn-orange btn-lg" href="/de/download" data-duct-download>Duct herunterladen ↓</a>
+<p class="foot-note">macOS, Windows und Linux · Kostenlos · Keine Kreditkarte</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="Die Stadt und ihre zwei Aquädukte, in der Ferne."/>
+</section>
 
 </main>
 

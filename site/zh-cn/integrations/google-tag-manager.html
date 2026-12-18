@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="面包屑"><a href="/zh-cn/integrations/">集成</a><span aria-hidden="true">/</span><span aria-current="page">Google Tag Manager</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/google-tag-manager.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>Tag Manager，<em>回滚目标优先。</em></h1>
 <p class="hero-sub">Duct 会注意到计数何时归零，找到其背后的代码，并在工作区中暂存修复。发布会替换你的实时容器，因此该步骤始终等待你的操作，并会命名回滚版本。</p>
@@ -101,7 +100,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">提问</p>
 <h2>你可以<em>直接提问</em>的问题</h2>
 </div>
 <ul class="ig-qs">
@@ -113,16 +111,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">访问</p>
 <h2>它读取的内容。<em>它能更改的内容。</em></h2>
 </div>
+<figure class="igf reveal is-writer">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/google-tag-manager.svg" width="40" height="40" alt=""/></span><span>Google Tag Manager</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">读取三个数据集</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><p class="igf-lab">默认情况下，每项更改都等你点击“应用”</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+
+</figure>
 <div class="ig-cols reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>它读取什么</h3>
+<h3>它读取的内容</h3>
 <ul class="ig-reads">
 <li><b>账号和容器</b><span class="ig-fields"><span>账号</span><span>容器</span><span>公共 ID</span></span></li>
 <li><b>工作区标签和变量</b><span class="ig-fields"><span>名称</span><span>类型</span><span>参数</span></span></li>
@@ -131,7 +140,7 @@
 <p class="ig-note">Tag Manager API v2 · 已于 2026 年 9 月 29 日对照抓取代码检查 · <a href="https://github.com/5hirish/duct/blob/main/backend/service/execution/gtm_exec.py" rel="noopener">阅读源代码</a></p>
 </div>
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>它可以更改什么</h3>
+<h3>它能更改的内容</h3>
 <ul class="ig-ops">
 <li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg><span class="ig-op">创建/更新 GTM 代码（工作区）</span><span class="ig-badges"><span class="ig-badge is-auto">在辅助模式下可自动应用</span></span></li>
 <li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg><span class="ig-op">创建/更新 GTM 变量（工作区）</span><span class="ig-badges"><span class="ig-badge is-auto">在辅助模式下可自动应用</span></span></li>
@@ -148,14 +157,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">知识</p>
 <h2>Duct 已知晓的<em>关于 Tag Manager 的信息</em></h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>未发布前，任何内容都不会生效。</h3><p>工作区中的编辑不会更改你的网站。Duct 在那里暂存其更改，并且发布（它会替换所有访问者的实时容器）始终等待你的操作。</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>回滚目标优先读取。</h3><p>发布前，Duct 会记录当前生效的版本，因此回滚会重新发布原有的内容。</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>触发的代码仍可能已损坏。</h3><p>代码可以在每个页面触发，但可能未发送任何有用数据。Duct 检查 GA4 或 Mixpanel 中收到的数据，而不是触发状态。</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>重命名不遵循引用。</h3><p>通过 API 重命名变量会使所有代码仍指向旧名称。Duct 会在同一变更中修补代码，或者不重命名。</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>未发布前，任何内容都不会生效。</h3><p>工作区中的编辑不会更改你的网站。Duct 在那里暂存其更改，并且发布（它会替换所有访问者的实时容器）始终等待你的操作。</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>回滚目标优先读取。</h3><p>发布前，Duct 会记录当前生效的版本，因此回滚会重新发布原有的内容。</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>触发的代码仍可能已损坏。</h3><p>代码可以在每个页面触发，但可能未发送任何有用数据。Duct 检查 GA4 或 Mixpanel 中收到的数据，而不是触发状态。</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>重命名不遵循引用。</h3><p>通过 API 重命名变量会使所有代码仍指向旧名称。Duct 会在同一变更中修补代码，或者不重命名。</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/gtm.md" rel="noopener">阅读 Duct 智能体所依据的 Tag Manager 笔记 <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -165,7 +173,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">协同更好</p>
 <h2>Tag Manager <em>与合作伙伴</em>的响应</h2>
 </div>
 <div class="ig-pairs">
@@ -180,7 +187,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">设置</p>
 <h2>连接 Tag Manager <em>分三步</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -189,17 +195,21 @@
 <li><span class="ig-step-n">3</span><p>选择此项目使用的容器。</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Duct 在你登录时请求编辑和发布权限，因为修复代码需要这两项权限。编辑保留在工作区中，发布始终等待你的应用。</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>使用 Google 登录</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>四种变更</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>加密存储</span></li>
+</ul>
+<p>Duct 在你登录时请求编辑和发布权限，因为修复代码需要这两项权限。编辑保留在工作区中，发布始终等待你的应用。</p>
+<p>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">常见问题</p>
 <h2>Tag Manager，<em>已回答</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -223,8 +233,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/zh-cn/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>所有工具，<em>一个答案。</em></h2>
+<a class="btn btn-orange btn-lg" href="/zh-cn/download" data-duct-download>下载 Duct ↓</a>
+<p class="foot-note">macOS、Windows 和 Linux · 免费 · 无需信用卡</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="远处的小镇和它的两条水道桥。"/>
+</section>
 
 </main>
 
