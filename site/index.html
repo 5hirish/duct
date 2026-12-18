@@ -38,6 +38,7 @@
 <meta name="twitter:image" content="https://getduct.ai/assets/og/index.jpg"/>
 <link rel="alternate" type="application/rss+xml" title="Duct Blog" href="/blog/feed.xml"/>
 <link rel="stylesheet" href="assets/duct.css"/>
+<link rel="stylesheet" href="assets/canvas-demo.css"/>
 <script src="assets/config.js" defer></script>
 <style>
 /* ── INDEX-ONLY STYLES ── */
@@ -383,6 +384,14 @@
 .film-phone .film-dot::before { width: 24px; height: 3px; border: 0; border-radius: 2px; background: #cfc9bf; }
 .film-phone .film-dot[aria-current]::before { height: 3px; background: #1c2026; }
 .film-phone .film-rail button span { opacity: 0 !important; }
+/* The real app, after the three cards: the story above is illustration, this is the product.
+   The demo itself lives in assets/canvas-demo.css, shared with /download. */
+.hdemo { padding: 24px 52px 104px; text-align: center; }
+.hdemo h2 { font-size: clamp(30px, 3.4vw, 40px); line-height: 1.12; letter-spacing: -.8px; max-width: 760px; margin: 0 auto; }
+.hdemo h2 em { color: var(--orange-ink); }
+.hdemo .dl-win { max-width: 1000px; margin: 40px auto 0; text-align: left; }
+.hdemo-note { margin: 18px 0 0; font-size: 14px; color: var(--navy-3); }
+@media (max-width: 760px) { .hdemo { padding: 8px 24px 64px; } .hdemo .dl-win { margin-top: 28px; } }
 </style>
 
 <script type="application/ld+json">
@@ -416,7 +425,9 @@
      question (where did the ad money go, which ad do I stop, is it safe to say yes, what do I do more of)
      in six pictures and about 600 words sends more visitors to /download than the three-product page it
      replaces. Judged by the share of homepage visitors who reach /download, eight weeks after against
-     eight weeks before (PostHog). At about 70 visitors a month a shorter window measures nothing. -->
+     eight weeks before (PostHog). At about 70 visitors a month a shorter window measures nothing.
+     18 Dec 2026: the real-app demo (#app) joined after the three cards, mid-window; read the result
+     with that date in mind. -->
 
 <!-- NAV (shared: site/partials/nav-home.html) -->
 <div data-duct-partial="/partials/nav-home.html"></div>
@@ -515,6 +526,39 @@
 <div class="hk-card"><small>Who it is for</small><button type="button" class="hk-pause" aria-pressed="false" aria-label="Pause the changing words" hidden></button><h3>Built for <span class="hk-rot" aria-hidden="true"><i>solopreneurs</i><i>small business owners</i><i>online sellers</i><i>marketers</i></span><span class="sr-only">solopreneurs, small business owners, online sellers and marketers.</span></h3><p>Anyone fitting marketing into the gaps between everything else, with no analyst to ask.</p></div>
 </div>
 </div>
+</section>
+
+<!-- THE REAL APP: the canvas playing the same job the story told -->
+<section class="hdemo" id="app">
+<h2>This is Duct. <em>One question, start to finish.</em></h2>
+<figure class="dl-win">
+<div class="dl-win-bar" aria-hidden="true"><i></i><i></i><i></i><span>Canvas</span></div>
+<div class="cv" role="img" aria-label="Duct’s canvas: you ask which ad is wasting money. Duct answers that one ad spent $610 and brought nobody, shows a report and a spend chart on the board, and pauses the ad after you approve.">
+<div class="cv-chat">
+<p class="cv-q">Which ad is wasting money?</p>
+<p class="cv-a">One ad spent <b>$610</b> last month and brought nobody. The numbers are on the board.</p>
+<div class="cv-act">
+<p class="cv-act-t">Pause the ad “Booking app”</p>
+<p class="cv-act-s">Saves about $610 a month. Resume it any time.</p>
+<div class="cv-swap"><p class="cv-btns" aria-hidden="true"><i class="go">Approve</i><i>Not now</i></p><p class="cv-done"><span>✓ Applied by you. It is in your log.</span><u>Roll back</u></p></div>
+<svg class="cv-cur" viewBox="0 0 16 20" aria-hidden="true"><path d="M1 1v15l4-4 3 7 3-1-3-7h6z" fill="#0d0f1a" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
+</div>
+<p class="cv-in">Ask about your marketing…</p>
+</div>
+<div class="cv-board">
+<p class="cv-goal"><i></i>Goal: find the ad that spends and brings nobody</p>
+<div class="cv-cards">
+<div class="cv-card"><p class="cv-k">Report · Which ad is wasting money?</p><p class="cv-h">“Booking app” spent $610 and brought no sign-ups.</p><p class="cv-p">Google Ads counted no sign-ups from it in November, and Stripe shows no new customer from it. Pause it and move the money to the ad that works.</p><p class="cv-src">Google Ads · Stripe · 1–30 Nov</p></div>
+<div class="cv-card cv-chart"><p class="cv-paused" aria-hidden="true">✓ Booking app paused</p><p class="cv-k">Sign-ups per ad, November</p>
+<div class="cv-bar hot"><p><b>Booking app</b><span>$610 · 0</span></p><s><i style="width:100%"></i></s></div>
+<div class="cv-bar"><p><b>Photographers near me</b><span>$420 · 9</span></p><s><i style="width:69%"></i></s></div>
+<div class="cv-bar"><p><b>Brand search</b><span>$180 · 6</span></p><s><i style="width:30%"></i></s></div>
+</div>
+</div>
+</div>
+</div>
+</figure>
+<p class="hdemo-note">The real app. Ask, see the numbers it used, approve the fix.</p>
 </section>
 
 <!-- WORKS WITH -->

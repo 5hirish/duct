@@ -38,6 +38,7 @@
 <meta name="twitter:image" content="https://getduct.ai/assets/og/index.jpg"/>
 <link rel="alternate" type="application/rss+xml" title="Blog de Duct" href="/blog/feed.xml"/>
 <link rel="stylesheet" href="/assets/duct.css"/>
+<link rel="stylesheet" href="/assets/canvas-demo.css"/>
 <!-- i18n:js --><script>window.DUCT_I18N={"Cookies, honestly":"Cookies, sinceramente","We use PostHog to see which pages earn a signup and where Duct gets in your way, including replays of visits with everything you type hidden. Decline turns PostHog off, and Duct works exactly the same. Google Analytics also counts visits and sets its own cookies, whichever you choose. Nothing is sold.":"Usamos PostHog para ver qué páginas generan un registro y dónde Duct te dificulta el uso, incluyendo repeticiones de visitas con todo lo que escribes oculto. Rechazar desactiva PostHog, y Duct funciona exactamente igual. Google Analytics también cuenta las visitas y establece sus propias cookies, elijas lo que elijas. No se vende nada.","Privacy Policy":"Política de privacidad","Decline":"Rechazar","Accept":"Aceptar","{n} stars on GitHub":"{n} estrellas en GitHub","UTM Builder":"Constructor de UTM","SaaS Metrics Benchmark Calculator":"Calculadora de comparativa de métricas SaaS","Weekly Marketing Brief Generator":"Generador de informes de marketing semanales","CAC / LTV Calculator":"Calculadora de CAC / LTV","MRR Growth Rate Calculator":"Calculadora de tasa de crecimiento de MRR","Engagement Rate Calculator":"Calculadora de tasa de interacción","CTR Calculator":"Calculadora de CTR","CPM Calculator":"Calculadora de CPM","CPC Calculator":"Calculadora de CPC","CPA Calculator":"Calculadora de CPA","Marketing ROI Calculator":"Calculadora de ROI de marketing","ROAS Calculator":"Calculadora de ROAS","Break-Even ROAS Calculator":"Calculadora de ROAS de equilibrio","Google Ads Budget Calculator":"Calculadora de presupuesto de Google Ads","Facebook Ads Cost Calculator":"Calculadora de costo de anuncios de Facebook","Open navigation menu":"Abrir menú de navegación","Close navigation menu":"Cerrar menú de navegación","Menu":"Menú","Free Tools":"Herramientas gratuitas","Solutions":"Soluciones","Download Duct ↓":"Descargar Duct ↓","Language":"Idioma","Enlarged screenshot":"Captura de pantalla ampliada","Close":"Cerrar","Fit to screen":"Ajustar a la pantalla","Zoom in":"Acercar","Enlarge":"Ampliar","Universal · Apple silicon and Intel":"Universal · Apple silicon e Intel","Windows 10 and later":"Windows 10 y posteriores","Runs on any distribution":"Funciona en cualquier distribución","Debian and Ubuntu":"Debian y Ubuntu","Download ↓":"Descargar ↓","Download for {label} ↓":"Descargar para {label} ↓","Example numbers. Change any field and calculate again for yours.":"Números de ejemplo. Cambia cualquier campo y calcula de nuevo para los tuyos.","Enabled":"Habilitada","Paused":"En pausa","Search campaign":"Campaña de búsqueda","Cost":"Coste","Sign-ups":"Registros","Stop this one":"Detén este","New subscription":"Nueva suscripción","$29.00 a month":"29,00 $ al mes","now":"ahora","$1,500 a month":"1500 $ al mes","what you spend on ads":"lo que gastas en anuncios","Your blog":"Tu blog","Win new customers, not just clicks":"Consigue clientes nuevos, no solo clics","The story":"La historia","Pause the motion":"Pausar el movimiento","Paused.":"En pausa.","$610 a month stays with you.":"Te quedas con esos 610 $ al mes.","Skip the story":"Saltar la historia"};</script>
 <script src="/assets/config.js" defer></script>
 <style>
@@ -384,6 +385,14 @@
 .film-phone .film-dot::before { width: 24px; height: 3px; border: 0; border-radius: 2px; background: #cfc9bf; }
 .film-phone .film-dot[aria-current]::before { height: 3px; background: #1c2026; }
 .film-phone .film-rail button span { opacity: 0 !important; }
+/* The real app, after the three cards: the story above is illustration, this is the product.
+   The demo itself lives in assets/canvas-demo.css, shared with /download. */
+.hdemo { padding: 24px 52px 104px; text-align: center; }
+.hdemo h2 { font-size: clamp(30px, 3.4vw, 40px); line-height: 1.12; letter-spacing: -.8px; max-width: 760px; margin: 0 auto; }
+.hdemo h2 em { color: var(--orange-ink); }
+.hdemo .dl-win { max-width: 1000px; margin: 40px auto 0; text-align: left; }
+.hdemo-note { margin: 18px 0 0; font-size: 14px; color: var(--navy-3); }
+@media (max-width: 760px) { .hdemo { padding: 8px 24px 64px; } .hdemo .dl-win { margin-top: 28px; } }
 </style>
 
 <script type="application/ld+json">
@@ -417,7 +426,9 @@
      question (where did the ad money go, which ad do I stop, is it safe to say yes, what do I do more of)
      in six pictures and about 600 words sends more visitors to /download than the three-product page it
      replaces. Judged by the share of homepage visitors who reach /download, eight weeks after against
-     eight weeks before (PostHog). At about 70 visitors a month a shorter window measures nothing. -->
+     eight weeks before (PostHog). At about 70 visitors a month a shorter window measures nothing.
+     18 Dec 2026: the real-app demo (#app) joined after the three cards, mid-window; read the result
+     with that date in mind. -->
 
 <!-- NAV (shared: site/partials/nav-home.html) -->
 <div data-duct-partial="/es/partials/nav-home.html"></div>
@@ -516,6 +527,39 @@
 <div class="hk-card"><small>Para quién es</small><button type="button" class="hk-pause" aria-pressed="false" aria-label="Pausar las palabras que cambian" hidden></button><h3>Hecho para <span class="hk-rot" aria-hidden="true"><i>emprendedores en solitario</i><i>dueños de pequeños negocios</i><i>vendedores online</i><i>profesionales del marketing</i></span><span class="sr-only">emprendedores en solitario, dueños de pequeños negocios, vendedores online y profesionales del marketing.</span></h3><p>Para quien hace el marketing en los huecos que deja todo lo demás, sin un analista a quien preguntar.</p></div>
 </div>
 </div>
+</section>
+
+<!-- THE REAL APP: the canvas playing the same job the story told -->
+<section class="hdemo" id="app">
+<h2>Esto es Duct. <em>Una pregunta, de principio a fin.</em></h2>
+<figure class="dl-win">
+<div class="dl-win-bar" aria-hidden="true"><i></i><i></i><i></i><span>Lienzo</span></div>
+<div class="cv" role="img" aria-label="El lienzo de Duct: preguntas qué anuncio está perdiendo dinero. Duct responde que un anuncio gastó $610 y no trajo a nadie, muestra un informe y un gráfico de gasto en el tablero, y pausa el anuncio cuando lo apruebas.">
+<div class="cv-chat">
+<p class="cv-q">¿Qué anuncio está perdiendo dinero?</p>
+<p class="cv-a">Un anuncio gastó <b>$610</b> el mes pasado y no trajo a nadie. Los números están en el tablero.</p>
+<div class="cv-act">
+<p class="cv-act-t">Pausar el anuncio “Booking app”</p>
+<p class="cv-act-s">Ahorra unos $610 al mes. Reactívalo cuando quieras.</p>
+<div class="cv-swap"><p class="cv-btns" aria-hidden="true"><i class="go">Aprobar</i><i>Ahora no</i></p><p class="cv-done"><span>✓ Aplicado por ti. Queda en tu registro.</span><u>Revertir</u></p></div>
+<svg class="cv-cur" viewBox="0 0 16 20" aria-hidden="true"><path d="M1 1v15l4-4 3 7 3-1-3-7h6z" fill="#0d0f1a" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
+</div>
+<p class="cv-in">Pregunta sobre tu marketing…</p>
+</div>
+<div class="cv-board">
+<p class="cv-goal"><i></i>Objetivo: encontrar el anuncio que gasta y no trae a nadie</p>
+<div class="cv-cards">
+<div class="cv-card"><p class="cv-k">Informe · ¿Qué anuncio está perdiendo dinero?</p><p class="cv-h">“Booking app” gastó $610 y no trajo ningún registro.</p><p class="cv-p">Google Ads no contó ningún registro de él en noviembre, y Stripe no muestra ningún cliente nuevo de él. Páusalo y lleva el dinero al anuncio que funciona.</p><p class="cv-src">Google Ads · Stripe · 1–30 nov</p></div>
+<div class="cv-card cv-chart"><p class="cv-paused" aria-hidden="true">✓ Booking app pausado</p><p class="cv-k">Registros por anuncio, noviembre</p>
+<div class="cv-bar hot"><p><b>Booking app</b><span>$610 · 0</span></p><s><i style="width:100%"></i></s></div>
+<div class="cv-bar"><p><b>Photographers near me</b><span>$420 · 9</span></p><s><i style="width:69%"></i></s></div>
+<div class="cv-bar"><p><b>Brand search</b><span>$180 · 6</span></p><s><i style="width:30%"></i></s></div>
+</div>
+</div>
+</div>
+</div>
+</figure>
+<p class="hdemo-note">La app real. Pregunta, mira los números que usó y aprueba el arreglo.</p>
 </section>
 
 <!-- WORKS WITH -->

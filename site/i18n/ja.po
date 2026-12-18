@@ -1413,7 +1413,7 @@ msgstr "AIの料金"
 msgid "Your AI, your numbers. <0>Three steps away.</0>"
 msgstr "あなたのAI、あなたの数字。<0>あと3ステップ。</0>"
 
-#: download.html
+#: download.html index.html
 msgid "<0></0>Goal: find the ad that spends and brings nobody"
 msgstr "<0></0>目標：お金を使っているのに誰も連れてこない広告を見つける"
 
@@ -1433,7 +1433,7 @@ msgstr "Apple シリコンと Intel · macOS 13 以降"
 msgid "Approve"
 msgstr "承認する"
 
-#: download.html
+#: download.html index.html
 msgid "Ask about your marketing…"
 msgstr "マーケティングについて質問…"
 
@@ -1441,15 +1441,15 @@ msgstr "マーケティングについて質問…"
 msgid "Ask your question"
 msgstr "質問する"
 
-#: download.html
+#: download.html index.html
 msgid "Booking app"
 msgstr "Booking app"
 
-#: download.html
+#: download.html index.html
 msgid "Brand search"
 msgstr "Brand search"
 
-#: download.html
+#: download.html index.html
 msgid "Canvas"
 msgstr "キャンバス"
 
@@ -1519,7 +1519,7 @@ msgid "Duct reads your tools and answers with the numbers it used."
 msgstr "Duct はあなたのツールを読み、使った数字と一緒に答えます。"
 
 #. div aria-label
-#: download.html
+#: download.html index.html
 msgid ""
 "Duct’s canvas: you ask which ad is wasting money. Duct answers that one ad spent $610 and brought nobody, shows a report and a spend chart on the board, and pauses the ad after you approve."
 msgstr ""
@@ -1552,13 +1552,13 @@ msgstr "無料 · Google でサインイン · クレジットカード不要 <0
 msgid "From download <0>to your first answer.</0>"
 msgstr "ダウンロードから<0>最初の答えまで。</0>"
 
-#: download.html
+#: download.html index.html
 msgid ""
 "Google Ads counted no sign-ups from it in November, and Stripe shows no new customer from it. Pause it and move the money to the ad that works."
 msgstr ""
 "Google Ads は11月にこの広告からの登録を1件も計上しておらず、Stripe にもこの広告からの新規顧客はいません。停止して、成果の出ている広告にお金を回しましょう。"
 
-#: download.html
+#: download.html index.html
 msgid "Google Ads · Stripe · 1–30 Nov"
 msgstr "Google Ads · Stripe · 11月1日〜30日"
 
@@ -1589,11 +1589,11 @@ msgid ""
 "No. Duct proposes a change, says what it does and what it saves, and waits. Nothing in your accounts changes until you approve it."
 msgstr "いいえ。Duct は変更を提案し、何をするのか、いくら節約できるのかを伝えて待ちます。あなたが承認するまで、アカウントでは何も変わりません。"
 
-#: download.html open-source.html
+#: download.html index.html open-source.html
 msgid "Not now"
 msgstr "今はしない"
 
-#: download.html
+#: download.html index.html
 msgid ""
 "One ad spent <0>$610</0> last month and brought nobody. The numbers are on the board."
 msgstr "先月、1つの広告が <0>$610</0> を使って誰も連れてきませんでした。数字はボードにあります。"
@@ -1602,11 +1602,11 @@ msgstr "先月、1つの広告が <0>$610</0> を使って誰も連れてきま�
 msgid "Open the file you downloaded, then sign in with your Google account."
 msgstr "ダウンロードしたファイルを開き、Google アカウントでサインインします。"
 
-#: download.html
+#: download.html index.html
 msgid "Pause the ad “Booking app”"
 msgstr "広告「Booking app」を停止"
 
-#: download.html
+#: download.html index.html
 msgid "Photographers near me"
 msgstr "Photographers near me"
 
@@ -1614,7 +1614,7 @@ msgstr "Photographers near me"
 msgid "Questions before <0>you download</0>"
 msgstr "<0>ダウンロード</0>の前によくある質問"
 
-#: download.html
+#: download.html index.html
 msgid "Report · Which ad is wasting money?"
 msgstr "レポート · どの広告がお金を無駄にしていますか？"
 
@@ -1626,11 +1626,11 @@ msgstr "ロールバック"
 msgid "Run it yourself →"
 msgstr "自分で動かす →"
 
-#: download.html
+#: download.html index.html
 msgid "Saves about $610 a month. Resume it any time."
 msgstr "毎月約 $610 の節約になります。いつでも再開できます。"
 
-#: download.html
+#: download.html index.html
 msgid "Sign-ups per ad, November"
 msgstr "広告ごとの登録数、11月"
 
@@ -1648,7 +1648,7 @@ msgstr "データはどこに保存されますか？"
 msgid "Which AI does it use?"
 msgstr "どの AI を使いますか？"
 
-#: download.html
+#: download.html index.html
 msgid "Which ad is wasting money?"
 msgstr "どの広告がお金を無駄にしていますか？"
 
@@ -1694,7 +1694,7 @@ msgid ""
 msgstr ""
 "あなたの AI です。OpenAI、Anthropic、Gemini、OpenRouter のキーを貼り付けるか、すでにお持ちの ChatGPT プランでサインインしてください。キーはパソコンのキーチェーンに残り、請求はプロバイダーから直接届きます。私たちからではありません。"
 
-#: download.html
+#: download.html index.html
 msgid "“Booking app” spent $610 and brought no sign-ups."
 msgstr "「Booking app」は $610 を使い、登録は0件でした。"
 
@@ -1702,7 +1702,7 @@ msgstr "「Booking app」は $610 を使い、登録は0件でした。"
 msgid "✓ Applied by you. It is in your log."
 msgstr "✓ あなたが適用しました。ログに記録されています。"
 
-#: download.html
+#: download.html index.html
 msgid "✓ Booking app paused"
 msgstr "✓ Booking app を停止しました"
 
@@ -1938,6 +1938,10 @@ msgstr "ひびの入ったアーチのアップ。まだ水が漏れています
 msgid "The price"
 msgstr "料金"
 
+#: index.html
+msgid "The real app. Ask, see the numbers it used, approve the fix."
+msgstr "実際のアプリです。質問して、使われた数字を確認し、修正を承認します。"
+
 #. img alt
 #: index.html
 msgid ""
@@ -1958,6 +1962,10 @@ msgstr "水道橋の全景。町へ水を運ぶ長いアーチの列のうち、
 #: index.html
 msgid "Then do more of <0>what works.</0>"
 msgstr "次は、<0>うまくいっていることを増やしましょう。</0>"
+
+#: index.html
+msgid "This is Duct. <0>One question, start to finish.</0>"
+msgstr "これが Duct です。<0>1つの質問を、最初から最後まで。</0>"
 
 #. img alt
 #: index.html
