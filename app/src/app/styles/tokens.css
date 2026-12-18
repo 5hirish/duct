@@ -73,6 +73,16 @@
      `--primary` carries the same value. */
   --brand: oklch(0.55 0.18 45);
   --brand-foreground: oklch(1 0 0);
+  /* Key names in a reply (a campaign, a page, a setting), drawn as inline
+     code: amber, 5.5:1 on its chip. */
+  --code: oklch(0.5 0.1 70);
+  /* The board: the desk recedes and a frame's sheet comes forward. In light
+     a warm grey under white sheets, 5.2 points of lightness apart (Figma's
+     canvas is #F5F5F5 under white frames); the frame's shadow does the rest.
+     The desk used to be the page with a 30% tint, 1.2 apart from a frame:
+     under the 2.3 most people can see (2026-12-18). */
+  --desk: oklch(0.955 0.006 75);
+  --sheet: oklch(1 0 0);
   /* Two different jobs, which is why one token could not do both. `--border`
      separates things that are already distinguishable — a card from the page,
      a row from the next row — and is decorative, so a whisper is correct.

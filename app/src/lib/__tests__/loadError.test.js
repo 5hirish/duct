@@ -15,6 +15,11 @@ describe("why a load failed", () => {
   ])("reads status %s", (status, code) => {
     expect(loadError({ status }, true)).toBe(code);
   });
+  it("tells a missing file from a deleted record", () => {
+    expect(loadError({ status: 404, reason: "content_missing" }, true)).toBe(LoadError.MISSING);
+    expect(loadError({ status: 404 }, true)).toBe(LoadError.GONE);
+    expect(canRetry(LoadError.MISSING)).toBe(false);
+  });
   it("offers another try only when one could help", () => {
     expect(canRetry(LoadError.OFFLINE)).toBe(true);
     expect(canRetry(LoadError.GONE)).toBe(false);

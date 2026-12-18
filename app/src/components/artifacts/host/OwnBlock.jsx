@@ -154,7 +154,7 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
             protocolVersion: APPS_PROTOCOL,
             hostInfo: { name: "Duct", version: "1" },
             hostCapabilities: { logging: {}, ...(canCall ? { serverTools: {} } : {}) },
-            hostContext: readHost(accents).context,
+            hostContext: readHost(accents, frame.current).context,
           },
         });
       } else if ((m.method === "tools/call" || m.method === "tools/list") && m.id != null && calls.current) {
@@ -220,7 +220,7 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
   const json = JSON.stringify(input);
   useEffect(() => {
     if (!ready) return;
-    const host = readHost(accents);
+    const host = readHost(accents, frame.current);
     post({ method: UI.contextChanged, params: host.context });
     post({ method: UI.toolResult, params: { content: [], structuredContent: JSON.parse(json), _meta: { [META_THEME]: host.accents } } });
     const ids = [...new Set([...extractAssetIds(page), ...extractAssetIds(json)])];

@@ -794,6 +794,13 @@ class ConversationRecorder:
         """``parent_id`` is the Spawn call a helper's own call belongs to
         (agents/insights/spawn_tools.py): kept, so a reopened thread draws it
         under its helper and never as a call the agent itself made."""
+        # The words before a call and the words after it are two paragraphs.
+        # Live, the page draws them as two bubbles; the turn is filed as one
+        # row, and joined bare it read "I'm pulling the numbers.Organic search
+        # has stalled" on every reopened thread (2026-12-14).
+        for buf in (self._assistant_buf, self._thinking_buf):
+            if buf and not buf[-1].endswith("\n\n"):
+                buf.append("\n\n")
         await self._append(EventKind.TOOL_USE, {
             "name": name,
             "tool_use_id": tool_use_id,

@@ -70,3 +70,36 @@
     line-height: var(--text-base--line-height);
   }
 }
+
+/* A brief or a document in the app's own palette. The typography plugin
+   ships its own greys: a cool #d1d5dc body and pure-white headings in dark,
+   the brightest text anywhere in Duct, beside warm surfaces. These are the
+   chat's reading rules instead (ChatMarkdown.jsx): sentences one step under
+   the foreground, headings and bold at it, key names in amber. The same
+   values serve both themes, because the tokens already switch, so this
+   replaces `dark:prose-invert`. */
+.prose.duct-prose {
+  --tw-prose-body: color-mix(in oklab, var(--foreground) 85%, transparent);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-lead: var(--muted-foreground);
+  --tw-prose-links: var(--brand);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-counters: var(--muted-foreground);
+  --tw-prose-bullets: var(--muted-foreground);
+  --tw-prose-hr: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --tw-prose-quotes: var(--muted-foreground);
+  --tw-prose-quote-borders: color-mix(in oklab, var(--foreground) 15%, transparent);
+  --tw-prose-captions: var(--muted-foreground);
+  --tw-prose-code: var(--code);
+  --tw-prose-th-borders: color-mix(in oklab, var(--foreground) 15%, transparent);
+  --tw-prose-td-borders: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+.prose.duct-prose :where(code):not(:where(pre *)) {
+  border-radius: 0.25rem;
+  background-color: color-mix(in oklab, var(--foreground) 7%, transparent);
+  padding: 1px 0.375rem;
+  font-weight: 400;
+}
+.prose.duct-prose :where(blockquote) {
+  font-style: normal;
+}

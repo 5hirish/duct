@@ -8941,6 +8941,10 @@ msgstr ""
 msgid "its creator left the project"
 msgstr ""
 
+#: src/components/canvas/CanvasFrames.jsx
+msgid "Its file can’t be found. It may have been made in another copy of Duct, on another computer."
+msgstr ""
+
 #: src/lib/mcpServers.js
 msgid "Its sign-in expired or was revoked, so Duct can't use it until you reconnect."
 msgstr ""

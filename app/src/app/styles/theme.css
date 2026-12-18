@@ -37,6 +37,9 @@
   --color-info-foreground: var(--info-foreground);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --color-code: var(--code);
+  --color-desk: var(--desk);
+  --color-sheet: var(--sheet);
   /* The three status hues each pair a lifted dark-mode colour with a
      darkened text partner (tokens.css). Without these three lines the
      partner tokens exist but no `text-*-foreground` utility is ever
@@ -122,6 +125,14 @@
   --info-foreground: oklch(0.14 0.03 250);
   --brand: oklch(0.75 0.16 45);
   --brand-foreground: oklch(0.16 0.03 45);
+  --code: oklch(0.84 0.11 85);
+  /* In dark, nearer is lighter: shadows barely show, so a frame comes
+     forward by its sheet being lighter than the desk (8.4 points of
+     lightness apart; Material's first step up is 5.8, Apple's elevated
+     colours work the same way). It was 0.9, and only a 9% hairline said
+     where a frame ended. */
+  --desk: oklch(0.165 0.005 60);
+  --sheet: oklch(0.245 0.007 60);
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 12%);
   /* About 2:1, down from 3.5. See `--control` in tokens.css. */

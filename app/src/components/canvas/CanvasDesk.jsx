@@ -901,7 +901,7 @@ export default function CanvasDesk({
           onKeyUp={onKeyUp}
           onBlur={() => setSpaceHeld(false)}
           className={cn(
-            "absolute inset-0 touch-none overflow-hidden bg-muted/30 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            "absolute inset-0 touch-none overflow-hidden bg-desk outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
             panning && "cursor-grabbing",
           )}
           style={{
@@ -1291,7 +1291,7 @@ function DeskFrame({ frame, index, at, front, live = false, pointed = false, mar
         )}
         <FrameTools frame={frame} live={live} onComment={onComment} commentOff={commentOff} onFocus={onFocus} />
       </header>
-      {frame.bare ? <div className={sheetLook}>{held}</div> : <Card className={cn("gap-0 p-0 shadow-sm", dragging && "shadow-lg", sheetLook)}>{held}</Card>}
+      {frame.bare ? <div className={sheetLook}>{held}</div> : <Card className={cn("desk-sheet gap-0 p-0", dragging && "shadow-lg", sheetLook)}>{held}</Card>}
     </div>
   );
 }
@@ -1507,7 +1507,7 @@ function FocusView({ frame, onClose }) {
       ref={box}
       role="dialog"
       aria-label={title}
-      className="absolute inset-2 z-40 gap-0 overflow-hidden rounded-2xl p-0 shadow-lg @md:inset-4"
+      className="desk-sheet absolute inset-2 z-40 gap-0 overflow-hidden rounded-2xl p-0 shadow-lg @md:inset-4"
     >
       <header className="flex shrink-0 items-center gap-2 border-b border-border/60 py-2 pl-4 pr-2 @md:gap-3 @md:pl-6 @md:pr-3">
         <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

@@ -50,6 +50,7 @@
 @import "./styles/project.css";
 @import "./styles/typography.css";
 @import "./styles/theme.css";
+@import "./styles/surfaces.css";
 @import "./styles/mode-selector.css";
 @import "./styles/connector-tiles.css";
 @import "./styles/model-tiers.css";

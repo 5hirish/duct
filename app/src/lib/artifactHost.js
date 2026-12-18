@@ -10,9 +10,14 @@ import { hostContext } from "./artifactFormat.js";
  * The theme, as MCP Apps passes it, and the two accent colours. `theme` is
  * the artifact's own pair (`{ primary, secondary }`): an artifact that names
  * its own two colours gets them; one that names none takes Duct's.
+ *
+ * `at` is the element the page is drawn in. Its colours are read there, not
+ * at the root, because a surface can redefine them: a frame on the board
+ * sits on the sheet colour (`.desk-sheet`, styles/surfaces.css), and a page
+ * that took the root's card colour drew a darker box inside its own frame.
  */
-export function readHost(theme) {
-  const css = getComputedStyle(document.documentElement);
+export function readHost(theme, at = document.documentElement) {
+  const css = getComputedStyle(at || document.documentElement);
   const token = (name) => css.getPropertyValue(name).trim();
   return {
     context: hostContext({
