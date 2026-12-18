@@ -703,11 +703,13 @@ def dig(envelope: dict, path: str) -> float | None:
 
 def spellings(value: float) -> set[str]:
     """How a brief may write an exact figure: 10662, 10,662, 10 662, 10.662,
-    and one-decimal thousands (10.7k) when that is how it was rounded."""
+    10,662.00, and one-decimal thousands (10.7k) when that is how it was rounded."""
     out: set[str] = set()
     if float(value).is_integer():
         n = int(value)
         out |= {str(n), f"{n:,}", f"{n:,}".replace(",", " "), f"{n:,}".replace(",", ".")}
+        # A whole total written to the cent, as money is: €3,902.00.
+        out |= {f"{n}.00", f"{n:,}.00"}
         if n >= 10_000:
             out.add(f"{n / 1000:.1f}k")
     else:
