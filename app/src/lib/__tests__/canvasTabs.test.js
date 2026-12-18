@@ -76,7 +76,7 @@ describe("the canvas's open sessions", () => {
     expect(normalizeTabs(null).tabs).toHaveLength(1);
     expect(normalizeTabs({ tabs: "x" }).tabs).toHaveLength(1);
     const kept = normalizeTabs({ tabs: [{ key: "a", conversationId: 7, prompt: "q", extra: 1 }, { nope: true }], active: "gone" });
-    expect(kept).toEqual({ tabs: [{ key: "a", conversationId: "", prompt: "q", ask: "", postId: "", about: "" }], active: "a" });
+    expect(kept).toEqual({ tabs: [{ key: "a", conversationId: "", prompt: "q", ask: "", postId: "", docId: "", about: "" }], active: "a" });
   });
 
   it("names a tab by its conversation, else by its question", () => {
@@ -133,7 +133,8 @@ describe("a tab opened from another screen", () => {
   const read = (href) => fromCanvasHref(new URLSearchParams(href.split("?")[1] || ""));
 
   it("carries the words and the post, and a plain visit carries nothing", () => {
-    expect(read(canvasHref({ ask: "Write a LinkedIn post about ", postId: "p1" }))).toEqual({ ask: "Write a LinkedIn post about ", postId: "p1" });
+    expect(read(canvasHref({ ask: "Write a LinkedIn post about ", postId: "p1" }))).toEqual({ ask: "Write a LinkedIn post about ", postId: "p1", docId: "" });
+    expect(read(canvasHref({ docId: "d1" }))).toEqual({ ask: "", postId: "", docId: "d1" });
     expect(read(canvasHref())).toBe(null);
   });
 

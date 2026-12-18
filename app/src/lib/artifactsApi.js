@@ -52,12 +52,12 @@ export function restoreArtifactVersion(artifactId) {
   return authedRequest(`/api/user/artifacts/${artifactId}/restore`, { method: "POST" });
 }
 
-/** The person's own edit of a Markdown document, as its next version. Throws
- *  with `status` 409 when a newer version than `expectedVersion` exists. */
-export async function reviseArtifact(artifactId, { content, expectedVersion }) {
+/** The person's own edit of a Markdown document, as its next version, or in
+ *  place of `replaces`, their save before it in one sitting. Throws with `status` 409 when a newer version than `expectedVersion` exists. */
+export async function reviseArtifact(artifactId, { content, expectedVersion, replaces = "" }) {
   const row = await authedRequest(`/api/user/artifacts/${artifactId}/revise`, {
     method: "POST",
-    body: { content, expected_version: expectedVersion },
+    body: { content, expected_version: expectedVersion, ...(replaces ? { replaces } : {}) },
   });
   await Promise.all([invalidateOfflinePrefix("artifacts:versions:"), invalidateOfflinePrefix("artifacts:list:")]);
   return row;

@@ -16,8 +16,12 @@
  *   space beside the last. A frame that builds on another goes beside that
  *   one instead, with a line between the two (DeskLinks).
  * - **Looking closer.** Double-click a title bar, or pick a frame from the
- *   toolbar, to zoom to it; its corner button opens it alone over the desk
- *   with "Back to desk".
+ *   toolbar, to zoom to it; Focus opens it alone over the desk with "Back to
+ *   desk".
+ * - **One frame at a time.** A frame is its name and what it holds: a
+ *   picture, a clip or a designed page has no box round it. What can be done
+ *   with one (comment, download, focus) shows over the frame that was last
+ *   pressed, or that the keyboard is in, and nowhere else.
  * - **Pointing.** The Comment tool (C) takes a press anywhere: an empty spot,
  *   a frame, or a drag over several (DeskComments.jsx). A title bar pressed
  *   with Shift held is picked, and the tool then opens on what is picked. What
@@ -82,7 +86,7 @@ export const DESK_DOTS = "radial-gradient(var(--border) 1px, transparent 1px)";
 
 // Room kept clear of the floating toolbar when fitting, and the edge padding.
 const TOOLBAR_SPACE = 72;
-const EDGE = 40;
+const EDGE = 48;
 // A first look shows everything down to this zoom; below it, the top left.
 const FIRST_LOOK_MIN = 0.4;
 // A frame zoomed to is never drawn smaller than this, however tall it is.
@@ -897,7 +901,7 @@ export default function CanvasDesk({ frames, conversationId = "", look = null, o
           onZoomToFrame={zoomToFrame}
           onArrange={rearrange}
         />
-        <BackToFrames view={view} content={content} size={size} onBack={() => fit()} />
+        <BackToFrames view={view} own={autoView} content={content} size={size} onBack={() => fit()} />
 
         {focusedFrame && <FocusView frame={focusedFrame} onClose={closeFocus} />}
       </div>
@@ -1003,26 +1007,19 @@ function dropTransient(positions) {
 }
 
 // The title bar follows the zoom, so at 43% it does not tower over what it
-// names, but never below a size that can be read and hit: 12px words in a
-// 32px bar, full size at 100%. Its buttons keep a 44px target whatever they
-// draw at (the `after:` box in BAR_BUTTON).
+// names, but never below a size that can be read and dragged: 12px words in
+// a 32px bar, full size at 100%.
 const BAR = {
   "--bar": "max(32px, calc(var(--desk-z) * 40px))",
   "--bar-text": "max(12px, calc(var(--desk-z) * 14px))",
   "--bar-meta": "max(11px, calc(var(--desk-z) * 12px))",
-  "--bar-icon": "max(14px, calc(var(--desk-z) * 16px))",
-  "--bar-button": "max(24px, calc(var(--desk-z) * 32px))",
-  "--bar-step": "max(16px, calc(var(--desk-z) * 20px))",
   "--bar-gap": "max(4px, calc(var(--desk-z) * 8px))",
   minHeight: "var(--bar)",
   gap: "var(--bar-gap)",
-  paddingLeft: "max(8px, calc(var(--desk-z) * 10px))",
-  paddingRight: "4px",
+  paddingInline: "2px",
 };
-const BAR_ICON = { width: "var(--bar-icon)", height: "var(--bar-icon)" };
-const BAR_BUTTON_SIZE = { width: "var(--bar-button)", height: "var(--bar-button)" };
-const BAR_BUTTON =
-  "relative shrink-0 text-muted-foreground after:absolute after:left-1/2 after:top-1/2 after:size-11 after:-translate-x-1/2 after:-translate-y-1/2";
+// The tools over the picked frame stay one size at any zoom.
+const TOOL_BUTTON = "size-8 shrink-0 text-muted-foreground pointer-coarse:size-11";
 
 // PinLayer's own Comment toggle, which the desk and the focused view hide
 // (CanvasFrames.jsx) and press from their title bars.
@@ -1050,15 +1047,15 @@ function usePinToggle(ref, enabled) {
   return [pin, press];
 }
 
-/** One frame on the desk: a title bar that is its handle, then what it holds
- *  at the desk's zoom. */
+/** One frame on the desk: its name, which is its handle, then what it holds
+ *  at the desk's zoom. `live` is the one last pressed: it is ringed and has
+ *  its tools. */
 function DeskFrame({ frame, index, at, front, live = false, pointed = false, marked = false, onPick = null, onComment = null, commentOff = false, gliding, onFront, getZoom, onMoved, onDrag, buildsOn = NO_KEYS, onSize, onFocus, onZoomTo }) {
   const { t, i18n } = useLingui();
   const card = useRef(null);
   const heading = useRef(null);
   const [dragging, setDragging] = useState(false);
   const [clipped, setClipped] = useState(false);
-  const Icon = frameIcon(frame);
   const title = frame.title;
   const step = index + 1;
   const width = frameWidth(frame.kind, frame.artboard);
@@ -1093,11 +1090,11 @@ function DeskFrame({ frame, index, at, front, live = false, pointed = false, mar
     return () => watch.disconnect();
   }, []);
 
-  // Two lines of title, then the whole of it on hover or focus.
+  // One line of title, then the whole of it on hover or focus.
   useEffect(() => {
     const el = heading.current;
     if (!el) return undefined;
-    const measure = () => setClipped(el.scrollHeight > el.clientHeight + 1);
+    const measure = () => setClipped(el.scrollWidth > el.clientWidth + 1);
     measure();
     if (typeof ResizeObserver === "undefined") return undefined;
     const watch = new ResizeObserver(measure);
@@ -1142,8 +1139,26 @@ function DeskFrame({ frame, index, at, front, live = false, pointed = false, mar
     bar.addEventListener("pointercancel", end);
   };
 
+  const sheetLook = cn(
+    "relative rounded-xl",
+    live && "ring-2 ring-primary ring-offset-2 ring-offset-background",
+    marked && "ring-2 ring-primary",
+    pointed && "ring-4 ring-primary/70",
+    "transition-shadow duration-300 motion-reduce:transition-none",
+  );
+  const held = (
+    <>
+      {frame.body}
+      {holdsPage && !live && (
+        // The first click on it makes the frame live (onFront); the wheel
+        // and a pinch over it move and zoom the desk.
+        <div aria-hidden="true" data-page-shield className="absolute inset-0 z-[5] rounded-xl" />
+      )}
+    </>
+  );
+
   return (
-    <Card
+    <div
       ref={card}
       role="group"
       aria-label={title}
@@ -1152,15 +1167,9 @@ function DeskFrame({ frame, index, at, front, live = false, pointed = false, mar
       data-live={live || undefined}
       onPointerDownCapture={() => onFront(frame.key)}
       className={cn(
-        "absolute gap-0 p-0 shadow-sm",
-        live && holdsPage && "ring-2 ring-ring/40",
-        marked && "ring-2 ring-primary",
-        pointed && "ring-4 ring-primary/70",
+        "group/frame absolute",
         (front || dragging) && "z-10",
-        dragging && "shadow-lg",
-        gliding
-          ? "transition-[left,top] duration-200 ease-out motion-reduce:transition-none"
-          : "transition-shadow duration-300 motion-reduce:transition-none",
+        gliding && "transition-[left,top] duration-200 ease-out motion-reduce:transition-none",
       )}
       style={{
         left: `calc(var(--desk-z) * ${at.x}px)`,
@@ -1175,31 +1184,22 @@ function DeskFrame({ frame, index, at, front, live = false, pointed = false, mar
         }}
         style={BAR}
         className={cn(
-          "group/head @container/head relative z-[6] flex shrink-0 touch-none select-none items-center border-b border-border/60 py-1",
+          "group/head @container/head relative z-[6] flex touch-none select-none items-center",
           dragging ? "cursor-grabbing" : "cursor-grab",
         )}
       >
-        <span
-          aria-hidden="true"
-          style={{ width: "var(--bar-step)", height: "var(--bar-step)", fontSize: "var(--bar-meta)" }}
-          className="hidden shrink-0 place-items-center rounded-full bg-muted font-semibold tabular-nums text-muted-foreground @[12rem]/head:grid"
-        >
+        <span aria-hidden="true" style={{ fontSize: "var(--bar-text)" }} className="hidden shrink-0 tabular-nums text-muted-foreground @[8rem]/head:inline">
           {step}
         </span>
-        <Icon style={BAR_ICON} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-        <h3
-          ref={heading}
-          style={{ fontSize: "var(--bar-text)" }}
-          className="line-clamp-2 min-w-0 flex-1 break-words font-medium leading-tight"
-        >
+        <h3 ref={heading} style={{ fontSize: "var(--bar-text)" }} className="min-w-0 truncate font-medium leading-normal">
           {title}
         </h3>
         {clipped && (
-          // The whole title, at reading size, under the bar: on hover, and
-          // when a button in the bar has focus.
+          // The whole title, at reading size, over the bar: on hover, and
+          // while the keyboard is on the frame's tools.
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-1 right-1 top-full z-20 mt-1 hidden rounded-lg border border-border bg-popover px-2.5 py-1.5 text-sm font-medium text-popover-foreground shadow-md group-hover/head:block group-focus-within/head:block"
+            className="pointer-events-none absolute bottom-full left-0 z-20 mb-1 hidden w-max max-w-80 rounded-lg bg-foreground px-2.5 py-1.5 text-sm font-medium text-background shadow-md group-hover/head:block group-focus-within/head:block"
           >
             {title}
           </span>
@@ -1209,64 +1209,75 @@ function DeskFrame({ frame, index, at, front, live = false, pointed = false, mar
             {frame.meta}
           </span>
         )}
-        {onComment && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            style={BAR_BUTTON_SIZE}
-            className={cn(BAR_BUTTON, "hidden @[13rem]/head:inline-flex")}
-            disabled={commentOff}
-            aria-label={t`Comment on ${title}`}
-            title={t`Comment on this frame`}
-            onClick={onComment}
-          >
-            <MessageSquarePlus style={BAR_ICON} />
-          </Button>
-        )}
-        {frame.download || frame.onDownload ? (
-          <DownloadLink href={frame.download} onDownload={frame.onDownload} title={title} style={BAR_BUTTON_SIZE} iconStyle={BAR_ICON} className={cn(BAR_BUTTON, "hidden @3xs/head:flex")} />
-        ) : frame.onOpen ? (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            style={BAR_BUTTON_SIZE}
-            className={cn(BAR_BUTTON, "hidden @3xs/head:inline-flex")}
-            aria-label={t`Versions and download for ${title}`}
-            title={t`Versions and download`}
-            onClick={frame.onOpen}
-          >
-            <History style={BAR_ICON} />
-          </Button>
-        ) : null}
+        <FrameTools frame={frame} live={live} onComment={onComment} commentOff={commentOff} onFocus={onFocus} />
+      </header>
+      {frame.bare ? <div className={sheetLook}>{held}</div> : <Card className={cn("gap-0 p-0 shadow-sm", dragging && "shadow-lg", sheetLook)}>{held}</Card>}
+    </div>
+  );
+}
+
+/** What can be done with a frame, over its top right corner. Drawn for every
+ *  frame, so the keyboard reaches it, and seen on the picked one. */
+function FrameTools({ frame, live, onComment, commentOff, onFocus }) {
+  const { t } = useLingui();
+  const title = frame.title;
+  return (
+    <div
+      className={cn(
+        "absolute bottom-full right-0 flex items-center gap-0.5 rounded-xl border bg-popover p-1 shadow-md transition-opacity duration-150 motion-reduce:transition-none",
+        "focus-within:pointer-events-auto focus-within:opacity-100",
+        !live && "pointer-events-none opacity-0",
+      )}
+    >
+      {onComment && (
         <Button
-          data-focus-button
           variant="ghost"
           size="icon-sm"
-          style={BAR_BUTTON_SIZE}
-          className={BAR_BUTTON}
-          aria-label={t`Focus on ${title}`}
-          title={t`Focus on this frame`}
-          onClick={onFocus}
+          className={TOOL_BUTTON}
+          disabled={commentOff}
+          aria-label={t`Comment on ${title}`}
+          title={t`Comment on this frame`}
+          onClick={onComment}
         >
-          <Maximize2 style={BAR_ICON} />
+          <MessageSquarePlus />
         </Button>
-      </header>
-      {frame.body}
-      {holdsPage && !live && (
-        // The first click on it makes the frame live (onFront); the wheel
-        // and a pinch over it move and zoom the desk.
-        <div aria-hidden="true" data-page-shield className="absolute inset-0 z-[5] rounded-xl" />
       )}
-    </Card>
+      {frame.download || frame.onDownload ? (
+        <DownloadLink href={frame.download} onDownload={frame.onDownload} title={title} className={TOOL_BUTTON} />
+      ) : frame.onOpen ? (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className={TOOL_BUTTON}
+          aria-label={t`Versions and download for ${title}`}
+          title={t`Versions and download`}
+          onClick={frame.onOpen}
+        >
+          <History />
+        </Button>
+      ) : null}
+      <Button
+        data-focus-button
+        variant="ghost"
+        size="icon-sm"
+        className={TOOL_BUTTON}
+        aria-label={t`Focus on ${title}`}
+        title={t`Focus on this frame`}
+        onClick={onFocus}
+      >
+        <Maximize2 />
+      </Button>
+    </div>
   );
 }
 
 /** The way back, offered only once the frames are left behind (lostView):
- *  zoomed far out, or panned until the desk is mostly empty. */
-function BackToFrames({ view, content, size, onBack }) {
+ *  zoomed far out, or panned until the desk is mostly empty. Never over the
+ *  view the desk chose itself (`own`): nobody has left anything yet. */
+function BackToFrames({ view, own, content, size, onBack }) {
   const lost = useSyncExternalStore(
     view.subscribe,
-    () => lostView(view.get(), content.current(), size.current),
+    () => view.get() !== own.current && lostView(view.get(), content.current(), size.current),
     () => false,
   );
   if (!lost) return null;

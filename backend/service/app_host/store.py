@@ -17,7 +17,7 @@ frame:
 unless the app calls a member's own MCP tools: then each member gets a store
 of their own (``viewer``), keys under ``~<user_id>/``, so a result one
 person's tools returned can never be read back by another member. The
-member's grants to call their servers live here too (``grant_*``).
+member's yes and no to what it may use live here too (``grant_*``).
 
 Everything here takes the session it is given and commits nothing: the
 caller commits once, with the activity row.
@@ -36,6 +36,8 @@ from models.app_store import KIND_DB, KIND_GRANT, KIND_KV, KIND_WEB, AppStoreEnt
 from utils.dates import utcnow
 
 KEY_MAX_CHARS = 150
+#: A member's answer, as a grant row holds it.
+_YES, _NO = b"{}", b"no"
 #: Where a member's own store sits among the app's keys.
 _MINE = "~"
 KV_VALUE_MAX_BYTES = 256_000
@@ -71,10 +73,9 @@ class AppStore(Protocol):
     def db_write(self, blob: bytes, *, read_version: int, user_id: UUID | None) -> None: ...
     def web_found(self) -> list[str]: ...
     def web_add(self, urls: list[str]) -> None: ...
-    def grant_has(self, user_id: UUID, server: str) -> bool: ...
-    def grant_set(self, user_id: UUID, server: str) -> bool: ...
-    def grant_drop(self, user_id: UUID, server: str) -> bool: ...
-    def grants_of(self, user_id: UUID) -> list[str]: ...
+    def grants_of(self, user_id: UUID) -> dict[str, bool]: ...
+    def grant_of(self, user_id: UUID, permission: str) -> bool | None: ...
+    def grant_set(self, user_id: UUID, permission: str, allowed: bool) -> bool: ...
 
 
 def check_key(key: Any) -> str:
@@ -216,38 +217,35 @@ class TableAppStore:
         self._db.flush()
 
 
-    # -- a member's grants to call their own MCP servers ---------------------------
+    # -- what a member said yes or no to --------------------------------------------
 
-    def grant_has(self, user_id: UUID, server: str) -> bool:
-        return self._row(KIND_GRANT, f"{user_id}/{server}") is not None
-
-    def grant_set(self, user_id: UUID, server: str) -> bool:
-        """Allow; False when it already was."""
-        if self.grant_has(user_id, server):
-            return False
-        self._db.add(AppStoreEntry(
-            project_id=self._project, app_id=self._app, kind=KIND_GRANT, key=f"{user_id}/{server}", value=b"{}", size_bytes=0, updated_by=user_id,
-        ))
-        self._db.flush()
-        return True
-
-    def grant_drop(self, user_id: UUID, server: str) -> bool:
-        row = self._row(KIND_GRANT, f"{user_id}/{server}")
-        if row is None:
-            return False
-        self._db.delete(row)
-        self._db.flush()
-        return True
-
-    def grants_of(self, user_id: UUID) -> list[str]:
+    def grants_of(self, user_id: UUID) -> dict[str, bool]:
+        """``{permission: allowed}``, only what this member answered."""
         mine = f"{user_id}/"
-        keys = self._db.execute(
-            select(AppStoreEntry.key).where(
+        rows = self._db.execute(
+            select(AppStoreEntry.key, AppStoreEntry.value).where(
                 AppStoreEntry.project_id == self._project, AppStoreEntry.app_id == self._app,
                 AppStoreEntry.kind == KIND_GRANT, AppStoreEntry.key.startswith(mine, autoescape=True),
             )
-        ).scalars().all()
-        return sorted(k[len(mine):] for k in keys)
+        ).all()
+        return {key[len(mine):]: value != _NO for key, value in rows}
+
+    def grant_of(self, user_id: UUID, permission: str) -> bool | None:
+        """Their answer, or None when they were never asked."""
+        row = self._row(KIND_GRANT, f"{user_id}/{permission}")
+        return None if row is None else row.value != _NO
+
+    def grant_set(self, user_id: UUID, permission: str, allowed: bool) -> bool:
+        """Keep an answer; False when it already was that."""
+        if self.grant_of(user_id, permission) is allowed:
+            return False
+        row = self._row(KIND_GRANT, f"{user_id}/{permission}") or AppStoreEntry(
+            project_id=self._project, app_id=self._app, kind=KIND_GRANT, key=f"{user_id}/{permission}", value=_YES, size_bytes=0,
+        )
+        row.value, row.updated_by, row.updated_at = _YES if allowed else _NO, user_id, utcnow()
+        self._db.add(row)
+        self._db.flush()
+        return True
 
 
 def store_for(session: Session, project_id: UUID, app_id: UUID, *, viewer: UUID | None = None) -> AppStore:

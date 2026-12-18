@@ -52,6 +52,19 @@ const toTop = (page) => page.evaluate(() => {
   document.querySelectorAll('[role="dialog"], [role="dialog"] *, [role="alertdialog"], [role="alertdialog"] *').forEach((el) => { el.scrollTop = 0; });
 });
 
+// A state of the canvas that no story session reaches (a comment being read, a
+// report refused, a file dropped in), shot from its /preview scene. One size:
+// these are for pointing at and commenting on, not for checking a layout.
+const canvasState = (scene, title, then) => ({
+  id: `state-${scene}`, group: "Work", title, route: `/preview/frame?scene=${scene}`, variants: ["1440"],
+  open: async ({ page, app }) => {
+    await page.goto(`${app}/preview/frame?scene=${scene}&surface=inline&theme=light`, { waitUntil: "networkidle" });
+    // The frames a page or an app draws in report their height as they settle.
+    await page.waitForTimeout(6000);
+    await then?.(page);
+  },
+});
+
 // Editor Studio works on recordings that are on the person's computer, so its
 // screens exist only in the desktop app. This stands the shell in for them:
 // the commands the editor asks (lib/editorShell.js, lib/folders.js) answered
@@ -141,7 +154,7 @@ export const SCREENS = [
       await page.getByRole("button", { name: /Check my site/i }).click();
       // The twelve stones first, then the answer: wait for the card itself.
       await page.getByRole("heading", { name: /Found it\. Here/ }).waitFor({ timeout: 30000 });
-      await page.getByText("Your link on Google").waitFor({ timeout: 30000 });
+      await page.getByText("Your link on Google").first().waitFor({ timeout: 30000 });
     },
   },
   {
@@ -215,7 +228,7 @@ export const SCREENS = [
     id: "canvas", group: "Work", title: "Canvas · a blank tab", route: "/canvas", workspace: true,
     open: async ({ page, app, story }) => {
       await page.goto(`${app}/canvas?project=${story.project.id}`);
-      await page.getByRole("heading", { name: "What should this session get done?" }).waitFor({ timeout: 60000 });
+      await page.getByRole("heading", { name: "What are you trying to fix today?" }).waitFor({ timeout: 60000 });
     },
   },
   {
@@ -224,7 +237,7 @@ export const SCREENS = [
     open: async (ctx) => {
       const { page } = ctx;
       await SCREEN.get("canvas").open(ctx);
-      await page.getByLabel("What should this session get done?").fill("Why are signups down when ROAS is up?");
+      await page.getByLabel("What are you trying to fix today?").fill("Why are signups down when ROAS is up?");
       await page.getByRole("button", { name: "Start" }).click();
       await page.getByText("Which matters more this week?", { exact: true }).waitFor({ timeout: 60000 });
       await page.getByRole("radio", { name: /^Retention/ }).click();
@@ -232,6 +245,38 @@ export const SCREENS = [
       await page.getByText("Pause Performance Max, keep brand search").first().waitFor({ timeout: 60000 });
       await page.locator('[role="status"]', { hasText: "Ready" }).first().waitFor({ timeout: 30000 }).catch(() => {});
     },
+  },
+  canvasState("canvas-start", "Start · say what you want done, or pick one up"),
+  canvasState("canvas-tabs", "Tabs · working, needs you, started, blank"),
+  canvasState("canvas-from-content-studio", "Start · opened from Content Studio"),
+  canvasState("canvas-board-empty", "Board · nothing written yet"),
+  canvasState("canvas-desk", "Board · pan, zoom and arrange"),
+  canvasState("canvas-board-family", "Board · what builds on what"),
+  canvasState("canvas-comments", "Board · a comment, opened", (page) => page.getByRole("button", { name: /comment.*(frame|thread|on )|^1$/i }).first().click({ timeout: 5000 }).catch(() => {})),
+  canvasState("canvas-frame-links", "Board · a frame named in the chat"),
+  canvasState("canvas-board-draft-page", "Board · a report being written"),
+  canvasState("canvas-board-draft-app", "Board · an app being built"),
+  canvasState("canvas-board-draft-fixing", "Board · a report being fixed"),
+  canvasState("canvas-offline-recovery", "Board · a frame that could not load"),
+  canvasState("canvas-board-pieces", "Frames · landing page, deck, phone screen"),
+  canvasState("canvas-board-plan", "Frames · a content plan to accept"),
+  canvasState("canvas-board-posts", "Frames · posts"),
+  canvasState("canvas-board-media", "Frames · pictures and clips"),
+  canvasState("canvas-board-files", "Frames · files"),
+  canvasState("canvas-board-videos", "Frames · your own videos"),
+  canvasState("designed-report-story", "Opened · a report"),
+  canvasState("designed-report-app", "Opened · an app"),
+  canvasState("designed-report-app-consent", "Opened · an app asking to use a tool"),
+  canvasState("designed-report-tables", "Opened · the download menu", (page) => page.getByRole("button", { name: /download/i }).first().click()),
+  canvasState("brief-markdown", "Opened · a brief"),
+  canvasState("doc-editor", "Opened · a document, edited in place"),
+  {
+    ...canvasState("doc-editor", "Opened · a picture from your library", async (page) => {
+      await page.getByRole("button", { name: "Media" }).click();
+      await page.getByRole("menuitem", { name: "From your library…" }).click();
+      await page.getByRole("dialog").waitFor();
+    }),
+    id: "state-doc-editor-library",
   },
   { id: "seo-audit", group: "Work", title: "SEO Audit", route: "/audit/seo", open: framed("/audit/seo") },
   {

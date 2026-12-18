@@ -136,9 +136,30 @@
 .spec-editor .cm-editor { font-family: var(--font-mono); font-size: 0.8125rem; }
 .spec-editor .cm-sourceView .cm-scroller { max-height: 56vh; }
 
-/* A brief edited in its pane (components/insights/BriefEditor.jsx): the pane
- * scrolls, so the document is as tall as it is, and the page is the frame. */
-.brief-editor .mdxeditor { border: 0; border-radius: 0; background: transparent; overflow: visible; }
-.brief-editor .mdxeditor-root-contenteditable { max-height: none; overflow: visible; }
-.brief-editor .spec-editor-content { padding: 1.25rem 1.5rem 3rem; }
-.brief-editor .spec-editor-content h2 { padding-left: 0; border-left: 0; }
+/* A document edited where it is read (components/docs/DocEditor.jsx): the
+ * page is the frame and the pane scrolls, so there is no box round the text,
+ * and the type is the read view's own (`prose`). */
+.doc-editor { display: flex; flex: 1; flex-direction: column; }
+.doc-editor .mdxeditor { display: flex; flex: 1; flex-direction: column; border: 0; border-radius: 0; background: transparent; overflow: visible; }
+.doc-editor .mdxeditor-root-contenteditable { max-height: none; overflow: visible; }
+.doc-editor .doc-editor-content { padding: 2rem 1.5rem 6rem; outline: none; }
+@container (min-width: 42rem) { .doc-editor .doc-editor-content { padding-inline: 3rem; } }
+/* A table reads as one. Its row and column menus hang in the page's margin
+ * and come when it is pointed at or typed in; in a narrow pane there is no
+ * margin, and they go. */
+.doc-editor table { width: calc(100% + 4rem); max-width: none; margin: -1rem -2rem 0; font-size: 0.9375rem; }
+.doc-editor table :is(th, td) { padding: 0.5rem 0.75rem; border: 0 !important; border-bottom: 1px solid var(--border) !important; vertical-align: top; }
+.doc-editor table :is(th, td):nth-child(2) { padding-left: 0 !important; }
+.doc-editor table :is(thead, tbody, tfoot, tr) { border: 0; }
+.doc-editor table :is(th, td) :is(p, [contenteditable]) { margin: 0; }
+.doc-editor table tbody tr:last-child > :is(th, td) { border-bottom: 0 !important; }
+.doc-editor table :is([data-tool-cell="true"], [class*="tableToolsColumn"], tfoot th) { padding: 0; border: 0 !important; opacity: 0; transition: opacity 150ms; }
+.doc-editor table:is(:hover, :focus-within) :is([data-tool-cell="true"], [class*="tableToolsColumn"], tfoot th) { opacity: 1; }
+@container (max-width: 41.99rem) {
+  .doc-editor table { width: 100%; margin: 0; }
+  .doc-editor table :is([data-tool-cell="true"], [class*="tableToolsColumn"], tfoot, colgroup) { display: none; }
+}
+.doc-editor-content li[role="checkbox"]::before { top: 0.4rem !important; }
+.doc-editor-content li[role="checkbox"][aria-checked="true"]::after { top: 0.6rem !important; }
+/* The words a comment is being written on, while the box has the focus. */
+::highlight(doc-comment) { background-color: color-mix(in oklch, var(--primary) 18%, transparent); }

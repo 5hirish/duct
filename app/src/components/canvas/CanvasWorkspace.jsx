@@ -20,17 +20,19 @@
  * coming back resumes the conversation by id. A tab not mounted is read from
  * the conversation list, polled while the page is visible.
  *
- * `loadConversations` and `loadPost` are props so /preview can hand in a
- * fixture.
+ * `loadConversations`, `loadDocuments` and `loadPost` are props so /preview
+ * can hand in a fixture.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLingui } from "@lingui/react/macro";
-import InsightsWorkspace from "@/components/insights/InsightsWorkspace";
+import InsightsWorkspace, { BriefPane } from "@/components/insights/InsightsWorkspace";
 import { SkeletonDocument } from "@/components/ui/skeleton";
 import SplitWorkspace from "@/components/workspace/SplitWorkspace";
 import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
 import { listAgentConversations } from "@/lib/api";
+import { getArtifact, getArtifactContent, listArtifacts } from "@/lib/artifactsApi";
+import { artByConversation } from "@/lib/canvasPast";
 import {
   activeTab,
   adoptConversation,
@@ -70,11 +72,20 @@ function loadInsightsConversations(projectId) {
   return listAgentConversations(AGENT_TYPE, { projectId });
 }
 
+async function loadStoredDocument(id) {
+  const [row, content] = await Promise.all([getArtifact(id), getArtifactContent(id)]);
+  return { title: row.title || "", version: row.version, format: "markdown", content, row };
+}
+
+const loadProjectDocuments = (projectId) => listArtifacts({ projectId, limit: 200 });
+
 export default function CanvasWorkspace({
   projectId = "",
   loadConversations = loadInsightsConversations,
+  loadDocuments = loadProjectDocuments,
   loadPost = getPost,
-  // What another screen asked for (lib/canvasLinks.js): `{ ask, postId }`.
+  loadDocument = loadStoredDocument,
+  // What another screen asked for (lib/canvasLinks.js): `{ ask, postId, docId }`.
   request = null,
   // The conversation the address names (`?c=`), or "" for the canvas home.
   thread = "",
@@ -92,7 +103,7 @@ export default function CanvasWorkspace({
   useEffect(() => {
     const stored = readTabs(projectId);
     setState(asked.current ? openRequest(stored, asked.current) : landOn(stored, thread));
-    asked.current = null;
+    // Not cleared after: development runs this twice, and a page is one project's.
     // The address is read once here; later changes come through the effect below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
@@ -158,6 +169,23 @@ export default function CanvasWorkspace({
     return () => { cancelled = true; };
   }, [wantedPost, loadPost]);
 
+  // And the document one was opened on, to read beside the question.
+  const wantedDoc = tabPost && !tabPost.conversationId && !tabPost.prompt ? tabPost.docId : "";
+  const [doc, setDoc] = useState({ id: "", brief: null, gone: false });
+  useEffect(() => {
+    if (!wantedDoc) return undefined;
+    let cancelled = false;
+    setDoc({ id: wantedDoc, brief: null, gone: false });
+    loadDocument(wantedDoc)
+      .then((brief) => {
+        if (cancelled) return;
+        setDoc({ id: wantedDoc, brief, gone: false });
+        setState((s) => nameTab(s, wantedDoc, brief.title));
+      })
+      .catch(() => { if (!cancelled) setDoc({ id: wantedDoc, brief: null, gone: true }); });
+    return () => { cancelled = true; };
+  }, [wantedDoc, loadDocument]);
+
   useEffect(() => {
     if (state) writeTabs(projectId, state);
   }, [state, projectId]);
@@ -177,6 +205,19 @@ export default function CanvasWorkspace({
       stop();
     };
   }, [projectId, loadConversations, refresh]);
+
+  // What is on each earlier canvas, for the pictures of them on a blank tab.
+  // Asked only when one is on screen; without it they are empty desks.
+  const onBlank = state ? isBlank(activeTab(state)) : false;
+  const [art, setArt] = useState({});
+  useEffect(() => {
+    if (!onBlank || !projectId) return undefined;
+    let cancelled = false;
+    loadDocuments(projectId)
+      .then((docs) => { if (!cancelled) setArt(artByConversation(docs)); })
+      .catch(() => { /* a picture, not the way in */ });
+    return () => { cancelled = true; };
+  }, [onBlank, projectId, loadDocuments]);
 
   // What each mounted workspace was mounted with, oldest shown first. Held
   // for as long as it stays mounted: giving a running session its own
@@ -208,7 +249,7 @@ export default function CanvasWorkspace({
   const open = new Set(state.tabs.filter((each) => !isBlank(each)).map((each) => each.key));
   for (const key of [...kept.keys()]) if (!open.has(key)) kept.delete(key);
   if (!blank) {
-    const session = kept.get(tab.key) || { ...tabSession(tab), postId: tab.postId, post: post.id === tab.postId ? post.row : null };
+    const session = kept.get(tab.key) || { ...tabSession(tab), docId: tab.docId, postId: tab.postId, post: post.id === tab.postId ? post.row : null };
     kept.delete(tab.key);
     kept.set(tab.key, session);
     while (kept.size > KEEP_MOUNTED) kept.delete(kept.keys().next().value);
@@ -250,6 +291,7 @@ export default function CanvasWorkspace({
             initialPrompt={session.initialPrompt}
             conversationId={session.conversationId}
             sessionKey={each.key}
+            documentId={session.conversationId ? "" : session.docId}
             postId={session.postId}
             post={session.post}
             onSession={(info) => onSession(each.key, info)}
@@ -259,13 +301,16 @@ export default function CanvasWorkspace({
     });
 
   const shownPost = wantedPost && post.id === wantedPost ? post : null;
+  const shownDoc = wantedDoc && doc.id === wantedDoc && !doc.gone ? doc : null;
   if (blank) {
+    const about = tab.postId && !shownPost?.gone ? "post" : shownDoc ? "document" : "";
     const start = (
       <CanvasStart
         key={tab.key}
         ask={tab.ask}
-        about={Boolean(tab.postId) && !shownPost?.gone}
-        recent={tab.ask || tab.postId ? [] : recentToOpen(state, conversations)}
+        about={about}
+        art={art}
+        recent={tab.ask || tab.postId || tab.docId ? [] : recentToOpen(state, conversations)}
         onStart={(prompt) => {
           trackEvent(AnalyticsEvent.CanvasSessionStarted, { tabs: state.tabs.length });
           setState((s) => startTab(s, tab.key, prompt));
@@ -276,22 +321,24 @@ export default function CanvasWorkspace({
         }}
       />
     );
-    const view = tab.postId && !shownPost?.gone ? (
+    const view = about ? (
         <SplitWorkspace
           left={start}
-          right={
+          right={about === "document" ? (
+            <BriefPane brief={shownDoc.brief} loading={!shownDoc.brief} projectId={projectId} />
+          ) : (
             <CanvasBoard
               loading={!shownPost?.row}
               posts={shownPost?.row ? [{ type: "post", ...shownPost.row }] : []}
               onPostChanged={(row) => setPost({ id: wantedPost, row, gone: false })}
               idle
             />
-          }
+          )}
           banner={tabs}
           storageKey="canvas_split_w"
           leftLabel={t`Chat`}
           rightLabel={t`Canvas`}
-          rightStatus={shownPost?.row ? "ready" : "idle"}
+          rightStatus={shownPost?.row || shownDoc?.brief ? "ready" : "idle"}
         />
       ) : (
         <div className="flex h-full min-h-0 flex-col">

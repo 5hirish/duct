@@ -378,14 +378,36 @@ _CALLED = re.compile(r"""\b(?:callTool|useTool)\(\s*["']([^"']+)["']""")
 _STORES = {"storage": "storage", "useStored": "storage", "db": "db"}
 
 
+#: The most a reason may say: one line under the question it answers.
+MAX_REASON = 90
+
+
+def _reason_problems(capabilities: Any, tools: list[str]) -> list[str]:
+    """The person is asked with the reason, so every tool that reaches beyond
+    the app's own data has one, in a line."""
+    from service.app_host.catalogue import USES_STORAGE, uses_of
+
+    reasons = capabilities.get("reasons", {}) if isinstance(capabilities, dict) else {}
+    if not isinstance(reasons, dict) or not all(isinstance(r, str) for r in reasons.values()):
+        return ['manifest/capabilities/reasons: {"<tool>": "Shows how often a word is searched."}']
+    problems = [
+        f"manifest/capabilities/reasons/{name}: one sentence, up to {MAX_REASON} characters, on what the person gets from it"
+        for name in tools
+        if uses_of(name) not in ("", USES_STORAGE) and not 0 < len(reasons.get(name, "").strip()) <= MAX_REASON
+    ]
+    if extra := sorted(set(reasons) - set(tools)):
+        problems.append(f"manifest/capabilities/reasons: {', '.join(map(repr, extra[:3]))} is not among the tools")
+    return problems
+
+
 def _declared_lists(capabilities: Any) -> tuple[list, list, list[str]]:
     if capabilities is None:
         return [], [], []
     if not isinstance(capabilities, dict):
         return [], [], ['manifest/capabilities: {"tools": ["storage", "fetch_data"], "entities": ["campaign_performance"]}']
     problems = []
-    if extra := set(capabilities) - {"tools", "entities"}:
-        problems.append(f"manifest/capabilities: only tools and entities; not {', '.join(sorted(extra))}")
+    if extra := set(capabilities) - {"tools", "entities", "reasons"}:
+        problems.append(f"manifest/capabilities: only tools, entities and reasons; not {', '.join(sorted(extra))}")
     tools, entities = capabilities.get("tools", []), capabilities.get("entities", [])
     if not isinstance(tools, list) or not all(isinstance(t, str) for t in tools):
         problems.append("manifest/capabilities/tools: a list of tool names")
@@ -405,6 +427,7 @@ def check_capabilities(manifest: Any, files: Any, *, mcp_tools: frozenset[str] =
 
     caps = manifest.get("capabilities") if isinstance(manifest, dict) else None
     tools, entities, problems = _declared_lists(caps)
+    problems += _reason_problems(caps, tools)
     if len(tools) > MAX_DECLARED:
         problems.append(f"manifest/capabilities/tools: at most {MAX_DECLARED}; an app that needs more is doing too much")
     for name in tools:
@@ -468,16 +491,18 @@ def build_manifest(artifact_id: str, version: str, title: str, manifest: dict | 
     tools, entities, _ = _declared_lists(given.get("capabilities"))
     if tools:
         kept = sorted(set(entities))
+        reasons = {name: text.strip() for name, text in sorted((given["capabilities"].get("reasons") or {}).items())}
         out["capabilities"] = {
             "tools": sorted(set(tools)),
             **({"entities": kept, "sources": source_labels(kept)} if kept else {}),
+            **({"reasons": reasons} if reasons else {}),
         }
     return out
 
 
 def source_labels(entities: list[str]) -> list[str]:
     """The names a person knows the declared entities' sources by ("Google
-    Ads"), for the frame's "Uses: …" line. Duct's words, never the agent's;
+    Ads"), for the frame's Access list. Duct's words, never the agent's;
     empty where the catalog cannot be read."""
     try:
         from agents.insights.fetchers import fetch_specs

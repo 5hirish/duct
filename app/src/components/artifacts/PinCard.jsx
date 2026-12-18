@@ -11,7 +11,7 @@
 
 import { useEffect, useRef } from "react";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Check, X } from "lucide-react";
+import { ArrowUp, Check, User, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { AssistantMarkdown } from "@/components/workspace/ChatMarkdown";
@@ -46,12 +46,16 @@ export function PinMark({ n, label, open, waiting, onClick, style, className }) 
 }
 
 /**
- * `heading` is what the comment is on (a line, or the board's frame chips)
- * and `label` the same in words for a screen reader. `still` keeps the page
- * where it is when the box takes focus: on the desk the board moves itself,
- * and a browser scrolling the desk's clipped box would pull it out of line.
+ * Writing a comment is one line and a send button; the box grows with what is
+ * typed. Opened again it is the thread, with the same box to reply in.
+ *
+ * `heading` is said only where it changes what is sent (several frames, each
+ * removable); `label` is what the comment is on, in words, for a screen
+ * reader. `still` keeps the page where it is when the box takes focus: on the
+ * desk the board moves itself, and a browser scrolling the desk's clipped box
+ * would pull it out of line.
  */
-export function PinCard({ label, heading, quote = "", thread = null, text, onText, onSend, onResolve, onClose, disabled = false, placeholder, still = false, style, className, cardRef }) {
+export function PinCard({ label, heading = null, quote = "", thread = null, text, onText, onSend, onResolve, onClose, disabled = false, placeholder = "", still = false, style, className, cardRef }) {
   const { t } = useLingui();
   const box = useRef(null);
   useEffect(() => {
@@ -59,6 +63,7 @@ export function PinCard({ label, heading, quote = "", thread = null, text, onTex
     // Once, as the card opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const hint = thread ? t`Reply…` : placeholder || t`Add a comment…`;
   return (
     <div
       ref={cardRef}
@@ -66,66 +71,84 @@ export function PinCard({ label, heading, quote = "", thread = null, text, onTex
       role="dialog"
       aria-label={t`Comment on ${label}`}
       style={style}
-      className={cn("absolute z-30 rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg", className)}
+      className={cn("absolute z-30 rounded-2xl border bg-popover p-2 text-popover-foreground shadow-lg", className)}
     >
-      <div className="flex items-start gap-2">
-        <div className="min-w-0 flex-1">{heading}</div>
-        {thread && (
-          <Button size="icon-xs" variant="ghost" aria-label={t`Resolve`} title={t`Resolve`} onClick={onResolve}>
+      {thread && (
+        <header className="flex items-center gap-1 pl-1">
+          <p className="min-w-0 flex-1 truncate text-sm font-semibold"><Trans>Comment</Trans></p>
+          <Button size="icon-sm" variant="ghost" aria-label={t`Resolve`} title={t`Resolve`} onClick={onResolve}>
             <Check />
           </Button>
-        )}
-        <Button size="icon-xs" variant="ghost" aria-label={t`Close`} onClick={onClose}>
-          <X />
-        </Button>
-      </div>
+          <Button size="icon-sm" variant="ghost" aria-label={t`Close`} title={t`Close`} onClick={onClose}>
+            <X />
+          </Button>
+        </header>
+      )}
+      {!thread && heading && <div className="px-1 pb-2">{heading}</div>}
 
       {/* What the comment points at, so the person sees what Duct will read. */}
-      {quote && <p className="mt-1 line-clamp-2 border-l-2 border-primary/60 pl-2 text-xs text-muted-foreground">{quote}</p>}
+      {quote && <p className="mx-1 mb-2 line-clamp-2 border-l-2 border-primary/60 pl-2 text-xs text-muted-foreground">{quote}</p>}
 
       {thread && (
-        <ol className="mt-2 max-h-64 space-y-2 overflow-y-auto">
+        <ol className="max-h-64 space-y-3 overflow-y-auto px-1 pb-3 pt-1">
           {thread.messages.map((m, i) => (
-            <li key={i} className={cn("rounded-lg px-2.5 py-1.5 text-sm leading-relaxed", m.role === "user" ? "bg-muted" : "")}>
-              <span className="block text-2xs font-medium text-muted-foreground">
-                {m.role === "user" ? <Trans>You</Trans> : <Trans>Duct</Trans>}
-              </span>
+            <Said key={i} mine={m.role === "user"}>
               {m.role === "user" || !m.text ? (
                 <span className="whitespace-pre-wrap">{m.text || (m.streaming ? "…" : "")}</span>
               ) : (
                 // Duct replies in Markdown, as it does in the chat; the
                 // user's own words stay as typed.
-                <div className="min-w-0 break-words [&_p]:my-1.5 [&_ul]:my-1.5 [&_ol]:my-1.5">
+                <div className="min-w-0 break-words [&_p]:my-1.5 [&_p:first-child]:mt-0 [&_ul]:my-1.5 [&_ol]:my-1.5">
                   <AssistantMarkdown source={m.text} streaming={m.streaming} />
                 </div>
               )}
-            </li>
+            </Said>
           ))}
           {thread.waiting && !thread.messages.at(-1)?.streaming && (
-            <li className="px-2.5 text-xs text-muted-foreground"><Trans>Duct is reading your comment…</Trans></li>
+            <Said><span className="text-muted-foreground"><Trans>Reading your comment…</Trans></span></Said>
           )}
         </ol>
       )}
 
-      <Textarea
-        ref={box}
-        value={text}
-        onChange={(e) => onText(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey && !isComposing(e)) {
-            e.preventDefault();
-            onSend();
-          }
-        }}
-        placeholder={thread ? t`Reply` : placeholder}
-        className="mt-2 min-h-16 text-sm"
-        disabled={disabled}
-      />
-      <div className="mt-2 flex justify-end gap-2">
-        <Button size="sm" onClick={onSend} disabled={disabled || !text.trim()}>
-          {thread ? <Trans>Reply</Trans> : <Trans>Send to Duct</Trans>}
+      <div className="flex items-end gap-2 rounded-xl bg-muted p-1 pl-3 focus-within:ring-2 focus-within:ring-ring">
+        <Textarea
+          ref={box}
+          rows={1}
+          value={text}
+          onChange={(e) => onText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !isComposing(e)) {
+              e.preventDefault();
+              onSend();
+            }
+          }}
+          aria-label={hint}
+          placeholder={hint}
+          className="max-h-36 min-h-8 flex-1 resize-none border-0 bg-transparent px-0 py-1.5 leading-5 focus-visible:ring-0 disabled:bg-transparent md:text-sm"
+          disabled={disabled}
+        />
+        <Button size="icon-sm" className="rounded-full pointer-coarse:size-11" aria-label={t`Send`} title={t`Send`} onClick={onSend} disabled={disabled || !text.trim()}>
+          <ArrowUp />
         </Button>
       </div>
     </div>
+  );
+}
+
+/** One message of a thread: whose it is, then what they said. */
+function Said({ mine = false, children }) {
+  return (
+    <li className="flex gap-2.5 text-sm leading-normal">
+      <span
+        aria-hidden="true"
+        className={cn("grid size-6 shrink-0 place-items-center rounded-full", mine ? "bg-secondary text-secondary-foreground" : "bg-primary text-primary-foreground")}
+      >
+        {mine ? <User className="size-3.5" /> : <span className="size-2.5 rounded-full bg-current" />}
+      </span>
+      <div className="min-w-0 flex-1">
+        <span className="block font-semibold leading-6">{mine ? <Trans>You</Trans> : <Trans>Duct</Trans>}</span>
+        {children}
+      </div>
+    </li>
   );
 }

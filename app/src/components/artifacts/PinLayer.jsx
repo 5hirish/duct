@@ -334,11 +334,6 @@ export default function PinLayer({ children, threads = [], artifactId, title = "
         <PinCard
           key={open.id}
           label={openLabel}
-          heading={
-            <p className="truncate text-xs text-muted-foreground">
-              <Trans>On <span className="font-medium text-foreground">{openLabel}</span></Trans>
-            </p>
-          }
           quote={open.pin.quote}
           thread={open.thread}
           text={text}
@@ -347,7 +342,6 @@ export default function PinLayer({ children, threads = [], artifactId, title = "
           onResolve={resolve}
           onClose={close}
           disabled={disabled}
-          placeholder={t`What should change here?`}
           // Under an area, so it never covers what the comment is about.
           style={{ top: spot.top + (spot.area?.height || 0) + 8, left: popover.left, width: popover.width }}
         />

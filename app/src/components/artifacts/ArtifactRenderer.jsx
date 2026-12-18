@@ -77,17 +77,21 @@ function MarkdownPre({ children, ...props }) {
 const MARKDOWN_PLUGINS = [remarkGfm];
 const MARKDOWN_COMPONENTS = { img: MarkdownMedia, pre: MarkdownPre };
 
-/** Markdown, typeset. `className` carries the measure and the padding, because
+/** The type of a document on its own page, read or edited (docs/DocEditor.jsx). */
+export const PAGE_PROSE = "prose dark:prose-invert [--tw-prose-body:var(--foreground)] dark:[--tw-prose-invert-body:var(--foreground)] prose-headings:tracking-tight prose-headings:text-foreground prose-strong:text-foreground prose-h1:text-3xl prose-h1:text-balance prose-h2:text-xl prose-code:before:content-none prose-code:after:content-none";
+
+/** Markdown, typeset. `page` sets it at the size of a document on its own
+ *  page. `className` carries the measure and the padding, because
  *  the same renderer draws a thumbnail, a pane-width document and an inline
  *  reply, and only the caller knows which. Memoised: a brief open beside a
  *  streaming chat was re-parsed in full on every token of the chat. */
-export const MarkdownView = memo(function MarkdownView({ source, className = "max-w-3xl px-1 py-2" }) {
+export const MarkdownView = memo(function MarkdownView({ source, className = "max-w-3xl px-1 py-2", page = false }) {
   return (
     // The plugin wraps inline code in literal backticks by default, which
     // reads as unrendered markdown next to a real code style.
     <div
       className={cn(
-        "prose prose-sm dark:prose-invert prose-code:before:content-none prose-code:after:content-none",
+        page ? PAGE_PROSE : "prose prose-sm dark:prose-invert prose-code:before:content-none prose-code:after:content-none",
         className
       )}
     >

@@ -34,6 +34,11 @@ import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/comp
 import { Page, PageHeader, Section, TileGrid } from "@/components/ui/page";
 import { Textarea } from "@/components/ui/textarea";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ErrorCard } from "@/components/ui/error-card";
+import { PinCard } from "@/components/artifacts/PinCard";
+import DocEditor from "@/components/docs/DocEditor";
+import { ASK_TINT, AskHeading } from "@/components/workspace/AskCard";
+import EntityAvatar from "@/components/connections/EntityAvatar";
 import EmptyState from "@/components/ui/empty-state";
 import { ClampText, ClampTooltipContent, clampClass } from "@/components/ui/clamp-text";
 import { DialogFooter } from "@/components/ui/dialog";
@@ -46,6 +51,9 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import PauseCard from "@/components/workspace/PauseCard";
 import { AgentEvent } from "@/lib/agentEvents";
 import { canonId } from "./canon";
+
+// One object for good: the editor takes a new one for a newer version.
+const CATALOGUE_DOC = { id: "v1", groupId: "g", version: 1, title: "Signups brief", content: "# Signups are down\n\nClick and type. It saves itself.\n" };
 
 /** A labelled specimen, so several variants of one rule read as one rule. */
 function Specimen({ label, children }) {
@@ -309,6 +317,50 @@ const EXAMPLES = {
           Search Console rejected the credentials. Reconnect it to keep this report running.
         </div>
       </Specimen>
+    </div>
+  ),
+
+  "Something failed where a piece of work would be (a frame, a pane)": () => (
+    <ErrorCard title="This report did not load" action={<Button size="sm" variant="outline">Try again</Button>}>
+      Duct could not be reached. Nothing is lost.
+    </ErrorCard>
+  ),
+
+  "Comment on the work": () => (
+    <div className="flex flex-wrap items-start gap-6">
+      <PinCard className="static w-80" style={{}} label="the headline" text="" onText={() => {}} onSend={() => {}} still />
+      <PinCard
+        className="static w-80"
+        style={{}}
+        label="the headline"
+        still
+        text=""
+        onText={() => {}}
+        onSend={() => {}}
+        onResolve={() => {}}
+        onClose={() => {}}
+        thread={{ messages: [{ role: "user", text: "Is this the whole month?" }, { role: "assistant", text: "Up to the 14th. I put the date in." }] }}
+      />
+    </div>
+  ),
+
+  "Asking before a tool runs": () => (
+    <div className={`max-w-sm space-y-3 rounded-xl border p-4 ${ASK_TINT}`}>
+      <AskHeading mark={<EntityAvatar name="OpenSEO" />} reason="It shows how often “budget app” is searched.">
+        Let this app read keyword volume in OpenSEO?
+      </AskHeading>
+      <div className="flex gap-2 pl-7.5">
+        <Button size="sm">Allow</Button>
+        <Button size="sm" variant="secondary">Don’t allow</Button>
+      </div>
+    </div>
+  ),
+
+  "A document (Markdown)": () => (
+    <div className="@container h-96 overflow-y-auto rounded-lg border border-border">
+      <div className="flex min-h-full flex-col *:flex-1">
+        <DocEditor doc={CATALOGUE_DOC} revise={async () => ({ id: "v2", version: 2 })} />
+      </div>
     </div>
   ),
 

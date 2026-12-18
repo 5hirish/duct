@@ -115,7 +115,9 @@ chat and one set of events.
 
 - **The board is a desk you pan, zoom and arrange**, like a design canvas
   (#794): drag the empty desk or scroll to move, pinch or Ctrl/⌘ and scroll
-  to zoom, keys and a toolbar for the same. A frame moves by its title bar.
+  to zoom, keys and a toolbar for the same. A frame moves by its title bar,
+  one line above it; its tools show on the frame that is picked. A picture, a
+  clip or a designed page has no box round it, because it is one already.
   Double-click one to zoom to it; its corner button opens it alone with
   "Back to desk".
 - **Where frames sit is the browser's, per conversation**
@@ -140,7 +142,12 @@ chat and one set of events.
   (`lib/canvasTabs.js`, per project, at most eight). No table knows a tab
   exists. Closing one never stops its run.
 - **A blank tab creates nothing.** The session starts with the first message,
-  so a tab opened and closed costs nothing on the person's key.
+  so a tab opened and closed costs nothing on the person's key. It is a desk
+  already (`CanvasStart.jsx`): the question in the middle, five things Duct
+  could make round it, each a question that fills the box, and the last four
+  canvases below. A past canvas is a picture of the kinds of thing on it
+  (`lib/canvasPast.js`), drawn from the project's document list, never of its
+  content.
 - **Only the tab on screen is mounted.** Leaving a tab mid-run detaches from
   its stream and the run goes on; coming back resumes the conversation by id.
   The other tabs' marks ("Needs you", working) are read from the conversation
@@ -150,6 +157,16 @@ chat and one set of events.
   download, the weekly refresh); the desk draws no second one. The refresh is
   offered only for a report that read a connected source
   ([why](artifact-format.md#a-report-the-agent-designs)).
+- **A document is edited where it is read** (`components/docs/DocEditor.jsx`),
+  here and in Documents: click and type, and it saves itself
+  (`hooks/useAutosave.js`). The saves of one sitting are one version
+  (`SITTING` in `backend/service/artifact_store.py`), so the title's menu
+  lists versions somebody would recognise. Picked words take a comment, and
+  Duct answers with the next version. In Documents there is no chat beside
+  it: Ask Duct opens a canvas tab with the document next to the question, and
+  the create body carries `document_id`.
+- **An app asks for a tool when it needs it**, in a card over its frame
+  (`artifacts/host/AppAccess.jsx`), and lists what it uses under Access.
 - **Approval cards stay in the chat.** A change set drawn twice would be two
   copies with their own state.
 - **The session here is the canvas agent.** The create body carries

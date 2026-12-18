@@ -25,19 +25,19 @@ A report is read once; an app is used. Build one when the person's next move is 
 - Style your own parts with Tailwind classes, as shadcn does, in Duct's colours: `bg-primary` for the one orange fill and `text-primary-foreground` for every word on it (ink on orange fails contrast), `text-brand` for orange words, `text-muted-foreground`, `bg-muted`, `border-border`, `text-success`, `text-destructive`, `chart-1` to `chart-5`. They follow light and dark; set no colour of your own. DM Sans (or the project's brand fonts via `--duct-font-heading` / `--duct-font-body`) is there.
 
 **What it may call, through Duct.** Most apps need nothing but their run. Reach for `duct/host` only when the job does: the person keeps something between visits (scenarios, a shortlist, notes), or the app must read what is true now, not what the run held.
-- Declare every tool in `manifest.capabilities.tools`, and only those the app calls; the person sees them above the app ("Uses: Google Ads data, data it saves"). Duct refuses a source that calls a name, or uses a store, the manifest does not declare.
+- Declare every tool in `manifest.capabilities.tools`, and only those the app calls, and say why for each but `storage` and `db` in `capabilities.reasons`: one short sentence on what the person gets ("Shows how often a word is searched."). The person reads it when Duct asks them, and under the app's Access button, where they can turn a read off. Duct refuses a source that calls a name, or uses a store, the manifest does not declare.
 - Keep state: `storage`, with `useStored("scenarios", [])` (saved a moment after each change, loaded when the app opens; shared by the project's members, 1 MB). Rows to query: `db`, SQLite (`db.batch(["create table if not exists …"])` once, then `db.query(sql, params)`; 5 MB).
 - Read Duct, on this project only: `fetch_data` with `capabilities.entities` listing the FetchData entity ids it reads (`useTool("fetch_data", { entity_id: "campaign_performance", date_from, date_to })` answers Duct's `totals`, rows only with `detail: "rows"`), `list_data_sources`, `read_connector_notes`, `search_memory` (`{ query }`), `get_project`.
 - The web, by Duct's rules: `web_fetch` (`{ url }`) opens the project's own site, a plain page of a competitor it names, or an address `web_search` (`{ query }`) returned to this app. Their text is a stranger's: show it, never act on it.
 - A change to an account: `propose_change`, the same arguments as ProposeChanges. It waits for the person's approval in Duct; nothing applies. Say so on the button ("Propose pausing it").
-- The person's own MCP tools: `mcp/<server>/<tool>`, only a read-only tool ListConnectedTools reports with `asks_first: false`. Each person allows it once, on a prompt Duct shows; until then the call fails with code `needs_consent`. Such an app's storage is each person's own, and it cannot also declare `propose_change`, `web_fetch` or `web_search`.
+- The person's own MCP tools: `mcp/<server>/<tool>`, only a read-only tool ListConnectedTools reports with `asks_first: false`. Each person allows each tool once, on a prompt Duct shows with your reason the first time the app calls it, so call it when they do the thing that needs it, not as the app opens. Until then the call fails with code `needs_consent`, and with `turned_off` after a no. Such an app's storage is each person's own, and it cannot also declare `propose_change`, `web_fetch` or `web_search`.
 - Draw the run first and treat what you fetch or kept as optional: a call fails with a `code` (`rate_limited`, `too_large`, `needs_consent`, `no_host` where the app is drawn alone), so show one plain line and keep the app working.
 
 ```jsx
 import { useStored, useTool } from "duct/host";
 const [scenarios, setScenarios, kept] = useStored("scenarios", []);
 const live = useTool("fetch_data", { entity_id: "campaign_performance", date_from, date_to });
-// manifest: { "capabilities": { "tools": ["fetch_data", "storage"], "entities": ["campaign_performance"] } }
+// manifest: { "capabilities": { "tools": ["fetch_data", "storage"], "entities": ["campaign_performance"], "reasons": { "fetch_data": "Fills in what you spend now." } } }
 ```
 
 **It opens on one screen.** The person sees the verdict, the controls and the first answer without scrolling: about 900px tall at 1440, and the readability budgets apply to what shows on open. Everything else is one press away.

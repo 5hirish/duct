@@ -185,7 +185,7 @@ function TablePreview({ file }) {
             />
           </div>
         )}
-        <div className={cn("overflow-auto rounded-b-xl", focused ? "min-h-0 flex-1" : CLIP)}>
+        <div className={cn("overflow-auto rounded-xl", focused ? "min-h-0 flex-1" : CLIP)}>
           <table className="w-full border-separate border-spacing-0 text-xs">
             <thead>
               <tr>
@@ -279,9 +279,9 @@ function PdfPreview({ file, onDownload }) {
     <ZoomBox clip>
       <Whole file={file} className={height === "h-full" ? "h-full" : undefined}>
         {url && viewer ? (
-          <iframe title={file.name} src={url} className={cn("block w-full rounded-b-xl border-0 bg-muted", height)} />
+          <iframe title={file.name} src={url} className={cn("block w-full rounded-xl border-0 bg-muted", height)} />
         ) : (
-          <div className={cn("rounded-b-xl bg-muted/50", height)} />
+          <div className={cn("rounded-xl bg-muted/50", height)} />
         )}
         <PinCatcher />
       </Whole>
@@ -294,12 +294,12 @@ function ImagePreview({ file }) {
   const url = useObjectUrl(file.blob, file.type);
   return (
     <ZoomBox>
-      <Whole file={file} className={focused ? "flex h-full items-center justify-center p-6" : "p-3"}>
+      <Whole file={file} className={focused ? "flex h-full items-center justify-center p-6" : undefined}>
         {url ? (
           <img
             src={url}
             alt={file.name}
-            className={cn("mx-auto block max-w-full rounded-lg object-contain", focused ? "max-h-full" : CLIP)}
+            className={cn("block object-contain", focused ? "mx-auto max-h-full max-w-full rounded-lg" : "h-auto w-full rounded-xl")}
           />
         ) : (
           <div className="min-h-32 rounded-lg bg-muted/50" />
@@ -315,11 +315,11 @@ function PlayerPreview({ file }) {
   const video = file.kind === Preview.VIDEO;
   return (
     <ZoomBox>
-      <Whole file={file} className={focused ? "mx-auto w-full max-w-3xl p-6" : "p-3"}>
+      <Whole file={file} className={focused ? "mx-auto w-full max-w-3xl p-6" : video ? undefined : "p-3"}>
         {url &&
           (video ? (
             // The fragment makes WebKit draw a first frame instead of black (see AssetMedia).
-            <video src={`${url}#t=0.1`} controls playsInline preload="metadata" aria-label={file.name} className={cn("mx-auto block max-w-full rounded-lg bg-black", CLIP)} />
+            <video src={`${url}#t=0.1`} controls playsInline preload="metadata" aria-label={file.name} className={cn("block bg-black", focused ? cn("mx-auto max-w-full rounded-lg", CLIP) : "h-auto w-full rounded-xl")} />
           ) : (
             <audio src={url} controls preload="metadata" aria-label={file.name} className="w-full" />
           ))}
@@ -340,7 +340,7 @@ function JsonPreview({ file }) {
             <TruncatedNote />
           </Note>
         )}
-        <div className={cn("overflow-auto rounded-b-xl px-4 py-3 font-mono text-xs leading-5", height)}>
+        <div className={cn("overflow-auto rounded-xl px-4 py-3 font-mono text-xs leading-5", height)}>
           <JsonNode value={read.value} depth={0} />
         </div>
       </Whole>
@@ -416,7 +416,7 @@ function TextPreview({ file, problem = "" }) {
             <TruncatedNote />
           </Note>
         )}
-        <pre className={cn("overflow-auto whitespace-pre-wrap break-words rounded-b-xl px-4 py-3 font-mono text-xs leading-5", height)}>
+        <pre className={cn("overflow-auto whitespace-pre-wrap break-words rounded-xl px-4 py-3 font-mono text-xs leading-5", height)}>
           {file.text}
         </pre>
       </Whole>

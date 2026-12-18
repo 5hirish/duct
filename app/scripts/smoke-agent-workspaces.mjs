@@ -128,8 +128,8 @@ await page.setViewportSize({ width: 1360, height: 860 });
 // id, card and all, without asking the question again.
 await page.evaluate(() => sessionStorage.clear());
 await page.goto(`${APP}/canvas?project=p1`);
-await page.getByRole("heading", { name: "What should this session get done?" }).waitFor({ timeout: 30000 });
-await page.getByLabel("What should this session get done?").fill("why did CPA jump?");
+await page.getByRole("heading", { name: "What are you trying to fix today?" }).waitFor({ timeout: 30000 });
+await page.getByLabel("What are you trying to fix today?").fill("why did CPA jump?");
 await page.getByRole("button", { name: "Start" }).click();
 await page.getByText("Which goal matters most?", { exact: true }).waitFor({ timeout: 30000 });
 await page.getByRole("tab", { name: /Needs you/ }).waitFor({ timeout: 10000 });
@@ -137,7 +137,7 @@ console.log("canvas: session started from a blank tab, marked as needing you; st
 await shot("canvas-1-needs-you");
 
 await page.getByRole("button", { name: "New session" }).click();
-await page.getByRole("heading", { name: "What should this session get done?" }).waitFor({ timeout: 10000 });
+await page.getByRole("heading", { name: "What are you trying to fix today?" }).waitFor({ timeout: 10000 });
 await page.getByRole("tab").first().click();
 await page.getByText("Which goal matters most?", { exact: true }).waitFor({ timeout: 30000 });
 await page.getByRole("radio", { name: "Signups", exact: true }).click();

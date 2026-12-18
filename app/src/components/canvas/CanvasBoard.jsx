@@ -199,6 +199,7 @@ function CanvasColumn({ frames, look = null, onLooked }) {
         anchor={anchorFor(frame.key)}
         title={frame.title}
         meta={frame.meta}
+        bare={frame.bare}
         action={
           frame.download || frame.onDownload ? (
             <DownloadLink href={frame.download} onDownload={frame.onDownload} title={frame.title} />
@@ -271,18 +272,19 @@ function PaneFrame({ anchor, label, children }) {
   );
 }
 
-/** The column frame's chrome: a name, what state it is in, a way in. No
- *  `overflow-hidden`, because a pin's popover hangs over its edge. */
-function ColumnFrame({ title, meta = null, action = null, anchor, children }) {
+/** The column frame's chrome, as on the desk: its name, what state it is in
+ *  and a way in, over what it holds. No `overflow-hidden`, because a pin's
+ *  popover hangs over its edge. */
+function ColumnFrame({ title, meta = null, action = null, bare = false, anchor, children }) {
   return (
-    <Card ref={anchor} className="gap-0 p-0 shadow-sm">
-      <header className="flex min-h-10 items-center gap-2 border-b border-border/60 px-3 py-1.5">
-        <h3 className="min-w-0 flex-1 truncate text-sm font-medium">{title}</h3>
+    <div ref={anchor} role="group" aria-label={title}>
+      <header className="flex min-h-10 items-center gap-2 px-0.5">
+        <h3 className="min-w-0 flex-1 truncate text-sm font-medium" title={title}>{title}</h3>
         {meta && <span className="shrink-0 text-2xs text-muted-foreground">{meta}</span>}
         {action}
       </header>
-      {children}
-    </Card>
+      {bare ? children : <Card className="gap-0 p-0 shadow-sm">{children}</Card>}
+    </div>
   );
 }
 

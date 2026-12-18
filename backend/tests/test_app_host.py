@@ -51,6 +51,9 @@ from tests.conftest import make_sqlite_engine
 FIXTURE = Path(__file__).resolve().parents[2] / "app" / "src" / "lib" / "__fixtures__" / "budget-app.json"
 
 
+VOLUME = "mcp/openseo/keyword_volume"
+
+
 class _Env:
     def __init__(self, session: Session):
         self.session = session
@@ -95,6 +98,9 @@ class _Env:
         self.session.commit()
         self.session.refresh(row)
         return row
+
+    def answer(self, app: Artifact, permission: str, allowed: bool):
+        return self.client.put(f"/api/user/apps/{app.id}/grants", json={"permission": permission, "allowed": allowed})
 
     def call(self, who: User, app: Artifact, name: str, arguments: dict | None = None):
         self.as_user = who
@@ -280,32 +286,51 @@ def test_a_members_own_tools_wait_for_that_members_yes(env, openseo):
     env.member(solo, bo)
     app = env.app(solo, ["mcp/openseo/keyword_volume", "storage"])
     asked = env.refused(bo, app, "mcp/openseo/keyword_volume", {"keyword": "budget app"})
-    assert asked["code"] == "needs_consent" and asked["server"] == "openseo" and openseo == []
+    assert asked["code"] == "needs_consent" and asked["permission"] == VOLUME and openseo == []
     env.as_user = bo
-    assert env.client.post(f"/api/user/apps/{app.id}/grants", json={"server": "openseo"}).json() == {"servers": ["openseo"]}
+    assert env.answer(app, VOLUME, True).json() == {
+        "allowed": {VOLUME: True}, "servers": {"openseo": {"name": "OpenSEO", "url": preset("openseo").url}},
+    }
     assert env.ok(bo, app, "mcp/openseo/keyword_volume", {"keyword": "budget app"})["structured"]["volume"] == 1300
     # Ana's yes is her own: Bo's does not count for her.
     assert env.refused(ana, app, "mcp/openseo/keyword_volume", {"keyword": "x"})["code"] == "needs_consent"
-    # Revoked, and recorded both ways.
+    # Turned off, it is refused without asking again; recorded both ways.
     env.as_user = bo
-    assert env.client.delete(f"/api/user/apps/{app.id}/grants/openseo").json() == {"servers": []}
-    assert env.refused(bo, app, "mcp/openseo/keyword_volume", {"keyword": "x"})["code"] == "needs_consent"
+    assert env.answer(app, VOLUME, False).json()["allowed"] == {VOLUME: False}
+    assert env.refused(bo, app, "mcp/openseo/keyword_volume", {"keyword": "x"})["code"] == "turned_off"
     actions = [r.action for r in env.session.execute(select(ActivityLog).where(ActivityLog.user_id == bo.id)).scalars()]
-    assert "app.mcp_allowed" in actions and "app.mcp_revoked" in actions
+    assert "app.access_allowed" in actions and "app.access_refused" in actions
 
 
-def test_a_grant_is_only_for_a_server_the_app_declared(env, openseo):
+def test_a_yes_is_for_one_tool_the_app_declared(env, openseo):
     ana = env.user("ana@solo.example")
-    app = env.app(env.project(ana), ["mcp/openseo/keyword_volume"])
+    app = env.app(env.project(ana), [VOLUME, "mcp/openseo/backlinks", "storage"])
     env.as_user = ana
-    assert env.client.post(f"/api/user/apps/{app.id}/grants", json={"server": "notion"}).status_code == 422
+    for never in ("mcp/openseo/create_page", "openseo", "data", "storage", ""):
+        assert env.answer(app, never, True).status_code == 422
+    assert env.answer(app, VOLUME, True).status_code == 200
+    assert env.refused(ana, app, "mcp/openseo/backlinks")["code"] == "needs_consent"
+
+
+def test_a_member_can_turn_off_what_duct_reads_for_an_app(env):
+    ana, bo = env.user("ana@solo.example"), env.user("bo@solo.example")
+    solo = env.project(ana)
+    env.member(solo, bo)
+    app = env.app(solo, ["get_project", "storage"])
+    env.ok(ana, app, "get_project")
+    assert env.answer(app, "project", False).status_code == 200
+    assert env.refused(ana, app, "get_project")["code"] == "turned_off"
+    env.ok(bo, app, "get_project")
+    env.as_user = ana
+    env.answer(app, "project", True)
+    env.ok(ana, app, "get_project")
 
 
 def test_a_tool_that_writes_never_runs_even_with_a_grant(env, openseo):
     ana = env.user("ana@solo.example")
     app = env.app(env.project(ana), ["mcp/openseo/create_page"])
     env.as_user = ana
-    env.client.post(f"/api/user/apps/{app.id}/grants", json={"server": "openseo"})
+    env.answer(app, "mcp/openseo/create_page", True)
     assert env.refused(ana, app, "mcp/openseo/create_page", {"title": "x"})["code"] == "unknown_tool"
     assert openseo == []
 
@@ -317,7 +342,7 @@ def test_what_a_members_own_tools_return_never_reaches_another_member(env, opens
     env.member(solo, bo)
     app = env.app(solo, ["mcp/openseo/keyword_volume", "storage", "db"])
     env.as_user = bo
-    env.client.post(f"/api/user/apps/{app.id}/grants", json={"server": "openseo"})
+    env.answer(app, VOLUME, True)
     volume = env.ok(bo, app, "mcp/openseo/keyword_volume", {"keyword": "budget app"})["structured"]
     env.ok(bo, app, "storage", {"op": "set", "key": "found", "value": volume})
     env.ok(bo, app, "db", {"batch": [{"sql": "create table k (v)"}, {"sql": "insert into k values (?)", "params": [json.dumps(volume)]}]})
@@ -398,7 +423,9 @@ def test_the_build_holds_capabilities_to_the_catalogue_and_the_source():
     assert any("uses useStored" in p for p in problems)
     assert any("calls 'search_memory'" in p for p in problems)
     assert any("entities" in p for p in check_capabilities({"capabilities": {"tools": ["fetch_data"]}}, {}))
-    assert check_capabilities({"capabilities": {"tools": ["storage", "search_memory"]}}, files) == []
+    asks = {"tools": ["storage", "search_memory"]}
+    assert ["reasons/search_memory" in p for p in check_capabilities({"capabilities": asks}, files)] == [True]
+    assert check_capabilities({"capabilities": {**asks, "reasons": {"search_memory": "Finds what you decided before."}}}, files) == []
 
 
 def test_the_budget_planner_fixture_is_what_duct_builds():

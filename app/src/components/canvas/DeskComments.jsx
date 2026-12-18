@@ -292,7 +292,7 @@ export function DeskThreads({ desk, view, comments, positions, pins, floor = 0, 
           cardRef={card}
           still
           label={label}
-          heading={open && on.length ? <p className="line-clamp-2 text-xs font-medium">{label}</p> : <FrameChips frames={on} onDrop={(k) => setDraft(dropFrame(draft, k))} />}
+          heading={on.length > 1 ? <FrameChips frames={on} onDrop={(k) => setDraft(dropFrame(draft, k))} /> : null}
           // The part's own name where it has one; the words under the press
           // still travel with it.
           quote={open ? "" : draft.part?.label || draft.part?.quote}
@@ -303,7 +303,6 @@ export function DeskThreads({ desk, view, comments, positions, pins, floor = 0, 
           onResolve={resolve}
           onClose={close}
           disabled={pins.disabled}
-          placeholder={on.length > 1 ? t`What should Duct do with these?` : on.length ? t`What should Duct do with this?` : t`What should go here?`}
           style={{
             left: left ? `calc(var(--desk-z) * ${spot.x}px - ${CARD_PX + CARD_GAP}px)` : `calc(var(--desk-z) * ${x}px + ${CARD_GAP}px)`,
             top: `calc(var(--desk-z) * ${spot.y}px + 8px)`,
@@ -325,37 +324,28 @@ function useBoardLabel(on) {
   return on.length === 2 ? t`${first} and ${second}` : t`${first} and ${more} more`;
 }
 
-/** The frames a comment being written is on, each of several removable. */
+/** The frames a comment being written is on, when it is on several: each can
+ *  be left out. On one, the ring round the frame already says it. */
 function FrameChips({ frames, onDrop }) {
   const { t } = useLingui();
-  if (frames.length === 0) {
-    return <p className="text-xs text-muted-foreground"><Trans>On an empty spot</Trans></p>;
-  }
   return (
-    <div className="space-y-1.5">
-      <ul className="flex flex-wrap gap-1">
-        {frames.map((f) => {
-          const title = f.title;
-          return (
-            <li key={f.key} className={cn("flex max-w-full items-center gap-0.5 rounded-full bg-muted py-0.5 text-xs font-medium", frames.length > 1 ? "pl-2.5 pr-0.5" : "px-2.5")}>
-              <span className="truncate">{title}</span>
-              {frames.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => onDrop(f.key)}
-                  aria-label={t`Leave out ${title}`}
-                  className="grid size-6 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <X className="size-3" aria-hidden="true" />
-                </button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {frames.length === 1 && (
-        <p className="text-xs text-muted-foreground"><Trans>Click another frame to add it</Trans></p>
-      )}
-    </div>
+    <ul className="flex flex-wrap gap-1">
+      {frames.map((f) => {
+        const title = f.title;
+        return (
+          <li key={f.key} className="flex max-w-full items-center gap-0.5 rounded-full bg-muted py-0.5 pl-2.5 pr-0.5 text-xs font-medium">
+            <span className="truncate">{title}</span>
+            <button
+              type="button"
+              onClick={() => onDrop(f.key)}
+              aria-label={t`Leave out ${title}`}
+              className="grid size-6 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="size-3" aria-hidden="true" />
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

@@ -51,6 +51,7 @@ const DIALOG_SCREENS = {
   "components/content/CloneFromUrlDialog.jsx": "clone-tiktok",
   "components/content/FormatLibrary.jsx": "format-sheet",
   "app/(app)/projects/page.jsx": "delete-project",
+  "components/docs/AssetPicker.jsx": "state-doc-editor-library",
   "components/editor/NewVideoDialog.jsx": "editor-built-new",
   "components/editor/RecordDialog.jsx": "editor-built-record",
   // One destructive confirmation stands for all of them (delete-project):

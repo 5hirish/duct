@@ -62,9 +62,9 @@ the document itself. Everything a model wrote is untrusted: it runs in
   with its on-colour as `--duct-primary` and `--duct-on-primary`.
 - **An app that declares tools** (`manifest.capabilities`) calls them
   through `duct/host` in the kit; `OwnBlock` hands each call to
-  `lib/appHost.js`, whose header has the limits. AppView draws "Uses: …" and,
-  outside the frame, the prompt for the person's own MCP server; the frame
-  can raise neither. `OwnBlock`'s watchdog closes an app that stops
+  `lib/appHost.js`, whose header has the limits. `host/AppAccess.jsx`
+  draws, outside the frame, the question for a tool on the person's own MCP
+  server and the Access list; the frame can raise neither. `OwnBlock`'s watchdog closes an app that stops
   answering (`FAILURE.unresponsive`). `/preview`: `designed-report-app-host`.
 - **`app/scripts/check-frame.mjs` measures a stored page or app as drawn**
   (contrast, text size, names, targets, overflow); the canvas eval runs it.
@@ -86,8 +86,8 @@ the document itself. Everything a model wrote is untrusted: it runs in
   carries its own stand-in host and sits in a frame of Duct's (`sealedFile`),
   which is what stops it sending itself elsewhere; a page prints itself from a sandboxed frame,
   and what Duct draws is printed as a copy (`styles/print.css`).
-- **A Markdown brief is edited in its pane** (`insights/BriefEditor.jsx`), the
-  newest version only. `/preview`: `brief-editor`.
+- **A Markdown document is edited where it is read** (`docs/DocEditor.jsx`),
+  the newest version only, and saves itself. `/preview`: `doc-editor`.
 - **A frame named in the chat is a link to it** (`lib/frameLinks.js`,
   `workspace/FrameLink.jsx`): it holds the frame's id, never an address. The
   board answers `look` by moving there and ringing it, and `bringRight` opens

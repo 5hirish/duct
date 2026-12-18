@@ -21,26 +21,19 @@
 // Duct's, never the app's.
 //
 // A tool on the person's own MCP server needs their yes for this app first:
-// Duct answers `needs_consent`, the caller asks `askConsent(server)` (a
-// prompt AppView draws beside the frame, never inside it), and on a yes the
-// call is sent once more. The app can neither raise nor answer the prompt.
+// Duct answers `needs_consent`, the caller asks `askConsent(permission)` (a
+// card host/AppAccess.jsx draws outside the frame), and on a yes the call is
+// sent once more. The app can neither raise nor answer the question.
 //
-// Also the words for what an app uses ("Uses: Google Ads data, project
-// memory, the web"), as codes the frame's line translates (`usesOf`).
+// Also what an app uses, for that card and the Access list (`accessOf`).
 //
 // Plain module, no imports: vitest runs it under Node with `send` faked.
 
 /** Where a call goes, for an app stored as `artifactId`. */
 export const appCallPath = (artifactId) => `/api/user/apps/${encodeURIComponent(artifactId)}/call`;
 
-/** Where the person's yes to an app using their own MCP server is kept. */
-export const appGrantsPath = (artifactId, server = "") =>
-  `/api/user/apps/${encodeURIComponent(artifactId)}/grants${server ? `/${encodeURIComponent(server)}` : ""}`;
-
-/** The servers of the person's own an app declares tools on (`mcp/<server>/<tool>`). */
-export function personalServers(manifest) {
-  return [...new Set(capabilitiesOf(manifest).tools.map((name) => name.match(/^mcp\/([^/]+)\//)?.[1]).filter(Boolean))];
-}
+/** Where the person's yes and no to what an app uses are kept. */
+export const appGrantsPath = (artifactId) => `/api/user/apps/${encodeURIComponent(artifactId)}/grants`;
 
 export const CALL_LIMITS = {
   perWindow: 30,
@@ -56,7 +49,7 @@ const MAX_TOOLS = 12;
 const MAX_ENTITIES = 8;
 const TOOL_NAME = /^([a-z][a-z0-9_]{0,40}|mcp\/[a-z0-9][a-z0-9_.-]{0,40}\/[A-Za-z0-9_.-]{1,64})$/;
 
-/** Duct's own tools, by the group the frame names them under (catalogue.py `uses`). */
+/** Duct's own tools, by the group the Access list shows them under (catalogue.py `uses`). */
 const DUCT_TOOLS = {
   get_project: "project",
   list_data_sources: "data",
@@ -70,38 +63,48 @@ const DUCT_TOOLS = {
   db: "storage",
 };
 
-/** The order the frame says them in: what it reads, then what it keeps or proposes. */
-export const USES_ORDER = ["data", "project", "memory", "web", "mcp", "storage", "changes"];
+/** Groups Duct reads for an app, which a person can turn off (catalogue.py `READS`), in the order listed. */
+const READS = ["data", "project", "memory", "web"];
+const CHANGES = ["changes", "storage"];
+const MAX_REASON = 120;
 
-/** What a stored manifest declares: `{ tools, entities, sources }`, each a list of strings. */
+/** What a stored manifest declares: `{ tools, entities, sources }`, lists of strings, and `reasons` by tool. */
 export function capabilitiesOf(manifest) {
   const caps = manifest && typeof manifest.capabilities === "object" && manifest.capabilities ? manifest.capabilities : {};
   const strings = (list, max, ok = () => true) => (Array.isArray(list) ? [...new Set(list.filter((v) => typeof v === "string" && ok(v)))].slice(0, max) : []);
+  const reasons = caps.reasons && typeof caps.reasons === "object" ? caps.reasons : {};
   return {
     tools: strings(caps.tools, MAX_TOOLS, (n) => TOOL_NAME.test(n)),
     entities: strings(caps.entities, MAX_ENTITIES),
     sources: strings(caps.sources, MAX_ENTITIES),
+    reasons: Object.fromEntries(Object.entries(reasons).filter(([, r]) => typeof r === "string").map(([name, r]) => [name, r.trim().slice(0, MAX_REASON)])),
   };
 }
 
+/** A vendor's tool name as words: `get_keyword_metrics` reads "keyword metrics". */
+export function toolWords(tool) {
+  const words = String(tool).replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_.-]+/g, " ").trim().toLowerCase();
+  return words.replace(/^(get|list|read|search|fetch|query|find|retrieve)\s+(?=\S)/, "");
+}
+
 /**
- * What an app uses, in the order the frame says it: `[{ code, names }]`,
- * `names` being the sources a `data` entry reads ("Google Ads") or the
- * servers an `mcp` entry calls. Empty for an app that calls nothing.
+ * What an app uses, for the Access list: `{ reads, changes }`, each
+ * `{ permission, code, reason }`. A tool on the person's own server is a row
+ * by itself (`code` "mcp", with `server` and `tool`); Duct's are one row a
+ * group. `permission` is what the person's answer is kept under
+ * (catalogue.py `permission_of`). Only the reason is the app's own words.
  */
-export function usesOf(manifest) {
-  const { tools, sources } = capabilitiesOf(manifest);
-  const found = new Map();
-  for (const name of tools) {
-    const mcp = name.match(/^mcp\/([^/]+)\//);
-    const code = mcp ? "mcp" : DUCT_TOOLS[name];
-    if (!code) continue;
-    const entry = found.get(code) || { code, names: [] };
-    if (mcp && !entry.names.includes(mcp[1])) entry.names.push(mcp[1]);
-    found.set(code, entry);
-  }
-  if (found.has("data")) found.get("data").names = sources;
-  return USES_ORDER.filter((code) => found.has(code)).map((code) => found.get(code));
+export function accessOf(manifest) {
+  const { tools, sources, reasons } = capabilitiesOf(manifest);
+  const group = (code) => {
+    const mine = tools.filter((name) => DUCT_TOOLS[name] === code);
+    return mine.length ? [{ permission: code, code, reason: mine.map((name) => reasons[name]).find(Boolean) || "", ...(code === "data" ? { sources } : {}) }] : [];
+  };
+  const own = tools.flatMap((name) => {
+    const [, server, tool] = name.match(/^mcp\/([^/]+)\/(.+)$/) || [];
+    return server ? [{ permission: name, code: "mcp", server, tool, reason: reasons[name] || "" }] : [];
+  });
+  return { reads: [...own, ...READS.flatMap(group)], changes: CHANGES.flatMap(group) };
 }
 
 /** A refusal in MCP's shape: the app reads `structuredContent.code`. */
@@ -123,8 +126,8 @@ const statusCode = (status) => (status === 404 ? "not_found" : status === 429 ? 
  * The caller one app frame's requests go to: `(method, params) => result`.
  * `send({ name, arguments })` asks Duct and resolves to its `CallToolResult`
  * (AppView passes `authedRequest` on `appCallPath`; /preview a fake).
- * `askConsent(server)` resolves to whether the person allowed the app their
- * own server, once they answer the host's prompt. `now` and `limits` are
+ * `askConsent(permission)` resolves to whether the person allowed the app that
+ * tool of theirs, once they answer the host's card. `now` and `limits` are
  * for tests.
  */
 export function createAppCaller({ manifest, send, askConsent, now = () => Date.now(), limits = CALL_LIMITS }) {
@@ -163,11 +166,10 @@ export function createAppCaller({ manifest, send, askConsent, now = () => Date.n
     };
     try {
       let answer = await ask();
-      const server = answer?.structuredContent?.server;
-      if (answer?.isError && answer.structuredContent?.code === "needs_consent" && askConsent && typeof server === "string") {
+      if (answer?.isError && answer.structuredContent?.code === "needs_consent" && askConsent) {
         clearTimeout(timer);
         // The person's answer is not on the call's clock: they read first.
-        if (await askConsent(server)) answer = await ask();
+        if (await askConsent(name)) answer = await ask();
       }
       if (!answer || typeof answer !== "object" || !("isError" in answer)) return refusal("failed", "Duct's answer could not be read.");
       if (JSON.stringify(answer.structuredContent ?? null).length > limits.maxResultChars) return refusal("too_large", "The answer was too large; ask for less.");

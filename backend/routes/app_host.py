@@ -19,10 +19,11 @@ Answers ``CallToolResult``: a refused or failed call is a 200 with
 ``isError``, as an MCP tool's failure is, so the frame can show it. HTTP
 errors are for the host: 404, 413, 429.
 
-``/grants`` is the member's own yes to an app calling one of their MCP
-servers: listed, given from the prompt the host draws beside the frame
-(never by the app, which has no way to this route), and taken back. Each
-change is an ``activity_logs`` row (``app.mcp_allowed``, ``app.mcp_revoked``).
+``/grants`` is the member's own yes or no to each thing an app uses: a tool
+on one of their MCP servers, which waits for the yes, and Duct's reads, which
+they can turn off. Given from the prompt or the list the host draws beside
+the frame, never by the app, which has no way to this route. Each change is
+an ``activity_logs`` row (``app.access_allowed``, ``app.access_refused``).
 """
 
 from __future__ import annotations
@@ -40,8 +41,8 @@ from starlette.status import HTTP_404_NOT_FOUND, HTTP_413_CONTENT_TOO_LARGE, HTT
 from db.session import get_session
 from models.artifact import Artifact
 from models.auth import User
-from service.app_host.store import StorageRefused, store_for
-from service.app_host.tools import AppCall, allow_server, declared, refused, revoke_server, run_call
+from service.app_host.store import StorageRefused
+from service.app_host.tools import AppCall, access_of, answer_permission, declared, refused, run_call
 from service.auth import get_current_user
 from service.membership import get_project_for_user
 from service.ratelimit import RateLimit, client_address
@@ -103,7 +104,9 @@ def call_app_tool(
 
 
 class GrantBody(BaseModel):
-    server: str = Field(pattern=r"^[a-z0-9][a-z0-9_.-]{0,40}$")
+    #: One of ``catalogue.permission_of``'s answers for a tool the app declared.
+    permission: str = Field(max_length=120)
+    allowed: bool
 
 
 def _ctx(session: Session, user: User, artifact_id: UUID) -> AppCall:
@@ -114,25 +117,16 @@ def _ctx(session: Session, user: User, artifact_id: UUID) -> AppCall:
 
 @router.get("/{artifact_id}/grants")
 def list_grants(artifact_id: UUID, user: User = Depends(get_current_user), session: Session = Depends(get_session)) -> dict:
-    """The servers of yours this app may call."""
-    ctx = _ctx(session, user, artifact_id)
-    return {"servers": store_for(session, ctx.project.id, ctx.app_id).grants_of(user.id)}
+    """What you allowed this app and turned off, and your servers it uses."""
+    return access_of(_ctx(session, user, artifact_id))
 
 
-@router.post("/{artifact_id}/grants")
-def add_grant(body: GrantBody, artifact_id: UUID, user: User = Depends(get_current_user), session: Session = Depends(get_session)) -> dict:
-    """Let this app call your own ``server``: only one it declared."""
+@router.put("/{artifact_id}/grants")
+def set_grant(body: GrantBody, artifact_id: UUID, user: User = Depends(get_current_user), session: Session = Depends(get_session)) -> dict:
+    """Your yes or no to one thing this app uses: only what it declared."""
     ctx = _ctx(session, user, artifact_id)
     try:
-        allow_server(ctx, body.server)
+        answer_permission(ctx, body.permission, body.allowed)
     except StorageRefused as exc:
         raise HTTPException(status_code=HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc))
-    return {"servers": store_for(session, ctx.project.id, ctx.app_id).grants_of(user.id)}
-
-
-@router.delete("/{artifact_id}/grants/{server}")
-def drop_grant(artifact_id: UUID, server: str, user: User = Depends(get_current_user), session: Session = Depends(get_session)) -> dict:
-    """Stop this app calling your own ``server``."""
-    ctx = _ctx(session, user, artifact_id)
-    revoke_server(ctx, server)
-    return {"servers": store_for(session, ctx.project.id, ctx.app_id).grants_of(user.id)}
+    return access_of(ctx)

@@ -91,7 +91,7 @@ const commands = {
     await page.addStyleTag({ content: still });
     if (opening) {
       // The canvas begins from its own box, not the composer.
-      const box = page.locator('textarea[aria-label="What should this session get done?"]');
+      const box = page.locator('textarea[aria-label="What are you trying to fix today?"]');
       await box.waitFor({ timeout: FIRST_LOAD_MS });
       await box.fill(opening);
       await page.getByRole("button", { name: "Start", exact: true }).click();

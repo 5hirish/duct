@@ -10,8 +10,8 @@ it here, for the member who has the app open and the project the app belongs
 to. One protocol covers Duct's tools, the app's own storage and the person's
 MCP servers.
 
-* ``catalogue`` names every tool an app may declare, and the words the frame
-  shows for it ("Uses: Google Ads data, project memory, the web").
+* ``catalogue`` names every tool an app may declare, and the group
+  it is shown and switched under in the app's Access list.
 * ``tools`` runs one call: checks it was declared, holds it to its limits,
   and answers in MCP's ``CallToolResult`` shape.
 * ``store`` is the app's storage, behind one interface (``AppStore``): a

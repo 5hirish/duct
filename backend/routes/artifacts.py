@@ -149,6 +149,9 @@ class ArtifactEdit(BaseModel):
 
     content: str = Field(min_length=1, max_length=EDIT_MAX_CHARS)
     expected_version: int = Field(ge=1)
+    # The save before this one, while the person is still typing: this one
+    # takes its place rather than adding a version a pause.
+    replaces: UUID | None = None
 
 
 @router.post("/{artifact_id}/revise", status_code=201)
@@ -172,7 +175,7 @@ def revise_artifact_by_hand(
     try:
         head = revise_artifact(
             session, row, content=body.content, label="Edited by hand", expected_version=body.expected_version,
-            user_id=user.id, by_person=True,
+            user_id=user.id, by_person=True, replaces=body.replaces,
         )
     except ArtifactConflict as exc:
         raise HTTPException(status_code=409, detail={"message": "A newer version was written", "version": exc.latest.version}) from exc

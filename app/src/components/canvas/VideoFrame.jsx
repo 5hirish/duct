@@ -17,6 +17,7 @@ import Link from "next/link";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import RecordingPlayer from "@/components/editor/RecordingPlayer";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useRecordingMedia } from "@/hooks/useRecordingMedia";
 import { clock } from "@/lib/editor";
 import { VideoCard } from "@/lib/boardVideos";
@@ -36,17 +37,17 @@ function LocalVideo({ video, open }) {
   const fits = width && height ? { maxWidth: `${(TALLEST_REM * width) / height}rem` } : undefined;
   if (answer === null) {
     return (
-      <p className="px-3 py-4 text-sm text-muted-foreground">
+      <Card className="block px-3 py-4 text-sm text-muted-foreground">
         <Trans>
           The video is on your computer, in the folder {folder}: <span className="font-medium text-foreground">{path}</span>.
           Open this canvas in Duct for desktop to play it here.
         </Trans>
-      </p>
+      </Card>
     );
   }
   return (
-    <div className="p-3">
-      <div className="mx-auto" style={fits}>
+    <div>
+      <div style={fits}>
         <RecordingPlayer answer={answer} path={path} seconds={video.seconds} width={width} height={height} />
       </div>
       <p className="mt-2 truncate text-xs text-muted-foreground" title={path}>
@@ -60,7 +61,7 @@ function CutsWaiting({ video }) {
   const { t } = useLingui();
   const { cuts } = video;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-4">
+    <Card className="flex-row flex-wrap items-center justify-between gap-3 px-3 py-4">
       <p className="min-w-0 flex-1 basis-60 text-sm text-muted-foreground">
         <Plural value={cuts} one="# cut is proposed." other="# cuts are proposed." />{" "}
         <Trans>Nothing is cut until you press Apply.</Trans>
@@ -70,7 +71,7 @@ function CutsWaiting({ video }) {
           <Trans>Review the cuts</Trans>
         </Link>
       </Button>
-    </div>
+    </Card>
   );
 }
 

@@ -34,6 +34,7 @@ import { ChevronRight, Folder } from "lucide-react";
 import { Trans } from "@lingui/react/macro";
 import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
+import { ASK_TINT, AskHeading } from "../workspace/AskCard";
 import { PauseDecision, pauseFrame } from "../workspace/DecisionLine";
 import EntityAvatar from "@/components/connections/EntityAvatar";
 import { serverSite } from "@/lib/mcpServers";
@@ -49,8 +50,6 @@ const WHY_PUBLISHES = "publishes";
 // Backend WHY_TRASHES and WHY_EDITS (agents/core/device_backend.py).
 const WHY_TRASHES = "trashes_file";
 const WHY_EDITS = "edits_their_file";
-
-const WAITING_TINT = "border-warning/30 bg-warning/5";
 
 export default function ToolApproval({ request, onAnswer, disabled, answer = null }) {
   const answered = answer != null;
@@ -83,34 +82,33 @@ export default function ToolApproval({ request, onAnswer, disabled, answer = nul
   };
 
   const heading = (
-    <div className="flex items-start gap-2.5">
-      {inFolder ? (
-        <span className="conn-entity-avatar grid place-items-center text-muted-foreground" aria-hidden="true">
-          <Folder className="size-3.5" />
-        </span>
+    // The reason is the agent's own sentence, in the language it is writing to
+    // them in, or for a publish the post's own topic. Not translated: it was
+    // never ours.
+    <AskHeading
+      reason={request.reason}
+      mark={
+        inFolder ? (
+          <span className="conn-entity-avatar grid place-items-center text-muted-foreground" aria-hidden="true">
+            <Folder className="size-3.5" />
+          </span>
+        ) : (
+          <EntityAvatar url={serverSite(request.server_url)} name={serverName} />
+        )
+      }
+    >
+      {trashes ? (
+        <Trans>Move {toolName} from {serverName} to the Trash?</Trans>
+      ) : edits ? (
+        <Trans>Change {toolName} in {serverName}?</Trans>
+      ) : publishes ? (
+        <Trans>Publish this post through {serverName}?</Trans>
+      ) : spends ? (
+        <Trans>Search TikTok with {serverName}?</Trans>
       ) : (
-        <EntityAvatar url={serverSite(request.server_url)} name={serverName} />
+        <Trans>Run {toolName} on {serverName}?</Trans>
       )}
-      <div className="min-w-0 space-y-0.5">
-        <p className="text-sm font-semibold break-words">
-          {trashes ? (
-            <Trans>Move {toolName} from {serverName} to the Trash?</Trans>
-          ) : edits ? (
-            <Trans>Change {toolName} in {serverName}?</Trans>
-          ) : publishes ? (
-            <Trans>Publish this post through {serverName}?</Trans>
-          ) : spends ? (
-            <Trans>Search TikTok with {serverName}?</Trans>
-          ) : (
-            <Trans>Run {toolName} on {serverName}?</Trans>
-          )}
-        </p>
-        {/* The agent's own sentence, in the language it is writing to them
-            in, or for a publish the post's own topic. Not translated: it
-            was never ours. */}
-        {request.reason && <p className="text-xs text-muted-foreground">{request.reason}</p>}
-      </div>
-    </div>
+    </AskHeading>
   );
 
   const sent = hasArguments && (
@@ -144,7 +142,7 @@ export default function ToolApproval({ request, onAnswer, disabled, answer = nul
 
   if (answered) {
     return (
-      <div className={`${pauseFrame(WAITING_TINT, true)} space-y-3`}>
+      <div className={`${pauseFrame(ASK_TINT, true)} space-y-3`}>
         {heading}
         {sent}
         <PauseDecision declined={!answer.approved}>
@@ -163,7 +161,7 @@ export default function ToolApproval({ request, onAnswer, disabled, answer = nul
   }
 
   return (
-    <div className={`${pauseFrame(WAITING_TINT, false)} space-y-3`}>
+    <div className={`${pauseFrame(ASK_TINT, false)} space-y-3`}>
       {heading}
       {sent}
 

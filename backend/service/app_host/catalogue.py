@@ -2,8 +2,8 @@
 
 Plain data with no imports from the rest of Duct, so the build check
 (``agents/artifacts/app.py``) and the runner (``tools.py``) read one list.
-The app mirrors the ``uses`` codes in ``app/src/lib/appHost.js``: the frame
-says "Uses: …" from them, in the reader's language.
+The app mirrors the ``uses`` codes in ``app/src/lib/appHost.js``: the host
+draws its Access list from them, in the reader's language.
 
 A tool's name is MCP's: what the app passes to ``tools/call``. A tool on one
 of the person's MCP servers is ``mcp/<server>/<tool>``, so it can never be
@@ -82,12 +82,27 @@ def uses_of(name: str) -> str:
     return tool.uses if tool else ""
 
 
+#: What Duct reads for an app that a member can turn off for themselves
+#: ("What this app can use"). Keeping its own data is not a reach into
+#: anything, and a proposal asks every time, so neither has a switch.
+READS = frozenset({USES_PROJECT, USES_DATA, USES_MEMORY, USES_WEB})
+
+
+def permission_of(name: str) -> str:
+    """What a member says yes or no to when an app calls ``name``: a tool on
+    their own server by itself, Duct's reads by group, "" for the rest."""
+    if mcp_parts(name):
+        return name
+    uses = uses_of(name)
+    return uses if uses in READS else ""
+
+
 def personal(tools) -> bool:
     """Whether an app calls a member's own MCP tools."""
     return any(mcp_parts(t) for t in tools)
 
 
 __all__ = [
-    "CATALOGUE", "MAX_DECLARED", "MAX_ENTITIES", "MCP_NAME", "MCP_PREFIX", "NOT_WITH_PERSONAL", "personal", "AppTool", "mcp_parts", "uses_of",
+    "CATALOGUE", "MAX_DECLARED", "MAX_ENTITIES", "MCP_NAME", "MCP_PREFIX", "NOT_WITH_PERSONAL", "personal", "AppTool", "mcp_parts", "permission_of", "uses_of",
     "USES_CHANGES", "USES_DATA", "USES_MCP", "USES_MEMORY", "USES_PROJECT", "USES_STORAGE", "USES_WEB",
 ]

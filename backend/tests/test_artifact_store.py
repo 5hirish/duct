@@ -545,6 +545,35 @@ def test_a_person_edits_a_document_into_its_next_version(local_storage, store_db
     assert client.post(f"/api/user/artifacts/{page.id}/revise", json={"content": "x", "expected_version": 1}).status_code == 422
 
 
+def test_saves_in_one_sitting_are_one_version(local_storage, store_db, project, owner, client, db):
+    row = _seed_brief(local_storage, project, owner)
+
+    def save(on: str, text: str, version: int, **more):
+        return client.post(f"/api/user/artifacts/{on}/revise", json={"content": text, "expected_version": version, **more})
+
+    first = save(row.id, "one", 1).json()
+    second = save(first["id"], "two", 2, replaces=first["id"]).json()
+    assert (second["version"], second["id"] != first["id"]) == (2, True)
+    assert client.get(f"/api/user/artifacts/{second['id']}/content").text == "two"
+    assert client.get(f"/api/user/artifacts/{first['id']}").status_code == 404
+    # Only the person's own save gives way: never the version Duct wrote, nor one that is no longer the newest.
+    assert save(second["id"], "three", 2, replaces=str(row.id)).json()["version"] == 3
+    assert save(second["id"], "late", 2, replaces=second["id"]).status_code == 409
+    db.expire_all()
+    head = store.latest_of_group(db, row.group_id)
+    head.created_at = head.created_at - store.SITTING * 2
+    db.commit()
+    assert save(head.id, "tomorrow", 3, replaces=str(head.id)).json()["version"] == 4
+
+
+def test_a_chat_started_from_a_document_carries_it_on(local_storage, store_db, project, owner):
+    row = _seed_brief(local_storage, project, owner)
+    note, group, version = store.start_on_document(project.id, row.id)
+    assert str(row.id) in note and (group, version) == (row.group_id, 1)
+    assert store.start_on_document(uuid4(), row.id) is None and store.start_on_document(project.id, uuid4()) is None
+    assert store.start_on_document(project.id, _seed_report(local_storage, store_db, project, owner).id) is None
+
+
 async def test_the_agents_next_version_lands_after_a_persons(local_storage, store_db, project, owner, db):
     """The session numbers its own versions; the group's are unique, so the
     one it wrote after somebody edited was dropped without a word."""
