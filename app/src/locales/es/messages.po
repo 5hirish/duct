@@ -8947,6 +8947,10 @@ msgstr "Cursiva"
 msgid "its creator left the project"
 msgstr "quien la creó dejó el proyecto"
 
+#: src/components/canvas/CanvasFrames.jsx
+msgid "Its file can’t be found. It may have been made in another copy of Duct, on another computer."
+msgstr "No se encuentra su archivo. Puede que se haya creado en otra copia de Duct, en otra computadora."
+
 #: src/lib/mcpServers.js
 msgid "Its sign-in expired or was revoked, so Duct can't use it until you reconnect."
 msgstr "Su inicio de sesión caducó o fue revocado, así que Duct no puede usarlo hasta que vuelvas a conectar."

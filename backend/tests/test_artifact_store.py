@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -323,6 +324,16 @@ def test_content_404_when_no_stored_file(local_storage, store_db, project, owner
     )
     assert client.get(f"/api/user/artifacts/{row.id}/content").status_code == 404
 
+
+
+def test_content_names_a_file_storage_does_not_have(local_storage, store_db, project, owner, client):
+    """A row whose file another server kept on its own disk: the 404 says
+    which kind it is, so the board can say the file is missing."""
+    row = _seed_report(local_storage, store_db, project, owner)
+    (Path(local_storage) / row.storage_key).unlink()
+    res = client.get(f"/api/user/artifacts/{row.id}/content")
+    assert res.status_code == 404
+    assert res.json()["detail"]["reason"] == "content_missing"
 
 def _seed_text_versions(store_db, project, owner, contents, content_type="text/markdown", kind="memo"):
     group = uuid4()

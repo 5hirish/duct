@@ -48,7 +48,7 @@ import { withoutFrameLinks } from "../../lib/frameLinks";
 import { arrangeTranscript } from "../../lib/transcript";
 import { Button } from "@/components/ui/button";
 import { AttachmentStrip } from "./Attachments";
-import { AssistantMarkdown, ThinkingMarkdown } from "./ChatMarkdown";
+import { AssistantMarkdown, READING_TONE, ThinkingMarkdown } from "./ChatMarkdown";
 import ChatInput from "./ChatInput";
 import ContextRing from "./ContextRing";
 import { TIERS } from "@/lib/modelTiers";
@@ -300,7 +300,7 @@ function ChatBubble({ role, text, thinking, streaming, queued = false, attachmen
           />
         )}
         {text && (
-          <div data-prose="" className="text-sm leading-relaxed text-foreground wrap-break-word">
+          <div data-prose="" className={`text-sm leading-relaxed wrap-break-word ${READING_TONE}`}>
             <AssistantMarkdown source={text} streaming={streaming} />
             {streaming && <span className="inline-block w-0.5 h-3.5 bg-current ml-0.5 animate-pulse align-middle" />}
           </div>
@@ -800,7 +800,7 @@ export default function AgentChat({
   const requestedTier = tierStepDown ? tierLabel(tierStepDown.requested, i18n) : "";
 
   return (
-    <section aria-label={titleText} className="relative flex flex-col h-full">
+    <section aria-label={titleText} className="chat-surface relative flex flex-col h-full">
       {/* The state, for a screen reader: "Working", "Waiting for you", "Ready".
           It was a header bar on screen, and said in a corner what the pane
           already shows in place (the line under the last row, the card, the

@@ -8185,6 +8185,10 @@ msgstr "斜体"
 msgid "its creator left the project"
 msgstr "创建者已离开项目"
 
+#: src/components/canvas/CanvasFrames.jsx
+msgid "Its file can’t be found. It may have been made in another copy of Duct, on another computer."
+msgstr "找不到它的文件。它可能是在另一台电脑上的另一个 Duct 副本中创建的。"
+
 #: src/lib/mcpServers.js
 msgid "Its sign-in expired or was revoked, so Duct can't use it until you reconnect."
 msgstr "其登录已过期或被撤销，Duct 无法使用它，直到你重新连接。"

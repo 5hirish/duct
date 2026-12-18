@@ -78,7 +78,7 @@ const MARKDOWN_PLUGINS = [remarkGfm];
 const MARKDOWN_COMPONENTS = { img: MarkdownMedia, pre: MarkdownPre };
 
 /** The type of a document on its own page, read or edited (docs/DocEditor.jsx). */
-export const PAGE_PROSE = "prose dark:prose-invert [--tw-prose-body:var(--foreground)] dark:[--tw-prose-invert-body:var(--foreground)] prose-headings:tracking-tight prose-headings:text-foreground prose-strong:text-foreground prose-h1:text-3xl prose-h1:text-balance prose-h2:text-xl prose-code:before:content-none prose-code:after:content-none";
+export const PAGE_PROSE = "prose duct-prose prose-headings:tracking-tight prose-headings:text-foreground prose-strong:text-foreground prose-h1:text-3xl prose-h1:text-balance prose-h2:text-xl prose-code:before:content-none prose-code:after:content-none";
 
 /** Markdown, typeset. `page` sets it at the size of a document on its own
  *  page. `className` carries the measure and the padding, because
@@ -91,7 +91,7 @@ export const MarkdownView = memo(function MarkdownView({ source, className = "ma
     // reads as unrendered markdown next to a real code style.
     <div
       className={cn(
-        page ? PAGE_PROSE : "prose prose-sm dark:prose-invert prose-code:before:content-none prose-code:after:content-none",
+        page ? PAGE_PROSE : "prose prose-sm duct-prose prose-code:before:content-none prose-code:after:content-none",
         className
       )}
     >

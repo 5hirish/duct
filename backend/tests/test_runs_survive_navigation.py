@@ -85,6 +85,24 @@ async def test_live_events_and_the_rows_they_leave_share_a_segment(engine, conve
     ]
 
 
+async def test_words_either_side_of_a_tool_call_are_filed_as_two_paragraphs(engine, conversation):
+    """Joined bare, a reopened thread read "the numbers.Organic search"."""
+    recorder = ConversationRecorder(conversation, session_id="sess-1")
+
+    async def emit(body):
+        pass
+
+    wrapped = recorder.wrap_emit(emit)
+    await wrapped({"event": AgentEvent.AGENT_MESSAGE_CHUNK, "text": "I'm pulling the numbers."})
+    await recorder.record_tool_use("FetchData", {}, "t1")
+    await recorder.record_tool_use("FetchData", {}, "t2")  # a second call adds no second break
+    await wrapped({"event": AgentEvent.AGENT_MESSAGE_CHUNK, "text": "Organic search has stalled."})
+    await wrapped({"event": AgentEvent.MESSAGE_STOP})
+
+    (reply,) = [r for r in _rows(engine, conversation) if r.kind == EventKind.ASSISTANT]
+    assert reply.data["text"] == "I'm pulling the numbers.\n\nOrganic search has stalled."
+
+
 async def test_an_event_emitted_elsewhere_keeps_its_own_segment(engine, conversation):
     """A route-side emit may already know its segment; the stamp is a default."""
     recorder = ConversationRecorder(conversation, session_id="sess-1")

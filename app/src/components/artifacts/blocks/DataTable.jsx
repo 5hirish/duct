@@ -202,7 +202,7 @@ export default function DataTable({ block, ctx }) {
                       className={cn(
                         "first:pl-6 last:pr-6",
                         // Narrow, the name gives way so the first two numbers stay on screen.
-                        label ? "max-w-[18rem] truncate font-medium" : numeric(c) ? "text-right tabular-nums" : c.format === "text" ? "min-w-[8rem] text-muted-foreground" : "max-w-[18rem] truncate font-medium",
+                        label ? "max-w-[18rem] truncate font-medium" : numeric(c) ? "text-right tabular-nums text-foreground/85" : c.format === "text" ? "min-w-[8rem] text-muted-foreground" : "max-w-[18rem] truncate font-medium",
                         moved && cellValue > 0 && "text-success",
                         moved && cellValue < 0 && "text-destructive",
                       )}

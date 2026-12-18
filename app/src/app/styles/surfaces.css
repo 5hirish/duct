@@ -1,0 +1,44 @@
+/* surfaces — two places that redefine the surface tokens for what sits on
+   them, so every component inside keeps its own classes and still reads.
+
+   Both came from the 2026-12-18 readability review (app/DESIGN.md, "Surfaces
+   and depth"). Because `@theme inline` writes `bg-card` as `var(--card)`,
+   a token set here reaches every utility below it. */
+
+@layer components {
+  /* The chat pane, in dark: on a lifted grey (the card colour) instead of
+     near black, as Claude Code's chat sits on grey. Body text there is
+     11.7:1 instead of a glaring 17:1. Everything inside moves up one step
+     with it, so a card in the transcript still stands off the pane. */
+  .dark .chat-surface {
+    --background: oklch(0.205 0.006 60);
+    --card: oklch(0.245 0.007 60);
+    --accent: oklch(0.285 0.007 60);
+    --muted: oklch(0.285 0.007 60);
+    --secondary: oklch(0.285 0.007 60);
+    background-color: var(--background);
+  }
+
+  /* A frame's sheet on the board. It takes the sheet colour (lighter than
+     the desk in dark, white on warm grey in light) and an edge that works
+     in each theme: a dark outer line and a deep shadow in dark, where a
+     shadow alone is invisible, and a soft shadow in light. The shadow is
+     written as `--tw-shadow` so a ring utility (a picked or live frame)
+     and `shadow-lg` (a frame being dragged) still compose with it. */
+  .desk-sheet {
+    --card: var(--sheet);
+    --tw-shadow: 0 1px 2px rgb(60 40 20 / 6%), 0 10px 28px -10px rgb(60 40 20 / 16%);
+    background-color: var(--sheet);
+    box-shadow:
+      var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }
+  .dark .desk-sheet {
+    --background: var(--sheet);
+    --accent: oklch(0.285 0.007 60);
+    --muted: oklch(0.29 0.007 60);
+    --secondary: oklch(0.29 0.007 60);
+    --border: oklch(1 0 0 / 10%);
+    --tw-shadow: 0 0 0 1px rgb(0 0 0 / 55%), 0 16px 40px -12px rgb(0 0 0 / 70%);
+  }
+}

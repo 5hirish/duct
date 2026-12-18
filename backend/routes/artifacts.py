@@ -351,7 +351,13 @@ def _content_response(row: Artifact, *, as_attachment: bool) -> Response:
         )
     data = get_private_bytes(row.storage_key)
     if data is None:
-        raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail="Artifact content unavailable")
+        # Named, so the board can say the file is missing (app/src/lib/frameFailure.js)
+        # instead of "could not be loaded": locally, two servers on one database
+        # each keep files on their own disk.
+        raise HTTPException(
+            status_code=HTTP_404_NOT_FOUND,
+            detail={"reason": "content_missing", "message": "Artifact content unavailable"},
+        )
     # A stored file is whatever someone attached or an agent wrote, HTML and
     # SVG included. It is read by the app's fetch, never opened here, and if
     # a browser ever is pointed at it, it is a sandbox that runs and loads

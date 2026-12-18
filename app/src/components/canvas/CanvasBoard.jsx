@@ -125,7 +125,7 @@ export default function CanvasBoard({
 
   if (frames.length === 0) {
     return (
-      <div className="h-full overflow-y-auto bg-muted/30 p-4" style={{ backgroundImage: DESK_DOTS, backgroundSize: "20px 20px" }}>
+      <div className="h-full overflow-y-auto bg-desk p-4" style={{ backgroundImage: DESK_DOTS, backgroundSize: "20px 20px" }}>
         {loading ? (
           <ColumnFrame title={<Skeleton className="h-4 w-40" />}>
             <SkeletonDocument className="px-6 py-5" label={t`Loading the canvas`} />
@@ -217,7 +217,7 @@ function CanvasColumn({ frames, look = null, onLooked }) {
 
   return (
     <FrameModeProvider value={FrameMode.COLUMN}>
-      <div ref={board} className="h-full overflow-y-auto bg-muted/30">
+      <div ref={board} className="h-full overflow-y-auto bg-desk">
         {ordered.length > 1 && (
           // Where everything is, when there is more than one thing: a frame
           // three scrolls down is otherwise a rumour.
@@ -269,7 +269,7 @@ function FrameChip({ title, onClick }) {
 /** A frame that is one of Content Studio's own panes. */
 function PaneFrame({ anchor, label, children }) {
   return (
-    <Card ref={anchor} role="group" aria-label={label} className="gap-0 overflow-hidden p-0 shadow-sm">
+    <Card ref={anchor} role="group" aria-label={label} className="desk-sheet gap-0 overflow-hidden p-0">
       {children}
     </Card>
   );
@@ -286,7 +286,7 @@ function ColumnFrame({ title, meta = null, action = null, bare = false, anchor, 
         {meta && <span className="shrink-0 text-2xs text-muted-foreground">{meta}</span>}
         {action}
       </header>
-      {bare ? children : <Card className="gap-0 p-0 shadow-sm">{children}</Card>}
+      {bare ? children : <Card className="desk-sheet gap-0 p-0">{children}</Card>}
     </div>
   );
 }

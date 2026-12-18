@@ -1690,6 +1690,17 @@ function CanvasOfflineRecoveryScene() {
   );
 }
 
+// Every way a frame can fail, one frame each: a file kept on another copy of
+// Duct (404), a server fault, and a request that never got an answer.
+function frameFails(error) {
+  return async (doc) => {
+    if (doc.id === CANVAS_DOCS[1].id) throw error;
+    return loadCanvasFrame(doc);
+  };
+}
+const FILE_MISSING = Object.assign(new Error("Artifact content unavailable"), { status: 404, reason: "content_missing" });
+const SERVER_FAULT = Object.assign(new Error("Server error 502"), { status: 502 });
+
 const noConversations = async () => [];
 const noDocuments = async () => [];
 const loadPreviewPost = async () => LINKEDIN_POST;
@@ -2360,6 +2371,64 @@ const REOPENED = [
   { role: ChatRow.ASSISTANT, text: "The freelance tax guide. It slipped from position 3 to 6 and lost 537 clicks in two weeks.", at: Date.now() - 21 * 3600_000 },
   { role: ChatRow.NOTICE, kind: "model", label: "Claude Opus 5.5", model: "claude-opus-5-5", from: "gemini-3.8-flash" },
 ];
+// A long answer in the shape the canvas agent wrote them in December 2026
+// (a goal restated, run-in labels, nested lists, a numbered close), with the
+// figures invented. The renderer has to make this readable, because replies
+// like it are already stored.
+const LONG_REPLY_TODAY = [
+  "You want to know whether organic search for your shop is growing, flat or slipping, and why. You'll have a verdict on the last four weeks against the four before, the pages behind it, and the next moves.",
+  "",
+  "Organic search has stalled. In the last four weeks (16 November to 13 December), Google clicks fell to 212, against 298 in the four weeks before. Google showed the site about as often (41,200 times against 40,900), so the drop is in clicks, not visibility. Your two gift-guide pages are slipping, and they're where to start. The report on your board is updated.",
+  "",
+  "**What's behind it:**",
+  "- **Homepage:** it accounts for 31 of the 86 lost clicks. Its brand ranking barely moved (position 2.1, was 1.8), so this part is probably noise.",
+  "- **The two gift guides:** this is the real slide.",
+  "  - Candle gift guide: dropped from position 6.2 to 11.4 and from 61 clicks to 18.",
+  "  - Scent quiz: dropped from 8.9 to 13.0.",
+  "",
+  "  Both get thousands of impressions at positions where few people click. The slide started before the 10 December retitles, so those changes didn't cause it.",
+  "- **Healthy:** impressions grew from about 900 a day in September to about 1,400 by late October, and have held there.",
+  "",
+  "**What the data can't settle:**",
+  "- The 10 December changes have only 4 days of data.",
+  "- 40 of the 212 clicks have no visible search, so I can't say how much is brand.",
+  "- Google Analytics is tied to another property, so I couldn't cross-check visits.",
+  "",
+  "**Next:**",
+  "1. Rebuild the two gift-guide pages: add a comparison table and link both from the homepage. I can draft that copy now.",
+  "2. Check again on 7 January, four weeks after the changes.",
+  "3. Reconnect Google Analytics to the shop's own property (that one's yours).",
+].join("\n");
+
+// The same findings written the way the reply rules ask (item 8 of the canvas
+// agent's HOW_YOU_WORK, and SayGoal's note): the answer first and in bold,
+// one idea a paragraph, what could not be checked said once, one next step.
+// No table: on the canvas the figures are a frame on the board.
+const LONG_REPLY_TARGET = [
+  "**Organic search has stalled: clicks fell from 298 to 212 in four weeks, while Google showed the site just as often.** Your two gift guides slipped down page one, so start there.",
+  "",
+  "**Why**",
+  "Both guides fell off the top of page one, where most clicks happen: the candle guide from position 6 to 11, the scent quiz from 9 to 13. The slide began before your 10 December retitles, so those didn't cause it. The homepage lost clicks too, but its brand ranking barely moved, so that part is likely noise.",
+  "",
+  "**What I couldn't check**",
+  "The retitles have only four days of data. Google Analytics points at another property, so I couldn't cross-check visits.",
+  "",
+  "**Next**",
+  "I'll draft a comparison table for both guides, linked from the homepage. Look again on 7 January. The figures are in the report on your board.",
+].join("\n");
+
+// Where a chat does draw a table (a stored reply, an agent with no board):
+// rules between rows, figures on the right in the numeric face.
+const REPLY_TABLE = [
+  "Spend and return by campaign, last 7 days. `Performance Max` brings back least:",
+  "",
+  "| Campaign | Spend | Back per €1 |",
+  "|---|---:|---:|",
+  "| Brand search | €420 | €6.10 |",
+  "| Performance Max | €1,180 | €0.90 |",
+  "| Spring sale, Meta | €640 | €1.70 |",
+].join("\n");
+
 const CHAT_REPLY = [
   { role: ChatRow.USER, text: "Why are signups down when ROAS is up?" },
   { role: ChatRow.MEMORY_RECALL, memories: [
@@ -6492,6 +6561,20 @@ export const SCENES = [
     ),
   },
   {
+    id: "chat-long-reply",
+    state: "a long answer as the agent writes it today · the same findings in the reply rules' shape · a table in chat",
+    group: "AgentChat",
+    title: "A long answer, and the shape it should take",
+    note: "The renderer's hardest case: a reply of run-in labels, nested lists and a numbered close, the shape stored answers already have. Space does the grouping: a label sits close to its list and far from the section above, so the eye finds the sections before it reads a word. A paragraph that is only bold is a label and gets a heading's space. The second is the same findings written to the reply rules (answer first in bold, one idea a section, under 150 words); the third is a table, where a chat draws one: one rounded box with a header band, rules between rows, a column aligned right (`---:`) in the numeric face, and a key name in amber. The scene sits on the chat's own surface (`.chat-surface`), lifted grey in dark. What to check: the gap above a label is at least twice the gap below it, no prose line runs past 75 characters, the figures line up on the right, and nothing is under 12px.",
+    render: () => (
+      <div className="chat-surface grid max-w-xl gap-10 rounded-xl p-4">
+        <TranscriptRow msg={{ role: "assistant", text: LONG_REPLY_TODAY, at: Date.now() - 3 * 60_000 }} />
+        <TranscriptRow msg={{ role: "assistant", text: LONG_REPLY_TARGET, at: Date.now() - 60_000 }} />
+        <TranscriptRow msg={{ role: "assistant", text: REPLY_TABLE, at: Date.now() - 30_000 }} />
+      </div>
+    ),
+  },
+  {
     id: "work-burst",
     state: "live · settled, folded · opened · a burst that read no source · one with a failure · a single row",
     group: "AgentChat",
@@ -7015,6 +7098,22 @@ export const SCENES = [
     title: "Canvas offline failure card and Retry recovery",
     note: "Second frame fails on initial fetch (as when backend stops before preload finishes), showing the Retry button cleanly without crashing; clicking Retry once recovers the Markdown frame in place.",
     render: () => <CanvasOfflineRecoveryScene />,
+  },
+  {
+    id: "canvas-frame-missing",
+    state: "a frame whose file can't be found · a server fault",
+    group: "Canvas",
+    title: "A frame that could not be drawn says why",
+    note: "The second frame fails. Its file was kept by another copy of Duct (a 404): the frame says so in everyday words and offers no Try again, because trying again cannot work. The next scene is the Retry case. Never a status code, a path or the server's own message (lib/loadError.js).",
+    render: () => <CanvasBoardScene loadFrame={frameFails(FILE_MISSING)} />,
+  },
+  {
+    id: "canvas-frame-server-fault",
+    state: "a frame the server could not open just now",
+    group: "Canvas",
+    title: "A frame that failed for a moment offers Try again",
+    note: "The second frame meets a server fault (a 5xx): it says Duct couldn't open it just now and offers Try again, which a moment later can work.",
+    render: () => <CanvasBoardScene loadFrame={frameFails(SERVER_FAULT)} />,
   },
   {
     id: "canvas-board-videos",

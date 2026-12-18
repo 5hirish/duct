@@ -8947,6 +8947,10 @@ msgstr "Itálico"
 msgid "its creator left the project"
 msgstr "quem o criou saiu do projeto"
 
+#: src/components/canvas/CanvasFrames.jsx
+msgid "Its file can’t be found. It may have been made in another copy of Duct, on another computer."
+msgstr "Seu arquivo não foi encontrado. Ele pode ter sido criado em outra cópia do Duct, em outro computador."
+
 #: src/lib/mcpServers.js
 msgid "Its sign-in expired or was revoked, so Duct can't use it until you reconnect."
 msgstr "Sua entrada expirou ou foi revogada, então Duct não pode usá-la até você reconectar."
