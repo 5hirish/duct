@@ -16,11 +16,12 @@
 //!
 //! A build without them (`cargo run`, a plain `tauri build`) answers
 //! `not_published`, the word the web app already has for "this version of
-//! Duct does not include the editor yet". A debug build also takes
-//! `DUCT_ENGINE_BIN`, the path of a helper built from the working tree
-//! (`npm --prefix engine run build`), and then uses the ffmpeg on the machine:
-//! that is how the engine is developed against the shell. A release build
-//! reads neither.
+//! Duct does not include the editor yet". A debug build also runs a helper
+//! built from the working tree (`npm --prefix engine run build`) with the
+//! ffmpeg on the machine: the one `DUCT_ENGINE_BIN` names, else the one in
+//! this checkout's `engine/dist/`. That is how the engine is developed against
+//! the shell, and why a Duct Dev opened from the Dock, without the launch's
+//! environment, still has its editor. A release build looks at neither.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -80,8 +81,16 @@ fn dev_override() -> Option<PathBuf> {
     if !cfg!(debug_assertions) {
         return None;
     }
-    let path = PathBuf::from(std::env::var_os(DEV_OVERRIDE).filter(|v| !v.is_empty())?);
+    let named = std::env::var_os(DEV_OVERRIDE).filter(|v| !v.is_empty()).map(PathBuf::from);
+    let path = named.unwrap_or_else(working_copy_engine);
     path.is_file().then_some(path)
+}
+
+/// Where `npm --prefix engine run build` leaves the helper in this checkout,
+/// from this crate's directory at compile time, as `sidecar.rs` finds the
+/// dev sidecar.
+fn working_copy_engine() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../engine/dist").join(format!("duct-engine{EXE}"))
 }
 
 /// Where a developer's own ffmpeg is: the PATH, then where package managers

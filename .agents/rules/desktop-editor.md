@@ -23,8 +23,9 @@ module:
   (`tauri.editor.conf.json` and its Linux twin are overlays, so a plain build
   and `cargo check` need neither). `helper.rs` looks nowhere else in a release
   build, and one that came without them answers `not_published`. A debug
-  build also takes `DUCT_ENGINE_BIN` (a helper built with
-  `npm --prefix engine run build`) and then the ffmpeg on the machine. How
+  build also runs a helper built with `npm --prefix engine run build` (the
+  one `DUCT_ENGINE_BIN` names, else `engine/dist/duct-engine`) with the
+  ffmpeg on the machine. How
   they are built: `engine/ffmpeg/README.md`.
 - **The helper gets a named few environment variables** (`ENVIRONMENT` in
   `helper.rs`). A compiled Bun program reads `BUN_*`, so `command()` clears

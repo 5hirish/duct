@@ -46,7 +46,7 @@ make serve-app-api
 name = "Desktop (local sidecar)"
 icon = "run"
 command = '''
-make serve-desktop-local
+DUCT_DEV_SIDECAR=1 make serve-desktop-local
 '''
 
 [[actions]]

@@ -1,6 +1,6 @@
 # Debugging the desktop shell
 
-**Author:** Shirish Kadam · **Updated:** 2026-11-29
+**Author:** Shirish Kadam · **Updated:** 2026-12-18
 
 What a desktop crash report can and cannot tell you, and the dev-build
 failures that look like app bugs but are not. Read it when a report has no
@@ -70,7 +70,7 @@ only place frame names exist.
 | E0463 "can't find crate" for a macro crate | macOS 27's loader refusing a stripped library; rustc hides why | Below |
 | "Duct's local backend stopped responding" | The freeze was replaced under a running app | Freeze with `npm --prefix desktop run sidecar` only |
 | Saved key or ChatGPT sign-in reads back as missing | A rebuild changed the ad-hoc signature | [Credential storage](credential-storage.md); for good, sign debug builds with a stable identity |
-| The app talks to a local backend you did not start | A dev build runs any freeze it finds | Set `DUCT_NO_DEV_SIDECAR=1` |
+| "Not Found" for a route the API has | `DUCT_DEV_SIDECAR` is set, so a dev build runs an old freeze | Unset it, or refreeze with `npm --prefix desktop run sidecar` |
 | Processes outlive the debug session | `open` hands the bundle to launchd | Run the `Duct: stop everything` task |
 
 ### E0463 is macOS refusing a library
@@ -97,12 +97,13 @@ The `sidecar` script freezes to a staging folder and renames it in, so the
 displaced copy stays whole for whatever still runs from it. It also refuses
 while an app runs from the freeze. Quit the app first.
 
-### A dev build is the self-host shape
+### A dev build runs a freeze only when asked
 
-A dev build runs any freeze it finds in the working copy, and the web app then
-talks to it instead of the configured API. `DUCT_NO_DEV_SIDECAR=1` in the app's
-environment turns that off; a bundle sees it only via `open --env`. The
-"Desktop + API" launches use it to run the thin client against a local API.
+A dev build runs the freeze in the working copy only when `DUCT_DEV_SIDECAR=1`
+is in the app's environment, and a bundle sees it only via `open --env`. The
+web app then talks to it instead of the configured API. Without it, a dev build
+is the thin client, as a released one is. The self-host and prod-data launches
+set it.
 
 ## Go deeper
 
