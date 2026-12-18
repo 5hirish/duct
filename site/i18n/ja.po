@@ -1353,7 +1353,7 @@ msgid "Remembered"
 msgstr "記憶済み"
 
 #. img alt
-#: connect-agent.html index.html open-source.html
+#: connect-agent.html index.html open-source.html seo-audit.html
 msgid "The town and its two aqueducts, far off."
 msgstr "遠くに見える町と2本の水道橋。"
 
@@ -5783,7 +5783,7 @@ msgid ""
 "Duct reads your tools together, answers the question and proposes the change. You approve it."
 msgstr "Ductはあなたのツールをまとめて読み取り、質問に答え、変更を提案します。あなたはそれを承認します。"
 
-#: partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html
+#: partials/cta-blog.html partials/cta-for-pages.html partials/cta-tools.html
 msgid "Free & open source"
 msgstr "無料＆オープンソース"
 
@@ -5801,13 +5801,8 @@ msgid ""
 msgstr "無料でオープンソース。スタックを接続し、質問し、同じ画面で修正を承認できます。キーはあなたのマシンに残ります。"
 
 #: partials/cta-home.html
-msgid ""
-"Install the app, connect your tools, and put the question to all of them at once."
-msgstr "アプリをインストールし、ツールを接続して、すべてのツールに一度に質問してください。"
-
-#: partials/cta-home.html
-msgid "Stop deciding on half the picture.<0/><1>Start fixing it with all of it.</1>"
-msgstr "一部だけを見て決めるのをやめる。<0/><1>全体を見て直し始める。</1>"
+msgid "All your tools. <0>One answer.</0>"
+msgstr "すべてのツールに、<0>ひとつの答えを。</0>"
 
 #: partials/cta-tools.html
 msgid "Install the app, connect your tools, and ask why the number moved."
@@ -5881,8 +5876,8 @@ msgid "Footer navigation"
 msgstr "フッターナビゲーション"
 
 #: partials/footer-expanded.html
-msgid "Free SEO Audit"
-msgstr "無料SEO監査"
+msgid "Free SEO & AIO check"
+msgstr "無料 SEO・AIO チェック"
 
 #: partials/footer-expanded.html partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-simple.html
 msgid "Free Tools"
@@ -6001,9 +5996,9 @@ msgstr "ブログ"
 msgid "changelog"
 msgstr "変更履歴"
 
-#: partials/nav-seo-audit.html seo-audit.html
-msgid "Free SEO check"
-msgstr "無料のSEOチェック"
+#: partials/nav-seo-audit.html
+msgid "SEO & AIO check"
+msgstr "SEO・AIO チェック"
 
 #: privacy.html
 msgid "1 year"
@@ -7090,10 +7085,6 @@ msgid "webmasters.readonly"
 msgstr "webmasters.readonly"
 
 #: seo-audit.html
-msgid "38 words and no headline. Too little to read."
-msgstr "38語で見出しなし。読む内容が少なすぎます。"
-
-#: seo-audit.html
 msgid "7 best budget apps for freelancers"
 msgstr "フリーランス向け家計簿アプリおすすめ7選"
 
@@ -7102,37 +7093,12 @@ msgid "<0/>budget app for freelancers"
 msgstr "<0/>フリーランス 家計簿アプリ"
 
 #: seo-audit.html
-msgid "<0/>solo budget app"
-msgstr "<0/>solo budget app"
+msgid "<0><1></1><2></2><3></3></0>2 of 3 rivals have one"
+msgstr "<0><1></1><2></2><3></3></0>競合 3 社中 2 社にあり"
 
 #: seo-audit.html
-msgid "<0/>solobudget.app"
-msgstr "<0/>solobudget.app"
-
-#: seo-audit.html
-msgid "<0>3 fixes</0>, starting with one sentence that says who your site is for."
-msgstr "<0>修正は3つ</0>。まずは、サイトが誰のためのものかを1文で書くことから。"
-
-#: seo-audit.html
-msgid "<0></0> Free · No account · 10 seconds"
-msgstr "<0></0> 無料・アカウント不要・10秒"
-
-#: seo-audit.html
-msgid "<0></0>Has a page"
-msgstr "<0></0>ページあり"
-
-#: seo-audit.html
-msgid "<0></0>No page"
-msgstr "<0></0>ページなし"
-
-#: seo-audit.html
-msgid "<0></0>Your gap"
-msgstr "<0></0>足りないページ"
-
-#: seo-audit.html
-msgid ""
-"<0>About 3 minutes.</0> In the free desktop app it runs on your ChatGPT plan. In your browser, on an API key, at about a cent."
-msgstr "<0>約3分。</0>無料のデスクトップアプリではChatGPTのプランで動きます。ブラウザではAPIキーを使い、費用は約1セントです。"
+msgid "<0><1></1><2></2><3></3></0>All 3 rivals have one"
+msgstr "<0><1></1><2></2><3></3></0>競合 3 社すべてにあり"
 
 #: seo-audit.html
 msgid ""
@@ -7140,21 +7106,49 @@ msgid ""
 msgstr "<0>ホーム 機能 料金 ログイン 無料で始める</0> 自分で働く人のための家計簿 …"
 
 #: seo-audit.html
-msgid "<0>Home Features Pricing Log in Start free</0> Budgeting …"
-msgstr "<0>ホーム 機能 料金 ログイン 無料で始める</0> 家計簿 …"
+msgid "<0>Rival </0>A"
+msgstr "<0>競合</0>A"
 
 #: seo-audit.html
-msgid "<0>S</0>solobudget.app"
-msgstr "<0>S</0>solobudget.app"
+msgid "<0>Rival </0>B"
+msgstr "<0>競合</0>B"
+
+#: seo-audit.html
+msgid "<0>Rival </0>C"
+msgstr "<0>競合</0>C"
+
+#: seo-audit.html
+msgid "<0>Rival A</0>, for tracking irregular income <1>reviewsite.com</1>"
+msgstr "<0>競合A</0>：不規則な収入の管理に <1>reviewsite.com</1>"
+
+#: seo-audit.html
+msgid "<0>Rival B</0>, for setting tax aside <1>biggerrival.com</1>"
+msgstr "<0>競合B</0>：税金の積み立てに <1>biggerrival.com</1>"
+
+#: seo-audit.html
+msgid "<0>Rival C</0>, if you also send invoices <1>forum thread</1>"
+msgstr "<0>競合C</0>：請求書も送るなら <1>掲示板のスレッド</1>"
+
+#: seo-audit.html
+msgid "<0>S</0>solobudget.app/pricing"
+msgstr "<0>S</0>solobudget.app/pricing"
 
 #: seo-audit.html
 msgid ""
-"<0>Write next:</0> a late payment letter and a guide to setting tax aside. All three rivals have a page for the first."
-msgstr "<0>次に書くもの：</0>支払い遅延の督促状と、税金の取り分け方ガイド。前者は競合3社すべてにページがあります。"
+"<0>pages to write next</0><1>Your rivals have a page for each. You don’t, yet.</1>"
+msgstr "<0>次に書くページ</0><1>競合にはそれぞれのページがあります。あなたにはまだありません。</1>"
 
 #: seo-audit.html
 msgid "<0>solobudget.app</0> against three rivals"
 msgstr "<0>solobudget.app</0>と競合3社の比較"
+
+#: seo-audit.html
+msgid "<0>solobudget.app</0> isn’t named, or cited."
+msgstr "<0>solobudget.app</0> は名前も引用もされていません。"
+
+#: seo-audit.html
+msgid "<0>solobudget.app</0><1> · when a customer asks ChatGPT</1>"
+msgstr "<0>solobudget.app</0><1> · お客様が ChatGPT に質問したとき</1>"
 
 #: seo-audit.html
 msgid "<0>solobudget.app</0><1> · when a customer searches</1>"
@@ -7172,16 +7166,21 @@ msgstr "掲示板のスレッド"
 #. meta twitter:description
 #: seo-audit.html
 msgid ""
-"A free check that shows what Google sees on your site, and what to fix. About ten seconds, no account, no email."
-msgstr "Googleがあなたのサイトをどう見ているか、何を直せばよいかがわかる無料チェック。約10秒、アカウント不要、メール不要です。"
+"A free SEO and AIO check: what Google and ChatGPT can read on your site, and what to fix. About ten seconds, no account, no email."
+msgstr ""
+"無料の SEO・AIO チェック：Google と ChatGPT があなたのサイトで何を読めるか、何を直すべきかがわかります。約 10 秒、アカウントもメールも不要です。"
+
+#: seo-audit.html
+msgid "A guide to setting tax aside"
+msgstr "税金の積み立てガイド"
+
+#: seo-audit.html
+msgid "A late payment letter"
+msgstr "支払い督促の手紙"
 
 #: seo-audit.html
 msgid "A review site"
 msgstr "レビューサイト"
-
-#: seo-audit.html
-msgid "A setting on your site is keeping Google out."
-msgstr "サイトの設定がGoogleを締め出しています。"
 
 #: seo-audit.html
 msgid "Budget planner for freelancers"
@@ -7193,12 +7192,34 @@ msgid ""
 msgstr "自分で働く人のための家計簿。稼いだ額を確認し、税金を取り分け、使えるお金がわかります。"
 
 #: seo-audit.html
+msgid "ChatGPT asks six questions. You answer one."
+msgstr "ChatGPT は 6 つの質問をします。あなたが答えているのは 1 つです。"
+
+#: seo-audit.html
+msgid ""
+"ChatGPT search reads the web with its own crawler, OAI-SearchBot. If your robots.txt blocks it, ChatGPT can’t show you. Past that, it cites pages that answer the question plainly and that other sites mention. The full audit checks the first and points you at the second."
+msgstr ""
+"ChatGPT 検索は独自のクローラー OAI-SearchBot でウェブを読みます。robots.txt でブロックしていると、ChatGPT はあなたのサイトを表示できません。そのうえで、質問にわかりやすく答え、他のサイトから言及されているページを引用します。完全な監査は前者をチェックし、後者への道筋を示します。"
+
+#: seo-audit.html
 msgid "Check my site <0/>"
 msgstr "サイトをチェック <0/>"
 
 #: seo-audit.html
-msgid "Every problem comes with its fix."
-msgstr "どの問題にも修正方法がついてきます。"
+msgid "Clicked 12 times. 0.4%."
+msgstr "クリックは 12 回。0.4%。"
+
+#: seo-audit.html
+msgid "Duct finds these pages and tells you what to change."
+msgstr "Duct がそうしたページを見つけ、何を変えるべきかを伝えます。"
+
+#: seo-audit.html
+msgid "Duct shows the five your rivals answer."
+msgstr "Duct は競合が答えている 5 つを示します。"
+
+#: seo-audit.html
+msgid "Every problem comes with its fix. <0>In plain words.</0>"
+msgstr "どの問題にも修正方法がついてきます。<0>わかりやすい言葉で。</0>"
 
 #: seo-audit.html
 msgid "Example"
@@ -7209,24 +7230,23 @@ msgid "Example, for a made-up site."
 msgstr "架空のサイトによる例です。"
 
 #: seo-audit.html
-msgid "Free SEO Check: Why Isn't My Site Showing Up on Google?"
-msgstr "サイトがGoogleに表示されない理由がわかる無料SEOチェック"
+msgid "Free SEO & AIO check: is your site on Google or ChatGPT?"
+msgstr "無料の SEO・AIO チェック：あなたのサイトは Google や ChatGPT に出ていますか？"
 
 #: seo-audit.html
-msgid "Free SEO check by Duct"
-msgstr "Ductの無料SEOチェック"
+msgid "Free SEO and AIO check by Duct"
+msgstr "Duct の無料 SEO・AIO チェック"
+
+#. meta description
+#: seo-audit.html
+msgid ""
+"Free SEO and AIO check: see in about ten seconds whether Google and AI search like ChatGPT can find and read your site, with a fix for each problem."
+msgstr ""
+"無料の SEO・AIO チェック。Google や ChatGPT などの AI 検索があなたのサイトを見つけて読めるかを約 10 秒で確認し、問題ごとの修正方法がわかります。"
 
 #: seo-audit.html
-msgid "Free · No account · 10 seconds"
-msgstr "無料・アカウント不要・10秒"
-
-#: seo-audit.html
-msgid "Google can find solobudget.app. It just has very little to read."
-msgstr "Googleはsolobudget.appを見つけられます。ただ、読む内容がほとんどありません。"
-
-#: seo-audit.html
-msgid "Google gets stuck in one of four places."
-msgstr "Googleがつまずくのは4か所のどれかです。"
+msgid "Free SEO check"
+msgstr "無料のSEOチェック"
 
 #: seo-audit.html
 msgid ""
@@ -7254,12 +7274,8 @@ msgid "Late payment letter"
 msgstr "支払い遅延の督促状"
 
 #: seo-audit.html
-msgid "Listed but buried? See what the sites above you cover."
-msgstr "表示はされても埋もれている？上位のサイトが何を扱っているかを確認しましょう。"
-
-#: seo-audit.html
-msgid "Listed, with nothing under the link"
-msgstr "表示されるが、リンクの下に何もない"
+msgid "Listed but buried? <0>See what the sites above you cover.</0>"
+msgstr "表示はされても埋もれている？<0>上位のサイトが何を扱っているかを確認しましょう。</0>"
 
 #: seo-audit.html
 msgid "Next"
@@ -7270,12 +7286,16 @@ msgid "No email, nothing to install."
 msgstr "メール不要、インストール不要です。"
 
 #: seo-audit.html
-msgid "No information is available for this page."
-msgstr "このページに関する情報はありません。"
-
-#: seo-audit.html
 msgid "No. It only reads your public pages. You make the changes."
 msgstr "いいえ。公開ページを読むだけです。変更はあなたが行います。"
+
+#: seo-audit.html
+msgid "On ChatGPT"
+msgstr "ChatGPT の場合"
+
+#: seo-audit.html
+msgid "On Google"
+msgstr "Google の場合"
 
 #: seo-audit.html
 msgid ""
@@ -7288,28 +7308,25 @@ msgstr ""
 msgid "Page 2"
 msgstr "2ページ目"
 
-#. meta description
 #: seo-audit.html
-msgid ""
-"Paste your address and see in about ten seconds whether Google can find and read your site: 12 checks, each with its fix. Free, no account, no email."
-msgstr ""
-"アドレスを貼り付けると、Googleがサイトを見つけて読めるかが約10秒でわかります。12項目のチェックと、それぞれの修正方法。無料、アカウント不要、メール不要です。"
+msgid "Paste your address. See what Google and ChatGPT can read, and what to fix."
+msgstr "アドレスを貼り付けるだけ。Google と ChatGPT が読める内容と、直すべき点がわかります。"
 
 #: seo-audit.html
-msgid "Paste your address. See what Google sees, and what to fix."
-msgstr "アドレスを貼り付けるだけ。Googleに見えているものと、直すべき点がわかります。"
+msgid "People see it. Nobody clicks."
+msgstr "見られているのに、クリックされない。"
 
 #: seo-audit.html
 msgid "Play again"
 msgstr "もう一度再生"
 
 #: seo-audit.html
-msgid "Pricing your work"
-msgstr "仕事の値付け"
+msgid "Position 7 · seen <0>3,400</0> times"
+msgstr "7 位 · <0>3,400</0> 回表示"
 
 #: seo-audit.html
-msgid "Questions"
-msgstr "質問"
+msgid "Questions about <0>Google, ChatGPT and your site</0>"
+msgstr "<0>Google、ChatGPT とあなたのサイト</0>についての質問"
 
 #. ol aria-label
 #: seo-audit.html
@@ -7350,14 +7367,6 @@ msgid "Solo Budget<0>https://solobudget.app</0>"
 msgstr "Solo Budget<0>https://solobudget.app</0>"
 
 #: seo-audit.html
-msgid "The answer"
-msgstr "答え"
-
-#: seo-audit.html
-msgid "The check found no list of your pages for Google."
-msgstr "Google向けのページ一覧が見つかりませんでした。"
-
-#: seo-audit.html
 msgid ""
 "The check is free, with no account. The full audit runs on your own AI: your ChatGPT plan in the desktop app, or an API key in your browser, at about a cent an audit."
 msgstr ""
@@ -7382,12 +7391,24 @@ msgid "The full audit shows what their pages cover and yours don’t."
 msgstr "フル監査で、競合のページにあってあなたのページにない内容がわかります。"
 
 #: seo-audit.html
+msgid "Three reasons customers don’t find you. <0>Find yours.</0>"
+msgstr "お客様に見つけてもらえない 3 つの理由。<0>あなたの理由を見つけましょう。</0>"
+
+#: seo-audit.html
+msgid "Three that freelancers like:"
+msgstr "フリーランスに人気の 3 つ："
+
+#: seo-audit.html
 msgid "Type your website address, like your-site.com."
 msgstr "サイトのアドレスを入力してください（例：your-site.com）。"
 
 #: seo-audit.html
-msgid "What does Google see on yours?"
-msgstr "あなたのサイトはGoogleにどう見えていますか？"
+msgid "What do Google and ChatGPT see <0>on yours?</0>"
+msgstr "Google と ChatGPT には<0>あなたのサイトがどう見えていますか？</0>"
+
+#: seo-audit.html
+msgid "What’s a good budget app for freelancers?"
+msgstr "フリーランスにおすすめの家計簿アプリは？"
 
 #: seo-audit.html
 msgid "Which budget app do you all use?"
@@ -7398,26 +7419,30 @@ msgid "Which topics each site has a page on"
 msgstr "各サイトがページを持つトピック"
 
 #: seo-audit.html
+msgid "Why doesn’t ChatGPT mention my website?"
+msgstr "ChatGPT が私のサイトに触れないのはなぜですか？"
+
+#: seo-audit.html
 msgid "Why is my website not showing up on Google?"
 msgstr "なぜ自分のサイトがGoogleに表示されないのですか？"
 
 #. meta og:title
 #. meta twitter:title
 #: seo-audit.html
-msgid "Why isn't your website showing up on Google?"
-msgstr "あなたのサイトがGoogleに表示されないのはなぜ？"
+msgid "Why isn't your website showing up on Google or ChatGPT?"
+msgstr "あなたのサイトが Google や ChatGPT に表示されないのはなぜ？"
 
 #: seo-audit.html
-msgid "Why isn’t your website <0>showing up on Google?</0>"
-msgstr "あなたのサイトが<0>Googleに表示されない</0>のはなぜ？"
+msgid "Why isn’t your website showing up on <0><1>Google</1> or <2>ChatGPT</2>?</0>"
+msgstr "あなたのサイトが <0><1>Google</1> や <2>ChatGPT</2> に表示されないのはなぜ？</0>"
 
 #: seo-audit.html
 msgid "Will Duct change my website?"
 msgstr "Ductはサイトを変更しますか？"
 
 #: seo-audit.html
-msgid "Write next"
-msgstr "次に書く"
+msgid "Write first"
+msgstr "最初に書く"
 
 #: seo-audit.html
 msgid "Write one sentence that says who your site is for."
@@ -7426,18 +7451,6 @@ msgstr "サイトが誰のためのものかを1文で書きましょう。"
 #: seo-audit.html
 msgid "You"
 msgstr "あなた"
-
-#: seo-audit.html
-msgid "Your menu, where your pitch should be"
-msgstr "売り文句があるべき場所にメニュー"
-
-#: seo-audit.html
-msgid "Your own name finds nothing"
-msgstr "自分の名前で検索しても何も出ない"
-
-#: seo-audit.html
-msgid "Your search did not match any documents."
-msgstr "一致する情報は見つかりませんでした。"
 
 #: seo-audit.html
 msgid ""
@@ -7450,12 +7463,40 @@ msgid "Your website address"
 msgstr "サイトのアドレス"
 
 #: seo-audit.html
+msgid "apps freelancers recommend"
+msgstr "フリーランスがすすめるアプリ"
+
+#: seo-audit.html
+msgid "best budget app for freelancers?"
+msgstr "フリーランス向けの最高の家計簿アプリは？"
+
+#: seo-audit.html
 msgid "budget app for freelancers"
 msgstr "フリーランス 家計簿アプリ"
 
 #: seo-audit.html
+msgid "budget app vs spreadsheet"
+msgstr "家計簿アプリとスプレッドシートの比較"
+
+#: seo-audit.html
+msgid "how much tax to set aside"
+msgstr "税金はいくら積み立てるべきか"
+
+#: seo-audit.html
 msgid "https://"
 msgstr "https://"
+
+#: seo-audit.html
+msgid "irregular income budgeting"
+msgstr "不規則な収入の家計管理"
+
+#: seo-audit.html
+msgid "late payment letter template"
+msgstr "支払い督促の手紙のテンプレート"
+
+#: seo-audit.html
+msgid "solo budget pricing"
+msgstr "Solo Budget の料金"
 
 #: seo-audit.html
 msgid "solobudget.app on Google, after the fix"
@@ -11402,6 +11443,134 @@ msgstr "← 戻る"
 msgid "← Start over"
 msgstr "← 最初からやり直す"
 
+#~ msgid "Free SEO Audit"
+#~ msgstr "無料SEO監査"
+
+#~ msgid ""
+#~ "Install the app, connect your tools, and put the question to all of them at once."
+#~ msgstr "アプリをインストールし、ツールを接続して、すべてのツールに一度に質問してください。"
+
+#~ msgid "Stop deciding on half the picture.<0/><1>Start fixing it with all of it.</1>"
+#~ msgstr "一部だけを見て決めるのをやめる。<0/><1>全体を見て直し始める。</1>"
+
+#~ msgid "38 words and no headline. Too little to read."
+#~ msgstr "38語で見出しなし。読む内容が少なすぎます。"
+
+#~ msgid "<0/>solo budget app"
+#~ msgstr "<0/>solo budget app"
+
+#~ msgid "<0/>solobudget.app"
+#~ msgstr "<0/>solobudget.app"
+
+#~ msgid "<0>3 fixes</0>, starting with one sentence that says who your site is for."
+#~ msgstr "<0>修正は3つ</0>。まずは、サイトが誰のためのものかを1文で書くことから。"
+
+#~ msgid "<0></0> Free · No account · 10 seconds"
+#~ msgstr "<0></0> 無料・アカウント不要・10秒"
+
+#~ msgid "<0></0>Has a page"
+#~ msgstr "<0></0>ページあり"
+
+#~ msgid "<0></0>No page"
+#~ msgstr "<0></0>ページなし"
+
+#~ msgid "<0></0>Your gap"
+#~ msgstr "<0></0>足りないページ"
+
+#~ msgid ""
+#~ "<0>About 3 minutes.</0> In the free desktop app it runs on your ChatGPT plan. In your browser, on an API key, at about a cent."
+#~ msgstr "<0>約3分。</0>無料のデスクトップアプリではChatGPTのプランで動きます。ブラウザではAPIキーを使い、費用は約1セントです。"
+
+#~ msgid "<0>Home Features Pricing Log in Start free</0> Budgeting …"
+#~ msgstr "<0>ホーム 機能 料金 ログイン 無料で始める</0> 家計簿 …"
+
+#~ msgid "<0>S</0>solobudget.app"
+#~ msgstr "<0>S</0>solobudget.app"
+
+#~ msgid ""
+#~ "<0>Write next:</0> a late payment letter and a guide to setting tax aside. All three rivals have a page for the first."
+#~ msgstr "<0>次に書くもの：</0>支払い遅延の督促状と、税金の取り分け方ガイド。前者は競合3社すべてにページがあります。"
+
+#. meta og:description
+#. meta twitter:description
+#~ msgid ""
+#~ "A free check that shows what Google sees on your site, and what to fix. About ten seconds, no account, no email."
+#~ msgstr "Googleがあなたのサイトをどう見ているか、何を直せばよいかがわかる無料チェック。約10秒、アカウント不要、メール不要です。"
+
+#~ msgid "A setting on your site is keeping Google out."
+#~ msgstr "サイトの設定がGoogleを締め出しています。"
+
+#~ msgid "Every problem comes with its fix."
+#~ msgstr "どの問題にも修正方法がついてきます。"
+
+#~ msgid "Free SEO Check: Why Isn't My Site Showing Up on Google?"
+#~ msgstr "サイトがGoogleに表示されない理由がわかる無料SEOチェック"
+
+#~ msgid "Free SEO check by Duct"
+#~ msgstr "Ductの無料SEOチェック"
+
+#~ msgid "Free · No account · 10 seconds"
+#~ msgstr "無料・アカウント不要・10秒"
+
+#~ msgid "Google can find solobudget.app. It just has very little to read."
+#~ msgstr "Googleはsolobudget.appを見つけられます。ただ、読む内容がほとんどありません。"
+
+#~ msgid "Google gets stuck in one of four places."
+#~ msgstr "Googleがつまずくのは4か所のどれかです。"
+
+#~ msgid "Listed but buried? See what the sites above you cover."
+#~ msgstr "表示はされても埋もれている？上位のサイトが何を扱っているかを確認しましょう。"
+
+#~ msgid "Listed, with nothing under the link"
+#~ msgstr "表示されるが、リンクの下に何もない"
+
+#~ msgid "No information is available for this page."
+#~ msgstr "このページに関する情報はありません。"
+
+#. meta description
+#~ msgid ""
+#~ "Paste your address and see in about ten seconds whether Google can find and read your site: 12 checks, each with its fix. Free, no account, no email."
+#~ msgstr ""
+#~ "アドレスを貼り付けると、Googleがサイトを見つけて読めるかが約10秒でわかります。12項目のチェックと、それぞれの修正方法。無料、アカウント不要、メール不要です。"
+
+#~ msgid "Paste your address. See what Google sees, and what to fix."
+#~ msgstr "アドレスを貼り付けるだけ。Googleに見えているものと、直すべき点がわかります。"
+
+#~ msgid "Pricing your work"
+#~ msgstr "仕事の値付け"
+
+#~ msgid "Questions"
+#~ msgstr "質問"
+
+#~ msgid "The answer"
+#~ msgstr "答え"
+
+#~ msgid "The check found no list of your pages for Google."
+#~ msgstr "Google向けのページ一覧が見つかりませんでした。"
+
+#~ msgid "What does Google see on yours?"
+#~ msgstr "あなたのサイトはGoogleにどう見えていますか？"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Why isn't your website showing up on Google?"
+#~ msgstr "あなたのサイトがGoogleに表示されないのはなぜ？"
+
+#~ msgid "Why isn’t your website <0>showing up on Google?</0>"
+#~ msgstr "あなたのサイトが<0>Googleに表示されない</0>のはなぜ？"
+
+#~ msgid "Write next"
+#~ msgstr "次に書く"
+
+#~ msgid "Your menu, where your pitch should be"
+#~ msgstr "売り文句があるべき場所にメニュー"
+
+#~ msgid "Your own name finds nothing"
+#~ msgstr "自分の名前で検索しても何も出ない"
+
+#~ msgid "Your search did not match any documents."
+#~ msgstr "一致する情報は見つかりませんでした。"
+
 #~ msgid "4 more days"
 #~ msgstr "あと4日"
 
@@ -11492,9 +11661,6 @@ msgstr "← 最初からやり直す"
 
 #~ msgid "Can it change my ad account?"
 #~ msgstr "広告アカウントを変更することはできますか？"
-
-#~ msgid "ChatGPT"
-#~ msgstr "ChatGPT"
 
 #~ msgid "Choose HTTP, paste the address and name it <0>duct</0>:"
 #~ msgstr "HTTPを選択し、アドレスを貼り付けて名前を<0>duct</0>にします:"
