@@ -1168,7 +1168,12 @@ fn open_splash(app: &AppHandle, first_run: bool) -> tauri::Result<()> {
 /// build. A new `<iframe src>` on another origin in `app/` goes here in the
 /// same change, with its case in `the_window_only_ever_shows_the_app_origin`;
 /// otherwise the guard opens it in the browser and the frame stays empty.
-const EMBEDDED_FRAME_ORIGINS: [&str; 1] = ["https://challenges.cloudflare.com"];
+///
+/// The second is the MCP Apps sandbox proxy (`NEXT_PUBLIC_SANDBOX_URL`,
+/// `app/src/lib/sandboxProxy.js`): a page the agent designed is loaded through
+/// it when a build sets that URL. Missing here, every such page opened the
+/// sandbox in the browser, on every render (2026-12-18).
+const EMBEDDED_FRAME_ORIGINS: [&str; 2] = ["https://challenges.cloudflare.com", "https://sandbox.getduct.ai"];
 
 /// Whether `url` sits on one of `EMBEDDED_FRAME_ORIGINS`, compared as origins
 /// so a lookalike host or the same host over plain http does not match.
@@ -1691,6 +1696,11 @@ mod tests {
         );
         assert_eq!(decide("https://challenges.cloudflare.com.evil.tld/"), Navigation::OpenExternally);
         assert_eq!(decide("http://challenges.cloudflare.com/"), Navigation::OpenExternally);
+
+        // The sandbox proxy that frames an agent-designed page, likewise.
+        assert_eq!(decide("https://sandbox.getduct.ai/sandbox.html"), Navigation::Allow);
+        assert_eq!(decide("https://sandbox.getduct.ai.evil.tld/"), Navigation::OpenExternally);
+        assert_eq!(decide("http://sandbox.getduct.ai/"), Navigation::OpenExternally);
 
         // What the page builds for its own frames stays: the two `about:`
         // documents the webview makes, and a blob the app itself created.
