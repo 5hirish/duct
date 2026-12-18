@@ -45,7 +45,7 @@
 {"@context":"https://schema.org","@type":"WebPage","inLanguage":"es","name":"Duct es código abierto","url":"https://getduct.ai/es/open-source","description":"Duct es un agente de IA de marketing gratis y de código abierto bajo la AGPL. Usa tu plan de ChatGPT o tu propia clave de IA, descarga la app o aloja todo tú.","isPartOf":{"@type":"WebSite","name":"Duct","url":"https://getduct.ai"},"mainEntity":{"@type":"SoftwareSourceCode","name":"Duct","codeRepository":"https://github.com/5hirish/duct","license":"https://www.gnu.org/licenses/agpl-3.0.html","programmingLanguage":["Python","JavaScript","Rust"],"isAccessibleForFree":true,"author":{"@type":"Person","name":"Shirish Kadam","url":"https://shirishkadam.com"}}}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"es","mainEntity":[{"@type":"Question","name":"¿Es Duct realmente gratis?","acceptedAnswer":{"@type":"Answer","text":"Sí. Duct es gratis para descargar y usar, y el código sigue abierto. Pagas directamente a tu proveedor de IA o inicias sesión con el plan de ChatGPT que ya tienes. Más adelante llegará un plan alojado de pago, y nada de lo que hoy es gratis pasará detrás de él."}},{"@type":"Question","name":"¿Con qué licencia se distribuye Duct?","acceptedAnswer":{"@type":"Answer","text":"AGPL-3.0. Las versiones antiguas mantienen la licencia con la que salieron: la app de escritorio hasta la 0.8.1 y la CLI hasta la 0.1.1 son MIT."}},{"@type":"Question","name":"¿Puedo usar Duct en mi negocio?","acceptedAnswer":{"@type":"Answer","text":"Sí. La AGPL permite el uso comercial. Si cambias Duct y ofreces tu versión modificada como servicio a otras personas, compartes esos cambios bajo la misma licencia."}},{"@type":"Question","name":"¿Necesito una cuenta?","acceptedAnswer":{"@type":"Answer","text":"No. La app de escritorio no necesita cuenta ni tarjeta de crédito. Si alojas Duct tú mismo, no nos llega nada sobre ti."}},{"@type":"Question","name":"¿Cómo puedo ayudar?","acceptedAnswer":{"@type":"Answer","text":"Dale una estrella al repositorio, cuéntanos qué falla o sugiere qué debería hacer Duct después en Discussions. El código también es bienvenido: empieza por CONTRIBUTING.md."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"es","mainEntity":[{"@type":"Question","name":"¿Es Duct realmente gratis?","acceptedAnswer":{"@type":"Answer","text":"Sí. Duct es gratis para descargar y usar, y el código sigue abierto. Pagas directamente a tu proveedor de IA o inicias sesión con el plan de ChatGPT que ya tienes. Más adelante llegará un plan alojado de pago, y nada de lo que hoy es gratis pasará detrás de él."}},{"@type":"Question","name":"¿Con qué licencia se distribuye Duct?","acceptedAnswer":{"@type":"Answer","text":"AGPL-3.0. Las versiones antiguas mantienen la licencia con la que salieron: la app de escritorio hasta la 0.8.1 y la CLI hasta la 0.1.1 son MIT."}},{"@type":"Question","name":"¿Puedo usar Duct en mi negocio?","acceptedAnswer":{"@type":"Answer","text":"Sí. La AGPL permite el uso comercial. Si cambias Duct y ofreces tu versión modificada como servicio a otras personas, compartes esos cambios bajo la misma licencia."}},{"@type":"Question","name":"¿Necesito una cuenta?","acceptedAnswer":{"@type":"Answer","text":"Sí, una cuenta de Google. Inicias sesión con Google. No hay cuota ni tarjeta de crédito. Si alojas Duct tú mismo, nada sobre ti nos llega."}},{"@type":"Question","name":"¿Cómo puedo ayudar?","acceptedAnswer":{"@type":"Answer","text":"Dale una estrella al repositorio, cuéntanos qué falla o sugiere qué debería hacer Duct después en Discussions. El código también es bienvenido: empieza por CONTRIBUTING.md."}}]}
 </script>
 <style>
 /* ── OPEN-SOURCE-ONLY STYLES ──
@@ -109,7 +109,7 @@
 .os-close h2 { font-size: 40px; line-height: 1.12; letter-spacing: -0.8px; max-width: 760px; margin: 0 auto; }
 .os-close .btn { margin-top: 28px; }
 .os-close .foot-note { margin: 14px 0 0; font-size: 13.5px; color: var(--navy-3); }
-.os-close img { display: block; width: 100%; max-width: 1680px; height: auto; margin: 40px auto 0; mix-blend-mode: multiply; }
+.os-close img { display: block; width: calc(100% + 48px); max-width: none; height: auto; margin: 40px -24px 0; mix-blend-mode: multiply; }
 @media (max-width: 760px) {
   .os-hero { margin-top: 0; aspect-ratio: auto; container-type: normal; display: flex; flex-direction: column-reverse; }
   .os-hero img { position: static; aspect-ratio: 9 / 5; height: auto; }
@@ -164,7 +164,7 @@
 <section class="os-sec" id="self-host">
 <h2>Bebe en la fuente <em>o tiende tu propia tubería.</em></h2>
 <div class="os-two">
-<div class="os-tile os-tile-pick"><span class="os-ribbon">Lo más fácil</span><b>Descarga la app</b><p>La mayoría empieza aquí. Mac, Windows y Linux, sin cuenta.</p><a class="btn btn-orange" href="/es/download" data-duct-download>Descargar Duct ↓</a></div>
+<div class="os-tile os-tile-pick"><span class="os-ribbon">Lo más fácil</span><b>Descarga la app</b><p>La mayoría empieza aquí. Mac, Windows y Linux. Inicia sesión con Google y listo.</p><a class="btn btn-orange" href="/es/download" data-duct-download>Descargar Duct ↓</a></div>
 <div class="os-tile"><b>Alójalo tú</b><p>Ejecuta cada parte en tu propio ordenador o servidor. El README te guía paso a paso.</p><a class="btn btn-ghost" href="https://github.com/5hirish/duct#readme" rel="noopener">Abre el README</a></div>
 </div>
 <div class="os-keys"><span>Usa la IA que ya tienes</span>
@@ -179,7 +179,7 @@
 <details class="faq-item" id="pricing" open><summary class="faq-q">¿Es Duct realmente gratis?</summary><p class="faq-a">Sí. Duct es gratis para descargar y usar, y el código sigue abierto. Pagas directamente a tu proveedor de IA o inicias sesión con el plan de ChatGPT que ya tienes. Más adelante llegará un plan alojado de pago, y nada de lo que hoy es gratis pasará detrás de él.</p></details>
 <details class="faq-item"><summary class="faq-q">¿Con qué licencia se distribuye Duct?</summary><p class="faq-a">AGPL-3.0. Las versiones antiguas mantienen la licencia con la que salieron: la app de escritorio hasta la 0.8.1 y la CLI hasta la 0.1.1 son MIT.</p></details>
 <details class="faq-item"><summary class="faq-q">¿Puedo usar Duct en mi negocio?</summary><p class="faq-a">Sí. La AGPL permite el uso comercial. Si cambias Duct y ofreces tu versión modificada como servicio a otras personas, compartes esos cambios bajo la misma licencia.</p></details>
-<details class="faq-item"><summary class="faq-q">¿Necesito una cuenta?</summary><p class="faq-a">No. La app de escritorio no necesita cuenta ni tarjeta de crédito. Si alojas Duct tú mismo, no nos llega nada sobre ti.</p></details>
+<details class="faq-item"><summary class="faq-q">¿Necesito una cuenta?</summary><p class="faq-a">Sí, una cuenta de Google. Inicias sesión con Google. No hay cuota ni tarjeta de crédito. Si alojas Duct tú mismo, nada sobre ti nos llega.</p></details>
 <details class="faq-item"><summary class="faq-q">¿Cómo puedo ayudar?</summary><p class="faq-a">Dale una estrella al repositorio, cuéntanos qué falla o sugiere qué debería hacer Duct después en <a class="os-link" href="https://github.com/5hirish/duct/discussions" rel="noopener">Discussions</a>. El código también es bienvenido: empieza por <a class="os-link" href="https://github.com/5hirish/duct/blob/main/CONTRIBUTING.md" rel="noopener">CONTRIBUTING.md</a>.</p></details>
 </div>
 </div></section>
@@ -188,7 +188,7 @@
 <section class="os-close">
 <h2>El agua corre. <em>Sírvete.</em></h2>
 <a class="btn btn-orange btn-lg" href="/es/download" data-duct-download>Descargar Duct ↓</a>
-<p class="foot-note">Gratis · Sin cuenta, sin tarjeta de crédito · También para Windows y Linux</p>
+<p class="foot-note">Gratis · Sin tarjeta de crédito · También para Windows y Linux</p>
 <img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="La ciudad y sus dos acueductos, a lo lejos."/>
 </section>
 

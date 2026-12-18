@@ -36,7 +36,7 @@ const PAGES = {
   "index": { title: "See which ad is wasting money.", accent: "Stop paying for it.", sub: "A free, open-source AI marketing agent. It asks before it acts.", scene: "beat-3-2160.webp" },
   "compare": { title: "Claude Cowork, n8n or Duct?", sub: "Three good tools, three different jobs. Where each one is the right call." },
   "download": { title: "The whole picture, in one window.", sub: "Mac, Windows and Linux. Free, open source, your own keys.", shot: "insights-session.webp" },
-  "seo-audit": { title: "Why isn't your website showing up on Google?", sub: "A free check: what Google sees on your site, and what to fix. No account.", shot: "audit-report.webp" },
+  "seo-audit": { title: "Why isn't your website showing up on Google or ChatGPT?", sub: "A free SEO and AIO check: what Google and ChatGPT can read on your site, and what to fix.", shot: "audit-report.webp" },
   "skills": { kicker: "Agent skills", title: "Is your site ready to launch? Ask your agent.", sub: "launch-check reads the page and the code, scores six areas and ranks three fixes." },
   "connect-agent": { title: "Ask Claude or ChatGPT about your marketing.", sub: "Add Duct in three steps. Your AI reads your ads and revenue, with Duct's totals." },
   "open-source": { title: "Open source, AGPL, your own keys.", sub: "What runs where, how to self-host it, and a plain answer on what will cost money." },

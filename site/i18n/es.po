@@ -1394,7 +1394,7 @@ msgid "Remembered"
 msgstr "Recordado"
 
 #. img alt
-#: connect-agent.html download.html index.html open-source.html
+#: connect-agent.html download.html index.html open-source.html seo-audit.html
 msgid "The town and its two aqueducts, far off."
 msgstr "La ciudad y sus dos acueductos, a lo lejos."
 
@@ -1585,9 +1585,9 @@ msgid ""
 msgstr ""
 "Gratis y de código abierto, para Mac, Windows y Linux. Pregunta qué anuncio pierde dinero y aprueba el arreglo."
 
-#: download.html
+#: download.html index.html open-source.html
 msgid "Free · No credit card · Windows and Linux too"
-msgstr "Gratis · Sin tarjeta de crédito · También Windows y Linux"
+msgstr "Gratis · Sin tarjeta de crédito · También para Windows y Linux"
 
 #: download.html
 msgid "Free · Sign in with Google · No credit card <0></0>"
@@ -1888,10 +1888,6 @@ msgid ""
 "Free to use, or host it yourself. The code is public, so anyone can check what it does with your accounts."
 msgstr ""
 "Gratis para usar, o alójalo tú. El código es público, así que cualquiera puede comprobar qué hace con tus cuentas."
-
-#: index.html open-source.html
-msgid "Free · No account, no credit card · Windows and Linux too"
-msgstr "Gratis · Sin cuenta, sin tarjeta de crédito · También para Windows y Linux"
 
 #: index.html
 msgid "Free, open-source AI marketing agent for people who do their own marketing."
@@ -5763,14 +5759,9 @@ msgid "Is Duct really free?"
 msgstr "¿Es Duct realmente gratis?"
 
 #: open-source.html
-msgid "Most people start here. Mac, Windows and Linux, no account needed."
-msgstr "La mayoría empieza aquí. Mac, Windows y Linux, sin cuenta."
-
-#: open-source.html
-msgid ""
-"No. The desktop app needs no account and no credit card. If you host Duct yourself, nothing about you reaches us at all."
+msgid "Most people start here. Mac, Windows and Linux. Sign in with Google and go."
 msgstr ""
-"No. La app de escritorio no necesita cuenta ni tarjeta de crédito. Si alojas Duct tú mismo, no nos llega nada sobre ti."
+"La mayoría empieza aquí. Mac, Windows y Linux. Inicia sesión con Google y listo."
 
 #: open-source.html
 msgid "Nothing changes in your accounts until you say yes."
@@ -5856,6 +5847,12 @@ msgstr "Trabaja bajo tu control"
 
 #: open-source.html
 msgid ""
+"Yes, a Google account. You sign in with Google. There is no fee and no credit card. If you host Duct yourself, nothing about you reaches us at all."
+msgstr ""
+"Sí, una cuenta de Google. Inicias sesión con Google. No hay cuota ni tarjeta de crédito. Si alojas Duct tú mismo, nada sobre ti nos llega."
+
+#: open-source.html
+msgid ""
 "Yes. Duct is free to download and use, and the code stays open. You pay your AI provider directly, or sign in with the ChatGPT plan you already have. A paid hosted plan comes later, and nothing that is free today moves behind it."
 msgstr ""
 "Sí. Duct es gratis para descargar y usar, y el código sigue abierto. Pagas directamente a tu proveedor de IA o inicias sesión con el plan de ChatGPT que ya tienes. Más adelante llegará un plan alojado de pago, y nada de lo que hoy es gratis pasará detrás de él."
@@ -5880,7 +5877,7 @@ msgid ""
 msgstr ""
 "Duct lee tus herramientas en conjunto, responde la pregunta y propone el cambio. Tú lo apruebas."
 
-#: partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html
+#: partials/cta-blog.html partials/cta-for-pages.html partials/cta-tools.html
 msgid "Free & open source"
 msgstr "Gratis y código abierto"
 
@@ -5904,15 +5901,8 @@ msgstr ""
 "Gratis y de código abierto. Conecta tu stack, pregunta y aprueba la corrección desde la misma pantalla. Tus claves se quedan en tu equipo."
 
 #: partials/cta-home.html
-msgid ""
-"Install the app, connect your tools, and put the question to all of them at once."
-msgstr ""
-"Instala la app, conecta tus herramientas y hazles la pregunta a todas a la vez."
-
-#: partials/cta-home.html
-msgid "Stop deciding on half the picture.<0/><1>Start fixing it with all of it.</1>"
-msgstr ""
-"Deja de decidir viendo solo la mitad.<0/><1>Empieza a corregir viéndolo todo.</1>"
+msgid "All your tools. <0>One answer.</0>"
+msgstr "Todas tus herramientas. <0>Una respuesta.</0>"
 
 #: partials/cta-tools.html
 msgid "Install the app, connect your tools, and ask why the number moved."
@@ -5987,8 +5977,8 @@ msgid "Footer navigation"
 msgstr "Navegación del pie de página"
 
 #: partials/footer-expanded.html
-msgid "Free SEO Audit"
-msgstr "Auditoría SEO gratuita"
+msgid "Free SEO & AIO check"
+msgstr "Revisión SEO y AIO gratis"
 
 #: partials/footer-expanded.html partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-simple.html
 msgid "Free Tools"
@@ -6115,9 +6105,9 @@ msgstr "blog"
 msgid "changelog"
 msgstr "registro de cambios"
 
-#: partials/nav-seo-audit.html seo-audit.html
-msgid "Free SEO check"
-msgstr "Revisión SEO gratis"
+#: partials/nav-seo-audit.html
+msgid "SEO & AIO check"
+msgstr "Revisión SEO y AIO"
 
 #: privacy.html
 msgid "1 year"
@@ -7244,10 +7234,6 @@ msgid "webmasters.readonly"
 msgstr "webmasters.readonly"
 
 #: seo-audit.html
-msgid "38 words and no headline. Too little to read."
-msgstr "38 palabras y ningún titular. Muy poco que leer."
-
-#: seo-audit.html
 msgid "7 best budget apps for freelancers"
 msgstr "Las 7 mejores apps de presupuesto para freelancers"
 
@@ -7256,38 +7242,12 @@ msgid "<0/>budget app for freelancers"
 msgstr "<0/>app de presupuesto para freelancers"
 
 #: seo-audit.html
-msgid "<0/>solo budget app"
-msgstr "<0/>solo budget app"
+msgid "<0><1></1><2></2><3></3></0>2 of 3 rivals have one"
+msgstr "<0><1></1><2></2><3></3></0>2 de 3 rivales tienen una"
 
 #: seo-audit.html
-msgid "<0/>solobudget.app"
-msgstr "<0/>solobudget.app"
-
-#: seo-audit.html
-msgid "<0>3 fixes</0>, starting with one sentence that says who your site is for."
-msgstr "<0>3 arreglos</0>, empezando por una frase que diga para quién es tu sitio."
-
-#: seo-audit.html
-msgid "<0></0> Free · No account · 10 seconds"
-msgstr "<0></0> Gratis · Sin cuenta · 10 segundos"
-
-#: seo-audit.html
-msgid "<0></0>Has a page"
-msgstr "<0></0>Tiene página"
-
-#: seo-audit.html
-msgid "<0></0>No page"
-msgstr "<0></0>Sin página"
-
-#: seo-audit.html
-msgid "<0></0>Your gap"
-msgstr "<0></0>Lo que te falta"
-
-#: seo-audit.html
-msgid ""
-"<0>About 3 minutes.</0> In the free desktop app it runs on your ChatGPT plan. In your browser, on an API key, at about a cent."
-msgstr ""
-"<0>Unos 3 minutos.</0> En la app de escritorio gratis funciona con tu plan de ChatGPT. En el navegador, con una clave de API, por alrededor de un céntimo."
+msgid "<0><1></1><2></2><3></3></0>All 3 rivals have one"
+msgstr "<0><1></1><2></2><3></3></0>Los 3 rivales tienen una"
 
 #: seo-audit.html
 msgid ""
@@ -7296,22 +7256,50 @@ msgstr ""
 "<0>Inicio Funciones Precios Iniciar sesión Empieza gratis</0> Presupuestos para quienes trabajan por su cuenta …"
 
 #: seo-audit.html
-msgid "<0>Home Features Pricing Log in Start free</0> Budgeting …"
-msgstr "<0>Inicio Funciones Precios Iniciar sesión Empieza gratis</0> Presupuestos …"
+msgid "<0>Rival </0>A"
+msgstr "<0>Rival </0>A"
 
 #: seo-audit.html
-msgid "<0>S</0>solobudget.app"
-msgstr "<0>S</0>solobudget.app"
+msgid "<0>Rival </0>B"
+msgstr "<0>Rival </0>B"
+
+#: seo-audit.html
+msgid "<0>Rival </0>C"
+msgstr "<0>Rival </0>C"
+
+#: seo-audit.html
+msgid "<0>Rival A</0>, for tracking irregular income <1>reviewsite.com</1>"
+msgstr "<0>Rival A</0>, para ingresos irregulares <1>reviewsite.com</1>"
+
+#: seo-audit.html
+msgid "<0>Rival B</0>, for setting tax aside <1>biggerrival.com</1>"
+msgstr "<0>Rival B</0>, para apartar impuestos <1>biggerrival.com</1>"
+
+#: seo-audit.html
+msgid "<0>Rival C</0>, if you also send invoices <1>forum thread</1>"
+msgstr "<0>Rival C</0>, si también envías facturas <1>hilo de foro</1>"
+
+#: seo-audit.html
+msgid "<0>S</0>solobudget.app/pricing"
+msgstr "<0>S</0>solobudget.app/pricing"
 
 #: seo-audit.html
 msgid ""
-"<0>Write next:</0> a late payment letter and a guide to setting tax aside. All three rivals have a page for the first."
+"<0>pages to write next</0><1>Your rivals have a page for each. You don’t, yet.</1>"
 msgstr ""
-"<0>Escribe ahora:</0> una carta por pago atrasado y una guía para apartar impuestos. Los tres rivales tienen página sobre lo primero."
+"<0>páginas que escribir después</0><1>Tus rivales tienen una página para cada una. Tú todavía no.</1>"
 
 #: seo-audit.html
 msgid "<0>solobudget.app</0> against three rivals"
 msgstr "<0>solobudget.app</0> frente a tres rivales"
+
+#: seo-audit.html
+msgid "<0>solobudget.app</0> isn’t named, or cited."
+msgstr "<0>solobudget.app</0> no aparece ni se cita."
+
+#: seo-audit.html
+msgid "<0>solobudget.app</0><1> · when a customer asks ChatGPT</1>"
+msgstr "<0>solobudget.app</0><1> · cuando un cliente le pregunta a ChatGPT</1>"
 
 #: seo-audit.html
 msgid "<0>solobudget.app</0><1> · when a customer searches</1>"
@@ -7329,17 +7317,21 @@ msgstr "Un hilo de un foro"
 #. meta twitter:description
 #: seo-audit.html
 msgid ""
-"A free check that shows what Google sees on your site, and what to fix. About ten seconds, no account, no email."
+"A free SEO and AIO check: what Google and ChatGPT can read on your site, and what to fix. About ten seconds, no account, no email."
 msgstr ""
-"Una revisión gratis que muestra lo que Google ve en tu sitio y qué arreglar. Unos diez segundos, sin cuenta, sin email."
+"Una revisión SEO y AIO gratis: qué pueden leer Google y ChatGPT en tu sitio y qué arreglar. Unos diez segundos, sin cuenta, sin correo."
+
+#: seo-audit.html
+msgid "A guide to setting tax aside"
+msgstr "Una guía para apartar impuestos"
+
+#: seo-audit.html
+msgid "A late payment letter"
+msgstr "Una carta de reclamación de pago"
 
 #: seo-audit.html
 msgid "A review site"
 msgstr "Un sitio de reseñas"
-
-#: seo-audit.html
-msgid "A setting on your site is keeping Google out."
-msgstr "Un ajuste de tu sitio está dejando fuera a Google."
 
 #: seo-audit.html
 msgid "Budget planner for freelancers"
@@ -7352,12 +7344,34 @@ msgstr ""
 "Presupuestos para quienes trabajan por su cuenta. Mira lo que ganaste, aparta los impuestos y sabe cuánto puedes gastar."
 
 #: seo-audit.html
+msgid "ChatGPT asks six questions. You answer one."
+msgstr "ChatGPT hace seis preguntas. Tú respondes una."
+
+#: seo-audit.html
+msgid ""
+"ChatGPT search reads the web with its own crawler, OAI-SearchBot. If your robots.txt blocks it, ChatGPT can’t show you. Past that, it cites pages that answer the question plainly and that other sites mention. The full audit checks the first and points you at the second."
+msgstr ""
+"La búsqueda de ChatGPT lee la web con su propio rastreador, OAI-SearchBot. Si tu robots.txt lo bloquea, ChatGPT no puede mostrarte. Además, cita páginas que responden la pregunta con claridad y que otros sitios mencionan. La auditoría completa revisa lo primero y te orienta en lo segundo."
+
+#: seo-audit.html
 msgid "Check my site <0/>"
 msgstr "Revisar mi sitio <0/>"
 
 #: seo-audit.html
-msgid "Every problem comes with its fix."
-msgstr "Cada problema viene con su arreglo."
+msgid "Clicked 12 times. 0.4%."
+msgstr "12 clics. 0,4 %."
+
+#: seo-audit.html
+msgid "Duct finds these pages and tells you what to change."
+msgstr "Duct encuentra esas páginas y te dice qué cambiar."
+
+#: seo-audit.html
+msgid "Duct shows the five your rivals answer."
+msgstr "Duct te muestra las cinco que responden tus rivales."
+
+#: seo-audit.html
+msgid "Every problem comes with its fix. <0>In plain words.</0>"
+msgstr "Cada problema viene con su arreglo. <0>En palabras claras.</0>"
 
 #: seo-audit.html
 msgid "Example"
@@ -7368,24 +7382,23 @@ msgid "Example, for a made-up site."
 msgstr "Ejemplo, con un sitio inventado."
 
 #: seo-audit.html
-msgid "Free SEO Check: Why Isn't My Site Showing Up on Google?"
-msgstr "¿Por qué mi sitio no aparece en Google? Revisión SEO gratis"
+msgid "Free SEO & AIO check: is your site on Google or ChatGPT?"
+msgstr "SEO y AIO gratis: ¿tu sitio sale en Google o ChatGPT?"
 
 #: seo-audit.html
-msgid "Free SEO check by Duct"
-msgstr "Revisión SEO gratis de Duct"
+msgid "Free SEO and AIO check by Duct"
+msgstr "Revisión SEO y AIO gratis de Duct"
+
+#. meta description
+#: seo-audit.html
+msgid ""
+"Free SEO and AIO check: see in about ten seconds whether Google and AI search like ChatGPT can find and read your site, with a fix for each problem."
+msgstr ""
+"Revisión SEO y AIO gratis: mira en diez segundos si Google y buscadores con IA como ChatGPT encuentran y leen tu sitio, con un arreglo para cada problema."
 
 #: seo-audit.html
-msgid "Free · No account · 10 seconds"
-msgstr "Gratis · Sin cuenta · 10 segundos"
-
-#: seo-audit.html
-msgid "Google can find solobudget.app. It just has very little to read."
-msgstr "Google encuentra solobudget.app. Solo que tiene muy poco que leer."
-
-#: seo-audit.html
-msgid "Google gets stuck in one of four places."
-msgstr "Google se atasca en uno de cuatro puntos."
+msgid "Free SEO check"
+msgstr "Revisión SEO gratis"
 
 #: seo-audit.html
 msgid ""
@@ -7414,12 +7427,9 @@ msgid "Late payment letter"
 msgstr "Carta por pago atrasado"
 
 #: seo-audit.html
-msgid "Listed but buried? See what the sites above you cover."
-msgstr "¿Apareces pero enterrado? Mira qué cubren los sitios que van por delante."
-
-#: seo-audit.html
-msgid "Listed, with nothing under the link"
-msgstr "Aparece, sin nada bajo el enlace"
+msgid "Listed but buried? <0>See what the sites above you cover.</0>"
+msgstr ""
+"¿Apareces, pero enterrado? <0>Mira qué cubren los sitios que están por encima.</0>"
 
 #: seo-audit.html
 msgid "Next"
@@ -7430,12 +7440,16 @@ msgid "No email, nothing to install."
 msgstr "Sin email, sin nada que instalar."
 
 #: seo-audit.html
-msgid "No information is available for this page."
-msgstr "No hay información disponible sobre esta página."
-
-#: seo-audit.html
 msgid "No. It only reads your public pages. You make the changes."
 msgstr "No. Solo lee tus páginas públicas. Los cambios los haces tú."
+
+#: seo-audit.html
+msgid "On ChatGPT"
+msgstr "En ChatGPT"
+
+#: seo-audit.html
+msgid "On Google"
+msgstr "En Google"
 
 #: seo-audit.html
 msgid ""
@@ -7448,28 +7462,25 @@ msgstr ""
 msgid "Page 2"
 msgstr "Página 2"
 
-#. meta description
 #: seo-audit.html
-msgid ""
-"Paste your address and see in about ten seconds whether Google can find and read your site: 12 checks, each with its fix. Free, no account, no email."
-msgstr ""
-"Pega tu dirección y mira en unos diez segundos si Google puede encontrar y leer tu sitio: 12 comprobaciones, cada una con su arreglo. Gratis, sin cuenta, sin email."
+msgid "Paste your address. See what Google and ChatGPT can read, and what to fix."
+msgstr "Pega tu dirección. Mira qué pueden leer Google y ChatGPT, y qué arreglar."
 
 #: seo-audit.html
-msgid "Paste your address. See what Google sees, and what to fix."
-msgstr "Pega tu dirección. Mira lo que ve Google y qué arreglar."
+msgid "People see it. Nobody clicks."
+msgstr "La ven. Nadie hace clic."
 
 #: seo-audit.html
 msgid "Play again"
 msgstr "Ver otra vez"
 
 #: seo-audit.html
-msgid "Pricing your work"
-msgstr "Ponerle precio a tu trabajo"
+msgid "Position 7 · seen <0>3,400</0> times"
+msgstr "Posición 7 · vista <0>3.400</0> veces"
 
 #: seo-audit.html
-msgid "Questions"
-msgstr "Preguntas"
+msgid "Questions about <0>Google, ChatGPT and your site</0>"
+msgstr "Preguntas sobre <0>Google, ChatGPT y tu sitio</0>"
 
 #. ol aria-label
 #: seo-audit.html
@@ -7511,14 +7522,6 @@ msgid "Solo Budget<0>https://solobudget.app</0>"
 msgstr "Solo Budget<0>https://solobudget.app</0>"
 
 #: seo-audit.html
-msgid "The answer"
-msgstr "La respuesta"
-
-#: seo-audit.html
-msgid "The check found no list of your pages for Google."
-msgstr "La revisión no encontró una lista de tus páginas para Google."
-
-#: seo-audit.html
 msgid ""
 "The check is free, with no account. The full audit runs on your own AI: your ChatGPT plan in the desktop app, or an API key in your browser, at about a cent an audit."
 msgstr ""
@@ -7545,12 +7548,25 @@ msgid "The full audit shows what their pages cover and yours don’t."
 msgstr "La auditoría completa muestra qué cubren sus páginas y las tuyas no."
 
 #: seo-audit.html
+msgid "Three reasons customers don’t find you. <0>Find yours.</0>"
+msgstr ""
+"Tres razones por las que los clientes no te encuentran. <0>Descubre la tuya.</0>"
+
+#: seo-audit.html
+msgid "Three that freelancers like:"
+msgstr "Tres que gustan a los freelancers:"
+
+#: seo-audit.html
 msgid "Type your website address, like your-site.com."
 msgstr "Escribe la dirección de tu sitio, como tu-sitio.com."
 
 #: seo-audit.html
-msgid "What does Google see on yours?"
-msgstr "¿Qué ve Google en el tuyo?"
+msgid "What do Google and ChatGPT see <0>on yours?</0>"
+msgstr "¿Qué ven Google y ChatGPT <0>en el tuyo?</0>"
+
+#: seo-audit.html
+msgid "What’s a good budget app for freelancers?"
+msgstr "¿Cuál es una buena app de presupuesto para freelancers?"
 
 #: seo-audit.html
 msgid "Which budget app do you all use?"
@@ -7561,26 +7577,31 @@ msgid "Which topics each site has a page on"
 msgstr "Sobre qué temas tiene página cada sitio"
 
 #: seo-audit.html
+msgid "Why doesn’t ChatGPT mention my website?"
+msgstr "¿Por qué ChatGPT no menciona mi sitio web?"
+
+#: seo-audit.html
 msgid "Why is my website not showing up on Google?"
 msgstr "¿Por qué mi sitio web no aparece en Google?"
 
 #. meta og:title
 #. meta twitter:title
 #: seo-audit.html
-msgid "Why isn't your website showing up on Google?"
-msgstr "¿Por qué tu sitio web no aparece en Google?"
+msgid "Why isn't your website showing up on Google or ChatGPT?"
+msgstr "¿Por qué tu sitio web no aparece en Google ni en ChatGPT?"
 
 #: seo-audit.html
-msgid "Why isn’t your website <0>showing up on Google?</0>"
-msgstr "¿Por qué tu sitio web <0>no aparece en Google?</0>"
+msgid "Why isn’t your website showing up on <0><1>Google</1> or <2>ChatGPT</2>?</0>"
+msgstr ""
+"¿Por qué tu sitio web no aparece en <0><1>Google</1> ni en <2>ChatGPT</2>?</0>"
 
 #: seo-audit.html
 msgid "Will Duct change my website?"
 msgstr "¿Duct cambiará mi sitio web?"
 
 #: seo-audit.html
-msgid "Write next"
-msgstr "Escribir ya"
+msgid "Write first"
+msgstr "Escribir primero"
 
 #: seo-audit.html
 msgid "Write one sentence that says who your site is for."
@@ -7589,18 +7610,6 @@ msgstr "Escribe una frase que diga para quién es tu sitio."
 #: seo-audit.html
 msgid "You"
 msgstr "Tú"
-
-#: seo-audit.html
-msgid "Your menu, where your pitch should be"
-msgstr "Tu menú, donde debería ir tu propuesta"
-
-#: seo-audit.html
-msgid "Your own name finds nothing"
-msgstr "Tu propio nombre no encuentra nada"
-
-#: seo-audit.html
-msgid "Your search did not match any documents."
-msgstr "Tu búsqueda no obtuvo ningún resultado."
 
 #: seo-audit.html
 msgid ""
@@ -7614,12 +7623,40 @@ msgid "Your website address"
 msgstr "La dirección de tu sitio web"
 
 #: seo-audit.html
+msgid "apps freelancers recommend"
+msgstr "apps que recomiendan los freelancers"
+
+#: seo-audit.html
+msgid "best budget app for freelancers?"
+msgstr "¿mejor app de presupuesto para freelancers?"
+
+#: seo-audit.html
 msgid "budget app for freelancers"
 msgstr "app de presupuesto para freelancers"
 
 #: seo-audit.html
+msgid "budget app vs spreadsheet"
+msgstr "app de presupuesto vs hoja de cálculo"
+
+#: seo-audit.html
+msgid "how much tax to set aside"
+msgstr "cuánto apartar para impuestos"
+
+#: seo-audit.html
 msgid "https://"
 msgstr "https://"
+
+#: seo-audit.html
+msgid "irregular income budgeting"
+msgstr "presupuesto con ingresos irregulares"
+
+#: seo-audit.html
+msgid "late payment letter template"
+msgstr "plantilla de carta de reclamación"
+
+#: seo-audit.html
+msgid "solo budget pricing"
+msgstr "precio de Solo Budget"
 
 #: seo-audit.html
 msgid "solobudget.app on Google, after the fix"
@@ -12081,6 +12118,150 @@ msgstr "← Empezar de nuevo"
 #~ msgid "apt-based distributions"
 #~ msgstr "Distribuciones basadas en apt"
 
+#~ msgid "Free · No account, no credit card · Windows and Linux too"
+#~ msgstr "Gratis · Sin cuenta, sin tarjeta de crédito · También para Windows y Linux"
+
+#~ msgid "Most people start here. Mac, Windows and Linux, no account needed."
+#~ msgstr "La mayoría empieza aquí. Mac, Windows y Linux, sin cuenta."
+
+#~ msgid ""
+#~ "No. The desktop app needs no account and no credit card. If you host Duct yourself, nothing about you reaches us at all."
+#~ msgstr ""
+#~ "No. La app de escritorio no necesita cuenta ni tarjeta de crédito. Si alojas Duct tú mismo, no nos llega nada sobre ti."
+
+#~ msgid "Free SEO Audit"
+#~ msgstr "Auditoría SEO gratuita"
+
+#~ msgid ""
+#~ "Install the app, connect your tools, and put the question to all of them at once."
+#~ msgstr ""
+#~ "Instala la app, conecta tus herramientas y hazles la pregunta a todas a la vez."
+
+#~ msgid "Stop deciding on half the picture.<0/><1>Start fixing it with all of it.</1>"
+#~ msgstr ""
+#~ "Deja de decidir viendo solo la mitad.<0/><1>Empieza a corregir viéndolo todo.</1>"
+
+#~ msgid "38 words and no headline. Too little to read."
+#~ msgstr "38 palabras y ningún titular. Muy poco que leer."
+
+#~ msgid "<0/>solo budget app"
+#~ msgstr "<0/>solo budget app"
+
+#~ msgid "<0/>solobudget.app"
+#~ msgstr "<0/>solobudget.app"
+
+#~ msgid "<0>3 fixes</0>, starting with one sentence that says who your site is for."
+#~ msgstr "<0>3 arreglos</0>, empezando por una frase que diga para quién es tu sitio."
+
+#~ msgid "<0></0> Free · No account · 10 seconds"
+#~ msgstr "<0></0> Gratis · Sin cuenta · 10 segundos"
+
+#~ msgid "<0></0>Has a page"
+#~ msgstr "<0></0>Tiene página"
+
+#~ msgid "<0></0>No page"
+#~ msgstr "<0></0>Sin página"
+
+#~ msgid "<0></0>Your gap"
+#~ msgstr "<0></0>Lo que te falta"
+
+#~ msgid ""
+#~ "<0>About 3 minutes.</0> In the free desktop app it runs on your ChatGPT plan. In your browser, on an API key, at about a cent."
+#~ msgstr ""
+#~ "<0>Unos 3 minutos.</0> En la app de escritorio gratis funciona con tu plan de ChatGPT. En el navegador, con una clave de API, por alrededor de un céntimo."
+
+#~ msgid "<0>Home Features Pricing Log in Start free</0> Budgeting …"
+#~ msgstr "<0>Inicio Funciones Precios Iniciar sesión Empieza gratis</0> Presupuestos …"
+
+#~ msgid "<0>S</0>solobudget.app"
+#~ msgstr "<0>S</0>solobudget.app"
+
+#~ msgid ""
+#~ "<0>Write next:</0> a late payment letter and a guide to setting tax aside. All three rivals have a page for the first."
+#~ msgstr ""
+#~ "<0>Escribe ahora:</0> una carta por pago atrasado y una guía para apartar impuestos. Los tres rivales tienen página sobre lo primero."
+
+#. meta og:description
+#. meta twitter:description
+#~ msgid ""
+#~ "A free check that shows what Google sees on your site, and what to fix. About ten seconds, no account, no email."
+#~ msgstr ""
+#~ "Una revisión gratis que muestra lo que Google ve en tu sitio y qué arreglar. Unos diez segundos, sin cuenta, sin email."
+
+#~ msgid "A setting on your site is keeping Google out."
+#~ msgstr "Un ajuste de tu sitio está dejando fuera a Google."
+
+#~ msgid "Every problem comes with its fix."
+#~ msgstr "Cada problema viene con su arreglo."
+
+#~ msgid "Free SEO Check: Why Isn't My Site Showing Up on Google?"
+#~ msgstr "¿Por qué mi sitio no aparece en Google? Revisión SEO gratis"
+
+#~ msgid "Free SEO check by Duct"
+#~ msgstr "Revisión SEO gratis de Duct"
+
+#~ msgid "Free · No account · 10 seconds"
+#~ msgstr "Gratis · Sin cuenta · 10 segundos"
+
+#~ msgid "Google can find solobudget.app. It just has very little to read."
+#~ msgstr "Google encuentra solobudget.app. Solo que tiene muy poco que leer."
+
+#~ msgid "Google gets stuck in one of four places."
+#~ msgstr "Google se atasca en uno de cuatro puntos."
+
+#~ msgid "Listed but buried? See what the sites above you cover."
+#~ msgstr "¿Apareces pero enterrado? Mira qué cubren los sitios que van por delante."
+
+#~ msgid "Listed, with nothing under the link"
+#~ msgstr "Aparece, sin nada bajo el enlace"
+
+#~ msgid "No information is available for this page."
+#~ msgstr "No hay información disponible sobre esta página."
+
+#. meta description
+#~ msgid ""
+#~ "Paste your address and see in about ten seconds whether Google can find and read your site: 12 checks, each with its fix. Free, no account, no email."
+#~ msgstr ""
+#~ "Pega tu dirección y mira en unos diez segundos si Google puede encontrar y leer tu sitio: 12 comprobaciones, cada una con su arreglo. Gratis, sin cuenta, sin email."
+
+#~ msgid "Paste your address. See what Google sees, and what to fix."
+#~ msgstr "Pega tu dirección. Mira lo que ve Google y qué arreglar."
+
+#~ msgid "Pricing your work"
+#~ msgstr "Ponerle precio a tu trabajo"
+
+#~ msgid "Questions"
+#~ msgstr "Preguntas"
+
+#~ msgid "The answer"
+#~ msgstr "La respuesta"
+
+#~ msgid "The check found no list of your pages for Google."
+#~ msgstr "La revisión no encontró una lista de tus páginas para Google."
+
+#~ msgid "What does Google see on yours?"
+#~ msgstr "¿Qué ve Google en el tuyo?"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Why isn't your website showing up on Google?"
+#~ msgstr "¿Por qué tu sitio web no aparece en Google?"
+
+#~ msgid "Why isn’t your website <0>showing up on Google?</0>"
+#~ msgstr "¿Por qué tu sitio web <0>no aparece en Google?</0>"
+
+#~ msgid "Write next"
+#~ msgstr "Escribir ya"
+
+#~ msgid "Your menu, where your pitch should be"
+#~ msgstr "Tu menú, donde debería ir tu propuesta"
+
+#~ msgid "Your own name finds nothing"
+#~ msgstr "Tu propio nombre no encuentra nada"
+
+#~ msgid "Your search did not match any documents."
+#~ msgstr "Tu búsqueda no obtuvo ningún resultado."
+
 #~ msgid "4 more days"
 #~ msgstr "4 días más"
 
@@ -12175,9 +12356,6 @@ msgstr "← Empezar de nuevo"
 
 #~ msgid "Can it change my ad account?"
 #~ msgstr "¿Puede cambiar mi cuenta de anuncios?"
-
-#~ msgid "ChatGPT"
-#~ msgstr "ChatGPT"
 
 #~ msgid "Choose HTTP, paste the address and name it <0>duct</0>:"
 #~ msgstr "Elige HTTP, pega la dirección y nómbralo <0>duct</0>:"

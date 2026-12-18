@@ -194,7 +194,7 @@ Use `body_snippet` conservatively — we only have 200 chars. Prefer WARN over F
 
 ### 6. geo_aio [7%] — AI search visibility
 - `llms_txt` absent = WARN; present but <200 chars = WARN
-- `robots_txt` contains Disallow for any of: GPTBot, ChatGPT-User, ClaudeBot, anthropic-ai,
+- `robots_txt` contains Disallow for any of: OAI-SearchBot, GPTBot, ChatGPT-User, Claude-SearchBot, ClaudeBot, anthropic-ai,
   PerplexityBot, Google-Extended, cohere-ai, CCBot, FacebookBot = WARN
 - `body_snippet` opens with a direct answer = PASS (good AI citation structure)
 - `llms_txt` present but no Q&A block = OPPORTUNITY
@@ -570,7 +570,7 @@ signal. `body_snippet` is the opening only: never report either as missing from 
 
 ### 6. geo_aio [7%]
 - `llms_txt_missing` or `llms_txt_short` = WARN
-- robots.txt Disallow for GPTBot, ChatGPT-User, ClaudeBot, anthropic-ai, PerplexityBot, Google-Extended, cohere-ai, CCBot, FacebookBot = WARN
+- robots.txt Disallow for OAI-SearchBot, GPTBot, ChatGPT-User, Claude-SearchBot, ClaudeBot, anthropic-ai, PerplexityBot, Google-Extended, cohere-ai, CCBot, FacebookBot = WARN
 - `body_snippet` opens with a direct answer = PASS
 - `llms_txt_no_questions` = OPPORTUNITY
 
