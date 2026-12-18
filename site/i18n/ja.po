@@ -48,7 +48,7 @@ msgid ""
 "A long sandy beach and green headlands on the Asturias coast, in the north of Spain, under a clear sky"
 msgstr "スペイン北部、アストゥリアス海岸の長い砂浜と緑の岬、澄んだ空の下"
 
-#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
+#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
 msgid "About"
 msgstr "について"
 
@@ -96,7 +96,7 @@ msgid "Content Studio"
 msgstr "Content Studio"
 
 #. link title
-#: about.html compare.html connect-agent.html index.html mcp.html open-source.html skills.html
+#: about.html compare.html connect-agent.html index.html open-source.html skills.html
 msgid "Duct Blog"
 msgstr "Ductブログ"
 
@@ -132,7 +132,7 @@ msgid ""
 msgstr ""
 "ご自身のキー、または既にご契約中のChatGPTプランがあれば無料で使用できます。役立ったらリポジトリにスターを、問題があればIssueを作成してください。"
 
-#: about.html compare.html connect-agent.html download.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html download.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Home"
 msgstr "ホーム"
 
@@ -180,7 +180,7 @@ msgid ""
 "Plan posts on a board and publish to nine networks. The results come back to each card."
 msgstr "ボード上で投稿を計画し、9つのネットワークに公開します。結果は各カードに反映されます。"
 
-#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
+#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
 msgid "Privacy Policy"
 msgstr "プライバシーポリシー"
 
@@ -206,7 +206,7 @@ msgstr "Shirish Kadam"
 msgid "Shirish Kadam, maintainer of Duct"
 msgstr "Ductのメンテナー、Shirish Kadam"
 
-#: about.html compare.html connect-agent.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html seo-audit.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Skip to content"
 msgstr "コンテンツへスキップ"
 
@@ -218,7 +218,7 @@ msgstr "そこで、私はそれらを接続しました"
 msgid "Star on GitHub →"
 msgstr "GitHubでスターを付ける →"
 
-#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
+#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
 msgid "Terms of Service"
 msgstr "利用規約"
 
@@ -757,7 +757,7 @@ msgstr "基準"
 msgid "Docs, email and the web"
 msgstr "ドキュメント、メール、ウェブ"
 
-#: compare.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: compare.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Download Duct ↓"
 msgstr "Ductをダウンロード ↓"
 
@@ -1086,149 +1086,133 @@ msgid "“Why did this move?”"
 msgstr "「なぜこれが移動したのですか？」"
 
 #: connect-agent.html
-msgid "4 more days"
-msgstr "あと4日"
+msgid "<0/>ChatGPT"
+msgstr "<0/>ChatGPT"
 
 #: connect-agent.html
-msgid "<0/>Brief saved in Duct<1>Open →</1>"
-msgstr "<0/>ブリーフをDuctに保存しました<1>開く →</1>"
+msgid "<0/>Claude"
+msgstr "<0/>Claude"
 
 #: connect-agent.html
-msgid "<0></0> Duct's MCP server · Runs on your AI plan"
-msgstr "<0></0> DuctのMCPサーバー · お客様のAIプランで動作"
+msgid "<0/>Cloudflare"
+msgstr "<0/>Cloudflare"
+
+#: connect-agent.html
+msgid "<0/>Linear"
+msgstr "<0/>Linear"
+
+#: connect-agent.html
+msgid "<0/>Notion"
+msgstr "<0/>Notion"
+
+#: connect-agent.html
+msgid "<0/>OpenSEO"
+msgstr "<0/>OpenSEO"
+
+#: connect-agent.html
+msgid "<0/>PostHog"
+msgstr "<0/>PostHog"
+
+#: connect-agent.html
+msgid "<0/>Railway"
+msgstr "<0/>Railway"
+
+#: connect-agent.html open-source.html
+msgid "<0/>Your ChatGPT plan<1><2/></1>"
+msgstr "<0/>お使いの ChatGPT プラン<1><2/></1>"
+
+#: connect-agent.html
+msgid "<0/>Your own API key"
+msgstr "<0/>自分のAPIキー"
+
+#: connect-agent.html
+msgid "<0>Add a connector with this address and OAuth sign-in:<1>"
+msgstr "<0>このアドレスとOAuthサインインでコネクタを追加します：<1>"
+
+#: connect-agent.html
+msgid "<0>Data</0><1>Your tools, with Duct's totals</1>"
+msgstr "<0>データ</0><1>Ductの集計付きで、あなたのツール</1>"
+
+#: connect-agent.html
+msgid "<0>Memory</0><1>What Duct remembers</1>"
+msgstr "<0>メモリ</0><1>Ductが覚えていること</1>"
+
+#: connect-agent.html
+msgid "<0>Name it Duct and paste this address:<1>"
+msgstr "<0>名前をDuctにして、このアドレスを貼り付けます：<1>"
+
+#: connect-agent.html
+msgid "<0>Proposed changes</0><1>You approve every one</1>"
+msgstr "<0>変更の提案</0><1>すべてあなたが承認</1>"
+
+#. img alt
+#: connect-agent.html download.html
+msgid ""
+"A Roman threshold mosaic: an open arched doorway with water beyond, inscribed SALVE"
+msgstr "ローマの敷居のモザイク：水の向こうに開いたアーチ型の戸口があり、「SALVE」と刻まれています"
+
+#. meta og:description
+#. meta twitter:description
+#: connect-agent.html
+msgid ""
+"Add Duct once and Claude or ChatGPT can read your ads and revenue, remember what you decided, and suggest changes you approve."
+msgstr "Ductを一度追加すれば、ClaudeやChatGPTが広告と売上を読み、あなたの決めたことを覚え、あなたが承認する変更を提案できます。"
 
 #: connect-agent.html
 msgid ""
-"<0><1>$18,420</1> new revenue</0><2><3>+6.2%</3> on last week</2><4><5>3</5> refunds</4>"
-msgstr "<0><1>$18,420</1> の新規売上</0><2>先週比 <3>+6.2%</3></2><4>返金 <5>3</5> 件</4>"
+"Add Duct once. Your AI can then read your ads and revenue, and quote totals Duct has already added up. It runs on your ChatGPT plan or your own API key."
+msgstr "Ductを一度追加するだけ。AIが広告と売上を読み、Ductが集計済みの数字をそのまま答えます。ChatGPTのプランか自分のAPIキーで動きます。"
 
-#: connect-agent.html
-msgid "<0>></0>Write this week's brief for Acme"
-msgstr "<0>></0>Acmeの今週のブリーフを作成"
-
-#: connect-agent.html
-msgid "<0>Claude Code</0> would like to work with Duct"
-msgstr "<0>Claude Code</0>がDuctとの連携を求めています"
-
-#: connect-agent.html
-msgid ""
-"<0>Help set up my projects.</0> It drafts your project's description, audience and competitors from your repo."
-msgstr "<0>プロジェクトのセットアップを支援。</0> リポジトリからプロジェクトの概要、ターゲット層、競合他社の下書きを作成します。"
-
-#: connect-agent.html
-msgid ""
-"<0>Never the agent's, whatever you allow:</0> approving or applying a change, publishing, connecting a tool, your passwords and keys. Everything it saves shows in Activity under its name, and an edit is one click to undo."
-msgstr ""
-"<0>許可する操作の最終決定権は常にユーザーにあります:</0> 変更の承認や適用、公開、ツールの接続、パスワードやキー。保存されたすべての操作はアクティビティにエージェント名で表示され、編集はワンクリックで元に戻せます。"
-
-#: connect-agent.html
-msgid ""
-"<0>Work alongside me.</0> It also reads your tools, remembers what matters and writes briefs. Proposed changes, post drafts and images on your own keys stay off until you turn them on."
-msgstr ""
-"<0>共同作業を行う。</0> ツールを読み取り、重要な事項を記憶し、ブリーフを作成します。提案された変更、投稿の下書き、ご自身のキーを使用した画像生成は、有効にするまでオフのままです。"
-
-#: connect-agent.html
-msgid "A connector hands your agent rows. <0>Duct hands it answers.</0>"
-msgstr "コネクタはエージェントに生データを渡します。<0>Ductは回答を渡します。</0>"
-
-#: connect-agent.html
-msgid ""
-"A general assistant can't see your revenue, remember last month or keep a brief. Duct gives it all three."
-msgstr "一般的なアシスタントは売上を閲覧できず、先月の内容を記憶できず、ブリーフも保持できません。Ductはこの3つすべてを提供します。"
-
-#: connect-agent.html
-msgid "A tool I expected isn't there"
-msgstr "必要なツールが見つかりません"
-
-#: connect-agent.html
-msgid "Acme · Brief · Last 7 days"
-msgstr "Acme · ブリーフ · 過去7日間"
-
-#: connect-agent.html
-msgid "Add Duct to <0>opencode.json</0>:"
-msgstr "<0>opencode.json</0>にDuctを追加:"
-
-#: connect-agent.html
-msgid "Add Duct to <0>~/.cursor/mcp.json</0>:"
-msgstr "<0>~/.cursor/mcp.json</0>にDuctを追加:"
-
-#: connect-agent.html
-msgid "Add Duct to <0>~/.gemini/settings.json</0>:"
-msgstr "<0>~/.gemini/settings.json</0>にDuctを追加:"
+#: connect-agent.html partials/footer-expanded.html
+msgid "Add Duct to Claude or ChatGPT"
+msgstr "DuctをClaudeやChatGPTに追加"
 
 #. meta description
 #: connect-agent.html
 msgid ""
-"Add Duct to Claude Code, Codex, Cursor, Gemini CLI or ChatGPT. Your agent quotes totals Duct reconciled, keeps memory and saves briefs, on your own plan."
+"Add Duct to Claude or ChatGPT in three steps, no code. Your AI reads your Meta ads and Stripe revenue and quotes the totals Duct added up. Free and open source."
 msgstr ""
-"Claude Code、Codex、Cursor、Gemini CLI、ChatGPTにDuctを追加。エージェントはDuctが照合した合計値を参照し、メモリを保持し、ブリーフをご利用のプラン上に保存します。"
+"DuctをClaudeやChatGPTに3ステップで追加、コード不要。AIがMeta広告とStripeの売上を読み、Ductの集計した数字で答えます。無料でオープンソース。"
 
 #: connect-agent.html
-msgid "Add Duct to your agent"
-msgstr "エージェントにDuctを追加"
+msgid "Add Duct to your AI ↑"
+msgstr "DuctをAIに追加 ↑"
 
 #: connect-agent.html
-msgid "Add a connector with this address and OAuth sign-in:"
-msgstr "このアドレスとOAuthサインインでコネクタを追加:"
-
-#: connect-agent.html
-msgid "Add it, allow it, <0>ask it.</0>"
-msgstr "追加して、許可して、<0>質問する。</0>"
-
-#: connect-agent.html
-msgid ""
-"Add one address to Claude Code, Codex, Cursor, Gemini CLI, ChatGPT or Claude. Your agent reads your tools through Duct, quotes Duct's totals, remembers what you decided and saves every brief in Duct. No API key to paste."
-msgstr ""
-"Claude Code、Codex、Cursor、Gemini CLI、ChatGPT、Claudeにアドレスを1つ追加。エージェントはDuct経由でツールを読み取り、Ductの合計値を引用し、決定事項を記憶し、すべてのブリーフをDuctに保存します。APIキーの貼り付けは不要です。"
-
-#: connect-agent.html
-msgid "All your projects, or only the ones you pick."
-msgstr "すべてのプロジェクト、または選択したプロジェクトのみ。"
+msgid "Add Duct to your AI ↓"
+msgstr "DuctをAIに追加 ↓"
 
 #: connect-agent.html
 msgid "Allow"
 msgstr "許可"
 
 #: connect-agent.html
+msgid "Ask Claude or ChatGPT about your marketing. <0>Get your real numbers.</0>"
+msgstr "ClaudeやChatGPTにマーケティングを聞こう。<0>本当の数字で答えが返ります。</0>"
+
+#: connect-agent.html
 msgid ""
-"Another agent? Give it the same address, or <0>use a token</0> if it can't sign in."
-msgstr "別のエージェントをお使いですか？同じアドレスを指定するか、サインインできない場合は<0>トークンを使用</0>してください。"
+"Both. Duct is a remote MCP server at mcp.getduct.ai. Claude adds it as a custom connector, ChatGPT as a connector in developer mode, and coding tools like Claude Code, Codex and Cursor as an MCP server."
+msgstr ""
+"両方です。Ductはmcp.getduct.aiのリモートMCPサーバーです。Claudeではカスタムコネクタとして、ChatGPTでは開発者モードのコネクタとして、Claude Code、Codex、CursorなどのコーディングツールではMCPサーバーとして追加します。"
 
 #: connect-agent.html
-msgid "Ask it something"
-msgstr "質問してみる"
+msgid "Can Claude or ChatGPT see my Meta ads and Stripe revenue?"
+msgstr "ClaudeやChatGPTからMeta広告やStripeの売上を見られますか？"
 
 #: connect-agent.html
-msgid "Before you connect"
-msgstr "接続する前に"
+msgid "Can my AI change my ads?"
+msgstr "AIが広告を変更できますか？"
 
 #: connect-agent.html
-msgid "Can it change my ad account?"
-msgstr "広告アカウントを変更することはできますか？"
+msgid "Choose what it can see, then click Allow."
+msgstr "見せる範囲を選び、Allowをクリックします。"
 
+#. meta og:title
+#. meta twitter:title
 #: connect-agent.html
-msgid "ChatGPT"
-msgstr "ChatGPT"
-
-#: connect-agent.html
-msgid "Choose HTTP, paste the address and name it <0>duct</0>:"
-msgstr "HTTPを選択し、アドレスを貼り付けて名前を<0>duct</0>にします:"
-
-#: connect-agent.html
-msgid "Claude"
-msgstr "Claude"
-
-#: connect-agent.html skills.html
-msgid "Claude Code"
-msgstr "Claude Code"
-
-#: connect-agent.html
-msgid "Claude, on claude.ai or Claude Desktop"
-msgstr "Claude (claude.aiまたはClaude Desktop)"
-
-#: connect-agent.html skills.html
-msgid "Codex"
-msgstr "Codex"
+msgid "Claude and ChatGPT for marketing, with your real numbers"
+msgstr "マーケティングのためのClaudeとChatGPT、本当の数字つき"
 
 #: connect-agent.html skills.html
 msgid "Copied"
@@ -1245,476 +1229,189 @@ msgstr "Claude Codeコマンドをコピー"
 
 #. button aria-label
 #: connect-agent.html
-msgid "Copy the Claude Code command with a token"
-msgstr "トークン付きClaude Codeコマンドをコピー"
+msgid "Copy the address for ChatGPT"
+msgstr "ChatGPT用のアドレスをコピー"
 
 #. button aria-label
 #: connect-agent.html
-msgid "Copy the Codex command"
-msgstr "Codexコマンドをコピー"
-
-#. button aria-label
-#: connect-agent.html
-msgid "Copy the Cursor settings"
-msgstr "Cursor設定をコピー"
-
-#. button aria-label
-#: connect-agent.html
-msgid "Copy the Gemini CLI settings"
-msgstr "Gemini CLIの設定をコピー"
-
-#. button aria-label
-#: connect-agent.html
-msgid "Copy the OpenCode settings"
-msgstr "OpenCodeの設定をコピー"
-
-#. button aria-label
-#: connect-agent.html
-msgid "Copy the server address"
-msgstr "サーバーアドレスをコピー"
-
-#. button aria-label
-#: connect-agent.html
-msgid "Copy the sign-in command"
-msgstr "サインインコマンドをコピー"
+msgid "Copy the address for Claude"
+msgstr "Claude用のアドレスをコピー"
 
 #: connect-agent.html
-msgid "Cursor"
-msgstr "Cursor"
+msgid "Does it work with Google Ads and Google Analytics?"
+msgstr "Google AdsやGoogle Analyticsでも使えますか？"
 
 #: connect-agent.html
-msgid "Do I need an API key?"
-msgstr "APIキーは必要ですか？"
+msgid "Free"
+msgstr "無料"
 
 #: connect-agent.html
-msgid "Does Duct see my conversation?"
-msgstr "Ductは会話内容を閲覧できますか？"
+msgid "Free · Works with Claude and ChatGPT · Nothing changes without your OK"
+msgstr "無料 · ClaudeとChatGPTで使える · あなたのOKなしに何も変わらない"
+
+#: connect-agent.html
+msgid "Goal: 50 signups a week<0>Nov 3</0>"
+msgstr "目標：週50件の登録<0>11月3日</0>"
+
+#: connect-agent.html
+msgid "How to add Duct to Claude"
+msgstr "DuctをClaudeに追加する方法"
 
 #: connect-agent.html
 msgid ""
-"Duct adds up every pull in code, so the brief quotes $18,420, not a model's own sum of a thousand rows."
-msgstr "Ductはコード上で取得した全データを集計するため、ブリーフにはモデル独自の数千行の合計ではなく、$18,420という正確な数値が引用されます。"
+"If you allow it, it can suggest changes to your Google Ads, GA4, Tag Manager and Mixpanel accounts. Nothing changes until you approve it in Duct, and every change Duct makes can be rolled back."
+msgstr ""
+"許可すれば、Google Ads、GA4、Tag Manager、Mixpanelのアカウントへの変更を提案できます。Ductであなたが承認するまで何も変わらず、Ductが行った変更はすべて元に戻せます。"
 
 #: connect-agent.html
-msgid "Duct's playbook and what it knows about Acme"
-msgstr "DuctのプレイブックとAcmeに関して保持している情報"
+msgid "In ChatGPT's settings, turn on <0>developer mode</0>."
+msgstr "ChatGPTの設定で<0>開発者モード</0>をオンにします。"
 
 #: connect-agent.html
-msgid "Duct's playbook, one command"
-msgstr "1つのコマンドで呼び出すDuctのプレイブック"
+msgid "In Claude Code, run:"
+msgstr "Claude Codeで次を実行："
+
+#: connect-agent.html
+msgid ""
+"In Claude, open <0>Settings → Connectors</0> and choose <1>Add custom connector</1>."
+msgstr "Claudeで<0>Settings → Connectors</0>を開き、<1>Add custom connector</1>を選びます。"
+
+#: connect-agent.html
+msgid "In Claude, open Settings → Connectors and choose Add custom connector."
+msgstr "ClaudeでSettings → Connectorsを開き、Add custom connectorを選びます。"
+
+#: connect-agent.html
+msgid ""
+"In Codex, Cursor, Gemini CLI, VS Code or opencode, add the same address as a remote MCP server. Then sign in from your tool and click Allow."
+msgstr ""
+"Codex、Cursor、Gemini CLI、VS Code、opencodeでは、同じアドレスをリモートMCPサーバーとして追加します。その後ツールからサインインし、Allowをクリックします。"
+
+#: connect-agent.html
+msgid ""
+"Inside Duct, yes. In Claude or ChatGPT, not yet. Google limits where its data may go, so Google Ads, Analytics and Search Console answer only in Duct's own app for now."
+msgstr ""
+"Ductの中なら使えます。ClaudeやChatGPTではまだです。Googleはデータの持ち出し先を制限しているため、Google Ads、Analytics、Search Consoleは今のところDuct自身のアプリでだけ答えます。"
+
+#: connect-agent.html
+msgid "Instagram beat Facebook for the spring sale<0>Nov 12</0>"
+msgstr "春のセールはInstagramがFacebookに勝った<0>11月12日</0>"
+
+#: connect-agent.html
+msgid "Is Duct a Claude connector or a ChatGPT connector?"
+msgstr "DuctはClaudeのコネクタ？ChatGPTのコネクタ？"
+
+#: connect-agent.html
+msgid "It remembers last month"
+msgstr "先月のことも覚えている"
+
+#: connect-agent.html
+msgid "Name it Duct and paste this address: https://mcp.getduct.ai/mcp"
+msgstr "名前をDuctにして、このアドレスを貼り付けます：https://mcp.getduct.ai/mcp"
+
+#: connect-agent.html
+msgid "New to Duct? Download it →"
+msgstr "Ductは初めて？ダウンロード →"
+
+#: connect-agent.html
+msgid "No extra AI bill"
+msgstr "AIの追加料金なし"
+
+#: connect-agent.html
+msgid ""
+"Nothing extra. Duct is free and open source. Its own AI runs on your ChatGPT plan or an API key you bring, such as Anthropic or OpenAI."
+msgstr ""
+"追加料金はありません。Ductは無料でオープンソースです。Duct自身のAIは、ChatGPTのプランか、AnthropicやOpenAIなど持ち込んだAPIキーで動きます。"
+
+#: connect-agent.html
+msgid "Open Connectors"
+msgstr "Connectorsを開く"
+
+#: connect-agent.html
+msgid "Paste Duct's address"
+msgstr "Ductのアドレスを貼り付け"
+
+#: connect-agent.html
+msgid ""
+"Pick one in Duct's Toolbox and sign in with the account you have. Read-only tools from OpenSEO, Notion, Linear and PostHog run straight away. Every other call waits for your OK."
+msgstr ""
+"DuctのToolboxから選び、今あるアカウントでサインインするだけ。OpenSEO、Notion、Linear、PostHogの読み取り専用ツールはすぐ動きます。それ以外の呼び出しはあなたのOKを待ちます。"
+
+#: connect-agent.html
+msgid "Press Connect, choose what it can see, then click Allow."
+msgstr "Connectを押し、見せる範囲を選んで、Allowをクリックします。"
+
+#: connect-agent.html
+msgid "Price test: $19 kept more signups than $29<0>Oct 28</0>"
+msgstr "価格テスト：$29より$19の方が登録が残った<0>10月28日</0>"
+
+#: connect-agent.html
+msgid "Questions about <0>Claude, ChatGPT and Duct</0>"
+msgstr "<0>Claude、ChatGPT、Duct</0>についての質問"
+
+#: connect-agent.html
+msgid "Remembered"
+msgstr "記憶済み"
 
 #. img alt
+#: connect-agent.html index.html open-source.html
+msgid "The town and its two aqueducts, far off."
+msgstr "遠くに見える町と2本の水道橋。"
+
+#: connect-agent.html
+msgid "Three steps. <0>No code.</0>"
+msgstr "3ステップ。<0>コード不要。</0>"
+
 #: connect-agent.html
 msgid ""
-"Duct's sign-in page: Claude Code would like to work with Duct. Two choices, Help set up my projects, and Work alongside me, which is selected, asked for by Claude Code, and includes Data, Memory and Briefs. On: All your projects. It can't approve changes, publish, or see your passwords and keys. Not now and Allow buttons."
+"Use your ChatGPT plan or your own API key. Duct itself is free and open source."
+msgstr "ChatGPTのプランか自分のAPIキーで。Duct自体は無料でオープンソースです。"
+
+#: connect-agent.html
+msgid "Using Claude Code, Codex, Cursor or Gemini CLI?"
+msgstr "Claude Code、Codex、Cursor、Gemini CLIを使っていますか？"
+
+#: connect-agent.html seo-audit.html skills.html
+msgid "What does it cost?"
+msgstr "費用はいくらですか？"
+
+#: connect-agent.html
+msgid "What it can do"
+msgstr "できること"
+
+#: connect-agent.html
+msgid ""
+"What you decided and learned is there next time, in Claude, in ChatGPT or in Duct."
+msgstr "決めたことや学んだことは次回もそこにあります。Claudeでも、ChatGPTでも、Ductでも。"
+
+#: connect-agent.html
+msgid "Works the other way too. <0>Bring your tools into Duct.</0>"
+msgstr "逆向きにも使えます。<0>あなたのツールをDuctへ。</0>"
+
+#: connect-agent.html
+msgid ""
+"Yes, once you add Duct. Your AI can read what you've connected in Duct: Meta Ads, Stripe, Mixpanel, RevenueCat, Apple Search Ads, ChatGPT Ads, Microsoft Clarity and GrowthBook. It sees totals Duct has added up, not thousands of raw rows."
 msgstr ""
-"Ductのサインインページ：「Claude CodeがDuctとの連携を求めています」。「プロジェクトのセットアップを支援」と「共同作業を行う」の2つの選択肢があり、後者が選択されています。データ、メモリ、ブリーフが含まれ、対象は「すべてのプロジェクト」です。変更の承認、公開、パスワードやキーの閲覧はできません。「今はしない」と「許可」のボタンがあります。"
+"はい、Ductを追加すれば。AIはDuctに接続したものを読めます：Meta Ads、Stripe、Mixpanel、RevenueCat、Apple Search Ads、ChatGPT Ads、Microsoft Clarity、GrowthBook。見えるのはDuctが集計した数字で、何千行もの生データではありません。"
 
 #: connect-agent.html
-msgid "Eight agents. <0>One address.</0>"
-msgstr "8つのエージェント。<0>1つのアドレス。</0>"
+msgid "You decide what it can do"
+msgstr "できることはあなたが決める"
 
 #: connect-agent.html
-msgid "Every agent connects to the same address. Pick yours."
-msgstr "すべてのエージェントが同じアドレスに接続します。お使いのエージェントを選択してください。"
+msgid "You tick what Claude or ChatGPT can see and do."
+msgstr "ClaudeやChatGPTが見られること、できることにチェックを入れます。"
 
 #: connect-agent.html
-msgid ""
-"For CI or a remote machine. Create one in Settings → Connect your AI agent, with the same choices. That page also lists every agent you allowed, and disconnects any one. Send it as a header:"
-msgstr ""
-"CIやリモートマシン用。設定 → AIエージェントを接続で同様の選択肢から作成します。そのページには許可したすべてのエージェントが一覧表示され、個別に切断も可能です。ヘッダーとして送信してください:"
+msgid "Your AI already writes well. <0>Now it knows your numbers.</0>"
+msgstr "AIはもう文章が上手。<0>これからは数字も知っている。</0>"
 
 #: connect-agent.html
-msgid "Gemini CLI"
-msgstr "Gemini CLI"
+msgid "Your AI bill"
+msgstr "AIの料金"
 
 #: connect-agent.html
-msgid "Help set up my projects"
-msgstr "プロジェクトのセットアップを支援"
-
-#: connect-agent.html
-msgid "How to connect your agent"
-msgstr "エージェントの接続方法"
-
-#: connect-agent.html
-msgid "I host Duct myself"
-msgstr "自分でDuctをホストしています"
-
-#: connect-agent.html
-msgid "If something goes wrong"
-msgstr "問題が発生した場合"
-
-#: connect-agent.html
-msgid "In ChatGPT's settings, turn on developer mode."
-msgstr "ChatGPTの設定で、開発者モードをオンにします。"
-
-#: connect-agent.html
-msgid ""
-"In Claude Code, run <0>/mcp</0>, pick <1>duct</1> and choose <2>Authenticate</2>."
-msgstr "Claude Codeで<0>/mcp</0>を実行し、<1>duct</1>を選択して<2>Authenticate</2>を選びます。"
-
-#: connect-agent.html
-msgid "In Claude Code:"
-msgstr "Claude Codeで："
-
-#: connect-agent.html
-msgid "In Cursor's MCP settings, press Login on duct."
-msgstr "CursorのMCP設定で、ductのLoginを押します。"
-
-#: connect-agent.html
-msgid "In Duct"
-msgstr "Duct内"
-
-#: connect-agent.html
-msgid "In your browser, choose what it can do, then click Allow."
-msgstr "ブラウザで実行可能な操作を選択し、Allowをクリックします。"
-
-#: connect-agent.html
-msgid "In your terminal, run:"
-msgstr "ターミナルで以下を実行します:"
-
-#: connect-agent.html
-msgid "It already writes well. <0>Now it knows your numbers.</0>"
-msgstr "すでに優れた文章を書けます。<0>これからは数値も把握します。</0>"
-
-#: connect-agent.html
-msgid ""
-"It says it couldn't register, or “does not support dynamic client registration”"
-msgstr "登録できなかった、または「動的クライアント登録をサポートしていません」と表示されます"
-
-#: connect-agent.html
-msgid ""
-"It sees only what you allowed. Disconnect it in Duct, connect again and choose Work alongside me."
-msgstr "許可された情報のみを参照します。Ductで接続を解除し、再接続してWork alongside meを選択してください。"
-
-#: connect-agent.html
-msgid "It was disconnected, or unused for 90 days. Sign in again from your agent."
-msgstr "切断されたか、90日間使用されていません。エージェントから再度サインインしてください。"
-
-#: connect-agent.html
-msgid "It worked, and now it gets a 401"
-msgstr "動作しましたが、401エラーが発生します"
-
-#: connect-agent.html
-msgid "Memory that carries over"
-msgstr "引き継がれるメモリ"
-
-#: connect-agent.html
-msgid "My browser never opened"
-msgstr "ブラウザが開きませんでした"
-
-#: connect-agent.html
-msgid "Name it Duct and paste the address:"
-msgstr "名前をDuctにして、アドレスを貼り付けます:"
-
-#: connect-agent.html
-msgid "No browser? Use a token."
-msgstr "ブラウザがない場合：トークンを使用します。"
-
-#: connect-agent.html
-msgid ""
-"No. Duct sees only the calls your agent makes to it, never the rest of your chat."
-msgstr "いいえ。Ductはエージェントからの呼び出しのみを参照し、チャットの残りの内容は参照しません。"
-
-#: connect-agent.html
-msgid ""
-"No. It runs on the plan you already pay for. A saved key is only for images and scheduled briefs."
-msgstr "いいえ。すでにお支払い中のプランで動作します。保存されたキーは画像とスケジュールされたブリーフにのみ使用されます。"
-
-#: connect-agent.html
-msgid ""
-"Not from your agent. Scheduled briefs run in Duct on a saved key, because nobody's agent runs at 3am."
-msgstr "エージェントからは実行されません。午前3時に稼働するエージェントはないため、スケジュールされたブリーフは保存されたキーでDuct内で実行されます。"
-
-#: connect-agent.html open-source.html
-msgid "Not now"
-msgstr "今はしない"
-
-#: connect-agent.html
-msgid "Nov 12"
-msgstr "11月12日"
-
-#: connect-agent.html
-msgid "Nov 18"
-msgstr "11月18日"
-
-#: connect-agent.html
-msgid "Nov 19"
-msgstr "11月19日"
-
-#: connect-agent.html
-msgid "Nov 20"
-msgstr "11月20日"
-
-#: connect-agent.html
-msgid "Numbers Duct reconciled"
-msgstr "Ductが照合した数値"
-
-#. meta twitter:description
-#: connect-agent.html
-msgid ""
-"One address in your agent, one Allow in your browser. Reconciled numbers, memory and Duct's playbook, with every change waiting for you."
-msgstr "エージェントにアドレスを1つ、ブラウザでAllowを1つ。照合された数値、メモリ、Ductのプレイブックとともに、すべての変更が承認を待っています。"
-
-#: connect-agent.html
-msgid ""
-"Only as a proposal, if you turn that on. It waits in Duct until you approve it. No agent can apply a change."
-msgstr "有効にした場合、提案としてのみ作成されます。承認するまでDuct内で待機します。エージェントが変更を適用することはありません。"
-
-#: connect-agent.html
-msgid "Open Settings → Connectors and choose Add custom connector."
-msgstr "設定 → コネクタを開き、カスタムコネクタを追加を選択します。"
-
-#: connect-agent.html
-msgid "Open the Command Palette and run <0>MCP: Add Server</0>."
-msgstr "コマンドパレットを開き、<0>MCP: Add Server</0>を実行します。"
-
-#: connect-agent.html
-msgid "OpenCode"
-msgstr "OpenCode"
-
-#: connect-agent.html
-msgid "Or, in Claude Code"
-msgstr "または、Claude Codeの場合"
-
-#: connect-agent.html
-msgid "Paste the address above, as one command or one line of settings."
-msgstr "上記のアドレスを、1つのコマンドまたは設定の1行として貼り付けます。"
-
-#: connect-agent.html
-msgid "Press Connect. In your browser, choose what it can do, then click Allow."
-msgstr "Connectを押します。ブラウザで実行可能な操作を選択し、Allowをクリックします。"
-
-#: connect-agent.html seo-audit.html
-msgid "Questions"
-msgstr "質問"
-
-#: connect-agent.html
-msgid "Rates too, never an average of averages."
-msgstr "平均の平均ではなく、率も正確に算出されます。"
-
-#: connect-agent.html
-msgid "Revenue is up 6.2% since the pricing page shipped. Saved in Duct."
-msgstr "料金ページの公開以降、売上は6.2%増加しました。Ductに保存済み。"
-
-#: connect-agent.html
-msgid "Revenue is up since the pricing page shipped. Refunds held level."
-msgstr "料金ページの公開以降、売上が増加しました。返金数は横ばいです。"
-
-#: connect-agent.html
-msgid "Run <0>/insights_brief</0> for Duct's brief playbook, or just ask."
-msgstr "Ductのブリーフプレイブックを使用するには<0>/insights_brief</0>を実行するか、質問してください。"
-
-#: connect-agent.html
-msgid ""
-"Run <0>/mcp__duct__insights_brief</0> for Duct's brief playbook, or just ask."
-msgstr "Ductのブリーフプレイブックを使用するには<0>/mcp__duct__insights_brief</0>を実行するか、質問してください。"
-
-#: connect-agent.html
-msgid "Saved to Acme's library, version 1"
-msgstr "Acmeのライブラリに保存（バージョン1）"
-
-#: connect-agent.html
-msgid "Server address"
-msgstr "サーバーアドレス"
-
-#: connect-agent.html
-msgid "Set up a project, <0>or work alongside you.</0>"
-msgstr "プロジェクトのセットアップ、<0>またはあなたと一緒に作業します。</0>"
-
-#: connect-agent.html
-msgid "Setup by agent"
-msgstr "エージェントによるセットアップ"
-
-#: connect-agent.html
-msgid "Sign in and choose"
-msgstr "サインインして選択"
-
-#: connect-agent.html
-msgid "Start Gemini CLI and sign in:"
-msgstr "Gemini CLIを起動してサインイン:"
-
-#: connect-agent.html
-msgid ""
-"Start it yourself: /mcp in Claude Code, codex mcp login duct, /mcp auth duct in Gemini CLI, or opencode mcp auth duct."
-msgstr ""
-"手動で開始: Claude Codeで /mcp、codex mcp login duct、Gemini CLIで /mcp auth duct、または opencode mcp auth duct。"
-
-#: connect-agent.html
-msgid ""
-"Start it yourself: <0>/mcp</0> in Claude Code, <1>codex mcp login duct</1>, <2>/mcp auth duct</2> in Gemini CLI, or <3>opencode mcp auth duct</3>."
-msgstr ""
-"手動で開始: Claude Codeで <0>/mcp</0>、<1>codex mcp login duct</1>、Gemini CLIで <2>/mcp auth duct</2>、または <3>opencode mcp auth duct</3>。"
-
-#: connect-agent.html
-msgid ""
-"Stripe, Meta Ads, Mixpanel, GitHub, RevenueCat and the rest you connect in Duct. Google Analytics, Search Console, Ads and Tag Manager stay with Duct's own agent for now, while Google's policy for outside assistants is confirmed."
-msgstr ""
-"Stripe、Meta Ads、Mixpanel、GitHub、RevenueCatなどはDuctで接続します。Google Analytics、Search Console、Google Ads、Tag Managerは、外部アシスタントに関するGoogleのポリシーが確認されるまで、当面はDuct自身のエージェントに残ります。"
-
-#: connect-agent.html
-msgid "Stripe, Mixpanel, GitHub · Totals by Duct · 1 memory"
-msgstr "Stripe、Mixpanel、GitHub · Ductによる集計 · 1 メモリ"
-
-#: connect-agent.html
-msgid "Stripe, the last 7 days. Totals by Duct:"
-msgstr "Stripe（過去7日間）。Ductによる集計:"
-
-#: connect-agent.html
-msgid "The ones people ask. <0>Then the fixes.</0>"
-msgstr "よくある質問。<0>そして解決策。</0>"
-
-#: connect-agent.html
-msgid ""
-"The other direction, Duct's agent calling your servers: <0>Your MCP servers in Duct →</0>"
-msgstr "逆方向（Ductのエージェントがあなたのサーバーを呼び出す場合）: <0>Duct内のあなたのMCPサーバー →</0>"
-
-#: connect-agent.html
-msgid "The sign-in, as your browser shows it"
-msgstr "ブラウザに表示されるサインイン画面"
-
-#: connect-agent.html
-msgid "Then sign in:"
-msgstr "次にサインイン:"
-
-#: connect-agent.html
-msgid "Total, by Duct"
-msgstr "合計（Ductによる集計）"
-
-#: connect-agent.html
-msgid ""
-"Try “Write this week's brief.” It follows Duct's playbook and saves the brief in Duct."
-msgstr "「今週のブリーフを作成して」と試してみてください。Ductのプレイブックに従い、ブリーフをDuctに保存します。"
-
-#: connect-agent.html
-msgid "Update your agent and try again. If it still fails, use a token."
-msgstr "エージェントを更新して再試行してください。それでも失敗する場合はトークンを使用してください。"
-
-#. meta og:title
-#. meta twitter:title
-#: connect-agent.html
-msgid "Use Duct from Claude Code, Codex, Gemini or ChatGPT"
-msgstr "Claude Code、Codex、Gemini、ChatGPTからDuctを使用"
-
-#: connect-agent.html partials/footer-expanded.html
-msgid "Use Duct from your agent"
-msgstr "エージェントからDuctを使用"
-
-#: connect-agent.html
-msgid "Use your own API address followed by /mcp."
-msgstr "自身のAPIアドレスの末尾に /mcp を付けて使用します。"
-
-#: connect-agent.html
-msgid "Use your own API address followed by <0>/mcp</0>."
-msgstr "自身のAPIアドレスの末尾に <0>/mcp</0> を付けて使用します。"
-
-#: connect-agent.html
-msgid "VS Code"
-msgstr "VS Code"
-
-#: connect-agent.html
-msgid ""
-"VS Code asks you to sign in the first time. In your browser, choose what it can do, then click Allow."
-msgstr "初回起動時、VS Codeからサインインを求められます。ブラウザで実行できる操作を選択し、「許可」をクリックします。"
-
-#: connect-agent.html
-msgid "What you decided and measured last month is there next time, in any agent."
-msgstr "先月決定・測定した内容は、どのエージェントでも次回に引き継がれます。"
-
-#: connect-agent.html
-msgid "What your agent gains"
-msgstr "エージェントが得られる機能"
-
-#: connect-agent.html
-msgid ""
-"When your agent signs in, you pick what it can do and on which projects. Change it any time in Settings."
-msgstr "エージェントがサインインするとき、どのプロジェクトで何の操作ができるかを設定します。設定でいつでも変更できます。"
-
-#: connect-agent.html
-msgid "Which of my tools can it read?"
-msgstr "どのツールを読み取ることができますか？"
-
-#: connect-agent.html
-msgid "Will a brief run while my laptop is closed?"
-msgstr "ノートPCを閉じている間もブリーフは実行されますか？"
-
-#: connect-agent.html
-msgid "Work alongside me"
-msgstr "共に作業する"
-
-#: connect-agent.html
-msgid "Write this week's brief."
-msgstr "今週のブリーフを作成。"
-
-#: connect-agent.html
-msgid ""
-"You ask your agent. It asks Duct for the playbook, the sources, the totals and the memory, then saves the brief. The model is yours. The numbers and the method are Duct's."
-msgstr ""
-"エージェントに依頼すると、Ductにプレイブック、データソース、集計値、メモリを問い合わせてブリーフを保存します。モデルは既存のものを使い、数値と手法はDuctのものが適用されます。"
-
-#: connect-agent.html
-msgid "You choose"
-msgstr "選択する"
-
-#. div aria-label
-#: connect-agent.html
-msgid "Your agent"
-msgstr "あなたのエージェント"
-
-#. meta og:description
-#: connect-agent.html
-msgid ""
-"Your agent does the thinking on the plan you already pay for. Duct brings the numbers it reconciled, the memory and the method, and keeps the brief."
-msgstr "あなたのエージェントは既存の契約プラン上で思考を行います。Ductは突き合わされた数値、メモリ、手法を提供し、ブリーフを保持します。"
-
-#: connect-agent.html
-msgid "Your agent does the thinking.<0/><1>Duct brings the method.</1>"
-msgstr "エージェントが思考を行い、<0/><1>Ductが手法を提供します。</1>"
-
-#: connect-agent.html
-msgid "Your agent follows the same method Duct's own agent uses for a brief."
-msgstr "エージェントは、Duct自身のエージェントがブリーフに使用するのと同じ手法に従います。"
-
-#: connect-agent.html
-msgid ""
-"Your browser opens on Duct. Choose what it can do and where, then click Allow."
-msgstr "ブラウザでDuctが開きます。実行できる操作と対象を選択し、「許可」をクリックします。"
-
-#: connect-agent.html
-msgid "duct <0>·</0> fetch_data"
-msgstr "duct <0>·</0> fetch_data"
-
-#: connect-agent.html
-msgid "duct <0>·</0> list_data_sources"
-msgstr "duct <0>·</0> list_data_sources"
-
-#: connect-agent.html
-msgid "duct <0>·</0> search_memory"
-msgstr "duct <0>·</0> search_memory"
-
-#: connect-agent.html
-msgid "duct <0>·</0> start_run"
-msgstr "duct <0>·</0> start_run"
-
-#: connect-agent.html
-msgid "duct <0>·</0> submit_brief"
-msgstr "duct <0>·</0> submit_brief"
-
-#: connect-agent.html
-msgid "new revenue, up 6.2% on last week"
-msgstr "新規収益、先週比6.2%増"
-
-#: connect-agent.html
-msgid "refunds, level with last month"
-msgstr "返金額、前月と同水準"
-
-#: connect-agent.html
-msgid "the day the new pricing page shipped"
-msgstr "新しい料金ページが公開された日"
-
-#: connect-agent.html
-msgid "“The new pricing page shipped on November 12.”"
-msgstr "「新しい料金ページは11月12日に公開されました。」"
+msgid "Your AI, your numbers. <0>Three steps away.</0>"
+msgstr "あなたのAI、あなたの数字。<0>あと3ステップ。</0>"
 
 #: download.html
 msgid ".AppImage"
@@ -1794,12 +1491,6 @@ msgid ""
 "<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 13 or later. Signed and notarized by Apple, so it opens without a warning."
 msgstr ""
 "<0>macOS</0> — ユニバーサルで、AppleシリコンとIntelの両方で動作します。macOS 13以降が必要です。Appleによって署名および公証されているため、警告なしで開きます。"
-
-#. img alt
-#: download.html
-msgid ""
-"A Roman threshold mosaic: an open arched doorway with water beyond, inscribed SALVE"
-msgstr "ローマの敷居のモザイク：水の向こうに開いたアーチ型の戸口があり、「SALVE」と刻まれています"
 
 #. img alt
 #: download.html
@@ -2334,11 +2025,6 @@ msgstr "ひびの入ったアーチのアップ。まだ水が漏れています
 #: index.html
 msgid "The price"
 msgstr "料金"
-
-#. img alt
-#: index.html open-source.html
-msgid "The town and its two aqueducts, far off."
-msgstr "遠くに見える町と2本の水道橋。"
 
 #. img alt
 #: index.html
@@ -5861,275 +5547,6 @@ msgid ""
 "Your ads claimed 64 purchases in September. Stripe settled 23 new subscriptions."
 msgstr "あなたの広告は9月に64件の購入を主張しました。Stripeは23件の新規サブスクリプションを決済しました。"
 
-#: mcp.html
-msgid "<0/>Any other server"
-msgstr "<0/>その他のサーバー"
-
-#: mcp.html
-msgid "<0/>Cloudflare"
-msgstr "<0/>Cloudflare"
-
-#: mcp.html
-msgid "<0/>Every call asks you first"
-msgstr "<0/>呼び出しごとに事前に確認されます"
-
-#: mcp.html
-msgid "<0/>Linear"
-msgstr "<0/>Linear"
-
-#: mcp.html
-msgid "<0/>Notion"
-msgstr "<0/>Notion"
-
-#: mcp.html
-msgid "<0/>OpenSEO"
-msgstr "<0/>OpenSEO"
-
-#: mcp.html
-msgid "<0/>PostHog"
-msgstr "<0/>PostHog"
-
-#: mcp.html
-msgid "<0/>Railway"
-msgstr "<0/>Railway"
-
-#: mcp.html
-msgid "<0/>Read-only tools run straight away"
-msgstr "<0/>読み取り専用ツールはすぐに実行されます"
-
-#: mcp.html
-msgid "A scheduled content plan"
-msgstr "スケジュールされたコンテンツプラン"
-
-#: mcp.html
-msgid "Ask your tools from one chat."
-msgstr "1つのチャットからツールに問い合わせができます。"
-
-#: mcp.html
-msgid "Bring your own MCP servers.<0/><1>Let the agent call them.</1>"
-msgstr "独自のMCPサーバーを持ち込みましょう。<0/><1>エージェントに呼び出させましょう。</1>"
-
-#: mcp.html
-msgid "Can people I share a project with use my servers?"
-msgstr "プロジェクトを共有しているユーザーは、私のサーバーを使用できますか？"
-
-#: mcp.html
-msgid ""
-"Choose one of the six, search the Toolbox for another, or paste any server's https address."
-msgstr "6つの中から1つ選択するか、ツールボックスで別のサーバーを検索するか、任意のサーバーのhttpsアドレスを貼り付けます。"
-
-#. meta og:title
-#. meta twitter:title
-#: mcp.html
-msgid "Connect MCP servers to Duct's agent: setup guide"
-msgstr "DuctのエージェントにMCPサーバーを接続：セットアップガイド"
-
-#. meta description
-#: mcp.html
-msgid ""
-"Connect OpenSEO, Notion, Linear, PostHog or any public MCP server to Duct. Sign in once, then ask. Read-only tools run; anything else waits for your OK."
-msgstr ""
-"OpenSEO、Notion、Linear、PostHog、または任意の公開MCPサーバーをDuctに接続します。一度サインインしたら、質問してください。読み取り専用ツールは実行されます。それ以外はあなたの承認を待ちます。"
-
-#: mcp.html
-msgid "Connect one in three steps"
-msgstr "3ステップで接続"
-
-#: mcp.html
-msgid ""
-"Connect the tools you already use in one click, or any remote MCP server by its address. Then ask Duct's agent in plain words."
-msgstr ""
-"既に使用しているツールを1クリックで接続するか、リモートのMCPサーバーをそのアドレスで接続します。あとはDuctのエージェントに日常の言葉で質問するだけです。"
-
-#: mcp.html
-msgid "Does a tool call cost anything?"
-msgstr "ツール呼び出しに費用はかかりますか？"
-
-#: mcp.html
-msgid "Does the model see my keys?"
-msgstr "モデルにキーが表示されますか？"
-
-#: mcp.html
-msgid ""
-"Download Duct, open the Toolbox and connect the first server you already pay for."
-msgstr "Ductをダウンロードし、ツールボックスを開いて、既に利用料金を支払っている最初のサーバーを接続します。"
-
-#. img alt
-#: mcp.html
-msgid ""
-"Duct's Add an MCP server dialog: a server address field, an optional name, an I have an API key link, and the note that Duct asks before every call to a server added by address"
-msgstr ""
-"Ductの「MCPサーバーの追加」ダイアログ：サーバーアドレスフィールド、任意入力の名前、「APIキーを持っています」リンク、およびアドレスで追加されたサーバーへの呼び出し前にDuctが確認を行う旨のメモ"
-
-#: mcp.html
-msgid "Every server you connected, with the asks above."
-msgstr "接続したすべてのサーバー（上記の確認を含む）。"
-
-#: mcp.html
-msgid "Free with your own model keys, on macOS, Windows and Linux."
-msgstr "自前のモデルキーを使用すれば、macOS、Windows、Linuxで無料利用できます。"
-
-#: mcp.html
-msgid "How is this different from Claude or ChatGPT connectors?"
-msgstr "ClaudeやChatGPTのコネクタとはどう違いますか？"
-
-#: mcp.html
-msgid "In the Duct app, open the Toolbox."
-msgstr "Ductアプリでツールボックスを開きます。"
-
-#: mcp.html
-msgid "It asks for an API key"
-msgstr "APIキーが要求されます"
-
-#: mcp.html
-msgid "It says “Duct only connects to servers on the public internet”"
-msgstr "「Ductはパブリックインターネット上のサーバーにのみ接続します」と表示されます"
-
-#: mcp.html
-msgid "It says “Needs reconnecting”"
-msgstr "「再接続が必要です」と表示されます"
-
-#: mcp.html
-msgid "MCP servers"
-msgstr "MCPサーバー"
-
-#: mcp.html
-msgid ""
-"No. A server belongs to the person who connected it, and only their own chats use it. A teammate connects their own."
-msgstr "いいえ。サーバーは接続した本人に帰属し、その本人のチャットのみで使用されます。チームメイトは各自で接続します。"
-
-#: mcp.html
-msgid ""
-"No. Sign-ins and keys stay encrypted on Duct's side and travel with the call. What a server sends back is read as data, never as instructions."
-msgstr ""
-"いいえ。サインイン情報とキーはDuct側で暗号化されたまま呼び出し時に送信されます。サーバーから返送される情報はデータとして読み取られ、指示として読み取られることはありません。"
-
-#: mcp.html
-msgid ""
-"Nobody is there to approve a call, so a scheduled run gets only the tools that need no approval."
-msgstr "呼び出しを承認する人がいないため、スケジュールされた実行では承認を必要としないツールのみが使用されます。"
-
-#: mcp.html
-msgid "Not on the list? Paste the address from the server's docs."
-msgstr "リストにありませんか？サーバーのドキュメントからアドレスを貼り付けてください。"
-
-#: mcp.html
-msgid "Not yet."
-msgstr "まだありません。"
-
-#: mcp.html
-msgid ""
-"One click where the server supports it. Otherwise paste an API key from the vendor."
-msgstr "サーバーが対応している場合はワンクリック。それ以外はベンダーから API キーを貼り付けます。"
-
-#: mcp.html
-msgid "Open the Toolbox"
-msgstr "ツールボックスを開く"
-
-#. meta twitter:description
-#: mcp.html
-msgid ""
-"OpenSEO, PostHog, Notion, Linear, Railway and Cloudflare are one click away in Duct. Any other public MCP server connects by its address."
-msgstr ""
-"Ductでは、OpenSEO、PostHog、Notion、Linear、Railway、Cloudflareがワンクリックで利用できます。その他の公開MCPサーバーは、そのアドレスで接続します。"
-
-#: mcp.html
-msgid "Pick a server or paste its address"
-msgstr "サーバーを選択するか、アドレスを貼り付けてください"
-
-#. meta og:description
-#: mcp.html
-msgid ""
-"Plug the MCP servers you already use into Duct's agent. Read-only tools run straight away; anything else waits for your approval first."
-msgstr "既存のMCPサーバーをDuctのエージェントに接続してください。読み取り専用ツールはすぐに実行されます。それ以外は、まず承認を待ちます。"
-
-#: mcp.html
-msgid "Questions, and what an error means"
-msgstr "よくある質問とエラーの意味"
-
-#: mcp.html
-msgid ""
-"Railway and Cloudflare reads can return your secrets, and Duct can't vouch for a server it doesn't list."
-msgstr "Railway や Cloudflare の読み取りでシークレットが返される可能性があり、Duct はリストにないサーバーを保証できません。"
-
-#: mcp.html
-msgid "Scheduled briefs"
-msgstr "スケジュールされたブリーフ"
-
-#: mcp.html
-msgid "Scheduled runs only read"
-msgstr "スケジュールされた実行は読み取りのみです"
-
-#: mcp.html
-msgid "See the three steps"
-msgstr "3つのステップを見る"
-
-#: mcp.html
-msgid "Sign in once"
-msgstr "一度サインイン"
-
-#: mcp.html
-msgid ""
-"Some do, with the vendor. An OpenSEO research call spends your OpenSEO credits, the same as it would from any other app."
-msgstr "一部ではベンダー側で発生します。OpenSEO のリサーチ呼び出しは、他のアプリと同様に OpenSEO クレジットを消費します。"
-
-#: mcp.html
-msgid "The Analytics report"
-msgstr "Analyticsレポート"
-
-#: mcp.html
-msgid ""
-"The address points at your own computer or a private network. Duct calls servers from the cloud, so it reaches public https addresses only. Servers that run locally over stdio don't work either."
-msgstr ""
-"アドレスがご自身のコンピューターまたはプライベートネットワークを指しています。Duct はクラウドからサーバーを呼び出すため、パブリックな HTTPS アドレスにのみアクセス可能です。stdio 経由でローカル実行されるサーバーも機能しません。"
-
-#: mcp.html
-msgid ""
-"The server offers no one-click sign-in Duct can use. Create a key in the vendor's settings and paste it in the same dialog. Duct saves it encrypted and sends it only to that server."
-msgstr ""
-"サーバーに Duct で使用できるワンクリック サインインがありません。ベンダーの設定でキーを作成し、同じダイアログに貼り付けてください。Duct は暗号化して保存し、そのサーバーにのみ送信します。"
-
-#: mcp.html
-msgid ""
-"The sign-in expired, or was revoked on the vendor's side. Press Reconnect in the Toolbox and sign in again."
-msgstr "サインインの有効期限が切れたか、ベンダー側で取り消されました。ツールボックスで「再接続」を押し、再度サインインします。"
-
-#. figure aria-label
-#: mcp.html
-msgid "The six one-click servers, and when the agent asks you first"
-msgstr "6つのワンクリックサーバーと、エージェントが事前に確認を求めてくる場合"
-
-#: mcp.html
-msgid ""
-"Their directories list mostly the same vendor servers. Duct connects to those servers directly, with whichever model you bring."
-msgstr "それらのディレクトリには、ほぼ同じベンダーサーバーがリストされています。Duct は、お持ちのモデルを使ってそれらのサーバーに直接接続します。"
-
-#: mcp.html
-msgid "Their read-only tools, nothing else."
-msgstr "それらの読み取り専用ツールのみです。"
-
-#: mcp.html
-msgid "Their read-only tools, when you tick them as a source."
-msgstr "ソースとしてチェックを入れた場合の、読み取り専用ツール。"
-
-#: mcp.html
-msgid "Then ask in the chat."
-msgstr "チャットでお問い合わせください。"
-
-#: mcp.html
-msgid ""
-"Want the other direction, Duct inside Claude Code or Cursor? <0>Use Duct from your agent →</0>"
-msgstr ""
-"逆方向の連携（Claude Code や Cursor 内で Duct を使用）をご希望ですか？ <0>エージェントから Duct を使用する →</0>"
-
-#: mcp.html
-msgid "When the vendor marks a tool read-only. Their other tools ask you first."
-msgstr "ベンダーがツールを読み取り専用として指定している場合です。その他のツールは事前に確認を求めます。"
-
-#: mcp.html
-msgid "Your chats<0>Insights and Content Studio, in any project</0>"
-msgstr "チャット<0>すべてのプロジェクトのインサイトと Content Studio</0>"
-
 #: open-source.html
 msgid "$610 last month, no signups"
 msgstr "先月 610 ドル、登録ゼロ"
@@ -6165,10 +5582,6 @@ msgstr "<0/>OpenRouter"
 #: open-source.html
 msgid "<0/>Your ChatGPT plan"
 msgstr "<0/>お使いの ChatGPT プラン"
-
-#: open-source.html
-msgid "<0/>Your ChatGPT plan<1><2/></1>"
-msgstr "<0/>お使いの ChatGPT プラン<1><2/></1>"
 
 #: open-source.html
 msgid "<0/>xAI"
@@ -6259,6 +5672,10 @@ msgstr "ほとんどの方はここから始めます。Mac、Windows、Linux �
 msgid ""
 "No. The desktop app needs no account and no credit card. If you host Duct yourself, nothing about you reaches us at all."
 msgstr "いいえ。デスクトップアプリにアカウントもクレジットカードも不要です。Duct を自分でホストすれば、あなたに関する情報は一切こちらに届きません。"
+
+#: open-source.html
+msgid "Not now"
+msgstr "今はしない"
 
 #: open-source.html
 msgid "Nothing changes in your accounts until you say yes."
@@ -6518,10 +5935,6 @@ msgstr "UTMビルダー"
 #: partials/footer-expanded.html
 msgid "X / Twitter"
 msgstr "X / Twitter"
-
-#: partials/footer-expanded.html
-msgid "Your MCP servers in Duct"
-msgstr "Duct内のあなたのMCPサーバー"
 
 #: partials/footer-expanded.html
 msgid "© 2026 Alleviate Lab · Spain · Built in the open by <0>Shirish Kadam</0>."
@@ -7894,6 +7307,10 @@ msgstr "もう一度再生"
 msgid "Pricing your work"
 msgstr "仕事の値付け"
 
+#: seo-audit.html
+msgid "Questions"
+msgstr "質問"
+
 #. ol aria-label
 #: seo-audit.html
 msgid "Results for budget app for freelancers, page 1"
@@ -7971,10 +7388,6 @@ msgstr "サイトのアドレスを入力してください（例：your-site.co
 #: seo-audit.html
 msgid "What does Google see on yours?"
 msgstr "あなたのサイトはGoogleにどう見えていますか？"
-
-#: seo-audit.html skills.html
-msgid "What does it cost?"
-msgstr "費用はいくらですか？"
 
 #: seo-audit.html
 msgid "Which budget app do you all use?"
@@ -8132,6 +7545,10 @@ msgstr "インストールする前に"
 msgid "Claims"
 msgstr "主張"
 
+#: skills.html
+msgid "Claude Code"
+msgstr "Claude Code"
+
 #. meta og:title
 #. meta twitter:title
 #: skills.html
@@ -8147,6 +7564,10 @@ msgid ""
 "Claude Code, Codex, Cursor, OpenCode, Gemini CLI, GitHub Copilot, Windsurf, Zed, and any agent that reads SKILL.md."
 msgstr ""
 "Claude Code、Codex、Cursor、OpenCode、Gemini CLI、GitHub Copilot、Windsurf、Zed、およびSKILL.mdを読み取るすべてのエージェント。"
+
+#: skills.html
+msgid "Codex"
+msgstr "Codex"
 
 #: skills.html
 msgid "Connect Duct to Claude Code or Codex with one address and one Allow."
@@ -11981,6 +11402,663 @@ msgstr "← 戻る"
 msgid "← Start over"
 msgstr "← 最初からやり直す"
 
+#~ msgid "4 more days"
+#~ msgstr "あと4日"
+
+#~ msgid "<0/>Brief saved in Duct<1>Open →</1>"
+#~ msgstr "<0/>ブリーフをDuctに保存しました<1>開く →</1>"
+
+#~ msgid "<0></0> Duct's MCP server · Runs on your AI plan"
+#~ msgstr "<0></0> DuctのMCPサーバー · お客様のAIプランで動作"
+
+#~ msgid ""
+#~ "<0><1>$18,420</1> new revenue</0><2><3>+6.2%</3> on last week</2><4><5>3</5> refunds</4>"
+#~ msgstr "<0><1>$18,420</1> の新規売上</0><2>先週比 <3>+6.2%</3></2><4>返金 <5>3</5> 件</4>"
+
+#~ msgid "<0>></0>Write this week's brief for Acme"
+#~ msgstr "<0>></0>Acmeの今週のブリーフを作成"
+
+#~ msgid "<0>Claude Code</0> would like to work with Duct"
+#~ msgstr "<0>Claude Code</0>がDuctとの連携を求めています"
+
+#~ msgid ""
+#~ "<0>Help set up my projects.</0> It drafts your project's description, audience and competitors from your repo."
+#~ msgstr "<0>プロジェクトのセットアップを支援。</0> リポジトリからプロジェクトの概要、ターゲット層、競合他社の下書きを作成します。"
+
+#~ msgid ""
+#~ "<0>Never the agent's, whatever you allow:</0> approving or applying a change, publishing, connecting a tool, your passwords and keys. Everything it saves shows in Activity under its name, and an edit is one click to undo."
+#~ msgstr ""
+#~ "<0>許可する操作の最終決定権は常にユーザーにあります:</0> 変更の承認や適用、公開、ツールの接続、パスワードやキー。保存されたすべての操作はアクティビティにエージェント名で表示され、編集はワンクリックで元に戻せます。"
+
+#~ msgid ""
+#~ "<0>Work alongside me.</0> It also reads your tools, remembers what matters and writes briefs. Proposed changes, post drafts and images on your own keys stay off until you turn them on."
+#~ msgstr ""
+#~ "<0>共同作業を行う。</0> ツールを読み取り、重要な事項を記憶し、ブリーフを作成します。提案された変更、投稿の下書き、ご自身のキーを使用した画像生成は、有効にするまでオフのままです。"
+
+#~ msgid "A connector hands your agent rows. <0>Duct hands it answers.</0>"
+#~ msgstr "コネクタはエージェントに生データを渡します。<0>Ductは回答を渡します。</0>"
+
+#~ msgid ""
+#~ "A general assistant can't see your revenue, remember last month or keep a brief. Duct gives it all three."
+#~ msgstr "一般的なアシスタントは売上を閲覧できず、先月の内容を記憶できず、ブリーフも保持できません。Ductはこの3つすべてを提供します。"
+
+#~ msgid "A tool I expected isn't there"
+#~ msgstr "必要なツールが見つかりません"
+
+#~ msgid "Acme · Brief · Last 7 days"
+#~ msgstr "Acme · ブリーフ · 過去7日間"
+
+#~ msgid "Add Duct to <0>opencode.json</0>:"
+#~ msgstr "<0>opencode.json</0>にDuctを追加:"
+
+#~ msgid "Add Duct to <0>~/.cursor/mcp.json</0>:"
+#~ msgstr "<0>~/.cursor/mcp.json</0>にDuctを追加:"
+
+#~ msgid "Add Duct to <0>~/.gemini/settings.json</0>:"
+#~ msgstr "<0>~/.gemini/settings.json</0>にDuctを追加:"
+
+#. meta description
+#~ msgid ""
+#~ "Add Duct to Claude Code, Codex, Cursor, Gemini CLI or ChatGPT. Your agent quotes totals Duct reconciled, keeps memory and saves briefs, on your own plan."
+#~ msgstr ""
+#~ "Claude Code、Codex、Cursor、Gemini CLI、ChatGPTにDuctを追加。エージェントはDuctが照合した合計値を参照し、メモリを保持し、ブリーフをご利用のプラン上に保存します。"
+
+#~ msgid "Add Duct to your agent"
+#~ msgstr "エージェントにDuctを追加"
+
+#~ msgid "Add a connector with this address and OAuth sign-in:"
+#~ msgstr "このアドレスとOAuthサインインでコネクタを追加:"
+
+#~ msgid "Add it, allow it, <0>ask it.</0>"
+#~ msgstr "追加して、許可して、<0>質問する。</0>"
+
+#~ msgid ""
+#~ "Add one address to Claude Code, Codex, Cursor, Gemini CLI, ChatGPT or Claude. Your agent reads your tools through Duct, quotes Duct's totals, remembers what you decided and saves every brief in Duct. No API key to paste."
+#~ msgstr ""
+#~ "Claude Code、Codex、Cursor、Gemini CLI、ChatGPT、Claudeにアドレスを1つ追加。エージェントはDuct経由でツールを読み取り、Ductの合計値を引用し、決定事項を記憶し、すべてのブリーフをDuctに保存します。APIキーの貼り付けは不要です。"
+
+#~ msgid "All your projects, or only the ones you pick."
+#~ msgstr "すべてのプロジェクト、または選択したプロジェクトのみ。"
+
+#~ msgid ""
+#~ "Another agent? Give it the same address, or <0>use a token</0> if it can't sign in."
+#~ msgstr "別のエージェントをお使いですか？同じアドレスを指定するか、サインインできない場合は<0>トークンを使用</0>してください。"
+
+#~ msgid "Ask it something"
+#~ msgstr "質問してみる"
+
+#~ msgid "Before you connect"
+#~ msgstr "接続する前に"
+
+#~ msgid "Can it change my ad account?"
+#~ msgstr "広告アカウントを変更することはできますか？"
+
+#~ msgid "ChatGPT"
+#~ msgstr "ChatGPT"
+
+#~ msgid "Choose HTTP, paste the address and name it <0>duct</0>:"
+#~ msgstr "HTTPを選択し、アドレスを貼り付けて名前を<0>duct</0>にします:"
+
+#~ msgid "Claude"
+#~ msgstr "Claude"
+
+#~ msgid "Claude, on claude.ai or Claude Desktop"
+#~ msgstr "Claude (claude.aiまたはClaude Desktop)"
+
+#. button aria-label
+#~ msgid "Copy the Claude Code command with a token"
+#~ msgstr "トークン付きClaude Codeコマンドをコピー"
+
+#. button aria-label
+#~ msgid "Copy the Codex command"
+#~ msgstr "Codexコマンドをコピー"
+
+#. button aria-label
+#~ msgid "Copy the Cursor settings"
+#~ msgstr "Cursor設定をコピー"
+
+#. button aria-label
+#~ msgid "Copy the Gemini CLI settings"
+#~ msgstr "Gemini CLIの設定をコピー"
+
+#. button aria-label
+#~ msgid "Copy the OpenCode settings"
+#~ msgstr "OpenCodeの設定をコピー"
+
+#. button aria-label
+#~ msgid "Copy the server address"
+#~ msgstr "サーバーアドレスをコピー"
+
+#. button aria-label
+#~ msgid "Copy the sign-in command"
+#~ msgstr "サインインコマンドをコピー"
+
+#~ msgid "Cursor"
+#~ msgstr "Cursor"
+
+#~ msgid "Do I need an API key?"
+#~ msgstr "APIキーは必要ですか？"
+
+#~ msgid "Does Duct see my conversation?"
+#~ msgstr "Ductは会話内容を閲覧できますか？"
+
+#~ msgid ""
+#~ "Duct adds up every pull in code, so the brief quotes $18,420, not a model's own sum of a thousand rows."
+#~ msgstr "Ductはコード上で取得した全データを集計するため、ブリーフにはモデル独自の数千行の合計ではなく、$18,420という正確な数値が引用されます。"
+
+#~ msgid "Duct's playbook and what it knows about Acme"
+#~ msgstr "DuctのプレイブックとAcmeに関して保持している情報"
+
+#~ msgid "Duct's playbook, one command"
+#~ msgstr "1つのコマンドで呼び出すDuctのプレイブック"
+
+#. img alt
+#~ msgid ""
+#~ "Duct's sign-in page: Claude Code would like to work with Duct. Two choices, Help set up my projects, and Work alongside me, which is selected, asked for by Claude Code, and includes Data, Memory and Briefs. On: All your projects. It can't approve changes, publish, or see your passwords and keys. Not now and Allow buttons."
+#~ msgstr ""
+#~ "Ductのサインインページ：「Claude CodeがDuctとの連携を求めています」。「プロジェクトのセットアップを支援」と「共同作業を行う」の2つの選択肢があり、後者が選択されています。データ、メモリ、ブリーフが含まれ、対象は「すべてのプロジェクト」です。変更の承認、公開、パスワードやキーの閲覧はできません。「今はしない」と「許可」のボタンがあります。"
+
+#~ msgid "Eight agents. <0>One address.</0>"
+#~ msgstr "8つのエージェント。<0>1つのアドレス。</0>"
+
+#~ msgid "Every agent connects to the same address. Pick yours."
+#~ msgstr "すべてのエージェントが同じアドレスに接続します。お使いのエージェントを選択してください。"
+
+#~ msgid ""
+#~ "For CI or a remote machine. Create one in Settings → Connect your AI agent, with the same choices. That page also lists every agent you allowed, and disconnects any one. Send it as a header:"
+#~ msgstr ""
+#~ "CIやリモートマシン用。設定 → AIエージェントを接続で同様の選択肢から作成します。そのページには許可したすべてのエージェントが一覧表示され、個別に切断も可能です。ヘッダーとして送信してください:"
+
+#~ msgid "Gemini CLI"
+#~ msgstr "Gemini CLI"
+
+#~ msgid "Help set up my projects"
+#~ msgstr "プロジェクトのセットアップを支援"
+
+#~ msgid "How to connect your agent"
+#~ msgstr "エージェントの接続方法"
+
+#~ msgid "I host Duct myself"
+#~ msgstr "自分でDuctをホストしています"
+
+#~ msgid "If something goes wrong"
+#~ msgstr "問題が発生した場合"
+
+#~ msgid "In ChatGPT's settings, turn on developer mode."
+#~ msgstr "ChatGPTの設定で、開発者モードをオンにします。"
+
+#~ msgid ""
+#~ "In Claude Code, run <0>/mcp</0>, pick <1>duct</1> and choose <2>Authenticate</2>."
+#~ msgstr "Claude Codeで<0>/mcp</0>を実行し、<1>duct</1>を選択して<2>Authenticate</2>を選びます。"
+
+#~ msgid "In Claude Code:"
+#~ msgstr "Claude Codeで："
+
+#~ msgid "In Cursor's MCP settings, press Login on duct."
+#~ msgstr "CursorのMCP設定で、ductのLoginを押します。"
+
+#~ msgid "In Duct"
+#~ msgstr "Duct内"
+
+#~ msgid "In your browser, choose what it can do, then click Allow."
+#~ msgstr "ブラウザで実行可能な操作を選択し、Allowをクリックします。"
+
+#~ msgid "In your terminal, run:"
+#~ msgstr "ターミナルで以下を実行します:"
+
+#~ msgid "It already writes well. <0>Now it knows your numbers.</0>"
+#~ msgstr "すでに優れた文章を書けます。<0>これからは数値も把握します。</0>"
+
+#~ msgid ""
+#~ "It says it couldn't register, or “does not support dynamic client registration”"
+#~ msgstr "登録できなかった、または「動的クライアント登録をサポートしていません」と表示されます"
+
+#~ msgid ""
+#~ "It sees only what you allowed. Disconnect it in Duct, connect again and choose Work alongside me."
+#~ msgstr "許可された情報のみを参照します。Ductで接続を解除し、再接続してWork alongside meを選択してください。"
+
+#~ msgid "It was disconnected, or unused for 90 days. Sign in again from your agent."
+#~ msgstr "切断されたか、90日間使用されていません。エージェントから再度サインインしてください。"
+
+#~ msgid "It worked, and now it gets a 401"
+#~ msgstr "動作しましたが、401エラーが発生します"
+
+#~ msgid "Memory that carries over"
+#~ msgstr "引き継がれるメモリ"
+
+#~ msgid "My browser never opened"
+#~ msgstr "ブラウザが開きませんでした"
+
+#~ msgid "Name it Duct and paste the address:"
+#~ msgstr "名前をDuctにして、アドレスを貼り付けます:"
+
+#~ msgid "No browser? Use a token."
+#~ msgstr "ブラウザがない場合：トークンを使用します。"
+
+#~ msgid ""
+#~ "No. Duct sees only the calls your agent makes to it, never the rest of your chat."
+#~ msgstr "いいえ。Ductはエージェントからの呼び出しのみを参照し、チャットの残りの内容は参照しません。"
+
+#~ msgid ""
+#~ "No. It runs on the plan you already pay for. A saved key is only for images and scheduled briefs."
+#~ msgstr "いいえ。すでにお支払い中のプランで動作します。保存されたキーは画像とスケジュールされたブリーフにのみ使用されます。"
+
+#~ msgid ""
+#~ "Not from your agent. Scheduled briefs run in Duct on a saved key, because nobody's agent runs at 3am."
+#~ msgstr "エージェントからは実行されません。午前3時に稼働するエージェントはないため、スケジュールされたブリーフは保存されたキーでDuct内で実行されます。"
+
+#~ msgid "Nov 12"
+#~ msgstr "11月12日"
+
+#~ msgid "Nov 18"
+#~ msgstr "11月18日"
+
+#~ msgid "Nov 19"
+#~ msgstr "11月19日"
+
+#~ msgid "Nov 20"
+#~ msgstr "11月20日"
+
+#~ msgid "Numbers Duct reconciled"
+#~ msgstr "Ductが照合した数値"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "One address in your agent, one Allow in your browser. Reconciled numbers, memory and Duct's playbook, with every change waiting for you."
+#~ msgstr "エージェントにアドレスを1つ、ブラウザでAllowを1つ。照合された数値、メモリ、Ductのプレイブックとともに、すべての変更が承認を待っています。"
+
+#~ msgid ""
+#~ "Only as a proposal, if you turn that on. It waits in Duct until you approve it. No agent can apply a change."
+#~ msgstr "有効にした場合、提案としてのみ作成されます。承認するまでDuct内で待機します。エージェントが変更を適用することはありません。"
+
+#~ msgid "Open Settings → Connectors and choose Add custom connector."
+#~ msgstr "設定 → コネクタを開き、カスタムコネクタを追加を選択します。"
+
+#~ msgid "Open the Command Palette and run <0>MCP: Add Server</0>."
+#~ msgstr "コマンドパレットを開き、<0>MCP: Add Server</0>を実行します。"
+
+#~ msgid "OpenCode"
+#~ msgstr "OpenCode"
+
+#~ msgid "Or, in Claude Code"
+#~ msgstr "または、Claude Codeの場合"
+
+#~ msgid "Paste the address above, as one command or one line of settings."
+#~ msgstr "上記のアドレスを、1つのコマンドまたは設定の1行として貼り付けます。"
+
+#~ msgid "Press Connect. In your browser, choose what it can do, then click Allow."
+#~ msgstr "Connectを押します。ブラウザで実行可能な操作を選択し、Allowをクリックします。"
+
+#~ msgid "Rates too, never an average of averages."
+#~ msgstr "平均の平均ではなく、率も正確に算出されます。"
+
+#~ msgid "Revenue is up 6.2% since the pricing page shipped. Saved in Duct."
+#~ msgstr "料金ページの公開以降、売上は6.2%増加しました。Ductに保存済み。"
+
+#~ msgid "Revenue is up since the pricing page shipped. Refunds held level."
+#~ msgstr "料金ページの公開以降、売上が増加しました。返金数は横ばいです。"
+
+#~ msgid "Run <0>/insights_brief</0> for Duct's brief playbook, or just ask."
+#~ msgstr "Ductのブリーフプレイブックを使用するには<0>/insights_brief</0>を実行するか、質問してください。"
+
+#~ msgid ""
+#~ "Run <0>/mcp__duct__insights_brief</0> for Duct's brief playbook, or just ask."
+#~ msgstr "Ductのブリーフプレイブックを使用するには<0>/mcp__duct__insights_brief</0>を実行するか、質問してください。"
+
+#~ msgid "Saved to Acme's library, version 1"
+#~ msgstr "Acmeのライブラリに保存（バージョン1）"
+
+#~ msgid "Server address"
+#~ msgstr "サーバーアドレス"
+
+#~ msgid "Set up a project, <0>or work alongside you.</0>"
+#~ msgstr "プロジェクトのセットアップ、<0>またはあなたと一緒に作業します。</0>"
+
+#~ msgid "Setup by agent"
+#~ msgstr "エージェントによるセットアップ"
+
+#~ msgid "Sign in and choose"
+#~ msgstr "サインインして選択"
+
+#~ msgid "Start Gemini CLI and sign in:"
+#~ msgstr "Gemini CLIを起動してサインイン:"
+
+#~ msgid ""
+#~ "Start it yourself: /mcp in Claude Code, codex mcp login duct, /mcp auth duct in Gemini CLI, or opencode mcp auth duct."
+#~ msgstr ""
+#~ "手動で開始: Claude Codeで /mcp、codex mcp login duct、Gemini CLIで /mcp auth duct、または opencode mcp auth duct。"
+
+#~ msgid ""
+#~ "Start it yourself: <0>/mcp</0> in Claude Code, <1>codex mcp login duct</1>, <2>/mcp auth duct</2> in Gemini CLI, or <3>opencode mcp auth duct</3>."
+#~ msgstr ""
+#~ "手動で開始: Claude Codeで <0>/mcp</0>、<1>codex mcp login duct</1>、Gemini CLIで <2>/mcp auth duct</2>、または <3>opencode mcp auth duct</3>。"
+
+#~ msgid ""
+#~ "Stripe, Meta Ads, Mixpanel, GitHub, RevenueCat and the rest you connect in Duct. Google Analytics, Search Console, Ads and Tag Manager stay with Duct's own agent for now, while Google's policy for outside assistants is confirmed."
+#~ msgstr ""
+#~ "Stripe、Meta Ads、Mixpanel、GitHub、RevenueCatなどはDuctで接続します。Google Analytics、Search Console、Google Ads、Tag Managerは、外部アシスタントに関するGoogleのポリシーが確認されるまで、当面はDuct自身のエージェントに残ります。"
+
+#~ msgid "Stripe, Mixpanel, GitHub · Totals by Duct · 1 memory"
+#~ msgstr "Stripe、Mixpanel、GitHub · Ductによる集計 · 1 メモリ"
+
+#~ msgid "Stripe, the last 7 days. Totals by Duct:"
+#~ msgstr "Stripe（過去7日間）。Ductによる集計:"
+
+#~ msgid "The ones people ask. <0>Then the fixes.</0>"
+#~ msgstr "よくある質問。<0>そして解決策。</0>"
+
+#~ msgid ""
+#~ "The other direction, Duct's agent calling your servers: <0>Your MCP servers in Duct →</0>"
+#~ msgstr "逆方向（Ductのエージェントがあなたのサーバーを呼び出す場合）: <0>Duct内のあなたのMCPサーバー →</0>"
+
+#~ msgid "The sign-in, as your browser shows it"
+#~ msgstr "ブラウザに表示されるサインイン画面"
+
+#~ msgid "Then sign in:"
+#~ msgstr "次にサインイン:"
+
+#~ msgid "Total, by Duct"
+#~ msgstr "合計（Ductによる集計）"
+
+#~ msgid ""
+#~ "Try “Write this week's brief.” It follows Duct's playbook and saves the brief in Duct."
+#~ msgstr "「今週のブリーフを作成して」と試してみてください。Ductのプレイブックに従い、ブリーフをDuctに保存します。"
+
+#~ msgid "Update your agent and try again. If it still fails, use a token."
+#~ msgstr "エージェントを更新して再試行してください。それでも失敗する場合はトークンを使用してください。"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Use Duct from Claude Code, Codex, Gemini or ChatGPT"
+#~ msgstr "Claude Code、Codex、Gemini、ChatGPTからDuctを使用"
+
+#~ msgid "Use Duct from your agent"
+#~ msgstr "エージェントからDuctを使用"
+
+#~ msgid "Use your own API address followed by /mcp."
+#~ msgstr "自身のAPIアドレスの末尾に /mcp を付けて使用します。"
+
+#~ msgid "Use your own API address followed by <0>/mcp</0>."
+#~ msgstr "自身のAPIアドレスの末尾に <0>/mcp</0> を付けて使用します。"
+
+#~ msgid "VS Code"
+#~ msgstr "VS Code"
+
+#~ msgid ""
+#~ "VS Code asks you to sign in the first time. In your browser, choose what it can do, then click Allow."
+#~ msgstr "初回起動時、VS Codeからサインインを求められます。ブラウザで実行できる操作を選択し、「許可」をクリックします。"
+
+#~ msgid "What you decided and measured last month is there next time, in any agent."
+#~ msgstr "先月決定・測定した内容は、どのエージェントでも次回に引き継がれます。"
+
+#~ msgid "What your agent gains"
+#~ msgstr "エージェントが得られる機能"
+
+#~ msgid ""
+#~ "When your agent signs in, you pick what it can do and on which projects. Change it any time in Settings."
+#~ msgstr "エージェントがサインインするとき、どのプロジェクトで何の操作ができるかを設定します。設定でいつでも変更できます。"
+
+#~ msgid "Which of my tools can it read?"
+#~ msgstr "どのツールを読み取ることができますか？"
+
+#~ msgid "Will a brief run while my laptop is closed?"
+#~ msgstr "ノートPCを閉じている間もブリーフは実行されますか？"
+
+#~ msgid "Work alongside me"
+#~ msgstr "共に作業する"
+
+#~ msgid "Write this week's brief."
+#~ msgstr "今週のブリーフを作成。"
+
+#~ msgid ""
+#~ "You ask your agent. It asks Duct for the playbook, the sources, the totals and the memory, then saves the brief. The model is yours. The numbers and the method are Duct's."
+#~ msgstr ""
+#~ "エージェントに依頼すると、Ductにプレイブック、データソース、集計値、メモリを問い合わせてブリーフを保存します。モデルは既存のものを使い、数値と手法はDuctのものが適用されます。"
+
+#~ msgid "You choose"
+#~ msgstr "選択する"
+
+#. div aria-label
+#~ msgid "Your agent"
+#~ msgstr "あなたのエージェント"
+
+#. meta og:description
+#~ msgid ""
+#~ "Your agent does the thinking on the plan you already pay for. Duct brings the numbers it reconciled, the memory and the method, and keeps the brief."
+#~ msgstr "あなたのエージェントは既存の契約プラン上で思考を行います。Ductは突き合わされた数値、メモリ、手法を提供し、ブリーフを保持します。"
+
+#~ msgid "Your agent does the thinking.<0/><1>Duct brings the method.</1>"
+#~ msgstr "エージェントが思考を行い、<0/><1>Ductが手法を提供します。</1>"
+
+#~ msgid "Your agent follows the same method Duct's own agent uses for a brief."
+#~ msgstr "エージェントは、Duct自身のエージェントがブリーフに使用するのと同じ手法に従います。"
+
+#~ msgid ""
+#~ "Your browser opens on Duct. Choose what it can do and where, then click Allow."
+#~ msgstr "ブラウザでDuctが開きます。実行できる操作と対象を選択し、「許可」をクリックします。"
+
+#~ msgid "duct <0>·</0> fetch_data"
+#~ msgstr "duct <0>·</0> fetch_data"
+
+#~ msgid "duct <0>·</0> list_data_sources"
+#~ msgstr "duct <0>·</0> list_data_sources"
+
+#~ msgid "duct <0>·</0> search_memory"
+#~ msgstr "duct <0>·</0> search_memory"
+
+#~ msgid "duct <0>·</0> start_run"
+#~ msgstr "duct <0>·</0> start_run"
+
+#~ msgid "duct <0>·</0> submit_brief"
+#~ msgstr "duct <0>·</0> submit_brief"
+
+#~ msgid "new revenue, up 6.2% on last week"
+#~ msgstr "新規収益、先週比6.2%増"
+
+#~ msgid "refunds, level with last month"
+#~ msgstr "返金額、前月と同水準"
+
+#~ msgid "the day the new pricing page shipped"
+#~ msgstr "新しい料金ページが公開された日"
+
+#~ msgid "“The new pricing page shipped on November 12.”"
+#~ msgstr "「新しい料金ページは11月12日に公開されました。」"
+
+#~ msgid "<0/>Any other server"
+#~ msgstr "<0/>その他のサーバー"
+
+#~ msgid "<0/>Every call asks you first"
+#~ msgstr "<0/>呼び出しごとに事前に確認されます"
+
+#~ msgid "<0/>Read-only tools run straight away"
+#~ msgstr "<0/>読み取り専用ツールはすぐに実行されます"
+
+#~ msgid "A scheduled content plan"
+#~ msgstr "スケジュールされたコンテンツプラン"
+
+#~ msgid "Ask your tools from one chat."
+#~ msgstr "1つのチャットからツールに問い合わせができます。"
+
+#~ msgid "Bring your own MCP servers.<0/><1>Let the agent call them.</1>"
+#~ msgstr "独自のMCPサーバーを持ち込みましょう。<0/><1>エージェントに呼び出させましょう。</1>"
+
+#~ msgid "Can people I share a project with use my servers?"
+#~ msgstr "プロジェクトを共有しているユーザーは、私のサーバーを使用できますか？"
+
+#~ msgid ""
+#~ "Choose one of the six, search the Toolbox for another, or paste any server's https address."
+#~ msgstr "6つの中から1つ選択するか、ツールボックスで別のサーバーを検索するか、任意のサーバーのhttpsアドレスを貼り付けます。"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Connect MCP servers to Duct's agent: setup guide"
+#~ msgstr "DuctのエージェントにMCPサーバーを接続：セットアップガイド"
+
+#. meta description
+#~ msgid ""
+#~ "Connect OpenSEO, Notion, Linear, PostHog or any public MCP server to Duct. Sign in once, then ask. Read-only tools run; anything else waits for your OK."
+#~ msgstr ""
+#~ "OpenSEO、Notion、Linear、PostHog、または任意の公開MCPサーバーをDuctに接続します。一度サインインしたら、質問してください。読み取り専用ツールは実行されます。それ以外はあなたの承認を待ちます。"
+
+#~ msgid "Connect one in three steps"
+#~ msgstr "3ステップで接続"
+
+#~ msgid ""
+#~ "Connect the tools you already use in one click, or any remote MCP server by its address. Then ask Duct's agent in plain words."
+#~ msgstr ""
+#~ "既に使用しているツールを1クリックで接続するか、リモートのMCPサーバーをそのアドレスで接続します。あとはDuctのエージェントに日常の言葉で質問するだけです。"
+
+#~ msgid "Does a tool call cost anything?"
+#~ msgstr "ツール呼び出しに費用はかかりますか？"
+
+#~ msgid "Does the model see my keys?"
+#~ msgstr "モデルにキーが表示されますか？"
+
+#~ msgid ""
+#~ "Download Duct, open the Toolbox and connect the first server you already pay for."
+#~ msgstr "Ductをダウンロードし、ツールボックスを開いて、既に利用料金を支払っている最初のサーバーを接続します。"
+
+#. img alt
+#~ msgid ""
+#~ "Duct's Add an MCP server dialog: a server address field, an optional name, an I have an API key link, and the note that Duct asks before every call to a server added by address"
+#~ msgstr ""
+#~ "Ductの「MCPサーバーの追加」ダイアログ：サーバーアドレスフィールド、任意入力の名前、「APIキーを持っています」リンク、およびアドレスで追加されたサーバーへの呼び出し前にDuctが確認を行う旨のメモ"
+
+#~ msgid "Every server you connected, with the asks above."
+#~ msgstr "接続したすべてのサーバー（上記の確認を含む）。"
+
+#~ msgid "Free with your own model keys, on macOS, Windows and Linux."
+#~ msgstr "自前のモデルキーを使用すれば、macOS、Windows、Linuxで無料利用できます。"
+
+#~ msgid "How is this different from Claude or ChatGPT connectors?"
+#~ msgstr "ClaudeやChatGPTのコネクタとはどう違いますか？"
+
+#~ msgid "In the Duct app, open the Toolbox."
+#~ msgstr "Ductアプリでツールボックスを開きます。"
+
+#~ msgid "It asks for an API key"
+#~ msgstr "APIキーが要求されます"
+
+#~ msgid "It says “Duct only connects to servers on the public internet”"
+#~ msgstr "「Ductはパブリックインターネット上のサーバーにのみ接続します」と表示されます"
+
+#~ msgid "It says “Needs reconnecting”"
+#~ msgstr "「再接続が必要です」と表示されます"
+
+#~ msgid "MCP servers"
+#~ msgstr "MCPサーバー"
+
+#~ msgid ""
+#~ "No. A server belongs to the person who connected it, and only their own chats use it. A teammate connects their own."
+#~ msgstr "いいえ。サーバーは接続した本人に帰属し、その本人のチャットのみで使用されます。チームメイトは各自で接続します。"
+
+#~ msgid ""
+#~ "No. Sign-ins and keys stay encrypted on Duct's side and travel with the call. What a server sends back is read as data, never as instructions."
+#~ msgstr ""
+#~ "いいえ。サインイン情報とキーはDuct側で暗号化されたまま呼び出し時に送信されます。サーバーから返送される情報はデータとして読み取られ、指示として読み取られることはありません。"
+
+#~ msgid ""
+#~ "Nobody is there to approve a call, so a scheduled run gets only the tools that need no approval."
+#~ msgstr "呼び出しを承認する人がいないため、スケジュールされた実行では承認を必要としないツールのみが使用されます。"
+
+#~ msgid "Not on the list? Paste the address from the server's docs."
+#~ msgstr "リストにありませんか？サーバーのドキュメントからアドレスを貼り付けてください。"
+
+#~ msgid "Not yet."
+#~ msgstr "まだありません。"
+
+#~ msgid ""
+#~ "One click where the server supports it. Otherwise paste an API key from the vendor."
+#~ msgstr "サーバーが対応している場合はワンクリック。それ以外はベンダーから API キーを貼り付けます。"
+
+#~ msgid "Open the Toolbox"
+#~ msgstr "ツールボックスを開く"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "OpenSEO, PostHog, Notion, Linear, Railway and Cloudflare are one click away in Duct. Any other public MCP server connects by its address."
+#~ msgstr ""
+#~ "Ductでは、OpenSEO、PostHog、Notion、Linear、Railway、Cloudflareがワンクリックで利用できます。その他の公開MCPサーバーは、そのアドレスで接続します。"
+
+#~ msgid "Pick a server or paste its address"
+#~ msgstr "サーバーを選択するか、アドレスを貼り付けてください"
+
+#. meta og:description
+#~ msgid ""
+#~ "Plug the MCP servers you already use into Duct's agent. Read-only tools run straight away; anything else waits for your approval first."
+#~ msgstr "既存のMCPサーバーをDuctのエージェントに接続してください。読み取り専用ツールはすぐに実行されます。それ以外は、まず承認を待ちます。"
+
+#~ msgid "Questions, and what an error means"
+#~ msgstr "よくある質問とエラーの意味"
+
+#~ msgid ""
+#~ "Railway and Cloudflare reads can return your secrets, and Duct can't vouch for a server it doesn't list."
+#~ msgstr "Railway や Cloudflare の読み取りでシークレットが返される可能性があり、Duct はリストにないサーバーを保証できません。"
+
+#~ msgid "Scheduled briefs"
+#~ msgstr "スケジュールされたブリーフ"
+
+#~ msgid "Scheduled runs only read"
+#~ msgstr "スケジュールされた実行は読み取りのみです"
+
+#~ msgid "See the three steps"
+#~ msgstr "3つのステップを見る"
+
+#~ msgid "Sign in once"
+#~ msgstr "一度サインイン"
+
+#~ msgid ""
+#~ "Some do, with the vendor. An OpenSEO research call spends your OpenSEO credits, the same as it would from any other app."
+#~ msgstr "一部ではベンダー側で発生します。OpenSEO のリサーチ呼び出しは、他のアプリと同様に OpenSEO クレジットを消費します。"
+
+#~ msgid "The Analytics report"
+#~ msgstr "Analyticsレポート"
+
+#~ msgid ""
+#~ "The address points at your own computer or a private network. Duct calls servers from the cloud, so it reaches public https addresses only. Servers that run locally over stdio don't work either."
+#~ msgstr ""
+#~ "アドレスがご自身のコンピューターまたはプライベートネットワークを指しています。Duct はクラウドからサーバーを呼び出すため、パブリックな HTTPS アドレスにのみアクセス可能です。stdio 経由でローカル実行されるサーバーも機能しません。"
+
+#~ msgid ""
+#~ "The server offers no one-click sign-in Duct can use. Create a key in the vendor's settings and paste it in the same dialog. Duct saves it encrypted and sends it only to that server."
+#~ msgstr ""
+#~ "サーバーに Duct で使用できるワンクリック サインインがありません。ベンダーの設定でキーを作成し、同じダイアログに貼り付けてください。Duct は暗号化して保存し、そのサーバーにのみ送信します。"
+
+#~ msgid ""
+#~ "The sign-in expired, or was revoked on the vendor's side. Press Reconnect in the Toolbox and sign in again."
+#~ msgstr "サインインの有効期限が切れたか、ベンダー側で取り消されました。ツールボックスで「再接続」を押し、再度サインインします。"
+
+#. figure aria-label
+#~ msgid "The six one-click servers, and when the agent asks you first"
+#~ msgstr "6つのワンクリックサーバーと、エージェントが事前に確認を求めてくる場合"
+
+#~ msgid ""
+#~ "Their directories list mostly the same vendor servers. Duct connects to those servers directly, with whichever model you bring."
+#~ msgstr "それらのディレクトリには、ほぼ同じベンダーサーバーがリストされています。Duct は、お持ちのモデルを使ってそれらのサーバーに直接接続します。"
+
+#~ msgid "Their read-only tools, nothing else."
+#~ msgstr "それらの読み取り専用ツールのみです。"
+
+#~ msgid "Their read-only tools, when you tick them as a source."
+#~ msgstr "ソースとしてチェックを入れた場合の、読み取り専用ツール。"
+
+#~ msgid "Then ask in the chat."
+#~ msgstr "チャットでお問い合わせください。"
+
+#~ msgid ""
+#~ "Want the other direction, Duct inside Claude Code or Cursor? <0>Use Duct from your agent →</0>"
+#~ msgstr ""
+#~ "逆方向の連携（Claude Code や Cursor 内で Duct を使用）をご希望ですか？ <0>エージェントから Duct を使用する →</0>"
+
+#~ msgid "When the vendor marks a tool read-only. Their other tools ask you first."
+#~ msgstr "ベンダーがツールを読み取り専用として指定している場合です。その他のツールは事前に確認を求めます。"
+
+#~ msgid "Your chats<0>Insights and Content Studio, in any project</0>"
+#~ msgstr "チャット<0>すべてのプロジェクトのインサイトと Content Studio</0>"
+
+#~ msgid "Your MCP servers in Duct"
+#~ msgstr "Duct内のあなたのMCPサーバー"
+
 #~ msgid "<0>Free check</0> · 10 seconds · looks at these three"
 #~ msgstr "<0>無料チェック</0>・10秒・この3つを確認"
 
@@ -14012,12 +14090,6 @@ msgstr "← 最初からやり直す"
 #~ "Mixpanel Query API (mixpanel-query-2.0) · fields audited Aug 31, 2026 · <0>read the source</0>"
 #~ msgstr ""
 #~ "Mixpanel Query API (mixpanel-query-2.0) · 2026年8月31日監査済みフィールド · <0>ソースを読む</0>"
-
-#~ msgid "<0/>ChatGPT"
-#~ msgstr "<0/>ChatGPT"
-
-#~ msgid "<0/>Claude"
-#~ msgstr "<0/>Claude"
 
 #~ msgid ""
 #~ "A draft never overwrites what you typed in Duct. It only fills blank fields or replaces an earlier draft. To change a field you set, ask for that edit by name."

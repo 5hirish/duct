@@ -48,7 +48,7 @@ msgid ""
 "A long sandy beach and green headlands on the Asturias coast, in the north of Spain, under a clear sky"
 msgstr "西班牙北部阿斯图里亚斯海岸，一片长长的沙滩和绿色岬角，天空晴朗"
 
-#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
+#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
 msgid "About"
 msgstr "关于"
 
@@ -93,7 +93,7 @@ msgid "Content Studio"
 msgstr "Content Studio"
 
 #. link title
-#: about.html compare.html connect-agent.html index.html mcp.html open-source.html skills.html
+#: about.html compare.html connect-agent.html index.html open-source.html skills.html
 msgid "Duct Blog"
 msgstr "Duct 博客"
 
@@ -127,7 +127,7 @@ msgid ""
 "Free with your own keys or the ChatGPT plan you already pay for. Star the repo if it helps, open an issue if it does not."
 msgstr "支持使用你自己的密钥或已订阅的 ChatGPT 计划免费使用。如果有所帮助，欢迎给仓库点个 Star；若有不便，欢迎提交 issue。"
 
-#: about.html compare.html connect-agent.html download.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html download.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Home"
 msgstr "主页"
 
@@ -174,7 +174,7 @@ msgid ""
 "Plan posts on a board and publish to nine networks. The results come back to each card."
 msgstr "在看板上规划帖子并发布到 9 个社交网络。结果会同步回每个卡片。"
 
-#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
+#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
 msgid "Privacy Policy"
 msgstr "隐私政策"
 
@@ -200,7 +200,7 @@ msgstr "Shirish Kadam"
 msgid "Shirish Kadam, maintainer of Duct"
 msgstr "Shirish Kadam，Duct 的维护者"
 
-#: about.html compare.html connect-agent.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html seo-audit.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Skip to content"
 msgstr "跳到内容"
 
@@ -212,7 +212,7 @@ msgstr "于是我将它们连接起来"
 msgid "Star on GitHub →"
 msgstr "在 GitHub 上标星 →"
 
-#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
+#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
 msgid "Terms of Service"
 msgstr "服务条款"
 
@@ -748,7 +748,7 @@ msgstr "标准"
 msgid "Docs, email and the web"
 msgstr "文档、电子邮件和网络"
 
-#: compare.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: compare.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Download Duct ↓"
 msgstr "下载 Duct ↓"
 
@@ -1074,148 +1074,134 @@ msgid "“Why did this move?”"
 msgstr "“为什么会这样？”"
 
 #: connect-agent.html
-msgid "4 more days"
-msgstr "还有 4 天"
+msgid "<0/>ChatGPT"
+msgstr "<0/>ChatGPT"
 
 #: connect-agent.html
-msgid "<0/>Brief saved in Duct<1>Open →</1>"
-msgstr "<0/>简报已保存至 Duct<1>打开 →</1>"
+msgid "<0/>Claude"
+msgstr "<0/>Claude"
 
 #: connect-agent.html
-msgid "<0></0> Duct's MCP server · Runs on your AI plan"
-msgstr "<0></0> Duct 的 MCP 服务端 · 基于你的 AI 方案运行"
+msgid "<0/>Cloudflare"
+msgstr "<0/>Cloudflare"
+
+#: connect-agent.html
+msgid "<0/>Linear"
+msgstr "<0/>Linear"
+
+#: connect-agent.html
+msgid "<0/>Notion"
+msgstr "<0/>Notion"
+
+#: connect-agent.html
+msgid "<0/>OpenSEO"
+msgstr "<0/>OpenSEO"
+
+#: connect-agent.html
+msgid "<0/>PostHog"
+msgstr "<0/>PostHog"
+
+#: connect-agent.html
+msgid "<0/>Railway"
+msgstr "<0/>Railway"
+
+#: connect-agent.html open-source.html
+msgid "<0/>Your ChatGPT plan<1><2/></1>"
+msgstr "<0/>你的 ChatGPT 订阅<1><2/></1>"
+
+#: connect-agent.html
+msgid "<0/>Your own API key"
+msgstr "<0/>你自己的 API 密钥"
+
+#: connect-agent.html
+msgid "<0>Add a connector with this address and OAuth sign-in:<1>"
+msgstr "<0>用这个地址和 OAuth 登录添加一个连接器：<1>"
+
+#: connect-agent.html
+msgid "<0>Data</0><1>Your tools, with Duct's totals</1>"
+msgstr "<0>数据</0><1>你的工具，附带 Duct 算好的总数</1>"
+
+#: connect-agent.html
+msgid "<0>Memory</0><1>What Duct remembers</1>"
+msgstr "<0>记忆</0><1>Duct 记住的内容</1>"
+
+#: connect-agent.html
+msgid "<0>Name it Duct and paste this address:<1>"
+msgstr "<0>命名为 Duct，并粘贴这个地址：<1>"
+
+#: connect-agent.html
+msgid "<0>Proposed changes</0><1>You approve every one</1>"
+msgstr "<0>建议的更改</0><1>每一项都由你批准</1>"
+
+#. img alt
+#: connect-agent.html download.html
+msgid ""
+"A Roman threshold mosaic: an open arched doorway with water beyond, inscribed SALVE"
+msgstr "罗马门槛马赛克：一个开放的拱形门道，门后有水，刻有 SALVE。"
+
+#. meta og:description
+#. meta twitter:description
+#: connect-agent.html
+msgid ""
+"Add Duct once and Claude or ChatGPT can read your ads and revenue, remember what you decided, and suggest changes you approve."
+msgstr "添加一次 Duct，Claude 或 ChatGPT 就能读取你的广告和收入，记住你的决定，并提出由你批准的更改。"
 
 #: connect-agent.html
 msgid ""
-"<0><1>$18,420</1> new revenue</0><2><3>+6.2%</3> on last week</2><4><5>3</5> refunds</4>"
-msgstr "<0><1>$18,420</1> 新增收入</0><2>较上周 <3>+6.2%</3></2><4><5>3</5> 笔退款</4>"
-
-#: connect-agent.html
-msgid "<0>></0>Write this week's brief for Acme"
-msgstr "<0>></0>撰写 Acme 本周的简报"
-
-#: connect-agent.html
-msgid "<0>Claude Code</0> would like to work with Duct"
-msgstr "<0>Claude Code</0> 请求与 Duct 协作"
-
-#: connect-agent.html
-msgid ""
-"<0>Help set up my projects.</0> It drafts your project's description, audience and competitors from your repo."
-msgstr "<0>协助设置我的项目。</0>它会根据你的代码库起草项目的描述、受众和竞争对手。"
-
-#: connect-agent.html
-msgid ""
-"<0>Never the agent's, whatever you allow:</0> approving or applying a change, publishing, connecting a tool, your passwords and keys. Everything it saves shows in Activity under its name, and an edit is one click to undo."
+"Add Duct once. Your AI can then read your ads and revenue, and quote totals Duct has already added up. It runs on your ChatGPT plan or your own API key."
 msgstr ""
-"<0>未经你的许可，智能体绝不能：</0>批准或应用变更、发布内容、连接工具、获取你的密码和密钥。它保存的所有内容都会以其名称显示在“活动”中，只需一键即可撤销编辑。"
+"添加一次 Duct。你的 AI 就能读取你的广告和收入，并直接引用 Duct 已经算好的总数。它用你的 ChatGPT 套餐或你自己的 API 密钥运行。"
 
-#: connect-agent.html
-msgid ""
-"<0>Work alongside me.</0> It also reads your tools, remembers what matters and writes briefs. Proposed changes, post drafts and images on your own keys stay off until you turn them on."
-msgstr "<0>与我协同。</0>它还会读取你的工具，记住重要事项并撰写简报。提议的变更、帖子草稿以及基于你自身密钥的图像生成功能默认关闭，直到你手动开启。"
-
-#: connect-agent.html
-msgid "A connector hands your agent rows. <0>Duct hands it answers.</0>"
-msgstr "连接器向你的智能体提供数据行。<0>Duct 则直接提供答案。</0>"
-
-#: connect-agent.html
-msgid ""
-"A general assistant can't see your revenue, remember last month or keep a brief. Duct gives it all three."
-msgstr "通用助手无法查看你的收入、记住上个月的事项或保留简报。Duct 为其赋予这三项能力。"
-
-#: connect-agent.html
-msgid "A tool I expected isn't there"
-msgstr "没有找到我需要的工具"
-
-#: connect-agent.html
-msgid "Acme · Brief · Last 7 days"
-msgstr "Acme · 简报 · 最近 7 天"
-
-#: connect-agent.html
-msgid "Add Duct to <0>opencode.json</0>:"
-msgstr "将 Duct 添加至 <0>opencode.json</0>："
-
-#: connect-agent.html
-msgid "Add Duct to <0>~/.cursor/mcp.json</0>:"
-msgstr "将 Duct 添加至 <0>~/.cursor/mcp.json</0>："
-
-#: connect-agent.html
-msgid "Add Duct to <0>~/.gemini/settings.json</0>:"
-msgstr "将 Duct 添加至 <0>~/.gemini/settings.json</0>："
+#: connect-agent.html partials/footer-expanded.html
+msgid "Add Duct to Claude or ChatGPT"
+msgstr "把 Duct 添加到 Claude 或 ChatGPT"
 
 #. meta description
 #: connect-agent.html
 msgid ""
-"Add Duct to Claude Code, Codex, Cursor, Gemini CLI or ChatGPT. Your agent quotes totals Duct reconciled, keeps memory and saves briefs, on your own plan."
+"Add Duct to Claude or ChatGPT in three steps, no code. Your AI reads your Meta ads and Stripe revenue and quotes the totals Duct added up. Free and open source."
 msgstr ""
-"将 Duct 添加至 Claude Code、Codex、Cursor、Gemini CLI 或 ChatGPT。你的智能体可以直接引用 Duct 对齐的总计数据、保留记忆并保存简报，基于你自身的方案运行。"
+"三步把 Duct 添加到 Claude 或 ChatGPT，无需代码。你的 AI 会读取 Meta 广告和 Stripe 收入，并引用 Duct 算好的总数。免费且开源。"
 
 #: connect-agent.html
-msgid "Add Duct to your agent"
-msgstr "将 Duct 添加到你的智能体"
+msgid "Add Duct to your AI ↑"
+msgstr "把 Duct 添加到你的 AI ↑"
 
 #: connect-agent.html
-msgid "Add a connector with this address and OAuth sign-in:"
-msgstr "使用此地址和 OAuth 登录添加连接器："
-
-#: connect-agent.html
-msgid "Add it, allow it, <0>ask it.</0>"
-msgstr "添加、允许，然后<0>提问。</0>"
-
-#: connect-agent.html
-msgid ""
-"Add one address to Claude Code, Codex, Cursor, Gemini CLI, ChatGPT or Claude. Your agent reads your tools through Duct, quotes Duct's totals, remembers what you decided and saves every brief in Duct. No API key to paste."
-msgstr ""
-"将同一个地址添加至 Claude Code、Codex、Cursor、Gemini CLI、ChatGPT 或 Claude。你的智能体可以通过 Duct 读取工具数据、引用 Duct 的总计值、记住你的决策，并将每份简报保存至 Duct。无需粘贴 API 密钥。"
-
-#: connect-agent.html
-msgid "All your projects, or only the ones you pick."
-msgstr "你的所有项目，或仅你选择的项目。"
+msgid "Add Duct to your AI ↓"
+msgstr "把 Duct 添加到你的 AI ↓"
 
 #: connect-agent.html
 msgid "Allow"
 msgstr "允许"
 
 #: connect-agent.html
+msgid "Ask Claude or ChatGPT about your marketing. <0>Get your real numbers.</0>"
+msgstr "向 Claude 或 ChatGPT 询问你的营销。<0>拿到你的真实数字。</0>"
+
+#: connect-agent.html
 msgid ""
-"Another agent? Give it the same address, or <0>use a token</0> if it can't sign in."
-msgstr "要接入其他智能体？提供相同的地址，如果无法登录，可以<0>使用令牌</0>。"
+"Both. Duct is a remote MCP server at mcp.getduct.ai. Claude adds it as a custom connector, ChatGPT as a connector in developer mode, and coding tools like Claude Code, Codex and Cursor as an MCP server."
+msgstr ""
+"都是。Duct 是位于 mcp.getduct.ai 的远程 MCP 服务器。Claude 把它添加为自定义连接器，ChatGPT 在开发者模式中添加为连接器，Claude Code、Codex 和 Cursor 等编程工具则添加为 MCP 服务器。"
 
 #: connect-agent.html
-msgid "Ask it something"
-msgstr "向它提问"
+msgid "Can Claude or ChatGPT see my Meta ads and Stripe revenue?"
+msgstr "Claude 或 ChatGPT 能看到我的 Meta 广告和 Stripe 收入吗？"
 
 #: connect-agent.html
-msgid "Before you connect"
-msgstr "连接之前"
+msgid "Can my AI change my ads?"
+msgstr "我的 AI 能修改我的广告吗？"
 
 #: connect-agent.html
-msgid "Can it change my ad account?"
-msgstr "它能修改我的广告账号吗？"
+msgid "Choose what it can see, then click Allow."
+msgstr "选择它能看到的内容，然后点击 Allow。"
 
+#. meta og:title
+#. meta twitter:title
 #: connect-agent.html
-msgid "ChatGPT"
-msgstr "ChatGPT"
-
-#: connect-agent.html
-msgid "Choose HTTP, paste the address and name it <0>duct</0>:"
-msgstr "选择 HTTP，粘贴地址并将其命名为 <0>duct</0>："
-
-#: connect-agent.html
-msgid "Claude"
-msgstr "Claude"
-
-#: connect-agent.html skills.html
-msgid "Claude Code"
-msgstr "Claude Code"
-
-#: connect-agent.html
-msgid "Claude, on claude.ai or Claude Desktop"
-msgstr "Claude，在 claude.ai 或 Claude Desktop 上"
-
-#: connect-agent.html skills.html
-msgid "Codex"
-msgstr "Codex"
+msgid "Claude and ChatGPT for marketing, with your real numbers"
+msgstr "用于营销的 Claude 和 ChatGPT，带上你的真实数字"
 
 #: connect-agent.html skills.html
 msgid "Copied"
@@ -1232,475 +1218,189 @@ msgstr "复制 Claude Code 命令"
 
 #. button aria-label
 #: connect-agent.html
-msgid "Copy the Claude Code command with a token"
-msgstr "复制带令牌的 Claude Code 命令"
+msgid "Copy the address for ChatGPT"
+msgstr "复制给 ChatGPT 的地址"
 
 #. button aria-label
 #: connect-agent.html
-msgid "Copy the Codex command"
-msgstr "复制 Codex 命令"
-
-#. button aria-label
-#: connect-agent.html
-msgid "Copy the Cursor settings"
-msgstr "复制 Cursor 设置"
-
-#. button aria-label
-#: connect-agent.html
-msgid "Copy the Gemini CLI settings"
-msgstr "复制 Gemini CLI 设置"
-
-#. button aria-label
-#: connect-agent.html
-msgid "Copy the OpenCode settings"
-msgstr "复制 OpenCode 设置"
-
-#. button aria-label
-#: connect-agent.html
-msgid "Copy the server address"
-msgstr "复制服务器地址"
-
-#. button aria-label
-#: connect-agent.html
-msgid "Copy the sign-in command"
-msgstr "复制登录命令"
+msgid "Copy the address for Claude"
+msgstr "复制给 Claude 的地址"
 
 #: connect-agent.html
-msgid "Cursor"
-msgstr "Cursor"
+msgid "Does it work with Google Ads and Google Analytics?"
+msgstr "它支持 Google Ads 和 Google Analytics 吗？"
 
 #: connect-agent.html
-msgid "Do I need an API key?"
-msgstr "我需要 API 密钥吗？"
+msgid "Free"
+msgstr "免费"
 
 #: connect-agent.html
-msgid "Does Duct see my conversation?"
-msgstr "Duct 能看到我的对话吗？"
+msgid "Free · Works with Claude and ChatGPT · Nothing changes without your OK"
+msgstr "免费 · 支持 Claude 和 ChatGPT · 没有你的同意什么都不会改变"
+
+#: connect-agent.html
+msgid "Goal: 50 signups a week<0>Nov 3</0>"
+msgstr "目标：每周 50 个注册<0>11月3日</0>"
+
+#: connect-agent.html
+msgid "How to add Duct to Claude"
+msgstr "如何把 Duct 添加到 Claude"
 
 #: connect-agent.html
 msgid ""
-"Duct adds up every pull in code, so the brief quotes $18,420, not a model's own sum of a thousand rows."
-msgstr "Duct 会在代码层面累加每次拉取的数据，因此简报中引用的数值是 $18,420，而不是模型自行对上千行数据相加的结果。"
+"If you allow it, it can suggest changes to your Google Ads, GA4, Tag Manager and Mixpanel accounts. Nothing changes until you approve it in Duct, and every change Duct makes can be rolled back."
+msgstr ""
+"如果你允许，它可以对你的 Google Ads、GA4、Tag Manager 和 Mixpanel 账户提出更改建议。在你于 Duct 中批准之前，什么都不会改变，而且 Duct 做的每一项更改都可以撤回。"
 
 #: connect-agent.html
-msgid "Duct's playbook and what it knows about Acme"
-msgstr "Duct 的剧本以及对 Acme 的已知信息"
+msgid "In ChatGPT's settings, turn on <0>developer mode</0>."
+msgstr "在 ChatGPT 的设置中，打开<0>开发者模式</0>。"
 
 #: connect-agent.html
-msgid "Duct's playbook, one command"
-msgstr "Duct 的剧本，一条命令"
+msgid "In Claude Code, run:"
+msgstr "在 Claude Code 中运行："
+
+#: connect-agent.html
+msgid ""
+"In Claude, open <0>Settings → Connectors</0> and choose <1>Add custom connector</1>."
+msgstr "在 Claude 中打开 <0>Settings → Connectors</0>,然后选择 <1>Add custom connector</1>。"
+
+#: connect-agent.html
+msgid "In Claude, open Settings → Connectors and choose Add custom connector."
+msgstr "在 Claude 中打开 Settings → Connectors，然后选择 Add custom connector。"
+
+#: connect-agent.html
+msgid ""
+"In Codex, Cursor, Gemini CLI, VS Code or opencode, add the same address as a remote MCP server. Then sign in from your tool and click Allow."
+msgstr ""
+"在 Codex、Cursor、Gemini CLI、VS Code 或 opencode 中，把同一个地址添加为远程 MCP 服务器。然后在你的工具里登录并点击 Allow。"
+
+#: connect-agent.html
+msgid ""
+"Inside Duct, yes. In Claude or ChatGPT, not yet. Google limits where its data may go, so Google Ads, Analytics and Search Console answer only in Duct's own app for now."
+msgstr ""
+"在 Duct 里可以。在 Claude 或 ChatGPT 里暂时还不行。Google 限制其数据的去向，所以目前 Google Ads、Analytics 和 Search Console 只在 Duct 自己的应用里回答。"
+
+#: connect-agent.html
+msgid "Instagram beat Facebook for the spring sale<0>Nov 12</0>"
+msgstr "春季促销中 Instagram 胜过了 Facebook<0>11月12日</0>"
+
+#: connect-agent.html
+msgid "Is Duct a Claude connector or a ChatGPT connector?"
+msgstr "Duct 是 Claude 连接器还是 ChatGPT 连接器？"
+
+#: connect-agent.html
+msgid "It remembers last month"
+msgstr "它记得上个月"
+
+#: connect-agent.html
+msgid "Name it Duct and paste this address: https://mcp.getduct.ai/mcp"
+msgstr "命名为 Duct，并粘贴这个地址：https://mcp.getduct.ai/mcp"
+
+#: connect-agent.html
+msgid "New to Duct? Download it →"
+msgstr "第一次用 Duct？下载 →"
+
+#: connect-agent.html
+msgid "No extra AI bill"
+msgstr "没有额外的 AI 账单"
+
+#: connect-agent.html
+msgid ""
+"Nothing extra. Duct is free and open source. Its own AI runs on your ChatGPT plan or an API key you bring, such as Anthropic or OpenAI."
+msgstr ""
+"没有额外费用。Duct 免费且开源。它自己的 AI 用你的 ChatGPT 套餐或你带来的 API 密钥运行，比如 Anthropic 或 OpenAI。"
+
+#: connect-agent.html
+msgid "Open Connectors"
+msgstr "打开 Connectors"
+
+#: connect-agent.html
+msgid "Paste Duct's address"
+msgstr "粘贴 Duct 的地址"
+
+#: connect-agent.html
+msgid ""
+"Pick one in Duct's Toolbox and sign in with the account you have. Read-only tools from OpenSEO, Notion, Linear and PostHog run straight away. Every other call waits for your OK."
+msgstr ""
+"在 Duct 的工具箱里选一个，用你已有的账户登录。OpenSEO、Notion、Linear 和 PostHog 的只读工具会立即运行。其他调用都会等你同意。"
+
+#: connect-agent.html
+msgid "Press Connect, choose what it can see, then click Allow."
+msgstr "点击 Connect，选择它能看到的内容，然后点击 Allow。"
+
+#: connect-agent.html
+msgid "Price test: $19 kept more signups than $29<0>Oct 28</0>"
+msgstr "价格测试：$19 比 $29 留住了更多注册<0>10月28日</0>"
+
+#: connect-agent.html
+msgid "Questions about <0>Claude, ChatGPT and Duct</0>"
+msgstr "关于 <0>Claude、ChatGPT 和 Duct</0> 的问题"
+
+#: connect-agent.html
+msgid "Remembered"
+msgstr "已记住"
 
 #. img alt
+#: connect-agent.html index.html open-source.html
+msgid "The town and its two aqueducts, far off."
+msgstr "远处的小镇和它的两条水道桥。"
+
+#: connect-agent.html
+msgid "Three steps. <0>No code.</0>"
+msgstr "三步。<0>无需代码。</0>"
+
 #: connect-agent.html
 msgid ""
-"Duct's sign-in page: Claude Code would like to work with Duct. Two choices, Help set up my projects, and Work alongside me, which is selected, asked for by Claude Code, and includes Data, Memory and Briefs. On: All your projects. It can't approve changes, publish, or see your passwords and keys. Not now and Allow buttons."
+"Use your ChatGPT plan or your own API key. Duct itself is free and open source."
+msgstr "用你的 ChatGPT 套餐或你自己的 API 密钥。Duct 本身免费且开源。"
+
+#: connect-agent.html
+msgid "Using Claude Code, Codex, Cursor or Gemini CLI?"
+msgstr "在用 Claude Code、Codex、Cursor 或 Gemini CLI?"
+
+#: connect-agent.html seo-audit.html skills.html
+msgid "What does it cost?"
+msgstr "需要多少费用？"
+
+#: connect-agent.html
+msgid "What it can do"
+msgstr "它能做什么"
+
+#: connect-agent.html
+msgid ""
+"What you decided and learned is there next time, in Claude, in ChatGPT or in Duct."
+msgstr "你做过的决定和学到的东西，下次都还在，无论在 Claude、ChatGPT 还是 Duct 里。"
+
+#: connect-agent.html
+msgid "Works the other way too. <0>Bring your tools into Duct.</0>"
+msgstr "反过来也行。<0>把你的工具带进 Duct。</0>"
+
+#: connect-agent.html
+msgid ""
+"Yes, once you add Duct. Your AI can read what you've connected in Duct: Meta Ads, Stripe, Mixpanel, RevenueCat, Apple Search Ads, ChatGPT Ads, Microsoft Clarity and GrowthBook. It sees totals Duct has added up, not thousands of raw rows."
 msgstr ""
-"Duct 登录页面：Claude Code 请求与 Duct 协作。有两个选项：“协助设置我的项目”和“与我协同”（已被选中，由 Claude Code 请求，包含数据、记忆和简报）。生效范围：你的所有项目。它无法批准变更、发布内容或查看你的密码和密钥。“暂不”和“允许”按钮。"
+"可以，只要添加 Duct。你的 AI 可以读取你在 Duct 中连接的内容：Meta Ads、Stripe、Mixpanel、RevenueCat、Apple Search Ads、ChatGPT Ads、Microsoft Clarity 和 GrowthBook。它看到的是 Duct 算好的总数，而不是成千上万行原始数据。"
 
 #: connect-agent.html
-msgid "Eight agents. <0>One address.</0>"
-msgstr "8 个智能体。<0>一个地址。</0>"
+msgid "You decide what it can do"
+msgstr "由你决定它能做什么"
 
 #: connect-agent.html
-msgid "Every agent connects to the same address. Pick yours."
-msgstr "每个智能体都连接到同一个地址。选择你的智能体。"
+msgid "You tick what Claude or ChatGPT can see and do."
+msgstr "你勾选 Claude 或 ChatGPT 能看到和能做的事。"
 
 #: connect-agent.html
-msgid ""
-"For CI or a remote machine. Create one in Settings → Connect your AI agent, with the same choices. That page also lists every agent you allowed, and disconnects any one. Send it as a header:"
-msgstr ""
-"适用于 CI 或远程机器。在“设置”→“连接你的 AI 智能体”中创建一个，包含相同的选项。该页面还会列出你允许的所有智能体，并可断开其中任何一个。将其作为请求头发送："
+msgid "Your AI already writes well. <0>Now it knows your numbers.</0>"
+msgstr "你的 AI 已经很会写。<0>现在它也知道你的数字。</0>"
 
 #: connect-agent.html
-msgid "Gemini CLI"
-msgstr "Gemini CLI"
+msgid "Your AI bill"
+msgstr "你的 AI 账单"
 
 #: connect-agent.html
-msgid "Help set up my projects"
-msgstr "帮助设置我的项目"
-
-#: connect-agent.html
-msgid "How to connect your agent"
-msgstr "如何连接你的智能体"
-
-#: connect-agent.html
-msgid "I host Duct myself"
-msgstr "我自行托管 Duct"
-
-#: connect-agent.html
-msgid "If something goes wrong"
-msgstr "如果出现问题"
-
-#: connect-agent.html
-msgid "In ChatGPT's settings, turn on developer mode."
-msgstr "在 ChatGPT 的设置中，开启开发者模式。"
-
-#: connect-agent.html
-msgid ""
-"In Claude Code, run <0>/mcp</0>, pick <1>duct</1> and choose <2>Authenticate</2>."
-msgstr "在 Claude Code 中，运行 <0>/mcp</0>，选择 <1>duct</1> 并选择 <2>Authenticate</2>。"
-
-#: connect-agent.html
-msgid "In Claude Code:"
-msgstr "在 Claude Code 中："
-
-#: connect-agent.html
-msgid "In Cursor's MCP settings, press Login on duct."
-msgstr "在 Cursor 的 MCP 设置中，点击 duct 上的 Login。"
-
-#: connect-agent.html
-msgid "In Duct"
-msgstr "在 Duct 中"
-
-#: connect-agent.html
-msgid "In your browser, choose what it can do, then click Allow."
-msgstr "在浏览器中，选择它可以执行的操作，然后点击 Allow。"
-
-#: connect-agent.html
-msgid "In your terminal, run:"
-msgstr "在终端中运行："
-
-#: connect-agent.html
-msgid "It already writes well. <0>Now it knows your numbers.</0>"
-msgstr "它本身就很擅长写作。<0>现在它更懂得你的数据。</0>"
-
-#: connect-agent.html
-msgid ""
-"It says it couldn't register, or “does not support dynamic client registration”"
-msgstr "它显示无法注册，或“不支持动态客户端注册”"
-
-#: connect-agent.html
-msgid ""
-"It sees only what you allowed. Disconnect it in Duct, connect again and choose Work alongside me."
-msgstr "它只能看到你允许的内容。在 Duct 中断开连接，重新连接并选择 Work alongside me。"
-
-#: connect-agent.html
-msgid "It was disconnected, or unused for 90 days. Sign in again from your agent."
-msgstr "连接已断开，或已有 90 天未被使用。请从你的智能体重新登录。"
-
-#: connect-agent.html
-msgid "It worked, and now it gets a 401"
-msgstr "它已工作，但现在收到 401 错误"
-
-#: connect-agent.html
-msgid "Memory that carries over"
-msgstr "可延续的记忆"
-
-#: connect-agent.html
-msgid "My browser never opened"
-msgstr "我的浏览器从未打开"
-
-#: connect-agent.html
-msgid "Name it Duct and paste the address:"
-msgstr "将其命名为 Duct 并粘贴地址："
-
-#: connect-agent.html
-msgid "No browser? Use a token."
-msgstr "没有浏览器？使用令牌。"
-
-#: connect-agent.html
-msgid ""
-"No. Duct sees only the calls your agent makes to it, never the rest of your chat."
-msgstr "否。Duct 只能看到你的智能体对它的调用，无法查看对话中的其他内容。"
-
-#: connect-agent.html
-msgid ""
-"No. It runs on the plan you already pay for. A saved key is only for images and scheduled briefs."
-msgstr "否。它直接使用你现有的套餐运行。保存的密钥仅用于生成图片和定时简报。"
-
-#: connect-agent.html
-msgid ""
-"Not from your agent. Scheduled briefs run in Duct on a saved key, because nobody's agent runs at 3am."
-msgstr "并非来自你的智能体。定时简报会在 Duct 中基于保存的密钥运行，因为没有人的智能体会在凌晨 3 点运行。"
-
-#: connect-agent.html open-source.html
-msgid "Not now"
-msgstr "暂不"
-
-#: connect-agent.html
-msgid "Nov 12"
-msgstr "11 月 12 日"
-
-#: connect-agent.html
-msgid "Nov 18"
-msgstr "11 月 18 日"
-
-#: connect-agent.html
-msgid "Nov 19"
-msgstr "11 月 19 日"
-
-#: connect-agent.html
-msgid "Nov 20"
-msgstr "11 月 20 日"
-
-#: connect-agent.html
-msgid "Numbers Duct reconciled"
-msgstr "Duct 对齐的数据"
-
-#. meta twitter:description
-#: connect-agent.html
-msgid ""
-"One address in your agent, one Allow in your browser. Reconciled numbers, memory and Duct's playbook, with every change waiting for you."
-msgstr "智能体只需填入一个地址，浏览器只需点击一次 Allow。对齐的数据、记忆与 Duct 剧本，所有变更随时待命。"
-
-#: connect-agent.html
-msgid ""
-"Only as a proposal, if you turn that on. It waits in Duct until you approve it. No agent can apply a change."
-msgstr "仅以建议形式呈现（需开启此功能）。建议会在 Duct 中保留，直到你批准。没有智能体可以应用变更。"
-
-#: connect-agent.html
-msgid "Open Settings → Connectors and choose Add custom connector."
-msgstr "打开“设置 → 连接器”，然后选择“添加自定义连接器”。"
-
-#: connect-agent.html
-msgid "Open the Command Palette and run <0>MCP: Add Server</0>."
-msgstr "打开命令面板并运行 <0>MCP: Add Server</0>。"
-
-#: connect-agent.html
-msgid "OpenCode"
-msgstr "OpenCode"
-
-#: connect-agent.html
-msgid "Or, in Claude Code"
-msgstr "或者，在 Claude Code 中"
-
-#: connect-agent.html
-msgid "Paste the address above, as one command or one line of settings."
-msgstr "粘贴上方地址，作为单个命令或单行设置。"
-
-#: connect-agent.html
-msgid "Press Connect. In your browser, choose what it can do, then click Allow."
-msgstr "点击 Connect。在浏览器中，选择它可以执行的操作，然后点击 Allow。"
-
-#: connect-agent.html seo-audit.html
-msgid "Questions"
-msgstr "常见问题"
-
-#: connect-agent.html
-msgid "Rates too, never an average of averages."
-msgstr "包含比率数据，绝非平均值的平均值。"
-
-#: connect-agent.html
-msgid "Revenue is up 6.2% since the pricing page shipped. Saved in Duct."
-msgstr "自定价页面上线以来，收入增长了 6.2%。已保存至 Duct。"
-
-#: connect-agent.html
-msgid "Revenue is up since the pricing page shipped. Refunds held level."
-msgstr "自定价页面上线以来，收入有所增长。退款保持稳定。"
-
-#: connect-agent.html
-msgid "Run <0>/insights_brief</0> for Duct's brief playbook, or just ask."
-msgstr "运行 <0>/insights_brief</0> 获取 Duct 的简报剧本，或直接提问。"
-
-#: connect-agent.html
-msgid ""
-"Run <0>/mcp__duct__insights_brief</0> for Duct's brief playbook, or just ask."
-msgstr "运行 <0>/mcp__duct__insights_brief</0> 获取 Duct 的简报剧本，或直接提问。"
-
-#: connect-agent.html
-msgid "Saved to Acme's library, version 1"
-msgstr "已保存至 Acme 的库，版本 1"
-
-#: connect-agent.html
-msgid "Server address"
-msgstr "服务器地址"
-
-#: connect-agent.html
-msgid "Set up a project, <0>or work alongside you.</0>"
-msgstr "设置项目，<0>或与你协同工作。</0>"
-
-#: connect-agent.html
-msgid "Setup by agent"
-msgstr "由智能体设置"
-
-#: connect-agent.html
-msgid "Sign in and choose"
-msgstr "登录并选择"
-
-#: connect-agent.html
-msgid "Start Gemini CLI and sign in:"
-msgstr "启动 Gemini CLI 并登录："
-
-#: connect-agent.html
-msgid ""
-"Start it yourself: /mcp in Claude Code, codex mcp login duct, /mcp auth duct in Gemini CLI, or opencode mcp auth duct."
-msgstr ""
-"手动启动：Claude Code 中的 /mcp、codex mcp login duct、Gemini CLI 中的 /mcp auth duct，或 opencode mcp auth duct。"
-
-#: connect-agent.html
-msgid ""
-"Start it yourself: <0>/mcp</0> in Claude Code, <1>codex mcp login duct</1>, <2>/mcp auth duct</2> in Gemini CLI, or <3>opencode mcp auth duct</3>."
-msgstr ""
-"手动启动：Claude Code 中的 <0>/mcp</0>、<1>codex mcp login duct</1>、Gemini CLI 中的 <2>/mcp auth duct</2>，或 <3>opencode mcp auth duct</3>。"
-
-#: connect-agent.html
-msgid ""
-"Stripe, Meta Ads, Mixpanel, GitHub, RevenueCat and the rest you connect in Duct. Google Analytics, Search Console, Ads and Tag Manager stay with Duct's own agent for now, while Google's policy for outside assistants is confirmed."
-msgstr ""
-"Stripe、Meta Ads、Mixpanel、GitHub、RevenueCat 以及其他连接均在 Duct 中完成。Google Analytics、Search Console、Ads 和 Tag Manager 暂时保留在 Duct 自身的智能体中，等待 Google 对外部助手的政策确定。"
-
-#: connect-agent.html
-msgid "Stripe, Mixpanel, GitHub · Totals by Duct · 1 memory"
-msgstr "Stripe、Mixpanel、GitHub · Duct 汇总 · 1 条记忆"
-
-#: connect-agent.html
-msgid "Stripe, the last 7 days. Totals by Duct:"
-msgstr "Stripe，过去 7 天。Duct 汇总："
-
-#: connect-agent.html
-msgid "The ones people ask. <0>Then the fixes.</0>"
-msgstr "常见问题。<0>以及解决方法。</0>"
-
-#: connect-agent.html
-msgid ""
-"The other direction, Duct's agent calling your servers: <0>Your MCP servers in Duct →</0>"
-msgstr "另一个方向，即 Duct 的智能体调用你的服务器：<0>Duct 中你的 MCP 服务器 →</0>"
-
-#: connect-agent.html
-msgid "The sign-in, as your browser shows it"
-msgstr "浏览器中显示的登录界面"
-
-#: connect-agent.html
-msgid "Then sign in:"
-msgstr "然后登录："
-
-#: connect-agent.html
-msgid "Total, by Duct"
-msgstr "Duct 汇总"
-
-#: connect-agent.html
-msgid ""
-"Try “Write this week's brief.” It follows Duct's playbook and saves the brief in Duct."
-msgstr "尝试“编写本周简报。”它遵循 Duct 的剧本，并将简报保存在 Duct 中。"
-
-#: connect-agent.html
-msgid "Update your agent and try again. If it still fails, use a token."
-msgstr "更新你的智能体并重试。如果仍然失败，请使用令牌。"
-
-#. meta og:title
-#. meta twitter:title
-#: connect-agent.html
-msgid "Use Duct from Claude Code, Codex, Gemini or ChatGPT"
-msgstr "在 Claude Code、Codex、Gemini 或 ChatGPT 中使用 Duct"
-
-#: connect-agent.html partials/footer-expanded.html
-msgid "Use Duct from your agent"
-msgstr "通过你的智能体使用 Duct"
-
-#: connect-agent.html
-msgid "Use your own API address followed by /mcp."
-msgstr "使用你自己的 API 地址，后接 /mcp。"
-
-#: connect-agent.html
-msgid "Use your own API address followed by <0>/mcp</0>."
-msgstr "使用你自己的 API 地址，后接 <0>/mcp</0>。"
-
-#: connect-agent.html
-msgid "VS Code"
-msgstr "VS Code"
-
-#: connect-agent.html
-msgid ""
-"VS Code asks you to sign in the first time. In your browser, choose what it can do, then click Allow."
-msgstr "VS Code 首次使用时会要求你登录。在浏览器中选择其权限，然后点击允许。"
-
-#: connect-agent.html
-msgid "What you decided and measured last month is there next time, in any agent."
-msgstr "你上个月做出的决定和测量的指标，下次在任何智能体中都依然存在。"
-
-#: connect-agent.html
-msgid "What your agent gains"
-msgstr "你的智能体能获得什么"
-
-#: connect-agent.html
-msgid ""
-"When your agent signs in, you pick what it can do and on which projects. Change it any time in Settings."
-msgstr "当你的智能体登录时，由你选择其权限及可访问的项目。随时可以在设置中更改。"
-
-#: connect-agent.html
-msgid "Which of my tools can it read?"
-msgstr "它可以读取我的哪些工具？"
-
-#: connect-agent.html
-msgid "Will a brief run while my laptop is closed?"
-msgstr "笔记本电脑合上时，简报还会运行吗？"
-
-#: connect-agent.html
-msgid "Work alongside me"
-msgstr "与我协同工作"
-
-#: connect-agent.html
-msgid "Write this week's brief."
-msgstr "编写本周简报。"
-
-#: connect-agent.html
-msgid ""
-"You ask your agent. It asks Duct for the playbook, the sources, the totals and the memory, then saves the brief. The model is yours. The numbers and the method are Duct's."
-msgstr "你询问你的智能体。它向 Duct 获取剧本、数据源、汇总和记忆，然后保存简报。模型属于你，数据和方法属于 Duct。"
-
-#: connect-agent.html
-msgid "You choose"
-msgstr "由你选择"
-
-#. div aria-label
-#: connect-agent.html
-msgid "Your agent"
-msgstr "你的智能体"
-
-#. meta og:description
-#: connect-agent.html
-msgid ""
-"Your agent does the thinking on the plan you already pay for. Duct brings the numbers it reconciled, the memory and the method, and keeps the brief."
-msgstr "你的智能体利用你现有的订阅套餐进行思考。Duct 提供对齐的数据、记忆与方法，并保存简报。"
-
-#: connect-agent.html
-msgid "Your agent does the thinking.<0/><1>Duct brings the method.</1>"
-msgstr "你的智能体负责思考。<0/><1>Duct 提供方法。</1>"
-
-#: connect-agent.html
-msgid "Your agent follows the same method Duct's own agent uses for a brief."
-msgstr "你的智能体遵循 Duct 自有智能体生成简报时使用的相同方法。"
-
-#: connect-agent.html
-msgid ""
-"Your browser opens on Duct. Choose what it can do and where, then click Allow."
-msgstr "你的浏览器将打开 Duct。选择权限与作用范围，然后点击允许。"
-
-#: connect-agent.html
-msgid "duct <0>·</0> fetch_data"
-msgstr "duct <0>·</0> fetch_data"
-
-#: connect-agent.html
-msgid "duct <0>·</0> list_data_sources"
-msgstr "duct <0>·</0> list_data_sources"
-
-#: connect-agent.html
-msgid "duct <0>·</0> search_memory"
-msgstr "duct <0>·</0> search_memory"
-
-#: connect-agent.html
-msgid "duct <0>·</0> start_run"
-msgstr "duct <0>·</0> start_run"
-
-#: connect-agent.html
-msgid "duct <0>·</0> submit_brief"
-msgstr "duct <0>·</0> submit_brief"
-
-#: connect-agent.html
-msgid "new revenue, up 6.2% on last week"
-msgstr "新收入，较上周增长 6.2%"
-
-#: connect-agent.html
-msgid "refunds, level with last month"
-msgstr "退款，与上月持平"
-
-#: connect-agent.html
-msgid "the day the new pricing page shipped"
-msgstr "新定价页面上线的日期"
-
-#: connect-agent.html
-msgid "“The new pricing page shipped on November 12.”"
-msgstr "“新定价页面于 11 月 12 日上线。”"
+msgid "Your AI, your numbers. <0>Three steps away.</0>"
+msgstr "你的 AI，你的数字。<0>只差三步。</0>"
 
 #: download.html
 msgid ".AppImage"
@@ -1780,12 +1480,6 @@ msgid ""
 "<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 13 or later. Signed and notarized by Apple, so it opens without a warning."
 msgstr ""
 "<0>macOS</0>——通用版本，可在 Apple 芯片和 Intel 上运行。需要 macOS 13 或更高版本。经 Apple 签名和公证，因此无需警告即可打开。"
-
-#. img alt
-#: download.html
-msgid ""
-"A Roman threshold mosaic: an open arched doorway with water beyond, inscribed SALVE"
-msgstr "罗马门槛马赛克：一个开放的拱形门道，门后有水，刻有 SALVE。"
 
 #. img alt
 #: download.html
@@ -2312,11 +2006,6 @@ msgstr "裂开的拱洞近景，仍在漏水。"
 #: index.html
 msgid "The price"
 msgstr "价格"
-
-#. img alt
-#: index.html open-source.html
-msgid "The town and its two aqueducts, far off."
-msgstr "远处的小镇和它的两条水道桥。"
 
 #. img alt
 #: index.html
@@ -5738,270 +5427,6 @@ msgid ""
 "Your ads claimed 64 purchases in September. Stripe settled 23 new subscriptions."
 msgstr "你的广告声称 9 月份有 64 次购买。Stripe 结算了 23 笔新订阅。"
 
-#: mcp.html
-msgid "<0/>Any other server"
-msgstr "<0/>任何其他服务器"
-
-#: mcp.html
-msgid "<0/>Cloudflare"
-msgstr "<0/>Cloudflare"
-
-#: mcp.html
-msgid "<0/>Every call asks you first"
-msgstr "<0/>每次调用都会先询问你"
-
-#: mcp.html
-msgid "<0/>Linear"
-msgstr "<0/>Linear"
-
-#: mcp.html
-msgid "<0/>Notion"
-msgstr "<0/>Notion"
-
-#: mcp.html
-msgid "<0/>OpenSEO"
-msgstr "<0/>OpenSEO"
-
-#: mcp.html
-msgid "<0/>PostHog"
-msgstr "<0/>PostHog"
-
-#: mcp.html
-msgid "<0/>Railway"
-msgstr "<0/>Railway"
-
-#: mcp.html
-msgid "<0/>Read-only tools run straight away"
-msgstr "<0/>只读工具会立即运行"
-
-#: mcp.html
-msgid "A scheduled content plan"
-msgstr "已排期的内容计划"
-
-#: mcp.html
-msgid "Ask your tools from one chat."
-msgstr "在一个对话中向你的工具提问。"
-
-#: mcp.html
-msgid "Bring your own MCP servers.<0/><1>Let the agent call them.</1>"
-msgstr "带上你自己的 MCP 服务器。<0/><1>让智能体调用它们。</1>"
-
-#: mcp.html
-msgid "Can people I share a project with use my servers?"
-msgstr "与我共享项目的人可以使用我的服务器吗？"
-
-#: mcp.html
-msgid ""
-"Choose one of the six, search the Toolbox for another, or paste any server's https address."
-msgstr "选择 6 个中的一个，在工具箱中搜索其他服务器，或粘贴任何服务器的 HTTPS 地址。"
-
-#. meta og:title
-#. meta twitter:title
-#: mcp.html
-msgid "Connect MCP servers to Duct's agent: setup guide"
-msgstr "将 MCP 服务器连接到 Duct 的智能体：设置指南"
-
-#. meta description
-#: mcp.html
-msgid ""
-"Connect OpenSEO, Notion, Linear, PostHog or any public MCP server to Duct. Sign in once, then ask. Read-only tools run; anything else waits for your OK."
-msgstr ""
-"将 OpenSEO、Notion、Linear、PostHog 或任何公共 MCP 服务器连接到 Duct。登录一次，然后提问。只读工具会运行；其他任何工具都会等待你的确认。"
-
-#: mcp.html
-msgid "Connect one in three steps"
-msgstr "只需 3 步即可完成连接"
-
-#: mcp.html
-msgid ""
-"Connect the tools you already use in one click, or any remote MCP server by its address. Then ask Duct's agent in plain words."
-msgstr "一键连接你已在使用的工具，或通过地址连接任何远程 MCP 服务器。然后用自然语言向 Duct 的智能体提问。"
-
-#: mcp.html
-msgid "Does a tool call cost anything?"
-msgstr "工具调用会产生费用吗？"
-
-#: mcp.html
-msgid "Does the model see my keys?"
-msgstr "模型能看到我的密钥吗？"
-
-#: mcp.html
-msgid ""
-"Download Duct, open the Toolbox and connect the first server you already pay for."
-msgstr "下载 Duct，打开工具箱并连接你已付费的第一台服务器。"
-
-#. img alt
-#: mcp.html
-msgid ""
-"Duct's Add an MCP server dialog: a server address field, an optional name, an I have an API key link, and the note that Duct asks before every call to a server added by address"
-msgstr ""
-"Duct 的“添加 MCP 服务器”对话框：服务器地址字段、可选名称、“我有 API 密钥”链接，以及一则说明：在每次调用通过地址添加的服务器之前，Duct 都会先进行询问"
-
-#: mcp.html
-msgid "Every server you connected, with the asks above."
-msgstr "你连接的每个服务器，都带有上述询问机制。"
-
-#: mcp.html
-msgid "Free with your own model keys, on macOS, Windows and Linux."
-msgstr "使用你自己的模型密钥免费体验，支持 macOS、Windows 和 Linux。"
-
-#: mcp.html
-msgid "How is this different from Claude or ChatGPT connectors?"
-msgstr "这与 Claude 或 ChatGPT 的连接器有何不同？"
-
-#: mcp.html
-msgid "In the Duct app, open the Toolbox."
-msgstr "在 Duct 应用中，打开工具箱。"
-
-#: mcp.html
-msgid "It asks for an API key"
-msgstr "它需要 API 密钥"
-
-#: mcp.html
-msgid "It says “Duct only connects to servers on the public internet”"
-msgstr "它显示“Duct 只连接到公共互联网上的服务器”"
-
-#: mcp.html
-msgid "It says “Needs reconnecting”"
-msgstr "它显示“需要重新连接”"
-
-#: mcp.html
-msgid "MCP servers"
-msgstr "MCP 服务器"
-
-#: mcp.html
-msgid ""
-"No. A server belongs to the person who connected it, and only their own chats use it. A teammate connects their own."
-msgstr "不能。服务器归连接它的个人所有，仅用于其自身的对话。团队成员需要自行连接自己的服务器。"
-
-#: mcp.html
-msgid ""
-"No. Sign-ins and keys stay encrypted on Duct's side and travel with the call. What a server sends back is read as data, never as instructions."
-msgstr "不会。登录信息和密钥在 Duct 端保持加密，并随调用传输。服务器返回的内容仅作为数据读取，绝不会被解析为指令。"
-
-#: mcp.html
-msgid ""
-"Nobody is there to approve a call, so a scheduled run gets only the tools that need no approval."
-msgstr "由于没有人在场批准调用，计划运行仅使用无需批准的工具。"
-
-#: mcp.html
-msgid "Not on the list? Paste the address from the server's docs."
-msgstr "不在列表中？粘贴服务器文档中的地址。"
-
-#: mcp.html
-msgid "Not yet."
-msgstr "暂无。"
-
-#: mcp.html
-msgid ""
-"One click where the server supports it. Otherwise paste an API key from the vendor."
-msgstr "服务器支持时可一键操作。否则请粘贴来自供应商的 API 密钥。"
-
-#: mcp.html
-msgid "Open the Toolbox"
-msgstr "打开工具箱"
-
-#. meta twitter:description
-#: mcp.html
-msgid ""
-"OpenSEO, PostHog, Notion, Linear, Railway and Cloudflare are one click away in Duct. Any other public MCP server connects by its address."
-msgstr ""
-"OpenSEO、PostHog、Notion、Linear、Railway 和 Cloudflare 在 Duct 中可一键连接。任何其他公共 MCP 服务器通过其地址连接。"
-
-#: mcp.html
-msgid "Pick a server or paste its address"
-msgstr "选择一个服务器或粘贴其地址"
-
-#. meta og:description
-#: mcp.html
-msgid ""
-"Plug the MCP servers you already use into Duct's agent. Read-only tools run straight away; anything else waits for your approval first."
-msgstr "将你已使用的 MCP 服务器接入 Duct 的智能体。只读工具会立即运行；其他工具则需先等待你的批准。"
-
-#: mcp.html
-msgid "Questions, and what an error means"
-msgstr "常见问题与错误含义"
-
-#: mcp.html
-msgid ""
-"Railway and Cloudflare reads can return your secrets, and Duct can't vouch for a server it doesn't list."
-msgstr "Railway 与 Cloudflare 读取可能会返回你的密钥，且 Duct 无法担保未列出服务器的安全。"
-
-#: mcp.html
-msgid "Scheduled briefs"
-msgstr "定时简报"
-
-#: mcp.html
-msgid "Scheduled runs only read"
-msgstr "定时运行仅执行读取"
-
-#: mcp.html
-msgid "See the three steps"
-msgstr "查看三个步骤"
-
-#: mcp.html
-msgid "Sign in once"
-msgstr "登录一次"
-
-#: mcp.html
-msgid ""
-"Some do, with the vendor. An OpenSEO research call spends your OpenSEO credits, the same as it would from any other app."
-msgstr "部分会由供应商收取费用。OpenSEO 研究调用会消耗你的 OpenSEO 额度，与其他应用完全相同。"
-
-#: mcp.html
-msgid "The Analytics report"
-msgstr "Analytics 报告"
-
-#: mcp.html
-msgid ""
-"The address points at your own computer or a private network. Duct calls servers from the cloud, so it reaches public https addresses only. Servers that run locally over stdio don't work either."
-msgstr "该地址指向你自己的计算机或私有网络。Duct 从云端调用服务器，因此只能访问公开的 https 地址。在本地通过 stdio 运行的服务器同样无法使用。"
-
-#: mcp.html
-msgid ""
-"The server offers no one-click sign-in Duct can use. Create a key in the vendor's settings and paste it in the same dialog. Duct saves it encrypted and sends it only to that server."
-msgstr "该服务器未提供 Duct 可用的一键登录。请在供应商设置中创建密钥并粘贴到同一个对话框中。Duct 会加密保存密钥，且仅发送给该服务器。"
-
-#: mcp.html
-msgid ""
-"The sign-in expired, or was revoked on the vendor's side. Press Reconnect in the Toolbox and sign in again."
-msgstr "登录已过期，或在供应商端被撤销。请在工具箱中按“重新连接”并再次登录。"
-
-#. figure aria-label
-#: mcp.html
-msgid "The six one-click servers, and when the agent asks you first"
-msgstr "6 个一键连接服务器，以及智能体何时会先询问你"
-
-#: mcp.html
-msgid ""
-"Their directories list mostly the same vendor servers. Duct connects to those servers directly, with whichever model you bring."
-msgstr "它们的目录列出的多为相同的供应商服务器。Duct 会直接连接这些服务器，无论你使用的是什么模型。"
-
-#: mcp.html
-msgid "Their read-only tools, nothing else."
-msgstr "仅限它们的只读工具，别无其他。"
-
-#: mcp.html
-msgid "Their read-only tools, when you tick them as a source."
-msgstr "当你将它们勾选为数据源时，它们的只读工具。"
-
-#: mcp.html
-msgid "Then ask in the chat."
-msgstr "然后在聊天中提问。"
-
-#: mcp.html
-msgid ""
-"Want the other direction, Duct inside Claude Code or Cursor? <0>Use Duct from your agent →</0>"
-msgstr "想反过来在 Claude Code 或 Cursor 中使用 Duct？<0>从你的智能体使用 Duct →</0>"
-
-#: mcp.html
-msgid "When the vendor marks a tool read-only. Their other tools ask you first."
-msgstr "当供应商将工具标记为只读时。它们的其他工具会先询问你。"
-
-#: mcp.html
-msgid "Your chats<0>Insights and Content Studio, in any project</0>"
-msgstr "你的聊天<0>任何项目中的洞察与 Content Studio</0>"
-
 #: open-source.html
 msgid "$610 last month, no signups"
 msgstr "上月花费 610 美元，零注册"
@@ -6037,10 +5462,6 @@ msgstr "<0/>OpenRouter"
 #: open-source.html
 msgid "<0/>Your ChatGPT plan"
 msgstr "<0/>你的 ChatGPT 订阅"
-
-#: open-source.html
-msgid "<0/>Your ChatGPT plan<1><2/></1>"
-msgstr "<0/>你的 ChatGPT 订阅<1><2/></1>"
 
 #: open-source.html
 msgid "<0/>xAI"
@@ -6130,6 +5551,10 @@ msgstr "大多数人从这里开始。支持 Mac、Windows 和 Linux，无需账
 msgid ""
 "No. The desktop app needs no account and no credit card. If you host Duct yourself, nothing about you reaches us at all."
 msgstr "不需要。桌面应用无需账号，也无需信用卡。如果你自己托管 Duct，关于你的任何信息都不会到达我们这里。"
+
+#: open-source.html
+msgid "Not now"
+msgstr "暂不"
 
 #: open-source.html
 msgid "Nothing changes in your accounts until you say yes."
@@ -6386,10 +5811,6 @@ msgstr "UTM 构建器"
 #: partials/footer-expanded.html
 msgid "X / Twitter"
 msgstr "X / Twitter"
-
-#: partials/footer-expanded.html
-msgid "Your MCP servers in Duct"
-msgstr "你在 Duct 中的 MCP 服务器"
 
 #: partials/footer-expanded.html
 msgid "© 2026 Alleviate Lab · Spain · Built in the open by <0>Shirish Kadam</0>."
@@ -7737,6 +7158,10 @@ msgstr "再播放一次"
 msgid "Pricing your work"
 msgstr "给你的工作定价"
 
+#: seo-audit.html
+msgid "Questions"
+msgstr "常见问题"
+
 #. ol aria-label
 #: seo-audit.html
 msgid "Results for budget app for freelancers, page 1"
@@ -7813,10 +7238,6 @@ msgstr "请输入你的网站地址，例如 your-site.com。"
 #: seo-audit.html
 msgid "What does Google see on yours?"
 msgstr "Google 在你的网站上看到了什么？"
-
-#: seo-audit.html skills.html
-msgid "What does it cost?"
-msgstr "需要多少费用？"
 
 #: seo-audit.html
 msgid "Which budget app do you all use?"
@@ -7974,6 +7395,10 @@ msgstr "安装之前"
 msgid "Claims"
 msgstr "陈述"
 
+#: skills.html
+msgid "Claude Code"
+msgstr "Claude Code"
+
 #. meta og:title
 #. meta twitter:title
 #: skills.html
@@ -7989,6 +7414,10 @@ msgid ""
 "Claude Code, Codex, Cursor, OpenCode, Gemini CLI, GitHub Copilot, Windsurf, Zed, and any agent that reads SKILL.md."
 msgstr ""
 "Claude Code、Codex、Cursor、OpenCode、Gemini CLI、GitHub Copilot、Windsurf、Zed，以及任何能够读取 SKILL.md 的智能体。"
+
+#: skills.html
+msgid "Codex"
+msgstr "Codex"
 
 #: skills.html
 msgid "Connect Duct to Claude Code or Codex with one address and one Allow."
@@ -11762,6 +11191,656 @@ msgstr "← 返回"
 msgid "← Start over"
 msgstr "← 重新开始"
 
+#~ msgid "4 more days"
+#~ msgstr "还有 4 天"
+
+#~ msgid "<0/>Brief saved in Duct<1>Open →</1>"
+#~ msgstr "<0/>简报已保存至 Duct<1>打开 →</1>"
+
+#~ msgid "<0></0> Duct's MCP server · Runs on your AI plan"
+#~ msgstr "<0></0> Duct 的 MCP 服务端 · 基于你的 AI 方案运行"
+
+#~ msgid ""
+#~ "<0><1>$18,420</1> new revenue</0><2><3>+6.2%</3> on last week</2><4><5>3</5> refunds</4>"
+#~ msgstr "<0><1>$18,420</1> 新增收入</0><2>较上周 <3>+6.2%</3></2><4><5>3</5> 笔退款</4>"
+
+#~ msgid "<0>></0>Write this week's brief for Acme"
+#~ msgstr "<0>></0>撰写 Acme 本周的简报"
+
+#~ msgid "<0>Claude Code</0> would like to work with Duct"
+#~ msgstr "<0>Claude Code</0> 请求与 Duct 协作"
+
+#~ msgid ""
+#~ "<0>Help set up my projects.</0> It drafts your project's description, audience and competitors from your repo."
+#~ msgstr "<0>协助设置我的项目。</0>它会根据你的代码库起草项目的描述、受众和竞争对手。"
+
+#~ msgid ""
+#~ "<0>Never the agent's, whatever you allow:</0> approving or applying a change, publishing, connecting a tool, your passwords and keys. Everything it saves shows in Activity under its name, and an edit is one click to undo."
+#~ msgstr ""
+#~ "<0>未经你的许可，智能体绝不能：</0>批准或应用变更、发布内容、连接工具、获取你的密码和密钥。它保存的所有内容都会以其名称显示在“活动”中，只需一键即可撤销编辑。"
+
+#~ msgid ""
+#~ "<0>Work alongside me.</0> It also reads your tools, remembers what matters and writes briefs. Proposed changes, post drafts and images on your own keys stay off until you turn them on."
+#~ msgstr "<0>与我协同。</0>它还会读取你的工具，记住重要事项并撰写简报。提议的变更、帖子草稿以及基于你自身密钥的图像生成功能默认关闭，直到你手动开启。"
+
+#~ msgid "A connector hands your agent rows. <0>Duct hands it answers.</0>"
+#~ msgstr "连接器向你的智能体提供数据行。<0>Duct 则直接提供答案。</0>"
+
+#~ msgid ""
+#~ "A general assistant can't see your revenue, remember last month or keep a brief. Duct gives it all three."
+#~ msgstr "通用助手无法查看你的收入、记住上个月的事项或保留简报。Duct 为其赋予这三项能力。"
+
+#~ msgid "A tool I expected isn't there"
+#~ msgstr "没有找到我需要的工具"
+
+#~ msgid "Acme · Brief · Last 7 days"
+#~ msgstr "Acme · 简报 · 最近 7 天"
+
+#~ msgid "Add Duct to <0>opencode.json</0>:"
+#~ msgstr "将 Duct 添加至 <0>opencode.json</0>："
+
+#~ msgid "Add Duct to <0>~/.cursor/mcp.json</0>:"
+#~ msgstr "将 Duct 添加至 <0>~/.cursor/mcp.json</0>："
+
+#~ msgid "Add Duct to <0>~/.gemini/settings.json</0>:"
+#~ msgstr "将 Duct 添加至 <0>~/.gemini/settings.json</0>："
+
+#. meta description
+#~ msgid ""
+#~ "Add Duct to Claude Code, Codex, Cursor, Gemini CLI or ChatGPT. Your agent quotes totals Duct reconciled, keeps memory and saves briefs, on your own plan."
+#~ msgstr ""
+#~ "将 Duct 添加至 Claude Code、Codex、Cursor、Gemini CLI 或 ChatGPT。你的智能体可以直接引用 Duct 对齐的总计数据、保留记忆并保存简报，基于你自身的方案运行。"
+
+#~ msgid "Add Duct to your agent"
+#~ msgstr "将 Duct 添加到你的智能体"
+
+#~ msgid "Add a connector with this address and OAuth sign-in:"
+#~ msgstr "使用此地址和 OAuth 登录添加连接器："
+
+#~ msgid "Add it, allow it, <0>ask it.</0>"
+#~ msgstr "添加、允许，然后<0>提问。</0>"
+
+#~ msgid ""
+#~ "Add one address to Claude Code, Codex, Cursor, Gemini CLI, ChatGPT or Claude. Your agent reads your tools through Duct, quotes Duct's totals, remembers what you decided and saves every brief in Duct. No API key to paste."
+#~ msgstr ""
+#~ "将同一个地址添加至 Claude Code、Codex、Cursor、Gemini CLI、ChatGPT 或 Claude。你的智能体可以通过 Duct 读取工具数据、引用 Duct 的总计值、记住你的决策，并将每份简报保存至 Duct。无需粘贴 API 密钥。"
+
+#~ msgid "All your projects, or only the ones you pick."
+#~ msgstr "你的所有项目，或仅你选择的项目。"
+
+#~ msgid ""
+#~ "Another agent? Give it the same address, or <0>use a token</0> if it can't sign in."
+#~ msgstr "要接入其他智能体？提供相同的地址，如果无法登录，可以<0>使用令牌</0>。"
+
+#~ msgid "Ask it something"
+#~ msgstr "向它提问"
+
+#~ msgid "Before you connect"
+#~ msgstr "连接之前"
+
+#~ msgid "Can it change my ad account?"
+#~ msgstr "它能修改我的广告账号吗？"
+
+#~ msgid "ChatGPT"
+#~ msgstr "ChatGPT"
+
+#~ msgid "Choose HTTP, paste the address and name it <0>duct</0>:"
+#~ msgstr "选择 HTTP，粘贴地址并将其命名为 <0>duct</0>："
+
+#~ msgid "Claude"
+#~ msgstr "Claude"
+
+#~ msgid "Claude, on claude.ai or Claude Desktop"
+#~ msgstr "Claude，在 claude.ai 或 Claude Desktop 上"
+
+#. button aria-label
+#~ msgid "Copy the Claude Code command with a token"
+#~ msgstr "复制带令牌的 Claude Code 命令"
+
+#. button aria-label
+#~ msgid "Copy the Codex command"
+#~ msgstr "复制 Codex 命令"
+
+#. button aria-label
+#~ msgid "Copy the Cursor settings"
+#~ msgstr "复制 Cursor 设置"
+
+#. button aria-label
+#~ msgid "Copy the Gemini CLI settings"
+#~ msgstr "复制 Gemini CLI 设置"
+
+#. button aria-label
+#~ msgid "Copy the OpenCode settings"
+#~ msgstr "复制 OpenCode 设置"
+
+#. button aria-label
+#~ msgid "Copy the server address"
+#~ msgstr "复制服务器地址"
+
+#. button aria-label
+#~ msgid "Copy the sign-in command"
+#~ msgstr "复制登录命令"
+
+#~ msgid "Cursor"
+#~ msgstr "Cursor"
+
+#~ msgid "Do I need an API key?"
+#~ msgstr "我需要 API 密钥吗？"
+
+#~ msgid "Does Duct see my conversation?"
+#~ msgstr "Duct 能看到我的对话吗？"
+
+#~ msgid ""
+#~ "Duct adds up every pull in code, so the brief quotes $18,420, not a model's own sum of a thousand rows."
+#~ msgstr "Duct 会在代码层面累加每次拉取的数据，因此简报中引用的数值是 $18,420，而不是模型自行对上千行数据相加的结果。"
+
+#~ msgid "Duct's playbook and what it knows about Acme"
+#~ msgstr "Duct 的剧本以及对 Acme 的已知信息"
+
+#~ msgid "Duct's playbook, one command"
+#~ msgstr "Duct 的剧本，一条命令"
+
+#. img alt
+#~ msgid ""
+#~ "Duct's sign-in page: Claude Code would like to work with Duct. Two choices, Help set up my projects, and Work alongside me, which is selected, asked for by Claude Code, and includes Data, Memory and Briefs. On: All your projects. It can't approve changes, publish, or see your passwords and keys. Not now and Allow buttons."
+#~ msgstr ""
+#~ "Duct 登录页面：Claude Code 请求与 Duct 协作。有两个选项：“协助设置我的项目”和“与我协同”（已被选中，由 Claude Code 请求，包含数据、记忆和简报）。生效范围：你的所有项目。它无法批准变更、发布内容或查看你的密码和密钥。“暂不”和“允许”按钮。"
+
+#~ msgid "Eight agents. <0>One address.</0>"
+#~ msgstr "8 个智能体。<0>一个地址。</0>"
+
+#~ msgid "Every agent connects to the same address. Pick yours."
+#~ msgstr "每个智能体都连接到同一个地址。选择你的智能体。"
+
+#~ msgid ""
+#~ "For CI or a remote machine. Create one in Settings → Connect your AI agent, with the same choices. That page also lists every agent you allowed, and disconnects any one. Send it as a header:"
+#~ msgstr ""
+#~ "适用于 CI 或远程机器。在“设置”→“连接你的 AI 智能体”中创建一个，包含相同的选项。该页面还会列出你允许的所有智能体，并可断开其中任何一个。将其作为请求头发送："
+
+#~ msgid "Gemini CLI"
+#~ msgstr "Gemini CLI"
+
+#~ msgid "Help set up my projects"
+#~ msgstr "帮助设置我的项目"
+
+#~ msgid "How to connect your agent"
+#~ msgstr "如何连接你的智能体"
+
+#~ msgid "I host Duct myself"
+#~ msgstr "我自行托管 Duct"
+
+#~ msgid "If something goes wrong"
+#~ msgstr "如果出现问题"
+
+#~ msgid "In ChatGPT's settings, turn on developer mode."
+#~ msgstr "在 ChatGPT 的设置中，开启开发者模式。"
+
+#~ msgid ""
+#~ "In Claude Code, run <0>/mcp</0>, pick <1>duct</1> and choose <2>Authenticate</2>."
+#~ msgstr "在 Claude Code 中，运行 <0>/mcp</0>，选择 <1>duct</1> 并选择 <2>Authenticate</2>。"
+
+#~ msgid "In Claude Code:"
+#~ msgstr "在 Claude Code 中："
+
+#~ msgid "In Cursor's MCP settings, press Login on duct."
+#~ msgstr "在 Cursor 的 MCP 设置中，点击 duct 上的 Login。"
+
+#~ msgid "In Duct"
+#~ msgstr "在 Duct 中"
+
+#~ msgid "In your browser, choose what it can do, then click Allow."
+#~ msgstr "在浏览器中，选择它可以执行的操作，然后点击 Allow。"
+
+#~ msgid "In your terminal, run:"
+#~ msgstr "在终端中运行："
+
+#~ msgid "It already writes well. <0>Now it knows your numbers.</0>"
+#~ msgstr "它本身就很擅长写作。<0>现在它更懂得你的数据。</0>"
+
+#~ msgid ""
+#~ "It says it couldn't register, or “does not support dynamic client registration”"
+#~ msgstr "它显示无法注册，或“不支持动态客户端注册”"
+
+#~ msgid ""
+#~ "It sees only what you allowed. Disconnect it in Duct, connect again and choose Work alongside me."
+#~ msgstr "它只能看到你允许的内容。在 Duct 中断开连接，重新连接并选择 Work alongside me。"
+
+#~ msgid "It was disconnected, or unused for 90 days. Sign in again from your agent."
+#~ msgstr "连接已断开，或已有 90 天未被使用。请从你的智能体重新登录。"
+
+#~ msgid "It worked, and now it gets a 401"
+#~ msgstr "它已工作，但现在收到 401 错误"
+
+#~ msgid "Memory that carries over"
+#~ msgstr "可延续的记忆"
+
+#~ msgid "My browser never opened"
+#~ msgstr "我的浏览器从未打开"
+
+#~ msgid "Name it Duct and paste the address:"
+#~ msgstr "将其命名为 Duct 并粘贴地址："
+
+#~ msgid "No browser? Use a token."
+#~ msgstr "没有浏览器？使用令牌。"
+
+#~ msgid ""
+#~ "No. Duct sees only the calls your agent makes to it, never the rest of your chat."
+#~ msgstr "否。Duct 只能看到你的智能体对它的调用，无法查看对话中的其他内容。"
+
+#~ msgid ""
+#~ "No. It runs on the plan you already pay for. A saved key is only for images and scheduled briefs."
+#~ msgstr "否。它直接使用你现有的套餐运行。保存的密钥仅用于生成图片和定时简报。"
+
+#~ msgid ""
+#~ "Not from your agent. Scheduled briefs run in Duct on a saved key, because nobody's agent runs at 3am."
+#~ msgstr "并非来自你的智能体。定时简报会在 Duct 中基于保存的密钥运行，因为没有人的智能体会在凌晨 3 点运行。"
+
+#~ msgid "Nov 12"
+#~ msgstr "11 月 12 日"
+
+#~ msgid "Nov 18"
+#~ msgstr "11 月 18 日"
+
+#~ msgid "Nov 19"
+#~ msgstr "11 月 19 日"
+
+#~ msgid "Nov 20"
+#~ msgstr "11 月 20 日"
+
+#~ msgid "Numbers Duct reconciled"
+#~ msgstr "Duct 对齐的数据"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "One address in your agent, one Allow in your browser. Reconciled numbers, memory and Duct's playbook, with every change waiting for you."
+#~ msgstr "智能体只需填入一个地址，浏览器只需点击一次 Allow。对齐的数据、记忆与 Duct 剧本，所有变更随时待命。"
+
+#~ msgid ""
+#~ "Only as a proposal, if you turn that on. It waits in Duct until you approve it. No agent can apply a change."
+#~ msgstr "仅以建议形式呈现（需开启此功能）。建议会在 Duct 中保留，直到你批准。没有智能体可以应用变更。"
+
+#~ msgid "Open Settings → Connectors and choose Add custom connector."
+#~ msgstr "打开“设置 → 连接器”，然后选择“添加自定义连接器”。"
+
+#~ msgid "Open the Command Palette and run <0>MCP: Add Server</0>."
+#~ msgstr "打开命令面板并运行 <0>MCP: Add Server</0>。"
+
+#~ msgid "OpenCode"
+#~ msgstr "OpenCode"
+
+#~ msgid "Or, in Claude Code"
+#~ msgstr "或者，在 Claude Code 中"
+
+#~ msgid "Paste the address above, as one command or one line of settings."
+#~ msgstr "粘贴上方地址，作为单个命令或单行设置。"
+
+#~ msgid "Press Connect. In your browser, choose what it can do, then click Allow."
+#~ msgstr "点击 Connect。在浏览器中，选择它可以执行的操作，然后点击 Allow。"
+
+#~ msgid "Rates too, never an average of averages."
+#~ msgstr "包含比率数据，绝非平均值的平均值。"
+
+#~ msgid "Revenue is up 6.2% since the pricing page shipped. Saved in Duct."
+#~ msgstr "自定价页面上线以来，收入增长了 6.2%。已保存至 Duct。"
+
+#~ msgid "Revenue is up since the pricing page shipped. Refunds held level."
+#~ msgstr "自定价页面上线以来，收入有所增长。退款保持稳定。"
+
+#~ msgid "Run <0>/insights_brief</0> for Duct's brief playbook, or just ask."
+#~ msgstr "运行 <0>/insights_brief</0> 获取 Duct 的简报剧本，或直接提问。"
+
+#~ msgid ""
+#~ "Run <0>/mcp__duct__insights_brief</0> for Duct's brief playbook, or just ask."
+#~ msgstr "运行 <0>/mcp__duct__insights_brief</0> 获取 Duct 的简报剧本，或直接提问。"
+
+#~ msgid "Saved to Acme's library, version 1"
+#~ msgstr "已保存至 Acme 的库，版本 1"
+
+#~ msgid "Server address"
+#~ msgstr "服务器地址"
+
+#~ msgid "Set up a project, <0>or work alongside you.</0>"
+#~ msgstr "设置项目，<0>或与你协同工作。</0>"
+
+#~ msgid "Setup by agent"
+#~ msgstr "由智能体设置"
+
+#~ msgid "Sign in and choose"
+#~ msgstr "登录并选择"
+
+#~ msgid "Start Gemini CLI and sign in:"
+#~ msgstr "启动 Gemini CLI 并登录："
+
+#~ msgid ""
+#~ "Start it yourself: /mcp in Claude Code, codex mcp login duct, /mcp auth duct in Gemini CLI, or opencode mcp auth duct."
+#~ msgstr ""
+#~ "手动启动：Claude Code 中的 /mcp、codex mcp login duct、Gemini CLI 中的 /mcp auth duct，或 opencode mcp auth duct。"
+
+#~ msgid ""
+#~ "Start it yourself: <0>/mcp</0> in Claude Code, <1>codex mcp login duct</1>, <2>/mcp auth duct</2> in Gemini CLI, or <3>opencode mcp auth duct</3>."
+#~ msgstr ""
+#~ "手动启动：Claude Code 中的 <0>/mcp</0>、<1>codex mcp login duct</1>、Gemini CLI 中的 <2>/mcp auth duct</2>，或 <3>opencode mcp auth duct</3>。"
+
+#~ msgid ""
+#~ "Stripe, Meta Ads, Mixpanel, GitHub, RevenueCat and the rest you connect in Duct. Google Analytics, Search Console, Ads and Tag Manager stay with Duct's own agent for now, while Google's policy for outside assistants is confirmed."
+#~ msgstr ""
+#~ "Stripe、Meta Ads、Mixpanel、GitHub、RevenueCat 以及其他连接均在 Duct 中完成。Google Analytics、Search Console、Ads 和 Tag Manager 暂时保留在 Duct 自身的智能体中，等待 Google 对外部助手的政策确定。"
+
+#~ msgid "Stripe, Mixpanel, GitHub · Totals by Duct · 1 memory"
+#~ msgstr "Stripe、Mixpanel、GitHub · Duct 汇总 · 1 条记忆"
+
+#~ msgid "Stripe, the last 7 days. Totals by Duct:"
+#~ msgstr "Stripe，过去 7 天。Duct 汇总："
+
+#~ msgid "The ones people ask. <0>Then the fixes.</0>"
+#~ msgstr "常见问题。<0>以及解决方法。</0>"
+
+#~ msgid ""
+#~ "The other direction, Duct's agent calling your servers: <0>Your MCP servers in Duct →</0>"
+#~ msgstr "另一个方向，即 Duct 的智能体调用你的服务器：<0>Duct 中你的 MCP 服务器 →</0>"
+
+#~ msgid "The sign-in, as your browser shows it"
+#~ msgstr "浏览器中显示的登录界面"
+
+#~ msgid "Then sign in:"
+#~ msgstr "然后登录："
+
+#~ msgid "Total, by Duct"
+#~ msgstr "Duct 汇总"
+
+#~ msgid ""
+#~ "Try “Write this week's brief.” It follows Duct's playbook and saves the brief in Duct."
+#~ msgstr "尝试“编写本周简报。”它遵循 Duct 的剧本，并将简报保存在 Duct 中。"
+
+#~ msgid "Update your agent and try again. If it still fails, use a token."
+#~ msgstr "更新你的智能体并重试。如果仍然失败，请使用令牌。"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Use Duct from Claude Code, Codex, Gemini or ChatGPT"
+#~ msgstr "在 Claude Code、Codex、Gemini 或 ChatGPT 中使用 Duct"
+
+#~ msgid "Use Duct from your agent"
+#~ msgstr "通过你的智能体使用 Duct"
+
+#~ msgid "Use your own API address followed by /mcp."
+#~ msgstr "使用你自己的 API 地址，后接 /mcp。"
+
+#~ msgid "Use your own API address followed by <0>/mcp</0>."
+#~ msgstr "使用你自己的 API 地址，后接 <0>/mcp</0>。"
+
+#~ msgid "VS Code"
+#~ msgstr "VS Code"
+
+#~ msgid ""
+#~ "VS Code asks you to sign in the first time. In your browser, choose what it can do, then click Allow."
+#~ msgstr "VS Code 首次使用时会要求你登录。在浏览器中选择其权限，然后点击允许。"
+
+#~ msgid "What you decided and measured last month is there next time, in any agent."
+#~ msgstr "你上个月做出的决定和测量的指标，下次在任何智能体中都依然存在。"
+
+#~ msgid "What your agent gains"
+#~ msgstr "你的智能体能获得什么"
+
+#~ msgid ""
+#~ "When your agent signs in, you pick what it can do and on which projects. Change it any time in Settings."
+#~ msgstr "当你的智能体登录时，由你选择其权限及可访问的项目。随时可以在设置中更改。"
+
+#~ msgid "Which of my tools can it read?"
+#~ msgstr "它可以读取我的哪些工具？"
+
+#~ msgid "Will a brief run while my laptop is closed?"
+#~ msgstr "笔记本电脑合上时，简报还会运行吗？"
+
+#~ msgid "Work alongside me"
+#~ msgstr "与我协同工作"
+
+#~ msgid "Write this week's brief."
+#~ msgstr "编写本周简报。"
+
+#~ msgid ""
+#~ "You ask your agent. It asks Duct for the playbook, the sources, the totals and the memory, then saves the brief. The model is yours. The numbers and the method are Duct's."
+#~ msgstr "你询问你的智能体。它向 Duct 获取剧本、数据源、汇总和记忆，然后保存简报。模型属于你，数据和方法属于 Duct。"
+
+#~ msgid "You choose"
+#~ msgstr "由你选择"
+
+#. div aria-label
+#~ msgid "Your agent"
+#~ msgstr "你的智能体"
+
+#. meta og:description
+#~ msgid ""
+#~ "Your agent does the thinking on the plan you already pay for. Duct brings the numbers it reconciled, the memory and the method, and keeps the brief."
+#~ msgstr "你的智能体利用你现有的订阅套餐进行思考。Duct 提供对齐的数据、记忆与方法，并保存简报。"
+
+#~ msgid "Your agent does the thinking.<0/><1>Duct brings the method.</1>"
+#~ msgstr "你的智能体负责思考。<0/><1>Duct 提供方法。</1>"
+
+#~ msgid "Your agent follows the same method Duct's own agent uses for a brief."
+#~ msgstr "你的智能体遵循 Duct 自有智能体生成简报时使用的相同方法。"
+
+#~ msgid ""
+#~ "Your browser opens on Duct. Choose what it can do and where, then click Allow."
+#~ msgstr "你的浏览器将打开 Duct。选择权限与作用范围，然后点击允许。"
+
+#~ msgid "duct <0>·</0> fetch_data"
+#~ msgstr "duct <0>·</0> fetch_data"
+
+#~ msgid "duct <0>·</0> list_data_sources"
+#~ msgstr "duct <0>·</0> list_data_sources"
+
+#~ msgid "duct <0>·</0> search_memory"
+#~ msgstr "duct <0>·</0> search_memory"
+
+#~ msgid "duct <0>·</0> start_run"
+#~ msgstr "duct <0>·</0> start_run"
+
+#~ msgid "duct <0>·</0> submit_brief"
+#~ msgstr "duct <0>·</0> submit_brief"
+
+#~ msgid "new revenue, up 6.2% on last week"
+#~ msgstr "新收入，较上周增长 6.2%"
+
+#~ msgid "refunds, level with last month"
+#~ msgstr "退款，与上月持平"
+
+#~ msgid "the day the new pricing page shipped"
+#~ msgstr "新定价页面上线的日期"
+
+#~ msgid "“The new pricing page shipped on November 12.”"
+#~ msgstr "“新定价页面于 11 月 12 日上线。”"
+
+#~ msgid "<0/>Any other server"
+#~ msgstr "<0/>任何其他服务器"
+
+#~ msgid "<0/>Every call asks you first"
+#~ msgstr "<0/>每次调用都会先询问你"
+
+#~ msgid "<0/>Read-only tools run straight away"
+#~ msgstr "<0/>只读工具会立即运行"
+
+#~ msgid "A scheduled content plan"
+#~ msgstr "已排期的内容计划"
+
+#~ msgid "Ask your tools from one chat."
+#~ msgstr "在一个对话中向你的工具提问。"
+
+#~ msgid "Bring your own MCP servers.<0/><1>Let the agent call them.</1>"
+#~ msgstr "带上你自己的 MCP 服务器。<0/><1>让智能体调用它们。</1>"
+
+#~ msgid "Can people I share a project with use my servers?"
+#~ msgstr "与我共享项目的人可以使用我的服务器吗？"
+
+#~ msgid ""
+#~ "Choose one of the six, search the Toolbox for another, or paste any server's https address."
+#~ msgstr "选择 6 个中的一个，在工具箱中搜索其他服务器，或粘贴任何服务器的 HTTPS 地址。"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Connect MCP servers to Duct's agent: setup guide"
+#~ msgstr "将 MCP 服务器连接到 Duct 的智能体：设置指南"
+
+#. meta description
+#~ msgid ""
+#~ "Connect OpenSEO, Notion, Linear, PostHog or any public MCP server to Duct. Sign in once, then ask. Read-only tools run; anything else waits for your OK."
+#~ msgstr ""
+#~ "将 OpenSEO、Notion、Linear、PostHog 或任何公共 MCP 服务器连接到 Duct。登录一次，然后提问。只读工具会运行；其他任何工具都会等待你的确认。"
+
+#~ msgid "Connect one in three steps"
+#~ msgstr "只需 3 步即可完成连接"
+
+#~ msgid ""
+#~ "Connect the tools you already use in one click, or any remote MCP server by its address. Then ask Duct's agent in plain words."
+#~ msgstr "一键连接你已在使用的工具，或通过地址连接任何远程 MCP 服务器。然后用自然语言向 Duct 的智能体提问。"
+
+#~ msgid "Does a tool call cost anything?"
+#~ msgstr "工具调用会产生费用吗？"
+
+#~ msgid "Does the model see my keys?"
+#~ msgstr "模型能看到我的密钥吗？"
+
+#~ msgid ""
+#~ "Download Duct, open the Toolbox and connect the first server you already pay for."
+#~ msgstr "下载 Duct，打开工具箱并连接你已付费的第一台服务器。"
+
+#. img alt
+#~ msgid ""
+#~ "Duct's Add an MCP server dialog: a server address field, an optional name, an I have an API key link, and the note that Duct asks before every call to a server added by address"
+#~ msgstr ""
+#~ "Duct 的“添加 MCP 服务器”对话框：服务器地址字段、可选名称、“我有 API 密钥”链接，以及一则说明：在每次调用通过地址添加的服务器之前，Duct 都会先进行询问"
+
+#~ msgid "Every server you connected, with the asks above."
+#~ msgstr "你连接的每个服务器，都带有上述询问机制。"
+
+#~ msgid "Free with your own model keys, on macOS, Windows and Linux."
+#~ msgstr "使用你自己的模型密钥免费体验，支持 macOS、Windows 和 Linux。"
+
+#~ msgid "How is this different from Claude or ChatGPT connectors?"
+#~ msgstr "这与 Claude 或 ChatGPT 的连接器有何不同？"
+
+#~ msgid "In the Duct app, open the Toolbox."
+#~ msgstr "在 Duct 应用中，打开工具箱。"
+
+#~ msgid "It asks for an API key"
+#~ msgstr "它需要 API 密钥"
+
+#~ msgid "It says “Duct only connects to servers on the public internet”"
+#~ msgstr "它显示“Duct 只连接到公共互联网上的服务器”"
+
+#~ msgid "It says “Needs reconnecting”"
+#~ msgstr "它显示“需要重新连接”"
+
+#~ msgid "MCP servers"
+#~ msgstr "MCP 服务器"
+
+#~ msgid ""
+#~ "No. A server belongs to the person who connected it, and only their own chats use it. A teammate connects their own."
+#~ msgstr "不能。服务器归连接它的个人所有，仅用于其自身的对话。团队成员需要自行连接自己的服务器。"
+
+#~ msgid ""
+#~ "No. Sign-ins and keys stay encrypted on Duct's side and travel with the call. What a server sends back is read as data, never as instructions."
+#~ msgstr "不会。登录信息和密钥在 Duct 端保持加密，并随调用传输。服务器返回的内容仅作为数据读取，绝不会被解析为指令。"
+
+#~ msgid ""
+#~ "Nobody is there to approve a call, so a scheduled run gets only the tools that need no approval."
+#~ msgstr "由于没有人在场批准调用，计划运行仅使用无需批准的工具。"
+
+#~ msgid "Not on the list? Paste the address from the server's docs."
+#~ msgstr "不在列表中？粘贴服务器文档中的地址。"
+
+#~ msgid "Not yet."
+#~ msgstr "暂无。"
+
+#~ msgid ""
+#~ "One click where the server supports it. Otherwise paste an API key from the vendor."
+#~ msgstr "服务器支持时可一键操作。否则请粘贴来自供应商的 API 密钥。"
+
+#~ msgid "Open the Toolbox"
+#~ msgstr "打开工具箱"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "OpenSEO, PostHog, Notion, Linear, Railway and Cloudflare are one click away in Duct. Any other public MCP server connects by its address."
+#~ msgstr ""
+#~ "OpenSEO、PostHog、Notion、Linear、Railway 和 Cloudflare 在 Duct 中可一键连接。任何其他公共 MCP 服务器通过其地址连接。"
+
+#~ msgid "Pick a server or paste its address"
+#~ msgstr "选择一个服务器或粘贴其地址"
+
+#. meta og:description
+#~ msgid ""
+#~ "Plug the MCP servers you already use into Duct's agent. Read-only tools run straight away; anything else waits for your approval first."
+#~ msgstr "将你已使用的 MCP 服务器接入 Duct 的智能体。只读工具会立即运行；其他工具则需先等待你的批准。"
+
+#~ msgid "Questions, and what an error means"
+#~ msgstr "常见问题与错误含义"
+
+#~ msgid ""
+#~ "Railway and Cloudflare reads can return your secrets, and Duct can't vouch for a server it doesn't list."
+#~ msgstr "Railway 与 Cloudflare 读取可能会返回你的密钥，且 Duct 无法担保未列出服务器的安全。"
+
+#~ msgid "Scheduled briefs"
+#~ msgstr "定时简报"
+
+#~ msgid "Scheduled runs only read"
+#~ msgstr "定时运行仅执行读取"
+
+#~ msgid "See the three steps"
+#~ msgstr "查看三个步骤"
+
+#~ msgid "Sign in once"
+#~ msgstr "登录一次"
+
+#~ msgid ""
+#~ "Some do, with the vendor. An OpenSEO research call spends your OpenSEO credits, the same as it would from any other app."
+#~ msgstr "部分会由供应商收取费用。OpenSEO 研究调用会消耗你的 OpenSEO 额度，与其他应用完全相同。"
+
+#~ msgid "The Analytics report"
+#~ msgstr "Analytics 报告"
+
+#~ msgid ""
+#~ "The address points at your own computer or a private network. Duct calls servers from the cloud, so it reaches public https addresses only. Servers that run locally over stdio don't work either."
+#~ msgstr "该地址指向你自己的计算机或私有网络。Duct 从云端调用服务器，因此只能访问公开的 https 地址。在本地通过 stdio 运行的服务器同样无法使用。"
+
+#~ msgid ""
+#~ "The server offers no one-click sign-in Duct can use. Create a key in the vendor's settings and paste it in the same dialog. Duct saves it encrypted and sends it only to that server."
+#~ msgstr "该服务器未提供 Duct 可用的一键登录。请在供应商设置中创建密钥并粘贴到同一个对话框中。Duct 会加密保存密钥，且仅发送给该服务器。"
+
+#~ msgid ""
+#~ "The sign-in expired, or was revoked on the vendor's side. Press Reconnect in the Toolbox and sign in again."
+#~ msgstr "登录已过期，或在供应商端被撤销。请在工具箱中按“重新连接”并再次登录。"
+
+#. figure aria-label
+#~ msgid "The six one-click servers, and when the agent asks you first"
+#~ msgstr "6 个一键连接服务器，以及智能体何时会先询问你"
+
+#~ msgid ""
+#~ "Their directories list mostly the same vendor servers. Duct connects to those servers directly, with whichever model you bring."
+#~ msgstr "它们的目录列出的多为相同的供应商服务器。Duct 会直接连接这些服务器，无论你使用的是什么模型。"
+
+#~ msgid "Their read-only tools, nothing else."
+#~ msgstr "仅限它们的只读工具，别无其他。"
+
+#~ msgid "Their read-only tools, when you tick them as a source."
+#~ msgstr "当你将它们勾选为数据源时，它们的只读工具。"
+
+#~ msgid "Then ask in the chat."
+#~ msgstr "然后在聊天中提问。"
+
+#~ msgid ""
+#~ "Want the other direction, Duct inside Claude Code or Cursor? <0>Use Duct from your agent →</0>"
+#~ msgstr "想反过来在 Claude Code 或 Cursor 中使用 Duct？<0>从你的智能体使用 Duct →</0>"
+
+#~ msgid "When the vendor marks a tool read-only. Their other tools ask you first."
+#~ msgstr "当供应商将工具标记为只读时。它们的其他工具会先询问你。"
+
+#~ msgid "Your chats<0>Insights and Content Studio, in any project</0>"
+#~ msgstr "你的聊天<0>任何项目中的洞察与 Content Studio</0>"
+
+#~ msgid "Your MCP servers in Duct"
+#~ msgstr "你在 Duct 中的 MCP 服务器"
+
 #~ msgid "<0>Free check</0> · 10 seconds · looks at these three"
 #~ msgstr "<0>免费检查</0> · 10 秒 · 查看这三项"
 
@@ -13734,12 +13813,6 @@ msgstr "← 重新开始"
 #~ "Mixpanel Query API (mixpanel-query-2.0) · fields audited Aug 31, 2026 · <0>read the source</0>"
 #~ msgstr ""
 #~ "Mixpanel Query API (mixpanel-query-2.0) · 字段审计于 2026 年 8 月 31 日 · <0>阅读源代码</0>"
-
-#~ msgid "<0/>ChatGPT"
-#~ msgstr "<0/>ChatGPT"
-
-#~ msgid "<0/>Claude"
-#~ msgstr "<0/>Claude"
 
 #~ msgid ""
 #~ "A draft never overwrites what you typed in Duct. It only fills blank fields or replaces an earlier draft. To change a field you set, ask for that edit by name."

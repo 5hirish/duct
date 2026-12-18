@@ -50,7 +50,7 @@ msgid ""
 msgstr ""
 "Ein langer Sandstrand und grüne Landzungen an der Küste Asturiens, im Norden Spaniens, unter klarem Himmel"
 
-#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
+#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
 msgid "About"
 msgstr "Über uns"
 
@@ -99,7 +99,7 @@ msgid "Content Studio"
 msgstr "Content Studio"
 
 #. link title
-#: about.html compare.html connect-agent.html index.html mcp.html open-source.html skills.html
+#: about.html compare.html connect-agent.html index.html open-source.html skills.html
 msgid "Duct Blog"
 msgstr "Duct Blog"
 
@@ -137,7 +137,7 @@ msgid ""
 msgstr ""
 "Kostenlos mit deinen eigenen Keys oder dem ChatGPT-Tarif, für den du bereits bezahlst. Gib dem Repo einen Stern, wenn es hilft, erstelle ein Issue, wenn nicht."
 
-#: about.html compare.html connect-agent.html download.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html download.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/nav-simple.html privacy.html seo-audit.html skills.html terms.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Home"
 msgstr "Startseite"
 
@@ -189,7 +189,7 @@ msgid ""
 msgstr ""
 "Plane Beiträge auf einem Board und veröffentliche sie auf neun Netzwerken. Die Ergebnisse fließen auf jede Karte zurück."
 
-#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
+#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
 msgid "Privacy Policy"
 msgstr "Datenschutzrichtlinie"
 
@@ -216,7 +216,7 @@ msgstr "Shirish Kadam"
 msgid "Shirish Kadam, maintainer of Duct"
 msgstr "Shirish Kadam, Maintainer von Duct"
 
-#: about.html compare.html connect-agent.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html seo-audit.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: about.html compare.html connect-agent.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html seo-audit.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/index.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Skip to content"
 msgstr "Zum Inhalt springen"
 
@@ -228,7 +228,7 @@ msgstr "Also habe ich sie verbunden"
 msgid "Star on GitHub →"
 msgstr "Auf GitHub einen Stern geben →"
 
-#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
+#: about.html compare.html connect-agent.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/footer-expanded.html privacy.html seo-audit.html skills.html terms.html
 msgid "Terms of Service"
 msgstr "Nutzungsbedingungen"
 
@@ -781,7 +781,7 @@ msgstr "Kriterium"
 msgid "Docs, email and the web"
 msgstr "Dokumente, E-Mail und das Web"
 
-#: compare.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html mcp.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: compare.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Download Duct ↓"
 msgstr "Duct herunterladen ↓"
 
@@ -1124,154 +1124,137 @@ msgid "“Why did this move?”"
 msgstr "„Warum hat sich das bewegt?“"
 
 #: connect-agent.html
-msgid "4 more days"
-msgstr "Noch 4 Tage"
+msgid "<0/>ChatGPT"
+msgstr "<0/>ChatGPT"
 
 #: connect-agent.html
-msgid "<0/>Brief saved in Duct<1>Open →</1>"
-msgstr "<0/>Briefing in Duct gespeichert<1>Öffnen →</1>"
+msgid "<0/>Claude"
+msgstr "<0/>Claude"
 
 #: connect-agent.html
-msgid "<0></0> Duct's MCP server · Runs on your AI plan"
-msgstr "<0></0> MCP-Server von Duct · Läuft über deinen AI-Tarif"
+msgid "<0/>Cloudflare"
+msgstr "<0/>Cloudflare"
+
+#: connect-agent.html
+msgid "<0/>Linear"
+msgstr "<0/>Linear"
+
+#: connect-agent.html
+msgid "<0/>Notion"
+msgstr "<0/>Notion"
+
+#: connect-agent.html
+msgid "<0/>OpenSEO"
+msgstr "<0/>OpenSEO"
+
+#: connect-agent.html
+msgid "<0/>PostHog"
+msgstr "<0/>PostHog"
+
+#: connect-agent.html
+msgid "<0/>Railway"
+msgstr "<0/>Railway"
+
+#: connect-agent.html open-source.html
+msgid "<0/>Your ChatGPT plan<1><2/></1>"
+msgstr "<0/>Dein ChatGPT-Abo<1><2/></1>"
+
+#: connect-agent.html
+msgid "<0/>Your own API key"
+msgstr "<0/>Dein eigener API-Schlüssel"
+
+#: connect-agent.html
+msgid "<0>Add a connector with this address and OAuth sign-in:<1>"
+msgstr "<0>Füge einen Connector mit dieser Adresse und OAuth-Anmeldung hinzu:<1>"
+
+#: connect-agent.html
+msgid "<0>Data</0><1>Your tools, with Duct's totals</1>"
+msgstr "<0>Daten</0><1>Deine Tools, mit Ducts Summen</1>"
+
+#: connect-agent.html
+msgid "<0>Memory</0><1>What Duct remembers</1>"
+msgstr "<0>Gedächtnis</0><1>Was Duct sich merkt</1>"
+
+#: connect-agent.html
+msgid "<0>Name it Duct and paste this address:<1>"
+msgstr "<0>Nenne ihn Duct und füge diese Adresse ein:<1>"
+
+#: connect-agent.html
+msgid "<0>Proposed changes</0><1>You approve every one</1>"
+msgstr "<0>Vorgeschlagene Änderungen</0><1>Du gibst jede frei</1>"
+
+#. img alt
+#: connect-agent.html download.html
+msgid ""
+"A Roman threshold mosaic: an open arched doorway with water beyond, inscribed SALVE"
+msgstr ""
+"Ein römisches Schwellenmosaik: ein offener Bogen mit Wasser dahinter, beschriftet mit SALVE"
+
+#. meta og:description
+#. meta twitter:description
+#: connect-agent.html
+msgid ""
+"Add Duct once and Claude or ChatGPT can read your ads and revenue, remember what you decided, and suggest changes you approve."
+msgstr ""
+"Füge Duct einmal hinzu, und Claude oder ChatGPT können deine Anzeigen und Umsätze lesen, sich merken, was du entschieden hast, und Änderungen vorschlagen, die du freigibst."
 
 #: connect-agent.html
 msgid ""
-"<0><1>$18,420</1> new revenue</0><2><3>+6.2%</3> on last week</2><4><5>3</5> refunds</4>"
+"Add Duct once. Your AI can then read your ads and revenue, and quote totals Duct has already added up. It runs on your ChatGPT plan or your own API key."
 msgstr ""
-"<0><1>18.420 $</1> neuer Umsatz</0><2><3>+6,2 %</3> zur Vorwoche</2><4><5>3</5> Rückerstattungen</4>"
+"Füge Duct einmal hinzu. Dann kann deine KI deine Anzeigen und Umsätze lesen und Summen nennen, die Duct schon zusammengerechnet hat. Sie läuft mit deinem ChatGPT-Abo oder deinem eigenen API-Schlüssel."
 
-#: connect-agent.html
-msgid "<0>></0>Write this week's brief for Acme"
-msgstr "<0>></0>Schreibe das Briefing dieser Woche für Acme"
-
-#: connect-agent.html
-msgid "<0>Claude Code</0> would like to work with Duct"
-msgstr "<0>Claude Code</0> möchte mit Duct arbeiten"
-
-#: connect-agent.html
-msgid ""
-"<0>Help set up my projects.</0> It drafts your project's description, audience and competitors from your repo."
-msgstr ""
-"<0>Hilf beim Einrichten meiner Projekte.</0> Es erstellt Entwürfe für Beschreibung, Zielgruppe und Mitbewerber deines Projekts aus deinem Repo."
-
-#: connect-agent.html
-msgid ""
-"<0>Never the agent's, whatever you allow:</0> approving or applying a change, publishing, connecting a tool, your passwords and keys. Everything it saves shows in Activity under its name, and an edit is one click to undo."
-msgstr ""
-"<0>Liegt nie beim Agent, egal was du erlaubst:</0> das Freigeben oder Anwenden einer Änderung, Veröffentlichen, Verbinden eines Tools, deine Passwörter und Schlüssel. Alles, was er speichert, wird in der Aktivität unter seinem Namen angezeigt, und jede Änderung kann mit einem Klick rückgängig gemacht werden."
-
-#: connect-agent.html
-msgid ""
-"<0>Work alongside me.</0> It also reads your tools, remembers what matters and writes briefs. Proposed changes, post drafts and images on your own keys stay off until you turn them on."
-msgstr ""
-"<0>Arbeite an meiner Seite.</0> Es liest auch deine Tools, merkt sich, was wichtig ist, und schreibt Briefings. Vorgeschlagene Änderungen, Beitragsentwürfe und Bilder über deine eigenen Schlüssel bleiben deaktiviert, bis du sie einschaltest."
-
-#: connect-agent.html
-msgid "A connector hands your agent rows. <0>Duct hands it answers.</0>"
-msgstr ""
-"Ein Connector übergibt deinem Agent Zeilen. <0>Duct übergibt ihm Antworten.</0>"
-
-#: connect-agent.html
-msgid ""
-"A general assistant can't see your revenue, remember last month or keep a brief. Duct gives it all three."
-msgstr ""
-"Ein allgemeiner Assistent kann deinen Umsatz nicht sehen, sich nicht an den letzten Monat erinnern oder ein Briefing führen. Duct gibt ihm alle drei."
-
-#: connect-agent.html
-msgid "A tool I expected isn't there"
-msgstr "Ein erwartetes Tool ist nicht da"
-
-#: connect-agent.html
-msgid "Acme · Brief · Last 7 days"
-msgstr "Acme · Briefing · Letzte 7 Tage"
-
-#: connect-agent.html
-msgid "Add Duct to <0>opencode.json</0>:"
-msgstr "Duct zu <0>opencode.json</0> hinzufügen:"
-
-#: connect-agent.html
-msgid "Add Duct to <0>~/.cursor/mcp.json</0>:"
-msgstr "Duct zu <0>~/.cursor/mcp.json</0> hinzufügen:"
-
-#: connect-agent.html
-msgid "Add Duct to <0>~/.gemini/settings.json</0>:"
-msgstr "Duct zu <0>~/.gemini/settings.json</0> hinzufügen:"
+#: connect-agent.html partials/footer-expanded.html
+msgid "Add Duct to Claude or ChatGPT"
+msgstr "Duct zu Claude oder ChatGPT hinzufügen"
 
 #. meta description
 #: connect-agent.html
 msgid ""
-"Add Duct to Claude Code, Codex, Cursor, Gemini CLI or ChatGPT. Your agent quotes totals Duct reconciled, keeps memory and saves briefs, on your own plan."
+"Add Duct to Claude or ChatGPT in three steps, no code. Your AI reads your Meta ads and Stripe revenue and quotes the totals Duct added up. Free and open source."
 msgstr ""
-"Füge Duct zu Claude Code, Codex, Cursor, Gemini CLI oder ChatGPT hinzu. Dein Agent zitiert von Duct abgeglichene Summen, behält das Gedächtnis und speichert Briefings – über deinen eigenen Tarif."
+"Füge Duct in drei Schritten zu Claude oder ChatGPT hinzu, ohne Code. Deine KI liest Meta-Anzeigen und Stripe-Umsätze und nennt Ducts Summen. Kostenlos, Open Source."
 
 #: connect-agent.html
-msgid "Add Duct to your agent"
-msgstr "Füge Duct zu deinem Agent hinzu"
+msgid "Add Duct to your AI ↑"
+msgstr "Duct zu deiner KI hinzufügen ↑"
 
 #: connect-agent.html
-msgid "Add a connector with this address and OAuth sign-in:"
-msgstr "Füge einen Connector mit dieser Adresse und OAuth-Anmeldung hinzu:"
-
-#: connect-agent.html
-msgid "Add it, allow it, <0>ask it.</0>"
-msgstr "Hinzufügen, erlauben, <0>fragen.</0>"
-
-#: connect-agent.html
-msgid ""
-"Add one address to Claude Code, Codex, Cursor, Gemini CLI, ChatGPT or Claude. Your agent reads your tools through Duct, quotes Duct's totals, remembers what you decided and saves every brief in Duct. No API key to paste."
-msgstr ""
-"Füge eine Adresse zu Claude Code, Codex, Cursor, Gemini CLI, ChatGPT oder Claude hinzu. Dein Agent liest deine Tools über Duct, zitiert Ducts Summen, merkt sich deine Entscheidungen und speichert jedes Briefing in Duct. Kein API-Schlüssel zum Einfügen."
-
-#: connect-agent.html
-msgid "All your projects, or only the ones you pick."
-msgstr "Alle deine Projekte oder nur die, die du auswählst."
+msgid "Add Duct to your AI ↓"
+msgstr "Duct zu deiner KI hinzufügen ↓"
 
 #: connect-agent.html
 msgid "Allow"
 msgstr "Erlauben"
 
 #: connect-agent.html
-msgid ""
-"Another agent? Give it the same address, or <0>use a token</0> if it can't sign in."
+msgid "Ask Claude or ChatGPT about your marketing. <0>Get your real numbers.</0>"
 msgstr ""
-"Ein anderer Agent? Gib ihm dieselbe Adresse oder <0>nutze ein Token</0>, wenn er sich nicht anmelden kann."
+"Frag Claude oder ChatGPT zu deinem Marketing. <0>Bekomm deine echten Zahlen.</0>"
 
 #: connect-agent.html
-msgid "Ask it something"
-msgstr "Frage ihn etwas"
+msgid ""
+"Both. Duct is a remote MCP server at mcp.getduct.ai. Claude adds it as a custom connector, ChatGPT as a connector in developer mode, and coding tools like Claude Code, Codex and Cursor as an MCP server."
+msgstr ""
+"Beides. Duct ist ein Remote-MCP-Server unter mcp.getduct.ai. Claude fügt ihn als benutzerdefinierten Connector hinzu, ChatGPT als Connector im Entwicklermodus und Coding-Tools wie Claude Code, Codex und Cursor als MCP-Server."
 
 #: connect-agent.html
-msgid "Before you connect"
-msgstr "Bevor du verbindest"
+msgid "Can Claude or ChatGPT see my Meta ads and Stripe revenue?"
+msgstr "Können Claude oder ChatGPT meine Meta-Anzeigen und Stripe-Umsätze sehen?"
 
 #: connect-agent.html
-msgid "Can it change my ad account?"
-msgstr "Kann er mein Werbekonto ändern?"
+msgid "Can my AI change my ads?"
+msgstr "Kann meine KI meine Anzeigen ändern?"
 
 #: connect-agent.html
-msgid "ChatGPT"
-msgstr "ChatGPT"
+msgid "Choose what it can see, then click Allow."
+msgstr "Wähle, was er sehen darf, und klicke auf Allow."
 
+#. meta og:title
+#. meta twitter:title
 #: connect-agent.html
-msgid "Choose HTTP, paste the address and name it <0>duct</0>:"
-msgstr "Wähle HTTP, füge die Adresse ein und nenne es <0>duct</0>:"
-
-#: connect-agent.html
-msgid "Claude"
-msgstr "Claude"
-
-#: connect-agent.html skills.html
-msgid "Claude Code"
-msgstr "Claude Code"
-
-#: connect-agent.html
-msgid "Claude, on claude.ai or Claude Desktop"
-msgstr "Claude, auf claude.ai oder Claude Desktop"
-
-#: connect-agent.html skills.html
-msgid "Codex"
-msgstr "Codex"
+msgid "Claude and ChatGPT for marketing, with your real numbers"
+msgstr "Claude und ChatGPT fürs Marketing, mit deinen echten Zahlen"
 
 #: connect-agent.html skills.html
 msgid "Copied"
@@ -1288,501 +1271,193 @@ msgstr "Claude Code-Befehl kopieren"
 
 #. button aria-label
 #: connect-agent.html
-msgid "Copy the Claude Code command with a token"
-msgstr "Claude Code-Befehl mit Token kopieren"
+msgid "Copy the address for ChatGPT"
+msgstr "Adresse für ChatGPT kopieren"
 
 #. button aria-label
 #: connect-agent.html
-msgid "Copy the Codex command"
-msgstr "Codex-Befehl kopieren"
-
-#. button aria-label
-#: connect-agent.html
-msgid "Copy the Cursor settings"
-msgstr "Cursor-Einstellungen kopieren"
-
-#. button aria-label
-#: connect-agent.html
-msgid "Copy the Gemini CLI settings"
-msgstr "Einstellungen für Gemini CLI kopieren"
-
-#. button aria-label
-#: connect-agent.html
-msgid "Copy the OpenCode settings"
-msgstr "Einstellungen für OpenCode kopieren"
-
-#. button aria-label
-#: connect-agent.html
-msgid "Copy the server address"
-msgstr "Serveradresse kopieren"
-
-#. button aria-label
-#: connect-agent.html
-msgid "Copy the sign-in command"
-msgstr "Anmeldebefehl kopieren"
+msgid "Copy the address for Claude"
+msgstr "Adresse für Claude kopieren"
 
 #: connect-agent.html
-msgid "Cursor"
-msgstr "Cursor"
+msgid "Does it work with Google Ads and Google Analytics?"
+msgstr "Funktioniert es mit Google Ads und Google Analytics?"
 
 #: connect-agent.html
-msgid "Do I need an API key?"
-msgstr "Brauche ich einen API-Schlüssel?"
+msgid "Free"
+msgstr "Kostenlos"
 
 #: connect-agent.html
-msgid "Does Duct see my conversation?"
-msgstr "Sieht Duct meine Unterhaltung?"
+msgid "Free · Works with Claude and ChatGPT · Nothing changes without your OK"
+msgstr ""
+"Kostenlos · Funktioniert mit Claude und ChatGPT · Nichts ändert sich ohne dein OK"
+
+#: connect-agent.html
+msgid "Goal: 50 signups a week<0>Nov 3</0>"
+msgstr "Ziel: 50 Anmeldungen pro Woche<0>3. Nov.</0>"
+
+#: connect-agent.html
+msgid "How to add Duct to Claude"
+msgstr "So fügst du Duct zu Claude hinzu"
 
 #: connect-agent.html
 msgid ""
-"Duct adds up every pull in code, so the brief quotes $18,420, not a model's own sum of a thousand rows."
+"If you allow it, it can suggest changes to your Google Ads, GA4, Tag Manager and Mixpanel accounts. Nothing changes until you approve it in Duct, and every change Duct makes can be rolled back."
 msgstr ""
-"Duct rechnet jeden Abruf im Code zusammen, sodass das Briefing 18.420 $ zitiert und nicht die eigene Summe eines Modells aus tausend Zeilen."
+"Wenn du es erlaubst, kann sie Änderungen an deinen Google Ads-, GA4-, Tag Manager- und Mixpanel-Konten vorschlagen. Nichts ändert sich, bis du es in Duct freigibst, und jede Änderung von Duct lässt sich rückgängig machen."
 
 #: connect-agent.html
-msgid "Duct's playbook and what it knows about Acme"
-msgstr "Ducts Playbook und was es über Acme weiß"
+msgid "In ChatGPT's settings, turn on <0>developer mode</0>."
+msgstr "Schalte in den Einstellungen von ChatGPT den <0>Entwicklermodus</0> ein."
 
 #: connect-agent.html
-msgid "Duct's playbook, one command"
-msgstr "Ducts Playbook, ein Befehl"
+msgid "In Claude Code, run:"
+msgstr "Führe in Claude Code aus:"
+
+#: connect-agent.html
+msgid ""
+"In Claude, open <0>Settings → Connectors</0> and choose <1>Add custom connector</1>."
+msgstr ""
+"Öffne in Claude <0>Settings → Connectors</0> und wähle <1>Add custom connector</1>."
+
+#: connect-agent.html
+msgid "In Claude, open Settings → Connectors and choose Add custom connector."
+msgstr "Öffne in Claude Settings → Connectors und wähle Add custom connector."
+
+#: connect-agent.html
+msgid ""
+"In Codex, Cursor, Gemini CLI, VS Code or opencode, add the same address as a remote MCP server. Then sign in from your tool and click Allow."
+msgstr ""
+"Füge in Codex, Cursor, Gemini CLI, VS Code oder opencode dieselbe Adresse als Remote-MCP-Server hinzu. Melde dich dann in deinem Tool an und klicke auf Allow."
+
+#: connect-agent.html
+msgid ""
+"Inside Duct, yes. In Claude or ChatGPT, not yet. Google limits where its data may go, so Google Ads, Analytics and Search Console answer only in Duct's own app for now."
+msgstr ""
+"In Duct ja. In Claude oder ChatGPT noch nicht. Google schränkt ein, wohin seine Daten dürfen, deshalb antworten Google Ads, Analytics und Search Console vorerst nur in Ducts eigener App."
+
+#: connect-agent.html
+msgid "Instagram beat Facebook for the spring sale<0>Nov 12</0>"
+msgstr "Instagram schlug Facebook beim Frühjahrsverkauf<0>12. Nov.</0>"
+
+#: connect-agent.html
+msgid "Is Duct a Claude connector or a ChatGPT connector?"
+msgstr "Ist Duct ein Claude-Connector oder ein ChatGPT-Connector?"
+
+#: connect-agent.html
+msgid "It remembers last month"
+msgstr "Sie erinnert sich an letzten Monat"
+
+#: connect-agent.html
+msgid "Name it Duct and paste this address: https://mcp.getduct.ai/mcp"
+msgstr "Nenne ihn Duct und füge diese Adresse ein: https://mcp.getduct.ai/mcp"
+
+#: connect-agent.html
+msgid "New to Duct? Download it →"
+msgstr "Neu bei Duct? Hier herunterladen →"
+
+#: connect-agent.html
+msgid "No extra AI bill"
+msgstr "Keine extra KI-Rechnung"
+
+#: connect-agent.html
+msgid ""
+"Nothing extra. Duct is free and open source. Its own AI runs on your ChatGPT plan or an API key you bring, such as Anthropic or OpenAI."
+msgstr ""
+"Nichts extra. Duct ist kostenlos und Open Source. Seine eigene KI läuft mit deinem ChatGPT-Abo oder einem API-Schlüssel, den du mitbringst, etwa von Anthropic oder OpenAI."
+
+#: connect-agent.html
+msgid "Open Connectors"
+msgstr "Connectors öffnen"
+
+#: connect-agent.html
+msgid "Paste Duct's address"
+msgstr "Ducts Adresse einfügen"
+
+#: connect-agent.html
+msgid ""
+"Pick one in Duct's Toolbox and sign in with the account you have. Read-only tools from OpenSEO, Notion, Linear and PostHog run straight away. Every other call waits for your OK."
+msgstr ""
+"Wähle eines in Ducts Toolbox und melde dich mit deinem bestehenden Konto an. Nur-Lese-Tools von OpenSEO, Notion, Linear und PostHog laufen sofort. Jeder andere Aufruf wartet auf dein OK."
+
+#: connect-agent.html
+msgid "Press Connect, choose what it can see, then click Allow."
+msgstr "Klicke auf Connect, wähle, was er sehen darf, und klicke dann auf Allow."
+
+#: connect-agent.html
+msgid "Price test: $19 kept more signups than $29<0>Oct 28</0>"
+msgstr "Preistest: $19 hielt mehr Anmeldungen als $29<0>28. Okt.</0>"
+
+#: connect-agent.html
+msgid "Questions about <0>Claude, ChatGPT and Duct</0>"
+msgstr "Fragen zu <0>Claude, ChatGPT und Duct</0>"
+
+#: connect-agent.html
+msgid "Remembered"
+msgstr "Gemerkt"
 
 #. img alt
-#: connect-agent.html
-msgid ""
-"Duct's sign-in page: Claude Code would like to work with Duct. Two choices, Help set up my projects, and Work alongside me, which is selected, asked for by Claude Code, and includes Data, Memory and Briefs. On: All your projects. It can't approve changes, publish, or see your passwords and keys. Not now and Allow buttons."
-msgstr ""
-"Ducts Anmeldeseite: Claude Code möchte mit Duct arbeiten. Zwei Optionen: Hilf beim Einrichten meiner Projekte und Arbeite an meiner Seite, was ausgewählt ist, von Claude Code angefordert wurde und Daten, Gedächtnis sowie Briefings umfasst. Für: Alle deine Projekte. Er kann keine Änderungen freigeben, nichts veröffentlichen oder deine Passwörter und Schlüssel sehen. Buttons: Nicht jetzt und Erlauben."
+#: connect-agent.html index.html open-source.html
+msgid "The town and its two aqueducts, far off."
+msgstr "Die Stadt und ihre zwei Aquädukte, in der Ferne."
 
 #: connect-agent.html
-msgid "Eight agents. <0>One address.</0>"
-msgstr "Acht Agents. <0>Eine Adresse.</0>"
-
-#: connect-agent.html
-msgid "Every agent connects to the same address. Pick yours."
-msgstr "Jeder Agent verbindet sich mit derselben Adresse. Wähle deinen."
+msgid "Three steps. <0>No code.</0>"
+msgstr "Drei Schritte. <0>Kein Code.</0>"
 
 #: connect-agent.html
 msgid ""
-"For CI or a remote machine. Create one in Settings → Connect your AI agent, with the same choices. That page also lists every agent you allowed, and disconnects any one. Send it as a header:"
+"Use your ChatGPT plan or your own API key. Duct itself is free and open source."
 msgstr ""
-"Für CI oder einen Remote-Server. Erstelle eines unter Einstellungen → KI-Agent verbinden mit denselben Optionen. Diese Seite listet auch jeden Agent auf, den du erlaubt hast, und trennt jeden einzelnen. Sende es als Header:"
+"Nutze dein ChatGPT-Abo oder deinen eigenen API-Schlüssel. Duct selbst ist kostenlos und Open Source."
 
 #: connect-agent.html
-msgid "Gemini CLI"
-msgstr "Gemini CLI"
+msgid "Using Claude Code, Codex, Cursor or Gemini CLI?"
+msgstr "Du nutzt Claude Code, Codex, Cursor oder Gemini CLI?"
+
+#: connect-agent.html seo-audit.html skills.html
+msgid "What does it cost?"
+msgstr "Was kostet es?"
 
 #: connect-agent.html
-msgid "Help set up my projects"
-msgstr "Hilf beim Einrichten meiner Projekte"
-
-#: connect-agent.html
-msgid "How to connect your agent"
-msgstr "So verbindest du deinen Agenten"
-
-#: connect-agent.html
-msgid "I host Duct myself"
-msgstr "Ich hoste Duct selbst"
-
-#: connect-agent.html
-msgid "If something goes wrong"
-msgstr "Wenn etwas schiefgeht"
-
-#: connect-agent.html
-msgid "In ChatGPT's settings, turn on developer mode."
-msgstr "Aktiviere in ChatGPTs Einstellungen den Entwicklermodus."
+msgid "What it can do"
+msgstr "Was es tun kann"
 
 #: connect-agent.html
 msgid ""
-"In Claude Code, run <0>/mcp</0>, pick <1>duct</1> and choose <2>Authenticate</2>."
+"What you decided and learned is there next time, in Claude, in ChatGPT or in Duct."
 msgstr ""
-"Führe in Claude Code <0>/mcp</0> aus, wähle <1>duct</1> und dann <2>Authenticate</2>."
+"Was du entschieden und gelernt hast, ist beim nächsten Mal da, in Claude, in ChatGPT oder in Duct."
 
 #: connect-agent.html
-msgid "In Claude Code:"
-msgstr "In Claude Code:"
-
-#: connect-agent.html
-msgid "In Cursor's MCP settings, press Login on duct."
-msgstr "Klicke in den MCP-Einstellungen von Cursor bei duct auf Login."
-
-#: connect-agent.html
-msgid "In Duct"
-msgstr "In Duct"
-
-#: connect-agent.html
-msgid "In your browser, choose what it can do, then click Allow."
-msgstr "Wähle im Browser aus, was er tun darf, und klicke dann auf Zulassen."
-
-#: connect-agent.html
-msgid "In your terminal, run:"
-msgstr "Führe in deinem Terminal aus:"
-
-#: connect-agent.html
-msgid "It already writes well. <0>Now it knows your numbers.</0>"
-msgstr "Er schreibt bereits gut. <0>Jetzt kennt er deine Zahlen.</0>"
+msgid "Works the other way too. <0>Bring your tools into Duct.</0>"
+msgstr "Es geht auch andersherum. <0>Hol deine Tools in Duct.</0>"
 
 #: connect-agent.html
 msgid ""
-"It says it couldn't register, or “does not support dynamic client registration”"
+"Yes, once you add Duct. Your AI can read what you've connected in Duct: Meta Ads, Stripe, Mixpanel, RevenueCat, Apple Search Ads, ChatGPT Ads, Microsoft Clarity and GrowthBook. It sees totals Duct has added up, not thousands of raw rows."
 msgstr ""
-"Es meldet, dass es sich nicht registrieren konnte, oder „unterstützt keine dynamische Client-Registrierung“"
+"Ja, sobald du Duct hinzufügst. Deine KI kann lesen, was du in Duct verbunden hast: Meta Ads, Stripe, Mixpanel, RevenueCat, Apple Search Ads, ChatGPT Ads, Microsoft Clarity und GrowthBook. Sie sieht Summen, die Duct zusammengerechnet hat, nicht Tausende Rohzeilen."
 
 #: connect-agent.html
-msgid ""
-"It sees only what you allowed. Disconnect it in Duct, connect again and choose Work alongside me."
-msgstr ""
-"Er sieht nur, was du erlaubt hast. Trenne ihn in Duct, verbinde ihn erneut und wähle Work alongside me."
+msgid "You decide what it can do"
+msgstr "Du entscheidest, was sie darf"
 
 #: connect-agent.html
-msgid "It was disconnected, or unused for 90 days. Sign in again from your agent."
-msgstr ""
-"Die Verbindung wurde getrennt oder 90 Tage lang nicht genutzt. Melde dich über deinen Agenten erneut an."
+msgid "You tick what Claude or ChatGPT can see and do."
+msgstr "Du hakst an, was Claude oder ChatGPT sehen und tun dürfen."
 
 #: connect-agent.html
-msgid "It worked, and now it gets a 401"
-msgstr "Es hat funktioniert, und jetzt erhält es einen 401-Fehler"
+msgid "Your AI already writes well. <0>Now it knows your numbers.</0>"
+msgstr "Deine KI schreibt schon gut. <0>Jetzt kennt sie deine Zahlen.</0>"
 
 #: connect-agent.html
-msgid "Memory that carries over"
-msgstr "Gedächtnis, das erhalten bleibt"
+msgid "Your AI bill"
+msgstr "Deine KI-Rechnung"
 
 #: connect-agent.html
-msgid "My browser never opened"
-msgstr "Mein Browser hat sich nie geöffnet"
-
-#: connect-agent.html
-msgid "Name it Duct and paste the address:"
-msgstr "Nenne es Duct und füge die Adresse ein:"
-
-#: connect-agent.html
-msgid "No browser? Use a token."
-msgstr "Kein Browser? Verwende ein Token."
-
-#: connect-agent.html
-msgid ""
-"No. Duct sees only the calls your agent makes to it, never the rest of your chat."
-msgstr ""
-"Nein. Duct sieht nur die Aufrufe, die dein Agent an Duct richtet, niemals den Rest deines Chats."
-
-#: connect-agent.html
-msgid ""
-"No. It runs on the plan you already pay for. A saved key is only for images and scheduled briefs."
-msgstr ""
-"Nein. Es läuft über den Tarif, den du bereits bezahlst. Ein gespeicherter Schlüssel wird nur für Bilder und geplante Briefings benötigt."
-
-#: connect-agent.html
-msgid ""
-"Not from your agent. Scheduled briefs run in Duct on a saved key, because nobody's agent runs at 3am."
-msgstr ""
-"Nicht von deinem Agenten. Geplante Briefings laufen in Duct mit einem gespeicherten Schlüssel, weil niemands Agent um 3 Uhr nachts läuft."
-
-#: connect-agent.html open-source.html
-msgid "Not now"
-msgstr "Nicht jetzt"
-
-#: connect-agent.html
-msgid "Nov 12"
-msgstr "12. Nov."
-
-#: connect-agent.html
-msgid "Nov 18"
-msgstr "18. Nov."
-
-#: connect-agent.html
-msgid "Nov 19"
-msgstr "19. Nov."
-
-#: connect-agent.html
-msgid "Nov 20"
-msgstr "20. Nov."
-
-#: connect-agent.html
-msgid "Numbers Duct reconciled"
-msgstr "Von Duct abgeglichene Zahlen"
-
-#. meta twitter:description
-#: connect-agent.html
-msgid ""
-"One address in your agent, one Allow in your browser. Reconciled numbers, memory and Duct's playbook, with every change waiting for you."
-msgstr ""
-"Eine Adresse in deinem Agenten, einmal Zulassen im Browser. Abgeglichene Zahlen, Gedächtnis und das Playbook von Duct – und jede Änderung wartet auf dich."
-
-#: connect-agent.html
-msgid ""
-"Only as a proposal, if you turn that on. It waits in Duct until you approve it. No agent can apply a change."
-msgstr ""
-"Nur als Vorschlag, wenn du das aktivierst. Er wartet in Duct, bis du ihn freigibst. Kein Agent kann eine Änderung anwenden."
-
-#: connect-agent.html
-msgid "Open Settings → Connectors and choose Add custom connector."
-msgstr ""
-"Öffne Einstellungen → Connectors und wähle „Benutzerdefinierten Connector hinzufügen“."
-
-#: connect-agent.html
-msgid "Open the Command Palette and run <0>MCP: Add Server</0>."
-msgstr "Öffne die Befehlspalette und führe <0>MCP: Add Server</0> aus."
-
-#: connect-agent.html
-msgid "OpenCode"
-msgstr "OpenCode"
-
-#: connect-agent.html
-msgid "Or, in Claude Code"
-msgstr "Oder in Claude Code"
-
-#: connect-agent.html
-msgid "Paste the address above, as one command or one line of settings."
-msgstr "Füge die obige Adresse als einzelnen Befehl oder als Einstellungszeile ein."
-
-#: connect-agent.html
-msgid "Press Connect. In your browser, choose what it can do, then click Allow."
-msgstr ""
-"Klicke auf Verbinden. Wähle im Browser aus, was er tun darf, und klicke dann auf Zulassen."
-
-#: connect-agent.html seo-audit.html
-msgid "Questions"
-msgstr "Fragen"
-
-#: connect-agent.html
-msgid "Rates too, never an average of averages."
-msgstr "Auch Raten, niemals ein Durchschnitt von Durchschnitten."
-
-#: connect-agent.html
-msgid "Revenue is up 6.2% since the pricing page shipped. Saved in Duct."
-msgstr ""
-"Der Umsatz ist seit Veröffentlichung der Preisseite um 6,2 % gestiegen. In Duct gespeichert."
-
-#: connect-agent.html
-msgid "Revenue is up since the pricing page shipped. Refunds held level."
-msgstr ""
-"Der Umsatz ist seit Veröffentlichung der Preisseite gestiegen. Erstattungen blieben stabil."
-
-#: connect-agent.html
-msgid "Run <0>/insights_brief</0> for Duct's brief playbook, or just ask."
-msgstr ""
-"Führe <0>/insights_brief</0> für das Briefing-Playbook von Duct aus oder frage einfach."
-
-#: connect-agent.html
-msgid ""
-"Run <0>/mcp__duct__insights_brief</0> for Duct's brief playbook, or just ask."
-msgstr ""
-"Führe <0>/mcp__duct__insights_brief</0> für das Briefing-Playbook von Duct aus oder frage einfach."
-
-#: connect-agent.html
-msgid "Saved to Acme's library, version 1"
-msgstr "In Acmes Bibliothek gespeichert, Version 1"
-
-#: connect-agent.html
-msgid "Server address"
-msgstr "Serveradresse"
-
-#: connect-agent.html
-msgid "Set up a project, <0>or work alongside you.</0>"
-msgstr "Ein Projekt einrichten <0>oder gemeinsam mit dir arbeiten.</0>"
-
-#: connect-agent.html
-msgid "Setup by agent"
-msgstr "Einrichtung durch Agenten"
-
-#: connect-agent.html
-msgid "Sign in and choose"
-msgstr "Anmelden und auswählen"
-
-#: connect-agent.html
-msgid "Start Gemini CLI and sign in:"
-msgstr "Starte Gemini CLI und melde dich an:"
-
-#: connect-agent.html
-msgid ""
-"Start it yourself: /mcp in Claude Code, codex mcp login duct, /mcp auth duct in Gemini CLI, or opencode mcp auth duct."
-msgstr ""
-"Starte es selbst: /mcp in Claude Code, codex mcp login duct, /mcp auth duct in Gemini CLI oder opencode mcp auth duct."
-
-#: connect-agent.html
-msgid ""
-"Start it yourself: <0>/mcp</0> in Claude Code, <1>codex mcp login duct</1>, <2>/mcp auth duct</2> in Gemini CLI, or <3>opencode mcp auth duct</3>."
-msgstr ""
-"Starte es selbst: <0>/mcp</0> in Claude Code, <1>codex mcp login duct</1>, <2>/mcp auth duct</2> in Gemini CLI oder <3>opencode mcp auth duct</3>."
-
-#: connect-agent.html
-msgid ""
-"Stripe, Meta Ads, Mixpanel, GitHub, RevenueCat and the rest you connect in Duct. Google Analytics, Search Console, Ads and Tag Manager stay with Duct's own agent for now, while Google's policy for outside assistants is confirmed."
-msgstr ""
-"Stripe, Meta Ads, Mixpanel, GitHub, RevenueCat und den Rest verbindest du in Duct. Google Analytics, Search Console, Ads und Tag Manager bleiben vorerst bei Ducts eigenem Agenten, während die Richtlinien von Google für externe Assistenten bestätigt werden."
-
-#: connect-agent.html
-msgid "Stripe, Mixpanel, GitHub · Totals by Duct · 1 memory"
-msgstr "Stripe, Mixpanel, GitHub · Summen von Duct · 1 Gedächtnis"
-
-#: connect-agent.html
-msgid "Stripe, the last 7 days. Totals by Duct:"
-msgstr "Stripe, die letzten 7 Tage. Summen von Duct:"
-
-#: connect-agent.html
-msgid "The ones people ask. <0>Then the fixes.</0>"
-msgstr "Was häufig gefragt wird. <0>Dann die Behebungen.</0>"
-
-#: connect-agent.html
-msgid ""
-"The other direction, Duct's agent calling your servers: <0>Your MCP servers in Duct →</0>"
-msgstr ""
-"Die andere Richtung – der Agent von Duct ruft deine Server auf: <0>Deine MCP-Server in Duct →</0>"
-
-#: connect-agent.html
-msgid "The sign-in, as your browser shows it"
-msgstr "Die Anmeldung, wie dein Browser sie anzeigt"
-
-#: connect-agent.html
-msgid "Then sign in:"
-msgstr "Melde dich dann an:"
-
-#: connect-agent.html
-msgid "Total, by Duct"
-msgstr "Gesamt, von Duct"
-
-#: connect-agent.html
-msgid ""
-"Try “Write this week's brief.” It follows Duct's playbook and saves the brief in Duct."
-msgstr ""
-"Versuche „Schreibe das Briefing für diese Woche.“ Es folgt dem Playbook von Duct und speichert das Briefing in Duct."
-
-#: connect-agent.html
-msgid "Update your agent and try again. If it still fails, use a token."
-msgstr ""
-"Aktualisiere deinen Agenten und versuche es erneut. Wenn es weiterhin fehlschlägt, verwende ein Token."
-
-#. meta og:title
-#. meta twitter:title
-#: connect-agent.html
-msgid "Use Duct from Claude Code, Codex, Gemini or ChatGPT"
-msgstr "Nutze Duct über Claude Code, Codex, Gemini oder ChatGPT"
-
-#: connect-agent.html partials/footer-expanded.html
-msgid "Use Duct from your agent"
-msgstr "Nutze Duct von deinem Agenten"
-
-#: connect-agent.html
-msgid "Use your own API address followed by /mcp."
-msgstr "Verwende deine eigene API-Adresse gefolgt von /mcp."
-
-#: connect-agent.html
-msgid "Use your own API address followed by <0>/mcp</0>."
-msgstr "Verwende deine eigene API-Adresse gefolgt von <0>/mcp</0>."
-
-#: connect-agent.html
-msgid "VS Code"
-msgstr "VS Code"
-
-#: connect-agent.html
-msgid ""
-"VS Code asks you to sign in the first time. In your browser, choose what it can do, then click Allow."
-msgstr ""
-"VS Code fordert dich beim ersten Mal zum Anmelden auf. Wähle in deinem Browser aus, was er tun darf, und klicke dann auf Zulassen."
-
-#: connect-agent.html
-msgid "What you decided and measured last month is there next time, in any agent."
-msgstr ""
-"Was du im letzten Monat entschieden und gemessen hast, ist beim nächsten Mal in jedem Agenten verfügbar."
-
-#: connect-agent.html
-msgid "What your agent gains"
-msgstr "Was dein Agent gewinnt"
-
-#: connect-agent.html
-msgid ""
-"When your agent signs in, you pick what it can do and on which projects. Change it any time in Settings."
-msgstr ""
-"Wenn sich dein Agent anmeldet, wählst du aus, was er tun darf und in welchen Projekten. Ändere dies jederzeit in den Einstellungen."
-
-#: connect-agent.html
-msgid "Which of my tools can it read?"
-msgstr "Welche meiner Tools kann er lesen?"
-
-#: connect-agent.html
-msgid "Will a brief run while my laptop is closed?"
-msgstr "Wird ein Briefing ausgeführt, während mein Laptop zugeklappt ist?"
-
-#: connect-agent.html
-msgid "Work alongside me"
-msgstr "Arbeite an meiner Seite"
-
-#: connect-agent.html
-msgid "Write this week's brief."
-msgstr "Schreibe das Briefing für diese Woche."
-
-#: connect-agent.html
-msgid ""
-"You ask your agent. It asks Duct for the playbook, the sources, the totals and the memory, then saves the brief. The model is yours. The numbers and the method are Duct's."
-msgstr ""
-"Du fragst deinen Agenten. Er fragt Duct nach dem Playbook, den Quellen, den Summen und dem Gedächtnis und speichert dann das Briefing. Das Modell gehört dir. Die Zahlen und die Methode gehören Duct."
-
-#: connect-agent.html
-msgid "You choose"
-msgstr "Du wählst aus"
-
-#. div aria-label
-#: connect-agent.html
-msgid "Your agent"
-msgstr "Dein Agent"
-
-#. meta og:description
-#: connect-agent.html
-msgid ""
-"Your agent does the thinking on the plan you already pay for. Duct brings the numbers it reconciled, the memory and the method, and keeps the brief."
-msgstr ""
-"Dein Agent übernimmt das Denken im Rahmen des Tarifs, für den du bereits bezahlst. Duct bringt die abgeglichenen Zahlen, das Gedächtnis und die Methode mit und bewahrt das Briefing auf."
-
-#: connect-agent.html
-msgid "Your agent does the thinking.<0/><1>Duct brings the method.</1>"
-msgstr "Dein Agent übernimmt das Denken.<0/><1>Duct bringt die Methode.</1>"
-
-#: connect-agent.html
-msgid "Your agent follows the same method Duct's own agent uses for a brief."
-msgstr ""
-"Dein Agent folgt derselben Methode, die Ducts eigener Agent für ein Briefing nutzt."
-
-#: connect-agent.html
-msgid ""
-"Your browser opens on Duct. Choose what it can do and where, then click Allow."
-msgstr ""
-"Dein Browser öffnet sich bei Duct. Wähle aus, was er wo tun darf, und klicke dann auf Zulassen."
-
-#: connect-agent.html
-msgid "duct <0>·</0> fetch_data"
-msgstr "duct <0>·</0> fetch_data"
-
-#: connect-agent.html
-msgid "duct <0>·</0> list_data_sources"
-msgstr "duct <0>·</0> list_data_sources"
-
-#: connect-agent.html
-msgid "duct <0>·</0> search_memory"
-msgstr "duct <0>·</0> search_memory"
-
-#: connect-agent.html
-msgid "duct <0>·</0> start_run"
-msgstr "duct <0>·</0> start_run"
-
-#: connect-agent.html
-msgid "duct <0>·</0> submit_brief"
-msgstr "duct <0>·</0> submit_brief"
-
-#: connect-agent.html
-msgid "new revenue, up 6.2% on last week"
-msgstr "neuer Umsatz, +6,2 % gegenüber Vorwoche"
-
-#: connect-agent.html
-msgid "refunds, level with last month"
-msgstr "Rückerstattungen, auf Niveau des Vormonats"
-
-#: connect-agent.html
-msgid "the day the new pricing page shipped"
-msgstr "der Tag, an dem die neue Preisseite veröffentlicht wurde"
-
-#: connect-agent.html
-msgid "“The new pricing page shipped on November 12.”"
-msgstr "„Die neue Preisseite wurde am 12. November veröffentlicht.“"
+msgid "Your AI, your numbers. <0>Three steps away.</0>"
+msgstr "Deine KI, deine Zahlen. <0>Drei Schritte entfernt.</0>"
 
 #: download.html
 msgid ".AppImage"
@@ -1866,13 +1541,6 @@ msgid ""
 "<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 13 or later. Signed and notarized by Apple, so it opens without a warning."
 msgstr ""
 "<0>macOS</0> — universal, läuft auf Apple Silicon und Intel. Benötigt macOS 13 oder neuer. Von Apple signiert und notarisiert, daher öffnet es sich ohne Warnung."
-
-#. img alt
-#: download.html
-msgid ""
-"A Roman threshold mosaic: an open arched doorway with water beyond, inscribed SALVE"
-msgstr ""
-"Ein römisches Schwellenmosaik: ein offener Bogen mit Wasser dahinter, beschriftet mit SALVE"
 
 #. img alt
 #: download.html
@@ -2431,11 +2099,6 @@ msgstr "Der gerissene Bogen aus der Nähe, er leckt noch immer."
 #: index.html
 msgid "The price"
 msgstr "Der Preis"
-
-#. img alt
-#: index.html open-source.html
-msgid "The town and its two aqueducts, far off."
-msgstr "Die Stadt und ihre zwei Aquädukte, in der Ferne."
 
 #. img alt
 #: index.html
@@ -6089,287 +5752,6 @@ msgid ""
 msgstr ""
 "Deine Anzeigen beanspruchten 64 Käufe im September. Stripe verbuchte 23 neue Abonnements."
 
-#: mcp.html
-msgid "<0/>Any other server"
-msgstr "<0/>Jeder andere Server"
-
-#: mcp.html
-msgid "<0/>Cloudflare"
-msgstr "<0/>Cloudflare"
-
-#: mcp.html
-msgid "<0/>Every call asks you first"
-msgstr "<0/>Jeder Aufruf fragt dich zuerst"
-
-#: mcp.html
-msgid "<0/>Linear"
-msgstr "<0/>Linear"
-
-#: mcp.html
-msgid "<0/>Notion"
-msgstr "<0/>Notion"
-
-#: mcp.html
-msgid "<0/>OpenSEO"
-msgstr "<0/>OpenSEO"
-
-#: mcp.html
-msgid "<0/>PostHog"
-msgstr "<0/>PostHog"
-
-#: mcp.html
-msgid "<0/>Railway"
-msgstr "<0/>Railway"
-
-#: mcp.html
-msgid "<0/>Read-only tools run straight away"
-msgstr "<0/>Schreibgeschützte Tools werden sofort ausgeführt"
-
-#: mcp.html
-msgid "A scheduled content plan"
-msgstr "Ein geplanter Content-Plan"
-
-#: mcp.html
-msgid "Ask your tools from one chat."
-msgstr "Frage deine Tools in einem Chat."
-
-#: mcp.html
-msgid "Bring your own MCP servers.<0/><1>Let the agent call them.</1>"
-msgstr ""
-"Bringe deine eigenen MCP-Server mit.<0/><1>Lass den Agenten sie aufrufen.</1>"
-
-#: mcp.html
-msgid "Can people I share a project with use my servers?"
-msgstr "Können Personen, mit denen ich ein Projekt teile, meine Server nutzen?"
-
-#: mcp.html
-msgid ""
-"Choose one of the six, search the Toolbox for another, or paste any server's https address."
-msgstr ""
-"Wähle einen der sechs, suche im Werkzeugkasten nach einem anderen oder füge die HTTPS-Adresse eines beliebigen Servers ein."
-
-#. meta og:title
-#. meta twitter:title
-#: mcp.html
-msgid "Connect MCP servers to Duct's agent: setup guide"
-msgstr "Verbinde MCP-Server mit Ducts Agent: Einrichtungsanleitung"
-
-#. meta description
-#: mcp.html
-msgid ""
-"Connect OpenSEO, Notion, Linear, PostHog or any public MCP server to Duct. Sign in once, then ask. Read-only tools run; anything else waits for your OK."
-msgstr ""
-"Verbinde OpenSEO, Notion, Linear, PostHog oder jeden öffentlichen MCP-Server mit Duct. Melde dich einmal an, dann frage. Schreibgeschützte Tools laufen; alles andere wartet auf dein OK."
-
-#: mcp.html
-msgid "Connect one in three steps"
-msgstr "In drei Schritten verbinden"
-
-#: mcp.html
-msgid ""
-"Connect the tools you already use in one click, or any remote MCP server by its address. Then ask Duct's agent in plain words."
-msgstr ""
-"Verbinde die Tools, die du bereits nutzt, mit einem Klick, oder jeden entfernten MCP-Server über seine Adresse. Frage dann den Agenten von Duct in einfachen Worten."
-
-#: mcp.html
-msgid "Does a tool call cost anything?"
-msgstr "Kostet ein Tool-Aufruf etwas?"
-
-#: mcp.html
-msgid "Does the model see my keys?"
-msgstr "Sieht das Modell meine Keys?"
-
-#: mcp.html
-msgid ""
-"Download Duct, open the Toolbox and connect the first server you already pay for."
-msgstr ""
-"Lade Duct herunter, öffne den Werkzeugkasten und verbinde den ersten Server, für den du bereits bezahlst."
-
-#. img alt
-#: mcp.html
-msgid ""
-"Duct's Add an MCP server dialog: a server address field, an optional name, an I have an API key link, and the note that Duct asks before every call to a server added by address"
-msgstr ""
-"Duct-Dialog „MCP-Server hinzufügen“: ein Server-Adressfeld, ein optionaler Name, ein Link „Ich habe einen API-Key“ und der Hinweis, dass Duct vor jedem Aufruf eines über die Adresse hinzugefügten Servers nachfragt"
-
-#: mcp.html
-msgid "Every server you connected, with the asks above."
-msgstr "Jeder von dir verbundene Server mit den obigen Abfragen."
-
-#: mcp.html
-msgid "Free with your own model keys, on macOS, Windows and Linux."
-msgstr "Kostenlos mit deinen eigenen Modell-Keys, auf macOS, Windows und Linux."
-
-#: mcp.html
-msgid "How is this different from Claude or ChatGPT connectors?"
-msgstr "Wie unterscheidet sich das von Connectoren für Claude oder ChatGPT?"
-
-#: mcp.html
-msgid "In the Duct app, open the Toolbox."
-msgstr "Öffne in der Duct-App den Werkzeugkasten."
-
-#: mcp.html
-msgid "It asks for an API key"
-msgstr "Es fragt nach einem API-Key"
-
-#: mcp.html
-msgid "It says “Duct only connects to servers on the public internet”"
-msgstr "Es steht „Duct verbindet sich nur mit Servern im öffentlichen Internet“"
-
-#: mcp.html
-msgid "It says “Needs reconnecting”"
-msgstr "Es steht „Muss neu verbunden werden“"
-
-#: mcp.html
-msgid "MCP servers"
-msgstr "MCP-Server"
-
-#: mcp.html
-msgid ""
-"No. A server belongs to the person who connected it, and only their own chats use it. A teammate connects their own."
-msgstr ""
-"Nein. Ein Server gehört der Person, die ihn verbunden hat, und nur ihre eigenen Chats nutzen ihn. Teammitglieder verbinden ihre eigenen."
-
-#: mcp.html
-msgid ""
-"No. Sign-ins and keys stay encrypted on Duct's side and travel with the call. What a server sends back is read as data, never as instructions."
-msgstr ""
-"Nein. Anmeldungen und Keys bleiben auf der Seite von Duct verschlüsselt und werden mit dem Aufruf übertragen. Was ein Server zurücksendet, wird als Daten gelesen, niemals als Anweisungen."
-
-#: mcp.html
-msgid ""
-"Nobody is there to approve a call, so a scheduled run gets only the tools that need no approval."
-msgstr ""
-"Niemand ist da, um einen Aufruf freizugeben, daher erhält ein geplanter Lauf nur die Tools, die keine Freigabe benötigen."
-
-#: mcp.html
-msgid "Not on the list? Paste the address from the server's docs."
-msgstr "Nicht auf der Liste? Füge die Adresse aus der Dokumentation des Servers ein."
-
-#: mcp.html
-msgid "Not yet."
-msgstr "Noch nicht."
-
-#: mcp.html
-msgid ""
-"One click where the server supports it. Otherwise paste an API key from the vendor."
-msgstr ""
-"Ein Klick, wo der Server es unterstützt. Sonst füge einen API-Schlüssel des Anbieters ein."
-
-#: mcp.html
-msgid "Open the Toolbox"
-msgstr "Öffne den Werkzeugkasten"
-
-#. meta twitter:description
-#: mcp.html
-msgid ""
-"OpenSEO, PostHog, Notion, Linear, Railway and Cloudflare are one click away in Duct. Any other public MCP server connects by its address."
-msgstr ""
-"OpenSEO, PostHog, Notion, Linear, Railway und Cloudflare sind in Duct nur einen Klick entfernt. Jeder andere öffentliche MCP-Server verbindet sich über seine Adresse."
-
-#: mcp.html
-msgid "Pick a server or paste its address"
-msgstr "Server auswählen oder Adresse einfügen"
-
-#. meta og:description
-#: mcp.html
-msgid ""
-"Plug the MCP servers you already use into Duct's agent. Read-only tools run straight away; anything else waits for your approval first."
-msgstr ""
-"Verbinde die MCP-Server, die du bereits nutzt, mit dem Agenten von Duct. Schreibgeschützte Tools laufen sofort; alles andere wartet zuerst auf deine Freigabe."
-
-#: mcp.html
-msgid "Questions, and what an error means"
-msgstr "Fragen und was ein Fehler bedeutet"
-
-#: mcp.html
-msgid ""
-"Railway and Cloudflare reads can return your secrets, and Duct can't vouch for a server it doesn't list."
-msgstr ""
-"Lesezugriffe auf Railway und Cloudflare können deine Secrets zurückgeben, und Duct kann nicht für einen Server bürgen, den es nicht auflistet."
-
-#: mcp.html
-msgid "Scheduled briefs"
-msgstr "Geplante Briefings"
-
-#: mcp.html
-msgid "Scheduled runs only read"
-msgstr "Geplante Läufe lesen nur"
-
-#: mcp.html
-msgid "See the three steps"
-msgstr "Siehe die drei Schritte"
-
-#: mcp.html
-msgid "Sign in once"
-msgstr "Einmal anmelden"
-
-#: mcp.html
-msgid ""
-"Some do, with the vendor. An OpenSEO research call spends your OpenSEO credits, the same as it would from any other app."
-msgstr ""
-"Manche tun das, beim Anbieter. Ein OpenSEO-Rechercheaufruf verbraucht deine OpenSEO-Credits, genauso wie in jeder anderen App."
-
-#: mcp.html
-msgid "The Analytics report"
-msgstr "Der Analytics-Bericht"
-
-#: mcp.html
-msgid ""
-"The address points at your own computer or a private network. Duct calls servers from the cloud, so it reaches public https addresses only. Servers that run locally over stdio don't work either."
-msgstr ""
-"Die Adresse zeigt auf deinen eigenen Computer oder ein privates Netzwerk. Duct ruft Server aus der Cloud auf und erreicht daher nur öffentliche HTTPS-Adressen. Server, die lokal über stdio laufen, funktionieren ebenfalls nicht."
-
-#: mcp.html
-msgid ""
-"The server offers no one-click sign-in Duct can use. Create a key in the vendor's settings and paste it in the same dialog. Duct saves it encrypted and sends it only to that server."
-msgstr ""
-"Der Server bietet keine Ein-Klick-Anmeldung, die Duct nutzen kann. Erstelle einen Schlüssel in den Einstellungen des Anbieters und füge ihn im selben Dialog ein. Duct speichert ihn verschlüsselt und sendet ihn nur an diesen Server."
-
-#: mcp.html
-msgid ""
-"The sign-in expired, or was revoked on the vendor's side. Press Reconnect in the Toolbox and sign in again."
-msgstr ""
-"Die Anmeldung ist abgelaufen oder wurde seitens des Anbieters widerrufen. Drücke Erneut verbinden im Werkzeugkasten und melde dich erneut an."
-
-#. figure aria-label
-#: mcp.html
-msgid "The six one-click servers, and when the agent asks you first"
-msgstr "Die sechs Ein-Klick-Server und wann dich der Agent zuerst fragt"
-
-#: mcp.html
-msgid ""
-"Their directories list mostly the same vendor servers. Duct connects to those servers directly, with whichever model you bring."
-msgstr ""
-"Ihre Verzeichnisse listen größtenteils dieselben Anbieter-Server auf. Duct verbindet sich direkt mit diesen Servern, egal welches Modell du mitbringst."
-
-#: mcp.html
-msgid "Their read-only tools, nothing else."
-msgstr "Nur ihre schreibgeschützten Tools, sonst nichts."
-
-#: mcp.html
-msgid "Their read-only tools, when you tick them as a source."
-msgstr "Ihre schreibgeschützten Tools, wenn du sie als Quelle auswählst."
-
-#: mcp.html
-msgid "Then ask in the chat."
-msgstr "Dann frage im Chat."
-
-#: mcp.html
-msgid ""
-"Want the other direction, Duct inside Claude Code or Cursor? <0>Use Duct from your agent →</0>"
-msgstr ""
-"Möchtest du die andere Richtung, Duct in Claude Code oder Cursor? <0>Verwende Duct in deinem Agenten →</0>"
-
-#: mcp.html
-msgid "When the vendor marks a tool read-only. Their other tools ask you first."
-msgstr ""
-"Wenn der Anbieter ein Tool als schreibgeschützt markiert. Seine anderen Tools fragen dich zuerst."
-
-#: mcp.html
-msgid "Your chats<0>Insights and Content Studio, in any project</0>"
-msgstr "Deine Chats<0>Erkenntnisse und Content Studio, in jedem Projekt</0>"
-
 #: open-source.html
 msgid "$610 last month, no signups"
 msgstr "610 $ letzten Monat, keine Anmeldungen"
@@ -6405,10 +5787,6 @@ msgstr "<0/>OpenRouter"
 #: open-source.html
 msgid "<0/>Your ChatGPT plan"
 msgstr "<0/>Dein ChatGPT-Abo"
-
-#: open-source.html
-msgid "<0/>Your ChatGPT plan<1><2/></1>"
-msgstr "<0/>Dein ChatGPT-Abo<1><2/></1>"
 
 #: open-source.html
 msgid "<0/>xAI"
@@ -6503,6 +5881,10 @@ msgid ""
 "No. The desktop app needs no account and no credit card. If you host Duct yourself, nothing about you reaches us at all."
 msgstr ""
 "Nein. Die Desktop-App braucht kein Konto und keine Kreditkarte. Wenn du Duct selbst hostest, erreicht uns überhaupt nichts über dich."
+
+#: open-source.html
+msgid "Not now"
+msgstr "Nicht jetzt"
 
 #: open-source.html
 msgid "Nothing changes in your accounts until you say yes."
@@ -6769,10 +6151,6 @@ msgstr "UTM-Builder"
 #: partials/footer-expanded.html
 msgid "X / Twitter"
 msgstr "X / Twitter"
-
-#: partials/footer-expanded.html
-msgid "Your MCP servers in Duct"
-msgstr "Deine MCP-Server in Duct"
 
 #: partials/footer-expanded.html
 msgid "© 2026 Alleviate Lab · Spain · Built in the open by <0>Shirish Kadam</0>."
@@ -8192,6 +7570,10 @@ msgstr "Noch einmal abspielen"
 msgid "Pricing your work"
 msgstr "Deine Arbeit bepreisen"
 
+#: seo-audit.html
+msgid "Questions"
+msgstr "Fragen"
+
 #. ol aria-label
 #: seo-audit.html
 msgid "Results for budget app for freelancers, page 1"
@@ -8272,10 +7654,6 @@ msgstr "Gib die Adresse deiner Website ein, etwa deine-website.de."
 #: seo-audit.html
 msgid "What does Google see on yours?"
 msgstr "Was sieht Google auf deiner?"
-
-#: seo-audit.html skills.html
-msgid "What does it cost?"
-msgstr "Was kostet es?"
 
 #: seo-audit.html
 msgid "Which budget app do you all use?"
@@ -8435,6 +7813,10 @@ msgstr "Vor der Installation"
 msgid "Claims"
 msgstr "Behauptungen"
 
+#: skills.html
+msgid "Claude Code"
+msgstr "Claude Code"
+
 #. meta og:title
 #. meta twitter:title
 #: skills.html
@@ -8450,6 +7832,10 @@ msgid ""
 "Claude Code, Codex, Cursor, OpenCode, Gemini CLI, GitHub Copilot, Windsurf, Zed, and any agent that reads SKILL.md."
 msgstr ""
 "Claude Code, Codex, Cursor, OpenCode, Gemini CLI, GitHub Copilot, Windsurf, Zed und jeder Agent, der SKILL.md liest."
+
+#: skills.html
+msgid "Codex"
+msgstr "Codex"
 
 #: skills.html
 msgid "Connect Duct to Claude Code or Codex with one address and one Allow."
@@ -12496,6 +11882,705 @@ msgstr "← Zurück"
 msgid "← Start over"
 msgstr "← Neu beginnen"
 
+#~ msgid "4 more days"
+#~ msgstr "Noch 4 Tage"
+
+#~ msgid "<0/>Brief saved in Duct<1>Open →</1>"
+#~ msgstr "<0/>Briefing in Duct gespeichert<1>Öffnen →</1>"
+
+#~ msgid "<0></0> Duct's MCP server · Runs on your AI plan"
+#~ msgstr "<0></0> MCP-Server von Duct · Läuft über deinen AI-Tarif"
+
+#~ msgid ""
+#~ "<0><1>$18,420</1> new revenue</0><2><3>+6.2%</3> on last week</2><4><5>3</5> refunds</4>"
+#~ msgstr ""
+#~ "<0><1>18.420 $</1> neuer Umsatz</0><2><3>+6,2 %</3> zur Vorwoche</2><4><5>3</5> Rückerstattungen</4>"
+
+#~ msgid "<0>></0>Write this week's brief for Acme"
+#~ msgstr "<0>></0>Schreibe das Briefing dieser Woche für Acme"
+
+#~ msgid "<0>Claude Code</0> would like to work with Duct"
+#~ msgstr "<0>Claude Code</0> möchte mit Duct arbeiten"
+
+#~ msgid ""
+#~ "<0>Help set up my projects.</0> It drafts your project's description, audience and competitors from your repo."
+#~ msgstr ""
+#~ "<0>Hilf beim Einrichten meiner Projekte.</0> Es erstellt Entwürfe für Beschreibung, Zielgruppe und Mitbewerber deines Projekts aus deinem Repo."
+
+#~ msgid ""
+#~ "<0>Never the agent's, whatever you allow:</0> approving or applying a change, publishing, connecting a tool, your passwords and keys. Everything it saves shows in Activity under its name, and an edit is one click to undo."
+#~ msgstr ""
+#~ "<0>Liegt nie beim Agent, egal was du erlaubst:</0> das Freigeben oder Anwenden einer Änderung, Veröffentlichen, Verbinden eines Tools, deine Passwörter und Schlüssel. Alles, was er speichert, wird in der Aktivität unter seinem Namen angezeigt, und jede Änderung kann mit einem Klick rückgängig gemacht werden."
+
+#~ msgid ""
+#~ "<0>Work alongside me.</0> It also reads your tools, remembers what matters and writes briefs. Proposed changes, post drafts and images on your own keys stay off until you turn them on."
+#~ msgstr ""
+#~ "<0>Arbeite an meiner Seite.</0> Es liest auch deine Tools, merkt sich, was wichtig ist, und schreibt Briefings. Vorgeschlagene Änderungen, Beitragsentwürfe und Bilder über deine eigenen Schlüssel bleiben deaktiviert, bis du sie einschaltest."
+
+#~ msgid "A connector hands your agent rows. <0>Duct hands it answers.</0>"
+#~ msgstr ""
+#~ "Ein Connector übergibt deinem Agent Zeilen. <0>Duct übergibt ihm Antworten.</0>"
+
+#~ msgid ""
+#~ "A general assistant can't see your revenue, remember last month or keep a brief. Duct gives it all three."
+#~ msgstr ""
+#~ "Ein allgemeiner Assistent kann deinen Umsatz nicht sehen, sich nicht an den letzten Monat erinnern oder ein Briefing führen. Duct gibt ihm alle drei."
+
+#~ msgid "A tool I expected isn't there"
+#~ msgstr "Ein erwartetes Tool ist nicht da"
+
+#~ msgid "Acme · Brief · Last 7 days"
+#~ msgstr "Acme · Briefing · Letzte 7 Tage"
+
+#~ msgid "Add Duct to <0>opencode.json</0>:"
+#~ msgstr "Duct zu <0>opencode.json</0> hinzufügen:"
+
+#~ msgid "Add Duct to <0>~/.cursor/mcp.json</0>:"
+#~ msgstr "Duct zu <0>~/.cursor/mcp.json</0> hinzufügen:"
+
+#~ msgid "Add Duct to <0>~/.gemini/settings.json</0>:"
+#~ msgstr "Duct zu <0>~/.gemini/settings.json</0> hinzufügen:"
+
+#. meta description
+#~ msgid ""
+#~ "Add Duct to Claude Code, Codex, Cursor, Gemini CLI or ChatGPT. Your agent quotes totals Duct reconciled, keeps memory and saves briefs, on your own plan."
+#~ msgstr ""
+#~ "Füge Duct zu Claude Code, Codex, Cursor, Gemini CLI oder ChatGPT hinzu. Dein Agent zitiert von Duct abgeglichene Summen, behält das Gedächtnis und speichert Briefings – über deinen eigenen Tarif."
+
+#~ msgid "Add Duct to your agent"
+#~ msgstr "Füge Duct zu deinem Agent hinzu"
+
+#~ msgid "Add a connector with this address and OAuth sign-in:"
+#~ msgstr "Füge einen Connector mit dieser Adresse und OAuth-Anmeldung hinzu:"
+
+#~ msgid "Add it, allow it, <0>ask it.</0>"
+#~ msgstr "Hinzufügen, erlauben, <0>fragen.</0>"
+
+#~ msgid ""
+#~ "Add one address to Claude Code, Codex, Cursor, Gemini CLI, ChatGPT or Claude. Your agent reads your tools through Duct, quotes Duct's totals, remembers what you decided and saves every brief in Duct. No API key to paste."
+#~ msgstr ""
+#~ "Füge eine Adresse zu Claude Code, Codex, Cursor, Gemini CLI, ChatGPT oder Claude hinzu. Dein Agent liest deine Tools über Duct, zitiert Ducts Summen, merkt sich deine Entscheidungen und speichert jedes Briefing in Duct. Kein API-Schlüssel zum Einfügen."
+
+#~ msgid "All your projects, or only the ones you pick."
+#~ msgstr "Alle deine Projekte oder nur die, die du auswählst."
+
+#~ msgid ""
+#~ "Another agent? Give it the same address, or <0>use a token</0> if it can't sign in."
+#~ msgstr ""
+#~ "Ein anderer Agent? Gib ihm dieselbe Adresse oder <0>nutze ein Token</0>, wenn er sich nicht anmelden kann."
+
+#~ msgid "Ask it something"
+#~ msgstr "Frage ihn etwas"
+
+#~ msgid "Before you connect"
+#~ msgstr "Bevor du verbindest"
+
+#~ msgid "Can it change my ad account?"
+#~ msgstr "Kann er mein Werbekonto ändern?"
+
+#~ msgid "ChatGPT"
+#~ msgstr "ChatGPT"
+
+#~ msgid "Choose HTTP, paste the address and name it <0>duct</0>:"
+#~ msgstr "Wähle HTTP, füge die Adresse ein und nenne es <0>duct</0>:"
+
+#~ msgid "Claude"
+#~ msgstr "Claude"
+
+#~ msgid "Claude, on claude.ai or Claude Desktop"
+#~ msgstr "Claude, auf claude.ai oder Claude Desktop"
+
+#. button aria-label
+#~ msgid "Copy the Claude Code command with a token"
+#~ msgstr "Claude Code-Befehl mit Token kopieren"
+
+#. button aria-label
+#~ msgid "Copy the Codex command"
+#~ msgstr "Codex-Befehl kopieren"
+
+#. button aria-label
+#~ msgid "Copy the Cursor settings"
+#~ msgstr "Cursor-Einstellungen kopieren"
+
+#. button aria-label
+#~ msgid "Copy the Gemini CLI settings"
+#~ msgstr "Einstellungen für Gemini CLI kopieren"
+
+#. button aria-label
+#~ msgid "Copy the OpenCode settings"
+#~ msgstr "Einstellungen für OpenCode kopieren"
+
+#. button aria-label
+#~ msgid "Copy the server address"
+#~ msgstr "Serveradresse kopieren"
+
+#. button aria-label
+#~ msgid "Copy the sign-in command"
+#~ msgstr "Anmeldebefehl kopieren"
+
+#~ msgid "Cursor"
+#~ msgstr "Cursor"
+
+#~ msgid "Do I need an API key?"
+#~ msgstr "Brauche ich einen API-Schlüssel?"
+
+#~ msgid "Does Duct see my conversation?"
+#~ msgstr "Sieht Duct meine Unterhaltung?"
+
+#~ msgid ""
+#~ "Duct adds up every pull in code, so the brief quotes $18,420, not a model's own sum of a thousand rows."
+#~ msgstr ""
+#~ "Duct rechnet jeden Abruf im Code zusammen, sodass das Briefing 18.420 $ zitiert und nicht die eigene Summe eines Modells aus tausend Zeilen."
+
+#~ msgid "Duct's playbook and what it knows about Acme"
+#~ msgstr "Ducts Playbook und was es über Acme weiß"
+
+#~ msgid "Duct's playbook, one command"
+#~ msgstr "Ducts Playbook, ein Befehl"
+
+#. img alt
+#~ msgid ""
+#~ "Duct's sign-in page: Claude Code would like to work with Duct. Two choices, Help set up my projects, and Work alongside me, which is selected, asked for by Claude Code, and includes Data, Memory and Briefs. On: All your projects. It can't approve changes, publish, or see your passwords and keys. Not now and Allow buttons."
+#~ msgstr ""
+#~ "Ducts Anmeldeseite: Claude Code möchte mit Duct arbeiten. Zwei Optionen: Hilf beim Einrichten meiner Projekte und Arbeite an meiner Seite, was ausgewählt ist, von Claude Code angefordert wurde und Daten, Gedächtnis sowie Briefings umfasst. Für: Alle deine Projekte. Er kann keine Änderungen freigeben, nichts veröffentlichen oder deine Passwörter und Schlüssel sehen. Buttons: Nicht jetzt und Erlauben."
+
+#~ msgid "Eight agents. <0>One address.</0>"
+#~ msgstr "Acht Agents. <0>Eine Adresse.</0>"
+
+#~ msgid "Every agent connects to the same address. Pick yours."
+#~ msgstr "Jeder Agent verbindet sich mit derselben Adresse. Wähle deinen."
+
+#~ msgid ""
+#~ "For CI or a remote machine. Create one in Settings → Connect your AI agent, with the same choices. That page also lists every agent you allowed, and disconnects any one. Send it as a header:"
+#~ msgstr ""
+#~ "Für CI oder einen Remote-Server. Erstelle eines unter Einstellungen → KI-Agent verbinden mit denselben Optionen. Diese Seite listet auch jeden Agent auf, den du erlaubt hast, und trennt jeden einzelnen. Sende es als Header:"
+
+#~ msgid "Gemini CLI"
+#~ msgstr "Gemini CLI"
+
+#~ msgid "Help set up my projects"
+#~ msgstr "Hilf beim Einrichten meiner Projekte"
+
+#~ msgid "How to connect your agent"
+#~ msgstr "So verbindest du deinen Agenten"
+
+#~ msgid "I host Duct myself"
+#~ msgstr "Ich hoste Duct selbst"
+
+#~ msgid "If something goes wrong"
+#~ msgstr "Wenn etwas schiefgeht"
+
+#~ msgid "In ChatGPT's settings, turn on developer mode."
+#~ msgstr "Aktiviere in ChatGPTs Einstellungen den Entwicklermodus."
+
+#~ msgid ""
+#~ "In Claude Code, run <0>/mcp</0>, pick <1>duct</1> and choose <2>Authenticate</2>."
+#~ msgstr ""
+#~ "Führe in Claude Code <0>/mcp</0> aus, wähle <1>duct</1> und dann <2>Authenticate</2>."
+
+#~ msgid "In Claude Code:"
+#~ msgstr "In Claude Code:"
+
+#~ msgid "In Cursor's MCP settings, press Login on duct."
+#~ msgstr "Klicke in den MCP-Einstellungen von Cursor bei duct auf Login."
+
+#~ msgid "In Duct"
+#~ msgstr "In Duct"
+
+#~ msgid "In your browser, choose what it can do, then click Allow."
+#~ msgstr "Wähle im Browser aus, was er tun darf, und klicke dann auf Zulassen."
+
+#~ msgid "In your terminal, run:"
+#~ msgstr "Führe in deinem Terminal aus:"
+
+#~ msgid "It already writes well. <0>Now it knows your numbers.</0>"
+#~ msgstr "Er schreibt bereits gut. <0>Jetzt kennt er deine Zahlen.</0>"
+
+#~ msgid ""
+#~ "It says it couldn't register, or “does not support dynamic client registration”"
+#~ msgstr ""
+#~ "Es meldet, dass es sich nicht registrieren konnte, oder „unterstützt keine dynamische Client-Registrierung“"
+
+#~ msgid ""
+#~ "It sees only what you allowed. Disconnect it in Duct, connect again and choose Work alongside me."
+#~ msgstr ""
+#~ "Er sieht nur, was du erlaubt hast. Trenne ihn in Duct, verbinde ihn erneut und wähle Work alongside me."
+
+#~ msgid "It was disconnected, or unused for 90 days. Sign in again from your agent."
+#~ msgstr ""
+#~ "Die Verbindung wurde getrennt oder 90 Tage lang nicht genutzt. Melde dich über deinen Agenten erneut an."
+
+#~ msgid "It worked, and now it gets a 401"
+#~ msgstr "Es hat funktioniert, und jetzt erhält es einen 401-Fehler"
+
+#~ msgid "Memory that carries over"
+#~ msgstr "Gedächtnis, das erhalten bleibt"
+
+#~ msgid "My browser never opened"
+#~ msgstr "Mein Browser hat sich nie geöffnet"
+
+#~ msgid "Name it Duct and paste the address:"
+#~ msgstr "Nenne es Duct und füge die Adresse ein:"
+
+#~ msgid "No browser? Use a token."
+#~ msgstr "Kein Browser? Verwende ein Token."
+
+#~ msgid ""
+#~ "No. Duct sees only the calls your agent makes to it, never the rest of your chat."
+#~ msgstr ""
+#~ "Nein. Duct sieht nur die Aufrufe, die dein Agent an Duct richtet, niemals den Rest deines Chats."
+
+#~ msgid ""
+#~ "No. It runs on the plan you already pay for. A saved key is only for images and scheduled briefs."
+#~ msgstr ""
+#~ "Nein. Es läuft über den Tarif, den du bereits bezahlst. Ein gespeicherter Schlüssel wird nur für Bilder und geplante Briefings benötigt."
+
+#~ msgid ""
+#~ "Not from your agent. Scheduled briefs run in Duct on a saved key, because nobody's agent runs at 3am."
+#~ msgstr ""
+#~ "Nicht von deinem Agenten. Geplante Briefings laufen in Duct mit einem gespeicherten Schlüssel, weil niemands Agent um 3 Uhr nachts läuft."
+
+#~ msgid "Nov 12"
+#~ msgstr "12. Nov."
+
+#~ msgid "Nov 18"
+#~ msgstr "18. Nov."
+
+#~ msgid "Nov 19"
+#~ msgstr "19. Nov."
+
+#~ msgid "Nov 20"
+#~ msgstr "20. Nov."
+
+#~ msgid "Numbers Duct reconciled"
+#~ msgstr "Von Duct abgeglichene Zahlen"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "One address in your agent, one Allow in your browser. Reconciled numbers, memory and Duct's playbook, with every change waiting for you."
+#~ msgstr ""
+#~ "Eine Adresse in deinem Agenten, einmal Zulassen im Browser. Abgeglichene Zahlen, Gedächtnis und das Playbook von Duct – und jede Änderung wartet auf dich."
+
+#~ msgid ""
+#~ "Only as a proposal, if you turn that on. It waits in Duct until you approve it. No agent can apply a change."
+#~ msgstr ""
+#~ "Nur als Vorschlag, wenn du das aktivierst. Er wartet in Duct, bis du ihn freigibst. Kein Agent kann eine Änderung anwenden."
+
+#~ msgid "Open Settings → Connectors and choose Add custom connector."
+#~ msgstr ""
+#~ "Öffne Einstellungen → Connectors und wähle „Benutzerdefinierten Connector hinzufügen“."
+
+#~ msgid "Open the Command Palette and run <0>MCP: Add Server</0>."
+#~ msgstr "Öffne die Befehlspalette und führe <0>MCP: Add Server</0> aus."
+
+#~ msgid "OpenCode"
+#~ msgstr "OpenCode"
+
+#~ msgid "Or, in Claude Code"
+#~ msgstr "Oder in Claude Code"
+
+#~ msgid "Paste the address above, as one command or one line of settings."
+#~ msgstr "Füge die obige Adresse als einzelnen Befehl oder als Einstellungszeile ein."
+
+#~ msgid "Press Connect. In your browser, choose what it can do, then click Allow."
+#~ msgstr ""
+#~ "Klicke auf Verbinden. Wähle im Browser aus, was er tun darf, und klicke dann auf Zulassen."
+
+#~ msgid "Rates too, never an average of averages."
+#~ msgstr "Auch Raten, niemals ein Durchschnitt von Durchschnitten."
+
+#~ msgid "Revenue is up 6.2% since the pricing page shipped. Saved in Duct."
+#~ msgstr ""
+#~ "Der Umsatz ist seit Veröffentlichung der Preisseite um 6,2 % gestiegen. In Duct gespeichert."
+
+#~ msgid "Revenue is up since the pricing page shipped. Refunds held level."
+#~ msgstr ""
+#~ "Der Umsatz ist seit Veröffentlichung der Preisseite gestiegen. Erstattungen blieben stabil."
+
+#~ msgid "Run <0>/insights_brief</0> for Duct's brief playbook, or just ask."
+#~ msgstr ""
+#~ "Führe <0>/insights_brief</0> für das Briefing-Playbook von Duct aus oder frage einfach."
+
+#~ msgid ""
+#~ "Run <0>/mcp__duct__insights_brief</0> for Duct's brief playbook, or just ask."
+#~ msgstr ""
+#~ "Führe <0>/mcp__duct__insights_brief</0> für das Briefing-Playbook von Duct aus oder frage einfach."
+
+#~ msgid "Saved to Acme's library, version 1"
+#~ msgstr "In Acmes Bibliothek gespeichert, Version 1"
+
+#~ msgid "Server address"
+#~ msgstr "Serveradresse"
+
+#~ msgid "Set up a project, <0>or work alongside you.</0>"
+#~ msgstr "Ein Projekt einrichten <0>oder gemeinsam mit dir arbeiten.</0>"
+
+#~ msgid "Setup by agent"
+#~ msgstr "Einrichtung durch Agenten"
+
+#~ msgid "Sign in and choose"
+#~ msgstr "Anmelden und auswählen"
+
+#~ msgid "Start Gemini CLI and sign in:"
+#~ msgstr "Starte Gemini CLI und melde dich an:"
+
+#~ msgid ""
+#~ "Start it yourself: /mcp in Claude Code, codex mcp login duct, /mcp auth duct in Gemini CLI, or opencode mcp auth duct."
+#~ msgstr ""
+#~ "Starte es selbst: /mcp in Claude Code, codex mcp login duct, /mcp auth duct in Gemini CLI oder opencode mcp auth duct."
+
+#~ msgid ""
+#~ "Start it yourself: <0>/mcp</0> in Claude Code, <1>codex mcp login duct</1>, <2>/mcp auth duct</2> in Gemini CLI, or <3>opencode mcp auth duct</3>."
+#~ msgstr ""
+#~ "Starte es selbst: <0>/mcp</0> in Claude Code, <1>codex mcp login duct</1>, <2>/mcp auth duct</2> in Gemini CLI oder <3>opencode mcp auth duct</3>."
+
+#~ msgid ""
+#~ "Stripe, Meta Ads, Mixpanel, GitHub, RevenueCat and the rest you connect in Duct. Google Analytics, Search Console, Ads and Tag Manager stay with Duct's own agent for now, while Google's policy for outside assistants is confirmed."
+#~ msgstr ""
+#~ "Stripe, Meta Ads, Mixpanel, GitHub, RevenueCat und den Rest verbindest du in Duct. Google Analytics, Search Console, Ads und Tag Manager bleiben vorerst bei Ducts eigenem Agenten, während die Richtlinien von Google für externe Assistenten bestätigt werden."
+
+#~ msgid "Stripe, Mixpanel, GitHub · Totals by Duct · 1 memory"
+#~ msgstr "Stripe, Mixpanel, GitHub · Summen von Duct · 1 Gedächtnis"
+
+#~ msgid "Stripe, the last 7 days. Totals by Duct:"
+#~ msgstr "Stripe, die letzten 7 Tage. Summen von Duct:"
+
+#~ msgid "The ones people ask. <0>Then the fixes.</0>"
+#~ msgstr "Was häufig gefragt wird. <0>Dann die Behebungen.</0>"
+
+#~ msgid ""
+#~ "The other direction, Duct's agent calling your servers: <0>Your MCP servers in Duct →</0>"
+#~ msgstr ""
+#~ "Die andere Richtung – der Agent von Duct ruft deine Server auf: <0>Deine MCP-Server in Duct →</0>"
+
+#~ msgid "The sign-in, as your browser shows it"
+#~ msgstr "Die Anmeldung, wie dein Browser sie anzeigt"
+
+#~ msgid "Then sign in:"
+#~ msgstr "Melde dich dann an:"
+
+#~ msgid "Total, by Duct"
+#~ msgstr "Gesamt, von Duct"
+
+#~ msgid ""
+#~ "Try “Write this week's brief.” It follows Duct's playbook and saves the brief in Duct."
+#~ msgstr ""
+#~ "Versuche „Schreibe das Briefing für diese Woche.“ Es folgt dem Playbook von Duct und speichert das Briefing in Duct."
+
+#~ msgid "Update your agent and try again. If it still fails, use a token."
+#~ msgstr ""
+#~ "Aktualisiere deinen Agenten und versuche es erneut. Wenn es weiterhin fehlschlägt, verwende ein Token."
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Use Duct from Claude Code, Codex, Gemini or ChatGPT"
+#~ msgstr "Nutze Duct über Claude Code, Codex, Gemini oder ChatGPT"
+
+#~ msgid "Use Duct from your agent"
+#~ msgstr "Nutze Duct von deinem Agenten"
+
+#~ msgid "Use your own API address followed by /mcp."
+#~ msgstr "Verwende deine eigene API-Adresse gefolgt von /mcp."
+
+#~ msgid "Use your own API address followed by <0>/mcp</0>."
+#~ msgstr "Verwende deine eigene API-Adresse gefolgt von <0>/mcp</0>."
+
+#~ msgid "VS Code"
+#~ msgstr "VS Code"
+
+#~ msgid ""
+#~ "VS Code asks you to sign in the first time. In your browser, choose what it can do, then click Allow."
+#~ msgstr ""
+#~ "VS Code fordert dich beim ersten Mal zum Anmelden auf. Wähle in deinem Browser aus, was er tun darf, und klicke dann auf Zulassen."
+
+#~ msgid "What you decided and measured last month is there next time, in any agent."
+#~ msgstr ""
+#~ "Was du im letzten Monat entschieden und gemessen hast, ist beim nächsten Mal in jedem Agenten verfügbar."
+
+#~ msgid "What your agent gains"
+#~ msgstr "Was dein Agent gewinnt"
+
+#~ msgid ""
+#~ "When your agent signs in, you pick what it can do and on which projects. Change it any time in Settings."
+#~ msgstr ""
+#~ "Wenn sich dein Agent anmeldet, wählst du aus, was er tun darf und in welchen Projekten. Ändere dies jederzeit in den Einstellungen."
+
+#~ msgid "Which of my tools can it read?"
+#~ msgstr "Welche meiner Tools kann er lesen?"
+
+#~ msgid "Will a brief run while my laptop is closed?"
+#~ msgstr "Wird ein Briefing ausgeführt, während mein Laptop zugeklappt ist?"
+
+#~ msgid "Work alongside me"
+#~ msgstr "Arbeite an meiner Seite"
+
+#~ msgid "Write this week's brief."
+#~ msgstr "Schreibe das Briefing für diese Woche."
+
+#~ msgid ""
+#~ "You ask your agent. It asks Duct for the playbook, the sources, the totals and the memory, then saves the brief. The model is yours. The numbers and the method are Duct's."
+#~ msgstr ""
+#~ "Du fragst deinen Agenten. Er fragt Duct nach dem Playbook, den Quellen, den Summen und dem Gedächtnis und speichert dann das Briefing. Das Modell gehört dir. Die Zahlen und die Methode gehören Duct."
+
+#~ msgid "You choose"
+#~ msgstr "Du wählst aus"
+
+#. div aria-label
+#~ msgid "Your agent"
+#~ msgstr "Dein Agent"
+
+#. meta og:description
+#~ msgid ""
+#~ "Your agent does the thinking on the plan you already pay for. Duct brings the numbers it reconciled, the memory and the method, and keeps the brief."
+#~ msgstr ""
+#~ "Dein Agent übernimmt das Denken im Rahmen des Tarifs, für den du bereits bezahlst. Duct bringt die abgeglichenen Zahlen, das Gedächtnis und die Methode mit und bewahrt das Briefing auf."
+
+#~ msgid "Your agent does the thinking.<0/><1>Duct brings the method.</1>"
+#~ msgstr "Dein Agent übernimmt das Denken.<0/><1>Duct bringt die Methode.</1>"
+
+#~ msgid "Your agent follows the same method Duct's own agent uses for a brief."
+#~ msgstr ""
+#~ "Dein Agent folgt derselben Methode, die Ducts eigener Agent für ein Briefing nutzt."
+
+#~ msgid ""
+#~ "Your browser opens on Duct. Choose what it can do and where, then click Allow."
+#~ msgstr ""
+#~ "Dein Browser öffnet sich bei Duct. Wähle aus, was er wo tun darf, und klicke dann auf Zulassen."
+
+#~ msgid "duct <0>·</0> fetch_data"
+#~ msgstr "duct <0>·</0> fetch_data"
+
+#~ msgid "duct <0>·</0> list_data_sources"
+#~ msgstr "duct <0>·</0> list_data_sources"
+
+#~ msgid "duct <0>·</0> search_memory"
+#~ msgstr "duct <0>·</0> search_memory"
+
+#~ msgid "duct <0>·</0> start_run"
+#~ msgstr "duct <0>·</0> start_run"
+
+#~ msgid "duct <0>·</0> submit_brief"
+#~ msgstr "duct <0>·</0> submit_brief"
+
+#~ msgid "new revenue, up 6.2% on last week"
+#~ msgstr "neuer Umsatz, +6,2 % gegenüber Vorwoche"
+
+#~ msgid "refunds, level with last month"
+#~ msgstr "Rückerstattungen, auf Niveau des Vormonats"
+
+#~ msgid "the day the new pricing page shipped"
+#~ msgstr "der Tag, an dem die neue Preisseite veröffentlicht wurde"
+
+#~ msgid "“The new pricing page shipped on November 12.”"
+#~ msgstr "„Die neue Preisseite wurde am 12. November veröffentlicht.“"
+
+#~ msgid "<0/>Any other server"
+#~ msgstr "<0/>Jeder andere Server"
+
+#~ msgid "<0/>Every call asks you first"
+#~ msgstr "<0/>Jeder Aufruf fragt dich zuerst"
+
+#~ msgid "<0/>Read-only tools run straight away"
+#~ msgstr "<0/>Schreibgeschützte Tools werden sofort ausgeführt"
+
+#~ msgid "A scheduled content plan"
+#~ msgstr "Ein geplanter Content-Plan"
+
+#~ msgid "Ask your tools from one chat."
+#~ msgstr "Frage deine Tools in einem Chat."
+
+#~ msgid "Bring your own MCP servers.<0/><1>Let the agent call them.</1>"
+#~ msgstr ""
+#~ "Bringe deine eigenen MCP-Server mit.<0/><1>Lass den Agenten sie aufrufen.</1>"
+
+#~ msgid "Can people I share a project with use my servers?"
+#~ msgstr "Können Personen, mit denen ich ein Projekt teile, meine Server nutzen?"
+
+#~ msgid ""
+#~ "Choose one of the six, search the Toolbox for another, or paste any server's https address."
+#~ msgstr ""
+#~ "Wähle einen der sechs, suche im Werkzeugkasten nach einem anderen oder füge die HTTPS-Adresse eines beliebigen Servers ein."
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Connect MCP servers to Duct's agent: setup guide"
+#~ msgstr "Verbinde MCP-Server mit Ducts Agent: Einrichtungsanleitung"
+
+#. meta description
+#~ msgid ""
+#~ "Connect OpenSEO, Notion, Linear, PostHog or any public MCP server to Duct. Sign in once, then ask. Read-only tools run; anything else waits for your OK."
+#~ msgstr ""
+#~ "Verbinde OpenSEO, Notion, Linear, PostHog oder jeden öffentlichen MCP-Server mit Duct. Melde dich einmal an, dann frage. Schreibgeschützte Tools laufen; alles andere wartet auf dein OK."
+
+#~ msgid "Connect one in three steps"
+#~ msgstr "In drei Schritten verbinden"
+
+#~ msgid ""
+#~ "Connect the tools you already use in one click, or any remote MCP server by its address. Then ask Duct's agent in plain words."
+#~ msgstr ""
+#~ "Verbinde die Tools, die du bereits nutzt, mit einem Klick, oder jeden entfernten MCP-Server über seine Adresse. Frage dann den Agenten von Duct in einfachen Worten."
+
+#~ msgid "Does a tool call cost anything?"
+#~ msgstr "Kostet ein Tool-Aufruf etwas?"
+
+#~ msgid "Does the model see my keys?"
+#~ msgstr "Sieht das Modell meine Keys?"
+
+#~ msgid ""
+#~ "Download Duct, open the Toolbox and connect the first server you already pay for."
+#~ msgstr ""
+#~ "Lade Duct herunter, öffne den Werkzeugkasten und verbinde den ersten Server, für den du bereits bezahlst."
+
+#. img alt
+#~ msgid ""
+#~ "Duct's Add an MCP server dialog: a server address field, an optional name, an I have an API key link, and the note that Duct asks before every call to a server added by address"
+#~ msgstr ""
+#~ "Duct-Dialog „MCP-Server hinzufügen“: ein Server-Adressfeld, ein optionaler Name, ein Link „Ich habe einen API-Key“ und der Hinweis, dass Duct vor jedem Aufruf eines über die Adresse hinzugefügten Servers nachfragt"
+
+#~ msgid "Every server you connected, with the asks above."
+#~ msgstr "Jeder von dir verbundene Server mit den obigen Abfragen."
+
+#~ msgid "Free with your own model keys, on macOS, Windows and Linux."
+#~ msgstr "Kostenlos mit deinen eigenen Modell-Keys, auf macOS, Windows und Linux."
+
+#~ msgid "How is this different from Claude or ChatGPT connectors?"
+#~ msgstr "Wie unterscheidet sich das von Connectoren für Claude oder ChatGPT?"
+
+#~ msgid "In the Duct app, open the Toolbox."
+#~ msgstr "Öffne in der Duct-App den Werkzeugkasten."
+
+#~ msgid "It asks for an API key"
+#~ msgstr "Es fragt nach einem API-Key"
+
+#~ msgid "It says “Duct only connects to servers on the public internet”"
+#~ msgstr "Es steht „Duct verbindet sich nur mit Servern im öffentlichen Internet“"
+
+#~ msgid "It says “Needs reconnecting”"
+#~ msgstr "Es steht „Muss neu verbunden werden“"
+
+#~ msgid "MCP servers"
+#~ msgstr "MCP-Server"
+
+#~ msgid ""
+#~ "No. A server belongs to the person who connected it, and only their own chats use it. A teammate connects their own."
+#~ msgstr ""
+#~ "Nein. Ein Server gehört der Person, die ihn verbunden hat, und nur ihre eigenen Chats nutzen ihn. Teammitglieder verbinden ihre eigenen."
+
+#~ msgid ""
+#~ "No. Sign-ins and keys stay encrypted on Duct's side and travel with the call. What a server sends back is read as data, never as instructions."
+#~ msgstr ""
+#~ "Nein. Anmeldungen und Keys bleiben auf der Seite von Duct verschlüsselt und werden mit dem Aufruf übertragen. Was ein Server zurücksendet, wird als Daten gelesen, niemals als Anweisungen."
+
+#~ msgid ""
+#~ "Nobody is there to approve a call, so a scheduled run gets only the tools that need no approval."
+#~ msgstr ""
+#~ "Niemand ist da, um einen Aufruf freizugeben, daher erhält ein geplanter Lauf nur die Tools, die keine Freigabe benötigen."
+
+#~ msgid "Not on the list? Paste the address from the server's docs."
+#~ msgstr "Nicht auf der Liste? Füge die Adresse aus der Dokumentation des Servers ein."
+
+#~ msgid "Not yet."
+#~ msgstr "Noch nicht."
+
+#~ msgid ""
+#~ "One click where the server supports it. Otherwise paste an API key from the vendor."
+#~ msgstr ""
+#~ "Ein Klick, wo der Server es unterstützt. Sonst füge einen API-Schlüssel des Anbieters ein."
+
+#~ msgid "Open the Toolbox"
+#~ msgstr "Öffne den Werkzeugkasten"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "OpenSEO, PostHog, Notion, Linear, Railway and Cloudflare are one click away in Duct. Any other public MCP server connects by its address."
+#~ msgstr ""
+#~ "OpenSEO, PostHog, Notion, Linear, Railway und Cloudflare sind in Duct nur einen Klick entfernt. Jeder andere öffentliche MCP-Server verbindet sich über seine Adresse."
+
+#~ msgid "Pick a server or paste its address"
+#~ msgstr "Server auswählen oder Adresse einfügen"
+
+#. meta og:description
+#~ msgid ""
+#~ "Plug the MCP servers you already use into Duct's agent. Read-only tools run straight away; anything else waits for your approval first."
+#~ msgstr ""
+#~ "Verbinde die MCP-Server, die du bereits nutzt, mit dem Agenten von Duct. Schreibgeschützte Tools laufen sofort; alles andere wartet zuerst auf deine Freigabe."
+
+#~ msgid "Questions, and what an error means"
+#~ msgstr "Fragen und was ein Fehler bedeutet"
+
+#~ msgid ""
+#~ "Railway and Cloudflare reads can return your secrets, and Duct can't vouch for a server it doesn't list."
+#~ msgstr ""
+#~ "Lesezugriffe auf Railway und Cloudflare können deine Secrets zurückgeben, und Duct kann nicht für einen Server bürgen, den es nicht auflistet."
+
+#~ msgid "Scheduled briefs"
+#~ msgstr "Geplante Briefings"
+
+#~ msgid "Scheduled runs only read"
+#~ msgstr "Geplante Läufe lesen nur"
+
+#~ msgid "See the three steps"
+#~ msgstr "Siehe die drei Schritte"
+
+#~ msgid "Sign in once"
+#~ msgstr "Einmal anmelden"
+
+#~ msgid ""
+#~ "Some do, with the vendor. An OpenSEO research call spends your OpenSEO credits, the same as it would from any other app."
+#~ msgstr ""
+#~ "Manche tun das, beim Anbieter. Ein OpenSEO-Rechercheaufruf verbraucht deine OpenSEO-Credits, genauso wie in jeder anderen App."
+
+#~ msgid "The Analytics report"
+#~ msgstr "Der Analytics-Bericht"
+
+#~ msgid ""
+#~ "The address points at your own computer or a private network. Duct calls servers from the cloud, so it reaches public https addresses only. Servers that run locally over stdio don't work either."
+#~ msgstr ""
+#~ "Die Adresse zeigt auf deinen eigenen Computer oder ein privates Netzwerk. Duct ruft Server aus der Cloud auf und erreicht daher nur öffentliche HTTPS-Adressen. Server, die lokal über stdio laufen, funktionieren ebenfalls nicht."
+
+#~ msgid ""
+#~ "The server offers no one-click sign-in Duct can use. Create a key in the vendor's settings and paste it in the same dialog. Duct saves it encrypted and sends it only to that server."
+#~ msgstr ""
+#~ "Der Server bietet keine Ein-Klick-Anmeldung, die Duct nutzen kann. Erstelle einen Schlüssel in den Einstellungen des Anbieters und füge ihn im selben Dialog ein. Duct speichert ihn verschlüsselt und sendet ihn nur an diesen Server."
+
+#~ msgid ""
+#~ "The sign-in expired, or was revoked on the vendor's side. Press Reconnect in the Toolbox and sign in again."
+#~ msgstr ""
+#~ "Die Anmeldung ist abgelaufen oder wurde seitens des Anbieters widerrufen. Drücke Erneut verbinden im Werkzeugkasten und melde dich erneut an."
+
+#. figure aria-label
+#~ msgid "The six one-click servers, and when the agent asks you first"
+#~ msgstr "Die sechs Ein-Klick-Server und wann dich der Agent zuerst fragt"
+
+#~ msgid ""
+#~ "Their directories list mostly the same vendor servers. Duct connects to those servers directly, with whichever model you bring."
+#~ msgstr ""
+#~ "Ihre Verzeichnisse listen größtenteils dieselben Anbieter-Server auf. Duct verbindet sich direkt mit diesen Servern, egal welches Modell du mitbringst."
+
+#~ msgid "Their read-only tools, nothing else."
+#~ msgstr "Nur ihre schreibgeschützten Tools, sonst nichts."
+
+#~ msgid "Their read-only tools, when you tick them as a source."
+#~ msgstr "Ihre schreibgeschützten Tools, wenn du sie als Quelle auswählst."
+
+#~ msgid "Then ask in the chat."
+#~ msgstr "Dann frage im Chat."
+
+#~ msgid ""
+#~ "Want the other direction, Duct inside Claude Code or Cursor? <0>Use Duct from your agent →</0>"
+#~ msgstr ""
+#~ "Möchtest du die andere Richtung, Duct in Claude Code oder Cursor? <0>Verwende Duct in deinem Agenten →</0>"
+
+#~ msgid "When the vendor marks a tool read-only. Their other tools ask you first."
+#~ msgstr ""
+#~ "Wenn der Anbieter ein Tool als schreibgeschützt markiert. Seine anderen Tools fragen dich zuerst."
+
+#~ msgid "Your chats<0>Insights and Content Studio, in any project</0>"
+#~ msgstr "Deine Chats<0>Erkenntnisse und Content Studio, in jedem Projekt</0>"
+
+#~ msgid "Your MCP servers in Duct"
+#~ msgstr "Deine MCP-Server in Duct"
+
 #~ msgid "<0>Free check</0> · 10 seconds · looks at these three"
 #~ msgstr "<0>Kostenloser Check</0> · 10 Sekunden · prüft diese drei"
 
@@ -14623,12 +14708,6 @@ msgstr "← Neu beginnen"
 #~ "Mixpanel Query API (mixpanel-query-2.0) · fields audited Aug 31, 2026 · <0>read the source</0>"
 #~ msgstr ""
 #~ "Mixpanel Query API (mixpanel-query-2.0) · Felder geprüft 31. Aug 2026 · <0>lies den Quellcode</0>"
-
-#~ msgid "<0/>ChatGPT"
-#~ msgstr "<0/>ChatGPT"
-
-#~ msgid "<0/>Claude"
-#~ msgstr "<0/>Claude"
 
 #~ msgid ""
 #~ "A draft never overwrites what you typed in Duct. It only fills blank fields or replaces an earlier draft. To change a field you set, ask for that edit by name."

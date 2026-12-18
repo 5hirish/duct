@@ -36,3 +36,13 @@
 /zh-cn/doctrine /zh-cn/open-source 301
 /docs /open-source 301
 /docs/* /open-source 301
+
+# /mcp (your own MCP servers in Duct), folded into /connect-agent 2026-12: 19
+# impressions and no clicks in six months, and the same idea as that page in the
+# other direction. It is now that page's "Works the other way too" section.
+/mcp /connect-agent 301
+/es/mcp /es/connect-agent 301
+/pt-br/mcp /pt-br/connect-agent 301
+/de/mcp /de/connect-agent 301
+/ja/mcp /ja/connect-agent 301
+/zh-cn/mcp /zh-cn/connect-agent 301
