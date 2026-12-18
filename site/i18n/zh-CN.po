@@ -1163,6 +1163,12 @@ msgid ""
 msgstr ""
 "三步把 Duct 添加到 Claude 或 ChatGPT，无需代码。你的 AI 会读取 Meta 广告和 Stripe 收入，并引用 Duct 算好的总数。免费且开源。"
 
+#. meta og:title
+#. meta twitter:title
+#: connect-agent.html
+msgid "Add Duct to Claude or ChatGPT: marketing with real numbers"
+msgstr "把 Duct 加入 Claude 或 ChatGPT：用真实数字做营销"
+
 #: connect-agent.html
 msgid "Add Duct to your AI ↑"
 msgstr "把 Duct 添加到你的 AI ↑"
@@ -1196,12 +1202,6 @@ msgstr "我的 AI 能修改我的广告吗？"
 #: connect-agent.html
 msgid "Choose what it can see, then click Allow."
 msgstr "选择它能看到的内容，然后点击 Allow。"
-
-#. meta og:title
-#. meta twitter:title
-#: connect-agent.html
-msgid "Claude and ChatGPT for marketing, with your real numbers"
-msgstr "用于营销的 Claude 和 ChatGPT，带上你的真实数字"
 
 #: connect-agent.html skills.html
 msgid "Copied"
@@ -11134,6 +11134,11 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Claude and ChatGPT for marketing, with your real numbers"
+#~ msgstr "用于营销的 Claude 和 ChatGPT，带上你的真实数字"
 
 #~ msgid "<0/>What it can change"
 #~ msgstr "<0/>它可以更改什么"

@@ -1212,6 +1212,12 @@ msgid ""
 msgstr ""
 "Adicione o Duct ao Claude ou ChatGPT em três passos, sem código. Sua IA lê seus anúncios da Meta e a receita do Stripe e cita os totais do Duct. Grátis e open source."
 
+#. meta og:title
+#. meta twitter:title
+#: connect-agent.html
+msgid "Add Duct to Claude or ChatGPT: marketing with real numbers"
+msgstr "Adicione o Duct ao Claude ou ChatGPT: marketing com números reais"
+
 #: connect-agent.html
 msgid "Add Duct to your AI ↑"
 msgstr "Adicione o Duct à sua IA ↑"
@@ -1247,12 +1253,6 @@ msgstr "Minha IA pode mudar meus anúncios?"
 #: connect-agent.html
 msgid "Choose what it can see, then click Allow."
 msgstr "Escolha o que ele pode ver e clique em Allow."
-
-#. meta og:title
-#. meta twitter:title
-#: connect-agent.html
-msgid "Claude and ChatGPT for marketing, with your real numbers"
-msgstr "Claude e ChatGPT para marketing, com seus números reais"
 
 #: connect-agent.html skills.html
 msgid "Copied"
@@ -11799,6 +11799,11 @@ msgstr "← Voltar"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Recomeçar"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Claude and ChatGPT for marketing, with your real numbers"
+#~ msgstr "Claude e ChatGPT para marketing, com seus números reais"
 
 #~ msgid "<0/>What it can change"
 #~ msgstr "<0/>O que ele pode alterar"

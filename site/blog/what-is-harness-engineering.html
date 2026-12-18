@@ -44,7 +44,7 @@
   "datePublished": "2026-09-28T00:00:00+00:00",
   "dateModified": "2026-09-28T00:00:00+00:00",
   "articleSection": "Engineering",
-  "wordCount": 2814,
+  "wordCount": 2813,
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -612,7 +612,7 @@
 <h3 id="harness-quality-matters-most-on-cheap-models">Harness quality matters most on cheap models</h3>
 <p>Three sources point the same way. Harness-Bench found stronger models vary less across harnesses. Bölük's weakest models gained the most from a better edit format. And LangChain's <a href="https://blog.langchain.com/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook">Nemotron 3 Ultra playbook</a> tuned an open model's harness to a best run of 0.86 against Opus 4.8's 0.87, at about $4.48 per suite against $43.48. For anyone routing work to cheaper tiers, as Duct does with heavy, standard and light models, <strong>the harness is a unit-economics lever</strong>: the cheaper the model, the more the harness and its evals decide the result.</p>
 <h3 id="a-rule-in-agents-md-is-a-wish-a-test-is-a-rule">A rule in AGENTS.md is a wish; a test is a rule</h3>
-<p>A study of 481 public <code>CLAUDE.md</code> files (<a href="https://arxiv.org/abs/2608.23550">arXiv 2608.23550</a>) found that only about 4 to 16% of the security rules written in them had a matching built-in control. An ETH study of repository context files (<a href="https://arxiv.org/abs/2602.11988">arXiv 2602.11988</a>) found they "do not generally improve task success rates" while raising inference cost by over 20%. Duct's own <code>AGENTS.md</code> names each non-negotiable together with the test that fails when it breaks, and the <a href="/doctrine">doctrine page</a> links every opinion to the file that enforces it.</p>
+<p>A study of 481 public <code>CLAUDE.md</code> files (<a href="https://arxiv.org/abs/2608.23550">arXiv 2608.23550</a>) found that only about 4 to 16% of the security rules written in them had a matching built-in control. An ETH study of repository context files (<a href="https://arxiv.org/abs/2602.11988">arXiv 2602.11988</a>) found they "do not generally improve task success rates" while raising inference cost by over 20%. Duct's own <code>AGENTS.md</code> names each non-negotiable together with the test that fails when it breaks, and the <a href="https://github.com/5hirish/duct/blob/main/docs/engineering/doctrine.md">doctrine</a> links every opinion to the file that enforces it.</p>
 <h2 id="how-do-you-start-harness-engineering-on-your-own-agent">How do you start harness engineering on your own agent?</h2>
 <p><strong>Start from your agent's failures, not from a framework.</strong> Seven steps, in the order they paid off for us:</p>
 <ol>

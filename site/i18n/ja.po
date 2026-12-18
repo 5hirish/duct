@@ -1174,6 +1174,12 @@ msgid ""
 msgstr ""
 "DuctをClaudeやChatGPTに3ステップで追加、コード不要。AIがMeta広告とStripeの売上を読み、Ductの集計した数字で答えます。無料でオープンソース。"
 
+#. meta og:title
+#. meta twitter:title
+#: connect-agent.html
+msgid "Add Duct to Claude or ChatGPT: marketing with real numbers"
+msgstr "Duct を Claude や ChatGPT に追加：本当の数字でマーケティング"
+
 #: connect-agent.html
 msgid "Add Duct to your AI ↑"
 msgstr "DuctをAIに追加 ↑"
@@ -1207,12 +1213,6 @@ msgstr "AIが広告を変更できますか？"
 #: connect-agent.html
 msgid "Choose what it can see, then click Allow."
 msgstr "見せる範囲を選び、Allowをクリックします。"
-
-#. meta og:title
-#. meta twitter:title
-#: connect-agent.html
-msgid "Claude and ChatGPT for marketing, with your real numbers"
-msgstr "マーケティングのためのClaudeとChatGPT、本当の数字つき"
 
 #: connect-agent.html skills.html
 msgid "Copied"
@@ -11346,6 +11346,11 @@ msgstr "← 戻る"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 最初からやり直す"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Claude and ChatGPT for marketing, with your real numbers"
+#~ msgstr "マーケティングのためのClaudeとChatGPT、本当の数字つき"
 
 #~ msgid "<0/>What it can change"
 #~ msgstr "<0/>変更可能なもの"
