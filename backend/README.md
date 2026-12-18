@@ -97,7 +97,10 @@ on behaviour and the fix is usually not "edit the test":
 
 ## Production
 
-Railway (Railpack + Poetry), with the service root set to `backend` so
-[`railway.json`](railway.json) applies. Deploys run from CI on merge to `main`.
+Railway (Railpack + Poetry), with the service root set to `backend`. How
+Railway builds, migrates and starts it is
+[`.railway/railway.ts`](../.railway/railway.ts), applied with the Railway CLI
+([`.railway/README.md`](../.railway/README.md)). Deploys run from CI on merge
+to `main`.
 
 Conventions: [`AGENTS.md`](AGENTS.md) (`CLAUDE.md` symlinks to it).

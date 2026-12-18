@@ -132,7 +132,7 @@ recorded every one: the gap was the reader, not the record.
 - **Additive and reversible**, with a working `downgrade`, and SQLite-safe
   (below): `sa.JSON().with_variant(...)`, `alter_column` inside
   `op.batch_alter_table`.
-- **Railway applies them on deploy** (`preDeployCommand` in `railway.json`).
+- **Railway applies them on deploy** (`preDeploy` in `.railway/railway.ts`).
   CI's `migrations` job applies the chain to an empty Postgres 16, runs
   `alembic check` and undoes the newest once; `make check-migrations` is the
   same locally. The offline suite runs on SQLite and sees none of it.
@@ -206,8 +206,10 @@ docstring. The backend's half:
 - **Response headers:** `utils/security_headers.py` locks every response down;
   a route that needs a different value sets the header itself
   (`tests/test_security_headers.py`).
-- **Hosting and CI:** Railway, auto-deploying from `main`; `railway.json`
-  configures Railway, `railpack.json` the builder. Before editing either, read
+- **Hosting and CI:** Railway, auto-deploying from `main`;
+  `.railway/railway.ts` configures Railway (applied by hand, see its README;
+  `railway.json` stays until both environments have it), `railpack.json` the
+  builder. Before editing either, read
   `tests/test_railway_config.py`: the two lines it holds took production down
   for three months. `backend.yml` runs Ruff, pytest and the migrations job on
   every PR and push to `main`.
