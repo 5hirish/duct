@@ -1915,8 +1915,8 @@ msgid ""
 msgstr "無料で使えます。自分でホストすることもできます。コードは公開されているので、あなたのアカウントで何をしているかを誰でも確認できます。"
 
 #: index.html open-source.html
-msgid "Free · No account, no credit card · Windows and Linux too"
-msgstr "無料 · アカウント不要、クレジットカード不要 · WindowsやLinuxでも利用可能"
+msgid "Free · No credit card · Windows and Linux too"
+msgstr "無料 · クレジットカード不要 · Windows と Linux にも対応"
 
 #: index.html
 msgid "Free, open-source AI marketing agent for people who do their own marketing."
@@ -5665,13 +5665,8 @@ msgid "Is Duct really free?"
 msgstr "Ductは本当に無料ですか？"
 
 #: open-source.html
-msgid "Most people start here. Mac, Windows and Linux, no account needed."
-msgstr "ほとんどの方はここから始めます。Mac、Windows、Linux に対応し、アカウントは不要です。"
-
-#: open-source.html
-msgid ""
-"No. The desktop app needs no account and no credit card. If you host Duct yourself, nothing about you reaches us at all."
-msgstr "いいえ。デスクトップアプリにアカウントもクレジットカードも不要です。Duct を自分でホストすれば、あなたに関する情報は一切こちらに届きません。"
+msgid "Most people start here. Mac, Windows and Linux. Sign in with Google and go."
+msgstr "ほとんどの人はここから始めます。Mac、Windows、Linux に対応。Google でサインインするだけです。"
 
 #: open-source.html
 msgid "Not now"
@@ -5757,6 +5752,12 @@ msgstr "Duct のライセンスは何ですか？"
 #: open-source.html
 msgid "Works under your control"
 msgstr "あなたの管理のもとで動きます"
+
+#: open-source.html
+msgid ""
+"Yes, a Google account. You sign in with Google. There is no fee and no credit card. If you host Duct yourself, nothing about you reaches us at all."
+msgstr ""
+"はい、Google アカウントが必要です。Google でサインインします。料金もクレジットカードも不要です。Duct をご自身でホストする場合、あなたの情報が私たちに届くことは一切ありません。"
 
 #: open-source.html
 msgid ""
@@ -11442,6 +11443,16 @@ msgstr "← 戻る"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 最初からやり直す"
+
+#~ msgid "Free · No account, no credit card · Windows and Linux too"
+#~ msgstr "無料 · アカウント不要、クレジットカード不要 · WindowsやLinuxでも利用可能"
+
+#~ msgid "Most people start here. Mac, Windows and Linux, no account needed."
+#~ msgstr "ほとんどの方はここから始めます。Mac、Windows、Linux に対応し、アカウントは不要です。"
+
+#~ msgid ""
+#~ "No. The desktop app needs no account and no credit card. If you host Duct yourself, nothing about you reaches us at all."
+#~ msgstr "いいえ。デスクトップアプリにアカウントもクレジットカードも不要です。Duct を自分でホストすれば、あなたに関する情報は一切こちらに届きません。"
 
 #~ msgid "Free SEO Audit"
 #~ msgstr "無料SEO監査"

@@ -45,7 +45,7 @@
 {"@context":"https://schema.org","@type":"WebPage","inLanguage":"zh-CN","name":"Duct 是开源的","url":"https://getduct.ai/zh-cn/open-source","description":"Duct 是一款基于 AGPL 的免费开源 AI 营销智能体。可用你的 ChatGPT 订阅或自己的 AI 密钥，下载应用，或者自己托管全部组件。","isPartOf":{"@type":"WebSite","name":"Duct","url":"https://getduct.ai"},"mainEntity":{"@type":"SoftwareSourceCode","name":"Duct","codeRepository":"https://github.com/5hirish/duct","license":"https://www.gnu.org/licenses/agpl-3.0.html","programmingLanguage":["Python","JavaScript","Rust"],"isAccessibleForFree":true,"author":{"@type":"Person","name":"Shirish Kadam","url":"https://shirishkadam.com"}}}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"Duct 真的免费吗？","acceptedAnswer":{"@type":"Answer","text":"是的。Duct 可以免费下载和使用，代码始终开放。你直接向 AI 服务商付费，或者用你已有的 ChatGPT 订阅登录。付费托管方案以后才会推出，今天免费的功能不会被挪到付费方案里。"}},{"@type":"Question","name":"Duct 使用什么许可证？","acceptedAnswer":{"@type":"Answer","text":"AGPL-3.0。旧版本保留发布时的许可证：桌面应用 0.8.1 及以前、CLI 0.1.1 及以前为 MIT。"}},{"@type":"Question","name":"我可以把 Duct 用于商业用途吗？","acceptedAnswer":{"@type":"Answer","text":"可以。AGPL 允许商业使用。如果你修改了 Duct，并把修改后的版本作为服务提供给他人，就需要以相同的许可证公开这些修改。"}},{"@type":"Question","name":"我需要账户吗？","acceptedAnswer":{"@type":"Answer","text":"不需要。桌面应用无需账号，也无需信用卡。如果你自己托管 Duct，关于你的任何信息都不会到达我们这里。"}},{"@type":"Question","name":"我能怎么帮忙？","acceptedAnswer":{"@type":"Answer","text":"给仓库点个星标，报告出问题的地方，或者在 Discussions 里建议 Duct 下一步该做什么。也欢迎贡献代码：从 CONTRIBUTING.md 开始。"}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"Duct 真的免费吗？","acceptedAnswer":{"@type":"Answer","text":"是的。Duct 可以免费下载和使用，代码始终开放。你直接向 AI 服务商付费，或者用你已有的 ChatGPT 订阅登录。付费托管方案以后才会推出，今天免费的功能不会被挪到付费方案里。"}},{"@type":"Question","name":"Duct 使用什么许可证？","acceptedAnswer":{"@type":"Answer","text":"AGPL-3.0。旧版本保留发布时的许可证：桌面应用 0.8.1 及以前、CLI 0.1.1 及以前为 MIT。"}},{"@type":"Question","name":"我可以把 Duct 用于商业用途吗？","acceptedAnswer":{"@type":"Answer","text":"可以。AGPL 允许商业使用。如果你修改了 Duct，并把修改后的版本作为服务提供给他人，就需要以相同的许可证公开这些修改。"}},{"@type":"Question","name":"我需要账户吗？","acceptedAnswer":{"@type":"Answer","text":"需要，一个 Google 账户。你用 Google 登录。没有费用，也不需要信用卡。如果你自己托管 Duct，关于你的任何信息都不会传到我们这里。"}},{"@type":"Question","name":"我能怎么帮忙？","acceptedAnswer":{"@type":"Answer","text":"给仓库点个星标，报告出问题的地方，或者在 Discussions 里建议 Duct 下一步该做什么。也欢迎贡献代码：从 CONTRIBUTING.md 开始。"}}]}
 </script>
 <style>
 /* ── OPEN-SOURCE-ONLY STYLES ──
@@ -164,7 +164,7 @@
 <section class="os-sec" id="self-host">
 <h2>在喷泉边取水，<em>或者自己铺一条水管。</em></h2>
 <div class="os-two">
-<div class="os-tile os-tile-pick"><span class="os-ribbon">最简单</span><b>下载应用</b><p>大多数人从这里开始。支持 Mac、Windows 和 Linux，无需账号。</p><a class="btn btn-orange" href="/zh-cn/download" data-duct-download>下载 Duct ↓</a></div>
+<div class="os-tile os-tile-pick"><span class="os-ribbon">最简单</span><b>下载应用</b><p>大多数人从这里开始。支持 Mac、Windows 和 Linux。用 Google 登录即可。</p><a class="btn btn-orange" href="/zh-cn/download" data-duct-download>下载 Duct ↓</a></div>
 <div class="os-tile"><b>自己托管</b><p>在你自己的电脑或服务器上运行每个部分。README 会一步步带你完成。</p><a class="btn btn-ghost" href="https://github.com/5hirish/duct#readme" rel="noopener">打开 README</a></div>
 </div>
 <div class="os-keys"><span>用你已有的 AI</span>
@@ -179,7 +179,7 @@
 <details class="faq-item" id="pricing" open><summary class="faq-q">Duct 真的免费吗？</summary><p class="faq-a">是的。Duct 可以免费下载和使用，代码始终开放。你直接向 AI 服务商付费，或者用你已有的 ChatGPT 订阅登录。付费托管方案以后才会推出，今天免费的功能不会被挪到付费方案里。</p></details>
 <details class="faq-item"><summary class="faq-q">Duct 使用什么许可证？</summary><p class="faq-a">AGPL-3.0。旧版本保留发布时的许可证：桌面应用 0.8.1 及以前、CLI 0.1.1 及以前为 MIT。</p></details>
 <details class="faq-item"><summary class="faq-q">我可以把 Duct 用于商业用途吗？</summary><p class="faq-a">可以。AGPL 允许商业使用。如果你修改了 Duct，并把修改后的版本作为服务提供给他人，就需要以相同的许可证公开这些修改。</p></details>
-<details class="faq-item"><summary class="faq-q">我需要账户吗？</summary><p class="faq-a">不需要。桌面应用无需账号，也无需信用卡。如果你自己托管 Duct，关于你的任何信息都不会到达我们这里。</p></details>
+<details class="faq-item"><summary class="faq-q">我需要账户吗？</summary><p class="faq-a">需要，一个 Google 账户。你用 Google 登录。没有费用，也不需要信用卡。如果你自己托管 Duct，关于你的任何信息都不会传到我们这里。</p></details>
 <details class="faq-item"><summary class="faq-q">我能怎么帮忙？</summary><p class="faq-a">给仓库点个星标，报告出问题的地方，或者在 <a class="os-link" href="https://github.com/5hirish/duct/discussions" rel="noopener">Discussions</a> 里建议 Duct 下一步该做什么。也欢迎贡献代码：从 <a class="os-link" href="https://github.com/5hirish/duct/blob/main/CONTRIBUTING.md" rel="noopener">CONTRIBUTING.md</a> 开始。</p></details>
 </div>
 </div></section>
@@ -188,7 +188,7 @@
 <section class="os-close">
 <h2>水已经流出来了。<em>请自便。</em></h2>
 <a class="btn btn-orange btn-lg" href="/zh-cn/download" data-duct-download>下载 Duct ↓</a>
-<p class="foot-note">免费 · 无需账户，无需信用卡 · 也支持 Windows 和 Linux</p>
+<p class="foot-note">免费 · 无需信用卡 · 也支持 Windows 和 Linux</p>
 <img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="远处的小镇和它的两条水道桥。"/>
 </section>
 

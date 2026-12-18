@@ -1981,8 +1981,8 @@ msgstr ""
 "Gratuito para usar, ou hospede você mesmo. O código é público, então qualquer pessoa pode conferir o que ele faz com suas contas."
 
 #: index.html open-source.html
-msgid "Free · No account, no credit card · Windows and Linux too"
-msgstr "Gratuito · Sem conta, sem cartão de crédito · Windows e Linux também"
+msgid "Free · No credit card · Windows and Linux too"
+msgstr "Grátis · Sem cartão de crédito · Windows e Linux também"
 
 #: index.html
 msgid "Free, open-source AI marketing agent for people who do their own marketing."
@@ -5861,14 +5861,8 @@ msgid "Is Duct really free?"
 msgstr "Duct é realmente grátis?"
 
 #: open-source.html
-msgid "Most people start here. Mac, Windows and Linux, no account needed."
-msgstr "A maioria começa aqui. Mac, Windows e Linux, sem conta."
-
-#: open-source.html
-msgid ""
-"No. The desktop app needs no account and no credit card. If you host Duct yourself, nothing about you reaches us at all."
-msgstr ""
-"Não. O app para desktop não precisa de conta nem de cartão de crédito. Se você hospedar o Duct, nada sobre você chega até nós."
+msgid "Most people start here. Mac, Windows and Linux. Sign in with Google and go."
+msgstr "A maioria começa aqui. Mac, Windows e Linux. Entre com o Google e pronto."
 
 #: open-source.html
 msgid "Not now"
@@ -5955,6 +5949,12 @@ msgstr "Qual é a licença do Duct?"
 #: open-source.html
 msgid "Works under your control"
 msgstr "Funciona sob o seu controle"
+
+#: open-source.html
+msgid ""
+"Yes, a Google account. You sign in with Google. There is no fee and no credit card. If you host Duct yourself, nothing about you reaches us at all."
+msgstr ""
+"Sim, uma conta do Google. Você entra com o Google. Não há taxa nem cartão de crédito. Se você hospedar o Duct por conta própria, nada sobre você chega até nós."
 
 #: open-source.html
 msgid ""
@@ -11905,6 +11905,17 @@ msgstr "← Voltar"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Recomeçar"
+
+#~ msgid "Free · No account, no credit card · Windows and Linux too"
+#~ msgstr "Gratuito · Sem conta, sem cartão de crédito · Windows e Linux também"
+
+#~ msgid "Most people start here. Mac, Windows and Linux, no account needed."
+#~ msgstr "A maioria começa aqui. Mac, Windows e Linux, sem conta."
+
+#~ msgid ""
+#~ "No. The desktop app needs no account and no credit card. If you host Duct yourself, nothing about you reaches us at all."
+#~ msgstr ""
+#~ "Não. O app para desktop não precisa de conta nem de cartão de crédito. Se você hospedar o Duct, nada sobre você chega até nós."
 
 #~ msgid "Free SEO Audit"
 #~ msgstr "Auditoria SEO Gratuita"

@@ -1898,8 +1898,8 @@ msgid ""
 msgstr "免费使用，也可以自己托管。代码是公开的，任何人都能查看它对你的账户做了什么。"
 
 #: index.html open-source.html
-msgid "Free · No account, no credit card · Windows and Linux too"
-msgstr "免费 · 无需账户，无需信用卡 · 也支持 Windows 和 Linux"
+msgid "Free · No credit card · Windows and Linux too"
+msgstr "免费 · 无需信用卡 · 也支持 Windows 和 Linux"
 
 #: index.html
 msgid "Free, open-source AI marketing agent for people who do their own marketing."
@@ -5544,13 +5544,8 @@ msgid "Is Duct really free?"
 msgstr "Duct 真的免费吗？"
 
 #: open-source.html
-msgid "Most people start here. Mac, Windows and Linux, no account needed."
-msgstr "大多数人从这里开始。支持 Mac、Windows 和 Linux，无需账号。"
-
-#: open-source.html
-msgid ""
-"No. The desktop app needs no account and no credit card. If you host Duct yourself, nothing about you reaches us at all."
-msgstr "不需要。桌面应用无需账号，也无需信用卡。如果你自己托管 Duct，关于你的任何信息都不会到达我们这里。"
+msgid "Most people start here. Mac, Windows and Linux. Sign in with Google and go."
+msgstr "大多数人从这里开始。支持 Mac、Windows 和 Linux。用 Google 登录即可。"
 
 #: open-source.html
 msgid "Not now"
@@ -5635,6 +5630,11 @@ msgstr "Duct 使用什么许可证？"
 #: open-source.html
 msgid "Works under your control"
 msgstr "一切由你掌控"
+
+#: open-source.html
+msgid ""
+"Yes, a Google account. You sign in with Google. There is no fee and no credit card. If you host Duct yourself, nothing about you reaches us at all."
+msgstr "需要，一个 Google 账户。你用 Google 登录。没有费用，也不需要信用卡。如果你自己托管 Duct，关于你的任何信息都不会传到我们这里。"
 
 #: open-source.html
 msgid ""
@@ -11230,6 +11230,16 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#~ msgid "Free · No account, no credit card · Windows and Linux too"
+#~ msgstr "免费 · 无需账户，无需信用卡 · 也支持 Windows 和 Linux"
+
+#~ msgid "Most people start here. Mac, Windows and Linux, no account needed."
+#~ msgstr "大多数人从这里开始。支持 Mac、Windows 和 Linux，无需账号。"
+
+#~ msgid ""
+#~ "No. The desktop app needs no account and no credit card. If you host Duct yourself, nothing about you reaches us at all."
+#~ msgstr "不需要。桌面应用无需账号，也无需信用卡。如果你自己托管 Duct，关于你的任何信息都不会到达我们这里。"
 
 #~ msgid "Free SEO Audit"
 #~ msgstr "免费 SEO 审计"
