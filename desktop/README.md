@@ -97,7 +97,7 @@ bundle's Info.plist, and `tauri dev` runs a bare binary.
    `/Applications`.
    ```bash
    cd desktop && npm run build:dev    # debug: fast, a real .app, no DMG (which would need signing)
-   open "src-tauri/target/debug/bundle/macos/Duct Dev.app"
+   open "/Applications/Duct Dev.app"  # the only copy: the install removes the build's own
    ```
 2. **Point the relay page at it.** Set `NEXT_PUBLIC_SHELL_SCHEME` in
    `app/.env.local` to the dev identifier from `tauri.dev.conf.json`.
@@ -191,7 +191,7 @@ key are Duct's legal identity, so a fork builds unsigned or signs with its own.
 | `npm run build:dev` | Debug `.app` with `tauri.dev.conf.json`; no key; installs to `/Applications` on macOS |
 | `npm run build:selfhost` | Release build with `tauri.selfhost.conf.json`; ships the sidecar |
 | `npm run sidecar` | Freeze the backend into `backend/dist/duct-sidecar/` |
-| `npm run install:dev-app` | Copy the dev bundle to `/Applications` again |
+| `npm run install:dev-app` | Move the dev bundle to `/Applications`, signed with your Apple Development certificate if you have one |
 | `pre*` hooks | `scripts/ensure-sidecar-fresh.mjs` refreezes a stale sidecar before every sidecar-shipping script |
 
 ### Config overlays
