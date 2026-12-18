@@ -70,3 +70,17 @@ def test_health_says_degraded_but_still_200_on_scratch_disk(monkeypatch):
     res = _health().get("/health")
     assert res.status_code == 200
     assert res.json() == {"status": "degraded", "problems": ["ephemeral_storage"]}
+
+
+def test_r2_settings_without_boto3_fall_back_to_local_disk(monkeypatch):
+    # The desktop sidecar reads the dev API's env file; frozen without boto3,
+    # R2 settings there made every artifact read a 404 and every write fail.
+    _use(monkeypatch, app_env="local", duct_local=False, **R2)
+    monkeypatch.setattr(storage, "_r2_client_available", lambda: False)
+    assert storage.storage_backend() == "local"
+
+
+def test_r2_settings_with_boto3_use_r2(monkeypatch):
+    _use(monkeypatch, app_env="local", duct_local=False, **R2)
+    monkeypatch.setattr(storage, "_r2_client_available", lambda: True)
+    assert storage.storage_backend() == "r2"

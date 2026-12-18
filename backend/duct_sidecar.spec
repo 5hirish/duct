@@ -121,9 +121,10 @@ a = Analysis(
         # ingestion, so the connector is unavailable there and fails loudly on
         # import if a future desktop feature needs it.
         "dlt", "pyarrow", "pandas", "numpy", "scipy",
-        # boto3/botocore back the R2 storage backend only (service/storage.py
-        # imports them lazily). Desktop stores uploads on local disk.
-        "boto3", "botocore", "s3transfer",
+        # boto3 is NOT excluded (it was until 2026-12-18): the sidecar reads
+        # backend/.env.local in dev, so when that names an R2 bucket the
+        # sidecar has to reach it too, or the two local servers see different
+        # files. botocore costs ~30 MB of a ~470 MB bundle.
     ],
     noarchive=False,
 )

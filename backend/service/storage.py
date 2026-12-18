@@ -18,6 +18,7 @@ a prior image is fed back to Gemini as a character/style reference.
 
 from __future__ import annotations
 
+import importlib.util
 import logging
 import os
 from functools import lru_cache
@@ -55,13 +56,33 @@ def _local_path(key: str) -> Path:
 
 
 def storage_backend() -> str:
-    """'r2' when explicitly selected or fully configured, else 'local'."""
+    """'r2' when explicitly selected or fully configured, else 'local'.
+
+    R2 also needs boto3 in this build. A desktop sidecar frozen without it
+    reads the same ``backend/.env.local`` as the dev API, so R2 settings there
+    turned every artifact read into a 404 and every write into an error
+    (2026-12-18). Without boto3 it keeps files on local disk and says so once.
+    """
     cfg = get_configs()
-    if (cfg.storage_backend or "").lower() == "r2":
-        return "r2"
-    if cfg.storage_backend in ("", "auto") and _r2_configured(cfg):
-        return "r2"
-    return "local"
+    wanted = (cfg.storage_backend or "").lower() == "r2" or (
+        cfg.storage_backend in ("", "auto") and _r2_configured(cfg)
+    )
+    if not wanted:
+        return "local"
+    if not _r2_client_available():
+        _warn_r2_unavailable()
+        return "local"
+    return "r2"
+
+
+@lru_cache(maxsize=1)
+def _r2_client_available() -> bool:
+    return importlib.util.find_spec("boto3") is not None
+
+
+@lru_cache(maxsize=1)
+def _warn_r2_unavailable() -> None:
+    logger.warning("storage: R2 is configured but this build has no boto3; using local disk")
 
 
 # What a server keeping files on its own disk loses, said once so the startup
