@@ -1134,7 +1134,7 @@ msgid "<0>Proposed changes</0><1>You approve every one</1>"
 msgstr "<0>建议的更改</0><1>每一项都由你批准</1>"
 
 #. img alt
-#: connect-agent.html download.html
+#: connect-agent.html
 msgid ""
 "A Roman threshold mosaic: an open arched doorway with water beyond, inscribed SALVE"
 msgstr "罗马门槛马赛克：一个开放的拱形门道，门后有水，刻有 SALVE。"
@@ -1342,7 +1342,7 @@ msgid "Remembered"
 msgstr "已记住"
 
 #. img alt
-#: connect-agent.html index.html open-source.html seo-audit.html
+#: connect-agent.html download.html index.html open-source.html seo-audit.html
 msgid "The town and its two aqueducts, far off."
 msgstr "远处的小镇和它的两条水道桥。"
 
@@ -1403,326 +1403,249 @@ msgid "Your AI, your numbers. <0>Three steps away.</0>"
 msgstr "你的 AI，你的数字。<0>只差三步。</0>"
 
 #: download.html
-msgid ".AppImage"
-msgstr ".AppImage"
+msgid "<0></0>Goal: find the ad that spends and brings nobody"
+msgstr "<0></0>目标：找出花了钱却没带来任何人的广告"
 
 #: download.html
-msgid ".deb"
-msgstr ".deb"
+msgid "All platforms →"
+msgstr "所有平台 →"
 
 #: download.html
-msgid ".dmg"
-msgstr ".dmg"
+msgid "Any distribution · needs a keyring, like GNOME Keyring"
+msgstr "任何发行版 · 需要密钥环，例如 GNOME Keyring"
 
 #: download.html
-msgid ".exe installer"
-msgstr ".exe 安装程序"
+msgid "Apple silicon and Intel · macOS 13 or later"
+msgstr "Apple 芯片和 Intel · macOS 13 或更高版本"
+
+#: download.html index.html open-source.html
+msgid "Approve"
+msgstr "批准"
 
 #: download.html
-msgid "<0/><1>Free with your own keys.</1> No account fee, no card."
-msgstr "<0/><1>使用你自己的密钥免费。</1>无账户费，无需银行卡。"
+msgid "Ask about your marketing…"
+msgstr "问问你的营销情况…"
 
 #: download.html
-msgid "<0/><1>Invite teammates</1> to a project and share the same work."
-msgstr "<0/><1>邀请队友</1>到一个项目并共享相同的工作。"
+msgid "Ask your question"
+msgstr "提出你的问题"
 
 #: download.html
-msgid "<0/><1>The same connectors and agents.</1> There is no held-back edition."
-msgstr "<0/><1>相同的连接器和智能体。</1>没有保留功能版本。"
+msgid "Booking app"
+msgstr "Booking app"
 
 #: download.html
-msgid "<0/><1>Updates itself</1> on macOS, Windows and Linux."
-msgstr "<0/><1>在 macOS、Windows 和 Linux 上自动更新。</1>"
+msgid "Brand search"
+msgstr "Brand search"
 
 #: download.html
-msgid "<0/><1>You operate it.</1> Updates, backups and uptime are yours."
-msgstr "<0/><1>你来操作它。</1>更新、备份和正常运行时间由你负责。"
+msgid "Canvas"
+msgstr "画布"
 
 #: download.html
-msgid "<0/><1>Your database, your storage,</1> your retention rules."
-msgstr "<0/><1>你的数据库，你的存储，</1>你的保留规则。"
+msgid "Connect one tool"
+msgstr "连接一个工具"
 
 #: download.html
-msgid ""
-"<0/><1>Your model keys stay in your OS keychain</1> and are sent with a request when a job runs. We never store them."
-msgstr "<0/><1>你的模型密钥保留在你的操作系统钥匙串中，</1>并在任务运行时随请求发送。我们从不存储它们。"
+msgid "Debian and Ubuntu"
+msgstr "Debian 和 Ubuntu"
+
+#: download.html open-source.html tools/index.html
+msgid "Do I need an account?"
+msgstr "我需要账户吗？"
 
 #: download.html
-msgid "<0></0> Free · Open source · Signed builds"
-msgstr "<0></0> 免费 · 开源 · 签名构建"
-
-#: download.html
-msgid ""
-"<0>Duct</0> is Latin, <1>ductus</1>, a leading. It is the word inside <2>aquaeductus</2>: water, led. Rome’s aqueducts never made a drop of water. The springs already had it. Rome built the channel that carried it, on gravity alone, to where people lived."
-msgstr ""
-"<0>Duct</0> 是拉丁语 <1>ductus</1>，意为引导。它是 <2>aquaeductus</2>（渡槽）中的词：水，被引导。罗马的渡槽从未制造一滴水。泉水早已存在。罗马建造了仅靠重力将水输送到人们居住地的通道。"
-
-#: download.html
-msgid ""
-"<0>Linux</0> — the AppImage runs anywhere (<1>chmod +x</1> it first); the .deb is for Debian and Ubuntu. Provider keys need a keyring daemon running — GNOME Keyring, KWallet or KeePassXC."
-msgstr ""
-"<0>Linux</0>——AppImage 可以在任何地方运行（先 <1>chmod +x</1>）；.deb 适用于 Debian 和 Ubuntu。提供商密钥需要运行一个密钥环守护程序——GNOME Keyring、KWallet 或 KeePassXC。"
-
-#: download.html
-msgid ""
-"<0>Windows</0> — Windows 10 and later. The installer is not yet code-signed, so SmartScreen will say “Windows protected your PC” on first run: click <1>More info</1> → <2>Run anyway</2>. We are fixing this."
-msgstr ""
-"<0>Windows</0>——Windows 10 及更高版本。安装程序尚未进行代码签名，因此首次运行时 SmartScreen 会显示“Windows 已保护你的电脑”：点击 <1>更多信息</1> → <2>仍然运行</2>。我们正在修复此问题。"
-
-#: download.html
-msgid ""
-"<0>Your model keys stay yours.</0> Duct is bring-your-own-key: paste an Anthropic, OpenAI or Gemini key and the desktop app keeps it in your OS keychain rather than a browser tab. Or sign in with the ChatGPT plan you already have. You are billed by the provider, not by us."
-msgstr ""
-"<0>你的模型密钥归你所有。</0> Duct 采用自带密钥模式：粘贴 Anthropic、OpenAI 或 Gemini 密钥后，桌面应用会将其保存在你的操作系统钥匙串中，而不是浏览器标签页。或者使用你已有的 ChatGPT 套餐登录。费用由提供商向你收取，而不是我们。"
-
-#: download.html
-msgid ""
-"<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 13 or later. Signed and notarized by Apple, so it opens without a warning."
-msgstr ""
-"<0>macOS</0>——通用版本，可在 Apple 芯片和 Intel 上运行。需要 macOS 13 或更高版本。经 Apple 签名和公证，因此无需警告即可打开。"
-
-#. img alt
-#: download.html
-msgid ""
-"A change-set card: pause one campaign, one change blocked by a guardrail, Reject and Apply buttons"
-msgstr "一个变更集卡片：暂停一个广告系列，一个被护栏阻止的变更，拒绝和应用按钮。"
-
-#: download.html
-msgid "Acts, with your approval"
-msgstr "执行，经你批准"
-
-#: download.html
-msgid "All platforms"
-msgstr "所有平台"
-
-#: download.html
-msgid ""
-"Ask why signups dropped and get an answer that read Google Ads, GA4 and Stripe together. Approve the fix from the same card. Your model keys never leave your keychain."
-msgstr ""
-"询问注册量下降的原因，并获得一个结合了 Google Ads、GA4 和 Stripe 数据的答案。从同一张卡片批准修复。你的模型密钥永远不会离开你的钥匙串。"
-
-#: download.html
-msgid "Connector authorisations (Google Ads, GA4, Mixpanel…)"
-msgstr "连接器授权 (Google Ads, GA4, Mixpanel…)"
-
-#: download.html
-msgid "Debian / Ubuntu"
-msgstr "Debian / Ubuntu"
+msgid "Does it keep itself up to date?"
+msgstr "它会自动更新吗？"
 
 #: download.html
 msgid "Download"
 msgstr "下载"
 
-#. meta og:title
-#. meta twitter:title
 #: download.html
-msgid "Download Duct for Desktop"
-msgstr "下载 Duct 桌面应用"
+msgid "Download .AppImage ↓"
+msgstr "下载 .AppImage ↓"
 
 #: download.html
-msgid "Download Duct for Desktop — Mac, Windows and Linux"
-msgstr "下载 Duct 桌面应用——Mac、Windows 和 Linux"
+msgid "Download .deb ↓"
+msgstr "下载 .deb ↓"
 
 #: download.html
-msgid "Download it, or <0>build it.</0>"
-msgstr "下载它，或 <0>构建它。</0>"
+msgid "Download .dmg ↓"
+msgstr "下载 .dmg ↓"
 
 #: download.html
-msgid "Download the Duct desktop app for macOS, Windows and Linux."
-msgstr "下载适用于 macOS、Windows 和 Linux 的 Duct 桌面应用。"
-
-#: download.html
-msgid "Download ↓"
-msgstr "下载 ↓"
-
-#: download.html
-msgid ""
-"Download, sign in with Google, connect your stack. Your projects and briefs live in Duct’s cloud, so they are there on your laptop and your desktop both, and adding a teammate to a project takes one invite. Nothing to host, nothing to keep running."
-msgstr ""
-"下载，使用 Google 登录，连接你的技术栈。你的项目和简报存储在 Duct 云端，因此它们在你的笔记本电脑和桌面电脑上都可用，邀请队友加入项目只需一次邀请。无需托管，无需维护。"
-
-#. meta twitter:description
-#: download.html
-msgid ""
-"Duct in a native window on Mac, Windows and Linux. Signed, self-updating, and your model keys stay in your OS keychain."
-msgstr "Duct 在 Mac、Windows 和 Linux 上的原生窗口中运行。已签名，自更新，你的模型密钥保留在你的操作系统钥匙串中。"
-
-#: download.html
-msgid ""
-"Duct is open source under the AGPL, and that includes the backend the app talks to. Host it on your own server, or build the desktop shell with the backend bundled inside it, and every part of the loop runs where you decide. No account with us, no data with us."
-msgstr ""
-"Duct 采用 AGPL 许可，包括应用与之通信的后端。你可以在自己的服务器上托管它，或者构建包含后端捆绑的桌面外壳，循环的每个部分都在你决定之处运行。我们不存储你的账户，不存储你的数据。"
+msgid "Download .exe ↓"
+msgstr "下载 .exe ↓"
 
 #. meta description
 #: download.html
 msgid ""
-"Duct on your desktop for Mac, Windows and Linux. Ask across your ads, analytics and revenue tools, approve the fix, and keep your model keys in your keychain."
-msgstr "Mac、Windows 和 Linux 上的 Duct 桌面应用。跨广告、分析和收入工具提问，批准修复，并将你的模型密钥保留在钥匙串中。"
+"Download Duct for Mac, Windows or Linux. It reads your ads, your website and your sales together, finds the money that’s leaking, and fixes it when you say yes."
+msgstr "下载适用于 Mac、Windows 或 Linux 的 Duct。它把你的广告、网站和销售数据放在一起读，找出正在流失的钱，在你同意后把问题修好。"
+
+#. meta og:title
+#. meta twitter:title
+#: download.html
+msgid "Download Duct for your computer"
+msgstr "为你的电脑下载 Duct"
 
 #: download.html
-msgid "Encrypted at rest, decrypted only to make a call you asked for"
-msgstr "静态加密，仅在你请求调用时解密"
+msgid "Download Duct: free for Mac, Windows and Linux"
+msgstr "下载 Duct：Mac、Windows 和 Linux 免费使用"
 
 #: download.html
-msgid ""
-"Every build is on <0>the releases page</0> with SHA-256 checksums. Or <1>self-host it</1>: same code, nothing touches our servers."
-msgstr "每个构建版本都在<0>发布页面</0>，附带 SHA-256 校验和。或者<1>自行托管</1>：代码相同，不触及我们的服务器。"
+msgid "Download the free, open-source Duct app for macOS, Windows and Linux."
+msgstr "下载免费、开源的 Duct 应用，支持 macOS、Windows 和 Linux。"
 
 #: download.html
-msgid "Files you upload"
-msgstr "你上传的文件"
+msgid "Duct for your computer. <0>Free, and open source.</0>"
+msgstr "Duct，装进你的电脑。<0>免费，而且开源。</0>"
 
 #: download.html
-msgid ""
-"Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question."
-msgstr "14 个连接器。广告、数据分析、营收和会话重放，汇总读取，解答同一个问题。"
+msgid "Duct reads your tools and answers with the numbers it used."
+msgstr "Duct 读取你的工具，并附上它用到的数字来回答。"
 
-#: download.html
-msgid "Google sign-in: name, email, avatar"
-msgstr "Google 登录：姓名、邮箱、头像"
-
-#: download.html
-msgid "How to run it yourself →"
-msgstr "如何自行运行 →"
-
-#: download.html
-msgid "In Duct’s cloud"
-msgstr "在 Duct 云端"
-
+#. div aria-label
 #: download.html
 msgid ""
-"It is also why the app greets you with a Roman threshold mosaic, <0>SALVE</0>, instead of a robot, and why the water runs full once everything is caught up. <1>The whole story →</1>"
-msgstr "这也是为什么应用会用罗马门槛马赛克<0>SALVE</0>而不是机器人来迎接你，以及为什么一切就绪后水流会充满。<1>完整故事 →</1>"
+"Duct’s canvas: you ask which ad is wasting money. Duct answers that one ad spent $610 and brought nobody, shows a report and a spend chart on the board, and pauses the ad after you approve."
+msgstr ""
+"Duct 的画布：你问哪个广告在浪费钱。Duct 回答说有一个广告花了 $610 却没带来任何人，在看板上展示一份报告和一张花费图表，并在你批准后暂停该广告。"
 
 #: download.html
-msgid ""
-"It proposes the change, shows what it touches, and applies it only when you press Apply."
-msgstr "它提出变更，显示其影响范围，仅在你点击应用时才应用。"
+msgid "Every release, with checksums →"
+msgstr "所有版本及校验和 →"
 
 #: download.html
-msgid "Model API keys (Anthropic, OpenAI, Gemini, OpenRouter)"
-msgstr "模型 API 密钥 (Anthropic, OpenAI, Gemini, OpenRouter)"
-
-#: download.html
-msgid "Named after <0>the aqueduct.</0>"
-msgstr "以<0>输水渠</0>命名。"
-
-#: download.html
-msgid "Never stored. Sent with a request so the job can run"
-msgstr "从不存储。随请求发送，以便任务运行"
-
-#: download.html
-msgid "No sign-up required."
-msgstr "无需注册。"
-
-#: download.html
-msgid "Nothing touches our servers"
-msgstr "不触及我们的服务器"
-
-#: download.html
-msgid "On your device"
-msgstr "在你的设备上"
-
-#: download.html
-msgid "Pick your <0>platform</0>"
-msgstr "选择你的<0>平台</0>"
-
-#: download.html
-msgid "Projects, briefs, memories, activity log"
-msgstr "项目、简报、记忆、活动日志"
-
-#: download.html
-msgid "Reads across tools"
-msgstr "跨工具读取"
-
-#: download.html
-msgid "Reads across. Acts with approval.<0/><1>Remembers.</1>"
-msgstr "跨工具读取。经批准后执行。<0/><1>记忆。</1>"
-
-#: download.html
-msgid "Remembers"
-msgstr "记忆"
-
-#: download.html
-msgid "Run it yourself"
-msgstr "自行运行"
-
-#: download.html
-msgid ""
-"Run it yourself and every row moves to your side of the table. The full detail is in the <0>privacy policy</0>."
-msgstr "自行运行，所有数据都将转移到你这边。完整详情请参阅<0>隐私政策</0>。"
-
-#: download.html
-msgid "Runs on any distribution"
-msgstr "可在任何发行版上运行"
-
-#: download.html
-msgid "Sign in and start"
-msgstr "登录并开始"
-
-#: download.html
-msgid "Targets, decisions and what it learned, on a timeline you can correct."
-msgstr "目标、决策及其所学，在可修正的时间轴上。"
-
-#. img alt
-#: download.html
-msgid ""
-"The Duct desktop app: an insights session with a proposed change waiting for approval on the left, the brief it wrote on the right"
-msgstr "Duct 桌面应用：左侧是等待批准的拟议变更的洞察会话，右侧是它撰写的简报"
-
-#. img alt
-#: download.html
-msgid ""
-"The Memory timeline: a CPA target, a decision, an event, and what the agent learned this week"
-msgstr "记忆时间轴：一个 CPA 目标、一个决策、一个事件，以及智能体本周所学"
-
-#. img alt
-#: download.html
-msgid "The Toolbox with twelve tools, five of them connected"
-msgstr "工具箱，包含十二个工具，其中五个已连接"
-
-#: download.html
-msgid ""
-"The app is the fast way in: we run the backend, you run nothing. The code is all here if you would rather run every part of it yourself. Same repository, same agents, same connectors."
-msgstr "应用是快速入门的方式：我们运行后端，你无需运行任何东西。如果你想自行运行所有部分，代码都在这里。相同的仓库，相同的智能体，相同的连接器。"
-
-#: download.html
-msgid "The desktop app"
-msgstr "桌面应用"
+msgid "For apt-based systems"
+msgstr "适用于基于 apt 的系统"
 
 #. meta og:description
+#. meta twitter:description
 #: download.html
 msgid ""
-"The whole picture in one window on Mac, Windows and Linux. Signed, self-updating, free with your own keys. Nothing to host."
-msgstr "在 Mac、Windows 和 Linux 上，在一个窗口中呈现全貌。已签名，自更新，使用你自己的密钥免费。无需托管。"
+"Free and open source, for Mac, Windows and Linux. Ask which ad is wasting money and approve the fix."
+msgstr "免费开源，支持 Mac、Windows 和 Linux。问问哪个广告在浪费钱，然后批准修复。"
+
+#: download.html index.html open-source.html
+msgid "Free · No credit card · Windows and Linux too"
+msgstr "免费 · 无需信用卡 · 也支持 Windows 和 Linux"
 
 #: download.html
-msgid "The whole picture,<0/>in one <1>window.</1>"
-msgstr "全貌，<0/>在一个<1>窗口</1>中。"
+msgid "Free · Sign in with Google · No credit card <0></0>"
+msgstr "免费 · 使用 Google 登录 · 无需信用卡 <0></0>"
 
 #: download.html
-msgid "Two ways to run it"
-msgstr "两种运行方式"
+msgid "From download <0>to your first answer.</0>"
+msgstr "从下载<0>到你的第一个答案。</0>"
 
 #: download.html
-msgid "Universal · Apple silicon and Intel"
-msgstr "通用 · Apple 芯片和 Intel"
+msgid ""
+"Google Ads counted no sign-ups from it in November, and Stripe shows no new customer from it. Pause it and move the money to the ad that works."
+msgstr "Google Ads 在 11 月没有统计到它带来的任何注册，Stripe 也没有显示它带来的新客户。暂停它，把钱转给有效的广告。"
 
 #: download.html
-msgid "Using the desktop app"
-msgstr "使用桌面应用"
+msgid "Google Ads · Stripe · 1–30 Nov"
+msgstr "Google Ads · Stripe · 11 月 1–30 日"
 
 #: download.html
-msgid "What you get"
-msgstr "你将获得什么"
+msgid ""
+"Google Analytics, Search Console or Stripe is enough to start. You don’t need to run ads."
+msgstr "有 Google Analytics、Search Console 或 Stripe 中的一个就能开始。你不需要投放广告。"
 
 #: download.html
-msgid "Where your things actually live"
-msgstr "你的内容实际存储位置"
+msgid "Install and sign in"
+msgstr "安装并登录"
 
 #: download.html
-msgid "Why it is called Duct"
-msgstr "它为何名为 Duct"
+msgid "Is it safe to install?"
+msgstr "安装安全吗？"
+
+#: download.html
+msgid ""
+"It reads your ads, your website and your sales together, finds the money that’s leaking, and fixes it when you say yes."
+msgstr "它把你的广告、网站和销售数据放在一起读，找出正在流失的钱，在你说可以之后把问题修好。"
+
+#: download.html
+msgid "Mac, Windows <0>or Linux.</0>"
+msgstr "Mac、Windows <0>或 Linux。</0>"
+
+#: download.html
+msgid ""
+"No. Duct proposes a change, says what it does and what it saves, and waits. Nothing in your accounts changes until you approve it."
+msgstr "不会。Duct 会提出一项更改，说明它做什么、能省多少钱，然后等待。在你批准之前，你的账户不会有任何变化。"
+
+#: download.html open-source.html
+msgid "Not now"
+msgstr "暂不"
+
+#: download.html
+msgid ""
+"One ad spent <0>$610</0> last month and brought nobody. The numbers are on the board."
+msgstr "上个月有一个广告花了 <0>$610</0>，却没带来任何人。数字都在看板上。"
+
+#: download.html
+msgid "Open the file you downloaded, then sign in with your Google account."
+msgstr "打开你下载的文件，然后用你的 Google 账号登录。"
+
+#: download.html
+msgid "Pause the ad “Booking app”"
+msgstr "暂停广告“Booking app”"
+
+#: download.html
+msgid "Photographers near me"
+msgstr "Photographers near me"
+
+#: download.html
+msgid "Questions before <0>you download</0>"
+msgstr "<0>下载</0>前的常见问题"
+
+#: download.html
+msgid "Report · Which ad is wasting money?"
+msgstr "报告 · 哪个广告在浪费钱？"
+
+#: download.html index.html
+msgid "Roll back"
+msgstr "回滚"
+
+#: download.html
+msgid "Run it yourself →"
+msgstr "自己运行 →"
+
+#: download.html
+msgid "Saves about $610 a month. Resume it any time."
+msgstr "每月大约节省 $610。随时可以恢复。"
+
+#: download.html
+msgid "Sign-ups per ad, November"
+msgstr "每个广告的注册数，11 月"
+
+#: download.html
+msgid ""
+"The Mac app is signed and notarized by Apple, so it opens without a warning. The Windows installer isn’t code-signed yet: if Windows says it protected your PC, click More info, then Run anyway. The code is open for anyone to check."
+msgstr ""
+"Mac 应用经过 Apple 签名和公证，打开时不会出现警告。Windows 安装程序尚未进行代码签名：如果 Windows 提示已保护你的电脑，请点击“更多信息”，然后点击“仍然运行”。代码是开源的，任何人都可以检查。"
+
+#: download.html
+msgid "Where does my data live?"
+msgstr "我的数据存放在哪里？"
+
+#: download.html
+msgid "Which AI does it use?"
+msgstr "它使用哪个 AI？"
+
+#: download.html
+msgid "Which ad is wasting money?"
+msgstr "哪个广告在浪费钱？"
+
+#: download.html
+msgid "Why did sign-ups drop last week?"
+msgstr "上周注册为什么下降了？"
+
+#: download.html
+msgid "Will it change my ads without asking?"
+msgstr "它会不经询问就改动我的广告吗？"
 
 #: download.html
 msgid "Windows 10 and later"
@@ -1730,41 +1653,43 @@ msgstr "Windows 10 及更高版本"
 
 #: download.html
 msgid ""
-"Worth being precise about, because “private” is a word everyone uses and few explain."
-msgstr "值得精确说明，因为“私有”是一个人人使用却鲜有人解释的词。"
+"Yes, a Google account. You sign in with Google, so your projects are there on every computer you use. There is no fee and no credit card."
+msgstr "需要，一个 Google 账号。你用 Google 登录，这样你的项目在你使用的每台电脑上都在。没有费用，也不需要信用卡。"
 
 #: download.html
-msgid "Yes"
-msgstr "是"
-
-#: download.html
-msgid "Yes — which is what makes them there on your next device"
-msgstr "是——这就是它们在你下一台设备上存在的原因"
-
-#: download.html
-msgid "Yes — your OS keychain"
-msgstr "是——你的 OS 钥匙串"
-
-#: download.html
-msgid "Your account"
-msgstr "你的账户"
-
-#: download.html
-msgid "Your platform"
-msgstr "你的平台"
+msgid "Yes, on Mac, Windows and Linux."
+msgstr "会，在 Mac、Windows 和 Linux 上都会。"
 
 #: download.html
 msgid ""
-"Your stack is the same. Ads, analytics, search, revenue: the springs are fine. What is missing is the channel between them and the decision. That is the job, and the name."
-msgstr "你的技术栈保持不变。广告、分析、搜索、收入：这些源头都很好。缺少的是它们与决策之间的通道。这就是它的工作，也是它的名字。"
+"Your AI key stays in your computer’s keychain. The connections to your tools are stored encrypted by Duct’s hosted service. If you host Duct yourself, everything stays on your own machine."
+msgstr "你的 AI 密钥保存在电脑的钥匙串中。你与各工具的连接由 Duct 的托管服务加密保存。如果你自行托管 Duct，所有内容都留在你自己的机器上。"
 
 #: download.html
-msgid "apt-based distributions"
-msgstr "基于 apt 的发行版"
+msgid "Your computer"
+msgstr "你的电脑"
 
-#: download.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html
-msgid "macOS, Windows and Linux · Free · No credit card"
-msgstr "macOS、Windows 和 Linux · 免费 · 无需信用卡"
+#: download.html
+msgid "Your first answer is <0>one download away.</0>"
+msgstr "你的第一个答案，<0>只差一次下载。</0>"
+
+#: download.html
+msgid ""
+"Yours. Paste a key from OpenAI, Anthropic, Gemini or OpenRouter, or sign in with the ChatGPT plan you already have. Your key stays in your computer’s keychain, and your provider bills you, not us."
+msgstr ""
+"用你自己的。粘贴 OpenAI、Anthropic、Gemini 或 OpenRouter 的密钥，或者用你已有的 ChatGPT 套餐登录。你的密钥保存在电脑的钥匙串中，由你的服务商向你收费，而不是我们。"
+
+#: download.html
+msgid "“Booking app” spent $610 and brought no sign-ups."
+msgstr "“Booking app”花了 $610，没有带来任何注册。"
+
+#: download.html index.html
+msgid "✓ Applied by you. It is in your log."
+msgstr "✓ 由你应用。已记入你的日志。"
+
+#: download.html
+msgid "✓ Booking app paused"
+msgstr "✓ Booking app 已暂停"
 
 #: index.html
 msgid "$1,500 goes in every month. <0>Some of it never arrives.</0>"
@@ -1816,10 +1741,6 @@ msgstr "适用于跨工具产品和增长分析的 AGPL 许可 AI 营销智能�
 msgid ""
 "Anyone fitting marketing into the gaps between everything else, with no analyst to ask."
 msgstr "为那些在各种事务的间隙里做营销、身边又没有分析师可问的人而做。"
-
-#: index.html open-source.html
-msgid "Approve"
-msgstr "批准"
 
 #: index.html
 msgid "Approve & apply"
@@ -1897,10 +1818,6 @@ msgid ""
 "Free to use, or host it yourself. The code is public, so anyone can check what it does with your accounts."
 msgstr "免费使用，也可以自己托管。代码是公开的，任何人都能查看它对你的账户做了什么。"
 
-#: index.html open-source.html
-msgid "Free · No credit card · Windows and Linux too"
-msgstr "免费 · 无需信用卡 · 也支持 Windows 和 Linux"
-
 #: index.html
 msgid "Free, open-source AI marketing agent for people who do their own marketing."
 msgstr "免费、开源的 AI 营销智能体，为自己做营销的人而做。"
@@ -1964,10 +1881,6 @@ msgstr "阅读"
 #: index.html integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
 msgid "Reject"
 msgstr "拒绝"
-
-#: index.html
-msgid "Roll back"
-msgstr "回滚"
 
 #. meta og:description
 #: index.html
@@ -2070,10 +1983,6 @@ msgstr ""
 #: index.html
 msgid "Your AI marketing coworker. <0>It asks before it acts.</0>"
 msgstr "你的 AI 营销同事。<0>行动之前先问你。</0>"
-
-#: index.html
-msgid "✓ Applied by you. It is in your log."
-msgstr "✓ 由你应用。已记入你的日志。"
 
 #: integrations/apple-search-ads.html
 msgid "<0/><1/><2>Apple Search Ads + RevenueCat</2>"
@@ -5491,10 +5400,6 @@ msgstr "自带 AI"
 msgid "Can I use Duct for my business?"
 msgstr "我可以把 Duct 用于商业用途吗？"
 
-#: open-source.html tools/index.html
-msgid "Do I need an account?"
-msgstr "我需要账户吗？"
-
 #: open-source.html
 msgid "Download the app"
 msgstr "下载应用"
@@ -5546,10 +5451,6 @@ msgstr "Duct 真的免费吗？"
 #: open-source.html
 msgid "Most people start here. Mac, Windows and Linux. Sign in with Google and go."
 msgstr "大多数人从这里开始。支持 Mac、Windows 和 Linux。用 Google 登录即可。"
-
-#: open-source.html
-msgid "Not now"
-msgstr "暂不"
 
 #: open-source.html
 msgid "Nothing changes in your accounts until you say yes."
@@ -5667,6 +5568,10 @@ msgstr "免费且开源"
 #: partials/cta-blog.html
 msgid "Stop reading one tool at a time.<0/><1>Start asking all of them.</1>"
 msgstr "停止一次只阅读一个工具。<0/><1>开始向所有工具提问。</1>"
+
+#: partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html
+msgid "macOS, Windows and Linux · Free · No credit card"
+msgstr "macOS、Windows 和 Linux · 免费 · 无需信用卡"
 
 #: partials/cta-for-pages.html
 msgid "Ask the question <0>you've been putting off.</0>"
@@ -11230,6 +11135,280 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#~ msgid ".AppImage"
+#~ msgstr ".AppImage"
+
+#~ msgid ".deb"
+#~ msgstr ".deb"
+
+#~ msgid ".dmg"
+#~ msgstr ".dmg"
+
+#~ msgid ".exe installer"
+#~ msgstr ".exe 安装程序"
+
+#~ msgid "<0/><1>Free with your own keys.</1> No account fee, no card."
+#~ msgstr "<0/><1>使用你自己的密钥免费。</1>无账户费，无需银行卡。"
+
+#~ msgid "<0/><1>Invite teammates</1> to a project and share the same work."
+#~ msgstr "<0/><1>邀请队友</1>到一个项目并共享相同的工作。"
+
+#~ msgid "<0/><1>The same connectors and agents.</1> There is no held-back edition."
+#~ msgstr "<0/><1>相同的连接器和智能体。</1>没有保留功能版本。"
+
+#~ msgid "<0/><1>Updates itself</1> on macOS, Windows and Linux."
+#~ msgstr "<0/><1>在 macOS、Windows 和 Linux 上自动更新。</1>"
+
+#~ msgid "<0/><1>You operate it.</1> Updates, backups and uptime are yours."
+#~ msgstr "<0/><1>你来操作它。</1>更新、备份和正常运行时间由你负责。"
+
+#~ msgid "<0/><1>Your database, your storage,</1> your retention rules."
+#~ msgstr "<0/><1>你的数据库，你的存储，</1>你的保留规则。"
+
+#~ msgid ""
+#~ "<0/><1>Your model keys stay in your OS keychain</1> and are sent with a request when a job runs. We never store them."
+#~ msgstr "<0/><1>你的模型密钥保留在你的操作系统钥匙串中，</1>并在任务运行时随请求发送。我们从不存储它们。"
+
+#~ msgid "<0></0> Free · Open source · Signed builds"
+#~ msgstr "<0></0> 免费 · 开源 · 签名构建"
+
+#~ msgid ""
+#~ "<0>Duct</0> is Latin, <1>ductus</1>, a leading. It is the word inside <2>aquaeductus</2>: water, led. Rome’s aqueducts never made a drop of water. The springs already had it. Rome built the channel that carried it, on gravity alone, to where people lived."
+#~ msgstr ""
+#~ "<0>Duct</0> 是拉丁语 <1>ductus</1>，意为引导。它是 <2>aquaeductus</2>（渡槽）中的词：水，被引导。罗马的渡槽从未制造一滴水。泉水早已存在。罗马建造了仅靠重力将水输送到人们居住地的通道。"
+
+#~ msgid ""
+#~ "<0>Linux</0> — the AppImage runs anywhere (<1>chmod +x</1> it first); the .deb is for Debian and Ubuntu. Provider keys need a keyring daemon running — GNOME Keyring, KWallet or KeePassXC."
+#~ msgstr ""
+#~ "<0>Linux</0>——AppImage 可以在任何地方运行（先 <1>chmod +x</1>）；.deb 适用于 Debian 和 Ubuntu。提供商密钥需要运行一个密钥环守护程序——GNOME Keyring、KWallet 或 KeePassXC。"
+
+#~ msgid ""
+#~ "<0>Windows</0> — Windows 10 and later. The installer is not yet code-signed, so SmartScreen will say “Windows protected your PC” on first run: click <1>More info</1> → <2>Run anyway</2>. We are fixing this."
+#~ msgstr ""
+#~ "<0>Windows</0>——Windows 10 及更高版本。安装程序尚未进行代码签名，因此首次运行时 SmartScreen 会显示“Windows 已保护你的电脑”：点击 <1>更多信息</1> → <2>仍然运行</2>。我们正在修复此问题。"
+
+#~ msgid ""
+#~ "<0>Your model keys stay yours.</0> Duct is bring-your-own-key: paste an Anthropic, OpenAI or Gemini key and the desktop app keeps it in your OS keychain rather than a browser tab. Or sign in with the ChatGPT plan you already have. You are billed by the provider, not by us."
+#~ msgstr ""
+#~ "<0>你的模型密钥归你所有。</0> Duct 采用自带密钥模式：粘贴 Anthropic、OpenAI 或 Gemini 密钥后，桌面应用会将其保存在你的操作系统钥匙串中，而不是浏览器标签页。或者使用你已有的 ChatGPT 套餐登录。费用由提供商向你收取，而不是我们。"
+
+#~ msgid ""
+#~ "<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 13 or later. Signed and notarized by Apple, so it opens without a warning."
+#~ msgstr ""
+#~ "<0>macOS</0>——通用版本，可在 Apple 芯片和 Intel 上运行。需要 macOS 13 或更高版本。经 Apple 签名和公证，因此无需警告即可打开。"
+
+#. img alt
+#~ msgid ""
+#~ "A change-set card: pause one campaign, one change blocked by a guardrail, Reject and Apply buttons"
+#~ msgstr "一个变更集卡片：暂停一个广告系列，一个被护栏阻止的变更，拒绝和应用按钮。"
+
+#~ msgid "Acts, with your approval"
+#~ msgstr "执行，经你批准"
+
+#~ msgid "All platforms"
+#~ msgstr "所有平台"
+
+#~ msgid ""
+#~ "Ask why signups dropped and get an answer that read Google Ads, GA4 and Stripe together. Approve the fix from the same card. Your model keys never leave your keychain."
+#~ msgstr ""
+#~ "询问注册量下降的原因，并获得一个结合了 Google Ads、GA4 和 Stripe 数据的答案。从同一张卡片批准修复。你的模型密钥永远不会离开你的钥匙串。"
+
+#~ msgid "Connector authorisations (Google Ads, GA4, Mixpanel…)"
+#~ msgstr "连接器授权 (Google Ads, GA4, Mixpanel…)"
+
+#~ msgid "Debian / Ubuntu"
+#~ msgstr "Debian / Ubuntu"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Download Duct for Desktop"
+#~ msgstr "下载 Duct 桌面应用"
+
+#~ msgid "Download Duct for Desktop — Mac, Windows and Linux"
+#~ msgstr "下载 Duct 桌面应用——Mac、Windows 和 Linux"
+
+#~ msgid "Download it, or <0>build it.</0>"
+#~ msgstr "下载它，或 <0>构建它。</0>"
+
+#~ msgid "Download the Duct desktop app for macOS, Windows and Linux."
+#~ msgstr "下载适用于 macOS、Windows 和 Linux 的 Duct 桌面应用。"
+
+#~ msgid "Download ↓"
+#~ msgstr "下载 ↓"
+
+#~ msgid ""
+#~ "Download, sign in with Google, connect your stack. Your projects and briefs live in Duct’s cloud, so they are there on your laptop and your desktop both, and adding a teammate to a project takes one invite. Nothing to host, nothing to keep running."
+#~ msgstr ""
+#~ "下载，使用 Google 登录，连接你的技术栈。你的项目和简报存储在 Duct 云端，因此它们在你的笔记本电脑和桌面电脑上都可用，邀请队友加入项目只需一次邀请。无需托管，无需维护。"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "Duct in a native window on Mac, Windows and Linux. Signed, self-updating, and your model keys stay in your OS keychain."
+#~ msgstr "Duct 在 Mac、Windows 和 Linux 上的原生窗口中运行。已签名，自更新，你的模型密钥保留在你的操作系统钥匙串中。"
+
+#~ msgid ""
+#~ "Duct is open source under the AGPL, and that includes the backend the app talks to. Host it on your own server, or build the desktop shell with the backend bundled inside it, and every part of the loop runs where you decide. No account with us, no data with us."
+#~ msgstr ""
+#~ "Duct 采用 AGPL 许可，包括应用与之通信的后端。你可以在自己的服务器上托管它，或者构建包含后端捆绑的桌面外壳，循环的每个部分都在你决定之处运行。我们不存储你的账户，不存储你的数据。"
+
+#. meta description
+#~ msgid ""
+#~ "Duct on your desktop for Mac, Windows and Linux. Ask across your ads, analytics and revenue tools, approve the fix, and keep your model keys in your keychain."
+#~ msgstr "Mac、Windows 和 Linux 上的 Duct 桌面应用。跨广告、分析和收入工具提问，批准修复，并将你的模型密钥保留在钥匙串中。"
+
+#~ msgid "Encrypted at rest, decrypted only to make a call you asked for"
+#~ msgstr "静态加密，仅在你请求调用时解密"
+
+#~ msgid ""
+#~ "Every build is on <0>the releases page</0> with SHA-256 checksums. Or <1>self-host it</1>: same code, nothing touches our servers."
+#~ msgstr "每个构建版本都在<0>发布页面</0>，附带 SHA-256 校验和。或者<1>自行托管</1>：代码相同，不触及我们的服务器。"
+
+#~ msgid "Files you upload"
+#~ msgstr "你上传的文件"
+
+#~ msgid ""
+#~ "Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question."
+#~ msgstr "14 个连接器。广告、数据分析、营收和会话重放，汇总读取，解答同一个问题。"
+
+#~ msgid "Google sign-in: name, email, avatar"
+#~ msgstr "Google 登录：姓名、邮箱、头像"
+
+#~ msgid "How to run it yourself →"
+#~ msgstr "如何自行运行 →"
+
+#~ msgid "In Duct’s cloud"
+#~ msgstr "在 Duct 云端"
+
+#~ msgid ""
+#~ "It is also why the app greets you with a Roman threshold mosaic, <0>SALVE</0>, instead of a robot, and why the water runs full once everything is caught up. <1>The whole story →</1>"
+#~ msgstr "这也是为什么应用会用罗马门槛马赛克<0>SALVE</0>而不是机器人来迎接你，以及为什么一切就绪后水流会充满。<1>完整故事 →</1>"
+
+#~ msgid ""
+#~ "It proposes the change, shows what it touches, and applies it only when you press Apply."
+#~ msgstr "它提出变更，显示其影响范围，仅在你点击应用时才应用。"
+
+#~ msgid "Model API keys (Anthropic, OpenAI, Gemini, OpenRouter)"
+#~ msgstr "模型 API 密钥 (Anthropic, OpenAI, Gemini, OpenRouter)"
+
+#~ msgid "Named after <0>the aqueduct.</0>"
+#~ msgstr "以<0>输水渠</0>命名。"
+
+#~ msgid "Never stored. Sent with a request so the job can run"
+#~ msgstr "从不存储。随请求发送，以便任务运行"
+
+#~ msgid "No sign-up required."
+#~ msgstr "无需注册。"
+
+#~ msgid "Nothing touches our servers"
+#~ msgstr "不触及我们的服务器"
+
+#~ msgid "On your device"
+#~ msgstr "在你的设备上"
+
+#~ msgid "Pick your <0>platform</0>"
+#~ msgstr "选择你的<0>平台</0>"
+
+#~ msgid "Projects, briefs, memories, activity log"
+#~ msgstr "项目、简报、记忆、活动日志"
+
+#~ msgid "Reads across tools"
+#~ msgstr "跨工具读取"
+
+#~ msgid "Reads across. Acts with approval.<0/><1>Remembers.</1>"
+#~ msgstr "跨工具读取。经批准后执行。<0/><1>记忆。</1>"
+
+#~ msgid "Remembers"
+#~ msgstr "记忆"
+
+#~ msgid "Run it yourself"
+#~ msgstr "自行运行"
+
+#~ msgid ""
+#~ "Run it yourself and every row moves to your side of the table. The full detail is in the <0>privacy policy</0>."
+#~ msgstr "自行运行，所有数据都将转移到你这边。完整详情请参阅<0>隐私政策</0>。"
+
+#~ msgid "Runs on any distribution"
+#~ msgstr "可在任何发行版上运行"
+
+#~ msgid "Sign in and start"
+#~ msgstr "登录并开始"
+
+#~ msgid "Targets, decisions and what it learned, on a timeline you can correct."
+#~ msgstr "目标、决策及其所学，在可修正的时间轴上。"
+
+#. img alt
+#~ msgid ""
+#~ "The Duct desktop app: an insights session with a proposed change waiting for approval on the left, the brief it wrote on the right"
+#~ msgstr "Duct 桌面应用：左侧是等待批准的拟议变更的洞察会话，右侧是它撰写的简报"
+
+#. img alt
+#~ msgid ""
+#~ "The Memory timeline: a CPA target, a decision, an event, and what the agent learned this week"
+#~ msgstr "记忆时间轴：一个 CPA 目标、一个决策、一个事件，以及智能体本周所学"
+
+#. img alt
+#~ msgid "The Toolbox with twelve tools, five of them connected"
+#~ msgstr "工具箱，包含十二个工具，其中五个已连接"
+
+#~ msgid ""
+#~ "The app is the fast way in: we run the backend, you run nothing. The code is all here if you would rather run every part of it yourself. Same repository, same agents, same connectors."
+#~ msgstr "应用是快速入门的方式：我们运行后端，你无需运行任何东西。如果你想自行运行所有部分，代码都在这里。相同的仓库，相同的智能体，相同的连接器。"
+
+#~ msgid "The desktop app"
+#~ msgstr "桌面应用"
+
+#. meta og:description
+#~ msgid ""
+#~ "The whole picture in one window on Mac, Windows and Linux. Signed, self-updating, free with your own keys. Nothing to host."
+#~ msgstr "在 Mac、Windows 和 Linux 上，在一个窗口中呈现全貌。已签名，自更新，使用你自己的密钥免费。无需托管。"
+
+#~ msgid "The whole picture,<0/>in one <1>window.</1>"
+#~ msgstr "全貌，<0/>在一个<1>窗口</1>中。"
+
+#~ msgid "Two ways to run it"
+#~ msgstr "两种运行方式"
+
+#~ msgid "Universal · Apple silicon and Intel"
+#~ msgstr "通用 · Apple 芯片和 Intel"
+
+#~ msgid "Using the desktop app"
+#~ msgstr "使用桌面应用"
+
+#~ msgid "What you get"
+#~ msgstr "你将获得什么"
+
+#~ msgid "Where your things actually live"
+#~ msgstr "你的内容实际存储位置"
+
+#~ msgid "Why it is called Duct"
+#~ msgstr "它为何名为 Duct"
+
+#~ msgid ""
+#~ "Worth being precise about, because “private” is a word everyone uses and few explain."
+#~ msgstr "值得精确说明，因为“私有”是一个人人使用却鲜有人解释的词。"
+
+#~ msgid "Yes"
+#~ msgstr "是"
+
+#~ msgid "Yes — which is what makes them there on your next device"
+#~ msgstr "是——这就是它们在你下一台设备上存在的原因"
+
+#~ msgid "Yes — your OS keychain"
+#~ msgstr "是——你的 OS 钥匙串"
+
+#~ msgid "Your account"
+#~ msgstr "你的账户"
+
+#~ msgid "Your platform"
+#~ msgstr "你的平台"
+
+#~ msgid ""
+#~ "Your stack is the same. Ads, analytics, search, revenue: the springs are fine. What is missing is the channel between them and the decision. That is the job, and the name."
+#~ msgstr "你的技术栈保持不变。广告、分析、搜索、收入：这些源头都很好。缺少的是它们与决策之间的通道。这就是它的工作，也是它的名字。"
+
+#~ msgid "apt-based distributions"
+#~ msgstr "基于 apt 的发行版"
 
 #~ msgid "Free · No account, no credit card · Windows and Linux too"
 #~ msgstr "免费 · 无需账户，无需信用卡 · 也支持 Windows 和 Linux"
