@@ -1146,7 +1146,7 @@ msgid "<0>Proposed changes</0><1>You approve every one</1>"
 msgstr "<0>変更の提案</0><1>すべてあなたが承認</1>"
 
 #. img alt
-#: connect-agent.html download.html
+#: connect-agent.html
 msgid ""
 "A Roman threshold mosaic: an open arched doorway with water beyond, inscribed SALVE"
 msgstr "ローマの敷居のモザイク：水の向こうに開いたアーチ型の戸口があり、「SALVE」と刻まれています"
@@ -1353,7 +1353,7 @@ msgid "Remembered"
 msgstr "記憶済み"
 
 #. img alt
-#: connect-agent.html index.html open-source.html
+#: connect-agent.html download.html index.html open-source.html
 msgid "The town and its two aqueducts, far off."
 msgstr "遠くに見える町と2本の水道橋。"
 
@@ -1414,330 +1414,251 @@ msgid "Your AI, your numbers. <0>Three steps away.</0>"
 msgstr "あなたのAI、あなたの数字。<0>あと3ステップ。</0>"
 
 #: download.html
-msgid ".AppImage"
-msgstr ".AppImage"
+msgid "<0></0>Goal: find the ad that spends and brings nobody"
+msgstr "<0></0>目標：お金を使っているのに誰も連れてこない広告を見つける"
 
 #: download.html
-msgid ".deb"
-msgstr ".deb"
+msgid "All platforms →"
+msgstr "すべてのプラットフォーム →"
 
 #: download.html
-msgid ".dmg"
-msgstr ".dmg"
+msgid "Any distribution · needs a keyring, like GNOME Keyring"
+msgstr "どのディストリビューションでも · GNOME Keyring などのキーリングが必要です"
 
 #: download.html
-msgid ".exe installer"
-msgstr ".exe インストーラー"
+msgid "Apple silicon and Intel · macOS 13 or later"
+msgstr "Apple シリコンと Intel · macOS 13 以降"
+
+#: download.html index.html open-source.html
+msgid "Approve"
+msgstr "承認する"
 
 #: download.html
-msgid "<0/><1>Free with your own keys.</1> No account fee, no card."
-msgstr "<0/><1>ご自身のキーで無料。</1>アカウント料金なし、カード不要。"
+msgid "Ask about your marketing…"
+msgstr "マーケティングについて質問…"
 
 #: download.html
-msgid "<0/><1>Invite teammates</1> to a project and share the same work."
-msgstr "<0/><1>チームメイトをプロジェクトに招待</1>し、同じ作業を共有します。"
+msgid "Ask your question"
+msgstr "質問する"
 
 #: download.html
-msgid "<0/><1>The same connectors and agents.</1> There is no held-back edition."
-msgstr "<0/><1>同じコネクタとエージェント。</1>制限されたエディションはありません。"
+msgid "Booking app"
+msgstr "Booking app"
 
 #: download.html
-msgid "<0/><1>Updates itself</1> on macOS, Windows and Linux."
-msgstr "<0/><1>自動更新</1>（macOS、Windows、Linuxで）"
+msgid "Brand search"
+msgstr "Brand search"
 
 #: download.html
-msgid "<0/><1>You operate it.</1> Updates, backups and uptime are yours."
-msgstr "<0/><1>お客様が運用します。</1>更新、バックアップ、稼働時間はすべてお客様の責任です。"
+msgid "Canvas"
+msgstr "キャンバス"
 
 #: download.html
-msgid "<0/><1>Your database, your storage,</1> your retention rules."
-msgstr "<0/><1>お客様のデータベース、お客様のストレージ、</1>お客様の保持ルール。"
+msgid "Connect one tool"
+msgstr "ツールを1つ接続"
 
 #: download.html
-msgid ""
-"<0/><1>Your model keys stay in your OS keychain</1> and are sent with a request when a job runs. We never store them."
-msgstr "<0/><1>モデルキーはOSのキーチェーンに保存され</1>、ジョブの実行時にリクエストとともに送信されます。当社が保存することはありません。"
+msgid "Debian and Ubuntu"
+msgstr "Debian と Ubuntu"
+
+#: download.html open-source.html tools/index.html
+msgid "Do I need an account?"
+msgstr "アカウントは必要ですか？"
 
 #: download.html
-msgid "<0></0> Free · Open source · Signed builds"
-msgstr "<0></0> 無料 · オープンソース · 署名済みビルド"
-
-#: download.html
-msgid ""
-"<0>Duct</0> is Latin, <1>ductus</1>, a leading. It is the word inside <2>aquaeductus</2>: water, led. Rome’s aqueducts never made a drop of water. The springs already had it. Rome built the channel that carried it, on gravity alone, to where people lived."
-msgstr ""
-"<0>Duct</0>はラテン語の<1>ductus</1>に由来し、「導く」という意味です。<2>aquaeductus</2>（水を導くもの）という言葉の中にあります。ローマの水道橋は一滴の水も作りませんでした。水源にはすでに水があり、ローマは重力のみで水を人々の住む場所へ運ぶ水路を建設しました。"
-
-#: download.html
-msgid ""
-"<0>Linux</0> — the AppImage runs anywhere (<1>chmod +x</1> it first); the .deb is for Debian and Ubuntu. Provider keys need a keyring daemon running — GNOME Keyring, KWallet or KeePassXC."
-msgstr ""
-"<0>Linux</0> — AppImageはどこでも実行できます（最初に<1>chmod +x</1>してください）。.debはDebianおよびUbuntu用です。プロバイダーキーには、GNOME Keyring、KWallet、KeePassXCなどのキーリングデーモンが必要です。"
-
-#: download.html
-msgid ""
-"<0>Windows</0> — Windows 10 and later. The installer is not yet code-signed, so SmartScreen will say “Windows protected your PC” on first run: click <1>More info</1> → <2>Run anyway</2>. We are fixing this."
-msgstr ""
-"<0>Windows</0> — Windows 10以降。インストーラーはまだコード署名されていないため、初回実行時にSmartScreenが「WindowsによってPCが保護されました」と表示します。<1>詳細情報</1> → <2>実行</2>をクリックしてください。現在修正中です。"
-
-#: download.html
-msgid ""
-"<0>Your model keys stay yours.</0> Duct is bring-your-own-key: paste an Anthropic, OpenAI or Gemini key and the desktop app keeps it in your OS keychain rather than a browser tab. Or sign in with the ChatGPT plan you already have. You are billed by the provider, not by us."
-msgstr ""
-"<0>モデルキーはあなたのものです。</0> Ductはキー持ち込み型です。Anthropic、OpenAI、またはGeminiのキーを貼り付けると、デスクトップアプリはそれをブラウザタブではなくOSのキーチェーンに保存します。または、既存のChatGPTプランでサインインしてください。料金はプロバイダーから請求され、当社からは請求されません。"
-
-#: download.html
-msgid ""
-"<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 13 or later. Signed and notarized by Apple, so it opens without a warning."
-msgstr ""
-"<0>macOS</0> — ユニバーサルで、AppleシリコンとIntelの両方で動作します。macOS 13以降が必要です。Appleによって署名および公証されているため、警告なしで開きます。"
-
-#. img alt
-#: download.html
-msgid ""
-"A change-set card: pause one campaign, one change blocked by a guardrail, Reject and Apply buttons"
-msgstr "変更セットカード：1つのキャンペーンを一時停止、ガードレールによってブロックされた1つの変更、拒否ボタンと適用ボタン"
-
-#: download.html
-msgid "Acts, with your approval"
-msgstr "あなたの承認を得て実行します"
-
-#: download.html
-msgid "All platforms"
-msgstr "全プラットフォーム"
-
-#: download.html
-msgid ""
-"Ask why signups dropped and get an answer that read Google Ads, GA4 and Stripe together. Approve the fix from the same card. Your model keys never leave your keychain."
-msgstr ""
-"サインアップが減少した理由を尋ねると、Google Ads、GA4、Stripeをまとめて読み込んだ回答が得られます。同じカードから修正を承認します。モデルキーはキーチェーンから離れません。"
-
-#: download.html
-msgid "Connector authorisations (Google Ads, GA4, Mixpanel…)"
-msgstr "コネクタ認証 (Google Ads, GA4, Mixpanel…)"
-
-#: download.html
-msgid "Debian / Ubuntu"
-msgstr "Debian / Ubuntu"
+msgid "Does it keep itself up to date?"
+msgstr "自動でアップデートされますか？"
 
 #: download.html
 msgid "Download"
 msgstr "ダウンロード"
 
-#. meta og:title
-#. meta twitter:title
 #: download.html
-msgid "Download Duct for Desktop"
-msgstr "Ductデスクトップアプリをダウンロード"
+msgid "Download .AppImage ↓"
+msgstr ".AppImage をダウンロード ↓"
 
 #: download.html
-msgid "Download Duct for Desktop — Mac, Windows and Linux"
-msgstr "Ductデスクトップアプリをダウンロード — Mac、Windows、Linux"
+msgid "Download .deb ↓"
+msgstr ".deb をダウンロード ↓"
 
 #: download.html
-msgid "Download it, or <0>build it.</0>"
-msgstr "ダウンロードするか、<0>ビルドしてください。</0>"
+msgid "Download .dmg ↓"
+msgstr ".dmg をダウンロード ↓"
 
 #: download.html
-msgid "Download the Duct desktop app for macOS, Windows and Linux."
-msgstr "macOS、Windows、Linux 用のDuctデスクトップアプリをダウンロードします。"
-
-#: download.html
-msgid "Download ↓"
-msgstr "ダウンロード ↓"
-
-#: download.html
-msgid ""
-"Download, sign in with Google, connect your stack. Your projects and briefs live in Duct’s cloud, so they are there on your laptop and your desktop both, and adding a teammate to a project takes one invite. Nothing to host, nothing to keep running."
-msgstr ""
-"ダウンロードし、Googleでサインインし、スタックを接続します。プロジェクトとブリーフはDuctのクラウドに保存されるため、ラップトップとデスクトップの両方で利用でき、チームメイトをプロジェクトに追加するには招待を1回送るだけです。ホストするものも、稼働させ続けるものもありません。"
-
-#. meta twitter:description
-#: download.html
-msgid ""
-"Duct in a native window on Mac, Windows and Linux. Signed, self-updating, and your model keys stay in your OS keychain."
-msgstr "Mac、Windows、Linuxのネイティブウィンドウで動作するDuct。署名済み、自己更新、モデルキーはOSのキーチェーンに保存されます。"
-
-#: download.html
-msgid ""
-"Duct is open source under the AGPL, and that includes the backend the app talks to. Host it on your own server, or build the desktop shell with the backend bundled inside it, and every part of the loop runs where you decide. No account with us, no data with us."
-msgstr ""
-"DuctはAGPLライセンスであり、アプリが通信するバックエンドも含まれます。独自のサーバーでホストするか、バックエンドをバンドルしたデスクトップシェルをビルドすれば、ループのすべての部分をあなたが決定した場所で実行できます。当社とのアカウントも、当社へのデータもありません。"
+msgid "Download .exe ↓"
+msgstr ".exe をダウンロード ↓"
 
 #. meta description
 #: download.html
 msgid ""
-"Duct on your desktop for Mac, Windows and Linux. Ask across your ads, analytics and revenue tools, approve the fix, and keep your model keys in your keychain."
+"Download Duct for Mac, Windows or Linux. It reads your ads, your website and your sales together, finds the money that’s leaking, and fixes it when you say yes."
 msgstr ""
-"Mac、Windows、Linux 用のDuctデスクトップアプリ。広告、アナリティクス、収益ツール全体に質問し、修正を承認し、モデルキーをキーチェーンに保管します。"
+"Mac、Windows、Linux 向けの Duct をダウンロード。広告、ウェブサイト、売上をまとめて読み、漏れているお金を見つけ、あなたが承認すれば修正します。"
+
+#. meta og:title
+#. meta twitter:title
+#: download.html
+msgid "Download Duct for your computer"
+msgstr "あなたのパソコンに Duct を"
 
 #: download.html
-msgid "Encrypted at rest, decrypted only to make a call you asked for"
-msgstr "保存時に暗号化され、要求された呼び出しを行う場合にのみ復号化されます"
+msgid "Download Duct: free for Mac, Windows and Linux"
+msgstr "Duct をダウンロード：Mac、Windows、Linux で無料"
 
+#: download.html
+msgid "Download the free, open-source Duct app for macOS, Windows and Linux."
+msgstr "無料でオープンソースの Duct アプリを macOS、Windows、Linux 向けにダウンロードできます。"
+
+#: download.html
+msgid "Duct for your computer. <0>Free, and open source.</0>"
+msgstr "あなたのパソコンに Duct を。<0>無料で、オープンソース。</0>"
+
+#: download.html
+msgid "Duct reads your tools and answers with the numbers it used."
+msgstr "Duct はあなたのツールを読み、使った数字と一緒に答えます。"
+
+#. div aria-label
 #: download.html
 msgid ""
-"Every build is on <0>the releases page</0> with SHA-256 checksums. Or <1>self-host it</1>: same code, nothing touches our servers."
+"Duct’s canvas: you ask which ad is wasting money. Duct answers that one ad spent $610 and brought nobody, shows a report and a spend chart on the board, and pauses the ad after you approve."
 msgstr ""
-"すべてのビルドはSHA-256チェックサムとともに<0>リリースページ</0>にあります。または<1>セルフホスト</1>してください。同じコードで、当社のサーバーには何も触れません。"
+"Duct のキャンバス：どの広告がお金を無駄にしているか質問すると、Duct は1つの広告が $610 を使って誰も連れてこなかったと答え、ボードにレポートと支出グラフを表示し、あなたが承認するとその広告を停止します。"
 
 #: download.html
-msgid "Files you upload"
-msgstr "アップロードするファイル"
+msgid "Every release, with checksums →"
+msgstr "すべてのリリースとチェックサム →"
 
 #: download.html
-msgid ""
-"Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question."
-msgstr "14種類のコネクタ。広告、アナリティクス、収益、セッションリプレイをまとめて読み取り、1つの疑問に答えます。"
-
-#: download.html
-msgid "Google sign-in: name, email, avatar"
-msgstr "Googleサインイン：名前、メールアドレス、アバター"
-
-#: download.html
-msgid "How to run it yourself →"
-msgstr "自分で実行する方法 →"
-
-#: download.html
-msgid "In Duct’s cloud"
-msgstr "Ductのクラウド内"
-
-#: download.html
-msgid ""
-"It is also why the app greets you with a Roman threshold mosaic, <0>SALVE</0>, instead of a robot, and why the water runs full once everything is caught up. <1>The whole story →</1>"
-msgstr ""
-"だからこそ、アプリはロボットではなく、ローマの敷居のモザイク<0>SALVE</0>であなたを迎えます。そして、すべてが追いつくと水が満ち溢れるのです。<1>全ストーリー →</1>"
-
-#: download.html
-msgid ""
-"It proposes the change, shows what it touches, and applies it only when you press Apply."
-msgstr "変更を提案し、影響範囲を示し、適用ボタンを押したときにのみ適用します。"
-
-#: download.html
-msgid "Model API keys (Anthropic, OpenAI, Gemini, OpenRouter)"
-msgstr "モデルAPIキー (Anthropic, OpenAI, Gemini, OpenRouter)"
-
-#: download.html
-msgid "Named after <0>the aqueduct.</0>"
-msgstr "<0>水道橋</0>にちなんで名付けられました。"
-
-#: download.html
-msgid "Never stored. Sent with a request so the job can run"
-msgstr "保存されません。ジョブを実行できるようにリクエストとともに送信されます。"
-
-#: download.html
-msgid "No sign-up required."
-msgstr "サインアップ不要です。"
-
-#: download.html
-msgid "Nothing touches our servers"
-msgstr "当社のサーバーには何も触れません"
-
-#: download.html
-msgid "On your device"
-msgstr "あなたのデバイス上"
-
-#: download.html
-msgid "Pick your <0>platform</0>"
-msgstr "<0>プラットフォーム</0>を選択してください"
-
-#: download.html
-msgid "Projects, briefs, memories, activity log"
-msgstr "プロジェクト、ブリーフ、メモリ、アクティビティログ"
-
-#: download.html
-msgid "Reads across tools"
-msgstr "ツールを横断して読み込みます"
-
-#: download.html
-msgid "Reads across. Acts with approval.<0/><1>Remembers.</1>"
-msgstr "読み込み、承認を得て実行します。<0/><1>記憶します。</1>"
-
-#: download.html
-msgid "Remembers"
-msgstr "記憶します"
-
-#: download.html
-msgid "Run it yourself"
-msgstr "ご自身で実行する"
-
-#: download.html
-msgid ""
-"Run it yourself and every row moves to your side of the table. The full detail is in the <0>privacy policy</0>."
-msgstr "ご自身で実行すれば、すべてのデータがお客様の管理下に置かれます。詳細は<0>プライバシーポリシー</0>をご覧ください。"
-
-#: download.html
-msgid "Runs on any distribution"
-msgstr "あらゆるディストリビューションで動作します"
-
-#: download.html
-msgid "Sign in and start"
-msgstr "サインインして開始"
-
-#: download.html
-msgid "Targets, decisions and what it learned, on a timeline you can correct."
-msgstr "目標、決定、学習内容が、修正可能なタイムラインで表示されます。"
-
-#. img alt
-#: download.html
-msgid ""
-"The Duct desktop app: an insights session with a proposed change waiting for approval on the left, the brief it wrote on the right"
-msgstr "Duct デスクトップアプリ：左側には承認待ちの変更セット、右側には作成されたブリーフが表示されたインサイトセッション"
-
-#. img alt
-#: download.html
-msgid ""
-"The Memory timeline: a CPA target, a decision, an event, and what the agent learned this week"
-msgstr "メモリタイムライン：CPA目標、決定、イベント、および今週エージェントが学習した内容"
-
-#. img alt
-#: download.html
-msgid "The Toolbox with twelve tools, five of them connected"
-msgstr "12個のツールがあるツールボックス、そのうち5個が接続済み"
-
-#: download.html
-msgid ""
-"The app is the fast way in: we run the backend, you run nothing. The code is all here if you would rather run every part of it yourself. Same repository, same agents, same connectors."
-msgstr ""
-"アプリは手軽に利用できます。バックエンドは弊社が運用し、お客様は何も運用する必要はありません。すべてをご自身で運用したい場合は、コードがすべてここにあります。同じリポジトリ、同じエージェント、同じコネクタです。"
-
-#: download.html
-msgid "The desktop app"
-msgstr "デスクトップアプリ"
+msgid "For apt-based systems"
+msgstr "apt ベースのシステム向け"
 
 #. meta og:description
+#. meta twitter:description
 #: download.html
 msgid ""
-"The whole picture in one window on Mac, Windows and Linux. Signed, self-updating, free with your own keys. Nothing to host."
-msgstr "Mac、Windows、Linuxで、全体像を一つのウィンドウに。署名済み、自動更新、自分のキーで無料。ホスティングは不要です。"
+"Free and open source, for Mac, Windows and Linux. Ask which ad is wasting money and approve the fix."
+msgstr "無料でオープンソース、Mac、Windows、Linux に対応。どの広告がお金を無駄にしているか聞いて、修正を承認するだけです。"
 
 #: download.html
-msgid "The whole picture,<0/>in one <1>window.</1>"
-msgstr "全体像を、<0/>一つの<1>ウィンドウで。</1>"
+msgid "Free · No credit card · Windows and Linux too"
+msgstr "無料 · クレジットカード不要 · Windows と Linux にも対応"
 
 #: download.html
-msgid "Two ways to run it"
-msgstr "2つの実行方法"
+msgid "Free · Sign in with Google · No credit card <0></0>"
+msgstr "無料 · Google でサインイン · クレジットカード不要 <0></0>"
 
 #: download.html
-msgid "Universal · Apple silicon and Intel"
-msgstr "ユニバーサル · AppleシリコンとIntel"
+msgid "From download <0>to your first answer.</0>"
+msgstr "ダウンロードから<0>最初の答えまで。</0>"
 
 #: download.html
-msgid "Using the desktop app"
-msgstr "デスクトップアプリを使用する"
+msgid ""
+"Google Ads counted no sign-ups from it in November, and Stripe shows no new customer from it. Pause it and move the money to the ad that works."
+msgstr ""
+"Google Ads は11月にこの広告からの登録を1件も計上しておらず、Stripe にもこの広告からの新規顧客はいません。停止して、成果の出ている広告にお金を回しましょう。"
 
 #: download.html
-msgid "What you get"
-msgstr "得られるもの"
+msgid "Google Ads · Stripe · 1–30 Nov"
+msgstr "Google Ads · Stripe · 11月1日〜30日"
 
 #: download.html
-msgid "Where your things actually live"
-msgstr "お客様のデータが実際に存在する場所"
+msgid ""
+"Google Analytics, Search Console or Stripe is enough to start. You don’t need to run ads."
+msgstr "始めるには Google Analytics、Search Console、Stripe のどれか1つで十分です。広告を出していなくても使えます。"
 
 #: download.html
-msgid "Why it is called Duct"
-msgstr "Ductという名前の由来"
+msgid "Install and sign in"
+msgstr "インストールしてサインイン"
+
+#: download.html
+msgid "Is it safe to install?"
+msgstr "インストールしても安全ですか？"
+
+#: download.html
+msgid ""
+"It reads your ads, your website and your sales together, finds the money that’s leaking, and fixes it when you say yes."
+msgstr "広告、ウェブサイト、売上をまとめて読み、漏れているお金を見つけ、あなたが承認すれば修正します。"
+
+#: download.html
+msgid "Mac, Windows <0>or Linux.</0>"
+msgstr "Mac、Windows、<0>Linux に対応。</0>"
+
+#: download.html
+msgid ""
+"No. Duct proposes a change, says what it does and what it saves, and waits. Nothing in your accounts changes until you approve it."
+msgstr "いいえ。Duct は変更を提案し、何をするのか、いくら節約できるのかを伝えて待ちます。あなたが承認するまで、アカウントでは何も変わりません。"
+
+#: download.html open-source.html
+msgid "Not now"
+msgstr "今はしない"
+
+#: download.html
+msgid ""
+"One ad spent <0>$610</0> last month and brought nobody. The numbers are on the board."
+msgstr "先月、1つの広告が <0>$610</0> を使って誰も連れてきませんでした。数字はボードにあります。"
+
+#: download.html
+msgid "Open the file you downloaded, then sign in with your Google account."
+msgstr "ダウンロードしたファイルを開き、Google アカウントでサインインします。"
+
+#: download.html
+msgid "Pause the ad “Booking app”"
+msgstr "広告「Booking app」を停止"
+
+#: download.html
+msgid "Photographers near me"
+msgstr "Photographers near me"
+
+#: download.html
+msgid "Questions before <0>you download</0>"
+msgstr "<0>ダウンロード</0>の前によくある質問"
+
+#: download.html
+msgid "Report · Which ad is wasting money?"
+msgstr "レポート · どの広告がお金を無駄にしていますか？"
+
+#: download.html index.html
+msgid "Roll back"
+msgstr "ロールバック"
+
+#: download.html
+msgid "Run it yourself →"
+msgstr "自分で動かす →"
+
+#: download.html
+msgid "Saves about $610 a month. Resume it any time."
+msgstr "毎月約 $610 の節約になります。いつでも再開できます。"
+
+#: download.html
+msgid "Sign-ups per ad, November"
+msgstr "広告ごとの登録数、11月"
+
+#: download.html
+msgid ""
+"The Mac app is signed and notarized by Apple, so it opens without a warning. The Windows installer isn’t code-signed yet: if Windows says it protected your PC, click More info, then Run anyway. The code is open for anyone to check."
+msgstr ""
+"Mac アプリは Apple の署名と公証を受けているので、警告なしで開きます。Windows のインストーラーはまだコード署名されていません。「Windows によって PC が保護されました」と表示されたら、［詳細情報］をクリックしてから［実行］をクリックしてください。コードは誰でも確認できるよう公開されています。"
+
+#: download.html
+msgid "Where does my data live?"
+msgstr "データはどこに保存されますか？"
+
+#: download.html
+msgid "Which AI does it use?"
+msgstr "どの AI を使いますか？"
+
+#: download.html
+msgid "Which ad is wasting money?"
+msgstr "どの広告がお金を無駄にしていますか？"
+
+#: download.html
+msgid "Why did sign-ups drop last week?"
+msgstr "先週、登録数が落ちたのはなぜ？"
+
+#: download.html
+msgid "Will it change my ads without asking?"
+msgstr "確認なしに広告を変更しますか？"
 
 #: download.html
 msgid "Windows 10 and later"
@@ -1745,42 +1666,45 @@ msgstr "Windows 10以降"
 
 #: download.html
 msgid ""
-"Worth being precise about, because “private” is a word everyone uses and few explain."
-msgstr "「プライベート」という言葉は誰もが使いますが、説明する人は少ないため、正確に説明する価値があります。"
+"Yes, a Google account. You sign in with Google, so your projects are there on every computer you use. There is no fee and no credit card."
+msgstr ""
+"はい、Google アカウントが必要です。Google でサインインするので、使うどのパソコンでもプロジェクトにアクセスできます。料金もクレジットカードも不要です。"
 
 #: download.html
-msgid "Yes"
-msgstr "はい"
-
-#: download.html
-msgid "Yes — which is what makes them there on your next device"
-msgstr "はい — それが次のデバイスでも利用できる理由です"
-
-#: download.html
-msgid "Yes — your OS keychain"
-msgstr "はい — お客様のOSキーチェーン"
-
-#: download.html
-msgid "Your account"
-msgstr "お客様のアカウント"
-
-#: download.html
-msgid "Your platform"
-msgstr "お客様のプラットフォーム"
+msgid "Yes, on Mac, Windows and Linux."
+msgstr "はい、Mac、Windows、Linux で自動更新されます。"
 
 #: download.html
 msgid ""
-"Your stack is the same. Ads, analytics, search, revenue: the springs are fine. What is missing is the channel between them and the decision. That is the job, and the name."
+"Your AI key stays in your computer’s keychain. The connections to your tools are stored encrypted by Duct’s hosted service. If you host Duct yourself, everything stays on your own machine."
 msgstr ""
-"お客様のスタックは同じです。広告、アナリティクス、検索、収益：それぞれの源泉は問題ありません。欠けているのは、それらと意思決定をつなぐチャネルです。それがDuctの役割であり、名前の由来です。"
+"AI キーはパソコンのキーチェーンに保存されます。ツールとの接続は Duct のホスティングサービスに暗号化して保存されます。Duct をセルフホストすれば、すべてがあなた自身のマシンに残ります。"
 
 #: download.html
-msgid "apt-based distributions"
-msgstr "aptベースのディストリビューション"
+msgid "Your computer"
+msgstr "あなたのパソコン"
 
-#: download.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html
-msgid "macOS, Windows and Linux · Free · No credit card"
-msgstr "macOS、Windows、Linux · 無料 · クレジットカード不要"
+#: download.html
+msgid "Your first answer is <0>one download away.</0>"
+msgstr "最初の答えまで、<0>ダウンロード1回。</0>"
+
+#: download.html
+msgid ""
+"Yours. Paste a key from OpenAI, Anthropic, Gemini or OpenRouter, or sign in with the ChatGPT plan you already have. Your key stays in your computer’s keychain, and your provider bills you, not us."
+msgstr ""
+"あなたの AI です。OpenAI、Anthropic、Gemini、OpenRouter のキーを貼り付けるか、すでにお持ちの ChatGPT プランでサインインしてください。キーはパソコンのキーチェーンに残り、請求はプロバイダーから直接届きます。私たちからではありません。"
+
+#: download.html
+msgid "“Booking app” spent $610 and brought no sign-ups."
+msgstr "「Booking app」は $610 を使い、登録は0件でした。"
+
+#: download.html index.html
+msgid "✓ Applied by you. It is in your log."
+msgstr "✓ あなたが適用しました。ログに記録されています。"
+
+#: download.html
+msgid "✓ Booking app paused"
+msgstr "✓ Booking app を停止しました"
 
 #: index.html
 msgid "$1,500 goes in every month. <0>Some of it never arrives.</0>"
@@ -1833,10 +1757,6 @@ msgstr ""
 msgid ""
 "Anyone fitting marketing into the gaps between everything else, with no analyst to ask."
 msgstr "ほかの仕事の合間にマーケティングをこなし、相談できるアナリストがいない方のために。"
-
-#: index.html open-source.html
-msgid "Approve"
-msgstr "承認する"
 
 #: index.html
 msgid "Approve & apply"
@@ -1984,10 +1904,6 @@ msgstr "読む"
 msgid "Reject"
 msgstr "却下"
 
-#: index.html
-msgid "Roll back"
-msgstr "ロールバック"
-
 #. meta og:description
 #: index.html
 msgid ""
@@ -2089,10 +2005,6 @@ msgstr ""
 #: index.html
 msgid "Your AI marketing coworker. <0>It asks before it acts.</0>"
 msgstr "あなたのAIマーケティングの同僚。<0>実行する前に確認します。</0>"
-
-#: index.html
-msgid "✓ Applied by you. It is in your log."
-msgstr "✓ あなたが適用しました。ログに記録されています。"
 
 #: integrations/apple-search-ads.html
 msgid "<0/><1/><2>Apple Search Ads + RevenueCat</2>"
@@ -5611,10 +5523,6 @@ msgstr "使う AI は自由に"
 msgid "Can I use Duct for my business?"
 msgstr "Duct をビジネスで使えますか？"
 
-#: open-source.html tools/index.html
-msgid "Do I need an account?"
-msgstr "アカウントは必要ですか？"
-
 #: open-source.html
 msgid "Download the app"
 msgstr "アプリをダウンロード"
@@ -5672,10 +5580,6 @@ msgstr "ほとんどの方はここから始めます。Mac、Windows、Linux �
 msgid ""
 "No. The desktop app needs no account and no credit card. If you host Duct yourself, nothing about you reaches us at all."
 msgstr "いいえ。デスクトップアプリにアカウントもクレジットカードも不要です。Duct を自分でホストすれば、あなたに関する情報は一切こちらに届きません。"
-
-#: open-source.html
-msgid "Not now"
-msgstr "今はしない"
 
 #: open-source.html
 msgid "Nothing changes in your accounts until you say yes."
@@ -5790,6 +5694,10 @@ msgstr "無料＆オープンソース"
 #: partials/cta-blog.html
 msgid "Stop reading one tool at a time.<0/><1>Start asking all of them.</1>"
 msgstr "ツールを1つずつ読むのをやめる。<0/><1>すべてに一度に聞く。</1>"
+
+#: partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html
+msgid "macOS, Windows and Linux · Free · No credit card"
+msgstr "macOS、Windows、Linux · 無料 · クレジットカード不要"
 
 #: partials/cta-for-pages.html
 msgid "Ask the question <0>you've been putting off.</0>"
@@ -11401,6 +11309,285 @@ msgstr "← 戻る"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 最初からやり直す"
+
+#~ msgid ".AppImage"
+#~ msgstr ".AppImage"
+
+#~ msgid ".deb"
+#~ msgstr ".deb"
+
+#~ msgid ".dmg"
+#~ msgstr ".dmg"
+
+#~ msgid ".exe installer"
+#~ msgstr ".exe インストーラー"
+
+#~ msgid "<0/><1>Free with your own keys.</1> No account fee, no card."
+#~ msgstr "<0/><1>ご自身のキーで無料。</1>アカウント料金なし、カード不要。"
+
+#~ msgid "<0/><1>Invite teammates</1> to a project and share the same work."
+#~ msgstr "<0/><1>チームメイトをプロジェクトに招待</1>し、同じ作業を共有します。"
+
+#~ msgid "<0/><1>The same connectors and agents.</1> There is no held-back edition."
+#~ msgstr "<0/><1>同じコネクタとエージェント。</1>制限されたエディションはありません。"
+
+#~ msgid "<0/><1>Updates itself</1> on macOS, Windows and Linux."
+#~ msgstr "<0/><1>自動更新</1>（macOS、Windows、Linuxで）"
+
+#~ msgid "<0/><1>You operate it.</1> Updates, backups and uptime are yours."
+#~ msgstr "<0/><1>お客様が運用します。</1>更新、バックアップ、稼働時間はすべてお客様の責任です。"
+
+#~ msgid "<0/><1>Your database, your storage,</1> your retention rules."
+#~ msgstr "<0/><1>お客様のデータベース、お客様のストレージ、</1>お客様の保持ルール。"
+
+#~ msgid ""
+#~ "<0/><1>Your model keys stay in your OS keychain</1> and are sent with a request when a job runs. We never store them."
+#~ msgstr "<0/><1>モデルキーはOSのキーチェーンに保存され</1>、ジョブの実行時にリクエストとともに送信されます。当社が保存することはありません。"
+
+#~ msgid "<0></0> Free · Open source · Signed builds"
+#~ msgstr "<0></0> 無料 · オープンソース · 署名済みビルド"
+
+#~ msgid ""
+#~ "<0>Duct</0> is Latin, <1>ductus</1>, a leading. It is the word inside <2>aquaeductus</2>: water, led. Rome’s aqueducts never made a drop of water. The springs already had it. Rome built the channel that carried it, on gravity alone, to where people lived."
+#~ msgstr ""
+#~ "<0>Duct</0>はラテン語の<1>ductus</1>に由来し、「導く」という意味です。<2>aquaeductus</2>（水を導くもの）という言葉の中にあります。ローマの水道橋は一滴の水も作りませんでした。水源にはすでに水があり、ローマは重力のみで水を人々の住む場所へ運ぶ水路を建設しました。"
+
+#~ msgid ""
+#~ "<0>Linux</0> — the AppImage runs anywhere (<1>chmod +x</1> it first); the .deb is for Debian and Ubuntu. Provider keys need a keyring daemon running — GNOME Keyring, KWallet or KeePassXC."
+#~ msgstr ""
+#~ "<0>Linux</0> — AppImageはどこでも実行できます（最初に<1>chmod +x</1>してください）。.debはDebianおよびUbuntu用です。プロバイダーキーには、GNOME Keyring、KWallet、KeePassXCなどのキーリングデーモンが必要です。"
+
+#~ msgid ""
+#~ "<0>Windows</0> — Windows 10 and later. The installer is not yet code-signed, so SmartScreen will say “Windows protected your PC” on first run: click <1>More info</1> → <2>Run anyway</2>. We are fixing this."
+#~ msgstr ""
+#~ "<0>Windows</0> — Windows 10以降。インストーラーはまだコード署名されていないため、初回実行時にSmartScreenが「WindowsによってPCが保護されました」と表示します。<1>詳細情報</1> → <2>実行</2>をクリックしてください。現在修正中です。"
+
+#~ msgid ""
+#~ "<0>Your model keys stay yours.</0> Duct is bring-your-own-key: paste an Anthropic, OpenAI or Gemini key and the desktop app keeps it in your OS keychain rather than a browser tab. Or sign in with the ChatGPT plan you already have. You are billed by the provider, not by us."
+#~ msgstr ""
+#~ "<0>モデルキーはあなたのものです。</0> Ductはキー持ち込み型です。Anthropic、OpenAI、またはGeminiのキーを貼り付けると、デスクトップアプリはそれをブラウザタブではなくOSのキーチェーンに保存します。または、既存のChatGPTプランでサインインしてください。料金はプロバイダーから請求され、当社からは請求されません。"
+
+#~ msgid ""
+#~ "<0>macOS</0> — universal, runs on Apple silicon and Intel. Requires macOS 13 or later. Signed and notarized by Apple, so it opens without a warning."
+#~ msgstr ""
+#~ "<0>macOS</0> — ユニバーサルで、AppleシリコンとIntelの両方で動作します。macOS 13以降が必要です。Appleによって署名および公証されているため、警告なしで開きます。"
+
+#. img alt
+#~ msgid ""
+#~ "A change-set card: pause one campaign, one change blocked by a guardrail, Reject and Apply buttons"
+#~ msgstr "変更セットカード：1つのキャンペーンを一時停止、ガードレールによってブロックされた1つの変更、拒否ボタンと適用ボタン"
+
+#~ msgid "Acts, with your approval"
+#~ msgstr "あなたの承認を得て実行します"
+
+#~ msgid "All platforms"
+#~ msgstr "全プラットフォーム"
+
+#~ msgid ""
+#~ "Ask why signups dropped and get an answer that read Google Ads, GA4 and Stripe together. Approve the fix from the same card. Your model keys never leave your keychain."
+#~ msgstr ""
+#~ "サインアップが減少した理由を尋ねると、Google Ads、GA4、Stripeをまとめて読み込んだ回答が得られます。同じカードから修正を承認します。モデルキーはキーチェーンから離れません。"
+
+#~ msgid "Connector authorisations (Google Ads, GA4, Mixpanel…)"
+#~ msgstr "コネクタ認証 (Google Ads, GA4, Mixpanel…)"
+
+#~ msgid "Debian / Ubuntu"
+#~ msgstr "Debian / Ubuntu"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Download Duct for Desktop"
+#~ msgstr "Ductデスクトップアプリをダウンロード"
+
+#~ msgid "Download Duct for Desktop — Mac, Windows and Linux"
+#~ msgstr "Ductデスクトップアプリをダウンロード — Mac、Windows、Linux"
+
+#~ msgid "Download it, or <0>build it.</0>"
+#~ msgstr "ダウンロードするか、<0>ビルドしてください。</0>"
+
+#~ msgid "Download the Duct desktop app for macOS, Windows and Linux."
+#~ msgstr "macOS、Windows、Linux 用のDuctデスクトップアプリをダウンロードします。"
+
+#~ msgid "Download ↓"
+#~ msgstr "ダウンロード ↓"
+
+#~ msgid ""
+#~ "Download, sign in with Google, connect your stack. Your projects and briefs live in Duct’s cloud, so they are there on your laptop and your desktop both, and adding a teammate to a project takes one invite. Nothing to host, nothing to keep running."
+#~ msgstr ""
+#~ "ダウンロードし、Googleでサインインし、スタックを接続します。プロジェクトとブリーフはDuctのクラウドに保存されるため、ラップトップとデスクトップの両方で利用でき、チームメイトをプロジェクトに追加するには招待を1回送るだけです。ホストするものも、稼働させ続けるものもありません。"
+
+#. meta twitter:description
+#~ msgid ""
+#~ "Duct in a native window on Mac, Windows and Linux. Signed, self-updating, and your model keys stay in your OS keychain."
+#~ msgstr "Mac、Windows、Linuxのネイティブウィンドウで動作するDuct。署名済み、自己更新、モデルキーはOSのキーチェーンに保存されます。"
+
+#~ msgid ""
+#~ "Duct is open source under the AGPL, and that includes the backend the app talks to. Host it on your own server, or build the desktop shell with the backend bundled inside it, and every part of the loop runs where you decide. No account with us, no data with us."
+#~ msgstr ""
+#~ "DuctはAGPLライセンスであり、アプリが通信するバックエンドも含まれます。独自のサーバーでホストするか、バックエンドをバンドルしたデスクトップシェルをビルドすれば、ループのすべての部分をあなたが決定した場所で実行できます。当社とのアカウントも、当社へのデータもありません。"
+
+#. meta description
+#~ msgid ""
+#~ "Duct on your desktop for Mac, Windows and Linux. Ask across your ads, analytics and revenue tools, approve the fix, and keep your model keys in your keychain."
+#~ msgstr ""
+#~ "Mac、Windows、Linux 用のDuctデスクトップアプリ。広告、アナリティクス、収益ツール全体に質問し、修正を承認し、モデルキーをキーチェーンに保管します。"
+
+#~ msgid "Encrypted at rest, decrypted only to make a call you asked for"
+#~ msgstr "保存時に暗号化され、要求された呼び出しを行う場合にのみ復号化されます"
+
+#~ msgid ""
+#~ "Every build is on <0>the releases page</0> with SHA-256 checksums. Or <1>self-host it</1>: same code, nothing touches our servers."
+#~ msgstr ""
+#~ "すべてのビルドはSHA-256チェックサムとともに<0>リリースページ</0>にあります。または<1>セルフホスト</1>してください。同じコードで、当社のサーバーには何も触れません。"
+
+#~ msgid "Files you upload"
+#~ msgstr "アップロードするファイル"
+
+#~ msgid ""
+#~ "Fourteen connectors. Ads, analytics, revenue and session replays, read together for one question."
+#~ msgstr "14種類のコネクタ。広告、アナリティクス、収益、セッションリプレイをまとめて読み取り、1つの疑問に答えます。"
+
+#~ msgid "Google sign-in: name, email, avatar"
+#~ msgstr "Googleサインイン：名前、メールアドレス、アバター"
+
+#~ msgid "How to run it yourself →"
+#~ msgstr "自分で実行する方法 →"
+
+#~ msgid "In Duct’s cloud"
+#~ msgstr "Ductのクラウド内"
+
+#~ msgid ""
+#~ "It is also why the app greets you with a Roman threshold mosaic, <0>SALVE</0>, instead of a robot, and why the water runs full once everything is caught up. <1>The whole story →</1>"
+#~ msgstr ""
+#~ "だからこそ、アプリはロボットではなく、ローマの敷居のモザイク<0>SALVE</0>であなたを迎えます。そして、すべてが追いつくと水が満ち溢れるのです。<1>全ストーリー →</1>"
+
+#~ msgid ""
+#~ "It proposes the change, shows what it touches, and applies it only when you press Apply."
+#~ msgstr "変更を提案し、影響範囲を示し、適用ボタンを押したときにのみ適用します。"
+
+#~ msgid "Model API keys (Anthropic, OpenAI, Gemini, OpenRouter)"
+#~ msgstr "モデルAPIキー (Anthropic, OpenAI, Gemini, OpenRouter)"
+
+#~ msgid "Named after <0>the aqueduct.</0>"
+#~ msgstr "<0>水道橋</0>にちなんで名付けられました。"
+
+#~ msgid "Never stored. Sent with a request so the job can run"
+#~ msgstr "保存されません。ジョブを実行できるようにリクエストとともに送信されます。"
+
+#~ msgid "No sign-up required."
+#~ msgstr "サインアップ不要です。"
+
+#~ msgid "Nothing touches our servers"
+#~ msgstr "当社のサーバーには何も触れません"
+
+#~ msgid "On your device"
+#~ msgstr "あなたのデバイス上"
+
+#~ msgid "Pick your <0>platform</0>"
+#~ msgstr "<0>プラットフォーム</0>を選択してください"
+
+#~ msgid "Projects, briefs, memories, activity log"
+#~ msgstr "プロジェクト、ブリーフ、メモリ、アクティビティログ"
+
+#~ msgid "Reads across tools"
+#~ msgstr "ツールを横断して読み込みます"
+
+#~ msgid "Reads across. Acts with approval.<0/><1>Remembers.</1>"
+#~ msgstr "読み込み、承認を得て実行します。<0/><1>記憶します。</1>"
+
+#~ msgid "Remembers"
+#~ msgstr "記憶します"
+
+#~ msgid "Run it yourself"
+#~ msgstr "ご自身で実行する"
+
+#~ msgid ""
+#~ "Run it yourself and every row moves to your side of the table. The full detail is in the <0>privacy policy</0>."
+#~ msgstr "ご自身で実行すれば、すべてのデータがお客様の管理下に置かれます。詳細は<0>プライバシーポリシー</0>をご覧ください。"
+
+#~ msgid "Runs on any distribution"
+#~ msgstr "あらゆるディストリビューションで動作します"
+
+#~ msgid "Sign in and start"
+#~ msgstr "サインインして開始"
+
+#~ msgid "Targets, decisions and what it learned, on a timeline you can correct."
+#~ msgstr "目標、決定、学習内容が、修正可能なタイムラインで表示されます。"
+
+#. img alt
+#~ msgid ""
+#~ "The Duct desktop app: an insights session with a proposed change waiting for approval on the left, the brief it wrote on the right"
+#~ msgstr "Duct デスクトップアプリ：左側には承認待ちの変更セット、右側には作成されたブリーフが表示されたインサイトセッション"
+
+#. img alt
+#~ msgid ""
+#~ "The Memory timeline: a CPA target, a decision, an event, and what the agent learned this week"
+#~ msgstr "メモリタイムライン：CPA目標、決定、イベント、および今週エージェントが学習した内容"
+
+#. img alt
+#~ msgid "The Toolbox with twelve tools, five of them connected"
+#~ msgstr "12個のツールがあるツールボックス、そのうち5個が接続済み"
+
+#~ msgid ""
+#~ "The app is the fast way in: we run the backend, you run nothing. The code is all here if you would rather run every part of it yourself. Same repository, same agents, same connectors."
+#~ msgstr ""
+#~ "アプリは手軽に利用できます。バックエンドは弊社が運用し、お客様は何も運用する必要はありません。すべてをご自身で運用したい場合は、コードがすべてここにあります。同じリポジトリ、同じエージェント、同じコネクタです。"
+
+#~ msgid "The desktop app"
+#~ msgstr "デスクトップアプリ"
+
+#. meta og:description
+#~ msgid ""
+#~ "The whole picture in one window on Mac, Windows and Linux. Signed, self-updating, free with your own keys. Nothing to host."
+#~ msgstr "Mac、Windows、Linuxで、全体像を一つのウィンドウに。署名済み、自動更新、自分のキーで無料。ホスティングは不要です。"
+
+#~ msgid "The whole picture,<0/>in one <1>window.</1>"
+#~ msgstr "全体像を、<0/>一つの<1>ウィンドウで。</1>"
+
+#~ msgid "Two ways to run it"
+#~ msgstr "2つの実行方法"
+
+#~ msgid "Universal · Apple silicon and Intel"
+#~ msgstr "ユニバーサル · AppleシリコンとIntel"
+
+#~ msgid "Using the desktop app"
+#~ msgstr "デスクトップアプリを使用する"
+
+#~ msgid "What you get"
+#~ msgstr "得られるもの"
+
+#~ msgid "Where your things actually live"
+#~ msgstr "お客様のデータが実際に存在する場所"
+
+#~ msgid "Why it is called Duct"
+#~ msgstr "Ductという名前の由来"
+
+#~ msgid ""
+#~ "Worth being precise about, because “private” is a word everyone uses and few explain."
+#~ msgstr "「プライベート」という言葉は誰もが使いますが、説明する人は少ないため、正確に説明する価値があります。"
+
+#~ msgid "Yes"
+#~ msgstr "はい"
+
+#~ msgid "Yes — which is what makes them there on your next device"
+#~ msgstr "はい — それが次のデバイスでも利用できる理由です"
+
+#~ msgid "Yes — your OS keychain"
+#~ msgstr "はい — お客様のOSキーチェーン"
+
+#~ msgid "Your account"
+#~ msgstr "お客様のアカウント"
+
+#~ msgid "Your platform"
+#~ msgstr "お客様のプラットフォーム"
+
+#~ msgid ""
+#~ "Your stack is the same. Ads, analytics, search, revenue: the springs are fine. What is missing is the channel between them and the decision. That is the job, and the name."
+#~ msgstr ""
+#~ "お客様のスタックは同じです。広告、アナリティクス、検索、収益：それぞれの源泉は問題ありません。欠けているのは、それらと意思決定をつなぐチャネルです。それがDuctの役割であり、名前の由来です。"
+
+#~ msgid "apt-based distributions"
+#~ msgstr "aptベースのディストリビューション"
 
 #~ msgid "4 more days"
 #~ msgstr "あと4日"
