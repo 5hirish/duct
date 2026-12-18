@@ -40,7 +40,7 @@ THIN_POST_WORDS = 400
 LLMS_TXT_MIN_CHARS = 200
 SLOW_TTFB_MS = 2_000
 AI_CRAWLERS = (
-    "GPTBot", "ChatGPT-User", "ClaudeBot", "anthropic-ai", "PerplexityBot",
+    "OAI-SearchBot", "GPTBot", "ChatGPT-User", "Claude-SearchBot", "ClaudeBot", "anthropic-ai", "PerplexityBot",
     "Google-Extended", "cohere-ai", "CCBot", "FacebookBot",
 )
 _EMPTY_ANCHORS = frozenset({"click here", "here", "read more", "learn more"})

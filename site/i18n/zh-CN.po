@@ -1342,7 +1342,7 @@ msgid "Remembered"
 msgstr "已记住"
 
 #. img alt
-#: connect-agent.html index.html open-source.html
+#: connect-agent.html index.html open-source.html seo-audit.html
 msgid "The town and its two aqueducts, far off."
 msgstr "远处的小镇和它的两条水道桥。"
 
@@ -1898,8 +1898,8 @@ msgid ""
 msgstr "免费使用，也可以自己托管。代码是公开的，任何人都能查看它对你的账户做了什么。"
 
 #: index.html open-source.html
-msgid "Free · No account, no credit card · Windows and Linux too"
-msgstr "免费 · 无需账户，无需信用卡 · 也支持 Windows 和 Linux"
+msgid "Free · No credit card · Windows and Linux too"
+msgstr "免费 · 无需信用卡 · 也支持 Windows 和 Linux"
 
 #: index.html
 msgid "Free, open-source AI marketing agent for people who do their own marketing."
@@ -5544,13 +5544,8 @@ msgid "Is Duct really free?"
 msgstr "Duct 真的免费吗？"
 
 #: open-source.html
-msgid "Most people start here. Mac, Windows and Linux, no account needed."
-msgstr "大多数人从这里开始。支持 Mac、Windows 和 Linux，无需账号。"
-
-#: open-source.html
-msgid ""
-"No. The desktop app needs no account and no credit card. If you host Duct yourself, nothing about you reaches us at all."
-msgstr "不需要。桌面应用无需账号，也无需信用卡。如果你自己托管 Duct，关于你的任何信息都不会到达我们这里。"
+msgid "Most people start here. Mac, Windows and Linux. Sign in with Google and go."
+msgstr "大多数人从这里开始。支持 Mac、Windows 和 Linux。用 Google 登录即可。"
 
 #: open-source.html
 msgid "Not now"
@@ -5638,6 +5633,11 @@ msgstr "一切由你掌控"
 
 #: open-source.html
 msgid ""
+"Yes, a Google account. You sign in with Google. There is no fee and no credit card. If you host Duct yourself, nothing about you reaches us at all."
+msgstr "需要，一个 Google 账户。你用 Google 登录。没有费用，也不需要信用卡。如果你自己托管 Duct，关于你的任何信息都不会传到我们这里。"
+
+#: open-source.html
+msgid ""
 "Yes. Duct is free to download and use, and the code stays open. You pay your AI provider directly, or sign in with the ChatGPT plan you already have. A paid hosted plan comes later, and nothing that is free today moves behind it."
 msgstr ""
 "是的。Duct 可以免费下载和使用，代码始终开放。你直接向 AI 服务商付费，或者用你已有的 ChatGPT 订阅登录。付费托管方案以后才会推出，今天免费的功能不会被挪到付费方案里。"
@@ -5660,7 +5660,7 @@ msgid ""
 "Duct reads your tools together, answers the question and proposes the change. You approve it."
 msgstr "Duct 整合你的工具，回答问题并提出变更。你来批准。"
 
-#: partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html
+#: partials/cta-blog.html partials/cta-for-pages.html partials/cta-tools.html
 msgid "Free & open source"
 msgstr "免费且开源"
 
@@ -5678,13 +5678,8 @@ msgid ""
 msgstr "免费且开源。连接你的技术栈，提问，并在同一屏幕上批准修复。你的密钥保留在你的机器上。"
 
 #: partials/cta-home.html
-msgid ""
-"Install the app, connect your tools, and put the question to all of them at once."
-msgstr "安装应用，连接你的工具，然后一次性向所有工具提出问题。"
-
-#: partials/cta-home.html
-msgid "Stop deciding on half the picture.<0/><1>Start fixing it with all of it.</1>"
-msgstr "停止只根据部分信息做决定。<0/><1>开始用所有信息解决问题。</1>"
+msgid "All your tools. <0>One answer.</0>"
+msgstr "所有工具，<0>一个答案。</0>"
 
 #: partials/cta-tools.html
 msgid "Install the app, connect your tools, and ask why the number moved."
@@ -5757,8 +5752,8 @@ msgid "Footer navigation"
 msgstr "页脚导航"
 
 #: partials/footer-expanded.html
-msgid "Free SEO Audit"
-msgstr "免费 SEO 审计"
+msgid "Free SEO & AIO check"
+msgstr "免费 SEO 与 AIO 检查"
 
 #: partials/footer-expanded.html partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-simple.html
 msgid "Free Tools"
@@ -5877,9 +5872,9 @@ msgstr "博客"
 msgid "changelog"
 msgstr "更新日志"
 
-#: partials/nav-seo-audit.html seo-audit.html
-msgid "Free SEO check"
-msgstr "免费 SEO 检查"
+#: partials/nav-seo-audit.html
+msgid "SEO & AIO check"
+msgstr "SEO 与 AIO 检查"
 
 #: privacy.html
 msgid "1 year"
@@ -6942,10 +6937,6 @@ msgid "webmasters.readonly"
 msgstr "webmasters.readonly"
 
 #: seo-audit.html
-msgid "38 words and no headline. Too little to read."
-msgstr "38 个词，没有标题。可读内容太少。"
-
-#: seo-audit.html
 msgid "7 best budget apps for freelancers"
 msgstr "7 款最适合自由职业者的预算应用"
 
@@ -6954,37 +6945,12 @@ msgid "<0/>budget app for freelancers"
 msgstr "<0/>自由职业者 预算应用"
 
 #: seo-audit.html
-msgid "<0/>solo budget app"
-msgstr "<0/>solo budget app"
+msgid "<0><1></1><2></2><3></3></0>2 of 3 rivals have one"
+msgstr "<0><1></1><2></2><3></3></0>3 个对手中有 2 个有"
 
 #: seo-audit.html
-msgid "<0/>solobudget.app"
-msgstr "<0/>solobudget.app"
-
-#: seo-audit.html
-msgid "<0>3 fixes</0>, starting with one sentence that says who your site is for."
-msgstr "<0>3 处修改</0>，先从一句说明网站为谁而做的话开始。"
-
-#: seo-audit.html
-msgid "<0></0> Free · No account · 10 seconds"
-msgstr "<0></0> 免费 · 无需账户 · 10 秒"
-
-#: seo-audit.html
-msgid "<0></0>Has a page"
-msgstr "<0></0>有页面"
-
-#: seo-audit.html
-msgid "<0></0>No page"
-msgstr "<0></0>无页面"
-
-#: seo-audit.html
-msgid "<0></0>Your gap"
-msgstr "<0></0>你的缺口"
-
-#: seo-audit.html
-msgid ""
-"<0>About 3 minutes.</0> In the free desktop app it runs on your ChatGPT plan. In your browser, on an API key, at about a cent."
-msgstr "<0>约 3 分钟。</0>在免费的桌面应用中，它用你的 ChatGPT 套餐运行。在浏览器中，用 API 密钥运行，大约一美分。"
+msgid "<0><1></1><2></2><3></3></0>All 3 rivals have one"
+msgstr "<0><1></1><2></2><3></3></0>3 个对手都有"
 
 #: seo-audit.html
 msgid ""
@@ -6992,21 +6958,49 @@ msgid ""
 msgstr "<0>首页 功能 价格 登录 免费开始</0> 为自己工作的人做预算 …"
 
 #: seo-audit.html
-msgid "<0>Home Features Pricing Log in Start free</0> Budgeting …"
-msgstr "<0>首页 功能 价格 登录 免费开始</0> 预算 …"
+msgid "<0>Rival </0>A"
+msgstr "<0>对手 </0>A"
 
 #: seo-audit.html
-msgid "<0>S</0>solobudget.app"
-msgstr "<0>S</0>solobudget.app"
+msgid "<0>Rival </0>B"
+msgstr "<0>对手 </0>B"
+
+#: seo-audit.html
+msgid "<0>Rival </0>C"
+msgstr "<0>对手 </0>C"
+
+#: seo-audit.html
+msgid "<0>Rival A</0>, for tracking irregular income <1>reviewsite.com</1>"
+msgstr "<0>对手 A</0>，适合管理不稳定收入 <1>reviewsite.com</1>"
+
+#: seo-audit.html
+msgid "<0>Rival B</0>, for setting tax aside <1>biggerrival.com</1>"
+msgstr "<0>对手 B</0>，适合预留税款 <1>biggerrival.com</1>"
+
+#: seo-audit.html
+msgid "<0>Rival C</0>, if you also send invoices <1>forum thread</1>"
+msgstr "<0>对手 C</0>，如果你还要开发票 <1>论坛帖子</1>"
+
+#: seo-audit.html
+msgid "<0>S</0>solobudget.app/pricing"
+msgstr "<0>S</0>solobudget.app/pricing"
 
 #: seo-audit.html
 msgid ""
-"<0>Write next:</0> a late payment letter and a guide to setting tax aside. All three rivals have a page for the first."
-msgstr "<0>接下来要写：</0>一封逾期付款催款信，以及一篇预留税款的指南。三家对手都有第一种页面。"
+"<0>pages to write next</0><1>Your rivals have a page for each. You don’t, yet.</1>"
+msgstr "<0>接下来要写的页面</0><1>你的对手每个主题都有一页。你还没有。</1>"
 
 #: seo-audit.html
 msgid "<0>solobudget.app</0> against three rivals"
 msgstr "<0>solobudget.app</0> 对比三家对手"
+
+#: seo-audit.html
+msgid "<0>solobudget.app</0> isn’t named, or cited."
+msgstr "<0>solobudget.app</0> 既没被提到，也没被引用。"
+
+#: seo-audit.html
+msgid "<0>solobudget.app</0><1> · when a customer asks ChatGPT</1>"
+msgstr "<0>solobudget.app</0><1> · 当客户问 ChatGPT 时</1>"
 
 #: seo-audit.html
 msgid "<0>solobudget.app</0><1> · when a customer searches</1>"
@@ -7024,16 +7018,20 @@ msgstr "一个论坛帖子"
 #. meta twitter:description
 #: seo-audit.html
 msgid ""
-"A free check that shows what Google sees on your site, and what to fix. About ten seconds, no account, no email."
-msgstr "一项免费检查，看看 Google 在你的网站上看到了什么、该修什么。约十秒，无需账户，无需邮箱。"
+"A free SEO and AIO check: what Google and ChatGPT can read on your site, and what to fix. About ten seconds, no account, no email."
+msgstr "免费的 SEO 与 AIO 检查：看看 Google 和 ChatGPT 能在你的网站上读到什么，以及该改什么。大约十秒，无需账户，无需邮箱。"
+
+#: seo-audit.html
+msgid "A guide to setting tax aside"
+msgstr "预留税款指南"
+
+#: seo-audit.html
+msgid "A late payment letter"
+msgstr "催款函"
 
 #: seo-audit.html
 msgid "A review site"
 msgstr "一个测评网站"
-
-#: seo-audit.html
-msgid "A setting on your site is keeping Google out."
-msgstr "你网站上的一个设置把 Google 挡在了外面。"
 
 #: seo-audit.html
 msgid "Budget planner for freelancers"
@@ -7045,12 +7043,34 @@ msgid ""
 msgstr "为自己工作的人做预算。看清你赚了多少，预留税款，知道哪些钱可以花。"
 
 #: seo-audit.html
+msgid "ChatGPT asks six questions. You answer one."
+msgstr "ChatGPT 问了六个问题。你只回答了一个。"
+
+#: seo-audit.html
+msgid ""
+"ChatGPT search reads the web with its own crawler, OAI-SearchBot. If your robots.txt blocks it, ChatGPT can’t show you. Past that, it cites pages that answer the question plainly and that other sites mention. The full audit checks the first and points you at the second."
+msgstr ""
+"ChatGPT 搜索用自己的爬虫 OAI-SearchBot 读取网页。如果你的 robots.txt 屏蔽了它，ChatGPT 就无法展示你。此外，它会引用那些清楚回答问题、并被其他网站提到的页面。完整审计会检查第一点，并为第二点指明方向。"
+
+#: seo-audit.html
 msgid "Check my site <0/>"
 msgstr "检查我的网站 <0/>"
 
 #: seo-audit.html
-msgid "Every problem comes with its fix."
-msgstr "每个问题都附带修改方法。"
+msgid "Clicked 12 times. 0.4%."
+msgstr "点击 12 次。0.4%。"
+
+#: seo-audit.html
+msgid "Duct finds these pages and tells you what to change."
+msgstr "Duct 会找出这些页面，并告诉你该改什么。"
+
+#: seo-audit.html
+msgid "Duct shows the five your rivals answer."
+msgstr "Duct 会列出对手回答了的那五个。"
+
+#: seo-audit.html
+msgid "Every problem comes with its fix. <0>In plain words.</0>"
+msgstr "每个问题都附带修改方法。<0>用大白话说。</0>"
 
 #: seo-audit.html
 msgid "Example"
@@ -7061,24 +7081,22 @@ msgid "Example, for a made-up site."
 msgstr "示例，网站为虚构。"
 
 #: seo-audit.html
-msgid "Free SEO Check: Why Isn't My Site Showing Up on Google?"
-msgstr "为什么我的网站在 Google 上搜不到？免费 SEO 检查"
+msgid "Free SEO & AIO check: is your site on Google or ChatGPT?"
+msgstr "免费 SEO 与 AIO 检查：你的网站在 Google 或 ChatGPT 上吗？"
 
 #: seo-audit.html
-msgid "Free SEO check by Duct"
-msgstr "Duct 的免费 SEO 检查"
+msgid "Free SEO and AIO check by Duct"
+msgstr "Duct 免费 SEO 与 AIO 检查"
+
+#. meta description
+#: seo-audit.html
+msgid ""
+"Free SEO and AIO check: see in about ten seconds whether Google and AI search like ChatGPT can find and read your site, with a fix for each problem."
+msgstr "免费 SEO 与 AIO 检查：大约十秒，看看 Google 和 ChatGPT 等 AI 搜索能否找到并读懂你的网站，每个问题都附带修改方法。"
 
 #: seo-audit.html
-msgid "Free · No account · 10 seconds"
-msgstr "免费 · 无需账户 · 10 秒"
-
-#: seo-audit.html
-msgid "Google can find solobudget.app. It just has very little to read."
-msgstr "Google 能找到 solobudget.app，只是可读的内容太少。"
-
-#: seo-audit.html
-msgid "Google gets stuck in one of four places."
-msgstr "Google 会卡在四个地方之一。"
+msgid "Free SEO check"
+msgstr "免费 SEO 检查"
 
 #: seo-audit.html
 msgid ""
@@ -7106,12 +7124,8 @@ msgid "Late payment letter"
 msgstr "逾期付款催款信"
 
 #: seo-audit.html
-msgid "Listed but buried? See what the sites above you cover."
-msgstr "被收录却被埋没？看看排在你前面的网站写了什么。"
-
-#: seo-audit.html
-msgid "Listed, with nothing under the link"
-msgstr "被列出，但链接下面什么都没有"
+msgid "Listed but buried? <0>See what the sites above you cover.</0>"
+msgstr "上了榜却被埋没？<0>看看排在你前面的网站写了什么。</0>"
 
 #: seo-audit.html
 msgid "Next"
@@ -7122,12 +7136,16 @@ msgid "No email, nothing to install."
 msgstr "无需邮箱，无需安装。"
 
 #: seo-audit.html
-msgid "No information is available for this page."
-msgstr "此网页无可用信息。"
-
-#: seo-audit.html
 msgid "No. It only reads your public pages. You make the changes."
 msgstr "不会。它只读取你的公开页面，修改由你来做。"
+
+#: seo-audit.html
+msgid "On ChatGPT"
+msgstr "在 ChatGPT 上"
+
+#: seo-audit.html
+msgid "On Google"
+msgstr "在 Google 上"
 
 #: seo-audit.html
 msgid ""
@@ -7140,27 +7158,25 @@ msgstr ""
 msgid "Page 2"
 msgstr "第 2 页"
 
-#. meta description
 #: seo-audit.html
-msgid ""
-"Paste your address and see in about ten seconds whether Google can find and read your site: 12 checks, each with its fix. Free, no account, no email."
-msgstr "粘贴你的网址，约十秒就能知道 Google 能否找到并读取你的网站：12 项检查，每项都附修改方法。免费，无需账户，无需邮箱。"
+msgid "Paste your address. See what Google and ChatGPT can read, and what to fix."
+msgstr "粘贴你的网址。看看 Google 和 ChatGPT 能读到什么，以及该改什么。"
 
 #: seo-audit.html
-msgid "Paste your address. See what Google sees, and what to fix."
-msgstr "粘贴你的网址。看看 Google 看到了什么，以及该修什么。"
+msgid "People see it. Nobody clicks."
+msgstr "有人看到，没人点击。"
 
 #: seo-audit.html
 msgid "Play again"
 msgstr "再播放一次"
 
 #: seo-audit.html
-msgid "Pricing your work"
-msgstr "给你的工作定价"
+msgid "Position 7 · seen <0>3,400</0> times"
+msgstr "排名第 7 · 展示 <0>3,400</0> 次"
 
 #: seo-audit.html
-msgid "Questions"
-msgstr "常见问题"
+msgid "Questions about <0>Google, ChatGPT and your site</0>"
+msgstr "关于 <0>Google、ChatGPT 和你的网站</0>的问题"
 
 #. ol aria-label
 #: seo-audit.html
@@ -7201,14 +7217,6 @@ msgid "Solo Budget<0>https://solobudget.app</0>"
 msgstr "Solo Budget<0>https://solobudget.app</0>"
 
 #: seo-audit.html
-msgid "The answer"
-msgstr "答案"
-
-#: seo-audit.html
-msgid "The check found no list of your pages for Google."
-msgstr "检查没有找到供 Google 读取的页面列表。"
-
-#: seo-audit.html
 msgid ""
 "The check is free, with no account. The full audit runs on your own AI: your ChatGPT plan in the desktop app, or an API key in your browser, at about a cent an audit."
 msgstr "检查免费，无需账户。完整审核用你自己的 AI 运行：桌面应用中用你的 ChatGPT 套餐，浏览器中用 API 密钥，每次大约一美分。"
@@ -7232,12 +7240,24 @@ msgid "The full audit shows what their pages cover and yours don’t."
 msgstr "完整审核会显示他们的页面写了、而你的页面没写的内容。"
 
 #: seo-audit.html
+msgid "Three reasons customers don’t find you. <0>Find yours.</0>"
+msgstr "客户找不到你的三个原因。<0>找出你的那个。</0>"
+
+#: seo-audit.html
+msgid "Three that freelancers like:"
+msgstr "自由职业者喜欢的三款："
+
+#: seo-audit.html
 msgid "Type your website address, like your-site.com."
 msgstr "请输入你的网站地址，例如 your-site.com。"
 
 #: seo-audit.html
-msgid "What does Google see on yours?"
-msgstr "Google 在你的网站上看到了什么？"
+msgid "What do Google and ChatGPT see <0>on yours?</0>"
+msgstr "Google 和 ChatGPT <0>在你的网站上看到了什么？</0>"
+
+#: seo-audit.html
+msgid "What’s a good budget app for freelancers?"
+msgstr "有什么适合自由职业者的预算 App？"
 
 #: seo-audit.html
 msgid "Which budget app do you all use?"
@@ -7248,26 +7268,30 @@ msgid "Which topics each site has a page on"
 msgstr "每个网站有哪些主题的页面"
 
 #: seo-audit.html
+msgid "Why doesn’t ChatGPT mention my website?"
+msgstr "为什么 ChatGPT 不提我的网站？"
+
+#: seo-audit.html
 msgid "Why is my website not showing up on Google?"
 msgstr "为什么我的网站在 Google 上搜不到？"
 
 #. meta og:title
 #. meta twitter:title
 #: seo-audit.html
-msgid "Why isn't your website showing up on Google?"
-msgstr "为什么你的网站在 Google 上搜不到？"
+msgid "Why isn't your website showing up on Google or ChatGPT?"
+msgstr "为什么你的网站没出现在 Google 或 ChatGPT 上？"
 
 #: seo-audit.html
-msgid "Why isn’t your website <0>showing up on Google?</0>"
-msgstr "为什么你的网站<0>在 Google 上搜不到？</0>"
+msgid "Why isn’t your website showing up on <0><1>Google</1> or <2>ChatGPT</2>?</0>"
+msgstr "为什么你的网站没出现在 <0><1>Google</1> 或 <2>ChatGPT</2> 上？</0>"
 
 #: seo-audit.html
 msgid "Will Duct change my website?"
 msgstr "Duct 会修改我的网站吗？"
 
 #: seo-audit.html
-msgid "Write next"
-msgstr "接下来写"
+msgid "Write first"
+msgstr "先写这个"
 
 #: seo-audit.html
 msgid "Write one sentence that says who your site is for."
@@ -7276,18 +7300,6 @@ msgstr "写一句话，说明你的网站是为谁做的。"
 #: seo-audit.html
 msgid "You"
 msgstr "你"
-
-#: seo-audit.html
-msgid "Your menu, where your pitch should be"
-msgstr "本该放卖点的地方放着你的菜单"
-
-#: seo-audit.html
-msgid "Your own name finds nothing"
-msgstr "搜你自己的名字什么也搜不到"
-
-#: seo-audit.html
-msgid "Your search did not match any documents."
-msgstr "找不到和您查询的内容相符的网页。"
 
 #: seo-audit.html
 msgid ""
@@ -7300,12 +7312,40 @@ msgid "Your website address"
 msgstr "你的网站地址"
 
 #: seo-audit.html
+msgid "apps freelancers recommend"
+msgstr "自由职业者推荐的 App"
+
+#: seo-audit.html
+msgid "best budget app for freelancers?"
+msgstr "最适合自由职业者的预算 App？"
+
+#: seo-audit.html
 msgid "budget app for freelancers"
 msgstr "自由职业者 预算应用"
 
 #: seo-audit.html
+msgid "budget app vs spreadsheet"
+msgstr "预算 App 还是电子表格"
+
+#: seo-audit.html
+msgid "how much tax to set aside"
+msgstr "该预留多少税款"
+
+#: seo-audit.html
 msgid "https://"
 msgstr "https://"
+
+#: seo-audit.html
+msgid "irregular income budgeting"
+msgstr "不稳定收入怎么做预算"
+
+#: seo-audit.html
+msgid "late payment letter template"
+msgstr "催款函模板"
+
+#: seo-audit.html
+msgid "solo budget pricing"
+msgstr "Solo Budget 价格"
 
 #: seo-audit.html
 msgid "solobudget.app on Google, after the fix"
@@ -11191,6 +11231,143 @@ msgstr "← 返回"
 msgid "← Start over"
 msgstr "← 重新开始"
 
+#~ msgid "Free · No account, no credit card · Windows and Linux too"
+#~ msgstr "免费 · 无需账户，无需信用卡 · 也支持 Windows 和 Linux"
+
+#~ msgid "Most people start here. Mac, Windows and Linux, no account needed."
+#~ msgstr "大多数人从这里开始。支持 Mac、Windows 和 Linux，无需账号。"
+
+#~ msgid ""
+#~ "No. The desktop app needs no account and no credit card. If you host Duct yourself, nothing about you reaches us at all."
+#~ msgstr "不需要。桌面应用无需账号，也无需信用卡。如果你自己托管 Duct，关于你的任何信息都不会到达我们这里。"
+
+#~ msgid "Free SEO Audit"
+#~ msgstr "免费 SEO 审计"
+
+#~ msgid ""
+#~ "Install the app, connect your tools, and put the question to all of them at once."
+#~ msgstr "安装应用，连接你的工具，然后一次性向所有工具提出问题。"
+
+#~ msgid "Stop deciding on half the picture.<0/><1>Start fixing it with all of it.</1>"
+#~ msgstr "停止只根据部分信息做决定。<0/><1>开始用所有信息解决问题。</1>"
+
+#~ msgid "38 words and no headline. Too little to read."
+#~ msgstr "38 个词，没有标题。可读内容太少。"
+
+#~ msgid "<0/>solo budget app"
+#~ msgstr "<0/>solo budget app"
+
+#~ msgid "<0/>solobudget.app"
+#~ msgstr "<0/>solobudget.app"
+
+#~ msgid "<0>3 fixes</0>, starting with one sentence that says who your site is for."
+#~ msgstr "<0>3 处修改</0>，先从一句说明网站为谁而做的话开始。"
+
+#~ msgid "<0></0> Free · No account · 10 seconds"
+#~ msgstr "<0></0> 免费 · 无需账户 · 10 秒"
+
+#~ msgid "<0></0>Has a page"
+#~ msgstr "<0></0>有页面"
+
+#~ msgid "<0></0>No page"
+#~ msgstr "<0></0>无页面"
+
+#~ msgid "<0></0>Your gap"
+#~ msgstr "<0></0>你的缺口"
+
+#~ msgid ""
+#~ "<0>About 3 minutes.</0> In the free desktop app it runs on your ChatGPT plan. In your browser, on an API key, at about a cent."
+#~ msgstr "<0>约 3 分钟。</0>在免费的桌面应用中，它用你的 ChatGPT 套餐运行。在浏览器中，用 API 密钥运行，大约一美分。"
+
+#~ msgid "<0>Home Features Pricing Log in Start free</0> Budgeting …"
+#~ msgstr "<0>首页 功能 价格 登录 免费开始</0> 预算 …"
+
+#~ msgid "<0>S</0>solobudget.app"
+#~ msgstr "<0>S</0>solobudget.app"
+
+#~ msgid ""
+#~ "<0>Write next:</0> a late payment letter and a guide to setting tax aside. All three rivals have a page for the first."
+#~ msgstr "<0>接下来要写：</0>一封逾期付款催款信，以及一篇预留税款的指南。三家对手都有第一种页面。"
+
+#. meta og:description
+#. meta twitter:description
+#~ msgid ""
+#~ "A free check that shows what Google sees on your site, and what to fix. About ten seconds, no account, no email."
+#~ msgstr "一项免费检查，看看 Google 在你的网站上看到了什么、该修什么。约十秒，无需账户，无需邮箱。"
+
+#~ msgid "A setting on your site is keeping Google out."
+#~ msgstr "你网站上的一个设置把 Google 挡在了外面。"
+
+#~ msgid "Every problem comes with its fix."
+#~ msgstr "每个问题都附带修改方法。"
+
+#~ msgid "Free SEO Check: Why Isn't My Site Showing Up on Google?"
+#~ msgstr "为什么我的网站在 Google 上搜不到？免费 SEO 检查"
+
+#~ msgid "Free SEO check by Duct"
+#~ msgstr "Duct 的免费 SEO 检查"
+
+#~ msgid "Free · No account · 10 seconds"
+#~ msgstr "免费 · 无需账户 · 10 秒"
+
+#~ msgid "Google can find solobudget.app. It just has very little to read."
+#~ msgstr "Google 能找到 solobudget.app，只是可读的内容太少。"
+
+#~ msgid "Google gets stuck in one of four places."
+#~ msgstr "Google 会卡在四个地方之一。"
+
+#~ msgid "Listed but buried? See what the sites above you cover."
+#~ msgstr "被收录却被埋没？看看排在你前面的网站写了什么。"
+
+#~ msgid "Listed, with nothing under the link"
+#~ msgstr "被列出，但链接下面什么都没有"
+
+#~ msgid "No information is available for this page."
+#~ msgstr "此网页无可用信息。"
+
+#. meta description
+#~ msgid ""
+#~ "Paste your address and see in about ten seconds whether Google can find and read your site: 12 checks, each with its fix. Free, no account, no email."
+#~ msgstr "粘贴你的网址，约十秒就能知道 Google 能否找到并读取你的网站：12 项检查，每项都附修改方法。免费，无需账户，无需邮箱。"
+
+#~ msgid "Paste your address. See what Google sees, and what to fix."
+#~ msgstr "粘贴你的网址。看看 Google 看到了什么，以及该修什么。"
+
+#~ msgid "Pricing your work"
+#~ msgstr "给你的工作定价"
+
+#~ msgid "Questions"
+#~ msgstr "常见问题"
+
+#~ msgid "The answer"
+#~ msgstr "答案"
+
+#~ msgid "The check found no list of your pages for Google."
+#~ msgstr "检查没有找到供 Google 读取的页面列表。"
+
+#~ msgid "What does Google see on yours?"
+#~ msgstr "Google 在你的网站上看到了什么？"
+
+#. meta og:title
+#. meta twitter:title
+#~ msgid "Why isn't your website showing up on Google?"
+#~ msgstr "为什么你的网站在 Google 上搜不到？"
+
+#~ msgid "Why isn’t your website <0>showing up on Google?</0>"
+#~ msgstr "为什么你的网站<0>在 Google 上搜不到？</0>"
+
+#~ msgid "Write next"
+#~ msgstr "接下来写"
+
+#~ msgid "Your menu, where your pitch should be"
+#~ msgstr "本该放卖点的地方放着你的菜单"
+
+#~ msgid "Your own name finds nothing"
+#~ msgstr "搜你自己的名字什么也搜不到"
+
+#~ msgid "Your search did not match any documents."
+#~ msgstr "找不到和您查询的内容相符的网页。"
+
 #~ msgid "4 more days"
 #~ msgstr "还有 4 天"
 
@@ -11280,9 +11457,6 @@ msgstr "← 重新开始"
 
 #~ msgid "Can it change my ad account?"
 #~ msgstr "它能修改我的广告账号吗？"
-
-#~ msgid "ChatGPT"
-#~ msgstr "ChatGPT"
 
 #~ msgid "Choose HTTP, paste the address and name it <0>duct</0>:"
 #~ msgstr "选择 HTTP，粘贴地址并将其命名为 <0>duct</0>："

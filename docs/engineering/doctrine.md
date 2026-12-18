@@ -1,6 +1,6 @@
 # The Duct doctrine
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-17
+**Author:** Shirish Kadam · **Updated:** 2026-12-18
 
 Seven positions Duct is built on. Each one has a file that makes it true. If
 the code ever disagrees with this page, that is a bug: [open an
