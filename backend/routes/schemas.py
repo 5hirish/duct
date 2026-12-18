@@ -42,7 +42,10 @@ class InsightRefreshResponse(BaseModel):
 
 
 class HealthResponse(BaseModel):
+    # "degraded" with the reasons in `problems` when the server runs but is
+    # losing something; still served as a 200 (routes/health.py says why).
     status: str = Field(default="ok")
+    problems: list[str] | None = None
 
 
 class EngineStatus(BaseModel):

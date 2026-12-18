@@ -297,6 +297,20 @@ async def lifespan(app: FastAPI):
         "backend_started",
         extra={"event": "backend_started", "environment": _cfg.app_env},
     )
+    from service.storage import storage_problem
+
+    if storage_problem():
+        # A warning nobody reads is how this went unseen for months: say what
+        # is lost and how to fix it, on every boot, until it is fixed.
+        # Both loggers: the PostHog one does not propagate to the deploy log.
+        message = (
+            "Files are kept on this server's own disk and are lost on every deploy. "
+            "Set the R2_* variables (backend/service/storage.py)."
+        )
+        logging.getLogger(__name__).error(message)
+        posthog_log_logger.error(
+            message, extra={"event": "storage_ephemeral", "environment": _cfg.app_env}
+        )
     try:
         yield
     finally:
