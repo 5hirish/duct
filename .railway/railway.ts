@@ -1,4 +1,4 @@
-// The API's deploy settings, moved here from backend/railway.json.
+// The API's deploy settings, moved here from backend/railway.json (deleted).
 //
 // Railway stops reading railway.json on 2027-01-01. That file was the only
 // place the start command, the health check and the pre-deploy migration

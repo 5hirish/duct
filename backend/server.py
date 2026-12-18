@@ -297,19 +297,20 @@ async def lifespan(app: FastAPI):
         "backend_started",
         extra={"event": "backend_started", "environment": _cfg.app_env},
     )
-    from service.storage import storage_problem
+    from service.storage import EPHEMERAL_STORAGE_MESSAGE, storage_problem
+    from service.storage import logger as storage_logger
 
     if storage_problem():
         # A warning nobody reads is how this went unseen for months: say what
-        # is lost and how to fix it, on every boot, until it is fixed.
-        # Both loggers: the PostHog one does not propagate to the deploy log.
-        message = (
-            "Files are kept on this server's own disk and are lost on every deploy. "
-            "Set the R2_* variables (backend/service/storage.py)."
-        )
-        logging.getLogger(__name__).error(message)
+        # is lost and how to fix it, on every boot, until it is fixed. On the
+        # storage module's logger because only the namespaces wired above
+        # (agents, routes, service, duct.access) reach the deploy log: the
+        # first version used this module's own logger and printed nothing.
+        # PostHog's logger does not propagate, so it gets the line separately.
+        storage_logger.error(EPHEMERAL_STORAGE_MESSAGE)
         posthog_log_logger.error(
-            message, extra={"event": "storage_ephemeral", "environment": _cfg.app_env}
+            EPHEMERAL_STORAGE_MESSAGE,
+            extra={"event": "storage_ephemeral", "environment": _cfg.app_env},
         )
     try:
         yield

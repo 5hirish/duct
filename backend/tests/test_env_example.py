@@ -33,7 +33,7 @@ ENV_EXAMPLE = Path(__file__).resolve().parent.parent / ".env.example"
 # Read from the environment by something other than Configs, so they have no
 # field to match. Each needs a reason, or it is just a hole in the check.
 NOT_CONFIG_FIELDS = {
-    # Supplied by Railway, consumed by the uvicorn start command in railway.json.
+    # Supplied by Railway, consumed by the uvicorn start command in .railway/railway.ts.
     "PORT",
     # Read straight from os.environ by the langchain-google-genai SDK.
     "GOOGLE_API_KEY",

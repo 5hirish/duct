@@ -207,9 +207,8 @@ docstring. The backend's half:
   a route that needs a different value sets the header itself
   (`tests/test_security_headers.py`).
 - **Hosting and CI:** Railway, auto-deploying from `main`;
-  `.railway/railway.ts` configures Railway (applied by hand, see its README;
-  `railway.json` stays until both environments have it), `railpack.json` the
-  builder. Before editing either, read
+  `.railway/railway.ts` configures Railway (applied by hand, see its README),
+  `railpack.json` the builder. Before editing either, read
   `tests/test_railway_config.py`: the two lines it holds took production down
   for three months. `backend.yml` runs Ruff, pytest and the migrations job on
   every PR and push to `main`.

@@ -1,9 +1,10 @@
 """The Railway deploy files keep the two lines that once took production down.
 
-JSON has no comments, so the reasons live here.
+The settings live in ``.railway/railway.ts`` (``backend/railway.json`` until
+2026-12-18) and ``railpack.json``; JSON has no comments, so the reasons live here.
 
 * **Runtime commands name the venv binary, never ``poetry run``.**
-  ``startCommand`` and ``preDeployCommand`` run in the deploy image, where
+  ``start`` and ``preDeploy`` run in the deploy image, where
   ``poetry`` is a mise shim onto a virtualenv built with the *builder* image's
   system Python. The runtime base carries no system Python, so that
   interpreter is a dangling symlink and the container dies with ``Could not
@@ -37,41 +38,34 @@ def _load(name: str) -> dict:
     return json.loads((BACKEND / name).read_text())
 
 
+def _ts() -> str:
+    return RAILWAY_TS.read_text()
+
+
 def _ts_command(field: str) -> str:
     """The string a `field: "..."` line sets in .railway/railway.ts."""
-    found = re.findall(rf'^\s*{field}: "([^"]+)"', RAILWAY_TS.read_text(), flags=re.MULTILINE)
+    found = re.findall(rf'^\s*{field}: "([^"]+)"', _ts(), flags=re.MULTILINE)
     assert len(found) == 1, f"expected one {field} in {RAILWAY_TS.name}, found {len(found)}"
     return found[0]
 
 
-def test_the_iac_file_names_the_venv_binary_too():
-    """railway.ts replaces railway.json (Railway stops reading it on
-    2027-01-01), so the rule above has to hold there as well."""
+def _watch_patterns() -> list[str]:
+    block = re.search(r"watchPatterns: \[(.*?)\]", _ts(), flags=re.DOTALL)
+    assert block, f"no build.watchPatterns in {RAILWAY_TS.name}: every push would build, or none"
+    return re.findall(r'"([^"]+)"', block.group(1))
+
+
+def test_runtime_commands_never_go_through_poetry():
     for field in ("start", "preDeploy"):
         command = _ts_command(field)
         assert "poetry" not in command, f"{field} runs poetry, which is a dangling shim in the deploy image"
         assert command.startswith("/app/.venv/bin/"), f"{field} should name the venv binary: {command!r}"
 
 
-def test_both_files_say_the_same_until_railway_json_goes():
-    """While both exist, railway.json still overrides what railway.ts applied.
-    Two different commands would mean production runs one and the file the
-    next maintainer reads says another."""
-    if not (BACKEND / "railway.json").exists():
-        return
-    deploy = _load("railway.json")["deploy"]
-    assert _ts_command("start") == deploy["startCommand"]
-    assert _ts_command("preDeploy") == deploy["preDeployCommand"]
-    assert _ts_command("healthcheck") == deploy["healthcheckPath"]
-
-
-def test_runtime_commands_never_go_through_poetry():
-    deploy = _load("railway.json")["deploy"]
-    commands = {key: deploy[key] for key in ("startCommand", "preDeployCommand") if key in deploy}
-    assert "startCommand" in commands
-    for key, command in commands.items():
-        assert "poetry" not in command, f"{key} runs poetry, which is a dangling shim in the deploy image"
-        assert command.startswith("/app/.venv/bin/"), f"{key} should name the venv binary: {command!r}"
+def test_the_old_file_stays_gone():
+    """Railway reads a railway.json at the service root before the settings
+    railway.ts applied, so one brought back would quietly win over them."""
+    assert not (BACKEND / "railway.json").exists()
 
 
 def test_railpack_extends_the_inferred_apt_packages():
@@ -80,13 +74,11 @@ def test_railpack_extends_the_inferred_apt_packages():
     assert "libexpat1" in packages
 
 
-def test_a_change_to_either_file_triggers_a_build():
-    watched = _load("railway.json")["build"]["watchPatterns"]
-    assert "backend/railway.json" in watched
-    assert "backend/railpack.json" in watched
+def test_a_change_to_the_builder_config_triggers_a_build():
+    assert "backend/railpack.json" in _watch_patterns()
 
 
 def test_a_change_to_a_file_the_agents_read_triggers_a_build():
     """The connector notes and the skills are Markdown: an edit to one that
     builds nothing is a fix that never reaches anybody."""
-    assert "backend/agents/**/*.md" in _load("railway.json")["build"]["watchPatterns"]
+    assert "backend/agents/**/*.md" in _watch_patterns()
