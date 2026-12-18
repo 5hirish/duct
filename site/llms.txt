@@ -74,6 +74,7 @@ What Duct reads in each connected tool, what it can change there, and how each o
 
 ## Blog posts
 
+- [SEO vs GEO: What Actually Changes for a Small Site](https://getduct.ai/blog/seo-vs-geo): What changes between SEO and GEO for a small site: what Google and OpenAI say, which robots.txt lines hide you from ChatGPT, Claude and Perplexity search, and whether llms.txt helps.
 - [Claude Code for Marketers: The Skills Worth Installing](https://getduct.ai/blog/claude-code-marketing-skills): Which Claude Code marketing skills to install, sorted by what each can read (your words, your site, your accounts or your code), with how to install and vet them.
 - [AI Agents for Marketing: What They Do, What They Don't, How to Run One](https://getduct.ai/blog/ai-agents-for-marketing): A complete guide to AI agents for marketing: the jobs they fit, what they must never do alone, where your data goes, what one costs, and how to start today.
 - [AI Agents vs Agentic AI: The Difference, in a Marketer's Terms](https://getduct.ai/blog/ai-agents-vs-agentic-ai): AI agents vs agentic AI in a marketer's terms: one agent doing a task versus a system that plans and checks, when each fits, and where one product became both.
