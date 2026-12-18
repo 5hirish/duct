@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="パンくずリスト"><a href="/ja/integrations/">連携機能</a><span aria-hidden="true">/</span><span aria-current="page">ChatGPT Ads</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/openai-ads.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">Duct <span class="logo-mark"></span></span></div>
 <h1>ChatGPT Ads、<em>収益で判断</em></h1>
 <p class="hero-sub">OpenAI Ads APIはインプレッション、クリック、費用を報告します。コンバージョンはありません。DuctはStripeとGA4と並行してこれを読み取るため、クリックが実際に何をもたらしたかを確認できます。</p>
@@ -99,7 +98,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">質問する</p>
 <h2><em>質問するだけ</em>でわかること</h2>
 </div>
 <ul class="ig-qs">
@@ -111,16 +109,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">アクセス</p>
-<h2>読み取るもの。<em>変更できるもの。</em></h2>
+<h2>読み取るもの。<em>決して触れないもの。</em></h2>
 </div>
-<div class="ig-cols reveal">
+<figure class="igf reveal">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/openai-ads.svg" width="40" height="40" alt=""/></span><span>ChatGPT Ads</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">4つのデータセットを読み取ります</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><span class="igf-x">✕</span><p class="igf-lab">書き込みは一切なし</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">Duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+<p class="igf-sub">DuctにはChatGPT Adsの変更操作がないため、ChatGPT Ads内の何も編集できません。ただし、そこで行う変更を推奨することはできます。</p>
+</figure>
+<div class="ig-cols is-one reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>読み取るもの</h3>
+<h3>読み取るもの</h3>
 <ul class="ig-reads">
 <li><b>広告アカウント</b><span class="ig-fields"><span>名前</span><span>通貨</span></span></li>
 <li><b>キャンペーン</b><span class="ig-fields"><span>名前</span></span></li>
@@ -129,11 +138,7 @@
 </ul>
 <p class="ig-note">OpenAI Ads API v1 · 2026年9月29日フェッチコードと照合済み · <a href="https://github.com/5hirish/duct/blob/main/backend/service/openai/ads/fetch.py" rel="noopener">ソースを読む</a></p>
 </div>
-<div class="ig-col ig-readonly">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>変更可能なもの</h3>
-<p class="ig-readonly-big">なし。</p>
-<p>DuctにはChatGPT Adsの変更操作がないため、ChatGPT Ads内の何も編集できません。ただし、そこで行う変更を推奨することはできます。</p>
-</div>
+
 </div>
 </div>
 </section>
@@ -142,14 +147,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">知識</p>
 <h2>Ductが<em>ChatGPT Adsについて</em>すでに知っていること</h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>Ads APIはコンバージョンを確認できません。</h3><p>その指標はインプレッション、クリック、費用、CTR、CPC、CPMです。ピクセルコンバージョンはAds Managerでのみ表示されるため、DuctはCPCだけでチャネルを良好と判断することはありません。Stripeを確認します。</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>1つのベンダーからの2つのユニット。</h3><p>インサイトは費用を小数（18.42）で報告し、ピクセルはセント（1499）で報告します。これらを混同すると100倍のエラーになるため、Ductは比較する前に変換します。</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>1つのキー、1つの広告アカウント。</h3><p>広告APIキーは正確に1つの広告アカウントにアクセスします。Ductはまずどのアカウントかを確認するため、間違ったアカウントのキーは空ではなくその旨を表示します。</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>請求者のみが知っています。</h3><p>すべての広告プラットフォームは、自身に起因するコンバージョンを報告します。DuctはそれらをStripeと照合し、互いに照合することはありません。</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>Ads APIはコンバージョンを確認できません。</h3><p>その指標はインプレッション、クリック、費用、CTR、CPC、CPMです。ピクセルコンバージョンはAds Managerでのみ表示されるため、DuctはCPCだけでチャネルを良好と判断することはありません。Stripeを確認します。</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>1つのベンダーからの2つのユニット。</h3><p>インサイトは費用を小数（18.42）で報告し、ピクセルはセント（1499）で報告します。これらを混同すると100倍のエラーになるため、Ductは比較する前に変換します。</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>1つのキー、1つの広告アカウント。</h3><p>広告APIキーは正確に1つの広告アカウントにアクセスします。Ductはまずどのアカウントかを確認するため、間違ったアカウントのキーは空ではなくその旨を表示します。</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>請求者のみが知っています。</h3><p>すべての広告プラットフォームは、自身に起因するコンバージョンを報告します。DuctはそれらをStripeと照合し、互いに照合することはありません。</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/openai_ads.md" rel="noopener">Ductのエージェントが使用するChatGPT Adsのノートを読む <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -159,7 +163,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">一緒に使うとより良い</p>
 <h2>ChatGPT Adsが<em>パートナーと</em>回答すること</h2>
 </div>
 <div class="ig-pairs">
@@ -174,7 +177,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">設定</p>
 <h2>ChatGPT Adsを<em>3つのステップで接続</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -183,17 +185,21 @@
 <li><span class="ig-step-n">3</span><p>Ductはキーが属する広告アカウントを表示し、そのキャンペーンと日別合計を読み取ります。</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>広告APIキーは1つの広告アカウントにスコープされ、OpenAIはAPIがベータ版である間、アカウントごとにAPIアクセスを付与します。Ductはキーを読み取り専用で使用し、ChatGPT Adsの変更操作は行いません。</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>キーとトークンはDuctのホスト型APIによって暗号化されて保存され、ブラウザには保存されません。接続はいつでも削除できます。セルフホストビルドでは、それらはご自身のマシンに保持されます。</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>広告APIキー</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>読み取り専用</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>暗号化して保存</span></li>
+</ul>
+<p>広告APIキーは1つの広告アカウントにスコープされ、OpenAIはAPIがベータ版である間、アカウントごとにAPIアクセスを付与します。Ductはキーを読み取り専用で使用し、ChatGPT Adsの変更操作は行いません。</p>
+<p>キーとトークンはDuctのホスト型APIによって暗号化されて保存され、ブラウザには保存されません。接続はいつでも削除できます。セルフホストビルドでは、それらはご自身のマシンに保持されます。</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">FAQ</p>
 <h2>ChatGPT Ads、<em>回答済み</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -217,8 +223,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/ja/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>すべてのツールに、<em>ひとつの答えを。</em></h2>
+<a class="btn btn-orange btn-lg" href="/ja/download" data-duct-download>Ductをダウンロード ↓</a>
+<p class="foot-note">macOS、Windows、Linux · 無料 · クレジットカード不要</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="遠くに見える町と2本の水道橋。"/>
+</section>
 
 </main>
 

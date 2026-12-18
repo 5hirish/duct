@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="パンくずリスト"><a href="/ja/integrations/">連携機能</a><span aria-hidden="true">/</span><span aria-current="page">Google Tag Manager</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/google-tag-manager.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">Duct <span class="logo-mark"></span></span></div>
 <h1>Tag Manager、<em>ロールバックが最初に指定された状態で。</em></h1>
 <p class="hero-sub">Ductはカウントがゼロになったときに気づき、その背後にあるタグを見つけ、ワークスペースで修正を準備します。公開はライブコンテナを置き換えるため、そのステップは常にあなたを待ち、ロールバックするバージョンが指定されます。</p>
@@ -101,7 +100,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">質問する</p>
 <h2><em>質問するだけ</em>でわかること</h2>
 </div>
 <ul class="ig-qs">
@@ -113,16 +111,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">アクセス</p>
 <h2>読み取るもの。<em>変更できるもの。</em></h2>
 </div>
+<figure class="igf reveal is-writer">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/google-tag-manager.svg" width="40" height="40" alt=""/></span><span>Google Tag Manager</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">3つのデータセットを読み取ります</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><p class="igf-lab">既定では、すべての変更があなたの「適用」を待ちます</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">Duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+
+</figure>
 <div class="ig-cols reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>読み取るもの</h3>
+<h3>読み取るもの</h3>
 <ul class="ig-reads">
 <li><b>アカウントとコンテナ</b><span class="ig-fields"><span>アカウント</span><span>コンテナ</span><span>公開ID</span></span></li>
 <li><b>ワークスペースのタグと変数</b><span class="ig-fields"><span>名前</span><span>タイプ</span><span>パラメータ</span></span></li>
@@ -131,7 +140,7 @@
 <p class="ig-note">Tag Manager API v2 · 2026年9月29日にフェッチコードと照合済み · <a href="https://github.com/5hirish/duct/blob/main/backend/service/execution/gtm_exec.py" rel="noopener">ソースを読む</a></p>
 </div>
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>変更可能なもの</h3>
+<h3>変更できるもの</h3>
 <ul class="ig-ops">
 <li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg><span class="ig-op">GTMタグの作成/更新 (ワークスペース)</span><span class="ig-badges"><span class="ig-badge is-auto">アシストモードで自動適用される場合があります</span></span></li>
 <li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg><span class="ig-op">GTM変数の作成/更新 (ワークスペース)</span><span class="ig-badges"><span class="ig-badge is-auto">アシストモードで自動適用される場合があります</span></span></li>
@@ -148,14 +157,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">知識</p>
 <h2>Ductがすでに知っていること<em>（Tag Managerについて）</em></h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>公開されるまで何もライブになりません。</h3><p>ワークスペースでの編集はサイトに何も変更を与えません。Ductはそこで変更を準備し、すべての訪問者に対してライブコンテナを置き換える公開は常にあなたを待ちます。</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>ロールバックターゲットは最初に読み取られます。</h3><p>公開前にDuctはライブ中のバージョンを記録するため、ロールバックは以前の状態を正確に再公開します。</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>発火するタグでも壊れている可能性があります。</h3><p>タグはすべてのページで発火しても、何も有用なものを送信しないことがあります。Ductは発火ステータスではなく、GA4またはMixpanelに何が届いたかを確認します。</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>名前変更は参照を追跡しません。</h3><p>APIを介して変数の名前を変更すると、すべてのタグが古い名前を指したままになります。Ductは同じ変更でタグを修正するか、名前を変更しません。</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>公開されるまで何もライブになりません。</h3><p>ワークスペースでの編集はサイトに何も変更を与えません。Ductはそこで変更を準備し、すべての訪問者に対してライブコンテナを置き換える公開は常にあなたを待ちます。</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>ロールバックターゲットは最初に読み取られます。</h3><p>公開前にDuctはライブ中のバージョンを記録するため、ロールバックは以前の状態を正確に再公開します。</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>発火するタグでも壊れている可能性があります。</h3><p>タグはすべてのページで発火しても、何も有用なものを送信しないことがあります。Ductは発火ステータスではなく、GA4またはMixpanelに何が届いたかを確認します。</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>名前変更は参照を追跡しません。</h3><p>APIを介して変数の名前を変更すると、すべてのタグが古い名前を指したままになります。Ductは同じ変更でタグを修正するか、名前を変更しません。</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/gtm.md" rel="noopener">Ductのエージェントが作業するTag Managerのメモを<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg>読む</a></p>
 </div>
@@ -165,7 +173,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">一緒に使うとより良い</p>
 <h2>Tag Managerが<em>パートナーと</em>回答すること</h2>
 </div>
 <div class="ig-pairs">
@@ -180,7 +187,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">設定</p>
 <h2>Tag Managerを<em>3つのステップで</em>接続する</h2>
 </div>
 <ol class="ig-steps reveal">
@@ -189,17 +195,21 @@
 <li><span class="ig-step-n">3</span><p>このプロジェクトが使用するコンテナを選択してください。</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>サインイン時、Ductは編集および公開アクセスを要求します。これはタグの修正に両方が必要だからです。編集はワークスペースに留まり、公開は常にあなたの適用を待ちます。</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>キーとトークンはDuctのホスト型APIによって暗号化されて保存され、ブラウザには保存されません。接続はいつでも削除できます。セルフホストビルドでは、それらはご自身のマシンに保持されます。</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Googleでサインイン</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>4種類の変更</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>暗号化して保存</span></li>
+</ul>
+<p>サインイン時、Ductは編集および公開アクセスを要求します。これはタグの修正に両方が必要だからです。編集はワークスペースに留まり、公開は常にあなたの適用を待ちます。</p>
+<p>キーとトークンはDuctのホスト型APIによって暗号化されて保存され、ブラウザには保存されません。接続はいつでも削除できます。セルフホストビルドでは、それらはご自身のマシンに保持されます。</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">FAQ</p>
 <h2>Tag Manager、<em>回答済み</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -223,8 +233,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/ja/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>すべてのツールに、<em>ひとつの答えを。</em></h2>
+<a class="btn btn-orange btn-lg" href="/ja/download" data-duct-download>Ductをダウンロード ↓</a>
+<p class="foot-note">macOS、Windows、Linux · 無料 · クレジットカード不要</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="遠くに見える町と2本の水道橋。"/>
+</section>
 
 </main>
 

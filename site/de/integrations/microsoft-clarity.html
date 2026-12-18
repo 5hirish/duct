@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="Breadcrumb"><a href="/de/integrations/">Integrationen</a><span aria-hidden="true">/</span><span aria-current="page">Microsoft Clarity</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/clarity.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>Clarity, <em>was nach dem Klick geschah.</em></h1>
 <p class="hero-sub">Deine Anzeigen melden den Klick. Clarity sieht, was danach kam: Wutklicks, tote Klicks, Leute, die in Sekunden verlassen, Skripte, die fehlschlagen. Duct liest es neben GA4 und deinen Kampagnen und nennt die Seite, die sie verschwendet.</p>
@@ -99,7 +98,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Fragen</p>
 <h2>Fragen, die du <em>einfach stellen kannst</em></h2>
 </div>
 <ul class="ig-qs">
@@ -111,26 +109,33 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Zugriff</p>
-<h2>Was es liest. <em>Was es ändern kann.</em></h2>
+<h2>Was es liest. <em>Was es nie anrührt.</em></h2>
 </div>
-<div class="ig-cols reveal">
+<figure class="igf reveal">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/clarity.svg" width="40" height="40" alt=""/></span><span>Microsoft Clarity</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">Liest einen Datensatz</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><span class="igf-x">✕</span><p class="igf-lab">Schreibt nie</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+<p class="igf-sub">Duct hat keine Clarity-Änderungsoperation, daher kann es nichts in Clarity bearbeiten. Es kann dir aber eine Änderung empfehlen, die du dort vornehmen kannst.</p>
+</figure>
+<div class="ig-cols is-one reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>Was es liest</h3>
+<h3>Was es liest</h3>
 <ul class="ig-reads">
 <li><b>Clarity Landingpage-Reibung</b><span class="ig-fields"><span>Traffic</span><span>Engagement</span><span>Reibung</span><span>Seiten</span><span>Reibung nach URL</span><span>Sitzungen</span><span>Wutklick-Sitzungen in %</span><span>Toter-Klick-Sitzungen in %</span></span></li>
 </ul>
 <p class="ig-note">Clarity Data Export API (clarity-export-data-v1) · geprüfte Felder 29. Nov. 2026 · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/clarity.py" rel="noopener">Quellcode lesen</a></p>
 </div>
-<div class="ig-col ig-readonly">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>Was es ändern kann</h3>
-<p class="ig-readonly-big">Nichts.</p>
-<p>Duct hat keine Clarity-Änderungsoperation, daher kann es nichts in Clarity bearbeiten. Es kann dir aber eine Änderung empfehlen, die du dort vornehmen kannst.</p>
-</div>
+
 </div>
 </div>
 </section>
@@ -139,14 +144,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Wissen</p>
 <h2>Was Duct bereits weiß <em>über Clarity</em></h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>Clarity speichert drei Tage.</h3><p>Die API gibt nur die letzten ein bis drei Tage zurück, es ist also ein Gesundheitscheck, keine Historie. Duct liest es für das, was jetzt passiert, und täglich, wenn etwas beobachtet werden muss.</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>Zehn Aufrufe pro Tag, fest.</h3><p>Clarity erlaubt zehn API-Anfragen pro Projekt pro Tag und ein Duct-Lesezugriff kostet zwei, daher fragt Duct nie ab. Das Erreichen des Limits bedeutet morgen, nicht einen erneuten Versuch.</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>Bots sind in den Sitzungen.</h3><p>Clarity zählt Bot-Sitzungen mit den anderen. Duct entfernt sie, bevor es eine Rate berechnet.</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>Nach Anteil vergleichen, nicht nach Anzahl.</h3><p>Eine Reibungszahl ist der Anteil der Sitzungen, die mindestens eine hatten. Duct vergleicht Seiten nach diesem Anteil, damit eine viel besuchte Seite nicht schlechter aussieht, weil sie viel besucht ist.</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>Clarity speichert drei Tage.</h3><p>Die API gibt nur die letzten ein bis drei Tage zurück, es ist also ein Gesundheitscheck, keine Historie. Duct liest es für das, was jetzt passiert, und täglich, wenn etwas beobachtet werden muss.</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>Zehn Aufrufe pro Tag, fest.</h3><p>Clarity erlaubt zehn API-Anfragen pro Projekt pro Tag und ein Duct-Lesezugriff kostet zwei, daher fragt Duct nie ab. Das Erreichen des Limits bedeutet morgen, nicht einen erneuten Versuch.</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>Bots sind in den Sitzungen.</h3><p>Clarity zählt Bot-Sitzungen mit den anderen. Duct entfernt sie, bevor es eine Rate berechnet.</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>Nach Anteil vergleichen, nicht nach Anzahl.</h3><p>Eine Reibungszahl ist der Anteil der Sitzungen, die mindestens eine hatten. Duct vergleicht Seiten nach diesem Anteil, damit eine viel besuchte Seite nicht schlechter aussieht, weil sie viel besucht ist.</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/clarity.md" rel="noopener">Lies die Clarity-Notizen, aus denen Ducts Agent arbeitet <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -156,7 +160,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Gemeinsam besser</p>
 <h2>Was Clarity beantwortet <em>mit einem Partner</em></h2>
 </div>
 <div class="ig-pairs">
@@ -171,7 +174,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Einrichtung</p>
 <h2>Clarity verbinden <em>in drei Schritten</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -180,17 +182,21 @@
 <li><span class="ig-step-n">3</span><p>Öffne in Duct den Werkzeugkasten, wähle Microsoft Clarity und füge den Token ein.</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Nur-Lesezugriff: Ein Export-Token kann nur lesen, und Duct hat keine Clarity-Änderungsoperation.</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Schlüssel und Tokens werden verschlüsselt von Ducts gehosteter API gespeichert, niemals in deinem Browser, und du kannst eine Verbindung jederzeit entfernen. Ein Self-Host-Build speichert sie auf deiner eigenen Maschine.</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Export-Token</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Schreibgeschützt</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>Verschlüsselt gespeichert</span></li>
+</ul>
+<p>Nur-Lesezugriff: Ein Export-Token kann nur lesen, und Duct hat keine Clarity-Änderungsoperation.</p>
+<p>Schlüssel und Tokens werden verschlüsselt von Ducts gehosteter API gespeichert, niemals in deinem Browser, und du kannst eine Verbindung jederzeit entfernen. Ein Self-Host-Build speichert sie auf deiner eigenen Maschine.</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">FAQ</p>
 <h2>Clarity, <em>beantwortet</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -214,8 +220,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/de/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>Alle deine Tools. <em>Eine Antwort.</em></h2>
+<a class="btn btn-orange btn-lg" href="/de/download" data-duct-download>Duct herunterladen ↓</a>
+<p class="foot-note">macOS, Windows und Linux · Kostenlos · Keine Kreditkarte</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="Die Stadt und ihre zwei Aquädukte, in der Ferne."/>
+</section>
 
 </main>
 

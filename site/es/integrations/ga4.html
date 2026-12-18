@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="Ruta de navegación"><a href="/es/integrations/">Integraciones</a><span aria-hidden="true">/</span><span aria-current="page">Google Analytics 4</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/googleanalytics.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>GA4, <em>con el resto de la historia.</em></h1>
 <p class="hero-sub">Duct lee Google Analytics 4 junto a Search Console, tus anuncios y Stripe, y responde por qué se movió un número. Cuando la solución está en GA4, la propone y te espera.</p>
@@ -101,7 +100,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Preguntar</p>
 <h2>Preguntas que puedes <em>simplemente hacer</em></h2>
 </div>
 <ul class="ig-qs">
@@ -113,16 +111,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Acceso</p>
 <h2>Lo que lee. <em>Lo que puede cambiar.</em></h2>
 </div>
+<figure class="igf reveal is-writer">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/googleanalytics.svg" width="40" height="40" alt=""/></span><span>Google Analytics 4</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">Lee cuatro conjuntos de datos</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><p class="igf-lab">Cada cambio espera a tu Aplicar, por defecto</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+
+</figure>
 <div class="ig-cols reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>Qué lee</h3>
+<h3>Lo que lee</h3>
 <ul class="ig-reads">
 <li><b>Páginas de destino de GA4</b><span class="ig-fields"><span>página</span><span>canal</span><span>sesiones</span><span>tasa de rebote</span><span>tasa de interacción</span><span>duración media de la sesión</span><span>conversiones</span><span>ingresos</span></span></li>
 <li><b>Usuarios activos semanales de GA4</b><span class="ig-fields"><span>semana ISO</span><span>usuarios activos</span></span></li>
@@ -132,7 +141,7 @@
 <p class="ig-note">Google Analytics Data API (ga4-data-v1beta) · campos auditados el 15 de diciembre de 2026 · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/ga4.py" rel="noopener">leer la fuente</a></p>
 </div>
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>Qué puede cambiar</h3>
+<h3>Lo que puede cambiar</h3>
 <ul class="ig-ops">
 <li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg><span class="ig-op">Registrar evento clave de GA4</span><span class="ig-badges"><span class="ig-badge is-auto">Puede autoaplicarse en modo asistido</span></span></li>
 <li class="is-destructive"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#triangle-alert"/></svg><span class="ig-op">Eliminar evento clave de GA4</span><span class="ig-badges"><span class="ig-badge is-warn">Siempre te espera</span></span></li>
@@ -151,14 +160,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Conocimiento</p>
 <h2>Lo que Duct ya sabe <em>sobre GA4</em></h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>GA4 cuenta a tu equipo como clientes.</h3><p>Por defecto, no filtra el tráfico interno, por lo que las sesiones del personal y de QA terminan en las cifras de producción. Antes de que Duct confíe en un recuento de conversiones, busca grupos de usuarios que parezcan un equipo de QA.</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>Orgánico se compara con Search Console.</h3><p>Las ráfagas de bots pueden registrar 40 veces más sesiones orgánicas que los clics de Search Console. Duct compara ambos antes de considerar una semana un colapso o una victoria.</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>Los nombres de los eventos son exactos.</h3><p>sign_up y signup son dos eventos diferentes, y un cambio de nombre anula la serie antigua sin previo aviso. Duct lo verifica antes de comparar períodos.</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>Las nuevas audiencias comienzan vacías.</h3><p>Una audiencia de GA4 solo recopila miembros desde el día en que se crea. Duct lo indica cuando propone una.</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>GA4 cuenta a tu equipo como clientes.</h3><p>Por defecto, no filtra el tráfico interno, por lo que las sesiones del personal y de QA terminan en las cifras de producción. Antes de que Duct confíe en un recuento de conversiones, busca grupos de usuarios que parezcan un equipo de QA.</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>Orgánico se compara con Search Console.</h3><p>Las ráfagas de bots pueden registrar 40 veces más sesiones orgánicas que los clics de Search Console. Duct compara ambos antes de considerar una semana un colapso o una victoria.</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>Los nombres de los eventos son exactos.</h3><p>sign_up y signup son dos eventos diferentes, y un cambio de nombre anula la serie antigua sin previo aviso. Duct lo verifica antes de comparar períodos.</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>Las nuevas audiencias comienzan vacías.</h3><p>Una audiencia de GA4 solo recopila miembros desde el día en que se crea. Duct lo indica cuando propone una.</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/ga4.md" rel="noopener">Lee las notas de GA4 con las que trabaja el agente de Duct <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -168,7 +176,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Mejor juntos</p>
 <h2>Lo que GA4 responde <em>con un socio</em></h2>
 </div>
 <div class="ig-pairs">
@@ -183,7 +190,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Configuración</p>
 <h2>Conecta GA4 <em>en tres pasos</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -192,17 +198,21 @@
 <li><span class="ig-step-n">3</span><p>Elige la propiedad de GA4 que este proyecto lee.</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Duct solicita acceso de lectura y acceso de edición cuando inicias sesión. La lectura utiliza el acceso de lectura; el acceso de edición es solo para los cambios a continuación, y cada uno de ellos aún espera tu Aplicar.</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Las claves y tokens se almacenan cifrados por la API alojada de Duct, nunca en tu navegador, y puedes eliminar una conexión en cualquier momento. Una versión autoalojada los mantiene en tu propia máquina.</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Iniciar sesión con Google</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Seis tipos de cambio</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>Guardado cifrado</span></li>
+</ul>
+<p>Duct solicita acceso de lectura y acceso de edición cuando inicias sesión. La lectura utiliza el acceso de lectura; el acceso de edición es solo para los cambios a continuación, y cada uno de ellos aún espera tu Aplicar.</p>
+<p>Las claves y tokens se almacenan cifrados por la API alojada de Duct, nunca en tu navegador, y puedes eliminar una conexión en cualquier momento. Una versión autoalojada los mantiene en tu propia máquina.</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">FAQ</p>
 <h2>GA4, <em>respondido</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -226,8 +236,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/es/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>Todas tus herramientas. <em>Una respuesta.</em></h2>
+<a class="btn btn-orange btn-lg" href="/es/download" data-duct-download>Descargar Duct ↓</a>
+<p class="foot-note">macOS, Windows y Linux · Gratis · Sin tarjeta de crédito</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="La ciudad y sus dos acueductos, a lo lejos."/>
+</section>
 
 </main>
 

@@ -685,7 +685,7 @@ msgstr "すべての実行の実行ログ。その他に記憶しているのは
 msgid "Before you <0>choose</0>"
 msgstr "<0>選択</0>する前に"
 
-#: compare.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
+#: compare.html
 msgid "Better together"
 msgstr "一緒に使うとより良い"
 
@@ -757,7 +757,7 @@ msgstr "基準"
 msgid "Docs, email and the web"
 msgstr "ドキュメント、メール、ウェブ"
 
-#: compare.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: compare.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Download Duct ↓"
 msgstr "Ductをダウンロード ↓"
 
@@ -805,7 +805,7 @@ msgstr "Claudeができるその他のこと：ドキュメント、調査、コ
 msgid "Explain why a number moved"
 msgstr "数値が変動した理由を説明"
 
-#: compare.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html tools/weekly-brief-template.html
+#: compare.html tools/weekly-brief-template.html
 msgid "FAQ"
 msgstr "FAQ"
 
@@ -1353,7 +1353,7 @@ msgid "Remembered"
 msgstr "記憶済み"
 
 #. img alt
-#: connect-agent.html download.html index.html open-source.html seo-audit.html
+#: connect-agent.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html seo-audit.html
 msgid "The town and its two aqueducts, far off."
 msgstr "遠くに見える町と2本の水道橋。"
 
@@ -2014,14 +2014,6 @@ msgstr "あなたのAIマーケティングの同僚。<0>実行する前に確�
 msgid "<0/><1/><2>Apple Search Ads + RevenueCat</2>"
 msgstr "<0/><1/><2>Apple Search Ads + RevenueCat</2>"
 
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "<0/>What it can change"
-msgstr "<0/>変更可能なもの"
-
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "<0/>What it reads"
-msgstr "<0/>読み取るもの"
-
 #: integrations/apple-search-ads.html
 msgid ""
 "<0><1/><2></2><3/></0><4>Installs in, subscribers out.</4><5>Apple Search Ads + RevenueCat <6/></5>"
@@ -2066,12 +2058,12 @@ msgid "API key pair"
 msgstr "APIキーペア"
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "Access"
-msgstr "アクセス"
-
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
 msgid "All integrations"
 msgstr "全ての連携"
+
+#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html partials/cta-home.html
+msgid "All your tools. <0>One answer.</0>"
+msgstr "すべてのツールに、<0>ひとつの答えを。</0>"
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
 msgid "An example answer. Yours is read from your own accounts."
@@ -2129,10 +2121,6 @@ msgid ""
 msgstr ""
 "Appleのキャンペーンレポートは、組織内のすべてのアプリを混同します。Ductはまずそれらをあなたのキャンペーンにフィルタリングするため、他のアプリの費用があなたの合計に達することはありません。"
 
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "Ask"
-msgstr "質問する"
-
 #: integrations/apple-search-ads.html
 msgid ""
 "Ask whether the bid raise paid. Apple reports installs, so Duct checks them against RevenueCat trials, scoped to your app's campaigns."
@@ -2149,11 +2137,6 @@ msgid ""
 "Because Apple stops at the install. Whether those installs started a trial or paid is in your billing, so Duct reads it beside Apple before calling a campaign good or bad."
 msgstr ""
 "Appleはインストールで止まるためです。それらのインストールがトライアルを開始したか、または支払いを行ったかはあなたの請求情報にあるため、Ductはキャンペーンの良し悪しを判断する前にAppleと並行してそれを読み取ります。"
-
-#. nav aria-label
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "Breadcrumb"
-msgstr "パンくずリスト"
 
 #: integrations/apple-search-ads.html
 msgid "Campaign report, this period and the last"
@@ -2238,13 +2221,13 @@ msgid ""
 msgstr ""
 "キーとトークンはDuctのホスト型APIによって暗号化されて保存され、ブラウザには保存されません。接続はいつでも削除できます。セルフホストビルドでは、それらはご自身のマシンに保持されます。"
 
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "Knowledge"
-msgstr "知識"
-
 #: integrations/apple-search-ads.html
 msgid "Money arrives as text."
 msgstr "金額はテキストとして届きます。"
+
+#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/google-search-console.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/revenuecat.html integrations/stripe.html
+msgid "Never writes"
+msgstr "書き込みは一切なし"
 
 #: integrations/apple-search-ads.html
 msgid ""
@@ -2261,10 +2244,6 @@ msgstr ""
 #: integrations/apple-search-ads.html
 msgid "Note the client ID, team ID and key ID Apple shows for it."
 msgstr "Appleが表示するクライアントID、チームID、キーIDを控えてください。"
-
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/google-search-console.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/revenuecat.html integrations/stripe.html
-msgid "Nothing."
-msgstr "なし。"
 
 #: integrations/apple-search-ads.html
 msgid "Our Apple Ads org runs more than one app. Will the numbers mix?"
@@ -2284,9 +2263,9 @@ msgstr "読み取り専用"
 
 #: integrations/apple-search-ads.html
 msgid ""
-"Read-only: Duct has no Apple Search Ads change operation, and give the API user a read-only role so the key could not change a campaign either."
+"Read-only: Duct has no Apple Search Ads change operation. Give the API user a read-only role too, so the key can't change a campaign either."
 msgstr ""
-"読み取り専用: DuctにはApple Search Adsの変更操作がなく、APIユーザーに読み取り専用ロールを付与することで、キーがキャンペーンを変更することもできません。"
+"読み取り専用：Duct には Apple Search Ads を変更する操作がありません。API ユーザーにも読み取り専用のロールを付与すれば、キーでもキャンペーンを変更できなくなります。"
 
 #: integrations/apple-search-ads.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
 msgid "Reads three datasets"
@@ -2297,8 +2276,8 @@ msgid "Reports cover the whole organisation."
 msgstr "レポートは組織全体を対象とします。"
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "Setup"
-msgstr "設定"
+msgid "Stored encrypted"
+msgstr "暗号化して保存"
 
 #: integrations/apple-search-ads.html
 msgid ""
@@ -2325,8 +2304,12 @@ msgid "What does an install cost this month against last?"
 msgstr "今月と先月を比較して、インストール費用はいくらですか？"
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "What it reads. <0>What it can change.</0>"
-msgstr "読み取るもの。<0>変更できるもの。</0>"
+msgid "What it reads"
+msgstr "読み取るもの"
+
+#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/google-search-console.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/revenuecat.html integrations/stripe.html
+msgid "What it reads. <0>What it never touches.</0>"
+msgstr "読み取るもの。<0>決して触れないもの。</0>"
 
 #: integrations/apple-search-ads.html
 msgid "Which campaigns should get next month's budget?"
@@ -2351,6 +2334,10 @@ msgstr ""
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html partials/footer-expanded.html partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-seo-audit.html partials/nav-simple.html skills.html
 msgid "duct <0></0>"
 msgstr "Duct <0></0>"
+
+#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html
+msgid "macOS, Windows and Linux · Free · No credit card"
+msgstr "macOS、Windows、Linux · 無料 · クレジットカード不要"
 
 #: integrations/chatgpt-ads.html
 msgid ""
@@ -2765,6 +2752,10 @@ msgid "Event names are exact."
 msgstr "イベント名は正確です。"
 
 #: integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
+msgid "Every change waits for your Apply, by default"
+msgstr "既定では、すべての変更があなたの「適用」を待ちます"
+
+#: integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
 msgid ""
 "Every one rolls back. By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log."
 msgstr ""
@@ -2910,6 +2901,14 @@ msgstr "GA4が<0>パートナーと連携して</0>回答すること"
 #: integrations/ga4.html
 msgid "What can Duct change in GA4?"
 msgstr "DuctはGA4で何を変更できますか？"
+
+#: integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
+msgid "What it can change"
+msgstr "変更できるもの"
+
+#: integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
+msgid "What it reads. <0>What it can change.</0>"
+msgstr "読み取るもの。<0>変更できるもの。</0>"
 
 #: integrations/ga4.html
 msgid "Which landing pages convert organic visitors, and which only bounce them?"
@@ -5700,10 +5699,6 @@ msgstr "無料＆オープンソース"
 msgid "Stop reading one tool at a time.<0/><1>Start asking all of them.</1>"
 msgstr "ツールを1つずつ読むのをやめる。<0/><1>すべてに一度に聞く。</1>"
 
-#: partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html
-msgid "macOS, Windows and Linux · Free · No credit card"
-msgstr "macOS、Windows、Linux · 無料 · クレジットカード不要"
-
 #: partials/cta-for-pages.html
 msgid "Ask the question <0>you've been putting off.</0>"
 msgstr "あの質問を、<0>もう後回しにしない。</0>"
@@ -5712,10 +5707,6 @@ msgstr "あの質問を、<0>もう後回しにしない。</0>"
 msgid ""
 "Free and open source. Connect your stack, ask, and approve the fix from the same screen. Your keys stay on your machine."
 msgstr "無料でオープンソース。スタックを接続し、質問し、同じ画面で修正を承認できます。キーはあなたのマシンに残ります。"
-
-#: partials/cta-home.html
-msgid "All your tools. <0>One answer.</0>"
-msgstr "すべてのツールに、<0>ひとつの答えを。</0>"
 
 #: partials/cta-tools.html
 msgid "Install the app, connect your tools, and ask why the number moved."
@@ -11355,6 +11346,36 @@ msgstr "← 戻る"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 最初からやり直す"
+
+#~ msgid "<0/>What it can change"
+#~ msgstr "<0/>変更可能なもの"
+
+#~ msgid "<0/>What it reads"
+#~ msgstr "<0/>読み取るもの"
+
+#~ msgid "Access"
+#~ msgstr "アクセス"
+
+#~ msgid "Ask"
+#~ msgstr "質問する"
+
+#. nav aria-label
+#~ msgid "Breadcrumb"
+#~ msgstr "パンくずリスト"
+
+#~ msgid "Knowledge"
+#~ msgstr "知識"
+
+#~ msgid "Nothing."
+#~ msgstr "なし。"
+
+#~ msgid ""
+#~ "Read-only: Duct has no Apple Search Ads change operation, and give the API user a read-only role so the key could not change a campaign either."
+#~ msgstr ""
+#~ "読み取り専用: DuctにはApple Search Adsの変更操作がなく、APIユーザーに読み取り専用ロールを付与することで、キーがキャンペーンを変更することもできません。"
+
+#~ msgid "Setup"
+#~ msgstr "設定"
 
 #~ msgid ".AppImage"
 #~ msgstr ".AppImage"

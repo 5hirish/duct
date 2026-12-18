@@ -231,7 +231,7 @@ CONNECTORS = [
                 "Note the client ID, team ID and key ID Apple shows for it.",
                 "In Duct, open the Toolbox, choose Apple Search Ads and paste the three IDs and the private key.",
             ],
-            "permissions": "Read-only: Duct has no Apple Search Ads change operation, and give the API user a read-only role so the key could not change a campaign either.",
+            "permissions": "Read-only: Duct has no Apple Search Ads change operation. Give the API user a read-only role too, so the key can't change a campaign either.",
             "faq": [
                 ("Can Duct change bids or budgets in Apple Search Ads?",
                  "No. Duct has no Apple Search Ads change operation. It reads campaigns and their reports and can recommend a change for you to make in Apple's console."),

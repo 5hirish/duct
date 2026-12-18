@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="パンくずリスト"><a href="/ja/integrations/">連携機能</a><span aria-hidden="true">/</span><span aria-current="page">Apple Search Ads</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/apple-search-ads.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">Duct <span class="logo-mark"></span></span></div>
 <h1>Apple Search Ads, <em>インストール後。</em></h1>
 <p class="hero-sub">Appleはインストール数を報告し、そこで止まります。DuctはRevenueCatとStripeと並行してキャンペーンを読み取り、ダウンロードだけでなくサブスクライバーをもたらすキャンペーンを特定します。</p>
@@ -99,7 +98,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">質問する</p>
 <h2><em>質問するだけ</em>でわかること</h2>
 </div>
 <ul class="ig-qs">
@@ -111,16 +109,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">アクセス</p>
-<h2>読み取るもの。<em>変更できるもの。</em></h2>
+<h2>読み取るもの。<em>決して触れないもの。</em></h2>
 </div>
-<div class="ig-cols reveal">
+<figure class="igf reveal">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/apple-search-ads.svg" width="40" height="40" alt=""/></span><span>Apple Search Ads</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">3つのデータセットを読み取ります</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><span class="igf-x">✕</span><p class="igf-lab">書き込みは一切なし</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">Duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+<p class="igf-sub">DuctにはApple Search Adsの変更操作がないため、Apple Search Adsで何も編集できません。しかし、そこで行うべき変更を推奨することはできます。</p>
+</figure>
+<div class="ig-cols is-one reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>読み取るもの</h3>
+<h3>読み取るもの</h3>
 <ul class="ig-reads">
 <li><b>キャンペーン</b><span class="ig-fields"><span>名前</span><span>ステータス</span></span></li>
 <li><b>キャンペーンレポート、今期と前期</b><span class="ig-fields"><span>インプレッション</span><span>タップ</span><span>タップ経由のインストール</span><span>合計インストール数</span><span>費用</span><span>平均タップ単価</span></span></li>
@@ -128,11 +137,7 @@
 </ul>
 <p class="ig-note">Apple Search Ads Campaign Management API v5 · 2026年9月29日にフェッチコードと照合済み · <a href="https://github.com/5hirish/duct/blob/main/backend/service/apple/ads/fetch.py" rel="noopener">ソースを読む</a></p>
 </div>
-<div class="ig-col ig-readonly">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>変更可能なもの</h3>
-<p class="ig-readonly-big">なし。</p>
-<p>DuctにはApple Search Adsの変更操作がないため、Apple Search Adsで何も編集できません。しかし、そこで行うべき変更を推奨することはできます。</p>
-</div>
+
 </div>
 </div>
 </section>
@@ -141,14 +146,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">知識</p>
 <h2>Ductが<em>Apple Search Adsについて</em>すでに知っていること</h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>Appleはインストール数をカウントし、金額はカウントしません。</h3><p>Apple Search Adsには収益または購読者の指標がありません。Ductはキャンペーンをインストール数ではなく、RevenueCatまたはStripeで評価します。</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>レポートは組織全体を対象とします。</h3><p>Appleのキャンペーンレポートは、組織内のすべてのアプリを混同します。Ductはまずそれらをあなたのキャンペーンにフィルタリングするため、他のアプリの費用があなたの合計に達することはありません。</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>インストールは名前が変更されました。</h3><p>APIのバージョン5では、インストール数がタップスルーと合計（ビュースルーを含む）に分割されました。古いフィールドはゼロと表示されるため、Ductは両方の新しいフィールドを読み取ります。</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>金額はテキストとして届きます。</h3><p>Appleはすべての金額を通貨付きの文字列として返します。Ductは合計する前にそれぞれを解析します。</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>Appleはインストール数をカウントし、金額はカウントしません。</h3><p>Apple Search Adsには収益または購読者の指標がありません。Ductはキャンペーンをインストール数ではなく、RevenueCatまたはStripeで評価します。</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>レポートは組織全体を対象とします。</h3><p>Appleのキャンペーンレポートは、組織内のすべてのアプリを混同します。Ductはまずそれらをあなたのキャンペーンにフィルタリングするため、他のアプリの費用があなたの合計に達することはありません。</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>インストールは名前が変更されました。</h3><p>APIのバージョン5では、インストール数がタップスルーと合計（ビュースルーを含む）に分割されました。古いフィールドはゼロと表示されるため、Ductは両方の新しいフィールドを読み取ります。</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>金額はテキストとして届きます。</h3><p>Appleはすべての金額を通貨付きの文字列として返します。Ductは合計する前にそれぞれを解析します。</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/apple_ads.md" rel="noopener">Ductのエージェントが使用するApple Search Adsのノートを読む <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -158,7 +162,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">一緒に使うとより良い</p>
 <h2>Apple Search Adsが<em>パートナーと連携して</em>回答すること</h2>
 </div>
 <div class="ig-pairs">
@@ -173,7 +176,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">設定</p>
 <h2>Apple Search Adsを接続 <em>3つのステップで</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -182,17 +184,21 @@
 <li><span class="ig-step-n">3</span><p>Ductでツールボックスを開き、Apple Search Adsを選択し、3つのIDと秘密鍵を貼り付けます。</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>読み取り専用: DuctにはApple Search Adsの変更操作がなく、APIユーザーに読み取り専用ロールを付与することで、キーがキャンペーンを変更することもできません。</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>キーとトークンはDuctのホスト型APIによって暗号化されて保存され、ブラウザには保存されません。接続はいつでも削除できます。セルフホストビルドでは、それらはご自身のマシンに保持されます。</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>APIキーペア</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>読み取り専用</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>暗号化して保存</span></li>
+</ul>
+<p>読み取り専用：Duct には Apple Search Ads を変更する操作がありません。API ユーザーにも読み取り専用のロールを付与すれば、キーでもキャンペーンを変更できなくなります。</p>
+<p>キーとトークンはDuctのホスト型APIによって暗号化されて保存され、ブラウザには保存されません。接続はいつでも削除できます。セルフホストビルドでは、それらはご自身のマシンに保持されます。</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">FAQ</p>
 <h2>Apple Search Ads, <em>回答済み</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -216,8 +222,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/ja/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>すべてのツールに、<em>ひとつの答えを。</em></h2>
+<a class="btn btn-orange btn-lg" href="/ja/download" data-duct-download>Ductをダウンロード ↓</a>
+<p class="foot-note">macOS、Windows、Linux · 無料 · クレジットカード不要</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="遠くに見える町と2本の水道橋。"/>
+</section>
 
 </main>
 

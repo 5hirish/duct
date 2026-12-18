@@ -30,7 +30,8 @@ test("a connector page carries its changes and FAQ without JavaScript", async ({
   expect(raw).toContain('"@type":"BreadcrumbList"');
 
   const readOnly = await (await request.get("/integrations/chatgpt-ads")).text();
-  expect(readOnly).toContain('class="ig-readonly-big">Nothing.');
+  expect(readOnly).toContain("Never writes");
+  expect(readOnly).toContain("Duct has no ChatGPT Ads change operation, so it cannot edit anything in ChatGPT Ads.");
 });
 
 test("the site nav reaches the hub", async ({ page }) => {

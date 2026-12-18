@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="面包屑"><a href="/zh-cn/integrations/">集成</a><span aria-hidden="true">/</span><span aria-current="page">Mixpanel</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/mixpanel.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>Mixpanel，<em>不包含 QA 团队。</em></h1>
 <p class="hero-sub">Mixpanel 是唯一一个涵盖网页和应用的计数。Duct 移除内部账户后读取数据，将其与 Stripe 进行核对，并通过标注和整洁的 Lexicon 保持时间轴的准确性。</p>
@@ -101,7 +100,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">提问</p>
 <h2>你可以<em>直接提问</em>的问题</h2>
 </div>
 <ul class="ig-qs">
@@ -113,23 +111,34 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">访问</p>
 <h2>它读取的内容。<em>它能更改的内容。</em></h2>
 </div>
+<figure class="igf reveal is-writer">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/mixpanel.svg" width="40" height="40" alt=""/></span><span>Mixpanel</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">读取一个数据集</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><p class="igf-lab">默认情况下，每项更改都等你点击“应用”</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+
+</figure>
 <div class="ig-cols reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>它读取什么</h3>
+<h3>它读取的内容</h3>
 <ul class="ig-reads">
 <li><b>Mixpanel 关键事件计数</b><span class="ig-fields"><span>关键事件</span><span>事件总数</span><span>漏斗</span><span>排除内部流量</span></span></li>
 </ul>
 <p class="ig-note">Mixpanel Query API (mixpanel-query-2.0) · 字段审计日期：2026 年 11 月 29 日 · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/mixpanel.py" rel="noopener">阅读源代码</a></p>
 </div>
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>它可以更改什么</h3>
+<h3>它能更改的内容</h3>
 <ul class="ig-ops">
 <li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg><span class="ig-op">添加 Mixpanel 时间轴标注</span><span class="ig-badges"><span class="ig-badge is-auto">在辅助模式下可自动应用</span></span></li>
 <li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg><span class="ig-op">在 Mixpanel Lexicon 中隐藏/取消隐藏事件</span><span class="ig-badges"></span></li>
@@ -144,14 +153,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">知识</p>
 <h2>Duct 已知的信息 <em>关于 Mixpanel</em></h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>Mixpanel 没有内部流量过滤器。</h3><p>员工和 QA 账号存在于每个漏斗中。Duct 在引用数字之前会移除你指定的模式，并说明移除了哪些。</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>这是其他计数进行核对的基准。</h3><p>网页和应用向 Mixpanel 发送相同的事件名称，因此当 GA4 或广告平台存在分歧时，Duct 会将此差异视为测量错误，除非另有证明。</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>拼写错误事件永久存在。</h3><p>一个旧的拼写错误的事件仍在旧版应用中触发。Duct 将其隐藏在 Lexicon 中，而不是过滤每个查询，并且从不将其添加到其对应事件中。</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>未标记的不是自然流量。</h3><p>大多数注册完全没有关联任何广告系列标签。Duct 不会将缺失的标签计为自然搜索。</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>Mixpanel 没有内部流量过滤器。</h3><p>员工和 QA 账号存在于每个漏斗中。Duct 在引用数字之前会移除你指定的模式，并说明移除了哪些。</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>这是其他计数进行核对的基准。</h3><p>网页和应用向 Mixpanel 发送相同的事件名称，因此当 GA4 或广告平台存在分歧时，Duct 会将此差异视为测量错误，除非另有证明。</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>拼写错误事件永久存在。</h3><p>一个旧的拼写错误的事件仍在旧版应用中触发。Duct 将其隐藏在 Lexicon 中，而不是过滤每个查询，并且从不将其添加到其对应事件中。</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>未标记的不是自然流量。</h3><p>大多数注册完全没有关联任何广告系列标签。Duct 不会将缺失的标签计为自然搜索。</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/mixpanel.md" rel="noopener">阅读 Duct 智能体工作的 Mixpanel 备注 <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -161,7 +169,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">协同更好</p>
 <h2>Mixpanel 的回答 <em>与合作伙伴</em></h2>
 </div>
 <div class="ig-pairs">
@@ -176,7 +183,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">设置</p>
 <h2>分<em>三步</em>连接 Mixpanel</h2>
 </div>
 <ol class="ig-steps reveal">
@@ -185,17 +191,21 @@
 <li><span class="ig-step-n">3</span><p>在 Duct 中，打开工具箱，选择 Mixpanel 并粘贴它们。</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>读取需要一个有项目访问权限的服务账号。下面的两项变更也需要它来编辑批注和 Lexicon，并且默认情况下，每个都等待你应用。</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>服务账号</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>两种变更</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>加密存储</span></li>
+</ul>
+<p>读取需要一个有项目访问权限的服务账号。下面的两项变更也需要它来编辑批注和 Lexicon，并且默认情况下，每个都等待你应用。</p>
+<p>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">常见问题</p>
 <h2>Mixpanel，<em>已解答</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -219,8 +229,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/zh-cn/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>所有工具，<em>一个答案。</em></h2>
+<a class="btn btn-orange btn-lg" href="/zh-cn/download" data-duct-download>下载 Duct ↓</a>
+<p class="foot-note">macOS、Windows 和 Linux · 免费 · 无需信用卡</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="远处的小镇和它的两条水道桥。"/>
+</section>
 
 </main>
 

@@ -677,7 +677,7 @@ msgstr "每次运行的执行日志；它记住的任何其他内容都是你存
 msgid "Before you <0>choose</0>"
 msgstr "在你<0>选择</0>之前"
 
-#: compare.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
+#: compare.html
 msgid "Better together"
 msgstr "协同更好"
 
@@ -748,7 +748,7 @@ msgstr "标准"
 msgid "Docs, email and the web"
 msgstr "文档、电子邮件和网络"
 
-#: compare.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: compare.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Download Duct ↓"
 msgstr "下载 Duct ↓"
 
@@ -796,7 +796,7 @@ msgstr "Claude 的其他功能：文档、研究、代码以及可填写表单�
 msgid "Explain why a number moved"
 msgstr "解释数字变化的原因"
 
-#: compare.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html tools/weekly-brief-template.html
+#: compare.html tools/weekly-brief-template.html
 msgid "FAQ"
 msgstr "常见问题"
 
@@ -1342,7 +1342,7 @@ msgid "Remembered"
 msgstr "已记住"
 
 #. img alt
-#: connect-agent.html download.html index.html open-source.html seo-audit.html
+#: connect-agent.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html seo-audit.html
 msgid "The town and its two aqueducts, far off."
 msgstr "远处的小镇和它的两条水道桥。"
 
@@ -1996,14 +1996,6 @@ msgstr "你的 AI 营销同事。<0>行动之前先问你。</0>"
 msgid "<0/><1/><2>Apple Search Ads + RevenueCat</2>"
 msgstr "<0/><1/><2>Apple Search Ads + RevenueCat</2>"
 
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "<0/>What it can change"
-msgstr "<0/>它可以更改什么"
-
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "<0/>What it reads"
-msgstr "<0/>它读取什么"
-
 #: integrations/apple-search-ads.html
 msgid ""
 "<0><1/><2></2><3/></0><4>Installs in, subscribers out.</4><5>Apple Search Ads + RevenueCat <6/></5>"
@@ -2047,12 +2039,12 @@ msgid "API key pair"
 msgstr "API 密钥对"
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "Access"
-msgstr "访问"
-
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
 msgid "All integrations"
 msgstr "所有集成"
+
+#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html partials/cta-home.html
+msgid "All your tools. <0>One answer.</0>"
+msgstr "所有工具，<0>一个答案。</0>"
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
 msgid "An example answer. Yours is read from your own accounts."
@@ -2107,10 +2099,6 @@ msgid ""
 "Apple's campaign reports mix every app in the org. Duct filters them to your campaigns first, so another app's spend can't reach your totals."
 msgstr "Apple 的广告系列报告混合了组织中的所有应用。Duct 首先将它们筛选到你的广告系列，这样其他应用的支出就不会计入你的总额。"
 
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "Ask"
-msgstr "提问"
-
 #: integrations/apple-search-ads.html
 msgid ""
 "Ask whether the bid raise paid. Apple reports installs, so Duct checks them against RevenueCat trials, scoped to your app's campaigns."
@@ -2126,11 +2114,6 @@ msgid ""
 "Because Apple stops at the install. Whether those installs started a trial or paid is in your billing, so Duct reads it beside Apple before calling a campaign good or bad."
 msgstr ""
 "因为 Apple 只统计安装量。这些安装是否启动了试用或进行了付费，这在你的账单中，因此 Duct 会结合 Apple 的数据读取它，然后判断一个广告系列的好坏。"
-
-#. nav aria-label
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "Breadcrumb"
-msgstr "面包屑"
 
 #: integrations/apple-search-ads.html
 msgid "Campaign report, this period and the last"
@@ -2214,13 +2197,13 @@ msgid ""
 "Keys and tokens are stored encrypted by Duct's hosted API, never in your browser, and you can remove a connection at any time. A self-host build keeps them on your own machine."
 msgstr "密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。"
 
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "Knowledge"
-msgstr "知识"
-
 #: integrations/apple-search-ads.html
 msgid "Money arrives as text."
 msgstr "资金以文本形式到达。"
+
+#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/google-search-console.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/revenuecat.html integrations/stripe.html
+msgid "Never writes"
+msgstr "从不写入"
 
 #: integrations/apple-search-ads.html
 msgid ""
@@ -2235,10 +2218,6 @@ msgstr "不会。Duct 没有 Apple Search Ads 更改操作。它读取广告系�
 #: integrations/apple-search-ads.html
 msgid "Note the client ID, team ID and key ID Apple shows for it."
 msgstr "记下 Apple 为其显示的客户端 ID、团队 ID 和密钥 ID。"
-
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/google-search-console.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/revenuecat.html integrations/stripe.html
-msgid "Nothing."
-msgstr "无。"
 
 #: integrations/apple-search-ads.html
 msgid "Our Apple Ads org runs more than one app. Will the numbers mix?"
@@ -2258,8 +2237,8 @@ msgstr "只读"
 
 #: integrations/apple-search-ads.html
 msgid ""
-"Read-only: Duct has no Apple Search Ads change operation, and give the API user a read-only role so the key could not change a campaign either."
-msgstr "只读：Duct 没有 Apple Search Ads 更改操作，并且为 API 用户提供只读角色，因此密钥也无法更改广告系列。"
+"Read-only: Duct has no Apple Search Ads change operation. Give the API user a read-only role too, so the key can't change a campaign either."
+msgstr "只读：Duct 没有任何 Apple Search Ads 更改操作。再给 API 用户分配只读角色，这样密钥也无法更改广告系列。"
 
 #: integrations/apple-search-ads.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
 msgid "Reads three datasets"
@@ -2270,8 +2249,8 @@ msgid "Reports cover the whole organisation."
 msgstr "报告涵盖整个组织。"
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "Setup"
-msgstr "设置"
+msgid "Stored encrypted"
+msgstr "加密存储"
 
 #: integrations/apple-search-ads.html
 msgid ""
@@ -2296,8 +2275,12 @@ msgid "What does an install cost this month against last?"
 msgstr "本月与上月相比，每次安装的成本是多少？"
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "What it reads. <0>What it can change.</0>"
-msgstr "它读取的内容。<0>它能更改的内容。</0>"
+msgid "What it reads"
+msgstr "它读取的内容"
+
+#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/google-search-console.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/revenuecat.html integrations/stripe.html
+msgid "What it reads. <0>What it never touches.</0>"
+msgstr "它读取的内容。<0>它从不触碰的内容。</0>"
 
 #: integrations/apple-search-ads.html
 msgid "Which campaigns should get next month's budget?"
@@ -2322,6 +2305,10 @@ msgstr ""
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html partials/footer-expanded.html partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-seo-audit.html partials/nav-simple.html skills.html
 msgid "duct <0></0>"
 msgstr "duct <0></0>"
+
+#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html
+msgid "macOS, Windows and Linux · Free · No credit card"
+msgstr "macOS、Windows 和 Linux · 免费 · 无需信用卡"
 
 #: integrations/chatgpt-ads.html
 msgid ""
@@ -2725,6 +2712,10 @@ msgid "Event names are exact."
 msgstr "事件名称必须精确。"
 
 #: integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
+msgid "Every change waits for your Apply, by default"
+msgstr "默认情况下，每项更改都等你点击“应用”"
+
+#: integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
 msgid ""
 "Every one rolls back. By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log."
 msgstr "每项变更都可回滚。默认情况下，每项变更都需你点击应用：它会以预览形式显示所影响的内容，并记录在活动日志中。"
@@ -2868,6 +2859,14 @@ msgstr "GA4 <0>与合作伙伴</0>的解答"
 #: integrations/ga4.html
 msgid "What can Duct change in GA4?"
 msgstr "Duct 可以在 GA4 中进行哪些变更？"
+
+#: integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
+msgid "What it can change"
+msgstr "它能更改的内容"
+
+#: integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
+msgid "What it reads. <0>What it can change.</0>"
+msgstr "它读取的内容。<0>它能更改的内容。</0>"
 
 #: integrations/ga4.html
 msgid "Which landing pages convert organic visitors, and which only bounce them?"
@@ -5577,10 +5576,6 @@ msgstr "免费且开源"
 msgid "Stop reading one tool at a time.<0/><1>Start asking all of them.</1>"
 msgstr "停止一次只阅读一个工具。<0/><1>开始向所有工具提问。</1>"
 
-#: partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html
-msgid "macOS, Windows and Linux · Free · No credit card"
-msgstr "macOS、Windows 和 Linux · 免费 · 无需信用卡"
-
 #: partials/cta-for-pages.html
 msgid "Ask the question <0>you've been putting off.</0>"
 msgstr "提出你<0>一直拖延</0>的问题。"
@@ -5589,10 +5584,6 @@ msgstr "提出你<0>一直拖延</0>的问题。"
 msgid ""
 "Free and open source. Connect your stack, ask, and approve the fix from the same screen. Your keys stay on your machine."
 msgstr "免费且开源。连接你的技术栈，提问，并在同一屏幕上批准修复。你的密钥保留在你的机器上。"
-
-#: partials/cta-home.html
-msgid "All your tools. <0>One answer.</0>"
-msgstr "所有工具，<0>一个答案。</0>"
 
 #: partials/cta-tools.html
 msgid "Install the app, connect your tools, and ask why the number moved."
@@ -11143,6 +11134,35 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#~ msgid "<0/>What it can change"
+#~ msgstr "<0/>它可以更改什么"
+
+#~ msgid "<0/>What it reads"
+#~ msgstr "<0/>它读取什么"
+
+#~ msgid "Access"
+#~ msgstr "访问"
+
+#~ msgid "Ask"
+#~ msgstr "提问"
+
+#. nav aria-label
+#~ msgid "Breadcrumb"
+#~ msgstr "面包屑"
+
+#~ msgid "Knowledge"
+#~ msgstr "知识"
+
+#~ msgid "Nothing."
+#~ msgstr "无。"
+
+#~ msgid ""
+#~ "Read-only: Duct has no Apple Search Ads change operation, and give the API user a read-only role so the key could not change a campaign either."
+#~ msgstr "只读：Duct 没有 Apple Search Ads 更改操作，并且为 API 用户提供只读角色，因此密钥也无法更改广告系列。"
+
+#~ msgid "Setup"
+#~ msgstr "设置"
 
 #~ msgid ".AppImage"
 #~ msgstr ".AppImage"

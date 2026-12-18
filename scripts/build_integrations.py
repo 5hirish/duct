@@ -395,8 +395,13 @@ def body_open(experiment: str) -> str:
 
 
 BODY_CLOSE = """
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>All your tools. <em>One answer.</em></h2>
+<a class="btn btn-orange btn-lg" href="/download" data-duct-download>Download Duct ↓</a>
+<p class="foot-note">macOS, Windows and Linux · Free · No credit card</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="The town and its two aqueducts, far off."/>
+</section>
 
 </main>
 
@@ -417,10 +422,9 @@ def faq_section(heading: str, items: list[tuple[str, str]]) -> str:
         for q, a in items)
     return f"""
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">FAQ</p>
 <h2>{heading}</h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -480,6 +484,11 @@ def mock(c: dict, by_id: dict) -> str:
 # A connector page
 # ---------------------------------------------------------------------------
 
+#: The knowledge cards are numbered as the site numbers steps: Roman, drawn by CSS
+#: from data-n, so the numerals are not copy to translate.
+ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
+
+
 def connector_page(c: dict, copy, by_id: dict) -> str:
     p = c["page"]
     short = c["short"]
@@ -528,21 +537,17 @@ def connector_page(c: dict, copy, by_id: dict) -> str:
             f'{icon("triangle-alert" if op["destructive"] else "check")}<span class="ig-op">{e(op["label"])}</span>'
             f'<span class="ig-badges">{badges(op)}</span></li>' for op in c["ops"])
         changes = f"""<div class="ig-col">
-<h3>{icon('shield-check')}What it can change</h3>
+<h3>What it can change</h3>
 <ul class="ig-ops">
 {op_rows}
 </ul>
 <p class="ig-note">{"Every one rolls back. " if every_rollback else ""}By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log.</p>
 </div>"""
     else:
-        changes = f"""<div class="ig-col ig-readonly">
-<h3>{icon('shield-check')}What it can change</h3>
-<p class="ig-readonly-big">Nothing.</p>
-<p>Duct has no {e(short)} change operation, so it cannot edit anything in {e(short)}. It can still recommend a change for you to make there.</p>
-</div>"""
+        changes = ""
 
     knows = "\n".join(
-        f'<li class="reveal" style="transition-delay:{i * .06:.2f}s"><span class="ig-k-num">{i + 1:02d}</span>'
+        f'<li class="reveal" style="transition-delay:{i * .06:.2f}s"><span class="ig-k-num" data-n="{ROMAN[i]}"></span>'
         f'<h3>{e(h)}</h3><p>{e(b)}</p></li>'
         for i, (h, b) in enumerate(p["knows"]))
 
@@ -572,7 +577,6 @@ def connector_page(c: dict, copy, by_id: dict) -> str:
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="Breadcrumb"><a href="/integrations/">Integrations</a><span aria-hidden="true">/</span><span aria-current="page">{e(c['name'])}</span></nav>
 <div class="ig-lockup" aria-hidden="true">{logo(c, 40)}<span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>{p['h1']}</h1>
 <p class="hero-sub">{e(p['sub'])}</p>
@@ -592,7 +596,6 @@ def connector_page(c: dict, copy, by_id: dict) -> str:
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Ask</p>
 <h2>Questions you can <em>just ask</em></h2>
 </div>
 <ul class="ig-qs">
@@ -601,16 +604,27 @@ def connector_page(c: dict, copy, by_id: dict) -> str:
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Access</p>
-<h2>What it reads. <em>What it can change.</em></h2>
+<h2>What it reads. <em>{"What it can change." if c["ops"] else "What it never touches."}</em></h2>
 </div>
-<div class="ig-cols reveal">
+<figure class="igf reveal{" is-writer" if c["ops"] else ""}">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile">{logo(c, 40)}</span><span>{e(c['name'])}</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">{e(chips[1][1])}</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span>{"" if c["ops"] else '<span class="igf-x">✕</span>'}<p class="igf-lab">{"Every change waits for your Apply, by default" if c["ops"] else "Never writes"}</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+{"" if c["ops"] else f'<p class="igf-sub">Duct has no {e(short)} change operation, so it cannot edit anything in {e(short)}. It can still recommend a change for you to make there.</p>'}
+</figure>
+<div class="ig-cols{"" if c["ops"] else " is-one"} reveal">
 <div class="ig-col">
-<h3>{icon('database')}What it reads</h3>
+<h3>What it reads</h3>
 <ul class="ig-reads">
 {read_rows}
 </ul>
@@ -625,7 +639,6 @@ def connector_page(c: dict, copy, by_id: dict) -> str:
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Knowledge</p>
 <h2>What Duct already knows <em>about {e(short)}</em></h2>
 </div>
 <ol class="ig-k">
@@ -639,7 +652,6 @@ def connector_page(c: dict, copy, by_id: dict) -> str:
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Better together</p>
 <h2>What {e(short)} answers <em>with a partner</em></h2>
 </div>
 <div class="ig-pairs">
@@ -652,15 +664,19 @@ def connector_page(c: dict, copy, by_id: dict) -> str:
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Setup</p>
 <h2>Connect {e(short)} <em>in three steps</em></h2>
 </div>
 <ol class="ig-steps reveal">
 {steps}
 </ol>
 <div class="ig-trust reveal">
-<p>{icon('key-round')}<span>{e(p['permissions'])}</span></p>
-<p>{icon('shield-check')}<span>{e(copy.CREDENTIALS)}</span></p>
+<ul class="ig-seals">
+<li>{icon('key-round')}<span>{e(c['auth'])}</span></li>
+<li>{icon('shield-check')}<span>{e(chips[2][1])}</span></li>
+<li>{icon('lock')}<span>Stored encrypted</span></li>
+</ul>
+<p>{e(p['permissions'])}</p>
+<p>{e(copy.CREDENTIALS)}</p>
 </div>
 </div>
 </section>

@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="面包屑"><a href="/zh-cn/integrations/">集成</a><span aria-hidden="true">/</span><span aria-current="page">Google Analytics 4</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/googleanalytics.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>GA4，<em>以及故事的其余部分。</em></h1>
 <p class="hero-sub">Duct 读取 Google Analytics 4、Search Console、你的广告和 Stripe 数据，并解释数字变动的原因。当 GA4 中存在修复方案时，它会提出建议并等待你的操作。</p>
@@ -101,7 +100,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">提问</p>
 <h2>你可以<em>直接提问</em>的问题</h2>
 </div>
 <ul class="ig-qs">
@@ -113,16 +111,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">访问</p>
 <h2>它读取的内容。<em>它能更改的内容。</em></h2>
 </div>
+<figure class="igf reveal is-writer">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/googleanalytics.svg" width="40" height="40" alt=""/></span><span>Google Analytics 4</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">读取四个数据集</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><p class="igf-lab">默认情况下，每项更改都等你点击“应用”</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+
+</figure>
 <div class="ig-cols reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>它读取什么</h3>
+<h3>它读取的内容</h3>
 <ul class="ig-reads">
 <li><b>GA4 落地页</b><span class="ig-fields"><span>页面</span><span>渠道</span><span>会话</span><span>跳出率</span><span>互动率</span><span>平均会话时长</span><span>转化</span><span>收入</span></span></li>
 <li><b>GA4 每周活跃用户</b><span class="ig-fields"><span>ISO 周</span><span>活跃用户</span></span></li>
@@ -132,7 +141,7 @@
 <p class="ig-note">Google Analytics Data API (ga4-data-v1beta) · 字段审计日期：2026 年 12 月 15 日 · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/ga4.py" rel="noopener">阅读源代码</a></p>
 </div>
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>它可以更改什么</h3>
+<h3>它能更改的内容</h3>
 <ul class="ig-ops">
 <li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg><span class="ig-op">注册 GA4 关键事件</span><span class="ig-badges"><span class="ig-badge is-auto">在辅助模式下可自动应用</span></span></li>
 <li class="is-destructive"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#triangle-alert"/></svg><span class="ig-op">移除 GA4 关键事件</span><span class="ig-badges"><span class="ig-badge is-warn">始终等你</span></span></li>
@@ -151,14 +160,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">知识</p>
 <h2>Duct 已知 <em>的 GA4 信息</em></h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>GA4 将你的团队计为客户。</h3><p>开箱即用时，它不筛选内部流量，因此员工和 QA 会话会进入生产数据。在 Duct 信任转化计数之前，它会寻找看起来像 QA 团队的用户群。</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>自然流量会与 Search Console 进行核对。</h3><p>机器人爆发可能会记录比 Search Console 点击量多 40 倍的自然会话。Duct 会在将一周称为崩溃或胜利之前比较两者。</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>事件名称必须精确。</h3><p>sign_up 和 signup 是两个不同的事件，重命名会清零旧系列数据，且不发出警告。Duct 在比较周期前会检查这一点。</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>新受众初始为空。</h3><p>GA4 受众只收集从创建之日起的成员。Duct 在提出建议时会说明这一点。</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>GA4 将你的团队计为客户。</h3><p>开箱即用时，它不筛选内部流量，因此员工和 QA 会话会进入生产数据。在 Duct 信任转化计数之前，它会寻找看起来像 QA 团队的用户群。</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>自然流量会与 Search Console 进行核对。</h3><p>机器人爆发可能会记录比 Search Console 点击量多 40 倍的自然会话。Duct 会在将一周称为崩溃或胜利之前比较两者。</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>事件名称必须精确。</h3><p>sign_up 和 signup 是两个不同的事件，重命名会清零旧系列数据，且不发出警告。Duct 在比较周期前会检查这一点。</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>新受众初始为空。</h3><p>GA4 受众只收集从创建之日起的成员。Duct 在提出建议时会说明这一点。</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/ga4.md" rel="noopener">阅读 Duct 智能体使用的 GA4 备注 <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -168,7 +176,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">协同更好</p>
 <h2>GA4 <em>与合作伙伴</em>的解答</h2>
 </div>
 <div class="ig-pairs">
@@ -183,7 +190,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">设置</p>
 <h2>三步<em>连接 GA4</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -192,17 +198,21 @@
 <li><span class="ig-step-n">3</span><p>选择此项目读取的 GA4 媒体资源。</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Duct 在你登录时请求读取和编辑权限。读取操作使用读取权限；编辑权限仅用于以下变更，且每项变更仍需你点击应用。</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>使用 Google 登录</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>六种变更</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>加密存储</span></li>
+</ul>
+<p>Duct 在你登录时请求读取和编辑权限。读取操作使用读取权限；编辑权限仅用于以下变更，且每项变更仍需你点击应用。</p>
+<p>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">常见问题</p>
 <h2>GA4，<em>已解答</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -226,8 +236,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/zh-cn/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>所有工具，<em>一个答案。</em></h2>
+<a class="btn btn-orange btn-lg" href="/zh-cn/download" data-duct-download>下载 Duct ↓</a>
+<p class="foot-note">macOS、Windows 和 Linux · 免费 · 无需信用卡</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="远处的小镇和它的两条水道桥。"/>
+</section>
 
 </main>
 

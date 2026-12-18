@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="パンくずリスト"><a href="/ja/integrations/">連携機能</a><span aria-hidden="true">/</span><span aria-current="page">Stripe</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/stripe.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">Duct <span class="logo-mark"></span></span></div>
 <h1>Stripe、<em>広告が対応する数字。</em></h1>
 <p class="hero-sub">各広告プラットフォームは自身に帰属するコンバージョンを報告します。Stripeは決済された金額を報告します。Ductは両方を読み取り、どのキャンペーンが支払いを行った顧客をもたらしたかを伝えます。</p>
@@ -99,7 +98,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">質問する</p>
 <h2><em>質問するだけ</em>でわかること</h2>
 </div>
 <ul class="ig-qs">
@@ -111,16 +109,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">アクセス</p>
-<h2>読み取るもの。<em>変更できるもの。</em></h2>
+<h2>読み取るもの。<em>決して触れないもの。</em></h2>
 </div>
-<div class="ig-cols reveal">
+<figure class="igf reveal">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/stripe.svg" width="40" height="40" alt=""/></span><span>Stripe</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">3つのデータセットを読み取ります</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><span class="igf-x">✕</span><p class="igf-lab">書き込みは一切なし</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">Duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+<p class="igf-sub">DuctにはStripeの変更操作がないため、Stripeで何も編集できません。ただし、お客様がStripeで行うべき変更を推奨することはできます。</p>
+</figure>
+<div class="ig-cols is-one reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>読み取るもの</h3>
+<h3>読み取るもの</h3>
 <ul class="ig-reads">
 <li><b>サブスクリプション</b><span class="ig-fields"><span>ステータス</span><span>プラン</span><span>金額</span><span>間隔</span><span>作成日</span><span>キャンセル日</span></span></li>
 <li><b>課金</b><span class="ig-fields"><span>ステータス</span><span>金額</span><span>返金額</span><span>失敗コード</span><span>顧客</span></span></li>
@@ -128,11 +137,7 @@
 </ul>
 <p class="ig-note">Stripe API 2026-07-29.dahlia · 2026年9月29日にフェッチコードと照合済み · <a href="https://github.com/5hirish/duct/blob/main/backend/service/stripe/fetch.py" rel="noopener">ソースを読む</a></p>
 </div>
-<div class="ig-col ig-readonly">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>変更可能なもの</h3>
-<p class="ig-readonly-big">なし。</p>
-<p>DuctにはStripeの変更操作がないため、Stripeで何も編集できません。ただし、お客様がStripeで行うべき変更を推奨することはできます。</p>
-</div>
+
 </div>
 </div>
 </section>
@@ -141,14 +146,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">知識</p>
 <h2>Ductがすでに知っている<em>Stripeについて</em></h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>Stripeは金銭の真実です。</h3><p>広告プラットフォームは自身に起因するコンバージョンを報告し、Stripeは決済された金額を報告します。それらが一致しない場合、DuctはStripeを優先します。</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>課金されなかったチェックアウトは売上ではありません。</h3><p>未完了のサブスクリプションは、放棄されたか失敗したチェックアウトです。これらを数えると獲得数が2〜3倍に過大評価されるため、Ductはこれらを除外します。</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>ほとんどの課金は更新です。</h3><p>課金量のほとんどは既存顧客の再支払いによるものです。Ductは獲得を測定する際、課金ではなく新規有料サブスクリプションをカウントします。</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>返金は差し引かれ、プランがない場合はゼロと表示されます。</h3><p>収益は返金後の純額であり、価格はサブスクリプションアイテムから取得されるため、複数アイテムのプランが$0と表示されることはありません。</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>Stripeは金銭の真実です。</h3><p>広告プラットフォームは自身に起因するコンバージョンを報告し、Stripeは決済された金額を報告します。それらが一致しない場合、DuctはStripeを優先します。</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>課金されなかったチェックアウトは売上ではありません。</h3><p>未完了のサブスクリプションは、放棄されたか失敗したチェックアウトです。これらを数えると獲得数が2〜3倍に過大評価されるため、Ductはこれらを除外します。</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>ほとんどの課金は更新です。</h3><p>課金量のほとんどは既存顧客の再支払いによるものです。Ductは獲得を測定する際、課金ではなく新規有料サブスクリプションをカウントします。</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>返金は差し引かれ、プランがない場合はゼロと表示されます。</h3><p>収益は返金後の純額であり、価格はサブスクリプションアイテムから取得されるため、複数アイテムのプランが$0と表示されることはありません。</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/stripe.md" rel="noopener">Ductのエージェントが使用するStripeのメモを読む <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -158,7 +162,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">一緒に使うとより良い</p>
 <h2>Stripeが<em>パートナーと</em>回答すること</h2>
 </div>
 <div class="ig-pairs">
@@ -173,7 +176,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">設定</p>
 <h2>Stripeを<em>3つのステップで</em>接続する</h2>
 </div>
 <ol class="ig-steps reveal">
@@ -182,17 +184,21 @@
 <li><span class="ig-step-n">3</span><p>Ductでツールボックスを開き、Stripeを選択し、キーを貼り付けます。Ductは各権限を確認し、不足しているものを表示します。</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>構造上読み取り専用です。読み取り権限を持つ制限付きキーでは、送金や顧客の編集はできません。また、DuctにはStripeの変更操作は一切ありません。</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>キーとトークンはDuctのホスト型APIによって暗号化されて保存され、ブラウザには保存されません。接続はいつでも削除できます。セルフホストビルドでは、それらはご自身のマシンに保持されます。</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>制限付き読み取りキー</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>読み取り専用</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>暗号化して保存</span></li>
+</ul>
+<p>構造上読み取り専用です。読み取り権限を持つ制限付きキーでは、送金や顧客の編集はできません。また、DuctにはStripeの変更操作は一切ありません。</p>
+<p>キーとトークンはDuctのホスト型APIによって暗号化されて保存され、ブラウザには保存されません。接続はいつでも削除できます。セルフホストビルドでは、それらはご自身のマシンに保持されます。</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">FAQ</p>
 <h2>Stripe、<em>回答済み</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -216,8 +222,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/ja/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>すべてのツールに、<em>ひとつの答えを。</em></h2>
+<a class="btn btn-orange btn-lg" href="/ja/download" data-duct-download>Ductをダウンロード ↓</a>
+<p class="foot-note">macOS、Windows、Linux · 無料 · クレジットカード不要</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="遠くに見える町と2本の水道橋。"/>
+</section>
 
 </main>
 

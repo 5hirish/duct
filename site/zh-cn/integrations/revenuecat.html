@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="面包屑"><a href="/zh-cn/integrations/">集成</a><span aria-hidden="true">/</span><span aria-current="page">RevenueCat</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/revenuecat.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>RevenueCat，<em>应用收入的一半。</em></h1>
 <p class="hero-sub">Stripe 查看网页。RevenueCat 查看 App Store 和 Google Play。Duct 读取两者，使 MRR 是一个数字，并对照应用广告安装量检查它们转化成的订阅量。</p>
@@ -99,7 +98,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">提问</p>
 <h2>你可以<em>直接提问</em>的问题</h2>
 </div>
 <ul class="ig-qs">
@@ -111,16 +109,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">访问</p>
-<h2>它读取的内容。<em>它能更改的内容。</em></h2>
+<h2>它读取的内容。<em>它从不触碰的内容。</em></h2>
 </div>
-<div class="ig-cols reveal">
+<figure class="igf reveal">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/revenuecat.svg" width="40" height="40" alt=""/></span><span>RevenueCat</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">读取三个数据集</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><span class="igf-x">✕</span><p class="igf-lab">从不写入</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+<p class="igf-sub">Duct 没有 RevenueCat 变更操作，因此无法在 RevenueCat 中编辑任何内容。它仍然可以推荐你进行更改。</p>
+</figure>
+<div class="ig-cols is-one reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>它读取什么</h3>
+<h3>它读取的内容</h3>
 <ul class="ig-reads">
 <li><b>概览指标</b><span class="ig-fields"><span>活跃试用</span><span>活跃订阅</span><span>MRR</span><span>收入</span><span>新客户</span><span>活跃用户</span></span></li>
 <li><b>应用、产品、权益和优惠</b><span class="ig-fields"><span>名称</span><span>商店</span><span>标识符</span></span></li>
@@ -128,11 +137,7 @@
 </ul>
 <p class="ig-note">RevenueCat API v2 · 对照抓取代码检查 2026 年 9 月 29 日 · <a href="https://github.com/5hirish/duct/blob/main/backend/service/revenuecat/fetch.py" rel="noopener">阅读源代码</a></p>
 </div>
-<div class="ig-col ig-readonly">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>它可以更改什么</h3>
-<p class="ig-readonly-big">无。</p>
-<p>Duct 没有 RevenueCat 变更操作，因此无法在 RevenueCat 中编辑任何内容。它仍然可以推荐你进行更改。</p>
-</div>
+
 </div>
 </div>
 </section>
@@ -141,14 +146,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">知识</p>
 <h2>Duct 已知的信息 <em>关于 RevenueCat</em></h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>RevenueCat 是应用收入的真相。</h3><p>安装和应用内事件是信号。RevenueCat 会看到退款、账单重试和取消，因此 Duct 会对照它检查应用广告转化，从不反向操作。</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>SDK 密钥无法读取 API。</h3><p>以 appl_ 或 goog_ 开头的密钥用于应用。读取需要秘密 V2 密钥，如果你粘贴了错误的类型，Duct 会告诉你。</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>客户 ID 已哈希。</h3><p>Duct 保留每个应用用户 ID 的 SHA-256：足以将一次拉取连接到下一次，但无法用于识别个人。</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>指标受到严格的速率限制。</h3><p>RevenueCat 的指标 API 每分钟允许 25 次请求。Duct 会控制读取速度，而不是通过失败来触及限制。</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>RevenueCat 是应用收入的真相。</h3><p>安装和应用内事件是信号。RevenueCat 会看到退款、账单重试和取消，因此 Duct 会对照它检查应用广告转化，从不反向操作。</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>SDK 密钥无法读取 API。</h3><p>以 appl_ 或 goog_ 开头的密钥用于应用。读取需要秘密 V2 密钥，如果你粘贴了错误的类型，Duct 会告诉你。</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>客户 ID 已哈希。</h3><p>Duct 保留每个应用用户 ID 的 SHA-256：足以将一次拉取连接到下一次，但无法用于识别个人。</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>指标受到严格的速率限制。</h3><p>RevenueCat 的指标 API 每分钟允许 25 次请求。Duct 会控制读取速度，而不是通过失败来触及限制。</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/revenuecat.md" rel="noopener">阅读 Duct 智能体的工作依据的 RevenueCat 笔记 <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -158,7 +162,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">协同更好</p>
 <h2>RevenueCat 的回答 <em>与合作伙伴</em></h2>
 </div>
 <div class="ig-pairs">
@@ -173,7 +176,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">设置</p>
 <h2>连接 RevenueCat <em>分三步</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -182,17 +184,21 @@
 <li><span class="ig-step-n">3</span><p>在 Duct 中，打开工具箱，选择 RevenueCat 并粘贴密钥。</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>只读：具有读取范围的密钥无法更改产品或订阅，Duct 没有 RevenueCat 更改操作。</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>秘密密钥 (V2)</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>只读</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>加密存储</span></li>
+</ul>
+<p>只读：具有读取范围的密钥无法更改产品或订阅，Duct 没有 RevenueCat 更改操作。</p>
+<p>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">常见问题</p>
 <h2>RevenueCat，<em>已回答</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -216,8 +222,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/zh-cn/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>所有工具，<em>一个答案。</em></h2>
+<a class="btn btn-orange btn-lg" href="/zh-cn/download" data-duct-download>下载 Duct ↓</a>
+<p class="foot-note">macOS、Windows 和 Linux · 免费 · 无需信用卡</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="远处的小镇和它的两条水道桥。"/>
+</section>
 
 </main>
 

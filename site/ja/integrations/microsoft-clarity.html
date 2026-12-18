@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="パンくずリスト"><a href="/ja/integrations/">連携機能</a><span aria-hidden="true">/</span><span aria-current="page">Microsoft Clarity</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/clarity.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">Duct <span class="logo-mark"></span></span></div>
 <h1>Clarity、<em>クリック後に何が起こったか</em></h1>
 <p class="hero-sub">広告はクリックを報告します。Clarityはその後に何が起こったかを確認します：レイジクリック、デッドクリック、数秒で離脱する人々、スクリプトエラー。DuctはGA4とキャンペーンと並行してそれを読み取り、それらを無駄にしているページを特定します。</p>
@@ -99,7 +98,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">質問する</p>
 <h2><em>質問するだけ</em>でわかること</h2>
 </div>
 <ul class="ig-qs">
@@ -111,26 +109,33 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">アクセス</p>
-<h2>読み取るもの。<em>変更できるもの。</em></h2>
+<h2>読み取るもの。<em>決して触れないもの。</em></h2>
 </div>
-<div class="ig-cols reveal">
+<figure class="igf reveal">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/clarity.svg" width="40" height="40" alt=""/></span><span>Microsoft Clarity</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">1つのデータセットを読み取ります</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><span class="igf-x">✕</span><p class="igf-lab">書き込みは一切なし</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">Duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+<p class="igf-sub">DuctにはClarityの変更操作がないため、Clarityで何も編集できません。ただし、そこで行うべき変更を推奨することはできます。</p>
+</figure>
+<div class="ig-cols is-one reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>読み取るもの</h3>
+<h3>読み取るもの</h3>
 <ul class="ig-reads">
 <li><b>Clarity ランディングページの摩擦</b><span class="ig-fields"><span>トラフィック</span><span>エンゲージメント</span><span>摩擦</span><span>ページ</span><span>URL別摩擦</span><span>セッション</span><span>レイジクリックセッション率</span><span>デッドクリックセッション率</span></span></li>
 </ul>
 <p class="ig-note">Clarity Data Export API (clarity-export-data-v1) · 監査済みフィールド 2026年11月29日 · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/clarity.py" rel="noopener">ソースを読む</a></p>
 </div>
-<div class="ig-col ig-readonly">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>変更可能なもの</h3>
-<p class="ig-readonly-big">なし。</p>
-<p>DuctにはClarityの変更操作がないため、Clarityで何も編集できません。ただし、そこで行うべき変更を推奨することはできます。</p>
-</div>
+
 </div>
 </div>
 </section>
@@ -139,14 +144,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">知識</p>
 <h2>Ductが<em>Clarityについて</em>すでに知っていること</h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>Clarityは3日間保持します。</h3><p>そのAPIは過去1〜3日間のデータのみを返すため、履歴ではなくヘルスチェックです。Ductは現在の状況を把握するために読み取り、監視が必要な場合は毎日読み取ります。</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>1日10回の呼び出し、厳守。</h3><p>Clarityは1プロジェクトあたり1日10回のAPIリクエストを許可しており、Ductの読み取りは2回かかるため、Ductはポーリングしません。制限に達すると、再試行ではなく翌日になります。</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>ボットはセッションに含まれています。</h3><p>Clarityはボットセッションを他のセッションと一緒にカウントします。Ductはレートを計算する前にそれらを除外します。</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>カウントではなくシェアで比較します。</h3><p>摩擦の数値は、少なくとも1つの摩擦があったセッションの割合です。Ductはその割合でページを比較するため、アクセスが多いページが、そのために悪く見えることはありません。</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>Clarityは3日間保持します。</h3><p>そのAPIは過去1〜3日間のデータのみを返すため、履歴ではなくヘルスチェックです。Ductは現在の状況を把握するために読み取り、監視が必要な場合は毎日読み取ります。</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>1日10回の呼び出し、厳守。</h3><p>Clarityは1プロジェクトあたり1日10回のAPIリクエストを許可しており、Ductの読み取りは2回かかるため、Ductはポーリングしません。制限に達すると、再試行ではなく翌日になります。</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>ボットはセッションに含まれています。</h3><p>Clarityはボットセッションを他のセッションと一緒にカウントします。Ductはレートを計算する前にそれらを除外します。</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>カウントではなくシェアで比較します。</h3><p>摩擦の数値は、少なくとも1つの摩擦があったセッションの割合です。Ductはその割合でページを比較するため、アクセスが多いページが、そのために悪く見えることはありません。</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/clarity.md" rel="noopener">Ductのエージェントが作業するClarityのメモを読む <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -156,7 +160,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">一緒に使うとより良い</p>
 <h2>Clarityが<em>パートナーと</em>回答すること</h2>
 </div>
 <div class="ig-pairs">
@@ -171,7 +174,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">設定</p>
 <h2>Clarityを<em>3つのステップで接続</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -180,17 +182,21 @@
 <li><span class="ig-step-n">3</span><p>Ductでツールボックスを開き、Microsoft Clarityを選択し、トークンを貼り付けます。</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>読み取り専用：エクスポートトークンは読み取りのみ可能で、DuctにはClarityの変更操作はありません。</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>キーとトークンはDuctのホスト型APIによって暗号化されて保存され、ブラウザには保存されません。接続はいつでも削除できます。セルフホストビルドでは、それらはご自身のマシンに保持されます。</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>エクスポートトークン</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>読み取り専用</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>暗号化して保存</span></li>
+</ul>
+<p>読み取り専用：エクスポートトークンは読み取りのみ可能で、DuctにはClarityの変更操作はありません。</p>
+<p>キーとトークンはDuctのホスト型APIによって暗号化されて保存され、ブラウザには保存されません。接続はいつでも削除できます。セルフホストビルドでは、それらはご自身のマシンに保持されます。</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">FAQ</p>
 <h2>Clarity、<em>回答済み</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -214,8 +220,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/ja/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>すべてのツールに、<em>ひとつの答えを。</em></h2>
+<a class="btn btn-orange btn-lg" href="/ja/download" data-duct-download>Ductをダウンロード ↓</a>
+<p class="foot-note">macOS、Windows、Linux · 無料 · クレジットカード不要</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="遠くに見える町と2本の水道橋。"/>
+</section>
 
 </main>
 

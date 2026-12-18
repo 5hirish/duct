@@ -707,7 +707,7 @@ msgstr ""
 msgid "Before you <0>choose</0>"
 msgstr "Bevor du <0>wählst</0>"
 
-#: compare.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
+#: compare.html
 msgid "Better together"
 msgstr "Gemeinsam besser"
 
@@ -781,7 +781,7 @@ msgstr "Kriterium"
 msgid "Docs, email and the web"
 msgstr "Dokumente, E-Mail und das Web"
 
-#: compare.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
+#: compare.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html skills.html tools/break-even-roas-calculator.html tools/cac-ltv-calculator.html tools/cpa-calculator.html tools/cpc-calculator.html tools/cpm-calculator.html tools/ctr-calculator.html tools/engagement-rate-calculator.html tools/facebook-ads-cost-calculator.html tools/google-ads-budget-calculator.html tools/marketing-roi-calculator.html tools/mrr-growth-calculator.html tools/roas-calculator.html tools/saas-metrics-calculator.html tools/utm-builder.html tools/weekly-brief-template.html
 msgid "Download Duct ↓"
 msgstr "Duct herunterladen ↓"
 
@@ -831,7 +831,7 @@ msgstr ""
 msgid "Explain why a number moved"
 msgstr "Erkläre, warum sich eine Zahl verändert hat"
 
-#: compare.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html tools/weekly-brief-template.html
+#: compare.html tools/weekly-brief-template.html
 msgid "FAQ"
 msgstr "FAQ"
 
@@ -1397,7 +1397,7 @@ msgid "Remembered"
 msgstr "Gemerkt"
 
 #. img alt
-#: connect-agent.html download.html index.html open-source.html seo-audit.html
+#: connect-agent.html download.html index.html integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html open-source.html seo-audit.html
 msgid "The town and its two aqueducts, far off."
 msgstr "Die Stadt und ihre zwei Aquädukte, in der Ferne."
 
@@ -2082,14 +2082,6 @@ msgstr "Dein KI-Kollege fürs Marketing. <0>Er fragt, bevor er handelt.</0>"
 msgid "<0/><1/><2>Apple Search Ads + RevenueCat</2>"
 msgstr "<0/><1/><2>Apple Search Ads + RevenueCat</2>"
 
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "<0/>What it can change"
-msgstr "<0/>Was es ändern kann"
-
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "<0/>What it reads"
-msgstr "<0/>Was es liest"
-
 #: integrations/apple-search-ads.html
 msgid ""
 "<0><1/><2></2><3/></0><4>Installs in, subscribers out.</4><5>Apple Search Ads + RevenueCat <6/></5>"
@@ -2134,12 +2126,12 @@ msgid "API key pair"
 msgstr "API-Schlüsselpaar"
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "Access"
-msgstr "Zugriff"
-
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
 msgid "All integrations"
 msgstr "Alle Integrationen"
+
+#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html partials/cta-home.html
+msgid "All your tools. <0>One answer.</0>"
+msgstr "Alle deine Tools. <0>Eine Antwort.</0>"
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
 msgid "An example answer. Yours is read from your own accounts."
@@ -2198,10 +2190,6 @@ msgid ""
 msgstr ""
 "Apples Kampagnenberichte mischen jede App in der Organisation. Duct filtert sie zuerst auf deine Kampagnen, damit die Ausgaben einer anderen App deine Gesamtsummen nicht erreichen können."
 
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "Ask"
-msgstr "Fragen"
-
 #: integrations/apple-search-ads.html
 msgid ""
 "Ask whether the bid raise paid. Apple reports installs, so Duct checks them against RevenueCat trials, scoped to your app's campaigns."
@@ -2218,11 +2206,6 @@ msgid ""
 "Because Apple stops at the install. Whether those installs started a trial or paid is in your billing, so Duct reads it beside Apple before calling a campaign good or bad."
 msgstr ""
 "Weil Apple beim Install aufhört. Ob diese Installs eine Testversion gestartet oder bezahlt haben, steht in deiner Abrechnung, also liest Duct sie neben Apple, bevor es eine Kampagne als gut oder schlecht bezeichnet."
-
-#. nav aria-label
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "Breadcrumb"
-msgstr "Breadcrumb"
 
 #: integrations/apple-search-ads.html
 msgid "Campaign report, this period and the last"
@@ -2310,13 +2293,13 @@ msgid ""
 msgstr ""
 "Schlüssel und Tokens werden verschlüsselt von Ducts gehosteter API gespeichert, niemals in deinem Browser, und du kannst eine Verbindung jederzeit entfernen. Ein Self-Host-Build speichert sie auf deiner eigenen Maschine."
 
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "Knowledge"
-msgstr "Wissen"
-
 #: integrations/apple-search-ads.html
 msgid "Money arrives as text."
 msgstr "Geld kommt als Text an."
+
+#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/google-search-console.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/revenuecat.html integrations/stripe.html
+msgid "Never writes"
+msgstr "Schreibt nie"
 
 #: integrations/apple-search-ads.html
 msgid ""
@@ -2333,10 +2316,6 @@ msgstr ""
 #: integrations/apple-search-ads.html
 msgid "Note the client ID, team ID and key ID Apple shows for it."
 msgstr "Notiere die Client-ID, Team-ID und Schlüssel-ID, die Apple dafür anzeigt."
-
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/google-search-console.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/revenuecat.html integrations/stripe.html
-msgid "Nothing."
-msgstr "Nichts."
 
 #: integrations/apple-search-ads.html
 msgid "Our Apple Ads org runs more than one app. Will the numbers mix?"
@@ -2357,9 +2336,9 @@ msgstr "Schreibgeschützt"
 
 #: integrations/apple-search-ads.html
 msgid ""
-"Read-only: Duct has no Apple Search Ads change operation, and give the API user a read-only role so the key could not change a campaign either."
+"Read-only: Duct has no Apple Search Ads change operation. Give the API user a read-only role too, so the key can't change a campaign either."
 msgstr ""
-"Schreibgeschützt: Duct hat keinen Apple Search Ads Änderungsvorgang und gib dem API-Nutzer eine schreibgeschützte Rolle, damit der Schlüssel keine Kampagne ändern kann."
+"Nur-Lesezugriff: Duct hat keine Änderungsoperation für Apple Search Ads. Gib dem API-Nutzer außerdem eine Nur-Lese-Rolle, damit auch der Schlüssel keine Kampagne ändern kann."
 
 #: integrations/apple-search-ads.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
 msgid "Reads three datasets"
@@ -2370,8 +2349,8 @@ msgid "Reports cover the whole organisation."
 msgstr "Berichte decken die gesamte Organisation ab."
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "Setup"
-msgstr "Einrichtung"
+msgid "Stored encrypted"
+msgstr "Verschlüsselt gespeichert"
 
 #: integrations/apple-search-ads.html
 msgid ""
@@ -2398,8 +2377,12 @@ msgid "What does an install cost this month against last?"
 msgstr "Was kostet eine Installation diesen Monat im Vergleich zum letzten?"
 
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html
-msgid "What it reads. <0>What it can change.</0>"
-msgstr "Was es liest. <0>Was es ändern kann.</0>"
+msgid "What it reads"
+msgstr "Was es liest"
+
+#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/google-search-console.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/revenuecat.html integrations/stripe.html
+msgid "What it reads. <0>What it never touches.</0>"
+msgstr "Was es liest. <0>Was es nie anrührt.</0>"
 
 #: integrations/apple-search-ads.html
 msgid "Which campaigns should get next month's budget?"
@@ -2424,6 +2407,10 @@ msgstr ""
 #: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html partials/footer-expanded.html partials/nav-blog.html partials/nav-changelog.html partials/nav-home.html partials/nav-seo-audit.html partials/nav-simple.html skills.html
 msgid "duct <0></0>"
 msgstr "duct <0></0>"
+
+#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/ga4.html integrations/google-ads.html integrations/google-search-console.html integrations/google-tag-manager.html integrations/growthbook.html integrations/index.html integrations/meta-ads.html integrations/microsoft-clarity.html integrations/mixpanel.html integrations/revenuecat.html integrations/stripe.html partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html
+msgid "macOS, Windows and Linux · Free · No credit card"
+msgstr "macOS, Windows und Linux · Kostenlos · Keine Kreditkarte"
 
 #: integrations/chatgpt-ads.html
 msgid ""
@@ -2853,6 +2840,10 @@ msgid "Event names are exact."
 msgstr "Ereignisnamen sind exakt."
 
 #: integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
+msgid "Every change waits for your Apply, by default"
+msgstr "Jede Änderung wartet standardmäßig auf dein Anwenden"
+
+#: integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
 msgid ""
 "Every one rolls back. By default each change waits for your Apply: it arrives as a preview of what it touches and lands in the activity log."
 msgstr ""
@@ -3000,6 +2991,14 @@ msgstr "Was GA4 antwortet <0>mit einem Partner</0>"
 #: integrations/ga4.html
 msgid "What can Duct change in GA4?"
 msgstr "Was kann Duct in GA4 ändern?"
+
+#: integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
+msgid "What it can change"
+msgstr "Was es ändern kann"
+
+#: integrations/ga4.html integrations/google-ads.html integrations/google-tag-manager.html integrations/mixpanel.html
+msgid "What it reads. <0>What it can change.</0>"
+msgstr "Was es liest. <0>Was es ändern kann.</0>"
 
 #: integrations/ga4.html
 msgid "Which landing pages convert organic visitors, and which only bounce them?"
@@ -5904,10 +5903,6 @@ msgstr "Kostenlos & Open Source"
 msgid "Stop reading one tool at a time.<0/><1>Start asking all of them.</1>"
 msgstr "Hör auf, ein Tool nach dem anderen zu lesen.<0/><1>Frag alle auf einmal.</1>"
 
-#: partials/cta-blog.html partials/cta-for-pages.html partials/cta-home.html partials/cta-tools.html
-msgid "macOS, Windows and Linux · Free · No credit card"
-msgstr "macOS, Windows und Linux · Kostenlos · Keine Kreditkarte"
-
 #: partials/cta-for-pages.html
 msgid "Ask the question <0>you've been putting off.</0>"
 msgstr "Stell die Frage, <0>die du schon lange aufschiebst.</0>"
@@ -5917,10 +5912,6 @@ msgid ""
 "Free and open source. Connect your stack, ask, and approve the fix from the same screen. Your keys stay on your machine."
 msgstr ""
 "Kostenlos und Open Source. Verbinde deinen Stack, frag und gib die Lösung auf demselben Bildschirm frei. Deine Schlüssel bleiben auf deinem Rechner."
-
-#: partials/cta-home.html
-msgid "All your tools. <0>One answer.</0>"
-msgstr "Alle deine Tools. <0>Eine Antwort.</0>"
 
 #: partials/cta-tools.html
 msgid "Install the app, connect your tools, and ask why the number moved."
@@ -11824,6 +11815,36 @@ msgstr "← Zurück"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Neu beginnen"
+
+#~ msgid "<0/>What it can change"
+#~ msgstr "<0/>Was es ändern kann"
+
+#~ msgid "<0/>What it reads"
+#~ msgstr "<0/>Was es liest"
+
+#~ msgid "Access"
+#~ msgstr "Zugriff"
+
+#~ msgid "Ask"
+#~ msgstr "Fragen"
+
+#. nav aria-label
+#~ msgid "Breadcrumb"
+#~ msgstr "Breadcrumb"
+
+#~ msgid "Knowledge"
+#~ msgstr "Wissen"
+
+#~ msgid "Nothing."
+#~ msgstr "Nichts."
+
+#~ msgid ""
+#~ "Read-only: Duct has no Apple Search Ads change operation, and give the API user a read-only role so the key could not change a campaign either."
+#~ msgstr ""
+#~ "Schreibgeschützt: Duct hat keinen Apple Search Ads Änderungsvorgang und gib dem API-Nutzer eine schreibgeschützte Rolle, damit der Schlüssel keine Kampagne ändern kann."
+
+#~ msgid "Setup"
+#~ msgstr "Einrichtung"
 
 #~ msgid ".AppImage"
 #~ msgstr ".AppImage"

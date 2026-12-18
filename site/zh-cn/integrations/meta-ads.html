@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="面包屑"><a href="/zh-cn/integrations/">集成</a><span aria-hidden="true">/</span><span aria-current="page">Meta Ads</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/meta.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>Meta Ads，<em>只计算一次。</em></h1>
 <p class="hero-sub">Meta 将一周的点击和一天的展示归因于自身，并且可以将一次购买报告三次。Duct 读取 Meta Ads，在你选择的窗口内重新计算，并与 Stripe 核对结果。</p>
@@ -99,7 +98,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">提问</p>
 <h2>你可以<em>直接提问</em>的问题</h2>
 </div>
 <ul class="ig-qs">
@@ -111,16 +109,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">访问</p>
-<h2>它读取的内容。<em>它能更改的内容。</em></h2>
+<h2>它读取的内容。<em>它从不触碰的内容。</em></h2>
 </div>
-<div class="ig-cols reveal">
+<figure class="igf reveal">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/meta.svg" width="40" height="40" alt=""/></span><span>Meta Ads</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">读取四个数据集</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><span class="igf-x">✕</span><p class="igf-lab">从不写入</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+<p class="igf-sub">Duct 没有 Meta Ads 更改操作，因此无法编辑 Meta Ads 中的任何内容。它仍然可以为你推荐在那里进行的更改。</p>
+</figure>
+<div class="ig-cols is-one reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>它读取什么</h3>
+<h3>它读取的内容</h3>
 <ul class="ig-reads">
 <li><b>广告系列，所有状态</b><span class="ig-fields"><span>名称</span><span>状态</span><span>目标</span><span>出价策略</span><span>每日预算</span><span>总预算</span><span>支出上限</span></span></li>
 <li><b>广告组和广告</b><span class="ig-fields"><span>名称</span><span>状态</span><span>每日预算</span><span>优化目标</span><span>出价金额</span><span>归因设置</span></span></li>
@@ -129,11 +138,7 @@
 </ul>
 <p class="ig-note">Meta Marketing API v26.0 · 已与抓取代码核对 2026 年 9 月 29 日 · <a href="https://github.com/5hirish/duct/blob/main/backend/service/meta/ads/fetch.py" rel="noopener">阅读源代码</a></p>
 </div>
-<div class="ig-col ig-readonly">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>它可以更改什么</h3>
-<p class="ig-readonly-big">无。</p>
-<p>Duct 没有 Meta Ads 更改操作，因此无法编辑 Meta Ads 中的任何内容。它仍然可以为你推荐在那里进行的更改。</p>
-</div>
+
 </div>
 </div>
 </section>
@@ -142,14 +147,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">知识</p>
 <h2>Duct 已知的信息 <em>关于 Meta Ads</em></h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>一次购买，三种操作类型。</h3><p>同一个订单可以作为像素购买、普通购买和全渠道购买出现。将它们相加会使计数增加三倍，因此 Duct 只选择其中一个。</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>归因是一种选择，而非事实。</h3><p>Meta 默认为七天点击和一天展示归因；Google 计算最后一次点击。Duct 分别向 Meta 请求一天点击、七天点击和一天展示归因数据，以便在相同条件下比较这些平台。</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>已暂停的历史记录默认隐藏。</h3><p>如果没有状态列表，Meta 只返回活跃的广告系列。Duct 会请求所有状态，因此上个月关闭的广告系列仍在审计中。</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>预算以美分返回。</h3><p>Meta 以最小单位报告预算，以完整货币报告支出。如果按欧元读取，每日预算 €25 会变成 €2,500。</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>一次购买，三种操作类型。</h3><p>同一个订单可以作为像素购买、普通购买和全渠道购买出现。将它们相加会使计数增加三倍，因此 Duct 只选择其中一个。</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>归因是一种选择，而非事实。</h3><p>Meta 默认为七天点击和一天展示归因；Google 计算最后一次点击。Duct 分别向 Meta 请求一天点击、七天点击和一天展示归因数据，以便在相同条件下比较这些平台。</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>已暂停的历史记录默认隐藏。</h3><p>如果没有状态列表，Meta 只返回活跃的广告系列。Duct 会请求所有状态，因此上个月关闭的广告系列仍在审计中。</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>预算以美分返回。</h3><p>Meta 以最小单位报告预算，以完整货币报告支出。如果按欧元读取，每日预算 €25 会变成 €2,500。</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/meta.md" rel="noopener">阅读 Duct 智能体所依据的 Meta Ads 笔记 <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -159,7 +163,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">协同更好</p>
 <h2>Meta Ads 的回答 <em>与合作伙伴</em></h2>
 </div>
 <div class="ig-pairs">
@@ -174,7 +177,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">设置</p>
 <h2>连接 Meta Ads <em>三步完成</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -183,17 +185,21 @@
 <li><span class="ig-step-n">3</span><p>在 Duct 中，打开工具箱，选择 Meta Ads 并粘贴令牌。</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>只读：令牌需要 ads_read 权限，且 Duct 没有 Meta 更改操作。System User 令牌不会像个人登录那样过期。</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>System User 令牌</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>只读</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>加密存储</span></li>
+</ul>
+<p>只读：令牌需要 ads_read 权限，且 Duct 没有 Meta 更改操作。System User 令牌不会像个人登录那样过期。</p>
+<p>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">常见问题</p>
 <h2>Meta Ads，<em>已解答</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -221,8 +227,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/zh-cn/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>所有工具，<em>一个答案。</em></h2>
+<a class="btn btn-orange btn-lg" href="/zh-cn/download" data-duct-download>下载 Duct ↓</a>
+<p class="foot-note">macOS、Windows 和 Linux · 免费 · 无需信用卡</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="远处的小镇和它的两条水道桥。"/>
+</section>
 
 </main>
 

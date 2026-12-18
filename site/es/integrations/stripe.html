@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="Ruta de navegación"><a href="/es/integrations/">Integraciones</a><span aria-hidden="true">/</span><span aria-current="page">Stripe</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/stripe.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>Stripe, <em>el número al que responden tus anuncios.</em></h1>
 <p class="hero-sub">Cada plataforma de anuncios informa las conversiones que se atribuye a sí misma. Stripe informa el dinero que se liquidó. Duct lee ambos y te dice qué campañas trajeron clientes que pagaron.</p>
@@ -99,7 +98,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Preguntar</p>
 <h2>Preguntas que puedes <em>simplemente hacer</em></h2>
 </div>
 <ul class="ig-qs">
@@ -111,16 +109,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Acceso</p>
-<h2>Lo que lee. <em>Lo que puede cambiar.</em></h2>
+<h2>Lo que lee. <em>Lo que nunca toca.</em></h2>
 </div>
-<div class="ig-cols reveal">
+<figure class="igf reveal">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/stripe.svg" width="40" height="40" alt=""/></span><span>Stripe</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">Lee tres conjuntos de datos</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><span class="igf-x">✕</span><p class="igf-lab">Nunca escribe</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+<p class="igf-sub">Duct no tiene operaciones de cambio en Stripe, por lo que no puede editar nada en Stripe. Aún puede recomendarte un cambio para que lo hagas allí.</p>
+</figure>
+<div class="ig-cols is-one reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>Qué lee</h3>
+<h3>Lo que lee</h3>
 <ul class="ig-reads">
 <li><b>Suscripciones</b><span class="ig-fields"><span>estado</span><span>plan</span><span>cantidad</span><span>intervalo</span><span>creado</span><span>cancelado</span></span></li>
 <li><b>Cargos</b><span class="ig-fields"><span>estado</span><span>cantidad</span><span>cantidad reembolsada</span><span>código de error</span><span>cliente</span></span></li>
@@ -128,11 +137,7 @@
 </ul>
 <p class="ig-note">Stripe API 2026-07-29.dahlia · verificado con el código de obtención 29 de septiembre de 2026 · <a href="https://github.com/5hirish/duct/blob/main/backend/service/stripe/fetch.py" rel="noopener">lee el código fuente</a></p>
 </div>
-<div class="ig-col ig-readonly">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>Qué puede cambiar</h3>
-<p class="ig-readonly-big">Nada.</p>
-<p>Duct no tiene operaciones de cambio en Stripe, por lo que no puede editar nada en Stripe. Aún puede recomendarte un cambio para que lo hagas allí.</p>
-</div>
+
 </div>
 </div>
 </section>
@@ -141,14 +146,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Conocimiento</p>
 <h2>Lo que Duct ya sabe <em>sobre Stripe</em></h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>Stripe es la verdad del dinero.</h3><p>Las plataformas de anuncios informan las conversiones que se atribuyen a sí mismas; Stripe informa el dinero que se liquidó. Cuando no están de acuerdo, Duct se pone del lado de Stripe.</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>Un pago que nunca se cobró no es una venta.</h3><p>Las suscripciones incompletas son pagos abandonados o fallidos. Contarlas sobreestima la adquisición dos o tres veces, por lo que Duct las omite.</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>La mayoría de los cargos son renovaciones.</h3><p>El volumen de cargos es principalmente de tus clientes existentes pagando de nuevo. Duct cuenta las nuevas suscripciones pagadas, no los cargos, cuando mide la adquisición.</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>Los reembolsos se restan, y ningún plan se lee como cero.</h3><p>Los ingresos son netos de reembolsos, y los precios provienen de los artículos de suscripción, por lo que un plan de varios artículos nunca se muestra como $0.</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>Stripe es la verdad del dinero.</h3><p>Las plataformas de anuncios informan las conversiones que se atribuyen a sí mismas; Stripe informa el dinero que se liquidó. Cuando no están de acuerdo, Duct se pone del lado de Stripe.</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>Un pago que nunca se cobró no es una venta.</h3><p>Las suscripciones incompletas son pagos abandonados o fallidos. Contarlas sobreestima la adquisición dos o tres veces, por lo que Duct las omite.</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>La mayoría de los cargos son renovaciones.</h3><p>El volumen de cargos es principalmente de tus clientes existentes pagando de nuevo. Duct cuenta las nuevas suscripciones pagadas, no los cargos, cuando mide la adquisición.</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>Los reembolsos se restan, y ningún plan se lee como cero.</h3><p>Los ingresos son netos de reembolsos, y los precios provienen de los artículos de suscripción, por lo que un plan de varios artículos nunca se muestra como $0.</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/stripe.md" rel="noopener">Lee las notas de Stripe con las que trabaja el agente de Duct <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -158,7 +162,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Mejor juntos</p>
 <h2>Lo que Stripe responde <em>con un socio</em></h2>
 </div>
 <div class="ig-pairs">
@@ -173,7 +176,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Configuración</p>
 <h2>Conecta Stripe <em>en tres pasos</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -182,17 +184,21 @@
 <li><span class="ig-step-n">3</span><p>En Duct, abre la Caja de herramientas, elige Stripe y pega la clave. Duct comprueba cada permiso e indica los que faltan.</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Solo lectura por construcción: una clave restringida con permisos de lectura no puede mover dinero ni editar un cliente, y Duct no tiene ninguna operación de cambio en Stripe.</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Las claves y tokens se almacenan cifrados por la API alojada de Duct, nunca en tu navegador, y puedes eliminar una conexión en cualquier momento. Una versión autoalojada los mantiene en tu propia máquina.</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Clave de lectura restringida</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Solo lectura</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>Guardado cifrado</span></li>
+</ul>
+<p>Solo lectura por construcción: una clave restringida con permisos de lectura no puede mover dinero ni editar un cliente, y Duct no tiene ninguna operación de cambio en Stripe.</p>
+<p>Las claves y tokens se almacenan cifrados por la API alojada de Duct, nunca en tu navegador, y puedes eliminar una conexión en cualquier momento. Una versión autoalojada los mantiene en tu propia máquina.</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">FAQ</p>
 <h2>Stripe, <em>respondido</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -216,8 +222,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/es/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>Todas tus herramientas. <em>Una respuesta.</em></h2>
+<a class="btn btn-orange btn-lg" href="/es/download" data-duct-download>Descargar Duct ↓</a>
+<p class="foot-note">macOS, Windows y Linux · Gratis · Sin tarjeta de crédito</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="La ciudad y sus dos acueductos, a lo lejos."/>
+</section>
 
 </main>
 

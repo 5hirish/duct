@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="Breadcrumb"><a href="/de/integrations/">Integrationen</a><span aria-hidden="true">/</span><span aria-current="page">Google Tag Manager</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/google-tag-manager.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>Tag Manager, <em>mit dem zuerst benannten Zurücknehmen.</em></h1>
 <p class="hero-sub">Duct bemerkt, wenn ein Zähler auf Null geht, findet den dahinterliegenden Tag und bereitet die Reparatur in einem Arbeitsbereich vor. Eine Veröffentlichung ersetzt deinen Live-Container, daher wartet dieser Schritt immer auf dich, mit der benannten Version zum Zurücknehmen.</p>
@@ -101,7 +100,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Fragen</p>
 <h2>Fragen, die du <em>einfach stellen kannst</em></h2>
 </div>
 <ul class="ig-qs">
@@ -113,16 +111,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Zugriff</p>
 <h2>Was es liest. <em>Was es ändern kann.</em></h2>
 </div>
+<figure class="igf reveal is-writer">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/google-tag-manager.svg" width="40" height="40" alt=""/></span><span>Google Tag Manager</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">Liest drei Datensätze</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><p class="igf-lab">Jede Änderung wartet standardmäßig auf dein Anwenden</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+
+</figure>
 <div class="ig-cols reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>Was es liest</h3>
+<h3>Was es liest</h3>
 <ul class="ig-reads">
 <li><b>Konten und Container</b><span class="ig-fields"><span>Konto</span><span>Container</span><span>öffentliche ID</span></span></li>
 <li><b>Arbeitsbereich-Tags und -Variablen</b><span class="ig-fields"><span>Name</span><span>Typ</span><span>Parameter</span></span></li>
@@ -131,7 +140,7 @@
 <p class="ig-note">Tag Manager API v2 · geprüft gegen den Fetch-Code 29. Sep. 2026 · <a href="https://github.com/5hirish/duct/blob/main/backend/service/execution/gtm_exec.py" rel="noopener">lies den Quellcode</a></p>
 </div>
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>Was es ändern kann</h3>
+<h3>Was es ändern kann</h3>
 <ul class="ig-ops">
 <li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg><span class="ig-op">GTM-Tag erstellen/aktualisieren (Arbeitsbereich)</span><span class="ig-badges"><span class="ig-badge is-auto">Kann sich im unterstützten Modus selbst anwenden</span></span></li>
 <li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg><span class="ig-op">GTM-Variable erstellen/aktualisieren (Arbeitsbereich)</span><span class="ig-badges"><span class="ig-badge is-auto">Kann sich im unterstützten Modus selbst anwenden</span></span></li>
@@ -148,14 +157,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Wissen</p>
 <h2>Was Duct bereits weiß <em>über Tag Manager</em></h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>Nichts ist live, bis es veröffentlicht wird.</h3><p>Bearbeitungen in einem Arbeitsbereich ändern nichts auf deiner Website. Duct bereitet seine Änderungen dort vor, und die Veröffentlichung, die den Live-Container für jeden Besucher ersetzt, wartet immer auf dich.</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>Das Zurücknahme-Ziel wird zuerst gelesen.</h3><p>Vor einer Veröffentlichung zeichnet Duct die Live-Version auf, sodass ein Rollback genau das wieder veröffentlicht, was da war.</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>Ein Tag, der ausgelöst wird, kann trotzdem kaputt sein.</h3><p>Ein Tag kann auf jeder Seite ausgelöst werden und nichts Nützliches senden. Duct prüft, was in GA4 oder Mixpanel angekommen ist, nicht den Auslösestatus.</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>Umbenennungen folgen keinen Referenzen.</h3><p>Das Umbenennen einer Variable über die API lässt jeden Tag auf den alten Namen zeigen. Duct patcht die Tags in derselben Änderung oder benennt nicht um.</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>Nichts ist live, bis es veröffentlicht wird.</h3><p>Bearbeitungen in einem Arbeitsbereich ändern nichts auf deiner Website. Duct bereitet seine Änderungen dort vor, und die Veröffentlichung, die den Live-Container für jeden Besucher ersetzt, wartet immer auf dich.</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>Das Zurücknahme-Ziel wird zuerst gelesen.</h3><p>Vor einer Veröffentlichung zeichnet Duct die Live-Version auf, sodass ein Rollback genau das wieder veröffentlicht, was da war.</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>Ein Tag, der ausgelöst wird, kann trotzdem kaputt sein.</h3><p>Ein Tag kann auf jeder Seite ausgelöst werden und nichts Nützliches senden. Duct prüft, was in GA4 oder Mixpanel angekommen ist, nicht den Auslösestatus.</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>Umbenennungen folgen keinen Referenzen.</h3><p>Das Umbenennen einer Variable über die API lässt jeden Tag auf den alten Namen zeigen. Duct patcht die Tags in derselben Änderung oder benennt nicht um.</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/gtm.md" rel="noopener">Lies die Tag Manager-Notizen, aus denen Ducts Agent arbeitet <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -165,7 +173,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Gemeinsam besser</p>
 <h2>Was Tag Manager antwortet <em>mit einem Partner</em></h2>
 </div>
 <div class="ig-pairs">
@@ -180,7 +187,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Einrichtung</p>
 <h2>Tag Manager <em>in drei Schritten</em> verbinden</h2>
 </div>
 <ol class="ig-steps reveal">
@@ -189,17 +195,21 @@
 <li><span class="ig-step-n">3</span><p>Wähle den Container, den dieses Projekt verwendet.</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Duct fragt nach Bearbeitungs- und Veröffentlichungszugriff, wenn du dich anmeldest, da beides zur Reparatur eines Tags benötigt wird. Bearbeitungen bleiben in einem Arbeitsbereich, und eine Veröffentlichung wartet immer auf dein Anwenden.</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Schlüssel und Tokens werden verschlüsselt von Ducts gehosteter API gespeichert, niemals in deinem Browser, und du kannst eine Verbindung jederzeit entfernen. Ein Self-Host-Build speichert sie auf deiner eigenen Maschine.</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Mit Google anmelden</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Vier Arten von Änderungen</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>Verschlüsselt gespeichert</span></li>
+</ul>
+<p>Duct fragt nach Bearbeitungs- und Veröffentlichungszugriff, wenn du dich anmeldest, da beides zur Reparatur eines Tags benötigt wird. Bearbeitungen bleiben in einem Arbeitsbereich, und eine Veröffentlichung wartet immer auf dein Anwenden.</p>
+<p>Schlüssel und Tokens werden verschlüsselt von Ducts gehosteter API gespeichert, niemals in deinem Browser, und du kannst eine Verbindung jederzeit entfernen. Ein Self-Host-Build speichert sie auf deiner eigenen Maschine.</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">FAQ</p>
 <h2>Tag Manager, <em>beantwortet</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -223,8 +233,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/de/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>Alle deine Tools. <em>Eine Antwort.</em></h2>
+<a class="btn btn-orange btn-lg" href="/de/download" data-duct-download>Duct herunterladen ↓</a>
+<p class="foot-note">macOS, Windows und Linux · Kostenlos · Keine Kreditkarte</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="Die Stadt und ihre zwei Aquädukte, in der Ferne."/>
+</section>
 
 </main>
 
