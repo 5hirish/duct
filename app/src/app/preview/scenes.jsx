@@ -23,6 +23,7 @@ import ContextCompressionCard from "@/components/ContextCompressionCard.jsx";
 import FrontDoor from "@/components/onboarding/FrontDoor";
 import Aqueduct, { STEP_TODO } from "@/components/onboarding/Aqueduct";
 import { MOSAIC } from "@/components/MosaicPanel";
+import Invitation, { InviteState } from "@/components/onboarding/Invitation";
 import SignInCard from "@/components/onboarding/SignInCard";
 import Threshold from "@/components/onboarding/Threshold";
 import DocumentPicker, { DocumentState } from "@/components/onboarding/DocumentPicker";
@@ -1818,6 +1819,8 @@ function SplitArrives() {
 function Row({ children }) {
   return <div className="flex flex-wrap items-center gap-4">{children}</div>;
 }
+
+const INVITATION = { project_name: "Solo", invited_email: "jonas@example.com", inviter_name: "Maya Lindqvist", inviter_email: "maya@example.com" };
 
 /** The front door as the page lays it out: the story column, then the stage
  *  with the offer, "or" and the sign-in card. The frame is the unit to judge,
@@ -4927,6 +4930,26 @@ export const SCENES = [
     note: "Someone bounced here by an expired session came back for one thing, so the card is first, in the DOM as well as on screen, and its line says why they are here. The offer stays under it: the page is still the front door for anyone else on that machine.",
     render: () => <FrontDoorScene expired />,
   },
+  ...[
+    ["signed-out", "signed out: one press signs in and joins", { state: InviteState.SIGNED_OUT }],
+    ["ready", "signed in as the person invited", { state: InviteState.READY }],
+    ["wrong", "signed in as someone else: your bird faces the wrong way", { state: InviteState.WRONG_ACCOUNT, viewerEmail: "jonas.personal@example.com" }],
+    ["joined", "accepted: the birds shake wings and light runs down the channel", { state: InviteState.JOINED }],
+    ["loading", "opening", { state: InviteState.LOADING, invitation: null }],
+    ["gone", "expired or used", { state: InviteState.GONE, invitation: null }],
+    ["long", "the extremes: only an address for a name, and a long project", { state: InviteState.SIGNED_OUT, invitation: { project_name: "Northside Pilates and Movement Studios: spring membership campaign", invited_email: "a.very.long.address.for.a.freelancer@northside-pilates-studios.example.com", inviter_email: "dana.okonkwo-whitfield@northside-pilates-studios.example.com" } }],
+  ].map(([id, state, props]) => ({
+    id: `invitation-${id}`,
+    group: "Front door",
+    title: "An invitation",
+    state,
+    note: "Whoever invited you waits on the bridge and your bird hops in. Hover or focus the button: it steps closer and theirs holds out a wing. They stop a wing's length apart, because beak to beak read as a kiss. The panel stays whole in every state (a torn one read as a bug), and it is hidden from a screen reader, since the heading says the same in words. Check it at 390, in dark, and with motion reduced.",
+    render: () => (
+      <div className="invite-page">
+        <Invitation invitation={INVITATION} onJoin={() => {}} onSwitchAccount={() => {}} {...props} />
+      </div>
+    ),
+  })),
   {
     id: "front-door-guest",
     group: "Front door",

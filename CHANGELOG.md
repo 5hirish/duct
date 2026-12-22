@@ -43,6 +43,9 @@ published without one. The same script, with no arguments, holds
 - **From your free website check to your ads.** Under the score, one button
   connects Google Ads and brings you back, ready to ask which ad is wasting
   your money.
+- **An invitation worth opening.** Whoever invited you is waiting on a mosaic
+  bridge, your pigeon hops in, and the two shake wings when you join. One press with
+  Google signs you in and puts you in the project; it used to take four.
 
 ### Changed
 

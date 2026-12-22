@@ -771,6 +771,10 @@ msgstr "别人分享 {host} 时，它看起来很普通。"
 msgid "{host} passes every check Duct can run from here."
 msgstr "{host} 通过了 Duct 能在这里运行的所有检查。"
 
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "{host}’s half"
+#~ msgstr "{host} 的那半"
+
 #: src/components/content/FeedPlanDialog.jsx
 msgid "{hostName} · releases and finished work"
 msgstr "{hostName} · 发布和已完成的工作"
@@ -803,9 +807,13 @@ msgstr "{inputProgressPercent}% 完成"
 msgid "{internalLinks} internal · {externalLinks} external"
 msgstr "{internalLinks} 内部 · {externalLinks} 外部"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "{inviter} invited you to <0>{project}</0>"
+msgstr "{inviter} 邀请你加入 <0>{project}</0>"
+
 #: src/app/invite/[token]/page.jsx
-msgid "{inviter} invited you to <0>{projectName}</0>"
-msgstr "{inviter} 邀请你加入 <0>{projectName}</0>"
+#~ msgid "{inviter} invited you to <0>{projectName}</0>"
+#~ msgstr "{inviter} 邀请你加入 <0>{projectName}</0>"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "{issues, plural, one {# error} other {# errors}}"
@@ -1755,6 +1763,10 @@ msgstr "<0>Duct</0> 自动应用了 {thing}"
 #~ msgid "<0>Fix: </0>{recommendation}"
 #~ msgstr "<0>修复：</0>{recommendation}"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "<0>Hospes</0>, the word on the bridge, is Latin for both host and guest."
+msgstr "<0>Hospes</0>，桥上的这个词，在拉丁语中既指主人也指客人。"
+
 #: src/components/AppErrorPanel.jsx
 msgid "<0>Incident ID:</0> {incidentId}"
 msgstr "<0>事件 ID：</0>{incidentId}"
@@ -1998,7 +2010,7 @@ msgstr "分享链接时会显示图片"
 msgid "A problem Duct found"
 msgstr "Duct 发现的一个问题"
 
-#: src/app/invite/[token]/page.jsx
+#: src/components/onboarding/Invitation.jsx
 msgid "a project"
 msgstr "一个项目"
 
@@ -2175,8 +2187,8 @@ msgid "Accept"
 msgstr "接受"
 
 #: src/app/invite/[token]/page.jsx
-msgid "Accept invitation"
-msgstr "接受邀请"
+#~ msgid "Accept invitation"
+#~ msgstr "接受邀请"
 
 #: src/components/content/PlanViewport.jsx
 msgid "Accept replaces your plan from today on; posts already drafted stay."
@@ -3113,8 +3125,12 @@ msgid "Ask the same in any other repo, or after a launch. It updates that produc
 msgstr "在任何其他 repo 中，或发布后，提出同样的问题。它会更新该产品的项目，或启动一个新项目。要更改你设置的内容，只需提问；你可以从 Activity 中撤销。"
 
 #: src/app/invite/[token]/page.jsx
-msgid "Ask whoever invited you to send a new one, or <0>sign in</0> if you already have access."
-msgstr "请邀请你的人发送新的邀请，或者如果你已有权限，请<0>登录</0>。"
+#~ msgid "Ask whoever invited you to send a new one, or <0>sign in</0> if you already have access."
+#~ msgstr "请邀请你的人发送新的邀请，或者如果你已有权限，请<0>登录</0>。"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Ask whoever sent it for a new one; it takes them a moment."
+msgstr "请联系发送者重新发送，这只需一点时间。"
 
 #. placeholder {0}: activity.title
 #: src/components/workspace/ActivityRow.jsx
@@ -3970,8 +3986,8 @@ msgstr "正在检查请求…"
 #~ msgstr "正在检查这台 Mac 允许 Duct 录制哪些内容。"
 
 #: src/app/invite/[token]/page.jsx
-msgid "Checking your invitation…"
-msgstr "正在检查你的邀请…"
+#~ msgid "Checking your invitation…"
+#~ msgstr "正在检查你的邀请…"
 
 #: src/components/ConnectionBanner.jsx
 #: src/components/connections/EndpointProviderCard.jsx
@@ -4713,6 +4729,7 @@ msgstr "从上次停下的地方继续。"
 msgid "Continue with ChatGPT"
 msgstr "继续使用 ChatGPT"
 
+#: src/components/onboarding/Invitation.jsx
 #: src/components/onboarding/SignInCard.jsx
 msgid "Continue with Google"
 msgstr "使用 Google 继续"
@@ -7808,6 +7825,10 @@ msgstr "https://www.tiktok.com/@creator/video/…"
 msgid "HubSpot"
 msgstr "HubSpot"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "I already have access"
+msgstr "我已有访问权限"
+
 #: src/app/(start)/start/page.jsx
 msgid "I have an account"
 msgstr "我已有账户"
@@ -7945,6 +7966,10 @@ msgstr "状态良好，仅有少数事项需要整理。"
 msgid "In progress"
 msgstr "进行中"
 
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "In Rome, a host broke a tile and gave the guest half. Matching halves meant you were expected."
+#~ msgstr "在古罗马，主人会打碎一块瓦片并将一半交给客人。两半契合，即代表客人受邀而来。"
+
 #: src/components/content/BrandContextForm.jsx
 #: src/components/content/PublishReviewPanel.jsx
 msgid "In their words"
@@ -8053,8 +8078,8 @@ msgid "Invitation to {invitee} revoked."
 msgstr "对 {invitee} 的邀请已撤销。"
 
 #: src/app/invite/[token]/page.jsx
-msgid "Invitation unavailable"
-msgstr "邀请不可用"
+#~ msgid "Invitation unavailable"
+#~ msgstr "邀请不可用"
 
 #: src/components/audit/ShareReport.jsx
 msgid "Invite a teammate"
@@ -8127,6 +8152,10 @@ msgstr "Duct 上次调用时它没有响应。下次聊天会重试，或者你�
 #: src/components/connections/McpConnectDialog.jsx
 msgid "It didn't answer. Try again in a moment."
 msgstr "它没有响应。请稍后重试。"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "It expired, or someone already used it."
+msgstr "邀请已过期，或已被他人使用。"
 
 #: src/components/content/PublishModal.jsx
 msgid "It goes out on {to}. You can change or cancel it from the post until then."
@@ -8236,6 +8265,10 @@ msgstr "其登录已完成，但未授予访问权限。这通常是暂时的。
 #: src/app/(app)/editor/page.jsx
 msgid "Its transcript and cut list are deleted. The recording and anything rendered stay in your folder."
 msgstr "它的转录文本和删减清单会被删除。录制文件和已渲染的文件仍留在你的文件夹中。"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Join {project}"
+msgstr "加入 {project}"
 
 #: src/components/content/PlanStrategy.jsx
 msgid "Judged on"
@@ -11006,6 +11039,10 @@ msgstr "已打开帖子"
 msgid "Opening"
 msgstr "正在打开"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "Opening {project}…"
+msgstr "正在打开 {project}…"
+
 #: src/lib/contentReview.js
 msgid "Opening B"
 msgstr "开头 B"
@@ -11029,6 +11066,10 @@ msgstr "正在打开报告…"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Opening the session…"
 msgstr "正在打开会话…"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Opening your invitation…"
+msgstr "正在打开你的邀请…"
 
 #: src/components/insights/ConnectionRequest.jsx
 msgid "Opening…"
@@ -11947,8 +11988,8 @@ msgid "Project id"
 msgstr "项目 ID"
 
 #: src/app/invite/[token]/page.jsx
-msgid "Project invitation"
-msgstr "项目邀请"
+#~ msgid "Project invitation"
+#~ msgstr "项目邀请"
 
 #: src/components/artifacts/host/AppView.jsx
 #~ msgid "project memory"
@@ -13986,6 +14027,10 @@ msgstr "查看每篇帖子表现如何"
 msgid "see more"
 msgstr "查看更多"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "See what Duct finds, run audits and write posts together, from the same numbers."
+msgstr "基于同一套数据，查看 Duct 的发现，共同开展审计并撰写帖子。"
+
 #: src/app/(start)/start/page.jsx
 msgid "See what Google sees."
 msgstr "看看 Google 看到了什么。"
@@ -14451,8 +14496,8 @@ msgid "Sign in and share"
 msgstr "登录并分享"
 
 #: src/app/invite/[token]/page.jsx
-msgid "Sign in as <0>{invitedEmail}</0> to accept. We’ll create your account if you don’t have one."
-msgstr "以 <0>{invitedEmail}</0> 登录以接受。如果你没有账户，我们将为你创建一个。"
+#~ msgid "Sign in as <0>{invitedEmail}</0> to accept. We’ll create your account if you don’t have one."
+#~ msgstr "以 <0>{invitedEmail}</0> 登录以接受。如果你没有账户，我们将为你创建一个。"
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Sign in first — credentials are stored encrypted server-side."
@@ -15155,7 +15200,7 @@ msgstr "建议的后续步骤"
 msgid "Suggests changes to your ad and tag accounts. You approve every one in Duct"
 msgstr "建议对你的广告和标签账号进行变更。每一项都需要你在 Duct 中批准"
 
-#: src/app/invite/[token]/page.jsx
+#: src/components/onboarding/Invitation.jsx
 #: src/components/settings/AgentConsent.jsx
 msgid "Switch account"
 msgstr "切换账号"
@@ -15750,6 +15795,10 @@ msgstr "大约三分钟完成完整审计"
 msgid "The full recipe — structure, hook rules, image prompt rules, failure modes. Write it like a brief to a new hire; headings and tables help the agent find things."
 msgstr "完整配方——结构、钩子规则、图片提示规则、失败模式。像给新员工写简报一样编写；标题和表格有助于智能体查找内容。"
 
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "The halves don’t match. This one is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
+#~ msgstr "两半无法契合。此邀请适用于 <0>{email}</0>，而你当前登录的账号为 <1>{viewerEmail}</1>。"
+
 #: src/components/onboarding/ProviderStep.jsx
 msgid "The key works, but the account has no credit"
 msgstr "密钥有效，但账户没有余额"
@@ -16098,6 +16147,10 @@ msgstr "网络"
 msgid "The window you were recording closed, so the recording stopped."
 msgstr "你正在录制的窗口已关闭，所以录制停止了。"
 
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "The word on the bridge is Latin. It means both host and guest."
+#~ msgstr "桥上的词是拉丁语。它的意思兼指主人与客人。"
+
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
 msgstr "画面上的文字"
@@ -16109,6 +16162,10 @@ msgstr "你选中的文字"
 #: src/lib/modelTiers.js
 msgid "The work you act on"
 msgstr "你要采取行动的工作"
+
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "Their half"
+#~ msgstr "对方的那半"
 
 #: src/components/editor/CutPanel.jsx
 msgid "Their times appear once the cuts are applied."
@@ -16312,13 +16369,21 @@ msgstr "此文件夹较大，因此未列出全部内容。请附加录制文件
 msgid "This format has no spec document yet. Click <0>Edit</0> to add one."
 msgstr "此格式尚无规范文档。点击 <0>编辑</0> 添加一个。"
 
-#: src/app/invite/[token]/page.jsx
-msgid "This invitation link is invalid, expired, or has already been used."
-msgstr "此邀请链接无效、已过期或已被使用。"
+#: src/components/onboarding/Invitation.jsx
+msgid "This invitation has run out"
+msgstr "此邀请已失效"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "This invitation is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
+msgstr "此邀请针对 <0>{email}</0>，而你当前登录的身份为 <1>{viewerEmail}</1>。"
 
 #: src/app/invite/[token]/page.jsx
-msgid "This invitation was sent to <0>{invitedEmail}</0>, but you’re signed in as <1>{viewerEmail}</1>."
-msgstr "此邀请已发送至 <0>{invitedEmail}</0>，但你当前登录的身份是 <1>{viewerEmail}</1>。"
+#~ msgid "This invitation link is invalid, expired, or has already been used."
+#~ msgstr "此邀请链接无效、已过期或已被使用。"
+
+#: src/app/invite/[token]/page.jsx
+#~ msgid "This invitation was sent to <0>{invitedEmail}</0>, but you’re signed in as <1>{viewerEmail}</1>."
+#~ msgstr "此邀请已发送至 <0>{invitedEmail}</0>，但你当前登录的身份是 <1>{viewerEmail}</1>。"
 
 #: src/components/audit/AuditWorkspace.jsx
 #~ msgid "This is a quick scan. Sign up for a deeper audit with competitor analysis, keyword gaps, and a prioritized action plan."
@@ -17073,6 +17138,10 @@ msgstr "用量"
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Use {projectName}'s context"
 msgstr "使用 {projectName} 的上下文"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Use <0>{email}</0>. New to Duct? This sets up your account too. By continuing you agree to the <1>Terms</1> and <2>Privacy Policy</2>."
+msgstr "使用 <0>{email}</0>。初次使用 Duct？这同时会为你设置账号。继续操作即表示你同意<1>服务条款</1>和<2>隐私政策</2>。"
 
 #: src/components/content/BrandFontsField.jsx
 msgid "Use 1-60 letters, numbers, spaces, hyphens, or underscores, starting with a letter or digit."
@@ -18429,6 +18498,7 @@ msgstr "昨天"
 
 #: src/components/artifacts/PinCard.jsx
 #: src/components/memory/MemoryTimeline.jsx
+#: src/components/onboarding/Invitation.jsx
 msgid "You"
 msgstr "你"
 
@@ -18610,8 +18680,8 @@ msgid "You'd pick this back up here"
 msgstr "你将在这里继续"
 
 #: src/app/invite/[token]/page.jsx
-msgid "You’ll join as a collaborator — you can open the project, run audits and insights, and work on content with the rest of the team."
-msgstr "你将作为协作者加入——你可以打开项目、运行审计和洞察，并与团队其他成员一起处理内容。"
+#~ msgid "You’ll join as a collaborator — you can open the project, run audits and insights, and work on content with the rest of the team."
+#~ msgstr "你将作为协作者加入——你可以打开项目、运行审计和洞察，并与团队其他成员一起处理内容。"
 
 #: src/components/ProjectMembers.jsx
 msgid "You'll lose access to this project immediately. The owner can invite you again."
@@ -18624,6 +18694,14 @@ msgstr "你将在浏览器中的 {label} 登录，然后直接回到这里。"
 #: src/components/ProjectMembers.jsx
 msgid "You’re a collaborator on this project. Only the owner can change who has access."
 msgstr "你是此项目的协作者。只有所有者才能更改访问权限。"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "You’re in"
+msgstr "已成功加入"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "You’re invited to <0>{project}</0>"
+msgstr "你已被邀请加入 <0>{project}</0>"
 
 #: src/components/ConnectionBanner.jsx
 msgid "You're offline"
@@ -18647,8 +18725,8 @@ msgid "You’re signed in"
 msgstr "你已登录"
 
 #: src/app/invite/[token]/page.jsx
-msgid "You've been invited to <0>{projectName}</0>"
-msgstr "你已被邀请加入 <0>{projectName}</0>"
+#~ msgid "You've been invited to <0>{projectName}</0>"
+#~ msgstr "你已被邀请加入 <0>{projectName}</0>"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Your {label} account"
@@ -18831,6 +18909,10 @@ msgstr "你的名字"
 msgid "your formats"
 msgstr "你的格式"
 
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "Your half"
+#~ msgstr "你的那半"
+
 #: src/components/content/CarouselLook.jsx
 msgid "Your headline goes here"
 msgstr "这里是你的标题"
@@ -18838,6 +18920,10 @@ msgstr "这里是你的标题"
 #: src/components/content/PostVideo.jsx
 msgid "Your hook over the first seconds and your save line at the end, so the video reads with the sound off."
 msgstr "开头几秒显示你的钩子，结尾显示你的收藏提示，让视频在静音时也能看懂。"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Your host"
+msgstr "你的邀请人"
 
 #: src/lib/modelTiers.js
 msgid "Your key"
