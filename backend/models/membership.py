@@ -112,11 +112,10 @@ class ProjectInvitation(SQLModel, table=True):
             postgresql_where=text("status = 'pending'"),
         ),
         Index("ix_project_invitations_email_status", "email", "status"),
-        # f1c7b4d92a08 put the uniqueness on a named table constraint and the
-        # lookup on a separate plain index. The column below therefore carries
-        # `index=True` only: writing `unique=True` there as well asked SQLModel
-        # for a UNIQUE index of the same name, so `alembic check` saw a
-        # drop-and-recreate every run while the database was already correct.
+        # Named here rather than `unique=True` on the column, because that is
+        # what f1c7b4d92a08 created: SQLModel would ask for a UNIQUE index of
+        # another name and `alembic check` would see a change every run. The
+        # constraint is the lookup's index too.
         UniqueConstraint("token_hash", name="uq_project_invitations_token_hash"),
     )
 
@@ -134,7 +133,7 @@ class ProjectInvitation(SQLModel, table=True):
     # SHA-256 of the plaintext token. A redeem is a single indexed lookup, and
     # `uq_project_invitations_token_hash` above is what makes a collision unable
     # to map one token to two invitations.
-    token_hash: str = Field(sa_column=Column(String, nullable=False, index=True))
+    token_hash: str = Field(sa_column=Column(String, nullable=False))
     invited_by_user_id: UUID | None = Field(
         default=None,
         sa_column=Column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True),
