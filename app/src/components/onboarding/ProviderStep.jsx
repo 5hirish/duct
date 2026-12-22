@@ -29,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Spinner } from "@/components/ui/spinner";
+import { LOGOS } from "@/components/connections/logos";
 import { cn } from "@/lib/utils";
 import { verifyProvider } from "../../lib/onboardingApi";
 import { PROVIDERS, getProviderKey, keyAfterVerify, setProviderKey } from "../../lib/providerKeys";
@@ -353,6 +354,8 @@ export default function ProviderStep({
                 className="start-chip"
                 onClick={() => setProviderId(p.id)}
               >
+                {/* Hidden from a screen reader: the mark's name is the word beside it. */}
+                <span className="start-chip-mark" aria-hidden="true">{LOGOS[p.id]}</span>
                 {p.label}
               </button>
             ))}

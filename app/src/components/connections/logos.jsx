@@ -103,15 +103,16 @@ export function GitHubMark() {
   );
 }
 
-// xAI's wordmark is a trademark too; a stylised X in `currentColor` says
-// which provider without borrowing their letterforms.
+// xAI's own mark, as LobeHub's icon set (MIT) carries it, unedited. One colour,
+// so inline in `currentColor` like OpenAI's.
 export function XaiMark() {
   const { t } = useLingui();
   return (
-    <svg viewBox="0 0 24 24" role="img" aria-label={t`xAI`} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
-      <path d="M5 5l14 14" />
-      <path d="M19 5l-5.5 5.5" />
-      <path d="M10.5 13.5L5 19" />
+    <svg viewBox="0 0 24 24" role="img" aria-label={t`xAI`} fill="currentColor">
+      <path
+        fillRule="evenodd"
+        d="M6.469 8.776L16.512 23h-4.464L2.005 8.776H6.47zm-.004 7.9l2.233 3.164L6.467 23H2l4.465-6.324zM22 2.582V23h-3.659V7.764L22 2.582zM22 1l-9.952 14.095-2.233-3.163L17.533 1H22z"
+      />
     </svg>
   );
 }

@@ -512,8 +512,11 @@
 }
 
 .start-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
   min-height: 2rem;
-  padding: 0 0.75rem;
+  padding: 0 0.75rem 0 0.625rem;
   border: 1px solid var(--control);
   border-radius: 999px;
   background: var(--card);
@@ -522,6 +525,16 @@
   color: var(--foreground);
   cursor: pointer;
   transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.start-chip-mark {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.start-chip-mark :is(svg, img) {
+  width: 1rem;
+  height: 1rem;
 }
 
 .start-chip:hover {

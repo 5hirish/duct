@@ -225,7 +225,7 @@ and which ones the site links, are listed in
   scripts run before deferred ones define `window.DuctDownload`.
 
 The SEO check in `seo-audit.html` is the one other action: its address field
-hands the URL to the app's `/start?url=`, which runs the free check as a guest.
+hands the URL to the app's `/start#url=` (after the hash, which Google Analytics drops), which runs the free check as a guest.
 The home page's hero points at it with one link beside the button (`.hb-also`),
 for the visitor who cannot install yet, a phone above all: a link, never a
 second button. No email is asked for anywhere on the site.
@@ -246,6 +246,11 @@ outside the consent gate. Only a browser on the live site shows it.
   scripts configured outside the repo.
 - **GA's own cookies (`_ga`, `_ga_*`, `_gcl_au`) stay.** Deleting them made GA4
   read nearly every visitor as new until November 2026.
+- **Pages with a secret in the address are left out.** `/invite/`,
+  `/open/audit/` and a sign-in return send `no-transform` (`app/next.config.mjs`),
+  and a Cloudflare configuration rule turns the gateway off for them. A new
+  route whose address is a credential joins both, and `SECRET_PATHS` in
+  `app/src/lib/analytics/scrub.js`.
 - `check-pages.py` fails a page that loads GTM itself (it would count every
   visit twice). `tests/e2e/consent.spec.js` holds the gate and the GA cookies;
   it runs on `localtest.me` because the gate does nothing on localhost.

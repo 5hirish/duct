@@ -13,6 +13,13 @@
   background: var(--background);
 }
 
+/* Room to scroll the page clear of the cookie question while it is open
+   (components/CookieConsent.jsx sets the height). */
+.front,
+.start-shell {
+  padding-bottom: var(--consent-room, 0px);
+}
+
 /* The server renders this page for everyone; a member is on their way into the
    app and should not watch it flash. Set before paint by lib/sessionHint.js,
    dropped by the page if it decides to stay. */

@@ -1822,8 +1822,8 @@ function Row({ children }) {
 /** The front door as the page lays it out: the story column, then the stage
  *  with the offer, "or" and the sign-in card. The frame is the unit to judge,
  *  because the point of it is that `/start` stands on the same one. An ended
- *  session puts the card first. */
-function FrontDoorScene({ error = "", expired = false, notice = null }) {
+ *  session, or a guest with work to keep, puts the card first. */
+function FrontDoorScene({ error = "", expired = false, guestWork = "", notice = null }) {
   const [url, setUrl] = useState("");
   const [remember, setRemember] = useState(true);
   const steps = [
@@ -1834,7 +1834,7 @@ function FrontDoorScene({ error = "", expired = false, notice = null }) {
   const offer = <FrontDoor key="offer" url={url} onUrlChange={setUrl} error={error} onSubmit={(e) => e.preventDefault()} />;
   const or = <p key="or" className="start-or"><span>or</span></p>;
   const signIn = (
-    <SignInCard key="signin" expired={expired} remember={remember} onRemember={setRemember} onSignIn={() => {}} notice={notice} />
+    <SignInCard key="signin" expired={expired} guestWork={guestWork} remember={remember} onRemember={setRemember} onSignIn={() => {}} notice={notice} />
   );
   return (
     <div className="start-frame">
@@ -1854,7 +1854,7 @@ function FrontDoorScene({ error = "", expired = false, notice = null }) {
         <Aqueduct steps={steps} reached={0} className="start-aqueduct" />
       </Threshold>
       <section className="start-stage">
-        <div className="start-stage-inner front-stage">{expired ? [signIn, or, offer] : [offer, or, signIn]}</div>
+        <div className="start-stage-inner front-stage">{expired || guestWork ? [signIn, or, offer] : [offer, or, signIn]}</div>
       </section>
     </div>
   );
@@ -4919,6 +4919,14 @@ export const SCENES = [
     title: "The signed-out front door",
     note: "Someone bounced here by an expired session came back for one thing, so the card is first, in the DOM as well as on screen, and its line says why they are here. The offer stays under it: the page is still the front door for anyone else on that machine.",
     render: () => <FrontDoorScene expired />,
+  },
+  {
+    id: "front-door-guest",
+    group: "Front door",
+    title: "The front door",
+    state: "a guest with a project, here to keep it",
+    note: "Reached from the guest menu's Sign in to keep this. The card names what they would keep and leads; a front door that opened on Start with your website read as starting over.",
+    render: () => <FrontDoorScene guestWork="Solo" />,
   },
   {
     id: "front-door-notice",
@@ -9198,6 +9206,24 @@ export const SCENES = [
           name="Solo"
           pages={1}
           reading
+        />
+      </div>
+    ),
+  },
+  {
+    id: "quick-answer-icon-refused",
+    state: "the site's icon will not load",
+    group: "QuickAnswer",
+    title: "The first answer on /start",
+    note: "Plenty of sites refuse to have their icon loaded from elsewhere. The letter stands in (components/SiteIcon.jsx); the browser's broken-image glyph beside her own name read as Duct breaking.",
+    render: () => (
+      <div style={{ maxWidth: 480, padding: 24 }}>
+        <QuickAnswer
+          result={SOLO_QUICK_CHECK_NEARLY}
+          site={{ url: "https://solobudget.app/", title: "Solo", description: "", favicon: "/icons/no-such-icon.svg" }}
+          host="solobudget.app"
+          name="Solo"
+          pages={48}
         />
       </div>
     ),

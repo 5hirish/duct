@@ -9031,6 +9031,10 @@ msgstr "Kanban"
 msgid "Keep"
 msgstr "Manter"
 
+#: src/components/onboarding/SignInCard.jsx
+msgid "Keep {guestWork}"
+msgstr "Manter {guestWork}"
+
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Keep client names out"
 msgstr "Manter nomes de clientes fora"
@@ -14413,6 +14417,10 @@ msgstr "Revogar convite para {invitee}"
 #: src/components/FoldersCard.jsx
 #~ msgid "Revoking…"
 #~ msgstr "Revogando…"
+
+#: src/components/onboarding/SignInCard.jsx
+msgid "Right now it lives only in this browser. Sign in and it’s yours on every computer, with everything Duct found so far."
+msgstr "No momento, está apenas neste navegador. Entre e acesse em qualquer computador, com tudo o que o Duct encontrou até agora."
 
 #: src/components/artifacts/blocks/ReportParts.jsx
 #: src/components/GoogleAdsReport.js

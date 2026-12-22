@@ -93,6 +93,19 @@ const SECURITY_HEADERS = [
   },
 ];
 
+/**
+ * Pages whose address is a secret: an invitation, a shared audit, a sign-in
+ * code on its way to being exchanged. Cloudflare's Google tag gateway adds
+ * Google's tag to every HTML page at the edge, outside this repository, and
+ * the tag reports the full address before any script of ours can run.
+ * `no-transform` tells the edge to leave the page as it is. The Cloudflare
+ * rule that turns the gateway off for these paths is the other half
+ * (site/AGENTS.md, "Measurement and the consent gate").
+ */
+const SECRET_ADDRESS_HEADERS = [
+  { key: "Cache-Control", value: "private, no-cache, no-store, max-age=0, must-revalidate, no-transform" },
+];
+
 /** The app kit's files: named by their hash, so cached for good, and readable by a frame with no origin. */
 const FRAME_KIT_HEADERS = [
   { key: "Access-Control-Allow-Origin", value: "*" },
@@ -122,6 +135,9 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
+      { source: "/invite/:path*", headers: SECRET_ADDRESS_HEADERS },
+      { source: "/open/audit/:path*", headers: SECRET_ADDRESS_HEADERS },
+      { source: "/:path*", has: [{ type: "query", key: "auth_code" }], headers: SECRET_ADDRESS_HEADERS },
       // The app kit (scripts/build-frame-kit.mjs) as `next dev` serves it; a
       // deploy serves it from public/_headers. A frame has no origin, so its
       // request for a file pinned by hash is cross-origin and needs CORS.

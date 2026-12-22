@@ -9025,6 +9025,10 @@ msgstr ""
 msgid "Keep"
 msgstr ""
 
+#: src/components/onboarding/SignInCard.jsx
+msgid "Keep {guestWork}"
+msgstr ""
+
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Keep client names out"
 msgstr ""
@@ -14407,6 +14411,10 @@ msgstr ""
 #: src/components/FoldersCard.jsx
 #~ msgid "Revoking…"
 #~ msgstr ""
+
+#: src/components/onboarding/SignInCard.jsx
+msgid "Right now it lives only in this browser. Sign in and it’s yours on every computer, with everything Duct found so far."
+msgstr ""
 
 #: src/components/artifacts/blocks/ReportParts.jsx
 #: src/components/GoogleAdsReport.js

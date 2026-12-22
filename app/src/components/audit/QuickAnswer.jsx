@@ -16,6 +16,7 @@
  * question ("why isn't my site showing up?") and should get it answered.
  */
 
+import SiteIcon from "@/components/SiteIcon";
 import { useId, useState } from "react";
 import { Search } from "lucide-react";
 import { msg } from "@lingui/core/macro";
@@ -178,12 +179,7 @@ export function GoogleLink({ host, address, name, favicon, facts }) {
         </div>
         <div className="gs-result">
           <span className="gs-favicon" aria-hidden="true">
-            {favicon ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={favicon} alt="" />
-            ) : (
-              (name || host).slice(0, 1).toUpperCase()
-            )}
+            <SiteIcon src={favicon} fallback={(name || host).slice(0, 1).toUpperCase()} />
           </span>
           <span className="min-w-0">
             <span className="gs-site">{name || host}</span>

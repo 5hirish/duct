@@ -8265,6 +8265,10 @@ msgstr "看板"
 msgid "Keep"
 msgstr "保留"
 
+#: src/components/onboarding/SignInCard.jsx
+msgid "Keep {guestWork}"
+msgstr "保留 {guestWork}"
+
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Keep client names out"
 msgstr "不包含客户名称"
@@ -13241,6 +13245,10 @@ msgstr "撤销对 {invitee} 的邀请"
 #: src/components/FoldersCard.jsx
 #~ msgid "Revoking…"
 #~ msgstr "正在撤销…"
+
+#: src/components/onboarding/SignInCard.jsx
+msgid "Right now it lives only in this browser. Sign in and it’s yours on every computer, with everything Duct found so far."
+msgstr "目前它仅存在于此浏览器中。登录后即可在任何电脑上使用，并包含 Duct 迄今为止找到的所有内容。"
 
 #: src/components/artifacts/blocks/ReportParts.jsx
 #: src/components/GoogleAdsReport.js

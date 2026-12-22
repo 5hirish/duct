@@ -509,7 +509,8 @@ mark.good { background: var(--good-bg); box-shadow: 0 2px 0 var(--good); color: 
 
 <script>
 (function () {
-  // The check runs in the app: /start takes ?url=, reads the site as a guest
+  // The check runs in the app: /start takes #url= (after the hash, so the
+  // address never reaches Google Analytics), reads the site as a guest
   // and shows the free 12-check score. No account, no email.
   var appUrl = (window.DUCT_CONFIG && window.DUCT_CONFIG.app_url) || 'https://app.getduct.ai';
 
@@ -531,7 +532,7 @@ mark.good { background: var(--good-bg); box-shadow: 0 2px 0 var(--good); color: 
       err.hidden = !!url;
       if (!url) { form.elements.url.focus(); return; }
       if (window.ductTrack) window.ductTrack('seo_check_started', { from: form.getAttribute('data-from') });
-      window.location.href = appUrl + '/start?url=' + encodeURIComponent(url);
+      window.location.href = appUrl + '/start#url=' + encodeURIComponent(url);
     });
   });
 
