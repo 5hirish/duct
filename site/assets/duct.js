@@ -113,42 +113,39 @@ window.ductLangPath = ductLangPath;
     return 'other';
   }
 
-  // Every URL PostHog records loses its query string and fragment: a link can
-  // carry an email address or a token as easily as a campaign tag. Nothing is
-  // lost for attribution, because by the time before_send runs PostHog has
+  // Every address PostHog records loses its query string and fragment: a link
+  // can carry an email address or a token as easily as a campaign tag. Nothing
+  // is lost for attribution, because by the time before_send runs PostHog has
   // already copied utm_* and the ad click ids (gclid and the rest) into
-  // properties of their own. Matched by name so $current_url, $referrer and
-  // their $initial_ and $session_entry_ twins are all covered.
-  var URL_PROPERTY = /(?:url|referrer)$/i;
-  // Page timing repeats the address inside an object per metric.
-  var METRIC_PROPERTY = /^\$web_vitals_.+_event$/;
+  // properties of their own. Every string at any depth, not a list of fields:
+  // PostHog repeats the address inside page timing, clicked links, error
+  // frames and as the key of a heatmap.
+  var ADDRESS_TAIL = /(\b[a-z][a-z\d+.-]{0,20}:\/\/|(?:^|["'(\s])\/)([^\s"<>?#]*)[?#][^\s"<>]*/gi;
+  var QUERY_ONLY_LINK = /(href=")[?#][^"]*/g;
   function bareUrl(url) {
     return typeof url === 'string' ? url.split(/[?#]/)[0] : url;
   }
-  function withoutQueries(props) {
-    if (!props) return;
-    Object.keys(props).forEach(function (key) {
-      if (URL_PROPERTY.test(key)) props[key] = bareUrl(props[key]);
-      else if (METRIC_PROPERTY.test(key)) withoutQueries(props[key]);
-    });
-  }
-  // A heatmap files its points under the address itself, so two addresses
-  // that differ only in the query become one.
-  function heatmapWithoutQueries(data) {
+  function withoutQueries(value) {
+    if (typeof value === 'string') {
+      return value.replace(ADDRESS_TAIL, '$1$2').replace(QUERY_ONLY_LINK, '$1');
+    }
+    if (Array.isArray(value)) return value.map(withoutQueries);
+    if (!value || Object.getPrototypeOf(value) !== Object.prototype) return value;
     var clean = {};
-    Object.keys(data).forEach(function (url) {
-      clean[bareUrl(url)] = (clean[bareUrl(url)] || []).concat(data[url]);
+    Object.keys(value).forEach(function (key) {
+      var name = withoutQueries(key);
+      var next = withoutQueries(value[key]);
+      // Two heatmap addresses that differ only in the query become one.
+      clean[name] = Array.isArray(clean[name]) && Array.isArray(next) ? clean[name].concat(next) : next;
     });
     return clean;
   }
+  // A recording arrives here packed; session_recording below cleans it.
   function beforeSend(event) {
-    if (!event) return event;
-    withoutQueries(event.properties);
-    if (event.properties && event.properties.$heatmap_data) {
-      event.properties.$heatmap_data = heatmapWithoutQueries(event.properties.$heatmap_data);
-    }
-    withoutQueries(event.$set);
-    withoutQueries(event.$set_once);
+    if (!event || event.event === '$snapshot') return event;
+    ['properties', '$set', '$set_once'].forEach(function (part) {
+      if (event[part]) event[part] = withoutQueries(event[part]);
+    });
     return event;
   }
 
