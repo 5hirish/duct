@@ -71,7 +71,7 @@
 <a class="btn btn-orange btn-lg" href="/ja/download" data-duct-download>Ductをダウンロード ↓</a>
 <a class="btn btn-ghost btn-lg" href="/ja/integrations/">全ての連携</a>
 </div>
-<ul class="ig-facts" aria-label="概要"><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Googleでサインイン</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg><span>3つのデータセットを読み取ります</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>4種類の変更</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#circle-check"/></svg><span>2026年9月29日確認済み</span></li></ul>
+<ul class="ig-facts" aria-label="概要"><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Googleでサインイン</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg><span>1つのデータセットを読み込み</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>4種類の変更</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#circle-check"/></svg><span>2026年12月22日に監査済みのフィールド</span></li></ul>
 
 </div>
 <figure class="ig-mock reveal has-change">
@@ -122,7 +122,7 @@
 <div class="igf-row">
 <div class="igf-node"><span class="igf-tile"><img src="/assets/icons/google-tag-manager.svg" width="40" height="40" alt=""/></span><span>Google Tag Manager</span></div>
 <div class="igf-mid" aria-hidden="true">
-<div class="igf-ch igf-in"><p class="igf-lab">3つのデータセットを読み取ります</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-in"><p class="igf-lab">1つのデータセットを読み込み</p><span class="igf-pipe"></span></div>
 <div class="igf-ch igf-back"><span class="igf-pipe"></span><p class="igf-lab">既定では、すべての変更があなたの「適用」を待ちます</p></div>
 </div>
 <div class="igf-node"><span class="igf-tile"><span class="logo">Duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
@@ -133,11 +133,9 @@
 <div class="ig-col">
 <h3>読み取るもの</h3>
 <ul class="ig-reads">
-<li><b>アカウントとコンテナ</b><span class="ig-fields"><span>アカウント</span><span>コンテナ</span><span>公開ID</span></span></li>
-<li><b>ワークスペースのタグと変数</b><span class="ig-fields"><span>名前</span><span>タイプ</span><span>パラメータ</span></span></li>
-<li><b>ライブコンテナバージョン</b><span class="ig-fields"><span>バージョンID</span></span></li>
+<li><b>タグ、トリガー、変数</b><span class="ig-fields"><span>種類</span><span>名前</span><span>タイプ</span><span>状態</span><span>発火条件</span><span>ブロック条件</span><span>一時停止中</span><span>設定</span></span></li>
 </ul>
-<p class="ig-note">Tag Manager API v2 · 2026年9月29日にフェッチコードと照合済み · <a href="https://github.com/5hirish/duct/blob/main/backend/service/execution/gtm_exec.py" rel="noopener">ソースを読む</a></p>
+<p class="ig-note">Tag Manager API v2 · 2026年12月22日に監査済みのフィールド · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/gtm.py" rel="noopener">ソースを読む</a></p>
 </div>
 <div class="ig-col">
 <h3>変更できるもの</h3>

@@ -2127,7 +2127,7 @@ msgstr "广告系列"
 msgid "Can Duct change bids or budgets in Apple Search Ads?"
 msgstr "Duct 能否更改 Apple Search Ads 中的出价或预算？"
 
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/google-tag-manager.html integrations/meta-ads.html integrations/revenuecat.html integrations/stripe.html
+#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/meta-ads.html integrations/revenuecat.html integrations/stripe.html
 msgid "Checked Sep 29, 2026"
 msgstr "检查于 2026 年 9 月 29 日"
 
@@ -2240,7 +2240,7 @@ msgid ""
 "Read-only: Duct has no Apple Search Ads change operation. Give the API user a read-only role too, so the key can't change a campaign either."
 msgstr "只读：Duct 没有任何 Apple Search Ads 更改操作。再给 API 用户分配只读角色，这样密钥也无法更改广告系列。"
 
-#: integrations/apple-search-ads.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
+#: integrations/apple-search-ads.html integrations/revenuecat.html integrations/stripe.html
 msgid "Reads three datasets"
 msgstr "读取三个数据集"
 
@@ -3466,12 +3466,10 @@ msgid ""
 msgstr "<0>发布容器版本 15</0><1>替换所有访问者的版本 14。可回滚。</1>"
 
 #: integrations/google-tag-manager.html
-msgid "<0>account</0><1>container</1><2>public ID</2>"
-msgstr "<0>账号</0><1>容器</1><2>公共 ID</2>"
-
-#: integrations/google-tag-manager.html
-msgid "<0>name</0><1>type</1><2>parameters</2>"
-msgstr "<0>名称</0><1>类型</1><2>参数</2>"
+msgid ""
+"<0>kind</0><1>name</1><2>type</2><3>state</3><4>fires on</4><5>blocked by</5><6>paused</6><7>settings</7>"
+msgstr ""
+"<0>种类</0><1>名称</1><2>类型</2><3>状态</3><4>触发条件</4><5>阻止条件</5><6>已暂停</6><7>设置</7>"
 
 #. img alt
 #: integrations/google-tag-manager.html
@@ -3493,10 +3491,6 @@ msgstr "代码可以在每个页面触发，但仍可能发送错误的事件。
 #: integrations/google-tag-manager.html
 msgid "A tag that fires can still be broken."
 msgstr "触发的代码仍可能已损坏。"
-
-#: integrations/google-tag-manager.html
-msgid "Accounts and containers"
-msgstr "账号和容器"
 
 #: integrations/google-tag-manager.html
 msgid ""
@@ -3556,6 +3550,10 @@ msgid ""
 msgstr "工作区中的编辑不会更改你的网站。Duct 在那里暂存其更改，并且发布（它会替换所有访问者的实时容器）始终等待你的操作。"
 
 #: integrations/google-tag-manager.html
+msgid "Fields audited Dec 22, 2026"
+msgstr "字段已于 2026 年 12 月 22 日审计"
+
+#: integrations/google-tag-manager.html
 msgid "Four kinds of change"
 msgstr "四种变更"
 
@@ -3578,10 +3576,6 @@ msgid "Is the tag firing, or firing the wrong thing?"
 msgstr "代码是否正在触发，或者触发了错误的内容？"
 
 #: integrations/google-tag-manager.html
-msgid "Live container version"
-msgstr "实时容器版本"
-
-#: integrations/google-tag-manager.html
 msgid ""
 "No. A publish replaces the live container for every visitor, so it always waits for you, whatever the project's autonomy. Workspace edits can apply on their own in assisted mode, and they change nothing live until a publish."
 msgstr ""
@@ -3602,6 +3596,10 @@ msgstr "发布 GTM 容器版本"
 #: integrations/google-tag-manager.html
 msgid "Read the Tag Manager notes Duct's agent works from <0/>"
 msgstr "阅读 Duct 智能体所依据的 Tag Manager 笔记 <0/>"
+
+#: integrations/google-tag-manager.html integrations/growthbook.html integrations/microsoft-clarity.html integrations/mixpanel.html
+msgid "Reads one dataset"
+msgstr "读取 1 个数据集"
 
 #: integrations/google-tag-manager.html
 msgid "Renames don't follow references."
@@ -3631,9 +3629,8 @@ msgid "Tag Manager AI agent: tracking fixes with rollback | Duct"
 msgstr "Tag Manager AI 智能体：带回滚的跟踪修复 | Duct"
 
 #: integrations/google-tag-manager.html
-msgid ""
-"Tag Manager API v2 · checked against the fetch code Sep 29, 2026 · <0>read the source</0>"
-msgstr "Tag Manager API v2 · 已于 2026 年 9 月 29 日对照抓取代码检查 · <0>阅读源代码</0>"
+msgid "Tag Manager API v2 · fields audited Dec 22, 2026 · <0>read the source</0>"
+msgstr "Tag Manager API v2 · 字段已于 2026 年 12 月 22 日审计 · <0>查看源码</0>"
 
 #: integrations/google-tag-manager.html
 msgid "Tag Manager, <0>answered</0>"
@@ -3642,6 +3639,10 @@ msgstr "Tag Manager，<0>已回答</0>"
 #: integrations/google-tag-manager.html
 msgid "Tag Manager, <0>with the rollback named first.</0>"
 msgstr "Tag Manager，<0>回滚目标优先。</0>"
+
+#: integrations/google-tag-manager.html
+msgid "Tags, triggers and variables"
+msgstr "代码、触发器和变量"
 
 #: integrations/google-tag-manager.html
 msgid "The rollback target is read first."
@@ -3677,14 +3678,6 @@ msgstr "为什么一个事件在 GA4 中一夜之间停止计数？"
 #: integrations/google-tag-manager.html
 msgid "Will Duct publish to my live site on its own?"
 msgstr "Duct 会自行发布到我的实时网站吗？"
-
-#: integrations/google-tag-manager.html
-msgid "Workspace tags and variables"
-msgstr "工作区标签和变量"
-
-#: integrations/google-tag-manager.html
-msgid "version ID"
-msgstr "版本 ID"
 
 #. meta twitter:description
 #: integrations/growthbook.html
@@ -3875,10 +3868,6 @@ msgstr "阅读 Duct 智能体工作的 GrowthBook 笔记 <0/>"
 msgid ""
 "Read-only: a read-only key is enough, Duct has no GrowthBook change operation, and it filters to your project so another product's experiments stay out."
 msgstr "只读：只读密钥就足够了，Duct 没有 GrowthBook 更改操作，它会筛选到你的项目，因此其他产品的实验不会混入。"
-
-#: integrations/growthbook.html integrations/microsoft-clarity.html integrations/mixpanel.html
-msgid "Reads one datasets"
-msgstr "读取一个数据集"
 
 #: integrations/growthbook.html
 msgid "Running is a setting, not a signal."
@@ -11134,6 +11123,31 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#~ msgid "<0>account</0><1>container</1><2>public ID</2>"
+#~ msgstr "<0>账号</0><1>容器</1><2>公共 ID</2>"
+
+#~ msgid "<0>name</0><1>type</1><2>parameters</2>"
+#~ msgstr "<0>名称</0><1>类型</1><2>参数</2>"
+
+#~ msgid "Accounts and containers"
+#~ msgstr "账号和容器"
+
+#~ msgid "Live container version"
+#~ msgstr "实时容器版本"
+
+#~ msgid ""
+#~ "Tag Manager API v2 · checked against the fetch code Sep 29, 2026 · <0>read the source</0>"
+#~ msgstr "Tag Manager API v2 · 已于 2026 年 9 月 29 日对照抓取代码检查 · <0>阅读源代码</0>"
+
+#~ msgid "Workspace tags and variables"
+#~ msgstr "工作区标签和变量"
+
+#~ msgid "version ID"
+#~ msgstr "版本 ID"
+
+#~ msgid "Reads one datasets"
+#~ msgstr "读取一个数据集"
 
 #. meta og:title
 #. meta twitter:title
