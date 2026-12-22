@@ -119,19 +119,34 @@ window.ductLangPath = ductLangPath;
   // already copied utm_* and the ad click ids (gclid and the rest) into
   // properties of their own. Matched by name so $current_url, $referrer and
   // their $initial_ and $session_entry_ twins are all covered.
-  var URL_PROPERTY = /(?:url|referrer)$/;
+  var URL_PROPERTY = /(?:url|referrer)$/i;
+  // Page timing repeats the address inside an object per metric.
+  var METRIC_PROPERTY = /^\$web_vitals_.+_event$/;
+  function bareUrl(url) {
+    return typeof url === 'string' ? url.split(/[?#]/)[0] : url;
+  }
   function withoutQueries(props) {
     if (!props) return;
-    for (var key in props) {
-      if (Object.prototype.hasOwnProperty.call(props, key) &&
-          URL_PROPERTY.test(key) && typeof props[key] === 'string') {
-        props[key] = props[key].split(/[?#]/)[0];
-      }
-    }
+    Object.keys(props).forEach(function (key) {
+      if (URL_PROPERTY.test(key)) props[key] = bareUrl(props[key]);
+      else if (METRIC_PROPERTY.test(key)) withoutQueries(props[key]);
+    });
+  }
+  // A heatmap files its points under the address itself, so two addresses
+  // that differ only in the query become one.
+  function heatmapWithoutQueries(data) {
+    var clean = {};
+    Object.keys(data).forEach(function (url) {
+      clean[bareUrl(url)] = (clean[bareUrl(url)] || []).concat(data[url]);
+    });
+    return clean;
   }
   function beforeSend(event) {
     if (!event) return event;
     withoutQueries(event.properties);
+    if (event.properties && event.properties.$heatmap_data) {
+      event.properties.$heatmap_data = heatmapWithoutQueries(event.properties.$heatmap_data);
+    }
     withoutQueries(event.$set);
     withoutQueries(event.$set_once);
     return event;
@@ -157,7 +172,18 @@ window.ductLangPath = ductLangPath;
       capture_performance: { web_vitals: true },
       // What the privacy policy promises a replay leaves out: typing, and
       // the console, whatever the project setting says.
-      session_recording: { maskAllInputs: true },
+      // A recording also notes the page's address, each request's, and every
+      // link's, and this page's own query is in the links to itself.
+      session_recording: {
+        maskAllInputs: true,
+        maskCapturedNetworkRequestFn: function (request) {
+          request.name = bareUrl(request.name);
+          return request;
+        },
+        maskAttributeFn: function (name, value, element) {
+          return name === 'href' && element && element.tagName === 'A' ? bareUrl(value) : value;
+        }
+      },
       enable_recording_console_log: false,
       // An opt-out also drops PostHog's own cookie and storage on the spot,
       // before the sweep in decline() gets to them.
