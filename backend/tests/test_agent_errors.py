@@ -43,6 +43,11 @@ def _named(name: str, message: str = "", **attrs):
         (_named("APIConnectionError", "Connection error."), ErrorCode.NETWORK),
         (_named("InternalServerError"), ErrorCode.UPSTREAM_ERROR),
         (_named("RefreshError", "invalid_grant"), ErrorCode.CONNECTOR_EXPIRED),
+        # A gRPC client reports the same refusal as a 503 with the code in its
+        # text; any other failure of the auth plugin is still the network's.
+        (_named("ServiceUnavailable", "503 Getting metadata from plugin failed with error: ('invalid_grant: Bad Request', {'error': 'invalid_grant'})", code=503), ErrorCode.CONNECTOR_EXPIRED),
+        (_named("_InactiveRpcError", "Getting metadata from plugin failed with error: ('unauthorized_client: Unauthorized', {'error': 'unauthorized_client'})"), ErrorCode.CONNECTOR_EXPIRED),
+        (_named("ServiceUnavailable", "503 Getting metadata from plugin failed with error: ('invalid_client: Unauthorized',)"), ErrorCode.UNKNOWN),
         # A stream the provider dropped part way, sent again by the retry layer.
         (_named("RemoteProtocolError", "peer closed connection without sending complete message body (incomplete chunked read)"), ErrorCode.NETWORK),
         (_named("ReadError"), ErrorCode.NETWORK),

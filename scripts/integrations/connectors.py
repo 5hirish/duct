@@ -428,13 +428,7 @@ CONNECTORS = [
         "logo": "google-tag-manager.svg", "meta": "backend/service/google/gtm.py", "label": "Google Tag Manager",
         "card": "Tags, variables and container versions, staged, with rollback.",
         "auth": "Sign in with Google", "pack": "backend/agents/knowledge/gtm.md",
-        "source": "backend/service/execution/gtm_exec.py", "checked": "2026-09-29",
         "api": "Tag Manager API v2",
-        "reads": [
-            ("Accounts and containers", ["account", "container", "public ID"]),
-            ("Workspace tags and variables", ["name", "type", "parameters"]),
-            ("Live container version", ["version ID"]),
-        ],
         "page": {
             "title": "Tag Manager AI agent: tracking fixes with rollback | Duct",
             "description": "Duct finds broken tracking by reading GA4 beside Mixpanel, stages the Tag Manager fix in a workspace, and publishes only when you approve, rollback ready.",

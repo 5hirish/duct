@@ -58,6 +58,26 @@ export function formatDateRange(start, end, { locale } = {}) {
     .replace(ICU_SPACES, " ");
 }
 
+/**
+ * "Aug 20 → Sep 17": the days a pull of data covers.
+ *
+ * The year is left off only while both ends are in this one. A year of Google
+ * Ads read "Dec 22 → Dec 21" (2026-12-22), and December against last
+ * December was the same label twice. A window inside an earlier year says it
+ * once, at the end; one that crosses years says both.
+ */
+export function formatWindow(from, to, { locale, now = new Date() } = {}) {
+  const a = toDate(from);
+  if (!a) return "";
+  const b = toDate(to);
+  const thisYear = now.getFullYear();
+  if (!b) return formatDate(a, { locale, withYear: a.getFullYear() !== thisYear });
+  const oneYear = a.getFullYear() === b.getFullYear();
+  const start = formatDate(a, { locale, withYear: !oneYear });
+  const end = formatDate(b, { locale, withYear: !(oneYear && b.getFullYear() === thisYear) });
+  return `${start} → ${end}`;
+}
+
 /** "3:04 PM". */
 export function formatTime(value, { locale, fallback = "" } = {}) {
   const d = toDate(value);

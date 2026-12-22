@@ -167,6 +167,8 @@ def test_a_provider_error_tells_the_agent_not_to_retry(monkeypatch, bound_projec
 
     assert result["status"] == "fetch_failed"
     assert "Do not retry" in result["message"]
+    # The row shows the person what the provider said, without that instruction.
+    assert result["provider_said"] and "Do not retry" not in result["provider_said"]
     # The window travels even on failure — the agent can say what it tried.
     assert result["date_from"] and result["date_to"]
 

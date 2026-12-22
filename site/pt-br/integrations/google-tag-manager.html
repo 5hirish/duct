@@ -71,7 +71,7 @@
 <a class="btn btn-orange btn-lg" href="/pt-br/download" data-duct-download>Baixar Duct ↓</a>
 <a class="btn btn-ghost btn-lg" href="/pt-br/integrations/">Todas as integrações</a>
 </div>
-<ul class="ig-facts" aria-label="Visão geral"><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Entrar com o Google</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg><span>Lê três conjuntos de dados</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Quatro tipos de alteração</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#circle-check"/></svg><span>Verificado em 29 de Set de 2026</span></li></ul>
+<ul class="ig-facts" aria-label="Visão geral"><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Entrar com o Google</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg><span>Lê um conjunto de dados</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Quatro tipos de alteração</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#circle-check"/></svg><span>Campos auditados em 22 de dez. de 2026</span></li></ul>
 
 </div>
 <figure class="ig-mock reveal has-change">
@@ -122,7 +122,7 @@
 <div class="igf-row">
 <div class="igf-node"><span class="igf-tile"><img src="/assets/icons/google-tag-manager.svg" width="40" height="40" alt=""/></span><span>Google Tag Manager</span></div>
 <div class="igf-mid" aria-hidden="true">
-<div class="igf-ch igf-in"><p class="igf-lab">Lê três conjuntos de dados</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-in"><p class="igf-lab">Lê um conjunto de dados</p><span class="igf-pipe"></span></div>
 <div class="igf-ch igf-back"><span class="igf-pipe"></span><p class="igf-lab">Cada mudança espera o seu Aplicar, por padrão</p></div>
 </div>
 <div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
@@ -133,11 +133,9 @@
 <div class="ig-col">
 <h3>O que ele lê</h3>
 <ul class="ig-reads">
-<li><b>Contas e contêineres</b><span class="ig-fields"><span>conta</span><span>contêiner</span><span>ID público</span></span></li>
-<li><b>Tags e variáveis do espaço de trabalho</b><span class="ig-fields"><span>nome</span><span>tipo</span><span>parâmetros</span></span></li>
-<li><b>Versão do contêiner ativa</b><span class="ig-fields"><span>ID da versão</span></span></li>
+<li><b>Tags, acionadores e variáveis</b><span class="ig-fields"><span>categoria</span><span>nome</span><span>tipo</span><span>estado</span><span>dispara em</span><span>bloqueado por</span><span>pausado</span><span>configurações</span></span></li>
 </ul>
-<p class="ig-note">Tag Manager API v2 · verificado contra o código de busca 29 de setembro de 2026 · <a href="https://github.com/5hirish/duct/blob/main/backend/service/execution/gtm_exec.py" rel="noopener">leia o código-fonte</a></p>
+<p class="ig-note">Tag Manager API v2 · campos auditados em 22 de dez. de 2026 · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/gtm.py" rel="noopener">ler o código-fonte</a></p>
 </div>
 <div class="ig-col">
 <h3>O que ele pode mudar</h3>

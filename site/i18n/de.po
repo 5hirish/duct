@@ -2223,7 +2223,7 @@ msgstr "Kampagnen"
 msgid "Can Duct change bids or budgets in Apple Search Ads?"
 msgstr "Kann Duct Gebote oder Budgets in Apple Search Ads ändern?"
 
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/google-tag-manager.html integrations/meta-ads.html integrations/revenuecat.html integrations/stripe.html
+#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/meta-ads.html integrations/revenuecat.html integrations/stripe.html
 msgid "Checked Sep 29, 2026"
 msgstr "Geprüft 29. Sep 2026"
 
@@ -2344,7 +2344,7 @@ msgid ""
 msgstr ""
 "Nur-Lesezugriff: Duct hat keine Änderungsoperation für Apple Search Ads. Gib dem API-Nutzer außerdem eine Nur-Lese-Rolle, damit auch der Schlüssel keine Kampagne ändern kann."
 
-#: integrations/apple-search-ads.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
+#: integrations/apple-search-ads.html integrations/revenuecat.html integrations/stripe.html
 msgid "Reads three datasets"
 msgstr "Liest drei Datensätze"
 
@@ -3639,12 +3639,10 @@ msgstr ""
 "<0>Container-Version 15 veröffentlichen</0><1>Ersetzt Version 14 für jeden Besucher. Rollback bereit.</1>"
 
 #: integrations/google-tag-manager.html
-msgid "<0>account</0><1>container</1><2>public ID</2>"
-msgstr "<0>Konto</0><1>Container</1><2>öffentliche ID</2>"
-
-#: integrations/google-tag-manager.html
-msgid "<0>name</0><1>type</1><2>parameters</2>"
-msgstr "<0>Name</0><1>Typ</1><2>Parameter</2>"
+msgid ""
+"<0>kind</0><1>name</1><2>type</2><3>state</3><4>fires on</4><5>blocked by</5><6>paused</6><7>settings</7>"
+msgstr ""
+"<0>Art</0><1>Name</1><2>Typ</2><3>Status</3><4>Löst aus bei</4><5>Blockiert durch</5><6>Pausiert</6><7>Einstellungen</7>"
 
 #. img alt
 #: integrations/google-tag-manager.html
@@ -3669,10 +3667,6 @@ msgstr ""
 #: integrations/google-tag-manager.html
 msgid "A tag that fires can still be broken."
 msgstr "Ein Tag, der ausgelöst wird, kann trotzdem kaputt sein."
-
-#: integrations/google-tag-manager.html
-msgid "Accounts and containers"
-msgstr "Konten und Container"
 
 #: integrations/google-tag-manager.html
 msgid ""
@@ -3738,6 +3732,10 @@ msgstr ""
 "Bearbeitungen in einem Arbeitsbereich ändern nichts auf deiner Website. Duct bereitet seine Änderungen dort vor, und die Veröffentlichung, die den Live-Container für jeden Besucher ersetzt, wartet immer auf dich."
 
 #: integrations/google-tag-manager.html
+msgid "Fields audited Dec 22, 2026"
+msgstr "Felder auditiert am 22. Dez. 2026"
+
+#: integrations/google-tag-manager.html
 msgid "Four kinds of change"
 msgstr "Vier Arten von Änderungen"
 
@@ -3760,10 +3758,6 @@ msgid "Is the tag firing, or firing the wrong thing?"
 msgstr "Wird der Tag ausgelöst oder löst er das Falsche aus?"
 
 #: integrations/google-tag-manager.html
-msgid "Live container version"
-msgstr "Live-Container-Version"
-
-#: integrations/google-tag-manager.html
 msgid ""
 "No. A publish replaces the live container for every visitor, so it always waits for you, whatever the project's autonomy. Workspace edits can apply on their own in assisted mode, and they change nothing live until a publish."
 msgstr ""
@@ -3784,6 +3778,10 @@ msgstr "GTM-Container-Version veröffentlichen"
 #: integrations/google-tag-manager.html
 msgid "Read the Tag Manager notes Duct's agent works from <0/>"
 msgstr "Lies die Tag Manager-Notizen, aus denen Ducts Agent arbeitet <0/>"
+
+#: integrations/google-tag-manager.html integrations/growthbook.html integrations/microsoft-clarity.html integrations/mixpanel.html
+msgid "Reads one dataset"
+msgstr "Liest einen Datensatz"
 
 #: integrations/google-tag-manager.html
 msgid "Renames don't follow references."
@@ -3815,10 +3813,9 @@ msgid "Tag Manager AI agent: tracking fixes with rollback | Duct"
 msgstr "Tag Manager KI-Agent: Tracking-Korrekturen mit Zurücknehmen | Duct"
 
 #: integrations/google-tag-manager.html
-msgid ""
-"Tag Manager API v2 · checked against the fetch code Sep 29, 2026 · <0>read the source</0>"
+msgid "Tag Manager API v2 · fields audited Dec 22, 2026 · <0>read the source</0>"
 msgstr ""
-"Tag Manager API v2 · geprüft gegen den Fetch-Code 29. Sep. 2026 · <0>lies den Quellcode</0>"
+"Tag Manager API v2 · Felder auditiert am 22. Dez. 2026 · <0>Quellcode lesen</0>"
 
 #: integrations/google-tag-manager.html
 msgid "Tag Manager, <0>answered</0>"
@@ -3827,6 +3824,10 @@ msgstr "Tag Manager, <0>beantwortet</0>"
 #: integrations/google-tag-manager.html
 msgid "Tag Manager, <0>with the rollback named first.</0>"
 msgstr "Tag Manager, <0>mit dem zuerst benannten Zurücknehmen.</0>"
+
+#: integrations/google-tag-manager.html
+msgid "Tags, triggers and variables"
+msgstr "Tags, Trigger und Variablen"
 
 #: integrations/google-tag-manager.html
 msgid "The rollback target is read first."
@@ -3864,14 +3865,6 @@ msgstr "Warum hat ein Ereignis in GA4 über Nacht aufgehört zu zählen?"
 #: integrations/google-tag-manager.html
 msgid "Will Duct publish to my live site on its own?"
 msgstr "Wird Duct eigenständig auf meiner Live-Website veröffentlichen?"
-
-#: integrations/google-tag-manager.html
-msgid "Workspace tags and variables"
-msgstr "Arbeitsbereich-Tags und -Variablen"
-
-#: integrations/google-tag-manager.html
-msgid "version ID"
-msgstr "Versions-ID"
 
 #. meta twitter:description
 #: integrations/growthbook.html
@@ -4086,10 +4079,6 @@ msgid ""
 "Read-only: a read-only key is enough, Duct has no GrowthBook change operation, and it filters to your project so another product's experiments stay out."
 msgstr ""
 "Nur Lesezugriff: Ein Nur-Lesezugriff-Schlüssel ist genug, Duct hat keine GrowthBook-Änderungsoperation, und es filtert auf dein Projekt, damit Experimente anderer Produkte ausgeschlossen bleiben."
-
-#: integrations/growthbook.html integrations/microsoft-clarity.html integrations/mixpanel.html
-msgid "Reads one datasets"
-msgstr "Liest einen Datensatz"
 
 #: integrations/growthbook.html
 msgid "Running is a setting, not a signal."
@@ -11823,6 +11812,32 @@ msgstr "← Neu beginnen"
 #~ msgid "Not ready to install? <0>Check your website free, in your browser →</0>"
 #~ msgstr ""
 #~ "Noch nicht bereit für die Installation? <0>Prüfe deine Website kostenlos im Browser →</0>"
+
+#~ msgid "<0>account</0><1>container</1><2>public ID</2>"
+#~ msgstr "<0>Konto</0><1>Container</1><2>öffentliche ID</2>"
+
+#~ msgid "<0>name</0><1>type</1><2>parameters</2>"
+#~ msgstr "<0>Name</0><1>Typ</1><2>Parameter</2>"
+
+#~ msgid "Accounts and containers"
+#~ msgstr "Konten und Container"
+
+#~ msgid "Live container version"
+#~ msgstr "Live-Container-Version"
+
+#~ msgid ""
+#~ "Tag Manager API v2 · checked against the fetch code Sep 29, 2026 · <0>read the source</0>"
+#~ msgstr ""
+#~ "Tag Manager API v2 · geprüft gegen den Fetch-Code 29. Sep. 2026 · <0>lies den Quellcode</0>"
+
+#~ msgid "Workspace tags and variables"
+#~ msgstr "Arbeitsbereich-Tags und -Variablen"
+
+#~ msgid "version ID"
+#~ msgstr "Versions-ID"
+
+#~ msgid "Reads one datasets"
+#~ msgstr "Liest einen Datensatz"
 
 #. meta og:title
 #. meta twitter:title

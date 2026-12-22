@@ -2154,7 +2154,7 @@ msgstr "キャンペーン"
 msgid "Can Duct change bids or budgets in Apple Search Ads?"
 msgstr "DuctはApple Search Adsの入札額や予算を変更できますか？"
 
-#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/google-tag-manager.html integrations/meta-ads.html integrations/revenuecat.html integrations/stripe.html
+#: integrations/apple-search-ads.html integrations/chatgpt-ads.html integrations/meta-ads.html integrations/revenuecat.html integrations/stripe.html
 msgid "Checked Sep 29, 2026"
 msgstr "2026年9月29日確認済み"
 
@@ -2271,7 +2271,7 @@ msgid ""
 msgstr ""
 "読み取り専用：Duct には Apple Search Ads を変更する操作がありません。API ユーザーにも読み取り専用のロールを付与すれば、キーでもキャンペーンを変更できなくなります。"
 
-#: integrations/apple-search-ads.html integrations/google-tag-manager.html integrations/revenuecat.html integrations/stripe.html
+#: integrations/apple-search-ads.html integrations/revenuecat.html integrations/stripe.html
 msgid "Reads three datasets"
 msgstr "3つのデータセットを読み取ります"
 
@@ -3526,12 +3526,10 @@ msgid ""
 msgstr "<0>コンテナバージョン15を公開</0><1>すべての訪問者に対してバージョン14を置き換えます。ロールバック準備完了。</1>"
 
 #: integrations/google-tag-manager.html
-msgid "<0>account</0><1>container</1><2>public ID</2>"
-msgstr "<0>アカウント</0><1>コンテナ</1><2>公開ID</2>"
-
-#: integrations/google-tag-manager.html
-msgid "<0>name</0><1>type</1><2>parameters</2>"
-msgstr "<0>名前</0><1>タイプ</1><2>パラメータ</2>"
+msgid ""
+"<0>kind</0><1>name</1><2>type</2><3>state</3><4>fires on</4><5>blocked by</5><6>paused</6><7>settings</7>"
+msgstr ""
+"<0>種類</0><1>名前</1><2>タイプ</2><3>状態</3><4>発火条件</4><5>ブロック条件</5><6>一時停止中</6><7>設定</7>"
 
 #. img alt
 #: integrations/google-tag-manager.html
@@ -3556,10 +3554,6 @@ msgstr ""
 #: integrations/google-tag-manager.html
 msgid "A tag that fires can still be broken."
 msgstr "発火するタグでも壊れている可能性があります。"
-
-#: integrations/google-tag-manager.html
-msgid "Accounts and containers"
-msgstr "アカウントとコンテナ"
 
 #: integrations/google-tag-manager.html
 msgid ""
@@ -3623,6 +3617,10 @@ msgstr ""
 "ワークスペースでの編集はサイトに何も変更を与えません。Ductはそこで変更を準備し、すべての訪問者に対してライブコンテナを置き換える公開は常にあなたを待ちます。"
 
 #: integrations/google-tag-manager.html
+msgid "Fields audited Dec 22, 2026"
+msgstr "2026年12月22日に監査済みのフィールド"
+
+#: integrations/google-tag-manager.html
 msgid "Four kinds of change"
 msgstr "4種類の変更"
 
@@ -3645,10 +3643,6 @@ msgid "Is the tag firing, or firing the wrong thing?"
 msgstr "タグは発火していますか、それとも間違ったものを発火していますか？"
 
 #: integrations/google-tag-manager.html
-msgid "Live container version"
-msgstr "ライブコンテナバージョン"
-
-#: integrations/google-tag-manager.html
 msgid ""
 "No. A publish replaces the live container for every visitor, so it always waits for you, whatever the project's autonomy. Workspace edits can apply on their own in assisted mode, and they change nothing live until a publish."
 msgstr ""
@@ -3669,6 +3663,10 @@ msgstr "GTMコンテナバージョンを公開する"
 #: integrations/google-tag-manager.html
 msgid "Read the Tag Manager notes Duct's agent works from <0/>"
 msgstr "Ductのエージェントが作業するTag Managerのメモを<0/>読む"
+
+#: integrations/google-tag-manager.html integrations/growthbook.html integrations/microsoft-clarity.html integrations/mixpanel.html
+msgid "Reads one dataset"
+msgstr "1つのデータセットを読み込み"
 
 #: integrations/google-tag-manager.html
 msgid "Renames don't follow references."
@@ -3698,9 +3696,8 @@ msgid "Tag Manager AI agent: tracking fixes with rollback | Duct"
 msgstr "Tag Manager AIエージェント: ロールバックによるトラッキング修正 | Duct"
 
 #: integrations/google-tag-manager.html
-msgid ""
-"Tag Manager API v2 · checked against the fetch code Sep 29, 2026 · <0>read the source</0>"
-msgstr "Tag Manager API v2 · 2026年9月29日にフェッチコードと照合済み · <0>ソースを読む</0>"
+msgid "Tag Manager API v2 · fields audited Dec 22, 2026 · <0>read the source</0>"
+msgstr "Tag Manager API v2 · 2026年12月22日に監査済みのフィールド · <0>ソースを読む</0>"
 
 #: integrations/google-tag-manager.html
 msgid "Tag Manager, <0>answered</0>"
@@ -3709,6 +3706,10 @@ msgstr "Tag Manager、<0>回答済み</0>"
 #: integrations/google-tag-manager.html
 msgid "Tag Manager, <0>with the rollback named first.</0>"
 msgstr "Tag Manager、<0>ロールバックが最初に指定された状態で。</0>"
+
+#: integrations/google-tag-manager.html
+msgid "Tags, triggers and variables"
+msgstr "タグ、トリガー、変数"
 
 #: integrations/google-tag-manager.html
 msgid "The rollback target is read first."
@@ -3744,14 +3745,6 @@ msgstr "なぜGA4でイベントのカウントが一晩で停止したのです
 #: integrations/google-tag-manager.html
 msgid "Will Duct publish to my live site on its own?"
 msgstr "Ductは自動的に私のライブサイトに公開しますか？"
-
-#: integrations/google-tag-manager.html
-msgid "Workspace tags and variables"
-msgstr "ワークスペースのタグと変数"
-
-#: integrations/google-tag-manager.html
-msgid "version ID"
-msgstr "バージョンID"
 
 #. meta twitter:description
 #: integrations/growthbook.html
@@ -3953,10 +3946,6 @@ msgid ""
 "Read-only: a read-only key is enough, Duct has no GrowthBook change operation, and it filters to your project so another product's experiments stay out."
 msgstr ""
 "読み取り専用: 読み取り専用キーで十分です。DuctはGrowthBookの変更操作を行わず、プロジェクトにフィルタリングされるため、他の製品の実験は含まれません。"
-
-#: integrations/growthbook.html integrations/microsoft-clarity.html integrations/mixpanel.html
-msgid "Reads one datasets"
-msgstr "1つのデータセットを読み取ります"
 
 #: integrations/growthbook.html
 msgid "Running is a setting, not a signal."
@@ -11353,6 +11342,31 @@ msgstr "← 最初からやり直す"
 
 #~ msgid "Not ready to install? <0>Check your website free, in your browser →</0>"
 #~ msgstr "インストールの準備がまだですか？ <0>ブラウザでウェブサイトを無料でチェック →</0>"
+
+#~ msgid "<0>account</0><1>container</1><2>public ID</2>"
+#~ msgstr "<0>アカウント</0><1>コンテナ</1><2>公開ID</2>"
+
+#~ msgid "<0>name</0><1>type</1><2>parameters</2>"
+#~ msgstr "<0>名前</0><1>タイプ</1><2>パラメータ</2>"
+
+#~ msgid "Accounts and containers"
+#~ msgstr "アカウントとコンテナ"
+
+#~ msgid "Live container version"
+#~ msgstr "ライブコンテナバージョン"
+
+#~ msgid ""
+#~ "Tag Manager API v2 · checked against the fetch code Sep 29, 2026 · <0>read the source</0>"
+#~ msgstr "Tag Manager API v2 · 2026年9月29日にフェッチコードと照合済み · <0>ソースを読む</0>"
+
+#~ msgid "Workspace tags and variables"
+#~ msgstr "ワークスペースのタグと変数"
+
+#~ msgid "version ID"
+#~ msgstr "バージョンID"
+
+#~ msgid "Reads one datasets"
+#~ msgstr "1つのデータセットを読み取ります"
 
 #. meta og:title
 #. meta twitter:title
