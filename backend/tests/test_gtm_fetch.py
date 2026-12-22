@@ -52,6 +52,7 @@ class Wire:
     def __init__(self, **over):
         self.asked: list[str] = []
         self.answers = {
+            "2": {"path": CONTAINER, "usageContext": ["web"]},
             "workspaces": {"workspace": [{"name": "Rebrand", "path": f"{CONTAINER}/workspaces/9"}, {"name": "Default Workspace", "path": WORKSPACE}]},
             "tags": {"tag": [_in_workspace(**SIGNUP), _in_workspace(**PIXEL)]},
             "triggers": {"trigger": [_in_workspace(**FORM)]},
@@ -102,11 +103,11 @@ def test_every_item_says_whether_visitors_get_it(read):
         "Duct demo": "draft", "Old": "deleted", "Page Path": "live",
     }
     assert data["summary"] == {
-        "workspace": "Default Workspace", "workspace_path": WORKSPACE, "other_workspaces": ["Rebrand"],
+        "container_for": ["web"], "workspace": "Default Workspace", "workspace_path": WORKSPACE, "other_workspaces": ["Rebrand"],
         "live_version": {"id": "10", "name": "Autumn"}, "not_live_as_shown": 3,
     }
     # Google allows 25 calls in 100 seconds, and nothing here may write.
-    assert len(wire.asked) == 6 and all(call.startswith("GET ") for call in wire.asked)
+    assert len(wire.asked) == 7 and all(call.startswith("GET ") for call in wire.asked)
 
 
 def test_a_tag_says_what_it_sends_and_what_fires_it(read):
@@ -124,7 +125,8 @@ def _table(*pairs):
 
 @pytest.mark.parametrize("parameter", [
     _param("accessToken", "SECRET1"),
-    _param("clientKey", "SECRET1"),
+    *(_param(name, "SECRET1") for name in ("clientKey", "authKey", "basicAuth", "license_key", "smtpPass")),
+    _table([("name", "key"), ("value", "SECRET1")]),
     # A settings table: the name beside the value, in either order, or with more columns.
     _table([("name", "api-key"), ("value", "SECRET1")]),
     _table([("value", "SECRET1"), ("name", "Authorization")]),
@@ -133,10 +135,27 @@ def _table(*pairs):
     _param("value", "EAABsbCS1iHgBO7ZCq9xSECRET1"),
     _param("html", "<script>send('sk-abcdefghijklmnopSECRET1')</script>"),
 ])
-def test_a_key_kept_in_a_tag_stays_there(read, parameter):
-    """A server container's tags hold vendors' API tokens as plain settings."""
+def test_a_key_left_in_a_web_container_stays_there(read, parameter):
     data, _, _ = read(tags={"tag": [_in_workspace(tagId="3", name="Conversions", type="cvt_1", parameter=[parameter])]})
     assert "SECRET1" not in json.dumps(data)
+
+
+@pytest.mark.parametrize("contexts", [["server"], ["iosSdk5"], ["web", "server"], []])
+def test_a_container_that_is_not_public_gives_only_the_names_of_its_settings(read, contexts):
+    """Where vendors' tokens are kept, under names nobody can list in advance."""
+    compared = {"type": "equals", "parameter": [_param("arg0", "{{Header}}"), _param("arg1", "SECRET1")]}
+    data, rows, _ = read(**{"2": {"path": CONTAINER, "usageContext": contexts}},
+        tags={"tag": [_in_workspace(tagId="3", name="Conversions", type="cvt_1", parameter=[_param("pixel", "SECRET1"), _param("handshake", "SECRET1")])]},
+        triggers={"trigger": [_in_workspace(triggerId="7", name="Hit", type="always", filter=[compared])]},
+        variables={"variable": [_in_workspace(variableId="9", name="Plain", type="c", parameter=[_param("value", "SECRET1")])]})
+    assert "SECRET1" not in json.dumps(data)
+    assert rows["Conversions"]["settings"] == "pixel, handshake" and "names" in data["summary"]["settings_note"]
+
+
+def test_an_authors_table_is_not_a_secret(read):
+    looked_up = {"key": "map", "type": "list", "list": [{"type": "map", "map": [_param("key", "/blog"), _param("value", "Author")]}]}
+    _, rows, _ = read(variables={"variable": [_in_workspace(variableId="9", name="Page type", type="smm", parameter=[looked_up])]})
+    assert rows["Page type"]["settings"] == "map=[/blog: Author]"
 
 
 def test_a_key_kept_in_a_variable_or_a_trigger_stays_there(read):

@@ -82,18 +82,19 @@ _KINDS = {"tag": "tagId", "trigger": "triggerId", "variable": "variableId"}
 # Where an item is kept, never what it does: these differ between a workspace
 # and the version published from it for the same, unedited item.
 _BOOKKEEPING = frozenset({"path", "workspaceId", "fingerprint", "tagManagerUrl", "parentFolderId"})
-# A server container's tags carry vendors' API tokens as plain settings. What a
-# setting is called hides its value; so does a value shaped like a key, for the
-# ones called "value". Over-eager on purpose: a hidden pixel id costs a click
-# in Tag Manager, a shown token has been read by a model and kept in a chat.
+# Every visitor downloads a web container whole, so its settings are no secret.
+# Any other kind (a server's, an app's) is where vendors' API tokens are kept,
+# under whatever name the vendor chose, so only the settings' names are read.
+_PUBLIC_CONTEXTS = frozenset({"web", "amp"})
+# And in a web container, what someone put there by mistake: hidden by what a
+# setting is called and by its shape. A second line, not the first.
 _SECRET_NAME = re.compile(
-    r"secret|token|passw|pwd|credential|bearer|cookie|signature|authoriz|authentic|\bauth\b"
-    r"|(api|access|private|client|service|account|shared|signing|write).?key|^key$", re.I)
+    r"secret|token|pass(w|phrase|$)|pwd|credential|bearer|cookie|signature|auth(?!or(?!i))|[a-z0-9][_ -]?key$", re.I)
 _KEY_SHAPED = re.compile(r"(?=[A-Za-z0-9_\-]*\d)(?=[A-Za-z0-9_\-]*[A-Za-z])[A-Za-z0-9_\-]{24,}")
 _HIDDEN = "[hidden]"
 _CONDITIONS = ("filter", "customEventFilter", "autoEventFilter")
 MAX_SETTINGS_CHARS = 400
-# Google allows a project 25 calls in 100 seconds, and one read makes six.
+# Google allows a project 25 calls in 100 seconds, and one read makes seven.
 _RETRIES = 3
 
 
@@ -113,6 +114,8 @@ def fetch_gtm_container(
         {"refresh_token": refresh_token, "client_id": client_id, "client_secret": client_secret},
         scopes=GTM_SCOPES[:1],
     ).accounts().containers()
+    contexts = containers.get(path=container_path).execute(num_retries=_RETRIES).get("usageContext", [])
+    public = bool(contexts) and set(contexts) <= _PUBLIC_CONTEXTS
     workspaces = containers.workspaces().list(parent=container_path).execute(num_retries=_RETRIES).get("workspace", [])
     if not workspaces:
         raise ValueError("This container has no workspace to read")
@@ -150,8 +153,8 @@ def fetch_gtm_container(
         for item in items[kind]:
             was = published.pop(item[id_key], None)
             state = "draft" if was is None else "live" if _same(item, was) else "edited"
-            rows.append(_row(kind, item, state, triggers))
-        rows += [_row(kind, item, "deleted", triggers) for item in published.values()]
+            rows.append(_row(kind, item, state, triggers, public=public))
+        rows += [_row(kind, item, "deleted", triggers, public=public) for item in published.values()]
     published_built_in = {b.get("type") for b in live.get("builtInVariable", [])}
     rows += [
         {"kind": "built-in variable", "name": b.get("name", ""), "type": b.get("type", ""),
@@ -161,6 +164,8 @@ def fetch_gtm_container(
     return {
         "rows": rows,
         "summary": {
+            "container_for": contexts,
+            **({} if public else {"settings_note": "Only the names of settings are read: this kind of container can hold API tokens."}),
             "workspace": workspace.get("name", ""),
             "workspace_path": workspace["path"],
             "other_workspaces": [w.get("name", "") for w in workspaces if w is not workspace],
@@ -177,12 +182,15 @@ def _same(item: dict[str, Any], published: dict[str, Any]) -> bool:
     return content(item) == content(published)
 
 
-def _row(kind: str, item: dict[str, Any], state: str, triggers: dict[str, str]) -> dict[str, Any]:
+def _row(kind: str, item: dict[str, Any], state: str, triggers: dict[str, str], *, public: bool) -> dict[str, Any]:
     row: dict[str, Any] = {"kind": kind, "name": item.get("name", ""), "type": item.get("type", ""), "state": state}
     if kind == "tag":
         for field, key in (("fires_on", "firingTriggerId"), ("blocked_by", "blockingTriggerId")):
             row[field] = ", ".join(triggers.get(i) or f"trigger {i}" for i in item.get(key, []))
         row["paused"] = bool(item.get("paused"))
+    if not public:
+        row["settings"] = ", ".join(p.get("key", "") for p in item.get("parameter", []))
+        return row
     if kind != "tag" and _SECRET_NAME.search(row["name"]):
         # A constant called "Meta access token" keeps it under a setting called
         # "value". A tag is named for its vendor, so its own settings decide.
@@ -209,8 +217,8 @@ def _value(parameter: dict[str, Any]) -> str:
         plain = not any(p.get("list") or p.get("map") for p in parts)
         # In a settings table one part names the setting and another holds it,
         # in no fixed order, so one telling word hides the rest of the row.
-        named = [p for p in parts if _SECRET_NAME.search(f"{p.get('key', '')}\n{p.get('value', '')}")]
-        if named:
+        said = [str(p.get(f) or "").strip() for p in parts for f in ("key", "value")]
+        if any(_SECRET_NAME.search(word) for word in said) or "key" in (str(p.get("value")).lower() for p in parts):
             return "{" + ", ".join(f"{p.get('key', '')}={_HIDDEN}" for p in parts) + "}"
         if plain and len(parts) == 2:
             return ": ".join(_plain(p.get("value")) for p in parts)
@@ -229,7 +237,7 @@ def _setting(parameter: dict[str, Any]) -> str:
 def _condition(condition: dict[str, Any]) -> str:
     held = {p.get("key"): p.get("value", "") for p in condition.get("parameter", [])}
     against = "not " if str(held.get("negate", "")).lower() == "true" else ""
-    compared = _HIDDEN if _SECRET_NAME.search(str(held.get("arg0", ""))) else _plain(held.get("arg1"))
+    compared = _HIDDEN if _SECRET_NAME.search(str(held.get("arg0", "")).strip("{ }")) else _plain(held.get("arg1"))
     return f"{_plain(held.get('arg0'))} {against}{condition.get('type', '')} {compared}".strip()
 
 

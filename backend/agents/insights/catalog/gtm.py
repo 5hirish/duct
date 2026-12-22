@@ -21,7 +21,7 @@ ENTITY_CATALOG = {
                 "dates are ignored, so it cannot say what was there last month. `state` compares each "
                 "with the published version: live, edited (visitors get an older copy), draft (not "
                 "published) or deleted (still live until the next publish). The summary names the live "
-                "version and the workspace. A tag that is live is not proof that it works."
+                "version and the workspace. For a server or app container, `settings` holds names only. A tag that is live is not proof that it works."
             ),
             "fields": {
                 "kind": {"type": "dimension", "values": ["tag", "trigger", "variable", "built-in variable"]},
