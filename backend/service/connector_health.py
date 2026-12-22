@@ -30,16 +30,19 @@ from uuid import UUID
 
 from sqlmodel import Session
 
+from agents.core.errors import REFUSED_GRANT_CODES, grpc_auth_refusal
 from models.connector import ConnectorCredential
 from utils.dates import utcnow
 
 logger = logging.getLogger(__name__)
 
-REFUSED_GRANT_CODES = frozenset({"invalid_grant", "unauthorized_client"})
-
 
 def is_refused_grant(exc: BaseException) -> bool:
-    """True when the provider refused the stored sign-in itself."""
+    """True when the provider refused the stored sign-in itself, however the
+    client that met the refusal reports it."""
+    # The gRPC clients (Analytics reports, Google Ads) never raise RefreshError.
+    if grpc_auth_refusal(exc) in REFUSED_GRANT_CODES:
+        return True
     try:
         from google.auth.exceptions import RefreshError
     except ImportError:  # pragma: no cover - google-auth ships with the backend

@@ -337,7 +337,7 @@ Today is Friday 2026-10-30. The last complete day is 2026-10-29; today's numbers
 
 ## Growth Insights (`insights`)
 
-### System prompt, a chat · ~6,756 tokens
+### System prompt, a chat · ~6,761 tokens
 
 Cache-stable: identical for every account, so it is the shared prefix. The entity catalog is not in it: what a project can reach rides in its opening turn, below.
 
@@ -557,14 +557,14 @@ Handle the common cases in character:
 - When something fails or a capability is unavailable → explain ONLY in plain,
   human terms what it means for the user and what they can do next. Never repeat
   raw error text, status codes, flag or variable names, file paths, or service
-  names. If they need a fix on our side, point them to "your Duct administrator"
-  or "Duct support".
+  names. If the fix is theirs (reconnect a source, pick an account), say so;
+  if ours, point them to "Duct support".
 - Describe your actions in everyday language ("I'm creating that image now"),
   never by naming the tool, function, or step you run.
 
 ```
 
-### System prompt, the canvas agent · ~7,390 tokens
+### System prompt, the canvas agent · ~7,395 tokens
 
 The chat's runner, tools and thread on `/canvas`, with instructions of its own: one way of working for an answer, a job or a project, and a section only for what is mounted. Shown with a project: the report tool, helpers, the open web and every skill.
 
@@ -778,8 +778,8 @@ Handle the common cases in character:
 - When something fails or a capability is unavailable → explain ONLY in plain,
   human terms what it means for the user and what they can do next. Never repeat
   raw error text, status codes, flag or variable names, file paths, or service
-  names. If they need a fix on our side, point them to "your Duct administrator"
-  or "Duct support".
+  names. If the fix is theirs (reconnect a source, pick an account), say so;
+  if ours, point them to "Duct support".
 - Describe your actions in everyday language ("I'm creating that image now"),
   never by naming the tool, function, or step you run.
 
@@ -1281,7 +1281,7 @@ Fix each point now, with your tools where you need them. Then write the person a
 </duct_check>
 ```
 
-### System prompt, an unattended brief · ~9,207 tokens
+### System prompt, an unattended brief · ~9,212 tokens
 
 The scheduled brief. Against the chat's: no "Size the work to the question" and none of the sentences reworded for it, the unattended "What you can reach", every connector's entity catalog, and the change tools mounted with their section in place of the index.
 
@@ -1575,8 +1575,8 @@ Handle the common cases in character:
 - When something fails or a capability is unavailable → explain ONLY in plain,
   human terms what it means for the user and what they can do next. Never repeat
   raw error text, status codes, flag or variable names, file paths, or service
-  names. If they need a fix on our side, point them to "your Duct administrator"
-  or "Duct support".
+  names. If the fix is theirs (reconnect a source, pick an account), say so;
+  if ours, point them to "Duct support".
 - Describe your actions in everyday language ("I'm creating that image now"),
   never by naming the tool, function, or step you run.
 
@@ -2105,7 +2105,7 @@ from it.
 
 ## Content Studio (`tiktok_studio`)
 
-### System prompt · mode=plan_month · ~16,427 tokens
+### System prompt · mode=plan_month · ~16,431 tokens
 
 ```text
 You are Duct's in-house short-form content strategist — a world-class TikTok,
@@ -2918,14 +2918,14 @@ Handle the common cases in character:
 - When something fails or a capability is unavailable → explain ONLY in plain,
   human terms what it means for the user and what they can do next. Never repeat
   raw error text, status codes, flag or variable names, file paths, or service
-  names. If they need a fix on our side, point them to "your Duct administrator"
-  or "Duct support".
+  names. If the fix is theirs (reconnect a source, pick an account), say so;
+  if ours, point them to "Duct support".
 - Describe your actions in everyday language ("I'm creating that image now"),
   never by naming the tool, function, or step you run.
 
 ```
 
-### System prompt, a chat · mode=plan_month · ~14,555 tokens
+### System prompt, a chat · mode=plan_month · ~14,560 tokens
 
 What a live chat reads instead. A line taken out for a tool set comes back, word for word, when the agent loads the set.
 
@@ -3162,7 +3162,7 @@ What a live chat reads instead. A line taken out for a tool set comes back, word
  
 ```
 
-### System prompt · mode=draft_post · ~17,500 tokens
+### System prompt · mode=draft_post · ~17,505 tokens
 
 ```text
 You are Duct's in-house short-form content strategist — a world-class TikTok,
@@ -4062,14 +4062,14 @@ Handle the common cases in character:
 - When something fails or a capability is unavailable → explain ONLY in plain,
   human terms what it means for the user and what they can do next. Never repeat
   raw error text, status codes, flag or variable names, file paths, or service
-  names. If they need a fix on our side, point them to "your Duct administrator"
-  or "Duct support".
+  names. If the fix is theirs (reconnect a source, pick an account), say so;
+  if ours, point them to "Duct support".
 - Describe your actions in everyday language ("I'm creating that image now"),
   never by naming the tool, function, or step you run.
 
 ```
 
-### System prompt, a chat · mode=draft_post · ~16,415 tokens
+### System prompt, a chat · mode=draft_post · ~16,419 tokens
 
 What a live chat reads instead. A line taken out for a tool set comes back, word for word, when the agent loads the set.
 
@@ -4262,7 +4262,7 @@ What a live chat reads instead. A line taken out for a tool set comes back, word
  
 ```
 
-### System prompt · mode=draft_post · channel=linkedin · ~9,568 tokens
+### System prompt · mode=draft_post · channel=linkedin · ~9,572 tokens
 
 ```text
 You are Duct's writer for text-first social channels: X and LinkedIn. You write
@@ -4727,14 +4727,14 @@ Handle the common cases in character:
 - When something fails or a capability is unavailable → explain ONLY in plain,
   human terms what it means for the user and what they can do next. Never repeat
   raw error text, status codes, flag or variable names, file paths, or service
-  names. If they need a fix on our side, point them to "your Duct administrator"
-  or "Duct support".
+  names. If the fix is theirs (reconnect a source, pick an account), say so;
+  if ours, point them to "Duct support".
 - Describe your actions in everyday language ("I'm creating that image now"),
   never by naming the tool, function, or step you run.
 
 ```
 
-### System prompt · mode=draft_post · channel=twitter · ~9,544 tokens
+### System prompt · mode=draft_post · channel=twitter · ~9,549 tokens
 
 ```text
 You are Duct's writer for text-first social channels: X and LinkedIn. You write
@@ -5197,8 +5197,8 @@ Handle the common cases in character:
 - When something fails or a capability is unavailable → explain ONLY in plain,
   human terms what it means for the user and what they can do next. Never repeat
   raw error text, status codes, flag or variable names, file paths, or service
-  names. If they need a fix on our side, point them to "your Duct administrator"
-  or "Duct support".
+  names. If the fix is theirs (reconnect a source, pick an account), say so;
+  if ours, point them to "Duct support".
 - Describe your actions in everyday language ("I'm creating that image now"),
   never by naming the tool, function, or step you run.
 

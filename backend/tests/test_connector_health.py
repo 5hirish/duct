@@ -84,6 +84,13 @@ def _listing_raises(monkeypatch, exc):
     monkeypatch.setattr(adapter, "list_accounts", boom)
 
 
+# What a revoked Analytics sign-in said in production on 2026-12-22.
+GRPC_REFUSED = (
+    "503 Getting metadata from plugin failed with error: "
+    "('invalid_grant: Bad Request', {'error': 'invalid_grant', 'error_description': 'Bad Request'})"
+)
+
+
 def _listing_returns(monkeypatch, entities):
     _meta, adapter = get_connector("gsc")
     monkeypatch.setattr(adapter, "list_accounts", lambda _auth: entities)
@@ -101,6 +108,12 @@ def _listing_returns(monkeypatch, entities):
         # Google asked for a retry: the sign-in itself is fine.
         (RefreshError("internal_failure", {"error": "invalid_grant"}, retryable=True), False),
         (RuntimeError("invalid_grant"), False),
+        # The same refusal as the gRPC clients report it (Analytics reports,
+        # Google Ads): text inside a 503, never a RefreshError.
+        (Exception(GRPC_REFUSED), True),
+        (Exception(GRPC_REFUSED.replace("invalid_grant", "unauthorized_client")), True),
+        (Exception(GRPC_REFUSED.replace("invalid_grant", "invalid_client")), False),
+        (Exception("503 Getting metadata from plugin failed with error: ('Connection reset by peer',)"), False),
     ],
 )
 def test_only_a_refusal_a_new_sign_in_fixes_counts(exc, refused):
