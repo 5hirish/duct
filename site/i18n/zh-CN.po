@@ -1761,6 +1761,10 @@ msgstr ""
 "适合<0><1>个体创业者</1><2>小企业主</2><3>网店卖家</3><4>营销人员</4></0><5>个体创业者、小企业主、网店卖家和营销人员。</5>"
 
 #: index.html
+msgid "Check your website free →"
+msgstr "免费检测你的网站 →"
+
+#: index.html
 msgid "Does Duct make up numbers like a chatbot?"
 msgstr "Duct 会像聊天机器人那样编造数字吗？"
 
@@ -11134,6 +11138,9 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#~ msgid "Not ready to install? <0>Check your website free, in your browser →</0>"
+#~ msgstr "还没准备好安装？<0>在浏览器中免费检测你的网站 →</0>"
 
 #. meta og:title
 #. meta twitter:title

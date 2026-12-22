@@ -188,9 +188,11 @@ test("wherever the scroll stops, nothing is left half shown", async ({ page }) =
   }
 });
 
-test("the keyboard reaches Download first, then every beat, and the way past", async ({ page }) => {
+test("the keyboard reaches Download first, then the free check, every beat, and the way past", async ({ page }) => {
   await film(page);
-  await page.locator(".hb-1 .hb-go a").focus();
+  await page.locator(".hb-1 .hb-go [data-duct-download]").focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".hb-1 .hb-go [data-duct-check]")).toBeFocused();
   await page.keyboard.press("Tab");
   // the "send yourself the link" line shows on touch screens only
   await expect(page.locator(".film-pause")).toBeFocused();

@@ -1831,6 +1831,10 @@ msgstr ""
 "Hecho para <0><1>emprendedores en solitario</1><2>dueños de pequeños negocios</2><3>vendedores online</3><4>profesionales del marketing</4></0><5>emprendedores en solitario, dueños de pequeños negocios, vendedores online y profesionales del marketing.</5>"
 
 #: index.html
+msgid "Check your website free →"
+msgstr "Revisa tu sitio web gratis →"
+
+#: index.html
 msgid "Does Duct make up numbers like a chatbot?"
 msgstr "¿Duct se inventa los números como un chatbot?"
 
@@ -11823,6 +11827,10 @@ msgstr "← Volver"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Empezar de nuevo"
+
+#~ msgid "Not ready to install? <0>Check your website free, in your browser →</0>"
+#~ msgstr ""
+#~ "¿No estás listo para instalar? <0>Analiza tu sitio web gratis, en tu navegador →</0>"
 
 #. meta og:title
 #. meta twitter:title

@@ -1835,6 +1835,10 @@ msgstr ""
 "Gemacht für <0><1>Solo-Selbstständige</1><2>Inhaber kleiner Unternehmen</2><3>Onlinehändler</3><4>Marketer</4></0><5>Solo-Selbstständige, Inhaber kleiner Unternehmen, Onlinehändler und Marketer.</5>"
 
 #: index.html
+msgid "Check your website free →"
+msgstr "Website kostenlos prüfen →"
+
+#: index.html
 msgid "Does Duct make up numbers like a chatbot?"
 msgstr "Erfindet Duct Zahlen wie ein Chatbot?"
 
@@ -11815,6 +11819,10 @@ msgstr "← Zurück"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Neu beginnen"
+
+#~ msgid "Not ready to install? <0>Check your website free, in your browser →</0>"
+#~ msgstr ""
+#~ "Noch nicht bereit für die Installation? <0>Prüfe deine Website kostenlos im Browser →</0>"
 
 #. meta og:title
 #. meta twitter:title
