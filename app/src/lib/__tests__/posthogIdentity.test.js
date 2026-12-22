@@ -64,3 +64,12 @@ describe("who PostHog starts as", () => {
     expect(sdk.identify).toHaveBeenCalledWith("user-2", {});
   });
 });
+
+// The app sent no page timing for its first two months: the SDK asked for a
+// web-vitals build this bundle does not carry, and gave up in silence.
+describe("page timing", () => {
+  it("asks for the web-vitals build the app bundles", async () => {
+    await started();
+    expect(sdk.init.mock.calls[0][1].capture_performance).toMatchObject({ web_vitals: true, web_vitals_attribution: false });
+  });
+});
