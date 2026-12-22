@@ -179,7 +179,9 @@ Each is enforced by a test; knowing them first is cheaper than finding out.
 Before writing env or secret plumbing, check `scripts/`: each file's header
 says what it does. Two of them deploy (`push_app_env_to_cloudflare.py` runs
 `wrangler deploy`; `push_env_to_railway.py` redeploys unless `--no-redeploy`),
-so do not run those: deployment goes through CI.
+so do not run those: deployment goes through CI. `scripts/check_env.py <file>`
+checks an env file's shape and prints names only; the Railway push runs it
+first and stops on a problem.
 
 Env files, all gitignored: `backend/.env.local` (local dev, and the database
 proxy URL for Alembic), `backend/.env.prod` (deployment's source of truth),
