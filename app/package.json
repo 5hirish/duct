@@ -20,6 +20,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "mock:agents": "node scripts/mock-agent-backend.mjs",
+    "smoke:start": "node scripts/smoke-start-journey.mjs",
     "start": "next start",
     "preview:cf": "opennextjs-cloudflare build && wrangler dev",
     "deploy:cf": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",

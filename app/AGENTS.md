@@ -184,7 +184,8 @@ reach PostHog through the same-origin `/ingest` rewrite in `next.config.mjs`.
   `npm run deploy:cf` exists for the toolchain; never run it by hand.
 - PRs run `app-checks` (typecheck, `check:i18n`, the glossary check, vitest,
   `check:parity`, build) and `app-layout` (`check:layout`,
-  `check:frame-policy`, `check:stills` and the agent smoke test).
+  `check:frame-policy`, `check:stills`, the agent smoke test and the
+  first-run journeys).
 - **Security headers and the CSP** are `SECURITY_HEADERS` and
   `SCRIPT_SOURCES` in `next.config.mjs`, whose comments carry the why. A
   script from a new host means adding the host there. Every `srcDoc` iframe
@@ -265,6 +266,13 @@ English: assert on the English string. Component tests need
 `@testing-library/react` and `jsdom`, which are not set up; adding them is
 its own change. E2E tests live in `site/`. None of this rules out driving a
 browser to look at what you built.
+
+**The first run is walked in a browser**: `npm run smoke:start`
+(`scripts/smoke-start-journey.mjs`) takes a newcomer from the front door
+through `/start`, sign-in and an invitation, against the fixture backend. A
+change to any of those screens, or to a call they make, runs it and adds a
+step for what it changed; its header holds the rules a step keeps, and how
+to walk a real deployment by hand (`LIVE=<origin>`).
 
 <!-- BEGIN:nextjs-agent-rules -->
 
