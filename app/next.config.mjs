@@ -106,6 +106,10 @@ const SECURITY_HEADERS = [
  * on the live page in Chromium and WebKit: eight requests to Google without
  * this, none with it.
  *
+ * `'self'` does include the gateway's own path on this host. The tag reports
+ * straight to Google today, never through it; the Cloudflare rule that turns
+ * the gateway off for these paths is what covers the day it changes.
+ *
  * Both pages leave by a page load (`lib/pageLoadRouter.js`), so the rest of
  * the app never runs under it. The localhost entries are the desktop app's
  * sidecar, the ipc ones its bridge.
@@ -115,7 +119,12 @@ const SECRET_ADDRESS_POLICY = [
   `connect-src 'self' ${[API_ORIGIN, "http://127.0.0.1:*", "http://localhost:*", DEV ? "ws://localhost:*" : "", "ipc:", "http://ipc.localhost"].filter(Boolean).join(" ")}`,
   "img-src 'self' data: blob:",
 ];
-const SECRET_ADDRESS_HEADERS = [{ key: "Content-Security-Policy", value: [...POLICY, ...SECRET_ADDRESS_POLICY].join("; ") }];
+const SECRET_ADDRESS_HEADERS = [
+  { key: "Content-Security-Policy", value: [...POLICY, ...SECRET_ADDRESS_POLICY].join("; ") },
+  // The page they leave for would otherwise know where they came from, and
+  // Google's tag there reports that too.
+  { key: "Referrer-Policy", value: "no-referrer" },
+];
 
 /** The app kit's files: named by their hash, so cached for good, and readable by a frame with no origin. */
 const FRAME_KIT_HEADERS = [
