@@ -1,0 +1,304 @@
+/* The invitation (components/onboarding/Invitation.jsx, InviteBridge.jsx).
+   A page someone sees once, so it can afford a moment: your bird hops in,
+   theirs holds out a wing when the button is reached for, and they shake on it
+   when you join.
+   Only transform and opacity move, and none of it under reduced motion. */
+
+/* Its own frame, not the front door's `.front`: that one is hidden for anyone
+   signed in (lib/sessionHint.js), and here they are who the page is for. */
+.invite-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-bottom: var(--consent-room, 0px);
+  background: var(--background);
+}
+
+.invite {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.75rem;
+  padding: 1.5rem 1.25rem 2.5rem;
+  background: var(--start-ground);
+}
+
+.invite-stage {
+  position: relative;
+}
+
+/* Every length inside is a share of the panel, measured on its 1024px master,
+   so the birds stand on the bridge at any size. */
+.invite-bridge {
+  position: relative;
+  width: clamp(17rem, 40vw, 30rem);
+  aspect-ratio: 1;
+}
+
+.invite-bridge-panel {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgb(40 30 20 / 0.2), 0 18px 40px -12px rgb(40 30 20 / 0.28);
+}
+
+/* The sky above the bridge. It clips at the sides, so a bird arrives from
+   behind the border, and is open at the top for the names. */
+.invite-bridge-walk {
+  position: absolute;
+  left: 13.4%;
+  top: 13%;
+  width: 73.2%;
+  height: 25.7%;
+  clip-path: inset(-4rem 0 -1rem);
+}
+
+.invite-bird {
+  --step: 0%;
+  position: absolute;
+  bottom: 0;
+  width: 31.3%;
+  transform: translateX(var(--step));
+  transition: transform 640ms linear;
+}
+
+/* Beak to beak, at 0. Nobody stands there: the states below step back. */
+.invite-bird[data-side="host"] { left: 17.9%; }
+.invite-bird[data-side="guest"] { left: 50.8%; }
+
+.invite-bird-hop {
+  display: block;
+  transform-origin: 50% 100%;
+}
+
+.invite-bird-body {
+  position: relative;
+  display: block;
+}
+
+.invite-bird[data-side="guest"] .invite-bird-body {
+  transform: scaleX(-1);
+}
+
+.invite-bird-body img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The far wing: folded out of sight behind the body until it is held out. It
+   turns at the shoulder, which the body covers. */
+.invite-bird-body .invite-wing {
+  position: absolute;
+  left: 74%;
+  top: 34%;
+  width: 52%;
+  opacity: 0;
+  transform: rotate(70deg) scale(0.4);
+  transform-origin: 8% 45%;
+  transition: transform 220ms ease-out, opacity 80ms;
+}
+
+.invite-bird-name {
+  position: absolute;
+  bottom: calc(100% + 0.25rem);
+  max-width: 7rem;
+  padding: 0.125rem 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Each name grows away from the other bird, so they never touch. */
+.invite-bird[data-side="host"] .invite-bird-name {
+  right: 0;
+  color: var(--background);
+  background: var(--foreground);
+}
+
+.invite-bird[data-side="guest"] .invite-bird-name {
+  left: 0;
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.invite-bridge [data-side="host"] { --step: -36%; }
+.invite-bridge[data-state="met"] [data-side="host"] { --step: -21%; }
+
+.invite-bridge[data-state="waiting"] [data-side="guest"] { --step: 165%; }
+.invite-bridge:is([data-state="apart"], [data-state="away"]) [data-side="guest"] { --step: 52%; }
+.invite-bridge[data-state="near"] [data-side="guest"] { --step: 36%; }
+.invite-bridge[data-state="met"] [data-side="guest"] { --step: 21%; }
+
+/* Turned round: it has the wrong bridge. */
+.invite-bridge[data-state="away"] [data-side="guest"] .invite-bird-body { transform: none; }
+.invite-bridge[data-state="away"] [data-side="guest"] .invite-bird-name { left: auto; right: 0; }
+
+/* In from the edge, in three hops. */
+@starting-style {
+  .invite-bridge:not([data-state="waiting"]) [data-side="guest"] { --step: 165%; transform: translateX(165%); }
+}
+
+.invite-bridge:is([data-state="apart"], [data-state="away"]) [data-side="guest"] .invite-bird-hop {
+  animation: invite-hop 213ms ease-in-out 3;
+}
+
+.invite-bridge[data-state="met"] .invite-bird-hop {
+  animation: invite-hop-over 213ms ease-in-out 3;
+}
+
+/* Reaching for the button: yours takes a step, theirs holds out a wing.
+   Written out twice, not as :is(:hover, :focus-visible): inside :has(),
+   Safari's engine does not restyle on that form when the pointer arrives. */
+.invite:has(.invite-go:hover) .invite-bridge[data-state="apart"] .invite-bird,
+.invite:has(.invite-go:focus-visible) .invite-bridge[data-state="apart"] .invite-bird {
+  transition-duration: 260ms;
+}
+
+.invite:has(.invite-go:hover) .invite-bridge[data-state="apart"] [data-side="guest"],
+.invite:has(.invite-go:focus-visible) .invite-bridge[data-state="apart"] [data-side="guest"] { --step: 42%; }
+
+.invite:has(.invite-go:hover) .invite-bridge[data-state="apart"] [data-side="host"] .invite-wing,
+.invite:has(.invite-go:focus-visible) .invite-bridge[data-state="apart"] [data-side="host"] .invite-wing,
+.invite-bridge[data-state="near"] [data-side="host"] .invite-wing,
+.invite-bridge[data-state="met"] .invite-wing {
+  opacity: 1;
+  transform: rotate(-14deg);
+}
+
+/* They shake on it, once they are close enough. */
+.invite-bridge[data-state="met"] .invite-wing {
+  animation: invite-shake 260ms 600ms ease-in-out 3;
+}
+
+@keyframes invite-shake {
+  30% { transform: rotate(-26deg); }
+  75% { transform: rotate(2deg); }
+}
+
+/* Two names, one animation: a new name is what makes the hop play again. */
+@keyframes invite-hop { 50% { transform: translateY(-9%); } }
+@keyframes invite-hop-over { 50% { transform: translateY(-9%); } }
+
+/* The channel under their feet. When they meet, light runs down it. */
+.invite-bridge-water {
+  position: absolute;
+  left: 13.4%;
+  top: 38.6%;
+  width: 73.2%;
+  height: 5.2%;
+  overflow: hidden;
+}
+
+.invite-bridge-water::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, rgb(214 246 246 / 0.85) 55%, transparent);
+}
+
+.invite-bridge[data-state="met"] .invite-bridge-water::before {
+  animation: invite-water 800ms 600ms cubic-bezier(0.4, 0, 0.3, 1);
+}
+
+@keyframes invite-water {
+  0% { opacity: 1; transform: translateX(-100%); }
+  100% { opacity: 1; transform: translateX(225%); }
+}
+
+.invite-words {
+  display: grid;
+  gap: 0.875rem;
+  width: 100%;
+  max-width: 27rem;
+}
+
+.invite-words h1 {
+  font-family: var(--serif);
+  font-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.invite-words h1 em {
+  color: var(--brand);
+}
+
+.invite-words p {
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+.invite-words strong {
+  font-weight: 600;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.invite-words .invite-go {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.25rem;
+}
+
+.invite-words .invite-small,
+.invite-words .invite-lore {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.invite-words .invite-small a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.invite-words .invite-lore {
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--border);
+}
+
+.invite-words .invite-note {
+  padding: 0.75rem 0.875rem;
+  border: 1px solid color-mix(in oklch, var(--warning) 35%, transparent);
+  border-radius: 0.75rem;
+  background: color-mix(in oklch, var(--warning) 7%, transparent);
+  color: var(--foreground);
+  font-size: 0.875rem;
+}
+
+.invite-words .invite-error {
+  font-size: 0.875rem;
+  color: var(--destructive);
+}
+
+@media (min-width: 60rem) {
+  .invite {
+    grid-template-columns: auto minmax(0, 27rem);
+    justify-content: center;
+    align-items: center;
+    gap: clamp(3rem, 7vw, 6.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invite-bird,
+  .invite-bridge .invite-bird-hop,
+  .invite-bridge .invite-wing {
+    transition: none;
+    animation: none !important;
+  }
+
+  .invite-bridge[data-state="met"] .invite-bridge-water::before {
+    animation: none;
+  }
+}

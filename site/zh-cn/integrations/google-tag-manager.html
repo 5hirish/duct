@@ -71,7 +71,7 @@
 <a class="btn btn-orange btn-lg" href="/zh-cn/download" data-duct-download>下载 Duct ↓</a>
 <a class="btn btn-ghost btn-lg" href="/zh-cn/integrations/">所有集成</a>
 </div>
-<ul class="ig-facts" aria-label="一览"><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>使用 Google 登录</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg><span>读取三个数据集</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>四种变更</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#circle-check"/></svg><span>检查于 2026 年 9 月 29 日</span></li></ul>
+<ul class="ig-facts" aria-label="一览"><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>使用 Google 登录</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg><span>读取 1 个数据集</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>四种变更</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#circle-check"/></svg><span>字段已于 2026 年 12 月 22 日审计</span></li></ul>
 
 </div>
 <figure class="ig-mock reveal has-change">
@@ -122,7 +122,7 @@
 <div class="igf-row">
 <div class="igf-node"><span class="igf-tile"><img src="/assets/icons/google-tag-manager.svg" width="40" height="40" alt=""/></span><span>Google Tag Manager</span></div>
 <div class="igf-mid" aria-hidden="true">
-<div class="igf-ch igf-in"><p class="igf-lab">读取三个数据集</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-in"><p class="igf-lab">读取 1 个数据集</p><span class="igf-pipe"></span></div>
 <div class="igf-ch igf-back"><span class="igf-pipe"></span><p class="igf-lab">默认情况下，每项更改都等你点击“应用”</p></div>
 </div>
 <div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
@@ -133,11 +133,9 @@
 <div class="ig-col">
 <h3>它读取的内容</h3>
 <ul class="ig-reads">
-<li><b>账号和容器</b><span class="ig-fields"><span>账号</span><span>容器</span><span>公共 ID</span></span></li>
-<li><b>工作区标签和变量</b><span class="ig-fields"><span>名称</span><span>类型</span><span>参数</span></span></li>
-<li><b>实时容器版本</b><span class="ig-fields"><span>版本 ID</span></span></li>
+<li><b>代码、触发器和变量</b><span class="ig-fields"><span>种类</span><span>名称</span><span>类型</span><span>状态</span><span>触发条件</span><span>阻止条件</span><span>已暂停</span><span>设置</span></span></li>
 </ul>
-<p class="ig-note">Tag Manager API v2 · 已于 2026 年 9 月 29 日对照抓取代码检查 · <a href="https://github.com/5hirish/duct/blob/main/backend/service/execution/gtm_exec.py" rel="noopener">阅读源代码</a></p>
+<p class="ig-note">Tag Manager API v2 · 字段已于 2026 年 12 月 22 日审计 · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/gtm.py" rel="noopener">查看源码</a></p>
 </div>
 <div class="ig-col">
 <h3>它能更改的内容</h3>

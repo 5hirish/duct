@@ -50,7 +50,7 @@ import { Lightbox } from "@/components/ui/lightbox";
 import { FOLDER_IMPORT_TOOL, VIDEO_TOOLS } from "@/lib/toolActivity";
 import { CONNECTOR_NAMES, LOGOS } from "@/components/connections/logos";
 import { faviconUrl, safeHostname } from "@/lib/favicon";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatWindow } from "@/lib/format";
 import { formatCost } from "@/lib/usageApi";
 import { ThinkingMarkdown } from "./ChatMarkdown";
 import { LineDetail, TEXT_EDGE, TranscriptLine } from "./Transcript";
@@ -194,19 +194,9 @@ function declinedWords(activity, i18n) {
   return words ? i18n._(words) : "";
 }
 
-/**
- * "20 Aug → 17 Sep" in the reader's locale, or "" when there is no window.
- *
- * No year on either end: the window is almost always inside one, it is the
- * aside on a one-line row, and "Aug 20, 2026 → Sep 17, 2026" is wider than
- * everything it sits beside.
- */
+/** The days a pull covers, or "" when it has no window (`formatWindow`). */
 function windowLabel(meta, locale) {
-  const from = meta?.date_from;
-  const to = meta?.date_to;
-  if (!from) return "";
-  const opts = { locale, withYear: false };
-  return to ? `${formatDate(from, opts)} → ${formatDate(to, opts)}` : formatDate(from, opts);
+  return formatWindow(meta?.date_from, meta?.date_to, { locale });
 }
 
 /** The row's mark, for the line's icon slot: the connector's own logo for a

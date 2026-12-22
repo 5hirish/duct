@@ -11,8 +11,8 @@ Safety invariants (Gads corpus):
   Google Ads and is rejected at validation time, never sent.
 - Budget previews surface *shared* budgets: mutating one changes spend for
   every campaign attached to it.
-- Bidding changes refuse campaigns on portfolio bidding strategies — switching
-  them to a campaign-local scheme cannot be rolled back from here.
+- Bidding changes refuse a campaign whose present bidding could not be put back:
+  one on a portfolio strategy, or on a scheme not in ``_BID_SETTING``.
 """
 
 from __future__ import annotations
@@ -700,7 +700,21 @@ def _budget_rollback(change: dict, creds: dict) -> dict:
 # google_ads.set_campaign_bidding — tCPA / tROAS via the modern schemes
 # ---------------------------------------------------------------------------
 
+# What a change may ask for.
 _BIDDING_STRATEGIES = {"MAXIMIZE_CONVERSIONS", "MAXIMIZE_CONVERSION_VALUE"}
+# What Duct can put back, each with its one campaign-level setting. The path is
+# always the update mask, set or not: Google refuses a mask naming the scheme
+# alone (FIELD_HAS_SUBFIELDS), and reads a masked, unset setting as "this
+# scheme, without it". Until 2026-12-22 the scheme alone was sent, so a campaign
+# on Maximize conversions with no target could not be rolled back; and one on
+# Maximize clicks or manual CPC was changed first and refused afterwards.
+_BID_SETTING = {
+    "MAXIMIZE_CONVERSIONS": "maximize_conversions.target_cpa_micros",
+    "MAXIMIZE_CONVERSION_VALUE": "maximize_conversion_value.target_roas",
+    "TARGET_SPEND": "target_spend.cpc_bid_ceiling_micros",
+    "MANUAL_CPC": "manual_cpc.enhanced_cpc_enabled",
+}
+_BID_SNAPSHOT_KEYS = tuple(path.split(".")[1] for path in _BID_SETTING.values())
 
 
 def _bidding_inputs(change: dict) -> tuple[str, int, float]:
@@ -731,7 +745,9 @@ def _bidding_snapshot(client, customer_id: str, campaign_id: str) -> dict[str, A
         "SELECT campaign.id, campaign.name, campaign.bidding_strategy_type, "
         "campaign.bidding_strategy, "
         "campaign.maximize_conversions.target_cpa_micros, "
-        "campaign.maximize_conversion_value.target_roas "
+        "campaign.maximize_conversion_value.target_roas, "
+        "campaign.target_spend.cpc_bid_ceiling_micros, "
+        "campaign.manual_cpc.enhanced_cpc_enabled "
         f"FROM campaign WHERE campaign.id = {campaign_id}",
     )
     if not rows:
@@ -743,28 +759,44 @@ def _bidding_snapshot(client, customer_id: str, campaign_id: str) -> dict[str, A
         "portfolio_strategy": campaign.bidding_strategy or "",
         "target_cpa_micros": int(campaign.maximize_conversions.target_cpa_micros or 0),
         "target_roas": float(campaign.maximize_conversion_value.target_roas or 0.0),
+        "cpc_bid_ceiling_micros": int(campaign.target_spend.cpc_bid_ceiling_micros or 0),
+        "enhanced_cpc_enabled": bool(campaign.manual_cpc.enhanced_cpc_enabled),
     }
 
 
-def _set_campaign_bidding(
-    client, customer_id: str, campaign_id: str, strategy: str,
-    target_cpa_micros: int, target_roas: float,
-) -> str:
+def _bid_setting(strategy: str, held: dict[str, Any], prefix: str = "") -> Any:
+    """The scheme's own setting out of a snapshot or a rollback handle. A
+    missing one raises KeyError: zero would quietly drop a customer's limit."""
+    return held[prefix + _BID_SETTING[strategy].split(".")[1]]
+
+
+def _why_no_way_back(snapshot: dict[str, Any]) -> str:
+    """Why this campaign's present bidding could not be restored, or ""."""
+    if snapshot.get("portfolio_strategy"):
+        return (
+            f"Campaign uses a portfolio bidding strategy ({snapshot['portfolio_strategy']}), which "
+            "Duct can't put back. Detach it from the portfolio strategy in Google Ads first."
+        )
+    if snapshot.get("strategy_type") not in _BID_SETTING:
+        return (
+            f"Campaign bids with {snapshot.get('strategy_type') or 'an unknown strategy'}, which Duct "
+            "can't put back. Change its bidding in Google Ads instead."
+        )
+    return ""
+
+
+def _set_campaign_bidding(client, customer_id: str, campaign_id: str, strategy: str, setting: Any) -> str:
     from google.protobuf import field_mask_pb2
 
     service = client.get_service("CampaignService")
     op = client.get_type("CampaignOperation")
     campaign = op.update
     campaign.resource_name = service.campaign_path(customer_id, campaign_id)
-    if strategy == "MAXIMIZE_CONVERSIONS":
-        campaign.maximize_conversions.target_cpa_micros = target_cpa_micros
-        paths = ["maximize_conversions.target_cpa_micros"] if target_cpa_micros else ["maximize_conversions"]
-    else:
-        campaign.maximize_conversion_value.target_roas = target_roas
-        paths = ["maximize_conversion_value.target_roas"] if target_roas else ["maximize_conversion_value"]
-    # Explicit mask: zero-valued targets are proto3 defaults, so an inferred
-    # mask would come back empty and the oneof would never switch.
-    client.copy_from(op.update_mask, field_mask_pb2.FieldMask(paths=paths))
+    path = _BID_SETTING[strategy]
+    if setting:
+        scheme, field = path.split(".")
+        setattr(getattr(campaign, scheme), field, setting)
+    client.copy_from(op.update_mask, field_mask_pb2.FieldMask(paths=[path]))
     try:
         response = service.mutate_campaigns(customer_id=customer_id, operations=[op])
     except Exception as exc:
@@ -772,18 +804,17 @@ def _set_campaign_bidding(
     return response.results[0].resource_name
 
 
-def _describe_bidding(strategy_type: str, target_cpa_micros: int, target_roas: float) -> str:
-    if strategy_type == "MAXIMIZE_CONVERSIONS":
-        return (
-            f"MAXIMIZE_CONVERSIONS (tCPA {target_cpa_micros / 1_000_000:g})"
-            if target_cpa_micros else "MAXIMIZE_CONVERSIONS"
-        )
-    if strategy_type == "MAXIMIZE_CONVERSION_VALUE":
-        return (
-            f"MAXIMIZE_CONVERSION_VALUE (tROAS {target_roas:g})"
-            if target_roas else "MAXIMIZE_CONVERSION_VALUE"
-        )
-    return strategy_type
+def _describe_bidding(strategy_type: str, held: dict[str, Any]) -> str:
+    setting = _bid_setting(strategy_type, held) if strategy_type in _BID_SETTING else 0
+    if not setting:
+        return strategy_type
+    said = {
+        "MAXIMIZE_CONVERSIONS": lambda: f"tCPA {setting / 1_000_000:g}",
+        "MAXIMIZE_CONVERSION_VALUE": lambda: f"tROAS {setting:g}",
+        "TARGET_SPEND": lambda: f"max CPC {setting / 1_000_000:g}",
+        "MANUAL_CPC": lambda: "enhanced CPC",
+    }[strategy_type]()
+    return f"{strategy_type} ({said})"
 
 
 def _bidding_preview(change: dict, creds: dict) -> dict:
@@ -792,19 +823,14 @@ def _bidding_preview(change: dict, creds: dict) -> dict:
     strategy, target_cpa_micros, target_roas = _bidding_inputs(change)
 
     snapshot = _bidding_snapshot(_client(creds), customer_id, campaign_id)
-    warnings = []
-    if snapshot["portfolio_strategy"]:
-        warnings.append(
-            "Campaign uses a PORTFOLIO bidding strategy "
-            f"({snapshot['portfolio_strategy']}) — switching it to a campaign-local "
-            "scheme cannot be rolled back from here. Applying will be refused."
-        )
+    stuck = _why_no_way_back(snapshot)
+    warnings = [f"{stuck} Applying will be refused."] if stuck else []
+    wanted = {"target_cpa_micros": target_cpa_micros, "target_roas": target_roas}
     return {
         "current": snapshot,
         "diff": (
             f"Campaign {campaign_id} ({snapshot['name']}) bidding: "
-            f"{_describe_bidding(snapshot['strategy_type'], snapshot['target_cpa_micros'], snapshot['target_roas'])}"
-            f" → {_describe_bidding(strategy, target_cpa_micros, target_roas)}"
+            f"{_describe_bidding(snapshot['strategy_type'], snapshot)} → {_describe_bidding(strategy, wanted)}"
         ),
         "warnings": warnings,
         "mutate_payload": {
@@ -822,22 +848,18 @@ def _bidding_apply(change: dict, creds: dict) -> dict:
 
     client = _client(creds)
     snapshot = change.get("current") or {}
-    if not snapshot.get("strategy_type"):
+    # A preview from before these were read cannot say how to put them back.
+    if not snapshot.get("strategy_type") or "cpc_bid_ceiling_micros" not in snapshot:
         snapshot = _bidding_snapshot(client, customer_id, campaign_id)
-    if snapshot.get("portfolio_strategy"):
-        raise ValueError(
-            "Campaign uses a portfolio bidding strategy — changing it here cannot "
-            "be rolled back. Detach it from the portfolio strategy in Google Ads first."
-        )
-    resource_name = _set_campaign_bidding(
-        client, customer_id, campaign_id, strategy, target_cpa_micros, target_roas
-    )
+    if stuck := _why_no_way_back(snapshot):
+        raise ValueError(stuck)
+    wanted = {"target_cpa_micros": target_cpa_micros, "target_roas": target_roas}
+    resource_name = _set_campaign_bidding(client, customer_id, campaign_id, strategy, _bid_setting(strategy, wanted))
     return {
         "resource_name": resource_name,
         "rollback": {
-            "restore_strategy_type": snapshot.get("strategy_type", ""),
-            "restore_target_cpa_micros": int(snapshot.get("target_cpa_micros") or 0),
-            "restore_target_roas": float(snapshot.get("target_roas") or 0.0),
+            "restore_strategy_type": snapshot["strategy_type"],
+            **{f"restore_{key}": snapshot[key] for key in _BID_SNAPSHOT_KEYS},
         },
     }
 
@@ -849,20 +871,14 @@ def _bidding_rollback(change: dict, creds: dict) -> dict:
     strategy = handle.get("restore_strategy_type") or ""
     if not strategy:
         raise ValueError("No rollback handle recorded for this change")
-    if strategy not in _BIDDING_STRATEGIES:
+    try:
+        setting = _bid_setting(strategy, handle, "restore_")
+    except KeyError as exc:
         raise ValueError(
             f"Prior bidding scheme {strategy!r} cannot be restored from here — "
             "restore it manually in Google Ads."
-        )
-    client = _client(creds)
-    resource_name = _set_campaign_bidding(
-        client,
-        customer_id,
-        campaign_id,
-        strategy,
-        int(handle.get("restore_target_cpa_micros") or 0),
-        float(handle.get("restore_target_roas") or 0.0),
-    )
+        ) from exc
+    resource_name = _set_campaign_bidding(_client(creds), customer_id, campaign_id, strategy, setting)
     return {"restored": strategy, "resource_name": resource_name}
 
 
@@ -939,6 +955,6 @@ register_executor(
         preview=_bidding_preview,
         apply=_bidding_apply,
         rollback=_bidding_rollback,
-        drift_keys=("strategy_type", "target_cpa_micros", "target_roas"),
+        drift_keys=("strategy_type", *_BID_SNAPSHOT_KEYS),
     )
 )

@@ -22,7 +22,7 @@ import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import ProviderStep from "@/components/onboarding/ProviderStep";
 import { formatNumber } from "@/lib/format";
-import { CheckStatus, ScoreBand, groupChecks, headlineCode, tally } from "@/lib/quickCheck";
+import { CheckStatus, HEADLINE_MINOR, ScoreBand, groupChecks, headlineCode, tally } from "@/lib/quickCheck";
 import { cn } from "@/lib/utils";
 
 const CHECK_NAMES = {
@@ -179,6 +179,8 @@ export function Headline({ code, host }) {
     case "understood": return <Trans>Google can reach {host}, but can&apos;t quite read it yet.</Trans>;
     case "fast": return <Trans>{host} is slow to answer, and that costs visitors.</Trans>;
     case "shared": return <Trans>{host} looks plain when someone shares it.</Trans>;
+    // Warnings only: say what is true, and let the list under it say the rest.
+    case HEADLINE_MINOR: return <Trans>Google can find and read {host}.</Trans>;
     default: return <Trans>{host} passes every check Duct can run from here.</Trans>;
   }
 }
@@ -417,14 +419,20 @@ const PAGE_STONES_UNKNOWN = 24;
  * The way on: what the score could not see, then the button. With no model
  * connected, the button opens the provider list right here, the same one
  * `/start` uses, so the key is asked for at the moment it is needed.
+ *
+ * Two counts, kept apart: `pages` is what the sitemap lists, `read` is how
+ * many the crawl fetched, which is what the audit goes through (null until
+ * the crawl has finished). The card used to promise "every page" beside a
+ * sitemap of 187 when the audit reads the 35 the crawl did.
  */
-export function DeepAuditCard({ pages, competitors = [], hasModel, onRun, starting = false, onConnected, defaultConnecting = false }) {
+export function DeepAuditCard({ pages, read = null, competitors = [], hasModel, onRun, starting = false, onConnected, defaultConnecting = false }) {
   const [connecting, setConnecting] = useState(defaultConnecting);
   const [connected, setConnected] = useState(null);
   const stones = Math.min(PAGE_STONES_MAX, pages > 0 ? pages : PAGE_STONES_UNKNOWN);
   const rivals = competitors.slice(0, 2).join(", ");
   const listed = pages ?? 0;
-  const waiting = Math.max(0, listed - 1);
+  // A crawl that only got the homepage has no second number worth saying.
+  const audited = read > 1 ? read : 0;
   const ready = hasModel !== false || connected;
   // Still asking whether a model is connected: the button shows, but waits.
   const checking = hasModel == null && !connected;
@@ -444,10 +452,17 @@ export function DeepAuditCard({ pages, competitors = [], hasModel, onRun, starti
             )}
           </h2>
           <p className="text-sm text-muted-foreground">
-            <Trans>The full audit reads every page, then hands you the fixes in the order they move traffic.</Trans>
+            {audited ? (
+              <Trans>The full audit goes through the {audited} pages Duct has read, then hands you the fixes in the order they move traffic.</Trans>
+            ) : (
+              <Trans>The full audit goes through your main pages, then hands you the fixes in the order they move traffic.</Trans>
+            )}
           </p>
           <ul className="my-1 grid gap-2 text-sm">
-            <li className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden /><Trans>Every page checked, not only the homepage</Trans></li>
+            <li className="flex gap-2.5">
+              <Check className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
+              {audited ? <Trans>{audited} pages checked, not only the homepage</Trans> : <Trans>Your main pages checked, not only the homepage</Trans>}
+            </li>
             <li className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden /><Trans>Searches you could win, and the page to write for each</Trans></li>
             <li className="flex gap-2.5">
               <Check className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
@@ -482,7 +497,7 @@ export function DeepAuditCard({ pages, competitors = [], hasModel, onRun, starti
             ))}
           </div>
           {pages > 1 && (
-            <p className="text-xs text-muted-foreground"><Trans>1 checked · {waiting} waiting</Trans></p>
+            <p className="text-xs text-muted-foreground"><Trans>1 of {listed} checked</Trans></p>
           )}
         </div>
       </div>

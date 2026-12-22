@@ -11,7 +11,8 @@ import { Checkbox } from "@/components/ui/checkbox";
  *
  * One heading, one line, one button, one checkbox and the legal line. The
  * line under the heading carries what the button cannot: what signing in
- * gets you, or why you are back here. `turnstile` is the security check's
+ * gets you, or why you are back here: a session that ended, or `guestWork`,
+ * the project a guest is about to keep. `turnstile` is the security check's
  * container, present only when the deployment asks for one, and `notice` is
  * the single slot under the checkbox: one thing worth saying, never a stack.
  *
@@ -24,6 +25,7 @@ import { Checkbox } from "@/components/ui/checkbox";
  */
 export default function SignInCard({
   expired = false,
+  guestWork = "",
   remember,
   onRemember,
   onSignIn,
@@ -40,11 +42,13 @@ export default function SignInCard({
       </span>
       <div className="front-signin-body">
         <h2 id="signin-heading">
-          <Trans>Already use Duct?</Trans>
+          {guestWork ? <Trans>Keep {guestWork}</Trans> : <Trans>Already use Duct?</Trans>}
         </h2>
         <p className="front-signin-sub">
           {expired ? (
             <Trans>Your session ended. Sign in again and we&rsquo;ll take you back to where you were.</Trans>
+          ) : guestWork ? (
+            <Trans>Right now it lives only in this browser. Sign in and it&rsquo;s yours on every computer, with everything Duct found so far.</Trans>
           ) : (
             <Trans>Sign in and pick up where you left off.</Trans>
           )}

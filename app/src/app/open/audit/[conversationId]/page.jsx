@@ -13,11 +13,12 @@
 // first, then sends them, and the sign-in page brings them back.
 
 import { use, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Trans } from "@lingui/react/macro";
 import { Spinner } from "@/components/ui/spinner";
 import { startAuditResume } from "@/lib/auditResume";
 import { authToken, isTokenValid } from "@/lib/authFetch";
+import { pageLoadRouter as router } from "@/lib/pageLoadRouter";
 import { setActiveProjectId } from "@/lib/projects";
 
 // The same key the invite page and the sign-in page agree on.
@@ -25,7 +26,6 @@ const POST_SIGNIN_REDIRECT_KEY = "duct_post_signin_redirect";
 
 export default function OpenAuditPage({ params }) {
   const { conversationId } = use(params);
-  const router = useRouter();
   const search = useSearchParams();
 
   useEffect(() => {
@@ -45,7 +45,7 @@ export default function OpenAuditPage({ params }) {
     }
     if (projectId) setActiveProjectId(projectId);
     startAuditResume(router, { conversationId, projectId, url, kickoff });
-  }, [conversationId, router, search]);
+  }, [conversationId, search]);
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-background" id="main-content" tabIndex={-1}>

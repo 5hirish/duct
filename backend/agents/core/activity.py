@@ -61,6 +61,12 @@ from uuid import uuid4
 
 from agents.core.events import AgentEvent, StepStatus
 
+# A failed tool result has two readers. ``message`` tells the model what to do
+# next ("do not retry, say what you could not fetch"); under this key is what
+# the provider said, for the person. With one sentence for both, a dead
+# Analytics sign-in showed a customer the model's instructions (2026-12-22).
+SAID_TO_THE_PERSON = "provider_said"
+
 logger = logging.getLogger(__name__)
 
 
@@ -256,8 +262,9 @@ def _data_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[str,
         "source": _text(env.get("connector_id")) or entity.split("_", 1)[0],
         "meta": meta,
         # The provider's own sentence. The model paraphrases a failure; the
-        # person deciding whether to reconnect needs what the API said.
-        "error": "" if ok else _text(env.get("message")),
+        # person deciding whether to reconnect needs what the API said, and
+        # not the sentence beside it telling the model what to do next.
+        "error": "" if ok else _text(env.get(SAID_TO_THE_PERSON, env.get("message"))),
         # The status is a state, not a synonym for failure: a revoked grant is
         # fixed by reconnecting, an unknown entity by nothing the user can do.
         "reason": "" if ok else _text(env.get("status")),

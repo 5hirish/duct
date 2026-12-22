@@ -40,6 +40,12 @@ published without one. The same script, with no arguments, holds
 - **An app asks before it uses a tool, when it needs it, and says why.** Allow
   or not, once per tool. Access on the app lists everything it can use, and
   turns any of it off.
+- **From your free website check to your ads.** Under the score, one button
+  connects Google Ads and brings you back, ready to ask which ad is wasting
+  your money.
+- **An invitation worth opening.** Whoever invited you is waiting on a mosaic
+  bridge, your pigeon hops in, and the two shake wings when you join. One press with
+  Google signs you in and puts you in the project; it used to take four.
 
 ### Changed
 
@@ -59,6 +65,17 @@ published without one. The same script, with no arguments, holds
   dropped connection is tried again rather than failing the turn.
 - **A file you attach stays one file.** A file whose text happened to contain
   Duct's own attachment markers could show up as two.
+- **A mistyped AI key no longer looks connected.** Duct says the key was
+  rejected and where to get another, and doesn't offer an audit that would
+  fail on it.
+- **The website check agrees with itself.** A healthy site is no longer told
+  Google can't quite read it, and the full audit says how many pages it reads.
+- **Sign in to keep your work says so.** Someone who started without an
+  account is met by the project they would keep, not by "Start with your
+  website" again.
+- **An invitation's address stays between you and Duct.** Google Analytics no
+  longer sees the address of an invitation, a shared audit or the website you
+  check.
 
 ## [0.11.0] — 2026-12-13
 

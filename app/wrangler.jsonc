@@ -4,6 +4,12 @@
 	"name": "duct-app",
 	"compatibility_date": "2026-04-01",
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	// Wrangler's esbuild pass wraps every named function in `__name(fn, "fn")`
+	// (keepNames, on by default). next-themes prints its theme script into the
+	// page with `Function.toString()`, so the wrapper came along without its
+	// helper and every page logged `ReferenceError: __name is not defined`
+	// before the script could set the theme.
+	"keep_names": false,
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"

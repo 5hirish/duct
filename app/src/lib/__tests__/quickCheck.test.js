@@ -52,6 +52,27 @@ describe("headlineCode", () => {
     expect(headlineCode(tied)).toBe("found");
   });
 
+  it("raises no alarm for warnings alone: a description one character long is not unreadable", () => {
+    const oneOver = solo.map((c) =>
+      c.id === "description"
+        ? check("description", "understood", "warn", { length: 156, bound: "long" })
+        : { ...c, status: "pass" },
+    );
+    expect(headlineCode(oneOver)).toBe("minor");
+  });
+
+  it("names the question that failed, not a weaker one that only warned", () => {
+    const mixed = [
+      check("speed", "fast", "warn"),
+      check("redirects", "fast", "warn"),
+      check("title", "understood", "fail"),
+      check("description", "understood", "pass"),
+      check("heading", "understood", "pass"),
+      check("structured", "understood", "pass"),
+    ];
+    expect(headlineCode(mixed)).toBe("understood");
+  });
+
   it("is clean when nothing warned or failed", () => {
     expect(headlineCode(solo.map((c) => ({ ...c, status: "pass" })))).toBe("clean");
   });

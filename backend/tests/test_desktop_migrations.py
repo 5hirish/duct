@@ -130,6 +130,10 @@ def test_legacy_create_all_install_is_adopted_and_upgraded(clean_env, tmp_path):
             " created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL,"
             " CONSTRAINT uq_content_social_links_project_account UNIQUE (project_id, external_account_id))"
         ))
+        # Two plain indexes a unique constraint already covered: today's models
+        # no longer build them, and the migration that drops them needs them.
+        conn.execute(sa.text("CREATE INDEX ix_agent_events_conv_seq ON agent_events (conversation_id, seq)"))
+        conn.execute(sa.text("CREATE INDEX ix_project_invitations_token_hash ON project_invitations (token_hash)"))
         # A later migration drops these two (#123). Today's models no longer
         # build them, so the legacy state gets them back as they shipped, with
         # a row in each: an install that ran the gated audit has both.
@@ -197,6 +201,7 @@ def test_legacy_create_all_install_is_adopted_and_upgraded(clean_env, tmp_path):
     assert not {"tiktok_title", "tiktok_url"} & posts
     # The gated audit's two tables are gone, rows and all.
     assert not {"lead_magnets", "execution_interest"} & set(inspect(engine).get_table_names())
+    assert "ix_agent_events_conv_seq" not in {i["name"] for i in inspect(engine).get_indexes("agent_events")}
     assert _stamped_revision(engine) is not None
 
 

@@ -487,6 +487,10 @@ msgstr "{appliedCount} / {total} 件の変更を適用済み"
 msgid "{appliedCount} of {total} changes applied. The ones that weren’t say why below."
 msgstr "{total} 件中 {appliedCount} 件の変更を適用しました。適用されなかった理由は以下に表示されています。"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "{audited} pages checked, not only the homepage"
+msgstr "トップページだけでなく {audited} ページを確認済み"
+
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "{back} days back"
 #~ msgstr "{back} 日前まで"
@@ -830,6 +834,10 @@ msgstr "{host}は共有されたとき、地味な見た目になっています
 msgid "{host} passes every check Duct can run from here."
 msgstr "{host}は、Ductがここから実行できるチェックをすべてクリアしました。"
 
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "{host}’s half"
+#~ msgstr "{host}の片方"
+
 #: src/components/content/FeedPlanDialog.jsx
 msgid "{hostName} · releases and finished work"
 msgstr "{hostName} · リリースと完了した作業"
@@ -866,9 +874,13 @@ msgstr "{inputProgressPercent}% 完了"
 msgid "{internalLinks} internal · {externalLinks} external"
 msgstr "{internalLinks} 内部 · {externalLinks} 外部"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "{inviter} invited you to <0>{project}</0>"
+msgstr "{inviter}が<0>{project}</0>にあなたを招待しました"
+
 #: src/app/invite/[token]/page.jsx
-msgid "{inviter} invited you to <0>{projectName}</0>"
-msgstr "{inviter} が <0>{projectName}</0> に招待しました"
+#~ msgid "{inviter} invited you to <0>{projectName}</0>"
+#~ msgstr "{inviter} が <0>{projectName}</0> に招待しました"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "{issues, plural, one {# error} other {# errors}}"
@@ -1907,6 +1919,10 @@ msgstr "<0>Duct</0>が自動で{thing}を適用しました"
 #~ msgid "<0>Fix: </0>{recommendation}"
 #~ msgstr "<0>修正:</0> {recommendation}"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "<0>Hospes</0>, the word on the bridge, is Latin for both host and guest."
+msgstr "ブリッジにある言葉<0>Hospes</0>は、ホストとゲストの両方を意味するラテン語です。"
+
 #: src/components/AppErrorPanel.jsx
 msgid "<0>Incident ID:</0> {incidentId}"
 msgstr "<0>インシデントID:</0> {incidentId}"
@@ -1967,8 +1983,12 @@ msgid "✦ Reasoned"
 msgstr "✦ 推論済み"
 
 #: src/components/audit/QuickCheck.jsx
-msgid "1 checked · {waiting} waiting"
-msgstr "1件チェック済み · {waiting}件待機中"
+#~ msgid "1 checked · {waiting} waiting"
+#~ msgstr "1件チェック済み · {waiting}件待機中"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "1 of {listed} checked"
+msgstr "{listed} 件中 1 件を確認済み"
 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "1 to 2 weeks"
@@ -2182,7 +2202,7 @@ msgstr "リンクを共有すると画像が表示されます"
 msgid "A problem Duct found"
 msgstr "Duct が発見した問題"
 
-#: src/app/invite/[token]/page.jsx
+#: src/components/onboarding/Invitation.jsx
 msgid "a project"
 msgstr "プロジェクト"
 
@@ -2375,8 +2395,8 @@ msgid "Accept"
 msgstr "同意する"
 
 #: src/app/invite/[token]/page.jsx
-msgid "Accept invitation"
-msgstr "招待を承認する"
+#~ msgid "Accept invitation"
+#~ msgstr "招待を承認する"
 
 #: src/components/content/PlanViewport.jsx
 msgid "Accept replaces your plan from today on; posts already drafted stay."
@@ -3365,6 +3385,10 @@ msgstr "成長データについて質問する…"
 msgid "Ask Duct"
 msgstr "Ductに質問"
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Ask Duct about your ads. The answer shows the numbers it used."
+msgstr "広告についてDuctに質問してください。回答には使用された数値が表示されます。"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Ask Duct something"
 msgstr "Duct に質問する"
@@ -3410,8 +3434,12 @@ msgid "Ask the same in any other repo, or after a launch. It updates that produc
 msgstr "ほかのリポジトリでも、ローンチの後でも、同じように頼んでください。その製品のプロジェクトを更新するか新しく作成します。設定した内容を変えたいときは頼むだけで、アクティビティから元に戻せます。"
 
 #: src/app/invite/[token]/page.jsx
-msgid "Ask whoever invited you to send a new one, or <0>sign in</0> if you already have access."
-msgstr "招待者にもう一度送ってもらうか、すでにアクセス権をお持ちの場合は<0>サインイン</0>してください。"
+#~ msgid "Ask whoever invited you to send a new one, or <0>sign in</0> if you already have access."
+#~ msgstr "招待者にもう一度送ってもらうか、すでにアクセス権をお持ちの場合は<0>サインイン</0>してください。"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Ask whoever sent it for a new one; it takes them a moment."
+msgstr "送信者に再発行を依頼してください。すぐに完了します。"
 
 #. placeholder {0}: activity.title
 #: src/components/workspace/ActivityRow.jsx
@@ -4332,8 +4360,8 @@ msgstr "リクエストを確認中…"
 #~ msgstr "この Mac で Duct が録画できる内容を確認しています。"
 
 #: src/app/invite/[token]/page.jsx
-msgid "Checking your invitation…"
-msgstr "招待を確認中…"
+#~ msgid "Checking your invitation…"
+#~ msgstr "招待を確認中…"
 
 #: src/components/ConnectionBanner.jsx
 #: src/components/connections/EndpointProviderCard.jsx
@@ -4897,6 +4925,14 @@ msgstr "ツールボックスでApifyを接続"
 msgid "Connect GitHub"
 msgstr "GitHubを接続"
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Connect Google Ads"
+msgstr "Google Adsを接続"
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Connect Google Ads and Duct reads what each ad costs and what it brings back. Nothing changes until you say yes."
+msgstr "Google Adsを接続すると、Ductが各広告のコストと成果を読み取ります。承認するまで何も変更されません。"
+
 #: src/components/content/AccountsTab.jsx
 #~ msgid "Connect in PostBridge →"
 #~ msgstr "PostBridgeで接続 →"
@@ -5149,6 +5185,7 @@ msgstr "中断したところから再開します。"
 msgid "Continue with ChatGPT"
 msgstr "ChatGPTで続行"
 
+#: src/components/onboarding/Invitation.jsx
 #: src/components/onboarding/SignInCard.jsx
 msgid "Continue with Google"
 msgstr "Googleで続ける"
@@ -5264,6 +5301,10 @@ msgstr "タグをコピー"
 #: src/components/content/PublishModal.jsx
 msgid "Copy the caption"
 msgstr "キャプションをコピー"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Copy the whole key again, with no spaces before or after. Most providers show a key only once, so you may need to create a new one."
+msgstr "前後にスペースが入らないよう、キー全体をもう一度コピーしてください。多くのプロバイダーではキーが一度しか表示されないため、新しいキーを作成する必要がある場合があります。"
 
 #: src/components/content/PostMetricsForm.jsx
 msgid "Copy these from the platform’s analytics. They stay as you enter them."
@@ -7039,8 +7080,8 @@ msgid "Every Monday, Duct reads what you shipped and has a plan waiting for you 
 msgstr "毎週月曜、Duct がリリースした内容を読み、承認待ちのプランを用意します。"
 
 #: src/components/audit/QuickCheck.jsx
-msgid "Every page checked, not only the homepage"
-msgstr "トップページだけでなく、全ページをチェック"
+#~ msgid "Every page checked, not only the homepage"
+#~ msgstr "トップページだけでなく、全ページをチェック"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Every post dated, with its pillar and what it is for. Open one and Duct drafts it with you."
@@ -8031,6 +8072,10 @@ msgstr "Google Ads"
 msgid "Google Ads costs me $1,500 a month. When do I stop?"
 msgstr "Google Ads に月 1,500 ドルかかっています。いつやめるべきですか？"
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Google Ads is connected"
+msgstr "Google Adsが接続されています"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Google Ads, GA4 or Mixpanel. This is the step that changes everything — I can’t check a number I can’t see."
 #~ msgstr "Google Ads、GA4、またはMixpanel。これはすべてを変えるステップです。見えない数値は確認できません。"
@@ -8047,6 +8092,10 @@ msgstr "Google Analytics"
 #: src/app/(app)/connections/page.jsx
 msgid "Google approved the connection, but you're not signed in to Duct here, so it wasn't saved. Sign in, then connect again."
 msgstr "Googleは接続を承認しましたが、ここではDuctにサインインしていないため保存されませんでした。サインインしてから、もう一度接続してください。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Google can find and read {host}."
+msgstr "Google は {host} を検出して読み込むことができます。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Google can reach {host}, but can't quite read it yet."
@@ -8067,6 +8116,10 @@ msgstr "Googleがサインインを完了しませんでした"
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Google didn't grant lasting access"
 msgstr "Googleが永続的なアクセスを許可しませんでした"
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Google didn’t open. Please try again."
+msgstr "Googleが開きませんでした。もう一度お試しください。"
 
 #: src/components/connections/logos.jsx
 msgid "Google Gemini"
@@ -8522,6 +8575,10 @@ msgstr "HubSpot"
 #~ msgid "Human-in-the-loop agent handoffs — coming soon"
 #~ msgstr "ヒューマン・イン・ザ・ループ エージェントハンドオフ — 近日公開"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "I already have access"
+msgstr "すでにアクセス権があります"
+
 #: src/app/(start)/start/page.jsx
 msgid "I have an account"
 msgstr "アカウントを持っています"
@@ -8659,6 +8716,10 @@ msgstr "おおむね良好ですが、いくつか整理すべき点がありま
 msgid "In progress"
 msgstr "進行中"
 
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "In Rome, a host broke a tile and gave the guest half. Matching halves meant you were expected."
+#~ msgstr "古代ローマでは、ホストがタイルを割って片方をゲストに渡しました。片方同士が一致することは、歓迎されていることを意味しました。"
+
 #: src/components/content/BrandContextForm.jsx
 #: src/components/content/PublishReviewPanel.jsx
 msgid "In their words"
@@ -8775,8 +8836,8 @@ msgid "Invitation to {invitee} revoked."
 msgstr "{invitee}への招待を取り消しました。"
 
 #: src/app/invite/[token]/page.jsx
-msgid "Invitation unavailable"
-msgstr "招待は利用できません"
+#~ msgid "Invitation unavailable"
+#~ msgstr "招待は利用できません"
 
 #: src/components/audit/ShareReport.jsx
 msgid "Invite a teammate"
@@ -8853,6 +8914,10 @@ msgstr "Ductが前回呼び出した際、応答がありませんでした。�
 #: src/components/connections/McpConnectDialog.jsx
 msgid "It didn't answer. Try again in a moment."
 msgstr "応答がありませんでした。しばらくしてからもう一度お試しください。"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "It expired, or someone already used it."
+msgstr "有効期限が切れているか、すでに使用されています。"
 
 #: src/components/content/PublishModal.jsx
 msgid "It goes out on {to}. You can change or cancel it from the post until then."
@@ -8967,6 +9032,10 @@ msgstr "サインインは完了しましたが、アクセスを渡しません
 msgid "Its transcript and cut list are deleted. The recording and anything rendered stay in your folder."
 msgstr "文字起こしとカットリストは削除されます。録画とレンダリング済みのファイルはフォルダに残ります。"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "Join {project}"
+msgstr "{project}に参加"
+
 #: src/components/content/PlanStrategy.jsx
 msgid "Judged on"
 msgstr "評価基準"
@@ -8994,6 +9063,10 @@ msgstr "カンバン"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Keep"
 msgstr "保持"
+
+#: src/components/onboarding/SignInCard.jsx
+msgid "Keep {guestWork}"
+msgstr "{guestWork}を引き継ぐ"
 
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Keep client names out"
@@ -9079,8 +9152,8 @@ msgid "Key rejected"
 msgstr "キーが拒否されました"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Keys start with the prefix shown in the field. Copy it again from the console — most consoles show a key only once."
-msgstr "キーはフィールドに表示されているプレフィックスで始まります。コンソールから再度コピーしてください — ほとんどのコンソールではキーは一度しか表示されません。"
+#~ msgid "Keys start with the prefix shown in the field. Copy it again from the console — most consoles show a key only once."
+#~ msgstr "キーはフィールドに表示されているプレフィックスで始まります。コンソールから再度コピーしてください — ほとんどのコンソールではキーは一度しか表示されません。"
 
 #: src/components/connections/ProviderCard.jsx
 msgid "Keys usually start with “{keyPrefix}”."
@@ -11440,6 +11513,10 @@ msgstr "現在サインインを求めています"
 #~ msgid "Now click the last word to cut, or the same word again to cut only it. Esc cancels."
 #~ msgstr "次に、カットする最後の単語をクリックしてください。同じ単語をもう一度クリックすると、その単語だけをカットします。Esc でキャンセルできます。"
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Now see which ad is wasting your money"
+msgstr "どの広告が無駄な費用を出しているか確認しましょう"
+
 #: src/components/docs/DocTools.jsx
 msgid "Numbered"
 msgstr "番号付き"
@@ -11902,8 +11979,8 @@ msgid "Open the command palette"
 msgstr "コマンドパレットを開く"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Open the console"
-msgstr "コンソールを開く"
+#~ msgid "Open the console"
+#~ msgstr "コンソールを開く"
 
 #: src/components/content/PlanBoard.jsx
 msgid "Open the current plan"
@@ -11966,6 +12043,10 @@ msgstr "再試行するために開く"
 msgid "Open week of {dayLabel}"
 msgstr "{dayLabel}の週を開く"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Open your {label} keys"
+msgstr "{label} のキーを開く"
+
 #: src/components/canvas/CanvasBoard.jsx
 msgid "Open: versions, download, full screen"
 msgstr "開く：バージョン、ダウンロード、全画面"
@@ -12003,6 +12084,10 @@ msgstr "投稿を開きました"
 msgid "Opening"
 msgstr "開く"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "Opening {project}…"
+msgstr "{project}を開いています…"
+
 #: src/lib/contentReview.js
 msgid "Opening B"
 msgstr "オープニングB"
@@ -12026,6 +12111,10 @@ msgstr "レポートを開いています…"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Opening the session…"
 msgstr "セッションを開いています…"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Opening your invitation…"
+msgstr "招待を開いています…"
 
 #: src/components/insights/ConnectionRequest.jsx
 msgid "Opening…"
@@ -12512,6 +12601,10 @@ msgstr "Duct が使えるモデルを最大 {MAX_MODELS} 個選んでくださ�
 #~ msgid "Pick what you’d like done. We’ll scope it and follow up."
 #~ msgstr "ご希望の作業を選択してください。内容を検討し、後ほどご連絡いたします。"
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Pick your AI in the card above, then ask Duct which ad is wasting your money."
+msgstr "上のカードでAIを選択し、どの広告が無駄な費用を出しているかDuctに質問してください。"
+
 #: src/components/content/PostViewport.jsx
 msgid "Picking the angle…"
 msgstr "切り口を選んでいます…"
@@ -12996,8 +13089,8 @@ msgid "Project id"
 msgstr "プロジェクトID"
 
 #: src/app/invite/[token]/page.jsx
-msgid "Project invitation"
-msgstr "プロジェクト招待"
+#~ msgid "Project invitation"
+#~ msgstr "プロジェクト招待"
 
 #: src/components/artifacts/host/AppView.jsx
 #~ msgid "project memory"
@@ -14366,6 +14459,10 @@ msgstr "{invitee}への招待を取り消す"
 #~ msgid "Revoking…"
 #~ msgstr "取り消し中…"
 
+#: src/components/onboarding/SignInCard.jsx
+msgid "Right now it lives only in this browser. Sign in and it’s yours on every computer, with everything Duct found so far."
+msgstr "現在、これはこのブラウザにのみ保存されています。サインインすると、Ductがこれまでに発見したデータとともに、どのコンピュータからでも利用できるようになります。"
+
 #: src/components/artifacts/blocks/ReportParts.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Risk"
@@ -15134,6 +15231,10 @@ msgstr "すべての投稿の成果を確認"
 msgid "see more"
 msgstr "もっと見る"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "See what Duct finds, run audits and write posts together, from the same numbers."
+msgstr "Ductの指摘事項を確認し、同じ数値をもとに共に監査を実行し投稿を作成できます。"
+
 #: src/app/(start)/start/page.jsx
 msgid "See what Google sees."
 msgstr "Googleに見えているものを確認しましょう。"
@@ -15659,8 +15760,8 @@ msgid "Sign in and share"
 msgstr "サインインして共有"
 
 #: src/app/invite/[token]/page.jsx
-msgid "Sign in as <0>{invitedEmail}</0> to accept. We’ll create your account if you don’t have one."
-msgstr "<0>{invitedEmail}</0>としてサインインして承認してください。アカウントをお持ちでない場合は作成します。"
+#~ msgid "Sign in as <0>{invitedEmail}</0> to accept. We’ll create your account if you don’t have one."
+#~ msgstr "<0>{invitedEmail}</0>としてサインインして承認してください。アカウントをお持ちでない場合は作成します。"
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Sign in first — credentials are stored encrypted server-side."
@@ -16435,7 +16536,7 @@ msgstr "広告やタグアカウントへの変更を提案します。Ductで�
 #~ msgid "Superseded"
 #~ msgstr "無効になりました"
 
-#: src/app/invite/[token]/page.jsx
+#: src/components/onboarding/Invitation.jsx
 #: src/components/settings/AgentConsent.jsx
 msgid "Switch account"
 msgstr "アカウントを切り替える"
@@ -17042,13 +17143,21 @@ msgstr "フル監査では、上位を狙える検索と、それぞれに書く
 msgid "The full audit goes through every page Duct read on {host} and takes about three minutes. Pick how it runs."
 msgstr "フル監査では、Ductが{host}で読み取ったすべてのページを確認します。所要時間は約3分です。実行方法を選んでください。"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "The full audit goes through the {audited} pages Duct has read, then hands you the fixes in the order they move traffic."
+msgstr "完全な監査では、Duct が読み込んだ {audited} ページをチェックし、トラフィック向上に効果的な順で修正案を提示します。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "The full audit goes through your main pages, then hands you the fixes in the order they move traffic."
+msgstr "完全な監査では、主要ページをチェックし、トラフィック向上に効果的な順で修正案を提示します。"
+
 #: src/components/onboarding/Threshold.jsx
 msgid "The full audit in about three minutes"
 msgstr "約3分でフル監査が完了します"
 
 #: src/components/audit/QuickCheck.jsx
-msgid "The full audit reads every page, then hands you the fixes in the order they move traffic."
-msgstr "フル監査はすべてのページを読み取り、トラフィックへの効果が大きい順に修正を提示します。"
+#~ msgid "The full audit reads every page, then hands you the fixes in the order they move traffic."
+#~ msgstr "フル監査はすべてのページを読み取り、トラフィックへの効果が大きい順に修正を提示します。"
 
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "The full recipe — slide structure, image prompt rules, failure modes. GFM tables supported."
@@ -17057,6 +17166,10 @@ msgstr "フル監査はすべてのページを読み取り、トラフィック
 #: src/components/content/FormatLibrary.jsx
 msgid "The full recipe — structure, hook rules, image prompt rules, failure modes. Write it like a brief to a new hire; headings and tables help the agent find things."
 msgstr "完全なレシピ（構造、フックルール、画像プロンプトルール、失敗モード）。新入社員へのブリーフのように記述してください。見出しと表はエージェントが情報を見つけるのに役立ちます。"
+
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "The halves don’t match. This one is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
+#~ msgstr "片方が一致しません。これは<0>{email}</0>宛てですが、<1>{viewerEmail}</1>としてサインインしています。"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "The key works, but the account has no credit"
@@ -17410,6 +17523,10 @@ msgstr "ウェブ"
 msgid "The window you were recording closed, so the recording stopped."
 msgstr "録画していたウインドウが閉じたため、録画が止まりました。"
 
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "The word on the bridge is Latin. It means both host and guest."
+#~ msgstr "橋にある言葉はラテン語です。ホストとゲストの両方を意味します。"
+
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
 msgstr "画面上のテキスト"
@@ -17421,6 +17538,10 @@ msgstr "選択した語句"
 #: src/lib/modelTiers.js
 msgid "The work you act on"
 msgstr "お客様が実行する作業"
+
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "Their half"
+#~ msgstr "相手の片方"
 
 #: src/components/editor/CutPanel.jsx
 msgid "Their times appear once the cuts are applied."
@@ -17636,13 +17757,21 @@ msgstr "このフォルダは大きいため、すべては表示されていま
 msgid "This format has no spec document yet. Click <0>Edit</0> to add one."
 msgstr "このフォーマットにはまだ仕様書がありません。<0>編集</0>をクリックして追加してください。"
 
-#: src/app/invite/[token]/page.jsx
-msgid "This invitation link is invalid, expired, or has already been used."
-msgstr "この招待リンクは無効か、期限切れか、またはすでに使用されています。"
+#: src/components/onboarding/Invitation.jsx
+msgid "This invitation has run out"
+msgstr "この招待は有効期限が切れています"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "This invitation is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
+msgstr "この招待は<0>{email}</0>宛てですが、現在<1>{viewerEmail}</1>としてサインインしています。"
 
 #: src/app/invite/[token]/page.jsx
-msgid "This invitation was sent to <0>{invitedEmail}</0>, but you’re signed in as <1>{viewerEmail}</1>."
-msgstr "この招待は<0>{invitedEmail}</0>に送信されましたが、あなたは<1>{viewerEmail}</1>としてサインインしています。"
+#~ msgid "This invitation link is invalid, expired, or has already been used."
+#~ msgstr "この招待リンクは無効か、期限切れか、またはすでに使用されています。"
+
+#: src/app/invite/[token]/page.jsx
+#~ msgid "This invitation was sent to <0>{invitedEmail}</0>, but you’re signed in as <1>{viewerEmail}</1>."
+#~ msgstr "この招待は<0>{invitedEmail}</0>に送信されましたが、あなたは<1>{viewerEmail}</1>としてサインインしています。"
 
 #: src/components/audit/AuditWorkspace.jsx
 #~ msgid "This is a quick scan. Sign up for a deeper audit with competitor analysis, keyword gaps, and a prioritized action plan."
@@ -18446,6 +18575,10 @@ msgstr "使用状況"
 msgid "Use {projectName}'s context"
 msgstr "{projectName}のコンテキストを使用する"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "Use <0>{email}</0>. New to Duct? This sets up your account too. By continuing you agree to the <1>Terms</1> and <2>Privacy Policy</2>."
+msgstr "<0>{email}</0>を使用します。Ductのご利用は初めてですか？アカウントも同時に設定されます。続行することで<1>利用規約</1>と<2>プライバシーポリシー</2>に同意したことになります。"
+
 #: src/components/content/BrandFontsField.jsx
 msgid "Use 1-60 letters, numbers, spaces, hyphens, or underscores, starting with a letter or digit."
 msgstr "先頭を英数字として、英数字・スペース・ハイフン・アンダースコアで 1〜60 文字を入力してください。"
@@ -18824,6 +18957,7 @@ msgstr "あなたを待機中"
 msgid "Waiting for your answer"
 msgstr "回答を待っています"
 
+#: src/components/audit/AdsNextCard.jsx
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/connections/OAuthConnectorCard.jsx
 #: src/components/connections/ProviderCard.jsx
@@ -19425,6 +19559,10 @@ msgstr "Ductはどの{label}アカウントを使用すべきですか？"
 msgid "Which {label} account?"
 msgstr "どの{label}アカウントですか？"
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Which ad is wasting my money?"
+msgstr "どの広告が無駄な費用を出していますか？"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Which agent do you use?"
 msgstr "どのエージェントを使っていますか？"
@@ -19884,6 +20022,7 @@ msgstr "昨日"
 
 #: src/components/artifacts/PinCard.jsx
 #: src/components/memory/MemoryTimeline.jsx
+#: src/components/onboarding/Invitation.jsx
 msgid "You"
 msgstr "あなた"
 
@@ -20073,8 +20212,8 @@ msgid "You'd pick this back up here"
 msgstr "ここで再開します"
 
 #: src/app/invite/[token]/page.jsx
-msgid "You’ll join as a collaborator — you can open the project, run audits and insights, and work on content with the rest of the team."
-msgstr "コラボレーターとして参加します — プロジェクトを開き、監査とインサイトを実行し、チームの他のメンバーとコンテンツに取り組むことができます。"
+#~ msgid "You’ll join as a collaborator — you can open the project, run audits and insights, and work on content with the rest of the team."
+#~ msgstr "コラボレーターとして参加します — プロジェクトを開き、監査とインサイトを実行し、チームの他のメンバーとコンテンツに取り組むことができます。"
 
 #: src/components/ProjectMembers.jsx
 msgid "You'll lose access to this project immediately. The owner can invite you again."
@@ -20087,6 +20226,14 @@ msgstr "ブラウザで{label}にサインインし、その後すぐにここ�
 #: src/components/ProjectMembers.jsx
 msgid "You’re a collaborator on this project. Only the owner can change who has access."
 msgstr "あなたはこのプロジェクトのコラボレーターです。アクセス権を変更できるのはオーナーのみです。"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "You’re in"
+msgstr "参加完了です"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "You’re invited to <0>{project}</0>"
+msgstr "<0>{project}</0>に招待されました"
 
 #: src/components/ConnectionBanner.jsx
 msgid "You're offline"
@@ -20110,8 +20257,8 @@ msgid "You’re signed in"
 msgstr "サインイン済みです"
 
 #: src/app/invite/[token]/page.jsx
-msgid "You've been invited to <0>{projectName}</0>"
-msgstr "<0>{projectName}</0> に招待されました"
+#~ msgid "You've been invited to <0>{projectName}</0>"
+#~ msgstr "<0>{projectName}</0> に招待されました"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Your {label} account"
@@ -20318,6 +20465,10 @@ msgstr "名"
 msgid "your formats"
 msgstr "フォーマット"
 
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "Your half"
+#~ msgstr "あなたの片方"
+
 #: src/components/content/CarouselLook.jsx
 msgid "Your headline goes here"
 msgstr "ここに見出しが入ります"
@@ -20325,6 +20476,10 @@ msgstr "ここに見出しが入ります"
 #: src/components/content/PostVideo.jsx
 msgid "Your hook over the first seconds and your save line at the end, so the video reads with the sound off."
 msgstr "最初の数秒にフック、最後に保存を促す一文を表示し、音声なしでも伝わる動画にします。"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Your host"
+msgstr "ホスト"
 
 #: src/lib/modelTiers.js
 msgid "Your key"
@@ -20365,6 +20520,10 @@ msgstr "MacがこのキーをDuctに読み取らせませんでした。「再�
 #: src/components/editor/RecordSetup.jsx
 msgid "Your Mac’s picker didn’t open. Try again, and if it happens twice, restart Duct."
 msgstr "Mac の選択画面が開きませんでした。もう一度試し、2 回続く場合は Duct を再起動してください。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Your main pages checked, not only the homepage"
+msgstr "トップページだけでなく主要ページを確認済み"
 
 #: src/components/memory/MemoryPage.jsx
 #: src/components/memory/MemoryTimeline.jsx

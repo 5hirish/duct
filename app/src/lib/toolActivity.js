@@ -395,7 +395,9 @@ function replayRow({ tool, id, args, env, raw, isError }) {
       title: env?.entity_id || args.entity_id || "",
       source: env?.connector_id || String(env?.entity_id || args.entity_id || "").split("_")[0],
       meta,
-      error: ok ? "" : String(env?.message || ""),
+      // What the provider said, where the result keeps it apart from the
+      // sentence telling the model what to do next (backend `_data_finish`).
+      error: ok ? "" : String(env?.provider_said ?? env?.message ?? ""),
       reason: ok ? "" : String(env?.status || ""),
     };
   }
