@@ -165,7 +165,10 @@ function load() {
       enable_recording_console_log: false,
       mask_all_text: true,
       capture_exceptions: true,
-      capture_performance: { web_vitals: true, network_timing: false },
+      // Attribution off, because `web-vitals` above is the build without it.
+      // The SDK attributes INP by default, looks for the larger build, and
+      // when that is missing reports no page timing at all, without a word.
+      capture_performance: { web_vitals: true, web_vitals_attribution: false, network_timing: false },
       disable_external_dependency_loading: true,
       disable_surveys: true,
       disable_product_tours: true,
