@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Iterable
 from typing import Any
 from urllib.parse import urlparse
 
@@ -96,8 +97,13 @@ class _LoggedExceptionHandler(logging.Handler):
             pass
 
 
-def install(app) -> None:
-    """Mount request context and error capture on the ASGI app."""
+def install(app, loggers: Iterable[str] = ()) -> None:
+    """Mount request context and error capture on the ASGI app.
+
+    ``loggers`` are the ones that do not propagate to the root, which is every
+    namespace of ours (``server.py``). A handler on the root alone never hears
+    them, so no failure the app caught and logged was ever reported.
+    """
     posthog = client()
     if posthog is None:
         return
@@ -109,7 +115,9 @@ def install(app) -> None:
     # every request in production only, the healthcheck with them, and every
     # backend deploy for four days.
     app.add_middleware(PosthogASGIMiddleware, client=posthog)
-    logging.getLogger().addHandler(_LoggedExceptionHandler(level=logging.ERROR))
+    handler = _LoggedExceptionHandler(level=logging.ERROR)
+    for logger in (logging.getLogger(), *map(logging.getLogger, loggers)):
+        logger.addHandler(handler)
 
 
 def shutdown() -> None:

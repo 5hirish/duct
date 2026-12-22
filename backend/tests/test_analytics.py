@@ -117,3 +117,24 @@ def test_the_middleware_mounts_and_serves_with_a_real_client(monkeypatch):
         assert TestClient(app).get("/health").status_code == 200
     finally:
         root.handlers[:] = handlers_before
+
+
+def test_a_failure_logged_by_our_own_code_is_reported(fake):
+    """Our namespaces do not propagate to the root, where the handler sat: every
+    failure the app caught and logged was missing from error tracking."""
+    from fastapi import FastAPI
+
+    ours = logging.getLogger("duct.test.quiet")
+    ours.propagate = False
+    root = logging.getLogger()
+    before = list(root.handlers)
+    try:
+        analytics.install(FastAPI(), loggers=["duct.test.quiet"])
+        try:
+            raise ValueError("pull failed")
+        except ValueError:
+            ours.exception("connector pull failed")
+    finally:
+        root.handlers[:] = before
+        ours.handlers.clear()
+    assert [props["logger"] for _, props in fake.exceptions] == ["duct.test.quiet"]
