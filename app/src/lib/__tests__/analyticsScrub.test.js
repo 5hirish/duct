@@ -38,6 +38,24 @@ describe("scrub", () => {
     });
     expect(event.$set_once.$initial_current_url).toBe("https://app.getduct.ai/");
   });
+
+  it("cleans the address each page-timing metric repeats", () => {
+    const secret = "https://app.getduct.ai/invite/s3cr3t?auth_code=abc";
+    const event = beforeSend({
+      event: "$web_vitals",
+      properties: {
+        $current_url: secret,
+        $web_vitals_LCP_event: { name: "LCP", value: 900, $current_url: secret, navigationURL: secret },
+        $web_vitals_LCP_value: 900,
+      },
+    });
+    expect(JSON.stringify(event)).not.toMatch(/s3cr3t|auth_code/);
+    expect(event.properties.$web_vitals_LCP_event).toMatchObject({
+      name: "LCP",
+      value: 900,
+      $current_url: "https://app.getduct.ai/invite/[token]",
+    });
+  });
 });
 
 // Several providers run as one; the consent flow never learns how many.

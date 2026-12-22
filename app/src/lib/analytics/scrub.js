@@ -15,7 +15,10 @@ const URL_PROPERTIES = [
   "$initial_referrer",
   "$session_entry_url",
   "$session_entry_referrer",
+  "navigationURL",
 ];
+/** Page timing: each metric is an object that repeats the page's address. */
+const METRIC_PROPERTY = /^\$web_vitals_.+_event$/;
 const PATH_PROPERTIES = [
   "$pathname",
   "$initial_pathname",
@@ -43,6 +46,7 @@ function scrubProps(props) {
   if (!props) return;
   for (const key of URL_PROPERTIES) if (key in props) props[key] = scrubUrl(props[key]);
   for (const key of PATH_PROPERTIES) if (key in props) props[key] = scrubPath(props[key]);
+  for (const key of Object.keys(props)) if (METRIC_PROPERTY.test(key)) scrubProps(props[key]);
 }
 
 /**
