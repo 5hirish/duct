@@ -130,6 +130,9 @@ class Trial:
     input_tokens: int = 0
     output_tokens: int = 0
     cache_read_tokens: int = 0
+    #: The characters every model call was sent, by part and summed over the
+    #: run, its sub-agents included (``tests/eval/meter.sent_chars``).
+    sent_chars: dict[str, int] = field(default_factory=dict)
     tool_calls: int = 0
     seconds: float = 0.0
     #: How long the person looked at nothing but progress rows.
@@ -218,6 +221,17 @@ class CaseResult:
         read = sum(t.cache_read_tokens for t in self.trials)
         total = sum(t.input_tokens for t in self.trials)
         return read / total if total else None
+
+    @property
+    def sent_share(self) -> dict[str, float] | None:
+        """What the case's requests were made of: each part's share of the
+        characters sent, over all trials. None when no request was seen."""
+        from tests.eval.meter import PARTS
+
+        total = sum(sum(t.sent_chars.values()) for t in self.trials)
+        if not total:
+            return None
+        return {part: sum(t.sent_chars.get(part, 0) for t in self.trials) / total for part in PARTS}
 
     def pass_interval(self) -> tuple[float, float] | None:
         """A 95% Wilson interval on the pass rate. Three trials are few, and
@@ -391,10 +405,11 @@ async def _run_one(
         if event.get("event") == AgentEvent.TOKEN_USAGE and event.get("scope") != "subagent" and not meter_all:
             bill(event)
 
-    if meter_all:
-        from tests.eval.meter import meter
+    from tests.eval.meter import meter, unwatch, watch
 
-        # Before the task is made: it is created with a copy of this context.
+    # Before the task is made: it is created with a copy of this context.
+    watch(trial.sent_chars)
+    if meter_all:
         meter(model, bill)
 
     started = time.monotonic()
@@ -425,6 +440,7 @@ async def _run_one(
         )
     except TimeoutError:
         trial.failures.append(f"timed out after {case.max_seconds:.0f}s and {trial.model_calls} model calls")
+    unwatch()
     trial.seconds = round(time.monotonic() - started, 1)
     trial.cost_usd = round(trial.cost_usd, 4)
     trial.tools, trial.delegations, trial.files, trial.refusals, trial.report_calls = await _thread_trace(
@@ -880,20 +896,22 @@ def report(results: list[CaseResult], *, provider: str, model: str, spent: float
         f"### Agent eval · {provider} · {model} · ${spent:.2f}",
         "",
         "| Case | Verdict | Passed | Pass rate, 95% | Cost per pass | Median cost | Median calls "
-        "| Median tokens in / out | Cache read | Median time | Figures traced |",
-        "| --- | --- | :---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Median tokens in / out | Cache read | Sent: system / tools / results / turns | Median time "
+        "| Figures traced |",
+        "| --- | --- | :---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for r in results:
         traced = [t.provenance for t in r.trials if t.provenance is not None]
         interval = r.pass_interval()
-        per_pass, share = r.cost_per_pass, r.cache_share
+        per_pass, share, sent = r.cost_per_pass, r.cache_share, r.sent_share
         lines.append(
             f"| `{r.case_id}` | **{r.verdict}** | {r.passes}/{len(r.trials)} | "
             f"{f'{interval[0]:.0%} to {interval[1]:.0%}' if interval else 'n/a'} | "
             f"{f'${per_pass:.3f}' if per_pass is not None else 'n/a'} | "
             f"${r.median('cost_usd'):.3f} | {r.median('model_calls'):g} | "
             f"{r.median('input_tokens'):,.0f} / {r.median('output_tokens'):,.0f} | "
-            f"{f'{share:.0%}' if share is not None else 'n/a'} | {r.median('seconds'):.0f}s | "
+            f"{f'{share:.0%}' if share is not None else 'n/a'} | "
+            f"{' / '.join(f'{v:.0%}' for v in sent.values()) if sent else 'n/a'} | {r.median('seconds'):.0f}s | "
             f"{(statistics.median(traced) if traced else 0):.0%} |"
         )
     for r in results:
