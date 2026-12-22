@@ -246,10 +246,12 @@ outside the consent gate. Only a browser on the live site shows it.
   scripts configured outside the repo.
 - **GA's own cookies (`_ga`, `_ga_*`, `_gcl_au`) stay.** Deleting them made GA4
   read nearly every visitor as new until November 2026.
-- **Pages with a secret in the address are left out.** `/invite/`,
-  `/open/audit/` and a sign-in return send `no-transform` (`app/next.config.mjs`),
-  and a Cloudflare configuration rule turns the gateway off for them. A new
-  route whose address is a credential joins both, and `SECRET_PATHS` in
+- **Pages with a secret in the address are left out.** `/invite/` and
+  `/open/audit/` are served with a policy that lets the browser reach nobody
+  but Duct (`SECRET_ADDRESS_POLICY` in `app/next.config.mjs`), so the tag runs
+  and cannot report them; `no-transform` does not stop the gateway. A new
+  route whose address is a credential joins it, leaves by a page load
+  (`app/src/lib/pageLoadRouter.js`), and joins `SECRET_PATHS` in
   `app/src/lib/analytics/scrub.js`.
 - `check-pages.py` fails a page that loads GTM itself (it would count every
   visit twice). `tests/e2e/consent.spec.js` holds the gate and the GA cookies;

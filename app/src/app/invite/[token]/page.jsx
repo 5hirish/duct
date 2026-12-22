@@ -5,11 +5,11 @@
 // who invited them before asking them to sign in.
 
 import { use, useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
+import { pageLoadRouter as router } from "@/lib/pageLoadRouter";
 import { acceptInvitation, fetchInvitation } from "@/lib/membersApi";
 import { hydrateProjectsFromBackend, setActiveProjectId } from "@/lib/projects";
 import {
@@ -53,7 +53,6 @@ function Shell({ children }) {
 
 export default function InvitePage({ params }) {
   const { token } = use(params);
-  const router = useRouter();
   const { t } = useLingui();
 
   const [invitation, setInvitation] = useState(null);
@@ -85,7 +84,7 @@ export default function InvitePage({ params }) {
       setError(err.message);
       setAccepting(false);
     }
-  }, [token, router]);
+  }, [token]);
 
   function goSignIn() {
     try {
