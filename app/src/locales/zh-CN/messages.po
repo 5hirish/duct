@@ -772,8 +772,8 @@ msgid "{host} passes every check Duct can run from here."
 msgstr "{host} 通过了 Duct 能在这里运行的所有检查。"
 
 #: src/components/onboarding/Invitation.jsx
-msgid "{host}’s half"
-msgstr "{host} 的那半"
+#~ msgid "{host}’s half"
+#~ msgstr "{host} 的那半"
 
 #: src/components/content/FeedPlanDialog.jsx
 msgid "{hostName} · releases and finished work"
@@ -1762,6 +1762,10 @@ msgstr "<0>Duct</0> 自动应用了 {thing}"
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "<0>Fix: </0>{recommendation}"
 #~ msgstr "<0>修复：</0>{recommendation}"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "<0>Hospes</0>, the word on the bridge, is Latin for both host and guest."
+msgstr "<0>Hospes</0>，桥上的这个词，在拉丁语中既指主人也指客人。"
 
 #: src/components/AppErrorPanel.jsx
 msgid "<0>Incident ID:</0> {incidentId}"
@@ -7963,8 +7967,8 @@ msgid "In progress"
 msgstr "进行中"
 
 #: src/components/onboarding/Invitation.jsx
-msgid "In Rome, a host broke a tile and gave the guest half. Matching halves meant you were expected."
-msgstr "在古罗马，主人会打碎一块瓦片并将一半交给客人。两半契合，即代表客人受邀而来。"
+#~ msgid "In Rome, a host broke a tile and gave the guest half. Matching halves meant you were expected."
+#~ msgstr "在古罗马，主人会打碎一块瓦片并将一半交给客人。两半契合，即代表客人受邀而来。"
 
 #: src/components/content/BrandContextForm.jsx
 #: src/components/content/PublishReviewPanel.jsx
@@ -15792,8 +15796,8 @@ msgid "The full recipe — structure, hook rules, image prompt rules, failure mo
 msgstr "完整配方——结构、钩子规则、图片提示规则、失败模式。像给新员工写简报一样编写；标题和表格有助于智能体查找内容。"
 
 #: src/components/onboarding/Invitation.jsx
-msgid "The halves don’t match. This one is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
-msgstr "两半无法契合。此邀请适用于 <0>{email}</0>，而你当前登录的账号为 <1>{viewerEmail}</1>。"
+#~ msgid "The halves don’t match. This one is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
+#~ msgstr "两半无法契合。此邀请适用于 <0>{email}</0>，而你当前登录的账号为 <1>{viewerEmail}</1>。"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "The key works, but the account has no credit"
@@ -16143,6 +16147,10 @@ msgstr "网络"
 msgid "The window you were recording closed, so the recording stopped."
 msgstr "你正在录制的窗口已关闭，所以录制停止了。"
 
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "The word on the bridge is Latin. It means both host and guest."
+#~ msgstr "桥上的词是拉丁语。它的意思兼指主人与客人。"
+
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
 msgstr "画面上的文字"
@@ -16156,8 +16164,8 @@ msgid "The work you act on"
 msgstr "你要采取行动的工作"
 
 #: src/components/onboarding/Invitation.jsx
-msgid "Their half"
-msgstr "对方的那半"
+#~ msgid "Their half"
+#~ msgstr "对方的那半"
 
 #: src/components/editor/CutPanel.jsx
 msgid "Their times appear once the cuts are applied."
@@ -16364,6 +16372,10 @@ msgstr "此格式尚无规范文档。点击 <0>编辑</0> 添加一个。"
 #: src/components/onboarding/Invitation.jsx
 msgid "This invitation has run out"
 msgstr "此邀请已失效"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "This invitation is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
+msgstr "此邀请针对 <0>{email}</0>，而你当前登录的身份为 <1>{viewerEmail}</1>。"
 
 #: src/app/invite/[token]/page.jsx
 #~ msgid "This invitation link is invalid, expired, or has already been used."
@@ -18486,6 +18498,7 @@ msgstr "昨天"
 
 #: src/components/artifacts/PinCard.jsx
 #: src/components/memory/MemoryTimeline.jsx
+#: src/components/onboarding/Invitation.jsx
 msgid "You"
 msgstr "你"
 
@@ -18897,8 +18910,8 @@ msgid "your formats"
 msgstr "你的格式"
 
 #: src/components/onboarding/Invitation.jsx
-msgid "Your half"
-msgstr "你的那半"
+#~ msgid "Your half"
+#~ msgstr "你的那半"
 
 #: src/components/content/CarouselLook.jsx
 msgid "Your headline goes here"
@@ -18907,6 +18920,10 @@ msgstr "这里是你的标题"
 #: src/components/content/PostVideo.jsx
 msgid "Your hook over the first seconds and your save line at the end, so the video reads with the sound off."
 msgstr "开头几秒显示你的钩子，结尾显示你的收藏提示，让视频在静音时也能看懂。"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Your host"
+msgstr "你的邀请人"
 
 #: src/lib/modelTiers.js
 msgid "Your key"

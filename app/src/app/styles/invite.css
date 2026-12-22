@@ -1,6 +1,6 @@
-/* The invitation (components/onboarding/Invitation.jsx, InviteToken.jsx).
-   A page someone sees once, so it can afford a moment: the halves drift in,
-   lean together when the button is reached for, and close when it is pressed.
+/* The invitation (components/onboarding/Invitation.jsx, InviteBridge.jsx).
+   A page someone sees once, so it can afford a moment: your bird hops in,
+   steps closer when the button is reached for, and meets theirs when you join.
    Only transform and opacity move, and none of it under reduced motion. */
 
 /* Its own frame, not the front door's `.front`: that one is hidden for anyone
@@ -27,68 +27,137 @@
   position: relative;
 }
 
-.invite-token {
-  --token: clamp(15rem, 36vw, 27rem);
-  --gap: 0.875rem;
-  --tilt: 2.5deg;
-  margin: 0;
-}
-
-.invite-token-stone {
+/* Every length inside is a share of the panel, measured on its 1024px master,
+   so the birds stand on the bridge at any size. */
+.invite-bridge {
   position: relative;
-  width: var(--token);
-  height: var(--token);
+  width: clamp(17rem, 40vw, 30rem);
+  aspect-ratio: 1;
 }
 
-.invite-token-half {
+.invite-bridge-panel {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgb(40 30 20 / 0.2), 0 18px 40px -12px rgb(40 30 20 / 0.28);
+}
+
+/* The sky above the bridge. It clips at the sides, so a bird arrives from
+   behind the border, and is open at the top for the names. */
+.invite-bridge-walk {
   position: absolute;
-  inset: 0;
-  filter: drop-shadow(0 1px 1px rgb(40 30 20 / 0.35)) drop-shadow(0 14px 18px rgb(40 30 20 / 0.16));
-  transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  left: 13.4%;
+  top: 13%;
+  width: 73.2%;
+  height: 25.7%;
+  clip-path: inset(-4rem 0 -1rem);
 }
 
-.invite-token-half > span {
+.invite-bird {
+  --step: 0%;
   position: absolute;
-  inset: 0;
-  background-size: 100% 100%;
+  bottom: 0;
+  width: 31.3%;
+  transform: translateX(var(--step));
+  transition: transform 640ms linear;
 }
 
-.invite-token-half[data-side="theirs"] {
-  transform: translateX(calc(var(--gap) * -1)) rotate(calc(var(--tilt) * -1));
-  transform-origin: 25% 100%;
+/* Where each stands when they meet; the states below step back from it. */
+.invite-bird[data-side="host"] { left: 17.9%; }
+.invite-bird[data-side="guest"] { left: 50.8%; }
+
+.invite-bird-hop {
+  display: block;
+  transform-origin: 50% 100%;
 }
 
-.invite-token-half[data-side="yours"] {
-  transform: translate(var(--gap), var(--slip, 0)) rotate(var(--tilt));
-  transform-origin: 75% 100%;
+.invite-bird img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
-.invite-token[data-state="waiting"] {
-  --gap: 2.25rem;
-  --tilt: 6deg;
+.invite-bird[data-side="guest"] img {
+  transform: scaleX(-1);
 }
 
-/* Someone else's half: it will not sit level with the first. */
-.invite-token[data-state="wrong"] {
-  --gap: 1.25rem;
-  --tilt: 5deg;
-  --slip: 1.25rem;
+.invite-bird-name {
+  position: absolute;
+  bottom: calc(100% + 0.25rem);
+  max-width: 7rem;
+  padding: 0.125rem 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Reaching for the button brings them together, not quite touching. */
-.invite:has(.invite-go:is(:hover, :focus-visible)) .invite-token[data-state="apart"] {
-  --gap: 0.25rem;
-  --tilt: 0.5deg;
+/* Each name grows away from the other bird, so they never touch. */
+.invite-bird[data-side="host"] .invite-bird-name {
+  right: 0;
+  color: var(--background);
+  background: var(--foreground);
 }
 
-.invite-token[data-state="joined"] {
-  --gap: 0px;
-  --tilt: 0deg;
+.invite-bird[data-side="guest"] .invite-bird-name {
+  left: 0;
+  color: var(--primary-foreground);
+  background: var(--primary);
 }
 
-/* The channel along the top of the bridge. When the halves meet, light runs
-   down it from their side to yours. */
-.invite-token-water {
+.invite-bridge:is([data-state="waiting"], [data-state="apart"], [data-state="away"]) [data-side="host"] { --step: -26%; }
+.invite-bridge[data-state="near"] [data-side="host"] { --step: -18%; }
+
+.invite-bridge[data-state="waiting"] [data-side="guest"] { --step: 165%; }
+.invite-bridge:is([data-state="apart"], [data-state="away"]) [data-side="guest"] { --step: 52%; }
+.invite-bridge[data-state="near"] [data-side="guest"] { --step: 26%; }
+
+/* Turned round: it has the wrong bridge. */
+.invite-bridge[data-state="away"] [data-side="guest"] img { transform: none; }
+.invite-bridge[data-state="away"] [data-side="guest"] .invite-bird-name { left: auto; right: 0; }
+
+/* In from the edge, in three hops. */
+@starting-style {
+  .invite-bridge:not([data-state="waiting"]) [data-side="guest"] { --step: 165%; transform: translateX(165%); }
+}
+
+.invite-bridge:is([data-state="apart"], [data-state="away"]) [data-side="guest"] .invite-bird-hop {
+  animation: invite-hop 213ms ease-in-out 3;
+}
+
+.invite-bridge[data-state="met"] .invite-bird-hop {
+  animation: invite-hop-over 213ms ease-in-out 3;
+}
+
+/* Reaching for the button: yours takes a step, theirs leans in to look.
+   Written out twice, not as :is(:hover, :focus-visible): inside :has(),
+   Safari's engine does not restyle on that form when the pointer arrives. */
+.invite:has(.invite-go:hover) .invite-bridge[data-state="apart"] .invite-bird,
+.invite:has(.invite-go:focus-visible) .invite-bridge[data-state="apart"] .invite-bird {
+  transition-duration: 260ms;
+}
+
+.invite:has(.invite-go:hover) .invite-bridge[data-state="apart"] [data-side="guest"],
+.invite:has(.invite-go:focus-visible) .invite-bridge[data-state="apart"] [data-side="guest"] { --step: 34%; }
+
+.invite:has(.invite-go:hover) .invite-bridge[data-state="apart"] [data-side="host"] .invite-bird-hop,
+.invite:has(.invite-go:focus-visible) .invite-bridge[data-state="apart"] [data-side="host"] .invite-bird-hop {
+  transform: rotate(4deg);
+}
+
+.invite-bridge [data-side="host"] .invite-bird-hop {
+  transition: transform 260ms ease-out;
+}
+
+/* Two names, one animation: a new name is what makes the hop play again. */
+@keyframes invite-hop { 50% { transform: translateY(-9%); } }
+@keyframes invite-hop-over { 50% { transform: translateY(-9%); } }
+
+/* The channel under their feet. When they meet, light runs down it. */
+.invite-bridge-water {
   position: absolute;
   left: 13.4%;
   top: 38.6%;
@@ -97,7 +166,7 @@
   overflow: hidden;
 }
 
-.invite-token-water::before {
+.invite-bridge-water::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -106,31 +175,13 @@
   background: linear-gradient(90deg, transparent, rgb(214 246 246 / 0.85) 55%, transparent);
 }
 
-.invite-token[data-state="joined"] .invite-token-water::before {
-  animation: invite-water 900ms 260ms cubic-bezier(0.4, 0, 0.3, 1);
+.invite-bridge[data-state="met"] .invite-bridge-water::before {
+  animation: invite-water 800ms 600ms cubic-bezier(0.4, 0, 0.3, 1);
 }
 
 @keyframes invite-water {
   0% { opacity: 1; transform: translateX(-100%); }
   100% { opacity: 1; transform: translateX(225%); }
-}
-
-.invite-token-names {
-  display: flex;
-  justify-content: space-around;
-  margin-top: 0.875rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--muted-foreground);
-}
-
-/* Clear of the half that hangs lower. */
-.invite-token[data-state="wrong"] .invite-token-names {
-  margin-top: 3rem;
-}
-
-.invite-token-names span:empty {
-  display: none;
 }
 
 .invite-words {
@@ -210,11 +261,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .invite-token-half {
+  .invite-bird,
+  .invite-bridge .invite-bird-hop {
     transition: none;
+    animation: none !important;
   }
 
-  .invite-token[data-state="joined"] .invite-token-water::before {
+  .invite-bridge[data-state="met"] .invite-bridge-water::before {
     animation: none;
   }
 }

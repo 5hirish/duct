@@ -835,8 +835,8 @@ msgid "{host} passes every check Duct can run from here."
 msgstr ""
 
 #: src/components/onboarding/Invitation.jsx
-msgid "{host}’s half"
-msgstr ""
+#~ msgid "{host}’s half"
+#~ msgstr ""
 
 #: src/components/content/FeedPlanDialog.jsx
 msgid "{hostName} · releases and finished work"
@@ -1912,6 +1912,10 @@ msgstr ""
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "<0>Fix: </0>{recommendation}"
 #~ msgstr ""
+
+#: src/components/onboarding/Invitation.jsx
+msgid "<0>Hospes</0>, the word on the bridge, is Latin for both host and guest."
+msgstr ""
 
 #: src/components/AppErrorPanel.jsx
 msgid "<0>Incident ID:</0> {incidentId}"
@@ -8707,8 +8711,8 @@ msgid "In progress"
 msgstr ""
 
 #: src/components/onboarding/Invitation.jsx
-msgid "In Rome, a host broke a tile and gave the guest half. Matching halves meant you were expected."
-msgstr ""
+#~ msgid "In Rome, a host broke a tile and gave the guest half. Matching halves meant you were expected."
+#~ msgstr ""
 
 #: src/components/content/BrandContextForm.jsx
 #: src/components/content/PublishReviewPanel.jsx
@@ -17158,8 +17162,8 @@ msgid "The full recipe — structure, hook rules, image prompt rules, failure mo
 msgstr ""
 
 #: src/components/onboarding/Invitation.jsx
-msgid "The halves don’t match. This one is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
-msgstr ""
+#~ msgid "The halves don’t match. This one is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
+#~ msgstr ""
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "The key works, but the account has no credit"
@@ -17513,6 +17517,10 @@ msgstr ""
 msgid "The window you were recording closed, so the recording stopped."
 msgstr ""
 
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "The word on the bridge is Latin. It means both host and guest."
+#~ msgstr ""
+
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
 msgstr ""
@@ -17526,8 +17534,8 @@ msgid "The work you act on"
 msgstr ""
 
 #: src/components/onboarding/Invitation.jsx
-msgid "Their half"
-msgstr ""
+#~ msgid "Their half"
+#~ msgstr ""
 
 #: src/components/editor/CutPanel.jsx
 msgid "Their times appear once the cuts are applied."
@@ -17745,6 +17753,10 @@ msgstr ""
 
 #: src/components/onboarding/Invitation.jsx
 msgid "This invitation has run out"
+msgstr ""
+
+#: src/components/onboarding/Invitation.jsx
+msgid "This invitation is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
 msgstr ""
 
 #: src/app/invite/[token]/page.jsx
@@ -20004,6 +20016,7 @@ msgstr ""
 
 #: src/components/artifacts/PinCard.jsx
 #: src/components/memory/MemoryTimeline.jsx
+#: src/components/onboarding/Invitation.jsx
 msgid "You"
 msgstr ""
 
@@ -20447,8 +20460,8 @@ msgid "your formats"
 msgstr ""
 
 #: src/components/onboarding/Invitation.jsx
-msgid "Your half"
-msgstr ""
+#~ msgid "Your half"
+#~ msgstr ""
 
 #: src/components/content/CarouselLook.jsx
 msgid "Your headline goes here"
@@ -20456,6 +20469,10 @@ msgstr ""
 
 #: src/components/content/PostVideo.jsx
 msgid "Your hook over the first seconds and your save line at the end, so the video reads with the sound off."
+msgstr ""
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Your host"
 msgstr ""
 
 #: src/lib/modelTiers.js

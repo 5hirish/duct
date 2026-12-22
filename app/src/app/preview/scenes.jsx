@@ -4933,8 +4933,8 @@ export const SCENES = [
   ...[
     ["signed-out", "signed out: one press signs in and joins", { state: InviteState.SIGNED_OUT }],
     ["ready", "signed in as the person invited", { state: InviteState.READY }],
-    ["wrong", "signed in as someone else: the halves will not line up", { state: InviteState.WRONG_ACCOUNT, viewerEmail: "jonas.personal@example.com" }],
-    ["joined", "accepted: the halves meet and light runs down the channel", { state: InviteState.JOINED }],
+    ["wrong", "signed in as someone else: your bird faces the wrong way", { state: InviteState.WRONG_ACCOUNT, viewerEmail: "jonas.personal@example.com" }],
+    ["joined", "accepted: the birds meet and light runs down the channel", { state: InviteState.JOINED }],
     ["loading", "opening", { state: InviteState.LOADING, invitation: null }],
     ["gone", "expired or used", { state: InviteState.GONE, invitation: null }],
     ["long", "the extremes: only an address for a name, and a long project", { state: InviteState.SIGNED_OUT, invitation: { project_name: "Northside Pilates and Movement Studios: spring membership campaign", invited_email: "a.very.long.address.for.a.freelancer@northside-pilates-studios.example.com", inviter_email: "dana.okonkwo-whitfield@northside-pilates-studios.example.com" } }],
@@ -4943,7 +4943,7 @@ export const SCENES = [
     group: "Front door",
     title: "An invitation",
     state,
-    note: "A Roman host broke a tile in two and gave the guest half. Hover or focus the button: the halves lean together. The panel is one picture cut twice along the same crack, and hidden from a screen reader; the two names under it are real text. Check it at 390, in dark, and with motion reduced.",
+    note: "Whoever invited you waits on the bridge and your bird hops in. Hover or focus the button: it steps closer. The panel stays whole in every state (a torn one read as a bug), and it is hidden from a screen reader, since the heading says the same in words. Check it at 390, in dark, and with motion reduced.",
     render: () => (
       <div className="invite-page">
         <Invitation invitation={INVITATION} onJoin={() => {}} onSwitchAccount={() => {}} {...props} />

@@ -835,8 +835,8 @@ msgid "{host} passes every check Duct can run from here."
 msgstr "{host}は、Ductがここから実行できるチェックをすべてクリアしました。"
 
 #: src/components/onboarding/Invitation.jsx
-msgid "{host}’s half"
-msgstr "{host}の片方"
+#~ msgid "{host}’s half"
+#~ msgstr "{host}の片方"
 
 #: src/components/content/FeedPlanDialog.jsx
 msgid "{hostName} · releases and finished work"
@@ -1918,6 +1918,10 @@ msgstr "<0>Duct</0>が自動で{thing}を適用しました"
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "<0>Fix: </0>{recommendation}"
 #~ msgstr "<0>修正:</0> {recommendation}"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "<0>Hospes</0>, the word on the bridge, is Latin for both host and guest."
+msgstr "ブリッジにある言葉<0>Hospes</0>は、ホストとゲストの両方を意味するラテン語です。"
 
 #: src/components/AppErrorPanel.jsx
 msgid "<0>Incident ID:</0> {incidentId}"
@@ -8713,8 +8717,8 @@ msgid "In progress"
 msgstr "進行中"
 
 #: src/components/onboarding/Invitation.jsx
-msgid "In Rome, a host broke a tile and gave the guest half. Matching halves meant you were expected."
-msgstr "古代ローマでは、ホストがタイルを割って片方をゲストに渡しました。片方同士が一致することは、歓迎されていることを意味しました。"
+#~ msgid "In Rome, a host broke a tile and gave the guest half. Matching halves meant you were expected."
+#~ msgstr "古代ローマでは、ホストがタイルを割って片方をゲストに渡しました。片方同士が一致することは、歓迎されていることを意味しました。"
 
 #: src/components/content/BrandContextForm.jsx
 #: src/components/content/PublishReviewPanel.jsx
@@ -17164,8 +17168,8 @@ msgid "The full recipe — structure, hook rules, image prompt rules, failure mo
 msgstr "完全なレシピ（構造、フックルール、画像プロンプトルール、失敗モード）。新入社員へのブリーフのように記述してください。見出しと表はエージェントが情報を見つけるのに役立ちます。"
 
 #: src/components/onboarding/Invitation.jsx
-msgid "The halves don’t match. This one is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
-msgstr "片方が一致しません。これは<0>{email}</0>宛てですが、<1>{viewerEmail}</1>としてサインインしています。"
+#~ msgid "The halves don’t match. This one is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
+#~ msgstr "片方が一致しません。これは<0>{email}</0>宛てですが、<1>{viewerEmail}</1>としてサインインしています。"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "The key works, but the account has no credit"
@@ -17519,6 +17523,10 @@ msgstr "ウェブ"
 msgid "The window you were recording closed, so the recording stopped."
 msgstr "録画していたウインドウが閉じたため、録画が止まりました。"
 
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "The word on the bridge is Latin. It means both host and guest."
+#~ msgstr "橋にある言葉はラテン語です。ホストとゲストの両方を意味します。"
+
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
 msgstr "画面上のテキスト"
@@ -17532,8 +17540,8 @@ msgid "The work you act on"
 msgstr "お客様が実行する作業"
 
 #: src/components/onboarding/Invitation.jsx
-msgid "Their half"
-msgstr "相手の片方"
+#~ msgid "Their half"
+#~ msgstr "相手の片方"
 
 #: src/components/editor/CutPanel.jsx
 msgid "Their times appear once the cuts are applied."
@@ -17752,6 +17760,10 @@ msgstr "このフォーマットにはまだ仕様書がありません。<0>編
 #: src/components/onboarding/Invitation.jsx
 msgid "This invitation has run out"
 msgstr "この招待は有効期限が切れています"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "This invitation is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
+msgstr "この招待は<0>{email}</0>宛てですが、現在<1>{viewerEmail}</1>としてサインインしています。"
 
 #: src/app/invite/[token]/page.jsx
 #~ msgid "This invitation link is invalid, expired, or has already been used."
@@ -20010,6 +20022,7 @@ msgstr "昨日"
 
 #: src/components/artifacts/PinCard.jsx
 #: src/components/memory/MemoryTimeline.jsx
+#: src/components/onboarding/Invitation.jsx
 msgid "You"
 msgstr "あなた"
 
@@ -20453,8 +20466,8 @@ msgid "your formats"
 msgstr "フォーマット"
 
 #: src/components/onboarding/Invitation.jsx
-msgid "Your half"
-msgstr "あなたの片方"
+#~ msgid "Your half"
+#~ msgstr "あなたの片方"
 
 #: src/components/content/CarouselLook.jsx
 msgid "Your headline goes here"
@@ -20463,6 +20476,10 @@ msgstr "ここに見出しが入ります"
 #: src/components/content/PostVideo.jsx
 msgid "Your hook over the first seconds and your save line at the end, so the video reads with the sound off."
 msgstr "最初の数秒にフック、最後に保存を促す一文を表示し、音声なしでも伝わる動画にします。"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Your host"
+msgstr "ホスト"
 
 #: src/lib/modelTiers.js
 msgid "Your key"

@@ -835,8 +835,8 @@ msgid "{host} passes every check Duct can run from here."
 msgstr "{host} pasa todas las comprobaciones que Duct puede hacer desde aquí."
 
 #: src/components/onboarding/Invitation.jsx
-msgid "{host}’s half"
-msgstr "La mitad de {host}"
+#~ msgid "{host}’s half"
+#~ msgstr "La mitad de {host}"
 
 #: src/components/content/FeedPlanDialog.jsx
 msgid "{hostName} · releases and finished work"
@@ -1918,6 +1918,10 @@ msgstr "<0>Duct</0> aplicó {thing} por su cuenta"
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "<0>Fix: </0>{recommendation}"
 #~ msgstr "<0>Solución: </0>{recommendation}"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "<0>Hospes</0>, the word on the bridge, is Latin for both host and guest."
+msgstr "<0>Hospes</0>, la palabra en el puente, es latín tanto para anfitrión como para huésped."
 
 #: src/components/AppErrorPanel.jsx
 msgid "<0>Incident ID:</0> {incidentId}"
@@ -8713,8 +8717,8 @@ msgid "In progress"
 msgstr "En progreso"
 
 #: src/components/onboarding/Invitation.jsx
-msgid "In Rome, a host broke a tile and gave the guest half. Matching halves meant you were expected."
-msgstr "En Roma, un anfitrión rompía una ficha y le daba la mitad al invitado. Si las mitades coincidían, significaba que te esperaban."
+#~ msgid "In Rome, a host broke a tile and gave the guest half. Matching halves meant you were expected."
+#~ msgstr "En Roma, un anfitrión rompía una ficha y le daba la mitad al invitado. Si las mitades coincidían, significaba que te esperaban."
 
 #: src/components/content/BrandContextForm.jsx
 #: src/components/content/PublishReviewPanel.jsx
@@ -17163,8 +17167,8 @@ msgid "The full recipe — structure, hook rules, image prompt rules, failure mo
 msgstr "La receta completa —estructura, reglas de gancho, reglas de prompt de imagen, modos de fallo. Escríbelo como un informe para un nuevo empleado; los encabezados y las tablas ayudan al agente a encontrar cosas."
 
 #: src/components/onboarding/Invitation.jsx
-msgid "The halves don’t match. This one is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
-msgstr "Las mitades no coinciden. Esta es para <0>{email}</0> y has iniciado sesión como <1>{viewerEmail}</1>."
+#~ msgid "The halves don’t match. This one is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
+#~ msgstr "Las mitades no coinciden. Esta es para <0>{email}</0> y has iniciado sesión como <1>{viewerEmail}</1>."
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "The key works, but the account has no credit"
@@ -17518,6 +17522,10 @@ msgstr "La web"
 msgid "The window you were recording closed, so the recording stopped."
 msgstr "La ventana que grababas se cerró, así que la grabación se detuvo."
 
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "The word on the bridge is Latin. It means both host and guest."
+#~ msgstr "La palabra en el puente está en latín. Significa tanto anfitrión como huésped."
+
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
 msgstr "El texto en pantalla"
@@ -17531,8 +17539,8 @@ msgid "The work you act on"
 msgstr "El trabajo sobre el que actúas"
 
 #: src/components/onboarding/Invitation.jsx
-msgid "Their half"
-msgstr "Su mitad"
+#~ msgid "Their half"
+#~ msgstr "Su mitad"
 
 #: src/components/editor/CutPanel.jsx
 msgid "Their times appear once the cuts are applied."
@@ -17751,6 +17759,10 @@ msgstr "Este formato aún no tiene un documento de especificaciones. Haz clic en
 #: src/components/onboarding/Invitation.jsx
 msgid "This invitation has run out"
 msgstr "Esta invitación ha caducado"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "This invitation is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
+msgstr "Esta invitación es para <0>{email}</0> y has iniciado sesión como <1>{viewerEmail}</1>."
 
 #: src/app/invite/[token]/page.jsx
 #~ msgid "This invitation link is invalid, expired, or has already been used."
@@ -20009,6 +20021,7 @@ msgstr "Ayer"
 
 #: src/components/artifacts/PinCard.jsx
 #: src/components/memory/MemoryTimeline.jsx
+#: src/components/onboarding/Invitation.jsx
 msgid "You"
 msgstr "Tú"
 
@@ -20452,8 +20465,8 @@ msgid "your formats"
 msgstr "tus formatos"
 
 #: src/components/onboarding/Invitation.jsx
-msgid "Your half"
-msgstr "Tu mitad"
+#~ msgid "Your half"
+#~ msgstr "Tu mitad"
 
 #: src/components/content/CarouselLook.jsx
 msgid "Your headline goes here"
@@ -20462,6 +20475,10 @@ msgstr "Aquí va tu titular"
 #: src/components/content/PostVideo.jsx
 msgid "Your hook over the first seconds and your save line at the end, so the video reads with the sound off."
 msgstr "Tu gancho sobre los primeros segundos y tu frase de guardado al final, para que el vídeo se entienda sin sonido."
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Your host"
+msgstr "Tu anfitrión"
 
 #: src/lib/modelTiers.js
 msgid "Your key"
