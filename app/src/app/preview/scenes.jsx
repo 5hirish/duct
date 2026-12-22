@@ -2176,6 +2176,13 @@ const TOOL_TRAFFIC = [
     status: "ok", entity_id: "ga4_landing_pages", connector_id: "ga4",
     date_from: "2026-08-20", date_to: "2026-09-17", data: { rows: new Array(842).fill(0) },
   }),
+  // A window that crosses a year says both years: a year of search terms
+  // once read "Dec 22 → Dec 21".
+  use("FetchData", "t2b", { entity_id: "search_terms" }),
+  returned("FetchData", "t2b", {
+    status: "ok", entity_id: "search_terms", connector_id: "google_ads",
+    date_from: "2025-09-18", date_to: "2026-09-17", data: { rows: new Array(100).fill(0) },
+  }),
   use("FetchData", "t3", { entity_id: "google_ads_campaigns" }),
   returned("FetchData", "t3", {
     status: "reauth_required", entity_id: "google_ads_campaigns", connector_id: "google_ads",
