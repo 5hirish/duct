@@ -31,8 +31,8 @@ import {
 const WORDMARK = "duct";
 /** sessionStorage: the invitation this tab pressed Continue on, before leaving for Google. */
 const JOINING_KEY = "duct_invite_joining";
-// Long enough to see the two birds meet and the water light up, once.
-const JOINED_MS = 1500;
+// Long enough to see the wing-shake and the water light up, once.
+const JOINED_MS = 1700;
 
 function signedInEmail() {
   if (typeof window === "undefined") return "";

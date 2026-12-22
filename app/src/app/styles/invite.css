@@ -1,6 +1,7 @@
 /* The invitation (components/onboarding/Invitation.jsx, InviteBridge.jsx).
    A page someone sees once, so it can afford a moment: your bird hops in,
-   steps closer when the button is reached for, and meets theirs when you join.
+   theirs holds out a wing when the button is reached for, and they shake on it
+   when you join.
    Only transform and opacity move, and none of it under reduced motion. */
 
 /* Its own frame, not the front door's `.front`: that one is hidden for anyone
@@ -62,7 +63,7 @@
   transition: transform 640ms linear;
 }
 
-/* Where each stands when they meet; the states below step back from it. */
+/* Beak to beak, at 0. Nobody stands there: the states below step back. */
 .invite-bird[data-side="host"] { left: 17.9%; }
 .invite-bird[data-side="guest"] { left: 50.8%; }
 
@@ -71,14 +72,33 @@
   transform-origin: 50% 100%;
 }
 
-.invite-bird img {
+.invite-bird-body {
+  position: relative;
+  display: block;
+}
+
+.invite-bird[data-side="guest"] .invite-bird-body {
+  transform: scaleX(-1);
+}
+
+.invite-bird-body img {
+  position: relative;
   display: block;
   width: 100%;
   height: auto;
 }
 
-.invite-bird[data-side="guest"] img {
-  transform: scaleX(-1);
+/* The far wing: folded out of sight behind the body until it is held out. It
+   turns at the shoulder, which the body covers. */
+.invite-bird-body .invite-wing {
+  position: absolute;
+  left: 74%;
+  top: 34%;
+  width: 52%;
+  opacity: 0;
+  transform: rotate(70deg) scale(0.4);
+  transform-origin: 8% 45%;
+  transition: transform 220ms ease-out, opacity 80ms;
 }
 
 .invite-bird-name {
@@ -108,15 +128,16 @@
   background: var(--primary);
 }
 
-.invite-bridge:is([data-state="waiting"], [data-state="apart"], [data-state="away"]) [data-side="host"] { --step: -26%; }
-.invite-bridge[data-state="near"] [data-side="host"] { --step: -18%; }
+.invite-bridge [data-side="host"] { --step: -36%; }
+.invite-bridge[data-state="met"] [data-side="host"] { --step: -21%; }
 
 .invite-bridge[data-state="waiting"] [data-side="guest"] { --step: 165%; }
 .invite-bridge:is([data-state="apart"], [data-state="away"]) [data-side="guest"] { --step: 52%; }
-.invite-bridge[data-state="near"] [data-side="guest"] { --step: 26%; }
+.invite-bridge[data-state="near"] [data-side="guest"] { --step: 36%; }
+.invite-bridge[data-state="met"] [data-side="guest"] { --step: 21%; }
 
 /* Turned round: it has the wrong bridge. */
-.invite-bridge[data-state="away"] [data-side="guest"] img { transform: none; }
+.invite-bridge[data-state="away"] [data-side="guest"] .invite-bird-body { transform: none; }
 .invite-bridge[data-state="away"] [data-side="guest"] .invite-bird-name { left: auto; right: 0; }
 
 /* In from the edge, in three hops. */
@@ -132,7 +153,7 @@
   animation: invite-hop-over 213ms ease-in-out 3;
 }
 
-/* Reaching for the button: yours takes a step, theirs leans in to look.
+/* Reaching for the button: yours takes a step, theirs holds out a wing.
    Written out twice, not as :is(:hover, :focus-visible): inside :has(),
    Safari's engine does not restyle on that form when the pointer arrives. */
 .invite:has(.invite-go:hover) .invite-bridge[data-state="apart"] .invite-bird,
@@ -141,15 +162,24 @@
 }
 
 .invite:has(.invite-go:hover) .invite-bridge[data-state="apart"] [data-side="guest"],
-.invite:has(.invite-go:focus-visible) .invite-bridge[data-state="apart"] [data-side="guest"] { --step: 34%; }
+.invite:has(.invite-go:focus-visible) .invite-bridge[data-state="apart"] [data-side="guest"] { --step: 42%; }
 
-.invite:has(.invite-go:hover) .invite-bridge[data-state="apart"] [data-side="host"] .invite-bird-hop,
-.invite:has(.invite-go:focus-visible) .invite-bridge[data-state="apart"] [data-side="host"] .invite-bird-hop {
-  transform: rotate(4deg);
+.invite:has(.invite-go:hover) .invite-bridge[data-state="apart"] [data-side="host"] .invite-wing,
+.invite:has(.invite-go:focus-visible) .invite-bridge[data-state="apart"] [data-side="host"] .invite-wing,
+.invite-bridge[data-state="near"] [data-side="host"] .invite-wing,
+.invite-bridge[data-state="met"] .invite-wing {
+  opacity: 1;
+  transform: rotate(-14deg);
 }
 
-.invite-bridge [data-side="host"] .invite-bird-hop {
-  transition: transform 260ms ease-out;
+/* They shake on it, once they are close enough. */
+.invite-bridge[data-state="met"] .invite-wing {
+  animation: invite-shake 260ms 600ms ease-in-out 3;
+}
+
+@keyframes invite-shake {
+  30% { transform: rotate(-26deg); }
+  75% { transform: rotate(2deg); }
 }
 
 /* Two names, one animation: a new name is what makes the hop play again. */
@@ -262,7 +292,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .invite-bird,
-  .invite-bridge .invite-bird-hop {
+  .invite-bridge .invite-bird-hop,
+  .invite-bridge .invite-wing {
     transition: none;
     animation: none !important;
   }
