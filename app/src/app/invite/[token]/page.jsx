@@ -11,10 +11,10 @@
 // state is `components/onboarding/Invitation.jsx`.
 
 import { use, useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import LanguageMenu from "@/components/LanguageMenu";
 import Invitation, { InviteState } from "@/components/onboarding/Invitation";
 import { acceptInvitation, fetchInvitation } from "@/lib/membersApi";
+import { pageLoadRouter as router } from "@/lib/pageLoadRouter";
 import { hydrateProjectsFromBackend, setActiveProjectId } from "@/lib/projects";
 import { isGuestToken } from "@/lib/guest";
 import {
@@ -54,7 +54,6 @@ function takeJoining(token) {
 
 export default function InvitePage({ params }) {
   const { token } = use(params);
-  const router = useRouter();
   const [invitation, setInvitation] = useState(null);
   const [state, setState] = useState(InviteState.LOADING);
   const [error, setError] = useState("");
@@ -78,7 +77,7 @@ export default function InvitePage({ params }) {
       setError(err.message);
       setState(InviteState.READY);
     }
-  }, [token, router]);
+  }, [token]);
 
   // Once per link: React's dev double-run would accept it twice, and the
   // second answer is "already used".
