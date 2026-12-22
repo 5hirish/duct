@@ -138,3 +138,57 @@ def test_a_failure_logged_by_our_own_code_is_reported(fake):
         root.handlers[:] = before
         ours.handlers.clear()
     assert [props["logger"] for _, props in fake.exceptions] == ["duct.test.quiet"]
+
+
+def test_an_error_leaves_without_the_data_it_quotes():
+    """A database or validation error quotes the row after its first line."""
+    detail = "duplicate key value violates unique constraint\nDETAIL:  Key (email)=(ada@example.com) already exists."
+    event = {"properties": {"$exception_list": [
+        {"type": "IntegrityError", "value": detail, "stacktrace": {"frames": []}},
+        {"type": "ValidationError", "value": "1 validation error for Row\n  input_value='ada@example.com'"},
+    ]}}
+    errors = analytics._scrub_errors(event)["properties"]["$exception_list"]
+    assert "ada@example.com" not in str(errors)
+    assert [e["type"] for e in errors] == ["IntegrityError", "ValidationError"]
+    assert errors[0]["value"] == "duplicate key value violates unique constraint"
+
+
+def test_the_real_client_scrubs_what_it_sends(monkeypatch):
+    """Through the SDK itself, chained cause and all, so a renamed option or
+    property fails here rather than leaking in production."""
+    sent = []
+    cfg = SimpleNamespace(
+        posthog_api_key="phc_test", posthog_host="https://example.invalid", posthog_enable_localhost=False,
+        api_public_url="https://api.example.com", app_env="test",
+    )
+    monkeypatch.setattr(analytics, "get_configs", lambda: cfg)
+    monkeypatch.setattr(analytics, "_client", None)
+    monkeypatch.setattr(analytics, "_client_built", False)
+    scrub = analytics._scrub_errors
+    monkeypatch.setattr(analytics, "_scrub_errors", lambda event: sent.append(scrub(event)))  # None: dropped, never sent
+    client = analytics.client()
+    try:
+        try:
+            raise ValueError("cause\nDETAIL: ada@example.com")
+        except ValueError as cause:
+            raise RuntimeError("save failed\n[parameters: ada@example.com]") from cause
+    except RuntimeError as exc:
+        client.capture_exception(exc)
+    client.shutdown()
+    errors = [error["value"] for event in sent for error in event["properties"]["$exception_list"]]
+    assert sorted(errors) == ["cause", "save failed"]
+
+
+@pytest.mark.parametrize("url", ["postgresql://db.invalid/duct", "sqlite:///{tmp}/duct.db"])
+def test_database_errors_do_not_carry_the_values(clean_env, tmp_path, url):
+    import config as config_module
+    from db import session as session_module
+
+    clean_env.setenv("DATABASE_URL", url.format(tmp=tmp_path))
+    config_module.get_configs.cache_clear()
+    session_module.get_engine.cache_clear()
+    try:
+        assert session_module.get_engine().hide_parameters is True
+    finally:
+        config_module.get_configs.cache_clear()
+        session_module.get_engine.cache_clear()

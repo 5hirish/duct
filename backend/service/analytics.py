@@ -36,6 +36,26 @@ _client: Any = None
 _client_built = False
 
 
+# An error's first line says what failed. The lines after it quote the data:
+# Postgres's DETAIL ("Key (email)=(...) already exists"), the SQL, pydantic's
+# rejected input. Those are a customer's, and PostHog has no use for them.
+_ERROR_TEXT_MAX = 300
+
+
+def _headline(text: Any) -> str:
+    lines = str(text or "").strip().splitlines()
+    return lines[0][:_ERROR_TEXT_MAX] if lines else ""
+
+
+def _scrub_errors(event: dict[str, Any]) -> dict[str, Any]:
+    """The last step before an event leaves: every exception, chained causes
+    included, however it was captured, keeps its type, frames and first line."""
+    for error in (event.get("properties") or {}).get("$exception_list") or []:
+        if "value" in error:
+            error["value"] = _headline(error["value"])
+    return event
+
+
 def _is_loopback(url: str) -> bool:
     return urlparse(url).hostname in {"localhost", "127.0.0.1", "::1"}
 
@@ -63,6 +83,7 @@ def client():
         # (their GA4 numbers, ad spend, search terms). Model, tokens, latency
         # and cost are what we need; the content is theirs, not ours to keep.
         privacy_mode=True,
+        before_send=_scrub_errors,
         super_properties={"environment": cfg.app_env, "service": "backend"},
     )
     return _client
@@ -91,7 +112,7 @@ class _LoggedExceptionHandler(logging.Handler):
         try:
             posthog.capture_exception(
                 record.exc_info[1],
-                properties={"logger": record.name, "log_message": record.getMessage()[:500]},
+                properties={"logger": record.name, "log_message": _headline(record.getMessage())},
             )
         except Exception:  # noqa: BLE001 — reporting a failure must never become one
             pass
