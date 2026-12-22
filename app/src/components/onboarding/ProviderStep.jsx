@@ -31,7 +31,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { verifyProvider } from "../../lib/onboardingApi";
-import { PROVIDERS, getProviderKey, setProviderKey } from "../../lib/providerKeys";
+import { PROVIDERS, getProviderKey, keyAfterVerify, setProviderKey } from "../../lib/providerKeys";
 import { rememberProviderKey } from "../../lib/providerKeysRemote";
 import { fetchProviderStatus } from "../../lib/modelTiers";
 import { chatgptAuthAvailable, chatgptLogin, chatgptLoginCancel, chatgptStatus, isChatgptCancelled } from "../../lib/chatgpt";
@@ -69,7 +69,7 @@ const BILLING_URLS = {
 const FIXES = {
   invalid_key: {
     title: msg`That key was rejected`,
-    body: msg`Keys start with the prefix shown in the field. Copy it again from the console — most consoles show a key only once.`,
+    body: msg`Copy the whole key again, with no spaces before or after. Most providers show a key only once, so you may need to create a new one.`,
     link: "console",
   },
   no_billing: {
@@ -89,6 +89,8 @@ const FIXES = {
   unreachable: {
     title: msg`Can't reach the provider`,
     body: msg`Check the connection. Behind a corporate proxy, Duct respects HTTPS_PROXY.`,
+    // Also what a failed ChatGPT sign-in lands on, and its reason is the detail.
+    detail: true,
   },
   missing_key: {
     title: msg`Paste a key first`,
@@ -110,6 +112,8 @@ const FIXES = {
   unknown: {
     title: msg`The provider returned something Duct didn't expect`,
     body: msg`The exact message is below. Try again, or use a different provider.`,
+    // No sentence of its own, so the provider's is shown.
+    detail: true,
   },
 };
 
@@ -195,8 +199,12 @@ export default function ProviderStep({
     setBusy(true);
     setResult(null);
     try {
+      const previous = await getProviderKey(provider.id);
       await setProviderKey(provider.id, trimmed);
       const verdict = await verifyProvider(provider.statusId);
+      // A rejected key does not stay behind as "a model is connected".
+      const keep = keyAfterVerify({ previous, tried: trimmed, ok: verdict.ok, code: verdict.code });
+      if (keep !== trimmed) await setProviderKey(provider.id, keep);
       if (verdict.ok && remember && !desktop) {
         // A guest is a real user, so remembering works before sign-in; on
         // the desktop the keychain already has it and the server copy is
@@ -412,7 +420,7 @@ export default function ProviderStep({
               rel="noopener noreferrer"
               className="mt-2 inline-flex items-center gap-1 font-medium underline underline-offset-2"
             >
-              {fix.link === "billing" ? <Trans>Open billing</Trans> : <Trans>Open the console</Trans>}{" "}
+              {fix.link === "billing" ? <Trans>Open billing</Trans> : <Trans>Open your {label} keys</Trans>}{" "}
               <ExternalLink className="size-3" aria-hidden />
             </a>
           )}
@@ -421,7 +429,10 @@ export default function ProviderStep({
               <Trans>Sign in with ChatGPT again</Trans>
             </Button>
           )}
-          {result?.detail && (
+          {/* Only for the failures marked `detail`. A key or account problem
+              has its own sentence, and the provider's raw reply under it (a
+              401 body, cut off mid-word) read as Duct breaking. */}
+          {fix.detail && result?.detail && (
             <p className="mt-2 break-words font-mono text-xs text-muted-foreground">{result.detail}</p>
           )}
         </div>

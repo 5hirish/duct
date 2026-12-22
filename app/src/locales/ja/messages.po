@@ -487,6 +487,10 @@ msgstr "{appliedCount} / {total} 件の変更を適用済み"
 msgid "{appliedCount} of {total} changes applied. The ones that weren’t say why below."
 msgstr "{total} 件中 {appliedCount} 件の変更を適用しました。適用されなかった理由は以下に表示されています。"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "{audited} pages checked, not only the homepage"
+msgstr "トップページだけでなく {audited} ページを確認済み"
+
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "{back} days back"
 #~ msgstr "{back} 日前まで"
@@ -1967,8 +1971,12 @@ msgid "✦ Reasoned"
 msgstr "✦ 推論済み"
 
 #: src/components/audit/QuickCheck.jsx
-msgid "1 checked · {waiting} waiting"
-msgstr "1件チェック済み · {waiting}件待機中"
+#~ msgid "1 checked · {waiting} waiting"
+#~ msgstr "1件チェック済み · {waiting}件待機中"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "1 of {listed} checked"
+msgstr "{listed} 件中 1 件を確認済み"
 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "1 to 2 weeks"
@@ -3364,6 +3372,10 @@ msgstr "成長データについて質問する…"
 #: src/components/insights/desk/DeskComposer.jsx
 msgid "Ask Duct"
 msgstr "Ductに質問"
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Ask Duct about your ads. The answer shows the numbers it used."
+msgstr "広告についてDuctに質問してください。回答には使用された数値が表示されます。"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Ask Duct something"
@@ -4897,6 +4909,14 @@ msgstr "ツールボックスでApifyを接続"
 msgid "Connect GitHub"
 msgstr "GitHubを接続"
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Connect Google Ads"
+msgstr "Google Adsを接続"
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Connect Google Ads and Duct reads what each ad costs and what it brings back. Nothing changes until you say yes."
+msgstr "Google Adsを接続すると、Ductが各広告のコストと成果を読み取ります。承認するまで何も変更されません。"
+
 #: src/components/content/AccountsTab.jsx
 #~ msgid "Connect in PostBridge →"
 #~ msgstr "PostBridgeで接続 →"
@@ -5264,6 +5284,10 @@ msgstr "タグをコピー"
 #: src/components/content/PublishModal.jsx
 msgid "Copy the caption"
 msgstr "キャプションをコピー"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Copy the whole key again, with no spaces before or after. Most providers show a key only once, so you may need to create a new one."
+msgstr "前後にスペースが入らないよう、キー全体をもう一度コピーしてください。多くのプロバイダーではキーが一度しか表示されないため、新しいキーを作成する必要がある場合があります。"
 
 #: src/components/content/PostMetricsForm.jsx
 msgid "Copy these from the platform’s analytics. They stay as you enter them."
@@ -7039,8 +7063,8 @@ msgid "Every Monday, Duct reads what you shipped and has a plan waiting for you 
 msgstr "毎週月曜、Duct がリリースした内容を読み、承認待ちのプランを用意します。"
 
 #: src/components/audit/QuickCheck.jsx
-msgid "Every page checked, not only the homepage"
-msgstr "トップページだけでなく、全ページをチェック"
+#~ msgid "Every page checked, not only the homepage"
+#~ msgstr "トップページだけでなく、全ページをチェック"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Every post dated, with its pillar and what it is for. Open one and Duct drafts it with you."
@@ -8031,6 +8055,10 @@ msgstr "Google Ads"
 msgid "Google Ads costs me $1,500 a month. When do I stop?"
 msgstr "Google Ads に月 1,500 ドルかかっています。いつやめるべきですか？"
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Google Ads is connected"
+msgstr "Google Adsが接続されています"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Google Ads, GA4 or Mixpanel. This is the step that changes everything — I can’t check a number I can’t see."
 #~ msgstr "Google Ads、GA4、またはMixpanel。これはすべてを変えるステップです。見えない数値は確認できません。"
@@ -8047,6 +8075,10 @@ msgstr "Google Analytics"
 #: src/app/(app)/connections/page.jsx
 msgid "Google approved the connection, but you're not signed in to Duct here, so it wasn't saved. Sign in, then connect again."
 msgstr "Googleは接続を承認しましたが、ここではDuctにサインインしていないため保存されませんでした。サインインしてから、もう一度接続してください。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Google can find and read {host}."
+msgstr "Google は {host} を検出して読み込むことができます。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Google can reach {host}, but can't quite read it yet."
@@ -8067,6 +8099,10 @@ msgstr "Googleがサインインを完了しませんでした"
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Google didn't grant lasting access"
 msgstr "Googleが永続的なアクセスを許可しませんでした"
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Google didn’t open. Please try again."
+msgstr "Googleが開きませんでした。もう一度お試しください。"
 
 #: src/components/connections/logos.jsx
 msgid "Google Gemini"
@@ -9079,8 +9115,8 @@ msgid "Key rejected"
 msgstr "キーが拒否されました"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Keys start with the prefix shown in the field. Copy it again from the console — most consoles show a key only once."
-msgstr "キーはフィールドに表示されているプレフィックスで始まります。コンソールから再度コピーしてください — ほとんどのコンソールではキーは一度しか表示されません。"
+#~ msgid "Keys start with the prefix shown in the field. Copy it again from the console — most consoles show a key only once."
+#~ msgstr "キーはフィールドに表示されているプレフィックスで始まります。コンソールから再度コピーしてください — ほとんどのコンソールではキーは一度しか表示されません。"
 
 #: src/components/connections/ProviderCard.jsx
 msgid "Keys usually start with “{keyPrefix}”."
@@ -11440,6 +11476,10 @@ msgstr "現在サインインを求めています"
 #~ msgid "Now click the last word to cut, or the same word again to cut only it. Esc cancels."
 #~ msgstr "次に、カットする最後の単語をクリックしてください。同じ単語をもう一度クリックすると、その単語だけをカットします。Esc でキャンセルできます。"
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Now see which ad is wasting your money"
+msgstr "どの広告が無駄な費用を出しているか確認しましょう"
+
 #: src/components/docs/DocTools.jsx
 msgid "Numbered"
 msgstr "番号付き"
@@ -11902,8 +11942,8 @@ msgid "Open the command palette"
 msgstr "コマンドパレットを開く"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Open the console"
-msgstr "コンソールを開く"
+#~ msgid "Open the console"
+#~ msgstr "コンソールを開く"
 
 #: src/components/content/PlanBoard.jsx
 msgid "Open the current plan"
@@ -11965,6 +12005,10 @@ msgstr "再試行するために開く"
 #: src/components/content/PlanCalendar.jsx
 msgid "Open week of {dayLabel}"
 msgstr "{dayLabel}の週を開く"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Open your {label} keys"
+msgstr "{label} のキーを開く"
 
 #: src/components/canvas/CanvasBoard.jsx
 msgid "Open: versions, download, full screen"
@@ -12511,6 +12555,10 @@ msgstr "Duct が使えるモデルを最大 {MAX_MODELS} 個選んでくださ�
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "Pick what you’d like done. We’ll scope it and follow up."
 #~ msgstr "ご希望の作業を選択してください。内容を検討し、後ほどご連絡いたします。"
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Pick your AI in the card above, then ask Duct which ad is wasting your money."
+msgstr "上のカードでAIを選択し、どの広告が無駄な費用を出しているかDuctに質問してください。"
 
 #: src/components/content/PostViewport.jsx
 msgid "Picking the angle…"
@@ -17042,13 +17090,21 @@ msgstr "フル監査では、上位を狙える検索と、それぞれに書く
 msgid "The full audit goes through every page Duct read on {host} and takes about three minutes. Pick how it runs."
 msgstr "フル監査では、Ductが{host}で読み取ったすべてのページを確認します。所要時間は約3分です。実行方法を選んでください。"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "The full audit goes through the {audited} pages Duct has read, then hands you the fixes in the order they move traffic."
+msgstr "完全な監査では、Duct が読み込んだ {audited} ページをチェックし、トラフィック向上に効果的な順で修正案を提示します。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "The full audit goes through your main pages, then hands you the fixes in the order they move traffic."
+msgstr "完全な監査では、主要ページをチェックし、トラフィック向上に効果的な順で修正案を提示します。"
+
 #: src/components/onboarding/Threshold.jsx
 msgid "The full audit in about three minutes"
 msgstr "約3分でフル監査が完了します"
 
 #: src/components/audit/QuickCheck.jsx
-msgid "The full audit reads every page, then hands you the fixes in the order they move traffic."
-msgstr "フル監査はすべてのページを読み取り、トラフィックへの効果が大きい順に修正を提示します。"
+#~ msgid "The full audit reads every page, then hands you the fixes in the order they move traffic."
+#~ msgstr "フル監査はすべてのページを読み取り、トラフィックへの効果が大きい順に修正を提示します。"
 
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "The full recipe — slide structure, image prompt rules, failure modes. GFM tables supported."
@@ -18824,6 +18880,7 @@ msgstr "あなたを待機中"
 msgid "Waiting for your answer"
 msgstr "回答を待っています"
 
+#: src/components/audit/AdsNextCard.jsx
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/connections/OAuthConnectorCard.jsx
 #: src/components/connections/ProviderCard.jsx
@@ -19424,6 +19481,10 @@ msgstr "Ductはどの{label}アカウントを使用すべきですか？"
 #: src/components/workspace/PauseCard.jsx
 msgid "Which {label} account?"
 msgstr "どの{label}アカウントですか？"
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Which ad is wasting my money?"
+msgstr "どの広告が無駄な費用を出していますか？"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Which agent do you use?"
@@ -20365,6 +20426,10 @@ msgstr "MacがこのキーをDuctに読み取らせませんでした。「再�
 #: src/components/editor/RecordSetup.jsx
 msgid "Your Mac’s picker didn’t open. Try again, and if it happens twice, restart Duct."
 msgstr "Mac の選択画面が開きませんでした。もう一度試し、2 回続く場合は Duct を再起動してください。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Your main pages checked, not only the homepage"
+msgstr "トップページだけでなく主要ページを確認済み"
 
 #: src/components/memory/MemoryPage.jsx
 #: src/components/memory/MemoryTimeline.jsx

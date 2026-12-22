@@ -248,6 +248,29 @@ export async function clearProviderKey(providerId) {
   return setProviderKey(providerId, "");
 }
 
+/** The verify code for a key the provider would not accept (`routes/providers.py`). */
+export const VERIFY_INVALID_KEY = "invalid_key";
+
+/**
+ * What the store should hold once a key that was just tried has been judged.
+ *
+ * A key has to be in the store to be verified, because the verify request
+ * carries it as a header like any other. So a rejected one was left there,
+ * and everything that asks "is a model connected?" answered yes: skipping
+ * the step after a mistyped key offered "Run the full audit", which failed
+ * on the key the same person had just been told was wrong.
+ *
+ * Only a rejected key is taken back out. No credit, no model access, a rate
+ * limit and a dropped connection all leave a real key in place, and the next
+ * try needs it. What goes back is whatever was there before, so a slip of
+ * the fingers does not cost someone a working key; when the rejected key IS
+ * the stored one (revoked since), the store ends up empty.
+ */
+export function keyAfterVerify({ previous = "", tried = "", ok, code = "" }) {
+  if (ok || code !== VERIFY_INVALID_KEY) return tried;
+  return previous === tried ? "" : previous;
+}
+
 /** The account id that rides beside a ChatGPT access token in the OpenAI slot. */
 export const OPENAI_ACCOUNT_HEADER = "X-OpenAI-Account-Id";
 

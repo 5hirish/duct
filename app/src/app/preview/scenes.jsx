@@ -225,10 +225,11 @@ import { UsageEmpty, UsageReport } from "@/components/models/UsagePanel";
 import { TIERS } from "@/lib/modelTiers";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import AdsNextCard from "@/components/audit/AdsNextCard";
 import { DeepAuditCard, QuickCheckGroups, QuickCheckQuestions, QuickCheckScan, QuickCheckScore } from "@/components/audit/QuickCheck";
 import QuickAnswer from "@/components/audit/QuickAnswer";
 import ProviderStep from "@/components/onboarding/ProviderStep";
-import { SOLO_QUICK_CHECK, SOLO_QUICK_CHECK_WAITING } from "@/lib/__fixtures__/quickCheck.mjs";
+import { SOLO_QUICK_CHECK, SOLO_QUICK_CHECK_NEARLY, SOLO_QUICK_CHECK_WAITING } from "@/lib/__fixtures__/quickCheck.mjs";
 import { SidebarMenu, SidebarProvider } from "@/components/ui/sidebar";
 import { NAV_SECTIONS } from "@/lib/navigation";
 import { AccountMenuItems, NavRow, NotificationRow } from "@/components/AppSidebar";
@@ -9102,8 +9103,16 @@ export const SCENES = [
     group: "Audit",
     title: "The free score",
     state: "result — 71, good, the share card the weakest question",
-    note: "The ring counts up once. The headline comes from the weakest question (lib/quickCheck.js headlineCode), never from a model, so it cannot claim more than the checks found. Below the @xl container width the ring stacks above the words.",
+    note: "The ring counts up once. The headline comes from the weakest question that has a failed check (lib/quickCheck.js headlineCode), never from a model, so it cannot claim more than the checks found. Below the @xl container width the ring stacks above the words.",
     render: () => <QuickCheckScore result={SOLO_QUICK_CHECK} host="solobudget.app" />,
+  },
+  {
+    id: "quick-check-score-nearly",
+    group: "Audit",
+    title: "The free score",
+    state: "edge: 96, healthy, one warning and nothing failed",
+    note: "Warnings alone raise no alarm: the headline says what is true and the count under it names what is left. Read the headline against the badge; on a healthy score they must agree.",
+    render: () => <QuickCheckScore result={SOLO_QUICK_CHECK_NEARLY} host="solobudget.app" />,
   },
   {
     id: "quick-check-groups",
@@ -9224,8 +9233,8 @@ export const SCENES = [
     group: "Audit",
     title: "The way on to the full audit",
     state: "a model connected — the audit one click away",
-    note: "Sold by what the score could not see: one page lit among the ones the sitemap lists. The competitors are the project's own.",
-    render: () => <DeepAuditCard pages={48} competitors={["Ledgerly", "Tallyo"]} hasModel onRun={() => {}} />,
+    note: "Sold by what the score could not see: one page lit among the ones the sitemap lists. Two counts, never mixed: 48 listed, 35 read, and the audit promises the 35. The competitors are the project's own.",
+    render: () => <DeepAuditCard pages={48} read={35} competitors={["Ledgerly", "Tallyo"]} hasModel onRun={() => {}} />,
   },
   {
     id: "quick-check-deep-connect",
@@ -9233,7 +9242,7 @@ export const SCENES = [
     title: "The way on, no model yet",
     state: "no model — the provider list opened in the card",
     note: "The key is asked for here, after the score, not before anything was shown. The two cards are /start's ProviderStep; in the desktop app the first is Continue with ChatGPT.",
-    render: () => <DeepAuditCard pages={48} competitors={[]} hasModel={false} defaultConnecting onRun={() => {}} />,
+    render: () => <DeepAuditCard pages={48} read={35} competitors={[]} hasModel={false} defaultConnecting onRun={() => {}} />,
   },
   {
     id: "quick-check-deep-no-sitemap",
@@ -9243,6 +9252,18 @@ export const SCENES = [
     note: "No sitemap, so no number to promise: the headline says the audit follows the homepage's links instead.",
     render: () => <DeepAuditCard pages={0} hasModel onRun={() => {}} />,
   },
+  ...[
+    ["offer", "Google Ads not connected: the offer", { loadConnected: async () => false, hasModel: false }],
+    ["connected", "back from Google, an AI set up: the question, ready to ask", { loadConnected: async () => true, hasModel: true, defaultJustConnected: true }],
+    ["connected-no-model", "back from Google, no AI yet: what is missing, and no dead button", { loadConnected: async () => true, hasModel: false, defaultJustConnected: true }],
+  ].map(([id, state, props]) => ({
+    id: `ads-next-${id}`,
+    group: "Audit",
+    title: "From the free score to the ads answer",
+    state,
+    note: "The homepage promises the ad that wastes money; the free check answers about the website. Quieter than the full-audit card above it: outline button, plain card.",
+    render: () => <AdsNextCard {...props} />,
+  })),
   {
     id: "site-health-report",
     group: "Audit",

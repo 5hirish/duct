@@ -32,3 +32,19 @@ export const SOLO_QUICK_CHECK_WAITING = {
     c.id === "sitemap" || c.id === "indexable" ? { ...c, status: "pending", facts: {} } : c,
   ),
 };
+
+// The site once the two failures are fixed: one warning left, a description
+// three characters past where Google cuts it. Nothing is broken, so the
+// headline must not say anything is.
+const SOLO_DESCRIPTION_LONG =
+  "Track income, set aside tax and see what you can spend this month. Solo is the budgeting app built for freelancers and for anyone else who sends out invoices.";
+export const SOLO_QUICK_CHECK_NEARLY = {
+  ...SOLO_QUICK_CHECK,
+  score: 96,
+  band: "healthy",
+  checks: SOLO_QUICK_CHECK.checks.map((c) =>
+    c.id === "description"
+      ? check("description", "understood", "warn", { text: SOLO_DESCRIPTION_LONG, length: SOLO_DESCRIPTION_LONG.length, bound: "long" })
+      : { ...c, status: "pass" },
+  ),
+};
