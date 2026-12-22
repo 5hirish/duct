@@ -157,6 +157,21 @@ async def test_failed_pull_keeps_the_providers_sentence_and_its_status():
 
 
 @pytest.mark.asyncio
+async def test_a_failed_pull_shows_what_the_provider_said_not_the_models_instructions():
+    """A dead Analytics sign-in showed "Do not retry the same call — say what
+    you could not fetch and carry on" to the person (2026-12-22)."""
+    body = json.dumps({
+        "status": "fetch_failed",
+        "entity_id": "ga4_daily",
+        "connector_id": "ga4",
+        "provider_said": "429 Quota exceeded for this property.",
+        "message": "ga4 returned an error: 429 Quota exceeded for this property. Do not retry the same call — say what you could not fetch and carry on.",
+    })
+    events, _ = await run_call("FetchData", {"entity_id": "ga4_daily"}, body)
+    assert events[1]["error"] == "429 Quota exceeded for this property."
+
+
+@pytest.mark.asyncio
 async def test_search_carries_its_sources_and_nothing_it_read():
     body = json.dumps({
         "status": "ok",

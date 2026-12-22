@@ -500,7 +500,7 @@ def connector_page(c: dict, copy, by_id: dict) -> str:
 
     chips = [
         ("key-round", c["auth"]),
-        ("database", f"Reads {NUMBER_WORDS[len(reads)].lower()} datasets"),
+        ("database", f"Reads {NUMBER_WORDS[len(reads)].lower()} dataset{'' if len(reads) == 1 else 's'}"),
         ("shield-check", f"{NUMBER_WORDS[len(c['ops'])]} kinds of change" if c["ops"] else "Read-only"),
         ("circle-check", f"{'Fields audited' if catalog else 'Checked'} {checked}"),
     ]
