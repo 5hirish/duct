@@ -82,8 +82,15 @@ _KINDS = {"tag": "tagId", "trigger": "triggerId", "variable": "variableId"}
 # Where an item is kept, never what it does: these differ between a workspace
 # and the version published from it for the same, unedited item.
 _BOOKKEEPING = frozenset({"path", "workspaceId", "fingerprint", "tagManagerUrl", "parentFolderId"})
-# A server container's tags carry vendors' API tokens as plain settings.
-_SECRET_SETTING = re.compile(r"secret|token|passw|credential|api.?key|private.?key", re.I)
+# A server container's tags carry vendors' API tokens as plain settings. What a
+# setting is called hides its value; so does a value shaped like a key, for the
+# ones called "value". Over-eager on purpose: a hidden pixel id costs a click
+# in Tag Manager, a shown token has been read by a model and kept in a chat.
+_SECRET_NAME = re.compile(
+    r"secret|token|passw|pwd|credential|bearer|cookie|signature|authoriz|authentic|\bauth\b"
+    r"|(api|access|private|client|service|account|shared|signing|write).?key|^key$", re.I)
+_KEY_SHAPED = re.compile(r"(?=[A-Za-z0-9_\-]*\d)(?=[A-Za-z0-9_\-]*[A-Za-z])[A-Za-z0-9_\-]{24,}")
+_HIDDEN = "[hidden]"
 _CONDITIONS = ("filter", "customEventFilter", "autoEventFilter")
 MAX_SETTINGS_CHARS = 400
 # Google allows a project 25 calls in 100 seconds, and one read makes six.
@@ -176,41 +183,54 @@ def _row(kind: str, item: dict[str, Any], state: str, triggers: dict[str, str]) 
         for field, key in (("fires_on", "firingTriggerId"), ("blocked_by", "blockingTriggerId")):
             row[field] = ", ".join(triggers.get(i) or f"trigger {i}" for i in item.get(key, []))
         row["paused"] = bool(item.get("paused"))
-    conditions = [_condition(c) for key in _CONDITIONS for c in item.get(key, [])]
-    if kind == "variable" and _SECRET_SETTING.search(row["name"]):
-        # A constant called "Meta access token" keeps it under a setting called "value".
-        row["settings"] = "[hidden]"
+    if kind != "tag" and _SECRET_NAME.search(row["name"]):
+        # A constant called "Meta access token" keeps it under a setting called
+        # "value". A tag is named for its vendor, so its own settings decide.
+        row["settings"] = _HIDDEN
         return row
+    conditions = [_condition(c) for key in _CONDITIONS for c in item.get(key, [])]
     said = "; ".join([*conditions, *(s for p in item.get("parameter", []) if (s := _setting(p)))])
     row["settings"] = said if len(said) <= MAX_SETTINGS_CHARS else said[: MAX_SETTINGS_CHARS - 1] + "…"
     return row
+
+
+def _plain(value: Any) -> str:
+    """One value on one line, with anything shaped like a key hidden."""
+    from service.memory import redact_secrets
+
+    return _KEY_SHAPED.sub(_HIDDEN, redact_secrets(" ".join(str(value or "").split())))
 
 
 def _value(parameter: dict[str, Any]) -> str:
     """A setting as it is read: a list of its parts, a map as its pairs."""
     if parameter.get("list"):
         return "[" + ", ".join(_value(p) for p in parameter["list"]) + "]"
-    if parameter.get("map"):
-        parts = parameter["map"]
-        # A row of a settings table is two values: the name, then what it is set to.
-        if len(parts) == 2 and not any(p.get("list") or p.get("map") for p in parts):
-            name, value = (" ".join(str(p.get("value", "")).split()) for p in parts)
-            return f"{name}: {'[hidden]' if _SECRET_SETTING.search(name) else value}"
+    if parts := parameter.get("map"):
+        plain = not any(p.get("list") or p.get("map") for p in parts)
+        # In a settings table one part names the setting and another holds it,
+        # in no fixed order, so one telling word hides the rest of the row.
+        named = [p for p in parts if _SECRET_NAME.search(f"{p.get('key', '')}\n{p.get('value', '')}")]
+        if named:
+            return "{" + ", ".join(f"{p.get('key', '')}={_HIDDEN}" for p in parts) + "}"
+        if plain and len(parts) == 2:
+            return ": ".join(_plain(p.get("value")) for p in parts)
         return "{" + ", ".join(s for p in parts if (s := _setting(p))) + "}"
-    return " ".join(str(parameter.get("value", "")).split())
+    return _plain(parameter.get("value"))
 
 
 def _setting(parameter: dict[str, Any]) -> str:
-    key, value = parameter.get("key", ""), _value(parameter)
+    key = parameter.get("key", "")
+    value = _value(parameter)
     if not value or value == "[]":
         return ""
-    return f"{key}={'[hidden]' if _SECRET_SETTING.search(key) else value}"
+    return f"{key}={_HIDDEN if _SECRET_NAME.search(key) else value}"
 
 
 def _condition(condition: dict[str, Any]) -> str:
     held = {p.get("key"): p.get("value", "") for p in condition.get("parameter", [])}
     against = "not " if str(held.get("negate", "")).lower() == "true" else ""
-    return f"{held.get('arg0', '')} {against}{condition.get('type', '')} {held.get('arg1', '')}".strip()
+    compared = _HIDDEN if _SECRET_NAME.search(str(held.get("arg0", ""))) else _plain(held.get("arg1"))
+    return f"{_plain(held.get('arg0'))} {against}{condition.get('type', '')} {compared}".strip()
 
 
 class GTMConnector:

@@ -118,18 +118,35 @@ def test_a_tag_says_what_it_sends_and_what_fires_it(read):
     assert rows["Signup form"]["settings"] == "{{Page Path}} contains /signup"
 
 
-def test_a_key_kept_in_the_container_stays_there(read):
+def _table(*pairs):
+    return {"key": "rows", "type": "list", "list": [{"type": "map", "map": [_param(k, v) for k, v in row]} for row in pairs]}
+
+
+@pytest.mark.parametrize("parameter", [
+    _param("accessToken", "SECRET1"),
+    _param("clientKey", "SECRET1"),
+    # A settings table: the name beside the value, in either order, or with more columns.
+    _table([("name", "api-key"), ("value", "SECRET1")]),
+    _table([("value", "SECRET1"), ("name", "Authorization")]),
+    _table([("name", "X-Auth token"), ("value", "SECRET1"), ("scope", "all")]),
+    # Called nothing telling, and shaped like a key.
+    _param("value", "EAABsbCS1iHgBO7ZCq9xSECRET1"),
+    _param("html", "<script>send('sk-abcdefghijklmnopSECRET1')</script>"),
+])
+def test_a_key_kept_in_a_tag_stays_there(read, parameter):
     """A server container's tags hold vendors' API tokens as plain settings."""
-    held = [
-        _in_workspace(tagId="3", name="Conversions API", type="cvt_1", parameter=[
-            _param("accessToken", "EAAB-one"),
-            {"key": "headers", "type": "list", "list": [{"type": "map", "map": [_param("name", "api-key"), _param("value", "EAAB-two")]}]},
-        ]),
-    ]
-    constant = [_in_workspace(variableId="9", name="Meta access token", type="c", parameter=[_param("value", "EAAB-three")])]
-    data, rows, _ = read(tags={"tag": held}, variables={"variable": constant})
-    assert "EAAB" not in json.dumps(data)
-    assert rows["Conversions API"]["settings"] == "accessToken=[hidden]; headers=[api-key: [hidden]]"
+    data, _, _ = read(tags={"tag": [_in_workspace(tagId="3", name="Conversions", type="cvt_1", parameter=[parameter])]})
+    assert "SECRET1" not in json.dumps(data)
+
+
+def test_a_key_kept_in_a_variable_or_a_trigger_stays_there(read):
+    compared = {"type": "equals", "parameter": [_param("arg0", "{{Header - api key}}"), _param("arg1", "SECRET1")]}
+    data, rows, _ = read(
+        variables={"variable": [_in_workspace(variableId="9", name="Meta access token", type="c", parameter=[_param("value", "SECRET1")])]},
+        triggers={"trigger": [_in_workspace(triggerId="7", name="Server hit", type="always", filter=[compared])]},
+    )
+    assert "SECRET1" not in json.dumps(data)
+    assert rows["Server hit"]["settings"] == "{{Header - api key}} equals [hidden]"
 
 
 def test_a_long_container_is_read_to_its_last_page(read):
