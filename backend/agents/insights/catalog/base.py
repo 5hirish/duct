@@ -11,6 +11,7 @@ from agents.insights.catalog.google_ads import ENTITY_CATALOG as GOOGLE_ADS_CATA
 from agents.insights.catalog.clarity import ENTITY_CATALOG as CLARITY_CATALOG
 from agents.insights.catalog.growthbook import ENTITY_CATALOG as GROWTHBOOK_CATALOG
 from agents.insights.catalog.gsc import ENTITY_CATALOG as GSC_CATALOG
+from agents.insights.catalog.gtm import ENTITY_CATALOG as GTM_CATALOG
 from agents.insights.catalog.mixpanel import ENTITY_CATALOG as MIXPANEL_CATALOG
 from agents.insights.catalog.publishers import PUBLISHERS_SOURCE, ENTITY_CATALOG as PUBLISHERS_CATALOG
 from agents.insights.catalog.rss import ENTITY_CATALOG as RSS_CATALOG
@@ -20,6 +21,7 @@ _CATALOGS: dict[str, dict[str, Any]] = {
     "google_ads": GOOGLE_ADS_CATALOG,
     "ga4": GA4_CATALOG,
     "gsc": GSC_CATALOG,
+    "gtm": GTM_CATALOG,
     "mixpanel": MIXPANEL_CATALOG,
     "clarity": CLARITY_CATALOG,
     "growthbook": GROWTHBOOK_CATALOG,

@@ -1281,7 +1281,7 @@ Fix each point now, with your tools where you need them. Then write the person a
 </duct_check>
 ```
 
-### System prompt, an unattended brief · ~8,965 tokens
+### System prompt, an unattended brief · ~9,228 tokens
 
 The scheduled brief. Against the chat's: no "Size the work to the question" and none of the sentences reworded for it, the unattended "What you can reach", every connector's entity catalog, and the change tools mounted with their section in place of the index.
 
@@ -1405,6 +1405,11 @@ Read each entity's description before you use it. If its scope is narrower than 
   description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
   fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
   sortable_by: date
+## Connector "gtm" (schema=1.0.0, api=tagmanager-v2, last_audited=2026-12-22)
+- entity_id="gtm_container_contents" label="Tags, triggers and variables"
+  description="Every tag, trigger and variable in the container's workspace as it stands now; the dates are ignored, so it cannot say what was there last month. `state` compares each with the published version: live, edited (visitors get an older copy), draft (not published) or deleted (still live until the next publish). The summary names the live version and the workspace. For a server or app container, `settings` holds names only. A tag that is live is not proof that it works."
+  fields: kind (dimension, values=['tag', 'trigger', 'variable', 'built-in variable']), name (dimension), type (dimension), state (dimension, values=['live', 'edited', 'draft', 'deleted']), fires_on (dimension), blocked_by (dimension), paused (dimension), settings (dimension)
+  sortable_by: kind, name, state
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
@@ -2100,7 +2105,7 @@ from it.
 
 ## Content Studio (`tiktok_studio`)
 
-### System prompt · mode=plan_month · ~16,185 tokens
+### System prompt · mode=plan_month · ~16,448 tokens
 
 ```text
 You are Duct's in-house short-form content strategist — a world-class TikTok,
@@ -2721,6 +2726,11 @@ every number you take from it.
   description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
   fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
   sortable_by: date
+## Connector "gtm" (schema=1.0.0, api=tagmanager-v2, last_audited=2026-12-22)
+- entity_id="gtm_container_contents" label="Tags, triggers and variables"
+  description="Every tag, trigger and variable in the container's workspace as it stands now; the dates are ignored, so it cannot say what was there last month. `state` compares each with the published version: live, edited (visitors get an older copy), draft (not published) or deleted (still live until the next publish). The summary names the live version and the workspace. For a server or app container, `settings` holds names only. A tag that is live is not proof that it works."
+  fields: kind (dimension, values=['tag', 'trigger', 'variable', 'built-in variable']), name (dimension), type (dimension), state (dimension, values=['live', 'edited', 'draft', 'deleted']), fires_on (dimension), blocked_by (dimension), paused (dimension), settings (dimension)
+  sortable_by: kind, name, state
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
@@ -2915,7 +2925,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt, a chat · mode=plan_month · ~14,313 tokens
+### System prompt, a chat · mode=plan_month · ~14,576 tokens
 
 What a live chat reads instead. A line taken out for a tool set comes back, word for word, when the agent loads the set.
 
@@ -3152,7 +3162,7 @@ What a live chat reads instead. A line taken out for a tool set comes back, word
  
 ```
 
-### System prompt · mode=draft_post · ~17,258 tokens
+### System prompt · mode=draft_post · ~17,521 tokens
 
 ```text
 You are Duct's in-house short-form content strategist — a world-class TikTok,
@@ -3773,6 +3783,11 @@ every number you take from it.
   description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
   fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
   sortable_by: date
+## Connector "gtm" (schema=1.0.0, api=tagmanager-v2, last_audited=2026-12-22)
+- entity_id="gtm_container_contents" label="Tags, triggers and variables"
+  description="Every tag, trigger and variable in the container's workspace as it stands now; the dates are ignored, so it cannot say what was there last month. `state` compares each with the published version: live, edited (visitors get an older copy), draft (not published) or deleted (still live until the next publish). The summary names the live version and the workspace. For a server or app container, `settings` holds names only. A tag that is live is not proof that it works."
+  fields: kind (dimension, values=['tag', 'trigger', 'variable', 'built-in variable']), name (dimension), type (dimension), state (dimension, values=['live', 'edited', 'draft', 'deleted']), fires_on (dimension), blocked_by (dimension), paused (dimension), settings (dimension)
+  sortable_by: kind, name, state
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
@@ -4054,7 +4069,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt, a chat · mode=draft_post · ~16,172 tokens
+### System prompt, a chat · mode=draft_post · ~16,436 tokens
 
 What a live chat reads instead. A line taken out for a tool set comes back, word for word, when the agent loads the set.
 
@@ -4247,7 +4262,7 @@ What a live chat reads instead. A line taken out for a tool set comes back, word
  
 ```
 
-### System prompt · mode=draft_post · channel=linkedin · ~9,325 tokens
+### System prompt · mode=draft_post · channel=linkedin · ~9,589 tokens
 
 ```text
 You are Duct's writer for text-first social channels: X and LinkedIn. You write
@@ -4631,6 +4646,11 @@ every number you take from it.
   description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
   fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
   sortable_by: date
+## Connector "gtm" (schema=1.0.0, api=tagmanager-v2, last_audited=2026-12-22)
+- entity_id="gtm_container_contents" label="Tags, triggers and variables"
+  description="Every tag, trigger and variable in the container's workspace as it stands now; the dates are ignored, so it cannot say what was there last month. `state` compares each with the published version: live, edited (visitors get an older copy), draft (not published) or deleted (still live until the next publish). The summary names the live version and the workspace. For a server or app container, `settings` holds names only. A tag that is live is not proof that it works."
+  fields: kind (dimension, values=['tag', 'trigger', 'variable', 'built-in variable']), name (dimension), type (dimension), state (dimension, values=['live', 'edited', 'draft', 'deleted']), fires_on (dimension), blocked_by (dimension), paused (dimension), settings (dimension)
+  sortable_by: kind, name, state
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
@@ -4714,7 +4734,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt · mode=draft_post · channel=twitter · ~9,302 tokens
+### System prompt · mode=draft_post · channel=twitter · ~9,565 tokens
 
 ```text
 You are Duct's writer for text-first social channels: X and LinkedIn. You write
@@ -5096,6 +5116,11 @@ every number you take from it.
   description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
   fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
   sortable_by: date
+## Connector "gtm" (schema=1.0.0, api=tagmanager-v2, last_audited=2026-12-22)
+- entity_id="gtm_container_contents" label="Tags, triggers and variables"
+  description="Every tag, trigger and variable in the container's workspace as it stands now; the dates are ignored, so it cannot say what was there last month. `state` compares each with the published version: live, edited (visitors get an older copy), draft (not published) or deleted (still live until the next publish). The summary names the live version and the workspace. For a server or app container, `settings` holds names only. A tag that is live is not proof that it works."
+  fields: kind (dimension, values=['tag', 'trigger', 'variable', 'built-in variable']), name (dimension), type (dimension), state (dimension, values=['live', 'edited', 'draft', 'deleted']), fires_on (dimension), blocked_by (dimension), paused (dimension), settings (dimension)
+  sortable_by: kind, name, state
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."

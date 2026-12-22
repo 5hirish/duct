@@ -126,6 +126,10 @@ class WindowUnsupported(ValueError):
 # Where a day-count fetcher leaves the window it actually read, for
 # `fetch_entity` to report in place of the one asked for.
 _READ_WINDOW_KEY = "_window_read"
+# Set by a source that has no dates, only how things stand: the result says so
+# in place of a window, and is never served again from a session's cache, which
+# would show a container as it was before the change the person just approved.
+_SNAPSHOT_KEY = "_snapshot"
 
 
 def _window_read(window: Any, days: int, yesterday: date) -> tuple[str, str]:
@@ -184,6 +188,18 @@ def _manual_dated(fn: Callable, account_key: str) -> Callable[[str, str, str, di
         return fn(_manual_blob(creds, account_id, account_key), date_from, date_to)
 
     return _call
+
+
+def _gtm_container(account_id: str, _date_from: str, _date_to: str, creds: dict) -> dict:
+    from service.google.gtm import fetch_gtm_container
+
+    data = fetch_gtm_container(
+        account_id,
+        refresh_token=creds.get("refresh_token", ""),
+        client_id=creds.get("client_id", ""),
+        client_secret=creds.get("client_secret", ""),
+    )
+    return data | {_SNAPSHOT_KEY: True}
 
 
 def _campaigns(account_id: str, date_from: str, date_to: str, creds: dict) -> dict:
@@ -245,6 +261,7 @@ def _build_specs() -> dict[str, FetchSpec]:
         "fetch_gsc_page_performance": _google_oauth(fetch_gsc_page_performance),
         "fetch_gsc_query_page": _google_oauth(fetch_gsc_query_page),
         "fetch_gsc_daily_performance": _google_oauth(fetch_gsc_daily_performance),
+        "fetch_gtm_container": _gtm_container,
         "fetch_mixpanel": _manual(fetch_mixpanel, "project_id"),
         "fetch_clarity": _manual(fetch_clarity),
         "fetch_growthbook": _manual(fetch_growthbook, "project_id"),
@@ -491,8 +508,11 @@ def fetch_entity(
     # A day-count fetcher says what it read; that window is the one reported,
     # because the caption on a number has to be the window the number covers.
     read = data.pop(_READ_WINDOW_KEY, None) if isinstance(data, dict) else None
-    note: dict[str, str] = {}
-    if read and tuple(read) != (window_from, window_to):
+    note: dict[str, Any] = {}
+    if isinstance(data, dict) and data.pop(_SNAPSHOT_KEY, False):
+        window_from = window_to = date.today().isoformat()
+        note = {"snapshot": True, "window_note": "How things stand now. The dates asked for were not used."}
+    elif read and tuple(read) != (window_from, window_to):
         window_from, window_to = read
         note = {"window_note": "This source reads the most recent days; the window is the one it read, not the one asked for."}
 
