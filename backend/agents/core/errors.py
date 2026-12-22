@@ -136,6 +136,27 @@ _BY_CLASS_NAME: dict[str, ErrorCode] = {
 }
 
 
+# The two refusals only a new sign-in fixes (service/connector_health.py says
+# why these and no others).
+REFUSED_GRANT_CODES = frozenset({"invalid_grant", "unauthorized_client"})
+
+# A gRPC client (the Analytics Data API, Google Ads) refreshes its token inside
+# the channel's auth plugin, on another thread, so google-auth's RefreshError
+# never reaches the caller. What does is a 503 with the refusal as text:
+#   503 Getting metadata from plugin failed with error: ('invalid_grant: Bad
+#   Request', {'error': 'invalid_grant', ...})
+# Read by class name alone, a revoked Analytics sign-in was "an API error":
+# the chat showed that sentence raw, offered no reconnect, and the Toolbox
+# card stayed green (2026-12-22). The REST clients raise RefreshError itself.
+_GRPC_AUTH_FAILURE_RE = re.compile(r"Getting metadata from plugin failed with error: \(?['\"](?P<code>[a-z_]+)\b")
+
+
+def grpc_auth_refusal(exc: BaseException) -> str:
+    """The OAuth error code a gRPC channel's token refresh was refused with, or ""."""
+    match = _GRPC_AUTH_FAILURE_RE.search(str(exc))
+    return match["code"] if match else ""
+
+
 class ModelRefused(Exception):
     """The model declined to answer: a 200 with a refusal for a stop reason.
 
@@ -242,6 +263,10 @@ def _classify_one(exc: BaseException) -> ErrorCode | None:
         return ErrorCode.TIMEOUT
     names = [cls.__name__ for cls in type(exc).__mro__]
     message = str(exc)
+    # Before the class and status rules: it arrives as a 503, which would read
+    # as the provider being down and worth sending again.
+    if grpc_auth_refusal(exc) in REFUSED_GRANT_CODES:
+        return ErrorCode.CONNECTOR_EXPIRED
     # Google API client errors (connectors) carry the status on ``resp``.
     if "HttpError" in names:
         status = getattr(getattr(exc, "resp", None), "status", None)

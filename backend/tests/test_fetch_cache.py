@@ -43,15 +43,31 @@ async def test_failures_are_not_cached(monkeypatch):
     assert len(calls) == 2
 
 
-def test_an_expired_grant_is_a_reauth_status_not_a_fetch_failure(monkeypatch):
+def _refused_over_rest():
     from google.auth.exceptions import RefreshError
 
+    return RefreshError("invalid_grant: Token has been expired or revoked.")
+
+
+def _refused_over_grpc():
+    """As the Analytics Data API raised it in production on 2026-12-22: the
+    chat showed this sentence raw and offered no reconnect."""
+    from google.api_core.exceptions import ServiceUnavailable
+
+    return ServiceUnavailable(
+        "Getting metadata from plugin failed with error: "
+        "('invalid_grant: Bad Request', {'error': 'invalid_grant', 'error_description': 'Bad Request'})"
+    )
+
+
+@pytest.mark.parametrize("refusal", [_refused_over_rest, _refused_over_grpc])
+def test_an_expired_grant_is_a_reauth_status_not_a_fetch_failure(monkeypatch, refusal):
     from agents.insights import fetchers
 
     spec = next(iter(fetchers.fetch_specs().values()))
 
     def boom(*_a, **_k):
-        raise RefreshError("invalid_grant: Token has been expired or revoked.")
+        raise refusal()
 
     monkeypatch.setattr(fetchers, "fetch_specs", lambda: {spec.entity_id: replace(spec, call=boom)})
 
@@ -65,6 +81,9 @@ def test_an_expired_grant_is_a_reauth_status_not_a_fetch_failure(monkeypatch):
     result = fetchers.fetch_entity(spec.entity_id, user_id=uuid4(), project_id=None)
     assert result["status"] == "reauth_required"
     assert "reconnect" in result["message"]
+    assert "invalid_grant" not in result["message"] and "plugin" not in result["message"]
+    # What the row shows the person carries no instruction to the model.
+    assert "RequestConnection" not in result["provider_said"]
 
 
 @pytest.mark.asyncio

@@ -85,6 +85,20 @@ describe("activitiesFromEvents", () => {
     expect(row.error).toContain("rejected its stored credential");
   });
 
+  it("shows what the provider said, not the instruction to the model beside it", () => {
+    const [row] = activitiesFromEvents([
+      use("FetchData", "t2", { entity_id: "ga4_daily" }),
+      result("FetchData", "t2", {
+        status: "fetch_failed",
+        entity_id: "ga4_daily",
+        connector_id: "ga4",
+        provider_said: "429 Quota exceeded for this property.",
+        message: "ga4 returned an error: 429 Quota exceeded for this property. Do not retry the same call.",
+      }),
+    ]);
+    expect(row.error).toBe("429 Quota exceeded for this property.");
+  });
+
   it("reads a search's sources back", () => {
     const [row] = activitiesFromEvents([
       use("WebSearch", "t3", { query: "LiteLLM self-hosted" }),

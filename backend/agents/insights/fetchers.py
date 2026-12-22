@@ -35,6 +35,7 @@ from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
 
+from agents.core.activity import SAID_TO_THE_PERSON
 from agents.core.errors import ErrorCode, classify_error, safe_excerpt
 from agents.insights.catalog.base import _CATALOGS
 from agents.insights.catalog.publishers import PUBLISHERS_SOURCE
@@ -440,6 +441,7 @@ def fetch_entity(
             "account_id": account_id,
             "date_from": window_from,
             "date_to": window_to,
+            SAID_TO_THE_PERSON: f"{spec.connector_id} {exc}.",
             "message": (
                 f"{spec.connector_id} {exc}. Do not retry this window — compare inside "
                 "the most recent days, or say the comparison is unavailable for this source."
@@ -459,6 +461,7 @@ def fetch_entity(
                 "entity_id": entity_id,
                 "connector_id": spec.connector_id,
                 "account_id": account_id,
+                SAID_TO_THE_PERSON: "The stored sign-in was refused: it has expired or been revoked.",
                 "message": (
                     f"{spec.connector_id} rejected its stored credential (expired or "
                     "revoked). Nothing from this source can be fetched until the user "
@@ -473,6 +476,7 @@ def fetch_entity(
             "account_id": account_id,
             "date_from": window_from,
             "date_to": window_to,
+            SAID_TO_THE_PERSON: safe_excerpt(exc),
             "message": (
                 f"{spec.connector_id} returned an error: {safe_excerpt(exc)}. Do not retry the "
                 "same call — say what you could not fetch and carry on."
@@ -597,6 +601,7 @@ def fetch_publishers(
             "connector_id": spec.connector_id,
             "date_from": window_from,
             "date_to": window_to,
+            SAID_TO_THE_PERSON: safe_excerpt(exc),
             "message": (
                 f"{spec_failed.label} returned an error: {safe_excerpt(exc)}. Do not retry the "
                 "same call — say the post numbers could not be read and carry on."
