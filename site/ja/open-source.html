@@ -45,7 +45,7 @@
 {"@context":"https://schema.org","@type":"WebPage","inLanguage":"ja","name":"Ductはオープンソースです","url":"https://getduct.ai/ja/open-source","description":"Duct は AGPL の無料オープンソース AI マーケティングエージェントです。ChatGPT プランや自分の AI キーで使え、アプリのダウンロードもすべての自前ホストもできます。","isPartOf":{"@type":"WebSite","name":"Duct","url":"https://getduct.ai"},"mainEntity":{"@type":"SoftwareSourceCode","name":"Duct","codeRepository":"https://github.com/5hirish/duct","license":"https://www.gnu.org/licenses/agpl-3.0.html","programmingLanguage":["Python","JavaScript","Rust"],"isAccessibleForFree":true,"author":{"@type":"Person","name":"Shirish Kadam","url":"https://shirishkadam.com"}}}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ja","mainEntity":[{"@type":"Question","name":"Ductは本当に無料ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。Duct は無料でダウンロードして使え、コードは公開され続けます。AI プロバイダーへ直接支払うか、お持ちの ChatGPT プランでサインインします。有料のホスト型プランは後日提供予定ですが、今日無料のものがその有料プランに移ることはありません。"}},{"@type":"Question","name":"Duct のライセンスは何ですか？","acceptedAnswer":{"@type":"Answer","text":"AGPL-3.0 です。古いリリースは公開時のライセンスのままです。デスクトップアプリは 0.8.1 まで、CLI は 0.1.1 まで MIT です。"}},{"@type":"Question","name":"Duct をビジネスで使えますか？","acceptedAnswer":{"@type":"Answer","text":"はい。AGPL は商用利用を認めています。Duct を変更し、その変更版を他の人向けのサービスとして運用する場合は、変更内容を同じライセンスで公開します。"}},{"@type":"Question","name":"アカウントは必要ですか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。デスクトップアプリにアカウントもクレジットカードも不要です。Duct を自分でホストすれば、あなたに関する情報は一切こちらに届きません。"}},{"@type":"Question","name":"どう協力できますか？","acceptedAnswer":{"@type":"Answer","text":"リポジトリにスターを付けたり、不具合を報告したり、Duct に次にしてほしいことを Discussions で提案したりしてください。コードでの貢献も歓迎です。まずは CONTRIBUTING.md をご覧ください。"}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ja","mainEntity":[{"@type":"Question","name":"Ductは本当に無料ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。Duct は無料でダウンロードして使え、コードは公開され続けます。AI プロバイダーへ直接支払うか、お持ちの ChatGPT プランでサインインします。有料のホスト型プランは後日提供予定ですが、今日無料のものがその有料プランに移ることはありません。"}},{"@type":"Question","name":"Duct のライセンスは何ですか？","acceptedAnswer":{"@type":"Answer","text":"AGPL-3.0 です。古いリリースは公開時のライセンスのままです。デスクトップアプリは 0.8.1 まで、CLI は 0.1.1 まで MIT です。"}},{"@type":"Question","name":"Duct をビジネスで使えますか？","acceptedAnswer":{"@type":"Answer","text":"はい。AGPL は商用利用を認めています。Duct を変更し、その変更版を他の人向けのサービスとして運用する場合は、変更内容を同じライセンスで公開します。"}},{"@type":"Question","name":"アカウントは必要ですか？","acceptedAnswer":{"@type":"Answer","text":"はい、Google アカウントが必要です。Google でサインインします。料金もクレジットカードも不要です。Duct をご自身でホストする場合、あなたの情報が私たちに届くことは一切ありません。"}},{"@type":"Question","name":"どう協力できますか？","acceptedAnswer":{"@type":"Answer","text":"リポジトリにスターを付けたり、不具合を報告したり、Duct に次にしてほしいことを Discussions で提案したりしてください。コードでの貢献も歓迎です。まずは CONTRIBUTING.md をご覧ください。"}}]}
 </script>
 <style>
 /* ── OPEN-SOURCE-ONLY STYLES ──
@@ -109,7 +109,7 @@
 .os-close h2 { font-size: 40px; line-height: 1.12; letter-spacing: -0.8px; max-width: 760px; margin: 0 auto; }
 .os-close .btn { margin-top: 28px; }
 .os-close .foot-note { margin: 14px 0 0; font-size: 13.5px; color: var(--navy-3); }
-.os-close img { display: block; width: 100%; max-width: 1680px; height: auto; margin: 40px auto 0; mix-blend-mode: multiply; }
+.os-close img { display: block; width: calc(100% + 48px); max-width: none; height: auto; margin: 40px -24px 0; mix-blend-mode: multiply; }
 @media (max-width: 760px) {
   .os-hero { margin-top: 0; aspect-ratio: auto; container-type: normal; display: flex; flex-direction: column-reverse; }
   .os-hero img { position: static; aspect-ratio: 9 / 5; height: auto; }
@@ -164,7 +164,7 @@
 <section class="os-sec" id="self-host">
 <h2>泉の水を飲むか、<em>自分で水道管を引くか。</em></h2>
 <div class="os-two">
-<div class="os-tile os-tile-pick"><span class="os-ribbon">いちばん簡単</span><b>アプリをダウンロード</b><p>ほとんどの方はここから始めます。Mac、Windows、Linux に対応し、アカウントは不要です。</p><a class="btn btn-orange" href="/ja/download" data-duct-download>Ductをダウンロード ↓</a></div>
+<div class="os-tile os-tile-pick"><span class="os-ribbon">いちばん簡単</span><b>アプリをダウンロード</b><p>ほとんどの人はここから始めます。Mac、Windows、Linux に対応。Google でサインインするだけです。</p><a class="btn btn-orange" href="/ja/download" data-duct-download>Ductをダウンロード ↓</a></div>
 <div class="os-tile"><b>自分でホストする</b><p>すべての部分を自分のコンピューターやサーバーで動かせます。手順は README にあります。</p><a class="btn btn-ghost" href="https://github.com/5hirish/duct#readme" rel="noopener">README を開く</a></div>
 </div>
 <div class="os-keys"><span>今お使いの AI をそのまま</span>
@@ -179,7 +179,7 @@
 <details class="faq-item" id="pricing" open><summary class="faq-q">Ductは本当に無料ですか？</summary><p class="faq-a">はい。Duct は無料でダウンロードして使え、コードは公開され続けます。AI プロバイダーへ直接支払うか、お持ちの ChatGPT プランでサインインします。有料のホスト型プランは後日提供予定ですが、今日無料のものがその有料プランに移ることはありません。</p></details>
 <details class="faq-item"><summary class="faq-q">Duct のライセンスは何ですか？</summary><p class="faq-a">AGPL-3.0 です。古いリリースは公開時のライセンスのままです。デスクトップアプリは 0.8.1 まで、CLI は 0.1.1 まで MIT です。</p></details>
 <details class="faq-item"><summary class="faq-q">Duct をビジネスで使えますか？</summary><p class="faq-a">はい。AGPL は商用利用を認めています。Duct を変更し、その変更版を他の人向けのサービスとして運用する場合は、変更内容を同じライセンスで公開します。</p></details>
-<details class="faq-item"><summary class="faq-q">アカウントは必要ですか？</summary><p class="faq-a">いいえ。デスクトップアプリにアカウントもクレジットカードも不要です。Duct を自分でホストすれば、あなたに関する情報は一切こちらに届きません。</p></details>
+<details class="faq-item"><summary class="faq-q">アカウントは必要ですか？</summary><p class="faq-a">はい、Google アカウントが必要です。Google でサインインします。料金もクレジットカードも不要です。Duct をご自身でホストする場合、あなたの情報が私たちに届くことは一切ありません。</p></details>
 <details class="faq-item"><summary class="faq-q">どう協力できますか？</summary><p class="faq-a">リポジトリにスターを付けたり、不具合を報告したり、Duct に次にしてほしいことを <a class="os-link" href="https://github.com/5hirish/duct/discussions" rel="noopener">Discussions</a> で提案したりしてください。コードでの貢献も歓迎です。まずは <a class="os-link" href="https://github.com/5hirish/duct/blob/main/CONTRIBUTING.md" rel="noopener">CONTRIBUTING.md</a> をご覧ください。</p></details>
 </div>
 </div></section>
@@ -188,7 +188,7 @@
 <section class="os-close">
 <h2>水は流れています。<em>ご自由にどうぞ。</em></h2>
 <a class="btn btn-orange btn-lg" href="/ja/download" data-duct-download>Ductをダウンロード ↓</a>
-<p class="foot-note">無料 · アカウント不要、クレジットカード不要 · WindowsやLinuxでも利用可能</p>
+<p class="foot-note">無料 · クレジットカード不要 · Windows と Linux にも対応</p>
 <img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="遠くに見える町と2本の水道橋。"/>
 </section>
 

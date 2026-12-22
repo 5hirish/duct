@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="Navegação"><a href="/pt-br/integrations/">Integrações</a><span aria-hidden="true">/</span><span aria-current="page">Google Tag Manager</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/google-tag-manager.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>Tag Manager, <em>com a reversão nomeada primeiro.</em></h1>
 <p class="hero-sub">O Duct percebe quando uma contagem vai a zero, encontra a tag por trás disso e prepara a correção em um espaço de trabalho. Uma publicação substitui seu contêiner ativo, então esse passo sempre espera por você, com a versão para reverter nomeada.</p>
@@ -72,7 +71,7 @@
 <a class="btn btn-orange btn-lg" href="/pt-br/download" data-duct-download>Baixar Duct ↓</a>
 <a class="btn btn-ghost btn-lg" href="/pt-br/integrations/">Todas as integrações</a>
 </div>
-<ul class="ig-facts" aria-label="Visão geral"><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Entrar com o Google</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg><span>Lê três conjuntos de dados</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Quatro tipos de alteração</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#circle-check"/></svg><span>Verificado em 29 de Set de 2026</span></li></ul>
+<ul class="ig-facts" aria-label="Visão geral"><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Entrar com o Google</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg><span>Lê um conjunto de dados</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Quatro tipos de alteração</span></li><li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#circle-check"/></svg><span>Campos auditados em 22 de dez. de 2026</span></li></ul>
 
 </div>
 <figure class="ig-mock reveal has-change">
@@ -101,7 +100,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Perguntar</p>
 <h2>Perguntas que você pode <em>simplesmente fazer</em></h2>
 </div>
 <ul class="ig-qs">
@@ -113,25 +111,34 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Acesso</p>
 <h2>O que ele lê. <em>O que ele pode mudar.</em></h2>
 </div>
+<figure class="igf reveal is-writer">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/google-tag-manager.svg" width="40" height="40" alt=""/></span><span>Google Tag Manager</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">Lê um conjunto de dados</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><p class="igf-lab">Cada mudança espera o seu Aplicar, por padrão</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+
+</figure>
 <div class="ig-cols reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>O que ele lê</h3>
+<h3>O que ele lê</h3>
 <ul class="ig-reads">
-<li><b>Contas e contêineres</b><span class="ig-fields"><span>conta</span><span>contêiner</span><span>ID público</span></span></li>
-<li><b>Tags e variáveis do espaço de trabalho</b><span class="ig-fields"><span>nome</span><span>tipo</span><span>parâmetros</span></span></li>
-<li><b>Versão do contêiner ativa</b><span class="ig-fields"><span>ID da versão</span></span></li>
+<li><b>Tags, acionadores e variáveis</b><span class="ig-fields"><span>categoria</span><span>nome</span><span>tipo</span><span>estado</span><span>dispara em</span><span>bloqueado por</span><span>pausado</span><span>configurações</span></span></li>
 </ul>
-<p class="ig-note">Tag Manager API v2 · verificado contra o código de busca 29 de setembro de 2026 · <a href="https://github.com/5hirish/duct/blob/main/backend/service/execution/gtm_exec.py" rel="noopener">leia o código-fonte</a></p>
+<p class="ig-note">Tag Manager API v2 · campos auditados em 22 de dez. de 2026 · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/gtm.py" rel="noopener">ler o código-fonte</a></p>
 </div>
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>O que ele pode alterar</h3>
+<h3>O que ele pode mudar</h3>
 <ul class="ig-ops">
 <li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg><span class="ig-op">Criar/atualizar tag GTM (espaço de trabalho)</span><span class="ig-badges"><span class="ig-badge is-auto">Pode se aplicar automaticamente no modo assistido</span></span></li>
 <li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg><span class="ig-op">Criar/atualizar variável GTM (espaço de trabalho)</span><span class="ig-badges"><span class="ig-badge is-auto">Pode se aplicar automaticamente no modo assistido</span></span></li>
@@ -148,14 +155,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Conhecimento</p>
 <h2>O que o Duct já sabe <em>sobre o Tag Manager</em></h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>Nada está ativo até ser publicado.</h3><p>Edições em um espaço de trabalho não mudam nada no seu site. O Duct prepara suas alterações lá, e a publicação, que substitui o contêiner ativo para cada visitante, sempre espera por você.</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>O alvo da reversão é lido primeiro.</h3><p>Antes de uma publicação, o Duct registra a versão que está ativa, para que uma reversão republique exatamente o que estava lá.</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>Uma tag que dispara ainda pode estar quebrada.</h3><p>Uma tag pode disparar em todas as páginas e não enviar nada útil. O Duct verifica o que chegou no GA4 ou Mixpanel, não o status de disparo.</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>Renomeações não seguem referências.</h3><p>Renomear uma variável pela API deixa cada tag apontando para o nome antigo. O Duct corrige as tags na mesma alteração, ou não renomeia.</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>Nada está ativo até ser publicado.</h3><p>Edições em um espaço de trabalho não mudam nada no seu site. O Duct prepara suas alterações lá, e a publicação, que substitui o contêiner ativo para cada visitante, sempre espera por você.</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>O alvo da reversão é lido primeiro.</h3><p>Antes de uma publicação, o Duct registra a versão que está ativa, para que uma reversão republique exatamente o que estava lá.</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>Uma tag que dispara ainda pode estar quebrada.</h3><p>Uma tag pode disparar em todas as páginas e não enviar nada útil. O Duct verifica o que chegou no GA4 ou Mixpanel, não o status de disparo.</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>Renomeações não seguem referências.</h3><p>Renomear uma variável pela API deixa cada tag apontando para o nome antigo. O Duct corrige as tags na mesma alteração, ou não renomeia.</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/gtm.md" rel="noopener">Leia as notas do Tag Manager das quais o agente do Duct trabalha <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -165,7 +171,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Melhor juntos</p>
 <h2>O que o Tag Manager responde <em>com um parceiro</em></h2>
 </div>
 <div class="ig-pairs">
@@ -180,7 +185,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Configuração</p>
 <h2>Conecte o Tag Manager <em>em três passos</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -189,17 +193,21 @@
 <li><span class="ig-step-n">3</span><p>Escolha o contêiner que este projeto usa.</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>O Duct solicita acesso de edição e publicação quando você entra, porque ambos são necessários para corrigir uma tag. Edições ficam em um espaço de trabalho, e uma publicação sempre espera pela sua Aplicação.</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Chaves e tokens são armazenados criptografados pela API hospedada do Duct, nunca no seu navegador, e você pode remover uma conexão a qualquer momento. Uma versão auto-hospedada os mantém na sua própria máquina.</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Entrar com o Google</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Quatro tipos de alteração</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>Armazenado criptografado</span></li>
+</ul>
+<p>O Duct solicita acesso de edição e publicação quando você entra, porque ambos são necessários para corrigir uma tag. Edições ficam em um espaço de trabalho, e uma publicação sempre espera pela sua Aplicação.</p>
+<p>Chaves e tokens são armazenados criptografados pela API hospedada do Duct, nunca no seu navegador, e você pode remover uma conexão a qualquer momento. Uma versão auto-hospedada os mantém na sua própria máquina.</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">FAQ</p>
 <h2>Tag Manager, <em>respondido</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -223,8 +231,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/pt-br/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>Todas as suas ferramentas. <em>Uma resposta.</em></h2>
+<a class="btn btn-orange btn-lg" href="/pt-br/download" data-duct-download>Baixar Duct ↓</a>
+<p class="foot-note">macOS, Windows e Linux · Gratuito · Sem cartão de crédito</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="A cidade e seus dois aquedutos, ao longe."/>
+</section>
 
 </main>
 

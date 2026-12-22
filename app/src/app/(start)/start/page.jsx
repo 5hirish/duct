@@ -23,7 +23,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowRight, Check, FolderOpen, Globe } from "lucide-react";
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -32,6 +32,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { MOSAIC } from "@/components/MosaicPanel";
+import SiteIcon from "@/components/SiteIcon";
 import QuickAnswer from "@/components/audit/QuickAnswer";
 import { QuickCheckScan } from "@/components/audit/QuickCheck";
 import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
@@ -42,6 +43,7 @@ import { PROJECT_EXISTING, PROJECT_NEW, openAuditSession, seoCheckPath } from "@
 import { hydrateProjectsFromBackend, projectsForSite } from "@/lib/projects";
 import { CheckStatus, headlineCode, siteHost } from "@/lib/quickCheck";
 import { ensureGuest, isSignedInUser } from "../../../lib/guest";
+import { handedOverSite } from "../../../lib/startUrl";
 import {
   DocumentError,
   localDocumentError,
@@ -92,7 +94,6 @@ export default function StartPage() {
 function StartPageContent() {
   const { t } = useLingui();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [step, setStep] = useState(STEP.URL);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -118,7 +119,7 @@ function StartPageContent() {
   const scanStartedAt = useRef(0);
   const answerTracked = useRef(false);
   const pollRef = useRef(null);
-  // StrictMode double-invokes mount effects in dev; without this a `?url=`
+  // StrictMode double-invokes mount effects in dev; without this a `#url=`
   // hand-off from the landing page would mint two guests and prefetch twice.
   const autoStartedRef = useRef(false);
 
@@ -130,15 +131,15 @@ function StartPageContent() {
   // the guest+crawl logic — prefill and continue exactly as if the visitor
   // had typed it on this page.
   useEffect(() => {
-    const prefill = searchParams.get("url");
+    const prefill = handedOverSite(window.location);
     if (!prefill || autoStartedRef.current) return;
     autoStartedRef.current = true;
     setUrl(prefill);
     readSite(undefined, prefill);
-    // Intentionally run once on mount, off the raw param — not `readSite`,
+    // Intentionally run once on mount, off the address — not `readSite`,
     // which is recreated whenever `url` changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+  }, []);
 
   // ── Background crawl: keep the status fresh until it settles ───────────
   useEffect(() => {
@@ -165,7 +166,7 @@ function StartPageContent() {
 
   // ── Step I: read the site ──────────────────────────────────────────────
   // `rawSite` lets the landing page's own URL field hand off straight into
-  // this step (via `?url=`, read below) without waiting on a state update —
+  // this step (via `#url=`, lib/startUrl.js) without waiting on a state update —
   // the manual submit path still just reads `url`.
   const readSite = useCallback(
     async (event, rawSite) => {
@@ -545,12 +546,7 @@ function StartPageContent() {
                   below, where it does a job, so it is not repeated here. */}
               <div className="start-site">
                 <div className="start-site-icon" aria-hidden="true">
-                  {site.favicon ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={site.favicon} alt="" />
-                  ) : (
-                    <Globe className="size-5 text-muted-foreground" />
-                  )}
+                  <SiteIcon src={site.favicon} fallback={<Globe className="size-5 text-muted-foreground" />} />
                 </div>
                 <div className="min-w-0">
                   <p className="truncate text-base font-semibold tracking-tight">{siteName}</p>

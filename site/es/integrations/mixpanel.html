@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="Ruta de navegación"><a href="/es/integrations/">Integraciones</a><span aria-hidden="true">/</span><span aria-current="page">Mixpanel</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/mixpanel.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>Mixpanel, <em>sin el equipo de QA.</em></h1>
 <p class="hero-sub">Mixpanel es el único recuento que abarca web y app. Duct lo lee con las cuentas internas eliminadas, lo verifica con Stripe y mantiene la línea de tiempo honesta con anotaciones y un Lexicon ordenado.</p>
@@ -101,7 +100,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Preguntar</p>
 <h2>Preguntas que puedes <em>simplemente hacer</em></h2>
 </div>
 <ul class="ig-qs">
@@ -113,23 +111,34 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Acceso</p>
 <h2>Lo que lee. <em>Lo que puede cambiar.</em></h2>
 </div>
+<figure class="igf reveal is-writer">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/mixpanel.svg" width="40" height="40" alt=""/></span><span>Mixpanel</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">Lee un conjunto de datos</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><p class="igf-lab">Cada cambio espera a tu Aplicar, por defecto</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+
+</figure>
 <div class="ig-cols reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>Qué lee</h3>
+<h3>Lo que lee</h3>
 <ul class="ig-reads">
 <li><b>Recuentos de eventos clave de Mixpanel</b><span class="ig-fields"><span>eventos clave</span><span>totales de eventos</span><span>embudos</span><span>tráfico interno excluido</span></span></li>
 </ul>
 <p class="ig-note">Mixpanel Query API (mixpanel-query-2.0) · campos auditados el 29 de noviembre de 2026 · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/mixpanel.py" rel="noopener">lee el código fuente</a></p>
 </div>
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>Qué puede cambiar</h3>
+<h3>Lo que puede cambiar</h3>
 <ul class="ig-ops">
 <li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg><span class="ig-op">Añadir anotación a la línea de tiempo de Mixpanel</span><span class="ig-badges"><span class="ig-badge is-auto">Puede autoaplicarse en modo asistido</span></span></li>
 <li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg><span class="ig-op">Ocultar/mostrar evento en Mixpanel Lexicon</span><span class="ig-badges"></span></li>
@@ -144,14 +153,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Conocimiento</p>
 <h2>Lo que Duct ya sabe <em>sobre Mixpanel</em></h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>Mixpanel no tiene filtro de tráfico interno.</h3><p>Las cuentas de personal y QA están dentro de cada embudo. Duct elimina los patrones que nombras antes de citar un número y dice cuáles eliminó.</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>Es el recuento con el que se verifican los demás.</h3><p>La web y la app envían el mismo nombre de evento a Mixpanel, así que cuando GA4 o una plataforma de anuncios no concuerda, Duct trata la diferencia como un error de medición hasta que se demuestre lo contrario.</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>Los eventos con error tipográfico viven para siempre.</h3><p>Un evento antiguo con error tipográfico sigue activándose desde versiones antiguas de la app. Duct lo oculta en Lexicon en lugar de filtrar cada consulta y nunca lo añade a su gemelo.</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>Sin etiquetar no es orgánico.</h3><p>La mayoría de los registros no tienen ninguna etiqueta de campaña. Duct no contará una etiqueta faltante como búsqueda orgánica.</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>Mixpanel no tiene filtro de tráfico interno.</h3><p>Las cuentas de personal y QA están dentro de cada embudo. Duct elimina los patrones que nombras antes de citar un número y dice cuáles eliminó.</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>Es el recuento con el que se verifican los demás.</h3><p>La web y la app envían el mismo nombre de evento a Mixpanel, así que cuando GA4 o una plataforma de anuncios no concuerda, Duct trata la diferencia como un error de medición hasta que se demuestre lo contrario.</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>Los eventos con error tipográfico viven para siempre.</h3><p>Un evento antiguo con error tipográfico sigue activándose desde versiones antiguas de la app. Duct lo oculta en Lexicon en lugar de filtrar cada consulta y nunca lo añade a su gemelo.</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>Sin etiquetar no es orgánico.</h3><p>La mayoría de los registros no tienen ninguna etiqueta de campaña. Duct no contará una etiqueta faltante como búsqueda orgánica.</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/mixpanel.md" rel="noopener">Lee las notas de Mixpanel con las que trabaja el agente de Duct <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -161,7 +169,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Mejor juntos</p>
 <h2>¿Qué responde Mixpanel <em>con un socio</em>?</h2>
 </div>
 <div class="ig-pairs">
@@ -176,7 +183,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Configuración</p>
 <h2>Conecta Mixpanel <em>en tres pasos</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -185,17 +191,21 @@
 <li><span class="ig-step-n">3</span><p>En Duct, abre la Caja de herramientas, elige Mixpanel y pégalos.</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>La lectura requiere una cuenta de servicio con acceso al proyecto. Los dos cambios a continuación también la necesitan para editar anotaciones y Lexicon, y por defecto cada uno espera tu aplicación.</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Las claves y tokens se almacenan cifrados por la API alojada de Duct, nunca en tu navegador, y puedes eliminar una conexión en cualquier momento. Una versión autoalojada los mantiene en tu propia máquina.</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Cuenta de servicio</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Dos tipos de cambio</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>Guardado cifrado</span></li>
+</ul>
+<p>La lectura requiere una cuenta de servicio con acceso al proyecto. Los dos cambios a continuación también la necesitan para editar anotaciones y Lexicon, y por defecto cada uno espera tu aplicación.</p>
+<p>Las claves y tokens se almacenan cifrados por la API alojada de Duct, nunca en tu navegador, y puedes eliminar una conexión en cualquier momento. Una versión autoalojada los mantiene en tu propia máquina.</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">FAQ</p>
 <h2>Mixpanel, <em>respondido</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -219,8 +229,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/es/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>Todas tus herramientas. <em>Una respuesta.</em></h2>
+<a class="btn btn-orange btn-lg" href="/es/download" data-duct-download>Descargar Duct ↓</a>
+<p class="foot-note">macOS, Windows y Linux · Gratis · Sin tarjeta de crédito</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="La ciudad y sus dos acueductos, a lo lejos."/>
+</section>
 
 </main>
 

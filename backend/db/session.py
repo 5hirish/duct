@@ -33,6 +33,7 @@ def get_engine():
         engine = create_engine(
             database_url,
             connect_args={"check_same_thread": False},
+            hide_parameters=True,
         )
         with engine.connect() as conn:
             conn.exec_driver_sql("PRAGMA journal_mode=WAL")
@@ -45,6 +46,9 @@ def get_engine():
     # idle cutoff and enable TCP keepalives so dead sockets are detected fast.
     return create_engine(
         database_url,
+        # An error names the statement, never the values bound to it: those are
+        # people's emails and content, and errors go to logs and to PostHog.
+        hide_parameters=True,
         pool_pre_ping=True,
         pool_recycle=280,
         connect_args={

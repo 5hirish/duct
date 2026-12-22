@@ -380,7 +380,9 @@ def build_data_tools_lc(
             # back to: storing the typed key as well held two slots per pull,
             # so FETCH_CACHE_MAX admitted half the pulls it named and the
             # verifier re-fetched the 45 s report the cache exists to avoid.
-            if result.get("status") == "ok" and len(cache) < FETCH_CACHE_MAX:
+            # A snapshot is read again each time: the person may have approved a
+            # change to it since.
+            if result.get("status") == "ok" and not result.get("snapshot") and len(cache) < FETCH_CACHE_MAX:
                 cache[resolved] = body
             return body
 

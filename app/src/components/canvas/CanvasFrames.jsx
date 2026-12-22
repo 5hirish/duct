@@ -554,6 +554,7 @@ const FAILED_WHY = {
   [LoadError.OFFLINE]: msg`You’re offline. Nothing is lost, and it opens by itself once you’re back.`,
   [LoadError.UNREACHABLE]: msg`Duct isn’t answering right now. Nothing is lost, and it opens by itself once Duct is back.`,
   [LoadError.GONE]: msg`It was deleted, or it’s in a project you’re no longer in.`,
+  [LoadError.MISSING]: msg`Its file can’t be found. It may have been made in another copy of Duct, on another computer.`,
   [LoadError.NO_ACCESS]: msg`Your account can’t open it. Ask someone in the project to check your access.`,
   [LoadError.FAILED]: msg`Something went wrong on Duct’s side. Nothing is lost.`,
 };

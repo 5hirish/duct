@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="面包屑"><a href="/zh-cn/integrations/">集成</a><span aria-hidden="true">/</span><span aria-current="page">ChatGPT Ads</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/openai-ads.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>ChatGPT Ads，<em>以收入衡量。</em></h1>
 <p class="hero-sub">OpenAI Ads API 报告展示次数、点击次数和花费。没有转化数据。Duct 会同时读取 Stripe 和 GA4 的数据，这样你就能看到点击实际带来了什么。</p>
@@ -99,7 +98,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">提问</p>
 <h2>你可以<em>直接提问</em>的问题</h2>
 </div>
 <ul class="ig-qs">
@@ -111,16 +109,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">访问</p>
-<h2>它读取的内容。<em>它能更改的内容。</em></h2>
+<h2>它读取的内容。<em>它从不触碰的内容。</em></h2>
 </div>
-<div class="ig-cols reveal">
+<figure class="igf reveal">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/openai-ads.svg" width="40" height="40" alt=""/></span><span>ChatGPT Ads</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">读取四个数据集</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><span class="igf-x">✕</span><p class="igf-lab">从不写入</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+<p class="igf-sub">Duct 没有 ChatGPT Ads 的更改操作，因此它无法编辑 ChatGPT Ads 中的任何内容。它仍然可以推荐你进行更改。</p>
+</figure>
+<div class="ig-cols is-one reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>它读取什么</h3>
+<h3>它读取的内容</h3>
 <ul class="ig-reads">
 <li><b>广告账户</b><span class="ig-fields"><span>名称</span><span>货币</span></span></li>
 <li><b>广告系列</b><span class="ig-fields"><span>名称</span></span></li>
@@ -129,11 +138,7 @@
 </ul>
 <p class="ig-note">OpenAI Ads API v1 · 于 2026 年 9 月 29 日对照抓取代码检查 · <a href="https://github.com/5hirish/duct/blob/main/backend/service/openai/ads/fetch.py" rel="noopener">阅读源代码</a></p>
 </div>
-<div class="ig-col ig-readonly">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>它可以更改什么</h3>
-<p class="ig-readonly-big">无。</p>
-<p>Duct 没有 ChatGPT Ads 的更改操作，因此它无法编辑 ChatGPT Ads 中的任何内容。它仍然可以推荐你进行更改。</p>
-</div>
+
 </div>
 </div>
 </section>
@@ -142,14 +147,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">知识</p>
 <h2>Duct 已经了解的 <em>关于 ChatGPT Ads 的信息</em></h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>Ads API 无法查看转化。</h3><p>其指标包括展示次数、点击次数、花费、CTR、CPC 和 CPM。像素转化仅在 Ads Manager 中显示，因此 Duct 从不单独以 CPC 来判断渠道的好坏。它会检查 Stripe。</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>一个供应商的两个单元。</h3><p>洞察报告花费为小数 (18.42)；像素报告美分 (1499)。混合它们会导致 100 倍的错误，因此 Duct 在比较之前会进行转换。</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>一个密钥，一个广告账户。</h3><p>广告 API 密钥精确地对应一个广告账户。Duct 会首先读取是哪个账户，因此来自错误账户的密钥会显示错误信息而不是看起来为空。</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>只有账单支付方知道。</h3><p>每个广告平台都会报告其归因的转化。Duct 将它们与 Stripe 进行核对，而不是相互核对。</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>Ads API 无法查看转化。</h3><p>其指标包括展示次数、点击次数、花费、CTR、CPC 和 CPM。像素转化仅在 Ads Manager 中显示，因此 Duct 从不单独以 CPC 来判断渠道的好坏。它会检查 Stripe。</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>一个供应商的两个单元。</h3><p>洞察报告花费为小数 (18.42)；像素报告美分 (1499)。混合它们会导致 100 倍的错误，因此 Duct 在比较之前会进行转换。</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>一个密钥，一个广告账户。</h3><p>广告 API 密钥精确地对应一个广告账户。Duct 会首先读取是哪个账户，因此来自错误账户的密钥会显示错误信息而不是看起来为空。</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>只有账单支付方知道。</h3><p>每个广告平台都会报告其归因的转化。Duct 将它们与 Stripe 进行核对，而不是相互核对。</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/openai_ads.md" rel="noopener">阅读 Duct 智能体使用的 ChatGPT Ads 笔记 <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -159,7 +163,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">协同更好</p>
 <h2>ChatGPT Ads <em>与合作伙伴</em>的回答</h2>
 </div>
 <div class="ig-pairs">
@@ -174,7 +177,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">设置</p>
 <h2>分<em>三步</em>连接 ChatGPT Ads</h2>
 </div>
 <ol class="ig-steps reveal">
@@ -183,17 +185,21 @@
 <li><span class="ig-step-n">3</span><p>Duct 显示密钥所属的广告账户，然后读取其广告系列和每日总计。</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>广告 API 密钥仅限于一个广告账户，并且 OpenAI 在 API 测试版期间按账户授予 API 访问权限。Duct 仅使用密钥进行读取；它没有 ChatGPT Ads 的更改操作。</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>广告 API 密钥</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>只读</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>加密存储</span></li>
+</ul>
+<p>广告 API 密钥仅限于一个广告账户，并且 OpenAI 在 API 测试版期间按账户授予 API 访问权限。Duct 仅使用密钥进行读取；它没有 ChatGPT Ads 的更改操作。</p>
+<p>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">常见问题</p>
 <h2>ChatGPT Ads，<em>已解答</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -217,8 +223,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/zh-cn/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>所有工具，<em>一个答案。</em></h2>
+<a class="btn btn-orange btn-lg" href="/zh-cn/download" data-duct-download>下载 Duct ↓</a>
+<p class="foot-note">macOS、Windows 和 Linux · 免费 · 无需信用卡</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="远处的小镇和它的两条水道桥。"/>
+</section>
 
 </main>
 

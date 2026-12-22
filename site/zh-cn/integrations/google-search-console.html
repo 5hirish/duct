@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="面包屑"><a href="/zh-cn/integrations/">集成</a><span aria-hidden="true">/</span><span aria-current="page">Google Search Console</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/googlesearchconsole.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>Search Console，<em>深入到转化查询。</em></h1>
 <p class="hero-sub">Duct 读取 Search Console 中的查询和页面数据，以及哪个查询对应哪个页面，然后将其与 GA4 关联。因此它可以说明自然搜索的价值，而不仅仅是其数量。</p>
@@ -99,7 +98,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">提问</p>
 <h2>你可以<em>直接提问</em>的问题</h2>
 </div>
 <ul class="ig-qs">
@@ -111,16 +109,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">访问</p>
-<h2>它读取的内容。<em>它能更改的内容。</em></h2>
+<h2>它读取的内容。<em>它从不触碰的内容。</em></h2>
 </div>
-<div class="ig-cols reveal">
+<figure class="igf reveal">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/googlesearchconsole.svg" width="40" height="40" alt=""/></span><span>Google Search Console</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">读取四个数据集</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><span class="igf-x">✕</span><p class="igf-lab">从不写入</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+<p class="igf-sub">Duct 没有 Search Console 的更改操作，因此无法在 Search Console 中编辑任何内容。但它仍然可以为你推荐在那里进行的更改。</p>
+</figure>
+<div class="ig-cols is-one reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>它读取什么</h3>
+<h3>它读取的内容</h3>
 <ul class="ig-reads">
 <li><b>GSC 查询表现</b><span class="ig-fields"><span>查询</span><span>点击</span><span>展示</span><span>CTR</span><span>平均排名</span></span></li>
 <li><b>GSC 页面表现</b><span class="ig-fields"><span>页面</span><span>点击</span><span>展示</span><span>CTR</span><span>平均排名</span></span></li>
@@ -129,11 +138,7 @@
 </ul>
 <p class="ig-note">Search Console API (searchconsole-v1) · 字段审计日期 2026 年 12 月 1 日 · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/gsc.py" rel="noopener">阅读源代码</a></p>
 </div>
-<div class="ig-col ig-readonly">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>它可以更改什么</h3>
-<p class="ig-readonly-big">无。</p>
-<p>Duct 没有 Search Console 的更改操作，因此无法在 Search Console 中编辑任何内容。但它仍然可以为你推荐在那里进行的更改。</p>
-</div>
+
 </div>
 </div>
 </section>
@@ -142,14 +147,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">知识</p>
 <h2>Duct 已知 <em>关于 Search Console 的信息</em></h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>长尾是工作的重点。</h3><p>Search Console 按点击量排序，每次返回 25,000 行。如果读取不足，零点击展示量以及接下来要写的内容列表就会消失。Duct 读取两页，最多 50,000 行。</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>大多数点击没有查询词。</h3><p>Google 隐藏了罕见查询，因此页面表格显示的点击量是查询表格的数倍。Duct 使用页面来衡量数量，使用查询来衡量具体词条。</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>最近三天的数据不是最终数据。</h3><p>最终数据将最新几天的数据归零，这看起来像一个断崖。Duct 请求所有数据，这样一周的结束才是真正的结束。</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>查询与页面是唯一能看到关键词蚕食的视图。</h3><p>你的两个页面争夺同一个查询的情况在其他地方无法显示。Duct 同时读取查询和页面。</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>长尾是工作的重点。</h3><p>Search Console 按点击量排序，每次返回 25,000 行。如果读取不足，零点击展示量以及接下来要写的内容列表就会消失。Duct 读取两页，最多 50,000 行。</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>大多数点击没有查询词。</h3><p>Google 隐藏了罕见查询，因此页面表格显示的点击量是查询表格的数倍。Duct 使用页面来衡量数量，使用查询来衡量具体词条。</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>最近三天的数据不是最终数据。</h3><p>最终数据将最新几天的数据归零，这看起来像一个断崖。Duct 请求所有数据，这样一周的结束才是真正的结束。</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>查询与页面是唯一能看到关键词蚕食的视图。</h3><p>你的两个页面争夺同一个查询的情况在其他地方无法显示。Duct 同时读取查询和页面。</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/gsc.md" rel="noopener">阅读 Duct 智能体的工作依据 Search Console 笔记 <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -159,7 +163,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">协同更好</p>
 <h2>Search Console 回答了什么 <em>与合作伙伴一起</em></h2>
 </div>
 <div class="ig-pairs">
@@ -174,7 +177,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">设置</p>
 <h2>三步 <em>连接 Search Console</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -183,17 +185,21 @@
 <li><span class="ig-step-n">3</span><p>选择此项目读取的资源。</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>只读：Duct 请求 Google Search Console 的只读权限，并且没有 Search Console 的更改操作。</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>使用 Google 登录</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>只读</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>加密存储</span></li>
+</ul>
+<p>只读：Duct 请求 Google Search Console 的只读权限，并且没有 Search Console 的更改操作。</p>
+<p>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">常见问题</p>
 <h2>Search Console，<em>已解答</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -217,8 +223,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/zh-cn/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>所有工具，<em>一个答案。</em></h2>
+<a class="btn btn-orange btn-lg" href="/zh-cn/download" data-duct-download>下载 Duct ↓</a>
+<p class="foot-note">macOS、Windows 和 Linux · 免费 · 无需信用卡</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="远处的小镇和它的两条水道桥。"/>
+</section>
 
 </main>
 

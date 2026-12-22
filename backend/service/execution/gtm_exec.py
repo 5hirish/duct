@@ -25,7 +25,7 @@ import threading
 from typing import Any
 
 from service.execution.registry import ExecutorSpec, register_executor
-from service.google.gtm import build_gtm_service
+from service.google.gtm import build_gtm_service, default_workspace
 
 # GTM splits editing from publishing, and so does its consent screen. Staging a
 # tag needs edit.containers; putting it live needs publish. Someone who grants
@@ -109,11 +109,7 @@ def _resolve_workspace(service, change: dict) -> str:
     workspaces = response.get("workspace", [])
     if not workspaces:
         raise ValueError(f"No workspaces on container {container_path}")
-    default = next(
-        (w for w in workspaces if w.get("name", "").lower() == "default workspace"),
-        workspaces[0],
-    )
-    return default["path"]
+    return default_workspace(workspaces)["path"]
 
 
 def _container_path(change: dict) -> str:

@@ -123,12 +123,33 @@ test("PostHog starts with inputs masked, queries stripped and queued events", as
         $current_url: "https://getduct.ai/blog/?category=growth&email=a@b.co#faq",
         $referrer: "https://news.example.org/item?id=1",
         utm_source: "newsletter",
+        // The places PostHog repeats the address below the top level.
+        $web_vitals_LCP_event: {
+          value: 900,
+          $current_url: "https://getduct.ai/?email=a@b.co",
+          navigationURL: "https://getduct.ai/?email=a@b.co",
+        },
+        $heatmap_data: {
+          "https://getduct.ai/?email=a@b.co": [{ x: 1 }],
+          "https://getduct.ai/": [{ x: 2 }],
+        },
+        $elements_chain: 'a:attr__href="/es/?email=a@b.co"href="?email=a@b.co"nth-child="1"',
+        $exception_list: [{ stacktrace: { frames: [{ filename: "https://getduct.ai/?email=a@b.co", lineno: 3 }] } }],
+        $prev_pageview_url: "https://getduct.ai/?name=(x)&email=a@b.co",
       },
       $set_once: { $initial_current_url: "https://getduct.ai/?gclid=abc" },
     });
+    const recording = ph.config.session_recording;
+    const link = document.createElement("a");
+    const sheet = document.createElement("link");
     return {
       config: ph.config,
       event,
+      recorded: {
+        page: recording.maskCapturedNetworkRequestFn({ name: "https://getduct.ai/?email=a@b.co" }).name,
+        link: recording.maskAttributeFn("href", "https://getduct.ai/es/?email=a@b.co", link),
+        sheet: recording.maskAttributeFn("href", "/assets/site.css?v=2", sheet),
+      },
       registered: ph.registered,
       captured: ph.captured,
     };
@@ -140,6 +161,21 @@ test("PostHog starts with inputs masked, queries stripped and queued events", as
   expect(seen.event.properties.$current_url).toBe("https://getduct.ai/blog/");
   expect(seen.event.properties.$referrer).toBe("https://news.example.org/item");
   expect(seen.event.properties.utm_source).toBe("newsletter");
+  expect(seen.event.properties.$web_vitals_LCP_event).toEqual({
+    value: 900,
+    $current_url: "https://getduct.ai/",
+    navigationURL: "https://getduct.ai/",
+  });
+  expect(seen.event.properties.$heatmap_data).toEqual({ "https://getduct.ai/": [{ x: 1 }, { x: 2 }] });
+  expect(seen.event.properties.$elements_chain).toBe('a:attr__href="/es/"href=""nth-child="1"');
+  expect(seen.event.properties.$exception_list[0].stacktrace.frames[0]).toEqual({ filename: "https://getduct.ai/", lineno: 3 });
+  expect(seen.event.properties.$prev_pageview_url).toBe("https://getduct.ai/");
+  // A stylesheet keeps its query: a replay needs it to draw the page.
+  expect(seen.recorded).toEqual({
+    page: "https://getduct.ai/",
+    link: "https://getduct.ai/es/",
+    sheet: "/assets/site.css?v=2",
+  });
   expect(seen.event.$set_once.$initial_current_url).toBe("https://getduct.ai/");
   expect(seen.registered).toMatchObject({ surface: "site", locale: "en" });
   expect(["mac", "windows", "linux", "other"]).toContain(seen.registered.platform);

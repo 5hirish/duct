@@ -113,27 +113,39 @@ window.ductLangPath = ductLangPath;
     return 'other';
   }
 
-  // Every URL PostHog records loses its query string and fragment: a link can
-  // carry an email address or a token as easily as a campaign tag. Nothing is
-  // lost for attribution, because by the time before_send runs PostHog has
+  // Every address PostHog records loses its query string and fragment: a link
+  // can carry an email address or a token as easily as a campaign tag. Nothing
+  // is lost for attribution, because by the time before_send runs PostHog has
   // already copied utm_* and the ad click ids (gclid and the rest) into
-  // properties of their own. Matched by name so $current_url, $referrer and
-  // their $initial_ and $session_entry_ twins are all covered.
-  var URL_PROPERTY = /(?:url|referrer)$/;
-  function withoutQueries(props) {
-    if (!props) return;
-    for (var key in props) {
-      if (Object.prototype.hasOwnProperty.call(props, key) &&
-          URL_PROPERTY.test(key) && typeof props[key] === 'string') {
-        props[key] = props[key].split(/[?#]/)[0];
-      }
-    }
+  // properties of their own. Every string at any depth, not a list of fields:
+  // PostHog repeats the address inside page timing, clicked links, error
+  // frames and as the key of a heatmap.
+  var ADDRESS_TAIL = /(\b[a-z][a-z\d+.-]{0,20}:\/\/|(?:^|["'(\s])\/)([^\s"<>?#]*)[?#][^\s"<>]*/gi;
+  var QUERY_ONLY_LINK = /(href=")[?#][^"]*/g;
+  function bareUrl(url) {
+    return typeof url === 'string' ? url.split(/[?#]/)[0] : url;
   }
+  function withoutQueries(value) {
+    if (typeof value === 'string') {
+      return value.replace(ADDRESS_TAIL, '$1$2').replace(QUERY_ONLY_LINK, '$1');
+    }
+    if (Array.isArray(value)) return value.map(withoutQueries);
+    if (!value || Object.getPrototypeOf(value) !== Object.prototype) return value;
+    var clean = {};
+    Object.keys(value).forEach(function (key) {
+      var name = withoutQueries(key);
+      var next = withoutQueries(value[key]);
+      // Two heatmap addresses that differ only in the query become one.
+      clean[name] = Array.isArray(clean[name]) && Array.isArray(next) ? clean[name].concat(next) : next;
+    });
+    return clean;
+  }
+  // A recording arrives here packed; session_recording below cleans it.
   function beforeSend(event) {
-    if (!event) return event;
-    withoutQueries(event.properties);
-    withoutQueries(event.$set);
-    withoutQueries(event.$set_once);
+    if (!event || event.event === '$snapshot') return event;
+    ['properties', '$set', '$set_once'].forEach(function (part) {
+      if (event[part]) event[part] = withoutQueries(event[part]);
+    });
     return event;
   }
 
@@ -157,7 +169,18 @@ window.ductLangPath = ductLangPath;
       capture_performance: { web_vitals: true },
       // What the privacy policy promises a replay leaves out: typing, and
       // the console, whatever the project setting says.
-      session_recording: { maskAllInputs: true },
+      // A recording also notes the page's address, each request's, and every
+      // link's, and this page's own query is in the links to itself.
+      session_recording: {
+        maskAllInputs: true,
+        maskCapturedNetworkRequestFn: function (request) {
+          request.name = bareUrl(request.name);
+          return request;
+        },
+        maskAttributeFn: function (name, value, element) {
+          return name === 'href' && element && element.tagName === 'A' ? bareUrl(value) : value;
+        }
+      },
       enable_recording_console_log: false,
       // An opt-out also drops PostHog's own cookie and storage on the spot,
       // before the sweep in decline() gets to them.

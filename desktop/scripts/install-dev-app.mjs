@@ -20,6 +20,17 @@
 // Wired as `postbuild:dev`, so every dev build refreshes the installed copy
 // instead of leaving a stale one to confuse you later. Never fatal: failing to
 // install a convenience copy must not fail a build that otherwise succeeded.
+//
+// Then the build's own copy is deleted, so Spotlight and Launchpad show one
+// Duct Dev, not two that look the same and run different builds.
+//
+// And it signs the installed copy with this Mac's "Apple Development"
+// certificate when there is one. Tauri signs a debug build ad hoc, an identity
+// taken from the binary, so every rebuild is a stranger to the keychain and
+// asks for each saved item again. A certificate's identity outlives rebuilds:
+// "Always Allow" once and it holds (also for camera and microphone grants).
+// DUCT_DEV_SIGNING_IDENTITY names another identity, or "-" to keep ad hoc.
+// No certificate (a fork, CI) keeps the ad-hoc signature, as before.
 
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, rmSync } from "node:fs";
@@ -78,10 +89,40 @@ try {
   // build log said otherwise.
   rmSync(target, { recursive: true, force: true });
   execFileSync("ditto", [source, target], { stdio: "inherit" });
-  console.log(`Installed ${APP_NAME} to /Applications — searchable in Spotlight.`);
+  rmSync(source, { recursive: true, force: true });
+  const signedAs = signWithStableIdentity(target);
+  console.log(
+    `Installed ${APP_NAME} to /Applications — searchable in Spotlight` +
+      (signedAs ? `, signed as ${signedAs}.` : ", signed ad hoc."),
+  );
 } catch (err) {
   console.warn(
     `Could not install ${APP_NAME} to /Applications: ${err.message}\n` +
       "The build is fine — launch it from the bundle path, or copy it by hand.",
   );
+}
+
+/** The identity to sign with: DUCT_DEV_SIGNING_IDENTITY, else the first
+ * "Apple Development" certificate in the keychain, else none (ad hoc). */
+function stableIdentity() {
+  const chosen = process.env.DUCT_DEV_SIGNING_IDENTITY;
+  if (chosen) return chosen === "-" ? null : chosen;
+  const found = spawnSync("security", ["find-identity", "-v", "-p", "codesigning"], { encoding: "utf8" });
+  const line = (found.stdout || "").split("\n").find((l) => l.includes('"Apple Development:'));
+  return line ? line.match(/"(.+)"/)[1] : null;
+}
+
+/** Re-sign the installed bundle; returns the identity used, or null when it
+ * stays ad hoc. A failure keeps the ad-hoc copy, which still runs. */
+function signWithStableIdentity(app) {
+  const identity = stableIdentity();
+  if (!identity) return null;
+  const signed = spawnSync(
+    "codesign",
+    ["--force", "--deep", "--sign", identity, "--preserve-metadata=entitlements,flags", app],
+    { encoding: "utf8" },
+  );
+  if (signed.status === 0) return identity;
+  console.warn(`Could not sign ${APP_NAME} as ${identity}; it stays ad hoc.\n${signed.stderr}`);
+  return null;
 }

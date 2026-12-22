@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="Breadcrumb"><a href="/de/integrations/">Integrationen</a><span aria-hidden="true">/</span><span aria-current="page">Apple Search Ads</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/apple-search-ads.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>Apple Search Ads, <em>über den Install hinaus.</em></h1>
 <p class="hero-sub">Apple berichtet Installs und hört dort auf. Duct liest deine Kampagnen neben RevenueCat und Stripe und sagt, welche Abonnenten bringen, nicht nur Downloads.</p>
@@ -99,7 +98,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Fragen</p>
 <h2>Fragen, die du <em>einfach stellen kannst</em></h2>
 </div>
 <ul class="ig-qs">
@@ -111,16 +109,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Zugriff</p>
-<h2>Was es liest. <em>Was es ändern kann.</em></h2>
+<h2>Was es liest. <em>Was es nie anrührt.</em></h2>
 </div>
-<div class="ig-cols reveal">
+<figure class="igf reveal">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/apple-search-ads.svg" width="40" height="40" alt=""/></span><span>Apple Search Ads</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">Liest drei Datensätze</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><span class="igf-x">✕</span><p class="igf-lab">Schreibt nie</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+<p class="igf-sub">Duct hat keine Apple Search Ads Änderungsoperation, daher kann es nichts in Apple Search Ads bearbeiten. Es kann dir aber eine Änderung empfehlen, die du dort vornehmen kannst.</p>
+</figure>
+<div class="ig-cols is-one reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>Was es liest</h3>
+<h3>Was es liest</h3>
 <ul class="ig-reads">
 <li><b>Kampagnen</b><span class="ig-fields"><span>Name</span><span>Status</span></span></li>
 <li><b>Kampagnenbericht, dieser und der letzten Periode</b><span class="ig-fields"><span>Impressionen</span><span>Taps</span><span>Tap-through Installs</span><span>Gesamte Installs</span><span>Ausgaben</span><span>Durchschnittliche Kosten pro Tap</span></span></li>
@@ -128,11 +137,7 @@
 </ul>
 <p class="ig-note">Apple Search Ads Campaign Management API v5 · geprüft gegen den Fetch-Code 29. Sep 2026 · <a href="https://github.com/5hirish/duct/blob/main/backend/service/apple/ads/fetch.py" rel="noopener">Quellcode lesen</a></p>
 </div>
-<div class="ig-col ig-readonly">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>Was es ändern kann</h3>
-<p class="ig-readonly-big">Nichts.</p>
-<p>Duct hat keine Apple Search Ads Änderungsoperation, daher kann es nichts in Apple Search Ads bearbeiten. Es kann dir aber eine Änderung empfehlen, die du dort vornehmen kannst.</p>
-</div>
+
 </div>
 </div>
 </section>
@@ -141,14 +146,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Wissen</p>
 <h2>Was Duct bereits <em>über Apple Search Ads</em> weiß</h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>Apple zählt Installs, nie Geld.</h3><p>Es gibt keine Umsatz- oder Abonnentenmetrik in Apple Search Ads. Duct bewertet eine Kampagne anhand von RevenueCat oder Stripe, nicht anhand ihrer Installationen.</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>Berichte decken die gesamte Organisation ab.</h3><p>Apples Kampagnenberichte mischen jede App in der Organisation. Duct filtert sie zuerst auf deine Kampagnen, damit die Ausgaben einer anderen App deine Gesamtsummen nicht erreichen können.</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>Installs wurden umbenannt.</h3><p>Version 5 der API teilte Installationen in Tap-Through und Gesamt auf, was View-Through einschließt. Das alte Feld liest sich als Null, daher liest Duct beide neuen.</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>Geld kommt als Text an.</h3><p>Apple gibt jeden Betrag als String mit seiner Währung zurück. Duct parst jeden, bevor es etwas addiert.</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>Apple zählt Installs, nie Geld.</h3><p>Es gibt keine Umsatz- oder Abonnentenmetrik in Apple Search Ads. Duct bewertet eine Kampagne anhand von RevenueCat oder Stripe, nicht anhand ihrer Installationen.</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>Berichte decken die gesamte Organisation ab.</h3><p>Apples Kampagnenberichte mischen jede App in der Organisation. Duct filtert sie zuerst auf deine Kampagnen, damit die Ausgaben einer anderen App deine Gesamtsummen nicht erreichen können.</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>Installs wurden umbenannt.</h3><p>Version 5 der API teilte Installationen in Tap-Through und Gesamt auf, was View-Through einschließt. Das alte Feld liest sich als Null, daher liest Duct beide neuen.</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>Geld kommt als Text an.</h3><p>Apple gibt jeden Betrag als String mit seiner Währung zurück. Duct parst jeden, bevor es etwas addiert.</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/apple_ads.md" rel="noopener">Lies die Apple Search Ads Notizen, von denen Ducts Agent arbeitet <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -158,7 +162,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Gemeinsam besser</p>
 <h2>Was Apple Search Ads <em>mit einem Partner</em> beantwortet</h2>
 </div>
 <div class="ig-pairs">
@@ -173,7 +176,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Einrichtung</p>
 <h2>Verbinde Apple Search Ads <em>in drei Schritten</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -182,17 +184,21 @@
 <li><span class="ig-step-n">3</span><p>Öffne in Duct den Werkzeugkasten, wähle Apple Search Ads und füge die drei IDs und den privaten Schlüssel ein.</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Schreibgeschützt: Duct hat keinen Apple Search Ads Änderungsvorgang und gib dem API-Nutzer eine schreibgeschützte Rolle, damit der Schlüssel keine Kampagne ändern kann.</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Schlüssel und Tokens werden verschlüsselt von Ducts gehosteter API gespeichert, niemals in deinem Browser, und du kannst eine Verbindung jederzeit entfernen. Ein Self-Host-Build speichert sie auf deiner eigenen Maschine.</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>API-Schlüsselpaar</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Schreibgeschützt</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>Verschlüsselt gespeichert</span></li>
+</ul>
+<p>Nur-Lesezugriff: Duct hat keine Änderungsoperation für Apple Search Ads. Gib dem API-Nutzer außerdem eine Nur-Lese-Rolle, damit auch der Schlüssel keine Kampagne ändern kann.</p>
+<p>Schlüssel und Tokens werden verschlüsselt von Ducts gehosteter API gespeichert, niemals in deinem Browser, und du kannst eine Verbindung jederzeit entfernen. Ein Self-Host-Build speichert sie auf deiner eigenen Maschine.</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">FAQ</p>
 <h2>Apple Search Ads, <em>beantwortet</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -216,8 +222,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/de/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>Alle deine Tools. <em>Eine Antwort.</em></h2>
+<a class="btn btn-orange btn-lg" href="/de/download" data-duct-download>Duct herunterladen ↓</a>
+<p class="foot-note">macOS, Windows und Linux · Kostenlos · Keine Kreditkarte</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="Die Stadt und ihre zwei Aquädukte, in der Ferne."/>
+</section>
 
 </main>
 

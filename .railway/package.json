@@ -1,0 +1,8 @@
+{
+  "name": "duct-railway-config",
+  "private": true,
+  "description": "Evaluates railway.ts for `railway config plan` and `apply`. Nothing here ships.",
+  "devDependencies": {
+    "railway": "3.26.0"
+  }
+}

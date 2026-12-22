@@ -41,6 +41,7 @@ from routes.namespace import router as api_router
 from service import analytics
 from utils.openapi_docs_auth import OpenapiDocsBasicAuthMiddleware
 from utils.posthog_logs import configure_posthog_logs, posthog_log_logger
+from utils.railway_logs import RailwayFormatter, on_railway
 from utils.security_headers import SecurityHeadersMiddleware
 
 _cfg = get_configs()
@@ -98,7 +99,10 @@ class DisplayNameFormatter(DefaultFormatter):
         return super().formatMessage(record)
 
 
-_log_formatter = DisplayNameFormatter(fmt=_LOG_FORMAT, use_colors=sys.stderr.isatty())
+# Railway wants the level inside the line; a terminal wants to be read.
+_log_formatter = (
+    RailwayFormatter() if on_railway() else DisplayNameFormatter(fmt=_LOG_FORMAT, use_colors=sys.stderr.isatty())
+)
 
 _app_handler = logging.StreamHandler()
 _app_handler.setFormatter(_log_formatter)
@@ -129,7 +133,11 @@ def _build_file_handler(path: str):
 
 _file_handler = _build_file_handler(_cfg.duct_log_file) if _cfg.duct_log_file.strip() else None
 
-for _ns in ("agents", "routes", "service", "duct.access"):
+# The app's own namespaces. They do not propagate, so whatever listens to every
+# failure (analytics.install below) has to be given them by name.
+_APP_LOGGERS = ("agents", "routes", "service", "duct.access")
+
+for _ns in _APP_LOGGERS:
     _log = logging.getLogger(_ns)
     _log.setLevel(logging.INFO)
     if not _log.handlers:
@@ -137,6 +145,12 @@ for _ns in ("agents", "routes", "service", "duct.access"):
     if _file_handler:
         _log.addHandler(_file_handler)
     _log.propagate = False
+
+if on_railway():
+    # Everyone else's: a vendor SDK's warning reaches stderr bare otherwise, and
+    # Railway files it as an error.
+    logging.captureWarnings(True)
+    logging.getLogger().addHandler(_app_handler)
 
 # Timestamp uvicorn's own startup/error lines; drop its access log (superseded).
 for _uv in ("uvicorn", "uvicorn.error"):
@@ -297,6 +311,21 @@ async def lifespan(app: FastAPI):
         "backend_started",
         extra={"event": "backend_started", "environment": _cfg.app_env},
     )
+    from service.storage import EPHEMERAL_STORAGE_MESSAGE, storage_problem
+    from service.storage import logger as storage_logger
+
+    if storage_problem():
+        # A warning nobody reads is how this went unseen for months: say what
+        # is lost and how to fix it, on every boot, until it is fixed. On the
+        # storage module's logger because only the namespaces wired above
+        # (agents, routes, service, duct.access) reach the deploy log: the
+        # first version used this module's own logger and printed nothing.
+        # PostHog's logger does not propagate, so it gets the line separately.
+        storage_logger.error(EPHEMERAL_STORAGE_MESSAGE)
+        posthog_log_logger.error(
+            EPHEMERAL_STORAGE_MESSAGE,
+            extra={"event": "storage_ephemeral", "environment": _cfg.app_env},
+        )
     try:
         yield
     finally:
@@ -347,7 +376,7 @@ app = FastAPI(
 app.add_middleware(CORSMiddleware, **cors_kwargs(get_configs()))
 # Request context for every event, and capture of any exception that escapes a
 # route. A no-op unless POSTHOG_API_KEY is set (service/analytics.py).
-analytics.install(app)
+analytics.install(app, loggers=_APP_LOGGERS)
 app.add_middleware(OpenapiDocsBasicAuthMiddleware)
 # Outside CORS and the docs gate, so a preflight answer and a docs 401 carry
 # the headers too; inside the access log, which stays outermost for timing.

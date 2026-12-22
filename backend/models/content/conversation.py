@@ -128,8 +128,8 @@ class AgentEvent(SQLModel, table=True):
 
     __tablename__ = "agent_events"
     __table_args__ = (
+        # Also the index every read of a thread in order uses.
         UniqueConstraint("conversation_id", "seq", name="uq_agent_events_conv_seq"),
-        Index("ix_agent_events_conv_seq", "conversation_id", "seq"),
     )
 
     id: UUID = Field(default_factory=uuid4, primary_key=True, nullable=False)

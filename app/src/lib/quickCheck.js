@@ -76,20 +76,31 @@ export function groupChecks(checks = []) {
   });
 }
 
+/** The headline when checks only warned: nothing is broken, some of it could say more. */
+export const HEADLINE_MINOR = "minor";
+
 /**
  * What the headline says, as a code: `clean` when nothing failed or warned,
- * otherwise the weakest question (lowest share, the earlier one on a tie,
- * because a site nobody can find has a bigger problem than a plain share card).
+ * `minor` when checks only warned, otherwise the weakest question that has a
+ * failure (lowest share, the earlier one on a tie, because a site nobody can
+ * find has a bigger problem than a plain share card).
+ *
+ * A question's own headline says something is wrong ("can't quite read it
+ * yet"), so it takes a failed check to earn it. A warning is a title that
+ * could say more or a description one character long: on a site scoring 96
+ * and badged Healthy, the alarm contradicted the number beside it.
  */
 export function headlineCode(checks = []) {
   const { warn, fail } = tally(checks);
   if (!warn && !fail) return "clean";
+  if (!fail) return HEADLINE_MINOR;
   let weakest = null;
   for (const group of groupChecks(checks)) {
     if (group.share == null) continue;
+    if (!group.checks.some((check) => check.status === CheckStatus.FAIL)) continue;
     if (!weakest || group.share < weakest.share) weakest = group;
   }
-  return weakest?.id || "clean";
+  return weakest?.id || HEADLINE_MINOR;
 }
 
 /**

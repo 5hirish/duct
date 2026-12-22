@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="面包屑"><a href="/zh-cn/integrations/">集成</a><span aria-hidden="true">/</span><span aria-current="page">Apple Search Ads</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/apple-search-ads.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>Apple Search Ads，<em>超越安装。</em></h1>
 <p class="hero-sub">Apple 只报告安装量，到此为止。Duct 结合 RevenueCat 和 Stripe 读取你的广告系列，并指出哪些带来了订阅者，而不仅仅是下载量。</p>
@@ -99,7 +98,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">提问</p>
 <h2>你可以<em>直接提问</em>的问题</h2>
 </div>
 <ul class="ig-qs">
@@ -111,16 +109,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">访问</p>
-<h2>它读取的内容。<em>它能更改的内容。</em></h2>
+<h2>它读取的内容。<em>它从不触碰的内容。</em></h2>
 </div>
-<div class="ig-cols reveal">
+<figure class="igf reveal">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/apple-search-ads.svg" width="40" height="40" alt=""/></span><span>Apple Search Ads</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">读取三个数据集</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><span class="igf-x">✕</span><p class="igf-lab">从不写入</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+<p class="igf-sub">Duct 没有 Apple Search Ads 更改操作，因此无法编辑 Apple Search Ads 中的任何内容。它仍然可以为你推荐更改，供你在那里进行。</p>
+</figure>
+<div class="ig-cols is-one reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>它读取什么</h3>
+<h3>它读取的内容</h3>
 <ul class="ig-reads">
 <li><b>广告系列</b><span class="ig-fields"><span>名称</span><span>状态</span></span></li>
 <li><b>本期和上期的广告系列报告</b><span class="ig-fields"><span>展示次数</span><span>轻触次数</span><span>轻触后安装量</span><span>总安装量</span><span>支出</span><span>平均每次轻触成本</span></span></li>
@@ -128,11 +137,7 @@
 </ul>
 <p class="ig-note">Apple Search Ads Campaign Management API v5 · 于 2026 年 9 月 29 日对照抓取代码进行检查 · <a href="https://github.com/5hirish/duct/blob/main/backend/service/apple/ads/fetch.py" rel="noopener">阅读源代码</a></p>
 </div>
-<div class="ig-col ig-readonly">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>它可以更改什么</h3>
-<p class="ig-readonly-big">无。</p>
-<p>Duct 没有 Apple Search Ads 更改操作，因此无法编辑 Apple Search Ads 中的任何内容。它仍然可以为你推荐更改，供你在那里进行。</p>
-</div>
+
 </div>
 </div>
 </section>
@@ -141,14 +146,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">知识</p>
 <h2>Duct <em>关于 Apple Search Ads</em> 已知的信息</h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>Apple 只统计安装量，不统计收入。</h3><p>Apple Search Ads 中没有收入或订阅者指标。Duct 根据 RevenueCat 或 Stripe 来评估广告系列，而不是根据其安装量。</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>报告涵盖整个组织。</h3><p>Apple 的广告系列报告混合了组织中的所有应用。Duct 首先将它们筛选到你的广告系列，这样其他应用的支出就不会计入你的总额。</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>安装量已重命名。</h3><p>API 版本 5 将安装量分为点击转化和总安装量（包括展示转化）。旧字段读取为零，因此 Duct 读取两个新字段。</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>资金以文本形式到达。</h3><p>Apple 返回的每个金额都是带货币符号的字符串。Duct 在进行任何加总之前会解析每个金额。</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>Apple 只统计安装量，不统计收入。</h3><p>Apple Search Ads 中没有收入或订阅者指标。Duct 根据 RevenueCat 或 Stripe 来评估广告系列，而不是根据其安装量。</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>报告涵盖整个组织。</h3><p>Apple 的广告系列报告混合了组织中的所有应用。Duct 首先将它们筛选到你的广告系列，这样其他应用的支出就不会计入你的总额。</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>安装量已重命名。</h3><p>API 版本 5 将安装量分为点击转化和总安装量（包括展示转化）。旧字段读取为零，因此 Duct 读取两个新字段。</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>资金以文本形式到达。</h3><p>Apple 返回的每个金额都是带货币符号的字符串。Duct 在进行任何加总之前会解析每个金额。</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/apple_ads.md" rel="noopener">阅读 Duct 智能体所依据的 Apple Search Ads 备注 <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -158,7 +162,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">协同更好</p>
 <h2>Apple Search Ads <em>与合作伙伴</em>的回答</h2>
 </div>
 <div class="ig-pairs">
@@ -173,7 +176,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">设置</p>
 <h2><em>三步</em>连接 Apple Search Ads</h2>
 </div>
 <ol class="ig-steps reveal">
@@ -182,17 +184,21 @@
 <li><span class="ig-step-n">3</span><p>在 Duct 中，打开工具箱，选择 Apple Search Ads 并粘贴三个 ID 和私钥。</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>只读：Duct 没有 Apple Search Ads 更改操作，并且为 API 用户提供只读角色，因此密钥也无法更改广告系列。</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>API 密钥对</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>只读</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>加密存储</span></li>
+</ul>
+<p>只读：Duct 没有任何 Apple Search Ads 更改操作。再给 API 用户分配只读角色，这样密钥也无法更改广告系列。</p>
+<p>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">常见问题</p>
 <h2>Apple Search Ads，<em>已回答</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -216,8 +222,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/zh-cn/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>所有工具，<em>一个答案。</em></h2>
+<a class="btn btn-orange btn-lg" href="/zh-cn/download" data-duct-download>下载 Duct ↓</a>
+<p class="foot-note">macOS、Windows 和 Linux · 免费 · 无需信用卡</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="远处的小镇和它的两条水道桥。"/>
+</section>
 
 </main>
 

@@ -23,6 +23,7 @@ import ContextCompressionCard from "@/components/ContextCompressionCard.jsx";
 import FrontDoor from "@/components/onboarding/FrontDoor";
 import Aqueduct, { STEP_TODO } from "@/components/onboarding/Aqueduct";
 import { MOSAIC } from "@/components/MosaicPanel";
+import Invitation, { InviteState } from "@/components/onboarding/Invitation";
 import SignInCard from "@/components/onboarding/SignInCard";
 import Threshold from "@/components/onboarding/Threshold";
 import DocumentPicker, { DocumentState } from "@/components/onboarding/DocumentPicker";
@@ -225,10 +226,11 @@ import { UsageEmpty, UsageReport } from "@/components/models/UsagePanel";
 import { TIERS } from "@/lib/modelTiers";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import AdsNextCard from "@/components/audit/AdsNextCard";
 import { DeepAuditCard, QuickCheckGroups, QuickCheckQuestions, QuickCheckScan, QuickCheckScore } from "@/components/audit/QuickCheck";
 import QuickAnswer from "@/components/audit/QuickAnswer";
 import ProviderStep from "@/components/onboarding/ProviderStep";
-import { SOLO_QUICK_CHECK, SOLO_QUICK_CHECK_WAITING } from "@/lib/__fixtures__/quickCheck.mjs";
+import { SOLO_QUICK_CHECK, SOLO_QUICK_CHECK_NEARLY, SOLO_QUICK_CHECK_WAITING } from "@/lib/__fixtures__/quickCheck.mjs";
 import { SidebarMenu, SidebarProvider } from "@/components/ui/sidebar";
 import { NAV_SECTIONS } from "@/lib/navigation";
 import { AccountMenuItems, NavRow, NotificationRow } from "@/components/AppSidebar";
@@ -1690,6 +1692,17 @@ function CanvasOfflineRecoveryScene() {
   );
 }
 
+// Every way a frame can fail, one frame each: a file kept on another copy of
+// Duct (404), a server fault, and a request that never got an answer.
+function frameFails(error) {
+  return async (doc) => {
+    if (doc.id === CANVAS_DOCS[1].id) throw error;
+    return loadCanvasFrame(doc);
+  };
+}
+const FILE_MISSING = Object.assign(new Error("Artifact content unavailable"), { status: 404, reason: "content_missing" });
+const SERVER_FAULT = Object.assign(new Error("Server error 502"), { status: 502 });
+
 const noConversations = async () => [];
 const noDocuments = async () => [];
 const loadPreviewPost = async () => LINKEDIN_POST;
@@ -1807,11 +1820,13 @@ function Row({ children }) {
   return <div className="flex flex-wrap items-center gap-4">{children}</div>;
 }
 
+const INVITATION = { project_name: "Solo", invited_email: "jonas@example.com", inviter_name: "Maya Lindqvist", inviter_email: "maya@example.com" };
+
 /** The front door as the page lays it out: the story column, then the stage
  *  with the offer, "or" and the sign-in card. The frame is the unit to judge,
  *  because the point of it is that `/start` stands on the same one. An ended
- *  session puts the card first. */
-function FrontDoorScene({ error = "", expired = false, notice = null }) {
+ *  session, or a guest with work to keep, puts the card first. */
+function FrontDoorScene({ error = "", expired = false, guestWork = "", notice = null }) {
   const [url, setUrl] = useState("");
   const [remember, setRemember] = useState(true);
   const steps = [
@@ -1822,7 +1837,7 @@ function FrontDoorScene({ error = "", expired = false, notice = null }) {
   const offer = <FrontDoor key="offer" url={url} onUrlChange={setUrl} error={error} onSubmit={(e) => e.preventDefault()} />;
   const or = <p key="or" className="start-or"><span>or</span></p>;
   const signIn = (
-    <SignInCard key="signin" expired={expired} remember={remember} onRemember={setRemember} onSignIn={() => {}} notice={notice} />
+    <SignInCard key="signin" expired={expired} guestWork={guestWork} remember={remember} onRemember={setRemember} onSignIn={() => {}} notice={notice} />
   );
   return (
     <div className="start-frame">
@@ -1842,7 +1857,7 @@ function FrontDoorScene({ error = "", expired = false, notice = null }) {
         <Aqueduct steps={steps} reached={0} className="start-aqueduct" />
       </Threshold>
       <section className="start-stage">
-        <div className="start-stage-inner front-stage">{expired ? [signIn, or, offer] : [offer, or, signIn]}</div>
+        <div className="start-stage-inner front-stage">{expired || guestWork ? [signIn, or, offer] : [offer, or, signIn]}</div>
       </section>
     </div>
   );
@@ -2165,6 +2180,13 @@ const TOOL_TRAFFIC = [
     status: "ok", entity_id: "ga4_landing_pages", connector_id: "ga4",
     date_from: "2026-08-20", date_to: "2026-09-17", data: { rows: new Array(842).fill(0) },
   }),
+  // A window that crosses a year says both years: a year of search terms
+  // once read "Dec 22 → Dec 21".
+  use("FetchData", "t2b", { entity_id: "search_terms" }),
+  returned("FetchData", "t2b", {
+    status: "ok", entity_id: "search_terms", connector_id: "google_ads",
+    date_from: "2025-09-18", date_to: "2026-09-17", data: { rows: new Array(100).fill(0) },
+  }),
   use("FetchData", "t3", { entity_id: "google_ads_campaigns" }),
   returned("FetchData", "t3", {
     status: "reauth_required", entity_id: "google_ads_campaigns", connector_id: "google_ads",
@@ -2360,6 +2382,64 @@ const REOPENED = [
   { role: ChatRow.ASSISTANT, text: "The freelance tax guide. It slipped from position 3 to 6 and lost 537 clicks in two weeks.", at: Date.now() - 21 * 3600_000 },
   { role: ChatRow.NOTICE, kind: "model", label: "Claude Opus 5.5", model: "claude-opus-5-5", from: "gemini-3.8-flash" },
 ];
+// A long answer in the shape the canvas agent wrote them in December 2026
+// (a goal restated, run-in labels, nested lists, a numbered close), with the
+// figures invented. The renderer has to make this readable, because replies
+// like it are already stored.
+const LONG_REPLY_TODAY = [
+  "You want to know whether organic search for your shop is growing, flat or slipping, and why. You'll have a verdict on the last four weeks against the four before, the pages behind it, and the next moves.",
+  "",
+  "Organic search has stalled. In the last four weeks (16 November to 13 December), Google clicks fell to 212, against 298 in the four weeks before. Google showed the site about as often (41,200 times against 40,900), so the drop is in clicks, not visibility. Your two gift-guide pages are slipping, and they're where to start. The report on your board is updated.",
+  "",
+  "**What's behind it:**",
+  "- **Homepage:** it accounts for 31 of the 86 lost clicks. Its brand ranking barely moved (position 2.1, was 1.8), so this part is probably noise.",
+  "- **The two gift guides:** this is the real slide.",
+  "  - Candle gift guide: dropped from position 6.2 to 11.4 and from 61 clicks to 18.",
+  "  - Scent quiz: dropped from 8.9 to 13.0.",
+  "",
+  "  Both get thousands of impressions at positions where few people click. The slide started before the 10 December retitles, so those changes didn't cause it.",
+  "- **Healthy:** impressions grew from about 900 a day in September to about 1,400 by late October, and have held there.",
+  "",
+  "**What the data can't settle:**",
+  "- The 10 December changes have only 4 days of data.",
+  "- 40 of the 212 clicks have no visible search, so I can't say how much is brand.",
+  "- Google Analytics is tied to another property, so I couldn't cross-check visits.",
+  "",
+  "**Next:**",
+  "1. Rebuild the two gift-guide pages: add a comparison table and link both from the homepage. I can draft that copy now.",
+  "2. Check again on 7 January, four weeks after the changes.",
+  "3. Reconnect Google Analytics to the shop's own property (that one's yours).",
+].join("\n");
+
+// The same findings written the way the reply rules ask (item 8 of the canvas
+// agent's HOW_YOU_WORK, and SayGoal's note): the answer first and in bold,
+// one idea a paragraph, what could not be checked said once, one next step.
+// No table: on the canvas the figures are a frame on the board.
+const LONG_REPLY_TARGET = [
+  "**Organic search has stalled: clicks fell from 298 to 212 in four weeks, while Google showed the site just as often.** Your two gift guides slipped down page one, so start there.",
+  "",
+  "**Why**",
+  "Both guides fell off the top of page one, where most clicks happen: the candle guide from position 6 to 11, the scent quiz from 9 to 13. The slide began before your 10 December retitles, so those didn't cause it. The homepage lost clicks too, but its brand ranking barely moved, so that part is likely noise.",
+  "",
+  "**What I couldn't check**",
+  "The retitles have only four days of data. Google Analytics points at another property, so I couldn't cross-check visits.",
+  "",
+  "**Next**",
+  "I'll draft a comparison table for both guides, linked from the homepage. Look again on 7 January. The figures are in the report on your board.",
+].join("\n");
+
+// Where a chat does draw a table (a stored reply, an agent with no board):
+// rules between rows, figures on the right in the numeric face.
+const REPLY_TABLE = [
+  "Spend and return by campaign, last 7 days. `Performance Max` brings back least:",
+  "",
+  "| Campaign | Spend | Back per €1 |",
+  "|---|---:|---:|",
+  "| Brand search | €420 | €6.10 |",
+  "| Performance Max | €1,180 | €0.90 |",
+  "| Spring sale, Meta | €640 | €1.70 |",
+].join("\n");
+
 const CHAT_REPLY = [
   { role: ChatRow.USER, text: "Why are signups down when ROAS is up?" },
   { role: ChatRow.MEMORY_RECALL, memories: [
@@ -4850,6 +4930,34 @@ export const SCENES = [
     note: "Someone bounced here by an expired session came back for one thing, so the card is first, in the DOM as well as on screen, and its line says why they are here. The offer stays under it: the page is still the front door for anyone else on that machine.",
     render: () => <FrontDoorScene expired />,
   },
+  ...[
+    ["signed-out", "signed out: one press signs in and joins", { state: InviteState.SIGNED_OUT }],
+    ["ready", "signed in as the person invited", { state: InviteState.READY }],
+    ["wrong", "signed in as someone else: your bird faces the wrong way", { state: InviteState.WRONG_ACCOUNT, viewerEmail: "jonas.personal@example.com" }],
+    ["joined", "accepted: the birds shake wings and light runs down the channel", { state: InviteState.JOINED }],
+    ["loading", "opening", { state: InviteState.LOADING, invitation: null }],
+    ["gone", "expired or used", { state: InviteState.GONE, invitation: null }],
+    ["long", "the extremes: only an address for a name, and a long project", { state: InviteState.SIGNED_OUT, invitation: { project_name: "Northside Pilates and Movement Studios: spring membership campaign", invited_email: "a.very.long.address.for.a.freelancer@northside-pilates-studios.example.com", inviter_email: "dana.okonkwo-whitfield@northside-pilates-studios.example.com" } }],
+  ].map(([id, state, props]) => ({
+    id: `invitation-${id}`,
+    group: "Front door",
+    title: "An invitation",
+    state,
+    note: "Whoever invited you waits on the bridge and your bird hops in. Hover or focus the button: it steps closer and theirs holds out a wing. They stop a wing's length apart, because beak to beak read as a kiss. The panel stays whole in every state (a torn one read as a bug), and it is hidden from a screen reader, since the heading says the same in words. Check it at 390, in dark, and with motion reduced.",
+    render: () => (
+      <div className="invite-page">
+        <Invitation invitation={INVITATION} onJoin={() => {}} onSwitchAccount={() => {}} {...props} />
+      </div>
+    ),
+  })),
+  {
+    id: "front-door-guest",
+    group: "Front door",
+    title: "The front door",
+    state: "a guest with a project, here to keep it",
+    note: "Reached from the guest menu's Sign in to keep this. The card names what they would keep and leads; a front door that opened on Start with your website read as starting over.",
+    render: () => <FrontDoorScene guestWork="Solo" />,
+  },
   {
     id: "front-door-notice",
     state: "the one notice slot, filled",
@@ -6492,6 +6600,20 @@ export const SCENES = [
     ),
   },
   {
+    id: "chat-long-reply",
+    state: "a long answer as the agent writes it today · the same findings in the reply rules' shape · a table in chat",
+    group: "AgentChat",
+    title: "A long answer, and the shape it should take",
+    note: "The renderer's hardest case: a reply of run-in labels, nested lists and a numbered close, the shape stored answers already have. Space does the grouping: a label sits close to its list and far from the section above, so the eye finds the sections before it reads a word. A paragraph that is only bold is a label and gets a heading's space. The second is the same findings written to the reply rules (answer first in bold, one idea a section, under 150 words); the third is a table, where a chat draws one: one rounded box with a header band, rules between rows, a column aligned right (`---:`) in the numeric face, and a key name in amber. The scene sits on the chat's own surface (`.chat-surface`), lifted grey in dark. What to check: the gap above a label is at least twice the gap below it, no prose line runs past 75 characters, the figures line up on the right, and nothing is under 12px.",
+    render: () => (
+      <div className="chat-surface grid max-w-xl gap-10 rounded-xl p-4">
+        <TranscriptRow msg={{ role: "assistant", text: LONG_REPLY_TODAY, at: Date.now() - 3 * 60_000 }} />
+        <TranscriptRow msg={{ role: "assistant", text: LONG_REPLY_TARGET, at: Date.now() - 60_000 }} />
+        <TranscriptRow msg={{ role: "assistant", text: REPLY_TABLE, at: Date.now() - 30_000 }} />
+      </div>
+    ),
+  },
+  {
     id: "work-burst",
     state: "live · settled, folded · opened · a burst that read no source · one with a failure · a single row",
     group: "AgentChat",
@@ -7015,6 +7137,22 @@ export const SCENES = [
     title: "Canvas offline failure card and Retry recovery",
     note: "Second frame fails on initial fetch (as when backend stops before preload finishes), showing the Retry button cleanly without crashing; clicking Retry once recovers the Markdown frame in place.",
     render: () => <CanvasOfflineRecoveryScene />,
+  },
+  {
+    id: "canvas-frame-missing",
+    state: "a frame whose file can't be found · a server fault",
+    group: "Canvas",
+    title: "A frame that could not be drawn says why",
+    note: "The second frame fails. Its file was kept by another copy of Duct (a 404): the frame says so in everyday words and offers no Try again, because trying again cannot work. The next scene is the Retry case. Never a status code, a path or the server's own message (lib/loadError.js).",
+    render: () => <CanvasBoardScene loadFrame={frameFails(FILE_MISSING)} />,
+  },
+  {
+    id: "canvas-frame-server-fault",
+    state: "a frame the server could not open just now",
+    group: "Canvas",
+    title: "A frame that failed for a moment offers Try again",
+    note: "The second frame meets a server fault (a 5xx): it says Duct couldn't open it just now and offers Try again, which a moment later can work.",
+    render: () => <CanvasBoardScene loadFrame={frameFails(SERVER_FAULT)} />,
   },
   {
     id: "canvas-board-videos",
@@ -9003,8 +9141,16 @@ export const SCENES = [
     group: "Audit",
     title: "The free score",
     state: "result — 71, good, the share card the weakest question",
-    note: "The ring counts up once. The headline comes from the weakest question (lib/quickCheck.js headlineCode), never from a model, so it cannot claim more than the checks found. Below the @xl container width the ring stacks above the words.",
+    note: "The ring counts up once. The headline comes from the weakest question that has a failed check (lib/quickCheck.js headlineCode), never from a model, so it cannot claim more than the checks found. Below the @xl container width the ring stacks above the words.",
     render: () => <QuickCheckScore result={SOLO_QUICK_CHECK} host="solobudget.app" />,
+  },
+  {
+    id: "quick-check-score-nearly",
+    group: "Audit",
+    title: "The free score",
+    state: "edge: 96, healthy, one warning and nothing failed",
+    note: "Warnings alone raise no alarm: the headline says what is true and the count under it names what is left. Read the headline against the badge; on a healthy score they must agree.",
+    render: () => <QuickCheckScore result={SOLO_QUICK_CHECK_NEARLY} host="solobudget.app" />,
   },
   {
     id: "quick-check-groups",
@@ -9095,6 +9241,24 @@ export const SCENES = [
     ),
   },
   {
+    id: "quick-answer-icon-refused",
+    state: "the site's icon will not load",
+    group: "QuickAnswer",
+    title: "The first answer on /start",
+    note: "Plenty of sites refuse to have their icon loaded from elsewhere. The letter stands in (components/SiteIcon.jsx); the browser's broken-image glyph beside her own name read as Duct breaking.",
+    render: () => (
+      <div style={{ maxWidth: 480, padding: 24 }}>
+        <QuickAnswer
+          result={SOLO_QUICK_CHECK_NEARLY}
+          site={{ url: "https://solobudget.app/", title: "Solo", description: "", favicon: "/icons/no-such-icon.svg" }}
+          host="solobudget.app"
+          name="Solo"
+          pages={48}
+        />
+      </div>
+    ),
+  },
+  {
     id: "quick-answer-clean",
     state: "every check passes",
     group: "QuickAnswer",
@@ -9125,8 +9289,8 @@ export const SCENES = [
     group: "Audit",
     title: "The way on to the full audit",
     state: "a model connected — the audit one click away",
-    note: "Sold by what the score could not see: one page lit among the ones the sitemap lists. The competitors are the project's own.",
-    render: () => <DeepAuditCard pages={48} competitors={["Ledgerly", "Tallyo"]} hasModel onRun={() => {}} />,
+    note: "Sold by what the score could not see: one page lit among the ones the sitemap lists. Two counts, never mixed: 48 listed, 35 read, and the audit promises the 35. The competitors are the project's own.",
+    render: () => <DeepAuditCard pages={48} read={35} competitors={["Ledgerly", "Tallyo"]} hasModel onRun={() => {}} />,
   },
   {
     id: "quick-check-deep-connect",
@@ -9134,7 +9298,7 @@ export const SCENES = [
     title: "The way on, no model yet",
     state: "no model — the provider list opened in the card",
     note: "The key is asked for here, after the score, not before anything was shown. The two cards are /start's ProviderStep; in the desktop app the first is Continue with ChatGPT.",
-    render: () => <DeepAuditCard pages={48} competitors={[]} hasModel={false} defaultConnecting onRun={() => {}} />,
+    render: () => <DeepAuditCard pages={48} read={35} competitors={[]} hasModel={false} defaultConnecting onRun={() => {}} />,
   },
   {
     id: "quick-check-deep-no-sitemap",
@@ -9144,6 +9308,18 @@ export const SCENES = [
     note: "No sitemap, so no number to promise: the headline says the audit follows the homepage's links instead.",
     render: () => <DeepAuditCard pages={0} hasModel onRun={() => {}} />,
   },
+  ...[
+    ["offer", "Google Ads not connected: the offer", { loadConnected: async () => false, hasModel: false }],
+    ["connected", "back from Google, an AI set up: the question, ready to ask", { loadConnected: async () => true, hasModel: true, defaultJustConnected: true }],
+    ["connected-no-model", "back from Google, no AI yet: what is missing, and no dead button", { loadConnected: async () => true, hasModel: false, defaultJustConnected: true }],
+  ].map(([id, state, props]) => ({
+    id: `ads-next-${id}`,
+    group: "Audit",
+    title: "From the free score to the ads answer",
+    state,
+    note: "The homepage promises the ad that wastes money; the free check answers about the website. Quieter than the full-audit card above it: outline button, plain card.",
+    render: () => <AdsNextCard {...props} />,
+  })),
   {
     id: "site-health-report",
     group: "Audit",

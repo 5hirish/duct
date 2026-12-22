@@ -30,6 +30,9 @@ on:
       - 'scripts/integrations/**'
       # build_blog.py renders the blog posts checked below.
       - 'scripts/build_blog.py'
+      # The share cards, and what each was drawn from.
+      - 'scripts/build_og_images.mjs'
+      - 'scripts/og_cards.lock.json'
   push:
     branches:
       - main
@@ -65,6 +68,12 @@ jobs:
 
       - name: "🔎 Check HTML page requirements"
         run: python3 .github/scripts/check-pages.py
+
+      # The cards are drawn on a Mac and committed, so an edit to a card's row or
+      # its picture can merge without the redraw. That happened: shared links
+      # previewed the old home page and the old licence for two weeks.
+      - name: "🖼️ Check the share cards were redrawn"
+        run: node scripts/build_og_images.mjs --check
 
       # The public changelog is written by hand and the download page resolves
       # the real latest release at page load, so only a check keeps them from

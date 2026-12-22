@@ -8,21 +8,31 @@
 // corner. JPEG, 1200×630, each under 150 KB. Drawn with sharp from app/'s
 // node_modules, like scripts/shots; the text is SVG in Georgia, which the
 // renderer resolves from the system, so run this on a machine that has it
-// (a Mac does) and commit the output. Name slugs to draw only those cards:
-// `node scripts/build_og_images.mjs index`.
+// (a Mac does) and commit the output. Name slugs to redraw those cards
+// whatever their state: `node scripts/build_og_images.mjs index`.
+//
+// A run draws only the cards whose inputs changed, and `--check` (CI) fails if
+// any did: scripts/og_cards.lock.json holds a hash of what each card was drawn
+// from. For two weeks in December 2026 the table had the new home page and the
+// AGPL while the committed pictures had the old headline and "MIT". Comparing
+// pixels would not work in CI, whose fonts are not a Mac's.
+import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const req = createRequire(import.meta.url);
-const sharp = req(req.resolve("sharp", { paths: [join(REPO, "app")] }));
+const CHECK = process.argv.includes("--check");
+// The check draws nothing, so CI runs it without installing app/.
+const sharp = CHECK ? null : req(req.resolve("sharp", { paths: [join(REPO, "app")] }));
 const MEDIA = join(REPO, "site/assets/media");
 const ICONS = join(REPO, "site/assets/icons");
 const HOME = join(REPO, "site/assets/home");
 const POSTS = join(REPO, "site/blog/posts");
 const OUT = join(REPO, "site/assets/og");
+const LOCK = join(REPO, "scripts/og_cards.lock.json");
 const W = 1200, H = 630, LIMIT = 150 * 1024;
 const FOOTER_Y = H - 56, FOOTER_CLEARANCE = 44;
 // Title sizes to try, largest first, when a long title would crowd the footer.
@@ -34,9 +44,14 @@ const PAGES = {
   // The home page shares its own scene, not a product shot: `scene` is a still
   // in site/assets/home, and `accent` is the headline's orange second half.
   "index": { title: "See which ad is wasting money.", accent: "Stop paying for it.", sub: "A free, open-source AI marketing agent. It asks before it acts.", scene: "beat-3-2160.webp" },
+  // The GitHub repository's own card, the same picture with the repo's address.
+  // GitHub cannot read it from here: upload it by hand at Settings, General,
+  // Social preview. 1200x630 rather than GitHub's suggested 1280x640, because
+  // X and LinkedIn crop a 2:1 picture at the sides.
+  "repo": { title: "See which ad is wasting money.", accent: "Stop paying for it.", sub: "A free, open-source AI marketing agent. It asks before it acts.", scene: "beat-3-2160.webp", footer: "github.com/5hirish/duct", out: ".github/social-preview.jpg" },
   "compare": { title: "Claude Cowork, n8n or Duct?", sub: "Three good tools, three different jobs. Where each one is the right call." },
   "download": { title: "The whole picture, in one window.", sub: "Mac, Windows and Linux. Free, open source, your own keys.", shot: "insights-session.webp" },
-  "seo-audit": { title: "Why isn't your website showing up on Google?", sub: "A free check: what Google sees on your site, and what to fix. No account.", shot: "audit-report.webp" },
+  "seo-audit": { title: "Why isn't your website showing up on Google or ChatGPT?", sub: "A free SEO and AIO check: what Google and ChatGPT can read on your site, and what to fix.", shot: "audit-report.webp" },
   "skills": { kicker: "Agent skills", title: "Is your site ready to launch? Ask your agent.", sub: "launch-check reads the page and the code, scores six areas and ranks three fixes." },
   "connect-agent": { title: "Ask Claude or ChatGPT about your marketing.", sub: "Add Duct in three steps. Your AI reads your ads and revenue, with Duct's totals." },
   "open-source": { title: "Open source, AGPL, your own keys.", sub: "What runs where, how to self-host it, and a plain answer on what will cost money." },
@@ -114,39 +129,60 @@ function wrap(text, max) {
   return lines;
 }
 
-// The home page's picture: the leaking arch at full height, bleeding off three
-// edges, with the ad that pays for it redrawn large enough to read in a feed
-// (the still's own card is 9px type at this size). It sits under the text, so
-// it is part of the card's SVG rather than a layer on top of it.
+// The home page's picture: the leaking arch, bleeding off three edges, with the
+// ad that pays for it redrawn large enough to read in a feed (the still's own
+// card is 9px type at this size) and Duct's suggestion under it. A phone shows
+// the whole card about 350px wide, so nothing here is set under 18px. It sits
+// under the text, so it is part of the card's SVG, not a layer on top of it.
 async function scene(file) {
-  const sx = 600, cx = 770, cy = 440, cw = 318, ch = 173, pad = 22, sans = 'font-family="Helvetica, Arial, sans-serif"';
-  const still = await sharp(join(HOME, file)).resize({ width: 1440 }).extract({ left: 420, top: 200, width: W - sx, height: H }).jpeg({ quality: 90 }).toBuffer();
+  const sx = 640, cx = 716, cy = 276, cw = 412, ch = 196, pad = 26, right = cx + cw - pad;
+  const sy = cy + ch + 14, sh = 112, sans = 'font-family="Helvetica, Arial, sans-serif"';
+  const still = await sharp(join(HOME, file)).resize({ width: 1440 }).extract({ left: 438, top: 190, width: W - sx, height: H }).jpeg({ quality: 90 }).toBuffer();
   const mark = readFileSync(join(ICONS, "google-ads.svg")).toString("base64");
+  const panel = (y, h) => `<rect x="${cx}" y="${y + 12}" width="${cw}" height="${h}" rx="16" fill="#1c2026" opacity=".26" filter="url(#lift)"/>
+    <rect x="${cx}" y="${y}" width="${cw}" height="${h}" rx="16" fill="#fff" stroke="#e8e6e2"/>`;
   return `<defs>
       <linearGradient id="fade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fcfbf8"/><stop offset="1" stop-color="#fcfbf8" stop-opacity="0"/></linearGradient>
       <filter id="lift" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="14"/></filter>
     </defs>
     <image x="${sx}" y="0" width="${W - sx}" height="${H}" href="data:image/jpeg;base64,${still.toString("base64")}"/>
-    <rect x="${sx}" y="0" width="150" height="${H}" fill="url(#fade)"/>
-    <rect x="${cx}" y="${cy + 12}" width="${cw}" height="${ch}" rx="14" fill="#1c2026" opacity=".24" filter="url(#lift)"/>
-    <rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="14" fill="#fff" stroke="#e8e6e2"/>
-    <image x="${cx + pad}" y="${cy + 19}" width="17" height="17" href="data:image/svg+xml;base64,${mark}"/>
-    <text x="${cx + pad + 24}" y="${cy + 33}" ${sans} font-size="15" fill="#5f6368">Google Ads</text>
-    <rect x="${cx + cw - pad - 96}" y="${cy + 19}" width="30" height="17" rx="8.5" fill="#188038"/><circle cx="${cx + cw - pad - 74.5}" cy="${cy + 27.5}" r="5.5" fill="#fff"/>
-    <text x="${cx + cw - pad}" y="${cy + 33}" text-anchor="end" ${sans} font-size="15" font-weight="bold" fill="#188038">Enabled</text>
-    <text x="${cx + pad}" y="${cy + 69}" ${sans} font-size="25" font-weight="bold" fill="#1a73e8">Booking app</text>
-    <rect x="${cx + pad}" y="${cy + 87}" width="${cw - pad * 2}" height="1" fill="#efedea"/>
-    <text x="${cx + pad}" y="${cy + 113}" ${sans} font-size="14" fill="#5f6368">Cost</text>
-    <text x="${cx + pad}" y="${cy + 148}" ${sans} font-size="34" font-weight="bold" fill="#14171c">$610</text>
-    <text x="${cx + pad + 140}" y="${cy + 113}" ${sans} font-size="14" fill="#5f6368">Sign-ups</text>
-    <text x="${cx + pad + 140}" y="${cy + 148}" ${sans} font-size="34" font-weight="bold" fill="#d93025">0</text>`;
+    <rect x="${sx}" y="0" width="90" height="${H}" fill="url(#fade)"/>
+    ${panel(cy, ch)}
+    <image x="${cx + pad}" y="${cy + 21}" width="21" height="21" href="data:image/svg+xml;base64,${mark}"/>
+    <text x="${cx + pad + 30}" y="${cy + 38}" ${sans} font-size="19" fill="#5f6368">Google Ads</text>
+    <rect x="${right - 116}" y="${cy + 21}" width="36" height="20" rx="10" fill="#188038"/><circle cx="${right - 90}" cy="${cy + 31}" r="7" fill="#fff"/>
+    <text x="${right}" y="${cy + 38}" text-anchor="end" ${sans} font-size="19" font-weight="bold" fill="#188038">Enabled</text>
+    <text x="${cx + pad}" y="${cy + 78}" ${sans} font-size="28" font-weight="bold" fill="#1a73e8">Booking app</text>
+    <rect x="${cx + pad}" y="${cy + 97}" width="${cw - pad * 2}" height="1" fill="#e4e1dc"/>
+    <text x="${cx + pad}" y="${cy + 127}" ${sans} font-size="18" fill="#5f6368">Cost</text>
+    <text x="${cx + pad}" y="${cy + 172}" ${sans} font-size="44" font-weight="bold" fill="#14171c">$610</text>
+    <text x="${cx + pad + 190}" y="${cy + 127}" ${sans} font-size="18" fill="#5f6368">Sign-ups</text>
+    <text x="${cx + pad + 190}" y="${cy + 172}" ${sans} font-size="44" font-weight="bold" fill="#d93025">0</text>
+    ${panel(sy, sh)}
+    <text x="${cx + pad}" y="${sy + 50}" ${sans} font-size="26" font-weight="bold" fill="#0d0f1a">Pause this ad?</text>
+    <text x="${cx + pad}" y="${sy + 80}" ${sans} font-size="19" fill="#4b5068">Saves $610 a month</text>
+    <rect x="${right - 132}" y="${sy + 31}" width="132" height="50" rx="10" fill="#c24600"/>
+    <text x="${right - 66}" y="${sy + 63}" text-anchor="middle" ${sans} font-size="21" font-weight="bold" fill="#fff">Approve</text>`;
 }
 
-async function card(slug, { title, accent, sub, shot, art, kicker, logo, scene: still }) {
+// The width "duct" takes, so the dot sits where the wordmark ends: a fixed
+// offset left a gap in Georgia and touched the "t" in a stand-in font.
+let wordmarkWidth;
+async function wordmark(x) {
+  if (!wordmarkWidth) {
+    const probe = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="80"><rect width="300" height="80" fill="#fff"/><text x="20" y="56" font-family="Georgia, serif" font-size="44">duct</text></svg>`;
+    const { info } = await sharp(Buffer.from(probe)).trim().toBuffer({ resolveWithObject: true });
+    wordmarkWidth = info.width;
+  }
+  return `<text x="${x}" y="112" font-family="Georgia, serif" font-size="44" fill="#0d0f1a">duct</text><circle cx="${x + wordmarkWidth + 15}" cy="103" r="9" fill="#ff5c00"/>`;
+}
+
+async function card(slug, { title, accent, sub, shot, art, kicker, logo, scene: still, footer, out: path }) {
   const withShot = Boolean(shot || art || logo || still);
   const x = 72, y = 236;
-  // The scene's left edge fades out, so its text column runs a little wider.
-  const subLines = wrap(sub, still ? 40 : withShot ? 36 : 62);
+  // The scene's picture is quieter than a shot, so its words are larger.
+  const subSize = still ? 28 : 24, subLead = still ? 38 : 34;
+  const subLines = wrap(sub, still ? 38 : withShot ? 36 : 62);
   // Three lines fit under a three-line title with the footer still clear;
   // a fourth runs into it, and a fourth line is a paragraph, not a subtitle.
   if (subLines.length > 3) throw new Error(`${slug}: the line under the title runs to ${subLines.length} lines; shorten it`);
@@ -159,9 +195,9 @@ async function card(slug, { title, accent, sub, shot, art, kicker, logo, scene: 
   // An accent is a line of its own under the title, so it counts as one.
   const extra = accent ? 1 : 0;
   const fits = (lines, size) =>
-    y + (lines.length + extra) * size * 1.12 + 22 + (subLines.length - 1) * 34 <= FOOTER_Y - FOOTER_CLEARANCE;
+    y + (lines.length + extra) * size * 1.12 + 22 + (subLines.length - 1) * subLead <= FOOTER_Y - FOOTER_CLEARANCE;
   let titleLines = wrap(title, chars);
-  let size = titleLines.length + extra > 2 ? 54 : 64;
+  let size = still ? 60 : titleLines.length + extra > 2 ? 54 : 64;
   for (const step of TITLE_STEPS) {
     if (fits(titleLines, size)) break;
     size = step;
@@ -175,12 +211,12 @@ async function card(slug, { title, accent, sub, shot, art, kicker, logo, scene: 
     <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1e8"/><stop offset=".55" stop-color="#f7f4f0"/><stop offset="1" stop-color="#e9ecf5"/></linearGradient></defs>
     <rect width="${W}" height="${H}" fill="${still ? "#fcfbf8" : "url(#bg)"}"/>
     ${still ? await scene(still) : ""}
-    <text x="${x}" y="112" font-family="Georgia, serif" font-size="44" fill="#0d0f1a">duct</text><circle cx="${x + 112}" cy="98" r="9" fill="#ff5c00"/>
+    ${await wordmark(x)}
     ${kicker ? `<rect x="${x}" y="${y - size - 22}" width="22" height="3" rx="1.5" fill="#ff5c00"/><text x="${x + 32}" y="${y - size - 12}" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" letter-spacing="2.5" fill="#ff5c00">${esc(kicker.toUpperCase())}</text>` : ""}
     ${titleLines.map((l, i) => `<text x="${x}" y="${y + i * size * 1.12}" font-family="Georgia, serif" font-size="${size}" font-weight="bold" fill="#0d0f1a" letter-spacing="-1">${esc(l)}</text>`).join("")}
     ${accent ? `<text x="${x}" y="${y + titleLines.length * size * 1.12}" font-family="Georgia, serif" font-size="${size}" font-weight="bold" font-style="italic" fill="#ff5c00" letter-spacing="-1">${esc(accent)}</text>` : ""}
-    ${subLines.map((l, i) => `<text x="${x}" y="${subY + i * 34}" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#4b5068">${esc(l)}</text>`).join("")}
-    <text x="${x}" y="${FOOTER_Y}" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#7a7f95">getduct.ai · open source · AGPL</text>
+    ${subLines.map((l, i) => `<text x="${x}" y="${subY + i * subLead}" font-family="Helvetica, Arial, sans-serif" font-size="${subSize}" fill="#4b5068">${esc(l)}</text>`).join("")}
+    <text x="${x}" y="${FOOTER_Y}" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#686d82">${footer ?? "getduct.ai · open source · AGPL"}</text>
   </svg>`;
   const layers = [];
   if (shot) {
@@ -209,7 +245,7 @@ async function card(slug, { title, accent, sub, shot, art, kicker, logo, scene: 
     const plate = Buffer.from(`<svg width="${W}" height="${H}"><defs><filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="18"/></filter></defs><rect x="${left}" y="${top + 18}" width="${tile}" height="${tile}" rx="40" fill="#0d0f1a" opacity=".16" filter="url(#s)"/><rect x="${left}" y="${top}" width="${tile}" height="${tile}" rx="40" fill="#fff"/></svg>`);
     layers.push({ input: plate, left: 0, top: 0 }, { input: icon, left: left + (tile - mark) / 2, top: top + (tile - mark) / 2 });
   }
-  const out = join(OUT, slug.replace("/", "-") + ".jpg");
+  const out = path ? join(REPO, path) : join(OUT, slug.replace("/", "-") + ".jpg");
   await sharp(Buffer.from(svg)).composite(layers).jpeg({ quality: 84, mozjpeg: true }).toFile(out);
   const size_ = statSync(out).size;
   if (size_ > LIMIT) throw new Error(`${out} is ${Math.round(size_ / 1024)} KB, over the 150 KB budget`);
@@ -217,9 +253,41 @@ async function card(slug, { title, accent, sub, shot, art, kicker, logo, scene: 
 }
 
 const ALL = { ...PAGES, ...blogCards() };
-const only = process.argv.slice(2);
-for (const slug of only) if (!ALL[slug]) throw new Error(`${slug}: no such card`);
-const drawn = Object.entries(ALL).filter(([slug]) => !only.length || only.includes(slug));
-let total = 0;
-for (const [slug, spec] of drawn) total += await card(slug, spec);
-console.log(`${drawn.length} cards in site/assets/og, ${Math.round(total / 1024)} KB together`);
+
+// What a card is drawn from: its row, the pictures the row names, and the code
+// that draws it. Not this whole file, or adding a page would redraw them all.
+const DRAWING = [wrap, scene, wordmark, card].join("\n");
+function fingerprint(spec) {
+  const hash = createHash("sha256").update(DRAWING).update(JSON.stringify({ ...spec, art: undefined }));
+  const files = [
+    spec.shot && join(MEDIA, spec.shot), spec.logo && join(ICONS, spec.logo), spec.art,
+    ...(spec.scene ? [join(HOME, spec.scene), join(ICONS, "google-ads.svg")] : []),
+  ];
+  for (const file of files.filter(Boolean)) hash.update(readFileSync(file));
+  return hash.digest("hex").slice(0, 16);
+}
+
+const lock = JSON.parse(readFileSync(LOCK, "utf8"));
+const current = Object.fromEntries(Object.keys(ALL).sort().map((slug) => [slug, fingerprint(ALL[slug])]));
+const stale = Object.keys(current).filter((slug) => lock[slug] !== current[slug]);
+
+if (CHECK) {
+  if (stale.length) {
+    console.error(`share cards out of date: ${stale.join(", ")}\nRun on a Mac: node scripts/build_og_images.mjs`);
+    process.exit(1);
+  }
+  console.log(`${Object.keys(current).length} share cards are current`);
+} else {
+  const only = process.argv.slice(2);
+  for (const slug of only) if (!ALL[slug]) throw new Error(`${slug}: no such card`);
+  const drawn = only.length ? only : stale;
+  let total = 0;
+  for (const slug of drawn) {
+    total += await card(slug, ALL[slug]);
+    lock[slug] = current[slug];
+  }
+  const kept = Object.keys(current).filter((slug) => lock[slug]).map((slug) => [slug, lock[slug]]);
+  writeFileSync(LOCK, JSON.stringify(Object.fromEntries(kept), null, 2) + "\n");
+  console.log(`${drawn.length} cards drawn, ${Math.round(total / 1024)} KB together`);
+  if (drawn.includes("repo")) console.log("Upload .github/social-preview.jpg at Settings, General, Social preview: GitHub does not read it from the repo.");
+}

@@ -58,6 +58,9 @@ import {
 } from "@/lib/authFetch";
 import { analytics, trackEvent, AnalyticsEvent, AnalyticsParam } from "@/lib/analytics";
 import { isGuestToken } from "@/lib/guest";
+import { scrubPath } from "@/lib/analytics/scrub";
+import { startPath } from "@/lib/startUrl";
+import { getActiveProject } from "@/lib/projects";
 import { guestLinkCode } from "@/lib/onboardingApi";
 import { consumeSignInSources, peekSignInSources } from "@/lib/signInSources";
 import { clearSessionHint } from "@/lib/sessionHint";
@@ -133,6 +136,17 @@ export default function SignInPage() {
   );
 }
 
+/**
+ * On to where they were going. An invitation or a shared audit has a secret in
+ * its path, and those pages are served without the edge's Google tag
+ * (next.config.mjs). A client-side move would take the tag this page did load
+ * along with it and report the path, so they get a page load of their own.
+ */
+function goOn(router, path) {
+  if (scrubPath(path) !== path.split(/[?#]/)[0]) window.location.replace(path);
+  else router.replace(path);
+}
+
 function SignInContent() {
   const { t } = useLingui();
   const router = useRouter();
@@ -171,6 +185,9 @@ function SignInContent() {
   // Read in an effect, not at render: it touches sessionStorage, and clearing
   // it during render would make the notice vanish on the next paint.
   const [sessionExpired, setSessionExpired] = useState(false);
+  // A guest with work here came to keep it ("Sign in to keep this"): the name
+  // of what they would keep, or "" for everyone else.
+  const [guestWork, setGuestWork] = useState("");
   useEffect(() => setSessionExpired(consumeExpiredSessionFlag()), []);
   // Checked by default: the whole point of the box is fewer forced re-logins,
   // so someone who wants the shorter session has to opt out, not in.
@@ -189,7 +206,7 @@ function SignInContent() {
         return;
       }
       trackEvent(AnalyticsEvent.OnboardingStarted, { [AnalyticsParam.Method]: "landing" });
-      router.push(`/start?url=${encodeURIComponent(site)}`);
+      router.push(startPath(site));
     },
     [router, startUrl, t]
   );
@@ -253,7 +270,7 @@ function SignInContent() {
           if (decodeJwtPayload(token)?.new_user) {
             trackEvent(AnalyticsEvent.SignUp, { method: "google" });
           }
-          router.replace(consumePostSignInRedirect());
+          goOn(router, consumePostSignInRedirect());
         })
         .catch(showFrontDoor);
       return;
@@ -264,12 +281,13 @@ function SignInContent() {
     const existing = authToken();
     if (isTokenValid(existing) && !isGuestToken(existing)) {
       setReady(false);
-      router.replace(consumePostSignInRedirect());
+      goOn(router, consumePostSignInRedirect());
       return;
     }
 
     clearSessionHint();
     setSourcesArmed(Boolean(peekSignInSources()));
+    if (isTokenValid(existing)) setGuestWork(getActiveProject()?.name || "");
     setReady(true);
   }, [searchParams, router]);
 
@@ -521,6 +539,7 @@ function SignInContent() {
     <SignInCard
       key="signin"
       expired={sessionExpired}
+      guestWork={guestWork}
       remember={rememberMe}
       onRemember={setRememberMe}
       onSignIn={handleSignIn}
@@ -581,9 +600,12 @@ function SignInContent() {
           <Aqueduct steps={steps} reached={0} className="start-aqueduct" />
         </Threshold>
         <section className="start-stage">
-          {/* An ended session came back for one thing, so sign-in leads. In
-              the DOM, not only on screen: the tab order has to follow. */}
-          <div className="start-stage-inner front-stage">{sessionExpired ? [signIn, or, offer] : [offer, or, signIn]}</div>
+          {/* An ended session came back for one thing, and so did a guest with
+              work to keep, so sign-in leads. In the DOM, not only on screen:
+              the tab order has to follow. */}
+          <div className="start-stage-inner front-stage">
+            {sessionExpired || guestWork ? [signIn, or, offer] : [offer, or, signIn]}
+          </div>
         </section>
       </main>
     </div>

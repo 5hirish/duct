@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="面包屑"><a href="/zh-cn/integrations/">集成</a><span aria-hidden="true">/</span><span aria-current="page">Google Ads</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/google-ads.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>Google Ads，<em>与你的收入一起读取。</em></h1>
 <p class="hero-sub">Duct 将你的广告系列和搜索词与 GA4 和 Stripe 关联起来，然后建议变更。八种变更，每一种都等待你的应用。</p>
@@ -101,7 +100,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">提问</p>
 <h2>你可以<em>直接提问</em>的问题</h2>
 </div>
 <ul class="ig-qs">
@@ -113,16 +111,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">访问</p>
 <h2>它读取的内容。<em>它能更改的内容。</em></h2>
 </div>
+<figure class="igf reveal is-writer">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/google-ads.svg" width="40" height="40" alt=""/></span><span>Google Ads</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">读取五个数据集</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><p class="igf-lab">默认情况下，每项更改都等你点击“应用”</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+
+</figure>
 <div class="ig-cols reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>它读取什么</h3>
+<h3>它读取的内容</h3>
 <ul class="ig-reads">
 <li><b>广告系列表现</b><span class="ig-fields"><span>广告系列</span><span>支出</span><span>点击</span><span>展示</span><span>转化</span><span>转化价值</span><span>ROAS</span><span>每次转化费用</span><span>CTR</span><span>建议操作</span></span></li>
 <li><b>搜索词</b><span class="ig-fields"><span>搜索词</span><span>广告系列</span><span>匹配类型</span><span>支出</span><span>点击</span><span>转化</span><span>每次转化费用</span><span>ROAS</span><span>CTR</span></span></li>
@@ -133,7 +142,7 @@
 <p class="ig-note">Google Ads API v26 · 字段审计日期：2026 年 11 月 29 日 · <a href="https://github.com/5hirish/duct/blob/main/backend/agents/insights/catalog/google_ads.py" rel="noopener">阅读源代码</a></p>
 </div>
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>它可以更改什么</h3>
+<h3>它能更改的内容</h3>
 <ul class="ig-ops">
 <li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg><span class="ig-op">添加否定关键词</span><span class="ig-badges"><span class="ig-badge is-auto">在辅助模式下可自动应用</span></span></li>
 <li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg><span class="ig-op">暂停广告系列</span><span class="ig-badges"></span></li>
@@ -154,14 +163,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">知识</p>
 <h2>Duct 已知 <em>关于 Google Ads 的信息</em></h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>移除是永久性的，所以 Duct 会暂停。</h3><p>Google Ads 无法恢复已移除的广告系列、广告组或关键词。Duct 只建议暂停，暂停可以回滚。</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>共享预算会一起变动。</h3><p>更改共享预算，其上的每个广告系列也会随之更改。在你应用之前，预览会显示影响多少个广告系列。</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>你的批准是针对你看到的数字。</h3><p>如果你批准后有人更改了预算、出价或状态，Duct 会拒绝覆盖这些更改。</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>每个平台都声称是同一个销售。</h3><p>Google 统计最后一次点击，Meta 统计七天点击和一天浏览，两者都统计相同的购买。Duct 会对照 Stripe 检查总数。</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>移除是永久性的，所以 Duct 会暂停。</h3><p>Google Ads 无法恢复已移除的广告系列、广告组或关键词。Duct 只建议暂停，暂停可以回滚。</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>共享预算会一起变动。</h3><p>更改共享预算，其上的每个广告系列也会随之更改。在你应用之前，预览会显示影响多少个广告系列。</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>你的批准是针对你看到的数字。</h3><p>如果你批准后有人更改了预算、出价或状态，Duct 会拒绝覆盖这些更改。</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>每个平台都声称是同一个销售。</h3><p>Google 统计最后一次点击，Meta 统计七天点击和一天浏览，两者都统计相同的购买。Duct 会对照 Stripe 检查总数。</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/google_ads.md" rel="noopener">阅读 Duct 智能体工作所依据的 Google Ads 笔记 <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -171,7 +179,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">协同更好</p>
 <h2>Google Ads <em>与合作伙伴</em> 的回答</h2>
 </div>
 <div class="ig-pairs">
@@ -186,7 +193,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">设置</p>
 <h2>连接 Google Ads <em>分三步</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -195,17 +201,21 @@
 <li><span class="ig-step-n">3</span><p>选择此项目要读取的账户。对于经理 (MCC) 账户，添加其 ID 后，Duct 会读取其下的账户。</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Google Ads 提供一种 API 权限，其中包括进行更改；没有只读选项。Duct 的限制在于其代码：智能体没有批准变更的工具，因此它最多只能提出建议。</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>使用 Google 登录</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>八种变更</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>加密存储</span></li>
+</ul>
+<p>Google Ads 提供一种 API 权限，其中包括进行更改；没有只读选项。Duct 的限制在于其代码：智能体没有批准变更的工具，因此它最多只能提出建议。</p>
+<p>密钥和令牌由 Duct 的托管 API 加密存储，绝不会存储在你的浏览器中，你可以随时移除连接。自托管版本会将它们保存在你自己的机器上。</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">常见问题</p>
 <h2>Google Ads，<em>已解答</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -233,8 +243,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/zh-cn/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>所有工具，<em>一个答案。</em></h2>
+<a class="btn btn-orange btn-lg" href="/zh-cn/download" data-duct-download>下载 Duct ↓</a>
+<p class="foot-note">macOS、Windows 和 Linux · 免费 · 无需信用卡</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="远处的小镇和它的两条水道桥。"/>
+</section>
 
 </main>
 

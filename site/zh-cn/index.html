@@ -31,13 +31,14 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Duct AI — 免费、开源的 AI 营销智能体"/>
 <meta name="twitter:description" content="看清哪条广告在浪费钱。别再为它付费。免费且开源，用你已付费的 ChatGPT 计划即可。"/>
-<meta property="og:image" content="https://getduct.ai/assets/og/index.jpg"/>
+<meta property="og:image" content="https://getduct.ai/assets/og/index.jpg?v=2"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:site_name" content="Duct"/>
-<meta name="twitter:image" content="https://getduct.ai/assets/og/index.jpg"/>
+<meta name="twitter:image" content="https://getduct.ai/assets/og/index.jpg?v=2"/>
 <link rel="alternate" type="application/rss+xml" title="Duct 博客" href="/blog/feed.xml"/>
 <link rel="stylesheet" href="/assets/duct.css"/>
+<link rel="stylesheet" href="/assets/canvas-demo.css"/>
 <!-- i18n:js --><script>window.DUCT_I18N={"Cookies, honestly":"Cookie，坦白说","We use PostHog to see which pages earn a signup and where Duct gets in your way, including replays of visits with everything you type hidden. Decline turns PostHog off, and Duct works exactly the same. Google Analytics also counts visits and sets its own cookies, whichever you choose. Nothing is sold.":"我们使用 PostHog 来了解哪些页面促成了注册，以及 Duct 在何处阻碍了你，包括隐藏你输入的所有内容的访问回放。拒绝会关闭 PostHog，Duct 仍能正常运行。Google Analytics 也会统计访问量并设置自己的 Cookie，无论你选择什么。我们不会出售任何数据。","Privacy Policy":"隐私政策","Decline":"拒绝","Accept":"接受","{n} stars on GitHub":"{n} GitHub 星","UTM Builder":"UTM 构建器","SaaS Metrics Benchmark Calculator":"SaaS 指标基准计算器","Weekly Marketing Brief Generator":"每周营销简报生成器","CAC / LTV Calculator":"CAC / LTV 计算器","MRR Growth Rate Calculator":"MRR 增长率计算器","Engagement Rate Calculator":"互动率计算器","CTR Calculator":"CTR 计算器","CPM Calculator":"CPM 计算器","CPC Calculator":"CPC 计算器","CPA Calculator":"CPA 计算器","Marketing ROI Calculator":"营销 ROI 计算器","ROAS Calculator":"ROAS 计算器","Break-Even ROAS Calculator":"盈亏平衡 ROAS 计算器","Google Ads Budget Calculator":"Google Ads 预算计算器","Facebook Ads Cost Calculator":"Facebook 广告费用计算器","Open navigation menu":"打开导航菜单","Close navigation menu":"关闭导航菜单","Menu":"菜单","Free Tools":"免费工具","Solutions":"解决方案","Download Duct ↓":"下载 Duct ↓","Language":"语言","Enlarged screenshot":"放大后的截图","Close":"关闭","Fit to screen":"适应屏幕","Zoom in":"放大","Enlarge":"放大","Universal · Apple silicon and Intel":"通用 · Apple 芯片和 Intel","Windows 10 and later":"Windows 10 及更高版本","Runs on any distribution":"可在任何发行版上运行","Debian and Ubuntu":"Debian 和 Ubuntu","Download ↓":"下载 ↓","Download for {label} ↓":"下载适用于 {label} ↓","Example numbers. Change any field and calculate again for yours.":"示例数字。修改任意字段，重新计算你的结果。","Enabled":"已启用","Paused":"已暂停","Search campaign":"搜索广告系列","Cost":"费用","Sign-ups":"注册数","Stop this one":"停掉这条","New subscription":"新订阅","$29.00 a month":"每月 29.00 美元","now":"刚刚","$1,500 a month":"每月 1,500 美元","what you spend on ads":"你花在广告上的钱","Your blog":"你的博客","Win new customers, not just clicks":"赢得新客户，而不只是点击","The story":"故事","Pause the motion":"暂停动画","Paused.":"已暂停。","$610 a month stays with you.":"每月 610 美元留在你手里。","Skip the story":"跳过故事"};</script>
 <script src="/assets/config.js" defer></script>
 <style>
@@ -62,6 +63,11 @@
 .hb-send { display: none; margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--navy-3); }
 .hb-send a { display: inline-block; padding: 9px 0; color: var(--navy); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 @media (hover: none) and (pointer: coarse) { .hb-send { display: block; } }
+/* The one thing to do without installing: the free check, in a browser. A link on the button's row, not a
+   second button, and never under it: the hero's cypresses stand there from 1080px up. */
+.hb-1 .hb-go { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; }
+/* The paper behind it is for a language whose headline takes a third line and pushes the row into the trees. */
+.hb-also { margin-left: -10px; padding: 9px 10px; border-radius: 8px; background: rgba(253, 253, 251, .94); font-size: 14px; line-height: 1.5; color: var(--navy); font-weight: 600; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
 .hb-1 .hb-cap { left: calc(140 * var(--u)); top: calc(138 * var(--u)); width: calc(600 * var(--u)); }
 .hb-2 .hb-cap { left: calc(140 * var(--u)); top: calc(128 * var(--u)); width: calc(620 * var(--u)); }
 .hb-2 h2 { font-size: calc(44 * var(--u)); }
@@ -345,6 +351,9 @@
   .film-wanted .hb-1 .hb-go, .film-phone .hb .hb-go { margin-top: 14px; }
   .film-wanted .hb-1 .hb-send, .film-phone .hb-send { margin-top: 6px; }
 }
+/* A short phone has room for the button and one line. The free check is what a phone can do now; the closing
+   section says "send yourself the link" again. */
+@media (max-width: 1179px) and (max-height: 620px) { .film-wanted .hb-1 .hb-send, .film-phone .hb-1 .hb-send { display: none; } }
 .film-snap { scroll-snap-type: y proximity; }
 .film-stop { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; scroll-snap-stop: always; }
 .film-phone .hk { scroll-snap-align: start; scroll-margin-top: 30px; }
@@ -384,6 +393,14 @@
 .film-phone .film-dot::before { width: 24px; height: 3px; border: 0; border-radius: 2px; background: #cfc9bf; }
 .film-phone .film-dot[aria-current]::before { height: 3px; background: #1c2026; }
 .film-phone .film-rail button span { opacity: 0 !important; }
+/* The real app, after the three cards: the story above is illustration, this is the product.
+   The demo itself lives in assets/canvas-demo.css, shared with /download. */
+.hdemo { padding: 24px 52px 104px; text-align: center; }
+.hdemo h2 { font-size: clamp(30px, 3.4vw, 40px); line-height: 1.12; letter-spacing: -.8px; max-width: 760px; margin: 0 auto; }
+.hdemo h2 em { color: var(--orange-ink); }
+.hdemo .dl-win { max-width: 1000px; margin: 40px auto 0; text-align: left; }
+.hdemo-note { margin: 18px 0 0; font-size: 14px; color: var(--navy-3); }
+@media (max-width: 760px) { .hdemo { padding: 8px 24px 64px; } .hdemo .dl-win { margin-top: 28px; } }
 </style>
 
 <script type="application/ld+json">
@@ -417,7 +434,9 @@
      question (where did the ad money go, which ad do I stop, is it safe to say yes, what do I do more of)
      in six pictures and about 600 words sends more visitors to /download than the three-product page it
      replaces. Judged by the share of homepage visitors who reach /download, eight weeks after against
-     eight weeks before (PostHog). At about 70 visitors a month a shorter window measures nothing. -->
+     eight weeks before (PostHog). At about 70 visitors a month a shorter window measures nothing.
+     18 Dec 2026: the real-app demo (#app) joined after the three cards, mid-window; read the result
+     with that date in mind. -->
 
 <!-- NAV (shared: site/partials/nav-home.html) -->
 <div data-duct-partial="/zh-cn/partials/nav-home.html"></div>
@@ -436,7 +455,7 @@
 <div class="hero-pill"><span class="hero-pill-dot" aria-hidden="true"></span> 支持你的 ChatGPT 计划</div>
 <h1>看清哪条广告在浪费钱。<em>别再为它付费。</em></h1>
 <p class="sub">一款免费的桌面应用，把你的 Google Ads 和 Stripe 放在一起看。你点头之前，什么都不会变。</p>
-<div class="hb-go"><a class="btn btn-orange btn-lg" href="/zh-cn/download" data-duct-download data-duct-download-name>下载 Duct ↓</a></div>
+<div class="hb-go"><a class="btn btn-orange btn-lg" href="/zh-cn/download" data-duct-download data-duct-download-name>下载 Duct ↓</a> <a class="hb-also" href="/zh-cn/seo-audit" data-duct-check>免费检测你的网站 →</a></div>
 <p class="hb-send">Duct 在你的电脑上运行。<a href="mailto:?subject=Duct&amp;body=https%3A%2F%2Fgetduct.ai%2Fdownload" data-duct-send>把链接发给自己 →</a></p>
 </div>
 </section>
@@ -518,6 +537,39 @@
 </div>
 </section>
 
+<!-- THE REAL APP: the canvas playing the same job the story told -->
+<section class="hdemo" id="app">
+<h2>这就是 Duct。<em>一个问题，从头到尾。</em></h2>
+<figure class="dl-win">
+<div class="dl-win-bar" aria-hidden="true"><i></i><i></i><i></i><span>画布</span></div>
+<div class="cv" role="img" aria-label="Duct 的画布：你问哪个广告在浪费钱。Duct 回答说有一个广告花了 $610 却没带来任何人，在看板上展示一份报告和一张花费图表，并在你批准后暂停该广告。">
+<div class="cv-chat">
+<p class="cv-q">哪个广告在浪费钱？</p>
+<p class="cv-a">上个月有一个广告花了 <b>$610</b>，却没带来任何人。数字都在看板上。</p>
+<div class="cv-act">
+<p class="cv-act-t">暂停广告“Booking app”</p>
+<p class="cv-act-s">每月大约节省 $610。随时可以恢复。</p>
+<div class="cv-swap"><p class="cv-btns" aria-hidden="true"><i class="go">批准</i><i>暂不</i></p><p class="cv-done"><span>✓ 由你应用。已记入你的日志。</span><u>回滚</u></p></div>
+<svg class="cv-cur" viewBox="0 0 16 20" aria-hidden="true"><path d="M1 1v15l4-4 3 7 3-1-3-7h6z" fill="#0d0f1a" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
+</div>
+<p class="cv-in">问问你的营销情况…</p>
+</div>
+<div class="cv-board">
+<p class="cv-goal"><i></i>目标：找出花了钱却没带来任何人的广告</p>
+<div class="cv-cards">
+<div class="cv-card"><p class="cv-k">报告 · 哪个广告在浪费钱？</p><p class="cv-h">“Booking app”花了 $610，没有带来任何注册。</p><p class="cv-p">Google Ads 在 11 月没有统计到它带来的任何注册，Stripe 也没有显示它带来的新客户。暂停它，把钱转给有效的广告。</p><p class="cv-src">Google Ads · Stripe · 11 月 1–30 日</p></div>
+<div class="cv-card cv-chart"><p class="cv-paused" aria-hidden="true">✓ Booking app 已暂停</p><p class="cv-k">每个广告的注册数，11 月</p>
+<div class="cv-bar hot"><p><b>Booking app</b><span>$610 · 0</span></p><s><i style="width:100%"></i></s></div>
+<div class="cv-bar"><p><b>Photographers near me</b><span>$420 · 9</span></p><s><i style="width:69%"></i></s></div>
+<div class="cv-bar"><p><b>Brand search</b><span>$180 · 6</span></p><s><i style="width:30%"></i></s></div>
+</div>
+</div>
+</div>
+</div>
+</figure>
+<p class="hdemo-note">真实的应用。提问，查看它用到的数字，然后批准修复。</p>
+</section>
+
 <!-- WORKS WITH -->
 <section class="hw">
 <div class="hw-inner">
@@ -571,7 +623,7 @@
 <div class="hclose-inner">
 <h2>在下一张广告账单到来之前，<em>先看清钱花到了哪里。</em></h2>
 <a class="btn btn-orange btn-lg" href="/zh-cn/download" data-duct-download>下载 Duct ↓</a>
-<p class="cta-note">免费 · 无需账户，无需信用卡 · 也支持 Windows 和 Linux</p>
+<p class="cta-note">免费 · 无需信用卡 · 也支持 Windows 和 Linux</p>
 <p class="hb-send">Duct 在你的电脑上运行。<a href="mailto:?subject=Duct&amp;body=https%3A%2F%2Fgetduct.ai%2Fdownload" data-duct-send>把链接发给自己 →</a></p>
 </div>
 <img class="hclose-band" src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="远处的小镇和它的两条水道桥。"/>
@@ -639,6 +691,11 @@
   }
   // "Send yourself the link": the phone's share sheet where there is one, the plain mailto otherwise
   document.addEventListener('click', function (e) {
+    // The way to the free check: counted, then left to the link.
+    if (e.target && e.target.closest && e.target.closest('[data-duct-check]')) {
+      if (window.ductTrack) window.ductTrack('site_check_link_clicked', { placement: 'hero' });
+      return;
+    }
     var a = e.target && e.target.closest ? e.target.closest('[data-duct-send]') : null;
     if (!a) return;
     if (window.ductTrack) window.ductTrack('download_link_shared', { placement: a.closest('.hclose') ? 'close' : 'hero' });

@@ -783,10 +783,6 @@ a.cl-version:hover { background: rgba(255, 92, 0, .14); }
 .ig-hero { max-width: 1264px; margin: 0 auto; padding: 116px 52px 64px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px; align-items: center; }
 .ig-hero h1 { font-size: clamp(38px, 4.4vw, 56px); margin-bottom: 20px; }
 .ig-hero .hero-sub { max-width: 520px; margin: 0 0 28px; }
-.ig-crumbs { display: flex; align-items: center; gap: 8px; margin-bottom: 22px; font-size: 13px; color: var(--navy-3); }
-.ig-crumbs a { color: var(--navy-3); text-decoration: none; }
-.ig-crumbs a:hover { color: var(--navy); }
-.ig-crumbs [aria-current] { color: var(--navy); font-weight: 500; }
 .ig-lockup { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
 .ig-lockup img { display: block; width: 40px; height: 40px; }
 .ig-plus { font-size: 20px; font-weight: 300; color: var(--navy-3); }
@@ -836,15 +832,41 @@ a.cl-version:hover { background: rgba(255, 92, 0, .14); }
 .ig-q-joins span { margin-left: 4px; }
 
 .ig-access { background: var(--off); }
-.ig-cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.ig-col { padding: 28px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--white); }
-.ig-col h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 17px; font-weight: 600; color: var(--navy); }
-.ig-col h3 .ic { color: var(--orange); }
+/* The access picture: the tool on the left, Duct on the right, and the channels
+   between them, the aqueduct again. Water flows in; the way back is either
+   crossed out (read-only) or open and waiting for Apply (a connector with changes). */
+.igf { margin: 8px 0 0; padding: 56px 48px 44px; border-radius: var(--r-lg); background: var(--white); border: 1px solid var(--border); }
+.igf-row { display: grid; grid-template-columns: 136px minmax(0, 1fr) 136px; align-items: center; max-width: 880px; margin: 0 auto; }
+.igf-node { display: grid; justify-items: center; gap: 10px; font-size: 14px; font-weight: 600; line-height: 1.3; text-align: center; color: var(--navy); }
+.igf-tile { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 22px; border: 1px solid var(--border); background: var(--white); box-shadow: 0 10px 24px -14px rgba(13,15,26,.3); }
+.igf-tile img { display: block; width: 40px; height: 40px; }
+.igf-tile .logo { font-size: 24px; }
+.igf-mid { display: grid; gap: 30px; padding: 0 16px; }
+.igf-ch { position: relative; display: grid; gap: 10px; }
+.igf-lab { font-size: 15px; font-weight: 500; line-height: 1.4; text-align: center; color: var(--navy); }
+.igf-pipe { position: relative; display: block; height: 6px; margin: 0 14px; border-radius: 3px; background: repeating-linear-gradient(90deg, var(--orange-ink) 0 18px, transparent 18px 30px); }
+.igf-pipe::after { content: ""; position: absolute; top: 50%; right: -14px; transform: translateY(-50%); border: 9px solid transparent; border-left: 14px solid var(--orange-ink); border-right: 0; }
+.igf-back .igf-pipe { background: repeating-linear-gradient(90deg, #cfccc6 0 18px, transparent 18px 30px); }
+.igf-back .igf-pipe::after { right: auto; left: -14px; border-left: 0; border-right: 14px solid #cfccc6; }
+.igf-back .igf-lab { font-weight: 400; color: var(--navy-3); }
+.igf-x { position: absolute; top: 3px; left: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #d6d3cd; background: var(--white); color: var(--navy-3); font-size: 14px; font-weight: 700; }
+.igf-x + .igf-lab { margin-top: 14px; }
+.igf.is-writer .igf-back .igf-pipe { background: repeating-linear-gradient(90deg, var(--navy) 0 18px, transparent 18px 30px); opacity: .55; }
+.igf.is-writer .igf-back .igf-pipe::after { border-right-color: var(--navy); }
+.igf-sub { max-width: 620px; margin: 32px auto 0; font-size: 15px; line-height: 1.65; text-align: center; color: var(--navy-3); }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes igf-flow { to { background-position: 30px 0; } }
+  .igf.in .igf-in .igf-pipe { animation: igf-flow 1.2s linear infinite; }
+}
+/* The detail under the picture, for whoever wants it: plain lists, no cards */
+.ig-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 48px; align-items: start; margin-top: 36px; }
+.ig-cols.is-one { grid-template-columns: minmax(0, 1fr); max-width: 880px; margin-left: auto; margin-right: auto; }
+.ig-col h3 { margin-bottom: 6px; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--navy-3); }
 .ig-reads, .ig-ops { list-style: none; }
-.ig-reads li { padding: 14px 0; border-top: 1px solid var(--border); }
-.ig-reads b { display: block; margin-bottom: 8px; font-size: 14.5px; font-weight: 600; }
-.ig-fields { display: flex; flex-wrap: wrap; gap: 6px; }
-.ig-fields span { padding: 2px 9px; border: 1px solid var(--border); border-radius: var(--pill); background: var(--off); font-size: 12px; line-height: 1.5; color: var(--navy-2); }
+.ig-reads li { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 14px; line-height: 1.55; }
+.ig-reads b { flex: 0 0 auto; font-weight: 600; color: var(--navy); }
+.ig-fields { display: inline; color: var(--navy-3); }
+.ig-fields span + span::before { content: " · "; }
 .ig-ops li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 10px; padding: 12px 0; border-top: 1px solid var(--border); font-size: 14.5px; line-height: 1.45; }
 .ig-ops li > .ic { margin-top: 2px; color: #1a7f37; }
 .ig-ops li.is-destructive > .ic { color: #8a5a00; }
@@ -853,21 +875,18 @@ a.cl-version:hover { background: rgba(255, 92, 0, .14); }
 .ig-badge { padding: 2px 8px; border-radius: var(--pill); background: #e6f4ea; color: #1a7f37; font-size: 11px; font-weight: 600; line-height: 1.6; }
 .ig-badge.is-warn { background: #fff4dd; color: #8a5a00; }
 .ig-badge.is-auto { background: #eaf1ff; color: #1d4ed8; }
-.ig-note { margin-top: 16px; font-size: 13px; line-height: 1.65; color: var(--navy-3); }
+.ig-note { margin-top: 14px; font-size: 13px; line-height: 1.65; color: var(--navy-3); }
 .ig-note a { color: var(--navy); text-decoration: underline; text-decoration-color: var(--orange); text-underline-offset: 3px; }
-.ig-readonly-big { margin: 4px 0 14px; font-family: var(--serif); font-size: 46px; line-height: 1; color: var(--navy); }
-.ig-readonly p:not(.ig-readonly-big) { font-size: 15px; line-height: 1.7; color: var(--navy-3); }
 
-/* What it knows: the knowledge pack is the page's one dark band */
-.ig-knows { background: var(--navy); }
-.ig-knows h2 { color: #fff; }
-.ig-k { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid rgba(255,255,255,.1); border-radius: var(--r-lg); background: rgba(255,255,255,.1); }
-.ig-k li { padding: 30px 30px 32px; background: var(--navy); }
-.ig-k-num { display: block; margin-bottom: 14px; font-size: 12px; font-weight: 600; letter-spacing: .1em; color: var(--orange); }
-.ig-k h3 { margin-bottom: 10px; font-family: var(--serif); font-size: 23px; font-weight: 400; line-height: 1.25; color: #fff; }
-.ig-k p { max-width: 460px; font-size: 15px; line-height: 1.7; color: rgba(255,255,255,.74); }
+/* What it knows: the site's quiet cards, numbered in Roman like its steps */
+.ig-k { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.ig-k li { padding: 28px 28px 30px; border: 1px solid #e8e6e2; border-radius: 12px; background: var(--white); box-shadow: 0 1px 2px rgba(13,15,26,.04), 0 8px 24px -12px rgba(13,15,26,.10); }
+.ig-k-num { display: block; margin-bottom: 16px; }
+.ig-k-num::before { content: attr(data-n); font-family: var(--serif); font-size: 40px; line-height: 1; letter-spacing: 2px; color: var(--orange-ink); }
+.ig-k h3 { margin-bottom: 12px; font-family: var(--serif); font-size: 24px; font-weight: 400; line-height: 1.2; color: var(--navy); text-wrap: balance; }
+.ig-k p { max-width: 480px; font-size: 15.5px; line-height: 1.6; color: var(--navy-2); }
 .ig-k-src { margin-top: 28px; }
-.ig-k-src a { display: inline-flex; align-items: center; gap: 6px; padding-bottom: 2px; border-bottom: 2px solid var(--orange); color: #fff; font-size: 15px; font-weight: 500; text-decoration: none; }
+.ig-k-src a { display: inline-flex; align-items: center; gap: 6px; padding-bottom: 2px; border-bottom: 2px solid var(--orange); color: var(--navy); font-size: 15px; font-weight: 500; text-decoration: none; }
 
 .ig-pairs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .ig-pair { display: flex; flex-direction: column; gap: 18px; padding: 26px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--white); color: var(--navy); text-decoration: none; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
@@ -887,9 +906,24 @@ a.cl-version:hover { background: rgba(255, 92, 0, .14); }
 .ig-steps li { display: flex; align-items: flex-start; gap: 14px; padding: 22px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--off); }
 .ig-step-n { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 13px; font-weight: 600; }
 .ig-steps p { font-size: 15px; line-height: 1.65; color: var(--navy-2); }
-.ig-trust { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
-.ig-trust p { display: flex; gap: 12px; padding: 18px 20px; font-size: 14px; line-height: 1.65; color: var(--navy-3); }
-.ig-trust .ic { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--navy); }
+.ig-trust { margin-top: 20px; }
+.ig-seals { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+.ig-seals li { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--border); border-radius: var(--pill); background: var(--white); font-size: 14.5px; font-weight: 500; color: var(--navy); }
+.ig-seals .ic { width: 16px; height: 16px; color: var(--orange-ink); }
+.ig-trust p { max-width: 760px; margin-top: 12px;
+}
+.ig-trust p + p { margin-top: 4px; }
+.ig-trust p { font-size: 14px; line-height: 1.65; color: var(--navy-3); }
+/* The FAQ on the sections' grid, not the narrow centred column */
+.ig-faq .faq-inner { max-width: 1160px; }
+.ig-faq .faq-list { max-width: 860px; }
+/* The close: the home page's line, on two lines, and its skyline */
+.ig-close { padding: 104px 24px 0; text-align: center; }
+.ig-close h2 { max-width: 760px; margin: 0 auto; font-size: clamp(34px, 4.4vw, 48px); line-height: 1.12; letter-spacing: -0.8px; }
+.ig-close h2 em { display: block; color: var(--orange-ink); white-space: nowrap; }
+.ig-close .btn { margin-top: 28px; }
+.ig-close .foot-note { margin: 14px 0 0; font-size: 13.5px; color: var(--navy-3); }
+.ig-close img { display: block; width: calc(100% + 48px); max-width: none; height: auto; margin: 48px -24px 0; mix-blend-mode: multiply; }
 
 /* The mock plays once when it reveals (DESIGN.md, Motion: mock choreography):
    the sources drop in, the channels draw and fill, the answer lands, and on a
@@ -943,7 +977,17 @@ a.cl-version:hover { background: rgba(255, 92, 0, .14); }
   .ig-stats li:nth-child(2) { border-right: 0; }
   .ig-stats li:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
   .ig-ask { flex-direction: column; align-items: flex-start; padding: 26px 24px; }
-  .ig-col, .ig-k li { padding: 24px 22px; }
+  .ig-k li { padding: 24px 22px; }
+  .igf { padding: 36px 16px 28px; }
+  .igf-row { grid-template-columns: 76px minmax(0, 1fr) 76px; }
+  .igf-tile { width: 60px; height: 60px; border-radius: 16px; }
+  .igf-tile img { width: 28px; height: 28px; }
+  .igf-tile .logo { font-size: 17px; }
+  .igf-node { font-size: 12px; }
+  .igf-mid { padding: 0 6px; gap: 26px; }
+  .igf-lab { font-size: 13px; }
+  .igf-sub { font-size: 14px; }
+  .ig-close { padding-top: 72px; }
   .ig-card.is-featured { flex-direction: column; align-items: flex-start; padding: 24px 22px; }
   .ig-card.is-featured .ig-card-go { top: 32px; margin-top: 0; right: 22px; }
   .ig-card-feature { font-size: 18px; }

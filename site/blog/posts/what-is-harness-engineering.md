@@ -156,7 +156,7 @@ Three sources point the same way. Harness-Bench found stronger models vary less 
 
 ### A rule in AGENTS.md is a wish; a test is a rule
 
-A study of 481 public `CLAUDE.md` files ([arXiv 2608.23550](https://arxiv.org/abs/2608.23550)) found that only about 4 to 16% of the security rules written in them had a matching built-in control. An ETH study of repository context files ([arXiv 2602.11988](https://arxiv.org/abs/2602.11988)) found they "do not generally improve task success rates" while raising inference cost by over 20%. Duct's own `AGENTS.md` names each non-negotiable together with the test that fails when it breaks, and the [doctrine page](/doctrine) links every opinion to the file that enforces it.
+A study of 481 public `CLAUDE.md` files ([arXiv 2608.23550](https://arxiv.org/abs/2608.23550)) found that only about 4 to 16% of the security rules written in them had a matching built-in control. An ETH study of repository context files ([arXiv 2602.11988](https://arxiv.org/abs/2602.11988)) found they "do not generally improve task success rates" while raising inference cost by over 20%. Duct's own `AGENTS.md` names each non-negotiable together with the test that fails when it breaks, and the [doctrine](https://github.com/5hirish/duct/blob/main/docs/engineering/doctrine.md) links every opinion to the file that enforces it.
 
 ## How do you start harness engineering on your own agent?
 

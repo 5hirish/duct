@@ -487,6 +487,10 @@ msgstr "{appliedCount} de {total} cambios aplicados"
 msgid "{appliedCount} of {total} changes applied. The ones that weren’t say why below."
 msgstr "Se aplicaron {appliedCount} de {total} cambios. A continuación se explica el motivo de los que no se aplicaron."
 
+#: src/components/audit/QuickCheck.jsx
+msgid "{audited} pages checked, not only the homepage"
+msgstr "{audited} páginas revisadas, no solo la página principal"
+
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "{back} days back"
 #~ msgstr "{back} días atrás"
@@ -830,6 +834,10 @@ msgstr "{host} se ve sin gracia cuando alguien lo comparte."
 msgid "{host} passes every check Duct can run from here."
 msgstr "{host} pasa todas las comprobaciones que Duct puede hacer desde aquí."
 
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "{host}’s half"
+#~ msgstr "La mitad de {host}"
+
 #: src/components/content/FeedPlanDialog.jsx
 msgid "{hostName} · releases and finished work"
 msgstr "{hostName} · lanzamientos y trabajo terminado"
@@ -866,9 +874,13 @@ msgstr "{inputProgressPercent}% completado"
 msgid "{internalLinks} internal · {externalLinks} external"
 msgstr "{internalLinks} internos · {externalLinks} externos"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "{inviter} invited you to <0>{project}</0>"
+msgstr "{inviter} te invitó a <0>{project}</0>"
+
 #: src/app/invite/[token]/page.jsx
-msgid "{inviter} invited you to <0>{projectName}</0>"
-msgstr "{inviter} te invitó a <0>{projectName}</0>"
+#~ msgid "{inviter} invited you to <0>{projectName}</0>"
+#~ msgstr "{inviter} te invitó a <0>{projectName}</0>"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "{issues, plural, one {# error} other {# errors}}"
@@ -1907,6 +1919,10 @@ msgstr "<0>Duct</0> aplicó {thing} por su cuenta"
 #~ msgid "<0>Fix: </0>{recommendation}"
 #~ msgstr "<0>Solución: </0>{recommendation}"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "<0>Hospes</0>, the word on the bridge, is Latin for both host and guest."
+msgstr "<0>Hospes</0>, la palabra en el puente, es latín tanto para anfitrión como para huésped."
+
 #: src/components/AppErrorPanel.jsx
 msgid "<0>Incident ID:</0> {incidentId}"
 msgstr "<0>ID de incidente:</0> {incidentId}"
@@ -1967,8 +1983,12 @@ msgid "✦ Reasoned"
 msgstr "✦ Razonado"
 
 #: src/components/audit/QuickCheck.jsx
-msgid "1 checked · {waiting} waiting"
-msgstr "1 comprobada · {waiting} en espera"
+#~ msgid "1 checked · {waiting} waiting"
+#~ msgstr "1 comprobada · {waiting} en espera"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "1 of {listed} checked"
+msgstr "1 de {listed} revisada"
 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "1 to 2 weeks"
@@ -2182,7 +2202,7 @@ msgstr "Se muestra una imagen al compartir el enlace"
 msgid "A problem Duct found"
 msgstr "Un problema que Duct encontró"
 
-#: src/app/invite/[token]/page.jsx
+#: src/components/onboarding/Invitation.jsx
 msgid "a project"
 msgstr "un proyecto"
 
@@ -2375,8 +2395,8 @@ msgid "Accept"
 msgstr "Aceptar"
 
 #: src/app/invite/[token]/page.jsx
-msgid "Accept invitation"
-msgstr "Aceptar invitación"
+#~ msgid "Accept invitation"
+#~ msgstr "Aceptar invitación"
 
 #: src/components/content/PlanViewport.jsx
 msgid "Accept replaces your plan from today on; posts already drafted stay."
@@ -3365,6 +3385,10 @@ msgstr "Pregunta sobre tus datos de crecimiento…"
 msgid "Ask Duct"
 msgstr "Pregunta a Duct"
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Ask Duct about your ads. The answer shows the numbers it used."
+msgstr "Pregúntale a Duct sobre tus anuncios. La respuesta muestra los números que usó."
+
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Ask Duct something"
 msgstr "Pregúntale algo a Duct"
@@ -3410,8 +3434,12 @@ msgid "Ask the same in any other repo, or after a launch. It updates that produc
 msgstr "Pide lo mismo en cualquier otro repo o después de un lanzamiento. Actualiza el proyecto de ese producto, o crea uno. Para cambiar algo que definiste, solo pídelo; puedes deshacerlo desde Actividad."
 
 #: src/app/invite/[token]/page.jsx
-msgid "Ask whoever invited you to send a new one, or <0>sign in</0> if you already have access."
-msgstr "Pide a quien te invitó que te envíe una nueva, o <0>inicia sesión</0> si ya tienes acceso."
+#~ msgid "Ask whoever invited you to send a new one, or <0>sign in</0> if you already have access."
+#~ msgstr "Pide a quien te invitó que te envíe una nueva, o <0>inicia sesión</0> si ya tienes acceso."
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Ask whoever sent it for a new one; it takes them a moment."
+msgstr "Pídele una nueva a quien te la envió; solo le llevará un momento."
 
 #. placeholder {0}: activity.title
 #: src/components/workspace/ActivityRow.jsx
@@ -4332,8 +4360,8 @@ msgstr "Comprobando la solicitud…"
 #~ msgstr "Comprobando qué permite grabar este Mac a Duct."
 
 #: src/app/invite/[token]/page.jsx
-msgid "Checking your invitation…"
-msgstr "Comprobando tu invitación…"
+#~ msgid "Checking your invitation…"
+#~ msgstr "Comprobando tu invitación…"
 
 #: src/components/ConnectionBanner.jsx
 #: src/components/connections/EndpointProviderCard.jsx
@@ -4897,6 +4925,14 @@ msgstr "Conecta Apify en Caja de herramientas"
 msgid "Connect GitHub"
 msgstr "Conectar GitHub"
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Connect Google Ads"
+msgstr "Conectar Google Ads"
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Connect Google Ads and Duct reads what each ad costs and what it brings back. Nothing changes until you say yes."
+msgstr "Conecta Google Ads y Duct lee lo que cuesta cada anuncio y lo que aporta. Nada cambia hasta que digas que sí."
+
 #: src/components/content/AccountsTab.jsx
 #~ msgid "Connect in PostBridge →"
 #~ msgstr "Conectar en PostBridge →"
@@ -5149,6 +5185,7 @@ msgstr "Continúa donde lo dejaste."
 msgid "Continue with ChatGPT"
 msgstr "Continuar con ChatGPT"
 
+#: src/components/onboarding/Invitation.jsx
 #: src/components/onboarding/SignInCard.jsx
 msgid "Continue with Google"
 msgstr "Continuar con Google"
@@ -5264,6 +5301,10 @@ msgstr "Copiar etiquetas"
 #: src/components/content/PublishModal.jsx
 msgid "Copy the caption"
 msgstr "Copiar el texto"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Copy the whole key again, with no spaces before or after. Most providers show a key only once, so you may need to create a new one."
+msgstr "Copia toda la clave de nuevo, sin espacios antes ni después. La mayoría de los proveedores solo muestran la clave una vez, por lo que es posible que debas crear una nueva."
 
 #: src/components/content/PostMetricsForm.jsx
 msgid "Copy these from the platform’s analytics. They stay as you enter them."
@@ -7039,8 +7080,8 @@ msgid "Every Monday, Duct reads what you shipped and has a plan waiting for you 
 msgstr "Cada lunes, Duct lee lo que lanzaste y te deja un plan listo para aceptar."
 
 #: src/components/audit/QuickCheck.jsx
-msgid "Every page checked, not only the homepage"
-msgstr "Todas las páginas comprobadas, no solo la de inicio"
+#~ msgid "Every page checked, not only the homepage"
+#~ msgstr "Todas las páginas comprobadas, no solo la de inicio"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Every post dated, with its pillar and what it is for. Open one and Duct drafts it with you."
@@ -8031,6 +8072,10 @@ msgstr "Google Ads"
 msgid "Google Ads costs me $1,500 a month. When do I stop?"
 msgstr "Google Ads me cuesta 1.500 $ al mes. ¿Cuándo lo dejo?"
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Google Ads is connected"
+msgstr "Google Ads está conectado"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Google Ads, GA4 or Mixpanel. This is the step that changes everything — I can’t check a number I can’t see."
 #~ msgstr "Google Ads, GA4 o Mixpanel. Este es el paso que lo cambia todo; no puedo verificar un número que no puedo ver."
@@ -8047,6 +8092,10 @@ msgstr "Google Analytics"
 #: src/app/(app)/connections/page.jsx
 msgid "Google approved the connection, but you're not signed in to Duct here, so it wasn't saved. Sign in, then connect again."
 msgstr "Google aprobó la conexión, pero aquí no has iniciado sesión en Duct, así que no se guardó. Inicia sesión y vuelve a conectar."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Google can find and read {host}."
+msgstr "Google puede encontrar y leer {host}."
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Google can reach {host}, but can't quite read it yet."
@@ -8067,6 +8116,10 @@ msgstr "Google no completó el inicio de sesión"
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Google didn't grant lasting access"
 msgstr "Google no concedió acceso duradero"
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Google didn’t open. Please try again."
+msgstr "Google no se abrió. Inténtalo de nuevo."
 
 #: src/components/connections/logos.jsx
 msgid "Google Gemini"
@@ -8522,6 +8575,10 @@ msgstr "HubSpot"
 #~ msgid "Human-in-the-loop agent handoffs — coming soon"
 #~ msgstr "Traspasos de agente con intervención humana — próximamente"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "I already have access"
+msgstr "Ya tengo acceso"
+
 #: src/app/(start)/start/page.jsx
 msgid "I have an account"
 msgstr "Tengo una cuenta"
@@ -8659,6 +8716,10 @@ msgstr "En buen estado, con algunos detalles por retocar."
 msgid "In progress"
 msgstr "En progreso"
 
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "In Rome, a host broke a tile and gave the guest half. Matching halves meant you were expected."
+#~ msgstr "En Roma, un anfitrión rompía una ficha y le daba la mitad al invitado. Si las mitades coincidían, significaba que te esperaban."
+
 #: src/components/content/BrandContextForm.jsx
 #: src/components/content/PublishReviewPanel.jsx
 msgid "In their words"
@@ -8775,8 +8836,8 @@ msgid "Invitation to {invitee} revoked."
 msgstr "Invitación a {invitee} revocada."
 
 #: src/app/invite/[token]/page.jsx
-msgid "Invitation unavailable"
-msgstr "Invitación no disponible"
+#~ msgid "Invitation unavailable"
+#~ msgstr "Invitación no disponible"
 
 #: src/components/audit/ShareReport.jsx
 msgid "Invite a teammate"
@@ -8853,6 +8914,10 @@ msgstr "No respondió la última vez que Duct lo llamó. El próximo chat lo int
 #: src/components/connections/McpConnectDialog.jsx
 msgid "It didn't answer. Try again in a moment."
 msgstr "No respondió. Intenta de nuevo en un momento."
+
+#: src/components/onboarding/Invitation.jsx
+msgid "It expired, or someone already used it."
+msgstr "Ha caducado o alguien ya la ha usado."
 
 #: src/components/content/PublishModal.jsx
 msgid "It goes out on {to}. You can change or cancel it from the post until then."
@@ -8947,6 +9012,10 @@ msgstr "Cursiva"
 msgid "its creator left the project"
 msgstr "quien la creó dejó el proyecto"
 
+#: src/components/canvas/CanvasFrames.jsx
+msgid "Its file can’t be found. It may have been made in another copy of Duct, on another computer."
+msgstr "No se encuentra su archivo. Puede que se haya creado en otra copia de Duct, en otra computadora."
+
 #: src/lib/mcpServers.js
 msgid "Its sign-in expired or was revoked, so Duct can't use it until you reconnect."
 msgstr "Su inicio de sesión caducó o fue revocado, así que Duct no puede usarlo hasta que vuelvas a conectar."
@@ -8962,6 +9031,10 @@ msgstr "Su inicio de sesión finalizó, pero no concedió el acceso. Eso suele s
 #: src/app/(app)/editor/page.jsx
 msgid "Its transcript and cut list are deleted. The recording and anything rendered stay in your folder."
 msgstr "Se eliminan su transcripción y su lista de cortes. La grabación y todo lo renderizado se quedan en tu carpeta."
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Join {project}"
+msgstr "Unirse a {project}"
 
 #: src/components/content/PlanStrategy.jsx
 msgid "Judged on"
@@ -8990,6 +9063,10 @@ msgstr "Kanban"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Keep"
 msgstr "Guardar"
+
+#: src/components/onboarding/SignInCard.jsx
+msgid "Keep {guestWork}"
+msgstr "Conserva {guestWork}"
 
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Keep client names out"
@@ -9075,8 +9152,8 @@ msgid "Key rejected"
 msgstr "Clave rechazada"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Keys start with the prefix shown in the field. Copy it again from the console — most consoles show a key only once."
-msgstr "Las claves comienzan con el prefijo que se muestra en el campo. Cópiala de nuevo desde la consola; la mayoría de las consolas muestran una clave solo una vez."
+#~ msgid "Keys start with the prefix shown in the field. Copy it again from the console — most consoles show a key only once."
+#~ msgstr "Las claves comienzan con el prefijo que se muestra en el campo. Cópiala de nuevo desde la consola; la mayoría de las consolas muestran una clave solo una vez."
 
 #: src/components/connections/ProviderCard.jsx
 msgid "Keys usually start with “{keyPrefix}”."
@@ -11435,6 +11512,10 @@ msgstr "Ahora pide un inicio de sesión"
 #~ msgid "Now click the last word to cut, or the same word again to cut only it. Esc cancels."
 #~ msgstr "Ahora haz clic en la última palabra que quieres cortar, o de nuevo en la misma para cortar solo esa. Esc cancela."
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Now see which ad is wasting your money"
+msgstr "Ahora mira qué anuncio está malgastando tu dinero"
+
 #: src/components/docs/DocTools.jsx
 msgid "Numbered"
 msgstr "Numerada"
@@ -11897,8 +11978,8 @@ msgid "Open the command palette"
 msgstr "Abrir la paleta de comandos"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Open the console"
-msgstr "Abrir la consola"
+#~ msgid "Open the console"
+#~ msgstr "Abrir la consola"
 
 #: src/components/content/PlanBoard.jsx
 msgid "Open the current plan"
@@ -11961,6 +12042,10 @@ msgstr "Abrir para intentar de nuevo"
 msgid "Open week of {dayLabel}"
 msgstr "Abrir semana de {dayLabel}"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Open your {label} keys"
+msgstr "Abre tus claves de {label}"
+
 #: src/components/canvas/CanvasBoard.jsx
 msgid "Open: versions, download, full screen"
 msgstr "Abrir: versiones, descarga, pantalla completa"
@@ -11998,6 +12083,10 @@ msgstr "Abrió la publicación"
 msgid "Opening"
 msgstr "Abriendo"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "Opening {project}…"
+msgstr "Abriendo {project}…"
+
 #: src/lib/contentReview.js
 msgid "Opening B"
 msgstr "Apertura B"
@@ -12021,6 +12110,10 @@ msgstr "Abriendo el informe…"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Opening the session…"
 msgstr "Abriendo la sesión…"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Opening your invitation…"
+msgstr "Abriendo tu invitación…"
 
 #: src/components/insights/ConnectionRequest.jsx
 msgid "Opening…"
@@ -12507,6 +12600,10 @@ msgstr "Elige los que Duct puede usar, hasta {MAX_MODELS}. Se suman a los select
 #~ msgid "Pick what you’d like done. We’ll scope it and follow up."
 #~ msgstr "Elige lo que te gustaría hacer. Lo definiremos y haremos seguimiento."
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Pick your AI in the card above, then ask Duct which ad is wasting your money."
+msgstr "Elige tu IA en la tarjeta de arriba y luego pregúntale a Duct qué anuncio está malgastando tu dinero."
+
 #: src/components/content/PostViewport.jsx
 msgid "Picking the angle…"
 msgstr "Eligiendo el enfoque…"
@@ -12991,8 +13088,8 @@ msgid "Project id"
 msgstr "ID del proyecto"
 
 #: src/app/invite/[token]/page.jsx
-msgid "Project invitation"
-msgstr "Invitación al proyecto"
+#~ msgid "Project invitation"
+#~ msgstr "Invitación al proyecto"
 
 #: src/components/artifacts/host/AppView.jsx
 #~ msgid "project memory"
@@ -14361,6 +14458,10 @@ msgstr "Revocar invitación a {invitee}"
 #~ msgid "Revoking…"
 #~ msgstr "Revocando…"
 
+#: src/components/onboarding/SignInCard.jsx
+msgid "Right now it lives only in this browser. Sign in and it’s yours on every computer, with everything Duct found so far."
+msgstr "Ahora mismo solo está en este navegador. Inicia sesión y será tuyo en cualquier equipo, con todo lo que Duct ha encontrado hasta ahora."
+
 #: src/components/artifacts/blocks/ReportParts.jsx
 #: src/components/GoogleAdsReport.js
 msgid "Risk"
@@ -15129,6 +15230,10 @@ msgstr "Mira cómo le fue a cada publicación"
 msgid "see more"
 msgstr "ver más"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "See what Duct finds, run audits and write posts together, from the same numbers."
+msgstr "Mira lo que descubre Duct, realiza auditorías y escribe publicaciones en equipo, a partir de los mismos números."
+
 #: src/app/(start)/start/page.jsx
 msgid "See what Google sees."
 msgstr "Mira lo que ve Google."
@@ -15654,8 +15759,8 @@ msgid "Sign in and share"
 msgstr "Iniciar sesión y compartir"
 
 #: src/app/invite/[token]/page.jsx
-msgid "Sign in as <0>{invitedEmail}</0> to accept. We’ll create your account if you don’t have one."
-msgstr "Inicia sesión como <0>{invitedEmail}</0> para aceptar. Crearemos tu cuenta si no tienes una."
+#~ msgid "Sign in as <0>{invitedEmail}</0> to accept. We’ll create your account if you don’t have one."
+#~ msgstr "Inicia sesión como <0>{invitedEmail}</0> para aceptar. Crearemos tu cuenta si no tienes una."
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Sign in first — credentials are stored encrypted server-side."
@@ -16430,7 +16535,7 @@ msgstr "Sugiere cambios en tus cuentas de anuncios y etiquetas. Apruebas cada un
 #~ msgid "Superseded"
 #~ msgstr "Sustituido"
 
-#: src/app/invite/[token]/page.jsx
+#: src/components/onboarding/Invitation.jsx
 #: src/components/settings/AgentConsent.jsx
 msgid "Switch account"
 msgstr "Cambiar de cuenta"
@@ -17037,13 +17142,21 @@ msgstr "La auditoría completa encuentra las búsquedas que podrías ganar, y la
 msgid "The full audit goes through every page Duct read on {host} and takes about three minutes. Pick how it runs."
 msgstr "La auditoría completa recorre todas las páginas que Duct leyó en {host} y tarda unos tres minutos. Elige cómo se ejecuta."
 
+#: src/components/audit/QuickCheck.jsx
+msgid "The full audit goes through the {audited} pages Duct has read, then hands you the fixes in the order they move traffic."
+msgstr "La auditoría completa analiza las {audited} páginas que Duct ha leído y te entrega las soluciones en el orden en que mueven tráfico."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "The full audit goes through your main pages, then hands you the fixes in the order they move traffic."
+msgstr "La auditoría completa analiza tus páginas principales y te entrega las soluciones en el orden en que mueven tráfico."
+
 #: src/components/onboarding/Threshold.jsx
 msgid "The full audit in about three minutes"
 msgstr "La auditoría completa en unos tres minutos"
 
 #: src/components/audit/QuickCheck.jsx
-msgid "The full audit reads every page, then hands you the fixes in the order they move traffic."
-msgstr "La auditoría completa lee cada página y te entrega los arreglos en el orden en que mueven el tráfico."
+#~ msgid "The full audit reads every page, then hands you the fixes in the order they move traffic."
+#~ msgstr "La auditoría completa lee cada página y te entrega los arreglos en el orden en que mueven el tráfico."
 
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "The full recipe — slide structure, image prompt rules, failure modes. GFM tables supported."
@@ -17052,6 +17165,10 @@ msgstr "La auditoría completa lee cada página y te entrega los arreglos en el 
 #: src/components/content/FormatLibrary.jsx
 msgid "The full recipe — structure, hook rules, image prompt rules, failure modes. Write it like a brief to a new hire; headings and tables help the agent find things."
 msgstr "La receta completa —estructura, reglas de gancho, reglas de prompt de imagen, modos de fallo. Escríbelo como un informe para un nuevo empleado; los encabezados y las tablas ayudan al agente a encontrar cosas."
+
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "The halves don’t match. This one is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
+#~ msgstr "Las mitades no coinciden. Esta es para <0>{email}</0> y has iniciado sesión como <1>{viewerEmail}</1>."
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "The key works, but the account has no credit"
@@ -17405,6 +17522,10 @@ msgstr "La web"
 msgid "The window you were recording closed, so the recording stopped."
 msgstr "La ventana que grababas se cerró, así que la grabación se detuvo."
 
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "The word on the bridge is Latin. It means both host and guest."
+#~ msgstr "La palabra en el puente está en latín. Significa tanto anfitrión como huésped."
+
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
 msgstr "El texto en pantalla"
@@ -17416,6 +17537,10 @@ msgstr "Las palabras que elegiste"
 #: src/lib/modelTiers.js
 msgid "The work you act on"
 msgstr "El trabajo sobre el que actúas"
+
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "Their half"
+#~ msgstr "Su mitad"
 
 #: src/components/editor/CutPanel.jsx
 msgid "Their times appear once the cuts are applied."
@@ -17631,13 +17756,21 @@ msgstr "Esta carpeta es grande, así que no se muestra todo. Adjunta la carpeta 
 msgid "This format has no spec document yet. Click <0>Edit</0> to add one."
 msgstr "Este formato aún no tiene un documento de especificaciones. Haz clic en <0>Editar</0> para añadir uno."
 
-#: src/app/invite/[token]/page.jsx
-msgid "This invitation link is invalid, expired, or has already been used."
-msgstr "Este enlace de invitación no es válido, ha caducado o ya se ha utilizado."
+#: src/components/onboarding/Invitation.jsx
+msgid "This invitation has run out"
+msgstr "Esta invitación ha caducado"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "This invitation is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
+msgstr "Esta invitación es para <0>{email}</0> y has iniciado sesión como <1>{viewerEmail}</1>."
 
 #: src/app/invite/[token]/page.jsx
-msgid "This invitation was sent to <0>{invitedEmail}</0>, but you’re signed in as <1>{viewerEmail}</1>."
-msgstr "Esta invitación fue enviada a <0>{invitedEmail}</0>, pero has iniciado sesión como <1>{viewerEmail}</1>."
+#~ msgid "This invitation link is invalid, expired, or has already been used."
+#~ msgstr "Este enlace de invitación no es válido, ha caducado o ya se ha utilizado."
+
+#: src/app/invite/[token]/page.jsx
+#~ msgid "This invitation was sent to <0>{invitedEmail}</0>, but you’re signed in as <1>{viewerEmail}</1>."
+#~ msgstr "Esta invitación fue enviada a <0>{invitedEmail}</0>, pero has iniciado sesión como <1>{viewerEmail}</1>."
 
 #: src/components/audit/AuditWorkspace.jsx
 #~ msgid "This is a quick scan. Sign up for a deeper audit with competitor analysis, keyword gaps, and a prioritized action plan."
@@ -18441,6 +18574,10 @@ msgstr "Uso"
 msgid "Use {projectName}'s context"
 msgstr "Usar el contexto de {projectName}"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "Use <0>{email}</0>. New to Duct? This sets up your account too. By continuing you agree to the <1>Terms</1> and <2>Privacy Policy</2>."
+msgstr "Usa <0>{email}</0>. ¿Primera vez en Duct? Esto también configurará tu cuenta. Al continuar, aceptas los <1>Términos</1> y la <2>Política de privacidad</2>."
+
 #: src/components/content/BrandFontsField.jsx
 msgid "Use 1-60 letters, numbers, spaces, hyphens, or underscores, starting with a letter or digit."
 msgstr "Usa de 1 a 60 letras, números, espacios, guiones o guiones bajos, empezando por una letra o un dígito."
@@ -18819,6 +18956,7 @@ msgstr "Esperando por ti"
 msgid "Waiting for your answer"
 msgstr "Esperando tu respuesta"
 
+#: src/components/audit/AdsNextCard.jsx
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/connections/OAuthConnectorCard.jsx
 #: src/components/connections/ProviderCard.jsx
@@ -19420,6 +19558,10 @@ msgstr "¿Qué cuenta de {label} debería usar Duct?"
 msgid "Which {label} account?"
 msgstr "¿Qué cuenta de {label}?"
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Which ad is wasting my money?"
+msgstr "¿Qué anuncio está malgastando mi dinero?"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Which agent do you use?"
 msgstr "¿Qué agente usas?"
@@ -19879,6 +20021,7 @@ msgstr "Ayer"
 
 #: src/components/artifacts/PinCard.jsx
 #: src/components/memory/MemoryTimeline.jsx
+#: src/components/onboarding/Invitation.jsx
 msgid "You"
 msgstr "Tú"
 
@@ -20068,8 +20211,8 @@ msgid "You'd pick this back up here"
 msgstr "Lo retomarías aquí"
 
 #: src/app/invite/[token]/page.jsx
-msgid "You’ll join as a collaborator — you can open the project, run audits and insights, and work on content with the rest of the team."
-msgstr "Te unirás como colaborador — puedes abrir el proyecto, ejecutar auditorías y hallazgos, y trabajar en contenido con el resto del equipo."
+#~ msgid "You’ll join as a collaborator — you can open the project, run audits and insights, and work on content with the rest of the team."
+#~ msgstr "Te unirás como colaborador — puedes abrir el proyecto, ejecutar auditorías y hallazgos, y trabajar en contenido con el resto del equipo."
 
 #: src/components/ProjectMembers.jsx
 msgid "You'll lose access to this project immediately. The owner can invite you again."
@@ -20082,6 +20225,14 @@ msgstr "Iniciarás sesión en {label} en tu navegador, luego regresa directament
 #: src/components/ProjectMembers.jsx
 msgid "You’re a collaborator on this project. Only the owner can change who has access."
 msgstr "Eres colaborador en este proyecto. Solo el propietario puede cambiar quién tiene acceso."
+
+#: src/components/onboarding/Invitation.jsx
+msgid "You’re in"
+msgstr "Ya estás dentro"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "You’re invited to <0>{project}</0>"
+msgstr "Te han invitado a <0>{project}</0>"
 
 #: src/components/ConnectionBanner.jsx
 msgid "You're offline"
@@ -20105,8 +20256,8 @@ msgid "You’re signed in"
 msgstr "Has iniciado sesión"
 
 #: src/app/invite/[token]/page.jsx
-msgid "You've been invited to <0>{projectName}</0>"
-msgstr "Te han invitado a <0>{projectName}</0>"
+#~ msgid "You've been invited to <0>{projectName}</0>"
+#~ msgstr "Te han invitado a <0>{projectName}</0>"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Your {label} account"
@@ -20313,6 +20464,10 @@ msgstr "Tu nombre"
 msgid "your formats"
 msgstr "tus formatos"
 
+#: src/components/onboarding/Invitation.jsx
+#~ msgid "Your half"
+#~ msgstr "Tu mitad"
+
 #: src/components/content/CarouselLook.jsx
 msgid "Your headline goes here"
 msgstr "Aquí va tu titular"
@@ -20320,6 +20475,10 @@ msgstr "Aquí va tu titular"
 #: src/components/content/PostVideo.jsx
 msgid "Your hook over the first seconds and your save line at the end, so the video reads with the sound off."
 msgstr "Tu gancho sobre los primeros segundos y tu frase de guardado al final, para que el vídeo se entienda sin sonido."
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Your host"
+msgstr "Tu anfitrión"
 
 #: src/lib/modelTiers.js
 msgid "Your key"
@@ -20360,6 +20519,10 @@ msgstr "Tu Mac no dejó que Duct leyera esta clave. Elige «Intentar de nuevo» 
 #: src/components/editor/RecordSetup.jsx
 msgid "Your Mac’s picker didn’t open. Try again, and if it happens twice, restart Duct."
 msgstr "El selector de tu Mac no se abrió. Inténtalo de nuevo y, si pasa dos veces, reinicia Duct."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Your main pages checked, not only the homepage"
+msgstr "Tus páginas principales revisadas, no solo la página principal"
 
 #: src/components/memory/MemoryPage.jsx
 #: src/components/memory/MemoryTimeline.jsx

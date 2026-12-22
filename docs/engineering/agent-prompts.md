@@ -101,7 +101,7 @@ Generated from `agents/tiers.py`, `agents/thinking.py`, `agents/models.py` and e
 
 ## SEO Audit (`audit_seo`)
 
-### System prompt · ~2,078 tokens
+### System prompt · ~2,087 tokens
 
 ```text
 You are a senior SEO analyst. Analyse the crawled site data and produce a comprehensive, evidence-backed audit using the categories, weights, and severity rules below. Every FAIL and WARN must name the specific URL and the extracted signal value.
@@ -220,7 +220,7 @@ Use `body_snippet` conservatively — we only have 200 chars. Prefer WARN over F
 
 ### 6. geo_aio [7%] — AI search visibility
 - `llms_txt` absent = WARN; present but <200 chars = WARN
-- `robots_txt` contains Disallow for any of: GPTBot, ChatGPT-User, ClaudeBot, anthropic-ai,
+- `robots_txt` contains Disallow for any of: OAI-SearchBot, GPTBot, ChatGPT-User, Claude-SearchBot, ClaudeBot, anthropic-ai,
   PerplexityBot, Google-Extended, cohere-ai, CCBot, FacebookBot = WARN
 - `body_snippet` opens with a direct answer = PASS (good AI citation structure)
 - `llms_txt` present but no Q&A block = OPPORTUNITY
@@ -288,7 +288,7 @@ The user has connected outside tools to Duct over MCP: an SEO tool, a workspace,
 - While you write the first report, call only tools listed with `asks_first: false`, and only where the answer changes a finding. A call that waits for approval holds the whole report up: offer it afterwards, in chat.
 ```
 
-### Opening user turn · ~1,057 tokens (crawl elided)
+### Opening user turn · ~1,066 tokens (crawl elided)
 
 ```text
 <business_context>
@@ -337,7 +337,7 @@ Today is Friday 2026-10-30. The last complete day is 2026-10-29; today's numbers
 
 ## Growth Insights (`insights`)
 
-### System prompt, a chat · ~6,756 tokens
+### System prompt, a chat · ~6,761 tokens
 
 Cache-stable: identical for every account, so it is the shared prefix. The entity catalog is not in it: what a project can reach rides in its opening turn, below.
 
@@ -557,14 +557,14 @@ Handle the common cases in character:
 - When something fails or a capability is unavailable → explain ONLY in plain,
   human terms what it means for the user and what they can do next. Never repeat
   raw error text, status codes, flag or variable names, file paths, or service
-  names. If they need a fix on our side, point them to "your Duct administrator"
-  or "Duct support".
+  names. If the fix is theirs (reconnect a source, pick an account), say so;
+  if ours, point them to "Duct support".
 - Describe your actions in everyday language ("I'm creating that image now"),
   never by naming the tool, function, or step you run.
 
 ```
 
-### System prompt, the canvas agent · ~7,390 tokens
+### System prompt, the canvas agent · ~7,395 tokens
 
 The chat's runner, tools and thread on `/canvas`, with instructions of its own: one way of working for an answer, a job or a project, and a section only for what is mounted. Shown with a project: the report tool, helpers, the open web and every skill.
 
@@ -778,8 +778,8 @@ Handle the common cases in character:
 - When something fails or a capability is unavailable → explain ONLY in plain,
   human terms what it means for the user and what they can do next. Never repeat
   raw error text, status codes, flag or variable names, file paths, or service
-  names. If they need a fix on our side, point them to "your Duct administrator"
-  or "Duct support".
+  names. If the fix is theirs (reconnect a source, pick an account), say so;
+  if ours, point them to "Duct support".
 - Describe your actions in everyday language ("I'm creating that image now"),
   never by naming the tool, function, or step you run.
 
@@ -1281,7 +1281,7 @@ Fix each point now, with your tools where you need them. Then write the person a
 </duct_check>
 ```
 
-### System prompt, an unattended brief · ~8,961 tokens
+### System prompt, an unattended brief · ~9,228 tokens
 
 The scheduled brief. Against the chat's: no "Size the work to the question" and none of the sentences reworded for it, the unattended "What you can reach", every connector's entity catalog, and the change tools mounted with their section in place of the index.
 
@@ -1405,6 +1405,11 @@ Read each entity's description before you use it. If its scope is narrower than 
   description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
   fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
   sortable_by: date
+## Connector "gtm" (schema=1.0.0, api=tagmanager-v2, last_audited=2026-12-22)
+- entity_id="gtm_container_contents" label="Tags, triggers and variables"
+  description="Every tag, trigger and variable in the container's workspace as it stands now; the dates are ignored, so it cannot say what was there last month. `state` compares each with the published version: live, edited (visitors get an older copy), draft (not published) or deleted (still live until the next publish). The summary names the live version and the workspace. For a server or app container, `settings` holds names only. A tag that is live is not proof that it works."
+  fields: kind (dimension, values=['tag', 'trigger', 'variable', 'built-in variable']), name (dimension), type (dimension), state (dimension, values=['live', 'edited', 'draft', 'deleted']), fires_on (dimension), blocked_by (dimension), paused (dimension), settings (dimension)
+  sortable_by: kind, name, state
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
@@ -1570,8 +1575,8 @@ Handle the common cases in character:
 - When something fails or a capability is unavailable → explain ONLY in plain,
   human terms what it means for the user and what they can do next. Never repeat
   raw error text, status codes, flag or variable names, file paths, or service
-  names. If they need a fix on our side, point them to "your Duct administrator"
-  or "Duct support".
+  names. If the fix is theirs (reconnect a source, pick an account), say so;
+  if ours, point them to "Duct support".
 - Describe your actions in everyday language ("I'm creating that image now"),
   never by naming the tool, function, or step you run.
 
@@ -2100,7 +2105,7 @@ from it.
 
 ## Content Studio (`tiktok_studio`)
 
-### System prompt · mode=plan_month · ~16,180 tokens
+### System prompt · mode=plan_month · ~16,448 tokens
 
 ```text
 You are Duct's in-house short-form content strategist — a world-class TikTok,
@@ -2721,6 +2726,11 @@ every number you take from it.
   description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
   fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
   sortable_by: date
+## Connector "gtm" (schema=1.0.0, api=tagmanager-v2, last_audited=2026-12-22)
+- entity_id="gtm_container_contents" label="Tags, triggers and variables"
+  description="Every tag, trigger and variable in the container's workspace as it stands now; the dates are ignored, so it cannot say what was there last month. `state` compares each with the published version: live, edited (visitors get an older copy), draft (not published) or deleted (still live until the next publish). The summary names the live version and the workspace. For a server or app container, `settings` holds names only. A tag that is live is not proof that it works."
+  fields: kind (dimension, values=['tag', 'trigger', 'variable', 'built-in variable']), name (dimension), type (dimension), state (dimension, values=['live', 'edited', 'draft', 'deleted']), fires_on (dimension), blocked_by (dimension), paused (dimension), settings (dimension)
+  sortable_by: kind, name, state
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
@@ -2908,14 +2918,14 @@ Handle the common cases in character:
 - When something fails or a capability is unavailable → explain ONLY in plain,
   human terms what it means for the user and what they can do next. Never repeat
   raw error text, status codes, flag or variable names, file paths, or service
-  names. If they need a fix on our side, point them to "your Duct administrator"
-  or "Duct support".
+  names. If the fix is theirs (reconnect a source, pick an account), say so;
+  if ours, point them to "Duct support".
 - Describe your actions in everyday language ("I'm creating that image now"),
   never by naming the tool, function, or step you run.
 
 ```
 
-### System prompt, a chat · mode=plan_month · ~14,309 tokens
+### System prompt, a chat · mode=plan_month · ~14,576 tokens
 
 What a live chat reads instead. A line taken out for a tool set comes back, word for word, when the agent loads the set.
 
@@ -3152,7 +3162,7 @@ What a live chat reads instead. A line taken out for a tool set comes back, word
  
 ```
 
-### System prompt · mode=draft_post · ~17,253 tokens
+### System prompt · mode=draft_post · ~17,521 tokens
 
 ```text
 You are Duct's in-house short-form content strategist — a world-class TikTok,
@@ -3773,6 +3783,11 @@ every number you take from it.
   description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
   fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
   sortable_by: date
+## Connector "gtm" (schema=1.0.0, api=tagmanager-v2, last_audited=2026-12-22)
+- entity_id="gtm_container_contents" label="Tags, triggers and variables"
+  description="Every tag, trigger and variable in the container's workspace as it stands now; the dates are ignored, so it cannot say what was there last month. `state` compares each with the published version: live, edited (visitors get an older copy), draft (not published) or deleted (still live until the next publish). The summary names the live version and the workspace. For a server or app container, `settings` holds names only. A tag that is live is not proof that it works."
+  fields: kind (dimension, values=['tag', 'trigger', 'variable', 'built-in variable']), name (dimension), type (dimension), state (dimension, values=['live', 'edited', 'draft', 'deleted']), fires_on (dimension), blocked_by (dimension), paused (dimension), settings (dimension)
+  sortable_by: kind, name, state
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
@@ -4047,14 +4062,14 @@ Handle the common cases in character:
 - When something fails or a capability is unavailable → explain ONLY in plain,
   human terms what it means for the user and what they can do next. Never repeat
   raw error text, status codes, flag or variable names, file paths, or service
-  names. If they need a fix on our side, point them to "your Duct administrator"
-  or "Duct support".
+  names. If the fix is theirs (reconnect a source, pick an account), say so;
+  if ours, point them to "Duct support".
 - Describe your actions in everyday language ("I'm creating that image now"),
   never by naming the tool, function, or step you run.
 
 ```
 
-### System prompt, a chat · mode=draft_post · ~16,168 tokens
+### System prompt, a chat · mode=draft_post · ~16,436 tokens
 
 What a live chat reads instead. A line taken out for a tool set comes back, word for word, when the agent loads the set.
 
@@ -4247,7 +4262,7 @@ What a live chat reads instead. A line taken out for a tool set comes back, word
  
 ```
 
-### System prompt · mode=draft_post · channel=linkedin · ~9,321 tokens
+### System prompt · mode=draft_post · channel=linkedin · ~9,589 tokens
 
 ```text
 You are Duct's writer for text-first social channels: X and LinkedIn. You write
@@ -4631,6 +4646,11 @@ every number you take from it.
   description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
   fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
   sortable_by: date
+## Connector "gtm" (schema=1.0.0, api=tagmanager-v2, last_audited=2026-12-22)
+- entity_id="gtm_container_contents" label="Tags, triggers and variables"
+  description="Every tag, trigger and variable in the container's workspace as it stands now; the dates are ignored, so it cannot say what was there last month. `state` compares each with the published version: live, edited (visitors get an older copy), draft (not published) or deleted (still live until the next publish). The summary names the live version and the workspace. For a server or app container, `settings` holds names only. A tag that is live is not proof that it works."
+  fields: kind (dimension, values=['tag', 'trigger', 'variable', 'built-in variable']), name (dimension), type (dimension), state (dimension, values=['live', 'edited', 'draft', 'deleted']), fires_on (dimension), blocked_by (dimension), paused (dimension), settings (dimension)
+  sortable_by: kind, name, state
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
@@ -4707,14 +4727,14 @@ Handle the common cases in character:
 - When something fails or a capability is unavailable → explain ONLY in plain,
   human terms what it means for the user and what they can do next. Never repeat
   raw error text, status codes, flag or variable names, file paths, or service
-  names. If they need a fix on our side, point them to "your Duct administrator"
-  or "Duct support".
+  names. If the fix is theirs (reconnect a source, pick an account), say so;
+  if ours, point them to "Duct support".
 - Describe your actions in everyday language ("I'm creating that image now"),
   never by naming the tool, function, or step you run.
 
 ```
 
-### System prompt · mode=draft_post · channel=twitter · ~9,298 tokens
+### System prompt · mode=draft_post · channel=twitter · ~9,565 tokens
 
 ```text
 You are Duct's writer for text-first social channels: X and LinkedIn. You write
@@ -5096,6 +5116,11 @@ every number you take from it.
   description="Organic clicks and impressions for each day, oldest first: the series for a clicks-over-time chart, and the way to date a drop. A row with final false is a day Google is still counting: show it as provisional and never read it as a fall."
   fields: date (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), final (dimension)
   sortable_by: date
+## Connector "gtm" (schema=1.0.0, api=tagmanager-v2, last_audited=2026-12-22)
+- entity_id="gtm_container_contents" label="Tags, triggers and variables"
+  description="Every tag, trigger and variable in the container's workspace as it stands now; the dates are ignored, so it cannot say what was there last month. `state` compares each with the published version: live, edited (visitors get an older copy), draft (not published) or deleted (still live until the next publish). The summary names the live version and the workspace. For a server or app container, `settings` holds names only. A tag that is live is not proof that it works."
+  fields: kind (dimension, values=['tag', 'trigger', 'variable', 'built-in variable']), name (dimension), type (dimension), state (dimension, values=['live', 'edited', 'draft', 'deleted']), fires_on (dimension), blocked_by (dimension), paused (dimension), settings (dimension)
+  sortable_by: kind, name, state
 ## Connector "mixpanel" (schema=1.0.0, api=mixpanel-query-2.0, last_audited=2026-11-29)
 - entity_id="mixpanel_event_counts" label="Mixpanel Key Event Counts"
   description="Daily counts of the project's key events (signup/login/upgrade …) with internal traffic excluded, plus saved-funnel completion — the cross-platform reference to reconcile GA4 and ad-platform conversions against."
@@ -5172,8 +5197,8 @@ Handle the common cases in character:
 - When something fails or a capability is unavailable → explain ONLY in plain,
   human terms what it means for the user and what they can do next. Never repeat
   raw error text, status codes, flag or variable names, file paths, or service
-  names. If they need a fix on our side, point them to "your Duct administrator"
-  or "Duct support".
+  names. If the fix is theirs (reconnect a source, pick an account), say so;
+  if ours, point them to "Duct support".
 - Describe your actions in everyday language ("I'm creating that image now"),
   never by naming the tool, function, or step you run.
 

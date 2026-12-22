@@ -64,7 +64,6 @@
 <!-- HERO -->
 <section class="ig-hero">
 <div class="ig-hero-text">
-<nav class="ig-crumbs" aria-label="Navegação"><a href="/pt-br/integrations/">Integrações</a><span aria-hidden="true">/</span><span aria-current="page">ChatGPT Ads</span></nav>
 <div class="ig-lockup" aria-hidden="true"><img src="/assets/icons/openai-ads.svg" width="40" height="40" alt=""/><span class="ig-plus">+</span><span class="logo">duct <span class="logo-mark"></span></span></div>
 <h1>ChatGPT Ads, <em>julgado pela receita.</em></h1>
 <p class="hero-sub">A API do OpenAI Ads informa impressões, cliques e gastos. Sem conversões. O Duct o lê ao lado do Stripe e GA4, para que você veja o que os cliques realmente compraram.</p>
@@ -99,7 +98,6 @@
 <section class="ig-sec" id="ask">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Perguntar</p>
 <h2>Perguntas que você pode <em>simplesmente fazer</em></h2>
 </div>
 <ul class="ig-qs">
@@ -111,16 +109,27 @@
 </div>
 </section>
 
-<!-- ACCESS: generated from the catalogue and the executor registry -->
+<!-- ACCESS: generated from the catalogue and the executor registry. One picture:
+     what flows from the tool into Duct, and whether anything flows back. -->
 <section class="ig-sec ig-access" id="access">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Acesso</p>
-<h2>O que ele lê. <em>O que ele pode mudar.</em></h2>
+<h2>O que ele lê. <em>O que ele nunca toca.</em></h2>
 </div>
-<div class="ig-cols reveal">
+<figure class="igf reveal">
+<div class="igf-row">
+<div class="igf-node"><span class="igf-tile"><img src="/assets/icons/openai-ads.svg" width="40" height="40" alt=""/></span><span>ChatGPT Ads</span></div>
+<div class="igf-mid" aria-hidden="true">
+<div class="igf-ch igf-in"><p class="igf-lab">Lê quatro conjuntos de dados</p><span class="igf-pipe"></span></div>
+<div class="igf-ch igf-back"><span class="igf-pipe"></span><span class="igf-x">✕</span><p class="igf-lab">Nunca escreve</p></div>
+</div>
+<div class="igf-node"><span class="igf-tile"><span class="logo">duct <span class="logo-mark"></span></span></span><span>Duct</span></div>
+</div>
+<p class="igf-sub">O Duct não tem operação de alteração no ChatGPT Ads, então não pode editar nada no ChatGPT Ads. Ele ainda pode recomendar uma alteração para você fazer lá.</p>
+</figure>
+<div class="ig-cols is-one reveal">
 <div class="ig-col">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>O que ele lê</h3>
+<h3>O que ele lê</h3>
 <ul class="ig-reads">
 <li><b>Conta de anúncios</b><span class="ig-fields"><span>nome</span><span>moeda</span></span></li>
 <li><b>Campanhas</b><span class="ig-fields"><span>nome</span></span></li>
@@ -129,11 +138,7 @@
 </ul>
 <p class="ig-note">OpenAI Ads API v1 · verificado em relação ao código de busca em 29 de Set de 2026 · <a href="https://github.com/5hirish/duct/blob/main/backend/service/openai/ads/fetch.py" rel="noopener">leia o código-fonte</a></p>
 </div>
-<div class="ig-col ig-readonly">
-<h3><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>O que ele pode alterar</h3>
-<p class="ig-readonly-big">Nada.</p>
-<p>O Duct não tem operação de alteração no ChatGPT Ads, então não pode editar nada no ChatGPT Ads. Ele ainda pode recomendar uma alteração para você fazer lá.</p>
-</div>
+
 </div>
 </div>
 </section>
@@ -142,14 +147,13 @@
 <section class="ig-sec ig-knows" id="knows">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Conhecimento</p>
 <h2>O que o Duct já sabe <em>sobre o ChatGPT Ads</em></h2>
 </div>
 <ol class="ig-k">
-<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num">01</span><h3>A API de Anúncios não pode ver conversões.</h3><p>Suas métricas são impressões, cliques, gastos, CTR, CPC e CPM. As conversões do pixel aparecem apenas no Ads Manager, então o Duct nunca considera o canal bom apenas pelo CPC. Ele verifica o Stripe.</p></li>
-<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num">02</span><h3>Duas unidades de um fornecedor.</h3><p>Insights reportam gastos como um decimal (18.42); o pixel reporta centavos (1499). Misturá-los é um erro de 100×, então o Duct converte antes de comparar.</p></li>
-<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num">03</span><h3>Uma chave, uma conta de anúncio.</h3><p>Uma chave da API de anúncios acessa exatamente uma conta de anúncios. Duct lê qual delas primeiro, então uma chave da conta errada informa isso em vez de parecer vazia.</p></li>
-<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num">04</span><h3>Só o faturador sabe.</h3><p>Toda plataforma de anúncios informa conversões que atribui a si mesma. O Duct as reconcilia com o Stripe, nunca umas contra as outras.</p></li>
+<li class="reveal" style="transition-delay:0.00s"><span class="ig-k-num" data-n="I"></span><h3>A API de Anúncios não pode ver conversões.</h3><p>Suas métricas são impressões, cliques, gastos, CTR, CPC e CPM. As conversões do pixel aparecem apenas no Ads Manager, então o Duct nunca considera o canal bom apenas pelo CPC. Ele verifica o Stripe.</p></li>
+<li class="reveal" style="transition-delay:0.06s"><span class="ig-k-num" data-n="II"></span><h3>Duas unidades de um fornecedor.</h3><p>Insights reportam gastos como um decimal (18.42); o pixel reporta centavos (1499). Misturá-los é um erro de 100×, então o Duct converte antes de comparar.</p></li>
+<li class="reveal" style="transition-delay:0.12s"><span class="ig-k-num" data-n="III"></span><h3>Uma chave, uma conta de anúncio.</h3><p>Uma chave da API de anúncios acessa exatamente uma conta de anúncios. Duct lê qual delas primeiro, então uma chave da conta errada informa isso em vez de parecer vazia.</p></li>
+<li class="reveal" style="transition-delay:0.18s"><span class="ig-k-num" data-n="IV"></span><h3>Só o faturador sabe.</h3><p>Toda plataforma de anúncios informa conversões que atribui a si mesma. O Duct as reconcilia com o Stripe, nunca umas contra as outras.</p></li>
 </ol>
 <p class="ig-k-src"><a href="https://github.com/5hirish/duct/blob/main/backend/agents/knowledge/openai_ads.md" rel="noopener">Leia as notas do ChatGPT Ads com as quais o agente do Duct trabalha <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></p>
 </div>
@@ -159,7 +163,6 @@
 <section class="ig-sec" id="pairs">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Melhor juntos</p>
 <h2>O que o ChatGPT Ads responde <em>com um parceiro</em></h2>
 </div>
 <div class="ig-pairs">
@@ -174,7 +177,6 @@
 <section class="ig-sec ig-setup" id="setup">
 <div class="ig-inner">
 <div class="reveal">
-<p class="tag">Configuração</p>
 <h2>Conecte o ChatGPT Ads <em>em três passos</em></h2>
 </div>
 <ol class="ig-steps reveal">
@@ -183,17 +185,21 @@
 <li><span class="ig-step-n">3</span><p>O Duct mostra a qual conta de anúncio a chave pertence, depois lê suas campanhas e totais diários.</p></li>
 </ol>
 <div class="ig-trust reveal">
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Uma chave da API de anúncios está vinculada a uma conta de anúncios, e a OpenAI concede acesso à API por conta enquanto a API está em beta. Duct usa a chave apenas para ler; ele não tem operação de alteração para ChatGPT Ads.</span></p>
-<p><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Chaves e tokens são armazenados criptografados pela API hospedada do Duct, nunca no seu navegador, e você pode remover uma conexão a qualquer momento. Uma versão auto-hospedada os mantém na sua própria máquina.</span></p>
+<ul class="ig-seals">
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#key-round"/></svg><span>Chave da API de anúncios</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Somente leitura</span></li>
+<li><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg><span>Armazenado criptografado</span></li>
+</ul>
+<p>Uma chave da API de anúncios está vinculada a uma conta de anúncios, e a OpenAI concede acesso à API por conta enquanto a API está em beta. Duct usa a chave apenas para ler; ele não tem operação de alteração para ChatGPT Ads.</p>
+<p>Chaves e tokens são armazenados criptografados pela API hospedada do Duct, nunca no seu navegador, e você pode remover uma conexão a qualquer momento. Uma versão auto-hospedada os mantém na sua própria máquina.</p>
 </div>
 </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq" id="faq">
+<section class="faq ig-faq" id="faq">
 <div class="faq-inner">
 <div class="reveal">
-<p class="tag">FAQ</p>
 <h2>ChatGPT Ads, <em>respondido</em></h2>
 </div>
 <div class="faq-list reveal" style="transition-delay:.08s">
@@ -217,8 +223,13 @@
 </div>
 </section>
 
-<!-- CTA (shared: site/partials/cta-home.html) -->
-<div data-duct-partial="/pt-br/partials/cta-home.html"></div>
+<!-- CLOSE: the home page's line and its skyline, as on /open-source and /download -->
+<section class="ig-close">
+<h2>Todas as suas ferramentas. <em>Uma resposta.</em></h2>
+<a class="btn btn-orange btn-lg" href="/pt-br/download" data-duct-download>Baixar Duct ↓</a>
+<p class="foot-note">macOS, Windows e Linux · Gratuito · Sem cartão de crédito</p>
+<img src="/assets/home/skyline.webp" width="2880" height="500" loading="lazy" decoding="async" alt="A cidade e seus dois aquedutos, ao longe."/>
+</section>
 
 </main>
 

@@ -31,6 +31,8 @@ const CLEAN = new Set([
   "agent-consent.css",
   "base.css",
   "canvas-start.css",
+  // The chat pane and the board frame redefine surface tokens; no type.
+  "surfaces.css",
   "connector-tiles.css",
   "editor.css",
   // The feed and schedule drawings (#561, #562): stones and stripes, no type

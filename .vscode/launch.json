@@ -228,7 +228,7 @@
       "name": "Desktop dev app",
       "type": "node-terminal",
       "request": "launch",
-      "command": "(npm --prefix ../engine run build || echo 'no editor in this run: building it needs bun') && DUCT_SKIP_SIDECAR_CHECK=1 npm run build:dev && until curl -sf http://localhost:3003 >/dev/null 2>&1; do sleep 1; done && open --stderr /tmp/duct-desktop.log 'src-tauri/target/debug/bundle/macos/Duct Dev.app' && echo 'log: tail -f /tmp/duct-desktop.log'",
+      "command": "(npm --prefix ../engine run build || echo 'no editor in this run: building it needs bun') && DUCT_SKIP_SIDECAR_CHECK=1 npm run build:dev && until curl -sf http://localhost:3003 >/dev/null 2>&1; do sleep 1; done && open --stderr /tmp/duct-desktop.log '/Applications/Duct Dev.app' && echo 'log: tail -f /tmp/duct-desktop.log'",
       "cwd": "${workspaceFolder}/desktop",
       "presentation": { "hidden": true }
     },
@@ -249,7 +249,7 @@
       "name": "Desktop dev app, prod data",
       "type": "node-terminal",
       "request": "launch",
-      "command": "(npm --prefix ../engine run build || echo 'no editor in this run: building it needs bun') && npm run build:dev && until curl -sf http://localhost:3003 >/dev/null 2>&1; do sleep 1; done && open --env DUCT_DEV_SIDECAR=1 --env \"DUCT_ENV_FILE=${workspaceFolder}/backend/.env.prod\" --stderr /tmp/duct-desktop.log 'src-tauri/target/debug/bundle/macos/Duct Dev.app' && echo 'log: tail -f /tmp/duct-desktop.log'",
+      "command": "(npm --prefix ../engine run build || echo 'no editor in this run: building it needs bun') && npm run build:dev && until curl -sf http://localhost:3003 >/dev/null 2>&1; do sleep 1; done && open --env DUCT_DEV_SIDECAR=1 --env \"DUCT_ENV_FILE=${workspaceFolder}/backend/.env.prod\" --stderr /tmp/duct-desktop.log '/Applications/Duct Dev.app' && echo 'log: tail -f /tmp/duct-desktop.log'",
       "cwd": "${workspaceFolder}/desktop",
       "presentation": { "hidden": true }
     }

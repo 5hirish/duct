@@ -15,7 +15,7 @@ the results are public TikTok posts, so a second project searching the same tags
 learns nothing about the first.
 
 In process and deliberately not durable. The API runs one replica with one
-worker (``railway.json``), so one dict serves every request; a restart forgets
+worker (``.railway/railway.ts``), so one dict serves every request; a restart forgets
 it and the worst case is one run we could have reused. A second replica would
 want this in the database — the key and the TTL would not change. Two identical
 starts inside the same second both miss and both run; the Discover button is

@@ -150,6 +150,14 @@ const PAIRS = [
   ["brand as text", "--brand", "--background", TEXT],
   ["sidebar text", "--sidebar-foreground", "--sidebar", TEXT],
   ["popover text", "--popover-foreground", "--popover", TEXT],
+  // A frame on the board (styles/surfaces.css): its sheet is the card colour
+  // there, lighter than the page in dark.
+  ["text on a frame", "--foreground", "--sheet", TEXT],
+  ["secondary text on a frame", "--muted-foreground", "--sheet", TEXT],
+  ["brand on a frame", "--brand", "--sheet", TEXT],
+  // Key names in a reply: amber on a chip a little lighter than the page;
+  // `--muted` stands in for the chip as the stricter of the two.
+  ["key name (inline code)", "--code", "--muted", TEXT],
   ["secondary Button", "--secondary-foreground", "--secondary", TEXT],
   // The tinted variants: Button/Badge destructive|success|warning paint the
   // status colour at 10% (20% in dark) and set the text to the same hue.
@@ -197,6 +205,9 @@ const MUST_MAP = [
   "--color-info-foreground",
   "--color-brand",
   "--color-brand-foreground",
+  "--color-code",
+  "--color-desk",
+  "--color-sheet",
 ];
 
 // --- run --------------------------------------------------------------------
