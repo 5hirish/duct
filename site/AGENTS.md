@@ -122,7 +122,10 @@ outside 140–160 characters. What it does not check:
   English line at the limit ships truncated in five languages.
 - **`config.js` before `duct.js`.**
 - **Its own OG card** in `assets/og/`: a new page adds a row to
-  `scripts/build_og_images.mjs` and runs it (posts need no row).
+  `scripts/build_og_images.mjs` and runs it (posts need no row). Editing a row
+  or a shot it uses means running it again: `--check` fails in CI until then.
+  A redrawn card keeps its address, and caches hold it for a week, so when the
+  old one is wrong raise the `?v=` on the page's `og:image` and `twitter:image`.
 - **`og:locale`**: the i18n generator writes it on translated pages and their
   English sources; a page outside its reach (blog, changelog) writes `en_US`.
 - **JSON-LD strings identical to the visible text.** The FAQPage is rebuilt

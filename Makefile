@@ -90,6 +90,7 @@ check-site: ## Page requirements, sitemap, smoke tests (mirrors site.yml)
 	python3 scripts/build_site_i18n.py --check
 	python3 scripts/i18n/fill.py --check site/i18n/*.po
 	python3 .github/scripts/check-pages.py
+	node scripts/build_og_images.mjs --check
 	python3 scripts/check_changelog_sync.py
 	# Local only: a variant older than its shot means a reshoot was copied in
 	# without regenerating them. CI cannot tell (checkout resets mtimes), so

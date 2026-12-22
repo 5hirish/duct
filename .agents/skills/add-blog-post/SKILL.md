@@ -425,9 +425,8 @@ python3 scripts/build_blog.py --fetch-thumbnails  # only if the post embeds a vi
 python3 scripts/build_blog.py                     # the post page, and the blog index's grid
 ```
 
-`build_og_images.mjs` redraws every card and the non-blog ones come out with
-new bytes and no visible change; restore those (`git checkout -- site/assets/og/<page>.jpg`)
-so the diff holds only the cards the post touched.
+`build_og_images.mjs` draws only the cards whose inputs changed and records them
+in `scripts/og_cards.lock.json`; commit that file with the card.
 
 The index card and the category filter are generated from the front matter,
 so there is nothing to add there by hand. Add the post to the three

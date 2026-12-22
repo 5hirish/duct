@@ -55,8 +55,9 @@ In CI, the `Site Checks` workflow runs these smoke tests and uploads Playwright 
 Every page has its own Open Graph card in `assets/og/`, drawn by
 `node scripts/build_og_images.mjs` from a table in that script; blog posts get
 theirs from their front matter, and the same image is the post's cover on the
-blog index. The GitHub repository card is separate: `node scripts/social/render.mjs`
-writes `.github/social-preview.png`, which has to be uploaded by hand at
+blog index. A run draws only the cards whose row or pictures changed, and CI fails
+while one is out of date. The GitHub repository card is the `repo` row: it lands in
+`.github/social-preview.jpg`, which has to be uploaded by hand at
 Settings → Social preview.
 
 ## Conventions
