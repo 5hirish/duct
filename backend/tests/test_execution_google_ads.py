@@ -375,6 +375,77 @@ def test_a_missing_or_non_positive_budget_is_refused(payload):
 
 
 # ---------------------------------------------------------------------------
+# set_campaign_bidding
+# ---------------------------------------------------------------------------
+
+def _bids_with(ads, strategy: str, **settings):
+    ads.rows = [ads.row(**{"campaign.id": int(CAMPAIGN), "campaign.name": "Brand", "campaign.bidding_strategy_type": strategy,
+                           **{f"campaign.{path}": value for path, value in settings.items()}})]
+
+
+def _set_target_cpa(**sections) -> dict:
+    return {
+        "op_type": "google_ads.set_campaign_bidding",
+        "target": {"customer_id": CUSTOMER, "campaign_id": CAMPAIGN},
+        "payload": {"strategy": "MAXIMIZE_CONVERSIONS", "target_cpa": 20}, **sections,
+    }
+
+
+@pytest.mark.parametrize("strategy, path, value, said", [
+    ("MAXIMIZE_CONVERSIONS", "maximize_conversions.target_cpa_micros", 0, "MAXIMIZE_CONVERSIONS →"),
+    ("MAXIMIZE_CONVERSIONS", "maximize_conversions.target_cpa_micros", 12_000_000, "(tCPA 12) →"),
+    ("MAXIMIZE_CONVERSION_VALUE", "maximize_conversion_value.target_roas", 0.0, "MAXIMIZE_CONVERSION_VALUE →"),
+    ("MAXIMIZE_CONVERSION_VALUE", "maximize_conversion_value.target_roas", 3.5, "(tROAS 3.5) →"),
+    ("TARGET_SPEND", "target_spend.cpc_bid_ceiling_micros", 0, "TARGET_SPEND →"),
+    ("TARGET_SPEND", "target_spend.cpc_bid_ceiling_micros", 1_500_000, "(max CPC 1.5) →"),
+    ("MANUAL_CPC", "manual_cpc.enhanced_cpc_enabled", False, "MANUAL_CPC →"),
+])
+def test_bidding_goes_back_to_what_the_campaign_used(ads, strategy, path, value, said):
+    """Two of these schemes were changed and then refused on the way back, and
+    the other two failed whenever the campaign had no target."""
+    _bids_with(ads, strategy, **({path: value} if value else {}))
+    preview = gads._bidding_preview(_set_target_cpa(), CREDS)
+    assert preview["warnings"] == [] and said in preview["diff"] and preview["diff"].endswith("(tCPA 20)")
+
+    applied = gads._bidding_apply(_set_target_cpa(current=preview["current"]), CREDS)
+    undone = gads._bidding_rollback(_set_target_cpa(result=applied), CREDS)
+
+    sent, back = (m.operations[0] for m in ads.mutations)
+    assert list(sent.update_mask.paths) == ["maximize_conversions.target_cpa_micros"]
+    assert sent.update.maximize_conversions.target_cpa_micros == 20_000_000
+    # Always the setting, never the scheme alone, which Google refuses.
+    assert list(back.update_mask.paths) == [path]
+    scheme, field = path.split(".")
+    assert getattr(getattr(back.update, scheme), field) == value
+    assert undone["restored"] == strategy
+
+
+@pytest.mark.parametrize("strategy, settings", [
+    ("TARGET_IMPRESSION_SHARE", {}),
+    ("TARGET_SPEND", {"bidding_strategy": "customers/1/biddingStrategies/9"}),
+])
+def test_bidding_that_could_not_be_put_back_is_never_changed(ads, strategy, settings):
+    _bids_with(ads, strategy, **settings)
+    preview = gads._bidding_preview(_set_target_cpa(), CREDS)
+    assert "Applying will be refused" in preview["warnings"][0]
+    with pytest.raises(ValueError, match="can't put back"):
+        gads._bidding_apply(_set_target_cpa(current=preview["current"]), CREDS)
+    assert ads.mutations == []
+
+
+def test_a_limit_an_older_preview_did_not_read_is_read_before_the_change(ads):
+    """Restored as "no limit", a customer's cap on what a click costs is gone."""
+    _bids_with(ads, "TARGET_SPEND", **{"target_spend.cpc_bid_ceiling_micros": 1_500_000})
+    old = {"strategy_type": "TARGET_SPEND", "portfolio_strategy": "", "target_cpa_micros": 0, "target_roas": 0.0}
+    applied = gads._bidding_apply(_set_target_cpa(current=old), CREDS)
+    assert applied["rollback"]["restore_cpc_bid_ceiling_micros"] == 1_500_000
+
+    del applied["rollback"]["restore_cpc_bid_ceiling_micros"]
+    with pytest.raises(ValueError, match="restore it manually"):
+        gads._bidding_rollback(_set_target_cpa(result=applied), CREDS)
+
+
+# ---------------------------------------------------------------------------
 # Registry-wide invariants
 # ---------------------------------------------------------------------------
 
