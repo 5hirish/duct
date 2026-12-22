@@ -224,6 +224,23 @@ jobs:
           done
           OUT=smoke-shots node scripts/smoke-agent-workspaces.mjs || { tail -40 mock.log; exit 1; }
 
+      # A newcomer's first run, walked and checked at every step: the front
+      # door, /start, the model step, sign-in and back, an invitation. It
+      # starts its own fixture backend. Unit tests hold each piece; walking
+      # production by hand (#877, #879) found what only the walk shows: an
+      # error logged on every page, a rejected key left saved, a sign-in
+      # button under the cookie question on a phone.
+      - name: First-run journeys
+        run: OUT=smoke-shots npm run smoke:start
+
+      - name: Keep the pictures of a failed journey
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: smoke-shots
+          path: app/smoke-shots/*.failed.png
+          if-no-files-found: ignore
+
   # ---------------------------------------------------------------------------
   # Deploy the Worker (OpenNext → wrangler) on merge to main, only after the
   # checks above pass. Replaces the Cloudflare "Workers Builds" git integration,

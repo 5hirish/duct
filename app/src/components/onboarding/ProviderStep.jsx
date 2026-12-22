@@ -20,7 +20,7 @@
 // score of the same crawl, where the full-audit card asks again when the
 // person is ready, and the SEO page's card simply closes.
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRight, Check, CreditCard, ExternalLink, Eye, EyeOff, KeyRound, Monitor } from "lucide-react";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -122,6 +122,15 @@ const FIXES = {
  * `startLabel` and `skipLabel` name the two exits where the caller knows what
  * they lead to (`/start`: the full audit, or the answer kept). `loadProviders`
  * is the backend's provider status, injectable so a preview scene can stub it.
+ *
+ * `keepPlace` is for a caller that has already put the window where the step
+ * should be read from (`/start`, at its top). The key field takes the caret
+ * as it mounts, and a focus scrolls its field into view: right for the score
+ * page's card, which opens below the fold, and wrong on `/start`, where on a
+ * phone the step opened 750px down, past its own heading and the ChatGPT
+ * card. With `keepPlace` the caret arrives without moving the page, and on a
+ * touch screen it does not arrive at all, since a focus there is a keyboard
+ * over a step nobody has read yet.
  */
 export default function ProviderStep({
   onVerified,
@@ -129,9 +138,18 @@ export default function ProviderStep({
   className,
   startLabel,
   skipLabel,
+  keepPlace = false,
   loadProviders = fetchProviderStatus,
 }) {
   const { t, i18n } = useLingui();
+  const focusKeyField = useCallback(
+    (field) => {
+      if (!field) return;
+      if (!keepPlace) field.focus();
+      else if (window.matchMedia("(pointer: fine)").matches) field.focus({ preventScroll: true });
+    },
+    [keepPlace],
+  );
   const [providerId, setProviderId] = useState(RECOMMENDED_ID);
   const [value, setValue] = useState("");
   const [revealed, setRevealed] = useState(false);
@@ -370,7 +388,7 @@ export default function ProviderStep({
               type={revealed ? "text" : "password"}
               autoComplete="off"
               spellCheck={false}
-              autoFocus
+              ref={focusKeyField}
               placeholder={provider.placeholder || t`Paste your key`}
               value={value}
               onChange={(e) => setValue(e.target.value)}
