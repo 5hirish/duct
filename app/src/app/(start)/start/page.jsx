@@ -293,8 +293,10 @@ function StartPageContent() {
     setProject(applyProjectDraft(draft, { projectId, createNew }));
     setStep(STEP.PROVIDER);
     // The answer is taller than the window and its button is at the foot, so
-    // the next step would open scrolled halfway down it.
-    window.scrollTo({ top: 0 });
+    // the next step would open scrolled halfway down it. Instant: the page
+    // scrolls smoothly (styles/theme.css), and Safari drops a glide the
+    // moment the step under it is swapped, which left a phone 800px down.
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   // What the run turned out to be, once committed: adding to a project that
@@ -697,6 +699,7 @@ function StartPageContent() {
                 onSkip={onSkip}
                 startLabel={<Trans>Start the full audit</Trans>}
                 skipLabel={<Trans>Not now, keep my answer</Trans>}
+                keepPlace
               />
               {/* Documents ride on this step: beside the button that starts
                   the audit they feed, and after the answer, not before it. */}
