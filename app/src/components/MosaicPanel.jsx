@@ -28,6 +28,7 @@ export const MOSAIC = {
   cdiv: "cdiv", // 404
   caveCanem: "cave-canem", // 403, no access
   otium: "otium", // all caught up
+  hospes: "hospes", // an invitation; drawn cut in two by InviteToken
 };
 
 const MIN_SIZE = 240;

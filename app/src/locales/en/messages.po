@@ -834,6 +834,10 @@ msgstr "{host} looks plain when someone shares it."
 msgid "{host} passes every check Duct can run from here."
 msgstr "{host} passes every check Duct can run from here."
 
+#: src/components/onboarding/Invitation.jsx
+msgid "{host}’s half"
+msgstr "{host}’s half"
+
 #: src/components/content/FeedPlanDialog.jsx
 msgid "{hostName} · releases and finished work"
 msgstr "{hostName} · releases and finished work"
@@ -870,9 +874,13 @@ msgstr "{inputProgressPercent}% complete"
 msgid "{internalLinks} internal · {externalLinks} external"
 msgstr "{internalLinks} internal · {externalLinks} external"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "{inviter} invited you to <0>{project}</0>"
+msgstr "{inviter} invited you to <0>{project}</0>"
+
 #: src/app/invite/[token]/page.jsx
-msgid "{inviter} invited you to <0>{projectName}</0>"
-msgstr "{inviter} invited you to <0>{projectName}</0>"
+#~ msgid "{inviter} invited you to <0>{projectName}</0>"
+#~ msgstr "{inviter} invited you to <0>{projectName}</0>"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "{issues, plural, one {# error} other {# errors}}"
@@ -2190,7 +2198,7 @@ msgstr "A picture shows when the link is shared"
 msgid "A problem Duct found"
 msgstr "A problem Duct found"
 
-#: src/app/invite/[token]/page.jsx
+#: src/components/onboarding/Invitation.jsx
 msgid "a project"
 msgstr "a project"
 
@@ -2383,8 +2391,8 @@ msgid "Accept"
 msgstr "Accept"
 
 #: src/app/invite/[token]/page.jsx
-msgid "Accept invitation"
-msgstr "Accept invitation"
+#~ msgid "Accept invitation"
+#~ msgstr "Accept invitation"
 
 #: src/components/content/PlanViewport.jsx
 msgid "Accept replaces your plan from today on; posts already drafted stay."
@@ -3422,8 +3430,12 @@ msgid "Ask the same in any other repo, or after a launch. It updates that produc
 msgstr "Ask the same in any other repo, or after a launch. It updates that product's project, or starts one. To change something you set, just ask; you can undo it from Activity."
 
 #: src/app/invite/[token]/page.jsx
-msgid "Ask whoever invited you to send a new one, or <0>sign in</0> if you already have access."
-msgstr "Ask whoever invited you to send a new one, or <0>sign in</0> if you already have access."
+#~ msgid "Ask whoever invited you to send a new one, or <0>sign in</0> if you already have access."
+#~ msgstr "Ask whoever invited you to send a new one, or <0>sign in</0> if you already have access."
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Ask whoever sent it for a new one; it takes them a moment."
+msgstr "Ask whoever sent it for a new one; it takes them a moment."
 
 #. placeholder {0}: activity.title
 #: src/components/workspace/ActivityRow.jsx
@@ -4344,8 +4356,8 @@ msgstr "Checking the request…"
 #~ msgstr "Checking what this Mac lets Duct record."
 
 #: src/app/invite/[token]/page.jsx
-msgid "Checking your invitation…"
-msgstr "Checking your invitation…"
+#~ msgid "Checking your invitation…"
+#~ msgstr "Checking your invitation…"
 
 #: src/components/ConnectionBanner.jsx
 #: src/components/connections/EndpointProviderCard.jsx
@@ -5169,6 +5181,7 @@ msgstr "Continue where you left off."
 msgid "Continue with ChatGPT"
 msgstr "Continue with ChatGPT"
 
+#: src/components/onboarding/Invitation.jsx
 #: src/components/onboarding/SignInCard.jsx
 msgid "Continue with Google"
 msgstr "Continue with Google"
@@ -8558,6 +8571,10 @@ msgstr "HubSpot"
 #~ msgid "Human-in-the-loop agent handoffs — coming soon"
 #~ msgstr "Human-in-the-loop agent handoffs — coming soon"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "I already have access"
+msgstr "I already have access"
+
 #: src/app/(start)/start/page.jsx
 msgid "I have an account"
 msgstr "I have an account"
@@ -8695,6 +8712,10 @@ msgstr "In good shape, with a few things worth tidying."
 msgid "In progress"
 msgstr "In progress"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "In Rome, a host broke a tile and gave the guest half. Matching halves meant you were expected."
+msgstr "In Rome, a host broke a tile and gave the guest half. Matching halves meant you were expected."
+
 #: src/components/content/BrandContextForm.jsx
 #: src/components/content/PublishReviewPanel.jsx
 msgid "In their words"
@@ -8811,8 +8832,8 @@ msgid "Invitation to {invitee} revoked."
 msgstr "Invitation to {invitee} revoked."
 
 #: src/app/invite/[token]/page.jsx
-msgid "Invitation unavailable"
-msgstr "Invitation unavailable"
+#~ msgid "Invitation unavailable"
+#~ msgstr "Invitation unavailable"
 
 #: src/components/audit/ShareReport.jsx
 msgid "Invite a teammate"
@@ -8889,6 +8910,10 @@ msgstr "It didn't answer the last time Duct called it. The next chat tries again
 #: src/components/connections/McpConnectDialog.jsx
 msgid "It didn't answer. Try again in a moment."
 msgstr "It didn't answer. Try again in a moment."
+
+#: src/components/onboarding/Invitation.jsx
+msgid "It expired, or someone already used it."
+msgstr "It expired, or someone already used it."
 
 #: src/components/content/PublishModal.jsx
 msgid "It goes out on {to}. You can change or cancel it from the post until then."
@@ -9002,6 +9027,10 @@ msgstr "Its sign-in finished, but it wouldn't hand over access. That's usually t
 #: src/app/(app)/editor/page.jsx
 msgid "Its transcript and cut list are deleted. The recording and anything rendered stay in your folder."
 msgstr "Its transcript and cut list are deleted. The recording and anything rendered stay in your folder."
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Join {project}"
+msgstr "Join {project}"
 
 #: src/components/content/PlanStrategy.jsx
 msgid "Judged on"
@@ -12051,6 +12080,10 @@ msgstr "Opened the post"
 msgid "Opening"
 msgstr "Opening"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "Opening {project}…"
+msgstr "Opening {project}…"
+
 #: src/lib/contentReview.js
 msgid "Opening B"
 msgstr "Opening B"
@@ -12074,6 +12107,10 @@ msgstr "Opening the report…"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Opening the session…"
 msgstr "Opening the session…"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Opening your invitation…"
+msgstr "Opening your invitation…"
 
 #: src/components/insights/ConnectionRequest.jsx
 msgid "Opening…"
@@ -13048,8 +13085,8 @@ msgid "Project id"
 msgstr "Project id"
 
 #: src/app/invite/[token]/page.jsx
-msgid "Project invitation"
-msgstr "Project invitation"
+#~ msgid "Project invitation"
+#~ msgstr "Project invitation"
 
 #: src/components/artifacts/host/AppView.jsx
 #~ msgid "project memory"
@@ -15190,6 +15227,10 @@ msgstr "See how every post did"
 msgid "see more"
 msgstr "see more"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "See what Duct finds, run audits and write posts together, from the same numbers."
+msgstr "See what Duct finds, run audits and write posts together, from the same numbers."
+
 #: src/app/(start)/start/page.jsx
 msgid "See what Google sees."
 msgstr "See what Google sees."
@@ -15715,8 +15756,8 @@ msgid "Sign in and share"
 msgstr "Sign in and share"
 
 #: src/app/invite/[token]/page.jsx
-msgid "Sign in as <0>{invitedEmail}</0> to accept. We’ll create your account if you don’t have one."
-msgstr "Sign in as <0>{invitedEmail}</0> to accept. We’ll create your account if you don’t have one."
+#~ msgid "Sign in as <0>{invitedEmail}</0> to accept. We’ll create your account if you don’t have one."
+#~ msgstr "Sign in as <0>{invitedEmail}</0> to accept. We’ll create your account if you don’t have one."
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Sign in first — credentials are stored encrypted server-side."
@@ -16491,7 +16532,7 @@ msgstr "Suggests changes to your ad and tag accounts. You approve every one in D
 #~ msgid "Superseded"
 #~ msgstr "Superseded"
 
-#: src/app/invite/[token]/page.jsx
+#: src/components/onboarding/Invitation.jsx
 #: src/components/settings/AgentConsent.jsx
 msgid "Switch account"
 msgstr "Switch account"
@@ -17122,6 +17163,10 @@ msgstr "The full audit in about three minutes"
 msgid "The full recipe — structure, hook rules, image prompt rules, failure modes. Write it like a brief to a new hire; headings and tables help the agent find things."
 msgstr "The full recipe — structure, hook rules, image prompt rules, failure modes. Write it like a brief to a new hire; headings and tables help the agent find things."
 
+#: src/components/onboarding/Invitation.jsx
+msgid "The halves don’t match. This one is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
+msgstr "The halves don’t match. This one is for <0>{email}</0>, and you’re signed in as <1>{viewerEmail}</1>."
+
 #: src/components/onboarding/ProviderStep.jsx
 msgid "The key works, but the account has no credit"
 msgstr "The key works, but the account has no credit"
@@ -17486,6 +17531,10 @@ msgstr "The words you picked"
 msgid "The work you act on"
 msgstr "The work you act on"
 
+#: src/components/onboarding/Invitation.jsx
+msgid "Their half"
+msgstr "Their half"
+
 #: src/components/editor/CutPanel.jsx
 msgid "Their times appear once the cuts are applied."
 msgstr "Their times appear once the cuts are applied."
@@ -17700,13 +17749,17 @@ msgstr "This folder is large, so not everything is listed. Attach the folder the
 msgid "This format has no spec document yet. Click <0>Edit</0> to add one."
 msgstr "This format has no spec document yet. Click <0>Edit</0> to add one."
 
-#: src/app/invite/[token]/page.jsx
-msgid "This invitation link is invalid, expired, or has already been used."
-msgstr "This invitation link is invalid, expired, or has already been used."
+#: src/components/onboarding/Invitation.jsx
+msgid "This invitation has run out"
+msgstr "This invitation has run out"
 
 #: src/app/invite/[token]/page.jsx
-msgid "This invitation was sent to <0>{invitedEmail}</0>, but you’re signed in as <1>{viewerEmail}</1>."
-msgstr "This invitation was sent to <0>{invitedEmail}</0>, but you’re signed in as <1>{viewerEmail}</1>."
+#~ msgid "This invitation link is invalid, expired, or has already been used."
+#~ msgstr "This invitation link is invalid, expired, or has already been used."
+
+#: src/app/invite/[token]/page.jsx
+#~ msgid "This invitation was sent to <0>{invitedEmail}</0>, but you’re signed in as <1>{viewerEmail}</1>."
+#~ msgstr "This invitation was sent to <0>{invitedEmail}</0>, but you’re signed in as <1>{viewerEmail}</1>."
 
 #: src/components/audit/AuditWorkspace.jsx
 #~ msgid "This is a quick scan. Sign up for a deeper audit with competitor analysis, keyword gaps, and a prioritized action plan."
@@ -18509,6 +18562,10 @@ msgstr "Usage"
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "Use {projectName}'s context"
 msgstr "Use {projectName}'s context"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Use <0>{email}</0>. New to Duct? This sets up your account too. By continuing you agree to the <1>Terms</1> and <2>Privacy Policy</2>."
+msgstr "Use <0>{email}</0>. New to Duct? This sets up your account too. By continuing you agree to the <1>Terms</1> and <2>Privacy Policy</2>."
 
 #: src/components/content/BrandFontsField.jsx
 msgid "Use 1-60 letters, numbers, spaces, hyphens, or underscores, starting with a letter or digit."
@@ -20142,8 +20199,8 @@ msgid "You'd pick this back up here"
 msgstr "You'd pick this back up here"
 
 #: src/app/invite/[token]/page.jsx
-msgid "You’ll join as a collaborator — you can open the project, run audits and insights, and work on content with the rest of the team."
-msgstr "You’ll join as a collaborator — you can open the project, run audits and insights, and work on content with the rest of the team."
+#~ msgid "You’ll join as a collaborator — you can open the project, run audits and insights, and work on content with the rest of the team."
+#~ msgstr "You’ll join as a collaborator — you can open the project, run audits and insights, and work on content with the rest of the team."
 
 #: src/components/ProjectMembers.jsx
 msgid "You'll lose access to this project immediately. The owner can invite you again."
@@ -20156,6 +20213,14 @@ msgstr "You’ll sign in at {label} in your browser, then come straight back her
 #: src/components/ProjectMembers.jsx
 msgid "You’re a collaborator on this project. Only the owner can change who has access."
 msgstr "You’re a collaborator on this project. Only the owner can change who has access."
+
+#: src/components/onboarding/Invitation.jsx
+msgid "You’re in"
+msgstr "You’re in"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "You’re invited to <0>{project}</0>"
+msgstr "You’re invited to <0>{project}</0>"
 
 #: src/components/ConnectionBanner.jsx
 msgid "You're offline"
@@ -20179,8 +20244,8 @@ msgid "You’re signed in"
 msgstr "You’re signed in"
 
 #: src/app/invite/[token]/page.jsx
-msgid "You've been invited to <0>{projectName}</0>"
-msgstr "You've been invited to <0>{projectName}</0>"
+#~ msgid "You've been invited to <0>{projectName}</0>"
+#~ msgstr "You've been invited to <0>{projectName}</0>"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Your {label} account"
@@ -20386,6 +20451,10 @@ msgstr "Your first name"
 #: src/components/content/FormatLibrary.jsx
 msgid "your formats"
 msgstr "your formats"
+
+#: src/components/onboarding/Invitation.jsx
+msgid "Your half"
+msgstr "Your half"
 
 #: src/components/content/CarouselLook.jsx
 msgid "Your headline goes here"
