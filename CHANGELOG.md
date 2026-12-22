@@ -67,6 +67,12 @@ published without one. The same script, with no arguments, holds
   fail on it.
 - **The website check agrees with itself.** A healthy site is no longer told
   Google can't quite read it, and the full audit says how many pages it reads.
+- **Sign in to keep your work says so.** Someone who started without an
+  account is met by the project they would keep, not by "Start with your
+  website" again.
+- **An invitation's address stays between you and Duct.** Google Analytics no
+  longer sees the address of an invitation, a shared audit or the website you
+  check.
 
 ## [0.11.0] — 2026-12-13
 
