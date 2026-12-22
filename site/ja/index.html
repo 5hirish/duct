@@ -63,6 +63,11 @@
 .hb-send { display: none; margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--navy-3); }
 .hb-send a { display: inline-block; padding: 9px 0; color: var(--navy); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 @media (hover: none) and (pointer: coarse) { .hb-send { display: block; } }
+/* The one thing to do without installing: the free check, in a browser. A link on the button's row, not a
+   second button, and never under it: the hero's cypresses stand there from 1080px up. */
+.hb-1 .hb-go { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; }
+/* The paper behind it is for a language whose headline takes a third line and pushes the row into the trees. */
+.hb-also { margin-left: -10px; padding: 9px 10px; border-radius: 8px; background: rgba(253, 253, 251, .94); font-size: 14px; line-height: 1.5; color: var(--navy); font-weight: 600; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
 .hb-1 .hb-cap { left: calc(140 * var(--u)); top: calc(138 * var(--u)); width: calc(600 * var(--u)); }
 .hb-2 .hb-cap { left: calc(140 * var(--u)); top: calc(128 * var(--u)); width: calc(620 * var(--u)); }
 .hb-2 h2 { font-size: calc(44 * var(--u)); }
@@ -346,6 +351,9 @@
   .film-wanted .hb-1 .hb-go, .film-phone .hb .hb-go { margin-top: 14px; }
   .film-wanted .hb-1 .hb-send, .film-phone .hb-send { margin-top: 6px; }
 }
+/* A short phone has room for the button and one line. The free check is what a phone can do now; the closing
+   section says "send yourself the link" again. */
+@media (max-width: 1179px) and (max-height: 620px) { .film-wanted .hb-1 .hb-send, .film-phone .hb-1 .hb-send { display: none; } }
 .film-snap { scroll-snap-type: y proximity; }
 .film-stop { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; scroll-snap-stop: always; }
 .film-phone .hk { scroll-snap-align: start; scroll-margin-top: 30px; }
@@ -447,7 +455,7 @@
 <div class="hero-pill"><span class="hero-pill-dot" aria-hidden="true"></span> ChatGPTのプランで使えます</div>
 <h1>どの広告がお金を無駄にしているかを確かめましょう。<em>その支払いを止めましょう。</em></h1>
 <p class="sub">Google AdsとStripeを並べて読む、無料のデスクトップアプリです。あなたが「はい」と言うまで、何も変わりません。</p>
-<div class="hb-go"><a class="btn btn-orange btn-lg" href="/ja/download" data-duct-download data-duct-download-name>Ductをダウンロード ↓</a></div>
+<div class="hb-go"><a class="btn btn-orange btn-lg" href="/ja/download" data-duct-download data-duct-download-name>Ductをダウンロード ↓</a> <a class="hb-also" href="/ja/seo-audit" data-duct-check>無料でウェブサイトをチェック →</a></div>
 <p class="hb-send">Ductはパソコンで動きます。<a href="mailto:?subject=Duct&amp;body=https%3A%2F%2Fgetduct.ai%2Fdownload" data-duct-send>自分にリンクを送る →</a></p>
 </div>
 </section>
@@ -683,6 +691,11 @@
   }
   // "Send yourself the link": the phone's share sheet where there is one, the plain mailto otherwise
   document.addEventListener('click', function (e) {
+    // The way to the free check: counted, then left to the link.
+    if (e.target && e.target.closest && e.target.closest('[data-duct-check]')) {
+      if (window.ductTrack) window.ductTrack('site_check_link_clicked', { placement: 'hero' });
+      return;
+    }
     var a = e.target && e.target.closest ? e.target.closest('[data-duct-send]') : null;
     if (!a) return;
     if (window.ductTrack) window.ductTrack('download_link_shared', { placement: a.closest('.hclose') ? 'close' : 'hero' });

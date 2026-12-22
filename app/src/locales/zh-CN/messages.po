@@ -460,6 +460,10 @@ msgstr "已应用 {total} 项变更中的 {appliedCount} 项"
 msgid "{appliedCount} of {total} changes applied. The ones that weren’t say why below."
 msgstr "已应用 {appliedCount} / {total} 项变更。未应用的原因见下方。"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "{audited} pages checked, not only the homepage"
+msgstr "已检查 {audited} 个页面，不只是首页"
+
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "{back} days back"
 #~ msgstr "过去 {back} 天"
@@ -1800,8 +1804,12 @@ msgid "✦ Reasoned"
 msgstr "✦ 已推理"
 
 #: src/components/audit/QuickCheck.jsx
-msgid "1 checked · {waiting} waiting"
-msgstr "已检查 1 项 · {waiting} 项等待中"
+#~ msgid "1 checked · {waiting} waiting"
+#~ msgstr "已检查 1 项 · {waiting} 项等待中"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "1 of {listed} checked"
+msgstr "已检查 {listed} 个中的 1 个"
 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "1 to 2 weeks"
@@ -3063,6 +3071,10 @@ msgstr "询问你的增长数据…"
 #: src/components/insights/desk/DeskComposer.jsx
 msgid "Ask Duct"
 msgstr "询问 Duct"
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Ask Duct about your ads. The answer shows the numbers it used."
+msgstr "向 Duct 询问你的广告。回答中会显示其使用的数据。"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Ask Duct something"
@@ -4487,6 +4499,14 @@ msgstr "在工具箱中连接 Apify"
 msgid "Connect GitHub"
 msgstr "连接 GitHub"
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Connect Google Ads"
+msgstr "连接 Google Ads"
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Connect Google Ads and Duct reads what each ad costs and what it brings back. Nothing changes until you say yes."
+msgstr "连接 Google Ads，Duct 会读取每条广告的花费与收益。在你同意之前，不会做出任何改变。"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Connect one data source"
 msgstr "连接一个数据源"
@@ -4792,6 +4812,10 @@ msgstr "复制标签"
 #: src/components/content/PublishModal.jsx
 msgid "Copy the caption"
 msgstr "复制文案"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Copy the whole key again, with no spaces before or after. Most providers show a key only once, so you may need to create a new one."
+msgstr "重新复制完整的 Key，前后不要加空格。大多数提供商只显示一次 Key，因此你可能需要创建一个新 Key。"
 
 #: src/components/content/PostMetricsForm.jsx
 msgid "Copy these from the platform’s analytics. They stay as you enter them."
@@ -6419,8 +6443,8 @@ msgid "Every Monday, Duct reads what you shipped and has a plan waiting for you 
 msgstr "每周一，Duct 会读取你发布的内容，并准备好一份等你接受的计划。"
 
 #: src/components/audit/QuickCheck.jsx
-msgid "Every page checked, not only the homepage"
-msgstr "检查每个页面，而不只是首页"
+#~ msgid "Every page checked, not only the homepage"
+#~ msgstr "检查每个页面，而不只是首页"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Every post dated, with its pillar and what it is for. Open one and Duct drafts it with you."
@@ -7333,6 +7357,10 @@ msgstr "Google Ads"
 msgid "Google Ads costs me $1,500 a month. When do I stop?"
 msgstr "Google Ads 每月花我 1,500 美元。我该什么时候停？"
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Google Ads is connected"
+msgstr "Google Ads 已连接"
+
 #: src/components/onboarding/FrontDoor.jsx
 #~ msgid "Google Ads, GA4, Search Console and Meta Ads connect later — read-only, only the ones you pick."
 #~ msgstr "Google Ads、GA4、Search Console 和 Meta Ads 稍后连接——只读，仅限你选择的。"
@@ -7345,6 +7373,10 @@ msgstr "Google Analytics"
 #: src/app/(app)/connections/page.jsx
 msgid "Google approved the connection, but you're not signed in to Duct here, so it wasn't saved. Sign in, then connect again."
 msgstr "Google 已批准连接，但你未在此处登录 Duct，因此未保存。请登录，然后重新连接。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Google can find and read {host}."
+msgstr "Google 可以找到并读取 {host}。"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Google can reach {host}, but can't quite read it yet."
@@ -7365,6 +7397,10 @@ msgstr "谷歌未完成登录"
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Google didn't grant lasting access"
 msgstr "谷歌未授予持久访问权限"
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Google didn’t open. Please try again."
+msgstr "Google 未打开。请重试。"
 
 #: src/components/connections/logos.jsx
 msgid "Google Gemini"
@@ -8313,8 +8349,8 @@ msgid "Key rejected"
 msgstr "密钥被拒绝"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Keys start with the prefix shown in the field. Copy it again from the console — most consoles show a key only once."
-msgstr "密钥以字段中显示的前缀开头。请从控制台再次复制——大多数控制台只显示一次密钥。"
+#~ msgid "Keys start with the prefix shown in the field. Copy it again from the console — most consoles show a key only once."
+#~ msgstr "密钥以字段中显示的前缀开头。请从控制台再次复制——大多数控制台只显示一次密钥。"
 
 #: src/components/connections/ProviderCard.jsx
 msgid "Keys usually start with “{keyPrefix}”."
@@ -10456,6 +10492,10 @@ msgstr "现在需要登录"
 #~ msgid "Now click the last word to cut, or the same word again to cut only it. Esc cancels."
 #~ msgstr "现在点击要删减的最后一个词，或再次点击同一个词以只删减它。按 Esc 取消。"
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Now see which ad is wasting your money"
+msgstr "现在查看哪条广告在浪费你的钱"
+
 #: src/components/docs/DocTools.jsx
 msgid "Numbered"
 msgstr "编号"
@@ -10861,8 +10901,8 @@ msgid "Open the command palette"
 msgstr "打开命令面板"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Open the console"
-msgstr "打开控制台"
+#~ msgid "Open the console"
+#~ msgstr "打开控制台"
 
 #: src/components/content/PlanBoard.jsx
 msgid "Open the current plan"
@@ -10924,6 +10964,10 @@ msgstr "打开重试"
 #: src/components/content/PlanCalendar.jsx
 msgid "Open week of {dayLabel}"
 msgstr "打开 {dayLabel} 所在周"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Open your {label} keys"
+msgstr "打开你的 {label} Key"
 
 #: src/components/canvas/CanvasBoard.jsx
 msgid "Open: versions, download, full screen"
@@ -11442,6 +11486,10 @@ msgstr "选择 Duct 可以使用的模型，最多 {MAX_MODELS} 个。它们会�
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "Pick what you’d like done. We’ll scope it and follow up."
 #~ msgstr "选择你希望完成的工作。我们将确定范围并跟进。"
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Pick your AI in the card above, then ask Duct which ad is wasting your money."
+msgstr "在上方的卡片中选择你的 AI，然后询问 Duct 哪条广告在浪费你的钱。"
 
 #: src/components/content/PostViewport.jsx
 msgid "Picking the angle…"
@@ -15674,13 +15722,21 @@ msgstr "完整审计会找出你有机会赢下的搜索词，以及每个词该
 msgid "The full audit goes through every page Duct read on {host} and takes about three minutes. Pick how it runs."
 msgstr "完整审计会检查 Duct 在 {host} 上读取的每个页面，大约需要三分钟。选择运行方式。"
 
+#: src/components/audit/QuickCheck.jsx
+msgid "The full audit goes through the {audited} pages Duct has read, then hands you the fixes in the order they move traffic."
+msgstr "完整审计会检查 Duct 已读取的 {audited} 个页面，然后按对流量影响的顺序为你提供修复方案。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "The full audit goes through your main pages, then hands you the fixes in the order they move traffic."
+msgstr "完整审计会检查你的主要页面，然后按对流量影响的顺序为你提供修复方案。"
+
 #: src/components/onboarding/Threshold.jsx
 msgid "The full audit in about three minutes"
 msgstr "大约三分钟完成完整审计"
 
 #: src/components/audit/QuickCheck.jsx
-msgid "The full audit reads every page, then hands you the fixes in the order they move traffic."
-msgstr "完整审计会读取每个页面，然后按对流量的影响大小，把修复建议交给你。"
+#~ msgid "The full audit reads every page, then hands you the fixes in the order they move traffic."
+#~ msgstr "完整审计会读取每个页面，然后按对流量的影响大小，把修复建议交给你。"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "The full recipe — structure, hook rules, image prompt rules, failure modes. Write it like a brief to a new hire; headings and tables help the agent find things."
@@ -17372,6 +17428,7 @@ msgstr "等待你"
 msgid "Waiting for your answer"
 msgstr "等待你的回答"
 
+#: src/components/audit/AdsNextCard.jsx
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/connections/OAuthConnectorCard.jsx
 #: src/components/connections/ProviderCard.jsx
@@ -17924,6 +17981,10 @@ msgstr "Duct 应该使用哪个 {label} 账户？"
 #: src/components/workspace/PauseCard.jsx
 msgid "Which {label} account?"
 msgstr "哪个 {label} 账号？"
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Which ad is wasting my money?"
+msgstr "哪条广告在浪费我的钱？"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Which agent do you use?"
@@ -18809,6 +18870,10 @@ msgstr "你的 Mac 未允许 Duct 读取此密钥。请选择“重试”，当�
 #: src/components/editor/RecordSetup.jsx
 msgid "Your Mac’s picker didn’t open. Try again, and if it happens twice, restart Duct."
 msgstr "Mac 的选择器没有打开。请重试，如果连续两次出现，请重启 Duct。"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Your main pages checked, not only the homepage"
+msgstr "已检查你的主要页面，不只是首页"
 
 #: src/components/memory/MemoryPage.jsx
 #: src/components/memory/MemoryTimeline.jsx

@@ -1777,6 +1777,10 @@ msgstr ""
 "こんな方のために<0><1>ひとり起業家</1><2>小規模事業のオーナー</2><3>ネットショップ運営者</3><4>マーケター</4></0><5>ひとり起業家、小規模事業のオーナー、ネットショップ運営者、マーケター。</5>"
 
 #: index.html
+msgid "Check your website free →"
+msgstr "無料でウェブサイトをチェック →"
+
+#: index.html
 msgid "Does Duct make up numbers like a chatbot?"
 msgstr "Ductはチャットボットのように数字を作り上げませんか？"
 
@@ -11335,6 +11339,9 @@ msgstr "← 戻る"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 最初からやり直す"
+
+#~ msgid "Not ready to install? <0>Check your website free, in your browser →</0>"
+#~ msgstr "インストールの準備がまだですか？ <0>ブラウザでウェブサイトを無料でチェック →</0>"
 
 #~ msgid "<0>account</0><1>container</1><2>public ID</2>"
 #~ msgstr "<0>アカウント</0><1>コンテナ</1><2>公開ID</2>"

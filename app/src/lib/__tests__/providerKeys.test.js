@@ -101,3 +101,35 @@ describe("desktop provider keys", () => {
     await expect(setProviderKey("anthropic", "sk-ant-new")).rejects.toBe("set_provider_key refused");
   });
 });
+
+// A key is stored before it is verified (the verify request carries it), so
+// what stays afterwards is a decision, and a rejected key staying is the bug
+// that offered "Run the full audit" on a key just called wrong.
+describe("keyAfterVerify", () => {
+  it("keeps a key that verified", async () => {
+    const { keyAfterVerify } = await load();
+    expect(keyAfterVerify({ previous: "", tried: "new-key", ok: true })).toBe("new-key");
+  });
+
+  it("takes a rejected key back out", async () => {
+    const { keyAfterVerify } = await load();
+    expect(keyAfterVerify({ previous: "", tried: "typo-key", ok: false, code: "invalid_key" })).toBe("");
+  });
+
+  it("puts back the working key a rejected one replaced", async () => {
+    const { keyAfterVerify } = await load();
+    expect(keyAfterVerify({ previous: "working-key", tried: "typo-key", ok: false, code: "invalid_key" })).toBe("working-key");
+  });
+
+  it("empties the store when the stored key itself is the one rejected", async () => {
+    const { keyAfterVerify } = await load();
+    expect(keyAfterVerify({ previous: "revoked-key", tried: "revoked-key", ok: false, code: "invalid_key" })).toBe("");
+  });
+
+  it("leaves a real key in place when the account, not the key, is the problem", async () => {
+    const { keyAfterVerify } = await load();
+    for (const code of ["no_billing", "model_access", "rate_limited", "unreachable"]) {
+      expect(keyAfterVerify({ previous: "", tried: "real-key", ok: false, code })).toBe("real-key");
+    }
+  });
+});

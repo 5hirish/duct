@@ -226,7 +226,9 @@ and which ones the site links, are listed in
 
 The SEO check in `seo-audit.html` is the one other action: its address field
 hands the URL to the app's `/start?url=`, which runs the free check as a guest.
-No email is asked for anywhere on the site.
+The home page's hero points at it with one link beside the button (`.hb-also`),
+for the visitor who cannot install yet, a phone above all: a link, never a
+second button. No email is asked for anywhere on the site.
 
 ## Measurement and the consent gate
 

@@ -487,6 +487,10 @@ msgstr "{appliedCount} de {total} alterações aplicadas"
 msgid "{appliedCount} of {total} changes applied. The ones that weren’t say why below."
 msgstr "{appliedCount} de {total} alterações aplicadas. As que não foram explicam o motivo abaixo."
 
+#: src/components/audit/QuickCheck.jsx
+msgid "{audited} pages checked, not only the homepage"
+msgstr "{audited} páginas verificadas, não apenas a página inicial"
+
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "{back} days back"
 #~ msgstr "{back} dias atrás"
@@ -1967,8 +1971,12 @@ msgid "✦ Reasoned"
 msgstr "✦ Raciocinado"
 
 #: src/components/audit/QuickCheck.jsx
-msgid "1 checked · {waiting} waiting"
-msgstr "1 verificada · {waiting} aguardando"
+#~ msgid "1 checked · {waiting} waiting"
+#~ msgstr "1 verificada · {waiting} aguardando"
+
+#: src/components/audit/QuickCheck.jsx
+msgid "1 of {listed} checked"
+msgstr "1 de {listed} verificada"
 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "1 to 2 weeks"
@@ -3364,6 +3372,10 @@ msgstr "Pergunte sobre seus dados de crescimento…"
 #: src/components/insights/desk/DeskComposer.jsx
 msgid "Ask Duct"
 msgstr "Pergunte ao Duct"
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Ask Duct about your ads. The answer shows the numbers it used."
+msgstr "Pergunte ao Duct sobre seus anúncios. A resposta mostra os números que ele usou."
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Ask Duct something"
@@ -4897,6 +4909,14 @@ msgstr "Conectar o Apify na Caixa de ferramentas"
 msgid "Connect GitHub"
 msgstr "Conectar GitHub"
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Connect Google Ads"
+msgstr "Conectar Google Ads"
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Connect Google Ads and Duct reads what each ad costs and what it brings back. Nothing changes until you say yes."
+msgstr "Conecte o Google Ads e o Duct lê quanto cada anúncio custa e o que traz de retorno. Nada muda até você dizer sim."
+
 #: src/components/content/AccountsTab.jsx
 #~ msgid "Connect in PostBridge →"
 #~ msgstr "Conectar no PostBridge →"
@@ -5264,6 +5284,10 @@ msgstr "Copiar tags"
 #: src/components/content/PublishModal.jsx
 msgid "Copy the caption"
 msgstr "Copiar a legenda"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Copy the whole key again, with no spaces before or after. Most providers show a key only once, so you may need to create a new one."
+msgstr "Copie a chave inteira novamente, sem espaços antes ou depois. A maioria dos provedores mostra a chave apenas uma vez, então você pode precisar criar uma nova."
 
 #: src/components/content/PostMetricsForm.jsx
 msgid "Copy these from the platform’s analytics. They stay as you enter them."
@@ -7039,8 +7063,8 @@ msgid "Every Monday, Duct reads what you shipped and has a plan waiting for you 
 msgstr "Toda segunda-feira, o Duct lê o que você lançou e deixa um plano esperando sua aprovação."
 
 #: src/components/audit/QuickCheck.jsx
-msgid "Every page checked, not only the homepage"
-msgstr "Todas as páginas verificadas, não só a inicial"
+#~ msgid "Every page checked, not only the homepage"
+#~ msgstr "Todas as páginas verificadas, não só a inicial"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "Every post dated, with its pillar and what it is for. Open one and Duct drafts it with you."
@@ -8031,6 +8055,10 @@ msgstr "Google Ads"
 msgid "Google Ads costs me $1,500 a month. When do I stop?"
 msgstr "O Google Ads me custa US$ 1.500 por mês. Quando eu paro?"
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Google Ads is connected"
+msgstr "O Google Ads está conectado"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Google Ads, GA4 or Mixpanel. This is the step that changes everything — I can’t check a number I can’t see."
 #~ msgstr "Google Ads, GA4 ou Mixpanel. Este é o passo que muda tudo — não consigo verificar um número que não vejo."
@@ -8047,6 +8075,10 @@ msgstr "Google Analytics"
 #: src/app/(app)/connections/page.jsx
 msgid "Google approved the connection, but you're not signed in to Duct here, so it wasn't saved. Sign in, then connect again."
 msgstr "O Google aprovou a conexão, mas você não está conectado ao Duct aqui, então ela não foi salva. Entre e conecte de novo."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Google can find and read {host}."
+msgstr "O Google consegue encontrar e ler {host}."
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Google can reach {host}, but can't quite read it yet."
@@ -8067,6 +8099,10 @@ msgstr "O Google não concluiu a entrada"
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Google didn't grant lasting access"
 msgstr "O Google não concedeu acesso duradouro"
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Google didn’t open. Please try again."
+msgstr "O Google não abriu. Tente novamente."
 
 #: src/components/connections/logos.jsx
 msgid "Google Gemini"
@@ -9079,8 +9115,8 @@ msgid "Key rejected"
 msgstr "Chave rejeitada"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Keys start with the prefix shown in the field. Copy it again from the console — most consoles show a key only once."
-msgstr "As chaves começam com o prefixo mostrado no campo. Copie-o novamente do console — a maioria dos consoles mostra uma chave apenas uma vez."
+#~ msgid "Keys start with the prefix shown in the field. Copy it again from the console — most consoles show a key only once."
+#~ msgstr "As chaves começam com o prefixo mostrado no campo. Copie-o novamente do console — a maioria dos consoles mostra uma chave apenas uma vez."
 
 #: src/components/connections/ProviderCard.jsx
 msgid "Keys usually start with “{keyPrefix}”."
@@ -11440,6 +11476,10 @@ msgstr "Agora pede uma entrada"
 #~ msgid "Now click the last word to cut, or the same word again to cut only it. Esc cancels."
 #~ msgstr "Agora clique na última palavra a cortar, ou na mesma palavra de novo para cortar só ela. Esc cancela."
 
+#: src/components/audit/AdsNextCard.jsx
+msgid "Now see which ad is wasting your money"
+msgstr "Agora veja qual anúncio está desperdiçando seu dinheiro"
+
 #: src/components/docs/DocTools.jsx
 msgid "Numbered"
 msgstr "Numerada"
@@ -11902,8 +11942,8 @@ msgid "Open the command palette"
 msgstr "Abrir a paleta de comandos"
 
 #: src/components/onboarding/ProviderStep.jsx
-msgid "Open the console"
-msgstr "Abrir o console"
+#~ msgid "Open the console"
+#~ msgstr "Abrir o console"
 
 #: src/components/content/PlanBoard.jsx
 msgid "Open the current plan"
@@ -11965,6 +12005,10 @@ msgstr "Abrir para tentar novamente"
 #: src/components/content/PlanCalendar.jsx
 msgid "Open week of {dayLabel}"
 msgstr "Abrir semana de {dayLabel}"
+
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Open your {label} keys"
+msgstr "Abra suas chaves do {label}"
 
 #: src/components/canvas/CanvasBoard.jsx
 msgid "Open: versions, download, full screen"
@@ -12511,6 +12555,10 @@ msgstr "Escolha os que o Duct pode usar, até {MAX_MODELS}. Eles entram nos sele
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "Pick what you’d like done. We’ll scope it and follow up."
 #~ msgstr "Escolha o que você gostaria que fosse feito. Vamos definir o escopo e fazer o acompanhamento."
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Pick your AI in the card above, then ask Duct which ad is wasting your money."
+msgstr "Escolha sua IA no cartão acima e pergunte ao Duct qual anúncio está desperdiçando seu dinheiro."
 
 #: src/components/content/PostViewport.jsx
 msgid "Picking the angle…"
@@ -17042,13 +17090,21 @@ msgstr "A auditoria completa encontra as buscas que você pode ganhar e a págin
 msgid "The full audit goes through every page Duct read on {host} and takes about three minutes. Pick how it runs."
 msgstr "A auditoria completa percorre todas as páginas que o Duct leu em {host} e leva cerca de três minutos. Escolha como ela roda."
 
+#: src/components/audit/QuickCheck.jsx
+msgid "The full audit goes through the {audited} pages Duct has read, then hands you the fixes in the order they move traffic."
+msgstr "A auditoria completa analisa as {audited} páginas que o Duct leu e entrega as correções na ordem em que movem o tráfego."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "The full audit goes through your main pages, then hands you the fixes in the order they move traffic."
+msgstr "A auditoria completa analisa suas páginas principais e entrega as correções na ordem em que movem o tráfego."
+
 #: src/components/onboarding/Threshold.jsx
 msgid "The full audit in about three minutes"
 msgstr "A auditoria completa em cerca de três minutos"
 
 #: src/components/audit/QuickCheck.jsx
-msgid "The full audit reads every page, then hands you the fixes in the order they move traffic."
-msgstr "A auditoria completa lê todas as páginas e entrega as correções na ordem em que mais movem o tráfego."
+#~ msgid "The full audit reads every page, then hands you the fixes in the order they move traffic."
+#~ msgstr "A auditoria completa lê todas as páginas e entrega as correções na ordem em que mais movem o tráfego."
 
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "The full recipe — slide structure, image prompt rules, failure modes. GFM tables supported."
@@ -18824,6 +18880,7 @@ msgstr "Aguardando você"
 msgid "Waiting for your answer"
 msgstr "Aguardando sua resposta"
 
+#: src/components/audit/AdsNextCard.jsx
 #: src/components/connections/McpConnectDialog.jsx
 #: src/components/connections/OAuthConnectorCard.jsx
 #: src/components/connections/ProviderCard.jsx
@@ -19424,6 +19481,10 @@ msgstr "Qual conta {label} o Duct deve usar?"
 #: src/components/workspace/PauseCard.jsx
 msgid "Which {label} account?"
 msgstr "Qual conta do {label}?"
+
+#: src/components/audit/AdsNextCard.jsx
+msgid "Which ad is wasting my money?"
+msgstr "Qual anúncio está desperdiçando meu dinheiro?"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Which agent do you use?"
@@ -20365,6 +20426,10 @@ msgstr "Seu Mac não deixou o Duct ler esta chave. Escolha “Tentar novamente�
 #: src/components/editor/RecordSetup.jsx
 msgid "Your Mac’s picker didn’t open. Try again, and if it happens twice, restart Duct."
 msgstr "O seletor do seu Mac não abriu. Tente de novo e, se acontecer duas vezes, reinicie o Duct."
+
+#: src/components/audit/QuickCheck.jsx
+msgid "Your main pages checked, not only the homepage"
+msgstr "Suas páginas principais verificadas, não apenas a página inicial"
 
 #: src/components/memory/MemoryPage.jsx
 #: src/components/memory/MemoryTimeline.jsx

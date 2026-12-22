@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Page, PageHeader } from "@/components/ui/page";
+import AdsNextCard from "@/components/audit/AdsNextCard";
 import AuditSettingsFold from "@/components/audit/AuditSettingsFold";
 import PreviousAudits from "@/components/audit/PreviousAudits";
 import { DeepAuditCard, QuickCheckGroups, QuickCheckQuestions, QuickCheckScan, QuickCheckScore } from "@/components/audit/QuickCheck";
@@ -37,7 +38,7 @@ import { getActiveProject } from "@/lib/projects";
 import { ReportMode, DEFAULT_AUDIT_TEMPLATE_ID } from "@/lib/audit";
 import { archiveAgentConversation, listAgentConversations } from "@/lib/api";
 import { hasAuthToken } from "@/lib/authFetch";
-import { SEO_CHECK_CRAWL_PARAM, SEO_CHECK_SESSION_PARAM, openAuditSession, readAuditSession } from "@/lib/auditSession";
+import { SEO_CHECK_CRAWL_PARAM, SEO_CHECK_SESSION_PARAM, openAuditSession, readAuditSession, seoCheckPath } from "@/lib/auditSession";
 import { fetchProviderStatus } from "@/lib/modelTiers";
 import { prefetchSite, prefetchStatus } from "@/lib/onboardingApi";
 import { pagesListed, siteHost } from "@/lib/quickCheck";
@@ -375,11 +376,17 @@ export default function SeoAuditPage() {
           <QuickCheckScore result={result} host={host} />
           <DeepAuditCard
             pages={pagesListed(checks)}
+            read={crawl?.state === "done" ? crawl.pages : null}
             competitors={competitors}
             hasModel={hasModel}
             onRun={runFullAudit}
             starting={starting}
             onConnected={() => setHasModel(true)}
+          />
+          <AdsNextCard
+            projectId={activeProject?.id || ""}
+            hasModel={hasModel}
+            returnTo={seoCheckPath({ crawlId, sessionId: parkedSession })}
           />
           {/* Onboarding's audit carries its own context (the project it drafted). */}
           {!parkedSession && <AuditSettingsFold
