@@ -4,6 +4,9 @@
 Uses `railway variable set KEY --stdin` per key, with --skip-deploys to avoid N redeploys,
 then optional `railway redeploy -y`.
 
+The file is checked first (scripts/check_env.py) and a problem stops the push:
+a wrong value does not fail a deploy, it turns a feature off without a word.
+
 Prerequisites: railway login, railway link (from backend/ or use RAILWAY_* env).
 
 See: the deployment runbook (duct-cloud, private)
@@ -20,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
 
+from check_env import check_file, report  # noqa: E402
 from envfile import parse_dotenv_file  # noqa: E402
 
 
@@ -76,6 +80,14 @@ def main() -> int:
     data = parse_dotenv_file(path)
     if not data:
         print(f"error: no entries in {path}", file=sys.stderr)
+        return 1
+
+    # Before the first write, and in --dry-run too: the dry run is how a file
+    # is looked over, so it has to say what the real run would refuse.
+    problems, notes = check_file(path)
+    report(path, problems, notes)
+    if problems:
+        print("error: nothing was pushed. Fix the file, then run this again.", file=sys.stderr)
         return 1
 
     backend_dir = ROOT / "backend"
