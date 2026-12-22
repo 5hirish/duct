@@ -38,6 +38,23 @@ const framed = (route) => async ({ page, app }) => {
 
 const project = (story, path = "") => `/project/${story.project.id}${path}`;
 
+// /start up to her answer, and on to step II: three screens share the walk.
+async function startFound({ page, app, story }) {
+  // Typed after hydration: the backend gate holds it, and a value filled
+  // into the server's HTML is reset when React takes the field over.
+  await page.goto(`${app}/start`, { waitUntil: "networkidle" });
+  await page.locator("input").first().fill(story.company.site);
+  await page.getByRole("button", { name: /Check my site/i }).click();
+  // The twelve stones first, then the answer: wait for the card itself.
+  await page.getByRole("heading", { name: /Found it\. Here/ }).waitFor({ timeout: 30000 });
+  await page.getByText("Your link on Google").first().waitFor({ timeout: 30000 });
+}
+
+async function startAi(page) {
+  await page.getByRole("button", { name: /Find the searches I could win/ }).click();
+  await page.getByText("Paste an API key").waitFor({ timeout: 20000 });
+}
+
 // An overlay is opened on top of its page and shot with the page under it.
 const dialog = (page) => page.getByRole("dialog").first().waitFor({ timeout: 20000 });
 // A confirmation is an alertdialog, not a dialog (ui/alert-dialog).
@@ -144,17 +161,57 @@ export const SCREENS = [
       await page.locator("input").first().waitFor({ timeout: 20000 }).catch(() => {});
     },
   },
+  { id: "start-found", group: "Front door", title: "Start · found your site, and the answer", route: "/start", signedOut: true, open: startFound },
   {
-    id: "start-found", group: "Front door", title: "Start · found your site, and the answer", route: "/start", signedOut: true,
-    open: async ({ page, app, story }) => {
-      // Typed after hydration: the backend gate holds it, and a value filled
-      // into the server's HTML is reset when React takes the field over.
-      await page.goto(`${app}/start`, { waitUntil: "networkidle" });
-      await page.locator("input").first().fill(story.company.site);
-      await page.getByRole("button", { name: /Check my site/i }).click();
-      // The twelve stones first, then the answer: wait for the card itself.
-      await page.getByRole("heading", { name: /Found it\. Here/ }).waitFor({ timeout: 30000 });
-      await page.getByText("Your link on Google").first().waitFor({ timeout: 30000 });
+    // Step II, as a browser shows it: the desktop app for a ChatGPT plan, or
+    // a key here. The desktop app's own first card is not capturable.
+    id: "start-ai", group: "Front door", title: "Start · your AI: the desktop app, or a key here", route: "/start", signedOut: true,
+    open: async (ctx) => {
+      await startFound(ctx);
+      await startAi(ctx.page);
+    },
+  },
+  {
+    // Step II skipped, as a newcomer meets it: a guest, no AI, nothing
+    // connected. The story has both, so the two answers are given here.
+    id: "start-score", group: "Front door", title: "Start · skipped: the free score, and Google Ads next", route: "/start", signedOut: true,
+    open: async (ctx) => {
+      const { page } = ctx;
+      const answer = (json) => (route) => {
+        const headers = { "access-control-allow-origin": route.request().headers().origin || "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+        return route.request().method() === "OPTIONS" ? route.fulfill({ status: 204, headers }) : route.fulfill({ headers, json });
+      };
+      await page.route("**/data-sources", answer([{ connector_id: "google_ads", label: "Google Ads", status: "not_connected" }]));
+      await page.route("**/api/providers/status", answer({ chatgpt_auth_enabled: true, providers: [{ id: "openai", source: "none", reachable: false, stored: false }] }));
+      await startFound(ctx);
+      await startAi(page);
+      await page.getByRole("button", { name: /Not now, keep my answer/ }).click();
+      await page.getByText("out of 100").waitFor({ timeout: 30000 });
+      await page.getByRole("button", { name: "Connect Google Ads" }).waitFor({ timeout: 20000 });
+      await page.waitForTimeout(1500);
+    },
+  },
+  {
+    // A key the provider turned down: one sentence and where to get another,
+    // never the provider's raw reply. The reply is in the answer on purpose,
+    // so a capture that shows it is the regression.
+    id: "start-ai-rejected", group: "Front door", title: "Start · a key the provider rejected", route: "/start", signedOut: true,
+    open: async (ctx) => {
+      const { page } = ctx;
+      await page.route("**/api/providers/*/verify", (route) => {
+        const origin = route.request().headers().origin || "*";
+        const cors = { "access-control-allow-origin": origin, "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+        if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+        return route.fulfill({
+          headers: cors,
+          json: { ok: false, code: "invalid_key", detail: "Error code: 401 - {'error': {'message': 'Incorrect API key provided', 'type': 'invalid_request_error'" },
+        });
+      });
+      await startFound(ctx);
+      await startAi(page);
+      await page.locator("#provider-key").fill("a-key-with-a-typo");
+      await page.getByRole("button", { name: /Start the full audit/ }).click();
+      await page.getByText("That key was rejected").waitFor({ timeout: 20000 });
     },
   },
   {
