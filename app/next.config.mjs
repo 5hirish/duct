@@ -58,6 +58,22 @@ const FRAME_SOURCES = ["'self'", "blob:", "https://challenges.cloudflare.com", .
  * `/_next/static` and `public/` never reach the worker (Workers Static Assets
  * serves them), so `public/_headers` carries their nosniff instead.
  */
+const POLICY = [
+  `script-src ${SCRIPT_SOURCES.join(" ")}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  // Which addresses a frame on our pages may load or move to. Every frame
+  // the app draws is a `srcDoc` (briefs, reports, slides), which this does
+  // not touch; what it stops is one of those pages navigating itself to
+  // another site, the one request the frame policy cannot block from
+  // inside (lib/framePolicy.js). Turnstile's challenge frame is the only
+  // outside frame. `npm run check:frame-policy` holds both in Chromium and
+  // WebKit.
+  `frame-src ${FRAME_SOURCES.join(" ")}`,
+  `frame-ancestors ${DEV ? "'self'" : "'none'"}`,
+];
+
 const SECURITY_HEADERS = [
   // HSTS is per host, not per port, and outlives the header. Browsers ignore it
   // over http, but a dev server run over https would pin every localhost port
@@ -75,35 +91,39 @@ const SECURITY_HEADERS = [
   { key: "X-Frame-Options", value: DEV ? "SAMEORIGIN" : "DENY" },
   {
     key: "Content-Security-Policy",
-    value: [
-      `script-src ${SCRIPT_SOURCES.join(" ")}`,
-      "object-src 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-      // Which addresses a frame on our pages may load or move to. Every frame
-      // the app draws is a `srcDoc` (briefs, reports, slides), which this does
-      // not touch; what it stops is one of those pages navigating itself to
-      // another site, the one request the frame policy cannot block from
-      // inside (lib/framePolicy.js). Turnstile's challenge frame is the only
-      // outside frame. `npm run check:frame-policy` holds both in Chromium and
-      // WebKit.
-      `frame-src ${FRAME_SOURCES.join(" ")}`,
-      `frame-ancestors ${DEV ? "'self'" : "'none'"}`,
-    ].join("; "),
+    value: POLICY.join("; "),
   },
 ];
 
 /**
- * Pages whose address is a secret: an invitation, a shared audit, a sign-in
- * code on its way to being exchanged. Cloudflare's Google tag gateway adds
- * Google's tag to every HTML page at the edge, outside this repository, and
- * the tag reports the full address before any script of ours can run.
- * `no-transform` tells the edge to leave the page as it is. The Cloudflare
- * rule that turns the gateway off for these paths is the other half
- * (site/AGENTS.md, "Measurement and the consent gate").
+ * Pages whose address is a secret: an invitation, a shared audit.
+ *
+ * Cloudflare's Google tag gateway adds Google's tag to every HTML page at the
+ * edge, outside this repository, and the tag reports the full address before
+ * any script of ours can run. The edge ignores `Cache-Control: no-transform`
+ * for it (tried in production, 2026-12-22), so the page forbids the browser
+ * from reaching anyone but us: the tag runs and has nobody to tell. Checked
+ * on the live page in Chromium and WebKit: eight requests to Google without
+ * this, none with it.
+ *
+ * `'self'` does include the gateway's own path on this host. The tag reports
+ * straight to Google today, never through it; the Cloudflare rule that turns
+ * the gateway off for these paths is what covers the day it changes.
+ *
+ * Both pages leave by a page load (`lib/pageLoadRouter.js`), so the rest of
+ * the app never runs under it. The localhost entries are the desktop app's
+ * sidecar, the ipc ones its bridge.
  */
+const API_ORIGIN = URL.canParse(process.env.NEXT_PUBLIC_API_BASE || "") ? new URL(process.env.NEXT_PUBLIC_API_BASE).origin : "";
+const SECRET_ADDRESS_POLICY = [
+  `connect-src 'self' ${[API_ORIGIN, "http://127.0.0.1:*", "http://localhost:*", DEV ? "ws://localhost:*" : "", "ipc:", "http://ipc.localhost"].filter(Boolean).join(" ")}`,
+  "img-src 'self' data: blob:",
+];
 const SECRET_ADDRESS_HEADERS = [
-  { key: "Cache-Control", value: "private, no-cache, no-store, max-age=0, must-revalidate, no-transform" },
+  { key: "Content-Security-Policy", value: [...POLICY, ...SECRET_ADDRESS_POLICY].join("; ") },
+  // The page they leave for would otherwise know where they came from, and
+  // Google's tag there reports that too.
+  { key: "Referrer-Policy", value: "no-referrer" },
 ];
 
 /** The app kit's files: named by their hash, so cached for good, and readable by a frame with no origin. */
@@ -137,7 +157,6 @@ const nextConfig = {
       { source: "/:path*", headers: SECURITY_HEADERS },
       { source: "/invite/:path*", headers: SECRET_ADDRESS_HEADERS },
       { source: "/open/audit/:path*", headers: SECRET_ADDRESS_HEADERS },
-      { source: "/:path*", has: [{ type: "query", key: "auth_code" }], headers: SECRET_ADDRESS_HEADERS },
       // The app kit (scripts/build-frame-kit.mjs) as `next dev` serves it; a
       // deploy serves it from public/_headers. A frame has no origin, so its
       // request for a file pinned by hash is cross-origin and needs CORS.
