@@ -48,6 +48,8 @@ const REPLAY = {
 let client = null;
 let loading = null;
 let mode = "off"; // "off" | "errors" | "full"
+/** The signed-in account's id, once the page has said who it is. */
+let knownUser = "";
 /** Calls made before the library arrived, replayed in order once it does. */
 const pending = [];
 /** Errors thrown before the library arrived, reported once it does. */
@@ -174,6 +176,12 @@ function load() {
       advanced_disable_feature_flags: true,
       opt_in_site_apps: false,
       before_send: gate,
+      // Someone the page has already named starts as themselves. Errors mode
+      // and the desktop shell keep nothing on the device, so without this the
+      // SDK made up an id on every page load and `identify` merged it into the
+      // account: 90 merges for 6 people in a month, and a person can only
+      // take so many before their events stop showing.
+      ...(knownUser ? { bootstrap: { distinctID: knownUser, isIdentifiedID: true } } : {}),
     });
     posthog.register(props);
     client = posthog;
@@ -183,6 +191,13 @@ function load() {
     return posthog;
   });
   return loading;
+}
+
+/** Say who this is, unless the SDK already has it: `identify` is an event each time it changes an id. */
+function claim(ph, properties = {}) {
+  if (!knownUser) return;
+  if (ph.get_distinct_id() === knownUser && !Object.keys(properties).length) return;
+  ph.identify(knownUser, properties);
 }
 
 function idle(fn) {
@@ -311,10 +326,12 @@ export const posthog = {
   /** The account UUID from the JWT's `uid`, the same distinct id the backend uses. */
   identify(userId, properties = {}) {
     if (!userId || mode === "off") return;
-    whenLoaded((ph) => ph.identify(userId, properties));
+    knownUser = userId;
+    whenLoaded((ph) => claim(ph, properties));
   },
 
   reset() {
+    knownUser = "";
     whenLoaded((ph) => ph.reset());
   },
 
