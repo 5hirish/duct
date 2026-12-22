@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 510" width="1000" height="510" role="img" aria-labelledby="t d">
+  <title id="t">Fewer visits from ChatGPT, but a bigger share stayed</title>
+  <desc id="d">Every visit to getduct.ai from two sources, one dot each, 19 September to 16 December 2026. Google search sent 111 visits and 53 of them, 48 percent, were engaged. ChatGPT sent 27 visits and 20 of them, 74 percent, were engaged.</desc>
+  <defs>
+    <style>
+      .serif { font-family: Georgia, 'Times New Roman', serif; fill: #0d0f1a; }
+      .sans { font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #0d0f1a; }
+      .mono { font-family: ui-monospace, Menlo, Consolas, monospace; fill: #0d0f1a; }
+      .soft { fill: #4b5068; }
+      .b { font-weight: bold; }
+      .hot { fill: #c2410c; }
+    </style>
+  </defs>
+  <rect width="1000" height="510" fill="#ffffff"/>
+  <text x="20" y="48" class="serif" font-size="36">Fewer visits from ChatGPT, but a bigger share stayed</text>
+  <text x="20" y="90" class="sans soft" font-size="25">Stayed: over 10 seconds, a second page, or a conversion</text>
+  <circle cx="32" cy="124" r="11" fill="#ff5c00"/>
+  <text x="52" y="133" class="sans soft" font-size="24">one visit that stayed</text>
+  <circle cx="332" cy="124" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <text x="352" y="133" class="sans soft" font-size="24">one visit that left</text>
+  <text x="20" y="188" class="sans b" font-size="27">Google search</text>
+  <text x="20" y="220" class="sans soft" font-size="25">53 of 111 stayed: 48%</text>
+  <circle cx="32" cy="252" r="11" fill="#ff5c00"/>
+  <circle cx="32" cy="283" r="11" fill="#ff5c00"/>
+  <circle cx="32" cy="314" r="11" fill="#ff5c00"/>
+  <circle cx="32" cy="345" r="11" fill="#ff5c00"/>
+  <circle cx="32" cy="376" r="11" fill="#ff5c00"/>
+  <circle cx="32" cy="407" r="11" fill="#ff5c00"/>
+  <circle cx="32" cy="438" r="11" fill="#ff5c00"/>
+  <circle cx="63" cy="252" r="11" fill="#ff5c00"/>
+  <circle cx="63" cy="283" r="11" fill="#ff5c00"/>
+  <circle cx="63" cy="314" r="11" fill="#ff5c00"/>
+  <circle cx="63" cy="345" r="11" fill="#ff5c00"/>
+  <circle cx="63" cy="376" r="11" fill="#ff5c00"/>
+  <circle cx="63" cy="407" r="11" fill="#ff5c00"/>
+  <circle cx="63" cy="438" r="11" fill="#ff5c00"/>
+  <circle cx="94" cy="252" r="11" fill="#ff5c00"/>
+  <circle cx="94" cy="283" r="11" fill="#ff5c00"/>
+  <circle cx="94" cy="314" r="11" fill="#ff5c00"/>
+  <circle cx="94" cy="345" r="11" fill="#ff5c00"/>
+  <circle cx="94" cy="376" r="11" fill="#ff5c00"/>
+  <circle cx="94" cy="407" r="11" fill="#ff5c00"/>
+  <circle cx="94" cy="438" r="11" fill="#ff5c00"/>
+  <circle cx="125" cy="252" r="11" fill="#ff5c00"/>
+  <circle cx="125" cy="283" r="11" fill="#ff5c00"/>
+  <circle cx="125" cy="314" r="11" fill="#ff5c00"/>
+  <circle cx="125" cy="345" r="11" fill="#ff5c00"/>
+  <circle cx="125" cy="376" r="11" fill="#ff5c00"/>
+  <circle cx="125" cy="407" r="11" fill="#ff5c00"/>
+  <circle cx="125" cy="438" r="11" fill="#ff5c00"/>
+  <circle cx="156" cy="252" r="11" fill="#ff5c00"/>
+  <circle cx="156" cy="283" r="11" fill="#ff5c00"/>
+  <circle cx="156" cy="314" r="11" fill="#ff5c00"/>
+  <circle cx="156" cy="345" r="11" fill="#ff5c00"/>
+  <circle cx="156" cy="376" r="11" fill="#ff5c00"/>
+  <circle cx="156" cy="407" r="11" fill="#ff5c00"/>
+  <circle cx="156" cy="438" r="11" fill="#ff5c00"/>
+  <circle cx="187" cy="252" r="11" fill="#ff5c00"/>
+  <circle cx="187" cy="283" r="11" fill="#ff5c00"/>
+  <circle cx="187" cy="314" r="11" fill="#ff5c00"/>
+  <circle cx="187" cy="345" r="11" fill="#ff5c00"/>
+  <circle cx="187" cy="376" r="11" fill="#ff5c00"/>
+  <circle cx="187" cy="407" r="11" fill="#ff5c00"/>
+  <circle cx="187" cy="438" r="11" fill="#ff5c00"/>
+  <circle cx="218" cy="252" r="11" fill="#ff5c00"/>
+  <circle cx="218" cy="283" r="11" fill="#ff5c00"/>
+  <circle cx="218" cy="314" r="11" fill="#ff5c00"/>
+  <circle cx="218" cy="345" r="11" fill="#ff5c00"/>
+  <circle cx="218" cy="376" r="11" fill="#ff5c00"/>
+  <circle cx="218" cy="407" r="11" fill="#ff5c00"/>
+  <circle cx="218" cy="438" r="11" fill="#ff5c00"/>
+  <circle cx="249" cy="252" r="11" fill="#ff5c00"/>
+  <circle cx="249" cy="283" r="11" fill="#ff5c00"/>
+  <circle cx="249" cy="314" r="11" fill="#ff5c00"/>
+  <circle cx="249" cy="345" r="11" fill="#ff5c00"/>
+  <circle cx="249" cy="376" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="249" cy="407" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="249" cy="438" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="280" cy="252" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="280" cy="283" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="280" cy="314" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="280" cy="345" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="280" cy="376" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="280" cy="407" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="280" cy="438" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="311" cy="252" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="311" cy="283" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="311" cy="314" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="311" cy="345" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="311" cy="376" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="311" cy="407" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="311" cy="438" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="342" cy="252" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="342" cy="283" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="342" cy="314" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="342" cy="345" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="342" cy="376" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="342" cy="407" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="342" cy="438" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="373" cy="252" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="373" cy="283" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="373" cy="314" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="373" cy="345" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="373" cy="376" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="373" cy="407" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="373" cy="438" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="404" cy="252" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="404" cy="283" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="404" cy="314" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="404" cy="345" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="404" cy="376" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="404" cy="407" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="404" cy="438" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="435" cy="252" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="435" cy="283" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="435" cy="314" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="435" cy="345" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="435" cy="376" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="435" cy="407" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="435" cy="438" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="466" cy="252" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="466" cy="283" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="466" cy="314" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="466" cy="345" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="466" cy="376" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="466" cy="407" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="466" cy="438" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="497" cy="252" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="497" cy="283" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="497" cy="314" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="497" cy="345" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="497" cy="376" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="497" cy="407" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <text x="620" y="188" class="sans b" font-size="27">ChatGPT</text>
+  <text x="620" y="220" class="sans soft" font-size="25">20 of 27 stayed: 74%</text>
+  <circle cx="632" cy="252" r="11" fill="#ff5c00"/>
+  <circle cx="632" cy="283" r="11" fill="#ff5c00"/>
+  <circle cx="632" cy="314" r="11" fill="#ff5c00"/>
+  <circle cx="632" cy="345" r="11" fill="#ff5c00"/>
+  <circle cx="632" cy="376" r="11" fill="#ff5c00"/>
+  <circle cx="632" cy="407" r="11" fill="#ff5c00"/>
+  <circle cx="632" cy="438" r="11" fill="#ff5c00"/>
+  <circle cx="663" cy="252" r="11" fill="#ff5c00"/>
+  <circle cx="663" cy="283" r="11" fill="#ff5c00"/>
+  <circle cx="663" cy="314" r="11" fill="#ff5c00"/>
+  <circle cx="663" cy="345" r="11" fill="#ff5c00"/>
+  <circle cx="663" cy="376" r="11" fill="#ff5c00"/>
+  <circle cx="663" cy="407" r="11" fill="#ff5c00"/>
+  <circle cx="663" cy="438" r="11" fill="#ff5c00"/>
+  <circle cx="694" cy="252" r="11" fill="#ff5c00"/>
+  <circle cx="694" cy="283" r="11" fill="#ff5c00"/>
+  <circle cx="694" cy="314" r="11" fill="#ff5c00"/>
+  <circle cx="694" cy="345" r="11" fill="#ff5c00"/>
+  <circle cx="694" cy="376" r="11" fill="#ff5c00"/>
+  <circle cx="694" cy="407" r="11" fill="#ff5c00"/>
+  <circle cx="694" cy="438" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="725" cy="252" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="725" cy="283" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="725" cy="314" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="725" cy="345" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="725" cy="376" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <circle cx="725" cy="407" r="11" fill="#ffffff" stroke="#9ea3b8" stroke-width="2"/>
+  <text x="20" y="492" class="sans soft" font-size="20">Our own site, getduct.ai, in Google Analytics, 19 Sep to 16 Dec 2026</text>
+</svg>

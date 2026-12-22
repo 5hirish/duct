@@ -13,7 +13,7 @@
 <meta property="og:locale" content="en_US"/>
 <meta property="og:url" content="https://getduct.ai/blog/seo-vs-geo"/>
 <meta property="og:title" content="SEO vs GEO: What Actually Changes for a Small Site"/>
-<meta property="og:description" content="Google says GEO is still SEO. ChatGPT runs its own crawler. The one robots.txt line most small sites get wrong, and what our own traffic shows."/>
+<meta property="og:description" content="Google says GEO is still SEO. ChatGPT runs its own crawler. The one robots.txt line that hides you from its answers, and what our own traffic shows."/>
 <meta property="og:image" content="https://getduct.ai/assets/og/blog-seo-vs-geo.jpg"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
@@ -28,7 +28,7 @@
 <meta property="article:published_time" content="2026-12-18T00:00:00+00:00"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="SEO vs GEO: What Actually Changes for a Small Site"/>
-<meta name="twitter:description" content="Google says GEO is still SEO. ChatGPT runs its own crawler. The one robots.txt line most small sites get wrong, and what our own traffic shows."/>
+<meta name="twitter:description" content="Google says GEO is still SEO. ChatGPT runs its own crawler. The one robots.txt line that hides you from its answers, and what our own traffic shows."/>
 <meta name="twitter:image" content="https://getduct.ai/assets/og/blog-seo-vs-geo.jpg"/>
 <link rel="alternate" type="application/rss+xml" title="Duct Blog" href="/blog/feed.xml"/>
 <link rel="stylesheet" href="../assets/duct.css"/>
@@ -43,7 +43,7 @@
   "datePublished": "2026-12-18T00:00:00+00:00",
   "dateModified": "2026-12-18T00:00:00+00:00",
   "articleSection": "Growth",
-  "wordCount": 1830,
+  "wordCount": 2164,
   "author": {
     "@type": "Person",
     "name": "Shirish Kadam",
@@ -81,6 +81,11 @@
       "@type": "CreativeWork",
       "name": "optimizing for generative AI features",
       "url": "https://developers.google.com/search/docs/appearance/ai-features"
+    },
+    {
+      "@type": "CreativeWork",
+      "name": "Search generative AI control",
+      "url": "https://support.google.com/webmasters/answer/16908024"
     },
     {
       "@type": "CreativeWork",
@@ -339,15 +344,15 @@
 <header class="article-header">
 <p class="tag">Growth</p>
 <h1>SEO vs GEO: What Actually Changes for a Small Site</h1>
-<div class="article-meta">Dec 18 2026 · 8 min read · By Shirish Kadam</div>
+<div class="article-meta">Dec 18 2026 · 9 min read · By Shirish Kadam</div>
 <p class="article-made">Claude Code pulled the search volumes and the top ten results from OpenSEO on 18 Dec 2026, read Google's, OpenAI's, Anthropic's and Perplexity's crawler docs and the GEO paper, checked Duct's audit code and drafted the post. Shirish checked every number, link and quote before publishing.</p>
 </header>
 
 <main>
-<figure class="post-hero"><img src="assets/seo-vs-geo/hero.webp" srcset="assets/seo-vs-geo/hero-768.webp 768w, assets/seo-vs-geo/hero.webp 1320w" sizes="(max-width: 700px) calc(100vw - 48px), 652px" width="1320" height="742" fetchpriority="high" alt="A Roman mosaic of water held behind a closed stone sluice gate, a pigeon on the gate and a dry channel ahead with plumb lines hanging over it"/></figure>
+<figure class="post-hero"><img src="assets/seo-vs-geo/hero.webp" srcset="assets/seo-vs-geo/hero-768.webp 768w, assets/seo-vs-geo/hero.webp 1320w" sizes="(max-width: 700px) calc(100vw - 48px), 652px" width="1320" height="737" fetchpriority="high" alt="A Roman mosaic of a stone water tower feeding two matching channels: through the raised gate on the left, water pours into a full bowl; behind the shut orange gate on the right, the channel is dry and its bowl is empty"/></figure>
 <article id="prose" class="prose">
-<p><strong>For Google, GEO is SEO: its AI Overviews draw on the same index, and Google says no special files or tricks are needed. ChatGPT, Claude and Perplexity are different. Each runs its own search crawler, and one line in your robots.txt can keep you out of their answers while Google still ranks you. Check that line first.</strong></p>
-<p>You have read that SEO is dying and that you now need GEO, AEO and LLM SEO on top of it. If you run a small site alone, that sounds like three new jobs. It is closer to one job and one check.</p>
+<p><strong>For Google, GEO is SEO: its AI Overviews draw on the same index, and Google says no special files or tricks are needed. ChatGPT, Claude and Perplexity are different. Each runs its own search crawler, and one line in your robots.txt can keep you out of ChatGPT's answers while Google still ranks you. Check that line first.</strong></p>
+<p>You have read that SEO is dying and that you now need GEO, AEO and LLM SEO on top of it. If you run a small site alone, that sounds like three new jobs. It is closer to one job and two quick checks.</p>
 <p>The ten pages ranking for "seo vs geo" on 18 December 2026 (Contentful, Semrush, Neil Patel, Search Engine Land and others) all describe GEO as a second discipline beside SEO. None of the ones we read quotes what Google itself says about it, and none tells you which crawler decides whether ChatGPT can show your site. This post does both.</p>
 <nav class="post-toc" aria-label="In this post">
 <p class="post-toc-title">In this post</p>
@@ -378,39 +383,66 @@
 <p>The overlap is most of the table. The row that differs is who reads your site, and that row is where small sites lose AI traffic without knowing it.</p>
 <h2 id="is-geo-replacing-seo">Is GEO replacing SEO?</h2>
 <p>No, and Google says so directly. Its Search Central page on <a href="https://developers.google.com/search/docs/appearance/ai-features">optimizing for generative AI features</a> states that "the best practices for SEO continue to be relevant", because AI Overviews and AI Mode run on Google's core ranking systems. It also warns that "many suggested hacks aren't effective or supported by how Google Search actually works."</p>
-<p>To be eligible for AI Overviews, Google says "a page must be indexed and eligible" for a normal result with a snippet. So a page that does not rank on Google will not be quoted by Google's AI either. Fix your SEO and you have done Google's GEO.</p>
-<p>Our opinion: ignore any GEO checklist that asks you to restructure a working site for Google. Spend the time on the one place where AI search really is separate.</p>
+<p>To be eligible for AI Overviews, Google says "a page must be indexed and eligible" for a normal result with a snippet. So a page Google has not indexed will not be quoted by Google's AI either. Fix your SEO and you have done nearly all of Google's GEO.</p>
+<p>The rest is one switch. Since August 2026, Search Console has a <a href="https://support.google.com/webmasters/answer/16908024">Search generative AI control</a> that can take your whole site out of AI Overviews and AI Mode. It is set to include you by default, so this is a check, not a task: open Settings, then Search generative AI, and make sure nobody turned it off.</p>
+<p>Our opinion: ignore any GEO checklist that asks you to restructure a working site for Google. Spend the time on the one place where AI search really is separate: the crawlers.</p>
 <h2 id="which-robots-txt-lines-hide-you-from-chatgpt-and-claude">Which robots.txt lines hide you from ChatGPT and Claude?</h2>
-<p>The search crawlers, not the training crawlers. OpenAI, Anthropic and Perplexity each run separate bots for training a model, for building a search index, and for fetching a page when a user asks. Blocking the training bot is a fair choice and does not remove you from their search. Blocking the search bot does.</p>
-<div class="post-table" role="region" aria-label="Table: Company, Training (block it to opt out of training), Search index (block it and you leave their search), Fetch on a user&#x27;s request" tabindex="0">
+<p>The search crawlers, not the training crawlers. OpenAI and Anthropic each run separate bots for training a model, for building a search index, and for fetching a page when a user asks. Perplexity runs the last two. Blocking the training bot is a fair choice and does not remove you from their search. Blocking the search bot can.</p>
+<figure class="post-figure" data-zoom><img src="assets/seo-vs-geo/one-name.svg" width="1000" height="580" loading="lazy" decoding="async" alt="Two robots.txt files side by side. The one that blocks GPTBot opts out of training and can still appear in ChatGPT search answers. The one that blocks OAI-SearchBot can still be used for training and does not appear in ChatGPT search answers."/><figcaption>Two versions of your robots.txt, the file that tells bots what they may read. They differ by one name. Blocking the wrong one can cost you visits and does nothing about training.</figcaption></figure>
+<div class="post-table" role="region" aria-label="Table: Company, Training (block it to opt out of training), Search index (block it and their search loses you, fully or partly), Fetch on a user&#x27;s request" tabindex="0">
 <table>
-<thead><tr><th scope="col">Company</th><th scope="col">Training (block it to opt out of training)</th><th scope="col">Search index (block it and you leave their search)</th><th scope="col">Fetch on a user's request</th></tr></thead>
+<thead><tr><th scope="col">Company</th><th scope="col">Training (block it to opt out of training)</th><th scope="col">Search index (block it and their search loses you, fully or partly)</th><th scope="col">Fetch on a user's request</th></tr></thead>
 <tbody>
 <tr><td>OpenAI</td><td>GPTBot</td><td><strong>OAI-SearchBot</strong></td><td>ChatGPT-User</td></tr>
 <tr><td>Anthropic</td><td>ClaudeBot</td><td><strong>Claude-SearchBot</strong></td><td>Claude-User</td></tr>
 <tr><td>Perplexity</td><td>none, it says its bots don't train models</td><td><strong>PerplexityBot</strong></td><td>Perplexity-User</td></tr>
-<tr><td>Google</td><td>Google-Extended (Gemini only, not Search)</td><td>Googlebot, as for normal search</td><td>not covered here</td></tr>
+<tr><td>Google</td><td>Google-Extended</td><td>Googlebot, as for normal search</td><td>not covered here</td></tr>
 </tbody>
 </table>
 </div>
-<p>OpenAI's <a href="https://developers.openai.com/api/docs/bots">crawler documentation</a> is blunt about it: "Sites that are opted out of OAI-SearchBot will not be shown in ChatGPT search answers." GPTBot, by contrast, "indicates a site's content should not be used in training". Anthropic's <a href="https://support.claude.com/en/articles/8896518">help article on its crawlers</a> draws the same line: "Claude-SearchBot navigates the web to improve search result quality for users", while ClaudeBot collects content for training. <a href="https://docs.perplexity.ai/guides/bots">Perplexity's bot guide</a> says PerplexityBot surfaces sites in its results and is not used to train models.</p>
-<p>The user-request fetchers mostly ignore robots.txt anyway: OpenAI says of ChatGPT-User that "robots.txt rules may not apply". So the lines that matter are the three in bold.</p>
+<p>OpenAI's <a href="https://developers.openai.com/api/docs/bots">crawler documentation</a> is blunt about it: "Sites that are opted out of OAI-SearchBot will not be shown in ChatGPT search answers", though they can still turn up as plain links. GPTBot, by contrast, "indicates a site's content should not be used in training". Anthropic's <a href="https://support.claude.com/en/articles/8896518">help article on its crawlers</a> draws the same line: "Claude-SearchBot navigates the web to improve search result quality for users", while ClaudeBot collects content for training. It is softer about the cost: blocking Claude-SearchBot "may reduce your site's visibility". <a href="https://docs.perplexity.ai/guides/bots">Perplexity's bot guide</a> says PerplexityBot surfaces sites in its results and is not used to train models. It does not say what blocking it costs you.</p>
+<p>The user-request fetchers are a different case, because a person asked for the page. OpenAI says of ChatGPT-User that "robots.txt rules may not apply", and Perplexity says its fetcher generally ignores them. Anthropic says all its bots follow robots.txt. The lines that decide AI search are the three in bold.</p>
 <h3 id="how-to-check-yours-in-two-minutes">How to check yours in two minutes</h3>
 <p>Open <code>yoursite.com/robots.txt</code> in a browser and look for any of these:</p>
 <ol>
 <li><code>User-agent: *</code> followed by <code>Disallow: /</code>. That blocks every crawler, Google included.</li>
-<li><code>User-agent: OAI-SearchBot</code>, <code>Claude-SearchBot</code> or <code>PerplexityBot</code> followed by <code>Disallow: /</code>. That hides you from that company's AI search.</li>
+<li><code>User-agent: OAI-SearchBot</code>, <code>Claude-SearchBot</code> or <code>PerplexityBot</code> followed by <code>Disallow: /</code>. That hides you from that company's AI search, fully or in part.</li>
 <li>A "block AI bots" rule your host or a plugin added. Some lump search bots in with training bots. Read what each named bot does in the table above before you keep it.</li>
 </ol>
-<p>If you want to opt out of training and stay in AI search, name each bot on its own. Our own <a href="https://getduct.ai/robots.txt">robots.txt</a> allows everything, and names every bot explicitly so nobody has to guess which half was consented to.</p>
+<p>If you want to opt out of training and stay in AI search, name each bot on its own. This is the whole file:</p>
+<pre><code class="language-txt"># No training
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+# AI search is welcome
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+# Everyone else, Google included
+User-agent: *
+Allow: /</code></pre>
+<p>Keep any <code>Disallow</code> lines you already have for private pages, and repeat them under each bot you name: a bot that finds its own name in the file ignores the <code>*</code> rules. Our own <a href="https://getduct.ai/robots.txt">robots.txt</a> allows everything, and names every bot explicitly so nobody has to guess which half was consented to.</p>
 <h3 id="where-our-own-audit-got-this-wrong">Where our own audit got this wrong</h3>
-<p>Duct's site audit flags AI crawlers that robots.txt blocks. While writing this post we checked its list in <a href="https://github.com/5hirish/duct/blob/main/backend/agents/audit/evidence.py"><code>evidence.py</code></a>, and it names GPTBot, ChatGPT-User, ClaudeBot and PerplexityBot but not OAI-SearchBot or Claude-SearchBot. It would warn a site that opted out of training and miss the one line that keeps it out of ChatGPT search. That is the mistake the table above exists to prevent, and the fix is two names in one list.</p>
+<p>Duct's site audit flags AI crawlers that robots.txt blocks. While writing this post we checked its list in <a href="https://github.com/5hirish/duct/blob/main/backend/agents/audit/evidence.py"><code>evidence.py</code></a>. It named GPTBot, ChatGPT-User, ClaudeBot and PerplexityBot, but not OAI-SearchBot or Claude-SearchBot. So it warned a site that had opted out of training and missed the one line that kept it out of ChatGPT search. We added both names on 18 December 2026. If you use another audit tool, check that its list has them.</p>
 <h2 id="does-llms-txt-help-you-show-up-in-ai-answers">Does llms.txt help you show up in AI answers?</h2>
 <p>Not on Google, and nobody has shown that it helps elsewhere. Google's page says you "don't need to create new machine readable files, AI text files, markup, or Markdown to appear in Google Search", and that Google Search ignores llms.txt.</p>
 <p>An llms.txt is a plain text file at your site's root that summarizes your site for language models. It takes ten minutes to write, does no harm, and some tools that read sites on a user's behalf do fetch it. We keep <a href="https://getduct.ai/llms.txt">one for getduct.ai</a>, and Duct's audit notes when a site has none or a very thin one. Treat it as cheap insurance, not as a ranking lever. If someone sells you llms.txt as GEO, they are selling the part that does the least.</p>
 <h2 id="what-does-the-geo-research-actually-show">What does the GEO research actually show?</h2>
 <p>The term comes from a 2023 paper, <a href="https://arxiv.org/abs/2311.09735">GEO: Generative Engine Optimization</a> by Aggarwal and colleagues at Princeton and others, accepted at KDD 2024. It tested ways of rewriting a page and measured how much of it AI answers then used. Its headline: "GEO can boost visibility by up to 40% in generative engine responses."</p>
-<p>Three changes did the work: citing sources, adding quotations, and adding statistics. Keyword stuffing offered "little to no improvement". The finding that matters most for a small site: "lower-ranked websites, which typically struggle for visibility, benefit significantly more from GEO." In their tests, sources ranked fifth gained the most, and sources ranked first lost a little.</p>
+<p>Three changes did the work: citing sources, adding quotations, and adding statistics. Keyword stuffing offered "little to no improvement". The finding that matters most for a small site: "lower-ranked websites, which typically struggle for visibility, benefit significantly more from GEO." In their tests, pages ranked fifth about doubled their share of the answer, and pages ranked first lost a fifth to nearly a third of theirs.</p>
+<figure class="post-figure" data-zoom><img src="assets/seo-vs-geo/rank-gain.svg" width="1000" height="576" loading="lazy" decoding="async" alt="A bar chart of three edits. Citing sources changed the first-ranked page by minus 30 percent and the fifth-ranked page by plus 115 percent. Adding quotations: minus 23 and plus 100. Adding statistics: minus 21 and plus 98."/><figcaption>The test used a research engine, not ChatGPT itself. If your page sits around fifth, these are the edits to try; if it is first, leave it alone.</figcaption></figure>
 <div class="post-table" role="region" aria-label="Table: Change to the page, What the paper found" tabindex="0">
 <table>
 <thead><tr><th scope="col">Change to the page</th><th scope="col">What the paper found</th></tr></thead>
@@ -424,18 +456,20 @@
 </div>
 <p>Read it with care: the tests ran on a research engine and on Perplexity in 2023, and engines change. But the direction matches what Google asks for anyway. Specific, sourced writing helps on both sides, which is why it is the one GEO habit worth adopting.</p>
 <h2 id="is-ai-search-traffic-worth-it-for-a-small-site">Is AI search traffic worth it for a small site?</h2>
-<p>Small, but it converts. On getduct.ai, from 19 September to 16 December 2026, Google Analytics counted 111 sessions from Google organic search and 27 from ChatGPT. Google sent four times the visitors. ChatGPT sent visitors who acted: 10 key events from 27 sessions (37%), against 4 from 111 (under 4%) from Google.</p>
-<p>Those are small numbers from one site, so read them as a direction, not a benchmark. The pattern makes sense, though. Someone who asks ChatGPT a question and clicks a cited source has already read a summary that named you. They arrive further along than someone scanning ten blue links.</p>
+<p>Few visits so far, but better ones. On getduct.ai, from 19 September to 16 December 2026, Google Analytics counted 111 visits from Google organic search and 27 from ChatGPT. Google sent four times as many. But 20 of the 27 from ChatGPT stayed (74%), against 53 of the 111 from Google (48%).</p>
+<figure class="post-figure" data-zoom><img src="assets/seo-vs-geo/visits.svg" width="1000" height="510" loading="lazy" decoding="async" alt="Every visit as one dot. Google search: 111 visits, 53 stayed. ChatGPT: 27 visits, 20 stayed."/><figcaption>Every dot is one visit, which also shows how small the sample is.</figcaption></figure>
+<p>Those are small numbers from one site, so read them as a direction, not a benchmark. Our guess at the reason: someone who clicks a source in ChatGPT has already read a summary that named you, so they arrive knowing what you do.</p>
 <p>You can see your own split without a new tool. In Google Analytics, open Traffic acquisition and change the dimension to session source / medium. Look for <code>chatgpt.com</code>, <code>perplexity.ai</code>, <code>gemini.google.com</code>, <code>claude.ai</code> and <code>copilot.microsoft.com</code>.</p>
 <h2 id="what-should-a-small-site-do-first">What should a small site do first?</h2>
 <p>Five steps, in order. The first two are checks that take minutes; the last three are the slow work that helps Google and AI answers at once.</p>
 <ol>
-<li><strong>Check robots.txt</strong> for the three search bots in the table. This is the only step that can take you from zero to visible overnight.</li>
-<li><strong>Make sure Google indexes the page.</strong> No index, no AI Overview. Search Console's URL inspection tells you.</li>
-<li><strong>Open each important page with a one or two sentence answer</strong> to the question it targets. AI answers lift passages; a passage that needs the paragraph before it does not get lifted.</li>
+<li><strong>Check robots.txt</strong> for the three search bots in the table. It is also the fastest fix: OpenAI and Perplexity both say a change takes up to about 24 hours to register.</li>
+<li><strong>Make sure Google indexes the page.</strong> No index, no AI Overview. Search Console's URL inspection tells you. While you are there, check that the Search generative AI setting includes your site.</li>
+<li><strong>Open each important page with a one or two sentence answer</strong> to the question it targets. AI answers lift passages; a passage that needs the paragraph before it is hard to use. The example below shows the difference.</li>
 <li><strong>Add the specifics the paper found work:</strong> a number with its source, a quote from someone who knows, a link to the original.</li>
 <li><strong>Earn mentions on other sites.</strong> Engines cite pages that other places already mention. For a small site this is the hardest step and the one that matters most over time.</li>
 </ol>
+<figure class="post-figure" data-zoom><img src="assets/seo-vs-geo/quotable.svg" width="1000" height="676" loading="lazy" decoding="async" alt="Two answers to the same question. The first says it depends and points to something above. The second names GPTBot, answers no in its first sentence, and gives OpenAI&#x27;s documentation as the source."/><figcaption>Do this to the answers on your own pages. Test each one by covering the rest of the page: if it still makes sense, an AI can quote it.</figcaption></figure>
 <p>Our <a href="/seo-audit">free site check</a> looks at your home page the way Google does: whether it is allowed to be indexed, whether robots.txt shuts Google out, and whether the page has a title, a description and a headline that say what it is. If you already track rankings, <a href="/blog/why-your-seo-metrics-arent-telling-you-the-full-story">why your SEO metrics aren't telling you the full story</a> covers what Search Console leaves out, and <a href="/blog/keyword-gap-analysis-without-a-spreadsheet">keyword gap analysis without a spreadsheet</a> covers step 5's harder cousin: finding what your rivals rank for that you don't.</p>
 <h2 id="faq">FAQ</h2>
 <h3 id="what-is-the-difference-between-seo-and-geo-2">What is the difference between SEO and GEO?</h3>

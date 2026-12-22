@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 676" width="1000" height="676" role="img" aria-labelledby="t d">
+  <title id="t">An answer an AI can easily quote, and one it can't</title>
+  <desc id="d">Two answers to the question Does blocking GPTBot remove my site from ChatGPT. The first says it depends and points at something above. The second names GPTBot, answers no in the first sentence, and names OpenAI's documentation as the source.</desc>
+  <defs>
+    <style>
+      .serif { font-family: Georgia, 'Times New Roman', serif; fill: #0d0f1a; }
+      .sans { font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #0d0f1a; }
+      .mono { font-family: ui-monospace, Menlo, Consolas, monospace; fill: #0d0f1a; }
+      .soft { fill: #4b5068; }
+      .b { font-weight: bold; }
+      .hot { fill: #c2410c; }
+    </style>
+  </defs>
+  <rect width="1000" height="676" fill="#ffffff"/>
+  <text x="20" y="48" class="serif" font-size="36">An answer an AI can easily quote, and one it can’t</text>
+  <text x="20" y="90" class="sans soft" font-size="25">“Does blocking GPTBot remove my site from ChatGPT?”</text>
+  <rect x="20" y="114" width="960" height="150" rx="14" fill="#f4f5f9"/>
+  <text x="44" y="152" class="sans b soft" font-size="23">Needs the rest of the page</text>
+  <text x="44" y="196" class="sans" font-size="28">It depends which one you mean. As we saw above, blocking</text>
+  <text x="44" y="236" class="sans" font-size="28">it doesn’t always do what you expect.</text>
+  <rect x="20" y="284" width="960" height="194" rx="14" fill="#ffffff" stroke="#ff5c00" stroke-width="3"/>
+  <text x="44" y="324" class="sans b hot" font-size="23">Stands on its own</text>
+  <text x="44" y="368" class="sans" font-size="28"><tspan class="b hot">Blocking GPTBot does not remove your site from ChatGPT.</tspan></text>
+  <text x="44" y="408" class="sans" font-size="28">GPTBot collects training data. ChatGPT search uses a different</text>
+  <text x="44" y="448" class="sans" font-size="28">crawler, OAI-SearchBot, <tspan class="b hot">according to OpenAI’s crawler docs.</tspan></text>
+  <circle cx="884" cy="358" r="15" fill="#c2410c"/>
+  <text x="884" y="365" class="sans b" font-size="20" text-anchor="middle" style="fill:#ffffff">1</text>
+  <circle cx="922" cy="358" r="15" fill="#c2410c"/>
+  <text x="922" y="365" class="sans b" font-size="20" text-anchor="middle" style="fill:#ffffff">2</text>
+  <circle cx="884" cy="438" r="15" fill="#c2410c"/>
+  <text x="884" y="445" class="sans b" font-size="20" text-anchor="middle" style="fill:#ffffff">3</text>
+  <circle cx="35" cy="518" r="15" fill="#c2410c"/>
+  <text x="35" y="525" class="sans b" font-size="20" text-anchor="middle" style="fill:#ffffff">1</text>
+  <text x="64" y="527" class="sans" font-size="25">Names the thing. “GPTBot”, never “it”.</text>
+  <circle cx="35" cy="562" r="15" fill="#c2410c"/>
+  <text x="35" y="569" class="sans b" font-size="20" text-anchor="middle" style="fill:#ffffff">2</text>
+  <text x="64" y="571" class="sans" font-size="25">Answers in the first sentence.</text>
+  <circle cx="35" cy="606" r="15" fill="#c2410c"/>
+  <text x="35" y="613" class="sans b" font-size="20" text-anchor="middle" style="fill:#ffffff">3</text>
+  <text x="64" y="615" class="sans" font-size="25">Says where the fact comes from.</text>
+  <text x="20" y="656" class="sans soft" font-size="20">Both answers were written for this example</text>
+</svg>
