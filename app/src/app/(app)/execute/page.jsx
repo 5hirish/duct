@@ -49,6 +49,7 @@ import {
   rejectChangeSet,
   rollbackChangeSet,
 } from "../../../lib/executionApi";
+import { Segmented } from "@/components/ui/segmented";
 import { Spinner } from "@/components/ui/spinner";
 import { SkeletonList } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -58,7 +59,6 @@ import EmptyState from "@/components/ui/empty-state";
 import { HelpTip, Page, PageHeader, Section } from "@/components/ui/page";
 import { LOGOS } from "@/components/connections/logos";
 import { relativeTime } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { ShieldCheck } from "lucide-react";
 import ChangeSetSheet, { nothingApprovable } from "@/components/execution/ChangeSetSheet";
 
@@ -237,34 +237,13 @@ function AutonomyControl({ project, level, onChange, saving, error }) {
         <span className="text-sm text-muted-foreground">
           <Trans>Autonomy</Trans>
         </span>
-        <div
-          role="radiogroup"
+        <Segmented
           aria-label={t`Execution autonomy`}
-          className="inline-flex flex-wrap rounded-lg bg-muted p-0.5"
-        >
-          {AUTONOMY_OPTIONS.map((opt) => {
-            const selected = opt.value === level;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                title={i18n._(opt.blurb)}
-                disabled={saving || selected}
-                onClick={() => onChange(opt.value)}
-                className={cn(
-                  "h-7 rounded-md px-3 text-sm font-medium transition-colors disabled:cursor-default",
-                  selected
-                    ? "bg-background text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {i18n._(opt.label)}
-              </button>
-            );
-          })}
-        </div>
+          value={level}
+          onChange={onChange}
+          disabled={saving}
+          options={AUTONOMY_OPTIONS.map((o) => ({ value: o.value, label: i18n._(o.label), title: i18n._(o.blurb) }))}
+        />
         <HelpTip label={t`What autonomy allows`}>
           <Trans>
             Destructive work always waits for you: Tag Manager publishes, archives, unlinks,

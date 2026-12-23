@@ -97,9 +97,6 @@ const WIDTHS = [
 const PX = 1; // sub-pixel rounding
 // The reader's text size, in percent, that every screen still fits a phone at.
 const LARGE_TEXT = 150;
-// The plan board's own row of views is 4px too wide. That screen is being
-// replaced, so it is named here and not patched; take it out with the screen.
-const LARGE_TEXT_LATER = new Set(["/content"]);
 // How long the top bar gets to take a scrolled-away title over. It takes a
 // frame; the ceiling is for a runner's first page in a cold engine.
 const HANDOVER_MS = 3000;
@@ -163,7 +160,7 @@ try {
           }
           if (!m.header.centred) titles.push({ route, ...m.header });
           if (m.overflow > PX) fail(where, `page is ${m.overflow}px wider than the window`);
-          if (viewport.width < 640 && !LARGE_TEXT_LATER.has(route)) {
+          if (viewport.width < 640) {
             const { past, culprits } = await pastTheSide(page, LARGE_TEXT);
             if (past > PX) fail(where, `page runs ${past}px off the side at ${LARGE_TEXT}% text: ${culprits.join(", ")}`);
           }
@@ -250,7 +247,7 @@ try {
           for (const id of planScenes) {
             const where = `plan scenario ${id} @${viewport.width}${tag}`;
             await open(page, `${APP}/preview/frame?scene=plan-scenario-${id}&theme=dark`);
-            await page.waitForSelector('[aria-label="Plan strategy"], [aria-pressed]', { timeout: 20000 }).catch(() => {});
+            await page.waitForSelector('[aria-label="Plan strategy"], [data-slot="segmented"], [aria-pressed]', { timeout: 20000 }).catch(() => {});
             await page.waitForTimeout(300);
             const m = await page.evaluate(measure);
             if (m.overflow > PX) fail(where, `page is ${m.overflow}px wider than the window`);

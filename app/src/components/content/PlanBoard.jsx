@@ -45,6 +45,7 @@ import {
 } from "@/lib/contentSchedule";
 import { formatDate, formatDateRange } from "@/lib/format";
 import { Card } from "@/components/ui/card";
+import { Segmented } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
 import { PeriodName, PlanPeriodMenu } from "@/components/content/PlanPeriodPicker";
 import { PlatformGlyph, platformMeta } from "@/components/content/platformGlyphs";
@@ -384,9 +385,10 @@ export function PlanBoardView({
           {channels.length > 1 && <ChannelFilter channels={channels} value={picked} onChange={setChannel} />}
           {view === PlanView.CALENDAR && (
             <Segmented
+              aria-label={t`Calendar range`}
               value={calView}
               onChange={onCalViewChange}
-              options={[{ key: "month", label: t`Month` }, { key: "week", label: t`Week` }]}
+              options={[{ value: "month", label: t`Month` }, { value: "week", label: t`Week` }]}
             />
           )}
           <ViewToggle view={view} onChange={onViewChange} />
@@ -533,49 +535,18 @@ function ChannelFilter({ channels, value, onChange }) {
   );
 }
 
-function Segmented({ value, onChange, options }) {
-  return (
-    <div className="flex shrink-0 items-center gap-1 rounded-lg border border-border/60 bg-muted/40 p-0.5">
-      {options.map(({ key, label }) => (
-        <button
-          key={key}
-          type="button"
-          onClick={() => onChange(key)}
-          className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-            value === key ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function ViewToggle({ view, onChange }) {
   const { t } = useLingui();
-  const options = [
-    { key: PlanView.LIST, label: t`List`, Icon: List },
-    { key: PlanView.KANBAN, label: t`Kanban`, Icon: LayoutGrid },
-    { key: PlanView.CALENDAR, label: t`Calendar`, Icon: CalendarDays },
-  ];
   return (
-    <div className="flex shrink-0 items-center gap-1 rounded-lg border border-border/60 bg-muted/40 p-0.5">
-      {options.map(({ key, label, Icon }) => (
-        <button
-          key={key}
-          type="button"
-          onClick={() => onChange(key)}
-          className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-            view === key
-              ? "bg-background text-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <Icon className="size-3.5" />
-          {label}
-        </button>
-      ))}
-    </div>
+    <Segmented
+      aria-label={t`Plan view`}
+      value={view}
+      onChange={onChange}
+      options={[
+        { value: PlanView.LIST, label: t`List`, icon: List },
+        { value: PlanView.KANBAN, label: t`Kanban`, icon: LayoutGrid },
+        { value: PlanView.CALENDAR, label: t`Calendar`, icon: CalendarDays },
+      ]}
+    />
   );
 }

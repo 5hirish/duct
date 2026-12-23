@@ -4101,6 +4101,10 @@ msgstr "Cached input"
 msgid "Calendar"
 msgstr "Calendar"
 
+#: src/components/content/PlanBoard.jsx
+msgid "Calendar range"
+msgstr "Calendar range"
+
 #: src/lib/contentReview.js
 msgid "Call to action"
 msgstr "Call to action"
@@ -9542,6 +9546,7 @@ msgstr "Let’s get your desk set up."
 msgid "library"
 msgstr "library"
 
+#: src/app/(app)/content/page.jsx
 #: src/lib/navigation.js
 msgid "Library"
 msgstr "Library"
@@ -12932,6 +12937,10 @@ msgstr "Plan our posts for the next two weeks."
 #: src/components/content/PlanStrategy.jsx
 msgid "Plan strategy"
 msgstr "Plan strategy"
+
+#: src/components/content/PlanBoard.jsx
+msgid "Plan view"
+msgstr "Plan view"
 
 #: src/components/content/PlanPicker.jsx
 msgid "Plan: {name}"
@@ -16483,6 +16492,7 @@ msgid "Sound comes from {name} only. To record everything your Mac plays, choose
 msgstr "Sound comes from {name} only. To record everything your Mac plays, choose a screen."
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/content/DiscoverPage.jsx
 msgid "Source"
 msgstr "Source"
 

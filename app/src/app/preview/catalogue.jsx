@@ -15,7 +15,8 @@
 // approximation. An example that drifts is worse than a missing one — a
 // missing one is honest.
 
-import { CircleAlert, Inbox } from "lucide-react";
+import { useState } from "react";
+import { CalendarDays, CircleAlert, Inbox, LayoutGrid, List } from "lucide-react";
 
 import DeskDayOne from "@/components/insights/desk/DeskDayOne";
 import PipelineProgress from "@/components/PipelineProgress";
@@ -43,6 +44,7 @@ import EntityAvatar from "@/components/connections/EntityAvatar";
 import EmptyState from "@/components/ui/empty-state";
 import { ClampText, ClampTooltipContent, clampClass } from "@/components/ui/clamp-text";
 import { DialogFooter } from "@/components/ui/dialog";
+import { Segmented } from "@/components/ui/segmented";
 import { Skeleton, SkeletonDocument, SkeletonList } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
@@ -55,6 +57,18 @@ import { canonId } from "./canon";
 
 // One object for good: the editor takes a new one for a newer version.
 const CATALOGUE_DOC = { id: "v1", groupId: "g", version: 1, title: "Signups brief", content: "# Signups are down\n\nClick and type. It saves itself.\n" };
+
+/** `Segmented` holding its own choice, so the arrow keys can be tried. */
+function SegmentedDemo({ options, ...props }) {
+  const [value, setValue] = useState(options[0].value);
+  return <Segmented {...props} options={options} value={value} onChange={setValue} />;
+}
+
+const PLAN_VIEWS = [
+  { value: "list", label: "List", icon: List },
+  { value: "kanban", label: "Kanban", icon: LayoutGrid },
+  { value: "calendar", label: "Calendar", icon: CalendarDays },
+];
 
 /** A labelled specimen, so several variants of one rule read as one rule. */
 function Specimen({ label, children }) {
@@ -219,6 +233,35 @@ const EXAMPLES = {
           </div>
         </Specimen>
       ))}
+    </div>
+  ),
+
+  "One of a few, applied at once (a view, a period, a level)": () => (
+    <div className="flex flex-wrap items-start gap-6">
+      <Specimen label="default, beside a small button">
+        <div className="flex flex-wrap items-center gap-2">
+          <SegmentedDemo aria-label="Plan view" options={PLAN_VIEWS} />
+          <Button size="sm" variant="outline">New plan</Button>
+        </div>
+      </Specimen>
+      <Specimen label='size="sm"'>
+        <SegmentedDemo size="sm" aria-label="Zoom" options={[1.25, 1.5, 2].map((n) => ({ value: n, label: `${n}×` }))} />
+      </Specimen>
+      <Specimen label="disabled">
+        <SegmentedDemo disabled aria-label="Plan view" options={PLAN_VIEWS} />
+      </Specimen>
+      <Specimen label="11rem, German">
+        <div className="@container w-44">
+          <SegmentedDemo
+            aria-label="Zeitraum"
+            options={[
+              { value: "since", label: "Seit dem letzten Mal" },
+              { value: 7, label: "7 Tage" },
+              { value: 14, label: "14 Tage" },
+            ]}
+          />
+        </div>
+      </Specimen>
     </div>
   ),
 

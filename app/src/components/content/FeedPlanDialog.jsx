@@ -21,6 +21,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Segmented } from "@/components/ui/segmented";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CONNECTOR_NAMES, LOGOS } from "@/components/connections/logos";
 import {
@@ -252,7 +253,7 @@ export default function FeedPlanDialog({
                   value={options.lookBack}
                   onChange={set("lookBack")}
                   options={LOOK_BACK_OPTIONS.map((n) => ({
-                    key: n,
+                    value: n,
                     label: n === SINCE_LAST ? t`Since last time` : t`${n} days`,
                   }))}
                 />
@@ -260,14 +261,14 @@ export default function FeedPlanDialog({
                   legend={t`Plan ahead`}
                   value={options.horizon}
                   onChange={set("horizon")}
-                  options={HORIZON_OPTIONS.map((n) => ({ key: n, label: n === 7 ? t`1 week` : t`2 weeks` }))}
+                  options={HORIZON_OPTIONS.map((n) => ({ value: n, label: n === 7 ? t`1 week` : t`2 weeks` }))}
                 />
                 <Choice
                   legend={t`Posts, at most`}
                   hint={t`Only on days with no draft yet.`}
                   value={options.maxDays}
                   onChange={set("maxDays")}
-                  options={MAX_DAYS_OPTIONS.map((n) => ({ key: n, label: String(n) }))}
+                  options={MAX_DAYS_OPTIONS.map((n) => ({ value: n, label: String(n) }))}
                 />
                 {codeOn && (
                   <Choice
@@ -275,7 +276,7 @@ export default function FeedPlanDialog({
                     hint={i18n._(DISCLOSURE_HINTS[options.disclosure])}
                     value={options.disclosure}
                     onChange={set("disclosure")}
-                    options={Object.values(Disclosure).map((d) => ({ key: d, label: i18n._(DISCLOSURE_LABELS[d]) }))}
+                    options={Object.values(Disclosure).map((d) => ({ value: d, label: i18n._(DISCLOSURE_LABELS[d]) }))}
                   />
                 )}
               </div>
@@ -351,24 +352,7 @@ function Choice({ legend, hint, value, onChange, options, className }) {
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <p id={id} className="text-sm font-medium">{legend}</p>
-      <div role="radiogroup" aria-labelledby={id} className="flex flex-wrap items-center gap-0.5 self-start rounded-lg bg-muted p-0.5">
-        {options.map(({ key, label }) => (
-          <button
-            key={key}
-            type="button"
-            role="radio"
-            aria-checked={value === key}
-            onClick={() => onChange(key)}
-            className={cn(
-              "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-              "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-              value === key ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <Segmented size="sm" aria-labelledby={id} value={value} onChange={onChange} options={options} />
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );

@@ -40,6 +40,7 @@ import SynthesisPanel from "./SynthesisPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Segmented } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
 import { compactNumber, formatDate } from "@/lib/format";
 
@@ -202,26 +203,12 @@ export default function DiscoverPage({ projectId }) {
       <section className="rounded-xl border border-border/70 bg-card p-4">
         <div className="grid gap-4 @2xl:grid-cols-[1fr_auto] @2xl:items-end">
           <div className="space-y-3">
-            {/* source segmented control */}
-            <div className="inline-flex rounded-lg border border-border/70 bg-muted/40 p-0.5">
-              {ACTORS.map((a) => {
-                const Icon = a.icon;
-                const active = actorId === a.id;
-                return (
-                  <button
-                    key={a.id}
-                    type="button"
-                    onClick={() => setActorId(a.id)}
-                    className={cn(
-                      "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-                      active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    <Icon className="h-3.5 w-3.5" /> {i18n._(a.label)}
-                  </button>
-                );
-              })}
-            </div>
+            <Segmented
+              aria-label={t`Source`}
+              value={actorId}
+              onChange={setActorId}
+              options={ACTORS.map((a) => ({ value: a.id, label: i18n._(a.label), icon: a.icon }))}
+            />
 
             {actorId === HASHTAG_ACTOR ? (
               <div>

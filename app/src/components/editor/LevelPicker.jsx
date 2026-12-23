@@ -7,7 +7,7 @@
 // the model to it after the call.
 
 import { useLingui } from "@lingui/react/macro";
-import { Button } from "@/components/ui/button";
+import { Segmented } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
 import { LEVELS } from "./copy";
 
@@ -25,22 +25,13 @@ export default function LevelPicker({ value, onChange, label, disabled, layout =
   const chosen = options.find((l) => l.value === value) || options[Math.min(1, options.length - 1)];
   return (
     <div className={cn("flex gap-2", layout === "row" ? "flex-wrap items-center gap-x-3" : "flex-col", className)}>
-      <div role="radiogroup" aria-label={label} className="inline-flex w-fit gap-0.5 rounded-lg border p-0.5">
-        {options.map((level) => (
-          <Button
-            key={level.value}
-            type="button"
-            role="radio"
-            aria-checked={level.value === chosen.value}
-            size="sm"
-            variant={level.value === chosen.value ? "secondary" : "ghost"}
-            disabled={disabled}
-            onClick={() => onChange(level.value)}
-          >
-            {i18n._(level.label)}
-          </Button>
-        ))}
-      </div>
+      <Segmented
+        aria-label={label}
+        value={chosen.value}
+        onChange={onChange}
+        disabled={disabled}
+        options={options.map((o) => ({ value: o.value, label: i18n._(o.label) }))}
+      />
       <p className="text-xs text-muted-foreground">{i18n._(chosen.says)}</p>
     </div>
   );

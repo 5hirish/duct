@@ -6,6 +6,7 @@ import { ChevronDown, CopyPlus, Plus } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { msg } from "@lingui/core/macro";
 import { Button } from "@/components/ui/button";
+import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   listPosts,
@@ -163,26 +164,16 @@ const LIBRARY_SECTIONS = [
 ];
 
 function LibraryTab({ projectId }) {
-  const { i18n } = useLingui();
+  const { t, i18n } = useLingui();
   const [section, setSection] = useState("formats");
   return (
     <div className="space-y-5">
-      <div className="inline-flex rounded-lg border border-border/70 bg-muted/40 p-0.5">
-        {LIBRARY_SECTIONS.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => setSection(s.id)}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-              section === s.id
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {i18n._(s.label)}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        aria-label={t`Library`}
+        value={section}
+        onChange={setSection}
+        options={LIBRARY_SECTIONS.map((s) => ({ value: s.id, label: i18n._(s.label) }))}
+      />
       {section === "formats" ? <FormatLibrary projectId={projectId} /> : <StyleGallery />}
     </div>
   );
