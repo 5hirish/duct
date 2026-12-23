@@ -69,6 +69,7 @@ this list: LangGraph creates and migrates its own tables outside Alembic
 | `agent_contexts` | per project and agent, a JSON blob of working notes the agent carries between runs |
 | `artifacts` | every version of every output (brief, report, image): `group_id` is the identity, one immutable row per version; bytes in object storage, never a public URL |
 | `app_store_entries` | what an app the agent built keeps between visits, per app (`app_id` is the artifact's `group_id`, so it survives a refresh and a new version) and project: a key-value pair (`kv`), its SQLite database as bytes (`db`), or the addresses a search returned to it (`web`). Capped and written only through the app's host (`service/app_host`); deleted with the app |
+| `artifact_shares` | a report or app shared by a public link (#838): one row per link, holding a **copy** of what it shows (the run, sample or real, and the parts of the row the app draws from), its token, its state (`draft`, `live`, `off`) and two counts, views and runs. A stranger's page reads this table and no other; written only by `service/shares.py`, deleted with the report |
 | `project_memories` | see above. Scopes `user`, `project`, `artifact` in one table |
 | `model_usage` | one row per model call with tokens and cost, so a user can see their own bill |
 

@@ -1094,12 +1094,15 @@ def load_report_as_versioned(artifact: Artifact) -> VersionedReport:
 
 def delete_artifact_group(db, group_id: UUID) -> int:
     """Delete every version of an artifact group (rows + best-effort objects),
-    and whatever an app kept (``service/app_host/store.py``)."""
+    whatever an app kept (``service/app_host/store.py``) and every link it was
+    shared by (``service/shares.py``), so a deleted report is not left public."""
     from service.app_host.store import delete_app_data
+    from service.shares import delete_for_group
 
     rows = list(db.execute(select(Artifact).where(Artifact.group_id == group_id)).scalars())
     for project_id in {row.project_id for row in rows}:
         delete_app_data(db, project_id, group_id)
+    delete_for_group(db, group_id)
     for row in rows:
         delete_private(row.storage_key)
         db.delete(row)

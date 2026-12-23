@@ -12,7 +12,7 @@ from routes import (
     project_connectors,
     project_members, projects,
     providers,
-    reports, schedules, signin, usage, user_connectors, user_contexts, user_projects,
+    reports, schedules, shares, signin, usage, user_connectors, user_contexts, user_projects,
 )
 from service.auth import get_current_user, validate_api_key
 
@@ -126,6 +126,12 @@ router.include_router(artifacts.router, prefix="/api/user/artifacts")
 # An app the agent built calls a tool through its host: a member, on the
 # app's own project, only what it declared (routes/app_host.py).
 router.include_router(app_host.router, prefix="/api/user/apps", dependencies=APP_AND_USER)
+# Public share links: a member previews and publishes one (routes/shares.py).
+router.include_router(shares.router, prefix="/api/user/shares", dependencies=APP_AND_USER)
+# What the page behind a link reads. No sign-in: the token in the path is the
+# secret, the route reads only what a member published, and each one carries a
+# per-address limit.
+router.include_router(shares.public_router, prefix="/api/public/shares", dependencies=[Depends(validate_api_key)])
 router.include_router(activity.router, prefix="/api/user/activity")
 router.include_router(usage.router, prefix="/api/user/usage")
 router.include_router(model_settings.router, prefix="/api/user/model-settings")

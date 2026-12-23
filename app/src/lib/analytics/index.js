@@ -136,7 +136,16 @@ export const AnalyticsEvent = {
   // people come back to a report they asked for once.
   ReportScheduled: "report_scheduled",
 
-  // Acquisition — the denominator for everything below.
+  // Public share links (#838), each carrying the link's `share_id` and
+  // nothing about what it shows. Published is the backend's
+  // (`share_published`). Viewed is the one passive event here on purpose: it
+  // is the top of the loop the feature exists for, link opened → run pressed
+  // → `sign_up` with the same `share_id` → a report of their own.
+  ShareViewed: "share_viewed",
+  ShareRunPressed: "share_run_pressed",
+
+  // Acquisition — the denominator for everything below. Carries `share_id`
+  // when a shared report sent them (lib/shareLinks.js `sharedFrom`).
   SignUp: "sign_up",
 
   // Activation: connected a tool, and the product made something.
@@ -261,6 +270,7 @@ export const AnalyticsParam = {
   SwitchedOff: "switched_off", // cuts the person refused before Apply
   Step: "step",           // where the editor stopped: transcribe | propose | cut | render | kit | publish | …
   State: "state",         // a published video: publishing | published | failed
+  ShareId: "share_id",    // a public share link, by its id (never its address): viewed, run pressed, and the sign-up it led to
   Destination: "destination", // where a video was published: "youtube". Not `platform`, which is the computer's, on every event
 };
 

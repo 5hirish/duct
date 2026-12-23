@@ -77,6 +77,14 @@ UNGATED: dict[str, str] = {
     "POST /api/agents/{agent_type}/sessions/{session_id}/device-calls/{call_id}": "optional user; ownership checked downstream (_owned_session), like /messages",
     "POST /api/agents/{agent_type}/sessions/{session_id}/looks/{look_id}": "optional user; ownership checked downstream (_owned_session), like /messages",
     "GET /api/agents/{agent_type}/sessions/{session_id}/stream": "optional user; ownership checked downstream",
+    # A public share link (#838). The reader has no account, and the token in
+    # the path is the secret: 192 random bits naming one copy a member chose to
+    # publish. The routes read `artifact_shares` and nothing else, and each
+    # carries a per-address limit (routes/shares.py).
+    "GET /api/public/shares/{token}": "the token is the secret; serves only the copy a member published",
+    "GET /api/public/shares/{token}/card": "the token is the secret; the published copy's title and verdict",
+    "POST /api/public/shares/{token}/events": "the token is the secret; adds one to a count",
+    "POST /api/public/shares/{token}/report": "the token is the secret; leaves a note for the operator",
     # Invitation preview. The recipient has not signed in yet, and the token in
     # the URL is the secret. Accepting an invitation (POST) does require a JWT.
     "GET /api/invitations/{token}": "pre-sign-in preview; the token is the credential",

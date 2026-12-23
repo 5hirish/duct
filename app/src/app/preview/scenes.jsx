@@ -147,6 +147,8 @@ import ChangeSetSheet from "@/components/execution/ChangeSetSheet";
 import SiteHealthReport from "@/components/audit/SiteHealthReport";
 import PinLayer from "@/components/artifacts/PinLayer";
 import { markResolved, pinThreads, threadsOn } from "@/lib/pins";
+import ShareSheet from "@/components/share/ShareSheet";
+import SharedReport from "@/components/share/SharedReport";
 import DESIGNED_FIXTURE from "@/lib/__fixtures__/designed-report.json";
 import DESIGNED_STORY from "@/lib/__fixtures__/designed-story.json";
 import PAGE_REPORT from "@/lib/__fixtures__/page-report.json";
@@ -438,6 +440,58 @@ const DESIGNED_ROW = {
   id: "6c1f5d1e-designed", group_id: "6c1f5d1e-group", title: DESIGNED_FIXTURE.run.title,
   meta: DESIGNED_FIXTURE.meta, structured_json: DESIGNED_FIXTURE.run,
 };
+
+// Public share links (#838). The calls lib/shareLinks.js makes are answered
+// here from the designed-report fixture, so each state opens with no backend.
+const SHARE_COPY = { title: DESIGNED_ROW.title, run: DESIGNED_ROW.structured_json, meta: DESIGNED_ROW.meta };
+// Made up: no link has this token. Built, not written out, for the reason
+// `previewPlaintext` below gives (scripts/security/audit.py).
+const SHARE_TOKEN = ["example", "share", "link", "example", "token"].join("-");
+const shareRow = (over = {}) => ({
+  id: "share-sample", artifact_id: DESIGNED_ROW.id, status: "draft", mode: "sample", token: "", leaks: [], views: 0, runs: 0, snapshot: SHARE_COPY, ...over,
+});
+const later = (value, ms = 400) => new Promise((resolve) => setTimeout(() => resolve(value), ms));
+
+function fakeShareApi({ current = null, leaks = [] } = {}) {
+  return {
+    getShare: () => later({ available: true, share: current }, 100),
+    readShare: () => later(shareRow({ leaks })),
+    // A sample is a model call, so it takes a moment; real numbers are a copy.
+    previewShare: (_id, mode) => later(shareRow({ id: `share-${mode}`, mode, leaks: mode === "sample" ? leaks : [] }), mode === "sample" ? 1400 : 200),
+    fixShare: () => later(shareRow()),
+    publishShare: (id) => later(shareRow({ id, status: "live", token: SHARE_TOKEN, mode: id === "share-real" ? "real" : "sample" })),
+    turnOffShare: () => later(null, 200),
+  };
+}
+
+function ShareSheetScene({ current = null, leaks }) {
+  const api = useMemo(() => fakeShareApi({ current, leaks }), [current, leaks]);
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>Share</Button>
+      <ShareSheet doc={DESIGNED_ROW} open={open} onOpenChange={setOpen} api={api} />
+    </>
+  );
+}
+
+const SHARE_LEAKS = [
+  { kind: "name", text: "Solo brand EU", where: "page", path: "", suggestion: "Brand search" },
+  { kind: "figure", text: "610", where: "page", path: "" },
+];
+const SHARE_LIVE = shareRow({ status: "live", token: SHARE_TOKEN, views: 42, runs: 3 });
+
+function SharedReportScene({ gone = false }) {
+  const api = useMemo(
+    () => ({
+      readSharedReport: () => (gone ? Promise.reject(Object.assign(new Error("gone"), { status: 404 })) : later({ id: "share-sample", sample: true, ...SHARE_COPY }, 200)),
+      countShare: async () => {},
+      reportSharedPage: () => later(null),
+    }),
+    [gone],
+  );
+  return <SharedReport token={SHARE_TOKEN} api={api} />;
+}
 
 function DesignedReportScene({ schedule = null, topModel }) {
   const [rows, setRows] = useState([]);
@@ -1004,7 +1058,8 @@ function QaArtifactScene() {
 // Fixtures stand in for the three fetches: the document list, each frame's
 // bytes and the conversation list.
 const CANVAS_DOCS = [
-  { id: DESIGNED_ROW.id, group_id: DESIGNED_ROW.group_id, title: DESIGNED_ROW.title, version: 2, has_content: false, content_type: "application/vnd.duct.artifact-run+json", created_at: "2026-12-05T09:10:00Z" },
+  // `kind` is what makes a frame shareable (lib/shareLinks.js `canShare`), so its Share tool shows here.
+  { id: DESIGNED_ROW.id, group_id: DESIGNED_ROW.group_id, kind: "custom-report", title: DESIGNED_ROW.title, version: 2, has_content: false, content_type: "application/vnd.duct.artifact-run+json", created_at: "2026-12-05T09:10:00Z" },
   { id: "canvas-brief", group_id: "canvas-brief-g", title: "Why trials fell in November", version: 1, has_content: true, content_type: "text/markdown", created_at: "2026-12-05T08:40:00Z" },
 ];
 // A report on the board while it is written: one canvas job's stream
@@ -6926,6 +6981,46 @@ export const SCENES = [
     title: "An app asks to use your own connection",
     note: "An app that declares mcp/openseo/keyword_volume: its first call is refused with needs_consent, and the host (host/AppAccess.jsx), not the app, asks with the app’s reason in a card at the bottom of the window. Allow sends the call again and the frame fills in. Access lists everything it uses, with a switch for each read; changes say they ask every time. The answers are this person’s, for this app and tool (GET and PUT /api/user/apps/{id}/grants); here they live in memory. Check: the card is outside the frame and under the app that asks, the frame waits rather than failing, and Don’t allow is not asked again.",
     render: () => <AppConsentScene />,
+  },
+  {
+    id: "share-sheet",
+    state: "sample numbers, ready to publish",
+    group: "Share",
+    title: "Share a report by a public link",
+    note: "The sheet a frame's Share button opens on the canvas (components/share/ShareSheet.jsx, issue 838). It opens by making the sample: one model call on the sharer's key, a moment here. Left: the exact copy the link will show, drawn by the component the public page uses, and the card it unfurls into. Right: sample numbers (the default) or real ones, then Publish. Choose real numbers and Publish asks a second time. Publish shows the address, Copy and the counts; Turn off asks first. Check: one filled button, the preview scrolls on its own, 390 stacks the preview over the choice, dark.",
+    render: () => <ShareSheetScene />,
+  },
+  {
+    id: "share-sheet-blocked",
+    state: "a real name is still in the sample",
+    group: "Share",
+    title: "Share · a real name is left",
+    note: "The backend's check found a name the model did not swap and a figure typed into the page (service/shares.py `check`). Publish is off until both are settled. “Change it to …” replaces the name everywhere in the copy and checks again; a figure may only happen to match, so the sharer can say it is not theirs. Either press clears both here: the fake answers with a clean draft. Check: each warning names the word and where it is, and settling it is one press.",
+    render: () => <ShareSheetScene leaks={SHARE_LEAKS} />,
+  },
+  {
+    id: "share-sheet-live",
+    state: "the link is on, a week later",
+    group: "Share",
+    title: "Share · your link is on",
+    note: "Opening Share on a report that already has a link: the address, Copy, how many opened it and how many pressed “Run this on your numbers” (counts only, never who), See the page, and Turn off, which asks first because the address never comes back. No preview: the page is one click away.",
+    render: () => <ShareSheetScene current={SHARE_LIVE} />,
+  },
+  {
+    id: "shared-report",
+    state: "a public link, signed out",
+    group: "Share",
+    title: "A shared report, opened by a stranger",
+    note: "The page behind /r/<token> (components/share/SharedReport.jsx): no account, no app shell. The report is the designed-report fixture, drawn by StoredArtifactRun from a row with no id, so an app in it has nothing to call. “Sample numbers” is said once, above the report. One action, twice: Run this on your numbers, which never says sign up. The footer names the tools it reads, Made with Duct, and Report this page (a note to the operator; the page stays up). Check: the header button stays in reach while scrolling, 390, dark.",
+    render: () => <SharedReportScene />,
+  },
+  {
+    id: "shared-report-gone",
+    state: "the link is off, or never existed",
+    group: "Share",
+    title: "A shared link that is gone",
+    note: "One screen for a link turned off, taken down or mistyped: the address says nothing about what it used to hold. The way on is the free site check.",
+    render: () => <SharedReportScene gone />,
   },
   {
     id: "qa-artifact",
