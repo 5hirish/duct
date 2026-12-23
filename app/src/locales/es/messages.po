@@ -2283,8 +2283,12 @@ msgid "A recipe the drafting agent follows. Say what it applies to, then write t
 msgstr "Una receta que sigue el agente de redacción. Di a qué se aplica, luego escribe la especificación."
 
 #: src/components/editor/RecordDialog.jsx
-msgid "A recording is already running. Stop it from the bar at the top of your screen first."
-msgstr "Ya hay una grabación en curso. Detenla primero desde la barra de la parte superior de tu pantalla."
+msgid "A recording is already running. Stop it from Duct's bar on your screen first."
+msgstr "Ya hay una grabación en curso. Detenla primero desde la barra de Duct en tu pantalla."
+
+#: src/components/editor/RecordDialog.jsx
+#~ msgid "A recording is already running. Stop it from the bar at the top of your screen first."
+#~ msgstr "Ya hay una grabación en curso. Detenla primero desde la barra de la parte superior de tu pantalla."
 
 #: src/components/insights/desk/DeskNextDone.jsx
 msgid "A report"
@@ -10442,6 +10446,10 @@ msgstr "Más sobre publicar en {label}"
 msgid "More for {title}"
 msgstr "Más opciones de {title}"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "More shortcuts"
+msgstr "Más atajos"
+
 #: src/app/(app)/connections/page.jsx
 #~ msgid "More sources"
 #~ msgstr "Más fuentes"
@@ -15948,6 +15956,10 @@ msgstr "Se incluye con Duct · personalizar crea tu propia copia"
 msgid "Short description"
 msgstr "Descripción breve"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Shortcuts while you record"
+msgstr "Atajos mientras grabas"
+
 #: src/app/(app)/execute/page.jsx
 #: src/components/connections/ConnectorBrowser.jsx
 #: src/components/content/PlanList.jsx
@@ -16078,6 +16090,10 @@ msgstr "Mostrado en inglés. Duct aún te escribe en {language}; solo esta vista
 #: src/app/(app)/connections/page.jsx
 msgid "Shown once when the account is created"
 msgstr "Se muestra una vez cuando se crea la cuenta"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Shrink or show the controls"
+msgstr "Contraer o mostrar los controles"
 
 #: src/app/(app)/activity/page.jsx
 #: src/app/(app)/artifacts/page.jsx
@@ -16627,6 +16643,10 @@ msgstr "Empezar"
 msgid "Start a fresh conversation"
 msgstr "Iniciar una nueva conversación"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Start again"
+msgstr "Volver a empezar"
+
 #: src/components/settings/AgentConsent.jsx
 msgid "Start again from your agent, so it can send a fresh one."
 msgstr "Empieza de nuevo desde tu agente, para que pueda enviar uno nuevo."
@@ -16757,6 +16777,10 @@ msgstr "Siguen viendo a los 3 s (%)"
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr "Detener"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Stop and save"
+msgstr "Detener y guardar"
 
 #: src/components/editor/JobProgress.jsx
 msgid "Stop sending"
@@ -18023,6 +18047,10 @@ msgstr "Se fueron en menos de una semana."
 #: src/components/ProjectMembers.jsx
 msgid "They lose access immediately. Anything they already created stays with the project. You can invite them again later."
 msgstr "Pierden el acceso inmediatamente. Todo lo que ya crearon se queda con el proyecto. Puedes invitarlos de nuevo más tarde."
+
+#: src/components/editor/RecordSetup.jsx
+msgid "They work in any app, and only while Duct is recording."
+msgstr "Funcionan en cualquier app y solo mientras Duct esté grabando."
 
 #: src/components/ProjectMembers.jsx
 msgid "They’ll get an email with a link that works only for this address. Collaborators can edit the project and run agents; only you can invite people or delete it."

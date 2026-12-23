@@ -23,9 +23,11 @@ import {
   Volume2, VolumeX,
 } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { msg } from "@lingui/core/macro";
 import { isMac } from "@/lib/shell";
 import {
-  Access, AccessState, SourceKind, allowed, liveTracks, rememberTracks, rememberedTracks, soundIsNarrow, startRequest, startingTracks, toAsk,
+  Access, AccessState, KEY_CAPS, RecordKey, SourceKind, allowed, liveTracks, recordKeys, rememberTracks, rememberedTracks, soundIsNarrow, startRequest,
+  startingTracks, toAsk,
 } from "@/lib/recorder";
 import { pollWhileVisible } from "@/lib/visibility";
 import { Button } from "@/components/ui/button";
@@ -35,6 +37,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup,
   DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
@@ -209,11 +212,7 @@ export default function RecordSetup({ recorder, access, onAllow, onClicks, sourc
       </div>
 
       <DialogFooter>
-        {isMac() && (
-          <p className="mr-auto self-center text-xs text-muted-foreground">
-            <Trans><kbd className="font-mono">⌘⇧2</kbd> stops from anywhere</Trans>
-          </p>
-        )}
+        {isMac() && <Keys keys={recordKeys(access)} />}
         <Button variant="outline" onClick={onCancel}><Trans>Cancel</Trans></Button>
         {/* Filled once it can start: until then the one filled button is the step before it. */}
         <Button ref={startButton} variant={source && folder ? "default" : "outline"} onClick={() => onStart(request)} disabled={!request || starting}>
@@ -221,6 +220,43 @@ export default function RecordSetup({ recorder, access, onAllow, onClicks, sourc
         </Button>
       </DialogFooter>
     </>
+  );
+}
+
+// What each key does, in the bar's own words (desktop/src-tauri/src/recorder/bar.html).
+const KEY_DOES = {
+  [RecordKey.STOP]: msg`Stop and save`,
+  [RecordKey.AGAIN]: msg`Start again`,
+  [RecordKey.SHRINK]: msg`Shrink or show the controls`,
+};
+
+// The keys that work while recording, said before it starts: Stop's always,
+// and the rest one press away where this Duct has them.
+function Keys({ keys }) {
+  const { i18n, t } = useLingui();
+  return (
+    <p className="mr-auto flex flex-wrap items-center gap-x-2 self-center text-xs text-muted-foreground">
+      <span><Trans><kbd className="font-mono">⌘⇧2</kbd> stops from anywhere</Trans></span>
+      {keys.length > 1 && (
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="link" size="xs" className="h-auto p-0 text-xs"><Trans>More shortcuts</Trans></Button>
+          </PopoverTrigger>
+          <PopoverContent align="start" collisionPadding={16} className="w-72 p-4 text-sm">
+            <p className="mb-2 font-medium"><Trans>Shortcuts while you record</Trans></p>
+            <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5" aria-label={t`Shortcuts while you record`}>
+              {keys.map((key) => (
+                <div key={key} className="contents">
+                  <dt>{i18n._(KEY_DOES[key])}</dt>
+                  <dd><kbd className="font-sans tracking-widest text-muted-foreground">{KEY_CAPS[key]}</kbd></dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-xs text-muted-foreground"><Trans>They work in any app, and only while Duct is recording.</Trans></p>
+          </PopoverContent>
+        </Popover>
+      )}
+    </p>
   );
 }
 

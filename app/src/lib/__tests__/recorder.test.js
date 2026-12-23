@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  Access, AccessState, RecordPhase, SourceKind, Track, allowed, liveTracks, recorderSupported, requestTracks, shellRecorder, soundIsNarrow,
-  startRequest, startingTracks, toAsk,
+  Access, AccessState, KEY_CAPS, RecordKey, RecordPhase, SourceKind, Track, allowed, endedOnTheBar, liveTracks, recordKeys, recorderSupported, requestTracks,
+  shellRecorder, soundIsNarrow, startRequest, startingTracks, toAsk,
 } from "../recorder.js";
 import { ALL_ALLOWED, FIRST_TIME, MIC_DENIED, RECORDER_DEVICES, RECORDER_PICKS, standInRecorder } from "../__fixtures__/recorder.mjs";
 
@@ -108,6 +108,54 @@ describe("startRequest", () => {
     const request = startRequest({ source: screen, tracks: liveTracks(allOn, FIRST_TIME), grantId: "g1" });
     expect(request).toMatchObject({ camera: null, mic: null, clicks: false, sound: true });
     expect(requestTracks(request)).toEqual([Track.SCREEN, Track.SOUND]);
+  });
+});
+
+describe("recordKeys", () => {
+  it("lists the keys the shell names, in its order", () => {
+    expect(recordKeys({ keys: ["stop", "again", "shrink"] })).toEqual([RecordKey.STOP, RecordKey.AGAIN, RecordKey.SHRINK]);
+  });
+
+  it("has Stop's alone on a shell that names none, or nothing it knows", () => {
+    for (const access of [undefined, null, {}, { keys: [] }, { keys: "stop" }, { keys: ["pause", 7, null] }]) expect(recordKeys(access)).toEqual([RecordKey.STOP]);
+  });
+
+  it("leaves out a key this page has no cap for", () => {
+    expect(recordKeys({ keys: ["stop", "mark", "again"] })).toEqual([RecordKey.STOP, RecordKey.AGAIN]);
+  });
+
+  it("has a cap for every key it knows", () => {
+    for (const key of Object.values(RecordKey)) expect(KEY_CAPS[key]).toMatch(/^[⌘⌥]⇧.$/u);
+  });
+
+  it("is told every key by the stand-in, as by today's shell", async () => {
+    expect(recordKeys(await standInRecorder().access())).toEqual(Object.values(RecordKey));
+  });
+});
+
+describe("endedOnTheBar", () => {
+  const recording = (seconds) => ({ phase: RecordPhase.RECORDING, seconds });
+
+  it("reads a recording that is suddenly idle as discarded", () => {
+    expect(endedOnTheBar(recording(40), { phase: RecordPhase.IDLE })).toBe("discarded");
+  });
+
+  it("reads a clock that went back as started again", () => {
+    expect(endedOnTheBar(recording(40), recording(0.4))).toBe("restarted");
+    expect(endedOnTheBar(recording(2.4), recording(0.2))).toBe("restarted");
+  });
+
+  it("is neither while the clock runs on, or wobbles by less than a second", () => {
+    expect(endedOnTheBar(recording(40), recording(41))).toBeNull();
+    expect(endedOnTheBar(recording(40), recording(39.6))).toBeNull();
+  });
+
+  it("is neither for a stop, a failure, or anything that was not recording", () => {
+    expect(endedOnTheBar(recording(40), { phase: RecordPhase.SAVING })).toBeNull();
+    expect(endedOnTheBar(recording(40), { phase: RecordPhase.SAVED })).toBeNull();
+    expect(endedOnTheBar(recording(40), { phase: RecordPhase.FAILED })).toBeNull();
+    expect(endedOnTheBar({ phase: RecordPhase.IDLE }, { phase: RecordPhase.IDLE })).toBeNull();
+    expect(endedOnTheBar(undefined, recording(1))).toBeNull();
   });
 });
 

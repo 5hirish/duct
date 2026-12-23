@@ -2087,8 +2087,12 @@ msgid "A recipe the drafting agent follows. Say what it applies to, then write t
 msgstr "起草智能体遵循的配方。说明它适用于什么，然后编写规范。"
 
 #: src/components/editor/RecordDialog.jsx
-msgid "A recording is already running. Stop it from the bar at the top of your screen first."
-msgstr "已有一个录制正在进行。请先在屏幕顶部的控制条中停止它。"
+msgid "A recording is already running. Stop it from Duct's bar on your screen first."
+msgstr "录制已在进行中。请先从屏幕上的 Duct 工具条停止录制。"
+
+#: src/components/editor/RecordDialog.jsx
+#~ msgid "A recording is already running. Stop it from the bar at the top of your screen first."
+#~ msgstr "已有一个录制正在进行。请先在屏幕顶部的控制条中停止它。"
 
 #: src/components/insights/desk/DeskNextDone.jsx
 msgid "A report"
@@ -9575,6 +9579,10 @@ msgstr "更多关于在 {label} 发布帖子"
 msgid "More for {title}"
 msgstr "{title} 的更多操作"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "More shortcuts"
+msgstr "更多快捷键"
+
 #: src/components/audit/QuickAnswer.jsx
 msgid "More than one headline on the page"
 msgstr "页面上不止一个主标题"
@@ -14697,6 +14705,10 @@ msgstr "Duct 内置 · 自定义可创建你自己的副本"
 msgid "Short description"
 msgstr "简短描述"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Shortcuts while you record"
+msgstr "录制时的快捷键"
+
 #: src/app/(app)/execute/page.jsx
 #: src/components/connections/ConnectorBrowser.jsx
 #: src/components/content/PlanList.jsx
@@ -14815,6 +14827,10 @@ msgstr "以英文显示。Duct 仍会以 {language} 语言为你撰写内容；�
 #: src/app/(app)/connections/page.jsx
 msgid "Shown once when the account is created"
 msgstr "账户创建时显示一次"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Shrink or show the controls"
+msgstr "收起或显示控制栏"
 
 #: src/app/(app)/activity/page.jsx
 #: src/app/(app)/artifacts/page.jsx
@@ -15312,6 +15328,10 @@ msgstr "开始"
 msgid "Start a fresh conversation"
 msgstr "开始新对话"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Start again"
+msgstr "重新开始"
+
 #: src/components/settings/AgentConsent.jsx
 msgid "Start again from your agent, so it can send a fresh one."
 msgstr "从你的智能体重新开始，以便它发送新的内容。"
@@ -15438,6 +15458,10 @@ msgstr "3 秒时仍在观看 (%)"
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr "停止"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Stop and save"
+msgstr "停止并保存"
 
 #: src/components/editor/JobProgress.jsx
 msgid "Stop sending"
@@ -16640,6 +16664,10 @@ msgstr "他们一周内就离开了。"
 #: src/components/ProjectMembers.jsx
 msgid "They lose access immediately. Anything they already created stays with the project. You can invite them again later."
 msgstr "他们会立即失去访问权限。他们已创建的任何内容都将保留在项目中。你以后可以再次邀请他们。"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "They work in any app, and only while Duct is recording."
+msgstr "它们适用于任何应用，且仅在 Duct 录制期间生效。"
 
 #: src/components/ProjectMembers.jsx
 msgid "They’ll get an email with a link that works only for this address. Collaborators can edit the project and run agents; only you can invite people or delete it."
