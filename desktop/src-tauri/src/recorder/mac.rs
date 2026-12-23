@@ -31,13 +31,16 @@ use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
+use objc2::msg_send;
+use objc2::runtime::AnyObject;
 use screencapturekit::content_sharing_picker::{
     SCContentSharingPicker, SCContentSharingPickerConfiguration, SCContentSharingPickerMode, SCPickedSource, SCPickerOutcome, SCPickerResult,
 };
+use screencapturekit::error::{SCError, SCStreamErrorCode};
 use screencapturekit::prelude::*;
 use screencapturekit::recording_output::{RecordingCallbacks, SCRecordingOutput, SCRecordingOutputConfiguration, SCRecordingOutputFileType};
 use serde_json::{json, Value};
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Modifiers, Shortcut};
 
 use super::camera::{self, Camera};
@@ -68,6 +71,13 @@ const ROOM_TO_START: u64 = 1024 * 1024 * 1024;
 /// The stop bar, in points: a clock and one button, top centre, under the menu bar.
 const BAR_SIZE: (f64, f64) = (168.0, 44.0);
 const BAR_TOP: f64 = 44.0;
+
+/// AppKit's `NSWindowSharingNone`: a window no capture may read. What
+/// `content_protected` asks for, and what `in_no_picture` reads back.
+const SHARING_NONE: usize = 0;
+
+/// How long the main thread has to say how the bar's window is shared.
+const BAR_CHECK_WAIT: Duration = Duration::from_secs(2);
 
 /// What the picker handed back: the filter is the permission, so it is kept
 /// here and only its id goes to the page.
@@ -161,6 +171,8 @@ enum Event {
     Failed,
     /// The stream ended by itself: the window closed, the screen went away.
     StreamEnded,
+    /// The person stopped it from macOS's own controls, in the menu bar.
+    StoppedInMacos,
     VoiceFinished,
     /// The voice's file stopped being written: the mic was unplugged, or
     /// macOS took it away.
@@ -256,13 +268,30 @@ impl SCStreamOutputTrait for Ignore {
     fn did_output_sample_buffer(&self, _sample: CMSampleBuffer, _of_type: SCStreamOutputType) {}
 }
 
-/// Tells the watcher when the stream ends without being asked to.
+/// Tells the watcher when the stream ends without being asked to, and when
+/// it was the person who ended it, from macOS.
 struct Ended(mpsc::Sender<Event>);
 
 impl SCStreamDelegateTrait for Ended {
+    // Called before `stream_did_stop` for the same ending, so the watcher
+    // hears who stopped it before it hears that it stopped.
+    fn did_stop_with_error(&self, error: SCError) {
+        if stopped_by_the_person(&error) {
+            let _ = self.0.send(Event::StoppedInMacos);
+        }
+    }
+
     fn stream_did_stop(&self, _error: Option<String>) {
         let _ = self.0.send(Event::StreamEnded);
     }
+}
+
+/// macOS puts a Stop of its own in the menu bar while anything records the
+/// screen. Pressed there, the stream ends with this one reason: the person
+/// meant it, so the take is saved as if they had pressed Duct's Stop. Every
+/// other ending the stream did not ask for is what was recorded going away.
+fn stopped_by_the_person(error: &SCError) -> bool {
+    matches!(error, SCError::SCStreamError { code: SCStreamErrorCode::UserStopped, .. })
 }
 
 /// A stream of `filter` with Apple's writer on it, ready to start: the
@@ -435,7 +464,7 @@ pub fn start(app: &AppHandle, request: &StartRequest, take: &Take) -> Result<(),
 
     // The bar first: a recording with no visible Stop is one this module
     // does not make, so no bar, no recording.
-    open_bar(app).map_err(|_| Code::Failed)?;
+    open_bar(app)?;
     let started = count_and_record(app, request, take, &picked);
     if let Err(code) = started {
         close_bar(app);
@@ -558,6 +587,13 @@ impl Watch {
                 Ok(Event::Finished) => video_done = true,
                 Ok(Event::Failed) => break Err(self.failure()),
                 Ok(Event::StreamEnded) => {}
+                // Their Stop, pressed in macOS: the same as ours from here on.
+                // The streams still running are stopped below, with the rest.
+                Ok(Event::StoppedInMacos) => {
+                    if self.shared.asked.set(Instant::now()).is_ok() {
+                        set_phase(Phase::Saving);
+                    }
+                }
                 Ok(Event::VoiceFinished) => voice_done = true,
                 Ok(Event::VoiceFailed) => (voice_done, lost) = (true, true),
                 // A camera that is unplugged ends its file whole.
@@ -686,10 +722,16 @@ impl Watch {
 /// desktop, and left out of the picture (`content_protected`). It holds no
 /// permission to call a command: Stop is a link, and the guard here turns
 /// that one address into `stop` and refuses every other (`bar_navigation`).
-fn open_bar(app: &AppHandle) -> tauri::Result<()> {
+///
+/// Left out by how the window is shared, not by leaving it out of the filter:
+/// naming a window to a filter means listing windows, which needs the Screen
+/// Recording grant the picker spares the person. So the window is asked how
+/// it is shared once it is up, and a bar that would be in the picture is no
+/// bar: the start is refused.
+fn open_bar(app: &AppHandle) -> Result<(), Code> {
     close_bar(app);
     let stopper = app.clone();
-    let page = bar_url().parse().map_err(|_| tauri::Error::InvalidWebviewUrl("the stop bar's address"))?;
+    let page = bar_url().parse().map_err(|_| Code::Failed)?;
     let mut builder = WebviewWindowBuilder::new(app, BAR_LABEL, WebviewUrl::CustomProtocol(page))
         .title("Duct")
         .inner_size(BAR_SIZE.0, BAR_SIZE.1)
@@ -719,8 +761,30 @@ fn open_bar(app: &AppHandle) -> tauri::Result<()> {
             *bar = Some(Area { x, y: BAR_TOP, width: BAR_SIZE.0, height: BAR_SIZE.1, scale: 1.0 });
         }
     }
-    builder.build()?;
+    let bar = builder.build().map_err(|_| Code::Failed)?;
+    if !in_no_picture(app, &bar) {
+        let _ = bar.destroy();
+        return Err(Code::Failed);
+    }
     Ok(())
+}
+
+/// Whether macOS keeps `window` out of every capture, this recording
+/// included: asked of the window itself, on the main thread, where AppKit
+/// answers. No answer in time is a no.
+fn in_no_picture(app: &AppHandle, window: &WebviewWindow) -> bool {
+    let (tx, rx) = mpsc::channel();
+    let window = window.clone();
+    let asked = app.run_on_main_thread(move || {
+        let kept = window.ns_window().is_ok_and(|ns_window| {
+            // SAFETY: Tauri hands back its own live `NSWindow`, and
+            // `sharingType` is a getter that returns an `NSUInteger`.
+            let sharing: usize = unsafe { msg_send![ns_window.cast::<AnyObject>(), sharingType] };
+            sharing == SHARING_NONE
+        });
+        let _ = tx.send(kept);
+    });
+    asked.is_ok() && rx.recv_timeout(BAR_CHECK_WAIT).unwrap_or(false)
 }
 
 fn close_bar(app: &AppHandle) {
@@ -771,7 +835,191 @@ pub fn settle(app: &AppHandle) {
 
 #[cfg(test)]
 mod tests {
+    use screencapturekit::cv::CVPixelBufferLockGuard;
+
     use super::*;
+
+    #[test]
+    fn only_the_persons_own_stop_in_macos_counts_as_a_stop() {
+        let by = |code| SCError::SCStreamError { code, message: None };
+        assert!(stopped_by_the_person(&by(SCStreamErrorCode::UserStopped)));
+        // What was recorded went away, or the system took the stream: not a
+        // Stop anyone pressed, so the take is told as cut short.
+        assert!(!stopped_by_the_person(&by(SCStreamErrorCode::SystemStoppedStream)));
+        assert!(!stopped_by_the_person(&by(SCStreamErrorCode::UserDeclined)));
+        assert!(!stopped_by_the_person(&SCError::StreamError("the window closed".into())));
+    }
+
+    /// Two windows from another program, until it is ended: one magenta and
+    /// shared the way the stop bar is (`NSWindowSharingNone`, which is what
+    /// `content_protected` sets), one cyan and shared like any window.
+    /// Both are on every desktop, as the bar is, so changing desktop mid-test
+    /// does not take them off the screen. In AppKit's numbers, since the
+    /// script bridge has no names for them: no title bar (0), buffered (2),
+    /// above every app's windows (25), on every desktop and beside a
+    /// full-screen app (1 | 256), an app with no Dock icon (1).
+    const TWO_WINDOWS: &str = r"
+        ObjC.import('Cocoa');
+        function show(x, red, green, kept) {
+            const w = $.NSWindow.alloc.initWithContentRectStyleMaskBackingDefer($.NSMakeRect(x, 300, 240, 160), 0, 2, false);
+            w.setBackgroundColor($.NSColor.colorWithSRGBRedGreenBlueAlpha(red, green, 1, 1));
+            w.setLevel(25);
+            w.setCollectionBehavior(257);
+            w.setHasShadow(false);
+            if (kept) w.setSharingType(0);
+            w.orderFrontRegardless;
+            return w;
+        }
+        $.NSApplication.sharedApplication.setActivationPolicy(1);
+        const kept = show(200, 1, 0, true);
+        const plain = show(500, 0, 1, false);
+        $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(30));
+    ";
+    /// Where `TWO_WINDOWS` puts them, in points: left edge, and width and
+    /// height. Both sit 300 points up from the bottom of the screen.
+    const KEPT_LEFT: f64 = 200.0;
+    const PLAIN_LEFT: f64 = 500.0;
+    const WINDOW_SIZE: (f64, f64) = (240.0, 160.0);
+    const WINDOW_BOTTOM: f64 = 300.0;
+
+    /// The pixel format `Look` reads: four bytes a pixel, blue first.
+    const BGRA: u32 = u32::from_be_bytes(*b"BGRA");
+
+    /// How much of each window's place in the newest frame is that window's
+    /// colour, from 0 to 1.
+    #[derive(Default, Clone, Copy, Debug)]
+    struct Seen {
+        kept: f64,
+        plain: f64,
+    }
+
+    /// Reads each frame on its way to the writer.
+    struct Look {
+        seen: Arc<Mutex<Option<Seen>>>,
+        /// The screen's height in points, to turn AppKit's bottom-up places
+        /// into the picture's top-down ones.
+        screen_height: f64,
+        /// The picture's pixels per point.
+        scale: f64,
+    }
+
+    impl Look {
+        /// The share of `left`'s window that is `colour` in `frame`.
+        fn share(&self, frame: &CVPixelBufferLockGuard<'_>, left: f64, colour: fn(u8, u8, u8) -> bool) -> f64 {
+            let px = |points: f64| (points * self.scale) as usize;
+            let (x0, x1) = (px(left), px(left + WINDOW_SIZE.0).min(frame.width()));
+            let top = self.screen_height - WINDOW_BOTTOM - WINDOW_SIZE.1;
+            let (y0, y1) = (px(top), px(top + WINDOW_SIZE.1).min(frame.height()));
+            let (mut hits, mut all) = (0usize, 0usize);
+            for y in y0..y1 {
+                let Some(row) = frame.row(y) else { continue };
+                // Four bytes a pixel: blue, green, red, alpha.
+                for pixel in row[x0 * 4..x1 * 4].chunks_exact(4) {
+                    all += 1;
+                    hits += usize::from(colour(pixel[2], pixel[1], pixel[0]));
+                }
+            }
+            if all == 0 { 0.0 } else { hits as f64 / all as f64 }
+        }
+    }
+
+    impl SCStreamOutputTrait for Look {
+        fn did_output_sample_buffer(&self, sample: CMSampleBuffer, _of_type: SCStreamOutputType) {
+            // A frame in which nothing moved carries no picture.
+            // The capture leaves the pixel format to macOS, which hands back
+            // BGRA; a frame in any other is not one this can read.
+            let Some(picture) = sample.image_buffer().filter(|picture| picture.pixel_format() == BGRA) else { return };
+            let Ok(frame) = picture.lock_read_only() else { return };
+            // Loose on purpose: a wide-gamut screen shifts both colours.
+            let seen = Seen {
+                kept: self.share(&frame, KEPT_LEFT, |r, g, b| r > 180 && g < 110 && b > 180),
+                plain: self.share(&frame, PLAIN_LEFT, |r, g, b| r < 140 && g > 180 && b > 180),
+            };
+            if let Ok(mut newest) = self.seen.lock() {
+                *newest = Some(seen);
+            }
+        }
+    }
+
+    /// Record `filter` the way a take is recorded, for a second and a half,
+    /// and say what the frames that went to the file showed.
+    fn record_and_look(filter: &SCContentFilter, display: &SCDisplay) -> Seen {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("take.mp4");
+        let shared = Arc::new(Shared::default());
+        let (tx, events) = mpsc::channel();
+        let scale = 2.0;
+        let size = ((f64::from(display.width()) * scale) as u32, (f64::from(display.height()) * scale) as u32);
+        let (mut stream, _recording) = capture(filter, size, false, &file, &shared, &tx).unwrap();
+        let seen = Arc::new(Mutex::new(None));
+        stream.add_output_handler(Look { seen: seen.clone(), screen_height: f64::from(display.height()), scale }, SCStreamOutputType::Screen);
+        stream.start_capture().expect("the stream starts");
+        std::thread::sleep(Duration::from_millis(1500));
+        stream.stop_capture().expect("the stream stops");
+        let finished = std::iter::from_fn(|| events.recv_timeout(SAVE_WAIT).ok()).any(|event| matches!(event, Event::Finished));
+        assert!(finished, "the writer said the file was whole");
+        // An app alone on an empty screen is a small file: a picture, not a size.
+        let bytes = std::fs::metadata(&file).unwrap().len();
+        println!("{bytes} bytes in {}", file.display());
+        assert!(bytes > 1_000, "and there is a picture in it");
+        let seen = seen.lock().unwrap().expect("a BGRA frame with a picture in it");
+        seen
+    }
+
+    /// The program showing the two windows, ended when the test is done with
+    /// it, however the test ends.
+    struct Shown(std::process::Child);
+
+    impl Drop for Shown {
+        fn drop(&mut self) {
+            let _ = self.0.kill();
+            let _ = self.0.wait();
+        }
+    }
+
+    /// What keeps the stop bar out of every take: a window shared the way the
+    /// bar is does not reach the frames Duct's own capture writes, on the
+    /// whole screen and when the app that owns it is what is recorded (which
+    /// is a person recording Duct itself). A plain window beside it does
+    /// reach them, so the test is one that can see a window. Ignored by
+    /// default: it needs what `the_real_screen` needs, and it puts two small
+    /// coloured windows on the screen for the few seconds it runs.
+    ///
+    ///   cargo test --lib the_real_bar -- --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn the_real_bar_is_in_no_picture() {
+        let windows = Shown(std::process::Command::new("/usr/bin/osascript").args(["-l", "JavaScript", "-e", TWO_WINDOWS]).spawn().expect("osascript, which every Mac has"));
+        // The script takes a moment to start, longer the first time: wait
+        // until macOS lists both of its windows, then for them to be drawn.
+        let shown = |content: &SCShareableContent| content.windows().iter().filter(|window| window.owning_application().is_some_and(|app| app.process_id() == windows.0.id() as i32)).count() == 2;
+        let content = std::iter::repeat_with(|| {
+            std::thread::sleep(Duration::from_millis(250));
+            SCShareableContent::get().expect("Screen Recording is allowed for this terminal")
+        })
+        .take(60)
+        .find(shown)
+        .expect("the two windows, within fifteen seconds");
+        std::thread::sleep(Duration::from_millis(500));
+        // The main screen, which is where a window with no screen named is
+        // put, and the one macOS measures every place from.
+        let display = content.displays().into_iter().find(|display| display.frame().origin.x == 0.0 && display.frame().origin.y == 0.0).expect("the main screen, unlocked");
+        println!("{} screens; looking at the main one, {} by {} points", content.displays().len(), display.width(), display.height());
+
+        let screen = SCContentFilter::create().with_display(&display).with_excluding_windows(&[]).build();
+        let on_screen = record_and_look(&screen, &display);
+
+        let owner = content.applications().into_iter().find(|app| app.process_id() == windows.0.id() as i32).expect("the program showing the windows");
+        let its_app = SCContentFilter::create().with_display(&display).with_including_applications(&[&owner], &[]).build();
+        let in_its_app = record_and_look(&its_app, &display);
+
+        drop(windows);
+        println!("the whole screen: {on_screen:?}; the app that owns them: {in_its_app:?}");
+        for (what, seen) in [("the whole screen", on_screen), ("the app that owns the windows", in_its_app)] {
+            assert!(seen.plain > 0.9, "recording {what}, the plain window is in the picture: {seen:?}");
+            assert!(seen.kept < 0.01, "recording {what}, the window shared like the bar is not: {seen:?}");
+        }
+    }
 
     /// The whole capture path against the real screen: two seconds of the
     /// first display into a file, stopped, and the file is there. Ignored by
@@ -837,7 +1085,7 @@ mod tests {
                 Event::Finished => video_whole = true,
                 Event::VoiceFinished => voice_whole = true,
                 Event::Failed | Event::VoiceFailed | Event::CameraFailed => panic!("a writer failed"),
-                Event::StreamEnded | Event::CameraFinished => {}
+                Event::StreamEnded | Event::StoppedInMacos | Event::CameraFinished => {}
             }
         }
         let gap = shared.voice_began.get().unwrap().saturating_duration_since(*shared.began.get().unwrap());
