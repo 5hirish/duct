@@ -89,9 +89,10 @@ class EditorVideo(SQLModel, table=True):
     render: dict | None = Field(default=None, sa_column=Column(json_column(), nullable=True))
     # Where the finished file went: {state, link_id, platform, username,
     # publisher, media: {id, mime_type}, bytes, list_id, post_id, url, reason,
-    # title, visibility, at}. ``state`` is PublishState; ``media`` is the
-    # scheduler's name for the file the computer sent it, kept here so the
-    # page never names one.
+    # title, visibility, at, views, views_read_at}. ``state`` is PublishState;
+    # ``media`` is the scheduler's name for the file the computer sent it,
+    # kept here so the page never names one; ``views`` is what the scheduler
+    # last reported, absent while unknown.
     publish: dict | None = Field(default=None, sa_column=Column(json_column(), nullable=True))
     created_at: datetime = Field(default_factory=utcnow, sa_column=Column(utc_datetime(), nullable=False))
     updated_at: datetime = Field(default_factory=utcnow, sa_column=Column(utc_datetime(), nullable=False))

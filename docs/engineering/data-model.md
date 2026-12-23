@@ -1,6 +1,6 @@
 # Data model
 
-**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-13
+**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-23
 
 Every table the backend owns, what it records, and which one answers a given
 question. The models in [`backend/models/`](../../backend/models/) are the
@@ -69,6 +69,7 @@ this list: LangGraph creates and migrates its own tables outside Alembic
 | `agent_contexts` | per project and agent, a JSON blob of working notes the agent carries between runs |
 | `artifacts` | every version of every output (brief, report, image): `group_id` is the identity, one immutable row per version; bytes in object storage, never a public URL |
 | `app_store_entries` | what an app the agent built keeps between visits, per app (`app_id` is the artifact's `group_id`, so it survives a refresh and a new version) and project: a key-value pair (`kv`), its SQLite database as bytes (`db`), or the addresses a search returned to it (`web`). Capped and written only through the app's host (`service/app_host`); deleted with the app |
+| `artifact_shares` | a report or app shared by a public link (#838): one row per link, holding a **copy** of what it shows (the run, sample or real, and the parts of the row the app draws from), its token, its state (`draft`, `live`, `off`) and two counts, views and runs. A stranger's page reads this table and no other; written only by `service/shares.py`, deleted with the report |
 | `project_memories` | see above. Scopes `user`, `project`, `artifact` in one table |
 | `model_usage` | one row per model call with tokens and cost, so a user can see their own bill |
 
@@ -100,4 +101,4 @@ this list: LangGraph creates and migrates its own tables outside Alembic
 
 | Table | Holds |
 |---|---|
-| `editor_videos` | one recording being edited (#599). The recording stays on the person's computer, so this is text only: the attached folder's name and grant id, the file's path inside it, the transcript's words, the cut list on screen, the list Apply was pressed on with the ranges their computer compiled, the publishing kit, where the render went, and where that file was published (the account, the scheduler's name for the file it was sent, the post and its link). Who pressed Apply and who published are `activity_logs` rows (category `editor`), never columns here |
+| `editor_videos` | one recording being edited (#599). The recording stays on the person's computer, so this is text only: the attached folder's name and grant id, the file's path inside it, the transcript's words, the cut list on screen, the list Apply was pressed on with the ranges their computer compiled, the publishing kit, where the render went, and where that file was published (the account, the scheduler's name for the file it was sent, the post and its link, and its views as the scheduler last reported them, with when Duct asked). Who pressed Apply and who published are `activity_logs` rows (category `editor`), never columns here |

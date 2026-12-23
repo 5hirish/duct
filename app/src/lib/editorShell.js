@@ -245,6 +245,19 @@ export async function listenTo(grantId, path, { signal, invoke = tauri, has = he
   return { source: { rate: made.rate, read } };
 }
 
+/**
+ * Where the person clicked in a take from Duct's own recorder, and the zooms
+ * the helper suggests from it (`probe`'s `clicks` and `zooms`, issue #701):
+ * `{ clicks, zooms }`. Null for a recording with no clicks (another recorder,
+ * or clicks left off when it was made) and from an older helper, which does
+ * not say.
+ */
+export async function clicksIn(grantId, path, { signal, invoke = tauri, has = helperHas } = {}) {
+  if (!has(EditorJob.PROBE)) return null;
+  const found = await runQuietly({ job: EditorJob.PROBE, grantId, request: { path } }, { signal, invoke });
+  return Array.isArray(found?.clicks) && Array.isArray(found?.zooms) ? { clicks: found.clicks, zooms: found.zooms } : null;
+}
+
 /** Stop a job. The helper and its ffmpeg end with it. */
 export async function cancelJob(jobId, { invoke = tauri } = {}) {
   try {
@@ -359,6 +372,22 @@ function pictureUrl(image) {
   if (typeof image !== "string" || !/^[A-Za-z0-9_-]+$/.test(image)) return null;
   const base64 = image.replaceAll("-", "+").replaceAll("_", "/");
   return `data:image/jpeg;base64,${base64}${"=".repeat((4 - (base64.length % 4)) % 4)}`;
+}
+
+/**
+ * Pictures of one video at the seconds asked for (the helper's `stills` job,
+ * 640 pixels on the long side): `[{ sec, image }]`, `image` a `data:` URL,
+ * with any frame that would not decode left out. Null where the helper here
+ * has no such job or no frame came back. Run quietly: nobody pressed a
+ * button for it, and a person's own job comes first.
+ */
+export async function takeStills(grantId, path, at, { signal, invoke = tauri, has = helperHas } = {}) {
+  if (!has(EditorJob.STILLS)) return null;
+  const result = await runQuietly({ job: EditorJob.STILLS, grantId, request: { path, at } }, { signal, invoke });
+  const stills = (Array.isArray(result?.stills) ? result.stills : [])
+    .map((still) => ({ sec: Number(still?.sec) || 0, image: pictureUrl(still?.image) }))
+    .filter((still) => still.image);
+  return stills.length ? stills : null;
 }
 
 /**

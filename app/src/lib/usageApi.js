@@ -59,6 +59,7 @@ const AGENT_LABELS = {
   content: msg`Content Studio`,
   tiktok_studio: msg`Content Studio`,
   editor: msg`Editor Studio`,
+  share: msg`Shared links`,
 };
 
 /** Returns a Lingui descriptor for a known key, else the key itself: `i18n._()` renders both. */

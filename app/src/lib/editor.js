@@ -12,6 +12,7 @@
  */
 
 import { CutReason, EditorStatus } from "./editorEnums.js";
+import { planZooms } from "./editorZooms.js";
 
 // A silence this long starts a new paragraph on screen: about where a person
 // stopped to think. Long stretches without one break at the next sentence end.
@@ -248,6 +249,12 @@ export function chaptersOf(video) {
   return (video?.probe?.seconds || 0) < CHAPTERS_FROM_SECONDS ? [] : video?.cut?.chapters || [];
 }
 
+/** Whether two lists cut the same words, whatever zooms they keep. */
+export function sameCuts(a, b) {
+  const words = (cut) => ({ ...editBody(cut), zooms: undefined });
+  return JSON.stringify(words(a)) === JSON.stringify(words(b));
+}
+
 /** Whether two lists say the same thing to the backend (order aside). */
 export function sameList(a, b) {
   return JSON.stringify(editBody(a)) === JSON.stringify(editBody(b));
@@ -297,12 +304,17 @@ export function setReason(cut, why, off) {
   return { ...cut, cuts: cut.cuts.map((c) => (c.why === why ? { ...c, off } : c)) };
 }
 
-/** What `PUT …/cut` takes: word numbers and reasons. The text is read from the transcript there. */
+/**
+ * What `PUT …/cut` takes: word numbers and reasons (the text is read from the
+ * transcript there), and the zooms the person decided on, when there are any
+ * (`lib/editorZooms.js`); left out, the backend keeps the ones it has.
+ */
 export function editBody(cut) {
   return {
     level: cut.level,
     cuts: (cut.cuts || []).map((c) => ({ words: [c.words[0], c.words[1]], why: c.why, off: Boolean(c.off) })),
     chapters: (cut.chapters || []).map((c) => ({ word: c.word, title: c.title })),
+    ...(cut.zooms ? { zooms: cut.zooms } : {}),
   };
 }
 
@@ -331,6 +343,7 @@ export function compiledBody(result) {
     counts: result.counts || {},
     chapters: result.chapters ?? null,
     chapterProblem: result.chapterProblem ?? null,
+    ...(result.kept?.length ? { kept: result.kept.map(([at, why]) => [at, why]) } : {}),
   };
 }
 
@@ -356,6 +369,19 @@ export function waitTotals(compiled) {
   };
 }
 
+/**
+ * The list as it really cuts: a habit cut the helper left in, because cutting
+ * it would clip the word beside it (`kept` in its `cut` answer), is shown as
+ * not cut and marked `held`. The list itself is not changed; a press on it
+ * still switches the person's own choice.
+ */
+export function heldCuts(cut, compiled) {
+  const kept = new Set((compiled?.kept || []).map(([at]) => at));
+  if (!cut || !kept.size) return cut;
+  const held = (c) => !c.off && Array.from({ length: c.words[1] - c.words[0] + 1 }, (_, k) => c.words[0] + k).every((at) => kept.has(at));
+  return { ...cut, cuts: cut.cuts.map((c) => (held(c) ? { ...c, off: true, held: true } : c)) };
+}
+
 /** Where the `n`th render of a recording goes: beside it, never on top of a file. */
 export function renderOut(path, n = 1) {
   const dot = path.lastIndexOf(".");
@@ -364,14 +390,16 @@ export function renderOut(path, n = 1) {
   return `${base}.edited${n > 1 ? `-${n}` : ""}.mp4`;
 }
 
-/** The helper's `render` job for the list that was applied: the kept pieces of one recording. */
+/** The helper's `render` job for the list that was applied: the kept pieces of one recording, and its kept zooms. */
 export function renderRequest(video, out) {
   const { compiled } = video.applied;
+  const zooms = planZooms(video.applied.cut, { source: "a", width: video.probe?.width, height: video.probe?.height });
   return {
     edit: {
       fps: compiled.fps,
       sources: { a: { path: video.path } },
       ranges: compiled.ranges.map((r) => ({ source: "a", ...keptRange(r) })),
+      ...(zooms.length ? { zooms } : {}),
     },
     out,
   };
@@ -396,6 +424,48 @@ export const PUBLISH_LIMITS = Object.freeze({ title: 100, description: 5000, tag
 // Where a platform holds a channel that has not verified a phone number to a
 // length (15 minutes on YouTube). A platform with no entry gets no such note.
 export const UNVERIFIED_SECONDS = Object.freeze({ youtube: 15 * 60 });
+// Where a platform shows a custom thumbnail only on a channel that has
+// verified a phone number; elsewhere the video goes up with a frame the
+// platform picks (YouTube, per Zernio's YouTube media docs).
+export const VERIFIED_THUMBNAIL = Object.freeze(["youtube"]);
+
+// The share of the video each offered thumbnail is taken at, after the first.
+const STILL_SPREAD = [0.1, 0.3, 0.5, 0.7, 0.9];
+
+/**
+ * The moments, in seconds, the publish card offers as the video's thumbnail.
+ * The first is the frame its picture already shows (the helper's glance, a
+ * little way in: `glance` in `engine/helper.mjs`), so nothing changes until
+ * the person picks another; the rest are spread across the video in order.
+ * Six at most, the helper's `STILLS_MAX`, and never two a second apart.
+ */
+export function stillMoments(seconds) {
+  const length = Math.max(0, Number(seconds) || 0);
+  const round = (s) => Math.round(s * 10) / 10;
+  const out = [round(Math.min(10, length * 0.2))];
+  for (const share of STILL_SPREAD) {
+    const at = round(length * share);
+    if (out.every((s) => Math.abs(s - at) >= 1)) out.push(at);
+  }
+  return out;
+}
+
+/**
+ * Whether a frame of this video is wide enough to be its thumbnail. YouTube
+ * takes one 640 pixels wide at least, and the helper's still is 640 on its
+ * long side, so a video taller than it is wide is left to the platform's own
+ * pick. A video of unknown size is offered one.
+ */
+export function thumbnailFits(video) {
+  const { width, height } = video?.probe || {};
+  return !(width > 0 && height > 0) || width >= height;
+}
+
+/** A still's picture as the publish request carries it: the JPEG as base64, or null for anything else. */
+export function thumbnailBody(image) {
+  const prefix = "data:image/jpeg;base64,";
+  return typeof image === "string" && image.startsWith(prefix) ? image.slice(prefix.length) : null;
+}
 
 /**
  * What goes out with the file: the kit's first title (the video's own name

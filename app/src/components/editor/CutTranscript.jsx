@@ -96,8 +96,8 @@ const Paragraph = memo(function Paragraph({ paragraph, words, cuts, anchor, read
                 data-cut={run.cut}
                 disabled={readOnly}
                 aria-pressed={!cut.off}
-                aria-label={`${labels[cut.why]}: ${spoken}`}
-                title={labels[cut.why]}
+                aria-label={`${labels[cut.held ? "held" : cut.why]}: ${spoken}`}
+                title={labels[cut.held ? "held" : cut.why]}
                 onClick={() => onToggle(run.cut)}
                 className={cn(
                   "inline text-left focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
@@ -136,13 +136,16 @@ function same(a, b) {
  * @param playhead  The player's (`createPlayhead`), where the recording can be played; else left out.
  */
 export default function CutTranscript({ words, cut, readOnly = false, onToggle, onAdd, onFix, playhead }) {
-  const { i18n } = useLingui();
+  const { i18n, t } = useLingui();
   const [anchor, setAnchor] = useState(null);
   const [fixing, setFixing] = useState(false);
   const list = useRef(null);
   const cuts = useMemo(() => cut?.cuts || [], [cut]);
   const shown = useMemo(() => paragraphs(words, cuts), [words, cuts]);
-  const labels = useMemo(() => Object.fromEntries(Object.entries(REASON_LABEL).map(([why, label]) => [why, i18n._(label)])), [i18n]);
+  const labels = useMemo(
+    () => ({ ...Object.fromEntries(Object.entries(REASON_LABEL).map(([why, label]) => [why, i18n._(label)])), held: t`Left in: cutting it would clip the word beside it` }),
+    [i18n, t],
+  );
 
   useEffect(() => {
     if (anchor == null) return undefined;

@@ -161,6 +161,47 @@ test.skipIf(!ffmpeg)("a wait of five seconds or more is kept, fast and muted, an
   expect(result.seconds.cut).toBeCloseTo(result.seconds.source - (wait.end - wait.start) * 0.75, 1);
 }, 30_000);
 
+test.skipIf(!ffmpeg)("a tic glued to the word before it is kept and said so; one with a pause around it is cut", async () => {
+  // Word 10's tone heard as two words, "it actually", with no gap between them anywhere in the sound.
+  const glued = [...captions.slice(0, 10), { text: "it", startMs: 10000, endMs: 10300 }, { text: "actually", startMs: 10300, endMs: 10600 }, ...captions.slice(11)];
+  const cuts = [{ words: [5, 5], text: "w5", why: "tic" }, { words: [11, 11], text: "actually", why: "tic" }];
+  const { result, error } = await job("cut", { path: "raw/talk.mp4", captions: glued, spec: { cuts, gaps: { maxSec: 5 } } });
+  expect(error).toBeNull();
+  expect(result.removed).toEqual([[5, "tic"]]);
+  expect(result.kept).toEqual([[11, "clips"]]);
+  expect(result.counts).toEqual({ tic: 1 });
+  // "actually" is still in the cut, whole, and only the one second around w5 went.
+  expect(result.ranges.some((r) => r.start <= 10 && r.end >= 10.6)).toBe(true);
+  expect(Math.abs(result.seconds.source - result.seconds.cut - 1)).toBeLessThan(0.3);
+  // A retake in the same place is cut anyway: the sentence needs it gone, whatever the join costs.
+  const retake = (await job("cut", { path: "raw/talk.mp4", captions: glued, spec: { cuts: [{ ...cuts[1], why: "retake" }], gaps: { maxSec: 5 } } })).result;
+  expect(retake.removed).toEqual([[11, "retake"]]);
+  expect(retake.kept).toEqual([]);
+});
+
+test.skipIf(!ffmpeg)("cut takes out a cough the transcript never had, and no word with it", async () => {
+  // Words for the first 0.6 s of each second but 4 to 6, a room's hiss throughout, and a burst of noise
+  // at 5.2 to 5.5 s that nobody wrote down: the speech model left the cough out.
+  run([
+    "-f", "lavfi", "-i", "aevalsrc=0.5*sin(2*PI*440*t)*lt(mod(t\\,1)\\,0.6)*not(between(t\\,4\\,6.99))+0.4*(random(0)-0.5)*between(t\\,5.2\\,5.5)+0.002*(random(1)-0.5):d=12:s=16000",
+    path.join(root, "raw", "cough.wav"),
+  ]);
+  const words = [0, 1, 2, 3, 7, 8, 9, 10, 11].map((s) => ({ text: `w${s}`, startMs: s * 1000, endMs: s * 1000 + 600 }));
+  const { result, error } = await job("cut", { path: "raw/cough.wav", captions: words, spec: { gaps: { maxSec: 5 } } });
+  expect(error).toBeNull();
+  expect(result.counts).toEqual({ sound: 1 });
+  expect(result.removed).toEqual([]);
+  expect(result.sounds).toHaveLength(1);
+  const [{ start, end }] = result.sounds;
+  expect(Math.abs(start - 5.1)).toBeLessThan(0.03);
+  expect(Math.abs(end - 5.6)).toBeLessThan(0.03);
+  // The cough is gone, every word is whole (the first within the 30 ms its in-point may move), and the cut
+  // is shorter by the cough and its quiet edges alone.
+  for (const r of result.ranges) expect(r.end <= 5.2 || r.start >= 5.5).toBe(true);
+  for (const c of words) expect(result.ranges.some((r) => r.start <= c.startMs / 1000 + 0.03 && r.end >= c.endMs / 1000)).toBe(true);
+  expect(Math.abs(result.seconds.source - result.seconds.cut - (end - start))).toBeLessThan(0.07);
+});
+
 test.skipIf(!ffmpeg)("chapters follow the cut, and a list that breaks YouTube's rules still cuts", async () => {
   const cuts = [{ words: [2, 3], text: "w2 w3", why: "clarity" }];
   const chapters = [{ word: 0, title: "Start" }, { word: 14, title: "Middle" }, { word: 28, title: "End" }];

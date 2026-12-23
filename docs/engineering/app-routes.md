@@ -12,7 +12,7 @@ and not repeated.
 - Three route groups: `(start)` onboarding, `(auth)` the front door, `(app)`
   the signed-in shell.
 - Three signed-out entry points sit outside every group: `invite/`,
-  `authorize/`, `open/audit/`.
+  `authorize/`, `open/audit/`, `r/`.
 - Every routable segment renders `LocalBackendGate`; `check:gate` holds it.
 - Nothing onboarding drafts is written to a project until the person confirms
   which project it is.
@@ -320,7 +320,7 @@ writes the three things a model writes (`lib/editorApi.js`), and
 | **Apply** | **The person's click**, then the helper compiles the list | The ranges and the list's id |
 | Render | The helper | Where the file is inside the folder |
 | Publishing kit | One model call in the backend | Nothing: the kit comes back |
-| **Publish** | **The person's click**, then the helper sends the file to their scheduler | The file's size, then the title, description, tags and who can see it |
+| **Publish** | **The person's click**, then the helper sends the file to their scheduler | The file's size, then the title, description, tags, who can see it and the thumbnail |
 
 What each screen leads with:
 
@@ -466,6 +466,14 @@ What each screen leads with:
   switch in System Settings and may restart Duct, so they are never asked
   unprompted: the Clicks pill leads to a screen that shows the way. The click
   track is clicks only, never the keyboard, and that screen says so.
+- **Zooms come from clicks, and only a take from Duct's recorder has clicks**
+  (#701, `lib/editorZooms.js`). The helper suggests them (`probe` answers a
+  take's `clicks` and `zooms`), so the same clicks always give the same
+  suggestions; the Zooms tab is there only when it has some. Only the
+  person's decisions are stored, in the cut list. A kept zoom changes the
+  video, so it changes the list's id and waits for Apply like a cut (the
+  button reads Apply zooms when nothing else changed). The player zooms as
+  the render will, through `framingAt`; the camera is never zoomed.
 - **A window or an app carries only its own sound; a screen carries all of
   it.** That is how Apple's capture works, so there is no setting for it: one
   line under the pills says so when it applies (`soundIsNarrow`).
@@ -481,6 +489,13 @@ What each screen leads with:
   `publisher_label`, its limits). A second scheduler that carries video shows
   up here with no change to the page. The account picker appears only when
   there is more than one place to send it.
+- **The thumbnail is picked from frames, and the tab's picture shows the
+  pick.** Six frames of the rendered file (the helper's `stills` job), the
+  first the one the picture already shows. The picked one goes with the post
+  as a small JPEG, the one file that passes through Duct. The strip appears
+  only for an account whose scheduler sets one (a destination's `thumbnail`)
+  and a video at least as wide as it is tall (`thumbnailFits`): YouTube takes
+  640 pixels wide at least, and the still is 640 on its long side.
 - **Private is the default, and the choice sits above the button**
   (`VISIBILITIES`). A first upload that turns out wrong is then seen by
   nobody. The post is made now; scheduling it for later is not here yet.
@@ -489,15 +504,21 @@ What each screen leads with:
   with a sentence and the button again.
 - **A post that is going up is checked while the tab is visible**
   (`pollWhileVisible`, every 15 seconds), and the record stays under the
-  title: where it went, who can see it, and the scheduler's own words if it
-  refused.
+  title: where it went, who can see it, its views once it is up, and the
+  scheduler's own words if it refused.
+- **Views are read back when the video is read, at most hourly.** The
+  backend asks the scheduler on `GET` of the video or its publish options
+  and keeps the count on the publish record with when it asked
+  (`views_due` in `backend/service/editor_publish.py`). The list shows the
+  count from the last time a video was opened; an unknown count shows
+  nothing, never zero.
 - **No sparkle and no wand, here or on any new screen.** Write the kit is a
   pen and Write again is a turning arrow: an icon says what the control does.
   `no-sparkle-icon` in `check:design` holds it.
 - **A helper without the `upload` job gets the kit and a line saying to
   update**, never a button that fails (`helperHas`).
 - Not here yet, on purpose: recording (#701), the live preview and timeline
-  (#604), a publish time, a thumbnail on the post, and Shorts, Reels and
+  (#604), a publish time, and Shorts, Reels and
   TikTok, which arrive with the vertical cut. A dropped connection starts
   the file again: the upload is one request.
 
@@ -611,6 +632,7 @@ where they were going.
 | `invite/[token]/` | The invitation landing page |
 | `authorize/` | Where an agent's browser sign-in asks the person (`components/settings/AgentConsent.jsx`). The backend has checked the agent and parked the request; the page sends the browser back to the agent with the answer |
 | `open/audit/[conversationId]/` | The share link for a report: parks the destination, sends through sign-in, then resumes the conversation. The backend hands it only to project members |
+| `r/[token]/` | A public share link (#838): a report or app the agent made, opened by anyone who has the address, with no account. The page draws the copy its sharer published (sample numbers unless they chose real ones), says so once, names the tools it reads, and offers one action twice, "Run this on your numbers", which counts for the sharer, remembers the link's id for the sign-up it may lead to, and opens `/start`. A link that is off, taken down or mistyped is one screen. The server only writes the tags a pasted link unfurls into. Its address is treated as a secret until its sharer posts it: served under the policy that lets the browser reach nobody but us (`next.config.mjs`), left only by a page load, and scrubbed from analytics. Made from a frame's Share button on the canvas (`components/share/ShareSheet.jsx`); never offered on a backend that runs on the person's computer |
 
 `?kickoff=sources` on the share link makes the resumed workspace open by
 asking the agent to check what the bundled sign-in connected and bind the

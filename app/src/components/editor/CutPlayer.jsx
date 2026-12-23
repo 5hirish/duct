@@ -69,11 +69,14 @@ function Track({ url, elements, className, onFirst }) {
  * @param cuts      `cutSpans(…)`: marked on the bar.
  * @param lit       A `CutReason` to pick out: the other cuts' marks fade.
  * @param playhead  `createPlayhead()`: told where it is in the recording, and asked to play from a moment of it.
+ * @param framing   (moment of the recording) => `{ scale, left, top }` or null: the zooms, played as the
+ *                  render will frame them (`framingAt` in `lib/editorZooms.js`). The camera is not zoomed.
  * @param initialView  For the preview.
  */
-export default function CutPlayer({ media, sound, path, seconds, width, height, fps, laid, cuts = NO_CUTS, lit, playhead, className, initialView = CUT }) {
+export default function CutPlayer({ media, sound, path, seconds, width, height, fps, laid, cuts = NO_CUTS, lit, playhead, framing, className, initialView = CUT }) {
   const { i18n, t } = useLingui();
   const screens = useRef([]);
+  const picture = useRef(null);
   const cameras = useRef([]);
   const engine = useRef(null);
   const drawn = useRef(0);
@@ -96,15 +99,20 @@ export default function CutPlayer({ media, sound, path, seconds, width, height, 
   const waiting = isWait(shown[pieceAt(shown, at)]);
 
   const live = useRef({});
-  live.current = { shown, playhead, speed };
+  live.current = { shown, playhead, speed, framing };
 
   // One look at the clock: the pictures put where the sound is, whoever follows along told.
   const look = useCallback((now, always) => {
     const { sound: ear, tracks } = engine.current || {};
     if (!ear) return;
-    const { shown: pieces, playhead: head, speed: pace } = live.current;
+    const { shown: pieces, playhead: head, speed: pace, framing: frame } = live.current;
     const moment = ear.now();
     for (const track of tracks) track.follow(pieces, moment, { playing: ear.playing, speed: pace });
+    // On every frame, by hand: a zoom eases in over half a second, and a React render per frame would be the slow part.
+    if (picture.current) {
+      const f = frame?.(toRecording(pieces, moment));
+      picture.current.style.transform = f ? `translate(${-f.left * f.scale * 100}%, ${-f.top * f.scale * 100}%) scale(${f.scale})` : "";
+    }
     if (always || ear.playing) head?.publish(toRecording(pieces, moment));
     if (always || now - drawn.current >= DRAW_MS) {
       drawn.current = now;
@@ -157,6 +165,7 @@ export default function CutPlayer({ media, sound, path, seconds, width, height, 
     engine.current?.sound.setCut(shown);
     look(performance.now(), true);
   }, [shown, look]);
+  useEffect(() => look(performance.now(), true), [framing, look]);
   useEffect(() => engine.current?.sound.setVolume(silent ? 0 : volume / FULL_VOLUME), [ready, silent, volume]);
   useEffect(() => engine.current?.sound.setSpeed(speed), [ready, speed]);
 
@@ -228,12 +237,14 @@ export default function CutPlayer({ media, sound, path, seconds, width, height, 
     >
       {media && !listening && (
         <div className="recording-picture overflow-hidden">
-          <Track
-            url={media.video.url}
-            elements={screens}
-            className="absolute inset-0 size-full object-contain"
-            onFirst={(el) => (el ? el.videoWidth && setRatio(el.videoWidth / el.videoHeight) : setBroken(true))}
-          />
+          <div ref={picture} className="absolute inset-0 origin-top-left">
+            <Track
+              url={media.video.url}
+              elements={screens}
+              className="absolute inset-0 size-full object-contain"
+              onFirst={(el) => (el ? el.videoWidth && setRatio(el.videoWidth / el.videoHeight) : setBroken(true))}
+            />
+          </div>
           {media.camera && (
             <div className="recording-camera z-2 overflow-hidden">
               <Track url={media.camera.url} elements={cameras} className="absolute inset-0 size-full object-cover" />

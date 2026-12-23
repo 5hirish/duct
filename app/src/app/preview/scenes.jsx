@@ -79,7 +79,7 @@ import { EditorPhase, EditorProblem } from "@/hooks/useEditorVideo";
 import { JobCode } from "@/lib/editorShell";
 import {
   EDITOR_FOLDER, EDITOR_GOING_UP, EDITOR_NEW, EDITOR_NO_CHANNEL, EDITOR_NO_SCHEDULER, EDITOR_OUTLETS, EDITOR_OUTLETS_SHORT, EDITOR_OUTLETS_TWO,
-  EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TAKE, EDITOR_TAKE_MEDIA, EDITOR_TALL_FRAME, editorFrame, editorGlance, editorStats, editorSummary,
+  EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TAKE, EDITOR_TAKE_CLICKS, EDITOR_TAKE_MEDIA, EDITOR_TALL_FRAME, EDITOR_ZOOMING, editorFrame, editorGlance, editorStats, editorStill, editorSummary,
 } from "@/lib/__fixtures__/editorStory.mjs";
 import CloneSourceNote from "@/components/content/CloneSourceNote";
 import { FormatCard, FormatDetailSheet, FormatEditorSheet } from "@/components/content/FormatLibrary";
@@ -147,6 +147,8 @@ import ChangeSetSheet from "@/components/execution/ChangeSetSheet";
 import SiteHealthReport from "@/components/audit/SiteHealthReport";
 import PinLayer from "@/components/artifacts/PinLayer";
 import { markResolved, pinThreads, threadsOn } from "@/lib/pins";
+import ShareSheet from "@/components/share/ShareSheet";
+import SharedReport from "@/components/share/SharedReport";
 import DESIGNED_FIXTURE from "@/lib/__fixtures__/designed-report.json";
 import DESIGNED_STORY from "@/lib/__fixtures__/designed-story.json";
 import PAGE_REPORT from "@/lib/__fixtures__/page-report.json";
@@ -438,6 +440,58 @@ const DESIGNED_ROW = {
   id: "6c1f5d1e-designed", group_id: "6c1f5d1e-group", title: DESIGNED_FIXTURE.run.title,
   meta: DESIGNED_FIXTURE.meta, structured_json: DESIGNED_FIXTURE.run,
 };
+
+// Public share links (#838). The calls lib/shareLinks.js makes are answered
+// here from the designed-report fixture, so each state opens with no backend.
+const SHARE_COPY = { title: DESIGNED_ROW.title, run: DESIGNED_ROW.structured_json, meta: DESIGNED_ROW.meta };
+// Made up: no link has this token. Built, not written out, for the reason
+// `previewPlaintext` below gives (scripts/security/audit.py).
+const SHARE_TOKEN = ["example", "share", "link", "example", "token"].join("-");
+const shareRow = (over = {}) => ({
+  id: "share-sample", artifact_id: DESIGNED_ROW.id, status: "draft", mode: "sample", token: "", leaks: [], views: 0, runs: 0, snapshot: SHARE_COPY, ...over,
+});
+const later = (value, ms = 400) => new Promise((resolve) => setTimeout(() => resolve(value), ms));
+
+function fakeShareApi({ current = null, leaks = [] } = {}) {
+  return {
+    getShare: () => later({ available: true, share: current }, 100),
+    readShare: () => later(shareRow({ leaks })),
+    // A sample is a model call, so it takes a moment; real numbers are a copy.
+    previewShare: (_id, mode) => later(shareRow({ id: `share-${mode}`, mode, leaks: mode === "sample" ? leaks : [] }), mode === "sample" ? 1400 : 200),
+    fixShare: () => later(shareRow()),
+    publishShare: (id) => later(shareRow({ id, status: "live", token: SHARE_TOKEN, mode: id === "share-real" ? "real" : "sample" })),
+    turnOffShare: () => later(null, 200),
+  };
+}
+
+function ShareSheetScene({ current = null, leaks }) {
+  const api = useMemo(() => fakeShareApi({ current, leaks }), [current, leaks]);
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>Share</Button>
+      <ShareSheet doc={DESIGNED_ROW} open={open} onOpenChange={setOpen} api={api} />
+    </>
+  );
+}
+
+const SHARE_LEAKS = [
+  { kind: "name", text: "Solo brand EU", where: "page", path: "", suggestion: "Brand search" },
+  { kind: "figure", text: "610", where: "page", path: "" },
+];
+const SHARE_LIVE = shareRow({ status: "live", token: SHARE_TOKEN, views: 42, runs: 3 });
+
+function SharedReportScene({ gone = false }) {
+  const api = useMemo(
+    () => ({
+      readSharedReport: () => (gone ? Promise.reject(Object.assign(new Error("gone"), { status: 404 })) : later({ id: "share-sample", sample: true, ...SHARE_COPY }, 200)),
+      countShare: async () => {},
+      reportSharedPage: () => later(null),
+    }),
+    [gone],
+  );
+  return <SharedReport token={SHARE_TOKEN} api={api} />;
+}
 
 function DesignedReportScene({ schedule = null, topModel }) {
   const [rows, setRows] = useState([]);
@@ -1004,7 +1058,8 @@ function QaArtifactScene() {
 // Fixtures stand in for the three fetches: the document list, each frame's
 // bytes and the conversation list.
 const CANVAS_DOCS = [
-  { id: DESIGNED_ROW.id, group_id: DESIGNED_ROW.group_id, title: DESIGNED_ROW.title, version: 2, has_content: false, content_type: "application/vnd.duct.artifact-run+json", created_at: "2026-12-05T09:10:00Z" },
+  // `kind` is what makes a frame shareable (lib/shareLinks.js `canShare`), so its Share tool shows here.
+  { id: DESIGNED_ROW.id, group_id: DESIGNED_ROW.group_id, kind: "custom-report", title: DESIGNED_ROW.title, version: 2, has_content: false, content_type: "application/vnd.duct.artifact-run+json", created_at: "2026-12-05T09:10:00Z" },
   { id: "canvas-brief", group_id: "canvas-brief-g", title: "Why trials fell in November", version: 1, has_content: true, content_type: "text/markdown", created_at: "2026-12-05T08:40:00Z" },
 ];
 // A report on the board while it is written: one canvas job's stream
@@ -4526,6 +4581,9 @@ const editorCompilesAWait = async (video) => {
   return { ...kept, ranges, seconds: { ...kept.seconds, cut }, counts: { wait: 1 } };
 };
 const editorCannotListen = async () => null;
+// A take's clicks and the zooms suggested from them, or a recording with none (any other recorder).
+const editorClicks = async () => EDITOR_TAKE_CLICKS;
+const editorNoClicks = async () => null;
 const specOf = (cut) => cut && { cuts: cut.cuts.filter((c) => !c.off).map((c) => ({ words: c.words })) };
 
 function DropScene({ busy = false }) {
@@ -4539,23 +4597,25 @@ function DropScene({ busy = false }) {
   );
 }
 
-function EditorScene({ live = true, video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null, plays = editorPlays, hasKey = editorHasKey, compiles = editorCompiles }) {
+function EditorScene({ live = true, video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null, plays = editorPlays, hasKey = editorHasKey, clicks = editorNoClicks, compiles = editorCompiles }) {
   const [video, setVideo] = useState(() => ({ ...initial, spec: specOf(initial.cut) }));
   const correct = (fixes) => setVideo((v) => ({ ...v, transcript: { ...v.transcript, captions: v.transcript.captions.map((w, n) => ({ ...w, text: fixes.find((f) => f.at === n)?.text ?? w.text })) } }));
   const actions = { ...EDITOR_NOOP, correct, edit: (cut) => setVideo((v) => ({ ...v, cut, spec: specOf(cut) })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
   return (
     <div className="app-main w-full bg-background p-6">
-      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} openWith={plays} listenWith={live ? editorListens : editorCannotListen} compileWith={compiles} askSpeech={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
+      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} stillsWith={editorStills} openWith={plays} listenWith={live ? editorListens : editorCannotListen} compileWith={compiles} zoomsWith={clicks} askSpeech={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
     </div>
   );
 }
 
 // One state of the publish controls, named, as they sit under the video's picture and title.
-function PublishStateRow({ name, video = EDITOR_RENDERED, outlets = EDITOR_OUTLETS, canUpload = true, phase = null, progress = null }) {
+// `stills`: the frames its thumbnail can be, where the row shows the strip.
+function PublishStateRow({ name, video = EDITOR_RENDERED, outlets = EDITOR_OUTLETS, stills = null, canUpload = true, phase = null, progress = null }) {
+  const [stillAt, setStillAt] = useState(0);
   return (
     <div className="flex flex-col gap-3 py-5 first:pt-0 last:pb-0">
       <p className="text-xs font-medium text-muted-foreground">{name}</p>
-      <PublishControls video={video} outlets={outlets} phase={phase} progress={progress} startedAt={0} canPublish canUpload={canUpload}
+      <PublishControls video={video} outlets={outlets} stills={stills} stillAt={stillAt} onStill={setStillAt} phase={phase} progress={progress} startedAt={0} canPublish canUpload={canUpload}
         onLoad={EDITOR_NOOP.loadOutlets} onPublish={() => {}} onCancel={() => {}} />
     </div>
   );
@@ -4573,6 +4633,10 @@ const editorGlanceAll = (_grantId, items) =>
 const editorCanGlance = () => true;
 // The Publish tab's picture, from the story, where the app would ask the helper.
 const EDITOR_GLANCE_WITH = { glance: (grantId, items) => editorGlanceAll(grantId, items), can: () => true };
+// The frames its thumbnail can be, a moment late like the helper's, so the strip shimmers first.
+const editorStills = (_grantId, _path, at) => new Promise((resolve) => setTimeout(() => resolve(at.map((sec, n) => ({ sec, image: editorStill(n) }))), 400));
+const EDITOR_STILLS = [10, 24.3, 72.9, 121.5, 170.1, 218.7].map((sec, n) => ({ sec, image: editorStill(n) }));
+const EDITOR_STILLS_COMING = EDITOR_STILLS.map(({ sec }) => ({ sec }));
 const editorCannotGlance = () => false;
 
 // One file by itself, as the shell from 0.11.0 on a Mac offers it.
@@ -6932,6 +6996,46 @@ export const SCENES = [
     render: () => <AppConsentScene />,
   },
   {
+    id: "share-sheet",
+    state: "sample numbers, ready to publish",
+    group: "Share",
+    title: "Share a report by a public link",
+    note: "The sheet a frame's Share button opens on the canvas (components/share/ShareSheet.jsx, issue 838). It opens by making the sample: one model call on the sharer's key, a moment here. Left: the exact copy the link will show, drawn by the component the public page uses, and the card it unfurls into. Right: sample numbers (the default) or real ones, then Publish. Choose real numbers and Publish asks a second time. Publish shows the address, Copy and the counts; Turn off asks first. Check: one filled button, the preview scrolls on its own, 390 stacks the preview over the choice, dark.",
+    render: () => <ShareSheetScene />,
+  },
+  {
+    id: "share-sheet-blocked",
+    state: "a real name is still in the sample",
+    group: "Share",
+    title: "Share · a real name is left",
+    note: "The backend's check found a name the model did not swap and a figure typed into the page (service/shares.py `check`). Publish is off until both are settled. “Change it to …” replaces the name everywhere in the copy and checks again; a figure may only happen to match, so the sharer can say it is not theirs. Either press clears both here: the fake answers with a clean draft. Check: each warning names the word and where it is, and settling it is one press.",
+    render: () => <ShareSheetScene leaks={SHARE_LEAKS} />,
+  },
+  {
+    id: "share-sheet-live",
+    state: "the link is on, a week later",
+    group: "Share",
+    title: "Share · your link is on",
+    note: "Opening Share on a report that already has a link: the address, Copy, how many opened it and how many pressed “Run this on your numbers” (counts only, never who), See the page, and Turn off, which asks first because the address never comes back. No preview: the page is one click away.",
+    render: () => <ShareSheetScene current={SHARE_LIVE} />,
+  },
+  {
+    id: "shared-report",
+    state: "a public link, signed out",
+    group: "Share",
+    title: "A shared report, opened by a stranger",
+    note: "The page behind /r/<token> (components/share/SharedReport.jsx): no account, no app shell. The report is the designed-report fixture, drawn by StoredArtifactRun from a row with no id, so an app in it has nothing to call. “Sample numbers” is said once, above the report. One action, twice: Run this on your numbers, which never says sign up. The footer names the tools it reads, Made with Duct, and Report this page (a note to the operator; the page stays up). Check: the header button stays in reach while scrolling, 390, dark.",
+    render: () => <SharedReportScene />,
+  },
+  {
+    id: "shared-report-gone",
+    state: "the link is off, or never existed",
+    group: "Share",
+    title: "A shared link that is gone",
+    note: "One screen for a link turned off, taken down or mistyped: the address says nothing about what it used to hold. The way on is the free site check.",
+    render: () => <SharedReportScene gone />,
+  },
+  {
     id: "qa-artifact",
     state: "the row the QA agent hands in · the designed-report fixture by hand",
     group: "InsightsWorkspace",
@@ -8539,22 +8643,32 @@ export const SCENES = [
     render: () => <EditorScene video={EDITOR_PROPOSED} plays={editorNoPlayer} />,
   },
   {
+    id: "editor-zooms",
+    state: "a take from Duct's recorder: six zooms suggested from its clicks, one kept, one skipped",
+    group: "Editor Studio",
+    title: "Zooms suggested from where you clicked",
+    note: "The Zooms tab, there only for a recording made in Duct with clicks on. Each run of clicks is one suggestion that eases in just before the first click, follows the clicks and eases out after. A row keeps or skips it and picks how far it goes in; picking a depth keeps it. Under the player the recording is laid out in lanes: the zooms (dashed until decided, orange once kept, faded when skipped), the video with the cut pieces taken out, and a tick per click. Play it: the picture zooms as the render will, and on the Cut tab only the kept ones play. What to check: the tab says how many; the header's Apply stays the screen's one filled button; a row's Keep and Skip undo themselves on a second press; the header's button reads Apply zooms when only zooms changed since the cut was applied.",
+    render: () => <EditorScene video={EDITOR_ZOOMING} tab="zooms" clicks={editorClicks} />,
+  },
+  {
     id: "editor-publish",
     state: "applied and rendered, kit written",
     group: "Editor Studio",
     title: "The render and the publishing kit",
-    note: "The Publish tab after Apply. The file's place inside the attached folder (never a path on the disk), then three titles, a description and tags written from the words that are left, then the card that sends the file out. Every field is editable and has a Copy; the description copies with the chapter lines under it. What to check: Publish is the screen's one filled button once the render matches the list; the card shows the title that goes out and it follows Or use; Private is chosen until the person picks otherwise.",
+    note: "The Publish tab after Apply. The file's place inside the attached folder (never a path on the disk), then three titles, a description and tags written from the words that are left, then the card that sends the file out. Every field is editable and has a Copy; the description copies with the chapter lines under it. What to check: Publish is the screen's one filled button once the render matches the list; the card shows the title that goes out and it follows Or use; Private is chosen until the person picks otherwise; picking another thumbnail frame changes the picture at the top, because that is what goes out.",
     render: () => <EditorScene video={EDITOR_RENDERED} tab="publish" outlets={EDITOR_OUTLETS} />,
   },
   {
     id: "editor-publish-card",
-    state: "one channel, two accounts, too long, no scheduler, no channel, an older app, sending at 41%, going up, published, refused",
+    state: "one channel, a thumbnail to pick, frames on their way, two accounts, too long, no scheduler, no channel, an older app, sending at 41%, going up, published with its views, refused",
     group: "Editor Studio",
     title: "Sending the finished video out",
-    note: "Every state of the publish controls, as they sit under the video's picture and title on the Publish tab. The scheduler here is invented (Relay): the page names whichever one the backend says can carry the file. The file goes from this computer to the scheduler, never through Duct. What to check: each state is one decision and one button; an empty state says the one thing to do and links to it; a video too long for the account says both lengths and the button is off; a refusal is in the scheduler's own words; only a published video has a link.",
+    note: "Every state of the publish controls, as they sit under the video's picture and title on the Publish tab. The scheduler here is invented (Relay): the page names whichever one the backend says can carry the file. The file goes from this computer to the scheduler, never through Duct. What to check: each state is one decision and one button; an empty state says the one thing to do and links to it; a video too long for the account says both lengths and the button is off; a refusal is in the scheduler's own words; only a published video has a link. The thumbnail strip starts on the frame the video's picture shows and one frame is always picked; it shows only for an account whose scheduler sets a thumbnail, and frames still on their way hold their size. A published video says its views and when they were read, and nothing while they are unknown.",
     render: () => (
       <div className="@container flex w-full max-w-xl flex-col divide-y bg-background p-4">
         <PublishStateRow name="One channel" />
+        <PublishStateRow name="A thumbnail to pick" stills={EDITOR_STILLS} />
+        <PublishStateRow name="Thumbnail frames on their way" stills={EDITOR_STILLS_COMING} />
         <PublishStateRow name="Two accounts" outlets={EDITOR_OUTLETS_TWO} />
         <PublishStateRow name="Too long for the account" outlets={EDITOR_OUTLETS_SHORT} />
         <PublishStateRow name="No scheduler connected" outlets={EDITOR_NO_SCHEDULER} />
@@ -8838,12 +8952,12 @@ export const SCENES = [
     state: "the desktop hero over three videos",
     group: "Editor Studio",
     title: "Editor Studio in a browser",
-    note: "What /editor shows without the desktop app: what the editor does today (it promises no recording, zooms or posting, which are not built), one way to get it, the real transcript over a few invented sentences framed as an example, and the project's videos to read. What to check: the example sits beside the words from 56rem and under them below; a row's badge never wraps under its title; the length reads kept-from-source once a list is applied.",
+    note: "What /editor shows without the desktop app: what the editor does today (it promises no recording, zooms or posting, which are not built), one way to get it, the real transcript over a few invented sentences framed as an example, and the project's videos to read. What to check: the example sits beside the words from 56rem and under them below; a row's badge never wraps under its title; the length reads kept-from-source once a list is applied; a published row says its views before its length.",
     render: () => (
       <div className="app-main flex w-full flex-col gap-6 bg-background p-4">
         <EditorDesktopHero />
         <div className="flex flex-col gap-3">
-          {[EDITOR_NEW, EDITOR_PROPOSED, EDITOR_RENDERED].map((video, n) => (
+          {[EDITOR_NEW, EDITOR_PROPOSED, EDITOR_PUBLISHED].map((video, n) => (
             <VideoCard key={n} video={editorSummary(video)} onDelete={() => {}} />
           ))}
         </div>

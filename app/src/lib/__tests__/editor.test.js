@@ -5,6 +5,7 @@ import {
   chaptersOf,
   clock,
   compiledBody,
+  heldCuts,
   cutTotals,
   destinationProblem,
   editBody,
@@ -27,6 +28,9 @@ import {
   sameWords,
   setReason,
   splitWord,
+  stillMoments,
+  thumbnailBody,
+  thumbnailFits,
   titleFromPath,
   toggleCut,
   topReasons,
@@ -192,6 +196,16 @@ describe("the helper's jobs", () => {
     expect(body).toEqual(compiled);
   });
 
+  it("keeps the habit words the helper left in, and shows their cuts as the video has them", () => {
+    expect(compiledBody({ ...compiled, kept: [] })).toEqual(compiled);
+    const body = compiledBody({ ...compiled, kept: [[4, "clips"]] });
+    expect(body.kept).toEqual([[4, "clips"]]);
+    const cut = { level: "medium", cuts: [{ words: [4, 4], why: "tic", off: false }, { words: [6, 7], why: "filler", off: false }, { words: [9, 9], why: "tic", off: true }], chapters: [] };
+    const shown = heldCuts(cut, { ...body, kept: [[4, "clips"], [6, "clips"], [9, "clips"]] });
+    expect(shown.cuts.map((c) => [c.off, Boolean(c.held)])).toEqual([[true, true], [false, false], [true, false]]);
+    expect(heldCuts(cut, compiled)).toBe(cut);
+  });
+
   it("renders the kept pieces of the one recording", () => {
     const video = { path: "takes/demo.mov", applied: { list_id: "a".repeat(16), compiled } };
     expect(renderRequest(video, "takes/demo.edited.mp4")).toEqual({
@@ -268,6 +282,31 @@ describe("what goes out with the file", () => {
     expect(publishIsCurrent({ applied, render, publish: { list_id: "b".repeat(16) } })).toBe(false);
     expect(publishIsCurrent({ applied, render: { out: "x.mp4", list_id: "c".repeat(16) }, publish: { list_id: "c".repeat(16) } })).toBe(false);
     expect(publishIsCurrent({ applied, render })).toBe(false);
+  });
+});
+
+describe("the frames a thumbnail can be", () => {
+  it("start with the frame the video's picture shows, then spread across it", () => {
+    expect(stillMoments(540.2)).toEqual([10, 54, 162.1, 270.1, 378.1, 486.2]);
+  });
+
+  it("are never two a second apart, however short the video", () => {
+    expect(stillMoments(20)).toEqual([4, 2, 6, 10, 14, 18]);
+    expect(stillMoments(3)).toEqual([0.6, 2.1]);
+    expect(stillMoments(0)).toEqual([0]);
+  });
+
+  it("are offered only where a frame is as wide as YouTube's smallest thumbnail", () => {
+    expect(thumbnailFits({ probe: { width: 1920, height: 1080 } })).toBe(true);
+    expect(thumbnailFits({ probe: { width: 1080, height: 1080 } })).toBe(true);
+    expect(thumbnailFits({ probe: { width: 1080, height: 1920 } })).toBe(false);
+    expect(thumbnailFits({ probe: {} })).toBe(true);
+  });
+
+  it("go out as the JPEG alone, and a picture that is not one goes out as nothing", () => {
+    expect(thumbnailBody("data:image/jpeg;base64,/9j/AA==")).toBe("/9j/AA==");
+    expect(thumbnailBody("data:image/svg+xml,%3Csvg%3E")).toBeNull();
+    expect(thumbnailBody(undefined)).toBeNull();
   });
 });
 

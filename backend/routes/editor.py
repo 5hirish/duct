@@ -27,6 +27,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import (
     AfterValidator,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     SerializerFunctionWrapHandler,
@@ -87,6 +88,10 @@ MAX_CHAPTERS = 100
 MAX_SECONDS = 1_000_000
 # Far above any scheduler's own cap, which is checked per destination.
 MAX_UPLOAD_BYTES = 64 * 1024**3
+# YouTube's own cap on a custom thumbnail. The helper's frame is a tenth of it.
+MAX_THUMBNAIL_BYTES = 2 * 1024**2
+_MAX_THUMBNAIL_CHARS = -(-MAX_THUMBNAIL_BYTES // 3) * 4
+_JPEG_START = b"\xff\xd8\xff"
 
 _DRIVE = re.compile(r"^[A-Za-z]:")
 
@@ -104,6 +109,22 @@ def _relative(value: str) -> str:
 
 
 RelativePath = Annotated[str, StringConstraints(min_length=1, max_length=1024), AfterValidator(_relative)]
+
+
+def _jpeg(value: object) -> bytes:
+    """A picture the helper took, as base64: a JPEG within YouTube's size, or refused."""
+    if not isinstance(value, str) or len(value) > _MAX_THUMBNAIL_CHARS:
+        raise ValueError("must be a JPEG of at most 2 MB, as base64")
+    try:
+        data = base64.b64decode(value, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError("must be a JPEG of at most 2 MB, as base64") from exc
+    if not data.startswith(_JPEG_START) or len(data) > MAX_THUMBNAIL_BYTES:
+        raise ValueError("must be a JPEG of at most 2 MB, as base64")
+    return data
+
+
+Jpeg = Annotated[bytes, BeforeValidator(_jpeg)]
 Line = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
 Seconds = Annotated[float, Field(ge=0, le=MAX_SECONDS)]
 
@@ -188,13 +209,45 @@ class ChapterEdit(_Body):
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 
 
+Pixel = Annotated[int, Field(ge=0, le=20_000)]
+
+
+def _depth(value: float) -> float:
+    if value not in videos.ZOOM_DEPTHS:
+        raise ValueError(f"a zoom is one of {', '.join(map(str, videos.ZOOM_DEPTHS))} deep")
+    return value
+
+
+class ZoomEdit(_Body):
+    """A zoom the person kept or skipped, as the helper suggested it from their
+    clicks (``probe``'s ``zooms``) and at the depth they picked. Times are
+    seconds in the recording; ``x``/``y`` and the path are its pixels."""
+
+    start: Seconds
+    end: Seconds
+    click: Seconds
+    x: Pixel
+    y: Pixel
+    path: Annotated[list[tuple[Seconds, Pixel, Pixel]], Field(max_length=videos.MAX_ZOOM_POINTS)] | None = None
+    depth: Annotated[float, AfterValidator(_depth)] = videos.ZOOM_DEPTH
+    kept: bool
+
+    @model_validator(mode="after")
+    def _in_order(self) -> ZoomEdit:
+        if not self.start <= self.click <= self.end or self.end - self.start > videos.MAX_ZOOM_SECONDS or self.end == self.start:
+            raise ValueError("a zoom starts, is clicked and ends in that order, and lasts at most an hour")
+        return self
+
+
 class CutListEdit(_Body):
     """The list as the person left it: word numbers and reasons only. The text
-    of each cut is read from the transcript, never taken from the page."""
+    of each cut is read from the transcript, never taken from the page.
+    ``zooms`` left out keeps the zooms already decided."""
 
     level: CutLevel
     cuts: Annotated[list[CutEdit], Field(max_length=MAX_CUTS)]
     chapters: Annotated[list[ChapterEdit], Field(max_length=MAX_CHAPTERS)] = []
+    zooms: Annotated[list[ZoomEdit], Field(max_length=videos.MAX_ZOOMS)] | None = None
 
 
 class Range(_Body):
@@ -230,6 +283,8 @@ class Compiled(_Body):
     counts: dict[Annotated[str, StringConstraints(max_length=40)], Annotated[int, Field(ge=0)]] = {}
     chapters: Annotated[list[Annotated[str, StringConstraints(max_length=200)]], Field(max_length=MAX_CHAPTERS)] | None = None
     chapterProblem: Annotated[str, StringConstraints(max_length=500)] | None = None
+    # Words of a habit cut the helper left in, because no quiet join was beside them: `[index, why]`.
+    kept: Annotated[list[tuple[Annotated[int, Field(ge=0)], Annotated[str, StringConstraints(max_length=40)]]], Field(max_length=MAX_CUTS)] | None = None
 
 
 class Apply(_Body):
@@ -257,12 +312,15 @@ class UploadAsk(_Body):
 
 
 class PublishAsk(_Body):
-    """What the person saw on the card when they pressed Publish."""
+    """What the person saw on the card when they pressed Publish. ``thumbnail``
+    is the frame they picked, taken on their computer; without one the
+    platform picks its own."""
 
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
     description: Annotated[str, StringConstraints(max_length=5000)] = ""
     tags: Annotated[list[Annotated[str, StringConstraints(max_length=100)]], Field(max_length=30)] = []
     visibility: Visibility = Visibility.PRIVATE
+    thumbnail: Jpeg | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -324,7 +382,7 @@ def _full(video: EditorVideo) -> dict:
         "transcript": video.transcript,
         "cut": video.cut,
         "spec": spec,
-        "list_id": videos.spec_id(spec) if spec else None,
+        "list_id": videos.list_id_of(video.cut) if spec else None,
         "applied": video.applied,
         "kit": video.kit,
     }
@@ -446,12 +504,13 @@ def add_video(
 
 
 @router.get("/videos/{video_id}")
-def get_video(
+async def get_video(
     video_id: UUID,
     user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> dict:
-    return _full(_video(session, user, video_id))
+    """One video. A published one learns its views here, when they are old (``_with_views``)."""
+    return _full(await _with_views(session, user, video_id, _video(session, user, video_id)))
 
 
 @router.patch("/videos/{video_id}")
@@ -623,6 +682,8 @@ def edit_cut(
             [{"words": list(c.words), "why": c.why.value, "off": c.off} for c in body.cuts],
             [c.model_dump() for c in body.chapters],
         )
+        if body.zooms is not None:
+            cut["zooms"] = sorted((z.model_dump(exclude_none=True, mode="json") for z in body.zooms), key=lambda z: z["start"])
         video = videos.set_cut(session, video, cut)
     except videos.EditorConflict as exc:
         raise _conflict(exc) from exc
@@ -726,6 +787,23 @@ def _project(session: Session, video: EditorVideo) -> Project:
     return session.get(Project, video.project_id)
 
 
+async def _with_views(session: Session, user: User, video_id: UUID, video: EditorVideo) -> EditorVideo:
+    """The video, with its views read again from its scheduler when the count
+    on record is older than ``VIEWS_FRESH_FOR``. Anything that stops the read
+    leaves the video as it was: a count is something to show, never a reason
+    a read fails."""
+    held = video.publish or {}
+    if not publishing.views_due(held):
+        return video
+    try:
+        pub = publishing.open_held(session, _project(session, video), held)
+    except videos.EditorConflict:
+        return video
+    _release(session)
+    views = await publishing.ask_views(pub, held)
+    return publishing.note_views(session, _video(session, user, video_id), held["post_id"], views)
+
+
 def _refused(exc: PublisherError) -> HTTPException:
     """A scheduler's refusal, in its own words: they are written for the
     person whose account it is."""
@@ -740,7 +818,7 @@ async def publish_options(
 ) -> dict:
     """Where the finished video can go, and what became of it if it went. A
     post still going up is asked about here, so opening the tab is what
-    learns that it landed."""
+    learns that it landed; one that is up learns its views."""
     video = _video(session, user, video_id)
     held = video.publish or {}
     if held.get("state") == PublishState.PUBLISHING.value and held.get("post_id"):
@@ -754,6 +832,7 @@ async def publish_options(
             video = _video(session, user, video_id)
             if remote is not None:
                 video = publishing.settle(session, video, remote)
+    video = await _with_views(session, user, video_id, video)
     return {**publishing.options(session, _project(session, video)), "publish": publishing.wire(video.publish)}
 
 
@@ -803,8 +882,8 @@ async def publish_video(
     session: Session = Depends(get_session),
 ) -> dict:
     """The person pressed Publish on the card. The post is created for the
-    file their computer sent, with the words they saw, and only by this
-    route: no agent and no MCP tool publishes."""
+    file their computer sent, with the words and the picture they saw, and
+    only by this route: no agent and no MCP tool publishes."""
     video = _video(session, user, video_id)
     try:
         held = videos.uploading_of(video)
@@ -817,6 +896,7 @@ async def publish_video(
         remote = await publishing.send(
             pub, held, target,
             title=body.title, description=body.description, tags=body.tags, visibility=body.visibility,
+            thumbnail=body.thumbnail,
         )
     except PublisherError as exc:
         raise _refused(exc) from exc

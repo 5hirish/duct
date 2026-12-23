@@ -82,6 +82,13 @@ const canvasState = (scene, title, then) => ({
   },
 });
 
+// A public share link's page, as /preview draws it (see "shared-report" below).
+const sharedReport = (scene, then) => async ({ page, app }) => {
+  await page.goto(`${app}/preview/frame?scene=${scene}&surface=inline&theme=light`, { waitUntil: "networkidle" });
+  await page.getByRole("heading").first().waitFor({ timeout: 20000 });
+  await then?.(page);
+};
+
 // Editor Studio works on recordings that are on the person's computer, so its
 // screens exist only in the desktop app. This stands the shell in for them:
 // the commands the editor asks (lib/editorShell.js, lib/folders.js) answered
@@ -221,6 +228,19 @@ export const SCREENS = [
       await page.getByRole("button").first().waitFor({ timeout: 20000 });
     },
   },
+  // A public share link (#838). The page's own server asks the backend for
+  // the link's card before the browser's fixtures can answer, and a fixture
+  // token is a 404 wherever a backend is running, so these three are the
+  // page's body from /preview, fed the designed-report fixture.
+  { id: "shared-report", group: "Front door", title: "Shared report · opened by a stranger", route: "/r/tok1", signedOut: true, open: sharedReport("shared-report") },
+  {
+    id: "shared-report-report", group: "Front door", title: "Shared report · report this page", route: "/r/tok1", signedOut: true,
+    open: sharedReport("shared-report", async (page) => {
+      await page.getByRole("button", { name: "Report this page" }).click();
+      await page.getByRole("dialog").waitFor();
+    }),
+  },
+  { id: "shared-report-gone", group: "Front door", title: "Shared report · the link is off", route: "/r/tok1", signedOut: true, open: sharedReport("shared-report-gone") },
   {
     id: "authorize", group: "Front door", title: "Agent sign-in · consent", route: "/authorize",
     open: async ({ page, app }) => {
@@ -325,6 +345,9 @@ export const SCREENS = [
   canvasState("designed-report-app", "Opened · an app"),
   canvasState("designed-report-app-consent", "Opened · an app asking to use a tool"),
   canvasState("designed-report-tables", "Opened · the download menu", (page) => page.getByRole("button", { name: /download/i }).first().click()),
+  canvasState("share-sheet", "Share · sample numbers or real ones", (page) => page.getByRole("button", { name: "Publish link" }).waitFor()),
+  canvasState("share-sheet-blocked", "Share · a real name is still in there", (page) => page.getByRole("button", { name: /Change it to/ }).waitFor()),
+  canvasState("share-sheet-live", "Share · the link is on", (page) => page.getByRole("button", { name: "Copy link" }).waitFor()),
   canvasState("brief-markdown", "Opened · a brief"),
   canvasState("doc-editor", "Opened · a document, edited in place"),
   {

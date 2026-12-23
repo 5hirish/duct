@@ -1,11 +1,12 @@
 """Editor Studio, the way out (issue #599): a finished video goes to a
 scheduler from the person's computer, and is posted on their click.
 
-Four things are pinned here.
+Five things are pinned here.
 
 **The file never passes through Duct.** The scheduler is asked where the
-file goes and the answer is handed to the page; no test below sees an upload
-from this process.
+file goes and the answer is handed to the page; no test below sees the
+video uploaded from this process. The one upload here is the picture the
+person chose, a small JPEG, sent for that post only.
 
 **The page never names the file.** The scheduler's name for it is kept on the
 row at the ticket and read from there at the post, so a page cannot post
@@ -14,14 +15,20 @@ something it did not send through this video.
 **Publishing is a member's click**, recorded in ``activity_logs``, and it is
 refused for a file that is no longer the cut on screen.
 
-**No scheduler is named outside its adapter.** Which one can carry a video is
-data on its spec; a scheduler invented in a test is offered with no change to
-the editor.
+**No scheduler is named outside its adapter.** Which one can carry a video,
+and set its picture, is data on its spec; a scheduler invented in a test is
+offered with no change to the editor.
+
+**Views come back on a read, not on every read.** A published video asks its
+scheduler for its views when it is read and the count on record is an hour
+old; an unknown count is absent, never zero.
 """
 
 from __future__ import annotations
 
 import asyncio
+import base64
+from datetime import timedelta
 from pathlib import Path
 from uuid import uuid4
 
@@ -50,8 +57,11 @@ from service.zernio.publisher import ZERNIO
 from tests.conftest import make_sqlite_engine
 from tests.fakes import PostBridgeQueue, ZernioQueue, connect_scheduler
 from tests.test_editor import COMPILED, MODEL_RUN, NEW_VIDEO, _Model, _words
+from utils.dates import utcnow
 
 SPOKEN = "So um the hook is what matters. Thanks for watching."
+# The start of a JPEG and a little after it: the routes check the start, not the picture.
+FRAME = b"\xff\xd8\xff\xe0" + b"\x00" * 60 + b"\xff\xd9"
 RENDER = {"out": "ep5/out/episode-5.mp4", "seconds": 540.2}
 SIZE = 412_000_000
 CARD = {
@@ -197,7 +207,7 @@ def test_only_an_account_whose_scheduler_carries_a_long_video_is_offered(db, pro
     assert got["destinations"] == [{
         "link_id": channel, "platform": "youtube", "platform_label": "YouTube", "username": "shipwithai",
         "publisher": "zernio", "publisher_label": "Zernio",
-        "max_bytes": 5 * 1024**3, "max_seconds": 12 * 3600,
+        "max_bytes": 5 * 1024**3, "max_seconds": 12 * 3600, "thumbnail": True,
     }]
 
 
@@ -346,6 +356,122 @@ def test_a_second_publish_of_the_same_file_is_refused(db, project, api, zernio):
 
 
 # ---------------------------------------------------------------------------
+# Its picture
+# ---------------------------------------------------------------------------
+
+
+def _b64(data: bytes) -> str:
+    return base64.b64encode(data).decode()
+
+
+def test_the_frame_the_person_picked_is_the_videos_picture(db, project, api, zernio):
+    """The page sends the frame its computer took; Duct gives it to the
+    scheduler for this post, and the post names it on the video."""
+    channel = _link(db, project, publisher=ZERNIO.id, account_id="acc_yt", platform="youtube")
+    video = _rendered(api, project)
+    _ticket(api, video, channel)
+    zernio.create_status = "publishing"
+
+    res = api.post(f"/api/editor/videos/{video['id']}/publish", json={**CARD, "thumbnail": _b64(FRAME)})
+    assert res.status_code == 200, res.text
+    assert ("POST", "/media/presign", {"filename": "thumbnail.jpg", "contentType": "image/jpeg", "size": len(FRAME)}) in zernio.requests
+    (sent,) = zernio.uploads
+    assert sent["bytes"] == FRAME and sent["content_type"] == "image/jpeg", "the picture, and nothing else, went from here"
+    assert zernio.created()["mediaItems"] == [{
+        "url": f"https://{zernio.MEDIA_HOST}/1-episode-5.mp4", "type": "video",
+        "thumbnail": f"https://{zernio.MEDIA_HOST}/1-thumbnail.jpg",
+    }]
+
+
+@pytest.mark.parametrize("picture", [
+    "not a picture",
+    _b64(b"GIF89a" + b"\x00" * 60),
+    _b64(b"\xff\xd8\xff" + b"\x00" * (2 * 1024**2)),
+])
+def test_a_picture_that_is_not_a_jpeg_youtube_takes_is_refused_and_nothing_goes(db, project, api, zernio, picture):
+    channel = _link(db, project, publisher=ZERNIO.id, account_id="acc_yt", platform="youtube")
+    video = _rendered(api, project)
+    _ticket(api, video, channel)
+
+    res = api.post(f"/api/editor/videos/{video['id']}/publish", json={**CARD, "thumbnail": picture})
+    assert res.status_code == 422
+    assert zernio.uploads == [] and [r for r in zernio.requests if r[1] == "/posts"] == []
+
+
+# ---------------------------------------------------------------------------
+# Its views
+# ---------------------------------------------------------------------------
+
+
+def _published(db, project, api, zernio) -> dict:
+    channel = _link(db, project, publisher=ZERNIO.id, account_id="acc_yt", platform="youtube")
+    video = _rendered(api, project)
+    _ticket(api, video, channel)
+    zernio.create_status = "published"
+    shown = api.post(f"/api/editor/videos/{video['id']}/publish", json=CARD).json()
+    assert shown["publish"]["state"] == "published"
+    return shown
+
+
+def _analytics_asked(zernio) -> int:
+    return sum(1 for method, path, _ in zernio.requests if method == "GET" and path == "/analytics")
+
+
+def test_a_published_video_reads_its_views_back_at_most_once_an_hour(db, project, api, zernio):
+    video = _published(db, project, api, zernio)
+    zernio.analytics[zernio.POST_ID] = {
+        "postId": zernio.POST_ID, "platform": "youtube",
+        "analytics": {"views": 1284, "likes": 31, "lastUpdated": "2026-12-23T08:00:00Z"},
+    }
+    base = f"/api/editor/videos/{video['id']}"
+
+    shown = api.get(base).json()["publish"]
+    assert shown["views"] == 1284 and shown["views_read_at"]
+    asked = _analytics_asked(zernio)
+
+    # Within the hour neither the video nor its card asks again, and the list carries the count.
+    assert api.get(base).json()["publish"]["views"] == 1284
+    assert api.get(f"{base}/publish").json()["publish"]["views"] == 1284
+    assert api.get("/api/editor/videos", params={"project_id": str(project.id)}).json()[0]["publish"]["views"] == 1284
+    assert _analytics_asked(zernio) == asked
+
+    # An hour on, it is read again.
+    row = db.execute(select(EditorVideo)).scalars().one()
+    row.publish = {**row.publish, "views_read_at": (utcnow() - publishing.VIEWS_FRESH_FOR - timedelta(minutes=1)).isoformat()}
+    db.add(row)
+    db.commit()
+    zernio.analytics[zernio.POST_ID]["analytics"]["views"] = 1502
+    assert api.get(base).json()["publish"]["views"] == 1502
+    assert _analytics_asked(zernio) == asked + 1
+
+
+def test_views_the_scheduler_has_not_synced_are_unknown_and_reading_them_reorders_nothing(db, project, api, zernio):
+    """Zernio answers 202 while it syncs from YouTube: no count is shown, the
+    next read inside the hour does not ask again, and the list keeps its
+    order, because nobody touched the video."""
+    video = _published(db, project, api, zernio)
+    base = f"/api/editor/videos/{video['id']}"
+    touched = api.get(base).json()
+
+    assert "views" not in touched["publish"] and touched["publish"]["views_read_at"]
+    assert touched["updated_at"] == video["updated_at"]
+    asked = _analytics_asked(zernio)
+    api.get(base)
+    assert _analytics_asked(zernio) == asked == 1
+
+
+def test_a_video_still_going_up_has_no_views_to_ask_for(db, project, api, zernio):
+    channel = _link(db, project, publisher=ZERNIO.id, account_id="acc_yt", platform="youtube")
+    video = _rendered(api, project)
+    _ticket(api, video, channel)
+    zernio.create_status = "publishing"
+    api.post(f"/api/editor/videos/{video['id']}/publish", json=CARD)
+
+    assert "views" not in api.get(f"/api/editor/videos/{video['id']}").json()["publish"]
+    assert _analytics_asked(zernio) == 0
+
+
+# ---------------------------------------------------------------------------
 # No scheduler is named outside its adapter
 # ---------------------------------------------------------------------------
 
@@ -367,9 +493,12 @@ def test_a_scheduler_nobody_wrote_editor_code_for_is_offered_by_its_spec_alone(d
     video = _rendered(api, project)
     got = api.get(f"/api/editor/videos/{video['id']}/publish").json()
     assert got["carriers"] == ["Zernio", "Carrier"]
-    assert [(d["publisher_label"], d["max_seconds"]) for d in got["destinations"]] == [("Carrier", 600)]
+    assert [(d["publisher_label"], d["max_seconds"], d["thumbnail"]) for d in got["destinations"]] == [("Carrier", 600, False)]
     assert _ticket(api, video, channel).status_code == 200
     assert [r[1] for r in q.requests] == ["/media/presign"] and zernio.requests == []
+    # Its spec sets a picture nowhere, so a frame the page sends goes no further.
+    assert api.post(f"/api/editor/videos/{video['id']}/publish", json={**CARD, "thumbnail": _b64(FRAME)}).status_code == 200
+    assert q.uploads == [] and "thumbnail" not in q.created()["mediaItems"][0]
 
     # Its own limit, not anybody else's: 540 s fits 600, ten minutes and a second does not.
     long = _rendered(api, project, render={**RENDER, "seconds": 601})

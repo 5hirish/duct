@@ -13,6 +13,8 @@ describe("scrub", () => {
 
   it("replaces credentials that live in a path", () => {
     expect(scrubPath("/invite/s3cr3t")).toBe("/invite/[token]");
+    // A public share link's address is the link (#838).
+    expect(scrubUrl("https://app.getduct.ai/r/N25frwW8aUNA7wX5ju1uD4Cj8P9Ko5TN")).toBe("https://app.getduct.ai/r/[token]");
     expect(scrubUrl("https://app.getduct.ai/open/audit/9f1c/report")).toBe(
       "https://app.getduct.ai/open/audit/[token]/report",
     );
