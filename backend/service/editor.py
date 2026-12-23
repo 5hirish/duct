@@ -36,6 +36,13 @@ from utils.dates import utcnow
 # About five hours of talking. A row holds every word, so this is also what
 # keeps one video's transcript to a few megabytes.
 MAX_WORDS = 50_000
+# Zooms come from the helper's suggestions (``suggestZooms`` in engine/lib/zooms.mjs), which keeps to the
+# plan guard's limits; the depths are the ones the page offers (``ZOOM_DEPTHS`` there).
+MAX_ZOOMS = 2000
+MAX_ZOOM_POINTS = 2000
+MAX_ZOOM_SECONDS = 3600
+ZOOM_DEPTHS = (1.25, 1.5, 2.0)
+ZOOM_DEPTH = 1.5
 
 ACTIVITY_CATEGORY = "editor"
 
@@ -76,9 +83,23 @@ def spec_of(video: EditorVideo) -> dict | None:
 
 
 def spec_id(spec: dict) -> str:
-    """A short name for one exact list: the same cuts, chapters and level
-    give the same id, and any change gives another."""
+    """A short hash of one ``cut`` job input, or of anything else as JSON."""
     return hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]
+
+
+def kept_zooms(cut: dict | None) -> list[dict]:
+    """The zooms a render puts in: the ones the person kept, without the flag."""
+    return [{k: v for k, v in z.items() if k != "kept"} for z in (cut or {}).get("zooms") or [] if z.get("kept")]
+
+
+def list_id_of(cut: dict) -> str:
+    """A short name for one exact list: the same cuts, chapters, level and kept
+    zooms give the same id, and any change gives another. Zooms are not the
+    ``cut`` job's business, but a kept one changes the video, so it is a new
+    list to apply and render. A list with none keeps the id it always had."""
+    spec = helper_spec(cut)
+    zooms = kept_zooms(cut)
+    return spec_id({**spec, "zooms": zooms} if zooms else spec)
 
 
 def _save(session: Session, video: EditorVideo) -> EditorVideo:
@@ -186,12 +207,12 @@ def correct_words(session: Session, video: EditorVideo, fixes: dict[int, str]) -
 
     ids: dict[str, str] = {}
     if video.cut:
-        was = spec_id(spec_of(video))
+        was = list_id_of(video.cut)
         video.cut = relisted(video.cut)
-        ids[was] = spec_id(spec_of(video))
+        ids[was] = list_id_of(video.cut)
     if video.applied:
         cut = relisted(video.applied["cut"])
-        ids[video.applied["list_id"]] = spec_id(helper_spec(cut))
+        ids[video.applied["list_id"]] = list_id_of(cut)
         video.applied = {
             **video.applied, "cut": cut, "list_id": ids[video.applied["list_id"]],
             "compiled": {**video.applied["compiled"], "chapters": _respelled(video.applied["compiled"].get("chapters"), renames)},
@@ -210,6 +231,9 @@ def set_cut(session: Session, video: EditorVideo, cut: dict) -> EditorVideo:
     list that was applied, if any, stays as it was until Apply is pressed on
     this one."""
     words_of(video)
+    # Zooms are decided on their own tab: a fresh proposal of the cuts keeps them.
+    if "zooms" not in cut and (video.cut or {}).get("zooms"):
+        cut = {**cut, "zooms": video.cut["zooms"]}
     video.cut = cut
     video.status = EditorStatus.PROPOSED.value
     return _save(session, video)
@@ -222,7 +246,7 @@ def apply(session: Session, video: EditorVideo, user: User, *, list_id: str, com
     spec = spec_of(video)
     if spec is None:
         raise EditorConflict("no_cut", "the video has no cut list to apply")
-    if spec_id(spec) != list_id:
+    if list_id_of(video.cut) != list_id:
         raise EditorConflict("stale", "the cut list changed after it was compiled")
     video.applied = {"cut": copy.deepcopy(video.cut), "list_id": list_id, "compiled": compiled}
     video.status = EditorStatus.APPLIED.value

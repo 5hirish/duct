@@ -461,6 +461,14 @@ What each screen leads with:
   switch in System Settings and may restart Duct, so they are never asked
   unprompted: the Clicks pill leads to a screen that shows the way. The click
   track is clicks only, never the keyboard, and that screen says so.
+- **Zooms come from clicks, and only a take from Duct's recorder has clicks**
+  (#701, `lib/editorZooms.js`). The helper suggests them (`probe` answers a
+  take's `clicks` and `zooms`), so the same clicks always give the same
+  suggestions; the Zooms tab is there only when it has some. Only the
+  person's decisions are stored, in the cut list. A kept zoom changes the
+  video, so it changes the list's id and waits for Apply like a cut (the
+  button reads Apply zooms when nothing else changed). The player zooms as
+  the render will, through `framingAt`; the camera is never zoomed.
 - **A window or an app carries only its own sound; a screen carries all of
   it.** That is how Apple's capture works, so there is no setting for it: one
   line under the pills says so when it applies (`soundIsNarrow`).

@@ -179,13 +179,45 @@ class ChapterEdit(_Body):
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 
 
+Pixel = Annotated[int, Field(ge=0, le=20_000)]
+
+
+def _depth(value: float) -> float:
+    if value not in videos.ZOOM_DEPTHS:
+        raise ValueError(f"a zoom is one of {', '.join(map(str, videos.ZOOM_DEPTHS))} deep")
+    return value
+
+
+class ZoomEdit(_Body):
+    """A zoom the person kept or skipped, as the helper suggested it from their
+    clicks (``probe``'s ``zooms``) and at the depth they picked. Times are
+    seconds in the recording; ``x``/``y`` and the path are its pixels."""
+
+    start: Seconds
+    end: Seconds
+    click: Seconds
+    x: Pixel
+    y: Pixel
+    path: Annotated[list[tuple[Seconds, Pixel, Pixel]], Field(max_length=videos.MAX_ZOOM_POINTS)] | None = None
+    depth: Annotated[float, AfterValidator(_depth)] = videos.ZOOM_DEPTH
+    kept: bool
+
+    @model_validator(mode="after")
+    def _in_order(self) -> ZoomEdit:
+        if not self.start <= self.click <= self.end or self.end - self.start > videos.MAX_ZOOM_SECONDS or self.end == self.start:
+            raise ValueError("a zoom starts, is clicked and ends in that order, and lasts at most an hour")
+        return self
+
+
 class CutListEdit(_Body):
     """The list as the person left it: word numbers and reasons only. The text
-    of each cut is read from the transcript, never taken from the page."""
+    of each cut is read from the transcript, never taken from the page.
+    ``zooms`` left out keeps the zooms already decided."""
 
     level: CutLevel
     cuts: Annotated[list[CutEdit], Field(max_length=MAX_CUTS)]
     chapters: Annotated[list[ChapterEdit], Field(max_length=MAX_CHAPTERS)] = []
+    zooms: Annotated[list[ZoomEdit], Field(max_length=videos.MAX_ZOOMS)] | None = None
 
 
 class Range(_Body):
@@ -303,7 +335,7 @@ def _full(video: EditorVideo) -> dict:
         "transcript": video.transcript,
         "cut": video.cut,
         "spec": spec,
-        "list_id": videos.spec_id(spec) if spec else None,
+        "list_id": videos.list_id_of(video.cut) if spec else None,
         "applied": video.applied,
         "kit": video.kit,
     }
@@ -602,6 +634,8 @@ def edit_cut(
             [{"words": list(c.words), "why": c.why.value, "off": c.off} for c in body.cuts],
             [c.model_dump() for c in body.chapters],
         )
+        if body.zooms is not None:
+            cut["zooms"] = sorted((z.model_dump(exclude_none=True, mode="json") for z in body.zooms), key=lambda z: z["start"])
         video = videos.set_cut(session, video, cut)
     except videos.EditorConflict as exc:
         raise _conflict(exc) from exc

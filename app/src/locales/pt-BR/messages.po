@@ -105,6 +105,11 @@ msgstr "{0, plural, one {# alteração para aprovar} other {# alterações para 
 msgid "{0, plural, one {# change} other {# changes}}"
 msgstr "{0, plural, one {# alteração} other {# alterações}}"
 
+#. placeholder {0}: row.clicks || 1
+#: src/components/editor/ZoomPanel.jsx
+msgid "{0, plural, one {# click} other {# clicks}}"
+msgstr "{0, plural, one {# clique} other {# cliques}}"
+
 #. placeholder {0}: table.header.length
 #: src/components/canvas/FilePreview.jsx
 msgid "{0, plural, one {# column} other {# columns}}"
@@ -531,6 +536,10 @@ msgstr "{chosenCount, plural, one {Aprovar # alteração} other {Aprovar # alter
 msgid "{clean, plural, one {# other area has nothing to fix.} other {# other areas have nothing to fix.}}"
 msgstr "{clean, plural, one {# outra área não tem nada para corrigir.} other {# outras áreas não têm nada para corrigir.}}"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "{clicks, plural, one {You clicked # time} other {You clicked # times}}"
+msgstr "{clicks, plural, one {Você clicou # vez} other {Você clicou # vezes}}"
+
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{competitorCount, plural, one {# competitor} other {# competitors}}"
 msgstr "{competitorCount, plural, one {# concorrente} other {# concorrentes}}"
@@ -785,6 +794,10 @@ msgstr "{found, plural, one {# constatação} other {# constatações}}"
 #~ msgid "{from} – {to}"
 #~ msgstr "{from} – {to}"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "{from} to {to}"
+msgstr "{from} até {to}"
+
 #: src/components/execution/ChangeSetCard.jsx
 msgid "{goingCount, plural, one {Apply # change} other {Apply # changes}}"
 msgstr "{goingCount, plural, one {Aplicar # alteração} other {Aplicar # alterações}}"
@@ -889,6 +902,10 @@ msgstr "{inviter} convidou você para <0>{project}</0>"
 #: src/components/editor/EditorWorkspace.jsx
 msgid "{kept} from {source} · not applied yet"
 msgstr "{kept} de {source} · ainda não aplicado"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "{kept} kept · {skipped} skipped"
+msgstr "{kept} mantidos · {skipped} ignorados"
 
 #: src/components/content/FeedSummary.jsx
 msgid "{kept} of {total} kept"
@@ -1072,6 +1089,14 @@ msgstr "{ms} ms até o primeiro byte"
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "{n, plural, one {# more waiting} other {# more waiting}}"
 msgstr "{n, plural, one {# mais aguardando} other {# mais aguardando}}"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "{n, plural, one {# zoom suggested from your clicks} other {# zooms suggested from your clicks}}"
+msgstr "{n, plural, one {# zoom sugerido a partir dos seus cliques} other {# zooms sugeridos a partir dos seus cliques}}"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "{n, plural, one {Keep it} other {Keep all #}}"
+msgstr "{n, plural, one {Manter} other {Manter todos os #}}"
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{n} chars"
@@ -3223,6 +3248,14 @@ msgstr "Aplicar cortes"
 msgid "Apply now"
 msgstr "Aplicar agora"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "Apply to put the zooms you kept into the video."
+msgstr "Aplique para colocar os zooms que você manteve no vídeo."
+
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Apply zooms"
+msgstr "Aplicar zooms"
+
 #: src/components/insights/desk/DeskNextDone.jsx
 msgid "Applying"
 msgstr "Aplicando"
@@ -4535,6 +4568,7 @@ msgid "Click or drag"
 msgstr "Clique ou arraste"
 
 #: src/components/content/PlanDayOne.jsx
+#: src/components/editor/ZoomPanel.jsx
 #: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "Clicks"
@@ -5680,6 +5714,10 @@ msgstr "Painel"
 msgid "Dashboards"
 msgstr "Painéis"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "Dashed: suggested · orange: kept · faded: skipped · a tick on Clicks is one click"
+msgstr "Tracejado: sugerido · laranja: mantido · desbotado: ignorado · uma marca em Clicks é um clique"
+
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/lib/agentScopes.js
@@ -6796,6 +6834,10 @@ msgstr "Cada alteração é revertida usando o identificador de reversão regist
 #~ msgid "Each item shows up in one card only — sorted by who’s holding it."
 #~ msgstr "Cada item aparece em apenas um cartão — ordenado por quem o está segurando."
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "Each one eases in just before you click, follows your clicks while you work and eases out after. Nothing zooms until you keep it."
+msgstr "Cada um entra suavemente pouco antes de você clicar, acompanha seus cliques enquanto você trabalha e sai suavemente depois. Nada faz zoom até você mantê-lo."
+
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Each redirect hop bleeds crawl budget and PageRank."
 #~ msgstr "Cada salto de redirecionamento consome orçamento de rastreamento e PageRank."
@@ -6929,6 +6971,10 @@ msgstr "O Editor Studio está no Duct para desktop"
 #: src/components/content/BrandContextForm.jsx
 msgid "editorial / minimal / bold"
 msgstr "editorial / minimalista / negrito"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "Edits"
+msgstr "Edições"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Educational carousel"
@@ -8485,6 +8531,10 @@ msgstr "Como o Duct escreve"
 msgid "How far ahead?"
 msgstr "Com que antecedência?"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "How far to zoom in at {at}"
+msgstr "Nível de zoom em {at}"
+
 #: src/components/workspace/ComposerDials.jsx
 msgid "How freely Duct may act"
 msgstr "Com que liberdade o Duct pode agir"
@@ -9060,6 +9110,7 @@ msgstr "Atualizado agora"
 msgid "Kanban"
 msgstr "Kanban"
 
+#: src/components/editor/ZoomPanel.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Keep"
 msgstr "Manter"
@@ -9115,9 +9166,13 @@ msgstr "Continue trabalhando quando atingir um limite"
 msgid "Keeps every page Duct writes short enough to finish: the answer on the first screen, each number once, a sentence where a chart would repeat itself."
 msgstr "Mantém todas as páginas que o Duct escreve curtas o suficiente para terminar: a resposta na primeira tela, cada número uma vez, uma frase onde um gráfico se repetiria."
 
-#: src/components/editor/CutPanel.jsx
-#~ msgid "Kept"
-#~ msgstr "Mantido"
+#: src/components/editor/ZoomPanel.jsx
+msgid "kept"
+msgstr "mantido"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "Kept"
+msgstr "Mantido"
 
 #: src/lib/contentFeedLabels.js
 msgid "Kept back by your setting"
@@ -12769,6 +12824,10 @@ msgstr "Reproduzir GIF"
 msgid "Play the recording"
 msgstr "Reproduzir a gravação"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "Play the zoom at {at}"
+msgstr "Reproduzir o zoom em {at}"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Playful"
 msgstr "Divertido"
@@ -15980,6 +16039,7 @@ msgid "Skills"
 msgstr "Skills"
 
 #: src/components/content/DraftsQueue.jsx
+#: src/components/editor/ZoomPanel.jsx
 #: src/components/insights/AccountSelect.jsx
 #: src/components/insights/ToolApproval.jsx
 msgid "Skip"
@@ -16002,9 +16062,11 @@ msgid "Skip to main content"
 msgstr "Pular para o conteúdo principal"
 
 #: src/components/artifacts/blocks/Sources.jsx
+#: src/components/editor/ZoomPanel.jsx
 msgid "skipped"
 msgstr "ignorado"
 
+#: src/components/editor/ZoomPanel.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Skipped"
 msgstr "Ignorada"
@@ -16521,6 +16583,10 @@ msgstr "Sugerir uma melhoria"
 #: src/lib/agentScopes.js
 msgid "Suggest changes to your ad and tag accounts, which wait for you to approve in Duct"
 msgstr "Sugerir alterações nas suas contas de anúncios e tags, que aguardam você aprovar no Duct"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "suggested"
+msgstr "sugerido"
 
 #: src/components/content/PlanQuickActions.jsx
 msgid "Suggested next steps"
@@ -18106,6 +18172,10 @@ msgstr "Janela de tempo"
 #~ msgid "Timed on the cut video. They go under the description when you copy it."
 #~ msgstr "Com os tempos do vídeo já cortado. Vão abaixo da descrição quando você a copia."
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "Timeline"
+msgstr "Linha do tempo"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Timing the first response…"
 msgstr "Medindo a primeira resposta…"
@@ -18825,6 +18895,7 @@ msgstr "via Duct"
 
 #: src/components/canvas/CanvasFrames.jsx
 #: src/components/canvas/CanvasStart.jsx
+#: src/components/editor/ZoomPanel.jsx
 #: src/lib/contentEnums.js
 msgid "Video"
 msgstr "Vídeo"
@@ -20751,6 +20822,15 @@ msgstr "O YouTube não aceitaria estes como capítulos. Ele precisa de três ou 
 msgid "Zernio"
 msgstr "Zernio"
 
+#. placeholder {0}: clock(row.click)
+#: src/components/editor/ZoomPanel.jsx
+msgid "Zoom at {0}, {name}"
+msgstr "Zoom em {0}, {name}"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "Zoom at {at}"
+msgstr "Zoom em {at}"
+
 #: src/components/canvas/CanvasDesk.jsx
 msgid "Zoom in"
 msgstr "Aumentar zoom"
@@ -20782,6 +20862,10 @@ msgstr "Ajustar à tela"
 #: src/components/canvas/CanvasDesk.jsx
 msgid "Zoom to fit (1)"
 msgstr "Ajustar à tela (1)"
+
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Zooms"
+msgstr "Zooms"
 
 #: src/lib/userProfile.js
 msgid "हिन्दी"

@@ -19,8 +19,10 @@ import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
 import { useLiveCut } from "@/hooks/useLiveCut";
 import { useRecordingMedia } from "@/hooks/useRecordingMedia";
 import { useRecordingSound } from "@/hooks/useRecordingSound";
+import { useTakeZooms } from "@/hooks/useTakeZooms";
 import { useVideoName } from "@/hooks/useVideoName";
-import { addCut, appliedIsCurrent, clock, cutTotals, renderIsCurrent, setReason, toggleCut } from "@/lib/editor";
+import { addCut, appliedIsCurrent, clock, cutTotals, renderIsCurrent, sameCuts, setReason, toggleCut } from "@/lib/editor";
+import { ZoomState, decideZoom, framingAt, keepAllZooms, zoomRows, zoomState } from "@/lib/editorZooms";
 import { CutLevel } from "@/lib/editorEnums";
 import { speechReady } from "@/lib/editorApi";
 import { EditorJob, JobCode, helperHas } from "@/lib/editorShell";
@@ -40,6 +42,7 @@ import JobProgress from "./JobProgress";
 import PublishControls from "./PublishControls";
 import { KitDetails, RenderSteps, VideoFrame, VideoTitle, useKitForm } from "./PublishPanel";
 import RecordingPlayer from "./RecordingPlayer";
+import ZoomPanel, { ZoomLanes } from "./ZoomPanel";
 
 const BACK = { href: "/editor" };
 // The steps the helper runs, which Cancel can stop.
@@ -57,11 +60,12 @@ const OWN_CARD = [EditorPhase.WRITING_KIT, EditorPhase.UPLOADING, EditorPhase.PU
  * @param openWith   What to play, in place of the shell's (the preview gives it).
  * @param listenWith  The recording's sound, in place of the helper's (the preview gives it).
  * @param compileWith  The exact joins after an edit, in place of the helper's (the preview gives it).
+ * @param zoomsWith  A take's clicks and suggested zooms, in place of the helper's (the preview gives it).
  * @param askSpeech  Which of the person's keys can transcribe (`speechReady`); the preview gives its own.
  * @param onReveal   Shows the recording in Finder; omit where nothing can.
  * @param initialLevel, initialTab  For the preview; a person never sets them.
  */
-export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, openWith, listenWith, compileWith, askSpeech = speechReady, onReveal, initialLevel, initialTab = "cut" }) {
+export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, openWith, listenWith, compileWith, zoomsWith, askSpeech = speechReady, onReveal, initialLevel, initialTab = "cut" }) {
   const { t } = useLingui();
   const { confirm, dialog } = useConfirm();
   const [level, setLevel] = useState(initialLevel || video.cut?.level || CutLevel.MEDIUM);
@@ -98,6 +102,18 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
   const [lit, setLit] = useState(null);
   const name = useVideoName()(video);
 
+  // Zooms (#701): suggested by the helper from a take's clicks, decided here, kept in the list.
+  const take = useTakeZooms(canEdit ? grantId : null, video.path, zoomsWith);
+  const zooms = useMemo(() => zoomRows(take?.zooms, cut), [take, cut]);
+  const [pickedZoom, setPickedZoom] = useState(null);
+  const width = video.probe?.width;
+  const height = video.probe?.height;
+  // The Cut tab plays the zooms that will be in the video; the Zooms tab also the ones still to decide.
+  const framing = useMemo(() => {
+    const showing = zooms.filter((z) => (tab === "zooms" ? zoomState(z) !== ZoomState.SKIPPED : z.kept));
+    return width && height && showing.length ? (at) => framingAt(showing, at, { width, height }) : undefined;
+  }, [zooms, tab, width, height]);
+
   // Whether a transcription could start. Unknown is taken as yes: pressing
   // the button asks again, and says so if not.
   const asksKey = canEdit && !cut;
@@ -126,6 +142,17 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
     actions.propose(level);
   }
 
+  function pickZoom(zoom) {
+    setPickedZoom(zoom.click);
+    playhead.playFrom(zoom.start);
+  }
+
+  // Picking a depth for a zoom nobody has decided on yet keeps it: that is what the depth is for.
+  function decide(zoom, { kept, depth }) {
+    const next = kept !== undefined ? kept : zoom.kept ?? true;
+    actions.edit(decideZoom(cut, zoom, { kept: next, depth: depth ?? zoom.depth }));
+  }
+
   function startRender() {
     setTab("publish");
     actions.render();
@@ -142,7 +169,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
   } else if (canEdit && cut && !applied) {
     primary = (
       <Button onClick={actions.apply} disabled={busy}>
-        <Scissors aria-hidden="true" /> <Trans>Apply cuts</Trans>
+        <Scissors aria-hidden="true" /> {video.applied && sameCuts(video.applied.cut, cut) ? <Trans>Apply zooms</Trans> : <Trans>Apply cuts</Trans>}
       </Button>
     );
   } else if (canEdit && applied && !rendered) {
@@ -176,6 +203,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
       cuts={spans}
       lit={lit}
       playhead={playhead}
+      framing={framing}
     />
   ) : (
     <RecordingPlayer
@@ -227,6 +255,11 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
         <Tabs value={tab} onValueChange={setTab} className="gap-6">
           <TabsList>
             <TabsTrigger value="cut"><Trans>Cut</Trans></TabsTrigger>
+            {zooms.length > 0 && (
+              <TabsTrigger value="zooms">
+                <Trans>Zooms</Trans> <span className="text-xs tabular-nums text-muted-foreground">{zooms.length}</span>
+              </TabsTrigger>
+            )}
             <TabsTrigger value="publish" disabled={!video.applied}><Trans>Publish</Trans></TabsTrigger>
           </TabsList>
 
@@ -267,6 +300,41 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
               </div>
             </div>
           </TabsContent>
+
+          {zooms.length > 0 && (
+            <TabsContent value="zooms">
+              <div
+                className={cn(
+                  "grid items-start gap-x-8 gap-y-6 [--stage-max:max(13rem,calc(100svh-37rem))]",
+                  player ? "@min-[52rem]:grid-cols-[minmax(0,13fr)_minmax(0,10fr)] @min-[52rem]:[--stage-max:max(13rem,calc(100svh-34rem))]" : "@4xl:grid-cols-[minmax(0,1fr)_20rem]",
+                )}
+              >
+                <div className={cn("flex min-w-0 flex-col gap-5", player && "@min-[52rem]:sticky @min-[52rem]:top-18")}>
+                  {player && watch}
+                  {progressCard}
+                  <ZoomLanes
+                    seconds={video.probe?.seconds || 1}
+                    rows={zooms}
+                    clicks={take?.clicks}
+                    cuts={spans}
+                    selected={pickedZoom}
+                    onSelect={pickZoom}
+                    playhead={player && answer?.media ? playhead : undefined}
+                  />
+                </div>
+                <ZoomPanel
+                  rows={zooms}
+                  clicks={take?.clicks?.length ?? zooms.reduce((n, z) => n + (z.clicks || 0), 0)}
+                  selected={pickedZoom}
+                  onSelect={pickZoom}
+                  onDecide={decide}
+                  onKeepAll={() => actions.edit(keepAllZooms(cut, zooms))}
+                  pending={!applied && zooms.some((z) => z.kept)}
+                  disabled={!canEdit || busy}
+                />
+              </div>
+            </TabsContent>
+          )}
 
           <TabsContent value="publish" className="flex flex-col gap-4">
             {!applied && (

@@ -85,7 +85,7 @@ test.skipIf(!ffmpeg)("a take file is read like a plan: files by name beside the 
   const video = at("recordings", "a.mp4");
   try {
     expect(readTake(root, video)).toEqual({
-      voice: { path: at("recordings", "a.voice.mp4"), offset: -0.5 }, camera: { path: at("recordings", "a.camera.mov"), offset: 1.5 }, warnings: [],
+      voice: { path: at("recordings", "a.voice.mp4"), offset: -0.5 }, camera: { path: at("recordings", "a.camera.mov"), offset: 1.5 }, clicks: [], warnings: [],
     });
     expect(readTake(root, at("recordings", "a.voice.mp4"))).toEqual({ warnings: [] });
     for (const bad of ["not json", "[]", "null", notes("a", { version: 2 }), notes("b")]) {

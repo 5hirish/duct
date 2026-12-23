@@ -4,8 +4,11 @@
 //
 //   { "version": 1, "video": "a.mp4",
 //     "voice":  { "file": "a.voice.mp4",  "startsAfterMs": 78 },
-//     "camera": { "file": "a.camera.mov", "startsAfterMs": -412 }, "clicks": [...] }
+//     "camera": { "file": "a.camera.mov", "startsAfterMs": -412 },
+//     "clicks": [{ "ms": 1250, "x": 812, "y": 403 }, ...] }
 //
+// `clicks` are milliseconds into the video and the video's own pixels; they are where zooms are suggested
+// (lib/zooms.mjs). No list means clicks were not listened for.
 // A plan still names one recording, the video. The helper looks here for the rest, so a take is cut
 // with its voice and its camera without the page knowing they are separate files.
 //
@@ -21,11 +24,15 @@ const VERSION = 1;
 // A click is about 30 bytes, so this is hours of clicking.
 const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_GAP_MS = 600_000;
+// MAX_CLICKS in the recorder: past it the file was not written by Duct, and the rest is not read.
+const MAX_CLICKS = 10_000;
+const PIXELS = 20_000;
 
 /**
- * What was recorded beside `video` (absolute, inside `root`): `{ voice?, camera?, warnings }`, each
+ * What was recorded beside `video` (absolute, inside `root`): `{ voice?, camera?, clicks?, warnings }`, each
  * track `{ path, offset }`. `offset` is what to add to a time in the video to get the same moment in
- * that file, in seconds, which is how a source's `camera.offset` counts.
+ * that file, in seconds, which is how a source's `camera.offset` counts. `clicks` is `[{ sec, x, y }]`,
+ * only the ones that are plainly a time and a place.
  */
 export function readTake(root, video) {
   const take = { warnings: [] };
@@ -39,6 +46,7 @@ export function readTake(root, video) {
     return take;
   }
   if (notes?.version !== VERSION || notes.video !== path.basename(video)) return take;
+  if (Array.isArray(notes.clicks)) take.clicks = clicksOf(notes.clicks);
   for (const track of ["voice", "camera"]) {
     const said = notes[track];
     if (!said) continue;
@@ -56,6 +64,15 @@ export function readTake(root, video) {
     }
   }
   return take;
+}
+
+/** The clicks that are plainly a time and a place, in seconds; anything else in the list is passed over. */
+function clicksOf(list) {
+  const place = (n) => Number.isFinite(n) && n >= 0 && n <= PIXELS;
+  return list
+    .slice(0, MAX_CLICKS)
+    .filter((c) => c && Number.isFinite(c.ms) && c.ms >= 0 && place(c.x) && place(c.y))
+    .map((c) => ({ sec: c.ms / 1000, x: c.x, y: c.y }));
 }
 
 /** Filters that put a file's sound on the video's clock: starting with it and `seconds` long. Pure. */

@@ -95,6 +95,11 @@ msgstr "{0, plural, other {# 项变更待批准}}"
 msgid "{0, plural, one {# change} other {# changes}}"
 msgstr "{0, plural, other {# 项变更}}"
 
+#. placeholder {0}: row.clicks || 1
+#: src/components/editor/ZoomPanel.jsx
+msgid "{0, plural, one {# click} other {# clicks}}"
+msgstr "{0, plural, one {# 次点击} other {# 次点击}}"
+
 #. placeholder {0}: table.header.length
 #: src/components/canvas/FilePreview.jsx
 msgid "{0, plural, one {# column} other {# columns}}"
@@ -496,6 +501,10 @@ msgstr "{chosenCount, plural, other {批准 # 项变更}}"
 msgid "{clean, plural, one {# other area has nothing to fix.} other {# other areas have nothing to fix.}}"
 msgstr "{clean, plural, one {另外 # 个区域无需修复。} other {另外 # 个区域无需修复。}}"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "{clicks, plural, one {You clicked # time} other {You clicked # times}}"
+msgstr "{clicks, plural, one {你点击了 # 次} other {你点击了 # 次}}"
+
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{competitorCount, plural, one {# competitor} other {# competitors}}"
 msgstr "{competitorCount, plural, other {# 竞争对手}}"
@@ -722,6 +731,10 @@ msgstr "{found, plural, one {跨 {areaCount} 个区域共有 # 项发现} other 
 msgid "{found, plural, one {# finding} other {# findings}}"
 msgstr "{found, plural, one {# 项发现} other {# 项发现}}"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "{from} to {to}"
+msgstr "{from} 到 {to}"
+
 #: src/components/execution/ChangeSetCard.jsx
 msgid "{goingCount, plural, one {Apply # change} other {Apply # changes}}"
 msgstr "{goingCount, plural, one {应用 # 项变更} other {应用 # 项变更}}"
@@ -822,6 +835,10 @@ msgstr "{inviter} 邀请你加入 <0>{project}</0>"
 #: src/components/editor/EditorWorkspace.jsx
 msgid "{kept} from {source} · not applied yet"
 msgstr "{kept}，原长 {source} · 尚未应用"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "{kept} kept · {skipped} skipped"
+msgstr "{kept} 已保留 · {skipped} 已跳过"
 
 #: src/components/content/FeedSummary.jsx
 msgid "{kept} of {total} kept"
@@ -993,6 +1010,14 @@ msgstr "首字节用时 {ms} ms"
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "{n, plural, one {# more waiting} other {# more waiting}}"
 msgstr "{n, plural, other {还有 # 项等待中}}"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "{n, plural, one {# zoom suggested from your clicks} other {# zooms suggested from your clicks}}"
+msgstr "{n, plural, one {根据你的点击建议了 # 个缩放} other {根据你的点击建议了 # 个缩放}}"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "{n, plural, one {Keep it} other {Keep all #}}"
+msgstr "{n, plural, one {保留} other {保留全部 # 个}}"
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{n} chars"
@@ -2942,6 +2967,14 @@ msgstr "应用删减"
 msgid "Apply now"
 msgstr "立即应用"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "Apply to put the zooms you kept into the video."
+msgstr "应用以将你保留的缩放添加到视频中。"
+
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Apply zooms"
+msgstr "应用缩放"
+
 #: src/components/insights/desk/DeskNextDone.jsx
 msgid "Applying"
 msgstr "正在应用"
@@ -4153,6 +4186,7 @@ msgid "Click or drag"
 msgstr "点击或拖动"
 
 #: src/components/content/PlanDayOne.jsx
+#: src/components/editor/ZoomPanel.jsx
 #: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "Clicks"
@@ -5180,6 +5214,10 @@ msgstr "仪表盘"
 msgid "Dashboards"
 msgstr "仪表盘"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "Dashed: suggested · orange: kept · faded: skipped · a tick on Clicks is one click"
+msgstr "虚线：建议 · 橙色：已保留 · 淡化：已跳过 · Clicks 上的标记表示一次点击"
+
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/lib/agentScopes.js
@@ -6188,6 +6226,10 @@ msgstr "例如：我们从不竞标竞争对手的品牌词"
 msgid "Each change is reverted using the rollback handle recorded when it was applied."
 msgstr "每次变更都会被回滚，使用应用时记录的回滚句柄。"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "Each one eases in just before you click, follows your clicks while you work and eases out after. Nothing zooms until you keep it."
+msgstr "每次缩放都会在你点击前缓入，在操作时跟随点击，并在之后缓出。保留前不会进行任何缩放。"
+
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Each redirect hop bleeds crawl budget and PageRank."
 #~ msgstr "每次重定向跳转都会消耗抓取预算和 PageRank。"
@@ -6321,6 +6363,10 @@ msgstr "Editor Studio 在 Duct 桌面应用中"
 #: src/components/content/BrandContextForm.jsx
 msgid "editorial / minimal / bold"
 msgstr "社论式 / 极简 / 粗体"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "Edits"
+msgstr "编辑"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Educational carousel"
@@ -7759,6 +7805,10 @@ msgstr "Duct 的写作方式"
 msgid "How far ahead?"
 msgstr "提前多久？"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "How far to zoom in at {at}"
+msgstr "在 {at} 处的缩放比例"
+
 #: src/components/workspace/ComposerDials.jsx
 msgid "How freely Duct may act"
 msgstr "Duct 的行动自由度"
@@ -8294,6 +8344,7 @@ msgstr "刚刚更新"
 msgid "Kanban"
 msgstr "看板"
 
+#: src/components/editor/ZoomPanel.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Keep"
 msgstr "保留"
@@ -8349,9 +8400,13 @@ msgstr "达到限制后继续工作"
 msgid "Keeps every page Duct writes short enough to finish: the answer on the first screen, each number once, a sentence where a chart would repeat itself."
 msgstr "保持 Duct 撰写的每个页面精短易读：首屏即出答案，每个数字只出现一次，图表重复处用一句话替代。"
 
-#: src/components/editor/CutPanel.jsx
-#~ msgid "Kept"
-#~ msgstr "保留"
+#: src/components/editor/ZoomPanel.jsx
+msgid "kept"
+msgstr "已保留"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "Kept"
+msgstr "保留"
 
 #: src/lib/contentFeedLabels.js
 msgid "Kept back by your setting"
@@ -11696,6 +11751,10 @@ msgstr "播放 GIF"
 msgid "Play the recording"
 msgstr "播放录制内容"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "Play the zoom at {at}"
+msgstr "播放 {at} 处的缩放"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Playful"
 msgstr "趣味性"
@@ -14684,6 +14743,7 @@ msgid "Skills"
 msgstr "技能"
 
 #: src/components/content/DraftsQueue.jsx
+#: src/components/editor/ZoomPanel.jsx
 #: src/components/insights/AccountSelect.jsx
 #: src/components/insights/ToolApproval.jsx
 msgid "Skip"
@@ -14706,9 +14766,11 @@ msgid "Skip to main content"
 msgstr "跳到主要内容"
 
 #: src/components/artifacts/blocks/Sources.jsx
+#: src/components/editor/ZoomPanel.jsx
 msgid "skipped"
 msgstr "已跳过"
 
+#: src/components/editor/ZoomPanel.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Skipped"
 msgstr "已跳过"
@@ -15193,6 +15255,10 @@ msgstr "建议改进"
 #: src/lib/agentScopes.js
 msgid "Suggest changes to your ad and tag accounts, which wait for you to approve in Duct"
 msgstr "对你的广告和标签账户提出变更建议，并在 Duct 中等待你批准"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "suggested"
+msgstr "建议"
 
 #: src/components/content/PlanQuickActions.jsx
 msgid "Suggested next steps"
@@ -16702,6 +16768,10 @@ msgstr "时间窗口"
 #~ msgid "Timed on the cut video. They go under the description when you copy it."
 #~ msgstr "时间按删减后的视频计算。复制描述时会附在其下方。"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "Timeline"
+msgstr "时间线"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Timing the first response…"
 msgstr "正在测量首次响应时间…"
@@ -17373,6 +17443,7 @@ msgstr "通过 Duct"
 
 #: src/components/canvas/CanvasFrames.jsx
 #: src/components/canvas/CanvasStart.jsx
+#: src/components/editor/ZoomPanel.jsx
 #: src/lib/contentEnums.js
 msgid "Video"
 msgstr "视频"
@@ -19179,6 +19250,15 @@ msgstr "YouTube 不会把这些当作章节。它要求至少三个章节，彼�
 msgid "Zernio"
 msgstr "Zernio"
 
+#. placeholder {0}: clock(row.click)
+#: src/components/editor/ZoomPanel.jsx
+msgid "Zoom at {0}, {name}"
+msgstr "在 {0} 处的缩放，{name}"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "Zoom at {at}"
+msgstr "在 {at} 处的缩放"
+
 #: src/components/canvas/CanvasDesk.jsx
 msgid "Zoom in"
 msgstr "放大"
@@ -19210,6 +19290,10 @@ msgstr "缩放至适应"
 #: src/components/canvas/CanvasDesk.jsx
 msgid "Zoom to fit (1)"
 msgstr "缩放至适应（1）"
+
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Zooms"
+msgstr "缩放"
 
 #: src/lib/userProfile.js
 msgid "हिन्दी"

@@ -12,7 +12,7 @@
 //
 // Jobs:
 //   version                          what this helper is and what it can do
-//   probe   { path }                 a recording's length, size, frame rate and audio streams
+//   probe   { path }                 a recording's length, size, frame rate and audio streams; for a take, its clicks and the zooms they suggest
 //   thumbnail { paths }              up to twelve recordings at a glance: each one's length, size, date and a small picture
 //   stills  { path, at }             up to six pictures of one video, at the seconds asked for
 //   audio   { path, stream? }        the recording's voice as small MP3 pieces, for speech-to-text
@@ -50,6 +50,7 @@ import { render, soundOf } from "./lib/render.mjs";
 import { applyStyle, loadStyle, lookFiles, withAssets } from "./lib/style.mjs";
 import { cornerCamera, onVideoClock, readTake } from "./lib/take.mjs";
 import { buildTimeline, canvasOf, layoutRanges, mapSourceTime, readTimeline } from "./lib/timeline.mjs";
+import { suggestZooms } from "./lib/zooms.mjs";
 import { UPLOAD_EXT, guardUploadHeaders, guardUploadUrl, putFile } from "./lib/upload.mjs";
 import { OPENROUTER_STT_DEFAULT_MODEL, ownedWords, planChunks, transcribeWithOpenRouter } from "./transcribe/openrouter-stt.mjs";
 
@@ -70,16 +71,24 @@ function probeJob(req, { root }) {
   fields(req, "request", ["path"]);
   const file = existingFile(root, req.path, "path", [...VIDEO_EXT, ...AUDIO_EXT]);
   const info = probe(file);
-  return {
+  const take = readTake(root, file);
+  const answer = {
     path: relative(root, file),
     seconds: info.duration,
     width: info.width,
     height: info.height,
     fps: info.rate ? Number(parseRate(info.rate).value.toFixed(3)) : null,
     // A take's voice is a track of it, wherever it is kept: with the computer's sound off it is the only one.
-    audioStreams: info.audioStreams + (readTake(root, file).voice ? 1 : 0),
+    audioStreams: info.audioStreams + (take.voice ? 1 : 0),
     bytes: statSync(file).size,
   };
+  // Only Duct's recorder saves clicks, so only a take has these; a page that does not know them reads past.
+  if (take.clicks && info.width) {
+    const clicks = take.clicks.filter((c) => c.sec <= info.duration && c.x <= info.width && c.y <= info.height);
+    answer.clicks = clicks.map((c) => ({ sec: Number(c.sec.toFixed(3)), x: Math.round(c.x), y: Math.round(c.y) }));
+    answer.zooms = suggestZooms(clicks, { width: info.width, height: info.height, seconds: info.duration });
+  }
+  return answer;
 }
 
 // A dozen is a shelf or a screen of tiles, and one job for all of them is one program started, not twelve.

@@ -79,7 +79,7 @@ import { EditorPhase, EditorProblem } from "@/hooks/useEditorVideo";
 import { JobCode } from "@/lib/editorShell";
 import {
   EDITOR_FOLDER, EDITOR_GOING_UP, EDITOR_NEW, EDITOR_NO_CHANNEL, EDITOR_NO_SCHEDULER, EDITOR_OUTLETS, EDITOR_OUTLETS_SHORT, EDITOR_OUTLETS_TWO,
-  EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TAKE, EDITOR_TAKE_MEDIA, EDITOR_TALL_FRAME, editorFrame, editorGlance, editorStats, editorSummary,
+  EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TAKE, EDITOR_TAKE_CLICKS, EDITOR_TAKE_MEDIA, EDITOR_TALL_FRAME, EDITOR_ZOOMING, editorFrame, editorGlance, editorStats, editorSummary,
 } from "@/lib/__fixtures__/editorStory.mjs";
 import CloneSourceNote from "@/components/content/CloneSourceNote";
 import { FormatCard, FormatDetailSheet, FormatEditorSheet } from "@/components/content/FormatLibrary";
@@ -4516,6 +4516,9 @@ const editorCompiles = async (video) => {
   return { fps: 30, ranges, seconds: { source: video.probe.seconds, cut }, counts: {}, chapters: null, chapterProblem: null };
 };
 const editorCannotListen = async () => null;
+// A take's clicks and the zooms suggested from them, or a recording with none (any other recorder).
+const editorClicks = async () => EDITOR_TAKE_CLICKS;
+const editorNoClicks = async () => null;
 const specOf = (cut) => cut && { cuts: cut.cuts.filter((c) => !c.off).map((c) => ({ words: c.words })) };
 
 function DropScene({ busy = false }) {
@@ -4529,13 +4532,13 @@ function DropScene({ busy = false }) {
   );
 }
 
-function EditorScene({ live = true, video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null, plays = editorPlays, hasKey = editorHasKey }) {
+function EditorScene({ live = true, video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null, plays = editorPlays, hasKey = editorHasKey, clicks = editorNoClicks }) {
   const [video, setVideo] = useState(() => ({ ...initial, spec: specOf(initial.cut) }));
   const correct = (fixes) => setVideo((v) => ({ ...v, transcript: { ...v.transcript, captions: v.transcript.captions.map((w, n) => ({ ...w, text: fixes.find((f) => f.at === n)?.text ?? w.text })) } }));
   const actions = { ...EDITOR_NOOP, correct, edit: (cut) => setVideo((v) => ({ ...v, cut, spec: specOf(cut) })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
   return (
     <div className="app-main w-full bg-background p-6">
-      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} openWith={plays} listenWith={live ? editorListens : editorCannotListen} compileWith={editorCompiles} askSpeech={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
+      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} openWith={plays} listenWith={live ? editorListens : editorCannotListen} compileWith={editorCompiles} zoomsWith={clicks} askSpeech={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
     </div>
   );
 }
@@ -8519,6 +8522,14 @@ export const SCENES = [
     title: "Reviewing a cut list with no player",
     note: "The same screen where the shell cannot play a recording: the desktop app on Windows and Linux, and a Mac app from before 0.10.0. What to check: the words are wide and the list narrow beside them; no time is a button; nothing mentions a player.",
     render: () => <EditorScene video={EDITOR_PROPOSED} plays={editorNoPlayer} />,
+  },
+  {
+    id: "editor-zooms",
+    state: "a take from Duct's recorder: six zooms suggested from its clicks, one kept, one skipped",
+    group: "Editor Studio",
+    title: "Zooms suggested from where you clicked",
+    note: "The Zooms tab, there only for a recording made in Duct with clicks on. Each run of clicks is one suggestion that eases in just before the first click, follows the clicks and eases out after. A row keeps or skips it and picks how far it goes in; picking a depth keeps it. Under the player the recording is laid out in lanes: the zooms (dashed until decided, orange once kept, faded when skipped), the video with the cut pieces taken out, and a tick per click. Play it: the picture zooms as the render will, and on the Cut tab only the kept ones play. What to check: the tab says how many; the header's Apply stays the screen's one filled button; a row's Keep and Skip undo themselves on a second press; the header's button reads Apply zooms when only zooms changed since the cut was applied.",
+    render: () => <EditorScene video={EDITOR_ZOOMING} tab="zooms" clicks={editorClicks} />,
   },
   {
     id: "editor-publish",
