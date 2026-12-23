@@ -482,6 +482,10 @@ msgstr "已应用 {total} 项变更中的 {appliedCount} 项"
 msgid "{appliedCount} of {total} changes applied. The ones that weren’t say why below."
 msgstr "已应用 {appliedCount} / {total} 项变更。未应用的原因见下方。"
 
+#: src/components/apps/AppsInvite.jsx
+msgid "{ask}: opens Canvas with this typed"
+msgstr "{ask}：以此内容打开 Canvas"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "{audited} pages checked, not only the homepage"
 msgstr "已检查 {audited} 个页面，不只是首页"
@@ -614,6 +618,14 @@ msgstr "{count} {noun}"
 #: src/components/audit/QuickCheck.jsx
 msgid "{count} main headings on the page"
 msgstr "页面上有 {count} 个主标题"
+
+#: src/components/apps/AppsView.jsx
+msgid "{count} of {max} pinned"
+msgstr "已固定 {count} 个，共 {max} 个"
+
+#: src/components/apps/AppsView.jsx
+msgid "{count} of {max} pinned · unpin one to pin another"
+msgstr "已固定 {count} 个，共 {max} 个 · 取消固定一个即可固定另一个"
 
 #: src/components/content/PublishReviewPanel.jsx
 msgid "{count} of {voters} would stop"
@@ -1930,6 +1942,7 @@ msgstr "46 是你团队的测试"
 msgid "7 days"
 msgstr "7 天"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "8–14 Sep · Google Ads, Stripe"
 msgstr "9月8日–14日 · Google Ads、Stripe"
@@ -2205,6 +2218,10 @@ msgstr "工具 {label} 会立即将运行标记为只读。其他任何情况都
 #: src/components/content/VoiceRulesFields.jsx
 msgid "A word or phrase, then Enter"
 msgstr "一个词或短语，然后按 Enter 键"
+
+#: src/components/apps/AppsInvite.jsx
+msgid "a year"
+msgstr "1 年"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Abandon this conversation and start a new one (what it produced is kept)"
@@ -2945,6 +2962,7 @@ msgstr "Apify"
 msgid "Apify is connected. Posts you save in Discover shape the plan's topics."
 msgstr "Apify 已连接。你在发现中保存的帖子会决定计划的主题。"
 
+#: src/app/(app)/apps/[appId]/page.jsx
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/canvas/CanvasStart.jsx
 #: src/components/editor/RecordSetup.jsx
@@ -3111,7 +3129,11 @@ msgstr "已批准——准备应用"
 #~ msgid "Approved, not applied yet"
 #~ msgstr "已批准，尚未应用"
 
+#: src/app/(app)/apps/[appId]/page.jsx
 #: src/app/(app)/artifacts/page.jsx
+#: src/components/apps/AppsView.jsx
+#: src/lib/breadcrumbs.js
+#: src/lib/navigation.js
 msgid "Apps"
 msgstr "应用"
 
@@ -3204,6 +3226,11 @@ msgstr "向 Duct 询问你的广告。回答中会显示其使用的数据。"
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Ask Duct something"
 msgstr "询问 Duct 一些事情"
+
+#: src/components/apps/AppsInvite.jsx
+#: src/components/apps/AppsView.jsx
+msgid "Ask Duct to make one"
+msgstr "让 Duct 制作一个"
 
 #: src/components/share/ShareSheet.jsx
 #~ msgid "Ask Duct to read it from the data, then share again. Or share your real numbers."
@@ -3635,6 +3662,7 @@ msgstr "浏览器登录适用于 Duct 的托管服务。此 Duct 在你的计算
 msgid "Build it"
 msgstr "生成"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "Build me a calculator for my ad budget"
 msgstr "给我做一个广告预算计算器"
@@ -6644,6 +6672,10 @@ msgstr "每周一，Duct 会读取你发布的内容，并准备好一份等你�
 #~ msgid "Every page checked, not only the homepage"
 #~ msgstr "检查每个页面，而不只是首页"
 
+#: src/components/apps/PinToggle.jsx
+msgid "Every pin is taken. Unpin one to pin another."
+msgstr "固定位已满。取消固定一个即可固定另一个。"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "Every post dated, with its pillar and what it is for. Open one and Duct drafts it with you."
 msgstr "每个帖子都标有日期、其核心主题和用途。打开一个，Duct 会与你一起起草它。"
@@ -6687,6 +6719,10 @@ msgstr "每收到一笔发票款，Solo 都会把其中一部分转到这里。"
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "Every version of it goes with it. This cannot be undone."
 msgstr "它的每个版本都随之而去。此操作无法撤消。"
+
+#: src/components/apps/AppCard.jsx
+msgid "Everyone in this project"
+msgstr "此项目中的所有人"
 
 #: src/app/(app)/project/[projectId]/members/page.jsx
 msgid "Everyone on {name} shares its reports, audits and content."
@@ -7331,6 +7367,7 @@ msgstr "全屏"
 msgid "Funnel stage"
 msgstr "漏斗阶段"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "Gained"
 msgstr "获得"
@@ -8382,6 +8419,10 @@ msgstr "它将在下次请求时失去对 Duct 的访问权限。你的项目保
 msgid "It may have been cleared from this browser."
 msgstr "它可能已从此浏览器中清除。"
 
+#: src/app/(app)/apps/[appId]/page.jsx
+msgid "It may have been removed, or it belongs to another project."
+msgstr "它可能已被删除，或属于另一个项目。"
+
 #: src/components/artifacts/host/AppView.jsx
 #~ msgid "It reads with your own access, only the read-only tools Duct trusts. What it reads stays with you: other members of this project never see it."
 #~ msgstr "它使用你自己的权限读取，仅限 Duct 信任的只读工具。读取的内容仅留在你这里：此项目的其他成员永远看不到。"
@@ -8987,6 +9028,10 @@ msgstr "正在加载项目"
 msgid "Loading session…"
 msgstr "加载会话…"
 
+#: src/app/(app)/apps/[appId]/page.jsx
+msgid "Loading the app"
+msgstr "正在加载应用"
+
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/artifacts/ArtifactRenderer.jsx
 msgid "Loading the artifact"
@@ -9029,6 +9074,10 @@ msgstr "加载主题 + 品牌上下文"
 #: src/components/content/PublishModal.jsx
 msgid "Loading your accounts"
 msgstr "正在加载你的账号"
+
+#: src/components/apps/AppsView.jsx
+msgid "Loading your apps"
+msgstr "正在加载你的应用"
 
 #: src/components/content/PlanViewport.jsx
 msgid "Loading your brand & pillars"
@@ -9143,6 +9192,7 @@ msgstr "看起来不错，制作幻灯片 {nextN}"
 msgid "Looks right"
 msgstr "看起来正确"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "Lost"
 msgstr "流失"
@@ -9191,6 +9241,10 @@ msgstr "制作了视频片段"
 msgid "Made by {model}"
 msgstr "由 {model} 制作"
 
+#: src/components/apps/AppCard.jsx
+msgid "made by Duct"
+msgstr "由 Duct 制作"
+
 #: src/components/editor/FirstVideo.jsx
 msgid "Made with any recorder, or your phone. The video stays on this computer."
 msgstr "可用任何录制工具或手机录制。视频留在此电脑上。"
@@ -9222,6 +9276,10 @@ msgstr "为我最好的客户制作一个落地页"
 #: src/lib/skills.js
 msgid "Make a picture for the top of this report."
 msgstr "为这份报告的开头做一张图片。"
+
+#: src/components/apps/AppsInvite.jsx
+msgid "Make a pricing calculator my customers can use"
+msgstr "制作一个供我的客户使用的价格计算器"
 
 #: src/lib/agentScopes.js
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
@@ -9565,6 +9623,10 @@ msgstr "月"
 msgid "Monthly plan"
 msgstr "月度计划"
 
+#: src/components/apps/AppsInvite.jsx
+msgid "Months"
+msgstr "月"
+
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/docs/DocTools.jsx
 #: src/components/memory/MemoryTimeline.jsx
@@ -9615,6 +9677,7 @@ msgstr "最多收藏"
 msgid "Move {toolName} from {serverName} to the Trash?"
 msgstr "将 {serverName} 中的 {toolName} 移至废纸篓？"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "Move €300 to brand search?"
 msgstr "把 €300 转到品牌搜索？"
@@ -9678,6 +9741,10 @@ msgstr "导航"
 #: src/lib/userProfile.js
 msgid "Nederlands"
 msgstr "荷兰语"
+
+#: src/components/apps/AppsInvite.jsx
+msgid "Need a calculator or a planner? Ask for it."
+msgstr "需要计算器或规划工具？随时提出。"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Needed only if the token lacks business_management (no account discovery)."
@@ -11079,6 +11146,7 @@ msgstr "仅限你作为 Release 发布的内容。"
 msgid "Only when you run it"
 msgstr "仅在你手动运行时"
 
+#: src/components/apps/AppCard.jsx
 #: src/components/memory/MemoryPage.jsx
 msgid "Only you"
 msgstr "仅你可见"
@@ -11834,9 +11902,27 @@ msgstr "置顶"
 msgid "Pin {label}"
 msgstr "置顶 {label}"
 
+#: src/components/apps/AppsView.jsx
+msgid "Pin up to {max}, so the sidebar stays short. Your pinned apps sit under Apps in the sidebar."
+msgstr "最多固定 {max} 个，以保持侧边栏简洁。你固定的应用会显示在侧边栏的“应用”下方。"
+
+#: src/components/apps/PinToggle.jsx
+msgctxt "button on an app: keep it in the sidebar"
+msgid "Pin<0> {title}</0>"
+msgstr "固定<0> {title}</0>"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Pinned"
 msgstr "已置顶"
+
+#: src/components/AppSidebar.jsx
+msgid "Pinned apps"
+msgstr "已固定的应用"
+
+#: src/components/apps/PinToggle.jsx
+msgctxt "button on an app: it is kept in the sidebar"
+msgid "Pinned<0> {title}</0>"
+msgstr "已固定<0> {title}</0>"
 
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Pipeline stopped early: {error} — your partial report is still available above."
@@ -13440,6 +13526,7 @@ msgstr "15 分钟后重试"
 msgid "Returning errors"
 msgstr "返回错误"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "Returns up, signups down"
 msgstr "回报上升，注册下降"
@@ -14031,6 +14118,10 @@ msgstr "用你自己的话说就行。Duct 会修改文档，当前的版本会�
 msgid "Say it in your own words. Duct changes the post, and it goes out only when you publish it."
 msgstr "用你自己的话说就行。Duct 会修改这篇帖子，只有你发布时它才会发出去。"
 
+#: src/components/apps/AppsInvite.jsx
+msgid "Say what you need in a sentence. Duct builds it on a canvas, from your own numbers."
+msgstr "用一句话说明你的需求。Duct 会根据你自己的数据在画布上进行构建。"
+
 #: src/components/audit/AuditReport.jsx
 msgid "Scan couldn't finish"
 msgstr "扫描未能完成"
@@ -14297,6 +14388,10 @@ msgstr "你有机会赢下的搜索词，以及每个词该写的页面"
 msgid "Searching the MCP Registry"
 msgstr "正在搜索 MCP 注册表"
 
+#: src/components/apps/AppsInvite.jsx
+msgid "Seats"
+msgstr "席位"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Secondary color"
 msgstr "辅助颜色"
@@ -14356,6 +14451,10 @@ msgstr "看看 Google 看到了什么。"
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "See what we’d do"
 #~ msgstr "查看我们会怎么做"
+
+#: src/app/(app)/apps/[appId]/page.jsx
+msgid "See your apps"
+msgstr "查看你的应用"
 
 #: src/components/settings/AgentAbilities.jsx
 msgid "See your keys or passwords"
@@ -14778,6 +14877,10 @@ msgstr "显示更少"
 msgid "Show less signals"
 msgstr "显示更少信号"
 
+#: src/components/apps/AppsInvite.jsx
+msgid "Show me my week on one page: visits, signups and spend"
+msgstr "在一页中展示本周数据：访问量、注册量和花费"
+
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "Show me while recording"
 #~ msgstr "录制时显示我自己"
@@ -14994,6 +15097,7 @@ msgstr "正在登录..."
 msgid "Signup funnel"
 msgstr "注册漏斗"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "signups"
 msgstr "个注册"
@@ -15154,6 +15258,10 @@ msgstr "别名是必填项。"
 #: src/components/content/FormatLibrary.jsx
 msgid "Slug must be lowercase letters, numbers, and hyphens only."
 msgstr "别名必须是小写字母、数字和连字符的组合。"
+
+#: src/components/apps/AppsView.jsx
+msgid "Small tools you open again and again."
+msgstr "你会屡次使用的小工具。"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "SMB"
@@ -15828,6 +15936,14 @@ msgstr "谢谢。我们会进行核查。"
 #: src/components/editor/copy.js
 msgid "That account is no longer linked to this project. Pick another, or link it again."
 msgstr "该账号已不再与此项目关联。请选择其他账号，或重新关联。"
+
+#: src/components/apps/PinToggle.jsx
+msgid "That app is no longer listed here, so it wasn’t pinned."
+msgstr "该应用已不再列于此处，因此未被固定。"
+
+#: src/app/(app)/apps/[appId]/page.jsx
+msgid "That app isn’t here"
+msgstr "未找到该应用"
 
 #: src/app/(app)/connections/page.jsx
 msgid "That connection didn't finish. The link lasts two minutes and works only for the account that started it. Please connect again."
@@ -16703,6 +16819,10 @@ msgstr "此账户尚不能使用该模型"
 msgid "This API key isn't allowed to use that model. Pick another under Settings → Models & providers."
 msgstr "此 API 密钥不允许使用该模型。请在“设置”→“模型与提供商”下选择另一个。"
 
+#: src/app/(app)/apps/[appId]/page.jsx
+msgid "this app"
+msgstr "此应用"
+
 #: src/components/artifacts/host/AppView.jsx
 #~ msgid "This app asks to use your {server} connection."
 #~ msgstr "此应用请求使用你的 {server} 连接。"
@@ -16878,6 +16998,10 @@ msgstr "这将修改实时账户。已应用的变更会记录一个回滚句柄
 #: src/components/insights/ToolApproval.jsx
 msgid "This only reads from {serverName}. Allow all reads and Duct stops asking for look-ups and queries here; anything that changes data still asks. Turn it off any time in the Toolbox."
 msgstr "这仅会从 {serverName} 读取。允许所有读取后，Duct 在此进行查找和查询时将不再询问；任何更改数据的操作仍会询问。你可以随时在工具箱中关闭此设置。"
+
+#: src/components/apps/AppsInvite.jsx
+msgid "This opens Canvas with the request typed. Nothing runs until you send it."
+msgstr "这会输入需求并打开 Canvas。在你发送之前，不会运行任何内容。"
 
 #: src/components/AppErrorPanel.jsx
 msgid "This page stopped working"
@@ -17523,6 +17647,11 @@ msgstr "未经证实的说法"
 msgid "Untitled"
 msgstr "无标题"
 
+#: src/components/apps/AppCard.jsx
+#: src/components/AppSidebar.jsx
+msgid "Untitled app"
+msgstr "未命名应用"
+
 #: src/components/insights/desk/DeskNextDone.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Untitled change set"
@@ -18005,6 +18134,10 @@ msgstr "等待你处理"
 #~ msgid "Want Duct to execute these fixes for you?"
 #~ msgstr "想让 Duct 为你执行这些修复吗？"
 
+#: src/components/apps/AppsInvite.jsx
+msgid "Want one of your own?"
+msgstr "想要一个属于自己的应用？"
+
 #: src/components/audit/AuditWorkspace.jsx
 #~ msgid "Want the full picture?"
 #~ msgstr "想了解全貌吗？"
@@ -18062,6 +18195,10 @@ msgstr "开始方式"
 #: src/components/LoadError.jsx
 msgid "We couldn’t load {what}."
 msgstr "无法加载 {what}。"
+
+#: src/components/apps/PinToggle.jsx
+msgid "We couldn’t save that pin. Try again in a moment."
+msgstr "无法保存固定。请稍后再试。"
 
 #: src/hooks/useAgentSession.js
 msgid "We lost the connection and couldn't reconnect. Please retry."
@@ -18418,6 +18555,10 @@ msgstr "记住什么"
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "What was rolled back"
 msgstr "已回滚的内容"
+
+#: src/components/apps/AppsInvite.jsx
+msgid "What will it cost you?"
+msgstr "需要多少费用？"
 
 #: src/lib/growthReportCopy.js
 msgid "What worked"
@@ -19055,6 +19196,10 @@ msgstr "你可以关闭此标签页并返回你的智能体。"
 msgid "You can close this tab."
 msgstr "你可以关闭此标签页。"
 
+#: src/components/apps/PinToggle.jsx
+msgid "You can pin up to {max}. Unpin one to pin another."
+msgstr "最多可固定 {max} 个。取消固定一个即可固定另一个。"
+
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "You can roll these back afterwards."
 msgstr "你可以事后回滚这些变更。"
@@ -19276,6 +19421,10 @@ msgstr "你的答案"
 #: src/lib/agentSession.js
 msgid "Your answer didn't go through — the network dropped it."
 msgstr "你的答案未能发送——网络中断了。"
+
+#: src/components/apps/AppsView.jsx
+msgid "your apps"
+msgstr "你的应用"
 
 #: src/app/(app)/artifacts/page.jsx
 msgid "your artifacts"

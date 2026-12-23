@@ -509,6 +509,10 @@ msgstr "{appliedCount} de {total} cambios aplicados"
 msgid "{appliedCount} of {total} changes applied. The ones that weren’t say why below."
 msgstr "Se aplicaron {appliedCount} de {total} cambios. A continuación se explica el motivo de los que no se aplicaron."
 
+#: src/components/apps/AppsInvite.jsx
+msgid "{ask}: opens Canvas with this typed"
+msgstr "{ask}: abre Canvas con esto escrito"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "{audited} pages checked, not only the homepage"
 msgstr "{audited} páginas revisadas, no solo la página principal"
@@ -657,6 +661,14 @@ msgstr "{count} {noun}"
 #: src/components/audit/QuickCheck.jsx
 msgid "{count} main headings on the page"
 msgstr "{count} encabezados principales en la página"
+
+#: src/components/apps/AppsView.jsx
+msgid "{count} of {max} pinned"
+msgstr "{count} de {max} fijadas"
+
+#: src/components/apps/AppsView.jsx
+msgid "{count} of {max} pinned · unpin one to pin another"
+msgstr "{count} de {max} fijadas · desfija una para fijar otra"
 
 #: src/components/content/PublishReviewPanel.jsx
 msgid "{count} of {voters} would stop"
@@ -2106,6 +2118,7 @@ msgstr "46 fueron pruebas de tu propio equipo"
 msgid "7 days"
 msgstr "7 días"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "8–14 Sep · Google Ads, Stripe"
 msgstr "8–14 sep · Google Ads, Stripe"
@@ -2413,6 +2426,10 @@ msgstr "Una herramienta {label} marca las ejecuciones de solo lectura inmediatam
 #: src/components/content/VoiceRulesFields.jsx
 msgid "A word or phrase, then Enter"
 msgstr "Una palabra o frase, luego Enter"
+
+#: src/components/apps/AppsInvite.jsx
+msgid "a year"
+msgstr "un año"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Abandon this conversation and start a new one (what it produced is kept)"
@@ -3226,6 +3243,7 @@ msgstr "Apify"
 msgid "Apify is connected. Posts you save in Discover shape the plan's topics."
 msgstr "Apify está conectado. Las publicaciones que guardas en Discover dan forma a los temas del plan."
 
+#: src/app/(app)/apps/[appId]/page.jsx
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/canvas/CanvasStart.jsx
 #: src/components/editor/RecordSetup.jsx
@@ -3404,7 +3422,11 @@ msgstr "Aprobado — listo para aplicar"
 #~ msgid "Approved, waiting to run"
 #~ msgstr "Aprobado, esperando para ejecutar"
 
+#: src/app/(app)/apps/[appId]/page.jsx
 #: src/app/(app)/artifacts/page.jsx
+#: src/components/apps/AppsView.jsx
+#: src/lib/breadcrumbs.js
+#: src/lib/navigation.js
 msgid "Apps"
 msgstr "Apps"
 
@@ -3505,6 +3527,11 @@ msgstr "Pregúntale a Duct sobre tus anuncios. La respuesta muestra los números
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Ask Duct something"
 msgstr "Pregúntale algo a Duct"
+
+#: src/components/apps/AppsInvite.jsx
+#: src/components/apps/AppsView.jsx
+msgid "Ask Duct to make one"
+msgstr "Pide a Duct que cree una"
 
 #: src/components/share/ShareSheet.jsx
 #~ msgid "Ask Duct to read it from the data, then share again. Or share your real numbers."
@@ -3985,6 +4012,7 @@ msgstr "El inicio de sesión con navegador funciona con el servicio alojado de D
 msgid "Build it"
 msgstr "Generarlo"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "Build me a calculator for my ad budget"
 msgstr "Hazme una calculadora para mi presupuesto de anuncios"
@@ -7264,6 +7292,10 @@ msgstr "Cada lunes, Duct lee lo que lanzaste y te deja un plan listo para acepta
 #~ msgid "Every page checked, not only the homepage"
 #~ msgstr "Todas las páginas comprobadas, no solo la de inicio"
 
+#: src/components/apps/PinToggle.jsx
+msgid "Every pin is taken. Unpin one to pin another."
+msgstr "Ya no puedes fijar más. Desfija una para fijar otra."
+
 #: src/components/content/PlanDayOne.jsx
 msgid "Every post dated, with its pillar and what it is for. Open one and Duct drafts it with you."
 msgstr "Cada publicación fechada, con su pilar y su propósito. Abre una y Duct la redacta contigo."
@@ -7311,6 +7343,10 @@ msgstr "cada vez que se cobra una factura, Solo mueve aquí una parte."
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "Every version of it goes with it. This cannot be undone."
 msgstr "Cada versión va con él. Esto no se puede deshacer."
+
+#: src/components/apps/AppCard.jsx
+msgid "Everyone in this project"
+msgstr "Todos en este proyecto"
 
 #: src/app/(app)/project/[projectId]/members/page.jsx
 msgid "Everyone on {name} shares its reports, audits and content."
@@ -8004,6 +8040,7 @@ msgstr "Pantalla completa"
 msgid "Funnel stage"
 msgstr "Etapa del embudo"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "Gained"
 msgstr "Ganadas"
@@ -9144,6 +9181,10 @@ msgstr "Perderá el acceso a Duct en su próxima solicitud. Tus proyectos perman
 msgid "It may have been cleared from this browser."
 msgstr "Puede que se haya borrado de este navegador."
 
+#: src/app/(app)/apps/[appId]/page.jsx
+msgid "It may have been removed, or it belongs to another project."
+msgstr "Puede que se haya eliminado o que pertenezca a otro proyecto."
+
 #: src/components/artifacts/host/AppView.jsx
 #~ msgid "It reads with your own access, only the read-only tools Duct trusts. What it reads stays with you: other members of this project never see it."
 #~ msgstr "Lee con tu propio acceso, solo las herramientas de solo lectura en las que confía Duct. Lo que lee se queda contigo: otros miembros de este proyecto nunca lo ven."
@@ -9805,6 +9846,10 @@ msgstr "Cargando proyecto"
 msgid "Loading session…"
 msgstr "Cargando sesión…"
 
+#: src/app/(app)/apps/[appId]/page.jsx
+msgid "Loading the app"
+msgstr "Cargando la app"
+
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/artifacts/ArtifactRenderer.jsx
 msgid "Loading the artifact"
@@ -9847,6 +9892,10 @@ msgstr "Cargando tema + contexto de marca"
 #: src/components/content/PublishModal.jsx
 msgid "Loading your accounts"
 msgstr "Cargando tus cuentas"
+
+#: src/components/apps/AppsView.jsx
+msgid "Loading your apps"
+msgstr "Cargando tus apps"
 
 #: src/components/content/PlanViewport.jsx
 msgid "Loading your brand & pillars"
@@ -9965,6 +10014,7 @@ msgstr "Se ve bien, haz la diapositiva {nextN}"
 msgid "Looks right"
 msgstr "Parece correcto"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "Lost"
 msgstr "Perdidas"
@@ -10017,6 +10067,10 @@ msgstr "Se creó un clip de video"
 msgid "Made by {model}"
 msgstr "Hecho por {model}"
 
+#: src/components/apps/AppCard.jsx
+msgid "made by Duct"
+msgstr "creada por Duct"
+
 #: src/components/editor/FirstVideo.jsx
 msgid "Made with any recorder, or your phone. The video stays on this computer."
 msgstr "Hechas con cualquier grabadora o con tu móvil. El vídeo se queda en este equipo."
@@ -10048,6 +10102,10 @@ msgstr "Haz una landing page para mis mejores clientes"
 #: src/lib/skills.js
 msgid "Make a picture for the top of this report."
 msgstr "Haz una imagen para encabezar este informe."
+
+#: src/components/apps/AppsInvite.jsx
+msgid "Make a pricing calculator my customers can use"
+msgstr "Crea una calculadora de precios que mis clientes puedan usar"
 
 #: src/lib/agentScopes.js
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
@@ -10432,6 +10490,10 @@ msgstr "Plan mensual"
 #~ msgid "Monthly plans, post drafts, formats, and analytics for {projectName}."
 #~ msgstr "Planes mensuales, borradores de publicaciones, formatos y análisis para {projectName}."
 
+#: src/components/apps/AppsInvite.jsx
+msgid "Months"
+msgstr "Meses"
+
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/docs/DocTools.jsx
 #: src/components/memory/MemoryTimeline.jsx
@@ -10490,6 +10552,7 @@ msgstr "Más guardado"
 msgid "Move {toolName} from {serverName} to the Trash?"
 msgstr "¿Mover {toolName} de {serverName} a la Papelera?"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "Move €300 to brand search?"
 msgstr "¿Mover 300 € a búsqueda de marca?"
@@ -10553,6 +10616,10 @@ msgstr "Navegar"
 #: src/lib/userProfile.js
 msgid "Nederlands"
 msgstr "Nederlands"
+
+#: src/components/apps/AppsInvite.jsx
+msgid "Need a calculator or a planner? Ask for it."
+msgstr "¿Necesitas una calculadora o un planificador? Pídelos."
 
 #: src/app/(app)/connections/page.jsx
 msgid "Needed only if the token lacks business_management (no account discovery)."
@@ -12095,6 +12162,7 @@ msgstr "Solo lo que publicaste como lanzamiento."
 msgid "Only when you run it"
 msgstr "Solo cuando la ejecutes"
 
+#: src/components/apps/AppCard.jsx
 #: src/components/memory/MemoryPage.jsx
 msgid "Only you"
 msgstr "Solo tú"
@@ -12902,9 +12970,27 @@ msgstr "Fijar"
 msgid "Pin {label}"
 msgstr "Fijar {label}"
 
+#: src/components/apps/AppsView.jsx
+msgid "Pin up to {max}, so the sidebar stays short. Your pinned apps sit under Apps in the sidebar."
+msgstr "Fija hasta {max} para no recargar la barra lateral. Tus apps fijadas aparecen bajo Apps en la barra lateral."
+
+#: src/components/apps/PinToggle.jsx
+msgctxt "button on an app: keep it in the sidebar"
+msgid "Pin<0> {title}</0>"
+msgstr "Fijar<0> {title}</0>"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Pinned"
 msgstr "Fijado"
+
+#: src/components/AppSidebar.jsx
+msgid "Pinned apps"
+msgstr "Apps fijadas"
+
+#: src/components/apps/PinToggle.jsx
+msgctxt "button on an app: it is kept in the sidebar"
+msgid "Pinned<0> {title}</0>"
+msgstr "Fijada<0> {title}</0>"
 
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Pipeline stopped early: {error} — your partial report is still available above."
@@ -14599,6 +14685,7 @@ msgstr "reintento en 15 minutos"
 msgid "Returning errors"
 msgstr "Devolviendo errores"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "Returns up, signups down"
 msgstr "Retorno arriba, registros abajo"
@@ -15222,6 +15309,10 @@ msgstr "Dilo con tus palabras. Duct cambia el documento y el que tienes ahora qu
 msgid "Say it in your own words. Duct changes the post, and it goes out only when you publish it."
 msgstr "Dilo con tus palabras. Duct cambia la publicación, y solo sale cuando tú la publicas."
 
+#: src/components/apps/AppsInvite.jsx
+msgid "Say what you need in a sentence. Duct builds it on a canvas, from your own numbers."
+msgstr "Di lo que necesitas en una frase. Duct lo crea en un canvas con tus propios números."
+
 #: src/components/content/PlanStrategy.jsx
 #~ msgid "Scaling"
 #~ msgstr "Escalado"
@@ -15496,6 +15587,10 @@ msgstr "Búsquedas que podrías ganar, y la página que escribir para cada una"
 msgid "Searching the MCP Registry"
 msgstr "Buscando en el Registro MCP"
 
+#: src/components/apps/AppsInvite.jsx
+msgid "Seats"
+msgstr "Licencias"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Secondary color"
 msgstr "Color secundario"
@@ -15559,6 +15654,10 @@ msgstr "Mira lo que ve Google."
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "See what we’d do"
 #~ msgstr "Ver qué haríamos"
+
+#: src/app/(app)/apps/[appId]/page.jsx
+msgid "See your apps"
+msgstr "Ver tus apps"
 
 #: src/components/settings/AgentAbilities.jsx
 msgid "See your keys or passwords"
@@ -16029,6 +16128,10 @@ msgstr "Mostrar menos"
 msgid "Show less signals"
 msgstr "Mostrar menos señales"
 
+#: src/components/apps/AppsInvite.jsx
+msgid "Show me my week on one page: visits, signups and spend"
+msgstr "Muéstrame mi semana en una página: visitas, registros y gasto"
+
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "Show me while recording"
 #~ msgstr "Verme mientras grabo"
@@ -16289,6 +16392,7 @@ msgstr "Iniciando sesión..."
 msgid "Signup funnel"
 msgstr "Embudo de registro"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "signups"
 msgstr "registros"
@@ -16457,6 +16561,10 @@ msgstr "Slug es obligatorio."
 #: src/components/content/FormatLibrary.jsx
 msgid "Slug must be lowercase letters, numbers, and hyphens only."
 msgstr "El slug debe contener solo letras minúsculas, números y guiones."
+
+#: src/components/apps/AppsView.jsx
+msgid "Small tools you open again and again."
+msgstr "Pequeñas herramientas que abres una y otra vez."
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "SMB"
@@ -17175,6 +17283,14 @@ msgstr "Gracias. Lo revisaremos."
 #: src/components/editor/copy.js
 msgid "That account is no longer linked to this project. Pick another, or link it again."
 msgstr "Esa cuenta ya no está vinculada a este proyecto. Elige otra o vuelve a vincularla."
+
+#: src/components/apps/PinToggle.jsx
+msgid "That app is no longer listed here, so it wasn’t pinned."
+msgstr "Esa app ya no figura aquí, así que no se fijó."
+
+#: src/app/(app)/apps/[appId]/page.jsx
+msgid "That app isn’t here"
+msgstr "Esa app no está aquí"
 
 #: src/app/(app)/connections/page.jsx
 #~ msgid "That connection came back incomplete — please try again."
@@ -18090,6 +18206,10 @@ msgstr "Esta cuenta no puede usar ese modelo todavía."
 msgid "This API key isn't allowed to use that model. Pick another under Settings → Models & providers."
 msgstr "Esta clave API no tiene permitido usar ese modelo. Elige otra en Ajustes → Modelos y proveedores."
 
+#: src/app/(app)/apps/[appId]/page.jsx
+msgid "this app"
+msgstr "esta app"
+
 #: src/components/artifacts/host/AppView.jsx
 #~ msgid "This app asks to use your {server} connection."
 #~ msgstr "Esta app pide usar tu conexión de {server}."
@@ -18269,6 +18389,10 @@ msgstr "Esto modifica la cuenta en vivo. Los cambios aplicados registran un iden
 #: src/components/insights/ToolApproval.jsx
 msgid "This only reads from {serverName}. Allow all reads and Duct stops asking for look-ups and queries here; anything that changes data still asks. Turn it off any time in the Toolbox."
 msgstr "Esto solo lee de {serverName}. Permite todas las lecturas y Duct dejará de preguntar por búsquedas y consultas aquí; cualquier cosa que cambie datos seguirá preguntando. Desactívalo en cualquier momento en la Caja de herramientas."
+
+#: src/components/apps/AppsInvite.jsx
+msgid "This opens Canvas with the request typed. Nothing runs until you send it."
+msgstr "Esto abre Canvas con la solicitud escrita. No se ejecuta nada hasta que la envíes."
 
 #: src/components/AppErrorPanel.jsx
 msgid "This page stopped working"
@@ -18954,6 +19078,11 @@ msgstr "Afirmaciones sin pruebas"
 msgid "Untitled"
 msgstr "Sin título"
 
+#: src/components/apps/AppCard.jsx
+#: src/components/AppSidebar.jsx
+msgid "Untitled app"
+msgstr "App sin título"
+
 #: src/components/insights/desk/DeskNextDone.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Untitled change set"
@@ -19460,6 +19589,10 @@ msgstr "Esperándote"
 #~ msgid "Want Duct to execute these fixes for you?"
 #~ msgstr "¿Quieres que Duct ejecute estas correcciones por ti?"
 
+#: src/components/apps/AppsInvite.jsx
+msgid "Want one of your own?"
+msgstr "¿Quieres una propia?"
+
 #: src/components/audit/AuditWorkspace.jsx
 #~ msgid "Want the full picture?"
 #~ msgstr "¿Quieres la imagen completa?"
@@ -19517,6 +19650,10 @@ msgstr "Formas de empezar"
 #: src/components/LoadError.jsx
 msgid "We couldn’t load {what}."
 msgstr "No pudimos cargar {what}."
+
+#: src/components/apps/PinToggle.jsx
+msgid "We couldn’t save that pin. Try again in a moment."
+msgstr "No se pudo guardar la app fijada. Inténtalo de nuevo en un momento."
 
 #: src/hooks/useAgentSession.js
 msgid "We lost the connection and couldn't reconnect. Please retry."
@@ -19913,6 +20050,10 @@ msgstr "Qué recordar"
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "What was rolled back"
 msgstr "Qué se revirtió"
+
+#: src/components/apps/AppsInvite.jsx
+msgid "What will it cost you?"
+msgstr "¿Cuánto te costará?"
 
 #: src/lib/growthReportCopy.js
 msgid "What worked"
@@ -20578,6 +20719,10 @@ msgstr "Puedes cerrar esta pestaña y volver a tu agente."
 msgid "You can close this tab."
 msgstr "Puedes cerrar esta pestaña."
 
+#: src/components/apps/PinToggle.jsx
+msgid "You can pin up to {max}. Unpin one to pin another."
+msgstr "Puedes fijar hasta {max}. Desfija una para fijar otra."
+
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "You can roll these back afterwards."
 msgstr "Puedes revertir esto más adelante."
@@ -20827,6 +20972,10 @@ msgstr "Tu respuesta no se envió; la red la descartó."
 #: src/components/workspace/QuestionsCard.jsx
 #~ msgid "Your answers sharpen the result. Skip if you'd rather Duct decide."
 #~ msgstr "Tus respuestas afinan el resultado. Omite si prefieres que Duct decida."
+
+#: src/components/apps/AppsView.jsx
+msgid "your apps"
+msgstr "tus apps"
 
 #: src/app/(app)/artifacts/page.jsx
 msgid "your artifacts"
