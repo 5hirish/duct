@@ -288,12 +288,15 @@ function listenJob(req, { root }) {
   if (!rate) throw new PlanError("path", "is too long to play while it is edited");
   const st = [file, ...(voice ? [voice.path] : [])].map((f) => statSync(f));
   const dir = workDir(root, "listen");
-  const target = path.join(dir, `${hash([file, voice?.offset ?? null, rate, ...st.map((one) => [one.size, Math.round(one.mtimeMs)])])}.pcm`);
+  // The mix itself is in the name, as it is for a render's extract, so a preview made before a change to
+  // the mix is not played against a render made after it.
+  const sound = soundOf({ path: file, voice }, info);
+  const target = path.join(dir, `${hash([sound, rate, ...st.map((one) => [one.size, Math.round(one.mtimeMs)])])}.pcm`);
   sweepWork(root, "listen", target);
   if (!isPlainFile(target)) {
     const tmp = `${target}.part`;
     rmSync(tmp, { force: true });
-    run([...soundOf({ path: file, voice }, info), "-ac", "1", "-ar", String(rate), "-c:a", "pcm_s16le", "-f", "s16le", tmp]);
+    run([...sound, "-ac", "1", "-ar", String(rate), "-c:a", "pcm_s16le", "-f", "s16le", tmp]);
     renameSync(tmp, target);
   }
   return { path: relative(root, file), file: relative(root, target), rate, seconds: info.duration };

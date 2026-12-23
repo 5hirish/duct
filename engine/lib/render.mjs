@@ -35,6 +35,12 @@ import { ensureMattes } from "./matte.mjs";
 import { onVideoClock } from "./take.mjs";
 
 const AUDIO_RATE = 48000;
+// How a sound dips under the voice: the voice keys a compressor, so the sound goes down under speech and
+// comes back up in pauses. The key is level-normalised (dynaudnorm) so a quiet take still crosses the
+// threshold; it only drives the compressor and is never heard. Music the plan marks `duck` and the
+// computer's sound in a take dip the same way.
+const DUCK_KEY = "dynaudnorm=f=150:g=15";
+const DUCK = "sidechaincompress=threshold=0.03:ratio=8:attack=20:release=600";
 /** A picture, by its name: the kinds `IMAGE_EXT` in guard.mjs lets a plan lay over a video. */
 const STILL = /\.(png|jpe?g|webp)$/i;
 const s = (x) => Number(x.toFixed(6));
@@ -448,7 +454,8 @@ function renderBatch(plan, batch, { work, encoder, segments, mattes, markWaits, 
 /**
  * ffmpeg's arguments for everything that is heard in one source, as long as its picture and on its
  * clock: the recording's own sound, and the voice where a take keeps it in a file beside. What a render
- * cuts, and what the page plays while somebody edits, so the two can only sound the same.
+ * cuts, and what the page plays while somebody edits, so the two can only sound the same. Where both
+ * are there, the computer's sound dips under the voice, so loud music on the screen cannot cover it.
  */
 export function soundOf(src, info) {
   const { voice } = src;
@@ -457,22 +464,28 @@ export function soundOf(src, info) {
     if (!info.audioStreams) return ["-f", "lavfi", "-i", `anullsrc=r=${AUDIO_RATE}:cl=stereo`, ...length];
     return ["-i", src.path, "-map", `0:a:${src.audioStream ?? 0}`, "-vn"];
   }
+  const spoken = `[1:a:0]${onVideoClock(voice.offset, info.duration)},aformat=sample_rates=${AUDIO_RATE}:channel_layouts=stereo`;
   // Both at half, so two loud tracks cannot clip where they meet; mastering sets the level afterwards.
-  const spoken = `[1:a:0]${onVideoClock(voice.offset, info.duration)},aformat=sample_rates=${AUDIO_RATE}:channel_layouts=stereo,volume=0.5[voice]`;
+  // The key is taken before the halving, so a quiet voice has the most room to cross the threshold.
   const graph = info.audioStreams
-    ? `${spoken};[0:a:${src.audioStream ?? 0}]aformat=sample_rates=${AUDIO_RATE}:channel_layouts=stereo,volume=0.5[own];[voice][own]amix=inputs=2:normalize=0:duration=longest[a]`
-    : `${spoken};[voice]anull[a]`;
+    ? `${spoken},asplit=2[said][key];[said]volume=0.5[voice];[key]${DUCK_KEY}[keyn];` +
+      `[0:a:${src.audioStream ?? 0}]aformat=sample_rates=${AUDIO_RATE}:channel_layouts=stereo,volume=0.5[own];` +
+      `[own][keyn]${DUCK}[under];[voice][under]amix=inputs=2:normalize=0:duration=longest[a]`
+    : `${spoken},volume=0.5[a]`;
   return ["-i", src.path, "-i", voice.path, "-filter_complex", graph, "-map", "[a]", ...length];
 }
 
 function extractAudio(plan, sourceId, work) {
   const src = plan.sources[sourceId];
   const { voice } = src;
-  const key = hash({ sig: signature(src.path), stream: src.audioStream, ...(voice ? { voice: signature(voice.path), offset: voice.offset } : {}) });
+  const info = probe(src.path);
+  const sound = soundOf(src, info);
+  // How the source is mixed is part of the key, so a change to the mix is heard on the next render
+  // instead of an old extract being cut again.
+  const key = hash({ sound, sig: signature(src.path), ...(voice ? { voice: signature(voice.path) } : {}) });
   const out = path.join(work, `src-${sourceId}-${key}.flac`);
   if (existsSync(out)) return out;
-  const info = probe(src.path);
-  run([...soundOf(src, info), "-ac", "2", "-ar", String(AUDIO_RATE), "-c:a", "flac", out]);
+  run([...sound, "-ac", "2", "-ar", String(AUDIO_RATE), "-c:a", "flac", out]);
   return out;
 }
 
@@ -594,12 +607,9 @@ export function audioGraph(plan, flacBySource, voiceParts = null) {
     chains.push(`[voice]asplit=2[vmain][vkey]`);
     const bed = beds.length === 1 ? beds[0] : "[beds]";
     if (beds.length > 1) chains.push(`${beds.join("")}amix=inputs=${beds.length}:normalize=0[beds]`);
-    // The voice keys the compressor: music dips under speech and comes back up in pauses.
-    // The key is level-normalised (dynaudnorm) so a quiet take still crosses the threshold; it only
-    // drives the compressor and is never heard.
-    chains.push(`[vkey]dynaudnorm=f=150:g=15,apad=whole_dur=${total}[vkeyp]`);
+    chains.push(`[vkey]${DUCK_KEY},apad=whole_dur=${total}[vkeyp]`);
     chains.push(`${bed}apad=whole_dur=${total}[bedp]`);
-    chains.push(`[bedp][vkeyp]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=600[ducked]`);
+    chains.push(`[bedp][vkeyp]${DUCK}[ducked]`);
     mix.push("[ducked]");
   } else {
     chains.push(`[voice]anull[vmain]`);
