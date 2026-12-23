@@ -4120,6 +4120,10 @@ msgstr ""
 msgid "Calendar"
 msgstr ""
 
+#: src/components/content/PlanBoard.jsx
+msgid "Calendar range"
+msgstr ""
+
 #: src/lib/contentReview.js
 msgid "Call to action"
 msgstr ""
@@ -9561,6 +9565,7 @@ msgstr ""
 msgid "library"
 msgstr ""
 
+#: src/app/(app)/content/page.jsx
 #: src/lib/navigation.js
 msgid "Library"
 msgstr ""
@@ -12961,6 +12966,10 @@ msgstr ""
 
 #: src/components/content/PlanStrategy.jsx
 msgid "Plan strategy"
+msgstr ""
+
+#: src/components/content/PlanBoard.jsx
+msgid "Plan view"
 msgstr ""
 
 #: src/components/content/PlanPicker.jsx
@@ -16517,6 +16526,7 @@ msgid "Sound comes from {name} only. To record everything your Mac plays, choose
 msgstr ""
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/content/DiscoverPage.jsx
 msgid "Source"
 msgstr ""
 

@@ -14,6 +14,7 @@ import { ZOOM_DEPTHS, ZoomState, zoomCounts, zoomState } from "@/lib/editorZooms
 import { formatNumber } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Segmented } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
 
 // A recording can hold ten thousand clicks; the lane draws at most one tick per this share of its width.
@@ -204,22 +205,14 @@ export default function ZoomPanel({ rows, clicks, selected, onSelect, onDecide, 
                 </span>
               </button>
               <div className="flex flex-wrap items-center justify-between gap-2 @md:justify-end">
-                <div role="radiogroup" aria-label={t`How far to zoom in at ${at}`} className="inline-flex w-fit gap-0.5 rounded-lg border p-0.5">
-                  {ZOOM_DEPTHS.map((depth) => (
-                    <Button
-                      key={depth}
-                      type="button"
-                      role="radio"
-                      aria-checked={row.depth === depth}
-                      size="xs"
-                      variant={row.depth === depth ? "secondary" : "ghost"}
-                      disabled={disabled}
-                      onClick={() => onDecide(row, { depth })}
-                    >
-                      {depthLabel(depth)}
-                    </Button>
-                  ))}
-                </div>
+                <Segmented
+                  size="sm"
+                  aria-label={t`How far to zoom in at ${at}`}
+                  value={row.depth}
+                  onChange={(depth) => onDecide(row, { depth })}
+                  disabled={disabled}
+                  options={ZOOM_DEPTHS.map((depth) => ({ value: depth, label: depthLabel(depth) }))}
+                />
                 <div className="flex gap-1.5">
                   <Button size="sm" variant={state === ZoomState.KEPT ? "secondary" : "outline"} aria-pressed={state === ZoomState.KEPT} disabled={disabled} onClick={() => onDecide(row, { kept: state === ZoomState.KEPT ? null : true })}>
                     <Trans>Keep</Trans>

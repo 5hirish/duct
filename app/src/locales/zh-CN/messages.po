@@ -3768,6 +3768,10 @@ msgstr "缓存输入"
 msgid "Calendar"
 msgstr "日历"
 
+#: src/components/content/PlanBoard.jsx
+msgid "Calendar range"
+msgstr "日历范围"
+
 #: src/lib/contentReview.js
 msgid "Call to action"
 msgstr "行动号召"
@@ -8785,6 +8789,7 @@ msgstr "我们来设置你的工作台。"
 msgid "library"
 msgstr "库"
 
+#: src/app/(app)/content/page.jsx
 #: src/lib/navigation.js
 msgid "Library"
 msgstr "库"
@@ -11895,6 +11900,10 @@ msgstr "规划我们接下来两周的帖子。"
 #: src/components/content/PlanStrategy.jsx
 msgid "Plan strategy"
 msgstr "计划策略"
+
+#: src/components/content/PlanBoard.jsx
+msgid "Plan view"
+msgstr "计划视图"
 
 #: src/components/content/PlanPicker.jsx
 msgid "Plan: {name}"
@@ -15215,6 +15224,7 @@ msgid "Sound comes from {name} only. To record everything your Mac plays, choose
 msgstr "只会录到 {name} 的声音。要录下 Mac 播放的所有声音，请选择一个屏幕。"
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/content/DiscoverPage.jsx
 msgid "Source"
 msgstr "来源"
 

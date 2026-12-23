@@ -4126,6 +4126,10 @@ msgstr "Entrada em cache"
 msgid "Calendar"
 msgstr "Calendário"
 
+#: src/components/content/PlanBoard.jsx
+msgid "Calendar range"
+msgstr "Período do calendário"
+
 #: src/lib/contentReview.js
 msgid "Call to action"
 msgstr "Chamada para ação"
@@ -9567,6 +9571,7 @@ msgstr "Vamos configurar sua mesa."
 msgid "library"
 msgstr "biblioteca"
 
+#: src/app/(app)/content/page.jsx
 #: src/lib/navigation.js
 msgid "Library"
 msgstr "Biblioteca"
@@ -12968,6 +12973,10 @@ msgstr "Planeje nossos posts para as próximas duas semanas."
 #: src/components/content/PlanStrategy.jsx
 msgid "Plan strategy"
 msgstr "Estratégia do plano"
+
+#: src/components/content/PlanBoard.jsx
+msgid "Plan view"
+msgstr "Visualização do plano"
 
 #: src/components/content/PlanPicker.jsx
 msgid "Plan: {name}"
@@ -16523,6 +16532,7 @@ msgid "Sound comes from {name} only. To record everything your Mac plays, choose
 msgstr "O som vem só de {name}. Para gravar tudo o que seu Mac toca, escolha uma tela."
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/content/DiscoverPage.jsx
 msgid "Source"
 msgstr "Fonte"
 

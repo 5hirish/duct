@@ -26,7 +26,7 @@ import { JobCode } from "@/lib/editorShell";
 import { marksOn } from "@/lib/recordingPlayer";
 import { CutPictures, CutSound, PICTURES } from "@/lib/cutPlayer";
 import { cutLength, layOut, pieceAt, toCut, toRecording } from "@/lib/cutTimeline";
-import { Button } from "@/components/ui/button";
+import { Segmented } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
 import PlayerFrame, { FULL_VOLUME, usePlayerSettings } from "./PlayerFrame";
 
@@ -236,13 +236,13 @@ export default function CutPlayer({ media, sound, path, seconds, width, height, 
       onToggle={toggle}
       onGo={go}
       control={edited && (
-        <span role="radiogroup" aria-label={t`What to play`} className="inline-flex gap-0.5 rounded-lg border p-0.5">
-          {VIEWS.map(({ value, label }) => (
-            <Button key={value} type="button" role="radio" aria-checked={view === value} size="xs" variant={view === value ? "secondary" : "ghost"} onClick={() => setView(value)}>
-              {i18n._(label)}
-            </Button>
-          ))}
-        </span>
+        <Segmented
+          size="sm"
+          aria-label={t`What to play`}
+          value={view}
+          onChange={setView}
+          options={VIEWS.map((v) => ({ value: v.value, label: i18n._(v.label) }))}
+        />
       )}
     >
       {media && !listening && (

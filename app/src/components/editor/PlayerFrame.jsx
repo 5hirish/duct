@@ -180,7 +180,7 @@ export default function PlayerFrame({ ready, problem, listening, ratio, at, leng
             </Slider>
           </div>
 
-          <div className="@container flex items-center gap-1">
+          <div className="@container flex flex-wrap items-center gap-1">
             <Button type="button" size="icon" disabled={!ready} onClick={onToggle} aria-label={playing ? t`Pause` : t`Play`} className="rounded-full bg-foreground text-background hover:bg-foreground/85">
               {playing ? <Pause className="fill-current" aria-hidden="true" /> : <Play className="ml-px fill-current" aria-hidden="true" />}
             </Button>

@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Smartphone } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { msg } from "@lingui/core/macro";
 import { Card } from "@/components/ui/card";
+import { Segmented } from "@/components/ui/segmented";
 import { FAILURE, missing, sizeRatio, stageCapability, stageOf, validate } from "@/lib/artifactFormat";
 import { readHost } from "@/lib/artifactHost";
 import { withFramePolicy } from "@/lib/framePolicy";
@@ -188,32 +189,24 @@ function PagesStage({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-muted/20">
-      <div className="flex min-h-10 items-center justify-between gap-2 border-b border-border/50 px-3 py-1.5">
+      <div className="flex min-h-10 flex-wrap items-center justify-between gap-2 border-b border-border/50 px-3 py-1.5">
         <span className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
           <Smartphone className="size-3.5" /> <Trans>Slides preview</Trans>
         </span>
         <span className="flex items-center gap-2">
           {note}
           {sizes.length > 1 && (
-            <span role="group" aria-label={t`Frame size`} className="inline-flex rounded-md border border-border p-0.5">
-              {sizes.map((each) => (
-                <button
-                  key={each}
-                  type="button"
-                  aria-pressed={each === stage.size}
-                  onClick={() => {
-                    setOwnSize(each);
-                    onSizeChange?.(each);
-                  }}
-                  className={cn(
-                    "h-6 min-w-10 rounded px-2 text-xs font-medium tabular-nums transition-colors",
-                    each === stage.size ? "bg-primary/10 text-brand" : "text-muted-foreground hover:bg-muted/50",
-                  )}
-                >
-                  {sizeRatio(each)}
-                </button>
-              ))}
-            </span>
+            <Segmented
+              size="sm"
+              className="tabular-nums"
+              aria-label={t`Frame size`}
+              value={stage.size}
+              onChange={(size) => {
+                setOwnSize(size);
+                onSizeChange?.(size);
+              }}
+              options={sizes.map((size) => ({ value: size, label: sizeRatio(size) }))}
+            />
           )}
           <span className="text-2xs tabular-nums text-muted-foreground">{`${slideNo} / ${total}`}</span>
         </span>

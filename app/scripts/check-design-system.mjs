@@ -219,6 +219,14 @@ const RULES = [
     allow: new Map(),
   },
   {
+    id: "no-hand-rolled-segmented",
+    why: "ui/segmented is the one row of a few choices. Twelve had been made by hand, in five looks: seven had no radio role, none answered the arrow keys, and the plan board's could not wrap, so it ran off a phone at large text.",
+    fix: "<Segmented aria-label=… value=… onChange=… options=… /> from components/ui/segmented.",
+    // The track: a rounded row with 2px round its buttons.
+    re: /(?<=["'`])(?=[^"'`]*\bflex\b)(?=[^"'`]*\brounded-(?:md|lg)\b)(?=[^"'`]*\sp-0\.5(?![\w.]))[^"'`]+/g,
+    allow: new Map([["components/ui/segmented.jsx", "the one place the track is drawn"]]),
+  },
+  {
     id: "no-viewport-prefix-in-content",
     why: "The sidebar takes 16rem out of the window, and both agent panes are user-resizable, so `sm:` can fire while the box you are in is 300px. Each layout region declares a container for exactly this reason (app/AGENTS.md).",
     fix: "Use Tailwind's @-variants (@md, @xl, @3xl…), which ask the container.",

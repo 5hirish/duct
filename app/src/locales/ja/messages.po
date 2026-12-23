@@ -4126,6 +4126,10 @@ msgstr "キャッシュされた入力"
 msgid "Calendar"
 msgstr "カレンダー"
 
+#: src/components/content/PlanBoard.jsx
+msgid "Calendar range"
+msgstr "カレンダーの表示期間"
+
 #: src/lib/contentReview.js
 msgid "Call to action"
 msgstr "行動喚起"
@@ -9567,6 +9571,7 @@ msgstr "デスクを設定しましょう。"
 msgid "library"
 msgstr "ライブラリ"
 
+#: src/app/(app)/content/page.jsx
 #: src/lib/navigation.js
 msgid "Library"
 msgstr "ライブラリ"
@@ -12968,6 +12973,10 @@ msgstr "これから2週間の投稿を計画して。"
 #: src/components/content/PlanStrategy.jsx
 msgid "Plan strategy"
 msgstr "プランの戦略"
+
+#: src/components/content/PlanBoard.jsx
+msgid "Plan view"
+msgstr "プランの表示形式"
 
 #: src/components/content/PlanPicker.jsx
 msgid "Plan: {name}"
@@ -16523,6 +16532,7 @@ msgid "Sound comes from {name} only. To record everything your Mac plays, choose
 msgstr "音は {name} のものだけです。Mac で再生されるすべての音を録るには、画面を選んでください。"
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/content/DiscoverPage.jsx
 msgid "Source"
 msgstr "ソース"
 
