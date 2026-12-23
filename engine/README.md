@@ -49,7 +49,7 @@ echo '{"edit":{ ... },"out":"renders/final.mp4"}' | node engine/helper.mjs rende
 |---|---|---|
 | `version` | none | Says which jobs and encoders this helper has |
 | `probe` | `{ path }` | Length, size, frame rate and audio streams of a recording |
-| `upload` | `{ path, url, headers? }` | One finished video (`.mp4`, `.mov`) sent with a single PUT to the https address a scheduler gave for it. Answers `{ path, bytes, host }`; progress is bytes sent. A private address, a redirect or a header an upload does not carry is refused |
+| `upload` | `{ path, url, headers? }` | One finished video (`.mp4`, `.mov`) sent with a single PUT to the https address a scheduler gave for it, through `HTTPS_PROXY` when one is set. Answers `{ path, bytes, host }`; progress is bytes sent, and goes back to 0 when a dropped connection or a 5xx sends the file again (three tries in all). A private address, a redirect or a header an upload does not carry is refused |
 | `thumbnail` | `{ paths }` | Up to twelve recordings at a glance: each one's length, size, date and a small JPEG (base64url), kept in `.duct/thumbs/`. One that cannot be read answers with a code and the rest still come back |
 | `stills` | `{ path, at }` | Up to six pictures of one video, at the seconds asked for, for an agent deciding where to cut. Nothing is kept |
 | `audio` | `{ path, stream? }` | The voice as five-minute MP3 pieces in `.duct/audio/`, for speech-to-text |
