@@ -47,7 +47,7 @@ from agents.core.events import AgentEvent
 from db.session import get_session as db_session
 from models.artifact import Artifact
 from service.activity import log_activity
-from service.memory import backfill_artifact_summary, record_artifact_memory
+from service.memory import artifact_slug_of, backfill_artifact_summary, record_artifact_memory
 from service.memory_consolidation import extract_artifact_findings
 from service.storage import delete_private, get_private_bytes, put_private
 from utils.dates import utcnow
@@ -590,10 +590,11 @@ def ensure_unique_slug(db, project_id: UUID, wanted: str) -> str:
 def resolve_reference(db, project_id: UUID, ref: str) -> Artifact | None:
     """Resolve a chat/tool reference to the LATEST version of an artifact.
 
-    Accepts, in order: a version-row UUID, a group UUID, a slug, or an app URL
-    containing any of those (…/artifacts/<id-or-slug>). Always scoped to the
-    project — cross-project refs resolve to None."""
-    token = (ref or "").strip().rstrip("/")
+    Accepts, in order: a version-row UUID, a group UUID, a slug, an app URL
+    containing any of those (…/artifacts/<id-or-slug>), or the reference a
+    memory shows (``art:<slug>``). Always scoped to the project — cross-project
+    refs resolve to None."""
+    token = artifact_slug_of(ref).rstrip("/")
     if "/" in token:
         token = token.rsplit("/", 1)[-1]  # accept pasted app URLs
     token = token.split("?", 1)[0]

@@ -544,6 +544,27 @@ def test_artifact_memory_shows_the_slug_reference_in_the_digest(db, project, own
     assert "art:seo-audit-acme" in render_entry(row)
 
 
+def test_the_reference_a_memory_shows_opens_its_artifact(db, project, owner):
+    """The model reads ``← art:<slug>`` in its digest and hands that to
+    GetArtifact. It was refused as "badly formed hexadecimal UUID string", so
+    the canvas agent could not read the reports it had written itself."""
+    from service.artifact_store import resolve_reference
+
+    artifact = Artifact(
+        group_id=uuid4(), version=1, project_id=project.id, user_id=owner.id,
+        kind="report", title="SEO audit", slug="seo-audit-acme", summary="s",
+    )
+    db.add(artifact)
+    db.commit()
+    db.refresh(artifact)
+    shown = render_entry(record_artifact_memory(db, artifact)).rsplit(" ← ", 1)[1]
+
+    assert resolve_reference(db, project.id, shown).id == artifact.id
+    # A memory of one part of it names the section too.
+    assert resolve_reference(db, project.id, f"{shown} §What to fix first").id == artifact.id
+    assert resolve_reference(db, uuid4(), shown) is None  # never another project's
+
+
 def test_project_profile_seeds_goals_and_competitors(db, project, owner):
     project.targets = {"target_cpa": "45", "primary_kpi": "Qualified leads"}
     project.competition = {"competitors": ["semrush.com", "ahrefs.com"]}
