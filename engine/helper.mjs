@@ -41,7 +41,7 @@
 // anything. The shell cancels by ending the helper's whole process group, and the next render picks up
 // from the batches that finished (they are cached by content).
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync, writeSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, utimesSync, writeFileSync, writeSync } from "node:fs";
 import path from "node:path";
 import { ENCODERS, PlanError, VIDEO_EXT, AUDIO_EXT, existingFile, guardApiKey, guardCaptions, guardCutSpec, guardEdit, guardOutput, resolveRoot, workDir } from "./lib/guard.mjs";
 import { chapterLines, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims } from "./lib/cut.mjs";
@@ -205,7 +205,7 @@ function audioJob(req, { root, emit }) {
   const { file, spoken, stream, info } = voiceOf(req, root);
   const st = statSync(spoken);
   const dir = workDir(root, "audio", hash([spoken, st.size, Math.round(st.mtimeMs), stream]));
-  sweepWork(path.dirname(dir), dir);
+  sweepWork(root, "audio", dir);
   const chunks = planChunks(info.duration);
   const out = [];
   for (const c of chunks) {
@@ -239,18 +239,31 @@ const LISTEN_MAX_BYTES = 190 * 1024 * 1024;
 // long recording otherwise leaves gigabytes in the attached folder for good.
 const WORK_KEPT_MS = 14 * 24 * 3600 * 1000;
 
-/** Remove what in `dir` has not been used for WORK_KEPT_MS, except `keep`, and mark `keep` as used now. */
-function sweepWork(dir, keep) {
+// Only names the helper makes are ever removed (a hash, with its .pcm or .flac and a .part while being
+// written), and only from the literal `.duct/<kind>` folder: if `.duct` or the kind is a link, even one
+// to somewhere else inside the attached folder, nothing is swept, so a planted link can never turn the
+// sweep onto the person's own files.
+const OWN_WORK = /^[0-9a-f]{16}(\.(pcm|flac))?(\.part(\.flac)?)?$/;
+
+/** Remove what in `root/.duct/<kind>` has not been used for WORK_KEPT_MS, except `keep`, and mark `keep` as used now. */
+function sweepWork(root, kind, keep) {
+  const dir = path.join(realpathSync(root), ".duct", kind);
+  try {
+    if (realpathSync(dir) !== dir || lstatSync(path.join(realpathSync(root), ".duct")).isSymbolicLink()) return;
+  } catch {
+    return;
+  }
   for (const name of readdirSync(dir)) {
     const old = path.join(dir, name);
-    if (old === keep) continue;
+    if (old === keep || !OWN_WORK.test(name)) continue;
     let st;
     try {
       st = lstatSync(old);
     } catch {
       continue;
     }
-    if (Date.now() - st.mtimeMs > WORK_KEPT_MS) rmSync(old, { recursive: true, force: true });
+    if (st.isSymbolicLink()) continue;
+    if (Date.now() - st.mtimeMs > WORK_KEPT_MS) rmSync(old, { recursive: st.isDirectory(), force: true });
   }
   if (keep && existsSync(keep)) utimesSync(keep, new Date(), new Date());
 }
@@ -266,7 +279,7 @@ function listenJob(req, { root }) {
   const st = [file, ...(voice ? [voice.path] : [])].map((f) => statSync(f));
   const dir = workDir(root, "listen");
   const target = path.join(dir, `${hash([file, voice?.offset ?? null, rate, ...st.map((one) => [one.size, Math.round(one.mtimeMs)])])}.pcm`);
-  sweepWork(dir, target);
+  sweepWork(root, "listen", target);
   if (!isPlainFile(target)) {
     const tmp = `${target}.part`;
     rmSync(tmp, { force: true });
@@ -298,7 +311,7 @@ function lineUp(voice, seconds, root) {
   if (!probe(voice.path).audioStreams) throw new PlanError("path", "the voice file has no sound in it", "no_audio");
   const st = statSync(voice.path);
   const target = path.join(workDir(root, "voice"), `${hash([voice.path, st.size, Math.round(st.mtimeMs), voice.offset, seconds])}.flac`);
-  sweepWork(path.dirname(target), target);
+  sweepWork(root, "voice", target);
   if (!isPlainFile(target)) {
     const tmp = `${target}.part.flac`;
     rmSync(tmp, { force: true });
@@ -442,7 +455,7 @@ function renderJob(req, { root, assets, emit }) {
   // One working folder per set of recordings, so a second render of the same recording reuses every
   // batch the first one finished, whatever the two outputs are called.
   const work = workDir(root, "render", hash(Object.values(edit.sources).map((s) => s.path).sort()));
-  sweepWork(path.dirname(work), work);
+  sweepWork(root, "render", work);
   const tmp = path.join(work, `out-${hash([out, Date.now()])}${path.extname(out)}`);
   let summary;
   try {

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { countFrames, hasFfmpeg, probe, run } from "../lib/ffmpeg.mjs";
@@ -193,17 +193,34 @@ test.skipIf(!ffmpeg)("a text file named like a video is not run as a list of fil
 
 test.skipIf(!ffmpeg)("working files unused for two weeks are cleared, the one in use is kept", async () => {
   const audio = path.join(root, ".duct", "audio");
-  mkdirSync(path.join(audio, "stale"), { recursive: true });
-  writeFileSync(path.join(audio, "stale", "piece-000.mp3"), "old");
-  mkdirSync(path.join(audio, "recent"), { recursive: true });
   const weeksAgo = new Date(Date.now() - 15 * 24 * 3600 * 1000);
-  utimesSync(path.join(audio, "stale"), weeksAgo, weeksAgo);
+  for (const name of ["0123456789abcdef", "fedcba9876543210", "notes"]) mkdirSync(path.join(audio, name), { recursive: true });
+  writeFileSync(path.join(audio, "0123456789abcdef", "piece-000.mp3"), "old");
+  for (const name of ["0123456789abcdef", "notes"]) utimesSync(path.join(audio, name), weeksAgo, weeksAgo);
   const { result } = await job("audio", { path: "raw/screen.mp4" });
   const inUse = path.dirname(path.join(root, result.pieces[0].file));
   // Back-date the one in use too: asking for it again marks it used, so it survives the next sweep.
   utimesSync(inUse, weeksAgo, weeksAgo);
   await job("audio", { path: "raw/screen.mp4" });
-  expect(readdirSync(audio).sort()).toEqual([path.basename(inUse), "recent"].sort());
+  // The stale hash goes; the recent one, the one in use and a name the helper never makes stay.
+  expect(readdirSync(audio).sort()).toEqual([path.basename(inUse), "fedcba9876543210", "notes"].sort());
+});
+
+test.skipIf(!ffmpeg)("a .duct folder that is a link is never swept, even to a place inside the folder", async () => {
+  const other = realpathSync(mkdtempSync(path.join(tmpdir(), "helper-link-")));
+  try {
+    mkdirSync(path.join(other, "raw"));
+    writeFileSync(path.join(other, "raw", "screen.mp4"), readFileSync(path.join(root, "raw", "screen.mp4")));
+    mkdirSync(path.join(other, "mine", "0123456789abcdef"), { recursive: true });
+    const weeksAgo = new Date(Date.now() - 15 * 24 * 3600 * 1000);
+    utimesSync(path.join(other, "mine", "0123456789abcdef"), weeksAgo, weeksAgo);
+    mkdirSync(path.join(other, ".duct"));
+    symlinkSync(path.join(other, "mine"), path.join(other, ".duct", "audio"));
+    await job("audio", { path: "raw/screen.mp4" }, ["--root", other]);
+    expect(existsSync(path.join(other, "mine", "0123456789abcdef"))).toBe(true);
+  } finally {
+    rmSync(other, { recursive: true, force: true });
+  }
 });
 
 test.skipIf(!ffmpeg)("audio comes out as MP3 pieces inside .duct, and a second ask makes nothing new", async () => {
