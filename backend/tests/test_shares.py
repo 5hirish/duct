@@ -277,6 +277,7 @@ def test_a_name_written_with_an_entity_is_found_and_changed():
     "const shop = 'Joe\\'s Diner';",                     # a quote escaped for the string it is in
     'const shop = "Joe\\u0027s Diner";',                 # written as a unicode escape
     "<h1>Joe&apos;s Diner</h1>",                         # an entity in an app's markup
+    'const note = "Report\\nJoe\'s Diner leads";',       # straight after a line break in a string
 ])
 def test_a_name_is_found_as_a_script_reads_it(source):
     for snapshot in (
@@ -289,6 +290,12 @@ def test_a_name_is_found_as_a_script_reads_it(source):
         assert bool(sample.find_leaks(swapped, {}, ["Joe's Diner"])) == ("u0027" in source)
 
 
+def test_an_apps_words_are_read_with_its_tags_gone():
+    source = 'export default () => <p><b>S</b>olo brand{" "}<i>EU</i> spent {"\\n4626.5"}</p>;'
+    leaks = sample.find_leaks({"run": SAMPLE, "meta": {"app": {"files": {"App.jsx": source}}}}, REAL, ["Solo brand EU"])
+    assert {(leak["kind"], leak["text"]) for leak in leaks} == {("name", "Solo brand EU"), ("figure", "4626.5")}
+
+
 @pytest.mark.parametrize("hidden", [
     "<p>$4,626<small>.50</small> spent</p>",            # one figure styled in two pieces
     '<span title="$4,626.50 in all">Spend</span>',      # a tooltip
@@ -298,6 +305,9 @@ def test_a_name_is_found_as_a_script_reads_it(source):
     '<template><b>4626.5</b></template>',               # a template
 ])
 def test_a_real_figure_is_found_outside_the_pages_words(hidden):
+    app = {"run": SAMPLE, "meta": {"app": {"files": {"App.jsx": hidden}}}}
+    if "<!--" not in hidden and "data-value" not in hidden:  # an HTML comment and an attribute a chart reads are a page's
+        assert [(leak["kind"], leak["where"]) for leak in sample.find_leaks(app, REAL, [])] == [("figure", "page")]
     snapshot = {"run": SAMPLE, "meta": {"page": f"<html><body>{hidden}</body></html>"}}
     leaks = sample.find_leaks(snapshot, REAL, [])
     assert [(leak["kind"], leak["where"]) for leak in leaks] == [("figure", "page")]

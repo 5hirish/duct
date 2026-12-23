@@ -23,9 +23,10 @@ What is checked, and how far to trust it
   says which names it swapped, the project's own names are added
   (``project_terms``), and every string the link shows is searched for them.
   A page and an app's source are read as written, as a browser decodes them
-  (``&amp;``) and as a script reads its strings (``Joe\\'s``, ``\\u0026``); a
-  page's words are also read with the tags gone, both spaced and run
-  together, so a name or a figure styled in two pieces is still one. A name
+  (``&amp;``) and as a script reads its strings (``Joe\\'s``, ``\\u0026``,
+  the ``\\n`` before a name); their words are also read with the tags gone,
+  both spaced and run together, so a name or a figure styled in two pieces
+  is still one. A name
   in Japanese, Chinese, Korean or Thai is found inside a sentence, where no
   space sets it apart.
   A name the model missed and the project never stored is not caught here:
@@ -86,9 +87,13 @@ _READ_ATTR_PREFIXES = ("aria-", "data-")
 #: What can stand between two words of a name: spaces and line breaks, and in
 #: HTML source a space written as an entity.
 _GAP = r"\s+"
-#: An escape inside a script's string: \u{1F600}, \u0026, \x26, or a quote, a
-#: backslash or a slash with a backslash before it.
-_JS_ESCAPE = re.compile(r"""\\(?:u\{([0-9a-fA-F]{1,6})\}|u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2})|(['"`\\/]))""")
+#: An escape inside a script's string: \u{1F600}, \u0026, \x26, a quote, a
+#: backslash or a slash with a backslash before it, a line break or a tab
+#: (\n, \t), and a line carried on with a backslash at its end.
+_JS_ESCAPE = re.compile(r"""\\(?:u\{([0-9a-fA-F]{1,6})\}|u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2})|(['"`\\/])|([ntrbfv])|(\r?\n))""")
+#: A tag in a page or in an app's JSX, and the space JSX writes as {" "}.
+_TAG = re.compile(r"<[^<>]*>")
+_JSX_SPACE = re.compile(r"""\{\s*(["'])\s+\1\s*\}""")
 _HTML_GAP = r"(?:\s|&nbsp;|&#(?:32|160|x20|xa0);)+"
 #: How many leaks are shown to the sharer at once. The first few are what
 #: they act on; the rest come up as those are settled (``service/shares.check``).
@@ -215,6 +220,9 @@ def _term_pattern(term: str, gap: str = _GAP) -> re.Pattern[str]:
     is the name, though の is a letter."""
     body = gap.join(re.escape(word) for word in term.split())
     before = "" if _UNSPACED_CHAR.match(term[0]) else f"(?<!{_SPACED_WORD_CHAR})"
+    if before and gap == _HTML_GAP:
+        # In source, the letter before a name may be the n of a "\n".
+        before = rf"(?:{before}|(?<=\\[ntrbfv]))"
     after = "" if _UNSPACED_CHAR.match(term[-1]) else f"(?!{_SPACED_WORD_CHAR})"
     return re.compile(f"{before}{body}{after}", re.I)
 
@@ -231,7 +239,8 @@ def _js_decoded(text: str) -> str:
     def one(found: re.Match[str]) -> str:
         code = found.group(1) or found.group(2) or found.group(3)
         if not code:
-            return found.group(4)
+            # "\nSolo": the n is a line break, not a letter the name runs on from.
+            return found.group(4) or (" " if found.group(5) else "")
         try:
             return chr(int(code, 16))
         except (ValueError, OverflowError):
@@ -242,7 +251,16 @@ def _js_decoded(text: str) -> str:
 
 def _forms(source: str) -> list[str]:
     """A page or a source file in each form a name can be whole in."""
-    return [source, html.unescape(source), _js_decoded(source)]
+    decoded = html.unescape(source)
+    return [source, decoded, _js_decoded(source), _js_decoded(decoded)]
+
+
+def _untagged(source: str) -> list[str]:
+    """An app's source as its words read once drawn: the tags gone, once with
+    a space where each was and once with nothing, as a page's words are read.
+    Rough on purpose: it is searched, never shown or run."""
+    spaced = _JSX_SPACE.sub(" ", html.unescape(source))
+    return [" ".join(_TAG.sub(gap, spaced).split()) for gap in (" ", "")]
 
 
 def _spellings(real: str) -> set[str]:
@@ -524,14 +542,17 @@ def find_leaks(snapshot: dict, real_run: dict, guarded: list[str]) -> list[dict]
             read = [" ".join(" ".join(parsed.text).split()), " ".join("".join(parsed.text).split())]
             for words in (*read, " ".join(parsed.attrs)):
                 typed(words, WHERE_PAGE)
-            typed(" ".join(parsed.script + parsed.rest), WHERE_PAGE, code=True)
+            carried = " ".join(parsed.script + parsed.rest)
+            for code in (carried, _js_decoded(carried)):
+                typed(code, WHERE_PAGE, code=True)
         except Exception:  # noqa: BLE001 — unreadable as HTML: read it all as text, so nothing passes unread
             typed(page, WHERE_PAGE)
     app = meta.get("app")
     files = app.get("files") if isinstance(app, dict) and isinstance(app.get("files"), dict) else {}
-    for source in files.values():
-        if isinstance(source, str):
-            typed(source, WHERE_PAGE, code=True)
+    sources = [source for source in files.values() if isinstance(source, str)]
+    for source in sources:
+        for code in (source, _js_decoded(source), *_untagged(source)):
+            typed(code, WHERE_PAGE, code=True)
     # The schema is read for names only: its own numbers are limits, not figures.
     rest: list[tuple[str, str]] = []
     _strings({key: value for key, value in meta.items() if key not in ("page", "app", "schema")}, "", rest)
@@ -550,7 +571,7 @@ def find_leaks(snapshot: dict, real_run: dict, guarded: list[str]) -> list[dict]
         # As written, as a browser and a script decode it, and as it reads
         # with the tags gone: a name can be whole in one and broken in the rest.
         placed += [(WHERE_PAGE, "", text) for text in (*_forms(page), *read)]
-    placed += [(WHERE_PAGE, "", text) for source in files.values() if isinstance(source, str) for text in _forms(source)]
+    placed += [(WHERE_PAGE, "", text) for source in sources for text in (*_forms(source), *_untagged(source))]
     for where, path, text in placed:
         for _term, pattern in patterns:
             if found := pattern.search(text):
