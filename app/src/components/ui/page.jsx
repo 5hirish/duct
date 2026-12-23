@@ -180,7 +180,8 @@ export function PageHeader({
           </p>
         )}
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      {/* Never squeezed by the title, and never wider than the page either. */}
+      {actions && <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }
@@ -205,7 +206,7 @@ export function Section({ title, count, actions, help, className, children, ...p
               {help && <HelpTip>{help}</HelpTip>}
             </div>
           )}
-          {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+          {actions && <div className="flex max-w-full shrink-0 items-center gap-2">{actions}</div>}
         </div>
       )}
       {children}

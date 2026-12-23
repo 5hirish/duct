@@ -47,7 +47,7 @@ export default function GoogleSignInButton({
       variant="default"
       size="lg"
       className={cn(
-        "h-12 w-full justify-center gap-3 rounded-4xl border font-medium shadow-sm",
+        "h-12 w-full @max-2xs:min-h-12 justify-center gap-3 rounded-4xl border font-medium shadow-sm",
         TONES[tone] || TONES[TONE_DARK],
         className
       )}

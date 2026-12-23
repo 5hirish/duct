@@ -49,6 +49,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { pastTheSide } from "./large-text.mjs";
 
 const REPO = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const req = createRequire(import.meta.url);
@@ -70,6 +71,9 @@ const OUT = resolve(process.env.OUT || "./smoke-shots");
 const ONLY = (process.env.ONLY || "").split(",").map((s) => s.trim()).filter(Boolean);
 // A real crawl answers in seconds, not the fixture's milliseconds.
 const WAIT_MS = LIVE ? 60_000 : 30_000;
+
+// The reader's text size, in percent, that every first-run screen still fits at.
+const LARGE_TEXT = [150, 200];
 
 // How many of the walk's last requests a failure lists.
 const SENT_SHOWN = 12;
@@ -272,6 +276,13 @@ async function toModelStep(world) {
   await toAnswer(world);
   await world.page.getByRole("button", { name: /Find the searches I could win/ }).click();
   await world.page.getByText("Paste an API key").waitFor();
+}
+
+async function fitsAtLargeText(page, where) {
+  for (const size of LARGE_TEXT) {
+    const { past, culprits } = await pastTheSide(page, size);
+    expect(past <= 0, `${where} runs ${past}px off the side at ${size}% text: ${culprits.join(", ")}`);
+  }
 }
 
 const SIGN_IN = "/auth/signin/google/authorize";
@@ -552,6 +563,41 @@ const JOURNEYS = [
       });
       await step("skipping is still offered", async () => {
         await pressable(page.getByRole("button", { name: /Not now, keep my answer/ }));
+      });
+    },
+  },
+
+  {
+    id: "large-text",
+    title: "With large text on a phone, no first screen slides sideways",
+    sizes: [PHONE],
+    async run(world) {
+      const { page, step } = world;
+      await asNewcomer(world);
+
+      await step("the front door fits", async () => {
+        await page.goto(`${APP}/`, { waitUntil: "networkidle" });
+        await googleButton(page).waitFor();
+        await fitsAtLargeText(page, "the front door");
+      });
+      await step("the website step fits", async () => {
+        await page.goto(`${APP}/start`, { waitUntil: "networkidle" });
+        await websiteField(page).waitFor();
+        await fitsAtLargeText(page, "/start");
+      });
+      await step("the answer fits", async () => {
+        await toAnswer(world);
+        await fitsAtLargeText(page, "the answer");
+      });
+      await step("the model step fits", async () => {
+        await page.getByRole("button", { name: /Find the searches I could win/ }).click();
+        await page.getByText("Paste an API key").waitFor();
+        await fitsAtLargeText(page, "the model step");
+      });
+      await step("the invitation fits", async () => {
+        await page.goto(`${APP}/invite/tok1`, { waitUntil: "networkidle" });
+        await googleButton(page).waitFor();
+        await fitsAtLargeText(page, "the invitation");
       });
     },
   },

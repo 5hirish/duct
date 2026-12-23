@@ -28,14 +28,16 @@ html[data-session="member"] .front {
 }
 
 /* The bar `/start` has, at the same height, so the frame under it does not
-   move between the two pages. */
+   move between the two pages. At large text the row outgrows a phone, so
+   "Sign in" takes a second line instead of leaving the screen. */
 .front-header {
   display: flex;
   flex-shrink: 0;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
-  height: calc(3.5rem + env(safe-area-inset-top, 0px));
-  padding: env(safe-area-inset-top, 0px) 1rem 0;
+  gap: 0.5rem 0.75rem;
+  min-height: calc(3.5rem + env(safe-area-inset-top, 0px));
+  padding: calc(0.5rem + env(safe-area-inset-top, 0px)) 1rem 0.5rem;
   border-bottom: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
   background: var(--background);
 }
@@ -46,6 +48,8 @@ html[data-session="member"] .front {
 .front-header-signin {
   display: inline-flex;
   align-items: center;
+  margin-left: auto;
+  white-space: nowrap;
   height: 2.125rem;
   padding: 0 0.875rem;
   border: 1px solid var(--control);
@@ -71,6 +75,7 @@ html[data-session="member"] .front {
 /* ── The stage: the offer, then sign-in ─────────────────────────────── */
 .front-stage {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
 }
 
@@ -93,6 +98,7 @@ html[data-session="member"] .front {
   margin-bottom: 0.625rem;
   max-width: 26ch;
   text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
 .landing-start-sub {
@@ -115,7 +121,7 @@ html[data-session="member"] .front {
 
 @media (width < 30rem) {
   .landing-start-form {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -126,7 +132,7 @@ html[data-session="member"] .front {
 /* One height for the field and its button: a button 4px shorter than the
    field beside it reads as a misalignment, which it is. */
 .landing-start-form button {
-  height: 3rem;
+  min-height: 3rem;
   border-radius: 0.75rem;
 }
 
@@ -191,9 +197,34 @@ html[data-session="member"] .front {
 .front-signin-button {
   border-radius: 0.75rem;
   width: auto;
-  height: 2.75rem;
   margin-top: 0.875rem;
-  padding: 0 1.125rem;
+  padding-inline: 1.125rem;
+}
+
+/* A narrow card, from a 320px phone or large text on any phone: beside its
+   icon the button had less room than its label and ran off the screen (67px
+   at 150% text on a 390px phone). `rem` in a container query follows the text
+   size, so a usual phone at the usual size (22rem) keeps the two columns. */
+@container start-stage (width < 18rem) {
+  .front-signin {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.875rem;
+  }
+
+  .front-signin-button {
+    padding-inline: 0.75rem;
+  }
+}
+
+/* Double-size text on a 320px phone: one word is about the width of the card. */
+@container start-stage (width < 9rem) {
+  .landing-start-headline {
+    font-size: 1.5rem;
+  }
+
+  .front-signin-button {
+    flex-wrap: wrap;
+  }
 }
 
 .front-remember {
@@ -203,6 +234,8 @@ html[data-session="member"] .front {
   margin-top: 0.75rem;
   font-size: 0.875rem;
   color: var(--foreground);
+  hyphens: auto;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
@@ -219,6 +252,8 @@ html[data-session="member"] .front {
 
 .signin-legal {
   margin-top: 0.625rem;
+  hyphens: auto;
+  overflow-wrap: break-word;
   font-size: 0.75rem;
   line-height: 1.5;
   color: var(--muted-foreground);

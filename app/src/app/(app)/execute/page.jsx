@@ -233,14 +233,14 @@ function AutonomyControl({ project, level, onChange, saving, error }) {
   if (!project || !level) return null;
   return (
     <div className="flex flex-col items-end gap-1">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm text-muted-foreground">
           <Trans>Autonomy</Trans>
         </span>
         <div
           role="radiogroup"
           aria-label={t`Execution autonomy`}
-          className="inline-flex rounded-lg bg-muted p-0.5"
+          className="inline-flex flex-wrap rounded-lg bg-muted p-0.5"
         >
           {AUTONOMY_OPTIONS.map((opt) => {
             const selected = opt.value === level;
