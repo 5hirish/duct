@@ -2,7 +2,7 @@
 // its numbers; the second drives the helper with what the page sends and looks at the pixels that come out.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { countFrames, FFMPEG, hasFfmpeg, probe, run } from "../lib/ffmpeg.mjs";
@@ -192,6 +192,54 @@ test.skipIf(!ffmpeg)(
     expect(statSync(loop).mtimeMs).toBe(made);
     // And because the background is the same file, every batch of the first render is reused too.
     expect(second.result.rendered).toBe(0);
+  },
+  240_000,
+);
+
+test.skipIf(!ffmpeg)(
+  "a stopped build's leftovers are cleared by name, and never through a folder that is a link",
+  async () => {
+    const [name] = readdirSync(at(".duct", "looks"));
+    const old = new Date(Date.now() - 2 * 3600 * 1000);
+    const dated = (file) => {
+      writeFileSync(file, "x");
+      utimesSync(file, old, old);
+    };
+    const edit = { style: "sky-card", fps: 30, sources: { a: { path: "takes/screen.mp4" } }, ranges: [{ source: "a", start: 0, end: 1 }] };
+    const renderIn = async (folder) => {
+      const events = [];
+      await runJob(["render", "--root", folder], JSON.stringify({ edit, out: "takes/out.mp4", encoder: "draft" }), (e) => events.push(e));
+      return events.at(-1);
+    };
+    const folder = (prefix) => {
+      const made = realpathSync(mkdtempSync(path.join(tmpdir(), prefix)));
+      mkdirSync(path.join(made, "takes"));
+      copyFileSync(at("takes", "screen.mp4"), path.join(made, "takes", "screen.mp4"));
+      return made;
+    };
+    const own = folder("helper-look-own-");
+    const linked = folder("helper-look-link-");
+    try {
+      // The helper's own folder: its leftover goes, a file it never made stays.
+      const dir = path.join(own, ".duct", "looks", name);
+      mkdirSync(dir, { recursive: true });
+      dated(path.join(dir, "still-123.jpg"));
+      dated(path.join(dir, "notes.txt"));
+      expect((await renderIn(own)).event).toBe("done");
+      expect(readdirSync(dir).sort()).toEqual(["drift.mp4", "notes.txt"]);
+      // The same folder as a link to the person's own files: nothing of theirs is removed, whatever its name.
+      mkdirSync(path.join(linked, "mine"));
+      mkdirSync(path.join(linked, ".duct", "looks"), { recursive: true });
+      symlinkSync(path.join(linked, "mine"), path.join(linked, ".duct", "looks", name));
+      dated(path.join(linked, "mine", "still-123.jpg"));
+      dated(path.join(linked, "mine", "notes.txt"));
+      await renderIn(linked);
+      expect(existsSync(path.join(linked, "mine", "still-123.jpg"))).toBe(true);
+      expect(existsSync(path.join(linked, "mine", "notes.txt"))).toBe(true);
+    } finally {
+      rmSync(own, { recursive: true, force: true });
+      rmSync(linked, { recursive: true, force: true });
+    }
   },
   240_000,
 );

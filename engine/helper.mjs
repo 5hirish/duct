@@ -450,6 +450,7 @@ function cutJob(req, { root }) {
 
 // A build of a look's background that was stopped leaves its working files; one still running is minutes old.
 const LOOK_BUILD_STALE_MS = 3600 * 1000;
+const LOOK_BUILD_LEFT = /^(still-\d+\.(jpe?g|png)|drift-\d+\.part\.mp4)$/;
 
 /**
  * A look's moving background, made once for a folder and a picture size: the still the helper carries,
@@ -464,9 +465,20 @@ function lookBackground(root, look, emit) {
   sweepWork(root, "looks", dir);
   const loop = path.join(dir, "drift.mp4");
   if (isPlainFile(loop)) return loop;
-  for (const name of readdirSync(dir)) {
-    const left = path.join(dir, name);
-    if (Date.now() - lstatSync(left).mtimeMs > LOOK_BUILD_STALE_MS) rmSync(left, { force: true });
+  // Only what a stopped build leaves, by its own names, and only where the folder is really the helper's:
+  // one that is a link could point at the person's own files.
+  if (realpathSync(dir) === path.join(realpathSync(root), ".duct", "looks", path.basename(dir))) {
+    for (const name of readdirSync(dir)) {
+      if (!LOOK_BUILD_LEFT.test(name)) continue;
+      const left = path.join(dir, name);
+      let st;
+      try {
+        st = lstatSync(left);
+      } catch {
+        continue;
+      }
+      if (st.isFile() && Date.now() - st.mtimeMs > LOOK_BUILD_STALE_MS) rmSync(left, { force: true });
+    }
   }
   // Names of this run's own, so two renders that start together each build one and neither writes into
   // the other's; the rename puts a whole file in place whichever finishes last.
