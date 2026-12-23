@@ -91,7 +91,6 @@ The helper closes the gaps that mattered for safety. These are what is left.
 | Styles name files under `public/library/` that are in no repository | The helper takes an asset folder (`--assets`) and refuses a style whose files are missing, so `plain` works today and `sky-card` does not until its files are published somewhere |
 | No background removal or blur in the helper | `removeBg` needs MediaPipe in Python, which the compiled file does not carry |
 | The helper has no `align` or `retime` yet | Cuts sit on the speech model's word timings, moved to the nearest quiet 10 ms. Forced alignment (Python and a 122 MB model) took Ep 0004 from about 75 audible problems to 21, so it is the next thing the helper needs |
-| A take's voice and the computer's sound are mixed as they were recorded | Loud music from the computer can cover a quiet voice. Music the plan adds is ducked under speech; the computer's own sound is not |
 | `upload` does not use a proxy | It connects straight to the address it checked, so behind a proxy that is the only way out it answers `offline`. `transcribe` goes through `fetch`, which does |
 | `upload` sends in one request | A dropped connection starts the file again from the first byte. Storage services take one PUT up to 5 GB; resumable parts are a different request shape per service |
 | No test calls the real speech model | It is faked at `fetch`. The request shape is the one that transcribed Ep 0003 and Ep 0004, but a change at OpenRouter would show up in use first |
