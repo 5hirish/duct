@@ -16,7 +16,8 @@
  *
  * **Publish is the same kind of click.** `publish` asks the backend where the
  * finished file goes, has this computer send it there, and only then asks for
- * the post, with the words that were on the card when the button was pressed.
+ * the post, with the words and the thumbnail that were on the card when the
+ * button was pressed.
  * The file never passes through Duct's servers, and the scheduler's name for
  * it never passes through this page.
  *
@@ -408,9 +409,10 @@ export function useEditorVideo(videoId, { notices } = {}) {
   /**
    * The person pressed Publish: measure the file, ask where it goes, send it
    * from this computer, then ask for the post. `account` is a destination's
-   * `link_id`; the words come from the kit as the card showed them.
+   * `link_id`; the words come from the kit as the card showed them, and
+   * `thumbnail` is the frame it showed picked (base64 JPEG), or nothing.
    */
-  const publish = useCallback(async ({ account, visibility }) => {
+  const publish = useCallback(async ({ account, visibility, thumbnail }) => {
     const current = videoRef.current;
     if (!current?.render?.out || jobRef.current || phase) return;
     setProblem(null);
@@ -423,7 +425,8 @@ export function useEditorVideo(videoId, { notices } = {}) {
       const { ticket, video: held } = await uploadTicket(videoId, account, measured.bytes);
       keep(held);
       // The address goes to the shell once and is not remembered with the job.
-      await follow(await begin(EditorJob.UPLOAD, { path, url: ticket.url, headers: ticket.headers }, { card: { title, description, tags, visibility } }));
+      const card = { title, description, tags, visibility, ...(thumbnail ? { thumbnail } : {}) };
+      await follow(await begin(EditorJob.UPLOAD, { path, url: ticket.url, headers: ticket.headers }, { card }));
     } catch (error) {
       if (error instanceof JobError && error.code === JobCode.DETACHED) return;
       refuse(PUBLISH_STEP, error);

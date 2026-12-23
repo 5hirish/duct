@@ -16,6 +16,7 @@ import {
   runJob,
   runQuietly,
   startJob,
+  takeStills,
   watchJob,
 } from "../editorShell.js";
 
@@ -166,6 +167,27 @@ describe("a recording's sound", () => {
     expect(await listenTo("g1", "a.mov", { invoke: shell({ state: "error", code: "no_audio" }), has })).toEqual({ source: null });
     const invoke = shell();
     expect(await listenTo("g1", "a.mov", { invoke, has: () => false })).toBe(null);
+    expect(invoke).not.toHaveBeenCalled();
+  });
+});
+
+describe("frames a thumbnail can be", () => {
+  const has = () => true;
+  const shell = (view) => vi.fn(async (command) => (command === "editor_start" ? { ok: true, job_id: "j1" } : view));
+
+  it("are the helper's stills at the seconds asked for, as pictures, without the ones that would not decode", async () => {
+    const invoke = shell({ state: "done", result: { stills: [{ sec: 10, image: "AA-_" }, { sec: 54, image: null }, { sec: 162, image: "BBBB" }] } });
+    expect(await takeStills("g1", "a.edited.mp4", [10, 54, 162], { invoke, has })).toEqual([
+      { sec: 10, image: "data:image/jpeg;base64,AA+/" },
+      { sec: 162, image: "data:image/jpeg;base64,BBBB" },
+    ]);
+    expect(invoke).toHaveBeenCalledWith("editor_start", { request: { job: EditorJob.STILLS, grant_id: "g1", request: { path: "a.edited.mp4", at: [10, 54, 162] } } });
+  });
+
+  it("are none where every frame failed, and not asked for of a helper without the job", async () => {
+    expect(await takeStills("g1", "a.mp4", [1], { invoke: shell({ state: "done", result: { stills: [{ sec: 1, image: null }] } }), has })).toBe(null);
+    const invoke = shell();
+    expect(await takeStills("g1", "a.mp4", [1], { invoke, has: () => false })).toBe(null);
     expect(invoke).not.toHaveBeenCalled();
   });
 });

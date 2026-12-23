@@ -326,6 +326,19 @@ def settle_publish(session: Session, video: EditorVideo, *, state: PublishState,
     return _save(session, video)
 
 
+def record_views(session: Session, video: EditorVideo, views: int | None) -> EditorVideo:
+    """The views a published video's scheduler reported, and when Duct asked.
+    The time is kept even when the count is unknown, so a scheduler that has
+    none yet is not asked on every read. Nobody changed the video, so
+    ``updated_at`` stays and the list keeps its order (last touched first)."""
+    count = {"views": views} if views is not None else {}
+    video.publish = {**(video.publish or {}), **count, "views_read_at": utcnow().isoformat()}
+    session.add(video)
+    session.commit()
+    session.refresh(video)
+    return video
+
+
 def delete_video(session: Session, video: EditorVideo, user: User) -> None:
     """Forget the video. The recording and anything rendered stay in the
     person's folder: this never had them."""

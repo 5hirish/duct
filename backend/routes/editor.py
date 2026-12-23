@@ -24,7 +24,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, model_validator
 from sqlmodel import Session
 from starlette.status import HTTP_409_CONFLICT, HTTP_502_BAD_GATEWAY
 
@@ -78,6 +78,10 @@ MAX_CHAPTERS = 100
 MAX_SECONDS = 1_000_000
 # Far above any scheduler's own cap, which is checked per destination.
 MAX_UPLOAD_BYTES = 64 * 1024**3
+# YouTube's own cap on a custom thumbnail. The helper's frame is a tenth of it.
+MAX_THUMBNAIL_BYTES = 2 * 1024**2
+_MAX_THUMBNAIL_CHARS = -(-MAX_THUMBNAIL_BYTES // 3) * 4
+_JPEG_START = b"\xff\xd8\xff"
 
 _DRIVE = re.compile(r"^[A-Za-z]:")
 
@@ -95,6 +99,22 @@ def _relative(value: str) -> str:
 
 
 RelativePath = Annotated[str, StringConstraints(min_length=1, max_length=1024), AfterValidator(_relative)]
+
+
+def _jpeg(value: object) -> bytes:
+    """A picture the helper took, as base64: a JPEG within YouTube's size, or refused."""
+    if not isinstance(value, str) or len(value) > _MAX_THUMBNAIL_CHARS:
+        raise ValueError("must be a JPEG of at most 2 MB, as base64")
+    try:
+        data = base64.b64decode(value, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError("must be a JPEG of at most 2 MB, as base64") from exc
+    if not data.startswith(_JPEG_START) or len(data) > MAX_THUMBNAIL_BYTES:
+        raise ValueError("must be a JPEG of at most 2 MB, as base64")
+    return data
+
+
+Jpeg = Annotated[bytes, BeforeValidator(_jpeg)]
 Line = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
 Seconds = Annotated[float, Field(ge=0, le=MAX_SECONDS)]
 
@@ -238,12 +258,15 @@ class UploadAsk(_Body):
 
 
 class PublishAsk(_Body):
-    """What the person saw on the card when they pressed Publish."""
+    """What the person saw on the card when they pressed Publish. ``thumbnail``
+    is the frame they picked, taken on their computer; without one the
+    platform picks its own."""
 
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
     description: Annotated[str, StringConstraints(max_length=5000)] = ""
     tags: Annotated[list[Annotated[str, StringConstraints(max_length=100)]], Field(max_length=30)] = []
     visibility: Visibility = Visibility.PRIVATE
+    thumbnail: Jpeg | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -427,12 +450,13 @@ def add_video(
 
 
 @router.get("/videos/{video_id}")
-def get_video(
+async def get_video(
     video_id: UUID,
     user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> dict:
-    return _full(_video(session, user, video_id))
+    """One video. A published one learns its views here, when they are old (``_with_views``)."""
+    return _full(await _with_views(session, user, video_id, _video(session, user, video_id)))
 
 
 @router.patch("/videos/{video_id}")
@@ -707,6 +731,23 @@ def _project(session: Session, video: EditorVideo) -> Project:
     return session.get(Project, video.project_id)
 
 
+async def _with_views(session: Session, user: User, video_id: UUID, video: EditorVideo) -> EditorVideo:
+    """The video, with its views read again from its scheduler when the count
+    on record is older than ``VIEWS_FRESH_FOR``. Anything that stops the read
+    leaves the video as it was: a count is something to show, never a reason
+    a read fails."""
+    held = video.publish or {}
+    if not publishing.views_due(held):
+        return video
+    try:
+        pub = publishing.open_held(session, _project(session, video), held)
+    except videos.EditorConflict:
+        return video
+    _release(session)
+    views = await publishing.ask_views(pub, held)
+    return publishing.note_views(session, _video(session, user, video_id), held["post_id"], views)
+
+
 def _refused(exc: PublisherError) -> HTTPException:
     """A scheduler's refusal, in its own words: they are written for the
     person whose account it is."""
@@ -721,7 +762,7 @@ async def publish_options(
 ) -> dict:
     """Where the finished video can go, and what became of it if it went. A
     post still going up is asked about here, so opening the tab is what
-    learns that it landed."""
+    learns that it landed; one that is up learns its views."""
     video = _video(session, user, video_id)
     held = video.publish or {}
     if held.get("state") == PublishState.PUBLISHING.value and held.get("post_id"):
@@ -735,6 +776,7 @@ async def publish_options(
             video = _video(session, user, video_id)
             if remote is not None:
                 video = publishing.settle(session, video, remote)
+    video = await _with_views(session, user, video_id, video)
     return {**publishing.options(session, _project(session, video)), "publish": publishing.wire(video.publish)}
 
 
@@ -784,8 +826,8 @@ async def publish_video(
     session: Session = Depends(get_session),
 ) -> dict:
     """The person pressed Publish on the card. The post is created for the
-    file their computer sent, with the words they saw, and only by this
-    route: no agent and no MCP tool publishes."""
+    file their computer sent, with the words and the picture they saw, and
+    only by this route: no agent and no MCP tool publishes."""
     video = _video(session, user, video_id)
     try:
         held = videos.uploading_of(video)
@@ -798,6 +840,7 @@ async def publish_video(
         remote = await publishing.send(
             pub, held, target,
             title=body.title, description=body.description, tags=body.tags, visibility=body.visibility,
+            thumbnail=body.thumbnail,
         )
     except PublisherError as exc:
         raise _refused(exc) from exc

@@ -63,6 +63,7 @@ import { artboardOf } from "@/lib/artboards";
 import { downloadArtifact, getArtifact, getArtifactBlob, getArtifactContent } from "@/lib/artifactsApi";
 import { frontMatterTitle, sniffFormat, stripFrontMatter } from "@/lib/brief";
 import { FrameFormat, frameFormat, liveCovered } from "@/lib/canvasFrames";
+import { canShare } from "@/lib/shareLinks";
 import { frameKeyOf } from "@/lib/frameLinks";
 import { CACHED_ENTRY_MAX_BYTES } from "@/lib/offlineCache";
 import { PlanStatus, PostStatus } from "@/lib/contentEnums";
@@ -261,6 +262,8 @@ export function useBoardFrames({
         meta: doc === revises ? t`being revised` : when ? t`v${version} · ${when}` : t`v${version}`,
         succeeds: doc === storedAs ? DRAFT_FRAME : undefined,
         onOpen: onOpen ? () => onOpen(doc) : null,
+        // The stored row a public link is made of (#838), where one can be.
+        share: canShare(doc) ? doc : null,
         body: <StoredBody doc={doc} title={title} pins={pins} onOpen={onOpen} loadFrame={load} />,
       });
     }

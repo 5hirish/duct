@@ -41,7 +41,7 @@ before changing a route's flow, layout or copy.
 | `(app)/artifacts`, `activity`, `usage`, `memory` | Library, cross-agent feed, usage, memory |
 | `(app)/settings/models`, `profile`, `agents` | Tiers and providers; profile; connect your AI agent |
 | `(app)/projects`, `project/[projectId]` (+ `members`, `memory`) | Projects; Project context; members; project memory |
-| `invite/[token]`, `authorize`, `open/audit/[conversationId]` | Signed-out entry points outside every group: invitation, agent consent, report share link |
+| `invite/[token]`, `authorize`, `open/audit/[conversationId]`, `r/[token]` | Signed-out entry points outside every group: invitation, agent consent, a member's link to an audit, a public share link |
 
 **Every routable segment renders `LocalBackendGate`** (`check:gate`, in
 `check:parity`). An ungated page in the desktop shell calls the hosted API
@@ -166,7 +166,7 @@ a change here keeps:
    `script-src` at `'self'`. Cloudflare's Google tag gateway adds GTM and GA4
    at the edge, outside this seam and outside consent ([`site/AGENTS.md`](../site/AGENTS.md)).
 2. **`lib/analytics/scrub.js` on every event**: query strings and the
-   `/invite/` and `/open/audit/` path tokens go.
+   `/invite/`, `/open/audit/` and `/r/` path tokens go.
 3. **Replay masks all text and blocks images, embeds and canvases**, plus
    `mask_all_text` on clicks: a human watching a replay of a customer's GA4
    numbers breaks Google's Limited Use rule.

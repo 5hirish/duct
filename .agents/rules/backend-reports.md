@@ -118,3 +118,26 @@ the format is: `docs/engineering/artifact-format.md`.
   same bytes nothing). Its bytes are served only through the
   membership-checked artifact routes, under a sandbox CSP
   (`tests/test_board_files.py`). Off the canvas nothing is kept.
+
+## A report shared by a public link
+
+- **A link is a copy, published by a person's click** (#838,
+  `service/shares.py`, `routes/shares.py`, `models/share.py`). No agent tool
+  shares. The public routes (`/api/public/shares/{token}`) read
+  `artifact_shares` and no other table, the token is the only secret, and a
+  link that is off, taken down or never existed is one 404. A new field on a
+  designed report reaches a stranger only when it is added to `PUBLIC_META`,
+  on purpose.
+- **A sample is written by a model and checked by code**
+  (`agents/artifacts/sample.py`): one structured call on the sharer's own
+  model writes a run of the same schema, and `find_leaks` searches every part
+  the link shows (the run, the page's words and scripts, an app's source, the
+  layout, the title) for the real run's figures and for the names the project
+  owns or the model swapped. `publish` refuses while anything is left, and
+  checks again at that moment. A stand-in is written into a page's source,
+  so it is plain words (`plain_name`), and the sharer's "change it" replaces
+  only a name the check flagged: it is no way to write into a public page.
+  A new part of a report that becomes public joins that search
+  (`tests/test_shares.py`).
+- **No link on a desktop or self-hosted backend** (`shares.available`), and a
+  deleted report takes its links with it (`delete_artifact_group`).
