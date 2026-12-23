@@ -15,8 +15,8 @@
 //! `take` records the main screen for a few seconds at a time into
 //! ./target/bar-shots/takes, pressing the bar's own Start again, Discard and
 //! Stop, and says what became of the files. It needs Screen Recording allowed
-//! for whatever runs it, and two short recordings of the screen end up in the
-//! Trash, which is what Start again and Discard are for.
+//! for whatever runs it, and three short recordings of the screen end up in
+//! the Trash, which is what Start again and Discard are for.
 //!
 //! With `shots` the bar is let into captures for this run only, here in the
 //! example, so it can be photographed: the recorder never does that. Where it
@@ -143,8 +143,10 @@ fn main() {
         .expect("the try-out runs");
 }
 
-/// Three takes of the main screen through the bar's own buttons: the first is
-/// started again, the second discarded, the third stopped and kept.
+/// Takes of the main screen through the bar's own buttons: the first is
+/// started again, the second discarded, the third started again and then
+/// stopped while the new one counts down (so nothing follows), the last
+/// stopped and kept.
 #[cfg(target_os = "macos")]
 fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool) {
     use std::time::Duration;
@@ -184,6 +186,17 @@ fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool) {
     println!("take 2 is recording into {second:?} (take 1 still there: {}); pressing Discard", second.iter().any(|name| first.contains(name)));
     press("discard");
     println!("idle after the discard: {}; the folder holds {:?}; the bar is gone: {}", until("idle"), files(), app.get_webview_window(bar::BAR_LABEL).is_none());
+
+    println!("a change of mind: starting, then Start again, then Stop while it counts down");
+    if let Err(why) = bar::try_take(app, folder, false) {
+        println!("did not start: {why}");
+        return app.exit(1);
+    }
+    pause(2000);
+    press("restart");
+    pause(400);
+    press("stop");
+    println!("idle after the change of mind: {}; the folder holds {:?}; the bar is gone: {}", until("idle"), files(), app.get_webview_window(bar::BAR_LABEL).is_none());
 
     println!("take 3: starting{}", if voice { ", with the first microphone" } else { "" });
     if let Err(why) = bar::try_take(app, folder, voice) {

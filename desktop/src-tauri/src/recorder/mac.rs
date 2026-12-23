@@ -128,22 +128,50 @@ struct Shared {
     camera_began: OnceLock<Instant>,
     /// When Stop was asked for, by the page, the bar or the shortcut.
     asked: OnceLock<Instant>,
-    /// What becomes of the take once its files are whole.
-    fate: Mutex<Fate>,
+    /// What becomes of the take once its files are whole: said once, by
+    /// whoever asked first. A later press never turns a take the person
+    /// threw away into one that is kept, or the other way round.
+    fate: OnceLock<Fate>,
     /// The take is over: what was running beside it (the meter) ends.
     over: AtomicBool,
 }
 
 /// What becomes of a take when it is stopped.
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Fate {
     /// Stop: it is saved.
-    #[default]
     Keep,
     /// Start again: it goes to the Trash and a new one counts down.
     Again,
     /// Discard: it goes to the Trash.
     Discard,
+}
+
+/// What the watcher does once a take's files have ended.
+#[derive(Debug, PartialEq, Eq)]
+enum Then {
+    /// Keep what was written and tell the page how it ended.
+    Save,
+    /// Throw it away and count down to a new one.
+    Again,
+    /// Throw it away: nothing happened that the page needs telling.
+    Gone,
+    /// Throw it away, and say the recorder failed: it was to start again,
+    /// and a recorder that just broke is not started again unasked.
+    Broken,
+}
+
+/// Start again and Discard are the person's word, so they hold however the
+/// files ended: a take they threw away is never kept because a writer
+/// failed on the way out. A take nobody stopped is kept, whatever was being
+/// decided when it ended.
+fn then(said: Option<Fate>, asked: bool, whole: bool) -> Then {
+    match (said.filter(|_| asked), whole) {
+        (None | Some(Fate::Keep), _) => Then::Save,
+        (Some(Fate::Discard), _) => Then::Gone,
+        (Some(Fate::Again), true) => Then::Again,
+        (Some(Fate::Again), false) => Then::Broken,
+    }
 }
 
 static RUNNING: Mutex<Option<Running>> = Mutex::new(None);
@@ -153,6 +181,11 @@ static RUNNING: Mutex<Option<Running>> = Mutex::new(None);
 /// heard; `CANCELLED` is where Stop says so.
 static STARTING: AtomicBool = AtomicBool::new(false);
 static CANCELLED: AtomicBool = AtomicBool::new(false);
+
+/// Which start the bar on the screen belongs to. A watcher finishing an
+/// older take's files closes the bar only if it is still its own: never one
+/// a newer start has put up since.
+static BAR_OF: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 /// A take is being recorded or written: from the first frame until every file
 /// of it is whole. What the app's quit waits for.
@@ -169,6 +202,12 @@ impl Starting {
         }
         CANCELLED.store(false, Ordering::SeqCst);
         Some(Self)
+    }
+
+    /// The claim Start again made when it was pressed (`end_with`), taken up
+    /// by the watcher: held until the new take records, or let go.
+    fn claimed() -> Self {
+        Self
     }
 }
 
@@ -520,8 +559,9 @@ pub fn start(app: &AppHandle, request: &StartRequest, take: &Take) -> Result<(),
 
     // The bar first: a recording with no visible Stop is one this module
     // does not make, so no bar, no recording.
+    let bar = BAR_OF.fetch_add(1, Ordering::SeqCst) + 1;
     open_bar(app)?;
-    count_and_record(app, request, take, picked).map_err(|(code, picked)| {
+    count_and_record(app, request, take, picked, bar).map_err(|(code, picked)| {
         end_bar(app);
         if code == Code::Cancelled {
             // Called off, not used: the person is back where they were.
@@ -538,10 +578,10 @@ pub fn start(app: &AppHandle, request: &StartRequest, take: &Take) -> Result<(),
 /// pick back, and leaves nothing of the camera's: its file begins before the
 /// take does, and with no take it is a video of someone who was told nothing
 /// was recorded. The path was a new one a moment ago, so it is nobody else's.
-fn count_and_record(app: &AppHandle, request: &StartRequest, take: &Take, picked: Picked) -> Result<(), (Code, Picked)> {
+fn count_and_record(app: &AppHandle, request: &StartRequest, take: &Take, picked: Picked, bar: u64) -> Result<(), (Code, Picked)> {
     match begin(app, request, take, &picked) {
         Ok((shared, events, area, listening)) => {
-            let watch = Watch { app: app.clone(), shared, take: take.clone(), request: request.clone(), picked, area, listening };
+            let watch = Watch { app: app.clone(), shared, take: take.clone(), request: request.clone(), picked, area, listening, bar };
             std::thread::spawn(move || watch.until_done(&events));
             Ok(())
         }
@@ -569,6 +609,10 @@ fn begin(app: &AppHandle, request: &StartRequest, take: &Take, picked: &Picked) 
     // Once more under the lock Stop takes: from here on it finds a recording.
     if CANCELLED.load(Ordering::SeqCst) {
         return Err(Code::Cancelled);
+    }
+    // And the bar is still up: nothing records without its Stop on the screen.
+    if app.get_webview_window(BAR_LABEL).is_none() {
+        return Err(Code::Failed);
     }
 
     // Read now and not before the countdown, in which a window may be moved.
@@ -653,13 +697,24 @@ fn end_with(app: &AppHandle, fate: Fate) {
         }
         return;
     };
-    // Said before the asking, which is what the watcher wakes on.
-    if let Ok(mut how) = running.shared.fate.lock() {
-        *how = fate;
+    // The first to ask decides, under the lock every asker takes, so two
+    // cannot both be first.
+    if running.shared.fate.set(fate).is_err() {
+        // Asked already. Where that was Start again, a press now is the
+        // person changing their mind: the new take is called off.
+        if STARTING.load(Ordering::SeqCst) {
+            CANCELLED.store(true, Ordering::SeqCst);
+        }
+        return;
     }
-    if running.shared.asked.set(Instant::now()).is_err() {
-        return; // already asked
+    if fate == Fate::Again {
+        // The next start is claimed now, while this take is still the one
+        // running: until the new one records, Stop finds a start to call
+        // off (above), and nobody else can begin one in between.
+        STARTING.store(true, Ordering::SeqCst);
+        CANCELLED.store(false, Ordering::SeqCst);
     }
+    let _ = running.shared.asked.set(Instant::now());
     // A take that starts again is, to the page, one recording that goes on.
     if fate != Fate::Again {
         set_phase(Phase::Saving);
@@ -679,6 +734,8 @@ struct Watch {
     picked: Picked,
     area: Area,
     listening: bool,
+    /// The bar this take's start put up (`BAR_OF`).
+    bar: u64,
 }
 
 impl Watch {
@@ -699,6 +756,8 @@ impl Watch {
                 // Their Stop, pressed in macOS: the same as ours from here on.
                 // The streams still running are stopped below, with the rest.
                 Ok(Event::StoppedInMacos) => {
+                    // A Stop like ours: first to ask, it is the one that counts.
+                    let _ = self.shared.fate.set(Fate::Keep);
                     if self.shared.asked.set(Instant::now()).is_ok() {
                         set_phase(Phase::Saving);
                         tell_bar(&self.app, BAR_SAVING);
@@ -743,15 +802,24 @@ impl Watch {
         self.shared.over.store(true, Ordering::SeqCst);
 
         let heard = if self.listening { clicks::stop() } else { Vec::new() };
-        // A take that ended by itself is kept, whatever was being decided.
         let asked = self.shared.asked.get().is_some();
-        let fate = if asked && outcome.is_ok() { self.shared.fate.lock().map_or(Fate::Keep, |fate| *fate) } else { Fate::Keep };
-        if fate != Fate::Keep {
+        let said = self.shared.fate.get().copied();
+        // Start again claimed the next start when it was pressed. Taken up
+        // here whatever happens next, so it is let go if no take follows.
+        let claim = (said == Some(Fate::Again)).then(Starting::claimed);
+        let next = then(said, asked, outcome.is_ok());
+        if next != Then::Save {
+            // Whatever of it was written, whole or not.
             for file in [Some(&self.take.video), self.take.voice.as_ref(), self.take.camera.as_ref()].into_iter().flatten() {
                 let _ = to_trash(&file.file);
             }
             UNFINISHED.store(false, Ordering::SeqCst);
-            return if fate == Fate::Again { self.start_again() } else { self.end(Phase::Idle) };
+            return match (next, claim, outcome) {
+                (Then::Again, Some(claim), _) => self.start_again(claim),
+                (Then::Broken, _, Err(code)) => self.end(Phase::Failed { code, saved: None }),
+                (Then::Again | Then::Broken, _, _) => self.end(Phase::Failed { code: Code::Failed, saved: None }),
+                (Then::Gone | Then::Save, _, _) => self.end(Phase::Idle),
+            };
         }
         let saved = self.saved();
         if let Some(saved) = &saved {
@@ -772,26 +840,25 @@ impl Watch {
     /// The recording is over, and this is how: the keys go back to whoever
     /// had them, the bar goes, and the page is told.
     fn end(&self, phase: Phase) {
-        let_keys_go(&self.app);
-        end_bar(&self.app);
+        end_own_bar(&self.app, self.bar);
         set_phase(phase);
     }
 
     /// The same pick and the same tracks, into new files, after a new
     /// countdown: the bar stays up and the keys stay held. Called off in the
     /// countdown, there is no take at all, which is the same as discarding.
-    fn start_again(self) {
-        let Some(_starting) = Starting::begin() else {
-            return self.end(Phase::Failed { code: Code::Failed, saved: None });
-        };
+    ///
+    /// `_claim` is the start this was promised when Start again was pressed:
+    /// held to the end of this, so a Stop pressed at any moment since finds
+    /// either the old take or a start to call off, never nothing.
+    fn start_again(self, _claim: Starting) {
         tell_bar(&self.app, &bar_counting());
-        let Watch { app, request, picked, .. } = self;
+        let Watch { app, request, picked, bar, .. } = self;
         let started = take_for(&request).map_err(|code| (code, None)).and_then(|take| {
-            count_and_record(&app, &request, &take, picked).map(|()| made_by_duct(&request, &take)).map_err(|(code, picked)| (code, Some(picked)))
+            count_and_record(&app, &request, &take, picked, bar).map(|()| made_by_duct(&request, &take)).map_err(|(code, picked)| (code, Some(picked)))
         });
         if let Err((code, _pick)) = started {
-            let_keys_go(&app);
-            end_bar(&app);
+            end_own_bar(&app, bar);
             set_phase(if code == Code::Cancelled { Phase::Idle } else { Phase::Failed { code, saved: None } });
         }
     }
@@ -958,6 +1025,16 @@ pub fn try_pick(id: &str) -> Result<(), Code> {
     Ok(())
 }
 
+/// A take is over: its keys go back to whoever had them and its bar goes,
+/// unless a newer start has put its own bar up since. Then both are that
+/// start's, and closing them would leave it recording with no Stop to see.
+fn end_own_bar(app: &AppHandle, bar: u64) {
+    if BAR_OF.load(Ordering::SeqCst) == bar {
+        let_keys_go(app);
+        end_bar(app);
+    }
+}
+
 fn end_bar(app: &AppHandle) {
     island::close();
     if let Some(window) = app.get_webview_window(BAR_LABEL) {
@@ -1043,6 +1120,33 @@ mod tests {
     use screencapturekit::cv::CVPixelBufferLockGuard;
 
     use super::*;
+
+    #[test]
+    fn what_the_person_said_holds_however_the_files_ended() {
+        use Fate::*;
+        // Stop, ours or macOS's, saves; so does a take nobody stopped.
+        for whole in [true, false] {
+            assert_eq!(then(Some(Keep), true, whole), Then::Save);
+            assert_eq!(then(None, false, whole), Then::Save);
+            // Thrown away is thrown away, even when a writer failed on the way out.
+            assert_eq!(then(Some(Discard), true, whole), Then::Gone);
+        }
+        assert_eq!(then(Some(Again), true, true), Then::Again);
+        // A recorder that just broke is not started again unasked, and the take still goes.
+        assert_eq!(then(Some(Again), true, false), Then::Broken);
+        // It ended by itself in the instant a button was being pressed: kept.
+        assert_eq!(then(Some(Discard), false, true), Then::Save);
+        assert_eq!(then(Some(Again), false, true), Then::Save);
+    }
+
+    #[test]
+    fn the_first_to_ask_decides_what_becomes_of_a_take() {
+        let shared = Shared::default();
+        assert!(shared.fate.set(Fate::Discard).is_ok());
+        // A Stop pressed after, by a key or the app quitting, does not bring it back.
+        assert!(shared.fate.set(Fate::Keep).is_err());
+        assert_eq!(shared.fate.get().copied(), Some(Fate::Discard));
+    }
 
     #[test]
     fn every_key_the_page_is_told_of_is_held_once_and_they_are_all_different() {
