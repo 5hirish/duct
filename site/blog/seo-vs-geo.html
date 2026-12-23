@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml"/>
+<link rel="apple-touch-icon" href="../assets/apple-icon.svg"/>
+<title>SEO vs GEO: What Actually Changes for a Small Site</title>
+<link rel="canonical" href="https://getduct.ai/blog/seo-vs-geo"/>
+<meta name="description" content="SEO vs GEO for a small site: what Google and OpenAI say, the robots.txt line that hides you from ChatGPT search, whether llms.txt helps, and what to do first."/>
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
+<meta property="og:type" content="article"/>
+<meta property="og:locale" content="en_US"/>
+<meta property="og:url" content="https://getduct.ai/blog/seo-vs-geo"/>
+<meta property="og:title" content="SEO vs GEO: What Actually Changes for a Small Site"/>
+<meta property="og:description" content="Google says GEO is still SEO. ChatGPT runs its own crawler. The one robots.txt line that hides you from its answers, and what our own traffic shows."/>
+<meta property="og:image" content="https://getduct.ai/assets/og/blog-seo-vs-geo.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:site_name" content="Duct"/>
+<meta property="article:author" content="Shirish Kadam"/>
+<meta property="article:section" content="Growth"/>
+<meta property="article:tag" content="seo"/>
+<meta property="article:tag" content="geo"/>
+<meta property="article:tag" content="ai search"/>
+<meta property="article:tag" content="robots.txt"/>
+<meta property="article:tag" content="chatgpt"/>
+<meta property="article:published_time" content="2026-12-23T00:00:00+00:00"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="SEO vs GEO: What Actually Changes for a Small Site"/>
+<meta name="twitter:description" content="Google says GEO is still SEO. ChatGPT runs its own crawler. The one robots.txt line that hides you from its answers, and what our own traffic shows."/>
+<meta name="twitter:image" content="https://getduct.ai/assets/og/blog-seo-vs-geo.jpg"/>
+<link rel="alternate" type="application/rss+xml" title="Duct Blog" href="/blog/feed.xml"/>
+<link rel="stylesheet" href="../assets/duct.css"/>
+<script src="../assets/config.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "inLanguage": "en",
+  "headline": "SEO vs GEO: What Actually Changes for a Small Site",
+  "description": "SEO vs GEO for a small site: what Google and OpenAI say, the robots.txt line that hides you from ChatGPT search, whether llms.txt helps, and what to do first.",
+  "datePublished": "2026-12-23T00:00:00+00:00",
+  "dateModified": "2026-12-23T00:00:00+00:00",
+  "articleSection": "Growth",
+  "wordCount": 2164,
+  "author": {
+    "@type": "Person",
+    "name": "Shirish Kadam",
+    "url": "https://shirishkadam.com",
+    "sameAs": [
+      "https://github.com/5hirish",
+      "https://x.com/5hirish",
+      "https://youtube.com/@5hirish"
+    ]
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Duct",
+    "url": "https://getduct.ai"
+  },
+  "image": [
+    "https://getduct.ai/blog/assets/seo-vs-geo/hero.webp",
+    "https://getduct.ai/assets/og/blog-seo-vs-geo.jpg"
+  ],
+  "mainEntityOfPage": "https://getduct.ai/blog/seo-vs-geo",
+  "isPartOf": {
+    "@type": "Blog",
+    "name": "Duct Blog",
+    "url": "https://getduct.ai/blog/"
+  },
+  "keywords": [
+    "seo",
+    "geo",
+    "ai search",
+    "robots.txt",
+    "chatgpt"
+  ],
+  "citation": [
+    {
+      "@type": "CreativeWork",
+      "name": "optimizing for generative AI features",
+      "url": "https://developers.google.com/search/docs/appearance/ai-features"
+    },
+    {
+      "@type": "CreativeWork",
+      "name": "Search generative AI control",
+      "url": "https://support.google.com/webmasters/answer/16908024"
+    },
+    {
+      "@type": "CreativeWork",
+      "name": "crawler documentation",
+      "url": "https://developers.openai.com/api/docs/bots"
+    },
+    {
+      "@type": "CreativeWork",
+      "name": "help article on its crawlers",
+      "url": "https://support.claude.com/en/articles/8896518"
+    },
+    {
+      "@type": "CreativeWork",
+      "name": "Perplexity's bot guide",
+      "url": "https://docs.perplexity.ai/guides/bots"
+    },
+    {
+      "@type": "CreativeWork",
+      "name": "GEO: Generative Engine Optimization",
+      "url": "https://arxiv.org/abs/2311.09735"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "inLanguage": "en",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://getduct.ai/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://getduct.ai/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "SEO vs GEO: What Actually Changes for a Small Site",
+      "item": "https://getduct.ai/blog/seo-vs-geo"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "en",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the difference between SEO and GEO?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "SEO gets a page ranked and clicked in search results. GEO gets it quoted and cited inside an answer written by an AI, such as ChatGPT, Perplexity or Google's AI Overviews. For Google they are the same work, since AI Overviews use Google's normal index. For other engines, GEO adds one check: that their search crawlers can read your site."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is AEO the same as GEO?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, for practical purposes. AEO (answer engine optimization), GEO (generative engine optimization) and LLM SEO all describe getting your pages used in AI-written answers. The names come from different vendors and writers. Google's own guidance treats all of them as ordinary SEO, so a small site does not need a separate plan for each."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does blocking GPTBot remove my site from ChatGPT?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. GPTBot is OpenAI's training crawler, so blocking it opts your content out of model training. ChatGPT search uses a different crawler, OAI-SearchBot, and OpenAI says sites that opt out of OAI-SearchBot will not be shown in ChatGPT search answers. Block GPTBot if you like, but leave OAI-SearchBot allowed."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need an llms.txt file?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not for Google: its Search Central documentation says Google Search ignores llms.txt and that no special AI files are needed. Other tools may read it, and it takes minutes to write, so it is cheap to add. No public evidence shows it raises your visibility in AI answers, so do it after robots.txt and indexing."
+      }
+    }
+  ]
+}
+</script>
+<style>
+#reading-progress {
+  position: fixed; top: 0; left: 0; width: 0%; height: 3px;
+  background: var(--orange); z-index: 200; transition: width .1s linear;
+}
+.post-author {
+  display: flex; gap: 20px; align-items: flex-start;
+  max-width: 700px; margin: 48px auto 0; padding: 28px 24px;
+  border-top: 1px solid var(--border);
+}
+.post-author-avatar {
+  width: 64px; height: 64px; border-radius: 50%;
+  object-fit: cover; flex-shrink: 0; background: var(--off);
+  border: 1px solid var(--border);
+}
+.post-author-name {
+  font-family: var(--serif); font-size: 18px; color: var(--navy);
+  letter-spacing: -.2px; margin-bottom: 6px;
+}
+.post-author-bio { font-size: 14px; font-weight: 300; color: var(--navy-3); line-height: 1.7; }
+.post-author-bio a { color: var(--orange-ink); text-decoration: underline; text-underline-offset: 3px; }
+.post-author-links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; }
+.post-author-links a {
+  font-size: 13px; font-weight: 500; color: var(--navy-2); text-decoration: none;
+  border-bottom: 1px solid var(--border); padding-bottom: 1px; transition: border-color .2s;
+}
+.post-author-links a:hover { border-color: var(--navy); }
+.article-nav {
+  display: flex; justify-content: space-between; gap: 24px;
+  max-width: 700px; margin: 0 auto; padding: 32px 24px 64px;
+}
+.article-nav a {
+  font-size: 14px; font-weight: 500; color: var(--navy-3);
+  text-decoration: none; transition: color .2s; max-width: 46%;
+}
+.article-nav a:hover { color: var(--navy); }
+.article-nav-next { margin-left: auto; text-align: right; }
+.article-nav-all { font-size: 13px; color: var(--navy-3); border-bottom: 1px solid var(--border); align-self: center; }
+.prose .post-tags { list-style: none; padding: 0; margin: 48px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.prose .post-tags li { font-size: 13px; font-weight: 500; color: var(--navy-2); background: var(--off); border: 1px solid var(--border); border-radius: 999px; padding: 3px 12px; margin: 0; }
+.post-hero { max-width: 700px; margin: 0 auto; padding: 0 24px; }
+.post-hero img { width: 100%; height: auto; display: block; border-radius: var(--r-lg); border: 1px solid var(--border); }
+.post-toc { margin: 0 0 40px; padding: 20px 24px; background: var(--off); border: 1px solid var(--border); border-radius: var(--r-lg); }
+.prose .post-toc-title { font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--navy); margin: 0 0 10px; }
+.post-toc ol { margin: 0; padding-left: 20px; }
+.prose .post-toc li { font-size: 15px; margin-bottom: 4px; }
+.prose .post-toc a { border-bottom: none; }
+.prose h2, .prose h3 { scroll-margin-top: 88px; }
+.post-figure { margin: 36px 0; }
+.prose .post-figure img { height: auto; margin: 0; border: 1px solid var(--border); background: var(--white); }
+.post-figure figcaption, .post-quote figcaption { font-size: 13px; color: var(--navy-3); line-height: 1.6; margin-top: 10px; }
+.post-quote { margin: 36px 0; }
+.post-quote blockquote { margin: 0; }
+.post-quote blockquote p { font-family: var(--serif); font-size: 19px; line-height: 1.55; margin: 0 0 10px; }
+.post-quote figcaption { padding-left: 27px; }
+.post-table { margin: 28px 0 32px; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r); }
+.post-table table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.55; color: var(--navy-3); }
+.post-table th { text-align: left; font-weight: 600; color: var(--navy); background: var(--off); }
+.post-table th, .post-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; min-width: 120px; }
+.post-table tr:last-child td { border-bottom: none; }
+.post-table code { font-size: 12px; }
+.prose .post-embed {
+  display: flex; align-items: center; gap: 16px; margin: 28px 0; padding: 18px 20px;
+  border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--white);
+  color: var(--navy-3); transition: border-color .15s, background .15s;
+}
+.prose .post-embed:hover { border-color: var(--orange); background: var(--off); }
+.post-embed .ic { font-size: 28px; color: var(--navy); flex-shrink: 0; }
+.post-embed-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.post-embed-title { font-size: 16px; color: var(--navy); }
+.post-embed-desc { font-size: 14px; font-weight: 300; line-height: 1.5; }
+.post-embed-host { margin-left: auto; font-size: 12px; color: var(--navy-3); flex-shrink: 0; }
+.post-video { position: relative; margin: 32px 0; aspect-ratio: 16 / 9; border-radius: var(--r-lg); overflow: hidden; background: var(--navy); }
+.prose .post-video-facade { display: block; position: absolute; inset: 0; border: none; color: #fff; }
+.prose .post-video-facade img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; margin: 0; border-radius: 0; }
+.post-video-facade::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(13,15,26,.95) 0%, rgba(13,15,26,.75) 30%, rgba(13,15,26,0) 70%); }
+.post-video-play {
+  position: absolute; z-index: 1; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 72px; height: 72px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; background: var(--orange); font-size: 30px; color: #fff;
+  box-shadow: 0 8px 24px rgba(13,15,26,.35); transition: transform .15s;
+}
+.post-video-facade:hover .post-video-play, .post-video-facade:focus-visible .post-video-play { transform: translate(-50%, -50%) scale(1.08); }
+.post-video-caption { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 20px 24px; display: flex; flex-direction: column; gap: 4px; }
+.post-video-title { font-family: var(--serif); font-size: 19px; line-height: 1.3; }
+.post-video-note { font-size: 13px; color: #c9ccd8; }
+.post-video iframe { width: 100%; height: 100%; border: 0; display: block; }
+@media (max-width: 640px) {
+  .post-video-title { font-size: 16px; }
+  .post-video-caption { padding: 14px 16px; }
+  .post-author { flex-direction: column; gap: 16px; }
+  .article-nav { flex-direction: column; gap: 16px; }
+  .article-nav a { max-width: 100%; }
+  .article-nav-next { text-align: left; margin-left: 0; }
+  .post-embed-host { display: none; }
+}
+</style>
+</head>
+<body>
+
+<a href="#prose" class="skip-link">Skip to content</a>
+
+<div id="reading-progress" role="progressbar" aria-label="Reading progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+
+<!-- GENERATED FILE — edit blog/posts/seo-vs-geo.md and run scripts/build_blog.py -->
+<nav id="nav" aria-label="Main navigation">
+<div style="display:flex;align-items:center;gap:10px">
+<a href="/" class="logo">duct <span class="logo-mark" aria-hidden="true"></span></a>
+<span style="font-size:12px;font-weight:500;color:var(--navy-3);letter-spacing:.02em">blog</span>
+</div>
+<div class="nav-links">
+<div class="nav-dropdown">
+  <a href="/tools/" class="nav-link">Free Tools</a>
+  <div class="dropdown-menu">
+  <div class="dropdown-menu-inner">
+    <a href="/tools/utm-builder" class="dm-item">
+      <span class="dm-text"><strong>UTM Builder</strong><span>Build GA4-compliant UTM links with live preview</span></span>
+    </a>
+    <a href="/tools/ctr-calculator" class="dm-item">
+      <span class="dm-text"><strong>CTR Calculator</strong><span>Click-through rate from impressions and clicks</span></span>
+    </a>
+    <a href="/tools/cpc-calculator" class="dm-item">
+      <span class="dm-text"><strong>CPC Calculator</strong><span>Cost per click from spend and volume</span></span>
+    </a>
+    <a href="/tools/cpm-calculator" class="dm-item">
+      <span class="dm-text"><strong>CPM Calculator</strong><span>Cost per 1,000 impressions</span></span>
+    </a>
+    <a href="/tools/engagement-rate-calculator" class="dm-item">
+      <span class="dm-text"><strong>Engagement Rate Calculator</strong><span>Engagement vs followers, reach, or impressions</span></span>
+    </a>
+    <a href="/tools/roas-calculator" class="dm-item">
+      <span class="dm-text"><strong>ROAS Calculator</strong><span>Return on ad spend from revenue and spend</span></span>
+    </a>
+    <a href="/tools/marketing-roi-calculator" class="dm-item">
+      <span class="dm-text"><strong>Marketing ROI Calculator</strong><span>ROI and profit from campaign spend vs revenue</span></span>
+    </a>
+    <div class="dm-sep" aria-hidden="true"></div>
+    <a href="/tools/" class="dm-item">
+      <span class="dm-text"><strong>See all tools</strong><span>SaaS metrics, CAC/LTV, CPA, weekly brief, and more</span></span>
+    </a>
+  </div>
+  </div>
+</div>
+<a href="/integrations/" class="nav-link">Integrations</a>
+<a href="/#how" class="nav-link">How it works</a>
+<a href="/blog/" class="nav-link">Blog</a>
+<a href="https://github.com/5hirish/duct" class="nav-link nav-gh" target="_blank" rel="noopener" title="Duct on GitHub"><img src="/assets/icons/github.svg" width="18" height="18" alt="" aria-hidden="true"/><span class="nav-gh-label">GitHub</span></a>
+<a href="/download" class="btn btn-orange" style="padding:8px 18px;font-size:13px" data-duct-download data-duct-download-short>Download →</a>
+<div class="nav-lang" data-duct-lang-menu>
+<button type="button" class="nav-lang-btn" aria-expanded="false" aria-controls="nav-lang-list"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#globe"/></svg><span class="sr-only">Language</span><span class="nav-lang-code" data-duct-lang-code>EN</span><svg class="ic nav-lang-caret" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></button>
+<div class="nav-lang-menu" id="nav-lang-list">
+<div class="dropdown-menu-inner">
+<a class="nav-lang-item" href="/" hreflang="en" lang="en" data-duct-lang-link="en" data-code="EN" aria-current="true">English</a>
+<a class="nav-lang-item" href="/es/" hreflang="es" lang="es" data-duct-lang-link="es" data-code="ES">Español</a>
+<a class="nav-lang-item" href="/pt-br/" hreflang="pt-BR" lang="pt-BR" data-duct-lang-link="pt-br" data-code="PT">Português (Brasil)</a>
+<a class="nav-lang-item" href="/de/" hreflang="de" lang="de" data-duct-lang-link="de" data-code="DE">Deutsch</a>
+<a class="nav-lang-item" href="/ja/" hreflang="ja" lang="ja" data-duct-lang-link="ja" data-code="JA">日本語</a>
+<a class="nav-lang-item" href="/zh-cn/" hreflang="zh-CN" lang="zh-CN" data-duct-lang-link="zh-cn" data-code="ZH">简体中文</a>
+</div>
+</div>
+</div>
+</div>
+</nav>
+
+<header class="article-header">
+<p class="tag">Growth</p>
+<h1>SEO vs GEO: What Actually Changes for a Small Site</h1>
+<div class="article-meta">Dec 23 2026 · 9 min read · By Shirish Kadam</div>
+<p class="article-made">Claude Code pulled the search volumes and the top ten results from OpenSEO on 18 Dec 2026, read Google's, OpenAI's, Anthropic's and Perplexity's crawler docs and the GEO paper, checked Duct's audit code and drafted the post. Shirish checked every number, link and quote before publishing.</p>
+</header>
+
+<main>
+<figure class="post-hero"><img src="assets/seo-vs-geo/hero.webp" srcset="assets/seo-vs-geo/hero-768.webp 768w, assets/seo-vs-geo/hero.webp 1320w" sizes="(max-width: 700px) calc(100vw - 48px), 652px" width="1320" height="737" fetchpriority="high" alt="A Roman mosaic of a stone water tower feeding two matching channels: through the raised gate on the left, water pours into a full bowl; behind the shut orange gate on the right, the channel is dry and its bowl is empty"/></figure>
+<article id="prose" class="prose">
+<p><strong>For Google, GEO is SEO: its AI Overviews draw on the same index, and Google says no special files or tricks are needed. ChatGPT, Claude and Perplexity are different. Each runs its own search crawler, and one line in your robots.txt can keep you out of ChatGPT's answers while Google still ranks you. Check that line first.</strong></p>
+<p>You have read that SEO is dying and that you now need GEO, AEO and LLM SEO on top of it. If you run a small site alone, that sounds like three new jobs. It is closer to one job and two quick checks.</p>
+<p>The ten pages ranking for "seo vs geo" on 18 December 2026 (Contentful, Semrush, Neil Patel, Search Engine Land and others) all describe GEO as a second discipline beside SEO. None of the ones we read quotes what Google itself says about it, and none tells you which crawler decides whether ChatGPT can show your site. This post does both.</p>
+<nav class="post-toc" aria-label="In this post">
+<p class="post-toc-title">In this post</p>
+<ol>
+<li><a href="#what-is-the-difference-between-seo-and-geo">What is the difference between SEO and GEO?</a></li>
+<li><a href="#is-geo-replacing-seo">Is GEO replacing SEO?</a></li>
+<li><a href="#which-robots-txt-lines-hide-you-from-chatgpt-and-claude">Which robots.txt lines hide you from ChatGPT and Claude?</a></li>
+<li><a href="#does-llms-txt-help-you-show-up-in-ai-answers">Does llms.txt help you show up in AI answers?</a></li>
+<li><a href="#what-does-the-geo-research-actually-show">What does the GEO research actually show?</a></li>
+<li><a href="#is-ai-search-traffic-worth-it-for-a-small-site">Is AI search traffic worth it for a small site?</a></li>
+<li><a href="#what-should-a-small-site-do-first">What should a small site do first?</a></li>
+<li><a href="#faq">FAQ</a></li>
+</ol>
+</nav>
+<h2 id="what-is-the-difference-between-seo-and-geo">What is the difference between SEO and GEO?</h2>
+<p>SEO gets your pages ranked and clicked in search results. GEO, generative engine optimization, gets your pages quoted and cited inside an answer an AI writes. AEO (answer engine optimization) and LLM SEO are other names for the same goal, so treat them as one thing.</p>
+<div class="post-table" role="region" aria-label="Table: , SEO, GEO, AEO, LLM SEO" tabindex="0">
+<table>
+<thead><tr><th scope="col"></th><th scope="col">SEO</th><th scope="col">GEO, AEO, LLM SEO</th></tr></thead>
+<tbody>
+<tr><td>Where you show up</td><td>A list of ten links</td><td>Inside a written answer, as a cited source</td></tr>
+<tr><td>What wins</td><td>Relevance, links from other sites, a page Google can read</td><td>The same, plus passages that answer a question on their own</td></tr>
+<tr><td>Who reads your site</td><td>Googlebot, Bingbot</td><td>Googlebot for AI Overviews; OAI-SearchBot, Claude-SearchBot, PerplexityBot for the rest</td></tr>
+<tr><td>How you measure it</td><td>Search Console: impressions, clicks, position</td><td>Referrals from chatgpt.com, perplexity.ai and others in your analytics; asking the engines yourself</td></tr>
+</tbody>
+</table>
+</div>
+<p>The overlap is most of the table. The row that differs is who reads your site, and that row is where small sites lose AI traffic without knowing it.</p>
+<h2 id="is-geo-replacing-seo">Is GEO replacing SEO?</h2>
+<p>No, and Google says so directly. Its Search Central page on <a href="https://developers.google.com/search/docs/appearance/ai-features">optimizing for generative AI features</a> states that "the best practices for SEO continue to be relevant", because AI Overviews and AI Mode run on Google's core ranking systems. It also warns that "many suggested hacks aren't effective or supported by how Google Search actually works."</p>
+<p>To be eligible for AI Overviews, Google says "a page must be indexed and eligible" for a normal result with a snippet. So a page Google has not indexed will not be quoted by Google's AI either. Fix your SEO and you have done nearly all of Google's GEO.</p>
+<p>The rest is one switch. Since August 2026, Search Console has a <a href="https://support.google.com/webmasters/answer/16908024">Search generative AI control</a> that can take your whole site out of AI Overviews and AI Mode. It is set to include you by default, so this is a check, not a task: open Settings, then Search generative AI, and make sure nobody turned it off.</p>
+<p>Our opinion: ignore any GEO checklist that asks you to restructure a working site for Google. Spend the time on the one place where AI search really is separate: the crawlers.</p>
+<h2 id="which-robots-txt-lines-hide-you-from-chatgpt-and-claude">Which robots.txt lines hide you from ChatGPT and Claude?</h2>
+<p>The search crawlers, not the training crawlers. OpenAI and Anthropic each run separate bots for training a model, for building a search index, and for fetching a page when a user asks. Perplexity runs the last two. Blocking the training bot is a fair choice and does not remove you from their search. Blocking the search bot can.</p>
+<figure class="post-figure" data-zoom><img src="assets/seo-vs-geo/one-name.svg" width="1000" height="580" loading="lazy" decoding="async" alt="Two robots.txt files side by side. The one that blocks GPTBot opts out of training and can still appear in ChatGPT search answers. The one that blocks OAI-SearchBot can still be used for training and does not appear in ChatGPT search answers."/><figcaption>Two versions of your robots.txt, the file that tells bots what they may read. They differ by one name. Blocking the wrong one can cost you visits and does nothing about training.</figcaption></figure>
+<div class="post-table" role="region" aria-label="Table: Company, Training (block it to opt out of training), Search index (block it and their search loses you, fully or partly), Fetch on a user&#x27;s request" tabindex="0">
+<table>
+<thead><tr><th scope="col">Company</th><th scope="col">Training (block it to opt out of training)</th><th scope="col">Search index (block it and their search loses you, fully or partly)</th><th scope="col">Fetch on a user's request</th></tr></thead>
+<tbody>
+<tr><td>OpenAI</td><td>GPTBot</td><td><strong>OAI-SearchBot</strong></td><td>ChatGPT-User</td></tr>
+<tr><td>Anthropic</td><td>ClaudeBot</td><td><strong>Claude-SearchBot</strong></td><td>Claude-User</td></tr>
+<tr><td>Perplexity</td><td>none, it says its bots don't train models</td><td><strong>PerplexityBot</strong></td><td>Perplexity-User</td></tr>
+<tr><td>Google</td><td>Google-Extended</td><td>Googlebot, as for normal search</td><td>not covered here</td></tr>
+</tbody>
+</table>
+</div>
+<p>OpenAI's <a href="https://developers.openai.com/api/docs/bots">crawler documentation</a> is blunt about it: "Sites that are opted out of OAI-SearchBot will not be shown in ChatGPT search answers", though they can still turn up as plain links. GPTBot, by contrast, "indicates a site's content should not be used in training". Anthropic's <a href="https://support.claude.com/en/articles/8896518">help article on its crawlers</a> draws the same line: "Claude-SearchBot navigates the web to improve search result quality for users", while ClaudeBot collects content for training. It is softer about the cost: blocking Claude-SearchBot "may reduce your site's visibility". <a href="https://docs.perplexity.ai/guides/bots">Perplexity's bot guide</a> says PerplexityBot surfaces sites in its results and is not used to train models. It does not say what blocking it costs you.</p>
+<p>The user-request fetchers are a different case, because a person asked for the page. OpenAI says of ChatGPT-User that "robots.txt rules may not apply", and Perplexity says its fetcher generally ignores them. Anthropic says all its bots follow robots.txt. The lines that decide AI search are the three in bold.</p>
+<h3 id="how-to-check-yours-in-two-minutes">How to check yours in two minutes</h3>
+<p>Open <code>yoursite.com/robots.txt</code> in a browser and look for any of these:</p>
+<ol>
+<li><code>User-agent: *</code> followed by <code>Disallow: /</code>. That blocks every crawler, Google included.</li>
+<li><code>User-agent: OAI-SearchBot</code>, <code>Claude-SearchBot</code> or <code>PerplexityBot</code> followed by <code>Disallow: /</code>. That hides you from that company's AI search, fully or in part.</li>
+<li>A "block AI bots" rule your host or a plugin added. Some lump search bots in with training bots. Read what each named bot does in the table above before you keep it.</li>
+</ol>
+<p>If you want to opt out of training and stay in AI search, name each bot on its own. This is the whole file:</p>
+<pre><code class="language-txt"># No training
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+# AI search is welcome
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+# Everyone else, Google included
+User-agent: *
+Allow: /</code></pre>
+<p>Keep any <code>Disallow</code> lines you already have for private pages, and repeat them under each bot you name: a bot that finds its own name in the file ignores the <code>*</code> rules. Our own <a href="https://getduct.ai/robots.txt">robots.txt</a> allows everything, and names every bot explicitly so nobody has to guess which half was consented to.</p>
+<h3 id="where-our-own-audit-got-this-wrong">Where our own audit got this wrong</h3>
+<p>Duct's site audit flags AI crawlers that robots.txt blocks. While writing this post we checked its list in <a href="https://github.com/5hirish/duct/blob/main/backend/agents/audit/evidence.py"><code>evidence.py</code></a>. It named GPTBot, ChatGPT-User, ClaudeBot and PerplexityBot, but not OAI-SearchBot or Claude-SearchBot. So it warned a site that had opted out of training and missed the one line that kept it out of ChatGPT search. We added both names on 18 December 2026. If you use another audit tool, check that its list has them.</p>
+<h2 id="does-llms-txt-help-you-show-up-in-ai-answers">Does llms.txt help you show up in AI answers?</h2>
+<p>Not on Google, and nobody has shown that it helps elsewhere. Google's page says you "don't need to create new machine readable files, AI text files, markup, or Markdown to appear in Google Search", and that Google Search ignores llms.txt.</p>
+<p>An llms.txt is a plain text file at your site's root that summarizes your site for language models. It takes ten minutes to write, does no harm, and some tools that read sites on a user's behalf do fetch it. We keep <a href="https://getduct.ai/llms.txt">one for getduct.ai</a>, and Duct's audit notes when a site has none or a very thin one. Treat it as cheap insurance, not as a ranking lever. If someone sells you llms.txt as GEO, they are selling the part that does the least.</p>
+<h2 id="what-does-the-geo-research-actually-show">What does the GEO research actually show?</h2>
+<p>The term comes from a 2023 paper, <a href="https://arxiv.org/abs/2311.09735">GEO: Generative Engine Optimization</a> by Aggarwal and colleagues at Princeton and others, accepted at KDD 2024. It tested ways of rewriting a page and measured how much of it AI answers then used. Its headline: "GEO can boost visibility by up to 40% in generative engine responses."</p>
+<p>Three changes did the work: citing sources, adding quotations, and adding statistics. Keyword stuffing offered "little to no improvement". The finding that matters most for a small site: "lower-ranked websites, which typically struggle for visibility, benefit significantly more from GEO." In their tests, pages ranked fifth about doubled their share of the answer, and pages ranked first lost a fifth to nearly a third of theirs.</p>
+<figure class="post-figure" data-zoom><img src="assets/seo-vs-geo/rank-gain.svg" width="1000" height="576" loading="lazy" decoding="async" alt="A bar chart of three edits. Citing sources changed the first-ranked page by minus 30 percent and the fifth-ranked page by plus 115 percent. Adding quotations: minus 23 and plus 100. Adding statistics: minus 21 and plus 98."/><figcaption>The test used a research engine, not ChatGPT itself. If your page sits around fifth, these are the edits to try; if it is first, leave it alone.</figcaption></figure>
+<div class="post-table" role="region" aria-label="Table: Change to the page, What the paper found" tabindex="0">
+<table>
+<thead><tr><th scope="col">Change to the page</th><th scope="col">What the paper found</th></tr></thead>
+<tbody>
+<tr><td>Cite sources</td><td>Among the best, with quotations and statistics: 30 to 40% more visibility</td></tr>
+<tr><td>Add quotations</td><td>Same group</td></tr>
+<tr><td>Add statistics</td><td>Same group</td></tr>
+<tr><td>Keyword stuffing</td><td>Little to no improvement, worse on Perplexity</td></tr>
+</tbody>
+</table>
+</div>
+<p>Read it with care: the tests ran on a research engine and on Perplexity in 2023, and engines change. But the direction matches what Google asks for anyway. Specific, sourced writing helps on both sides, which is why it is the one GEO habit worth adopting.</p>
+<h2 id="is-ai-search-traffic-worth-it-for-a-small-site">Is AI search traffic worth it for a small site?</h2>
+<p>Few visits so far, but better ones. On getduct.ai, from 19 September to 16 December 2026, Google Analytics counted 111 visits from Google organic search and 27 from ChatGPT. Google sent four times as many. But 20 of the 27 from ChatGPT stayed (74%), against 53 of the 111 from Google (48%).</p>
+<figure class="post-figure" data-zoom><img src="assets/seo-vs-geo/visits.svg" width="1000" height="510" loading="lazy" decoding="async" alt="Every visit as one dot. Google search: 111 visits, 53 stayed. ChatGPT: 27 visits, 20 stayed."/><figcaption>Every dot is one visit, which also shows how small the sample is.</figcaption></figure>
+<p>Those are small numbers from one site, so read them as a direction, not a benchmark. Our guess at the reason: someone who clicks a source in ChatGPT has already read a summary that named you, so they arrive knowing what you do.</p>
+<p>You can see your own split without a new tool. In Google Analytics, open Traffic acquisition and change the dimension to session source / medium. Look for <code>chatgpt.com</code>, <code>perplexity.ai</code>, <code>gemini.google.com</code>, <code>claude.ai</code> and <code>copilot.microsoft.com</code>.</p>
+<h2 id="what-should-a-small-site-do-first">What should a small site do first?</h2>
+<p>Five steps, in order. The first two are checks that take minutes; the last three are the slow work that helps Google and AI answers at once.</p>
+<ol>
+<li><strong>Check robots.txt</strong> for the three search bots in the table. It is also the fastest fix: OpenAI and Perplexity both say a change takes up to about 24 hours to register.</li>
+<li><strong>Make sure Google indexes the page.</strong> No index, no AI Overview. Search Console's URL inspection tells you. While you are there, check that the Search generative AI setting includes your site.</li>
+<li><strong>Open each important page with a one or two sentence answer</strong> to the question it targets. AI answers lift passages; a passage that needs the paragraph before it is hard to use. The example below shows the difference.</li>
+<li><strong>Add the specifics the paper found work:</strong> a number with its source, a quote from someone who knows, a link to the original.</li>
+<li><strong>Earn mentions on other sites.</strong> Engines cite pages that other places already mention. For a small site this is the hardest step and the one that matters most over time.</li>
+</ol>
+<figure class="post-figure" data-zoom><img src="assets/seo-vs-geo/quotable.svg" width="1000" height="676" loading="lazy" decoding="async" alt="Two answers to the same question. The first says it depends and points to something above. The second names GPTBot, answers no in its first sentence, and gives OpenAI&#x27;s documentation as the source."/><figcaption>Do this to the answers on your own pages. Test each one by covering the rest of the page: if it still makes sense, an AI can quote it.</figcaption></figure>
+<p>Our <a href="/seo-audit">free site check</a> looks at your home page the way Google does: whether it is allowed to be indexed, whether robots.txt shuts Google out, and whether the page has a title, a description and a headline that say what it is. If you already track rankings, <a href="/blog/why-your-seo-metrics-arent-telling-you-the-full-story">why your SEO metrics aren't telling you the full story</a> covers what Search Console leaves out, and <a href="/blog/keyword-gap-analysis-without-a-spreadsheet">keyword gap analysis without a spreadsheet</a> covers step 5's harder cousin: finding what your rivals rank for that you don't.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="what-is-the-difference-between-seo-and-geo-2">What is the difference between SEO and GEO?</h3>
+<p>SEO gets a page ranked and clicked in search results. GEO gets it quoted and cited inside an answer written by an AI, such as ChatGPT, Perplexity or Google's AI Overviews. For Google they are the same work, since AI Overviews use Google's normal index. For other engines, GEO adds one check: that their search crawlers can read your site.</p>
+<h3 id="is-aeo-the-same-as-geo">Is AEO the same as GEO?</h3>
+<p>Yes, for practical purposes. AEO (answer engine optimization), GEO (generative engine optimization) and LLM SEO all describe getting your pages used in AI-written answers. The names come from different vendors and writers. Google's own guidance treats all of them as ordinary SEO, so a small site does not need a separate plan for each.</p>
+<h3 id="does-blocking-gptbot-remove-my-site-from-chatgpt">Does blocking GPTBot remove my site from ChatGPT?</h3>
+<p>No. GPTBot is OpenAI's training crawler, so blocking it opts your content out of model training. ChatGPT search uses a different crawler, OAI-SearchBot, and OpenAI says sites that opt out of OAI-SearchBot will not be shown in ChatGPT search answers. Block GPTBot if you like, but leave OAI-SearchBot allowed.</p>
+<h3 id="do-i-need-an-llms-txt-file">Do I need an llms.txt file?</h3>
+<p>Not for Google: its Search Central documentation says Google Search ignores llms.txt and that no special AI files are needed. Other tools may read it, and it takes minutes to write, so it is cheap to add. No public evidence shows it raises your visibility in AI answers, so do it after robots.txt and indexing.</p>
+<ul class="post-tags" aria-label="Tags"><li>seo</li><li>geo</li><li>ai search</li><li>robots.txt</li><li>chatgpt</li></ul>
+</article>
+
+<aside class="post-author" aria-label="About the author">
+  <img class="post-author-avatar" src="https://github.com/5hirish.png" width="64" height="64" loading="lazy" alt="Shirish Kadam"/>
+  <div>
+    <p class="post-author-name">Shirish Kadam</p>
+    <p class="post-author-bio">Product manager and engineer in Spain. I maintain <a href="https://github.com/5hirish/duct" rel="noopener">Duct</a>, an open-source AI agent that reads across your product and growth stack. Open source (AGPL), runs on your own machine.</p>
+    <div class="post-author-links">
+      <a href="https://github.com/5hirish" rel="noopener">GitHub</a>
+      <a href="https://x.com/5hirish" rel="noopener">X</a>
+      <a href="https://youtube.com/@5hirish" rel="noopener">Ship with AI</a>
+      <a href="https://shirishkadam.com" rel="noopener">Blog</a>
+    </div>
+  </div>
+</aside>
+
+<nav class="article-nav" aria-label="More articles">
+<a class="article-nav-prev" href="/blog/claude-code-marketing-skills">← Claude Code for Marketers: The Skills Worth Installing</a>
+<a class="article-nav-all" href="/blog/">All posts</a>
+</nav>
+</main>
+
+<!-- The closer is the product, not a pitch: the same bridge the tools pages
+     end on, with a shot, so a post is not the one page on the site that ends
+     in text alone. Which one depends on the post's audience. -->
+<section class="duct-bridge" aria-label="About Duct">
+  <div class="duct-bridge-inner">
+    <div class="duct-bridge-text">
+      <p class="duct-bridge-headline">Reading three tools together is the whole job. Duct does it on your machine.</p>
+      <p class="duct-bridge-body">Ask why signups dropped. Duct reads Search Console, GA4 and your ads and revenue tools together, answers with the sources it read, and proposes the change. You approve it. Open source, free with your own keys.</p>
+      <p class="duct-bridge-actions"><a href="/download" class="btn btn-orange" data-duct-download>Download Duct&nbsp;↓</a><a href="/" class="duct-bridge-link">How Duct works&nbsp;→</a></p>
+    </div>
+    <figure class="shot-frame duct-bridge-shot">
+      <img src="../assets/media/insights-session.webp" srcset="../assets/media/insights-session-768.webp 768w, ../assets/media/insights-session-1536.webp 1536w, ../assets/media/insights-session.webp 3072w" sizes="(max-width: 860px) calc(100vw - 96px), 620px" decoding="async" width="3072" height="2052" loading="lazy" alt="An insights session: the question, the sources it read, two findings, and the brief beside it"/>
+      <figcaption>Why are signups down? Asked once, answered from four tools.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<footer class="footer-expanded">
+<div class="footer-top">
+<div class="footer-brand">
+<a href="/" class="logo" style="font-size:20px">duct <span class="logo-mark" aria-hidden="true"></span></a>
+<p>An open-source project by Alleviate Lab. An AI agent that reads across your growth stack, acts with your approval, and remembers. Open source under the AGPL.</p>
+</div>
+<div class="footer-cols" role="navigation" aria-label="Footer navigation">
+<div class="footer-col">
+<h3>Product</h3>
+<a href="/download">Download for Desktop</a>
+<a href="/integrations/">Integrations</a>
+<a href="/connect-agent">Add Duct to Claude or ChatGPT</a>
+<a href="/skills">Agent skills</a>
+</div>
+<div class="footer-col">
+<h3>Free Tools</h3>
+<a href="/seo-audit">Free SEO &amp; AIO check</a>
+<a href="/tools/utm-builder">UTM Builder</a>
+<a href="/tools/ctr-calculator">CTR Calculator</a>
+<a href="/tools/cpc-calculator">CPC Calculator</a>
+<a href="/tools/cpm-calculator">CPM Calculator</a>
+<a href="/tools/engagement-rate-calculator">Engagement Rate Calculator</a>
+<a href="/tools/roas-calculator">ROAS Calculator</a>
+<a href="/tools/marketing-roi-calculator">Marketing ROI Calculator</a>
+<a href="/tools/">See all free tools →</a>
+</div>
+<div class="footer-col">
+<h3>Resources</h3>
+<a href="/blog/">Blog</a>
+<a href="/changelog/">Changelog</a>
+<a href="/open-source">Open source</a>
+<a href="/about">About</a>
+</div>
+<div class="footer-col">
+<h3>Community</h3>
+<a href="https://github.com/5hirish/duct" rel="noopener">GitHub repository</a>
+<a href="https://github.com/5hirish/duct/discussions" rel="noopener">Discussions</a>
+<a href="https://github.com/5hirish/duct/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
+<a href="https://youtube.com/@5hirish" rel="noopener">Ship with AI (YouTube)</a>
+<a href="https://x.com/5hirish" rel="noopener">X / Twitter</a>
+</div>
+</div>
+<div class="footer-bottom-row">
+<span>© 2026 Alleviate Lab · Spain · Built in the open by <a href="https://github.com/5hirish" rel="noopener" style="color:inherit">Shirish Kadam</a>.</span>
+<nav class="footer-legal" aria-label="Legal">
+<a href="https://github.com/5hirish/duct/blob/main/LICENSE" rel="noopener">Licence (AGPL)</a>
+<a href="/privacy">Privacy Policy</a>
+<a href="/terms">Terms of Service</a>
+<a href="#" data-consent-settings>Cookie settings</a>
+</nav>
+<nav class="footer-lang" aria-label="Language">
+<a href="/" hreflang="en" data-duct-lang-link="en">English</a>
+<a href="/es/" hreflang="es" data-duct-lang-link="es">Español</a>
+<a href="/pt-br/" hreflang="pt-BR" data-duct-lang-link="pt-br">Português</a>
+<a href="/de/" hreflang="de" data-duct-lang-link="de">Deutsch</a>
+<a href="/ja/" hreflang="ja" data-duct-lang-link="ja">日本語</a>
+<a href="/zh-cn/" hreflang="zh-CN" data-duct-lang-link="zh-cn">简体中文</a>
+</nav>
+</div>
+</footer>
+
+<script src="../assets/duct.js" defer></script>
+<script src="../assets/duct-download.js" defer></script>
+<script>
+(function () {
+  var bar = document.getElementById('reading-progress');
+  window.addEventListener('scroll', function () {
+    var top = window.scrollY || document.documentElement.scrollTop;
+    var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    var pct = height > 0 ? Math.round((top / height) * 100) : 0;
+    bar.style.width = pct + '%';
+    bar.setAttribute('aria-valuenow', pct);
+  }, { passive: true });
+})();
+</script>
+
+</body>
+</html>

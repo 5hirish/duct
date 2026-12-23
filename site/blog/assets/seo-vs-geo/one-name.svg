@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 580" width="1000" height="580" role="img" aria-labelledby="t d">
+  <title id="t">One name decides whether ChatGPT can show you</title>
+  <desc id="d">Two robots.txt files that differ only in the bot they block. Blocking GPTBot opts the site out of training and leaves it able to appear in ChatGPT search answers. Blocking OAI-SearchBot does nothing about training and takes the site out of ChatGPT search answers.</desc>
+  <defs>
+    <style>
+      .serif { font-family: Georgia, 'Times New Roman', serif; fill: #0d0f1a; }
+      .sans { font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #0d0f1a; }
+      .mono { font-family: ui-monospace, Menlo, Consolas, monospace; fill: #0d0f1a; }
+      .soft { fill: #4b5068; }
+      .b { font-weight: bold; }
+      .hot { fill: #c2410c; }
+    </style>
+  </defs>
+  <rect width="1000" height="580" fill="#ffffff"/>
+  <text x="20" y="48" class="serif" font-size="36">One name decides whether ChatGPT can show you</text>
+  <rect x="20" y="82" width="470" height="446" rx="14" fill="#ffffff" stroke="#d9dbe3" stroke-width="2"/>
+  <text x="44" y="126" class="sans b" font-size="27">Opts out of training</text>
+  <rect x="44" y="148" width="422" height="150" rx="8" fill="#f4f5f9"/>
+  <text x="62" y="184" class="sans soft" font-size="22">yoursite.com/robots.txt</text>
+  <text x="62" y="229" class="mono" font-size="25">User-agent: <tspan class="b">GPTBot</tspan></text>
+  <text x="62" y="269" class="mono" font-size="25">Disallow: /</text>
+  <text x="250" y="269" class="sans soft" font-size="24">= keep out</text>
+  <text x="44" y="350" class="sans soft" font-size="24">Used to train OpenAI’s models?</text>
+  <text x="44" y="386" class="sans b" font-size="28">No</text>
+  <text x="44" y="444" class="sans soft" font-size="24">In ChatGPT’s search answers?</text>
+  <text x="44" y="480" class="sans b" font-size="28">Still can be</text>
+  <rect x="510" y="82" width="470" height="446" rx="14" fill="#ffffff" stroke="#ff5c00" stroke-width="3"/>
+  <text x="534" y="126" class="sans b hot" font-size="27">Hides you from search</text>
+  <rect x="534" y="148" width="422" height="150" rx="8" fill="#f4f5f9"/>
+  <text x="552" y="184" class="sans soft" font-size="22">yoursite.com/robots.txt</text>
+  <text x="552" y="229" class="mono" font-size="25">User-agent: <tspan class="b hot">OAI-SearchBot</tspan></text>
+  <text x="552" y="269" class="mono" font-size="25">Disallow: /</text>
+  <text x="740" y="269" class="sans soft" font-size="24">= keep out</text>
+  <text x="534" y="350" class="sans soft" font-size="24">Used to train OpenAI’s models?</text>
+  <text x="534" y="386" class="sans b" font-size="28">Still can be</text>
+  <text x="534" y="444" class="sans soft" font-size="24">In ChatGPT’s search answers?</text>
+  <text x="534" y="480" class="sans b hot" font-size="28">No</text>
+  <text x="20" y="563" class="sans soft" font-size="19">Source: OpenAI crawler documentation, read 22 Dec 2026</text>
+</svg>
