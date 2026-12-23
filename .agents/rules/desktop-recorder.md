@@ -26,11 +26,22 @@ The rest, each tested in the module:
   Change both together.
 - **The stop bar** (`recorder/bar.html`) is one document with no subresources,
   compiled in and served under the `duct-recorder` scheme, so a dev build's
-  bar does not wait on the dev server. It is left out of the picture
-  (`content_protected`); Stop is a link, which the window's guard turns into
-  the stop (`bar_navigation`). It counts down first (`COUNTDOWN`), and Stop
-  then calls the start off: nothing is kept and the pick is still good. ⌘⇧2
-  is registered only while a recording runs.
+  bar does not wait on the dev server. Stop is a link, which the window's
+  guard turns into the stop (`bar_navigation`). It counts down first
+  (`COUNTDOWN`), and Stop then calls the start off: nothing is kept and the
+  pick is still good. ⌘⇧2 is registered only while a recording runs.
+- **The bar is never in the picture, by how its window is shared**
+  (`content_protected`, AppKit's `NSWindowSharingNone`), not by leaving it out
+  of the filter: naming a window to a filter means listing windows, which
+  needs the Screen Recording grant the picker spares the person. Every start
+  asks the window how it is shared and refuses to record when the answer is
+  not "with nobody" (`in_no_picture`). **Any window the recorder opens goes
+  through the same check**: a menu or a tooltip in a window of its own is in
+  the video otherwise. `the_real_bar` holds the other half, that such a window
+  reaches no frame, on the screen and when Duct itself is what is recorded.
+- **macOS has a Stop of its own**, in the menu bar. Pressed there, the take is
+  saved like any other (`stopped_by_the_person`); every other ending nobody
+  asked for is still told as the source going away.
 
 ## A take
 
@@ -69,9 +80,11 @@ made and hears nothing), and a click on the stop bar is left out.
 
 Pull requests that touch the module build and test it on a Mac
 (`.github/workflows/desktop-mac-check.yml`), but a runner has no screen or mic.
-After touching it, also run the four ignored tests (`the_real_screen`,
-`the_real_voice`, `the_real_mic`, `the_real_clicks`, each with `-- --ignored`)
-to record the real screen, hear the real mic and click.
+After touching it, also run the five ignored tests (`the_real_screen`,
+`the_real_voice`, `the_real_mic`, `the_real_clicks`, `the_real_bar`, each with
+`-- --ignored`) to record the real screen, hear the real mic, click, and look
+for a window shared like the bar in what was recorded. They need Screen
+Recording and the microphone allowed for whatever runs them.
 
 The capture crate's Swift bridge is built for macOS 13, and the app links it
 on every Mac, which is why `minimumSystemVersion` went from 12.0 to 13.0 with

@@ -12,9 +12,11 @@
 //!   `PICK_LIFETIME`. No pick, no recording, so a page cannot start one
 //!   that the person did not choose a moment ago.
 //! - **The stop bar is the shell's own window**, always on top and left out
-//!   of the picture. A page cannot hide it or draw over it, and it can call
-//!   no command: its window may go to two addresses (`bar_navigation`). A
-//!   keyboard shortcut stops from anywhere while a recording runs.
+//!   of the picture: each start asks the window whether macOS keeps it out
+//!   of captures, and does not record when it does not. A page cannot hide
+//!   it or draw over it, and it can call no command: its window may go to
+//!   two addresses (`bar_navigation`). A keyboard shortcut stops from
+//!   anywhere while a recording runs, and so does macOS's own Stop.
 //! - **The file goes into a granted folder**, through `folders::guard`: the
 //!   page names a grant id, never a path, and a recording never replaces a
 //!   file that is there.
