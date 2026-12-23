@@ -235,6 +235,15 @@ def test_a_short_figure_left_in_place_is_asked_for_once_and_the_window_never(db)
     assert sample.find_leaks({"run": left, "meta": {}}, REAL, []) == []
 
 
+def test_a_real_figure_in_the_title_is_found(db, project, owner):
+    # A run with no title of its own keeps the report's, and that one is real.
+    untitled = {key: value for key, value in SAMPLE.items() if key != "title"}
+    row = _report(db, project, owner)
+    row.title = "Why $4,626.50 went on one campaign"
+    leaks = sample.find_leaks(shares.snapshot_of(row, untitled), REAL, [])
+    assert [(leak["kind"], leak["text"], leak["where"]) for leak in leaks] == [("figure", "4,626.50", "title")]
+
+
 def test_a_name_is_not_found_inside_a_longer_word():
     snapshot = {"title": "Soloist weekly", "run": {"verdict": "Soloists convert."}, "meta": {}}
     assert sample.find_leaks(snapshot, {}, ["Solo"]) == []

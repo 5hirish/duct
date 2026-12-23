@@ -558,6 +558,10 @@ def find_leaks(snapshot: dict, real_run: dict, guarded: list[str]) -> list[dict]
     _strings({key: value for key, value in meta.items() if key not in ("page", "app", "schema")}, "", rest)
     for _path, text in rest:
         typed(text, WHERE_TITLE)
+    # The title heads the page and the link's card. A run with no title of its
+    # own leaves the report's real one there (``shares.snapshot_of``).
+    title = str(snapshot.get("title") or "")
+    typed(title, WHERE_TITLE)
     _strings(meta.get("schema"), "", rest)
 
     # Names: every string the link shows.
@@ -565,7 +569,7 @@ def find_leaks(snapshot: dict, real_run: dict, guarded: list[str]) -> list[dict]
     everything: list[tuple[str, str]] = []
     _strings(sample_run, "", everything)
     placed = [(WHERE_DATA, path, text) for path, text in everything]
-    placed.append((WHERE_TITLE, "", str(snapshot.get("title") or "")))
+    placed.append((WHERE_TITLE, "", title))
     placed += [(WHERE_TITLE, "", text) for _path, text in rest]
     if isinstance(page, str):
         # As written, as a browser and a script decode it, and as it reads
