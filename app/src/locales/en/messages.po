@@ -15669,6 +15669,7 @@ msgstr "Show key"
 
 #: src/components/content/DraftsQueue.jsx
 #: src/components/content/PublishModal.jsx
+#: src/components/CookieConsent.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Show less"
 msgstr "Show less"
@@ -15681,6 +15682,7 @@ msgstr "Show less signals"
 #~ msgid "Show me while recording"
 #~ msgstr "Show me while recording"
 
+#: src/components/CookieConsent.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Show more"
 msgstr "Show more"

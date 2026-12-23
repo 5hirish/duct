@@ -14417,6 +14417,7 @@ msgstr "显示密钥"
 
 #: src/components/content/DraftsQueue.jsx
 #: src/components/content/PublishModal.jsx
+#: src/components/CookieConsent.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Show less"
 msgstr "显示更少"
@@ -14429,6 +14430,7 @@ msgstr "显示更少信号"
 #~ msgid "Show me while recording"
 #~ msgstr "录制时显示我自己"
 
+#: src/components/CookieConsent.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Show more"
 msgstr "显示更多"
