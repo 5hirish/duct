@@ -172,7 +172,9 @@ export default function ZoomPanel({ rows, clicks, selected, onSelect, onDecide, 
         </div>
       </Card>
 
-      <ol className="@container flex flex-col gap-2">
+      {/* One card of rows, not a card each: they are one kind of thing. */}
+      <Card size="sm" className="@container">
+      <ol className="flex flex-col divide-y">
         {rows.map((row) => {
           const state = zoomState(row);
           const at = clock(row.click);
@@ -182,8 +184,8 @@ export default function ZoomPanel({ rows, clicks, selected, onSelect, onDecide, 
             <li
               key={row.click}
               className={cn(
-                "flex flex-col gap-x-4 gap-y-2.5 rounded-lg border bg-card p-3 text-sm transition-colors @lg:flex-row @lg:items-center @lg:justify-between",
-                selected === row.click && "border-foreground/40 bg-muted/40",
+                "-mx-2 flex flex-col gap-x-4 gap-y-2.5 px-2 py-3 text-sm transition-colors first:pt-1 last:pb-1 @md:flex-row @md:items-center @md:justify-between",
+                selected === row.click && "rounded-md bg-muted/50",
                 state === ZoomState.SKIPPED && "text-muted-foreground",
               )}
             >
@@ -201,7 +203,7 @@ export default function ZoomPanel({ rows, clicks, selected, onSelect, onDecide, 
                   <Plural value={row.clicks || 1} one="# click" other="# clicks" /> · {t`${from} to ${to}`}
                 </span>
               </button>
-              <div className="flex flex-wrap items-center justify-between gap-2 @lg:justify-end">
+              <div className="flex flex-wrap items-center justify-between gap-2 @md:justify-end">
                 <div role="radiogroup" aria-label={t`How far to zoom in at ${at}`} className="inline-flex w-fit gap-0.5 rounded-lg border p-0.5">
                   {ZOOM_DEPTHS.map((depth) => (
                     <Button
@@ -231,6 +233,7 @@ export default function ZoomPanel({ rows, clicks, selected, onSelect, onDecide, 
           );
         })}
       </ol>
+      </Card>
     </div>
   );
 }
