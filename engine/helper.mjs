@@ -44,7 +44,7 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, utimesSync, writeFileSync, writeSync } from "node:fs";
 import path from "node:path";
 import { ENCODERS, PlanError, VIDEO_EXT, AUDIO_EXT, existingFile, guardApiKey, guardCaptions, guardCutSpec, guardEdit, guardOutput, resolveRoot, workDir } from "./lib/guard.mjs";
-import { chapterLines, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims } from "./lib/cut.mjs";
+import { chapterLines, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims, trimSounds } from "./lib/cut.mjs";
 import { hasFfmpeg, parseRate, probe, run, setSafeInputs } from "./lib/ffmpeg.mjs";
 import { render, soundOf } from "./lib/render.mjs";
 import { applyStyle, loadStyle, lookFiles, withAssets } from "./lib/style.mjs";
@@ -365,6 +365,8 @@ async function transcribeJob(req, { root, emit }) {
 // A cut list says which words go. Where the cut falls is decided on the audio: every join moves to the
 // quietest 10 ms beside the word, and a silence is measured on the waveform, not on the transcript's
 // timings. So the same list gives the same ranges every time, and the page never places a cut itself.
+// It also takes out what the list cannot name: a cough or a throat clear the speech model never wrote
+// down, alone in a pause between two kept words (`trimSounds` holds the rules), listed in `sounds`.
 function cutJob(req, { root }) {
   fields(req, "request", ["path", "stream", "captions", "spec"]);
   const { file, spoken, stream, info } = voiceOf(req, root);
@@ -380,12 +382,14 @@ function cutJob(req, { root }) {
   if (why.size >= captions.length) throw new PlanError("spec", "cuts every word");
   const fps = info.rate ? parseRate(info.rate).value : 30;
   const { env, threshold } = loudness(spoken, stream);
-  const { keep, dropped } = shortPieces(shortenGaps(subtractTrims(keptIntervals(captions, why, env), spec.trims, env), env, threshold, spec.gaps), captions, why, 2 / fps);
+  const { intervals, sounds } = trimSounds(subtractTrims(keptIntervals(captions, why, env), spec.trims, env), captions, why, env, threshold);
+  const { keep, dropped } = shortPieces(shortenGaps(intervals, env, threshold, spec.gaps), captions, why, 2 / fps);
   for (const d of dropped) d.words.forEach((i) => why.set(i, "short"));
   const ranges = keep.map((r) => ({ start: +r.start.toFixed(3), end: +r.end.toFixed(3) }));
   const laid = layoutRanges(ranges.map((r) => ({ source: "a", ...r })), fps);
   const counts = {};
   for (const reason of why.values()) counts[reason] = (counts[reason] ?? 0) + 1;
+  if (sounds.length) counts.sound = sounds.length;
   // Chapters are held to YouTube's rules (three or more, ten seconds each, none on a cut word). A list
   // that breaks one is still a good cut, so the reason comes back beside the ranges.
   let chapters = null;
@@ -405,6 +409,7 @@ function cutJob(req, { root }) {
     removed: [...why.entries()].sort((a, b) => a[0] - b[0]),
     counts,
     trims: spec.trims?.length ?? 0,
+    sounds: sounds.map((s) => ({ start: +s.start.toFixed(3), end: +s.end.toFixed(3) })),
     chapters,
     chapterProblem,
   };
