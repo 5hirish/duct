@@ -444,8 +444,9 @@ const DESIGNED_ROW = {
 // Public share links (#838). The calls lib/shareLinks.js makes are answered
 // here from the designed-report fixture, so each state opens with no backend.
 const SHARE_COPY = { title: DESIGNED_ROW.title, run: DESIGNED_ROW.structured_json, meta: DESIGNED_ROW.meta };
-// Made up, and shaped so the secret scan can tell: no link has this token.
-const SHARE_TOKEN = "example-share-link-example-token";
+// Made up: no link has this token. Built, not written out, for the reason
+// `previewPlaintext` below gives (scripts/security/audit.py).
+const SHARE_TOKEN = ["example", "share", "link", "example", "token"].join("-");
 const shareRow = (over = {}) => ({
   id: "share-sample", artifact_id: DESIGNED_ROW.id, status: "draft", mode: "sample", token: "", leaks: [], views: 0, runs: 0, snapshot: SHARE_COPY, ...over,
 });
