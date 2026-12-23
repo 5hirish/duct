@@ -34,8 +34,8 @@
 //                "gainDb": -18, "role": "music", "duck": true, "fadeIn": 1, "fadeOut": 2 } ],
 //   "voiceFilters": "highpass=f=80",            // optional ffmpeg filter chain on the voice bus
 //   "loudness": { "i": -14, "tp": -1.5 },
-//   "fixes": { "cursor cloud": "Cursor, Claude" }  // optional caption fixes for `retime`, on top of
-//                                               // the channel defaults in engine/lib/caption-fixes.mjs
+//   "fixes": { "cursor cloud": "Cursor, Claude" }  // optional caption fixes for `retime`; the author's
+//                                               // CLI adds its channel's (engine/lib/caption-fixes.mjs)
 // }
 //
 // Anchors (`at`): { "sec": n } is output time. { "source": id, "t": n } is source time, and

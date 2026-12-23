@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { countFrames, hasFfmpeg, probe, run } from "../lib/ffmpeg.mjs";
@@ -189,6 +189,21 @@ test.skipIf(!ffmpeg)("a text file named like a video is not run as a list of fil
   const plan = { ...edit(), sources: { a: { path: "raw/list.mp4" } } };
   expect((await job("render", { edit: plan, out: "renders/leak.mp4", encoder: "draft" })).code).toBe(1);
   expect(existsSync(path.join(root, "renders", "leak.mp4"))).toBe(false);
+});
+
+test.skipIf(!ffmpeg)("working files unused for two weeks are cleared, the one in use is kept", async () => {
+  const audio = path.join(root, ".duct", "audio");
+  mkdirSync(path.join(audio, "stale"), { recursive: true });
+  writeFileSync(path.join(audio, "stale", "piece-000.mp3"), "old");
+  mkdirSync(path.join(audio, "recent"), { recursive: true });
+  const weeksAgo = new Date(Date.now() - 15 * 24 * 3600 * 1000);
+  utimesSync(path.join(audio, "stale"), weeksAgo, weeksAgo);
+  const { result } = await job("audio", { path: "raw/screen.mp4" });
+  const inUse = path.dirname(path.join(root, result.pieces[0].file));
+  // Back-date the one in use too: asking for it again marks it used, so it survives the next sweep.
+  utimesSync(inUse, weeksAgo, weeksAgo);
+  await job("audio", { path: "raw/screen.mp4" });
+  expect(readdirSync(audio).sort()).toEqual([path.basename(inUse), "recent"].sort());
 });
 
 test.skipIf(!ffmpeg)("audio comes out as MP3 pieces inside .duct, and a second ask makes nothing new", async () => {

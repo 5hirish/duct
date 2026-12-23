@@ -17,7 +17,7 @@ import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { applyCaptionFixes, captionFixes } from "./lib/caption-fixes.mjs";
+import { CHANNEL_FIXES, applyCaptionFixes, captionFixes } from "./lib/caption-fixes.mjs";
 import { chapterLines, cutMarkdown, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims } from "./lib/cut.mjs";
 import { FFMPEG, parseRate, probe, run } from "./lib/ffmpeg.mjs";
 import { bakeCursor } from "./lib/cursor.mjs";
@@ -175,7 +175,7 @@ try {
       const laid = layoutRanges(edit.ranges, plan.fps);
       // Display captions get the ASR fixes; word anchors keep indexing the untouched source transcript.
       const kept = retimeCaptions(t.captions, laid, plan.fps, flags.source);
-      const captions = applyCaptionFixes(kept, captionFixes(edit.fixes));
+      const captions = applyCaptionFixes(kept, captionFixes(edit.fixes, CHANNEL_FIXES));
       const out = flags.out ?? path.join(path.dirname(pos[0]), "cut.transcript.json");
       writeFileSync(
         out,
