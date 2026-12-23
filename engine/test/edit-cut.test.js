@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { chapterLines, clippingHabits, cutMarkdown, keptIntervals, quietest, removedWords, shortenGaps, shortPieces, subtractTrims } from "../lib/cut.mjs";
+import { chapterLines, clippingHabits, cutMarkdown, keptIntervals, quietest, removedWords, shortenGaps, shortPieces, subtractTrims, trimSounds } from "../lib/cut.mjs";
 import { hasFfmpeg, run } from "../lib/ffmpeg.mjs";
 import { cfrRate } from "../lib/matte.mjs";
 
@@ -113,6 +113,52 @@ test("a trim must say what it removes and land on kept audio", () => {
   expect(() => subtractTrims([{ start: 0, end: 1 }], [{ sec: [0.2, 0.4] }], env)).toThrow(/missing "text"/);
   expect(() => subtractTrims([{ start: 0, end: 1 }], [{ sec: [2, 2.2], text: "uh" }], env)).toThrow(/not inside kept audio/);
   expect(() => subtractTrims([{ start: 0, end: 1 }], [{ sec: [0.4, 0.2], text: "uh" }], env)).toThrow(/needs "sec"/);
+});
+
+// "so ... then": two words and a pause between them, with whatever else is heard in the pause.
+const pause = [w("so", 0.5, 0.9), w("then", 3.0, 3.4)];
+function pauseWith(...sounds) {
+  const env = envFor(pause, 4);
+  for (const [a, b] of sounds) for (let i = Math.round(a * 100); i < Math.round(b * 100); i++) env[i] = -25;
+  return env;
+}
+const soundsIn = (env, { why = new Map(), kept = [{ start: 0.3, end: 3.6 }], words = pause } = {}) => trimSounds(kept, words, why, env, -40);
+
+test("a cough alone in a pause is taken out, with the join on quiet audio either side", () => {
+  const env = pauseWith([1.8, 2.1]);
+  const { intervals, sounds } = soundsIn(env);
+  expect(sounds).toHaveLength(1);
+  expect(sounds[0].start).toBeCloseTo(1.7, 6);
+  expect(sounds[0].end).toBeCloseTo(2.2, 6);
+  expect(intervals.map((iv) => [iv.start, iv.end])).toEqual([[0.3, sounds[0].start], [sounds[0].end, 3.6]]);
+  for (const t of [sounds[0].start, sounds[0].end]) expect(env[Math.round(t * 100)]).toBeLessThan(-40);
+  // What is left either side is one pause to shortenGaps, cut to lead + tail like any other.
+  const total = shortenGaps(intervals, env, -40).reduce((s, r) => s + r.end - r.start, 0);
+  expect(total).toBeCloseTo(0.6 + 0.35 + 0.6, 2);
+  // Two coughs a breath apart are one sound.
+  expect(soundsIn(pauseWith([1.6, 1.8], [1.9, 2.1])).sounds).toHaveLength(1);
+});
+
+test("a sound that could be a word stays: near a word, long, or where the transcript's times are off", () => {
+  expect(soundsIn(pauseWith([1.0, 1.3])).sounds).toEqual([]); // 0.1 s after "so": its tail, or a word the model dropped
+  expect(soundsIn(pauseWith([2.75, 2.9])).sounds).toEqual([]); // 0.1 s before "then"
+  expect(soundsIn(pauseWith([1.5, 2.3])).sounds).toEqual([]); // 0.8 s: a laugh, or a phrase
+  expect(soundsIn(pauseWith([2.0, 2.03])).sounds).toEqual([]); // a click
+  // "then" is not where the transcript says: its 0.4 s are silent, so the pause's times are not to be trusted.
+  const shifted = pauseWith([1.8, 2.1]);
+  for (let i = 300; i < 340; i++) shifted[i] = -70;
+  expect(soundsIn(shifted).sounds).toEqual([]);
+});
+
+test("a sound is looked for only between two kept words, in audio that is kept", () => {
+  const env = pauseWith([1.8, 2.1]);
+  expect(soundsIn(env, { why: new Map([[1, "retake"]]) }).sounds).toEqual([]);
+  expect(soundsIn(env, { kept: [{ start: 0.3, end: 1.0 }, { start: 2.9, end: 3.6 }] }).sounds).toEqual([]);
+  // A word the model dropped from a phrase is not alone in a pause: "the [big] idea".
+  const phrase = [w("the", 1.0, 1.2), w("idea", 1.9, 2.3)];
+  const env2 = envFor(phrase, 3);
+  for (let i = 130; i < 160; i++) env2[i] = -20;
+  expect(soundsIn(env2, { words: phrase, kept: [{ start: 0.8, end: 2.5 }] }).sounds).toEqual([]);
 });
 
 test("pieces too short to cut are reported with the words they held", () => {

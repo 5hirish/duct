@@ -151,15 +151,76 @@ export function subtractTrims(intervals, trims = [], env) {
     const a = quietestIn(env, a0 - 0.04, a0 + 0.01);
     const b = quietestIn(env, b0 - 0.01, b0 + 0.04);
     if (!out.some((iv) => iv.start < b && iv.end > a)) throw new Error(`trim ${a0}–${b0} ("${t.text}") is not inside kept audio`);
-    out = out.flatMap((iv) => {
-      if (iv.end <= a || iv.start >= b) return [iv];
-      const parts = [];
-      if (iv.start < a) parts.push({ ...iv, end: a });
-      if (iv.end > b) parts.push({ ...iv, start: b });
-      return parts;
-    });
+    out = without(out, a, b);
   }
   return out;
+}
+
+/** The intervals with the span a–b (seconds) taken out. Pure. */
+function without(intervals, a, b) {
+  return intervals.flatMap((iv) => {
+    if (iv.end <= a || iv.start >= b) return [iv];
+    const parts = [];
+    if (iv.start < a) parts.push({ ...iv, end: a });
+    if (iv.end > b) parts.push({ ...iv, start: b });
+    return parts;
+  });
+}
+
+// A sound the speech model left out (a cough, a throat clear, an "mm", a loud breath) sits in a pause
+// between two words, where no cut list can name it. Taking out a word the model missed is far worse than
+// leaving a cough in, so a sound is only one when no word could be:
+//   - quiet for QUIET_SEC on both sides of it, inside the pause the transcript gives. Words in a phrase sit
+//     closer than that, so a word the model dropped from a sentence never qualifies, and nor does a word
+//     whose times are off by less than that (the join search trusts the times as far).
+//   - loud for MIN_SEC to MAX_SEC. Shorter is a click or a tap (a mouse, a key, the desk), which in a screen
+//     recording belongs to the picture, and cutting it costs a jump for nothing heard. Longer could be
+//     words: a laugh, or a phrase the model dropped. A cough is about 0.3 s, a throat clear up to 0.6.
+//   - the words either side heard where the transcript puts them, or its times cannot be trusted here.
+// PAD_SEC of the quiet either side goes with it, for its soft start and end; at least QUIET_SEC - PAD_SEC
+// of pause stays on each side, and shortenGaps then treats what is left as one pause.
+const QUIET_SEC = 0.2;
+const MIN_SEC = 0.05;
+const MAX_SEC = 0.6;
+const PAD_SEC = 0.1;
+
+/**
+ * Take out loud sounds the transcript has no word for, in the pause between two kept words, by the rules
+ * above. Returns the new intervals and the spans taken out (source seconds), each edge on quiet audio. Pure.
+ */
+export function trimSounds(intervals, captions, why, env, threshold) {
+  const win = (sec) => Math.round((sec * 1000) / WIN_MS);
+  const [quiet, min, max, pad] = [QUIET_SEC, MIN_SEC, MAX_SEC, PAD_SEC].map(win);
+  const voiced = (w) => (env[w] ?? -100) >= threshold;
+  const heard = (c) => {
+    const a = Math.floor(c.startMs / WIN_MS);
+    const b = Math.ceil(c.endMs / WIN_MS);
+    let n = 0;
+    for (let w = a; w < b; w++) if (voiced(w)) n++;
+    return n > 0 && n * 3 >= b - a;
+  };
+  const sounds = [];
+  for (let i = 0; i + 1 < captions.length; i++) {
+    if (why.has(i) || why.has(i + 1)) continue;
+    const g0 = Math.ceil(captions[i].endMs / WIN_MS);
+    const g1 = Math.floor(captions[i + 1].startMs / WIN_MS);
+    if (g1 - g0 < 2 * quiet + min) continue;
+    // Loud stretches in the pause, [first, end) in windows, joined across dips too short to part them.
+    const loud = [];
+    for (let w = g0; w < g1; w++) {
+      if (!voiced(w)) continue;
+      const last = loud.at(-1);
+      if (last && w - last[1] < quiet) last[1] = w + 1;
+      else loud.push([w, w + 1]);
+    }
+    const found = loud.filter(([f, e]) => f - g0 >= quiet && g1 - e >= quiet && e - f >= min && e - f <= max);
+    if (!found.length || !heard(captions[i]) || !heard(captions[i + 1])) continue;
+    for (const [f, e] of found) {
+      const span = { start: ((f - pad) * WIN_MS) / 1000, end: ((e + pad) * WIN_MS) / 1000 };
+      if (intervals.some((iv) => iv.start <= span.start && iv.end >= span.end)) sounds.push(span);
+    }
+  }
+  return { intervals: sounds.reduce((out, s) => without(out, s.start, s.end), intervals), sounds };
 }
 
 /** The quietest window between two instants (seconds). Pure. */

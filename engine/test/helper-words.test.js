@@ -152,6 +152,29 @@ test.skipIf(!ffmpeg)("a tic glued to the word before it is kept and said so; one
   expect(retake.kept).toEqual([]);
 });
 
+test.skipIf(!ffmpeg)("cut takes out a cough the transcript never had, and no word with it", async () => {
+  // Words for the first 0.6 s of each second but 4 to 6, a room's hiss throughout, and a burst of noise
+  // at 5.2 to 5.5 s that nobody wrote down: the speech model left the cough out.
+  run([
+    "-f", "lavfi", "-i", "aevalsrc=0.5*sin(2*PI*440*t)*lt(mod(t\\,1)\\,0.6)*not(between(t\\,4\\,6.99))+0.4*(random(0)-0.5)*between(t\\,5.2\\,5.5)+0.002*(random(1)-0.5):d=12:s=16000",
+    path.join(root, "raw", "cough.wav"),
+  ]);
+  const words = [0, 1, 2, 3, 7, 8, 9, 10, 11].map((s) => ({ text: `w${s}`, startMs: s * 1000, endMs: s * 1000 + 600 }));
+  const { result, error } = await job("cut", { path: "raw/cough.wav", captions: words, spec: { gaps: { maxSec: 5 } } });
+  expect(error).toBeNull();
+  expect(result.counts).toEqual({ sound: 1 });
+  expect(result.removed).toEqual([]);
+  expect(result.sounds).toHaveLength(1);
+  const [{ start, end }] = result.sounds;
+  expect(Math.abs(start - 5.1)).toBeLessThan(0.03);
+  expect(Math.abs(end - 5.6)).toBeLessThan(0.03);
+  // The cough is gone, every word is whole (the first within the 30 ms its in-point may move), and the cut
+  // is shorter by the cough and its quiet edges alone.
+  for (const r of result.ranges) expect(r.end <= 5.2 || r.start >= 5.5).toBe(true);
+  for (const c of words) expect(result.ranges.some((r) => r.start <= c.startMs / 1000 + 0.03 && r.end >= c.endMs / 1000)).toBe(true);
+  expect(Math.abs(result.seconds.source - result.seconds.cut - (end - start))).toBeLessThan(0.07);
+});
+
 test.skipIf(!ffmpeg)("chapters follow the cut, and a list that breaks YouTube's rules still cuts", async () => {
   const cuts = [{ words: [2, 3], text: "w2 w3", why: "clarity" }];
   const chapters = [{ word: 0, title: "Start" }, { word: 14, title: "Middle" }, { word: 28, title: "End" }];
