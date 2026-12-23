@@ -322,7 +322,7 @@ def read_share_card(token: str, request: Request, session: Session = Depends(get
 
 @public_router.post("/{token}/events", status_code=204)
 def count_share(token: str, body: CountBody, request: Request, session: Session = Depends(get_session)) -> None:
-    """One view, or one press of "Run this on your numbers"."""
+    """One view, or one press of "Run this with your project"."""
     _COUNTS_BY_ADDRESS.enforce(client_address(request), _BUSY)
     shares.count(session, _live(session, token), body.event)
 

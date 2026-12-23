@@ -13658,8 +13658,12 @@ msgid "Run this in your terminal."
 msgstr "在你的终端中运行此命令。"
 
 #: src/components/share/SharedReport.jsx
-msgid "Run this on your numbers"
-msgstr "基于你的数字运行"
+#~ msgid "Run this on your numbers"
+#~ msgstr "基于你的数字运行"
+
+#: src/components/share/SharedReport.jsx
+msgid "Run this with your project"
+msgstr "在你的项目中运行此内容"
 
 #: src/components/execution/ChangeSetSheet.jsx
 #: src/components/schedules/ScheduleCard.jsx

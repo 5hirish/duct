@@ -14846,8 +14846,12 @@ msgid "Run this in your terminal."
 msgstr "ターミナルでこれを実行します。"
 
 #: src/components/share/SharedReport.jsx
-msgid "Run this on your numbers"
-msgstr "自分の数字で実行する"
+#~ msgid "Run this on your numbers"
+#~ msgstr "自分の数字で実行する"
+
+#: src/components/share/SharedReport.jsx
+msgid "Run this with your project"
+msgstr "プロジェクトでこれを実行"
 
 #: src/components/execution/ChangeSetSheet.jsx
 #: src/components/schedules/ScheduleCard.jsx

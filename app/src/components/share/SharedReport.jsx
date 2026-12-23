@@ -18,7 +18,7 @@ import { firstViewHere, rememberShare, sharedRow, sourcesRead } from "@/lib/shar
 
 // The wordmark is a name, not copy (as on the invitation page).
 const WORDMARK = "duct";
-/** Where "Run this on your numbers" leads: the start page, never a sign-up form. */
+/** Where "Run this with your project" leads: the start page, never a sign-up form. */
 const START_ROUTE = "/start";
 /** And for someone already signed in to Duct, who has nothing to start: where reports are made. */
 const CANVAS_ROUTE = "/canvas";
@@ -33,7 +33,7 @@ const REPORT_MAX_CHARS = 1000;
  * does for its owner. An app in it has no host: nothing here answers a call
  * for live data, so the copy is all it can show (`sharedRow`).
  *
- * One action, said twice: "Run this on your numbers". It offers the report
+ * One action, said twice: "Run this with your project". It offers the report
  * the reader is already looking at, and never says "sign up". Pressing it
  * counts once for the sharer, remembers which link it was (its id, so a later
  * sign-up can name it) and opens the start page.
@@ -87,7 +87,7 @@ export default function SharedReport({ token, api = shareApi }) {
         <div className="flex-1" />
         {state === State.SHOWN && (
           <Button className="pointer-coarse:h-11" onClick={run}>
-            <Trans>Run this on your numbers</Trans>
+            <Trans>Run this with your project</Trans>
           </Button>
         )}
       </header>
@@ -117,7 +117,7 @@ export default function SharedReport({ token, api = shareApi }) {
                 </p>
               </div>
               <Button size="lg" className="pointer-coarse:h-11" onClick={run}>
-                <Trans>Run this on your numbers</Trans>
+                <Trans>Run this with your project</Trans>
                 <ArrowRight data-icon="inline-end" />
               </Button>
             </section>
