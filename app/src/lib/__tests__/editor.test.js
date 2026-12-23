@@ -26,6 +26,9 @@ import {
   sameWords,
   setReason,
   splitWord,
+  stillMoments,
+  thumbnailBody,
+  thumbnailFits,
   titleFromPath,
   toggleCut,
   topReasons,
@@ -251,6 +254,31 @@ describe("what goes out with the file", () => {
     expect(publishIsCurrent({ applied, render, publish: { list_id: "b".repeat(16) } })).toBe(false);
     expect(publishIsCurrent({ applied, render: { out: "x.mp4", list_id: "c".repeat(16) }, publish: { list_id: "c".repeat(16) } })).toBe(false);
     expect(publishIsCurrent({ applied, render })).toBe(false);
+  });
+});
+
+describe("the frames a thumbnail can be", () => {
+  it("start with the frame the video's picture shows, then spread across it", () => {
+    expect(stillMoments(540.2)).toEqual([10, 54, 162.1, 270.1, 378.1, 486.2]);
+  });
+
+  it("are never two a second apart, however short the video", () => {
+    expect(stillMoments(20)).toEqual([4, 2, 6, 10, 14, 18]);
+    expect(stillMoments(3)).toEqual([0.6, 2.1]);
+    expect(stillMoments(0)).toEqual([0]);
+  });
+
+  it("are offered only where a frame is as wide as YouTube's smallest thumbnail", () => {
+    expect(thumbnailFits({ probe: { width: 1920, height: 1080 } })).toBe(true);
+    expect(thumbnailFits({ probe: { width: 1080, height: 1080 } })).toBe(true);
+    expect(thumbnailFits({ probe: { width: 1080, height: 1920 } })).toBe(false);
+    expect(thumbnailFits({ probe: {} })).toBe(true);
+  });
+
+  it("go out as the JPEG alone, and a picture that is not one goes out as nothing", () => {
+    expect(thumbnailBody("data:image/jpeg;base64,/9j/AA==")).toBe("/9j/AA==");
+    expect(thumbnailBody("data:image/svg+xml,%3Csvg%3E")).toBeNull();
+    expect(thumbnailBody(undefined)).toBeNull();
   });
 });
 

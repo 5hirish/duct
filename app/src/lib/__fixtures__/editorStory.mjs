@@ -142,15 +142,15 @@ const CHANNEL = Object.freeze({
   publisher_label: "Relay",
 });
 export const EDITOR_OUTLETS = Object.freeze({
-  destinations: [{ ...CHANNEL, max_bytes: 5 * 1024 ** 3, max_seconds: 12 * 3600 }],
+  destinations: [{ ...CHANNEL, max_bytes: 5 * 1024 ** 3, max_seconds: 12 * 3600, thumbnail: true }],
   carriers: ["Relay"],
   connected: ["Relay"],
 });
 export const EDITOR_OUTLETS_TWO = Object.freeze({
   ...EDITOR_OUTLETS,
-  destinations: [...EDITOR_OUTLETS.destinations, { ...CHANNEL, link_id: "5d0c1c1e-0000-4000-8000-000000000002", username: "@solo-app-clips", max_bytes: 5 * 1024 ** 3, max_seconds: 12 * 3600 }],
+  destinations: [...EDITOR_OUTLETS.destinations, { ...CHANNEL, link_id: "5d0c1c1e-0000-4000-8000-000000000002", username: "@solo-app-clips", max_bytes: 5 * 1024 ** 3, max_seconds: 12 * 3600, thumbnail: true }],
 });
-export const EDITOR_OUTLETS_SHORT = Object.freeze({ ...EDITOR_OUTLETS, destinations: [{ ...CHANNEL, max_bytes: 500 * 1024 ** 2, max_seconds: 30 }] });
+export const EDITOR_OUTLETS_SHORT = Object.freeze({ ...EDITOR_OUTLETS, destinations: [{ ...CHANNEL, max_bytes: 500 * 1024 ** 2, max_seconds: 30, thumbnail: true }] });
 export const EDITOR_NO_SCHEDULER = Object.freeze({ destinations: [], carriers: ["Relay"], connected: [] });
 export const EDITOR_NO_CHANNEL = Object.freeze({ destinations: [], carriers: ["Relay"], connected: ["Relay", "Postline"] });
 
@@ -158,9 +158,13 @@ const published = (state, extra = {}) => Object.freeze({
   ...EDITOR_RENDERED,
   publish: { ...CHANNEL, state, list_id: LIST_ID, bytes: 61_400_000, title: EDITOR_RENDERED.kit.titles[0], visibility: "unlisted", post_id: "post_1", url: "", reason: "", at: "2026-09-14T10:02:00+00:00", ...extra },
 });
-/** The same video on its way, up, and refused by the scheduler. */
+/** The same video on its way, up (with the views read back two hours ago), and refused by the scheduler. */
 export const EDITOR_GOING_UP = published("publishing");
-export const EDITOR_PUBLISHED = published("published", { url: "https://youtu.be/example" });
+export const EDITOR_PUBLISHED = published("published", {
+  url: "https://youtu.be/example",
+  views: 1284,
+  views_read_at: new Date(Date.now() - 2 * 3600_000).toISOString(),
+});
 export const EDITOR_PUBLISH_FAILED = published("failed", { reason: "The YouTube account needs reconnecting." });
 
 /** A take from Duct's own recorder, under the name it gives a file: the page opened right after Stop. */
@@ -290,6 +294,23 @@ function frameSvg({ accent, rows, side, pot }) {
 export function editorFrame(path) {
   const frame = LOOKS[path]?.frame;
   return frame ? `data:image/svg+xml,${encodeURIComponent(frameSvg(frame))}` : null;
+}
+
+// The rendered tax pot walkthrough at the moments the publish card offers as
+// its thumbnail: the first is the frame its picture shows, the rest the same
+// screen as the walkthrough moves through it.
+const STILLS = Object.freeze([
+  { accent: "#2f7d5b", rows: [58, 30], side: true, pot: true },
+  { accent: "#2f7d5b", rows: [70, 52, 61], side: true },
+  { accent: "#2f7d5b", rows: [40, 82], side: true, pot: true },
+  { accent: "#2f7d5b", rows: [34, 34, 34], side: false },
+  { accent: "#2f7d5b", rows: [80, 64, 72, 40], side: true },
+  { accent: "#2f7d5b", rows: [58, 30, 46], side: true, pot: true },
+]);
+
+/** What `takeStills` finds for the rendered file at the `n`th moment asked for, as a `data:` URL. */
+export function editorStill(n) {
+  return `data:image/svg+xml,${encodeURIComponent(frameSvg(STILLS[n % STILLS.length]))}`;
 }
 
 /** What `glanceRecordings` finds for a recording in the folder. */

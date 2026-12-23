@@ -96,7 +96,10 @@ const SECURITY_HEADERS = [
 ];
 
 /**
- * Pages whose address is a secret: an invitation, a shared audit.
+ * Pages whose address is a secret: an invitation, a shared audit, a public
+ * share link. That last one is meant to be passed on, but by its sharer: until
+ * they post it the address is all that keeps the report private, and with real
+ * numbers behind it they may send it to three people and no further.
  *
  * Cloudflare's Google tag gateway adds Google's tag to every HTML page at the
  * edge, outside this repository, and the tag reports the full address before
@@ -110,8 +113,8 @@ const SECURITY_HEADERS = [
  * straight to Google today, never through it; the Cloudflare rule that turns
  * the gateway off for these paths is what covers the day it changes.
  *
- * Both pages leave by a page load (`lib/pageLoadRouter.js`), so the rest of
- * the app never runs under it. The localhost entries are the desktop app's
+ * Each of them leaves by a page load (`lib/pageLoadRouter.js`, or a plain
+ * `<a>`), so the rest of the app never runs under it. The localhost entries are the desktop app's
  * sidecar, the ipc ones its bridge.
  */
 const API_ORIGIN = URL.canParse(process.env.NEXT_PUBLIC_API_BASE || "") ? new URL(process.env.NEXT_PUBLIC_API_BASE).origin : "";
@@ -157,6 +160,7 @@ const nextConfig = {
       { source: "/:path*", headers: SECURITY_HEADERS },
       { source: "/invite/:path*", headers: SECRET_ADDRESS_HEADERS },
       { source: "/open/audit/:path*", headers: SECRET_ADDRESS_HEADERS },
+      { source: "/r/:path*", headers: SECRET_ADDRESS_HEADERS },
       // The app kit (scripts/build-frame-kit.mjs) as `next dev` serves it; a
       // deploy serves it from public/_headers. A frame has no origin, so its
       // request for a file pinned by hash is cross-origin and needs CORS.

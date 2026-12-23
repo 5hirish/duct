@@ -1,7 +1,7 @@
 /**
  * What leaves the browser, minus what must not: query strings (OAuth
- * `auth_code`s, invite tokens) and the two route shapes whose last segment is
- * a credential. Shared by the browser reporter and the server one, and kept
+ * `auth_code`s, invite tokens) and the three route shapes whose last segment
+ * is a credential. Shared by the browser reporter and the server one, and kept
  * free of imports so both, and the tests, can load it.
  *
  * Every string in an event is cleaned, at any depth, and not a list of known
@@ -9,8 +9,8 @@
  * error frames and as the key of a heatmap, and a list missed each of them.
  */
 
-/** Paths whose last segment is a credential: an invitation, a shared audit. A route's own `[token]` stays. */
-const SECRET_PATHS = /(\/(?:invite|open\/audit)\/)(?!\[|%5B)[^/?#\s"'&;]+/gi;
+/** Paths whose last segment is a credential: an invitation, a shared audit, a public share link. A route's own `[token]` stays. */
+const SECRET_PATHS = /(\/(?:invite|open\/audit|r)\/)(?!\[|%5B)[^/?#\s"'&;]+/gi;
 
 /** An address, absolute or from the root, wherever it sits in a string, and the query or fragment after it. */
 const ADDRESS_TAIL = /(\b[a-z][a-z\d+.-]{0,20}:\/\/|(?:^|["'(\s])\/)([^\s"<>?#]*)[?#][^\s"<>]*/gi;
