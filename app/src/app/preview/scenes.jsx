@@ -5464,7 +5464,7 @@ export const SCENES = [
     state: "asking",
     group: "CookieConsent",
     title: "The consent question",
-    note: "Decline and Accept are the same control at the same size — a Decline styled as a text link is the specific thing the AEPD treats as no consent at all. Check the mobile width: the two buttons stay side by side and equal, they do not stack with Accept on top.",
+    note: "Decline and Accept are the same control at the same size — a Decline styled as a text link is the specific thing the AEPD treats as no consent at all. Check the mobile width: the two buttons stay side by side and equal, they do not stack with Accept on top. On a narrow or short window the copy is two lines with Show more beside the title, so the question takes about a quarter of a phone rather than half; open it and the rest, with the policy link, is all there.",
     render: () => <CookieConsent onAccept={() => {}} onDecline={() => {}} />,
   },
   {

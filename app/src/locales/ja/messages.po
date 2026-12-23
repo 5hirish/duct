@@ -15879,6 +15879,7 @@ msgstr "キーを表示"
 
 #: src/components/content/DraftsQueue.jsx
 #: src/components/content/PublishModal.jsx
+#: src/components/CookieConsent.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Show less"
 msgstr "少なく表示"
@@ -15891,6 +15892,7 @@ msgstr "信号を少なく表示"
 #~ msgid "Show me while recording"
 #~ msgstr "録画中に自分を表示"
 
+#: src/components/CookieConsent.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Show more"
 msgstr "多く表示"

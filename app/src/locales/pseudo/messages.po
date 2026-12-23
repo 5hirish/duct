@@ -15873,6 +15873,7 @@ msgstr ""
 
 #: src/components/content/DraftsQueue.jsx
 #: src/components/content/PublishModal.jsx
+#: src/components/CookieConsent.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Show less"
 msgstr ""
@@ -15885,6 +15886,7 @@ msgstr ""
 #~ msgid "Show me while recording"
 #~ msgstr ""
 
+#: src/components/CookieConsent.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Show more"
 msgstr ""

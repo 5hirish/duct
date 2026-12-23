@@ -34,6 +34,7 @@ const CLEAN = new Set([
   // The chat pane and the board frame redefine surface tokens; no type.
   "surfaces.css",
   "connector-tiles.css",
+  "cookie-consent.css",
   "editor.css",
   // The feed and schedule drawings (#561, #562): stones and stripes, no type
   // of their own, so it starts on the ratchet.

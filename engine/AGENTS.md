@@ -55,7 +55,7 @@ A recording from Duct's recorder is a take: the video, and the voice and the cam
 
 `cut` is where a cut list becomes ranges. The list says which words go; the helper decides where each join falls, on the audio, so the page never places a cut itself and the same list always gives the same ranges.
 
-`listen` writes down everything heard in a recording as plain samples (16-bit mono, in `.duct/listen/`), so the page can play the edit before anything is rendered. It mixes with the render's own code (`soundOf` in `lib/render.mjs`), because a preview that sounds different from the file is worse than none. It stays under the 200 MB the shell will read out, at a lower rate past an hour, and a file nobody used for two weeks is removed.
+`listen` writes down everything heard in a recording as plain samples (16-bit mono, in `.duct/listen/`), so the page can play the edit before anything is rendered. It mixes with the render's own code (`soundOf` in `lib/render.mjs`), because a preview that sounds different from the file is worse than none. It stays under the 200 MB the shell will read out, at a lower rate past an hour, and a file nobody used for two weeks is removed, like every other working file in `.duct/` (`sweepWork` in `helper.mjs`).
 
 The page also runs `cut` after every edit, only to hear the exact joins: it must keep writing nothing but its own cache. The page lays the ranges out by itself, and `app/src/lib/__tests__/cutTimeline.test.js` holds that to `layoutRanges` here.
 
@@ -87,7 +87,7 @@ The helper closes the gaps that mattered for safety. These are what is left.
 |------|----------------|
 | The author's command line still takes free ffmpeg text, a matte command and any output path | Right for a person on their own files, and the reason nothing but the helper may be reached from the desktop shell |
 | The helper cannot be cancelled from inside | ffmpeg runs each step to its end before the helper hears anything. The shell has to end the helper's whole process group; finished batches are kept, so the next render resumes |
-| Nothing clears `.duct/` | Rendered batches and audio pieces stay in the attached folder for the next render to reuse, and a long recording leaves gigabytes there |
+| `.duct/` keeps two weeks of working files | Rendered batches, voice pieces and lined-up voices nobody used for two weeks are cleared when the same kind of job next runs. A folder that is never opened again keeps its last files until the person deletes `.duct/` |
 | Styles name files under `public/library/` that are in no repository | The helper takes an asset folder (`--assets`) and refuses a style whose files are missing, so `plain` works today and `sky-card` does not until its files are published somewhere |
 | No background removal or blur in the helper | `removeBg` needs MediaPipe in Python, which the compiled file does not carry |
 | The helper has no `align` or `retime` yet | Cuts sit on the speech model's word timings, moved to the nearest quiet 10 ms. Forced alignment (Python and a 122 MB model) took Ep 0004 from about 75 audible problems to 21, so it is the next thing the helper needs |
@@ -96,4 +96,3 @@ The helper closes the gaps that mattered for safety. These are what is left.
 | `upload` sends in one request | A dropped connection starts the file again from the first byte. Storage services take one PUT up to 5 GB; resumable parts are a different request shape per service |
 | No test calls the real speech model | It is faked at `fetch`. The request shape is the one that transcribed Ep 0003 and Ep 0004, but a change at OpenRouter would show up in use first |
 | `formats/tech-demo.mjs` renders cue clips by running `npm --prefix hyperframes` | That project did not move. The format builds an edit, but its animated cues do not render yet |
-| `lib/caption-fixes.mjs` ships one channel's ASR fixes as the default | "cloud code" becomes "Claude Code" for everybody. Defaults should come from the project's own words |

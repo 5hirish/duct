@@ -478,6 +478,16 @@ msgstr "Suchkampagne"
 
 #: assets/*.js
 msgctxt "js"
+msgid "Show less"
+msgstr "Weniger anzeigen"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Show more"
+msgstr "Mehr anzeigen"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Sign-ups"
 msgstr "Anmeldungen"
 

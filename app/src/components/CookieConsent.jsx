@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 
 import { Button } from "@/components/ui/button";
@@ -9,17 +9,28 @@ import { useHoldCorner } from "@/components/ui/corner-notice";
 const FIELDS = "input, textarea, select, [contenteditable='true']";
 /** How far the bar reaches up from the window's foot (styles/signin.css reads it). */
 const ROOM = "--consent-room";
+const LINK = "text-foreground underline underline-offset-2";
+// A line of text is 20px tall; this much above and below makes it a 44px
+// target without making the title's row any taller.
+const TAP = "-my-3 py-3";
 
 /**
  * The consent question, as a bar rather than a blocking overlay: the page stays
  * readable while it is open, and Decline sits at the same size and the same
  * click distance as Accept — the part the AEPD actually checks.
  *
+ * On a narrow or short window the copy shows two lines and "Show more"
+ * (styles/cookie-consent.css): whole, the question stood over 43% of what
+ * Safari leaves of a phone's window, on every step of `/start` until it was
+ * answered. The two lines are the purpose, the buttons never move, and "Show
+ * more" opens the rest, the policy link with it.
+ *
  * Presentational only. `ProductAnalytics` owns the decision and the tags.
  */
 export function CookieConsent({ onAccept, onDecline }) {
   const heading = useRef(null);
   const bar = useRef(null);
+  const [open, setOpen] = useState(false);
   // One question at a time along the bottom edge: this one is the law's.
   useHoldCorner();
 
@@ -56,37 +67,41 @@ export function CookieConsent({ onAccept, onDecline }) {
       className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-3xl flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-lg sm:gap-6 sm:p-5"
     >
       <div className="min-w-0 flex-1 basis-80">
-        <h2
-          id="consent-title"
-          ref={heading}
-          tabIndex={-1}
-          className="mb-1.5 text-sm font-semibold text-foreground outline-none"
-        >
-          <Trans>Cookies, honestly</Trans>
-        </h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">
+        <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-4">
+          <h2 id="consent-title" ref={heading} tabIndex={-1} className="text-sm font-semibold text-foreground outline-none">
+            <Trans>Cookies, honestly</Trans>
+          </h2>
+          {/* Only where the copy is cut short; the stylesheet hides it elsewhere. */}
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="consent-copy"
+            onClick={() => setOpen((was) => !was)}
+            className={`consent-more ${LINK} ${TAP} cursor-pointer rounded-sm text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/30`}
+          >
+            {open ? <Trans>Show less</Trans> : <Trans>Show more</Trans>}
+          </button>
+        </div>
+        <p id="consent-copy" data-open={open} className="consent-copy text-sm leading-relaxed text-muted-foreground">
           <Trans>
             We use PostHog to see which pages earn a signup and
             where Duct gets in your way, including replays of visits with everything
             you type hidden. Decline turns PostHog off, and Duct works exactly the
             same. Google Analytics also counts visits and sets its own cookies,
             whichever you choose. Nothing is sold.{" "}
-            <a
-              href="https://getduct.ai/privacy"
-              target="_blank"
-              rel="noreferrer noopener"
-              className="text-foreground underline underline-offset-2"
-            >
+            <a href="https://getduct.ai/privacy" target="_blank" rel="noreferrer noopener" className={LINK}>
               Privacy Policy
             </a>
           </Trans>
         </p>
       </div>
-      <div className="flex w-full shrink-0 gap-2.5 sm:w-auto">
-        <Button variant="outline" className="flex-1 sm:flex-none" onClick={onDecline}>
+      {/* Two equal columns, so neither answer is wider for having the longer
+          word: "Akzeptieren" outgrew "Ablehnen" when each fitted its own. */}
+      <div className="grid w-full shrink-0 grid-cols-2 gap-2.5 sm:w-auto">
+        <Button variant="outline" onClick={onDecline}>
           <Trans>Decline</Trans>
         </Button>
-        <Button className="flex-1 sm:flex-none" onClick={onAccept}>
+        <Button onClick={onAccept}>
           <Trans>Accept</Trans>
         </Button>
       </div>

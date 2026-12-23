@@ -1,0 +1,29 @@
+/* cookie-consent — The cookie question's short form
+   (components/CookieConsent.jsx).
+   Whole, the question is seven lines of copy on a phone and stood over 43% of
+   what Safari leaves of the window, on every step of `/start` until it was
+   answered. Where the window is narrow or short the copy shows two lines and
+   "Show more"; Decline and Accept stay where they are.
+   Viewport queries, at Tailwind's `sm`: the bar is fixed to the window, not
+   to a container. */
+
+@media (max-width: 39.9375rem), (max-height: 31.9375rem) {
+  .consent-copy[data-open="false"] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  /* Past the cut the policy link would still take the Tab key, unseen. */
+  .consent-copy[data-open="false"] a {
+    visibility: hidden;
+  }
+}
+
+@media (min-width: 40rem) and (min-height: 32rem) {
+  .consent-more {
+    display: none;
+  }
+}

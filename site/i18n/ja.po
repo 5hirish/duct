@@ -467,6 +467,16 @@ msgstr "検索キャンペーン"
 
 #: assets/*.js
 msgctxt "js"
+msgid "Show less"
+msgstr "少なく表示"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Show more"
+msgstr "多く表示"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Sign-ups"
 msgstr "サインアップ"
 

@@ -352,6 +352,29 @@ const JOURNEYS = [
         expect(settled, `the step opened ${await page.evaluate(() => Math.round(window.scrollY))}px down, past its own heading`);
       });
 
+      await step("the cookie question leaves the step most of the window, and opens whole when asked", async () => {
+        await askAboutCookies(world);
+        const question = page.getByRole("dialog", { name: "Cookies, honestly" });
+        // Live, a deployment only asks a visitor in Europe.
+        if (!(await question.isVisible())) return;
+        // Whole, it stood over 43% of a phone's window, on every step until answered.
+        const share = await question.evaluate((bar) => (window.innerHeight - bar.getBoundingClientRect().top) / window.innerHeight);
+        expect(share <= 0.3, `the cookie question takes ${Math.round(share * 100)}% of the window`);
+        const [decline, accept] = await Promise.all(["Decline", "Accept"].map((name) => question.getByRole("button", { name }).boundingBox()));
+        expect(Math.abs(decline.width - accept.width) < 1 && decline.height === accept.height, "Decline and Accept are not the same size");
+        const policy = question.getByRole("link", { name: "Privacy Policy" });
+        const more = question.getByRole("button", { name: "Show more" });
+        if (await more.isVisible()) {
+          expect(!(await policy.isVisible()), "the policy link takes the Tab key from past the cut");
+          await more.click();
+          await policy.waitFor();
+          await question.getByRole("button", { name: "Show less" }).click();
+          await more.waitFor();
+        } else {
+          await policy.waitFor();
+        }
+      });
+
       await step("skipping the model keeps the answer: the free score", async () => {
         await page.getByRole("button", { name: /Not now, keep my answer/ }).click();
         await page.waitForURL(/\/audit\/seo\?/);
