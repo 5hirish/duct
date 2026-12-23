@@ -14,7 +14,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { appliedIsCurrent, compiledBody, cutRequest, sameList } from "@/lib/editor";
+import { appliedIsCurrent, compiledBody, cutRequest, sameCuts } from "@/lib/editor";
 import { EditorJob, runQuietly } from "@/lib/editorShell";
 import { afterEdit, cutLength, keptByWords, layOut, specIsCurrent } from "@/lib/cutTimeline";
 
@@ -33,7 +33,8 @@ export function useLiveCut(video, { enabled, compile = compileHere } = {}) {
   const applied = appliedIsCurrent(video);
   const { cut, spec } = video;
   const words = video.transcript?.captions;
-  const exact = known?.id === video.id && sameList(known.cut, cut || {}) ? known : null;
+  // The joins depend on the words that go and on nothing else: a zoom kept or a look chosen compiles nothing again.
+  const exact = known?.id === video.id && sameCuts(known.cut, cut || {}) ? known : null;
 
   const latest = useRef(video);
   latest.current = video;

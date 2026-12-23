@@ -8,6 +8,7 @@
 import { msg } from "@lingui/core/macro";
 import { EditorProblem } from "@/hooks/useEditorVideo";
 import { CutLevel, CutReason, EditorRefusal, EditorStatus, PublishState } from "@/lib/editorEnums";
+import { PLAIN_LOOK } from "@/lib/editorLooks";
 import { HelperState, JobCode } from "@/lib/editorShell";
 
 /** One cut, named for why it goes. */
@@ -43,6 +44,16 @@ export const LEVELS = [
   { value: CutLevel.MEDIUM, label: msg({ message: "Medium", context: "how hard to cut" }), says: msg`Medium: fillers, long pauses, retakes and false starts` },
   { value: CutLevel.HEAVY, label: msg({ message: "Heavy", context: "how hard to cut" }), says: msg`Heavy: all of that, plus asides and points made twice` },
 ];
+
+/**
+ * A look's name and what it feels like, by the id the helper lists it under
+ * (`lib/editorLooks.js`). A look the helper lists and this table does not
+ * know is shown by its id (`lookWords`), so a newer helper is never hidden.
+ */
+export const LOOK_WORDS = {
+  [PLAIN_LOOK]: { name: msg({ message: "Plain", context: "a video with no look" }), says: msg`Your screen, just as you recorded it.` },
+  "sky-card": { name: msg`Sky card`, says: msg`Bright and light. Your screen on a card over a soft sky.` },
+};
 
 /** Who can see a published video. The values are the backend's `Visibility`. */
 export const VISIBILITIES = [
@@ -89,6 +100,7 @@ export const PROBLEM_SAYS = {
   [JobCode.REVOKED]: msg`The folder this recording is in is no longer attached on this computer. Add the recording again from its folder.`,
   [JobCode.BUSY]: msg`Another edit is running on this computer. Wait for it to finish, then try again.`,
   [JobCode.EXISTS]: msg`Duct could not find a free name for the render in this folder.`,
+  [JobCode.NO_ASSETS]: msg`This video's look needs a newer Duct than this computer has. Update Duct, or choose Plain on the Look tab and apply.`,
   [JobCode.FAILED]: msg`That did not work on this computer. Try again.`,
   [EditorRefusal.STALE]: msg`The cut list changed while it was being applied. Review it and apply again.`,
   [EditorRefusal.HAS_CUTS]: msg`This video already has a cut list.`,

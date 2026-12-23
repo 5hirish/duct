@@ -39,8 +39,13 @@ describe("the editor's funnel", () => {
     await sent({ cut }, () => applyCut("v", "list", { seconds: { source: 100.2, cut: 80.1 } }));
     expect(trackEvent.mock.calls).toEqual([
       ["editor_cut_proposed", { level: "medium", cuts: 3 }],
-      ["editor_cut_applied", { level: "medium", cuts: 2, switched_off: 1, duration_before: 100, duration: 80 }],
+      ["editor_cut_applied", { level: "medium", cuts: 2, switched_off: 1, look: "plain", duration_before: 100, duration: 80 }],
     ]);
+  });
+
+  it("says which look an applied video has, by its id", async () => {
+    const calls = await sent({ cut: { ...cut, look: "sky-card" } }, () => applyCut("v", "list", { seconds: { source: 100.2, cut: 80.1 } }));
+    expect(calls[0][1].look).toBe("sky-card");
   });
 
   it("counts how long the person waited for a render", async () => {

@@ -220,7 +220,8 @@ export const AnalyticsEvent = {
   // Studio runs only in the desktop app, where the Preferences switch is the
   // person's whole say over what is sent. Never a title, a path or a word.
   // `switched_off` over `cuts` on applied is how much of the proposal people
-  // refuse; `took` on rendered, by `platform`, is whether their laptops cope.
+  // refuse, and `look` whether they frame the video or leave it plain (#905);
+  // `took` on rendered, by `platform`, is whether their laptops cope.
   EditorVideoAdded: "editor_video_added",
   EditorVideoTranscribed: "editor_video_transcribed",
   EditorCutProposed: "editor_cut_proposed",
@@ -268,6 +269,7 @@ export const AnalyticsParam = {
   Level: "level",         // how hard a cut was asked for: light | medium | heavy
   Cuts: "cuts",           // cuts in a list: all of them on proposed, the ones left on when applied
   SwitchedOff: "switched_off", // cuts the person refused before Apply
+  Look: "look",           // how an applied video is framed: "plain", or a look's id ("sky-card")
   Step: "step",           // where the editor stopped: transcribe | propose | cut | render | kit | publish | …
   State: "state",         // a published video: publishing | published | failed
   ShareId: "share_id",    // a public share link, by its id (never its address): viewed, run pressed, and the sign-up it led to

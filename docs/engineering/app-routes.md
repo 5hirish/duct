@@ -474,6 +474,16 @@ What each screen leads with:
   video, so it changes the list's id and waits for Apply like a cut (the
   button reads Apply zooms when nothing else changed). The player zooms as
   the render will, through `framingAt`; the camera is never zoomed.
+- **A look is how the video is framed, and the helper is the one place it is
+  defined** (#905, `lib/editorLooks.js`). `probe` lists the looks it can draw
+  on this recording, each fitted to it, with where the screen's card and the
+  camera sit and a small picture of the background; the player and the cards
+  on the Look tab are drawn from that list, so the page holds no layout
+  numbers and cannot drift from the render. The tab is there only when the
+  list has a look: an older desktop app, an upright video and a voiceover
+  have none. Plain is no look at all. The choice is stored in the cut list,
+  changes the list's id and waits for Apply (the button reads Apply look, or
+  Apply changes with a zoom); the render names it as the plan's `style`.
 - **A window or an app carries only its own sound; a screen carries all of
   it.** That is how Apple's capture works, so there is no setting for it: one
   line under the pills says so when it applies (`soundIsNarrow`).

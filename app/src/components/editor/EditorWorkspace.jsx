@@ -13,16 +13,18 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Scissors } from "lucide-react";
+import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { EditorPhase, TRANSCRIBE_STEP } from "@/hooks/useEditorVideo";
 import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
 import { useLiveCut } from "@/hooks/useLiveCut";
 import { useRecordingMedia } from "@/hooks/useRecordingMedia";
 import { useRecordingSound } from "@/hooks/useRecordingSound";
-import { useTakeZooms } from "@/hooks/useTakeZooms";
+import { useRecordingOffers } from "@/hooks/useRecordingOffers";
 import { useVideoName } from "@/hooks/useVideoName";
 import { useVideoStills } from "@/hooks/useVideoStills";
-import { addCut, appliedIsCurrent, clock, cutTotals, heldCuts, renderIsCurrent, sameCuts, setReason, thumbnailFits, toggleCut } from "@/lib/editor";
+import { ApplyChange, addCut, appliedIsCurrent, applyChange, clock, cutTotals, heldCuts, renderIsCurrent, setReason, thumbnailFits, toggleCut } from "@/lib/editor";
+import { chosenLook, lookOf, setLook } from "@/lib/editorLooks";
 import { ZoomState, decideZoom, framingAt, keepAllZooms, zoomRows, zoomState } from "@/lib/editorZooms";
 import { CutLevel } from "@/lib/editorEnums";
 import { speechReady } from "@/lib/editorApi";
@@ -40,12 +42,20 @@ import CutTranscript from "./CutTranscript";
 import EditorProblemNotice from "./EditorProblemNotice";
 import FindingCuts from "./FindingCuts";
 import JobProgress from "./JobProgress";
+import LookPanel from "./LookPanel";
 import PublishControls from "./PublishControls";
 import { KitDetails, RenderSteps, VideoFrame, VideoTitle, useKitForm } from "./PublishPanel";
 import RecordingPlayer from "./RecordingPlayer";
 import ZoomPanel, { ZoomLanes } from "./ZoomPanel";
 
 const BACK = { href: "/editor" };
+// What the one filled button says Apply will put into the video (`applyChange`).
+const APPLY_SAYS = {
+  [ApplyChange.CUTS]: msg`Apply cuts`,
+  [ApplyChange.ZOOMS]: msg`Apply zooms`,
+  [ApplyChange.LOOK]: msg`Apply look`,
+  [ApplyChange.BOTH]: msg`Apply changes`,
+};
 // The steps the helper runs, which Cancel can stop.
 const STOPPABLE = [EditorPhase.TRANSCRIBING, EditorPhase.APPLYING, EditorPhase.RENDERING];
 // Steps with a card of their own, where they happen on the Publish tab.
@@ -62,13 +72,14 @@ const OWN_CARD = [EditorPhase.WRITING_KIT, EditorPhase.UPLOADING, EditorPhase.PU
  * @param openWith   What to play, in place of the shell's (the preview gives it).
  * @param listenWith  The recording's sound, in place of the helper's (the preview gives it).
  * @param compileWith  The exact joins after an edit, in place of the helper's (the preview gives it).
- * @param zoomsWith  A take's clicks and suggested zooms, in place of the helper's (the preview gives it).
+ * @param offersWith  What the helper offers for the recording (a take's clicks and suggested zooms, the looks it
+ *                    can be given), in place of the helper's (the preview gives it).
  * @param askSpeech  Which of the person's keys can transcribe (`speechReady`); the preview gives its own.
  * @param onReveal   Shows the recording in Finder; omit where nothing can.
  * @param initialLevel, initialTab  For the preview; a person never sets them.
  */
-export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, stillsWith, openWith, listenWith, compileWith, zoomsWith, askSpeech = speechReady, onReveal, initialLevel, initialTab = "cut" }) {
-  const { t } = useLingui();
+export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, stillsWith, openWith, listenWith, compileWith, offersWith, askSpeech = speechReady, onReveal, initialLevel, initialTab = "cut" }) {
+  const { i18n, t } = useLingui();
   const { confirm, dialog } = useConfirm();
   const [level, setLevel] = useState(initialLevel || video.cut?.level || CutLevel.MEDIUM);
   const [tab, setTab] = useState(initialTab);
@@ -122,8 +133,12 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
   const name = useVideoName()(video);
 
   // Zooms (#701): suggested by the helper from a take's clicks, decided here, kept in the list.
-  const take = useTakeZooms(canEdit ? grantId : null, video.path, zoomsWith);
+  const take = useRecordingOffers(canEdit ? grantId : null, video.path, offersWith);
   const zooms = useMemo(() => zoomRows(take?.zooms, cut), [take, cut]);
+  // Looks (#905): listed by the helper for this recording, chosen here, kept in the list. The player
+  // draws the one on screen on every tab, so a cut and a zoom are judged in the frame they will have.
+  const looks = take?.looks;
+  const look = useMemo(() => chosenLook(looks, cut), [looks, cut]);
   const [pickedZoom, setPickedZoom] = useState(null);
   const width = video.probe?.width;
   const height = video.probe?.height;
@@ -182,13 +197,15 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
     if (await actions.apply()) startRender();
   }
 
+  const change = applyChange(video.applied?.cut, cut);
   let primary = !cut && onReveal && answer?.code !== JobCode.NOT_FOUND ? <Button variant="outline" onClick={onReveal}><Trans>Show in Finder</Trans></Button> : null;
   if (canEdit && cut && !applied && !cuts) {
     primary = <Button onClick={renderAsItIs} disabled={busy}><Trans>Render the video</Trans></Button>;
   } else if (canEdit && cut && !applied) {
     primary = (
       <Button onClick={actions.apply} disabled={busy}>
-        <Scissors aria-hidden="true" /> {video.applied && sameCuts(video.applied.cut, cut) ? <Trans>Apply zooms</Trans> : <Trans>Apply cuts</Trans>}
+        {/* Scissors are for cutting: a zoom or a look applied on its own cuts nothing. */}
+        {change === ApplyChange.CUTS && <Scissors aria-hidden="true" />} {i18n._(APPLY_SAYS[change])}
       </Button>
     );
   } else if (canEdit && applied && !rendered) {
@@ -223,6 +240,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
       lit={lit}
       playhead={playhead}
       framing={framing}
+      look={look}
     />
   ) : (
     <RecordingPlayer
@@ -279,6 +297,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
                 <Trans>Zooms</Trans> <span className="text-xs tabular-nums text-muted-foreground">{zooms.length}</span>
               </TabsTrigger>
             )}
+            {looks?.length > 0 && <TabsTrigger value="look"><Trans context="how a video is framed">Look</Trans></TabsTrigger>}
             <TabsTrigger value="publish" disabled={!video.applied}><Trans>Publish</Trans></TabsTrigger>
           </TabsList>
 
@@ -349,6 +368,35 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
                   onDecide={decide}
                   onKeepAll={() => actions.edit(keepAllZooms(cut, zooms))}
                   pending={!applied && zooms.some((z) => z.kept)}
+                  disabled={!canEdit || busy}
+                />
+              </div>
+            </TabsContent>
+          )}
+
+          {looks?.length > 0 && (
+            <TabsContent value="look">
+              <div
+                className={cn(
+                  // Nothing sits under the player here, so it may be taller than on the other tabs.
+                  "grid items-start gap-x-8 gap-y-6 [--stage-max:max(13rem,calc(100svh-30rem))]",
+                  player ? "@min-[52rem]:grid-cols-[minmax(0,13fr)_minmax(0,10fr)] @min-[52rem]:[--stage-max:max(13rem,calc(100svh-21rem))]" : "max-w-2xl",
+                )}
+              >
+                {(player || progressCard) && (
+                  <div className={cn("flex min-w-0 flex-col gap-5", player && "@min-[52rem]:sticky @min-[52rem]:top-18")}>
+                    {player && watch}
+                    {progressCard}
+                  </div>
+                )}
+                <LookPanel
+                  looks={looks}
+                  value={lookOf(cut)}
+                  onChoose={(id) => actions.edit(setLook(cut, id))}
+                  ratio={width && height ? width / height : undefined}
+                  // The helper places a camera in a look only for a recording that has one, so that is how Plain's drawing knows.
+                  camera={Boolean(looks[0]?.camera)}
+                  pending={lookOf(cut) !== lookOf(video.applied?.cut)}
                   disabled={!canEdit || busy}
                 />
               </div>

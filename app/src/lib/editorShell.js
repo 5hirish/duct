@@ -18,6 +18,7 @@
  * not a second render.
  */
 
+import { readLooks } from "./editorLooks.js";
 import { getShellInfo } from "./shell.js";
 
 /** The helper's jobs the shell will start for a page. */
@@ -63,6 +64,8 @@ export const JobCode = Object.freeze({
   DECLINED: "declined",
   // The address the file was sent to said no.
   UPLOAD_REFUSED: "upload_refused",
+  // A look this helper cannot draw: the video's look was chosen on a newer Duct than this computer has.
+  NO_ASSETS: "no_assets",
   LOST: "lost",
   // The page stopped following the job (it was closed or left); the job goes on.
   DETACHED: "detached",
@@ -246,16 +249,22 @@ export async function listenTo(grantId, path, { signal, invoke = tauri, has = he
 }
 
 /**
- * Where the person clicked in a take from Duct's own recorder, and the zooms
- * the helper suggests from it (`probe`'s `clicks` and `zooms`, issue #701):
- * `{ clicks, zooms }`. Null for a recording with no clicks (another recorder,
- * or clicks left off when it was made) and from an older helper, which does
- * not say.
+ * What the helper offers for one recording, from one quiet `probe`:
+ * `{ clicks, zooms, looks }`.
+ *
+ * `clicks` and `zooms` are where the person clicked in a take from Duct's own
+ * recorder and the zooms suggested from that (issue #701); both null for a
+ * recording with no clicks (another recorder, or clicks left off when it was
+ * made). `looks` is the looks the helper can draw on it (issue #905,
+ * `lib/editorLooks.js`), empty for an upright or sound-only recording. An
+ * older helper says nothing of either, and that is how a tab knows not to
+ * appear. Null where the helper cannot be asked at all.
  */
-export async function clicksIn(grantId, path, { signal, invoke = tauri, has = helperHas } = {}) {
+export async function offersFor(grantId, path, { signal, invoke = tauri, has = helperHas } = {}) {
   if (!has(EditorJob.PROBE)) return null;
   const found = await runQuietly({ job: EditorJob.PROBE, grantId, request: { path } }, { signal, invoke });
-  return Array.isArray(found?.clicks) && Array.isArray(found?.zooms) ? { clicks: found.clicks, zooms: found.zooms } : null;
+  const clicked = Array.isArray(found?.clicks) && Array.isArray(found?.zooms);
+  return { clicks: clicked ? found.clicks : null, zooms: clicked ? found.zooms : null, looks: readLooks(found?.looks) };
 }
 
 /** Stop a job. The helper and its ffmpeg end with it. */

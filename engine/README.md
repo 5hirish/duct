@@ -48,14 +48,14 @@ echo '{"edit":{ ... },"out":"renders/final.mp4"}' | node engine/helper.mjs rende
 | Job | Request | It does |
 |---|---|---|
 | `version` | none | Says which jobs and encoders this helper has |
-| `probe` | `{ path }` | Length, size, frame rate and audio streams of a recording; for a take from Duct's recorder, its clicks and the zooms they suggest |
+| `probe` | `{ path }` | Length, size, frame rate and audio streams of a recording; for a take from Duct's recorder, its clicks and the zooms they suggest; for a landscape video, `looks`: each look it can be given (`sky-card` today), with its picture size, where the screen's card and the camera sit, and a small JPEG of its background (base64url) |
 | `upload` | `{ path, url, headers? }` | One finished video (`.mp4`, `.mov`) sent with a single PUT to the https address a scheduler gave for it, through `HTTPS_PROXY` when one is set. Answers `{ path, bytes, host }`; progress is bytes sent, and goes back to 0 when a dropped connection or a 5xx sends the file again (three tries in all). A private address, a redirect or a header an upload does not carry is refused |
 | `thumbnail` | `{ paths }` | Up to twelve recordings at a glance: each one's length, size, date and a small JPEG (base64url), kept in `.duct/thumbs/`. One that cannot be read answers with a code and the rest still come back |
 | `stills` | `{ path, at }` | Up to six pictures of one video, at the seconds asked for, for an agent deciding where to cut. Nothing is kept |
 | `audio` | `{ path, stream? }` | The voice as five-minute MP3 pieces in `.duct/audio/`, for speech-to-text |
 | `transcribe` | `{ path, stream?, key }` | Every word with its times, from OpenRouter's speech model on the person's own key. Fillers are kept |
 | `cut` | `{ path, stream?, captions, spec }` | A cut list to the ranges that are kept, each join moved to a quiet moment in the audio, plus chapter times. A silence of five seconds or more (a page loading, an agent answering) stays, played 4x to 16x with no sound; `counts.wait` says how many |
-| `render` | `{ edit, out, encoder? }` | The plan to a new video file, with progress. A muted range at 4x or faster (a wait) gets a small fast-forward mark in the top right corner |
+| `render` | `{ edit, out, encoder? }` | The plan to a new video file, with progress. A muted range at 4x or faster (a wait) gets a small fast-forward mark in the top right corner. `"style": "sky-card"` in the plan draws that look, fitted to the recording; its background is built once for a folder, in `.duct/looks/` |
 
 A take from Duct's own recorder keeps the voice and the camera in files beside the video, listed in
 `<name>.take.json`. Name the video and the helper finds the rest: `transcribe` and `cut` listen to the

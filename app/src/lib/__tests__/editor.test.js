@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  ApplyChange,
   addCut,
   appliedIsCurrent,
+  applyChange,
   chaptersOf,
   clock,
   compiledBody,
@@ -186,6 +188,31 @@ describe("editing a cut list", () => {
     expect(sameList(list([cut(1, 1)]), { ...list([cut(1, 1)]), notes: { moved: 2 } })).toBe(true);
     expect(sameList(list([cut(1, 1)]), list([cut(1, 1, "clarity", true)]))).toBe(false);
   });
+
+  it("sends the look once one is chosen, and Plain by name so the backend takes the look out", () => {
+    const plain = list([cut(1, 1)]);
+    expect(editBody(plain)).not.toHaveProperty("look");
+    expect(editBody({ ...plain, look: "sky-card" }).look).toBe("sky-card");
+    expect(editBody({ ...plain, look: "plain" }).look).toBe("plain");
+    // Plain said and Plain left unsaid are one list; a look is another.
+    expect(sameList(plain, { ...plain, look: "plain" })).toBe(true);
+    expect(sameList(plain, { ...plain, look: "sky-card" })).toBe(false);
+  });
+
+  it("says what Apply would put into the video: cuts, only zooms, only the look, or both", () => {
+    const zoom = { start: 4, end: 9, click: 5, x: 10, y: 10, depth: 1.5 };
+    const applied = { ...list([cut(1, 1)]), zooms: [{ ...zoom, kept: true }] };
+    expect(applyChange(null, applied)).toBe(ApplyChange.CUTS);
+    expect(applyChange(applied, list([cut(1, 1, "filler", true)]))).toBe(ApplyChange.CUTS);
+    expect(applyChange(applied, { ...applied, zooms: [] })).toBe(ApplyChange.ZOOMS);
+    expect(applyChange(applied, { ...applied, look: "sky-card" })).toBe(ApplyChange.LOOK);
+    expect(applyChange({ ...applied, look: "sky-card" }, { ...applied, look: "plain" })).toBe(ApplyChange.LOOK);
+    expect(applyChange(applied, { ...applied, zooms: [], look: "sky-card" })).toBe(ApplyChange.BOTH);
+    // A cut changed too is still a cut to apply, whatever else moved.
+    expect(applyChange(applied, { ...list([]), look: "sky-card" })).toBe(ApplyChange.CUTS);
+    // A zoom that was only skipped changes nothing the video will be.
+    expect(applyChange(applied, { ...applied, zooms: [...applied.zooms, { ...zoom, click: 40, kept: false }], look: "sky-card" })).toBe(ApplyChange.LOOK);
+  });
 });
 
 describe("the helper's jobs", () => {
@@ -216,6 +243,18 @@ describe("the helper's jobs", () => {
       },
       out: "takes/demo.edited.mp4",
     });
+  });
+
+  it("names the applied list's look as the plan's style, and names none for Plain", () => {
+    const cut = { level: "medium", cuts: [], chapters: [] };
+    const video = (look) => ({ path: "takes/demo.mov", applied: { list_id: "a".repeat(16), cut: { ...cut, ...look }, compiled } });
+    expect(renderRequest(video({ look: "sky-card" }), "o.mp4").edit.style).toBe("sky-card");
+    // The frame rate stays the cut's own: the helper fits the look to the recording, and the page says only its name.
+    expect(renderRequest(video({ look: "sky-card" }), "o.mp4").edit.fps).toBe(30);
+    expect(renderRequest(video({ look: "plain" }), "o.mp4").edit).not.toHaveProperty("style");
+    expect(renderRequest(video({}), "o.mp4")).toEqual(renderRequest({ path: "takes/demo.mov", applied: { compiled } }, "o.mp4"));
+    // The look on screen is not the one rendered until it is applied.
+    expect(renderRequest({ ...video({}), cut: { ...cut, look: "sky-card" } }, "o.mp4").edit).not.toHaveProperty("style");
   });
 
   it("keeps a wait fast and silent from the helper's answer to the render, and says what it comes to", () => {

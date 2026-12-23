@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { countFrames, hasFfmpeg, run } from "../lib/ffmpeg.mjs";
+import { countFrames, hasFfmpeg, probe, run } from "../lib/ffmpeg.mjs";
 import { PROTOCOL } from "../helper.mjs";
 
 // The helper ships as one compiled file, and a compiled file is not the source tree: there is no
@@ -52,3 +52,19 @@ test.skipIf(!ffmpeg)("the compiled helper renders with a built-in style and refu
   expect(no.status).toBe(1);
   expect(no.last).toMatchObject({ event: "error", code: "refused", where: "edit.voiceFilters" });
 }, 120_000);
+
+test.skipIf(!ffmpeg)("the compiled helper lists a look and draws it from the picture it carries, with no file beside it", () => {
+  const listed = helper(["probe", "--root", root], JSON.stringify({ path: "raw/screen.mp4" }));
+  expect(listed.last.result.looks).toEqual([expect.objectContaining({ id: "sky-card", canvas: [1920, 1080] })]);
+  const edit = { style: "sky-card", fps: 30, sources: { a: { path: "raw/screen.mp4" } }, ranges: [{ source: "a", start: 0, end: 1 }] };
+  const ok = helper(["render", "--root", root], JSON.stringify({ edit, out: "sky.mp4", encoder: "draft" }));
+  expect(ok.last).toMatchObject({ event: "done", result: { out: "sky.mp4" } });
+  expect(probe(path.join(root, "sky.mp4"))).toMatchObject({ width: 1920, height: 1080 });
+  expect(countFrames(path.join(root, "sky.mp4"))).toBe(30);
+  // A point above the card, straight from the encoded file: the sky's blue, not the navy of a missing background.
+  const dot = path.join(root, "dot.rgb");
+  run(["-i", path.join(root, "sky.mp4"), "-frames:v", "1", "-vf", "crop=2:2:960:40,format=rgb24", "-f", "rawvideo", dot]);
+  const [r, , b] = readFileSync(dot);
+  expect(b).toBeGreaterThan(140);
+  expect(b - r).toBeGreaterThan(40);
+}, 240_000);

@@ -2218,6 +2218,10 @@ msgstr "Uma chave é restrita a UMA conta de anúncio — certifique-se de que s
 msgid "A long recording takes a minute or two."
 msgstr "Uma gravação longa leva um ou dois minutos."
 
+#: src/components/editor/LookPanel.jsx
+msgid "A look is only the frame around your video. Your cuts, words and zooms stay as they are."
+msgstr "Um visual é apenas a moldura ao redor do seu vídeo. Seus cortes, palavras e zooms permanecem como estão."
+
 #: src/components/content/PlanDayOne.jsx
 msgid "A month of posts, planned in about three minutes."
 msgstr "Um mês de posts, planejado em cerca de três minutos."
@@ -3297,12 +3301,20 @@ msgid "Apply a cut list first."
 msgstr "Aplique uma lista de cortes primeiro."
 
 #: src/components/editor/EditorWorkspace.jsx
+msgid "Apply changes"
+msgstr "Aplicar alterações"
+
+#: src/components/editor/EditorWorkspace.jsx
 msgid "Apply cuts"
 msgstr "Aplicar cortes"
 
 #: src/app/(app)/execute/page.jsx
 #~ msgid "Apply failed: {applyError}"
 #~ msgstr "Falha ao aplicar: {applyError}"
+
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Apply look"
+msgstr "Aplicar visual"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Apply now"
@@ -3311,6 +3323,10 @@ msgstr "Aplicar agora"
 #: src/components/editor/ZoomPanel.jsx
 msgid "Apply to put the zooms you kept into the video."
 msgstr "Aplique para colocar os zooms que você manteve no vídeo."
+
+#: src/components/editor/LookPanel.jsx
+msgid "Apply to put this look into the video."
+msgstr "Aplique para colocar este visual no vídeo."
 
 #: src/components/editor/EditorWorkspace.jsx
 msgid "Apply zooms"
@@ -3935,6 +3951,10 @@ msgstr "Resumos"
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Briefs, approved changes and what they did"
 #~ msgstr "Briefings, mudanças aprovadas e o que elas fizeram"
+
+#: src/components/editor/copy.js
+msgid "Bright and light. Your screen on a card over a soft sky."
+msgstr "Claro e leve. Sua tela em um cartão sobre um céu suave."
 
 #: src/components/connections/BringAnyTool.jsx
 #: src/components/connections/ToolboxHero.jsx
@@ -9871,6 +9891,12 @@ msgstr "Pausas longas encurtadas"
 msgid "Longer than the platform allows: {at}"
 msgstr "Mais longo do que a plataforma permite: {at}"
 
+#: src/components/editor/EditorWorkspace.jsx
+#: src/components/editor/LookPanel.jsx
+msgctxt "how a video is framed"
+msgid "Look"
+msgstr "Visual"
+
 #: src/components/content/PlanQuickActions.jsx
 msgid "Look at how this plan is doing so far and revise the days from today on. Keep the days I've already drafted."
 msgstr "Veja como este plano está indo até agora e revise os dias a partir de hoje. Mantenha os dias que já rascunhei."
@@ -12884,6 +12910,11 @@ msgstr "Texto de preenchimento em {at}"
 #: src/components/editor/JobProgress.jsx
 msgid "Placing the cuts on the audio"
 msgstr "Posicionando os cortes no áudio"
+
+#: src/components/editor/copy.js
+msgctxt "a video with no look"
+msgid "Plain"
+msgstr "Simples"
 
 #: src/app/(app)/content/page.jsx
 #~ msgid "plan"
@@ -16329,6 +16360,10 @@ msgstr "Pulou a busca no TikTok"
 msgid "Skipping is fine — Duct will say what it couldn’t check."
 msgstr "Pular não tem problema — Duct dirá o que não conseguiu verificar."
 
+#: src/components/editor/copy.js
+msgid "Sky card"
+msgstr "Cartão céu"
+
 #: src/components/connections/ToolboxHero.jsx
 msgid "slide"
 msgstr "slide"
@@ -18410,6 +18445,10 @@ msgstr "Este vídeo tem {length}. {scheduler} leva até {limit} para {platform}.
 #: src/components/editor/copy.js
 msgid "This video is longer than that account's scheduler can carry."
 msgstr "Este vídeo é mais longo do que o agendador dessa conta consegue levar."
+
+#: src/components/editor/copy.js
+msgid "This video's look needs a newer Duct than this computer has. Update Duct, or choose Plain on the Look tab and apply."
+msgstr "O visual deste vídeo precisa de um Duct mais recente do que o deste computador. Atualize o Duct ou escolha Plain na aba Look e aplique."
 
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "This video's words are not in the shape their template expects, so they are not shown."
@@ -21087,6 +21126,10 @@ msgstr "seus agendamentos"
 #: src/components/editor/FirstVideo.jsx
 msgid "Your screen, camera and voice. The video stays on this computer."
 msgstr "Sua tela, câmera e voz. O vídeo fica neste computador."
+
+#: src/components/editor/copy.js
+msgid "Your screen, just as you recorded it."
+msgstr "Sua tela, exatamente como você gravou."
 
 #: src/app/(auth)/page.js
 #~ msgid "Your session ended. Sign in again and we'll take you back to where you were."

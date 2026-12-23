@@ -43,6 +43,11 @@ MAX_ZOOM_POINTS = 2000
 MAX_ZOOM_SECONDS = 3600
 ZOOM_DEPTHS = (1.25, 1.5, 2.0)
 ZOOM_DEPTH = 1.5
+# A look is how the video is framed, by the id the helper lists it under (``probe``'s ``looks``, from
+# engine/lib/look.mjs). Which ids exist is the helper's to say, so this holds only the shape of one.
+# Plain is what the page calls no look at all, and it is stored as none.
+LOOK_ID = r"^[a-z0-9][a-z0-9-]{0,39}$"
+PLAIN_LOOK = "plain"
 
 ACTIVITY_CATEGORY = "editor"
 
@@ -92,14 +97,19 @@ def kept_zooms(cut: dict | None) -> list[dict]:
     return [{k: v for k, v in z.items() if k != "kept"} for z in (cut or {}).get("zooms") or [] if z.get("kept")]
 
 
+def look_of(cut: dict | None) -> str | None:
+    """The look a render frames the video in, or None for Plain."""
+    return (cut or {}).get("look") or None
+
+
 def list_id_of(cut: dict) -> str:
-    """A short name for one exact list: the same cuts, chapters, level and kept
-    zooms give the same id, and any change gives another. Zooms are not the
-    ``cut`` job's business, but a kept one changes the video, so it is a new
-    list to apply and render. A list with none keeps the id it always had."""
-    spec = helper_spec(cut)
-    zooms = kept_zooms(cut)
-    return spec_id({**spec, "zooms": zooms} if zooms else spec)
+    """A short name for one exact list: the same cuts, chapters, level, kept
+    zooms and look give the same id, and any change gives another. Zooms and
+    the look are not the ``cut`` job's business, but each changes the video,
+    so it is a new list to apply and render. A list with neither keeps the id
+    it always had."""
+    more = {"zooms": kept_zooms(cut), "look": look_of(cut)}
+    return spec_id({**helper_spec(cut), **{k: v for k, v in more.items() if v}})
 
 
 def _save(session: Session, video: EditorVideo) -> EditorVideo:
@@ -234,6 +244,9 @@ def set_cut(session: Session, video: EditorVideo, cut: dict) -> EditorVideo:
     # Zooms are decided on their own tab: a fresh proposal of the cuts keeps them.
     if "zooms" not in cut and (video.cut or {}).get("zooms"):
         cut = {**cut, "zooms": video.cut["zooms"]}
+    # So is the look. Left out, the one chosen stays; Plain is said as the key with nothing in it.
+    look = look_of(cut if "look" in cut else video.cut)
+    cut = {k: v for k, v in cut.items() if k != "look"} | ({"look": look} if look else {})
     video.cut = cut
     video.status = EditorStatus.PROPOSED.value
     return _save(session, video)

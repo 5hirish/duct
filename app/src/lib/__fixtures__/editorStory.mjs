@@ -215,6 +215,35 @@ export const EDITOR_ZOOMING = Object.freeze({
   },
 });
 
+/**
+ * The looks the helper lists for the walkthrough (`probe`'s `looks`): what
+ * `listLooks` in engine/lib/look.mjs answers for a 2560x1440 recording with a
+ * camera, which `__tests__/editorLooks.test.js` holds it to. The background's
+ * picture is left out here; a scene loads a small copy of the engine's still
+ * from `EDITOR_SKY_URL` and puts it in, as the helper would.
+ */
+export const EDITOR_TAKE_LOOKS = Object.freeze([
+  {
+    id: "sky-card",
+    canvas: [2560, 1440],
+    screen: { rect: [230, 150, 2034, 1144], radius: 30, shadow: { y: 14, blur: 24 } },
+    camera: { rect: [1960, 836, 560, 560], shape: "rounded", radius: 120, shadow: { y: 14, blur: 24 } },
+    background: {},
+  },
+]);
+export const EDITOR_SKY_URL = "/art/preview-sky.jpg";
+
+/**
+ * The rendered walkthrough, its zoom on the invoice kept and applied, once
+ * Maya picked Sky card on the Look tab: chosen, and not applied yet.
+ */
+export const EDITOR_LOOKING = Object.freeze({
+  ...EDITOR_RENDERED,
+  applied: { ...EDITOR_RENDERED.applied, cut: EDITOR_ZOOMING.cut },
+  cut: { ...EDITOR_ZOOMING.cut, look: "sky-card" },
+  list_id: "5010ed17100c0000",
+});
+
 /** Added a minute ago, nothing heard yet. */
 export const EDITOR_NEW = Object.freeze(base(2, {
   title: "September changelog",

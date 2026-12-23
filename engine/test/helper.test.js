@@ -8,7 +8,6 @@ import { JOBS, PROTOCOL, STILLS_MAX, THUMBNAIL_MAX, runJob } from "../helper.mjs
 
 const ffmpeg = hasFfmpeg();
 let root;
-let outside;
 
 /** Run one job the way the shell does and collect what it says. */
 async function job(name, request, flags = ["--root", root]) {
@@ -21,7 +20,6 @@ async function job(name, request, flags = ["--root", root]) {
 beforeAll(() => {
   if (!ffmpeg) return;
   root = realpathSync(mkdtempSync(path.join(tmpdir(), "helper-root-")));
-  outside = realpathSync(mkdtempSync(path.join(tmpdir(), "helper-out-")));
   mkdirSync(path.join(root, "raw"));
   // Four seconds of a moving test picture with a tone: enough to cut, speed up and count frames on.
   const clip = ["-f", "lavfi", "-i", "testsrc2=d=4:s=640x360:r=30", "-f", "lavfi", "-i", "sine=f=440:d=4", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac"];
@@ -30,7 +28,7 @@ beforeAll(() => {
   writeFileSync(path.join(root, "raw", "list.mp4"), "ffconcat version 1.0\nfile 'screen.mp4'\n");
 });
 afterAll(() => {
-  for (const d of [root, outside]) if (d) rmSync(d, { recursive: true, force: true });
+  if (root) rmSync(root, { recursive: true, force: true });
 });
 
 const edit = () => ({
@@ -303,15 +301,14 @@ test.skipIf(!ffmpeg)(
   120_000,
 );
 
-test.skipIf(!ffmpeg)("a built-in style is applied by name, and one whose files are not here is refused", async () => {
+test.skipIf(!ffmpeg)("a built-in style is applied by name, and a style that is not built in is refused", async () => {
   const styled = { ...edit(), style: "plain", canvas: [640, 360], fps: 30 };
   const { code, result } = await job("render", { edit: styled, out: "renders/plain.mp4", encoder: "draft" });
   expect(code).toBe(0);
   expect(countFrames(path.join(root, result.out))).toBe(60);
-  expect((await job("render", { edit: { ...edit(), style: "sky-card" }, out: "skies/sky.mp4" })).error).toMatchObject({ code: "no_assets", where: "edit.style" });
-  expect(existsSync(path.join(root, "skies"))).toBe(false);
-  expect((await job("render", { edit: { ...edit(), style: "sky-card" }, out: "renders/sky.mp4" }, ["--root", root, "--assets", outside])).error).toMatchObject({ code: "no_assets" });
+  // `sky-card` is a look now, drawn from the picture the helper carries: test/look.test.js renders it.
   expect((await job("render", { edit: { ...edit(), style: "../styles/x.json" }, out: "renders/x.mp4" })).error).toMatchObject({ where: "edit.style" });
+  expect(existsSync(path.join(root, "renders", "x.mp4"))).toBe(false);
 }, 120_000);
 
 test.skipIf(!ffmpeg)("what the guard refuses never starts a render", async () => {

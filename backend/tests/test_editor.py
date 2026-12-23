@@ -436,6 +436,51 @@ def test_a_zoom_that_is_not_one_the_helper_could_suggest_is_refused(db, project,
     assert res.status_code == 422
 
 
+def test_a_look_is_a_new_list_to_apply_and_render_and_survives_a_fresh_proposal(db, project, owner, model):
+    api = client(db, owner)
+    video = _applied(api, project, model)
+    base = f"/api/editor/videos/{video['id']}"
+    applied_id = video["list_id"]
+    same = {
+        "level": video["cut"]["level"],
+        "cuts": [{"words": c["words"], "why": c["why"], "off": bool(c.get("off"))} for c in video["cut"]["cuts"]],
+        "chapters": [{"word": c["word"], "title": c["title"]} for c in video["cut"]["chapters"]],
+    }
+
+    # Plain is no look: nothing is stored and the list is the one that was applied.
+    plain = api.put(f"{base}/cut", json={**same, "look": "plain"}).json()
+    assert plain["list_id"] == applied_id and "look" not in plain["cut"]
+
+    # A look changes the video, so it has to be applied, and the look that is rendered is the applied one.
+    sky = api.put(f"{base}/cut", json={**same, "look": "sky-card"}).json()
+    assert sky["cut"]["look"] == "sky-card"
+    assert sky["list_id"] != applied_id and sky["spec"] == plain["spec"], "the cut job is sent the same list"
+    assert api.post(f"{base}/apply", json={"list_id": applied_id, "compiled": COMPILED}).status_code == 409
+    video = api.post(f"{base}/apply", json={"list_id": sky["list_id"], "compiled": COMPILED}).json()
+    assert videos.look_of(video["applied"]["cut"]) == "sky-card"
+
+    # An edit that says nothing of the look keeps it, with or without zooms, and so does a fresh proposal of the cuts.
+    assert api.put(f"{base}/cut", json=same).json()["list_id"] == sky["list_id"]
+    zoomed = api.put(f"{base}/cut", json={**same, "zooms": [{**ZOOM, "kept": True}]}).json()
+    assert zoomed["cut"]["look"] == "sky-card" and zoomed["list_id"] not in (applied_id, sky["list_id"])
+    model.answers = [CutProposal(cuts=[])]
+    again = api.post(f"{base}/cut/propose", json={"level": "heavy"}).json()
+    assert again["cut"]["look"] == "sky-card" and again["cut"]["zooms"] == zoomed["cut"]["zooms"]
+
+    # Back to Plain takes the look out and leaves the zooms: the list a zoom alone would give.
+    back = api.put(f"{base}/cut", json={**same, "level": "heavy", "look": "plain"}).json()
+    assert "look" not in back["cut"] and back["cut"]["zooms"] == zoomed["cut"]["zooms"]
+    assert videos.list_id_of(back["cut"]) == videos.list_id_of({k: v for k, v in zoomed["cut"].items() if k != "look"} | {"level": "heavy"})
+
+
+@pytest.mark.parametrize("look", ["Sky Card", "../sky", "", "-sky", "a" * 41, 7, ["sky-card"]])
+def test_a_look_that_is_not_a_short_id_is_refused(db, project, owner, model, look):
+    api = client(db, owner)
+    video = _applied(api, project, model)
+    res = api.put(f"/api/editor/videos/{video['id']}/cut", json={"level": "medium", "cuts": [], "look": look})
+    assert res.status_code == 422
+
+
 def test_the_zoom_depths_are_the_ones_the_engine_suggests():
     engine = (Path(__file__).resolve().parents[2] / "engine" / "lib" / "zooms.mjs").read_text()
     match = re.search(r"export const ZOOM_DEPTHS = \[([^\]]+)\];", engine)
