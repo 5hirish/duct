@@ -517,7 +517,7 @@ function parseFlags(argv) {
 /**
  * Run one job. `argv` is [job, ...flags], `stdin` the request text, `emit` receives each event.
  * Resolves to the exit code. Never rejects: every failure is an `error` event. `transport` is for
- * tests: the connection and the name lookup `upload` uses.
+ * tests: what `upload` reaches the network with (`putFile` in lib/upload.mjs lists them).
  */
 export async function runJob(argv, stdin, emit, transport = {}) {
   try {
