@@ -5,10 +5,11 @@
 // that merges words would shift every index after it.
 //
 // Keys span up to MAX_KEY_WORDS words and match ignoring case and punctuation; the last word's
-// trailing punctuation is kept unless the fix ends in its own. CAPTION_FIXES holds only fixes that
-// are safe anywhere on this channel. Context-dependent ones ("cloud" → "Claude", "install" →
-// "installed") belong in the per-Short spec.json `fixes` or the edit.json `fixes`, which win over these.
-export const CAPTION_FIXES = {
+// trailing punctuation is kept unless the fix ends in its own. CHANNEL_FIXES holds one YouTube
+// channel's fixes ("cloud code" → "Claude Code"), which are right for its videos and wrong for anyone
+// else's, so nothing applies them by default: the author's CLI passes them in. A project's own fixes
+// go in the edit.json `fixes`, which win over any defaults.
+export const CHANNEL_FIXES = {
   "Asian mode": "Agent mode",
   "chat GBD": "ChatGPT",
   "chat GPT": "ChatGPT",
@@ -23,9 +24,9 @@ export const CAPTION_FIXES = {
 const MAX_KEY_WORDS = 3;
 const normKey = (text) => text.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
 
-/** Fix map from the channel defaults plus per-cut overrides (overrides win). */
-export function captionFixes(overrides = {}) {
-  return new Map(Object.entries({ ...CAPTION_FIXES, ...overrides }).map(([k, v]) => [normKey(k), v]));
+/** Fix map from `defaults` (none unless given) plus per-cut overrides (overrides win). */
+export function captionFixes(overrides = {}, defaults = {}) {
+  return new Map(Object.entries({ ...defaults, ...overrides }).map(([k, v]) => [normKey(k), v]));
 }
 
 /**

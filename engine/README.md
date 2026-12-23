@@ -97,8 +97,8 @@ moved here yet, so it builds an edit but its cue clips do not render.
 
 - **Frame-exact cuts.** Every range is snapped to the output frame grid; the output has exactly the sum
   of the ranges' frames, and `retime` moves word timings onto the same instants. Never re-transcribe a cut.
-- **Clean captions, stable anchors.** `retime` applies the ASR fixes in `engine/lib/caption-fixes.mjs`
-  (plus `fixes` in edit.json) to the captions it writes. The source transcript is never rewritten, so
+- **Clean captions, stable anchors.** `retime` applies the channel's ASR fixes in `engine/lib/caption-fixes.mjs`
+  (plus `fixes` in edit.json, which win) to the captions it writes. The source transcript is never rewritten, so
   word-index anchors keep pointing at the same words.
 - **No clicks at joins.** Audio joins crossfade over `crossfadeMs` (default 30 ms).
 - **Cues stay on their words.** Overlay, SFX and zoom anchors can be source time or a transcript word
