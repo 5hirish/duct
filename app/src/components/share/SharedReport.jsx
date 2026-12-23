@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { ArrowRight } from "lucide-react";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
@@ -161,7 +160,10 @@ export function GoneReport() {
           <Trans>Whoever shared it turned the link off, or the address has a typo. Ask them for a new one, or see what Duct finds on your own site.</Trans>
         </p>
         <Button asChild size="lg" className="mt-2">
-          <Link href={START_ROUTE}><Trans>Check my site</Trans></Link>
+          {/* A page load, not a client-side move: this address is served
+              under a policy that lets the browser reach nobody but us
+              (next.config.mjs), and it must not follow them into the app. */}
+          <a href={START_ROUTE}><Trans>Check my site</Trans></a>
         </Button>
       </main>
     </div>

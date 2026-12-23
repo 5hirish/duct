@@ -138,7 +138,8 @@ def check(share: ArtifactShare, real_run: dict) -> list[dict]:
     ]
     for leak in leaks:
         if leak["kind"] == sample.KIND_NAME:
-            leak["suggestion"] = stand_in.get(str(leak["text"]).casefold()) or SAMPLE_NAME
+            # Plain here too, so what the sharer is offered is what is written in.
+            leak["suggestion"] = sample.plain_name(stand_in.get(str(leak["text"]).casefold())) or SAMPLE_NAME
     # Capped only here, after what the sharer kept is taken out: the list is
     # empty when nothing is left, never because the first few were let through.
     # Names first, so a name is never the one that waits behind the cap.
@@ -214,13 +215,19 @@ def fix_draft(
     the copy holds it. ``keep`` is "that is not my number": a figure the
     check flagged that only happens to equal a real one. The sharer is the
     one who knows, and sees the page before it is public; only a figure the
-    check actually flagged can be kept, and never a name."""
+    check actually flagged can be kept, and never a name.
+
+    Only a name the check flagged can be replaced, for the same reason: this
+    is a way to take a real name out of a copy, not a way to write anything
+    into a public page. What it is replaced with is made plain words first
+    (``sample.plain_name``), because it is written into the page's source."""
     if share.status != STATUS_DRAFT:
         raise ShareError("not_draft")
+    named = {str(leak["text"]).casefold() for leak in share.leaks or [] if leak.get("kind") == sample.KIND_NAME}
     swaps = {
-        " ".join(str(real).split()): " ".join(str(to).split())[:120]
+        " ".join(str(real).split()): sample.plain_name(to)
         for real, to in (replace or {}).items()
-        if str(real).strip() and str(to).strip()
+        if " ".join(str(real).split()).casefold() in named
     }
     flagged = {leak["text"] for leak in share.leaks or [] if leak.get("kind") == sample.KIND_FIGURE}
     share.kept = sorted({*(share.kept or []), *(text for text in keep or [] if text in flagged)})

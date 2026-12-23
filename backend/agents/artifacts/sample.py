@@ -21,7 +21,13 @@ What is checked, and how far to trust it
   the particular ones only (``page._specific``): a width is not a figure.
 * **Names.** Code cannot tell a campaign name from a column heading. The model
   says which names it swapped, the project's own names are added
-  (``project_terms``), and every string the link shows is searched for them.
+  (``project_terms``), and every string the link shows is searched for them:
+  a page as it is written, as a browser decodes it (``&amp;``) and as its
+  words read once the tags are gone. A name in Japanese, Chinese, Korean or
+  Thai is found inside a sentence, where no space sets it apart.
+* **A replacement is words, never markup.** A stand-in is written into a
+  page and its scripts, so ``plain_name`` takes out every character that
+  could close a tag or a string before it is used, whoever wrote it.
   A name the model missed and the project never stored is not caught here:
   the sharer's preview of the exact public page is the last check, which is
   why nothing is published without one.
@@ -33,6 +39,7 @@ Framework-free.
 from __future__ import annotations
 
 import copy
+import html
 import json
 import re
 from html.parser import HTMLParser
@@ -51,6 +58,27 @@ PAGE_TEXT_MAX_CHARS = 6_000
 RUN_MAX_CHARS = 60_000
 #: A name shorter than this matches too much to search for ("EU", "Q4").
 MIN_TERM_CHARS = 3
+#: In a script written without spaces two characters are a whole name (山田).
+MIN_UNSPACED_TERM_CHARS = 2
+#: The longest stand-in a name is replaced with.
+NAME_MAX_CHARS = 120
+#: Thai, Kana, CJK and Hangul: a name there sits against its neighbours, with
+#: a particle or the next word and no space between.
+_UNSPACED = "\u0e00-\u0e7f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff\uff66-\uff9f"
+_UNSPACED_CHAR = re.compile(f"[{_UNSPACED}]")
+#: A letter or digit of a script that does put spaces between words.
+_SPACED_WORD_CHAR = rf"[^\W{_UNSPACED}]"
+#: What could end a tag, an attribute, a string or a template in the page or
+#: script a stand-in is written into.
+_MARKUP = re.compile(r"[<>\"'`\\{}]")
+#: Attributes a reader meets as words or as a drawn value: a tooltip, a
+#: picture's description, a field's value, what a chart reads its bars from.
+_READ_ATTRS = frozenset({"title", "alt", "placeholder", "value", "content", "label", "summary"})
+_READ_ATTR_PREFIXES = ("aria-", "data-")
+#: What can stand between two words of a name: spaces and line breaks, and in
+#: HTML source a space written as an entity.
+_GAP = r"\s+"
+_HTML_GAP = r"(?:\s|&nbsp;|&#(?:32|160|x20|xa0);)+"
 #: How many leaks are shown to the sharer at once. The first few are what
 #: they act on; the rest come up as those are settled (``service/shares.check``).
 MAX_LEAKS = 8
@@ -156,20 +184,41 @@ def clean_terms(terms: list[Any]) -> list[str]:
     seen: dict[str, str] = {}
     for term in terms:
         text = " ".join(str(term or "").split())
-        if len(text) >= MIN_TERM_CHARS:
+        least = MIN_UNSPACED_TERM_CHARS if _UNSPACED_CHAR.search(text) else MIN_TERM_CHARS
+        if len(text) >= least:
             seen.setdefault(text.casefold(), text)
     return sorted(seen.values(), key=len, reverse=True)
 
 
-def _term_pattern(term: str) -> re.Pattern[str]:
-    # Not inside a longer word: "Solo" must not match "Soloist".
-    return re.compile(rf"(?<![\w]){re.escape(term)}(?![\w])", re.I)
+def plain_name(text: Any) -> str:
+    """A stand-in as plain words: nothing in it can close a tag or a string
+    where it is written in. "Joe's & Co" becomes "Joes and Co"."""
+    words = _MARKUP.sub("", str(text or "").replace("&", " and "))
+    return " ".join(words.split())[:NAME_MAX_CHARS].strip()
 
 
-def _replace(text: str, swaps: dict[str, str]) -> str:
+def _term_pattern(term: str, gap: str = _GAP) -> re.Pattern[str]:
+    """``term`` wherever it is written: across any run of spaces or a line
+    break, and not inside a longer word ("Solo" must not match "Soloist").
+    That last rule holds only where words are spaced: 山田商店 in 山田商店の売上
+    is the name, though の is a letter."""
+    body = gap.join(re.escape(word) for word in term.split())
+    before = "" if _UNSPACED_CHAR.match(term[0]) else f"(?<!{_SPACED_WORD_CHAR})"
+    after = "" if _UNSPACED_CHAR.match(term[-1]) else f"(?!{_SPACED_WORD_CHAR})"
+    return re.compile(f"{before}{body}{after}", re.I)
+
+
+def _replace(text: str, swaps: dict[str, str], gap: str = _GAP) -> str:
     for real in sorted(swaps, key=len, reverse=True):
-        text = _term_pattern(real).sub(lambda _m, to=swaps[real]: to, text)
+        text = _term_pattern(real, gap).sub(lambda _m, to=swaps[real]: to, text)
     return text
+
+
+def _replace_html(text: str, swaps: dict[str, str]) -> str:
+    """``_replace`` on HTML source, where a name with an ampersand or an
+    angle bracket is written with entities (``Acme &amp; Co``)."""
+    written = {html.escape(real, quote=False): to for real, to in swaps.items()}
+    return _replace(text, {**written, **swaps}, _HTML_GAP)
 
 
 def _map_strings(node: Any, fn: Any) -> Any:
@@ -184,11 +233,17 @@ def _map_strings(node: Any, fn: Any) -> Any:
 
 class _Spans(HTMLParser):
     """Where a page's visible text sits in its source, so a name can be
-    changed there and nowhere a script could break."""
+    changed there and nowhere a script could break. A run of text and the
+    entities inside it is one span: ``Acme &amp; Co`` is found whole."""
 
-    def __init__(self) -> None:
+    def __init__(self, page: str) -> None:
         super().__init__(convert_charrefs=False)
-        self.spans: list[tuple[int, int, int]] = []  # (line, column, length)
+        self._page = page
+        # The parser counts lines by "\n" alone, so the offsets do too.
+        self._starts = [0]
+        for line in page.split("\n")[:-1]:
+            self._starts.append(self._starts[-1] + len(line) + 1)
+        self.spans: list[tuple[int, int]] = []  # (begin, end) in the source
         self._in: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list) -> None:
@@ -199,27 +254,42 @@ class _Spans(HTMLParser):
         if self._in and self._in[-1] == tag:
             self._in.pop()
 
+    def _add(self, length: int) -> None:
+        if self._in:
+            return
+        line, column = self.getpos()
+        begin = self._starts[line - 1] + column
+        if self.spans and self.spans[-1][1] == begin:
+            self.spans[-1] = (self.spans[-1][0], begin + length)
+        else:
+            self.spans.append((begin, begin + length))
+
+    def _reference(self, written: str) -> None:
+        line, column = self.getpos()
+        end = self._starts[line - 1] + column + len(written)
+        self._add(len(written) + (self._page[end : end + 1] == ";"))
+
     def handle_data(self, data: str) -> None:
-        if not self._in and data.strip():
-            line, column = self.getpos()
-            self.spans.append((line, column, len(data)))
+        self._add(len(data))
+
+    def handle_entityref(self, name: str) -> None:
+        self._reference(f"&{name}")
+
+    def handle_charref(self, name: str) -> None:
+        self._reference(f"&#{name}")
 
 
 def _swap_page_text(page: str, swaps: dict[str, str]) -> str:
-    parser = _Spans()
+    parser = _Spans(page)
     try:
         parser.feed(page)
     except Exception:  # noqa: BLE001 — a page that cannot be read is left as it is, and the check finds what stays
         return page
-    starts = [0]
-    for line in page.splitlines(keepends=True):
-        starts.append(starts[-1] + len(line))
     out, at = [], 0
-    for line, column, length in parser.spans:
-        begin = starts[line - 1] + column
+    for begin, end in parser.spans:
         out.append(page[at:begin])
-        out.append(_replace(page[begin : begin + length], swaps))
-        at = begin + length
+        out.append(_replace_html(page[begin:end], swaps))
+        at = end
     out.append(page[at:])
     return "".join(out)
 
@@ -231,8 +301,12 @@ def swap_names(snapshot: dict, swaps: dict[str, str], *, everywhere: bool = Fals
     also be an identifier there, and a careless change breaks the report. The
     sharer's own "change it" (``everywhere``) reaches them too, because they
     asked for that one name and see the result before publishing.
+
+    Every stand-in is made plain first (``plain_name``): a model wrote some of
+    them and a person typed the rest, and either lands in a page or a script.
     """
-    swaps = {real: sample for real, sample in swaps.items() if real and sample and real != sample}
+    swaps = {real: plain_name(sample) for real, sample in swaps.items() if real}
+    swaps = {real: sample for real, sample in swaps.items() if sample and real != sample}
     if not swaps:
         return snapshot
     out = copy.deepcopy(snapshot)
@@ -241,7 +315,7 @@ def swap_names(snapshot: dict, swaps: dict[str, str], *, everywhere: bool = Fals
     out = _map_strings(out, lambda text: _replace(text, swaps))
     meta = out.get("meta") if isinstance(out.get("meta"), dict) else {}
     if isinstance(page, str):
-        meta["page"] = _replace(page, swaps) if everywhere else _swap_page_text(page, swaps)
+        meta["page"] = _replace_html(page, swaps) if everywhere else _swap_page_text(page, swaps)
     if app is not None:
         meta["app"] = _map_strings(app, lambda text: _replace(text, swaps)) if everywhere else app
     return out
@@ -250,6 +324,34 @@ def swap_names(snapshot: dict, swaps: dict[str, str], *, everywhere: bool = Fals
 # ---------------------------------------------------------------------------
 # The check
 # ---------------------------------------------------------------------------
+
+class _Shown(_Text):
+    """All of a page, for the check. ``text`` is what a reader meets: its
+    words, and the attributes shown, spoken or drawn from. ``rest`` is what
+    the page carries beside its scripts: styles, templates, comments and
+    every other attribute. A figure hidden there is still in the source a
+    stranger can open."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.rest: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        super().handle_starttag(tag, attrs)
+        for name, value in attrs:
+            if value:
+                read = name in _READ_ATTRS or name.startswith(_READ_ATTR_PREFIXES)
+                (self.text if read else self.rest).append(value)
+
+    def handle_data(self, data: str) -> None:
+        if self._in and self._in[-1] != "script":
+            self.rest.append(data)
+        else:
+            super().handle_data(data)
+
+    def handle_comment(self, data: str) -> None:
+        self.rest.append(data)
+
 
 def _is_year(value: float) -> bool:
     return value == int(value) and int(value) in _YEARS
@@ -365,12 +467,15 @@ def find_leaks(snapshot: dict, real_run: dict, guarded: list[str]) -> list[dict]
                 add(KIND_FIGURE, token, where)
 
     page = meta.get("page")
+    words = ""
     if isinstance(page, str) and page:
-        parsed = _Text()
+        parsed = _Shown()
         try:
             parsed.feed(page)
-            typed(" ".join(parsed.text), WHERE_PAGE)
-            typed(" ".join(parsed.script), WHERE_PAGE, code=True)
+            parsed.close()
+            words = " ".join(" ".join(parsed.text).split())
+            typed(words, WHERE_PAGE)
+            typed(" ".join(parsed.script + parsed.rest), WHERE_PAGE, code=True)
         except Exception:  # noqa: BLE001 — unreadable as HTML: read it all as text, so nothing passes unread
             typed(page, WHERE_PAGE)
     app = meta.get("app")
@@ -393,12 +498,16 @@ def find_leaks(snapshot: dict, real_run: dict, guarded: list[str]) -> list[dict]
     placed.append((WHERE_TITLE, "", str(snapshot.get("title") or "")))
     placed += [(WHERE_TITLE, "", text) for _path, text in rest]
     if isinstance(page, str):
-        placed.append((WHERE_PAGE, "", page))
+        # As written, as a browser decodes it, and as it reads with the tags
+        # gone: a name can be whole in one of these and broken in the others.
+        placed += [(WHERE_PAGE, "", text) for text in (page, html.unescape(page), words)]
     placed += [(WHERE_PAGE, "", source) for source in files.values() if isinstance(source, str)]
     for where, path, text in placed:
         for _term, pattern in patterns:
             if found := pattern.search(text):
-                add(KIND_NAME, found.group(0), where, path)
+                # One spelling of its spaces, so it is listed once and the
+                # sharer's "change it" names what was found.
+                add(KIND_NAME, " ".join(found.group(0).split()), where, path)
     # Every one of them, never the first few: this list is what publishing is
     # refused on, and a caller that drops some (the figures a sharer kept)
     # must still see what is left. A cap is for showing, after that.
@@ -428,6 +537,7 @@ __all__ = [
     "leak_lines",
     "page_text",
     "parse_reply",
+    "plain_name",
     "project_terms",
     "repair_prompt",
     "swap_names",

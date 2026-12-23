@@ -134,7 +134,10 @@ the format is: `docs/engineering/artifact-format.md`.
   the link shows (the run, the page's words and scripts, an app's source, the
   layout, the title) for the real run's figures and for the names the project
   owns or the model swapped. `publish` refuses while anything is left, and
-  checks again at that moment. A new part of a report that becomes public
-  joins that search (`tests/test_shares.py`).
+  checks again at that moment. A stand-in is written into a page's source,
+  so it is plain words (`plain_name`), and the sharer's "change it" replaces
+  only a name the check flagged: it is no way to write into a public page.
+  A new part of a report that becomes public joins that search
+  (`tests/test_shares.py`).
 - **No link on a desktop or self-hosted backend** (`shares.available`), and a
   deleted report takes its links with it (`delete_artifact_group`).
