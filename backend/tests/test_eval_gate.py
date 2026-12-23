@@ -42,7 +42,7 @@ from tests.eval.gate import (
     wilson_interval,
 )
 from tests.eval.models import CAPABLE, GATE_MODELS, call_cost, is_priced
-from tests.fakes import ToolCallingFake
+from tests.fakes import RecordingFake, ToolCallingFake
 
 TODAY = date(2026, 9, 28)
 
@@ -267,6 +267,66 @@ def test_a_trial_without_a_pass_or_usage_reports_unknown_not_zero():
     text = report([CaseResult("c", FAIL, "", [Trial("c", 1)])], provider="p", model="m", spent=0)
     assert "| 0% to 79% | n/a |" in text
     assert "| 0 / 0 | n/a |" in text
+
+
+def test_a_request_is_counted_by_part():
+    """What a call was sent, split the way its fixes are: the prompt, the tool
+    definitions, what the tools returned, and what was said."""
+    from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
+
+    from tests.eval.meter import RESULTS, SYSTEM, TOOLS, TURNS, sent_chars
+
+    call = {"name": "FetchData", "args": {"entity_id": "ga4_landing_pages"}, "id": "f1"}
+    tool = {"type": "function", "function": {"name": "FetchData"}}
+    sent = sent_chars(
+        [SystemMessage("s" * 40), HumanMessage("h" * 7), AIMessage(content="a" * 3, tool_calls=[call]),
+         ToolMessage("r" * 500, tool_call_id="f1")],
+        [tool],
+    )
+
+    said = AIMessage(content="", tool_calls=[call]).tool_calls[0]
+    assert sent == {SYSTEM: 40, TOOLS: len(json.dumps(tool)), RESULTS: 500, TURNS: 7 + 3 + len(json.dumps(said))}
+
+
+class _Bound(RecordingFake):
+    """Binds its tools as a provider's model does, on the call, so they reach
+    the callbacks the way a real request's do."""
+
+    def bind_tools(self, tools, **kwargs):
+        super().bind_tools(tools, **kwargs)
+        return self.bind(tools=self.__dict__["_bound"])
+
+
+def test_a_trial_counts_what_every_call_was_sent(monkeypatch):
+    """Summed over the run's calls, so a prompt sent twice counts twice, as it
+    is billed; and read where LangChain starts a call, so the count is of what
+    the harness sent and not of what a case expects it to."""
+    import db.session as session_module
+
+    from tests.eval.meter import PARTS, RESULTS, SYSTEM, TOOLS, sent_chars
+
+    monkeypatch.setattr(session_module, "get_engine", lambda: make_sqlite_engine())
+    organic = _organic(SoloWorld().ga4_landing_pages(*resolve_window("", "")))
+    llm = _Bound(responses=[_PULL_BOTH, _brief(organic)])
+
+    trial = run_trial(ORGANIC, 1, provider=Provider.OPENROUTER, model="x", api_key="unused", llm=llm, judge=False)
+
+    assert trial.passed, trial.failures
+    assert len(llm.requests) == 2
+    each = [sent_chars(r["messages"], r["tools"]) for r in llm.requests]
+    assert trial.sent_chars == {part: sum(one[part] for one in each) for part in PARTS}
+    assert each[0][RESULTS] == 0 < each[1][RESULTS]
+    assert each[0][SYSTEM] == each[1][SYSTEM] > 0 and each[0][TOOLS] == each[1][TOOLS] > 0
+
+
+def test_the_report_says_what_the_requests_were_made_of():
+    trials = [Trial("c", 1, sent_chars={"system": 600, "tools": 200, "results": 150, "turns": 50}),
+              Trial("c", 2, sent_chars={"system": 400, "tools": 300, "results": 250, "turns": 50})]
+    result = CaseResult("c", PASS, "", trials)
+
+    assert result.sent_share == pytest.approx({"system": 0.5, "tools": 0.25, "results": 0.2, "turns": 0.05})
+    assert "| 50% / 25% / 20% / 5% |" in report([result], provider="p", model="m", spent=0)
+    assert CaseResult("c", PASS, "", [Trial("c", 1)]).sent_share is None
 
 
 def test_every_case_is_synthetic_and_registered():

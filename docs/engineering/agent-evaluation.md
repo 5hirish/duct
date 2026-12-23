@@ -1,6 +1,6 @@
 # Agent output QA
 
-**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-17
+**Author:** Shirish Kadam, Claude · **Updated:** 2026-12-22
 
 Duct's agents write briefs, audits and posts, so no test can assert the one right answer. This is how we learn whether a change made an agent worse, before it merges.
 
@@ -137,6 +137,7 @@ Files in `backend/`:
 | [`tests/eval/rubrics/`](../../backend/tests/eval/rubrics/) | `insights_brief.py` (binary markers gate), `content_post.py`, `audit_report.py`. A renderer shows the judge the whole deliverable: the audit judge once failed two reports for an empty-looking roadmap because the renderer printed the phase labels without their tasks |
 | [`tests/eval/baselines.json`](../../backend/tests/eval/baselines.json) | One entry per case and model: pass rate, medians, trials, provider, model, date. The first model's sits under the case id, another's under `case@model` |
 | [`tests/eval/memory_recall.py`](../../backend/tests/eval/memory_recall.py) | The judge-free memory retrieval eval (50 questions, five axes), run by `tests/test_memory_retrieval.py` |
+| [`tests/eval/meter.py`](../../backend/tests/eval/meter.py) | Bills a run for every model call at any depth (`meter`), and counts what each call was sent by part (`watch`) |
 | [`tests/eval/fingerprint.py`](../../backend/tests/eval/fingerprint.py) | What the cases would send a model, as one hash; printed by `scripts/eval_fingerprint.py` |
 | [`scripts/agent_eval.py`](../../backend/scripts/agent_eval.py) | The CLI behind `make agent-eval`; points `DATABASE_URL` at a throwaway SQLite, never a real database |
 
@@ -173,6 +174,7 @@ Where a failed trial's evidence is:
 | Every trial's brief, chat reply, tool calls, scratch files, pulls and judge card | `eval-results.jsonl`, the run's artifact |
 | Provenance: the share of figures with three or more significant digits that trace to a pull | The report's Figures traced column; a metric, never a gate |
 | What a good brief costs, and how sure the pass rate is (#532) | The report's Pass rate, 95% (a Wilson interval: 3/3 is 44% to 100%), Cost per pass (everything spent, failed trials included, over the passes), median tokens in and out, and Cache read (cached share of input) columns; token counts per trial in `eval-results.jsonl`. Metrics, never gates |
+| What a brief's requests are made of (#532) | The report's Sent column: the system prompt, the tool definitions, what the tools returned and what was said in the thread, each as a share of the characters every model call was sent, sub-agents included (`tests/eval/meter.py`). Characters, so a pull's share of tokens is somewhat higher than shown. Solo's pulls are small (the largest is 12,000 characters, all 13 together 47,000, about one request's prompt and tool definitions), so this account cannot show what a large account's pulls cost |
 | A judge verdict that leaves markers out | Asked for again, then counted as a judge outage: the trial is judged on its deterministic checks alone, never failed for it |
 
 CLI flags and settings (`scripts/agent_eval.py`):
