@@ -164,6 +164,7 @@ const RULES = [
       ["app/invite", "signed-out landing page"],
       ["components/settings/AgentConsent.jsx", "the agent sign-in page, signed out and outside the app shell like app/invite"],
       ["app/preview", "the preview harness"],
+      ["components/share/SharedReport.jsx", "the page behind a public share link: signed out and outside the app shell like app/invite; its headings are the failed and gone states, where the report's own title is absent"],
       ["components/onboarding", "the front door and onboarding"],
       ["components/AppErrorPanel.jsx", "the error boundary renders outside any page"],
       ["components/LocalBackendGate.jsx", "renders before the app shell exists"],

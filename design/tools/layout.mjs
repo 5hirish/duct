@@ -55,6 +55,7 @@ const SHIPPED = "🟢";
 const PAGES = [
   { id: "front-door", name: "Front door", group: "Front door", rows: [
     ["Sign in, invitations and agent consent", ["front-door", "invite", "authorize", "desktop-auth"]],
+    ["A shared report, opened by a stranger", ["shared-report", "shared-report-report", "shared-report-gone"]],
     ["Start: audit a site", ["start", "start-found", "start-ai", "start-ai-rejected", "start-score"]],
   ] },
   { id: "home", name: "Home & Insights", group: "Work", rows: [
@@ -68,6 +69,7 @@ const PAGES = [
     ["While Duct works, and when it fails", ["state-canvas-board-draft-page", "state-canvas-board-draft-app", "state-canvas-board-draft-fixing", "state-canvas-offline-recovery"]],
     ["What lands on the board", ["state-canvas-board-pieces", "state-canvas-board-plan", "state-canvas-board-posts", "state-canvas-board-media", "state-canvas-board-files", "state-canvas-board-videos"]],
     ["One thing, opened", ["state-designed-report-story", "state-designed-report-app", "state-designed-report-app-consent", "state-designed-report-tables", "state-brief-markdown", "state-doc-editor", "state-doc-editor-library"]],
+    ["Shared by a public link", ["state-share-sheet", "state-share-sheet-blocked", "state-share-sheet-live"]],
   ] },
   { id: "seo-audit", name: "SEO Audit", rows: [
     ["The free score", ["seo-audit", "seo-audit-score"]],

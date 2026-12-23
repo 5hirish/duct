@@ -64,6 +64,7 @@ import { getActiveProject } from "@/lib/projects";
 import { guestLinkCode } from "@/lib/onboardingApi";
 import { consumeSignInSources, peekSignInSources } from "@/lib/signInSources";
 import { clearSessionHint } from "@/lib/sessionHint";
+import { sharedFrom } from "@/lib/shareLinks";
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 const DEFAULT_LANDING = "/insights/organic-growth";
@@ -268,7 +269,9 @@ function SignInContent() {
           // (routes/signin.py). Fired here rather than wherever the token is
           // read, because it is read on every load for a week.
           if (decodeJwtPayload(token)?.new_user) {
-            trackEvent(AnalyticsEvent.SignUp, { method: "google" });
+            // The shared report that sent them here, if one did (#838).
+            const shareId = sharedFrom({ take: true });
+            trackEvent(AnalyticsEvent.SignUp, { method: "google", ...(shareId ? { share_id: shareId } : {}) });
           }
           goOn(router, consumePostSignInRedirect());
         })

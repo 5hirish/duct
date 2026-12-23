@@ -86,6 +86,15 @@ the document itself. Everything a model wrote is untrusted: it runs in
   carries its own stand-in host and sits in a frame of Duct's (`sealedFile`),
   which is what stops it sending itself elsewhere; a page prints itself from a sandboxed frame,
   and what Duct draws is printed as a copy (`styles/print.css`).
+- **A report or app leaves Duct by a public link** (#838,
+  `components/share/ShareSheet.jsx`, `lib/shareLinks.js`): a frame's Share
+  button previews the exact copy, publishes it and turns it off. The page
+  behind the link (`app/r/[token]`, `components/share/SharedReport.jsx`) draws
+  that copy with `StoredArtifactRun` from a row with no id, so an app in it
+  has no host and every call is refused. Whether a sample still holds
+  something real is the backend's verdict, never the app's
+  (`.agents/rules/backend-reports.md`). `/preview`: `share-sheet*`,
+  `shared-report*`.
 - **A Markdown document is edited where it is read** (`docs/DocEditor.jsx`),
   the newest version only, and saves itself. `/preview`: `doc-editor`.
 - **A frame named in the chat is a link to it** (`lib/frameLinks.js`,

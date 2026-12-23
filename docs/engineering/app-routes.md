@@ -1,6 +1,6 @@
 # App routes: what each screen does and why it is shaped that way
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-22
+**Author:** Shirish Kadam · **Updated:** 2026-12-23
 
 Every route in `app/src/app/`, with the decisions a change to it must keep.
 The route table in [`app/AGENTS.md`](../../app/AGENTS.md) is the index; this is
@@ -12,7 +12,7 @@ and not repeated.
 - Three route groups: `(start)` onboarding, `(auth)` the front door, `(app)`
   the signed-in shell.
 - Three signed-out entry points sit outside every group: `invite/`,
-  `authorize/`, `open/audit/`.
+  `authorize/`, `open/audit/`, `r/`.
 - Every routable segment renders `LocalBackendGate`; `check:gate` holds it.
 - Nothing onboarding drafts is written to a project until the person confirms
   which project it is.
@@ -606,6 +606,7 @@ where they were going.
 | `invite/[token]/` | The invitation landing page |
 | `authorize/` | Where an agent's browser sign-in asks the person (`components/settings/AgentConsent.jsx`). The backend has checked the agent and parked the request; the page sends the browser back to the agent with the answer |
 | `open/audit/[conversationId]/` | The share link for a report: parks the destination, sends through sign-in, then resumes the conversation. The backend hands it only to project members |
+| `r/[token]/` | A public share link (#838): a report or app the agent made, opened by anyone who has the address, with no account. The page draws the copy its sharer published (sample numbers unless they chose real ones), says so once, names the tools it reads, and offers one action twice, "Run this on your numbers", which counts for the sharer, remembers the link's id for the sign-up it may lead to, and opens `/start`. A link that is off, taken down or mistyped is one screen. The server only writes the tags a pasted link unfurls into. Made from a frame's Share button on the canvas (`components/share/ShareSheet.jsx`); never offered on a backend that runs on the person's computer |
 
 `?kickoff=sources` on the share link makes the resumed workspace open by
 asking the agent to check what the bundled sign-in connected and bind the
