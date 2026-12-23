@@ -9287,6 +9287,10 @@ msgstr ""
 #~ msgid "Leave without saving?"
 #~ msgstr ""
 
+#: src/components/editor/CutTranscript.jsx
+msgid "Left in: cutting it would clip the word beside it"
+msgstr ""
+
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Left out:"
 msgstr ""

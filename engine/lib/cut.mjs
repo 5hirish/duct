@@ -107,6 +107,36 @@ export function keptIntervals(captions, why, env) {
   return out;
 }
 
+// A habit said inside a tight phrase can only be cut by slicing a word beside it: cutting a single
+// "actually" clipped "it" and "you" in Ep 0004. Only habits, and only this short, are put back. A retake,
+// a clarity cut or the person's own cut goes whatever the join costs, because the sentence needs it or
+// they asked for it.
+const HABITS = new Set(["filler", "tic"]);
+const HABIT_WORDS = 2;
+
+/**
+ * The words of short habit cuts (one or two words, each a filler or a tic) whose join would fall on voiced
+ * audio, so cutting them clips the neighbouring word. The caller keeps them. Pure.
+ */
+export function clippingHabits(captions, why, env, threshold) {
+  const joins = keptIntervals(captions, why, env);
+  const outAfter = new Map(joins.map((iv) => [iv.words[1], iv.end]));
+  const inBefore = new Map(joins.map((iv) => [iv.words[0], iv.start]));
+  // A join sits at the start of the quietest window its search found, so that window says whether it is quiet.
+  const voiced = (t) => t !== undefined && (env[Math.round((t * 1000) / WIN_MS)] ?? -100) >= threshold;
+  const keep = [];
+  for (let a = 0; a < captions.length; a++) {
+    if (!why.has(a)) continue;
+    let b = a;
+    while (why.has(b + 1)) b++;
+    const run = Array.from({ length: b - a + 1 }, (_, k) => a + k);
+    const habit = run.length <= HABIT_WORDS && run.every((i) => HABITS.has(why.get(i)));
+    if (habit && (voiced(outAfter.get(a - 1)) || voiced(inBefore.get(b + 1)))) keep.push(...run);
+    a = b;
+  }
+  return keep;
+}
+
 /**
  * Remove source-time spans the transcript has no words for (a filler the ASR never heard, found by
  * re-transcribing the cut). Each edge snaps to the quietest 10 ms within 40 ms outside the span, so a

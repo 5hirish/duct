@@ -9293,6 +9293,10 @@ msgstr "¿Abandonar este proyecto?"
 #~ msgid "Leave without saving?"
 #~ msgstr "¿Salir sin guardar?"
 
+#: src/components/editor/CutTranscript.jsx
+msgid "Left in: cutting it would clip the word beside it"
+msgstr "Conservado: recortarlo cortaría la palabra de al lado"
+
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Left out:"
 msgstr "Excluido:"

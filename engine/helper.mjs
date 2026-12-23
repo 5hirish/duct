@@ -44,7 +44,7 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, utimesSync, writeFileSync, writeSync } from "node:fs";
 import path from "node:path";
 import { ENCODERS, PlanError, VIDEO_EXT, AUDIO_EXT, existingFile, guardApiKey, guardCaptions, guardCutSpec, guardEdit, guardOutput, resolveRoot, workDir } from "./lib/guard.mjs";
-import { chapterLines, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims } from "./lib/cut.mjs";
+import { chapterLines, clippingHabits, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims } from "./lib/cut.mjs";
 import { hasFfmpeg, parseRate, probe, run, setSafeInputs } from "./lib/ffmpeg.mjs";
 import { render, soundOf } from "./lib/render.mjs";
 import { applyStyle, loadStyle, lookFiles, withAssets } from "./lib/style.mjs";
@@ -365,6 +365,8 @@ async function transcribeJob(req, { root, emit }) {
 // A cut list says which words go. Where the cut falls is decided on the audio: every join moves to the
 // quietest 10 ms beside the word, and a silence is measured on the waveform, not on the transcript's
 // timings. So the same list gives the same ranges every time, and the page never places a cut itself.
+// One cut is not made: a tic or filler with no quiet join beside it stays in, because a habit heard is
+// better than a word clipped, and the answer lists it in `kept`.
 function cutJob(req, { root }) {
   fields(req, "request", ["path", "stream", "captions", "spec"]);
   const { file, spoken, stream, info } = voiceOf(req, root);
@@ -380,6 +382,8 @@ function cutJob(req, { root }) {
   if (why.size >= captions.length) throw new PlanError("spec", "cuts every word");
   const fps = info.rate ? parseRate(info.rate).value : 30;
   const { env, threshold } = loudness(spoken, stream);
+  const kept = clippingHabits(captions, why, env, threshold);
+  for (const i of kept) why.delete(i);
   const { keep, dropped } = shortPieces(shortenGaps(subtractTrims(keptIntervals(captions, why, env), spec.trims, env), env, threshold, spec.gaps), captions, why, 2 / fps);
   for (const d of dropped) d.words.forEach((i) => why.set(i, "short"));
   const ranges = keep.map((r) => ({ start: +r.start.toFixed(3), end: +r.end.toFixed(3) }));
@@ -404,6 +408,7 @@ function cutJob(req, { root }) {
     ranges,
     removed: [...why.entries()].sort((a, b) => a[0] - b[0]),
     counts,
+    kept: kept.map((i) => [i, "clips"]),
     trims: spec.trims?.length ?? 0,
     chapters,
     chapterProblem,

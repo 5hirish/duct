@@ -134,6 +134,24 @@ test.skipIf(!ffmpeg)("cut places a cut list on the audio: the joins fall in the 
   expect((await job("cut", { path: "raw/talk.mp4", captions, spec })).result).toEqual(result);
 });
 
+test.skipIf(!ffmpeg)("a tic glued to the word before it is kept and said so; one with a pause around it is cut", async () => {
+  // Word 10's tone heard as two words, "it actually", with no gap between them anywhere in the sound.
+  const glued = [...captions.slice(0, 10), { text: "it", startMs: 10000, endMs: 10300 }, { text: "actually", startMs: 10300, endMs: 10600 }, ...captions.slice(11)];
+  const cuts = [{ words: [5, 5], text: "w5", why: "tic" }, { words: [11, 11], text: "actually", why: "tic" }];
+  const { result, error } = await job("cut", { path: "raw/talk.mp4", captions: glued, spec: { cuts, gaps: { maxSec: 5 } } });
+  expect(error).toBeNull();
+  expect(result.removed).toEqual([[5, "tic"]]);
+  expect(result.kept).toEqual([[11, "clips"]]);
+  expect(result.counts).toEqual({ tic: 1 });
+  // "actually" is still in the cut, whole, and only the one second around w5 went.
+  expect(result.ranges.some((r) => r.start <= 10 && r.end >= 10.6)).toBe(true);
+  expect(Math.abs(result.seconds.source - result.seconds.cut - 1)).toBeLessThan(0.3);
+  // A retake in the same place is cut anyway: the sentence needs it gone, whatever the join costs.
+  const retake = (await job("cut", { path: "raw/talk.mp4", captions: glued, spec: { cuts: [{ ...cuts[1], why: "retake" }], gaps: { maxSec: 5 } } })).result;
+  expect(retake.removed).toEqual([[11, "retake"]]);
+  expect(retake.kept).toEqual([]);
+});
+
 test.skipIf(!ffmpeg)("chapters follow the cut, and a list that breaks YouTube's rules still cuts", async () => {
   const cuts = [{ words: [2, 3], text: "w2 w3", why: "clarity" }];
   const chapters = [{ word: 0, title: "Start" }, { word: 14, title: "Middle" }, { word: 28, title: "End" }];

@@ -5,6 +5,7 @@ import {
   chaptersOf,
   clock,
   compiledBody,
+  heldCuts,
   cutTotals,
   destinationProblem,
   editBody,
@@ -188,6 +189,16 @@ describe("the helper's jobs", () => {
   it("keeps the ranges and the counts of a compile, and leaves the per-word list behind", () => {
     const body = compiledBody({ ...compiled, path: "demo.mov", removed: [[1, "filler"]], trims: 0 });
     expect(body).toEqual(compiled);
+  });
+
+  it("keeps the habit words the helper left in, and shows their cuts as the video has them", () => {
+    expect(compiledBody({ ...compiled, kept: [] })).toEqual(compiled);
+    const body = compiledBody({ ...compiled, kept: [[4, "clips"]] });
+    expect(body.kept).toEqual([[4, "clips"]]);
+    const cut = { level: "medium", cuts: [{ words: [4, 4], why: "tic", off: false }, { words: [6, 7], why: "filler", off: false }, { words: [9, 9], why: "tic", off: true }], chapters: [] };
+    const shown = heldCuts(cut, { ...body, kept: [[4, "clips"], [6, "clips"], [9, "clips"]] });
+    expect(shown.cuts.map((c) => [c.off, Boolean(c.held)])).toEqual([[true, true], [false, false], [true, false]]);
+    expect(heldCuts(cut, compiled)).toBe(cut);
   });
 
   it("renders the kept pieces of the one recording", () => {
