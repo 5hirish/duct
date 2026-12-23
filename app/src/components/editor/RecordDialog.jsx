@@ -42,7 +42,7 @@ const FAILED = {
   [RecordCode.NO_SPACE]: msg`This Mac is out of space. Free some up, then record again.`,
   [RecordCode.SOURCE_GONE]: msg`The window you were recording closed, so the recording stopped.`,
   [RecordCode.REVOKED]: msg`The folder for recordings is no longer attached. Attach one, then record again.`,
-  [RecordCode.BUSY]: msg`A recording is already running. Stop it from the bar at the top of your screen first.`,
+  [RecordCode.BUSY]: msg`A recording is already running. Stop it from Duct's bar on your screen first.`,
   [RecordCode.FAILED]: msg`Something on this Mac stopped the recording. Try again, and if it happens twice, restart Duct.`,
 };
 

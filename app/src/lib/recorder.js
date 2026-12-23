@@ -66,6 +66,47 @@ export const RecordPhase = Object.freeze({
   FAILED: "failed",
 });
 
+/**
+ * The keys that work from any app while a recording runs, as the shell names
+ * them (`BAR_KEYS` in desktop/src-tauri/src/recorder/mod.rs; keep the two
+ * the same). The bar on the Mac lists them too.
+ */
+export const RecordKey = Object.freeze({
+  STOP: "stop",
+  AGAIN: "again",
+  SHRINK: "shrink",
+});
+
+/** What is pressed for each. */
+export const KEY_CAPS = Object.freeze({
+  [RecordKey.STOP]: "⌘⇧2",
+  [RecordKey.AGAIN]: "⌥⇧R",
+  [RecordKey.SHRINK]: "⌥⇧H",
+});
+
+/**
+ * The keys this shell answers to, from `access()`. A shell from before the
+ * bar had a menu (0.11.0 and older) names none, and has Stop's alone.
+ */
+export function recordKeys(access) {
+  const named = Array.isArray(access?.keys) ? access.keys.filter((key) => KEY_CAPS[key]) : [];
+  return named.length ? named : [RecordKey.STOP];
+}
+
+/**
+ * How a recording ended when nobody pressed Stop on the page, read from two
+ * answers a second apart: "discarded" when it was recording and is now idle
+ * (the bar's Discard), "restarted" when its clock went back (the bar's Start
+ * again, which to the page is one recording that goes on). Null otherwise.
+ */
+export function endedOnTheBar(before, after) {
+  if (before?.phase !== RecordPhase.RECORDING) return null;
+  if (after?.phase === RecordPhase.IDLE) return "discarded";
+  // A second of slack: two answers can come back out of step.
+  if (after?.phase === RecordPhase.RECORDING && Number(after.seconds) + 1 < Number(before.seconds)) return "restarted";
+  return null;
+}
+
 /** Why a recording did not start or stopped early; any other is `failed`. */
 export const RecordCode = Object.freeze({
   // Stop pressed while the bar was still counting down: the person's own
@@ -96,7 +137,8 @@ export async function recorderSupported(shellInfo = getShellInfo) {
  * The shell's recorder. Every call is one command; the shell checks each
  * argument (a pick it holds, a device id it listed, a grant it holds).
  *
- *   access()            → { input, camera, mic }: `AccessState` each
+ *   access()            → { input, camera, mic }: `AccessState` each, and `keys`: the
+ *                         `RecordKey`s this shell answers to (`recordKeys` reads it)
  *   allow(kind)         → asks macOS in place, or opens the right pane of System Settings
  *   pick()              → opens Apple's picker; `{ id, kind, name, detail?, image?, canTrim? }`
  *                         once the person chose (`kind` a `SourceKind`), null if they closed it.

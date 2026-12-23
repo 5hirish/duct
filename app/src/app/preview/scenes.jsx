@@ -4720,6 +4720,11 @@ function RecordSetupScene({ pick = RECORDER_PICKS[SourceKind.WINDOW], access = A
   const [open, setOpen] = useState(true);
   const [source, setSource] = useState(pick);
   const [granted, setGranted] = useState(access);
+  // Asked of the stand-in as the dialog asks the shell, so the still has what
+  // the shell adds to the answer (the keys it has).
+  useEffect(() => {
+    recorder.access().then(setGranted);
+  }, [recorder]);
   const allow = useCallback(async (kind) => {
     await recorder.allow(kind);
     setGranted(await recorder.access());

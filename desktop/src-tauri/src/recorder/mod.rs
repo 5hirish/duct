@@ -11,12 +11,13 @@
 //!   and nothing else: the id is used once, and goes stale after
 //!   `PICK_LIFETIME`. No pick, no recording, so a page cannot start one
 //!   that the person did not choose a moment ago.
-//! - **The stop bar is the shell's own window**, always on top and left out
-//!   of the picture: each start asks the window whether macOS keeps it out
-//!   of captures, and does not record when it does not. A page cannot hide
-//!   it or draw over it, and it can call no command: its window may go to
-//!   two addresses (`bar_navigation`). A keyboard shortcut stops from
-//!   anywhere while a recording runs, and so does macOS's own Stop.
+//! - **The bar is the shell's own window**, always on top and left out of
+//!   the picture: each start asks the window whether macOS keeps it out of
+//!   captures, and does not record when it does not. A page cannot hide it
+//!   or draw over it, and it can call no command: what it asks for is an
+//!   address its window is sent to, and each address means one thing
+//!   (`bar_navigation`). The keys it has work from any app while a recording
+//!   runs, and only then, and macOS's own Stop stops it too.
 //! - **The file goes into a granted folder**, through `folders::guard`: the
 //!   page names a grant id, never a path, and a recording never replaces a
 //!   file that is there.
@@ -45,6 +46,8 @@
 mod camera;
 #[cfg(target_os = "macos")]
 mod clicks;
+#[cfg(target_os = "macos")]
+mod island;
 #[cfg(target_os = "macos")]
 mod mac;
 #[cfg(target_os = "macos")]
@@ -94,24 +97,69 @@ pub const BAR_SCHEME: &str = "duct-recorder";
 pub const BAR_HTML: &str = include_str!("bar.html");
 const BAR_PAGE: &str = "/bar";
 const BAR_STOP: &str = "/stop";
+const BAR_AGAIN: &str = "/restart";
+const BAR_DISCARD: &str = "/discard";
+const BAR_SIZE: &str = "/size";
+const BAR_DRAG: &str = "/drag";
+
+/// How small and how large the bar's page may ask its window to be, in
+/// points: a dot with a clock, up to the question it asks before a take is
+/// thrown away, in the longest of its languages, and the bar with its
+/// tallest panel open. The page is the shell's own, so this is a floor under
+/// a mistake in it, not a fence round a stranger.
+pub const BAR_SMALLEST: (f64, f64) = (48.0, 32.0);
+pub const BAR_LARGEST: (f64, f64) = (960.0, 480.0);
+
+/// The bar before its page has said how big it is: the countdown, roughly.
+pub const BAR_FIRST: (f64, f64) = (220.0, 48.0);
 
 /// Where the bar's window opens, and the count its page starts from.
 pub fn bar_url() -> String {
     format!("{BAR_SCHEME}://localhost{BAR_PAGE}?count={}", COUNTDOWN.as_secs())
 }
 
-/// What the shell tells the bar's page when the countdown is over and the
-/// recording has begun: show the clock, from zero.
+/// What the shell tells the bar's page, each a function the page has
+/// (`the_bar_answers_everything_the_shell_says_to_it`). The countdown is over
+/// and the recording has begun: show the clock, from zero.
 pub const BAR_RECORDING: &str = "recording()";
+/// Stop was pressed and the files are being finished.
+pub const BAR_SAVING: &str = "saving()";
+/// The key for shrinking the bar, or showing it again, was pressed.
+pub const BAR_SHRINK: &str = "shrink()";
+/// The key for starting again was pressed: ask first, as the menu does.
+pub const BAR_ASK_AGAIN: &str = "ask('restart')";
+
+/// A new take is about to begin: count down again.
+pub fn bar_counting() -> String {
+    format!("counting({})", COUNTDOWN.as_secs())
+}
+
+/// How loud the mic is, 0 to 1, for the bar's meter.
+pub fn bar_level(level: f64) -> String {
+    format!("level({:.2})", if level.is_finite() { level.clamp(0.0, 1.0) } else { 0.0 })
+}
+
+/// Which edge of the screen the bar is nearer, so its panel opens away from it.
+pub fn bar_side(top: bool) -> String {
+    format!("side('{}')", if top { "top" } else { "bottom" })
+}
 
 /// What the bar's window does with an address it is asked to go to.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq)]
 pub enum BarNavigation {
     /// Its own page: load it.
     Page,
-    /// The Stop link: stop the recording, or call it off while it counts
-    /// down. Go nowhere.
+    /// Stop: stop the recording, or call it off while it counts down. Go
+    /// nowhere, like every address below.
     Stop,
+    /// Start again: this take goes to the Trash and a new one counts down.
+    Again,
+    /// Discard: this take goes to the Trash and nothing is kept.
+    Discard,
+    /// The bar's page is now this big, in points: bring the window there.
+    Size(f64, f64),
+    /// The grip is held: the window follows the pointer until it is let go.
+    Drag,
     /// Anything else, a web page included: go nowhere.
     Refuse,
 }
@@ -123,7 +171,44 @@ pub fn bar_navigation(url: &tauri::Url) -> BarNavigation {
     match url.path() {
         BAR_PAGE => BarNavigation::Page,
         BAR_STOP => BarNavigation::Stop,
+        BAR_AGAIN => BarNavigation::Again,
+        BAR_DISCARD => BarNavigation::Discard,
+        BAR_SIZE => bar_size(url).map_or(BarNavigation::Refuse, |(width, height)| BarNavigation::Size(width, height)),
+        BAR_DRAG => BarNavigation::Drag,
         _ => BarNavigation::Refuse,
+    }
+}
+
+/// The size an address asks for, when it names one a bar can be.
+fn bar_size(url: &tauri::Url) -> Option<(f64, f64)> {
+    let side = |name: &str, (least, most): (f64, f64)| {
+        let asked: f64 = url.query_pairs().find(|(key, _)| key == name)?.1.parse().ok()?;
+        (asked.is_finite() && asked >= least && asked <= most).then_some(asked)
+    };
+    Some((side("w", (BAR_SMALLEST.0, BAR_LARGEST.0))?, side("h", (BAR_SMALLEST.1, BAR_LARGEST.1))?))
+}
+
+/// What a key pressed anywhere on the Mac means while a recording runs. The
+/// keys themselves are the platform's (`mac.rs`); the bar's page lists them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BarKey {
+    Stop,
+    Again,
+    Shrink,
+}
+
+/// Every key the recorder has. `recorder_access` names them, so the set-up
+/// screen lists what this shell really answers to and no more (`RecordKey`
+/// in app/src/lib/recorder.js; keep the two the same).
+pub const BAR_KEYS: [BarKey; 3] = [BarKey::Stop, BarKey::Again, BarKey::Shrink];
+
+impl BarKey {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            BarKey::Stop => "stop",
+            BarKey::Again => "again",
+            BarKey::Shrink => "shrink",
+        }
     }
 }
 
@@ -166,7 +251,7 @@ impl Code {
 
 /// What the page sends to start: the pick's id, the folder's grant id and
 /// switches. `startRequest` in app/src/lib/recorder.js builds it.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StartRequest {
     pub source: String,
@@ -207,15 +292,22 @@ impl Area {
 
 /// The clicks as the take file holds them: milliseconds into the video, and
 /// where, in the video's own pixels. A click before the video began or after
-/// it ended, outside what was recorded, or on the stop bar is not one the
-/// editor can zoom to, so it is left out.
+/// it ended, outside what was recorded, or on the bar is not one the editor
+/// can zoom to, so it is left out.
 ///
 /// `heard` is each click's time relative to the video's start, in
-/// milliseconds, with its place on the screen in points.
-pub fn clicks_in_video(heard: &[(i64, f64, f64)], length_ms: i64, area: Area, bar: Option<Area>) -> Vec<Value> {
+/// milliseconds, with its place on the screen in points. `bar` is where the
+/// bar was and from when, oldest first: it can be dragged and it changes
+/// size, so a click is held against where it was when the click landed.
+pub fn clicks_in_video(heard: &[(i64, f64, f64)], length_ms: i64, area: Area, bar: &[(i64, Area)]) -> Vec<Value> {
+    let on_bar = |ms: i64, x: f64, y: f64| {
+        // Where it was put last before the click; before the first, there.
+        let then = bar.iter().rev().find(|(since, _)| *since <= ms).or(bar.first());
+        then.is_some_and(|(_, bar)| bar.holds(x, y))
+    };
     heard
         .iter()
-        .filter(|(ms, x, y)| (0..=length_ms).contains(ms) && area.holds(*x, *y) && !bar.is_some_and(|bar| bar.holds(*x, *y)))
+        .filter(|(ms, x, y)| (0..=length_ms).contains(ms) && area.holds(*x, *y) && !on_bar(*ms, *x, *y))
         .take(MAX_CLICKS)
         .map(|(ms, x, y)| {
             let (px, py) = ((x - area.x) * area.scale, (y - area.y) * area.scale);
@@ -482,7 +574,9 @@ pub fn available() -> bool {
 
 /// What macOS lets Duct use: the mic, the camera, clicks. Clicks are allowed
 /// or not yet: macOS does not say whether a person switched them off or never
-/// on, and either way the switch is in System Settings.
+/// on, and either way the switch is in System Settings. With them, the keys
+/// that work while a recording runs, by name: a shell from before the bar
+/// had more than Stop names none, and the page then shows Stop's alone.
 #[tauri::command(async)]
 pub fn recorder_access() -> Value {
     // Where nothing can record, nothing is asked or told.
@@ -490,7 +584,8 @@ pub fn recorder_access() -> Value {
         return json!({ "input": "not_yet", "camera": "not_yet", "mic": "not_yet" });
     }
     let input = if native::input_allowed() { Access::Allowed } else { Access::NotYet };
-    json!({ "input": input.as_str(), "camera": native::camera_access().as_str(), "mic": native::mic_access().as_str() })
+    let keys: Vec<&str> = BAR_KEYS.iter().map(|key| key.as_str()).collect();
+    json!({ "input": input.as_str(), "camera": native::camera_access().as_str(), "mic": native::mic_access().as_str(), "keys": keys })
 }
 
 /// Ask macOS for one of them: in place the first time, and after a refusal by
@@ -546,25 +641,39 @@ pub fn recorder_start(app: AppHandle, request: StartRequest) -> Result<(), Value
     if !native::supported() {
         return Err(refusal(Code::Failed));
     }
-    let store = store().ok_or_else(|| refusal(Code::Failed))?;
-    let grant = store.get(&request.grant_id).ok_or_else(|| refusal(Code::Revoked))?;
-    let root = guard::root(&grant.path).map_err(|_| refusal(Code::Revoked))?;
+    let take = take_for(&request).map_err(refusal)?;
+    native::start(&app, &request, &take).map_err(refusal)?;
+    made_by_duct(&request, &take);
+    Ok(())
+}
+
+/// The files a recording of `request` writes, named for this moment, in the
+/// folder it was granted. Also what starting again asks for: a new take is
+/// new files, never the old ones written over.
+pub fn take_for(request: &StartRequest) -> Result<Take, Code> {
+    let grant = store().ok_or(Code::Failed)?.get(&request.grant_id).ok_or(Code::Revoked)?;
+    let root = guard::root(&grant.path).map_err(|_| Code::Revoked)?;
     // The same gate every write into a folder goes through: inside the
     // folder with links resolved, and never over a file that is there.
-    let target = |rel: String| guard::new_file(&root, &rel).map(|file| Target { file, rel }).map_err(|_| refusal(Code::Failed));
+    let target = |rel: String| guard::new_file(&root, &rel).map(|file| Target { file, rel }).map_err(|_| Code::Failed);
     let video = file_name(&Local::now());
-    let take = Take {
+    Ok(Take {
         voice: request.mic.is_some().then(|| target(beside(&video, "voice.mp4"))).transpose()?,
         camera: request.camera.is_some().then(|| target(beside(&video, "camera.mov"))).transpose()?,
         notes: target(beside(&video, "take.json"))?,
         video: target(video)?,
+    })
+}
+
+/// A take's files were made by Duct, so the agent may edit them later like
+/// any file it wrote.
+pub fn made_by_duct(request: &StartRequest, take: &Take) {
+    let Some(store) = store() else {
+        return;
     };
-    native::start(&app, &request, &take).map_err(refusal)?;
-    // Made by Duct here, so the agent may edit them later like any file it wrote.
     for made in [Some(&take.video), take.voice.as_ref(), take.camera.as_ref(), Some(&take.notes)].into_iter().flatten() {
-        let _ = store.touch(&grant.id, grants::now(), Some(made.rel.clone()));
+        let _ = store.touch(&request.grant_id, grants::now(), Some(made.rel.clone()));
     }
-    Ok(())
 }
 
 /// Stop the recording. Answers at once; `recorder_status` says when the file
@@ -600,11 +709,33 @@ pub fn recorder_reveal(grant_id: String, path: String) -> bool {
     }
 }
 
-/// The stop shortcut was pressed. Only the recorder registers a shortcut, and
-/// only while it records, so a press means Stop.
+/// The bar by itself, with no recording behind it, for `cargo run --example
+/// bar`: a test cannot open a window, so this is how the bar is looked at
+/// while it is worked on. Only in a debug build.
+#[cfg(all(debug_assertions, target_os = "macos"))]
+pub fn try_bar(app: &AppHandle) -> bool {
+    native::try_bar(app)
+}
+
+/// A real take of the main screen into `folder`, for the same try-out: the
+/// pick is made here where a person would make it in Apple's picker, and
+/// everything after it is the recorder as it ships. Needs Screen Recording
+/// allowed for whatever runs it, like the real-Mac tests. With `voice`, the
+/// first microphone too.
+#[cfg(all(debug_assertions, target_os = "macos"))]
+pub fn try_take(app: &AppHandle, folder: &Path, voice: bool) -> Result<(), Value> {
+    let grant = store().ok_or_else(|| refusal(Code::Failed))?.grant(folder, grants::now()).map_err(|_| refusal(Code::Revoked))?;
+    let mic = voice.then(|| native::mics().into_iter().next().map(|(id, _)| id)).flatten();
+    let request = StartRequest { source: "try-out".into(), grant_id: grant.id, mic, camera: None, sound: false, clicks: false };
+    native::try_pick(&request.source).map_err(refusal)?;
+    recorder_start(app.clone(), request)
+}
+
+/// One of the recorder's keys was pressed. Only the recorder registers any,
+/// and only while it records, so a press is always for the take under way.
 #[cfg(target_os = "macos")]
-pub fn stop_from_shortcut(app: &AppHandle) {
-    native::stop(app);
+pub fn key_pressed(app: &AppHandle, shortcut: &tauri_plugin_global_shortcut::Shortcut) {
+    native::key_pressed(app, shortcut);
 }
 
 /// Stop a recording still running. Called when the app quits, so the file is
@@ -623,26 +754,75 @@ mod tests {
     }
 
     #[test]
-    fn the_bar_goes_to_its_page_and_its_stop_and_nowhere_else() {
+    fn the_bar_goes_to_its_page_and_what_it_may_ask_for_and_nowhere_else() {
         assert_eq!(bar_url(), "duct-recorder://localhost/bar?count=3");
         assert_eq!(nav(&bar_url()), BarNavigation::Page);
         assert_eq!(nav("duct-recorder://localhost/stop"), BarNavigation::Stop);
+        assert_eq!(nav("duct-recorder://localhost/restart"), BarNavigation::Again);
+        assert_eq!(nav("duct-recorder://localhost/discard"), BarNavigation::Discard);
+        assert_eq!(nav("duct-recorder://localhost/drag"), BarNavigation::Drag);
+        assert_eq!(nav("duct-recorder://localhost/size?w=396&h=48"), BarNavigation::Size(396.0, 48.0));
         for elsewhere in ["duct-recorder://localhost/other", "https://app.getduct.ai/", "tauri://localhost/index.html", "file:///etc/hosts", "javascript:void(0)"] {
             assert_eq!(nav(elsewhere), BarNavigation::Refuse, "{elsewhere}");
         }
     }
 
     #[test]
+    fn the_bar_is_only_ever_a_size_a_bar_can_be() {
+        // Too big to be a bar, too small to press, half said, or not a number.
+        for wrong in ["w=5000&h=48", "w=396&h=2000", "w=10&h=48", "w=396&h=4", "w=396", "h=48", "", "w=NaN&h=48", "w=inf&h=48", "w=-396&h=48", "w=wide&h=tall"] {
+            assert_eq!(nav(&format!("duct-recorder://localhost/size?{wrong}")), BarNavigation::Refuse, "{wrong}");
+        }
+        let (least, most) = (BAR_SMALLEST, BAR_LARGEST);
+        assert_eq!(nav(&format!("duct-recorder://localhost/size?w={}&h={}", least.0, least.1)), BarNavigation::Size(least.0, least.1));
+        assert_eq!(nav(&format!("duct-recorder://localhost/size?w={}&h={}", most.0, most.1)), BarNavigation::Size(most.0, most.1));
+        // What it opens at is one of them.
+        assert_eq!(nav(&format!("duct-recorder://localhost/size?w={}&h={}", BAR_FIRST.0, BAR_FIRST.1)), BarNavigation::Size(BAR_FIRST.0, BAR_FIRST.1));
+    }
+
+    #[test]
     fn the_bar_is_one_document_that_fetches_nothing() {
-        // Its Stop link is the one address in it, and it is the one the guard knows.
-        assert!(BAR_HTML.contains(&format!("href=\"{BAR_SCHEME}://localhost{BAR_STOP}\"")));
-        for fetch in ["src=", "<link", "url(", "http:", "https:", "@import", "fetch(", "__TAURI"] {
+        for fetch in ["src=", "<link", "url(", "http:", "https:", "@import", "fetch(", "__TAURI", "innerHTML", "eval("] {
             assert!(!BAR_HTML.contains(fetch), "the bar's page holds {fetch}");
         }
-        // And the one thing the shell says to it is something it answers.
-        assert!(BAR_HTML.contains(&format!("function {BAR_RECORDING}")));
         assert_eq!(bar_response("/bar").status(), 200);
         assert_eq!(bar_response("/stop").status(), 404);
+    }
+
+    #[test]
+    fn every_address_the_bar_goes_to_is_one_the_guard_knows() {
+        // The page makes an address in one place, `go`, from the scheme and a
+        // path; every path it is ever handed is spelled in the page.
+        assert_eq!(BAR_HTML.matches(BAR_SCHEME).count(), 1, "one place makes an address");
+        assert!(BAR_HTML.contains(&format!("location.href = \"{BAR_SCHEME}://localhost/\" + path")));
+        for path in [BAR_STOP, BAR_AGAIN, BAR_DISCARD, BAR_DRAG] {
+            let name = path.trim_start_matches('/');
+            assert!(BAR_HTML.contains(&format!("\"{name}\"")) || BAR_HTML.contains(&format!("go:{name}")), "the page asks for {name}");
+            assert_ne!(nav(&format!("{BAR_SCHEME}://localhost{path}")), BarNavigation::Refuse);
+        }
+        assert!(BAR_HTML.contains("`size?w=${"), "and says its size the way the guard reads it");
+    }
+
+    #[test]
+    fn the_bar_answers_everything_the_shell_says_to_it() {
+        for said in [BAR_RECORDING.to_string(), BAR_SAVING.to_string(), BAR_SHRINK.to_string(), BAR_ASK_AGAIN.to_string(), bar_counting(), bar_level(0.5), bar_side(true)] {
+            let name = said.split('(').next().unwrap();
+            assert!(BAR_HTML.contains(&format!("function {name}(")), "the page has {name}");
+        }
+        assert_eq!(bar_counting(), "counting(3)");
+        assert_eq!(bar_level(7.0), "level(1.00)");
+        assert_eq!(bar_level(f64::NAN), "level(0.00)");
+        assert_eq!((bar_side(true), bar_side(false)), ("side('top')".to_string(), "side('bottom')".to_string()));
+    }
+
+    #[test]
+    fn the_bar_lists_every_key_it_has_and_no_other() {
+        // The keys are registered in `mac.rs`; this holds the page to the same three.
+        for keys in ["<b>⌘</b><b>⇧</b><b>2</b>", "<b>⌥</b><b>⇧</b><b>R</b>", "<b>⌥</b><b>⇧</b><b>H</b>"] {
+            assert!(BAR_HTML.contains(keys), "the page lists {keys}");
+        }
+        let listed = BAR_HTML.split("id=\"keys\"").nth(1).and_then(|rest| rest.split("</div>\n\n").next()).expect("the list of keys");
+        assert_eq!(listed.matches("class=\"key\"").count(), 3);
     }
 
     #[test]
@@ -689,12 +869,27 @@ mod tests {
             (5_000, 900.0, 650.0), // just past the far corner
         ];
         assert_eq!(
-            clicks_in_video(&heard, 8_000, window, Some(bar)),
+            clicks_in_video(&heard, 8_000, window, &[(-3_000, bar)]),
             vec![json!({ "ms": 1_000, "x": 0, "y": 0 }), json!({ "ms": 2_000, "x": 801, "y": 600 })]
         );
         // Bounded however long the take.
         let many = vec![(10, 500.0, 350.0); MAX_CLICKS + 5];
-        assert_eq!(clicks_in_video(&many, 8_000, window, None).len(), MAX_CLICKS);
+        assert_eq!(clicks_in_video(&many, 8_000, window, &[]).len(), MAX_CLICKS);
+    }
+
+    #[test]
+    fn a_click_is_held_against_where_the_bar_was_then() {
+        let window = Area { x: 0.0, y: 0.0, width: 1000.0, height: 800.0, scale: 1.0 };
+        let at = |x: f64, y: f64| Area { x, y, width: 300.0, height: 48.0, scale: 1.0 };
+        // Up before the video began, dragged to the top three seconds in.
+        let bar = [(-3_000, at(350.0, 700.0)), (3_000, at(350.0, 40.0))];
+        let heard = [
+            (1_000, 400.0, 720.0), // on the bar, where it began
+            (2_000, 400.0, 60.0),  // where it will be: nothing is there yet
+            (4_000, 400.0, 720.0), // where it was: it has gone
+            (5_000, 400.0, 60.0),  // on the bar, where it is now
+        ];
+        assert_eq!(clicks_in_video(&heard, 8_000, window, &bar), vec![json!({ "ms": 2_000, "x": 400, "y": 60 }), json!({ "ms": 4_000, "x": 400, "y": 720 })]);
     }
 
     #[test]
@@ -825,5 +1020,17 @@ mod tests {
     fn every_code_is_one_the_page_has_words_for() {
         let codes: Vec<_> = [Code::NoSpace, Code::SourceGone, Code::Revoked, Code::Busy, Code::Cancelled, Code::Failed].iter().map(|c| c.as_str()).collect();
         assert_eq!(codes, ["no_space", "source_gone", "revoked", "busy", "cancelled", "failed"]);
+    }
+
+    #[test]
+    fn every_key_is_one_the_page_has_a_cap_for() {
+        // `RecordKey` in the page, read here so the two cannot drift apart.
+        let page = include_str!("../../../../app/src/lib/recorder.js");
+        let named = page.split("export const RecordKey = Object.freeze({").nth(1).and_then(|rest| rest.split("});").next()).expect("the page's RecordKey");
+        for key in BAR_KEYS {
+            assert!(named.contains(&format!("\"{}\"", key.as_str())), "the page knows {}", key.as_str());
+        }
+        assert_eq!(named.matches(": \"").count(), BAR_KEYS.len(), "and no key the shell does not have");
+        assert_eq!(recorder_access()["keys"].as_array().map(Vec::len), if native::supported() { Some(BAR_KEYS.len()) } else { None });
     }
 }

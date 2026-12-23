@@ -1,0 +1,214 @@
+//! The recorder's bar by itself, with nothing recording:
+//!
+//!     cargo run --example bar            # look at it, press things, drag it
+//!     cargo run --example bar -- shots   # walk its shapes and photograph them into ./target/bar-shots
+//!     cargo run --example bar -- take    # a real take of the main screen: start again, discard, then stop
+//!     cargo run --example bar -- take voice   # the same, with the first microphone on the last take
+//!
+//! A test cannot open a window, so this is the bar's try-out, the way
+//! `/preview` is a component's. It opens the bar exactly as a take does
+//! (`open_bar`, the capture check included), over a plain backdrop, counts
+//! down, then shows the clock with a made-up mic level. Stop, Start again and
+//! Discard find no take and do nothing; the menu, the keys list, the confirm,
+//! shrinking and dragging are all real.
+//!
+//! `take` records the main screen for a few seconds at a time into
+//! ./target/bar-shots/takes, pressing the bar's own Start again, Discard and
+//! Stop, and says what became of the files. It needs Screen Recording allowed
+//! for whatever runs it, and three short recordings of the screen end up in
+//! the Trash, which is what Start again and Discard are for.
+//!
+//! With `shots` the bar is let into captures for this run only, here in the
+//! example, so it can be photographed: the recorder never does that. Where it
+//! was dragged to is kept in a folder of its own, not with Duct's settings.
+
+#[cfg(not(target_os = "macos"))]
+fn main() {
+    eprintln!("The recorder's bar is a Mac window.");
+}
+
+#[cfg(target_os = "macos")]
+fn main() {
+    use std::time::Duration;
+
+    use desktop_lib::bar_tryout as bar;
+    use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+
+    let shots = std::env::args().any(|arg| arg == "shots");
+    let (take, voice) = (std::env::args().any(|arg| arg == "take"), std::env::args().any(|arg| arg == "voice"));
+    let out = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/bar-shots");
+    let _ = std::fs::create_dir_all(&out);
+    // The bar remembers where it was left beside Duct's settings: not here.
+    std::env::set_var("DUCT_DATA_DIR", &out);
+    if shots {
+        let _ = std::fs::remove_file(out.join("recorder-bar.json"));
+    }
+
+    tauri::Builder::default()
+        .register_uri_scheme_protocol(bar::BAR_SCHEME, |_context, request| bar::bar_response(request.uri().path()))
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|app, shortcut, event| {
+                    if event.state == tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                        let (app, shortcut) = (app.clone(), *shortcut);
+                        std::thread::spawn(move || bar::key_pressed(&app, &shortcut));
+                    }
+                })
+                .build(),
+        )
+        .setup(move |app| {
+            let handle = app.handle().clone();
+
+            // A plain ground under the bar, so a photograph shows the bar and nothing of anyone's screen.
+            let ground = WebviewWindowBuilder::new(app, "ground", WebviewUrl::App("index.html".into())).title("The bar's try-out").inner_size(760.0, 420.0).build()?;
+            let _ = ground.eval("document.documentElement.innerHTML = '<body style=\"margin:0;height:100vh;background:#d9d1c4\"></body>'");
+            if take {
+                // The ground stays up: an app whose last window closes quits, and the bar closes between takes.
+                let folder = out.join("takes");
+                let _ = std::fs::remove_dir_all(&folder);
+                std::fs::create_dir_all(&folder)?;
+                std::thread::spawn(move || real_takes(&handle, &folder, voice));
+                return Ok(());
+            }
+            std::thread::spawn(move || {
+                let pause = |ms: u64| std::thread::sleep(Duration::from_millis(ms));
+                pause(600);
+                if !bar::try_bar(&handle) {
+                    eprintln!("the bar did not open, or would be in the picture");
+                    handle.exit(1);
+                    return;
+                }
+                let window = handle.get_webview_window(bar::BAR_LABEL).expect("the bar");
+                let say = |said: &str| drop(window.eval(said));
+                // The bar opens bottom centre of the part of the screen windows may use; the ground goes under it.
+                let under_bar = handle.primary_monitor().ok().flatten().map(|screen| {
+                    let (area, scale) = (screen.work_area(), screen.scale_factor());
+                    let middle = (f64::from(area.position.x) + f64::from(area.size.width) / 2.0) / scale;
+                    let bottom = (f64::from(area.position.y) + f64::from(area.size.height)) / scale;
+                    (middle, bottom)
+                });
+                if let (Some((middle, bottom)), true) = (under_bar, shots) {
+                    let _ = ground.set_size(tauri::LogicalSize::new(760.0, 376.0));
+                    let _ = ground.set_position(tauri::LogicalPosition::new(middle - 380.0, bottom - 404.0));
+                    let _ = window.set_content_protected(false);
+                }
+                let shoot = |name: &str| {
+                    let (Some((middle, bottom)), true) = (under_bar, shots) else { return };
+                    let region = format!("{},{},{},{}", (middle - 360.0) as i64, (bottom - 360.0) as i64, 720, 336);
+                    let _ = std::process::Command::new("/usr/sbin/screencapture").args(["-x", "-R", &region]).arg(out.join(format!("{name}.png"))).status();
+                };
+                pause(1200);
+                shoot("1-counting");
+                pause(2000);
+                say(bar::BAR_RECORDING);
+                // A voice, more or less: the meter moves.
+                let (meter, levels) = (window.clone(), [0.2, 0.55, 0.8, 0.35, 0.6, 0.15, 0.7, 0.45]);
+                std::thread::spawn(move || {
+                    for level in levels.iter().cycle() {
+                        if meter.eval(bar::bar_level(*level)).is_err() {
+                            return;
+                        }
+                        std::thread::sleep(Duration::from_millis(125));
+                    }
+                });
+                if !shots {
+                    return; // left open to be pressed; quit with ⌘Q
+                }
+                pause(1300);
+                shoot("2-recording");
+                say("document.getElementById('more').click()");
+                pause(160);
+                shoot("3-menu-opening");
+                pause(900);
+                shoot("4-menu");
+                say("document.querySelector('[data-do=\"show:keys\"]').click()");
+                pause(1000);
+                shoot("5-keys");
+                say(bar::BAR_SHRINK);
+                pause(140);
+                shoot("6-shrinking");
+                pause(900);
+                shoot("7-dot");
+                say(bar::BAR_ASK_AGAIN);
+                pause(1000);
+                shoot("8-ask");
+                say(bar::BAR_SAVING);
+                pause(1000);
+                shoot("9-saving");
+                handle.exit(0);
+            });
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("the try-out runs");
+}
+
+/// Takes of the main screen through the bar's own buttons: the first is
+/// started again, the second discarded, the third started again and then
+/// stopped while the new one counts down (so nothing follows), the last
+/// stopped and kept.
+#[cfg(target_os = "macos")]
+fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool) {
+    use std::time::Duration;
+
+    use desktop_lib::bar_tryout as bar;
+    use tauri::Manager;
+
+    let pause = |ms: u64| std::thread::sleep(Duration::from_millis(ms));
+    let files = || {
+        let mut names: Vec<String> = std::fs::read_dir(folder.join("recordings")).into_iter().flatten().flatten().map(|entry| entry.file_name().to_string_lossy().into_owned()).collect();
+        names.sort();
+        names
+    };
+    let phase = || bar::recorder_status()["phase"].as_str().unwrap_or("?").to_string();
+    let press = |what: &str| match app.get_webview_window(bar::BAR_LABEL) {
+        Some(window) => drop(window.eval(format!("go('{what}')"))),
+        None => {
+            println!("the bar is gone, so there is nothing to press {what} on: {}", bar::recorder_status());
+            app.exit(1);
+        }
+    };
+    let until = |wanted: &str| (0..80).any(|_| (phase() == wanted) || (pause(250), false).1);
+
+    println!("take 1: starting (a countdown first)");
+    if let Err(why) = bar::try_take(app, folder, false) {
+        println!("did not start: {why}");
+        return app.exit(1);
+    }
+    pause(2500);
+    let first = files();
+    println!("take 1 is recording into {first:?}; pressing Start again");
+    press("restart");
+    pause(1500);
+    println!("during the new countdown the page is told: {}; the folder holds {:?}", phase(), files());
+    pause(4500);
+    let second = files();
+    println!("take 2 is recording into {second:?} (take 1 still there: {}); pressing Discard", second.iter().any(|name| first.contains(name)));
+    press("discard");
+    println!("idle after the discard: {}; the folder holds {:?}; the bar is gone: {}", until("idle"), files(), app.get_webview_window(bar::BAR_LABEL).is_none());
+
+    println!("a change of mind: starting, then Start again, then Stop while it counts down");
+    if let Err(why) = bar::try_take(app, folder, false) {
+        println!("did not start: {why}");
+        return app.exit(1);
+    }
+    pause(2000);
+    press("restart");
+    pause(400);
+    press("stop");
+    println!("idle after the change of mind: {}; the folder holds {:?}; the bar is gone: {}", until("idle"), files(), app.get_webview_window(bar::BAR_LABEL).is_none());
+
+    println!("take 3: starting{}", if voice { ", with the first microphone" } else { "" });
+    if let Err(why) = bar::try_take(app, folder, voice) {
+        println!("did not start: {why}");
+        return app.exit(1);
+    }
+    pause(3000);
+    press("stop");
+    println!("saved after Stop: {}; the folder holds:", until("saved"));
+    for name in files() {
+        println!("  {name}  {} bytes", std::fs::metadata(folder.join("recordings").join(&name)).map(|meta| meta.len()).unwrap_or(0));
+    }
+    println!("status: {}", bar::recorder_status());
+    app.exit(0);
+}

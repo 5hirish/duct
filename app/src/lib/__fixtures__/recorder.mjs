@@ -5,7 +5,7 @@
 //
 // Nothing here records. Used by the /preview scenes and the tests.
 
-import { Access, AccessState, RecordPhase, SourceKind, requestTracks } from "../recorder.js";
+import { Access, AccessState, RecordKey, RecordPhase, SourceKind, requestTracks } from "../recorder.js";
 import { EDITOR_FOLDER, editorFrame } from "./editorStory.mjs";
 
 const svg = (body) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">${body}</svg>`)}`;
@@ -61,7 +61,8 @@ export function standInRecorder({ access = ALL_ALLOWED, devices = RECORDER_DEVIC
   let request = null;
   let startedAt = 0;
   return {
-    access: async () => ({ ...granted }),
+    // With every key today's shell has; an older one names none.
+    access: async () => ({ ...granted, keys: Object.values(RecordKey) }),
     allow: async (kind) => {
       await wait(300);
       granted = { ...granted, [kind]: AccessState.ALLOWED };

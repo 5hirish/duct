@@ -24,12 +24,40 @@ The rest, each tested in the module:
 - **The page reads words it has sentences for**: the phases and codes in
   `mod.rs` are `RecordPhase` and `RecordCode` in `app/src/lib/recorder.js`.
   Change both together.
-- **The stop bar** (`recorder/bar.html`) is one document with no subresources,
+- **The bar** (`recorder/bar.html`) is one document with no subresources,
   compiled in and served under the `duct-recorder` scheme, so a dev build's
-  bar does not wait on the dev server. Stop is a link, which the window's
-  guard turns into the stop (`bar_navigation`). It counts down first
-  (`COUNTDOWN`), and Stop then calls the start off: nothing is kept and the
-  pick is still good. ⌘⇧2 is registered only while a recording runs.
+  bar does not wait on the dev server. It counts down first (`COUNTDOWN`),
+  and Stop then calls the start off: nothing is kept and the pick is still
+  good. Its words are in the page, in the app's six languages, picked by the
+  Mac's own: never fetch a catalogue for it.
+- **The bar can call no command: it asks by going to an address.** The
+  window's guard turns each into the one thing it means and refuses the
+  navigation (`bar_navigation`): stop, start again, discard, be this size, be
+  dragged. A new button is a new address with its own case in
+  `the_bar_goes_to_its_page_and_what_it_may_ask_for_and_nowhere_else`; the
+  page makes addresses in one place (`go`), which
+  `every_address_the_bar_goes_to_is_one_the_guard_knows` holds.
+- **The bar is one window that changes shape** (`island.rs`): the menu is the
+  bar getting taller, shrinking is the same window getting small, each with a
+  spring stepped in Rust. The page only says how big it wants to be; never
+  open a second window for a menu or a tooltip. It is dragged from Rust too,
+  since dragging from a page takes a command, and where it was left is kept
+  beside Duct's settings.
+- **Start again and Discard put the take in the Trash** (`to_trash`), and the
+  bar asks before either. Starting again keeps the pick and the tracks, makes
+  new files and counts down again; to the page it is one recording that goes
+  on.
+- **The keys** (`keys` in `mac.rs`, `BAR_KEYS`) are held only while a
+  recording runs, and while they are, those letters do not reach the app
+  being shown: add one only for something a person does mid-take. Each is
+  listed in the bar and named to the page by `recorder_access`, so the set-up
+  screen lists what this shell answers to (`RecordKey` in
+  `app/src/lib/recorder.js`; three tests hold the lists together).
+- **To see the bar, run its try-out**, since a test cannot open a window:
+  `cargo run --example bar` (press things), `-- shots` (photographs of every
+  shape, in `target/bar-shots`), `-- take` (a real take of the screen through
+  Start again, Discard and Stop). Run `shots` and `take` after changing the
+  bar.
 - **The bar is never in the picture, by how its window is shared**
   (`content_protected`, AppKit's `NSWindowSharingNone`), not by leaving it out
   of the filter: naming a window to a filter means listing windows, which
@@ -74,17 +102,20 @@ nothing else: **never add a keyboard event to it**. The clicks screen promises
 a person their typing never reaches Duct, and
 `the_tap_hears_mouse_presses_and_never_the_keyboard` holds it. The tap runs
 only during a take, only where Input Monitoring is on (without it a tap is
-made and hears nothing), and a click on the stop bar is left out.
+made and hears nothing), and a click on the bar is left out: the bar moves
+and changes size, so each click is held against where the bar was then
+(`island::trail`).
 
 ## Testing and the macOS minimum
 
 Pull requests that touch the module build and test it on a Mac
 (`.github/workflows/desktop-mac-check.yml`), but a runner has no screen or mic.
-After touching it, also run the five ignored tests (`the_real_screen`,
-`the_real_voice`, `the_real_mic`, `the_real_clicks`, `the_real_bar`, each with
-`-- --ignored`) to record the real screen, hear the real mic, click, and look
-for a window shared like the bar in what was recorded. They need Screen
-Recording and the microphone allowed for whatever runs them.
+After touching it, also run the six ignored tests (`the_real_screen`,
+`the_real_voice`, `the_real_mic`, `the_real_clicks`, `the_real_bar`,
+`the_real_trash`, each with `-- --ignored`) to record the real screen, hear
+the real mic, click, look for a window shared like the bar in what was
+recorded, and put a file in the Trash. They need Screen Recording and the
+microphone allowed for whatever runs them.
 
 The capture crate's Swift bridge is built for macOS 13, and the app links it
 on every Mac, which is why `minimumSystemVersion` went from 12.0 to 13.0 with
