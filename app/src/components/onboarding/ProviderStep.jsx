@@ -123,6 +123,11 @@ const FIXES = {
  * they lead to (`/start`: the full audit, or the answer kept). `loadProviders`
  * is the backend's provider status, injectable so a preview scene can stub it.
  *
+ * `leaving` is true once the way out has been taken and the caller is on its
+ * way to the next page: the button that was pressed shows it is working and
+ * neither can be pressed twice. `/start` waits a beat and then loads a route,
+ * about three seconds in which a tap on "Not now" changed nothing on screen.
+ *
  * `keepPlace` is for a caller that has already put the window where the step
  * should be read from (`/start`, at its top). The key field takes the caret
  * as it mounts, and a focus scrolls its field into view: right for the score
@@ -138,6 +143,7 @@ export default function ProviderStep({
   className,
   startLabel,
   skipLabel,
+  leaving = false,
   keepPlace = false,
   loadProviders = fetchProviderStatus,
 }) {
@@ -409,7 +415,15 @@ export default function ProviderStep({
             </Button>
           </div>
           <p id="provider-key-hint" className="mt-2 text-xs text-muted-foreground">
-            <Trans>Sent with each request, never stored by Duct unless you ask.</Trans>{" "}
+            {/* In a browser the box under this line is ticked as it opens, so
+                "never stored unless you ask" read as a promise already broken.
+                The line says what the box does; the desktop app has no box
+                (the key goes to this computer's keychain) and keeps its own. */}
+            {desktop ? (
+              <Trans>Sent with each request, never stored by Duct unless you ask.</Trans>
+            ) : (
+              <Trans>Sent with each request. Duct keeps it only if the box below is ticked.</Trans>
+            )}{" "}
             <a
               href={provider.consoleUrl}
               target="_blank"
@@ -469,12 +483,13 @@ export default function ProviderStep({
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" onClick={verify} disabled={anyBusy}>
+        <Button type="button" onClick={verify} disabled={anyBusy || leaving}>
           {busy && <Spinner className="size-4" />}
           {busy ? <Trans>Checking…</Trans> : startLabel || <Trans>Verify & continue</Trans>}
           {!busy && <ArrowRight className="size-4" aria-hidden />}
         </Button>
-        <Button type="button" variant="ghost" onClick={onSkip} disabled={anyBusy}>
+        <Button type="button" variant="ghost" onClick={onSkip} disabled={anyBusy || leaving}>
+          {leaving && <Spinner className="size-4" />}
           {skipLabel || <Trans>Skip for now</Trans>}
         </Button>
       </div>

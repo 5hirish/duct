@@ -14491,6 +14491,10 @@ msgstr "在智能体忙碌时发送；它会在下一步读取此信息。"
 msgid "Sent with each request, never stored by Duct unless you ask."
 msgstr "随每个请求发送，除非你要求，Duct 绝不存储。"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Sent with each request. Duct keeps it only if the box below is ticked."
+msgstr "随每个请求发送。只有勾选下方选项时，Duct 才会保存它。"
+
 #: src/lib/userProfile.js
 msgid "SEO / Content Lead"
 msgstr "SEO / 内容负责人"

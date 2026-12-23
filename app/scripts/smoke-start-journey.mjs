@@ -84,6 +84,8 @@ const LAPTOP = { engine: "chromium", viewport: { width: 1440, height: 900 } };
 // height matters: the cookie question covered the sign-in button only in the
 // shorter window, so a walk at 844 passed with that bug put back.
 const PHONE = { engine: "webkit", viewport: { width: 390, height: 664 }, touch: true };
+// `hooks/use-mobile`'s breakpoint: under it the sidebar is a sheet over the page.
+const PHONE_MENU_BELOW = 768;
 
 // Hosts a live walk never reaches, so a test visit is not counted as a visitor.
 const ANALYTICS = /(^|\.)(google-analytics\.com|googletagmanager\.com|analytics\.google\.com|doubleclick\.net|posthog\.com)$/;
@@ -388,6 +390,9 @@ const JOURNEYS = [
 
       await step("skipping the model keeps the answer: the free score", async () => {
         await page.getByRole("button", { name: /Not now, keep my answer/ }).click();
+        // The next page is a beat and a route load away: until it arrives the
+        // pressed button says so, and cannot be pressed again.
+        await page.getByRole("button", { name: /Not now, keep my answer/, disabled: true }).waitFor();
         await page.waitForURL(/\/audit\/seo\?/);
         await page.getByText("out of 100").first().waitFor();
       });
@@ -401,6 +406,22 @@ const JOURNEYS = [
         await page.getByText("out of 100").first().waitFor();
         expect(world.count("POST", "/auth/guest") === 1, "the reload made a second guest");
       });
+
+      // The menu is a sheet over the page only on a phone; on a laptop it is
+      // a column beside it and has nothing to put away.
+      if (page.viewportSize().width < PHONE_MENU_BELOW) {
+        await step("on a phone, picking a page puts the menu away", async () => {
+          const menu = page.locator('[data-sidebar="sidebar"][data-mobile="true"]');
+          await page.getByRole("button", { name: "Toggle Sidebar" }).first().click();
+          await menu.getByRole("link", { name: "Activity" }).click();
+          await page.waitForURL(/\/activity/);
+          await menu.waitFor({ state: "detached" });
+          // And the page already open: no route changes, the menu still goes.
+          await page.getByRole("button", { name: "Toggle Sidebar" }).first().click();
+          await menu.getByRole("link", { name: "Activity" }).click();
+          await menu.waitFor({ state: "detached" });
+        });
+      }
 
       await step("back at the front door, the card names what signing in keeps, and can be pressed", async () => {
         await page.goto(`${APP}/`, { waitUntil: "networkidle" });

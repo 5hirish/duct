@@ -15706,6 +15706,10 @@ msgstr "Gesendet, während der Agent beschäftigt war; er liest dies im nächste
 msgid "Sent with each request, never stored by Duct unless you ask."
 msgstr "Mit jeder Anfrage gesendet, nie von Duct gespeichert, es sei denn, du fragst."
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Sent with each request. Duct keeps it only if the box below is ticked."
+msgstr "Mit jeder Anfrage gesendet. Duct speichert ihn nur, wenn das Kästchen darunter angekreuzt ist."
+
 #: src/lib/userProfile.js
 msgid "SEO / Content Lead"
 msgstr "SEO / Content-Leiter"

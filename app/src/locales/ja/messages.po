@@ -15707,6 +15707,10 @@ msgstr "エージェントがビジー中に送信されました。次のステ
 msgid "Sent with each request, never stored by Duct unless you ask."
 msgstr "各リクエストとともに送信されます。お客様が要求しない限り、Ductによって保存されることはありません。"
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Sent with each request. Duct keeps it only if the box below is ticked."
+msgstr "各リクエストとともに送信されます。Ductが保存するのは、下のチェックボックスがオンの場合だけです。"
+
 #: src/lib/userProfile.js
 msgid "SEO / Content Lead"
 msgstr "SEO / コンテンツリード"

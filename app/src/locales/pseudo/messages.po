@@ -15701,6 +15701,10 @@ msgstr ""
 msgid "Sent with each request, never stored by Duct unless you ask."
 msgstr ""
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Sent with each request. Duct keeps it only if the box below is ticked."
+msgstr ""
+
 #: src/lib/userProfile.js
 msgid "SEO / Content Lead"
 msgstr ""

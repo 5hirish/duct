@@ -3,6 +3,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
+import { usePathname } from "next/navigation"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
@@ -87,6 +88,16 @@ function SidebarProvider({
     },
     [setOpenProp, open]
   )
+
+  // On a phone the sidebar is a sheet over the page, so going somewhere has
+  // to put it away: until 2026-12-23 the page that was picked opened
+  // underneath it, and nothing said the tap had worked. The route covers a
+  // link and a `router.push` alike; a tap on the page already open changes no
+  // route, which is what `closeOnLink` below is for.
+  const pathname = usePathname()
+  React.useEffect(() => {
+    setOpenMobile(false)
+  }, [pathname])
 
   // Helper to toggle the sidebar.
   const toggleSidebar = React.useCallback(() => {
@@ -179,6 +190,14 @@ function Sidebar({
   }
 
   if (isMobile) {
+    // A link to the page already on screen changes no route, so the provider's
+    // close-on-navigation never fires for it. A modified click opens a new
+    // tab and leaves this one, sheet included, as it was. `defaultPrevented`
+    // is no test here: next/link prevents the default on every plain click.
+    const closeOnLink = (event: React.MouseEvent<HTMLDivElement>) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return
+      if ((event.target as HTMLElement).closest("a[href]")) setOpenMobile(false)
+    }
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
         <SheetContent
@@ -198,7 +217,9 @@ function Sidebar({
             <SheetTitle>Sidebar</SheetTitle>
             <SheetDescription>Displays the mobile sidebar.</SheetDescription>
           </SheetHeader>
-          <div className="flex h-full w-full flex-col">{children}</div>
+          <div className="flex h-full w-full flex-col" onClick={closeOnLink}>
+            {children}
+          </div>
         </SheetContent>
       </Sheet>
     )
