@@ -186,6 +186,35 @@ export const EDITOR_TAKE_MEDIA = Object.freeze({
   camera: { url: "/art/preview-take.camera.mp4", startsAfterMs: -400 },
 });
 
+/**
+ * Where Maya clicked while she recorded the walkthrough, in the recording's
+ * pixels, and the zooms the helper suggests from them (`probe` on a take;
+ * `suggestZooms` in engine/lib/zooms.mjs made these from those clicks).
+ */
+export const EDITOR_TAKE_CLICKS = Object.freeze({
+  clicks: [[12.5, 640, 420], [13.4, 660, 430], [28.6, 1700, 600], [30, 1720, 610], [34.5, 2200, 640], [36.6, 2210, 650], [47.9, 400, 300], [54.5, 1280, 900], [55.8, 1300, 920], [63, 1500, 200]].map(([sec, x, y]) => ({ sec, x, y })),
+  zooms: [
+    { start: 11.9, end: 15.9, click: 12.5, x: 640, y: 420, clicks: 2 },
+    { start: 28, end: 32.5, click: 28.6, x: 1700, y: 600, clicks: 2 },
+    { start: 33.9, end: 39.1, click: 34.5, x: 2200, y: 640, clicks: 2 },
+    { start: 47.3, end: 50.4, click: 47.9, x: 400, y: 300, clicks: 1 },
+    { start: 53.9, end: 58.3, click: 54.5, x: 1280, y: 900, clicks: 2 },
+    { start: 62.4, end: 65.5, click: 63, x: 1500, y: 200, clicks: 1 },
+  ],
+});
+
+/** The review screen once Maya kept the zoom on the invoice and skipped the one on her sign-off. */
+export const EDITOR_ZOOMING = Object.freeze({
+  ...EDITOR_PROPOSED,
+  cut: {
+    ...EDITOR_PROPOSED.cut,
+    zooms: [[1, true], [5, false]].map(([n, kept]) => {
+      const { clicks: _clicks, ...zoom } = EDITOR_TAKE_CLICKS.zooms[n];
+      return { ...zoom, depth: 1.5, kept };
+    }),
+  },
+});
+
 /** Added a minute ago, nothing heard yet. */
 export const EDITOR_NEW = Object.freeze(base(2, {
   title: "September changelog",

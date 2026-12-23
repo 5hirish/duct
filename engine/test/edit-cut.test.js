@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { chapterLines, cutMarkdown, keptIntervals, quietest, removedWords, shortenGaps, shortPieces, subtractTrims, trimSounds } from "../lib/cut.mjs";
+import { chapterLines, clippingHabits, cutMarkdown, keptIntervals, quietest, removedWords, shortenGaps, shortPieces, subtractTrims, trimSounds } from "../lib/cut.mjs";
 import { hasFfmpeg, run } from "../lib/ffmpeg.mjs";
 import { cfrRate } from "../lib/matte.mjs";
 
@@ -59,6 +59,23 @@ test("a short filler between two words is never kept, even when the search windo
   expect(kept[0].end).toBeLessThanOrEqual(10.38);
   expect(kept[1].start).toBeGreaterThanOrEqual(10.52); // after the filler's end, within one window
   expect(kept[1].start).toBeGreaterThanOrEqual(kept[0].end);
+});
+
+test("a habit with no quiet join beside it is kept, one with a pause around it is cut", () => {
+  // "so it actually works. you know right": "actually" is glued to "it", "you know" to "right".
+  const caps = [w("so", 0.2, 0.5), w("it", 1.0, 1.2), w("actually", 1.2, 1.6), w("works.", 2.2, 2.6), w("you", 3.2, 3.4), w("know", 3.4, 3.6), w("right", 3.6, 3.9)];
+  const env = envFor(caps, 5);
+  const cuts = (why, spans) => removedWords(caps, { fillers: false, cuts: spans.map(([a, b]) => ({ words: [a, b], text: caps.slice(a, b + 1).map((c) => c.text).join(" "), why })) });
+  expect(clippingHabits(caps, cuts("tic", [[2, 2]]), env, -40)).toEqual([2]);
+  expect(clippingHabits(caps, cuts("filler", [[4, 5]]), env, -40)).toEqual([4, 5]);
+  // Quiet on both sides: "works." has 0.6 s of silence before it and after it.
+  expect(clippingHabits(caps, cuts("tic", [[3, 3]]), env, -40)).toEqual([]);
+  // Only habits, only one or two words: the rest are cut whatever the join costs.
+  for (const why of ["retake", "clarity", "yours", "awkward"]) expect(clippingHabits(caps, cuts(why, [[2, 2]]), env, -40)).toEqual([]);
+  expect(clippingHabits(caps, cuts("tic", [[4, 6]]), env, -40)).toEqual([]);
+  // A tic beside a retake shares its join: keeping the tic would not save the neighbour.
+  const mixed = removedWords(caps, { fillers: false, cuts: [{ words: [1, 1], text: "it", why: "retake" }, { words: [2, 2], text: "actually", why: "tic" }] });
+  expect(clippingHabits(caps, mixed, env, -40)).toEqual([]);
 });
 
 test("the last interval never runs past the end of the audio", () => {

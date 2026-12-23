@@ -245,6 +245,19 @@ export async function listenTo(grantId, path, { signal, invoke = tauri, has = he
   return { source: { rate: made.rate, read } };
 }
 
+/**
+ * Where the person clicked in a take from Duct's own recorder, and the zooms
+ * the helper suggests from it (`probe`'s `clicks` and `zooms`, issue #701):
+ * `{ clicks, zooms }`. Null for a recording with no clicks (another recorder,
+ * or clicks left off when it was made) and from an older helper, which does
+ * not say.
+ */
+export async function clicksIn(grantId, path, { signal, invoke = tauri, has = helperHas } = {}) {
+  if (!has(EditorJob.PROBE)) return null;
+  const found = await runQuietly({ job: EditorJob.PROBE, grantId, request: { path } }, { signal, invoke });
+  return Array.isArray(found?.clicks) && Array.isArray(found?.zooms) ? { clicks: found.clicks, zooms: found.zooms } : null;
+}
+
 /** Stop a job. The helper and its ffmpeg end with it. */
 export async function cancelJob(jobId, { invoke = tauri } = {}) {
   try {

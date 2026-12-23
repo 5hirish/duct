@@ -12,6 +12,7 @@
  */
 
 import { CutReason, EditorStatus } from "./editorEnums.js";
+import { planZooms } from "./editorZooms.js";
 
 // A silence this long starts a new paragraph on screen: about where a person
 // stopped to think. Long stretches without one break at the next sentence end.
@@ -248,6 +249,12 @@ export function chaptersOf(video) {
   return (video?.probe?.seconds || 0) < CHAPTERS_FROM_SECONDS ? [] : video?.cut?.chapters || [];
 }
 
+/** Whether two lists cut the same words, whatever zooms they keep. */
+export function sameCuts(a, b) {
+  const words = (cut) => ({ ...editBody(cut), zooms: undefined });
+  return JSON.stringify(words(a)) === JSON.stringify(words(b));
+}
+
 /** Whether two lists say the same thing to the backend (order aside). */
 export function sameList(a, b) {
   return JSON.stringify(editBody(a)) === JSON.stringify(editBody(b));
@@ -297,12 +304,17 @@ export function setReason(cut, why, off) {
   return { ...cut, cuts: cut.cuts.map((c) => (c.why === why ? { ...c, off } : c)) };
 }
 
-/** What `PUT …/cut` takes: word numbers and reasons. The text is read from the transcript there. */
+/**
+ * What `PUT …/cut` takes: word numbers and reasons (the text is read from the
+ * transcript there), and the zooms the person decided on, when there are any
+ * (`lib/editorZooms.js`); left out, the backend keeps the ones it has.
+ */
 export function editBody(cut) {
   return {
     level: cut.level,
     cuts: (cut.cuts || []).map((c) => ({ words: [c.words[0], c.words[1]], why: c.why, off: Boolean(c.off) })),
     chapters: (cut.chapters || []).map((c) => ({ word: c.word, title: c.title })),
+    ...(cut.zooms ? { zooms: cut.zooms } : {}),
   };
 }
 
@@ -327,7 +339,21 @@ export function compiledBody(result) {
     counts: result.counts || {},
     chapters: result.chapters ?? null,
     chapterProblem: result.chapterProblem ?? null,
+    ...(result.kept?.length ? { kept: result.kept.map(([at, why]) => [at, why]) } : {}),
   };
+}
+
+/**
+ * The list as it really cuts: a habit cut the helper left in, because cutting
+ * it would clip the word beside it (`kept` in its `cut` answer), is shown as
+ * not cut and marked `held`. The list itself is not changed; a press on it
+ * still switches the person's own choice.
+ */
+export function heldCuts(cut, compiled) {
+  const kept = new Set((compiled?.kept || []).map(([at]) => at));
+  if (!cut || !kept.size) return cut;
+  const held = (c) => !c.off && Array.from({ length: c.words[1] - c.words[0] + 1 }, (_, k) => c.words[0] + k).every((at) => kept.has(at));
+  return { ...cut, cuts: cut.cuts.map((c) => (held(c) ? { ...c, off: true, held: true } : c)) };
 }
 
 /** Where the `n`th render of a recording goes: beside it, never on top of a file. */
@@ -338,14 +364,16 @@ export function renderOut(path, n = 1) {
   return `${base}.edited${n > 1 ? `-${n}` : ""}.mp4`;
 }
 
-/** The helper's `render` job for the list that was applied: the kept pieces of one recording. */
+/** The helper's `render` job for the list that was applied: the kept pieces of one recording, and its kept zooms. */
 export function renderRequest(video, out) {
   const { compiled } = video.applied;
+  const zooms = planZooms(video.applied.cut, { source: "a", width: video.probe?.width, height: video.probe?.height });
   return {
     edit: {
       fps: compiled.fps,
       sources: { a: { path: video.path } },
       ranges: compiled.ranges.map((r) => ({ source: "a", start: r.start, end: r.end })),
+      ...(zooms.length ? { zooms } : {}),
     },
     out,
   };

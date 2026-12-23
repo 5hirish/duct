@@ -12,7 +12,7 @@
 //
 // Jobs:
 //   version                          what this helper is and what it can do
-//   probe   { path }                 a recording's length, size, frame rate and audio streams
+//   probe   { path }                 a recording's length, size, frame rate and audio streams; for a take, its clicks and the zooms they suggest
 //   thumbnail { paths }              up to twelve recordings at a glance: each one's length, size, date and a small picture
 //   stills  { path, at }             up to six pictures of one video, at the seconds asked for
 //   audio   { path, stream? }        the recording's voice as small MP3 pieces, for speech-to-text
@@ -44,12 +44,13 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, utimesSync, writeFileSync, writeSync } from "node:fs";
 import path from "node:path";
 import { ENCODERS, PlanError, VIDEO_EXT, AUDIO_EXT, existingFile, guardApiKey, guardCaptions, guardCutSpec, guardEdit, guardOutput, resolveRoot, workDir } from "./lib/guard.mjs";
-import { chapterLines, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims, trimSounds } from "./lib/cut.mjs";
+import { chapterLines, clippingHabits, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims, trimSounds } from "./lib/cut.mjs";
 import { hasFfmpeg, parseRate, probe, run, setSafeInputs } from "./lib/ffmpeg.mjs";
 import { render, soundOf } from "./lib/render.mjs";
 import { applyStyle, loadStyle, lookFiles, withAssets } from "./lib/style.mjs";
 import { cornerCamera, onVideoClock, readTake } from "./lib/take.mjs";
 import { buildTimeline, canvasOf, layoutRanges, mapSourceTime, readTimeline } from "./lib/timeline.mjs";
+import { suggestZooms } from "./lib/zooms.mjs";
 import { UPLOAD_EXT, guardUploadHeaders, guardUploadUrl, putFile } from "./lib/upload.mjs";
 import { OPENROUTER_STT_DEFAULT_MODEL, ownedWords, planChunks, transcribeWithOpenRouter } from "./transcribe/openrouter-stt.mjs";
 
@@ -70,16 +71,24 @@ function probeJob(req, { root }) {
   fields(req, "request", ["path"]);
   const file = existingFile(root, req.path, "path", [...VIDEO_EXT, ...AUDIO_EXT]);
   const info = probe(file);
-  return {
+  const take = readTake(root, file);
+  const answer = {
     path: relative(root, file),
     seconds: info.duration,
     width: info.width,
     height: info.height,
     fps: info.rate ? Number(parseRate(info.rate).value.toFixed(3)) : null,
     // A take's voice is a track of it, wherever it is kept: with the computer's sound off it is the only one.
-    audioStreams: info.audioStreams + (readTake(root, file).voice ? 1 : 0),
+    audioStreams: info.audioStreams + (take.voice ? 1 : 0),
     bytes: statSync(file).size,
   };
+  // Only Duct's recorder saves clicks, so only a take has these; a page that does not know them reads past.
+  if (take.clicks && info.width) {
+    const clicks = take.clicks.filter((c) => c.sec <= info.duration && c.x <= info.width && c.y <= info.height);
+    answer.clicks = clicks.map((c) => ({ sec: Number(c.sec.toFixed(3)), x: Math.round(c.x), y: Math.round(c.y) }));
+    answer.zooms = suggestZooms(clicks, { width: info.width, height: info.height, seconds: info.duration });
+  }
+  return answer;
 }
 
 // A dozen is a shelf or a screen of tiles, and one job for all of them is one program started, not twelve.
@@ -368,6 +377,8 @@ async function transcribeJob(req, { root, emit }) {
 // A cut list says which words go. Where the cut falls is decided on the audio: every join moves to the
 // quietest 10 ms beside the word, and a silence is measured on the waveform, not on the transcript's
 // timings. So the same list gives the same ranges every time, and the page never places a cut itself.
+// One cut is not made: a tic or filler with no quiet join beside it stays in, because a habit heard is
+// better than a word clipped, and the answer lists it in `kept`.
 // It also takes out what the list cannot name: a cough or a throat clear the speech model never wrote
 // down, alone in a pause between two kept words (`trimSounds` holds the rules), listed in `sounds`.
 function cutJob(req, { root }) {
@@ -385,6 +396,8 @@ function cutJob(req, { root }) {
   if (why.size >= captions.length) throw new PlanError("spec", "cuts every word");
   const fps = info.rate ? parseRate(info.rate).value : 30;
   const { env, threshold } = loudness(spoken, stream);
+  const kept = clippingHabits(captions, why, env, threshold);
+  for (const i of kept) why.delete(i);
   const { intervals, sounds } = trimSounds(subtractTrims(keptIntervals(captions, why, env), spec.trims, env), captions, why, env, threshold);
   const { keep, dropped } = shortPieces(shortenGaps(intervals, env, threshold, spec.gaps), captions, why, 2 / fps);
   for (const d of dropped) d.words.forEach((i) => why.set(i, "short"));
@@ -411,6 +424,7 @@ function cutJob(req, { root }) {
     ranges,
     removed: [...why.entries()].sort((a, b) => a[0] - b[0]),
     counts,
+    kept: kept.map((i) => [i, "clips"]),
     trims: spec.trims?.length ?? 0,
     sounds: sounds.map((s) => ({ start: +s.start.toFixed(3), end: +s.end.toFixed(3) })),
     chapters,
@@ -516,7 +530,7 @@ function parseFlags(argv) {
 /**
  * Run one job. `argv` is [job, ...flags], `stdin` the request text, `emit` receives each event.
  * Resolves to the exit code. Never rejects: every failure is an `error` event. `transport` is for
- * tests: the connection and the name lookup `upload` uses.
+ * tests: what `upload` reaches the network with (`putFile` in lib/upload.mjs lists them).
  */
 export async function runJob(argv, stdin, emit, transport = {}) {
   try {

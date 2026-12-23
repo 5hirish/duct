@@ -16,6 +16,8 @@ reason (``DUCT_API_KEY`` ships to the browser).
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
 from types import SimpleNamespace
 from uuid import UUID, uuid4
 
@@ -381,6 +383,77 @@ def _applied(api, project, model):
     res = api.post(f"/api/editor/videos/{video['id']}/apply", json={"list_id": video["list_id"], "compiled": COMPILED})
     assert res.status_code == 200, res.text
     return res.json()
+
+
+ZOOM = {"start": 4.4, "end": 9.5, "click": 5.0, "x": 812, "y": 403, "path": [[0.6, 812, 403], [2.1, 900, 410]], "depth": 1.5}
+
+
+def test_a_kept_zoom_is_a_new_list_to_apply_and_render_and_survives_a_fresh_proposal(db, project, owner, model):
+    api = client(db, owner)
+    video = _applied(api, project, model)
+    base = f"/api/editor/videos/{video['id']}"
+    applied_id = video["list_id"]
+    same = {
+        "level": video["cut"]["level"],
+        "cuts": [{"words": c["words"], "why": c["why"], "off": bool(c.get("off"))} for c in video["cut"]["cuts"]],
+        "chapters": [{"word": c["word"], "title": c["title"]} for c in video["cut"]["chapters"]],
+    }
+
+    # Skipping a suggestion changes nothing the video will be.
+    skipped = api.put(f"{base}/cut", json={**same, "zooms": [{**ZOOM, "kept": False}]}).json()
+    assert skipped["list_id"] == applied_id and skipped["cut"]["zooms"][0]["kept"] is False
+
+    # Keeping one does: it has to be applied, and the zooms that go out are the applied ones.
+    kept = api.put(f"{base}/cut", json={**same, "zooms": [{**ZOOM, "kept": True}]}).json()
+    assert kept["list_id"] != applied_id and kept["spec"] == skipped["spec"], "the cut job is sent the same list"
+    stale = api.post(f"{base}/apply", json={"list_id": applied_id, "compiled": COMPILED})
+    assert stale.status_code == 409
+    video = api.post(f"{base}/apply", json={"list_id": kept["list_id"], "compiled": COMPILED}).json()
+    assert videos.kept_zooms(video["applied"]["cut"]) == [ZOOM]
+
+    # An edit that says nothing of zooms keeps them, and so does a fresh proposal of the cuts.
+    assert api.put(f"{base}/cut", json=same).json()["cut"]["zooms"][0]["kept"] is True
+    model.answers = [CutProposal(cuts=[])]
+    again = api.post(f"{base}/cut/propose", json={"level": "heavy"}).json()
+    assert again["cut"]["zooms"] == video["applied"]["cut"]["zooms"]
+
+
+@pytest.mark.parametrize(
+    "zoom",
+    [
+        {**ZOOM, "depth": 3},
+        {**ZOOM, "click": 10.0},
+        {**ZOOM, "end": 4.4},
+        {**ZOOM, "x": -1},
+        {**ZOOM, "path": [[0.1, 5]]},
+        {**ZOOM, "rect": [0, 0, 10, 10]},
+    ],
+)
+def test_a_zoom_that_is_not_one_the_helper_could_suggest_is_refused(db, project, owner, model, zoom):
+    api = client(db, owner)
+    video = _applied(api, project, model)
+    res = api.put(f"/api/editor/videos/{video['id']}/cut", json={"level": "medium", "cuts": [], "zooms": [{**zoom, "kept": True}]})
+    assert res.status_code == 422
+
+
+def test_the_zoom_depths_are_the_ones_the_engine_suggests():
+    engine = (Path(__file__).resolve().parents[2] / "engine" / "lib" / "zooms.mjs").read_text()
+    match = re.search(r"export const ZOOM_DEPTHS = \[([^\]]+)\];", engine)
+    assert match and tuple(float(n) for n in match.group(1).split(",")) == videos.ZOOM_DEPTHS
+    assert re.search(rf"export const ZOOM_DEPTH = {videos.ZOOM_DEPTH};", engine)
+
+
+def test_the_habit_words_the_helper_left_in_are_kept_with_what_was_applied(db, project, owner, model):
+    api = client(db, owner)
+    video = _transcribe(api, _add(api, project))
+    model.answers = [CutProposal(cuts=[])]
+    video = api.post(f"/api/editor/videos/{video['id']}/cut/propose", json={}).json()
+    compiled = {**COMPILED, "kept": [[1, "clips"]]}
+    applied = api.post(f"/api/editor/videos/{video['id']}/apply", json={"list_id": video["list_id"], "compiled": compiled})
+    assert applied.status_code == 200, applied.text
+    assert applied.json()["applied"]["compiled"]["kept"] == [[1, "clips"]]
+    bad = api.post(f"/api/editor/videos/{video['id']}/apply", json={"list_id": video["list_id"], "compiled": {**COMPILED, "kept": [[-1, "clips"]]}})
+    assert bad.status_code == 422
 
 
 def test_a_render_is_recorded_against_the_list_it_was_made_from(db, project, owner, model):

@@ -117,6 +117,11 @@ msgstr "{0, plural, other {# 件の変更を承認する}}"
 msgid "{0, plural, one {# change} other {# changes}}"
 msgstr "{0, plural, one {# 件の変更} other {# 件の変更}}"
 
+#. placeholder {0}: row.clicks || 1
+#: src/components/editor/ZoomPanel.jsx
+msgid "{0, plural, one {# click} other {# clicks}}"
+msgstr "{0, plural, one {# クリック} other {# クリック}}"
+
 #. placeholder {0}: table.header.length
 #: src/components/canvas/FilePreview.jsx
 msgid "{0, plural, one {# column} other {# columns}}"
@@ -543,6 +548,10 @@ msgstr "{chosenCount, plural, one {# 件の変更を承認する} other {# 件�
 msgid "{clean, plural, one {# other area has nothing to fix.} other {# other areas have nothing to fix.}}"
 msgstr "{clean, plural, one {他の # 領域には修正点はありません。} other {他の # 領域には修正点はありません。}}"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "{clicks, plural, one {You clicked # time} other {You clicked # times}}"
+msgstr "{clicks, plural, one {# 回クリックしました} other {# 回クリックしました}}"
+
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{competitorCount, plural, one {# competitor} other {# competitors}}"
 msgstr "{competitorCount, plural, other {# 競合}}"
@@ -797,6 +806,10 @@ msgstr "{found, plural, one {# 件の指摘事項} other {# 件の指摘事項}}
 #~ msgid "{from} – {to}"
 #~ msgstr "{from} ～ {to}"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "{from} to {to}"
+msgstr "{from} から {to}"
+
 #: src/components/execution/ChangeSetCard.jsx
 msgid "{goingCount, plural, one {Apply # change} other {Apply # changes}}"
 msgstr "{goingCount, plural, one {# 件の変更を適用する} other {# 件の変更を適用する}}"
@@ -901,6 +914,10 @@ msgstr "{inviter}が<0>{project}</0>にあなたを招待しました"
 #: src/components/editor/EditorWorkspace.jsx
 msgid "{kept} from {source} · not applied yet"
 msgstr "{kept}（元は {source}）· まだ適用されていません"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "{kept} kept · {skipped} skipped"
+msgstr "{kept} 保持 · {skipped} スキップ"
 
 #: src/components/content/FeedSummary.jsx
 msgid "{kept} of {total} kept"
@@ -1084,6 +1101,14 @@ msgstr "最初のバイトまで{ms}ミリ秒"
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "{n, plural, one {# more waiting} other {# more waiting}}"
 msgstr "{n, plural, one {他 # 件が待機中} other {他 # 件が待機中}}"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "{n, plural, one {# zoom suggested from your clicks} other {# zooms suggested from your clicks}}"
+msgstr "{n, plural, one {クリックから提案されたズーム # 件} other {クリックから提案されたズーム # 件}}"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "{n, plural, one {Keep it} other {Keep all #}}"
+msgstr "{n, plural, one {残す} other {# 件すべて残す}}"
 
 #: src/components/audit/AuditStepProgress.jsx
 msgid "{n} chars"
@@ -3278,6 +3303,14 @@ msgstr "カットを適用"
 msgid "Apply now"
 msgstr "今すぐ適用"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "Apply to put the zooms you kept into the video."
+msgstr "適用すると、保持したズームが動画に反映されます。"
+
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Apply zooms"
+msgstr "ズームを適用"
+
 #: src/components/insights/desk/DeskNextDone.jsx
 msgid "Applying"
 msgstr "適用中"
@@ -4617,6 +4650,7 @@ msgid "Click or drag"
 msgstr "クリックまたはドラッグ"
 
 #: src/components/content/PlanDayOne.jsx
+#: src/components/editor/ZoomPanel.jsx
 #: src/lib/growthReportCopy.js
 #: src/lib/searchGrowthCopy.js
 msgid "Clicks"
@@ -5769,6 +5803,10 @@ msgstr "ダッシュボード"
 msgid "Dashboards"
 msgstr "ダッシュボード"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "Dashed: suggested · orange: kept · faded: skipped · a tick on Clicks is one click"
+msgstr "破線: 提案 · オレンジ: 保持 · 薄色: スキップ · クリック欄のチェックは1回のクリック"
+
 #: src/components/insights/desk/DeskLists.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/lib/agentScopes.js
@@ -6898,6 +6936,10 @@ msgstr "各変更は、適用時に記録されたロールバックハンドル
 #~ msgid "Each item shows up in one card only — sorted by who’s holding it."
 #~ msgstr "各項目は1枚のカードにのみ表示され、担当者ごとにソートされます。"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "Each one eases in just before you click, follows your clicks while you work and eases out after. Nothing zooms until you keep it."
+msgstr "各ズームはクリック直前にイーズインし、操作中のクリックに追従し、直後にイーズアウトします。保持するまでズームは反映されません。"
+
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Each redirect hop bleeds crawl budget and PageRank."
 #~ msgstr "各リダイレクトホップはクロールバジェットとPageRankを消費します。"
@@ -7031,6 +7073,10 @@ msgstr "Editor Studio はデスクトップ版Ductで使えます"
 #: src/components/content/BrandContextForm.jsx
 msgid "editorial / minimal / bold"
 msgstr "エディトリアル / ミニマル / ボールド"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "Edits"
+msgstr "編集"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "Educational carousel"
@@ -8595,6 +8641,10 @@ msgstr "Ductの書き方"
 msgid "How far ahead?"
 msgstr "どれくらい先まで？"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "How far to zoom in at {at}"
+msgstr "{at} でのズーム倍率"
+
 #: src/components/workspace/ComposerDials.jsx
 msgid "How freely Duct may act"
 msgstr "Ductがどの程度自由に動作するか"
@@ -9198,6 +9248,7 @@ msgstr "更新完了"
 msgid "Kanban"
 msgstr "カンバン"
 
+#: src/components/editor/ZoomPanel.jsx
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Keep"
 msgstr "保持"
@@ -9253,9 +9304,13 @@ msgstr "制限に達しても作業を続行する"
 msgid "Keeps every page Duct writes short enough to finish: the answer on the first screen, each number once, a sentence where a chart would repeat itself."
 msgstr "Ductが作成するページを最後まで読み切れる短さに保ちます。最初の画面に結論を表示し、数字の重複を避け、チャートが繰り返される場所は1文で伝えます。"
 
-#: src/components/editor/CutPanel.jsx
-#~ msgid "Kept"
-#~ msgstr "残す部分"
+#: src/components/editor/ZoomPanel.jsx
+msgid "kept"
+msgstr "保持"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "Kept"
+msgstr "残す部分"
 
 #: src/lib/contentFeedLabels.js
 msgid "Kept back by your setting"
@@ -9430,6 +9485,10 @@ msgstr "このプロジェクトを離れますか？"
 #: src/components/insights/BriefEditor.jsx
 #~ msgid "Leave without saving?"
 #~ msgstr "保存せずに離れますか？"
+
+#: src/components/editor/CutTranscript.jsx
+msgid "Left in: cutting it would clip the word beside it"
+msgstr "残しました: カットすると隣の単語が切れてしまいます"
 
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Left out:"
@@ -12927,6 +12986,10 @@ msgstr "GIF を再生"
 msgid "Play the recording"
 msgstr "録音を再生"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "Play the zoom at {at}"
+msgstr "{at} のズームを再生"
+
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Playful"
 msgstr "遊び心のある"
@@ -16204,6 +16267,7 @@ msgid "Skills"
 msgstr "スキル"
 
 #: src/components/content/DraftsQueue.jsx
+#: src/components/editor/ZoomPanel.jsx
 #: src/components/insights/AccountSelect.jsx
 #: src/components/insights/ToolApproval.jsx
 msgid "Skip"
@@ -16226,9 +16290,11 @@ msgid "Skip to main content"
 msgstr "メインコンテンツへスキップ"
 
 #: src/components/artifacts/blocks/Sources.jsx
+#: src/components/editor/ZoomPanel.jsx
 msgid "skipped"
 msgstr "スキップ済み"
 
+#: src/components/editor/ZoomPanel.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Skipped"
 msgstr "スキップ"
@@ -16753,6 +16819,10 @@ msgstr "改善を提案"
 #: src/lib/agentScopes.js
 msgid "Suggest changes to your ad and tag accounts, which wait for you to approve in Duct"
 msgstr "広告やタグアカウントへの変更を提案します（Ductでの承認待ちとなります）"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "suggested"
+msgstr "提案"
 
 #: src/components/content/PlanQuickActions.jsx
 msgid "Suggested next steps"
@@ -18406,6 +18476,10 @@ msgstr "時間枠"
 #~ msgid "Timed on the cut video. They go under the description when you copy it."
 #~ msgstr "カット後の動画に合わせた時間です。説明をコピーすると、その下に入ります。"
 
+#: src/components/editor/ZoomPanel.jsx
+msgid "Timeline"
+msgstr "タイムライン"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "Timing the first response…"
 msgstr "最初のレスポンスの時間を計測しています…"
@@ -19135,6 +19209,7 @@ msgstr "Duct経由"
 
 #: src/components/canvas/CanvasFrames.jsx
 #: src/components/canvas/CanvasStart.jsx
+#: src/components/editor/ZoomPanel.jsx
 #: src/lib/contentEnums.js
 msgid "Video"
 msgstr "動画"
@@ -21097,6 +21172,15 @@ msgstr "YouTube はこれらをチャプターとして受け付けません。3
 msgid "Zernio"
 msgstr "Zernio"
 
+#. placeholder {0}: clock(row.click)
+#: src/components/editor/ZoomPanel.jsx
+msgid "Zoom at {0}, {name}"
+msgstr "{0} のズーム、{name}"
+
+#: src/components/editor/ZoomPanel.jsx
+msgid "Zoom at {at}"
+msgstr "{at} のズーム"
+
 #: src/components/canvas/CanvasDesk.jsx
 msgid "Zoom in"
 msgstr "拡大"
@@ -21128,6 +21212,10 @@ msgstr "全体表示"
 #: src/components/canvas/CanvasDesk.jsx
 msgid "Zoom to fit (1)"
 msgstr "全体表示 (1)"
+
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Zooms"
+msgstr "ズーム"
 
 #: src/lib/userProfile.js
 msgid "हिन्दी"
