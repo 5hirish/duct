@@ -1000,7 +1000,10 @@ a.cl-version:hover { background: rgba(255, 92, 0, .14); }
 /* ── COOKIE CONSENT ──
    A bar, not a blocking overlay: the page is readable while the question is
    open, and Decline sits at the same size and the same click distance as
-   Accept, which is the part the AEPD actually checks. */
+   Accept, which is the part the AEPD actually checks.
+   On a narrow or short window the text is two lines and "Show more": whole, it
+   covered 44% of a phone (51% in German) and with it every button of the home
+   page's hero. */
 .consent-bar {
   position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 200;
   max-width: 880px; margin: 0 auto;
@@ -1014,19 +1017,42 @@ a.cl-version:hover { background: rgba(255, 92, 0, .14); }
 @media (prefers-reduced-motion: reduce) { .consent-bar { animation: none; } }
 
 .consent-copy { flex: 1 1 380px; min-width: 0; }
+.consent-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  column-gap: 16px; margin-bottom: 6px;
+}
 .consent-copy h2 {
   font-family: var(--sans); font-size: 15px; font-weight: 600;
-  line-height: 1.3; letter-spacing: 0; color: var(--navy); margin-bottom: 6px;
+  line-height: 1.3; letter-spacing: 0; color: var(--navy); margin: 0;
 }
+/* The padding makes a 44px target; the margin gives the height back. */
+.consent-more {
+  display: none; margin: -12px 0; padding: 12px 0;
+  background: none; border: none; cursor: pointer;
+  font-family: var(--sans); font-size: 13.5px; line-height: 20px; color: var(--navy);
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.consent-more:focus-visible { outline: 2px solid var(--orange); outline-offset: -8px; }
 .consent-copy h2:focus { outline: none; }
 .consent-copy p { font-size: 13.5px; font-weight: 300; line-height: 1.65; color: var(--navy-3); }
 .consent-copy a { color: var(--navy); text-decoration: underline; text-underline-offset: 2px; }
 
-.consent-actions { flex: 0 0 auto; display: flex; gap: 10px; }
-.consent-actions .btn { padding: 11px 24px; font-size: 14px; }
+/* Two equal columns, so neither answer is wider for having the longer word. */
+.consent-actions { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.consent-actions .btn { padding: 11px 24px; font-size: 14px; justify-content: center; }
 
 @media (max-width: 640px) {
   .consent-bar { gap: 16px; padding: 18px; }
   .consent-actions { width: 100%; }
-  .consent-actions .btn { flex: 1 1 0; justify-content: center; }
+  /* At 320px "Akzeptieren" and 24px a side outgrew its half. */
+  .consent-actions .btn { padding-inline: 12px; }
+}
+@media (max-width: 640px), (max-height: 510px) {
+  .consent-more { display: block; }
+  .consent-copy p.is-cut {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+    overflow: hidden;
+  }
+  /* Past the cut the policy link would still take the Tab key, unseen. */
+  .consent-copy p.is-cut a { visibility: hidden; }
 }

@@ -215,6 +215,42 @@ test("declining after accepting clears PostHog's cookies and storage", async ({ 
 });
 
 
+// Whole, the text covered 44% of a phone (51% in German) and every button of
+// the home page's hero. 664 is what Safari's bars leave of a 390x844 screen.
+for (const [path, name, decline, accept, more, less] of [
+  ["/", "Cookies, honestly", "Decline", "Accept", "Show more", "Show less"],
+  ["/de/", "Cookies, ehrlich gesagt", "Ablehnen", "Akzeptieren", "Mehr anzeigen", "Weniger anzeigen"],
+]) {
+  test(`on a phone ${path} the question is short, and opens whole when asked`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await page.goto(`${ORIGIN}${path}`);
+    const question = page.getByRole("dialog", { name });
+    await expect(question).toBeVisible();
+    const share = () => question.evaluate((bar) => (innerHeight - bar.getBoundingClientRect().top) / innerHeight);
+    await expect.poll(share).toBeLessThanOrEqual(0.3);
+
+    // The policy link past the cut is out of the Tab order until it is seen.
+    const policy = question.locator("a");
+    await expect(policy).toBeHidden();
+    await question.getByRole("button", { name: more }).click();
+    await expect(policy).toBeVisible();
+    await question.getByRole("button", { name: less }).click();
+    await expect(policy).toBeHidden();
+  });
+
+  test(`${path} asks with two answers of one size, on a phone and a laptop`, async ({ page }) => {
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${ORIGIN}${path}`);
+      const [no, yes] = await Promise.all(
+        [decline, accept].map((label) => page.getByRole("button", { name: label }).boundingBox()),
+      );
+      expect(Math.abs(no.width - yes.width), `at ${width}px`).toBeLessThan(1);
+      expect(Math.abs(no.height - yes.height), `at ${width}px`).toBeLessThan(1);
+    }
+  });
+}
+
 test("the footer link reopens the choice after it was made", async ({ page }) => {
   await page.goto(`${ORIGIN}/`);
   await page.getByRole("button", { name: "Decline" }).click();

@@ -459,6 +459,16 @@ msgstr "搜索广告系列"
 
 #: assets/*.js
 msgctxt "js"
+msgid "Show less"
+msgstr "显示更少"
+
+#: assets/*.js
+msgctxt "js"
+msgid "Show more"
+msgstr "显示更多"
+
+#: assets/*.js
+msgctxt "js"
 msgid "Sign-ups"
 msgstr "注册数"
 
