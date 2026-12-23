@@ -48,10 +48,32 @@ _SPA_PATTERNS: list[tuple[str, str, str]] = [
 ]
 
 
+# Tags a browser breaks the line at. Words on either side of one are two
+# words, whatever the markup has between them.
+_LINE_BREAKS = frozenset(
+    {"br", "p", "div", "li", "tr", "td", "th", "dt", "dd", "section", "article", "header", "footer", "blockquote"}
+    | {f"h{level}" for level in range(1, 7)}
+)
+
+
 def _get_text(node) -> str:
+    """A node's text as a person reads it: one line, single spaces.
+
+    The parser's own `text(strip=True)` joins the pieces with nothing between
+    them, so `<h1>delightful products<br>at scale.</h1>` came back as
+    "productsat scale." and was quoted to the site's owner as their heading.
+    A break tag is a space here; inline tags (`<b>`, `<span>`) add none, so a
+    word styled in parts stays one word.
+    """
     if node is None:
         return ""
-    return (node.text(deep=True, strip=True) or "").strip()
+    parts: list[str] = []
+    for piece in node.traverse(include_text=True):
+        if piece.tag == "-text":
+            parts.append(piece.text_content or "")
+        elif piece.tag in _LINE_BREAKS:
+            parts.append(" ")
+    return " ".join("".join(parts).split())
 
 
 def _attr(node, name: str, default: str = "") -> str:

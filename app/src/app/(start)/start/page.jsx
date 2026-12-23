@@ -699,6 +699,7 @@ function StartPageContent() {
                 onSkip={onSkip}
                 startLabel={<Trans>Start the full audit</Trans>}
                 skipLabel={<Trans>Not now, keep my answer</Trans>}
+                leaving={skipped}
                 keepPlace
               />
               {/* Documents ride on this step: beside the button that starts

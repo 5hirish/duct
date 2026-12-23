@@ -15707,6 +15707,10 @@ msgstr "Enviado enquanto o agente estava ocupado; ele lê isso na próxima etapa
 msgid "Sent with each request, never stored by Duct unless you ask."
 msgstr "Enviado com cada solicitação, nunca armazenado pelo Duct a menos que você peça."
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Sent with each request. Duct keeps it only if the box below is ticked."
+msgstr "Enviada com cada solicitação. O Duct só a guarda se a caixa abaixo estiver marcada."
+
 #: src/lib/userProfile.js
 msgid "SEO / Content Lead"
 msgstr "SEO / Líder de Conteúdo"

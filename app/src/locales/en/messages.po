@@ -15707,6 +15707,10 @@ msgstr "Sent while the agent was busy; it reads this at its next step."
 msgid "Sent with each request, never stored by Duct unless you ask."
 msgstr "Sent with each request, never stored by Duct unless you ask."
 
+#: src/components/onboarding/ProviderStep.jsx
+msgid "Sent with each request. Duct keeps it only if the box below is ticked."
+msgstr "Sent with each request. Duct keeps it only if the box below is ticked."
+
 #: src/lib/userProfile.js
 msgid "SEO / Content Lead"
 msgstr "SEO / Content Lead"

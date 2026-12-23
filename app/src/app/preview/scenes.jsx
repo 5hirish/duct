@@ -9337,6 +9337,25 @@ export const SCENES = [
     ),
   },
   {
+    id: "provider-step-leaving",
+    state: "“Not now” was pressed and the next page is loading",
+    group: "ProviderStep",
+    title: "Step II, on the way out",
+    note: "The way out waits a beat and then loads a route, about three seconds on a slow connection. The pressed button shows a spinner and neither can be pressed again; before this the tap changed nothing on screen.",
+    render: () => (
+      <div style={{ maxWidth: 520, padding: 24 }}>
+        <ProviderStep
+          onVerified={() => {}}
+          onSkip={() => {}}
+          startLabel="Start the full audit"
+          skipLabel="Not now, keep my answer"
+          leaving
+          loadProviders={async () => ({ providers: [], chatgptAuthEnabled: true })}
+        />
+      </div>
+    ),
+  },
+  {
     id: "provider-step-key-only",
     state: "the backend's ChatGPT switch is off",
     group: "ProviderStep",

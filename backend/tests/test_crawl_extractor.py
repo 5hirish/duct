@@ -82,3 +82,18 @@ def test_the_author_is_read_off_the_whole_page(body, name, visible):
 def test_a_questions_section_is_found_wherever_it_sits(body, found):
     """It sits at the end, past the headings the signals keep."""
     assert extract_signals(f"<body>{body}</body>", URL).has_qa_section is found
+
+
+@pytest.mark.parametrize(("heading", "read"), [
+    ("Building lean and delightful products<br>at scale.", "Building lean and delightful products at scale."),
+    ("<div>Book more shoots</div><div>with less admin</div>", "Book more shoots with less admin"),
+    ("Stop <em>paying</em> for it", "Stop paying for it"),
+    ("<span>Stop</span> <span>paying</span>", "Stop paying"),
+    ("Re<b>book</b>ing made   easy\n for you", "Rebooking made easy for you"),
+])
+def test_a_heading_is_read_as_a_person_reads_it(heading, read):
+    """A line break is a space and an inline tag is not: the free check quotes
+    the heading back to the site's owner, and "productsat scale." was theirs."""
+    signals = extract_signals(f"<head><title>Solo  Budget\n</title></head><body><h1>{heading}</h1></body>", URL)
+    assert signals.h1s == [read]
+    assert signals.title == "Solo Budget"
