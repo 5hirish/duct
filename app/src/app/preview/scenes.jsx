@@ -79,7 +79,7 @@ import { EditorPhase, EditorProblem } from "@/hooks/useEditorVideo";
 import { JobCode } from "@/lib/editorShell";
 import {
   EDITOR_FOLDER, EDITOR_GOING_UP, EDITOR_NEW, EDITOR_NO_CHANNEL, EDITOR_NO_SCHEDULER, EDITOR_OUTLETS, EDITOR_OUTLETS_SHORT, EDITOR_OUTLETS_TWO,
-  EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TAKE, EDITOR_TAKE_MEDIA, EDITOR_TALL_FRAME, editorFrame, editorGlance, editorStats, editorSummary,
+  EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TAKE, EDITOR_TAKE_MEDIA, EDITOR_TALL_FRAME, editorFrame, editorGlance, editorStats, editorStill, editorSummary,
 } from "@/lib/__fixtures__/editorStory.mjs";
 import CloneSourceNote from "@/components/content/CloneSourceNote";
 import { FormatCard, FormatDetailSheet, FormatEditorSheet } from "@/components/content/FormatLibrary";
@@ -4535,17 +4535,19 @@ function EditorScene({ live = true, video: initial, canEdit = true, tab, phase =
   const actions = { ...EDITOR_NOOP, correct, edit: (cut) => setVideo((v) => ({ ...v, cut, spec: specOf(cut) })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
   return (
     <div className="app-main w-full bg-background p-6">
-      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} openWith={plays} listenWith={live ? editorListens : editorCannotListen} compileWith={editorCompiles} askSpeech={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
+      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} stillsWith={editorStills} openWith={plays} listenWith={live ? editorListens : editorCannotListen} compileWith={editorCompiles} askSpeech={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
     </div>
   );
 }
 
 // One state of the publish controls, named, as they sit under the video's picture and title.
-function PublishStateRow({ name, video = EDITOR_RENDERED, outlets = EDITOR_OUTLETS, canUpload = true, phase = null, progress = null }) {
+// `stills`: the frames its thumbnail can be, where the row shows the strip.
+function PublishStateRow({ name, video = EDITOR_RENDERED, outlets = EDITOR_OUTLETS, stills = null, canUpload = true, phase = null, progress = null }) {
+  const [stillAt, setStillAt] = useState(0);
   return (
     <div className="flex flex-col gap-3 py-5 first:pt-0 last:pb-0">
       <p className="text-xs font-medium text-muted-foreground">{name}</p>
-      <PublishControls video={video} outlets={outlets} phase={phase} progress={progress} startedAt={0} canPublish canUpload={canUpload}
+      <PublishControls video={video} outlets={outlets} stills={stills} stillAt={stillAt} onStill={setStillAt} phase={phase} progress={progress} startedAt={0} canPublish canUpload={canUpload}
         onLoad={EDITOR_NOOP.loadOutlets} onPublish={() => {}} onCancel={() => {}} />
     </div>
   );
@@ -4563,6 +4565,10 @@ const editorGlanceAll = (_grantId, items) =>
 const editorCanGlance = () => true;
 // The Publish tab's picture, from the story, where the app would ask the helper.
 const EDITOR_GLANCE_WITH = { glance: (grantId, items) => editorGlanceAll(grantId, items), can: () => true };
+// The frames its thumbnail can be, a moment late like the helper's, so the strip shimmers first.
+const editorStills = (_grantId, _path, at) => new Promise((resolve) => setTimeout(() => resolve(at.map((sec, n) => ({ sec, image: editorStill(n) }))), 400));
+const EDITOR_STILLS = [10, 24.3, 72.9, 121.5, 170.1, 218.7].map((sec, n) => ({ sec, image: editorStill(n) }));
+const EDITOR_STILLS_COMING = EDITOR_STILLS.map(({ sec }) => ({ sec }));
 const editorCannotGlance = () => false;
 
 // One file by itself, as the shell from 0.11.0 on a Mac offers it.
@@ -8525,18 +8531,20 @@ export const SCENES = [
     state: "applied and rendered, kit written",
     group: "Editor Studio",
     title: "The render and the publishing kit",
-    note: "The Publish tab after Apply. The file's place inside the attached folder (never a path on the disk), then three titles, a description and tags written from the words that are left, then the card that sends the file out. Every field is editable and has a Copy; the description copies with the chapter lines under it. What to check: Publish is the screen's one filled button once the render matches the list; the card shows the title that goes out and it follows Or use; Private is chosen until the person picks otherwise.",
+    note: "The Publish tab after Apply. The file's place inside the attached folder (never a path on the disk), then three titles, a description and tags written from the words that are left, then the card that sends the file out. Every field is editable and has a Copy; the description copies with the chapter lines under it. What to check: Publish is the screen's one filled button once the render matches the list; the card shows the title that goes out and it follows Or use; Private is chosen until the person picks otherwise; picking another thumbnail frame changes the picture at the top, because that is what goes out.",
     render: () => <EditorScene video={EDITOR_RENDERED} tab="publish" outlets={EDITOR_OUTLETS} />,
   },
   {
     id: "editor-publish-card",
-    state: "one channel, two accounts, too long, no scheduler, no channel, an older app, sending at 41%, going up, published, refused",
+    state: "one channel, a thumbnail to pick, frames on their way, two accounts, too long, no scheduler, no channel, an older app, sending at 41%, going up, published with its views, refused",
     group: "Editor Studio",
     title: "Sending the finished video out",
-    note: "Every state of the publish controls, as they sit under the video's picture and title on the Publish tab. The scheduler here is invented (Relay): the page names whichever one the backend says can carry the file. The file goes from this computer to the scheduler, never through Duct. What to check: each state is one decision and one button; an empty state says the one thing to do and links to it; a video too long for the account says both lengths and the button is off; a refusal is in the scheduler's own words; only a published video has a link.",
+    note: "Every state of the publish controls, as they sit under the video's picture and title on the Publish tab. The scheduler here is invented (Relay): the page names whichever one the backend says can carry the file. The file goes from this computer to the scheduler, never through Duct. What to check: each state is one decision and one button; an empty state says the one thing to do and links to it; a video too long for the account says both lengths and the button is off; a refusal is in the scheduler's own words; only a published video has a link. The thumbnail strip starts on the frame the video's picture shows and one frame is always picked; it shows only for an account whose scheduler sets a thumbnail, and frames still on their way hold their size. A published video says its views and when they were read, and nothing while they are unknown.",
     render: () => (
       <div className="@container flex w-full max-w-xl flex-col divide-y bg-background p-4">
         <PublishStateRow name="One channel" />
+        <PublishStateRow name="A thumbnail to pick" stills={EDITOR_STILLS} />
+        <PublishStateRow name="Thumbnail frames on their way" stills={EDITOR_STILLS_COMING} />
         <PublishStateRow name="Two accounts" outlets={EDITOR_OUTLETS_TWO} />
         <PublishStateRow name="Too long for the account" outlets={EDITOR_OUTLETS_SHORT} />
         <PublishStateRow name="No scheduler connected" outlets={EDITOR_NO_SCHEDULER} />
@@ -8820,12 +8828,12 @@ export const SCENES = [
     state: "the desktop hero over three videos",
     group: "Editor Studio",
     title: "Editor Studio in a browser",
-    note: "What /editor shows without the desktop app: what the editor does today (it promises no recording, zooms or posting, which are not built), one way to get it, the real transcript over a few invented sentences framed as an example, and the project's videos to read. What to check: the example sits beside the words from 56rem and under them below; a row's badge never wraps under its title; the length reads kept-from-source once a list is applied.",
+    note: "What /editor shows without the desktop app: what the editor does today (it promises no recording, zooms or posting, which are not built), one way to get it, the real transcript over a few invented sentences framed as an example, and the project's videos to read. What to check: the example sits beside the words from 56rem and under them below; a row's badge never wraps under its title; the length reads kept-from-source once a list is applied; a published row says its views before its length.",
     render: () => (
       <div className="app-main flex w-full flex-col gap-6 bg-background p-4">
         <EditorDesktopHero />
         <div className="flex flex-col gap-3">
-          {[EDITOR_NEW, EDITOR_PROPOSED, EDITOR_RENDERED].map((video, n) => (
+          {[EDITOR_NEW, EDITOR_PROPOSED, EDITOR_PUBLISHED].map((video, n) => (
             <VideoCard key={n} video={editorSummary(video)} onDelete={() => {}} />
           ))}
         </div>

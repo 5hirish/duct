@@ -18,6 +18,12 @@ Where Zernio differs from PostBridge, and why the spec says so:
   own cap for a channel that has not verified a phone number is 15 minutes;
   Zernio cannot see which kind a channel is, so the limit here is the
   verified one and the shorter one is the app's to mention.
+- **Its picture.** A YouTube video's thumbnail is the ``thumbnail`` URL on
+  its media item (docs.zernio.com/platforms/youtube/media, read 23 Dec 2026:
+  JPEG, PNG or GIF, 1280 by 720 recommended, 640 wide at least). The picture
+  is small, so Duct uploads it itself (``upload``) and names it there.
+  YouTube applies one only on a channel that has verified a phone number;
+  elsewhere the video still goes up and only the picture is skipped.
 """
 
 from __future__ import annotations
@@ -82,6 +88,7 @@ ZERNIO = PublisherSpec(
     # docs.zernio.com/platforms/youtube, read 8 Dec 2026: 5 GB is Zernio's
     # own upload cap, 12 hours YouTube's for a verified channel.
     video={"youtube": VideoLimit(max_bytes=5 * 1024**3, max_seconds=12 * 3600)},
+    thumbnails=frozenset({"youtube"}),
 )
 
 # YouTube's own limit on a title; Zernio refuses a longer one.
@@ -262,6 +269,9 @@ class ZernioPublisher:
 
     async def create_post(self, post: Outgoing) -> RemotePost:
         media = [_media_item(m) for m in post.media]
+        if post.video is not None and post.video.thumbnail is not None:
+            # Zernio reads a video's picture off its media item, not its platform entry.
+            media = [{**m, "thumbnail": post.video.thumbnail.id} if m["type"] == "video" else m for m in media]
         # The same slides at another frame, for the platforms whose feed
         # shows a carousel at it (Instagram's 4:5).
         sized = {size: [_media_item(m) for m in refs] for size, refs in post.media_by_size}

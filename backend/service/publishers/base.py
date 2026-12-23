@@ -131,13 +131,15 @@ class Visibility(StrEnum):
 @dataclass(frozen=True)
 class VideoDetails:
     """What a video post carries beside its description (the post's caption),
-    for the platforms that have a place for it: a title, who may see it, and
-    tags. An adapter sends each where its vendor has a field and drops the
-    rest."""
+    for the platforms that have a place for it: a title, who may see it,
+    tags, and the picture shown before it plays (``thumbnail``, a file the
+    scheduler already holds). An adapter sends each where its vendor has a
+    field and drops the rest."""
 
     title: str = ""
     visibility: Visibility = Visibility.PRIVATE
     tags: tuple[str, ...] = ()
+    thumbnail: MediaRef | None = None
 
 
 @dataclass(frozen=True)
@@ -264,7 +266,9 @@ class PublisherSpec:
     ``video``: the platforms it takes a finished video for, sent from the
     person's computer through ``upload_ticket`` with its ``VideoDetails``, and
     the most it carries to each. A platform not listed is one it cannot take
-    such a video for, so a scheduler with none is never offered one."""
+    such a video for, so a scheduler with none is never offered one.
+    ``thumbnails``: the platforms where it sets such a video's picture
+    (``VideoDetails.thumbnail``); anywhere else the platform picks a frame."""
 
     id: str
     label: str
@@ -281,9 +285,13 @@ class PublisherSpec:
     # carousel goes to TikTok at 9:16 and to Instagram at 4:5 as one post.
     media_per_platform: bool = False
     video: Mapping[str, VideoLimit] = field(default_factory=dict)
+    thumbnails: frozenset[str] = frozenset()
 
     def video_limit(self, platform: str) -> VideoLimit | None:
         return self.video.get(platform)
+
+    def takes_thumbnail(self, platform: str) -> bool:
+        return platform in self.thumbnails
 
     def replies_for(self, platform: str) -> int:
         return self.replies.get(platform, 0)

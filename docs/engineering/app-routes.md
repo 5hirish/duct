@@ -1,6 +1,6 @@
 # App routes: what each screen does and why it is shaped that way
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-22
+**Author:** Shirish Kadam · **Updated:** 2026-12-23
 
 Every route in `app/src/app/`, with the decisions a change to it must keep.
 The route table in [`app/AGENTS.md`](../../app/AGENTS.md) is the index; this is
@@ -320,7 +320,7 @@ writes the three things a model writes (`lib/editorApi.js`), and
 | **Apply** | **The person's click**, then the helper compiles the list | The ranges and the list's id |
 | Render | The helper | Where the file is inside the folder |
 | Publishing kit | One model call in the backend | Nothing: the kit comes back |
-| **Publish** | **The person's click**, then the helper sends the file to their scheduler | The file's size, then the title, description, tags and who can see it |
+| **Publish** | **The person's click**, then the helper sends the file to their scheduler | The file's size, then the title, description, tags, who can see it and the thumbnail |
 
 What each screen leads with:
 
@@ -476,6 +476,13 @@ What each screen leads with:
   `publisher_label`, its limits). A second scheduler that carries video shows
   up here with no change to the page. The account picker appears only when
   there is more than one place to send it.
+- **The thumbnail is picked from frames, and the tab's picture shows the
+  pick.** Six frames of the rendered file (the helper's `stills` job), the
+  first the one the picture already shows. The picked one goes with the post
+  as a small JPEG, the one file that passes through Duct. The strip appears
+  only for an account whose scheduler sets one (a destination's `thumbnail`)
+  and a video at least as wide as it is tall (`thumbnailFits`): YouTube takes
+  640 pixels wide at least, and the still is 640 on its long side.
 - **Private is the default, and the choice sits above the button**
   (`VISIBILITIES`). A first upload that turns out wrong is then seen by
   nobody. The post is made now; scheduling it for later is not here yet.
@@ -484,15 +491,21 @@ What each screen leads with:
   with a sentence and the button again.
 - **A post that is going up is checked while the tab is visible**
   (`pollWhileVisible`, every 15 seconds), and the record stays under the
-  title: where it went, who can see it, and the scheduler's own words if it
-  refused.
+  title: where it went, who can see it, its views once it is up, and the
+  scheduler's own words if it refused.
+- **Views are read back when the video is read, at most hourly.** The
+  backend asks the scheduler on `GET` of the video or its publish options
+  and keeps the count on the publish record with when it asked
+  (`views_due` in `backend/service/editor_publish.py`). The list shows the
+  count from the last time a video was opened; an unknown count shows
+  nothing, never zero.
 - **No sparkle and no wand, here or on any new screen.** Write the kit is a
   pen and Write again is a turning arrow: an icon says what the control does.
   `no-sparkle-icon` in `check:design` holds it.
 - **A helper without the `upload` job gets the kit and a line saying to
   update**, never a button that fails (`helperHas`).
 - Not here yet, on purpose: recording (#701), the live preview and timeline
-  (#604), a publish time, a thumbnail on the post, and Shorts, Reels and
+  (#604), a publish time, and Shorts, Reels and
   TikTok, which arrive with the vertical cut. A dropped connection starts
   the file again: the upload is one request.
 

@@ -1311,6 +1311,10 @@ msgstr "{platform} · via {scheduler}"
 msgid "{platform} is taking it in. This page checks by itself."
 msgstr "{platform} is taking it in. This page checks by itself."
 
+#: src/components/editor/PublishControls.jsx
+msgid "{platform} shows it only on a channel that has verified a phone number."
+msgstr "{platform} shows it only on a channel that has verified a phone number."
+
 #: src/components/content/PlanBoard.jsx
 #~ msgid "{postCount, plural, one {# post} other {# posts}}"
 #~ msgstr "{postCount, plural, one {# post} other {# posts}}"
@@ -1694,6 +1698,8 @@ msgid "{videoShare} of posts · <0>{videoEng}</0> eng."
 msgstr "{videoShare} of posts · <0>{videoEng}</0> eng."
 
 #: src/components/content/AnalyticsView.jsx
+#: src/components/editor/PublishControls.jsx
+#: src/components/editor/VideoCard.jsx
 msgid "{views, plural, one {# view} other {# views}}"
 msgstr "{views, plural, one {# view} other {# views}}"
 
@@ -4313,6 +4319,10 @@ msgstr "Check:"
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Checked"
 #~ msgstr "Checked"
+
+#: src/components/editor/PublishControls.jsx
+msgid "checked {read}"
+msgstr "checked {read}"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Checked connected sources"
@@ -7676,6 +7686,10 @@ msgstr "Found, but it lists no pages"
 #: src/lib/userProfile.js
 msgid "Founder / CEO"
 msgstr "Founder / CEO"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Frame at {at}"
+msgstr "Frame at {at}"
 
 #: src/components/artifacts/host/StageView.jsx
 msgid "Frame size"
@@ -18073,6 +18087,10 @@ msgstr "Thread budget"
 #: src/components/editor/PublishPanel.jsx
 msgid "Three titles, a description and tags, written from what is still said after the cuts. One call on your own model key."
 msgstr "Three titles, a description and tags, written from what is still said after the cuts. One call on your own model key."
+
+#: src/components/editor/PublishControls.jsx
+msgid "Thumbnail"
+msgstr "Thumbnail"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Ticked sources are read into the report."

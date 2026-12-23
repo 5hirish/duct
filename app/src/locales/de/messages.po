@@ -1311,6 +1311,10 @@ msgstr "{platform} · über {scheduler}"
 msgid "{platform} is taking it in. This page checks by itself."
 msgstr "{platform} verarbeitet es. Diese Seite prüft das von selbst."
 
+#: src/components/editor/PublishControls.jsx
+msgid "{platform} shows it only on a channel that has verified a phone number."
+msgstr "{platform} zeigt es nur auf einem Kanal an, der eine Telefonnummer bestätigt hat."
+
 #: src/components/content/PlanBoard.jsx
 #~ msgid "{postCount, plural, one {# post} other {# posts}}"
 #~ msgstr "{postCount, plural, one {# Beitrag} other {# Beiträge}}"
@@ -1694,6 +1698,8 @@ msgid "{videoShare} of posts · <0>{videoEng}</0> eng."
 msgstr "{videoShare} von Beiträgen · <0>{videoEng}</0> Engagement"
 
 #: src/components/content/AnalyticsView.jsx
+#: src/components/editor/PublishControls.jsx
+#: src/components/editor/VideoCard.jsx
 msgid "{views, plural, one {# view} other {# views}}"
 msgstr "{views, plural, one {# Ansicht} other {# Ansichten}}"
 
@@ -4313,6 +4319,10 @@ msgstr "Prüfung:"
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Checked"
 #~ msgstr "Geprüft"
+
+#: src/components/editor/PublishControls.jsx
+msgid "checked {read}"
+msgstr "abgerufen {read}"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Checked connected sources"
@@ -7676,6 +7686,10 @@ msgstr "Gefunden, aber sie listet keine Seiten"
 #: src/lib/userProfile.js
 msgid "Founder / CEO"
 msgstr "Gründer / CEO"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Frame at {at}"
+msgstr "Bild bei {at}"
 
 #: src/components/artifacts/host/StageView.jsx
 msgid "Frame size"
@@ -18072,6 +18086,10 @@ msgstr "Thread-Budget"
 #: src/components/editor/PublishPanel.jsx
 msgid "Three titles, a description and tags, written from what is still said after the cuts. One call on your own model key."
 msgstr "Drei Titel, eine Beschreibung und Tags, geschrieben aus dem, was nach den Schnitten noch gesagt wird. Ein Aufruf mit deinem eigenen Modellschlüssel."
+
+#: src/components/editor/PublishControls.jsx
+msgid "Thumbnail"
+msgstr "Thumbnail"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Ticked sources are read into the report."

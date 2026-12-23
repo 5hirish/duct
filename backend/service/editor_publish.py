@@ -11,16 +11,24 @@ Duct, so it never does. Three steps, each asked for by the page:
    computer sends the file there itself. The scheduler's name for the file is
    kept on the video row, never trusted back from the page.
 3. ``publish``: a member's click. The post is created with the title,
-   description, tags and visibility they saw, and the row records it.
+   description, tags, visibility and picture they saw, and the row records
+   it. The picture is a frame the computer took, a small JPEG, so it is the
+   one file that does pass through here, on its way to the scheduler.
 
 Nothing here runs without that click: no agent tool and no MCP tool reaches
 ``publish`` (backend/AGENTS.md, "Schedulers").
+
+Once it is up, the video's views are read back from the scheduler when the
+video is read, at most once per ``VIEWS_FRESH_FOR``, and kept on its
+``publish`` record with when they were read (``views_due``, ``ask_views``).
 """
 
 from __future__ import annotations
 
+import asyncio
 import posixpath
 from dataclasses import asdict, dataclass
+from datetime import timedelta
 from urllib.parse import urlsplit
 from uuid import UUID
 
@@ -33,6 +41,7 @@ from models.content.social_link import ContentSocialLink
 from models.editor import EditorVideo, PublishState
 from models.project import Project
 from service import editor as videos
+from service.content_metrics import metric_value
 from service.publishers.base import (
     MediaRef,
     Outgoing,
@@ -46,8 +55,9 @@ from service.publishers.base import (
     VideoLimit,
     Visibility,
 )
-from service.publishers.registry import all_specs, connected_specs, publisher_for
+from service.publishers.registry import all_specs, connected_specs, publisher_for, spec_for
 from service.vendor_keys import VendorNotConnected
+from utils.dates import parse_iso, utcnow
 
 # Where a long, wide cut goes. Shorts, Reels and TikTok take a vertical clip,
 # which Editor Studio does not make yet (#599, phase 3); when it does, this is
@@ -57,11 +67,23 @@ LONG_VIDEO_PLATFORMS: tuple[str, ...] = ("youtube",)
 # The containers the render helper writes, as the type an upload names.
 _MIME = {".mp4": "video/mp4", ".mov": "video/quicktime"}
 
+# A video's picture as the helper takes it (its `stills` job writes JPEG).
+THUMBNAIL_MIME = "image/jpeg"
+_THUMBNAIL_NAME = "thumbnail.jpg"
+
+# How long a video's view count is kept before its scheduler is asked again.
+# The scheduler that carries a video today refreshes its own posts' numbers
+# about hourly (its adapter's ``reported_posts``), so asking sooner reads the same.
+VIEWS_FRESH_FOR = timedelta(hours=1)
+# A read of the video waits this long for the count and then goes without it,
+# so a slow scheduler never holds the page up for a number it can show later.
+VIEWS_WAIT_SECONDS = 5.0
+
 
 @dataclass(frozen=True)
 class Destination:
     """One linked account a finished video can go to, with the most its
-    scheduler carries there."""
+    scheduler carries there, and whether it sets the video's picture."""
 
     link_id: str
     platform: str
@@ -71,6 +93,7 @@ class Destination:
     publisher_label: str
     max_bytes: int
     max_seconds: int
+    thumbnail: bool
 
 
 def _carries(spec: PublisherSpec) -> dict[str, VideoLimit]:
@@ -91,6 +114,7 @@ def _destination(link: ContentSocialLink, spec: PublisherSpec) -> Destination | 
     return Destination(
         link_id=str(link.id), platform=channel.id, platform_label=channel.label, username=link.username,
         publisher=spec.id, publisher_label=spec.label, max_bytes=limit.max_bytes, max_seconds=limit.max_seconds,
+        thumbnail=spec.takes_thumbnail(channel.id),
     )
 
 
@@ -212,17 +236,24 @@ def state_of(remote: RemotePost) -> PublishState:
 
 async def send(
     pub: Publisher, publish: dict, target: Target, *,
-    title: str, description: str, tags: list[str], visibility: Visibility,
+    title: str, description: str, tags: list[str], visibility: Visibility, thumbnail: bytes | None = None,
 ) -> RemotePost:
-    """Create the post for the file the computer sent. A refusal raises
-    ``PublisherError``; a post accepted and then failed comes back FAILED."""
+    """Create the post for the file the computer sent. ``thumbnail`` is the
+    picture the person chose, a JPEG; it goes to the scheduler first, for
+    this post only, and is dropped where the scheduler cannot set one there.
+    A refusal raises ``PublisherError``; a post accepted and then failed
+    comes back FAILED."""
     media = publish["media"]
+    spec = spec_for(publish.get("publisher"))
     async with pub:
+        cover = None
+        if thumbnail and spec and spec.takes_thumbnail(target.platform):
+            cover = await pub.upload(thumbnail, name=_THUMBNAIL_NAME, mime_type=THUMBNAIL_MIME)
         return await pub.create_post(Outgoing(
             caption=description,
             targets=(target,),
             media=(MediaRef(id=media["id"], mime_type=media["mime_type"]),),
-            video=VideoDetails(title=title, visibility=visibility, tags=tuple(tags)),
+            video=VideoDetails(title=title, visibility=visibility, tags=tuple(tags), thumbnail=cover),
         ))
 
 
@@ -248,4 +279,43 @@ def record(
 
 def settle(db: Session, video: EditorVideo, remote: RemotePost) -> EditorVideo:
     return videos.settle_publish(db, video, state=state_of(remote), url=remote.url, reason=remote.failure_reason)
+
+
+def views_due(publish: dict | None) -> bool:
+    """Whether a video's views are worth asking for: it is up, its scheduler
+    reports numbers for the platform, and the count on record was read longer
+    than ``VIEWS_FRESH_FOR`` ago, or never."""
+    if not publish or publish.get("state") != PublishState.PUBLISHED.value or not publish.get("post_id"):
+        return False
+    spec = spec_for(publish.get("publisher"))
+    if not spec or not spec.reports_metrics(publish.get("platform", "")):
+        return False
+    read = parse_iso(publish.get("views_read_at"))
+    return read is None or utcnow() - read >= VIEWS_FRESH_FOR
+
+
+async def ask_views(pub: Publisher, publish: dict) -> int | None:
+    """How often the video was watched, as its scheduler reports it. None
+    where it has not synced the numbers yet, fails, answers in a shape Duct
+    does not read, or takes longer than ``VIEWS_WAIT_SECONDS``: an unknown
+    count is shown as nothing, never as zero."""
+
+    async def read():
+        async with pub:
+            return await pub.fetch_metrics(publish["post_id"], platform=publish.get("platform", ""))
+
+    try:
+        got = await asyncio.wait_for(read(), VIEWS_WAIT_SECONDS)
+    except (PublisherError, TimeoutError, ValueError):
+        return None
+    views = metric_value(got.values, "views") if got else None
+    return int(views) if views is not None else None
+
+
+def note_views(db: Session, video: EditorVideo, post_id: str, views: int | None) -> EditorVideo:
+    """Keep what ``ask_views`` found, unless the video went out again while
+    it asked: that count is of another post."""
+    if (video.publish or {}).get("post_id") != post_id:
+        return video
+    return videos.record_views(db, video, views)
 
