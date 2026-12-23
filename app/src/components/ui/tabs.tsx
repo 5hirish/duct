@@ -24,8 +24,10 @@ function Tabs({
   )
 }
 
+// In a space too narrow for one row (button.tsx says when), the tabs take a
+// second row: every choice stays in sight, where a scroller would hide some.
 const tabsListVariants = cva(
-  "group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-1 text-muted-foreground group-data-horizontal/tabs:h-9 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col group-data-vertical/tabs:rounded-xl data-[variant=line]:rounded-none",
+  "group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-1 text-muted-foreground group-data-horizontal/tabs:h-9 @max-2xs:max-w-full @max-2xs:flex-wrap @max-2xs:group-data-horizontal/tabs:h-fit group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col group-data-vertical/tabs:rounded-xl data-[variant=line]:rounded-none",
   {
     variants: {
       variant: {

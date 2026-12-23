@@ -79,6 +79,13 @@ column). Viewport variants only for device concerns, such as `md:text-sm`
 on chat inputs (iOS zooms a sub-16px field). No hand-picked pixel
 breakpoints.
 
+**A component fits its space by itself, or it is not finished.** A label may
+wrap, a height that holds text is a minimum (`min-h-9`), and a grid column is
+`minmax(0, 1fr)` (`grid-cols-1`; a bare `grid` takes its widest child's
+width). `ui/button` is the example: its narrow form is `@max-2xs:`, so it also
+answers large text. Never repair one screen's overflow in that screen's CSS.
+`check:layout` and `smoke:start` measure a phone at 150% text.
+
 **Units.** Type, spacing and sticky offsets in `rem`, so they follow the
 reader's text size. Device units stay `px`: borders, outlines, shadows,
 radii, 1px optical nudges. Prose gets `max-width: var(--measure)` (68ch) or

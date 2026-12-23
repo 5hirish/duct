@@ -7026,7 +7026,7 @@ export const SCENES = [
     state: "the link is on, a week later",
     group: "Share",
     title: "Share · your link is on",
-    note: "Opening Share on a report that already has a link: the address, Copy, how many opened it and how many pressed “Run this on your numbers” (counts only, never who), See the page, and Turn off, which asks first because the address never comes back. No preview: the page is one click away.",
+    note: "Opening Share on a report that already has a link: the address, Copy, how many opened it and how many pressed “Run this with your project” (counts only, never who), See the page, and Turn off, which asks first because the address never comes back. No preview: the page is one click away.",
     render: () => <ShareSheetScene current={SHARE_LIVE} />,
   },
   {
@@ -7034,7 +7034,7 @@ export const SCENES = [
     state: "a public link, signed out",
     group: "Share",
     title: "A shared report, opened by a stranger",
-    note: "The page behind /r/<token> (components/share/SharedReport.jsx): no account, no app shell. The report is the designed-report fixture, drawn by StoredArtifactRun from a row with no id, so an app in it has nothing to call. “Sample numbers” is said once, above the report. One action, twice: Run this on your numbers, which never says sign up. The footer names the tools it reads, Made with Duct, and Report this page (a note to the operator; the page stays up). Check: the header button stays in reach while scrolling, 390, dark.",
+    note: "The page behind /r/<token> (components/share/SharedReport.jsx): no account, no app shell. The report is the designed-report fixture, drawn by StoredArtifactRun from a row with no id, so an app in it has nothing to call. “Sample numbers” is said once, above the report. One action, twice: Run this with your project, which never says sign up. The footer names the tools it reads, Made with Duct, and Report this page (a note to the operator; the page stays up). Check: the header button stays in reach while scrolling, 390, dark.",
     render: () => <SharedReportScene />,
   },
   {

@@ -92,7 +92,7 @@ export function readSharedReport(token) {
   return authedRequest(publicPath(token), { retireSession: false });
 }
 
-/** One view, or one press of "Run this on your numbers". Never throws: a count is not worth an error. */
+/** One view, or one press of "Run this with your project". Never throws: a count is not worth an error. */
 export async function countShare(token, event) {
   try {
     await authedRequest(publicPath(token, "/events"), { method: "POST", body: { event }, retireSession: false });

@@ -14882,8 +14882,12 @@ msgid "Run this in your terminal."
 msgstr "Execute isso no seu terminal."
 
 #: src/components/share/SharedReport.jsx
-msgid "Run this on your numbers"
-msgstr "Executar nos seus números"
+#~ msgid "Run this on your numbers"
+#~ msgstr "Executar nos seus números"
+
+#: src/components/share/SharedReport.jsx
+msgid "Run this with your project"
+msgstr "Execute isso com o seu projeto"
 
 #: src/components/execution/ChangeSetSheet.jsx
 #: src/components/schedules/ScheduleCard.jsx

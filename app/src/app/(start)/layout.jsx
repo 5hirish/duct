@@ -31,7 +31,7 @@ export default async function StartLayout({ children }) {
   await activateRequestI18n();
   return (
     <div className="start-shell flex min-h-dvh flex-col bg-background">
-      <header className="flex h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] shrink-0 items-center gap-3 border-b border-border/70 bg-background/90 px-4 backdrop-blur-xl">
+      <header className="flex min-h-[calc(3.5rem+env(safe-area-inset-top,0px))] shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border/70 bg-background/90 px-4 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-2 backdrop-blur-xl">
         <Link
           href="/start"
           className="logo transition-opacity hover:opacity-80"
