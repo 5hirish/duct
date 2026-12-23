@@ -342,7 +342,29 @@ window.ductLangPath = ductLangPath;
     // The app's banner says the same words; change both or neither.
     body.innerHTML = ductT('We use PostHog to see which pages earn a signup and where Duct gets in your way, including replays of visits with everything you type hidden. Decline turns PostHog off, and Duct works exactly the same. Google Analytics also counts visits and sets its own cookies, whichever you choose. Nothing is sold.') +
       ' <a href="' + ductLangPath('/privacy') + '">' + ductT('Privacy Policy') + '</a>';
-    copy.appendChild(title);
+    body.id = 'consent-copy';
+    // On a phone the whole text hid everything a visitor could press, so
+    // duct.css cuts it to two lines there and shows this; elsewhere it is
+    // hidden and the text is whole. The app's banner does the same.
+    var more = d.createElement('button');
+    more.type = 'button';
+    more.className = 'consent-more';
+    more.setAttribute('aria-controls', body.id);
+    function setOpen(open) {
+      body.classList.toggle('is-cut', !open);
+      more.setAttribute('aria-expanded', String(open));
+      more.textContent = open ? ductT('Show less') : ductT('Show more');
+    }
+    more.addEventListener('click', function () {
+      setOpen(body.classList.contains('is-cut'));
+    });
+    setOpen(false);
+
+    var head = d.createElement('div');
+    head.className = 'consent-head';
+    head.appendChild(title);
+    head.appendChild(more);
+    copy.appendChild(head);
     copy.appendChild(body);
 
     var actions = d.createElement('div');
