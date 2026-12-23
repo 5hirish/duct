@@ -251,6 +251,7 @@ def test_a_name_is_found_where_no_space_sets_it_apart():
     "<p>Solo brand\n   EU leads</p>",                  # broken over a line
     "<p>Solo&nbsp;brand&#32;EU leads</p>",              # spaces written as entities
     "<p>Solo <b>brand</b> EU leads</p>",                # broken by a tag
+    "<p><b>S</b>olo brand EU leads</p>",                # and by one inside a word
     '<img alt="Solo brand EU, last month">',            # in an attribute
 ])
 def test_a_name_is_found_however_the_page_writes_it(written):
@@ -272,7 +273,24 @@ def test_a_name_written_with_an_entity_is_found_and_changed():
         assert sample.find_leaks(swapped, {}, ["Fisher & Sons"]) == []
 
 
+@pytest.mark.parametrize("source", [
+    "const shop = 'Joe\\'s Diner';",                     # a quote escaped for the string it is in
+    'const shop = "Joe\\u0027s Diner";',                 # written as a unicode escape
+    "<h1>Joe&apos;s Diner</h1>",                         # an entity in an app's markup
+])
+def test_a_name_is_found_as_a_script_reads_it(source):
+    for snapshot in (
+        {"run": {}, "meta": {"page": f"<html><body><script>{source}</script></body></html>"}},
+        {"run": {}, "meta": {"app": {"files": {"App.jsx": source}}}},
+    ):
+        assert [leak["text"] for leak in sample.find_leaks(snapshot, {}, ["Joe's Diner"])] == ["Joe's Diner"]
+        swapped = sample.swap_names(snapshot, {"Joe's Diner": "Sample Co"}, everywhere=True)
+        # A unicode escape is found and not rewritten: the link stays refused.
+        assert bool(sample.find_leaks(swapped, {}, ["Joe's Diner"])) == ("u0027" in source)
+
+
 @pytest.mark.parametrize("hidden", [
+    "<p>$4,626<small>.50</small> spent</p>",            # one figure styled in two pieces
     '<span title="$4,626.50 in all">Spend</span>',      # a tooltip
     '<div data-value="4626.5" class="bar"></div>',      # what a chart draws from
     "<!-- total 4626.5 -->",                             # a comment

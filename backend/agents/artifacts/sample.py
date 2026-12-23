@@ -21,16 +21,24 @@ What is checked, and how far to trust it
   the particular ones only (``page._specific``): a width is not a figure.
 * **Names.** Code cannot tell a campaign name from a column heading. The model
   says which names it swapped, the project's own names are added
-  (``project_terms``), and every string the link shows is searched for them:
-  a page as it is written, as a browser decodes it (``&amp;``) and as its
-  words read once the tags are gone. A name in Japanese, Chinese, Korean or
-  Thai is found inside a sentence, where no space sets it apart.
-* **A replacement is words, never markup.** A stand-in is written into a
-  page and its scripts, so ``plain_name`` takes out every character that
-  could close a tag or a string before it is used, whoever wrote it.
+  (``project_terms``), and every string the link shows is searched for them.
+  A page and an app's source are read as written, as a browser decodes them
+  (``&amp;``) and as a script reads its strings (``Joe\\'s``, ``\\u0026``); a
+  page's words are also read with the tags gone, both spaced and run
+  together, so a name or a figure styled in two pieces is still one. A name
+  in Japanese, Chinese, Korean or Thai is found inside a sentence, where no
+  space sets it apart.
   A name the model missed and the project never stored is not caught here:
   the sharer's preview of the exact public page is the last check, which is
   why nothing is published without one.
+* **Found is not always fixable.** "Change it to" reaches the common
+  spellings. A name the check finds and a replace cannot reach (split by a
+  tag, written in unicode escapes) keeps the link refused, which is the safe
+  way to be wrong. The forms above are the ones a model writes, not every
+  encoding there is.
+* **A replacement is words, never markup.** A stand-in is written into a
+  page and its scripts, so ``plain_name`` takes out every character that
+  could close a tag or a string before it is used, whoever wrote it.
 
 Nothing here calls a model: the route does, through ``agents/core/lc.py``.
 Framework-free.
@@ -78,6 +86,9 @@ _READ_ATTR_PREFIXES = ("aria-", "data-")
 #: What can stand between two words of a name: spaces and line breaks, and in
 #: HTML source a space written as an entity.
 _GAP = r"\s+"
+#: An escape inside a script's string: \u{1F600}, \u0026, \x26, or a quote, a
+#: backslash or a slash with a backslash before it.
+_JS_ESCAPE = re.compile(r"""\\(?:u\{([0-9a-fA-F]{1,6})\}|u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2})|(['"`\\/]))""")
 _HTML_GAP = r"(?:\s|&nbsp;|&#(?:32|160|x20|xa0);)+"
 #: How many leaks are shown to the sharer at once. The first few are what
 #: they act on; the rest come up as those are settled (``service/shares.check``).
@@ -214,10 +225,44 @@ def _replace(text: str, swaps: dict[str, str], gap: str = _GAP) -> str:
     return text
 
 
+def _js_decoded(text: str) -> str:
+    """``text`` as a script reads its own strings, escapes resolved."""
+
+    def one(found: re.Match[str]) -> str:
+        code = found.group(1) or found.group(2) or found.group(3)
+        if not code:
+            return found.group(4)
+        try:
+            return chr(int(code, 16))
+        except (ValueError, OverflowError):
+            return found.group(0)
+
+    return _JS_ESCAPE.sub(one, text)
+
+
+def _forms(source: str) -> list[str]:
+    """A page or a source file in each form a name can be whole in."""
+    return [source, html.unescape(source), _js_decoded(source)]
+
+
+def _spellings(real: str) -> set[str]:
+    """How a name is written in a page or a script when it holds a character
+    that source has to escape."""
+    return {
+        html.escape(real, quote=False),
+        html.escape(real, quote=True),
+        real.replace("'", "&apos;"),
+        real.replace("'", "&#39;"),
+        real.replace("'", "\\'"),
+        real.replace('"', '\\"'),
+    }
+
+
 def _replace_html(text: str, swaps: dict[str, str]) -> str:
-    """``_replace`` on HTML source, where a name with an ampersand or an
-    angle bracket is written with entities (``Acme &amp; Co``)."""
-    written = {html.escape(real, quote=False): to for real, to in swaps.items()}
+    """``_replace`` on a page or a script, where a name with an ampersand, an
+    angle bracket or a quote is written escaped (``Acme &amp; Co``,
+    ``Joe\\'s``)."""
+    written = {spelling: to for real, to in swaps.items() for spelling in _spellings(real)}
     return _replace(text, {**written, **swaps}, _HTML_GAP)
 
 
@@ -317,7 +362,7 @@ def swap_names(snapshot: dict, swaps: dict[str, str], *, everywhere: bool = Fals
     if isinstance(page, str):
         meta["page"] = _replace_html(page, swaps) if everywhere else _swap_page_text(page, swaps)
     if app is not None:
-        meta["app"] = _map_strings(app, lambda text: _replace(text, swaps)) if everywhere else app
+        meta["app"] = _map_strings(app, lambda text: _replace_html(text, swaps)) if everywhere else app
     return out
 
 
@@ -326,14 +371,15 @@ def swap_names(snapshot: dict, swaps: dict[str, str], *, everywhere: bool = Fals
 # ---------------------------------------------------------------------------
 
 class _Shown(_Text):
-    """All of a page, for the check. ``text`` is what a reader meets: its
-    words, and the attributes shown, spoken or drawn from. ``rest`` is what
-    the page carries beside its scripts: styles, templates, comments and
-    every other attribute. A figure hidden there is still in the source a
-    stranger can open."""
+    """All of a page, for the check. ``text`` is its words and ``attrs`` the
+    attributes shown, spoken or drawn from: both are what a reader meets.
+    ``rest`` is what the page carries beside its scripts: styles, templates,
+    comments and every other attribute. A figure hidden there is still in the
+    source a stranger can open."""
 
     def __init__(self) -> None:
         super().__init__()
+        self.attrs: list[str] = []
         self.rest: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list) -> None:
@@ -341,7 +387,7 @@ class _Shown(_Text):
         for name, value in attrs:
             if value:
                 read = name in _READ_ATTRS or name.startswith(_READ_ATTR_PREFIXES)
-                (self.text if read else self.rest).append(value)
+                (self.attrs if read else self.rest).append(value)
 
     def handle_data(self, data: str) -> None:
         if self._in and self._in[-1] != "script":
@@ -467,14 +513,17 @@ def find_leaks(snapshot: dict, real_run: dict, guarded: list[str]) -> list[dict]
                 add(KIND_FIGURE, token, where)
 
     page = meta.get("page")
-    words = ""
+    # A page's words twice: its pieces spaced, as blocks sit, and run
+    # together, as "$4,626<small>.50</small>" and "<b>S</b>olo" read.
+    read: list[str] = []
     if isinstance(page, str) and page:
         parsed = _Shown()
         try:
             parsed.feed(page)
             parsed.close()
-            words = " ".join(" ".join(parsed.text).split())
-            typed(words, WHERE_PAGE)
+            read = [" ".join(" ".join(parsed.text).split()), " ".join("".join(parsed.text).split())]
+            for words in (*read, " ".join(parsed.attrs)):
+                typed(words, WHERE_PAGE)
             typed(" ".join(parsed.script + parsed.rest), WHERE_PAGE, code=True)
         except Exception:  # noqa: BLE001 — unreadable as HTML: read it all as text, so nothing passes unread
             typed(page, WHERE_PAGE)
@@ -498,10 +547,10 @@ def find_leaks(snapshot: dict, real_run: dict, guarded: list[str]) -> list[dict]
     placed.append((WHERE_TITLE, "", str(snapshot.get("title") or "")))
     placed += [(WHERE_TITLE, "", text) for _path, text in rest]
     if isinstance(page, str):
-        # As written, as a browser decodes it, and as it reads with the tags
-        # gone: a name can be whole in one of these and broken in the others.
-        placed += [(WHERE_PAGE, "", text) for text in (page, html.unescape(page), words)]
-    placed += [(WHERE_PAGE, "", source) for source in files.values() if isinstance(source, str)]
+        # As written, as a browser and a script decode it, and as it reads
+        # with the tags gone: a name can be whole in one and broken in the rest.
+        placed += [(WHERE_PAGE, "", text) for text in (*_forms(page), *read)]
+    placed += [(WHERE_PAGE, "", text) for source in files.values() if isinstance(source, str) for text in _forms(source)]
     for where, path, text in placed:
         for _term, pattern in patterns:
             if found := pattern.search(text):
