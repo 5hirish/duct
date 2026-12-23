@@ -242,6 +242,11 @@ msgstr ""
 msgid "{0, plural, one {# thing today} other {# things today}}"
 msgstr ""
 
+#. placeholder {0}: waits.count
+#: src/components/editor/CutPanel.jsx
+msgid "{0, plural, one {# wait sped up: {was} of waiting plays in {plays}} other {# waits sped up: {was} of waiting plays in {plays}}}"
+msgstr ""
+
 #. placeholder {0}: counts.warn
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "{0, plural, one {# watch} other {# watch}}"
@@ -16209,6 +16214,10 @@ msgstr ""
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "Spec document (Markdown)"
 #~ msgstr ""
+
+#: src/components/editor/CutPlayer.jsx
+msgid "Sped-up wait"
+msgstr ""
 
 #: src/components/editor/PlayerFrame.jsx
 msgid "Speed, now {speed} times"

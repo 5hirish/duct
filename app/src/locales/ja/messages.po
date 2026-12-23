@@ -242,6 +242,11 @@ msgstr "{0, plural, one {変更不要な項目 # 件} other {変更不要な項�
 msgid "{0, plural, one {# thing today} other {# things today}}"
 msgstr "{0, plural, other {本日 #件}}"
 
+#. placeholder {0}: waits.count
+#: src/components/editor/CutPanel.jsx
+msgid "{0, plural, one {# wait sped up: {was} of waiting plays in {plays}} other {# waits sped up: {was} of waiting plays in {plays}}}"
+msgstr "{0, plural, one {#件の待ち時間を短縮: 待ち時間 {was} を {plays} で再生} other {#件の待ち時間を短縮: 待ち時間 {was} を {plays} で再生}}"
+
 #. placeholder {0}: counts.warn
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "{0, plural, one {# watch} other {# watch}}"
@@ -16215,6 +16220,10 @@ msgstr "仕様書"
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "Spec document (Markdown)"
 #~ msgstr "仕様書 (Markdown)"
+
+#: src/components/editor/CutPlayer.jsx
+msgid "Sped-up wait"
+msgstr "短縮された待ち時間"
 
 #: src/components/editor/PlayerFrame.jsx
 msgid "Speed, now {speed} times"

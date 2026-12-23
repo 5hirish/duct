@@ -9,6 +9,7 @@ import {
   destinationProblem,
   editBody,
   isAudioPath,
+  isWait,
   newTake,
   notEditedYet,
   paragraphs,
@@ -30,6 +31,7 @@ import {
   toggleCut,
   topReasons,
   waitingVideo,
+  waitTotals,
   wordFixes,
 } from "../editor.js";
 
@@ -200,6 +202,21 @@ describe("the helper's jobs", () => {
       },
       out: "takes/demo.edited.mp4",
     });
+  });
+
+  it("keeps a wait fast and silent from the helper's answer to the render, and says what it comes to", () => {
+    const waits = { ...compiled, ranges: [{ start: 0, end: 4.2 }, { start: 4.2, end: 52.2, speed: 12, mute: true }, { start: 52.2, end: 60 }], counts: { filler: 3, wait: 1 } };
+    const body = compiledBody(waits);
+    expect(body.ranges).toEqual(waits.ranges);
+    expect(body.counts.wait).toBe(1);
+    const video = { path: "takes/demo.mov", applied: { list_id: "a".repeat(16), compiled: body } };
+    expect(renderRequest(video, "out.mp4").edit.ranges[1]).toEqual({ source: "a", start: 4.2, end: 52.2, speed: 12, mute: true });
+    expect(waitTotals(body)).toEqual({ count: 1, seconds: 48, plays: 4 });
+    // The render's rule for its mark: muted, and at least as fast as the slowest wait.
+    expect([isWait(waits.ranges[1]), isWait({ start: 0, end: 9, speed: 2, mute: true }), isWait(waits.ranges[0]), isWait(undefined)]).toEqual([true, false, false, false]);
+    // A list compiled before waits, or nothing compiled yet.
+    expect(waitTotals(compiled)).toEqual({ count: 0, seconds: 0, plays: 0 });
+    expect(waitTotals(null)).toEqual({ count: 0, seconds: 0, plays: 0 });
   });
 
   it("knows a render or an apply made from an older list", () => {

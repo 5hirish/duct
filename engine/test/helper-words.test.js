@@ -134,6 +134,33 @@ test.skipIf(!ffmpeg)("cut places a cut list on the audio: the joins fall in the 
   expect((await job("cut", { path: "raw/talk.mp4", captions, spec })).result).toEqual(result);
 });
 
+test.skipIf(!ffmpeg)("a wait of five seconds or more is kept, fast and muted, and counted; the page never asks for it", async () => {
+  // Three words, eleven seconds of a screen loading with nobody talking, three more words.
+  run([
+    "-f", "lavfi", "-i", "testsrc2=d=17:s=320x180:r=30",
+    "-f", "lavfi", "-i", "aevalsrc=0.5*sin(2*PI*440*t)*lt(mod(t\\,1)\\,0.6)*(lt(t\\,3)+gte(t\\,14)):d=17:s=16000",
+    "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac",
+    path.join(root, "raw", "wait.mp4"),
+  ]);
+  const spoken = [0, 1, 2, 14, 15, 16].map((s, i) => ({ text: `w${i}`, startMs: s * 1000, endMs: s * 1000 + 600 }));
+  const { result, error } = await job("cut", { path: "raw/wait.mp4", captions: spoken, spec: {} });
+  expect(error).toBeNull();
+  const fast = result.ranges.filter((r) => r.speed);
+  expect(fast).toHaveLength(1);
+  const [wait] = fast;
+  expect(wait).toMatchObject({ speed: 4, mute: true });
+  // The fast part starts a lead after the last word and ends a tail before the next (0.2 s and 0.15 s).
+  expect(wait.start).toBeGreaterThan(2.6);
+  expect(wait.start).toBeLessThan(3);
+  expect(wait.end).toBeGreaterThan(13.6);
+  expect(wait.end).toBeLessThan(14);
+  expect(result.counts).toEqual({ wait: 1 });
+  // Every second of the recording is still there; the wait takes a quarter of its time.
+  const kept = result.ranges.reduce((n, r) => n + r.end - r.start, 0);
+  expect(kept).toBeGreaterThan(16.5);
+  expect(result.seconds.cut).toBeCloseTo(result.seconds.source - (wait.end - wait.start) * 0.75, 1);
+}, 30_000);
+
 test.skipIf(!ffmpeg)("chapters follow the cut, and a list that breaks YouTube's rules still cuts", async () => {
   const cuts = [{ words: [2, 3], text: "w2 w3", why: "clarity" }];
   const chapters = [{ word: 0, title: "Start" }, { word: 14, title: "Middle" }, { word: 28, title: "End" }];

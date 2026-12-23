@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { chapterLines, cutMarkdown, keptIntervals, quietest, removedWords, shortenGaps, shortPieces, subtractTrims } from "../lib/cut.mjs";
+import { WAITS, chapterLines, cutMarkdown, keptIntervals, quietest, removedWords, shortenGaps, shortPieces, subtractTrims, waitSpeed } from "../lib/cut.mjs";
 import { hasFfmpeg, run } from "../lib/ffmpeg.mjs";
 import { cfrRate } from "../lib/matte.mjs";
 
@@ -76,6 +76,50 @@ test("a long silence shrinks to lead + tail, a short one is left alone", () => {
   const total = out.reduce((s, r) => s + (r.end - r.start), 0);
   expect(total).toBeCloseTo(4 - (2 - 0.35), 2);
   expect(out.length).toBe(2);
+});
+
+/** Speech for 0.5 s, `silent` seconds of nothing, then speech for 0.5 s: an envelope in 10 ms windows. */
+function waitEnv(silent) {
+  const n = Math.round((1 + silent) * 100);
+  return Array.from({ length: n }, (_, i) => (i < 50 || i >= n - 50 ? -20 : -70));
+}
+const GAPS = { maxSec: 0.5, leadSec: 0.2, tailSec: 0.15 };
+
+test("a wait stays, played fast and muted between a normal lead and tail; a pause under five seconds still shrinks", () => {
+  const env = waitEnv(10);
+  const out = shortenGaps([{ start: 0, end: 11 }], env, -40, GAPS, WAITS);
+  expect(out).toEqual([
+    { start: 0, end: 0.7 },
+    { start: 0.7, end: 10.35, speed: 4, mute: true },
+    { start: 10.35, end: 11 },
+  ]);
+  // Nothing of the recording goes: the wait is all there, only quicker.
+  expect(out.reduce((s, r) => s + (r.end - r.start), 0)).toBeCloseTo(11, 6);
+
+  const pause = shortenGaps([{ start: 0, end: 5.9 }], waitEnv(4.9), -40, GAPS, WAITS);
+  expect(pause.some((r) => r.speed)).toBe(false);
+  expect(pause.reduce((s, r) => s + (r.end - r.start), 0)).toBeCloseTo(1.35, 6);
+  // Without `waits` (the author's command line) a wait is a pause like any other.
+  expect(shortenGaps([{ start: 0, end: 11 }], env, -40, GAPS).some((r) => r.speed)).toBe(false);
+});
+
+test("a wait plays in about four seconds, never slower than 4x or faster than 16x", () => {
+  const speedOf = (silent) => shortenGaps([{ start: 0, end: 1 + silent }], waitEnv(silent), -40, GAPS, WAITS).find((r) => r.speed).speed;
+  expect(speedOf(6)).toBe(4); // 5.65 s fast: 1.4 s on screen
+  expect(speedOf(40.35)).toBe(10); // 40 s fast: exactly 4 s
+  expect(speedOf(180)).toBe(16); // three minutes: 11 s, not a blur
+  expect([waitSpeed(1), waitSpeed(30), waitSpeed(1000)]).toEqual([4, 8, 16]);
+});
+
+test("a wait that runs across a cut is one wait in two pieces, at one speed", () => {
+  // Speech, a silence with a removed word inside it (2.0–2.5 s is gone), and speech again.
+  const env = waitEnv(12);
+  const out = shortenGaps([{ start: 0, end: 2 }, { start: 2.5, end: 13 }], env, -40, GAPS, WAITS);
+  const fast = out.filter((r) => r.speed);
+  expect(fast).toEqual([
+    { start: 0.7, end: 2, speed: 4, mute: true },
+    { start: 2.5, end: 12.35, speed: 4, mute: true },
+  ]);
 });
 
 test("a trim removes an untranscribed sound and snaps its edges to silence", () => {

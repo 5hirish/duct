@@ -18,6 +18,8 @@ transcribe ─▶ align ─▶ cuts.json ─▶ cut ─▶ listen to the cut ─
 
 The schema is in the header of `lib/cut.mjs`.
 
+Duct's helper does one thing more than step 3: a silence of five seconds or more is a wait (a page loading, an agent answering), not a pause. It stays in, four to sixteen times as fast, with no sound and a fast-forward mark, so the viewer sees the wait happen instead of a jump (`WAITS` in `lib/cut.mjs`). The command line leaves it to you, as Ep 0004's format did.
+
 ## What went wrong, and the rule it left
 
 | Symptom | Cause | Rule |

@@ -65,6 +65,27 @@
   box-shadow: 0 0 0 max(2px, 0.4cqmin) #fff, 0 1cqmin 3cqmin rgb(0 0 0 / 0.3);
 }
 
+/* The mark the render draws on a wait it plays fast (`waitMark` in
+ * engine/lib/render.mjs): a dark tab in the top right corner, clear of the
+ * camera, as tall as 5.5% of the picture's shorter side. Change both together. */
+.recording-wait {
+  position: absolute;
+  top: 3.5cqmin;
+  right: 3.5cqmin;
+  display: grid;
+  place-items: center;
+  height: 5.5cqmin;
+  aspect-ratio: 8 / 5;
+  border-radius: 1.65cqmin;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+}
+
+.recording-wait > svg {
+  width: auto;
+  height: 80%;
+}
+
 /* Full screen is a dark room in either theme, so the player brings its own
  * ink: every control on it reads these tokens. */
 .recording-player:fullscreen {

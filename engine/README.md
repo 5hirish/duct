@@ -54,8 +54,8 @@ echo '{"edit":{ ... },"out":"renders/final.mp4"}' | node engine/helper.mjs rende
 | `stills` | `{ path, at }` | Up to six pictures of one video, at the seconds asked for, for an agent deciding where to cut. Nothing is kept |
 | `audio` | `{ path, stream? }` | The voice as five-minute MP3 pieces in `.duct/audio/`, for speech-to-text |
 | `transcribe` | `{ path, stream?, key }` | Every word with its times, from OpenRouter's speech model on the person's own key. Fillers are kept |
-| `cut` | `{ path, stream?, captions, spec }` | A cut list to the ranges that are kept, each join moved to a quiet moment in the audio, plus chapter times |
-| `render` | `{ edit, out, encoder? }` | The plan to a new video file, with progress |
+| `cut` | `{ path, stream?, captions, spec }` | A cut list to the ranges that are kept, each join moved to a quiet moment in the audio, plus chapter times. A silence of five seconds or more (a page loading, an agent answering) stays, played 4x to 16x with no sound; `counts.wait` says how many |
+| `render` | `{ edit, out, encoder? }` | The plan to a new video file, with progress. A muted range at 4x or faster (a wait) gets a small fast-forward mark in the top right corner |
 
 A take from Duct's own recorder keeps the voice and the camera in files beside the video, listed in
 `<name>.take.json`. Name the video and the helper finds the rest: `transcribe` and `cut` listen to the

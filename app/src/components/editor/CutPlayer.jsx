@@ -8,15 +8,19 @@
 // "Original" plays the recording as it was made, from the same moment, with
 // every cut marked on the bar. A moment in one is the same moment in the
 // other, so going between them is how a person judges a cut.
+//
+// A wait the helper kept plays fast and silent, with the mark the render puts
+// on it in the same corner.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { isAudioPath } from "@/lib/editor";
+import { FastForward } from "lucide-react";
+import { isAudioPath, isWait } from "@/lib/editor";
 import { JobCode } from "@/lib/editorShell";
 import { marksOn } from "@/lib/recordingPlayer";
 import { CutPictures, CutSound, PICTURES } from "@/lib/cutPlayer";
-import { cutLength, layOut, toCut, toRecording } from "@/lib/cutTimeline";
+import { cutLength, layOut, pieceAt, toCut, toRecording } from "@/lib/cutTimeline";
 import { Button } from "@/components/ui/button";
 import PlayerFrame, { FULL_VOLUME, usePlayerSettings } from "./PlayerFrame";
 
@@ -89,6 +93,7 @@ export default function CutPlayer({ media, sound, path, seconds, width, height, 
   const shown = edited && view === CUT ? laid : whole;
   const length = cutLength(shown);
   const ready = Boolean(media) && sound !== undefined;
+  const waiting = isWait(shown[pieceAt(shown, at)]);
 
   const live = useRef({});
   live.current = { shown, playhead, speed };
@@ -233,6 +238,11 @@ export default function CutPlayer({ media, sound, path, seconds, width, height, 
             <div className="recording-camera z-2 overflow-hidden">
               <Track url={media.camera.url} elements={cameras} className="absolute inset-0 size-full object-cover" />
             </div>
+          )}
+          {waiting && (
+            <span role="img" aria-label={t`Sped-up wait`} className="recording-wait z-3">
+              <FastForward aria-hidden="true" fill="currentColor" />
+            </span>
           )}
         </div>
       )}
