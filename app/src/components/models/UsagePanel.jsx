@@ -45,6 +45,7 @@ import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { msg, plural } from "@lingui/core/macro";
 import { hasAuthToken } from "@/lib/authFetch";
 import { Button } from "@/components/ui/button";
+import { Segmented } from "@/components/ui/segmented";
 import EmptyState from "@/components/ui/empty-state";
 import LoadError from "@/components/LoadError";
 import {
@@ -416,19 +417,12 @@ export default function UsagePanel({ catalogue = null, standalone = false }) {
         <p className="app-subtle mt-lede">
           <Trans>Charges on your own provider key. Duct never bills them.</Trans>
         </p>
-        <div className="usage-windows" role="group" aria-label={t`Time window`}>
-          {WINDOWS.map((w) => (
-            <Button
-              key={w.days}
-              size="sm"
-              variant={w.days === windowDays ? "secondary" : "ghost"}
-              onClick={() => setWindowDays(w.days)}
-              aria-pressed={w.days === windowDays}
-            >
-              {i18n._(w.label)}
-            </Button>
-          ))}
-        </div>
+        <Segmented
+          aria-label={t`Time window`}
+          value={windowDays}
+          onChange={setWindowDays}
+          options={WINDOWS.map((w) => ({ value: w.days, label: i18n._(w.label) }))}
+        />
       </div>
 
       {state === "signed-out" ? (

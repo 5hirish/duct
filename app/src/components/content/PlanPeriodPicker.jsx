@@ -22,9 +22,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Segmented } from "@/components/ui/segmented";
 import { PlanLength } from "@/lib/contentSchedule";
 import { formatDateRange } from "@/lib/format";
-import { cn } from "@/lib/utils";
 
 const LENGTH_LABEL = Object.freeze({
   [PlanLength.WEEK]: msg`1 week`,
@@ -89,28 +89,13 @@ export function PlanPeriodToggle({ options, value, onChange }) {
       <span id={labelId} className="text-xs font-medium text-muted-foreground">
         <Trans>How far ahead?</Trans>
       </span>
-      <div
-        role="group"
+      <Segmented
+        size="sm"
         aria-labelledby={labelId}
-        className="flex flex-wrap items-center gap-1 rounded-lg border border-border/60 bg-muted/40 p-0.5"
-      >
-        {options.map((o) => (
-          <button
-            key={o.length}
-            type="button"
-            aria-pressed={value === o.length}
-            onClick={() => onChange(o.length)}
-            className={cn(
-              "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-              value === o.length
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <PeriodName option={o} />
-          </button>
-        ))}
-      </div>
+        value={value}
+        onChange={onChange}
+        options={options.map((o) => ({ value: o.length, label: <PeriodName option={o} /> }))}
+      />
     </div>
   );
 }

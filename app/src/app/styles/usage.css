@@ -23,12 +23,6 @@
   margin-bottom: 0;
 }
 
-.usage-windows {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
 /* --- the headline figures ------------------------------------------------ */
 
 .usage-stats {
