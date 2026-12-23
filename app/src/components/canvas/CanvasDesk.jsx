@@ -40,7 +40,7 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Hand, History, LayoutGrid, LocateFixed, Maximize2, MessageSquarePlus, Minus, MousePointer2, Plus, Scan, X } from "lucide-react";
+import { Hand, History, LayoutGrid, LocateFixed, Maximize2, MessageSquarePlus, Minus, MousePointer2, Plus, Scan, Share2, X } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -77,8 +77,10 @@ import {
   zoomAt,
 } from "@/lib/canvasLayout";
 import { getConversationLayout, putConversationLayout } from "@/lib/api";
+import { isLocalBackendActive } from "@/lib/localBackend";
 import { isTypingTarget } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
+import ShareSheet from "@/components/share/ShareSheet";
 import { DownloadLink, FocusFrameProvider, FrameKind, FrameMode, FrameModeProvider, TRANSIENT_FRAMES, frameIcon } from "./CanvasFrames";
 import { CommentSheet, DeskThreads, useDeskComments } from "./DeskComments";
 
@@ -205,6 +207,12 @@ export default function CanvasDesk({
     setLive(key);
   }, []);
   const [focused, setFocused] = useState("");
+  // The report being shared by a public link (#838), as its stored row. No
+  // links on a backend that runs on this computer: nobody else could open one.
+  // Read in an effect, as every browser fact below LocalBackendGate is.
+  const [sharing, setSharing] = useState(null);
+  const [canLink, setCanLink] = useState(false);
+  useEffect(() => setCanLink(!isLocalBackendActive()), []);
   // Frames picked by a Shift-press on their title bars, to comment on together.
   const [picked, setPicked] = useState(NO_KEYS);
   const pick = useCallback((key) => setPicked((was) => (was.includes(key) ? was.filter((k) => k !== key) : [...was, key])), []);
@@ -940,6 +948,7 @@ export default function CanvasDesk({
                       onSize={measured}
                       gliding={gliding}
                       onFocus={() => focusFrame(frame.key)}
+                      onShare={canLink && frame.share ? () => setSharing(frame.share) : null}
                       onZoomTo={() => zoomToFrame(frame.key)}
                     />
                   ) : null,
@@ -983,7 +992,10 @@ export default function CanvasDesk({
         />
         <BackToFrames view={view} own={autoView} content={content} size={size} onBack={() => fit()} />
 
-        {focusedFrame && <FocusView frame={focusedFrame} onClose={closeFocus} />}
+        {focusedFrame && (
+          <FocusView frame={focusedFrame} onClose={closeFocus} onShare={canLink && focusedFrame.share ? () => setSharing(focusedFrame.share) : null} />
+        )}
+        <ShareSheet doc={sharing} open={Boolean(sharing)} onOpenChange={(open) => !open && setSharing(null)} />
       </div>
     </FocusFrameProvider>
   );
@@ -1130,7 +1142,7 @@ function usePinToggle(ref, enabled) {
 /** One frame on the desk: its name, which is its handle, then what it holds
  *  at the desk's zoom. `live` is the one last pressed: it is ringed and has
  *  its tools. */
-function DeskFrame({ frame, index, at, front, live = false, pointed = false, marked = false, onPick = null, onComment = null, commentOff = false, gliding, onFront, getZoom, onMoved, onDrag, buildsOn = NO_KEYS, onSize, onFocus, onZoomTo }) {
+function DeskFrame({ frame, index, at, front, live = false, pointed = false, marked = false, onPick = null, onComment = null, commentOff = false, gliding, onFront, getZoom, onMoved, onDrag, buildsOn = NO_KEYS, onSize, onFocus, onShare = null, onZoomTo }) {
   const { t, i18n } = useLingui();
   const card = useRef(null);
   const heading = useRef(null);
@@ -1289,7 +1301,7 @@ function DeskFrame({ frame, index, at, front, live = false, pointed = false, mar
             {frame.meta}
           </span>
         )}
-        <FrameTools frame={frame} live={live} onComment={onComment} commentOff={commentOff} onFocus={onFocus} />
+        <FrameTools frame={frame} live={live} onComment={onComment} commentOff={commentOff} onFocus={onFocus} onShare={onShare} />
       </header>
       {frame.bare ? <div className={sheetLook}>{held}</div> : <Card className={cn("desk-sheet gap-0 p-0", dragging && "shadow-lg", sheetLook)}>{held}</Card>}
     </div>
@@ -1298,7 +1310,7 @@ function DeskFrame({ frame, index, at, front, live = false, pointed = false, mar
 
 /** What can be done with a frame, over its top right corner. Drawn for every
  *  frame, so the keyboard reaches it, and seen on the picked one. */
-function FrameTools({ frame, live, onComment, commentOff, onFocus }) {
+function FrameTools({ frame, live, onComment, commentOff, onFocus, onShare }) {
   const { t } = useLingui();
   const title = frame.title;
   return (
@@ -1309,6 +1321,18 @@ function FrameTools({ frame, live, onComment, commentOff, onFocus }) {
         !live && "pointer-events-none opacity-0",
       )}
     >
+      {onShare && (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className={TOOL_BUTTON}
+          aria-label={t`Share ${title}`}
+          title={t`Share by a public link`}
+          onClick={onShare}
+        >
+          <Share2 />
+        </Button>
+      )}
       {onComment && (
         <Button
           variant="ghost"
@@ -1480,7 +1504,7 @@ function DeskToolbar({ view, tool, onTool, onComment, commentOff, picked, onZoom
 }
 
 /** One frame alone over the desk, at reading size, until "Back to desk". */
-function FocusView({ frame, onClose }) {
+function FocusView({ frame, onClose, onShare = null }) {
   const { t } = useLingui();
   const back = useRef(null);
   const box = useRef(null);
@@ -1492,6 +1516,8 @@ function FocusView({ frame, onClose }) {
     back.current?.focus();
     const onKey = (e) => {
       if (e.key !== "Escape") return;
+      // A dialog over this view (the share sheet) took the key for itself.
+      if (e.defaultPrevented) return;
       // A session kept mounted behind another tab (CanvasWorkspace) is not the one pressed.
       if (box.current?.closest("[inert]")) return;
       // A comment being written closes first (PinLayer listens too).
@@ -1513,6 +1539,14 @@ function FocusView({ frame, onClose }) {
         <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</h2>
         {frame.meta && <span className="hidden shrink-0 text-xs text-muted-foreground @lg:inline">{frame.meta}</span>}
+        {onShare && (
+          <Button variant="ghost" size="sm" onClick={onShare} aria-label={t`Share ${title}`} title={t`Share by a public link`}>
+            <Share2 />
+            <span className="hidden @md:inline">
+              <Trans>Share</Trans>
+            </span>
+          </Button>
+        )}
         {frame.commentable && pin.ready && (
           <Button
             variant={pin.on ? "default" : "ghost"}

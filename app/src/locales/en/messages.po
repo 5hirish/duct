@@ -29,6 +29,18 @@ msgstr "— done"
 msgid "— skipped"
 msgstr "— skipped"
 
+#: src/components/share/ShareSheet.jsx
+msgid ", in a title or a label."
+msgstr ", in a title or a label."
+
+#: src/components/share/ShareSheet.jsx
+msgid ", in the report’s data."
+msgstr ", in the report’s data."
+
+#: src/components/share/ShareSheet.jsx
+msgid ", written into the page."
+msgstr ", written into the page."
+
 #: src/components/content/DiscoverPage.jsx
 msgid "· {fans} fans"
 msgstr "· {fans} fans"
@@ -1311,6 +1323,10 @@ msgstr "{platform} · via {scheduler}"
 msgid "{platform} is taking it in. This page checks by itself."
 msgstr "{platform} is taking it in. This page checks by itself."
 
+#: src/components/editor/PublishControls.jsx
+msgid "{platform} shows it only on a channel that has verified a phone number."
+msgstr "{platform} shows it only on a channel that has verified a phone number."
+
 #: src/components/content/PlanBoard.jsx
 #~ msgid "{postCount, plural, one {# post} other {# posts}}"
 #~ msgstr "{postCount, plural, one {# post} other {# posts}}"
@@ -1694,6 +1710,8 @@ msgid "{videoShare} of posts · <0>{videoEng}</0> eng."
 msgstr "{videoShare} of posts · <0>{videoEng}</0> eng."
 
 #: src/components/content/AnalyticsView.jsx
+#: src/components/editor/PublishControls.jsx
+#: src/components/editor/VideoCard.jsx
 msgid "{views, plural, one {# view} other {# views}}"
 msgstr "{views, plural, one {# view} other {# views}}"
 
@@ -1942,6 +1960,10 @@ msgstr "<0>Pillars:</0> {pillars}"
 #: src/components/AppErrorPanel.jsx
 msgid "<0>Route:</0> {route}"
 msgstr "<0>Route:</0> {route}"
+
+#: src/components/share/SharedReport.jsx
+msgid "<0>Sample numbers.</0> The report is real; the business in it is made up."
+msgstr "<0>Sample numbers.</0> The report is real; the business in it is made up."
 
 #: src/components/audit/QuickAnswer.jsx
 msgid "<0>That empty space is yours to fill.</0> Until you do, Google writes its own line."
@@ -2214,6 +2236,14 @@ msgstr "A project starts from a site. Duct reads it and drafts the rest — name
 #~ msgid "A project’s agent uses its owner’s servers. Anyone you share a project with can ask it to read through yours, and only you can approve a call that changes something."
 #~ msgstr "A project’s agent uses its owner’s servers. Anyone you share a project with can ask it to read through yours, and only you can approve a call that changes something."
 
+#: src/components/share/ShareSheet.jsx
+#~ msgid "A real figure is still in there:"
+#~ msgstr "A real figure is still in there:"
+
+#: src/components/share/ShareSheet.jsx
+msgid "A real name is still in there:"
+msgstr "A real name is still in there:"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "A recipe the drafting agent follows. Say what it applies to, then write the spec."
 msgstr "A recipe the drafting agent follows. Say what it applies to, then write the spec."
@@ -2237,6 +2267,10 @@ msgstr "A reusable recipe — structure, hook rules, image prompt rules — that
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "A run stopped on an error"
 msgstr "A run stopped on an error"
+
+#: src/components/share/ShareSheet.jsx
+msgid "A sample needs your AI key"
+msgstr "A sample needs your AI key"
 
 #: src/components/connections/ProviderCard.jsx
 msgid "A saved key is already in use. Paste a new one to replace it, or choose Remove key to forget it."
@@ -2285,6 +2319,10 @@ msgstr "A scheduled run was skipped"
 #: src/components/editor/RecordSetup.jsx
 msgid "A screen, a window or an app"
 msgstr "A screen, a window or an app"
+
+#: src/app/r/[token]/page.jsx
+msgid "A shared report"
+msgstr "A shared report"
 
 #: src/components/settings/AgentConsent.jsx
 msgid "A sign-in request lasts ten minutes. Start again from your agent."
@@ -2525,6 +2563,7 @@ msgstr "Add a hashtag"
 
 #: src/components/editor/CutItDown.jsx
 #: src/components/editor/NewVideoDialog.jsx
+#: src/components/share/ShareSheet.jsx
 msgid "Add a key"
 msgstr "Add a key"
 
@@ -3098,13 +3137,29 @@ msgstr "Any media"
 msgid "Any time"
 msgstr "Any time"
 
+#: src/components/share/SharedReport.jsx
+msgid "Anyone can make a page like this one. If it pretends to be someone else, or shows something it shouldn’t, tell us what is wrong."
+msgstr "Anyone can make a page like this one. If it pretends to be someone else, or shows something it shouldn’t, tell us what is wrong."
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Anyone scrolling"
 msgstr "Anyone scrolling"
 
+#: src/components/share/ShareSheet.jsx
+msgid "Anyone with the link can open it, with no account. It stays out of Google, and you can turn it off any time."
+msgstr "Anyone with the link can open it, with no account. It stays out of Google, and you can turn it off any time."
+
 #: src/components/editor/copy.js
 msgid "Anyone with the link can watch."
 msgstr "Anyone with the link can watch."
+
+#: src/components/share/ShareSheet.jsx
+msgid "Anyone with the link sees your spend and your customers."
+msgstr "Anyone with the link sees your spend and your customers."
+
+#: src/components/share/ShareSheet.jsx
+msgid "Anyone with the link will see your spend, your customers and your campaign names. You can turn the link off, but not take back what someone already saw."
+msgstr "Anyone with the link will see your spend, your customers and your campaign names. You can turn the link off, but not take back what someone already saw."
 
 #: src/app/(app)/settings/profile/page.jsx
 msgid "Anything else Duct should know"
@@ -3393,6 +3448,10 @@ msgstr "Ask Duct about your ads. The answer shows the numbers it used."
 msgid "Ask Duct something"
 msgstr "Ask Duct something"
 
+#: src/components/share/ShareSheet.jsx
+#~ msgid "Ask Duct to read it from the data, then share again. Or share your real numbers."
+#~ msgstr "Ask Duct to read it from the data, then share again. Or share your real numbers."
+
 #: src/components/content/ContentWorkspace.jsx
 msgid "Ask Duct to refine the plan or post…"
 msgstr "Ask Duct to refine the plan or post…"
@@ -3457,6 +3516,10 @@ msgstr "Asked for"
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Asked for by {agent}"
 msgstr "Asked for by {agent}"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Asked for their own"
+msgstr "Asked for their own"
 
 #: src/components/editor/JobProgress.jsx
 msgid "Asking for the post"
@@ -4079,6 +4142,8 @@ msgstr "Can't read your key"
 #: src/components/memory/MemoryTimeline.jsx
 #: src/components/onboarding/ProviderStep.jsx
 #: src/components/ProjectMembers.jsx
+#: src/components/share/SharedReport.jsx
+#: src/components/share/ShareSheet.jsx
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -4168,6 +4233,10 @@ msgstr "Change {toolName} in {serverName}?"
 msgid "Change discarded. Your plan stays as it was; tell Duct what to change instead."
 msgstr "Change discarded. Your plan stays as it was; tell Duct what to change instead."
 
+#: src/components/share/ShareSheet.jsx
+msgid "Change it to “{suggestion}”"
+msgstr "Change it to “{suggestion}”"
+
 #: src/app/(app)/content/sessions/new/page.jsx
 msgid "Change our content plan for {range}: "
 msgstr "Change our content plan for {range}: "
@@ -4179,6 +4248,10 @@ msgstr "Change robots.txt so it stops blocking the whole site."
 #: src/components/memory/MemoryTimeline.jsx
 msgid "change set {id}"
 msgstr "change set {id}"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Change what is listed above, then publish. Nothing was published."
+msgstr "Change what is listed above, then publish. Nothing was published."
 
 #: src/lib/changeSets.js
 msgid "Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
@@ -4291,6 +4364,7 @@ msgstr "Check connection"
 #: src/app/(app)/audit/seo/page.jsx
 #: src/app/(start)/start/page.jsx
 #: src/components/onboarding/FrontDoor.jsx
+#: src/components/share/SharedReport.jsx
 msgid "Check my site"
 msgstr "Check my site"
 
@@ -4314,6 +4388,10 @@ msgstr "Check:"
 #~ msgid "Checked"
 #~ msgstr "Checked"
 
+#: src/components/editor/PublishControls.jsx
+msgid "checked {read}"
+msgstr "checked {read}"
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Checked connected sources"
 msgstr "Checked connected sources"
@@ -4325,6 +4403,10 @@ msgstr "Checked connected tools"
 #: src/components/workspace/ActivityRow.jsx
 msgid "Checked the numbers"
 msgstr "Checked the numbers"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Checking for a link…"
+msgstr "Checking for a link…"
 
 #: src/components/insights/ReportSchedule.jsx
 msgid "Checking for a schedule…"
@@ -4587,6 +4669,8 @@ msgstr "Cloning a TikTok"
 #: src/components/artifacts/PinCard.jsx
 #: src/components/connections/SkillTiles.jsx
 #: src/components/editor/RecordDialog.jsx
+#: src/components/share/SharedReport.jsx
+#: src/components/share/ShareSheet.jsx
 #: src/components/StarAsk.jsx
 msgid "Close"
 msgstr "Close"
@@ -5236,6 +5320,7 @@ msgstr "Cookies, honestly"
 #: src/components/content/TextPostEditor.jsx
 #: src/components/editor/PublishPanel.jsx
 #: src/components/settings/AgentAccess.jsx
+#: src/components/share/ShareSheet.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Copied"
 msgstr "Copied"
@@ -5289,6 +5374,10 @@ msgstr "Copy it from the server’s docs. Duct connects over HTTPS only."
 #: src/components/settings/AgentAccess.jsx
 msgid "Copy it now. Duct shows a token once."
 msgstr "Copy it now. Duct shows a token once."
+
+#: src/components/share/ShareSheet.jsx
+msgid "Copy link"
+msgstr "Copy link"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Copy response"
@@ -6146,6 +6235,7 @@ msgstr "Don’t allow"
 #: src/components/content/PublishModal.jsx
 #: src/components/models/TierSummary.jsx
 #: src/components/settings/AgentGrantPicker.jsx
+#: src/components/share/ShareSheet.jsx
 msgid "Done"
 msgstr "Done"
 
@@ -6298,6 +6388,10 @@ msgstr "Duct asks you before every call to a server from the MCP Registry."
 msgid "Duct builds and maintains the built-in sources, and they feed briefs, alerts and the chat. MCP sources are each company’s own server; the chat calls their tools. <0>How MCP works</0>"
 msgstr "Duct builds and maintains the built-in sources, and they feed briefs, alerts and the chat. MCP sources are each company’s own server; the chat calls their tools. <0>How MCP works</0>"
 
+#: src/components/share/SharedReport.jsx
+msgid "Duct builds the same report from your own accounts. It only reads: nothing in them changes."
+msgstr "Duct builds the same report from your own accounts. It only reads: nothing in them changes."
+
 #: src/lib/mcpServers.js
 msgid "Duct can no longer read its saved sign-in. Reconnect to use it again."
 msgstr "Duct can no longer read its saved sign-in. Reconnect to use it again."
@@ -6345,6 +6439,10 @@ msgstr "Duct could not check where this video can go."
 #: src/components/editor/copy.js
 msgid "Duct could not find a free name for the render in this folder."
 msgstr "Duct could not find a free name for the render in this folder."
+
+#: src/components/share/ShareSheet.jsx
+msgid "Duct could not finish this step. Nothing was published, and your report is unchanged."
+msgstr "Duct could not finish this step. Nothing was published, and your report is unchanged."
 
 #: src/components/editor/copy.js
 #~ msgid "Duct could not reach OpenRouter. Check your connection, then try again."
@@ -6663,6 +6761,10 @@ msgstr "Duct uses it whenever it writes a report, a dashboard or a document; the
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Duct won't save an X or LinkedIn draft that uses one, and says which."
 msgstr "Duct won't save an X or LinkedIn draft that uses one, and says which."
+
+#: src/components/share/ShareSheet.jsx
+msgid "Duct writes the sample numbers with your own AI provider. Add a key in Settings, or share your real numbers."
+msgstr "Duct writes the sample numbers with your own AI provider. Add a key in Settings, or share your real numbers."
 
 #: src/components/editor/RecordClicksAccess.jsx
 #~ msgid "Duct zooms in where you clicked. You turn this on once, in System Settings."
@@ -7677,6 +7779,10 @@ msgstr "Found, but it lists no pages"
 msgid "Founder / CEO"
 msgstr "Founder / CEO"
 
+#: src/components/editor/PublishControls.jsx
+msgid "Frame at {at}"
+msgstr "Frame at {at}"
+
 #: src/components/artifacts/host/StageView.jsx
 msgid "Frame size"
 msgstr "Frame size"
@@ -7931,6 +8037,10 @@ msgstr "Getting the audio ready"
 #: src/components/content/WordsOnScreen.jsx
 msgid "Getting the clip…"
 msgstr "Getting the clip…"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Getting the page ready…"
+msgstr "Getting the page ready…"
 
 #: src/components/connections/logos.jsx
 #: src/lib/contentFeedLabels.js
@@ -8623,6 +8733,10 @@ msgstr "If a stranger asked what you do, what would you say?"
 msgid "If it asks you to sign in, that happens in your browser and you come straight back here."
 msgstr "If it asks you to sign in, that happens in your browser and you come straight back here."
 
+#: src/components/share/ShareSheet.jsx
+msgid "If it is yours, ask Duct to read it from the data, then share again."
+msgstr "If it is yours, ask Duct to read it from the data, then share again."
+
 #: src/components/StarAsk.jsx
 msgid "If it’s saved you time, a star on GitHub helps the next team find it."
 msgstr "If it’s saved you time, a star on GitHub helps the next team find it."
@@ -8927,6 +9041,10 @@ msgstr "It goes out on {to}. You can change or cancel it from the post until the
 msgid "It has a question before it can continue."
 msgstr "It has a question before it can continue."
 
+#: src/components/share/ShareSheet.jsx
+msgid "It holds more data than Duct can swap out in one go. Ask Duct for a shorter version, then share that."
+msgstr "It holds more data than Duct can swap out in one go. Ask Duct for a shorter version, then share that."
+
 #: src/app/(app)/editor/[videoId]/page.jsx
 msgid "It is saved beside the recording."
 msgstr "It is saved beside the recording."
@@ -8959,6 +9077,18 @@ msgstr "It refused the saved API key. Reconnect with a new one to use it again."
 #: src/components/content/PublishReviewPanel.jsx
 msgid "It set out to say: {0}"
 msgstr "It set out to say: {0}"
+
+#: src/components/share/ShareSheet.jsx
+msgid "It shows sample numbers. It won’t change if your report does."
+msgstr "It shows sample numbers. It won’t change if your report does."
+
+#: src/components/share/ShareSheet.jsx
+msgid "It shows your real numbers. It won’t change if your report does."
+msgstr "It shows your real numbers. It won’t change if your report does."
+
+#: src/components/share/ShareSheet.jsx
+msgid "It stops opening straight away, and this address never works again. Sharing later makes a new one."
+msgstr "It stops opening straight away, and this address never works again. Sharing later makes a new one."
 
 #: src/components/canvas/CanvasFrames.jsx
 msgid "It was deleted, or it’s in a project you’re no longer in."
@@ -8996,6 +9126,10 @@ msgstr "It’s logged on our side. Copy the details below if you report it."
 msgid "It's logged on our side. Try again, and send us the details below if it keeps happening."
 msgstr "It's logged on our side. Try again, and send us the details below if it keeps happening."
 
+#: src/components/share/ShareSheet.jsx
+msgid "It’s not my number"
+msgstr "It’s not my number"
+
 #: src/components/content/PublishModal.jsx
 msgid "It's on its way to {to}. The link appears on the post once the platform confirms it."
 msgstr "It's on its way to {to}. The link appears on the post once the platform confirms it."
@@ -9007,6 +9141,10 @@ msgstr "Italiano"
 #: src/components/docs/DocTools.jsx
 msgid "Italic"
 msgstr "Italic"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Its address no longer opens anything."
+msgstr "Its address no longer opens anything."
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "its creator left the project"
@@ -9430,6 +9568,10 @@ msgstr "LinkedIn, X, TikTok, Instagram and YouTube, side by side."
 msgid "Links"
 msgstr "Links"
 
+#: src/components/share/ShareSheet.jsx
+msgid "Links are made by Duct’s hosted app. This copy of Duct runs on your own computer, so it has no address a stranger could open."
+msgstr "Links are made by Duct’s hosted app. This copy of Duct runs on your own computer, so it has no address a stranger could open."
+
 #: src/components/content/PlanBoard.jsx
 #: src/components/docs/DocTools.jsx
 msgid "List"
@@ -9779,6 +9921,10 @@ msgstr "Made by {model}"
 #: src/components/editor/FirstVideo.jsx
 msgid "Made with any recorder, or your phone. The video stays on this computer."
 msgstr "Made with any recorder, or your phone. The video stays on this computer."
+
+#: src/components/share/SharedReport.jsx
+msgid "Made with Duct, the open-source marketing analyst."
+msgstr "Made with Duct, the open-source marketing analyst."
 
 #: src/components/content/AccountsTab.jsx
 msgid "Make"
@@ -10930,6 +11076,10 @@ msgstr "Nobody had compared them"
 #~ msgid "Nobody has closed this"
 #~ msgstr "Nobody has closed this"
 
+#: src/components/share/ShareSheet.jsx
+msgid "Nobody has opened it yet. When someone does, the count shows here."
+msgstr "Nobody has opened it yet. When someone does, the count shows here."
+
 #: src/components/audit/AuditStepProgress.jsx
 msgid "noindex"
 msgstr "noindex"
@@ -11715,6 +11865,10 @@ msgstr "One model at {foundAt}"
 #~ msgid "One moment — Duct has a quick question"
 #~ msgstr "One moment — Duct has a quick question"
 
+#: src/components/share/ShareSheet.jsx
+msgid "One of your figures may still be in there:"
+msgstr "One of your figures may still be in there:"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "One or two sentences. The agent reads this to pick between formats, so say what it does and when to use it."
 msgstr "One or two sentences. The agent reads this to pick between formats, so say what it does and when to use it."
@@ -12075,6 +12229,10 @@ msgstr "OpenAI has changed what third-party apps may do with this plan. An API k
 #: src/components/workspace/ActivityRow.jsx
 msgid "Opened"
 msgstr "Opened"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Opened it"
+msgstr "Opened it"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Opened the post"
@@ -13217,6 +13375,14 @@ msgstr "Publish a sitemap.xml and name it in robots.txt."
 msgid "Publish again"
 msgstr "Publish again"
 
+#: src/components/share/ShareSheet.jsx
+msgid "Publish link"
+msgstr "Publish link"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Publish my real numbers"
+msgstr "Publish my real numbers"
+
 #: src/components/content/PublishModal.jsx
 msgid "Publish post"
 msgstr "Publish post"
@@ -13228,6 +13394,10 @@ msgstr "Publish this post through {serverName}?"
 #: src/components/editor/PublishControls.jsx
 msgid "Publish to {platform}"
 msgstr "Publish to {platform}"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Publish your real numbers?"
+msgstr "Publish your real numbers?"
 
 #: src/components/editor/copy.js
 #: src/lib/contentSchedule.js
@@ -13556,6 +13726,10 @@ msgstr "README, docs, landing copy"
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Reads"
 msgstr "Reads"
+
+#: src/components/share/SharedReport.jsx
+msgid "Reads {names}. Changes nothing there."
+msgstr "Reads {names}. Changes nothing there."
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Reads {names}. The first report takes a minute or two and is kept for a day."
@@ -14136,6 +14310,10 @@ msgstr "Report refresh"
 #~ msgid "Report template"
 #~ msgstr "Report template"
 
+#: src/components/share/SharedReport.jsx
+msgid "Report this page"
+msgstr "Report this page"
+
 #: src/app/(app)/artifacts/page.jsx
 #: src/lib/memoryApi.js
 msgid "Reports"
@@ -14604,6 +14782,10 @@ msgstr "Run these in your terminal. The second one opens your browser."
 msgid "Run this in your terminal."
 msgstr "Run this in your terminal."
 
+#: src/components/share/SharedReport.jsx
+msgid "Run this on your numbers"
+msgstr "Run this on your numbers"
+
 #: src/components/execution/ChangeSetSheet.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Running"
@@ -14710,6 +14892,14 @@ msgstr "Same allowlist as Assisted, fewer questions; assumptions go in the brief
 #: src/components/insights/ReportSchedule.jsx
 #~ msgid "Same sections, fresh numbers, every Monday."
 #~ msgstr "Same sections, fresh numbers, every Monday."
+
+#: src/components/share/ShareSheet.jsx
+msgid "Sample numbers"
+msgstr "Sample numbers"
+
+#: src/app/r/[token]/page.jsx
+msgid "Sample numbers."
+msgstr "Sample numbers."
 
 #: src/components/content/SlidesCarousel.jsx
 msgid "sandboxed"
@@ -15231,6 +15421,14 @@ msgstr "See how every post did"
 msgid "see more"
 msgstr "see more"
 
+#: src/components/share/ShareSheet.jsx
+msgid "See the page"
+msgstr "See the page"
+
+#: src/components/share/ShareSheet.jsx
+msgid "See the page, in a new tab"
+msgstr "See the page, in a new tab"
+
 #: src/components/onboarding/Invitation.jsx
 msgid "See what Duct finds, run audits and write posts together, from the same numbers."
 msgstr "See what Duct finds, run audits and write posts together, from the same numbers."
@@ -15348,6 +15546,10 @@ msgstr "Send crash reports and usage data"
 #: src/components/ProjectMembers.jsx
 msgid "Send invite"
 msgstr "Send invite"
+
+#: src/components/share/SharedReport.jsx
+msgid "Send report"
+msgstr "Send report"
 
 #: src/components/artifacts/PinCard.jsx
 #~ msgid "Send to Duct"
@@ -15539,8 +15741,21 @@ msgid "Several accounts, one project"
 msgstr "Several accounts, one project"
 
 #: src/components/audit/ShareReport.jsx
+#: src/components/canvas/CanvasDesk.jsx
 msgid "Share"
 msgstr "Share"
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Share {title}"
+msgstr "Share {title}"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Share again"
+msgstr "Share again"
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Share by a public link"
+msgstr "Share by a public link"
 
 #: src/components/content/SynthesisPanel.jsx
 msgid "Share of posts, and the median engagement each earns"
@@ -15550,7 +15765,12 @@ msgstr "Share of posts, and the median engagement each earns"
 msgid "Share preview"
 msgstr "Share preview"
 
+#: src/components/share/ShareSheet.jsx
+msgid "Share the new version"
+msgstr "Share the new version"
+
 #: src/components/audit/ShareReport.jsx
+#: src/components/share/ShareSheet.jsx
 msgid "Share this report"
 msgstr "Share this report"
 
@@ -15565,6 +15785,10 @@ msgstr "Shared"
 #: src/app/(app)/projects/page.jsx
 msgid "Shared by {owner}"
 msgstr "Shared by {owner}"
+
+#: src/lib/usageApi.js
+msgid "Shared links"
+msgstr "Shared links"
 
 #: src/components/audit/QuickAnswer.jsx
 msgid "Shared links show no picture"
@@ -16156,6 +16380,10 @@ msgstr "Something missing? <0>Tell us</0>"
 msgid "Something on this Mac stopped the recording. Try again, and if it happens twice, restart Duct."
 msgstr "Something on this Mac stopped the recording. Try again, and if it happens twice, restart Duct."
 
+#: src/components/share/ShareSheet.jsx
+msgid "Something real is still in the sample"
+msgstr "Something real is still in the sample"
+
 #: src/components/settings/AgentConsent.jsx
 msgid "Something went wrong"
 msgstr "Something went wrong"
@@ -16390,6 +16618,10 @@ msgstr "Still connecting to the session — try again in a moment."
 msgid "Still reading…"
 msgstr "Still reading…"
 
+#: src/components/share/ShareSheet.jsx
+msgid "Still real in the sample"
+msgstr "Still real in the sample"
+
 #: src/components/content/PostMetricsForm.jsx
 msgid "Still watching at 3 s (%)"
 msgstr "Still watching at 3 s (%)"
@@ -16537,6 +16769,10 @@ msgstr "Suggests changes to your ad and tag accounts. You approve every one in D
 #: src/components/memory/MemoryTimeline.jsx
 #~ msgid "Superseded"
 #~ msgstr "Superseded"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Swapping your numbers for samples…"
+msgstr "Swapping your numbers for samples…"
 
 #: src/components/onboarding/Invitation.jsx
 #: src/components/settings/AgentConsent.jsx
@@ -16773,6 +17009,10 @@ msgstr "Text post"
 msgid "Thank you"
 msgstr "Thank you"
 
+#: src/components/share/SharedReport.jsx
+msgid "Thank you. We’ll look at it."
+msgstr "Thank you. We’ll look at it."
+
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "Thanks! We’ll be in touch at <0>{contact}</0> to scope this out."
 #~ msgstr "Thanks! We’ll be in touch at <0>{contact}</0> to scope this out."
@@ -16842,6 +17082,14 @@ msgstr "That didn't save — your selection has been put back. Try again."
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "That didn’t send — your choices are still here. Try again."
 #~ msgstr "That didn’t send — your choices are still here. Try again."
+
+#: src/components/share/SharedReport.jsx
+msgid "That didn’t send. Try once more."
+msgstr "That didn’t send. Try once more."
+
+#: src/components/share/ShareSheet.jsx
+msgid "That didn’t work"
+msgstr "That didn’t work"
 
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "That didn’t work."
@@ -16935,6 +17183,10 @@ msgstr "That was your homepage."
 msgid "That was your homepage. The full audit follows its links to the rest."
 msgstr "That was your homepage. The full audit follows its links to the rest."
 
+#: src/components/share/ShareSheet.jsx
+msgid "That’s a lot of previews in a row"
+msgstr "That’s a lot of previews in a row"
+
 #: src/components/content/CloneFromUrlDialog.jsx
 msgid "That's a share link. Open it, then copy the full address from your browser."
 msgstr "That's a share link. Open it, then copy the full address from your browser."
@@ -17026,6 +17278,14 @@ msgstr "The board cannot show this kind of file."
 #: src/components/content/PublishReviewPanel.jsx
 msgid "the caption"
 msgstr "the caption"
+
+#: src/components/share/ShareSheet.jsx
+msgid "The card quotes the sample, as the page does."
+msgstr "The card quotes the sample, as the page does."
+
+#: src/components/share/ShareSheet.jsx
+msgid "The card quotes your real verdict."
+msgstr "The card quotes your real verdict."
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "The ChatGPT sign-in has lapsed"
@@ -17189,6 +17449,18 @@ msgstr "The line under your link gets cut off"
 msgid "The line under your link says too little"
 msgstr "The line under your link says too little"
 
+#: src/components/share/ShareSheet.jsx
+msgid "The link in a post"
+msgstr "The link in a post"
+
+#: src/components/share/ShareSheet.jsx
+msgid "The link is off"
+msgstr "The link is off"
+
+#: src/components/share/SharedReport.jsx
+msgid "The link may be fine and the connection not. Try once more."
+msgstr "The link may be fine and the connection not. Try once more."
+
 #: src/components/content/VoiceRulesFields.jsx
 msgid "The list is full"
 msgstr "The list is full"
@@ -17245,6 +17517,10 @@ msgstr "The next plan leans on your own best posts and posting times."
 msgid "The opening"
 msgstr "The opening"
 
+#: src/components/share/ShareSheet.jsx
+msgid "The page"
+msgstr "The page"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "The page asks search engines not to list it"
 msgstr "The page asks search engines not to list it"
@@ -17256,6 +17532,10 @@ msgstr "The page is empty until scripts run"
 #: src/components/audit/QuickAnswer.jsx
 msgid "The page is slow to answer"
 msgstr "The page is slow to answer"
+
+#: src/components/share/SharedReport.jsx
+msgid "The page stays up while someone reads your note."
+msgstr "The page stays up while someone reads your note."
 
 #: src/app/not-found.js
 msgid "The page you are looking for does not exist or has moved."
@@ -17787,6 +18067,10 @@ msgstr "This is not valid JSON ({problem}), so here it is as text."
 msgid "This is usually temporary — try again in a moment."
 msgstr "This is usually temporary — try again in a moment."
 
+#: src/components/share/ShareSheet.jsx
+msgid "This link shows an earlier version of the report."
+msgstr "This link shows an earlier version of the report."
+
 #: src/components/LocalInsightDetail.jsx
 #~ msgid "This locally-stored insight may have been cleared from your browser."
 #~ msgstr "This locally-stored insight may have been cleared from your browser."
@@ -17906,13 +18190,25 @@ msgstr "This removes the project and its configuration from this browser, and ca
 msgid "This report could not be loaded."
 msgstr "This report could not be loaded."
 
+#: src/components/share/SharedReport.jsx
+msgid "This report didn’t load"
+msgstr "This report didn’t load"
+
 #: src/components/artifacts/ArtifactRenderer.jsx
 msgid "This report has nothing stored to draw."
 msgstr "This report has nothing stored to draw."
 
+#: src/components/share/ShareSheet.jsx
+msgid "This report is too big for a sample"
+msgstr "This report is too big for a sample"
+
 #: src/lib/skills.js
 msgid "This report is too long. Cut it to what I need."
 msgstr "This report is too long. Cut it to what I need."
+
+#: src/components/share/SharedReport.jsx
+msgid "This report isn’t here any more."
+msgstr "This report isn’t here any more."
 
 #: src/components/artifacts/StoredArtifactRun.jsx
 msgid "This report was written for a newer version of Duct. Reload the page to open it."
@@ -18073,6 +18369,10 @@ msgstr "Thread budget"
 #: src/components/editor/PublishPanel.jsx
 msgid "Three titles, a description and tags, written from what is still said after the cuts. One call on your own model key."
 msgstr "Three titles, a description and tags, written from what is still said after the cuts. One call on your own model key."
+
+#: src/components/editor/PublishControls.jsx
+msgid "Thumbnail"
+msgstr "Thumbnail"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Ticked sources are read into the report."
@@ -18301,6 +18601,8 @@ msgstr "Trust signals"
 #: src/components/editor/PublishControls.jsx
 #: src/components/execution/ChangeSetCard.jsx
 #: src/components/LoadError.jsx
+#: src/components/share/SharedReport.jsx
+#: src/components/share/ShareSheet.jsx
 msgid "Try again"
 msgstr "Try again"
 
@@ -18331,6 +18633,14 @@ msgstr "Trying again won't help. Connect GitHub with a fine-grained token from t
 #: src/components/editor/FirstVideo.jsx
 msgid "Turn a recording into a finished video"
 msgstr "Turn a recording into a finished video"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Turn off link"
+msgstr "Turn off link"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Turn off this link?"
+msgstr "Turn off this link?"
 
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "Turn off to audit a different business or competitor — only the fields below are used."
@@ -18938,6 +19248,10 @@ msgstr "Voice rules"
 msgid "Volume"
 msgstr "Volume"
 
+#: src/components/share/ShareSheet.jsx
+msgid "Wait a few minutes, then try again. Nothing was published."
+msgstr "Wait a few minutes, then try again. Nothing was published."
+
 #: src/app/(app)/content/page.jsx
 msgid "waiting"
 msgstr "waiting"
@@ -18985,6 +19299,10 @@ msgstr "Waiting on you"
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "Want these done for you? Request execution →"
 #~ msgstr "Want these done for you? Request execution →"
+
+#: src/components/share/SharedReport.jsx
+msgid "Want this about your own business?"
+msgstr "Want this about your own business?"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "WARN"
@@ -19234,6 +19552,14 @@ msgstr "What is my site actually about?"
 msgid "What is this?"
 msgstr "What is this?"
 
+#: src/components/share/SharedReport.jsx
+msgid "What is wrong with it?"
+msgstr "What is wrong with it?"
+
+#: src/components/share/SharedReport.jsx
+msgid "What is wrong with this page"
+msgstr "What is wrong with this page"
+
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "What it can do"
 msgstr "What it can do"
@@ -19350,6 +19676,10 @@ msgstr "What the business does"
 #: src/components/audit/QuickCheck.jsx
 msgid "What the check answers"
 msgstr "What the check answers"
+
+#: src/components/share/ShareSheet.jsx
+msgid "What the link shows"
+msgstr "What the link shows"
 
 #: src/components/content/PlanStrategy.jsx
 msgid "What the plan bets on"
@@ -19644,6 +19974,10 @@ msgstr "Who this persona is"
 #: src/components/content/BrandContextForm.jsx
 msgid "Who your posts are for. The pre-publish review plays each one, says why they'd scroll past, and which opening would stop them."
 msgstr "Who your posts are for. The pre-publish review plays each one, says why they'd scroll past, and which opening would stop them."
+
+#: src/components/share/SharedReport.jsx
+msgid "Whoever shared it turned the link off, or the address has a typo. Ask them for a new one, or see what Duct finds on your own site."
+msgstr "Whoever shared it turned the link off, or the address has a typo. Ask them for a new one, or see what Duct finds on your own site."
 
 #: src/components/canvas/CanvasStart.jsx
 msgid "Why are signups down when ad returns are up?"
@@ -20455,6 +20789,10 @@ msgstr "Your exports, decks and recordings live in folders. Duct reads them on t
 msgid "Your feeds"
 msgstr "Your feeds"
 
+#: src/components/share/ShareSheet.jsx
+msgid "Your figures and campaign names are swapped out."
+msgstr "Your figures and campaign names are swapped out."
+
 #: src/components/models/UsagePanel.jsx
 msgid "Your first agent run fills this in. Below is a normal month."
 msgstr "Your first agent run fills this in. Below is a normal month."
@@ -20506,6 +20844,10 @@ msgstr "Your last changes are not saved yet. They are still here."
 #: src/components/docs/AssetPicker.jsx
 msgid "Your library"
 msgstr "Your library"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Your link is on"
+msgstr "Your link is on"
 
 #: src/components/audit/QuickAnswer.jsx
 msgid "Your link on Google"
@@ -20611,6 +20953,10 @@ msgstr "Your provider API keys"
 #: src/components/connections/McpConnectors.jsx
 msgid "Your Railway projects: services, deployments, logs and variables."
 msgstr "Your Railway projects: services, deployments, logs and variables."
+
+#: src/components/share/ShareSheet.jsx
+msgid "Your real numbers"
+msgstr "Your real numbers"
 
 #: src/components/editor/EditorWorkspace.jsx
 #~ msgid "Your recording stays in its folder. The render runs on this computer."

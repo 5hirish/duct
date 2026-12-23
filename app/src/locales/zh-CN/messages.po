@@ -23,6 +23,18 @@ msgstr "— 已完成"
 msgid "— skipped"
 msgstr "— 已跳过"
 
+#: src/components/share/ShareSheet.jsx
+msgid ", in a title or a label."
+msgstr "，位于标题或标签中。"
+
+#: src/components/share/ShareSheet.jsx
+msgid ", in the report’s data."
+msgstr "，位于报告的数据中。"
+
+#: src/components/share/ShareSheet.jsx
+msgid ", written into the page."
+msgstr "，写入了页面中。"
+
 #: src/components/content/DiscoverPage.jsx
 msgid "· {fans} fans"
 msgstr "· {fans} 位粉丝"
@@ -1212,6 +1224,10 @@ msgstr "{platform} · 通过 {scheduler}"
 msgid "{platform} is taking it in. This page checks by itself."
 msgstr "{platform} 正在处理。此页面会自动检查。"
 
+#: src/components/editor/PublishControls.jsx
+msgid "{platform} shows it only on a channel that has verified a phone number."
+msgstr "{platform} 只在已验证手机号的频道上显示它。"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "{postCount} posts · {avgViewsText} avg views"
 msgstr "{postCount} 篇帖子 · {avgViewsText} 平均浏览量"
@@ -1563,6 +1579,8 @@ msgid "{videoShare} of posts · <0>{videoEng}</0> eng."
 msgstr "{videoShare} 的帖子 · <0>{videoEng}</0> 互动"
 
 #: src/components/content/AnalyticsView.jsx
+#: src/components/editor/PublishControls.jsx
+#: src/components/editor/VideoCard.jsx
 msgid "{views, plural, one {# view} other {# views}}"
 msgstr "{views, plural, other {# 次查看}}"
 
@@ -1782,6 +1800,10 @@ msgstr "<0>核心支柱：</0>{pillars}"
 #: src/components/AppErrorPanel.jsx
 msgid "<0>Route:</0> {route}"
 msgstr "<0>路由：</0>{route}"
+
+#: src/components/share/SharedReport.jsx
+msgid "<0>Sample numbers.</0> The report is real; the business in it is made up."
+msgstr "<0>示例数字。</0> 报告是真实的，但其中的业务是虚构的。"
 
 #: src/components/audit/QuickAnswer.jsx
 msgid "<0>That empty space is yours to fill.</0> Until you do, Google writes its own line."
@@ -2018,6 +2040,14 @@ msgstr "一个项目"
 msgid "A project starts from a site. Duct reads it and drafts the rest — name, industry, competitors — for you to correct."
 msgstr "一个项目从一个网站开始。Duct 会读取它并起草其余部分——名称、行业、竞争对手——供你修正。"
 
+#: src/components/share/ShareSheet.jsx
+#~ msgid "A real figure is still in there:"
+#~ msgstr "其中仍包含真实数字："
+
+#: src/components/share/ShareSheet.jsx
+msgid "A real name is still in there:"
+msgstr "其中仍包含真实名称："
+
 #: src/components/content/FormatLibrary.jsx
 msgid "A recipe the drafting agent follows. Say what it applies to, then write the spec."
 msgstr "起草智能体遵循的配方。说明它适用于什么，然后编写规范。"
@@ -2037,6 +2067,10 @@ msgstr "一个可复用的配方——结构、钩子规则、图片提示规则
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "A run stopped on an error"
 msgstr "一次运行因错误停止"
+
+#: src/components/share/ShareSheet.jsx
+msgid "A sample needs your AI key"
+msgstr "生成示例需要你的 AI 密钥"
 
 #: src/components/connections/ProviderCard.jsx
 msgid "A saved key is already in use. Paste a new one to replace it, or choose Remove key to forget it."
@@ -2085,6 +2119,10 @@ msgstr "计划运行已跳过"
 #: src/components/editor/RecordSetup.jsx
 msgid "A screen, a window or an app"
 msgstr "屏幕、窗口或应用"
+
+#: src/app/r/[token]/page.jsx
+msgid "A shared report"
+msgstr "一份共享报告"
 
 #: src/components/settings/AgentConsent.jsx
 msgid "A sign-in request lasts ten minutes. Start again from your agent."
@@ -2313,6 +2351,7 @@ msgstr "添加话题标签"
 
 #: src/components/editor/CutItDown.jsx
 #: src/components/editor/NewVideoDialog.jsx
+#: src/components/share/ShareSheet.jsx
 msgid "Add a key"
 msgstr "添加密钥"
 
@@ -2817,13 +2856,29 @@ msgstr "任何媒体"
 msgid "Any time"
 msgstr "随时"
 
+#: src/components/share/SharedReport.jsx
+msgid "Anyone can make a page like this one. If it pretends to be someone else, or shows something it shouldn’t, tell us what is wrong."
+msgstr "任何人都可以创建类似的页面。如果它冒充他人或展示了不应展示的内容，请告知我们问题所在。"
+
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Anyone scrolling"
 msgstr "任何划到的人"
 
+#: src/components/share/ShareSheet.jsx
+msgid "Anyone with the link can open it, with no account. It stays out of Google, and you can turn it off any time."
+msgstr "任何拥有链接的人无需账号即可打开。它不会被 Google 收录，你可以随时将其关闭。"
+
 #: src/components/editor/copy.js
 msgid "Anyone with the link can watch."
 msgstr "知道链接的人都可以观看。"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Anyone with the link sees your spend and your customers."
+msgstr "任何拥有链接的人都能看到你的支出和客户。"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Anyone with the link will see your spend, your customers and your campaign names. You can turn the link off, but not take back what someone already saw."
+msgstr "任何拥有链接的人都将看到你的支出、客户及广告系列名称。你可以关闭链接，但无法撤回他人已看到的内容。"
 
 #: src/app/(app)/settings/profile/page.jsx
 msgid "Anything else Duct should know"
@@ -3092,6 +3147,10 @@ msgstr "向 Duct 询问你的广告。回答中会显示其使用的数据。"
 msgid "Ask Duct something"
 msgstr "询问 Duct 一些事情"
 
+#: src/components/share/ShareSheet.jsx
+#~ msgid "Ask Duct to read it from the data, then share again. Or share your real numbers."
+#~ msgstr "让 Duct 从数据中读取，然后重新共享。或者直接共享你的真实数字。"
+
 #: src/components/content/ContentWorkspace.jsx
 msgid "Ask Duct to refine the plan or post…"
 msgstr "让 Duct 优化计划或帖子…"
@@ -3148,6 +3207,10 @@ msgstr "已请求"
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Asked for by {agent}"
 msgstr "由 {agent} 请求"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Asked for their own"
+msgstr "请求使用他们自己的"
 
 #: src/components/editor/JobProgress.jsx
 msgid "Asking for the post"
@@ -3721,6 +3784,8 @@ msgstr "无法读取你的密钥"
 #: src/components/memory/MemoryTimeline.jsx
 #: src/components/onboarding/ProviderStep.jsx
 #: src/components/ProjectMembers.jsx
+#: src/components/share/SharedReport.jsx
+#: src/components/share/ShareSheet.jsx
 msgid "Cancel"
 msgstr "取消"
 
@@ -3802,6 +3867,10 @@ msgstr "修改 {serverName} 中的 {toolName}？"
 msgid "Change discarded. Your plan stays as it was; tell Duct what to change instead."
 msgstr "已放弃变更。你的计划保持原样；告诉 Duct 改为修改什么。"
 
+#: src/components/share/ShareSheet.jsx
+msgid "Change it to “{suggestion}”"
+msgstr "更改为“{suggestion}”"
+
 #: src/app/(app)/content/sessions/new/page.jsx
 msgid "Change our content plan for {range}: "
 msgstr "修改我们 {range} 的内容计划："
@@ -3813,6 +3882,10 @@ msgstr "修改 robots.txt，不要再屏蔽整个网站。"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "change set {id}"
 msgstr "变更集 {id}"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Change what is listed above, then publish. Nothing was published."
+msgstr "请修改上面列出的内容，然后再发布。未发布任何内容。"
 
 #: src/lib/changeSets.js
 msgid "Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
@@ -3921,6 +3994,7 @@ msgstr "检查连接"
 #: src/app/(app)/audit/seo/page.jsx
 #: src/app/(start)/start/page.jsx
 #: src/components/onboarding/FrontDoor.jsx
+#: src/components/share/SharedReport.jsx
 msgid "Check my site"
 msgstr "检查我的网站"
 
@@ -3940,6 +4014,10 @@ msgstr "检查你选择的项目，然后重试。"
 msgid "Check:"
 msgstr "检查："
 
+#: src/components/editor/PublishControls.jsx
+msgid "checked {read}"
+msgstr "{read}获取"
+
 #: src/components/workspace/ActivityRow.jsx
 msgid "Checked connected sources"
 msgstr "已检查连接的来源"
@@ -3951,6 +4029,10 @@ msgstr "已检查连接的工具"
 #: src/components/workspace/ActivityRow.jsx
 msgid "Checked the numbers"
 msgstr "已检查数据"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Checking for a link…"
+msgstr "正在检查链接…"
 
 #: src/components/insights/ReportSchedule.jsx
 msgid "Checking for a schedule…"
@@ -4205,6 +4287,8 @@ msgstr "正在克隆 TikTok"
 #: src/components/artifacts/PinCard.jsx
 #: src/components/connections/SkillTiles.jsx
 #: src/components/editor/RecordDialog.jsx
+#: src/components/share/SharedReport.jsx
+#: src/components/share/ShareSheet.jsx
 #: src/components/StarAsk.jsx
 msgid "Close"
 msgstr "关闭"
@@ -4764,6 +4848,7 @@ msgstr "Cookie，说实话"
 #: src/components/content/TextPostEditor.jsx
 #: src/components/editor/PublishPanel.jsx
 #: src/components/settings/AgentAccess.jsx
+#: src/components/share/ShareSheet.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Copied"
 msgstr "已复制"
@@ -4817,6 +4902,10 @@ msgstr "从服务器文档中复制。Duct 仅通过 HTTPS 连接。"
 #: src/components/settings/AgentAccess.jsx
 msgid "Copy it now. Duct shows a token once."
 msgstr "立即复制。Duct 只显示一次令牌。"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Copy link"
+msgstr "复制链接"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Copy response"
@@ -5598,6 +5687,7 @@ msgstr "不允许"
 #: src/components/content/PublishModal.jsx
 #: src/components/models/TierSummary.jsx
 #: src/components/settings/AgentGrantPicker.jsx
+#: src/components/share/ShareSheet.jsx
 msgid "Done"
 msgstr "完成"
 
@@ -5738,6 +5828,10 @@ msgstr "Duct 在每次调用来自 MCP Registry 的服务器前都会询问你�
 msgid "Duct builds and maintains the built-in sources, and they feed briefs, alerts and the chat. MCP sources are each company’s own server; the chat calls their tools. <0>How MCP works</0>"
 msgstr "Duct 构建并维护内置来源，它们为简报、提醒和聊天提供内容。MCP 来源是各公司自己的服务器；聊天会调用它们的工具。<0>MCP 工作原理</0>"
 
+#: src/components/share/SharedReport.jsx
+msgid "Duct builds the same report from your own accounts. It only reads: nothing in them changes."
+msgstr "Duct 会根据你自己的账号生成相同的报告。它仅读取数据：不会更改其中的任何内容。"
+
 #: src/lib/mcpServers.js
 msgid "Duct can no longer read its saved sign-in. Reconnect to use it again."
 msgstr "Duct 无法再读取其保存的登录信息。请重新连接以再次使用。"
@@ -5785,6 +5879,10 @@ msgstr "Duct 无法确认此视频可以发布到哪里。"
 #: src/components/editor/copy.js
 msgid "Duct could not find a free name for the render in this folder."
 msgstr "Duct 在此文件夹中找不到可用的渲染文件名。"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Duct could not finish this step. Nothing was published, and your report is unchanged."
+msgstr "Duct 无法完成此步骤。未发布任何内容，你的报告保持不变。"
 
 #: src/components/editor/copy.js
 #~ msgid "Duct could not reach OpenRouter. Check your connection, then try again."
@@ -6075,6 +6173,10 @@ msgstr "Duct 在编写报告、仪表板或文档时都会使用它；无需手�
 #: src/components/content/VoiceRulesFields.jsx
 msgid "Duct won't save an X or LinkedIn draft that uses one, and says which."
 msgstr "Duct 不会保存使用该功能的 X 或 LinkedIn 草稿，并会指出是哪个。"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Duct writes the sample numbers with your own AI provider. Add a key in Settings, or share your real numbers."
+msgstr "Duct 使用你自己的 AI 提供商生成示例数字。请在“设置”中添加密钥，或共享你的真实数字。"
 
 #: src/components/editor/RecordClicksAccess.jsx
 #~ msgid "Duct zooms in where you clicked. You turn this on once, in System Settings."
@@ -7008,6 +7110,10 @@ msgstr "已找到，但没有列出任何页面"
 msgid "Founder / CEO"
 msgstr "创始人 / CEO"
 
+#: src/components/editor/PublishControls.jsx
+msgid "Frame at {at}"
+msgstr "{at} 处的画面"
+
 #: src/components/artifacts/host/StageView.jsx
 msgid "Frame size"
 msgstr "画面尺寸"
@@ -7241,6 +7347,10 @@ msgstr "正在准备音频"
 #: src/components/content/WordsOnScreen.jsx
 msgid "Getting the clip…"
 msgstr "正在获取片段…"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Getting the page ready…"
+msgstr "正在准备页面…"
 
 #: src/components/connections/logos.jsx
 #: src/lib/contentFeedLabels.js
@@ -7873,6 +7983,10 @@ msgstr "如果陌生人问你做什么，你会怎么说？"
 msgid "If it asks you to sign in, that happens in your browser and you come straight back here."
 msgstr "如果它要求你登录，那将在你的浏览器中进行，然后你会直接回到这里。"
 
+#: src/components/share/ShareSheet.jsx
+msgid "If it is yours, ask Duct to read it from the data, then share again."
+msgstr "如果这是你的，让 Duct 从数据中读取，然后重新分享。"
+
 #: src/components/StarAsk.jsx
 msgid "If it’s saved you time, a star on GitHub helps the next team find it."
 msgstr "如果它为你节省了时间，在 GitHub 上点个星标就能帮助更多团队发现它。"
@@ -8165,6 +8279,10 @@ msgstr "将于 {to} 发布。在此之前，你可以在帖子中修改或取消
 msgid "It has a question before it can continue."
 msgstr "它在继续之前有一个问题。"
 
+#: src/components/share/ShareSheet.jsx
+msgid "It holds more data than Duct can swap out in one go. Ask Duct for a shorter version, then share that."
+msgstr "它包含的数据超出了 Duct 一次可替换的范围。请让 Duct 提供更简短的版本，然后再进行共享。"
+
 #: src/app/(app)/editor/[videoId]/page.jsx
 msgid "It is saved beside the recording."
 msgstr "它保存在录制文件旁边。"
@@ -8197,6 +8315,18 @@ msgstr "它拒绝了保存的 API 密钥。请使用新密钥重新连接以再�
 #: src/components/content/PublishReviewPanel.jsx
 msgid "It set out to say: {0}"
 msgstr "本意是：{0}"
+
+#: src/components/share/ShareSheet.jsx
+msgid "It shows sample numbers. It won’t change if your report does."
+msgstr "它显示的是示例数字。即使你的报告发生变化，它也不会改变。"
+
+#: src/components/share/ShareSheet.jsx
+msgid "It shows your real numbers. It won’t change if your report does."
+msgstr "它显示的是你的真实数字。即使你的报告发生变化，它也不会改变。"
+
+#: src/components/share/ShareSheet.jsx
+msgid "It stops opening straight away, and this address never works again. Sharing later makes a new one."
+msgstr "它会立即停止打开，且此地址将永久失效。稍后重新共享会生成新地址。"
 
 #: src/components/canvas/CanvasFrames.jsx
 msgid "It was deleted, or it’s in a project you’re no longer in."
@@ -8234,6 +8364,10 @@ msgstr "它已在我们的服务器端记录。如果你要报告此问题，请
 msgid "It's logged on our side. Try again, and send us the details below if it keeps happening."
 msgstr "它已在我们的服务器端记录。请重试，如果问题持续发生，请将以下详细信息发送给我们。"
 
+#: src/components/share/ShareSheet.jsx
+msgid "It’s not my number"
+msgstr "这不是我的数字"
+
 #: src/components/content/PublishModal.jsx
 msgid "It's on its way to {to}. The link appears on the post once the platform confirms it."
 msgstr "正在发送至 {to}。平台确认后，链接将显示在帖子中。"
@@ -8245,6 +8379,10 @@ msgstr "意大利语"
 #: src/components/docs/DocTools.jsx
 msgid "Italic"
 msgstr "斜体"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Its address no longer opens anything."
+msgstr "它的地址已无法打开任何内容。"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "its creator left the project"
@@ -8628,6 +8766,10 @@ msgstr "LinkedIn、X、TikTok、Instagram 和 YouTube，并排显示。"
 msgid "Links"
 msgstr "链接"
 
+#: src/components/share/ShareSheet.jsx
+msgid "Links are made by Duct’s hosted app. This copy of Duct runs on your own computer, so it has no address a stranger could open."
+msgstr "链接由 Duct 的托管应用生成。此版本的 Duct 在你的本地电脑上运行，因此没有陌生人可以打开的地址。"
+
 #: src/components/content/PlanBoard.jsx
 #: src/components/docs/DocTools.jsx
 msgid "List"
@@ -8953,6 +9095,10 @@ msgstr "由 {model} 制作"
 #: src/components/editor/FirstVideo.jsx
 msgid "Made with any recorder, or your phone. The video stays on this computer."
 msgstr "可用任何录制工具或手机录制。视频留在此电脑上。"
+
+#: src/components/share/SharedReport.jsx
+msgid "Made with Duct, the open-source marketing analyst."
+msgstr "使用 Duct 生成，开源营销分析工具。"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Make"
@@ -10010,6 +10156,10 @@ msgstr "未配置视口。"
 msgid "Nobody had compared them"
 msgstr "没有人比较过它们"
 
+#: src/components/share/ShareSheet.jsx
+msgid "Nobody has opened it yet. When someone does, the count shows here."
+msgstr "尚无人打开过。当有人打开时，计数将在此显示。"
+
 #: src/components/audit/AuditStepProgress.jsx
 msgid "noindex"
 msgstr "noindex"
@@ -10710,6 +10860,10 @@ msgstr "一句难忘的话。"
 msgid "One model at {foundAt}"
 msgstr "一个模型位于 {foundAt}"
 
+#: src/components/share/ShareSheet.jsx
+msgid "One of your figures may still be in there:"
+msgstr "里面可能仍包含你的某个数字："
+
 #: src/components/content/FormatLibrary.jsx
 msgid "One or two sentences. The agent reads this to pick between formats, so say what it does and when to use it."
 msgstr "一到两句话。智能体会阅读此内容以选择格式，因此请说明其功能和使用时机。"
@@ -11029,6 +11183,10 @@ msgstr "OpenAI 已更改第三方应用可使用此计划的方式。API 密钥�
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Opened"
+msgstr "已打开"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Opened it"
 msgstr "已打开"
 
 #: src/components/workspace/ActivityRow.jsx
@@ -12108,6 +12266,14 @@ msgstr "发布 sitemap.xml，并在 robots.txt 中写明它的位置。"
 msgid "Publish again"
 msgstr "重新发布"
 
+#: src/components/share/ShareSheet.jsx
+msgid "Publish link"
+msgstr "发布链接"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Publish my real numbers"
+msgstr "发布我的真实数字"
+
 #: src/components/content/PublishModal.jsx
 msgid "Publish post"
 msgstr "发布帖子"
@@ -12119,6 +12285,10 @@ msgstr "通过 {serverName} 发布此帖子？"
 #: src/components/editor/PublishControls.jsx
 msgid "Publish to {platform}"
 msgstr "发布到 {platform}"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Publish your real numbers?"
+msgstr "发布你的真实数字？"
 
 #: src/components/editor/copy.js
 #: src/lib/contentSchedule.js
@@ -12439,6 +12609,10 @@ msgstr "README、文档、落地页文案"
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Reads"
 msgstr "读取"
+
+#: src/components/share/SharedReport.jsx
+msgid "Reads {names}. Changes nothing there."
+msgstr "读取 {names}。不会更改其中的任何内容。"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Reads {names}. The first report takes a minute or two and is kept for a day."
@@ -12976,6 +13150,10 @@ msgstr "报告更新"
 #~ msgid "Report template"
 #~ msgstr "报告模板"
 
+#: src/components/share/SharedReport.jsx
+msgid "Report this page"
+msgstr "举报此页面"
+
 #: src/app/(app)/artifacts/page.jsx
 #: src/lib/memoryApi.js
 msgid "Reports"
@@ -13416,6 +13594,10 @@ msgstr "在你的终端中运行这些命令。第二个会打开你的浏览器
 msgid "Run this in your terminal."
 msgstr "在你的终端中运行此命令。"
 
+#: src/components/share/SharedReport.jsx
+msgid "Run this on your numbers"
+msgstr "基于你的数字运行"
+
 #: src/components/execution/ChangeSetSheet.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Running"
@@ -13522,6 +13704,14 @@ msgstr "与 Assisted 具有相同的允许列表，问题更少；假设写入�
 #: src/components/insights/ReportSchedule.jsx
 #~ msgid "Same sections, fresh numbers, every Monday."
 #~ msgstr "同样的板块，每周一换上新数据。"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Sample numbers"
+msgstr "示例数字"
+
+#: src/app/r/[token]/page.jsx
+msgid "Sample numbers."
+msgstr "示例数字。"
 
 #: src/components/content/SlidesCarousel.jsx
 msgid "sandboxed"
@@ -14027,6 +14217,14 @@ msgstr "查看每篇帖子表现如何"
 msgid "see more"
 msgstr "查看更多"
 
+#: src/components/share/ShareSheet.jsx
+msgid "See the page"
+msgstr "查看页面"
+
+#: src/components/share/ShareSheet.jsx
+msgid "See the page, in a new tab"
+msgstr "在新标签页中查看页面"
+
 #: src/components/onboarding/Invitation.jsx
 msgid "See what Duct finds, run audits and write posts together, from the same numbers."
 msgstr "基于同一套数据，查看 Duct 的发现，共同开展审计并撰写帖子。"
@@ -14132,6 +14330,10 @@ msgstr "发送崩溃报告和使用数据"
 #: src/components/ProjectMembers.jsx
 msgid "Send invite"
 msgstr "发送邀请"
+
+#: src/components/share/SharedReport.jsx
+msgid "Send report"
+msgstr "发送报告"
 
 #: src/components/artifacts/PinCard.jsx
 #~ msgid "Send to Duct"
@@ -14291,8 +14493,21 @@ msgid "Several accounts, one project"
 msgstr "多个账号，一个项目"
 
 #: src/components/audit/ShareReport.jsx
+#: src/components/canvas/CanvasDesk.jsx
 msgid "Share"
 msgstr "分享"
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Share {title}"
+msgstr "分享 {title}"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Share again"
+msgstr "再次分享"
+
+#: src/components/canvas/CanvasDesk.jsx
+msgid "Share by a public link"
+msgstr "通过公开链接分享"
 
 #: src/components/content/SynthesisPanel.jsx
 msgid "Share of posts, and the median engagement each earns"
@@ -14302,7 +14517,12 @@ msgstr "帖子份额，以及每个帖子获得的平均互动量"
 msgid "Share preview"
 msgstr "分享预览"
 
+#: src/components/share/ShareSheet.jsx
+msgid "Share the new version"
+msgstr "分享新版本"
+
 #: src/components/audit/ShareReport.jsx
+#: src/components/share/ShareSheet.jsx
 msgid "Share this report"
 msgstr "分享此报告"
 
@@ -14317,6 +14537,10 @@ msgstr "分享效果"
 #: src/app/(app)/projects/page.jsx
 msgid "Shared by {owner}"
 msgstr "由 {owner} 分享"
+
+#: src/lib/usageApi.js
+msgid "Shared links"
+msgstr "已分享的链接"
 
 #: src/components/audit/QuickAnswer.jsx
 msgid "Shared links show no picture"
@@ -14852,6 +15076,10 @@ msgstr "缺少什么？<0>告诉我们</0>"
 msgid "Something on this Mac stopped the recording. Try again, and if it happens twice, restart Duct."
 msgstr "这台 Mac 上的某些原因中断了录制。请重试，如果连续两次出现，请重启 Duct。"
 
+#: src/components/share/ShareSheet.jsx
+msgid "Something real is still in the sample"
+msgstr "示例中仍包含真实内容"
+
 #: src/components/settings/AgentConsent.jsx
 msgid "Something went wrong"
 msgstr "出错了"
@@ -15070,6 +15298,10 @@ msgstr "仍在连接会话——请稍后重试。"
 msgid "Still reading…"
 msgstr "仍在读取…"
 
+#: src/components/share/ShareSheet.jsx
+msgid "Still real in the sample"
+msgstr "示例中仍有真实内容"
+
 #: src/components/content/PostMetricsForm.jsx
 msgid "Still watching at 3 s (%)"
 msgstr "3 秒时仍在观看 (%)"
@@ -15201,6 +15433,10 @@ msgstr "建议的后续步骤"
 #: src/lib/agentScopes.js
 msgid "Suggests changes to your ad and tag accounts. You approve every one in Duct"
 msgstr "建议对你的广告和标签账号进行变更。每一项都需要你在 Duct 中批准"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Swapping your numbers for samples…"
+msgstr "正在将你的数据替换为示例…"
 
 #: src/components/onboarding/Invitation.jsx
 #: src/components/settings/AgentConsent.jsx
@@ -15425,6 +15661,10 @@ msgstr "文本帖子"
 msgid "Thank you"
 msgstr "谢谢"
 
+#: src/components/share/SharedReport.jsx
+msgid "Thank you. We’ll look at it."
+msgstr "谢谢。我们会进行核查。"
+
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "Thanks! We’ll be in touch at <0>{contact}</0> to scope this out."
 #~ msgstr "谢谢！我们将通过 <0>{contact}</0> 与你联系，以确定范围。"
@@ -15486,6 +15726,14 @@ msgstr "未保存成功——你的选择已恢复。请重试。"
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "That didn’t send — your choices are still here. Try again."
 #~ msgstr "未发送成功——你的选择仍在。请重试。"
+
+#: src/components/share/SharedReport.jsx
+msgid "That didn’t send. Try once more."
+msgstr "发送失败。请再试一次。"
+
+#: src/components/share/ShareSheet.jsx
+msgid "That didn’t work"
+msgstr "操作失败"
 
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "That didn’t work."
@@ -15579,6 +15827,10 @@ msgstr "刚才是你的首页。"
 msgid "That was your homepage. The full audit follows its links to the rest."
 msgstr "刚才是你的首页。完整审计会顺着链接读取其余页面。"
 
+#: src/components/share/ShareSheet.jsx
+msgid "That’s a lot of previews in a row"
+msgstr "连续预览过于频繁"
+
 #: src/components/content/CloneFromUrlDialog.jsx
 msgid "That's a share link. Open it, then copy the full address from your browser."
 msgstr "这是一个分享链接。请打开它，然后从浏览器中复制完整地址。"
@@ -15662,6 +15914,14 @@ msgstr "画板无法显示此类文件。"
 #: src/components/content/PublishReviewPanel.jsx
 msgid "the caption"
 msgstr "标题"
+
+#: src/components/share/ShareSheet.jsx
+msgid "The card quotes the sample, as the page does."
+msgstr "卡片与页面一样引用了示例。"
+
+#: src/components/share/ShareSheet.jsx
+msgid "The card quotes your real verdict."
+msgstr "卡片引用了你的真实结论。"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "The ChatGPT sign-in has lapsed"
@@ -15813,6 +16073,18 @@ msgstr "链接下方的介绍会被截断"
 msgid "The line under your link says too little"
 msgstr "链接下方的介绍说得太少"
 
+#: src/components/share/ShareSheet.jsx
+msgid "The link in a post"
+msgstr "帖子中的链接"
+
+#: src/components/share/ShareSheet.jsx
+msgid "The link is off"
+msgstr "链接已关闭"
+
+#: src/components/share/SharedReport.jsx
+msgid "The link may be fine and the connection not. Try once more."
+msgstr "链接可能没问题，但连接存在故障。请再试一次。"
+
 #: src/components/content/VoiceRulesFields.jsx
 msgid "The list is full"
 msgstr "列表已满"
@@ -15869,6 +16141,10 @@ msgstr "下一个计划将借鉴你自己的最佳帖子和发布时间。"
 msgid "The opening"
 msgstr "开头"
 
+#: src/components/share/ShareSheet.jsx
+msgid "The page"
+msgstr "页面"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "The page asks search engines not to list it"
 msgstr "页面要求搜索引擎不要收录它"
@@ -15880,6 +16156,10 @@ msgstr "脚本运行前页面是空的"
 #: src/components/audit/QuickAnswer.jsx
 msgid "The page is slow to answer"
 msgstr "页面响应很慢"
+
+#: src/components/share/SharedReport.jsx
+msgid "The page stays up while someone reads your note."
+msgstr "有人阅读你的备注时，页面将保持开启。"
 
 #: src/app/not-found.js
 msgid "The page you are looking for does not exist or has moved."
@@ -16399,6 +16679,10 @@ msgstr "这不是有效的 JSON（{problem}），已按文本显示。"
 msgid "This is usually temporary — try again in a moment."
 msgstr "这通常是暂时的——请稍后再试。"
 
+#: src/components/share/ShareSheet.jsx
+msgid "This link shows an earlier version of the report."
+msgstr "此链接显示的是该报告的较早版本。"
+
 #: src/app/(start)/start/page.jsx
 msgid "This looks like a client-rendered app, so the crawler may see very little — the same as a search engine."
 msgstr "这看起来像一个客户端渲染的应用，因此爬虫可能只会看到很少的内容——与搜索引擎看到的一样。"
@@ -16510,13 +16794,25 @@ msgstr "这将从此浏览器中移除项目及其配置，且无法撤销。已
 msgid "This report could not be loaded."
 msgstr "无法加载此报告。"
 
+#: src/components/share/SharedReport.jsx
+msgid "This report didn’t load"
+msgstr "此报告未能加载"
+
 #: src/components/artifacts/ArtifactRenderer.jsx
 msgid "This report has nothing stored to draw."
 msgstr "此报告没有存储任何可绘制的数据。"
 
+#: src/components/share/ShareSheet.jsx
+msgid "This report is too big for a sample"
+msgstr "此报告过大，无法生成示例"
+
 #: src/lib/skills.js
 msgid "This report is too long. Cut it to what I need."
 msgstr "这份报告太长了。精简至我需要的内容。"
+
+#: src/components/share/SharedReport.jsx
+msgid "This report isn’t here any more."
+msgstr "此报告已不存在。"
 
 #: src/components/artifacts/StoredArtifactRun.jsx
 msgid "This report was written for a newer version of Duct. Reload the page to open it."
@@ -16669,6 +16965,10 @@ msgstr "对话预算"
 #: src/components/editor/PublishPanel.jsx
 msgid "Three titles, a description and tags, written from what is still said after the cuts. One call on your own model key."
 msgstr "根据删减后保留的内容，撰写三个标题、一段描述和若干标签。使用你自己的模型密钥调用一次。"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Thumbnail"
+msgstr "缩略图"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Ticked sources are read into the report."
@@ -16889,6 +17189,8 @@ msgstr "信任信号"
 #: src/components/editor/PublishControls.jsx
 #: src/components/execution/ChangeSetCard.jsx
 #: src/components/LoadError.jsx
+#: src/components/share/SharedReport.jsx
+#: src/components/share/ShareSheet.jsx
 msgid "Try again"
 msgstr "重试"
 
@@ -16919,6 +17221,14 @@ msgstr "再试一次也无济于事。请改用 GitHub 卡片中的细粒度令�
 #: src/components/editor/FirstVideo.jsx
 msgid "Turn a recording into a finished video"
 msgstr "把录制内容变成成品视频"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Turn off link"
+msgstr "关闭链接"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Turn off this link?"
+msgstr "关闭此链接？"
 
 #: src/components/editor/RecordClicksAccess.jsx
 msgid "Turn on"
@@ -17486,6 +17796,10 @@ msgstr "语气规则"
 msgid "Volume"
 msgstr "音量"
 
+#: src/components/share/ShareSheet.jsx
+msgid "Wait a few minutes, then try again. Nothing was published."
+msgstr "请等待几分钟后再试。未发布任何内容。"
+
 #: src/app/(app)/content/page.jsx
 msgid "waiting"
 msgstr "等待中"
@@ -17529,6 +17843,10 @@ msgstr "等待你处理"
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "Want these done for you? Request execution →"
 #~ msgstr "想为你完成这些吗？请求执行 →"
+
+#: src/components/share/SharedReport.jsx
+msgid "Want this about your own business?"
+msgstr "想为你自己的业务生成此类报告？"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "WARN"
@@ -17746,6 +18064,14 @@ msgstr "我的网站究竟是关于什么的？"
 msgid "What is this?"
 msgstr "这是什么？"
 
+#: src/components/share/SharedReport.jsx
+msgid "What is wrong with it?"
+msgstr "有什么问题？"
+
+#: src/components/share/SharedReport.jsx
+msgid "What is wrong with this page"
+msgstr "此页面有什么问题"
+
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "What it can do"
 msgstr "它能做什么"
@@ -17858,6 +18184,10 @@ msgstr "业务范围"
 #: src/components/audit/QuickCheck.jsx
 msgid "What the check answers"
 msgstr "这项检查回答什么"
+
+#: src/components/share/ShareSheet.jsx
+msgid "What the link shows"
+msgstr "链接显示的内容"
 
 #: src/components/content/PlanStrategy.jsx
 msgid "What the plan bets on"
@@ -18144,6 +18474,10 @@ msgstr "此受众画像是谁"
 #: src/components/content/BrandContextForm.jsx
 msgid "Who your posts are for. The pre-publish review plays each one, says why they'd scroll past, and which opening would stop them."
 msgstr "你的帖子面向的受众。发布前审查会模拟每个用户角色，说明他们为何会划过，以及哪个开头能让他们停留。"
+
+#: src/components/share/SharedReport.jsx
+msgid "Whoever shared it turned the link off, or the address has a typo. Ask them for a new one, or see what Duct finds on your own site."
+msgstr "分享者已关闭此链接，或者地址存在拼写错误。向对方索取新链接，或查看 Duct 在你网站上的发现。"
 
 #: src/components/canvas/CanvasStart.jsx
 msgid "Why are signups down when ad returns are up?"
@@ -18899,6 +19233,10 @@ msgstr "你的导出文件、演示文稿和录制文件保存在文件夹中。
 msgid "Your feeds"
 msgstr "你的订阅源"
 
+#: src/components/share/ShareSheet.jsx
+msgid "Your figures and campaign names are swapped out."
+msgstr "你的数据和营销活动名称已被替换。"
+
 #: src/components/models/UsagePanel.jsx
 msgid "Your first agent run fills this in. Below is a normal month."
 msgstr "你的首次智能体运行会填充此内容。下方是正常月份。"
@@ -18950,6 +19288,10 @@ msgstr "你最近的更改尚未保存，但仍保留在这里。"
 #: src/components/docs/AssetPicker.jsx
 msgid "Your library"
 msgstr "你的素材库"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Your link is on"
+msgstr "你的链接已开启"
 
 #: src/components/audit/QuickAnswer.jsx
 msgid "Your link on Google"
@@ -19047,6 +19389,10 @@ msgstr "你的提供商 API 密钥"
 #: src/components/connections/McpConnectors.jsx
 msgid "Your Railway projects: services, deployments, logs and variables."
 msgstr "你的 Railway 项目：服务、部署、日志和变量。"
+
+#: src/components/share/ShareSheet.jsx
+msgid "Your real numbers"
+msgstr "你的真实数据"
 
 #: src/components/editor/EditorWorkspace.jsx
 #~ msgid "Your recording stays in its folder. The render runs on this computer."

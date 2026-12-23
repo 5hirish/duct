@@ -1,14 +1,14 @@
 "use client";
 
-// One video in the list: what it is called, where it stands, and the one
-// thing to do next. The whole card opens it.
+// One video in the list: what it is called, where it stands, how many have
+// watched it once it is up, and the one thing to do next. The whole card opens it.
 
 import Link from "next/link";
 import { MoreHorizontal, Trash2 } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { useVideoName } from "@/hooks/useVideoName";
 import { clock } from "@/lib/editor";
-import { EditorStatus } from "@/lib/editorEnums";
+import { EditorStatus, PublishState } from "@/lib/editorEnums";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -35,6 +35,8 @@ export default function VideoCard({ video, thumb = false, glance, onDelete }) {
   // How long the cut is: measured at Apply, and again by the render.
   const kept = video.kept_seconds ?? video.render?.seconds;
   const cuts = video.cuts?.on || 0;
+  // What its scheduler last reported, read when the video was last opened; nothing while unknown.
+  const views = video.publish?.state === PublishState.PUBLISHED && Number.isFinite(video.publish.views) ? video.publish.views : null;
   return (
     // The title's block has a floor, so on a phone the length and the badge
     // go under it instead of crushing it to a few letters.
@@ -50,6 +52,9 @@ export default function VideoCard({ video, thumb = false, glance, onDelete }) {
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-3">
+        {views !== null && (
+          <span className="text-xs tabular-nums"><Plural value={views} one="# view" other="# views" /></span>
+        )}
         <span className="text-xs tabular-nums text-muted-foreground">
           {kept ? t`${clock(kept)} from ${clock(video.probe?.seconds)}` : clock(video.probe?.seconds)}
         </span>
