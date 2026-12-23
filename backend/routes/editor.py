@@ -261,6 +261,8 @@ class Compiled(_Body):
     counts: dict[Annotated[str, StringConstraints(max_length=40)], Annotated[int, Field(ge=0)]] = {}
     chapters: Annotated[list[Annotated[str, StringConstraints(max_length=200)]], Field(max_length=MAX_CHAPTERS)] | None = None
     chapterProblem: Annotated[str, StringConstraints(max_length=500)] | None = None
+    # Words of a habit cut the helper left in, because no quiet join was beside them: `[index, why]`.
+    kept: Annotated[list[tuple[Annotated[int, Field(ge=0)], Annotated[str, StringConstraints(max_length=40)]]], Field(max_length=MAX_CUTS)] | None = None
 
 
 class Apply(_Body):

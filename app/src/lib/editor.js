@@ -339,7 +339,21 @@ export function compiledBody(result) {
     counts: result.counts || {},
     chapters: result.chapters ?? null,
     chapterProblem: result.chapterProblem ?? null,
+    ...(result.kept?.length ? { kept: result.kept.map(([at, why]) => [at, why]) } : {}),
   };
+}
+
+/**
+ * The list as it really cuts: a habit cut the helper left in, because cutting
+ * it would clip the word beside it (`kept` in its `cut` answer), is shown as
+ * not cut and marked `held`. The list itself is not changed; a press on it
+ * still switches the person's own choice.
+ */
+export function heldCuts(cut, compiled) {
+  const kept = new Set((compiled?.kept || []).map(([at]) => at));
+  if (!cut || !kept.size) return cut;
+  const held = (c) => !c.off && Array.from({ length: c.words[1] - c.words[0] + 1 }, (_, k) => c.words[0] + k).every((at) => kept.has(at));
+  return { ...cut, cuts: cut.cuts.map((c) => (held(c) ? { ...c, off: true, held: true } : c)) };
 }
 
 /** Where the `n`th render of a recording goes: beside it, never on top of a file. */

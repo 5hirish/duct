@@ -22,7 +22,7 @@ import { useRecordingSound } from "@/hooks/useRecordingSound";
 import { useTakeZooms } from "@/hooks/useTakeZooms";
 import { useVideoName } from "@/hooks/useVideoName";
 import { useVideoStills } from "@/hooks/useVideoStills";
-import { addCut, appliedIsCurrent, clock, cutTotals, renderIsCurrent, sameCuts, setReason, thumbnailFits, toggleCut } from "@/lib/editor";
+import { addCut, appliedIsCurrent, clock, cutTotals, heldCuts, renderIsCurrent, sameCuts, setReason, thumbnailFits, toggleCut } from "@/lib/editor";
 import { ZoomState, decideZoom, framingAt, keepAllZooms, zoomRows, zoomState } from "@/lib/editorZooms";
 import { CutLevel } from "@/lib/editorEnums";
 import { speechReady } from "@/lib/editorApi";
@@ -115,7 +115,9 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
   // Where the helper can hand over the sound, the player plays the edit itself; null where it cannot.
   const sound = useRecordingSound(player && !answer?.code ? grantId : null, video.path, listenWith);
   const now = useLiveCut(video, { enabled: canEdit, compile: compileWith });
-  const spans = useMemo(() => cutSpans(cut, words), [cut, words]);
+  // A habit cut the helper left in, so as not to clip the word beside it, is shown as the video has it: not cut.
+  const shownCut = useMemo(() => heldCuts(cut, now?.compiled || (applied ? video.applied.compiled : null)), [cut, now, applied, video.applied]);
+  const spans = useMemo(() => cutSpans(shownCut, words), [shownCut, words]);
   const [lit, setLit] = useState(null);
   const name = useVideoName()(video);
 
@@ -306,7 +308,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
               <div className="flex min-w-0 max-w-3xl flex-col gap-6">
                 <CutTranscript
                   words={words}
-                  cut={cut}
+                  cut={shownCut}
                   readOnly={!canEdit || busy}
                   onToggle={(at) => actions.edit(toggleCut(cut, at))}
                   onAdd={(first, last) => actions.edit(addCut(cut, first, last, words))}

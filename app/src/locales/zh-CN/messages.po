@@ -8716,6 +8716,10 @@ msgstr "离开此项目？"
 #~ msgid "Leave without saving?"
 #~ msgstr "不保存就离开？"
 
+#: src/components/editor/CutTranscript.jsx
+msgid "Left in: cutting it would clip the word beside it"
+msgstr "已保留：剪切会导致旁边的词语被截断"
+
 #: src/components/execution/ChangeSetCard.jsx
 msgid "Left out:"
 msgstr "未包含："

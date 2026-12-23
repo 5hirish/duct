@@ -443,6 +443,19 @@ def test_the_zoom_depths_are_the_ones_the_engine_suggests():
     assert re.search(rf"export const ZOOM_DEPTH = {videos.ZOOM_DEPTH};", engine)
 
 
+def test_the_habit_words_the_helper_left_in_are_kept_with_what_was_applied(db, project, owner, model):
+    api = client(db, owner)
+    video = _transcribe(api, _add(api, project))
+    model.answers = [CutProposal(cuts=[])]
+    video = api.post(f"/api/editor/videos/{video['id']}/cut/propose", json={}).json()
+    compiled = {**COMPILED, "kept": [[1, "clips"]]}
+    applied = api.post(f"/api/editor/videos/{video['id']}/apply", json={"list_id": video["list_id"], "compiled": compiled})
+    assert applied.status_code == 200, applied.text
+    assert applied.json()["applied"]["compiled"]["kept"] == [[1, "clips"]]
+    bad = api.post(f"/api/editor/videos/{video['id']}/apply", json={"list_id": video["list_id"], "compiled": {**COMPILED, "kept": [[-1, "clips"]]}})
+    assert bad.status_code == 422
+
+
 def test_a_render_is_recorded_against_the_list_it_was_made_from(db, project, owner, model):
     api = client(db, owner)
     video = _applied(api, project, model)
