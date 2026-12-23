@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { countFrames, hasFfmpeg, probe, run } from "../lib/ffmpeg.mjs";
+import { countFrames, hasFfmpeg, probe, run, runForLog } from "../lib/ffmpeg.mjs";
 import { existingFile } from "../lib/guard.mjs";
 import { JOBS, PROTOCOL, STILLS_MAX, THUMBNAIL_MAX, runJob } from "../helper.mjs";
 
@@ -139,6 +139,45 @@ test.skipIf(!ffmpeg)("a picture laid over a video is there for as long as the pl
     return readFileSync(dot)[0] > 128;
   });
   expect(lit).toEqual([false, true, true, false]);
+  for (const file of [out, path.join(root, "dot.gray")]) rmSync(file);
+});
+
+test.skipIf(!ffmpeg)("a wait renders fast and silent to the frame, with its mark on its own frames only", async () => {
+  run([
+    "-f", "lavfi", "-i", "color=0x336699:d=10:s=640x360:r=30", "-f", "lavfi", "-i", "sine=f=440:d=10",
+    "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", path.join(root, "raw", "blue.mp4"),
+  ]);
+  const out = path.join(root, "with-wait.mp4");
+  const { code, error } = await job("render", {
+    edit: {
+      fps: 30,
+      sources: { a: { path: "raw/blue.mp4" } },
+      ranges: [
+        { source: "a", start: 0, end: 1 },
+        { source: "a", start: 1, end: 9, speed: 8, mute: true },
+        { source: "a", start: 9, end: 10 },
+        // Muted and quick, but slower than any wait: somebody's choice, so no mark.
+        { source: "a", start: 0, end: 2, speed: 2, mute: true },
+      ],
+    },
+    out: "with-wait.mp4", encoder: "x264",
+  });
+  expect(error).toBeNull();
+  expect(code).toBe(0);
+  // One second, eight seconds at 8x, one second, two seconds at 2x: exactly 120 frames.
+  expect(countFrames(out)).toBe(120);
+  // The middle of the mark's first triangle (`waitMark` puts a 32x20 tab at 595,13 on a 640x360 picture).
+  const lit = [0, 29, 30, 45, 59, 60, 89, 105].map((n) => {
+    const dot = path.join(root, "dot.gray");
+    run(["-i", out, "-vf", `select=eq(n\\,${n}),crop=2:2:606:22,format=gray`, "-frames:v", "1", "-f", "rawvideo", dot]);
+    return readFileSync(dot)[0] > 180;
+  });
+  expect(lit).toEqual([false, false, true, true, true, false, false, false]);
+  // And it is heard on either side of the wait, never during it.
+  const level = (from, to) => Number(runForLog(["-ss", String(from), "-t", String(to - from), "-i", out, "-vn", "-af", "volumedetect", "-f", "null", "-"]).match(/mean_volume: (-?[\d.]+) dB/)?.[1] ?? -91);
+  expect(level(0.1, 0.9)).toBeGreaterThan(-40);
+  expect(level(1.1, 1.9)).toBeLessThan(-60);
+  expect(level(2.1, 2.9)).toBeGreaterThan(-40);
   for (const file of [out, path.join(root, "dot.gray")]) rmSync(file);
 });
 

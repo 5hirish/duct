@@ -472,6 +472,26 @@ def test_a_render_is_recorded_against_the_list_it_was_made_from(db, project, own
     assert late["status"] == "proposed"
 
 
+def test_a_wait_the_computer_kept_fast_is_applied_as_it_said_and_held_to_the_helpers_bounds(db, project, owner, model):
+    api = client(db, owner)
+    video = _transcribe(api, _add(api, project))
+    model.answers = [CutProposal(cuts=[])]
+    video = api.post(f"/api/editor/videos/{video['id']}/cut/propose", json={}).json()
+    base = f"/api/editor/videos/{video['id']}"
+    ranges = [{"start": 0.02, "end": 3.1}, {"start": 3.1, "end": 51.0, "speed": 12, "mute": True}, {"start": 51.0, "end": 612.0}]
+    waits = {**COMPILED, "ranges": ranges, "counts": {"filler": 3, "wait": 1}}
+
+    for wrong in ({"speed": 0}, {"speed": 101}, {"mute": "loud"}, {"pace": 2}):
+        bad = {**waits, "ranges": [ranges[0], {**ranges[1], **wrong}, ranges[2]]}
+        assert api.post(f"{base}/apply", json={"list_id": video["list_id"], "compiled": bad}).status_code == 422
+
+    applied = api.post(f"{base}/apply", json={"list_id": video["list_id"], "compiled": waits})
+    assert applied.status_code == 200, applied.text
+    # An ordinary piece is stored as before; only the wait carries its speed.
+    assert applied.json()["applied"]["compiled"]["ranges"] == ranges
+    assert applied.json()["applied"]["compiled"]["counts"] == {"filler": 3, "wait": 1}
+
+
 def test_the_kit_is_written_from_the_words_that_are_left(db, project, owner, model):
     api = client(db, owner)
     video = _applied(api, project, model)

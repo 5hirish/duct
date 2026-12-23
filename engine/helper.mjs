@@ -18,8 +18,9 @@
 //   audio   { path, stream? }        the recording's voice as small MP3 pieces, for speech-to-text
 //   listen  { path }                 everything heard in a recording as plain samples, for a page that plays the edit live
 //   transcribe { path, stream?, key }   every word with its times, from the speech model on the person's own key
-//   cut     { path, stream?, captions, spec }   a cut list to the ranges that are kept, placed on the real audio
-//   render  { edit, out, encoder? }  the edit plan to a video file
+//   cut     { path, stream?, captions, spec }   a cut list to the ranges that are kept, placed on the real audio;
+//                                    a long wait is kept too, played fast and muted
+//   render  { edit, out, encoder? }  the edit plan to a video file, a fast-forward mark on each wait
 //   upload  { path, url, headers? }  a finished video, sent to the address a scheduler gave for it
 //
 // A recording made by Duct's own recorder keeps the voice and the camera in files of their own beside the
@@ -44,7 +45,7 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, utimesSync, writeFileSync, writeSync } from "node:fs";
 import path from "node:path";
 import { ENCODERS, PlanError, VIDEO_EXT, AUDIO_EXT, existingFile, guardApiKey, guardCaptions, guardCutSpec, guardEdit, guardOutput, resolveRoot, workDir } from "./lib/guard.mjs";
-import { chapterLines, clippingHabits, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims, trimSounds } from "./lib/cut.mjs";
+import { WAITS, chapterLines, clippingHabits, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims, trimSounds } from "./lib/cut.mjs";
 import { hasFfmpeg, parseRate, probe, run, setSafeInputs } from "./lib/ffmpeg.mjs";
 import { render, soundOf } from "./lib/render.mjs";
 import { applyStyle, loadStyle, lookFiles, withAssets } from "./lib/style.mjs";
@@ -381,6 +382,11 @@ async function transcribeJob(req, { root, emit }) {
 // better than a word clipped, and the answer lists it in `kept`.
 // It also takes out what the list cannot name: a cough or a throat clear the speech model never wrote
 // down, alone in a pause between two kept words (`trimSounds` holds the rules), listed in `sounds`.
+//
+// A silence of five seconds or more is a wait, not a pause (WAITS in lib/cut.mjs): it stays, as ranges
+// with `speed` and `mute: true`, and `counts.wait` says how many. That is this helper's own doing and
+// no key in the request asks for it, because an older helper refuses a key it does not know; an older
+// helper's answer simply has no wait in it.
 function cutJob(req, { root }) {
   fields(req, "request", ["path", "stream", "captions", "spec"]);
   const { file, spoken, stream, info } = voiceOf(req, root);
@@ -399,12 +405,15 @@ function cutJob(req, { root }) {
   const kept = clippingHabits(captions, why, env, threshold);
   for (const i of kept) why.delete(i);
   const { intervals, sounds } = trimSounds(subtractTrims(keptIntervals(captions, why, env), spec.trims, env), captions, why, env, threshold);
-  const { keep, dropped } = shortPieces(shortenGaps(intervals, env, threshold, spec.gaps), captions, why, 2 / fps);
+  const { keep, dropped } = shortPieces(shortenGaps(intervals, env, threshold, spec.gaps, WAITS), captions, why, 2 / fps);
   for (const d of dropped) d.words.forEach((i) => why.set(i, "short"));
-  const ranges = keep.map((r) => ({ start: +r.start.toFixed(3), end: +r.end.toFixed(3) }));
+  const ranges = keep.map((r) => ({ start: +r.start.toFixed(3), end: +r.end.toFixed(3), ...(r.speed && { speed: r.speed, mute: true }) }));
   const laid = layoutRanges(ranges.map((r) => ({ source: "a", ...r })), fps);
   const counts = {};
   for (const reason of why.values()) counts[reason] = (counts[reason] ?? 0) + 1;
+  // A wait that runs across a join is two ranges side by side; it is still one wait.
+  const waits = ranges.filter((r, k) => r.speed && !ranges[k - 1]?.speed).length;
+  if (waits) counts.wait = waits;
   if (sounds.length) counts.sound = sounds.length;
   // Chapters are held to YouTube's rules (three or more, ten seconds each, none on a cut word). A list
   // that breaks one is still a good cut, so the reason comes back beside the ranges.
@@ -485,6 +494,9 @@ function renderJob(req, { root, assets, emit }) {
       out: tmp,
       work,
       encoder,
+      // A wait the cut sped up carries a fast-forward mark, so the viewer sees time was skipped. The
+      // author's command line leaves it off: that format lays its own fast-forward cue over a wait.
+      markWaits: true,
       log: (message) => emit({ event: "log", message }),
       progress: (p) => emit({ event: "progress", ...p }),
     });

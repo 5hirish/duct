@@ -19,6 +19,18 @@ describe("a cut laid end to end", () => {
     }
   });
 
+  it("plays a wait fast on the same frames as the render, and maps through it both ways", () => {
+    const ranges = [{ start: 0.417, end: 3.02 }, { start: 3.02, end: 15.7, speed: 4, mute: true }, { start: 15.7, end: 17.03 }, { start: 20, end: 81.4, speed: 16, mute: true }, { start: 81.4, end: 83 }];
+    for (const fps of [24, 29.97, 30, 60]) {
+      const theirs = layoutRanges(ranges.map((r) => ({ source: "a", ...r })), fps);
+      const ours = layOut(ranges, fps);
+      expect(ours.map((p) => [Math.round(p.at * fps), Math.round(p.lasts * fps), p.speed, p.mute])).toEqual(theirs.map((r) => [r.outStart, r.frames, r.speed, r.mute]));
+      expect(cutLength(ours)).toBeCloseTo(theirs.reduce((n, r) => n + r.frames, 0) / fps, 6);
+      for (const t of [1, 3.5, 9, 16, 50.25, 82]) expect(toCut(ours, t)).toBeCloseTo(mapSourceTime(theirs, fps, "a", t), 6);
+      for (const moment of [1, 4, 6.1, 9]) expect(toCut(ours, toRecording(ours, moment))).toBeCloseTo(moment, 6);
+    }
+  });
+
   it("goes from the cut to the recording and back", () => {
     const laid = layOut(RANGES);
     for (const moment of [0, 1.2, 2.7, 5, 9.9]) expect(toCut(laid, toRecording(laid, moment))).toBeCloseTo(moment, 6);

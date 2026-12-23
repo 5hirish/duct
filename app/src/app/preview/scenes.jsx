@@ -4570,6 +4570,16 @@ const editorCompiles = async (video) => {
   const cut = ranges.reduce((sum, range) => sum + range.end - range.start, 0);
   return { fps: 30, ranges, seconds: { source: video.probe.seconds, cut }, counts: {}, chapters: null, chapterProblem: null };
 };
+// A stand-in for a helper that kept a wait: the stretch where Maya pays the
+// invoice plays as if the page took eight seconds to load, four times as fast.
+const EDITOR_WAIT = { start: 27.5, end: 35.5, speed: 4, mute: true };
+const editorCompilesAWait = async (video) => {
+  const kept = await editorCompiles(video);
+  const around = kept.ranges.flatMap((r) => [{ ...r, end: Math.min(r.end, EDITOR_WAIT.start) }, { ...r, start: Math.max(r.start, EDITOR_WAIT.end) }]);
+  const ranges = [...around.filter((r) => r.end - r.start > 0.07), EDITOR_WAIT].sort((a, b) => a.start - b.start);
+  const cut = ranges.reduce((sum, r) => sum + (r.end - r.start) / (r.speed || 1), 0);
+  return { ...kept, ranges, seconds: { ...kept.seconds, cut }, counts: { wait: 1 } };
+};
 const editorCannotListen = async () => null;
 // A take's clicks and the zooms suggested from them, or a recording with none (any other recorder).
 const editorClicks = async () => EDITOR_TAKE_CLICKS;
@@ -4587,13 +4597,13 @@ function DropScene({ busy = false }) {
   );
 }
 
-function EditorScene({ live = true, video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null, plays = editorPlays, hasKey = editorHasKey, clicks = editorNoClicks }) {
+function EditorScene({ live = true, video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null, plays = editorPlays, hasKey = editorHasKey, clicks = editorNoClicks, compiles = editorCompiles }) {
   const [video, setVideo] = useState(() => ({ ...initial, spec: specOf(initial.cut) }));
   const correct = (fixes) => setVideo((v) => ({ ...v, transcript: { ...v.transcript, captions: v.transcript.captions.map((w, n) => ({ ...w, text: fixes.find((f) => f.at === n)?.text ?? w.text })) } }));
   const actions = { ...EDITOR_NOOP, correct, edit: (cut) => setVideo((v) => ({ ...v, cut, spec: specOf(cut) })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
   return (
     <div className="app-main w-full bg-background p-6">
-      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} stillsWith={editorStills} openWith={plays} listenWith={live ? editorListens : editorCannotListen} compileWith={editorCompiles} zoomsWith={clicks} askSpeech={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
+      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} stillsWith={editorStills} openWith={plays} listenWith={live ? editorListens : editorCannotListen} compileWith={compiles} zoomsWith={clicks} askSpeech={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
     </div>
   );
 }
@@ -8607,6 +8617,14 @@ export const SCENES = [
     title: "Reviewing a cut list on the transcript",
     note: "The screen /editor/:id opens on once Duct has proposed cuts. The recording plays on the left and the words follow it; each kind of cut has one colour, on the player's bar, in the list and around the struck words. Play it: Cut is the edited video before anything is cut or rendered, Original the recording with every cut marked, and going between them keeps the moment. Struck words in a dashed box go; a dotted underline is a suggestion switched off. Click a time to play from there, a cut to keep it, two kept words to cut between them, or a kind's switch to keep all of it. What to check: the one filled button is Apply cuts; the counts and the bar follow every click; pointing at a kind fades the others on the bar; the player and the list stay in view while the words scroll; below 52rem they sit above the words.",
     render: () => <EditorScene video={EDITOR_PROPOSED} />,
+  },
+  {
+    id: "editor-review-wait",
+    state: "cuts proposed, one wait kept and sped up",
+    group: "Editor Studio",
+    title: "A wait that plays fast instead of being cut",
+    note: "Five seconds or more with nobody talking is usually the screen at work (a page loading, an agent answering), so the helper keeps it, silent, at four to sixteen times the speed, and the viewer sees it happen. Here a stand-in helper takes 0:27 to 0:35 as one. What to check: the Cut card says how many waits and how long they now play, beside the same sign the player shows; play from 0:25: the picture runs fast with no sound, the mark sits in the top right corner clear of the camera, and it goes when the wait ends.",
+    render: () => <EditorScene video={EDITOR_PROPOSED} compiles={editorCompilesAWait} />,
   },
   {
     id: "editor-review-old-app",

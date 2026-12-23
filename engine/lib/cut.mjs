@@ -7,6 +7,7 @@
 //   "from": 2, "to": 3273,                             // first and last word kept (head and tail trim)
 //   "fillers": true,                                   // drop standalone um / uh / erm / hmm
 //   "gaps": { "maxSec": 0.5, "leadSec": 0.2, "tailSec": 0.15 },   // any silence over maxSec becomes lead + tail
+//                                                      // (in Duct's helper a wait of 5 s or more plays fast instead: WAITS)
 //   "cuts": [ { "words": [303, 307], "text": "compare it with uh and", "why": "retake" } ],   // text is required
 //   "trims": [ { "sec": [108.52, 108.81], "text": "uh", "why": "filler" } ],   // sounds the transcript never had
 //   "chapters": [ { "word": 2, "title": "The viral claim" } ]
@@ -229,19 +230,39 @@ function quietestIn(env, from, to) {
 }
 
 /**
- * Shorten every silence longer than maxSec to leadSec + tailSec, measured on the audio across the joined
- * intervals (a pause either side of a cut counts as one pause). Returns new intervals. Pure.
+ * How Duct's helper plays a wait (#599). A silence this long is the screen doing something (a page
+ * loading, an agent answering), not a person pausing, and shrinking it to a pause makes the screen jump.
+ * So it stays, played fast and muted: its middle in about `targetSec` (the length Ep 0004's fast-forwards
+ * were cut to), at a whole speed from `minSpeed` (slower does not read as fast-forward) to `maxSpeed`
+ * (faster turns a typed line into a jump, and it is the fastest a browser plays a video, so the page's
+ * preview keeps up). A wait of over a minute plays longer than that, which is honest about it.
  */
-export function shortenGaps(intervals, env, threshold, { maxSec = 0.5, leadSec = 0.2, tailSec = 0.15 } = {}) {
+export const WAITS = Object.freeze({ minSec: 5, targetSec: 4, minSpeed: 4, maxSpeed: 16 });
+
+/** The speed a wait whose fast part is `seconds` long plays at. Pure. */
+export function waitSpeed(seconds, { targetSec, minSpeed, maxSpeed } = WAITS) {
+  return Math.round(Math.min(maxSpeed, Math.max(minSpeed, seconds / targetSec)));
+}
+
+/**
+ * Shorten every silence longer than maxSec to leadSec + tailSec, measured on the audio across the joined
+ * intervals (a pause either side of a cut counts as one pause). Given `waits` (`WAITS`), a silence of
+ * `waits.minSec` or more keeps its middle instead, as pieces with `speed` and `mute: true`. The author's
+ * command line passes none: its own `cut` refuses to redo ranges with a speed. Returns new intervals. Pure.
+ */
+export function shortenGaps(intervals, env, threshold, { maxSec = 0.5, leadSec = 0.2, tailSec = 0.15 } = {}, waits = null) {
   const win = [];
   for (const iv of intervals) {
     for (let w = Math.round((iv.start * 1000) / WIN_MS); w < Math.round((iv.end * 1000) / WIN_MS); w++) win.push(w);
   }
   const voiced = win.map((w) => (env[w] ?? -100) >= threshold);
   const drop = new Uint8Array(win.length);
+  // The speed of each window inside a wait, 0 outside one.
+  const fast = new Float32Array(win.length);
   const max = Math.round((maxSec * 1000) / WIN_MS);
   const lead = Math.round((leadSec * 1000) / WIN_MS);
   const tail = Math.round((tailSec * 1000) / WIN_MS);
+  const wait = waits ? Math.round((waits.minSec * 1000) / WIN_MS) : Infinity;
   for (let i = 0; i < win.length; ) {
     if (voiced[i]) {
       i++;
@@ -249,21 +270,30 @@ export function shortenGaps(intervals, env, threshold, { maxSec = 0.5, leadSec =
     }
     let j = i;
     while (j < win.length && !voiced[j]) j++;
-    if (j - i > max && i > 0 && j < win.length) for (let k = i + lead; k < j - tail; k++) drop[k] = 1;
+    if (j - i > max && i > 0 && j < win.length) {
+      const [a, b] = [i + lead, j - tail];
+      // The lead and the tail stay at normal speed around a wait, as around any pause. A plan whose lead
+      // and tail take up most of the silence leaves too little to play fast, so it is shortened instead.
+      if (j - i >= wait && b - a >= wait / 2) fast.fill(waitSpeed(((b - a) * WIN_MS) / 1000, waits), a, b);
+      else for (let k = a; k < b; k++) drop[k] = 1;
+    }
     i = j;
   }
   const out = [];
   let cur = null;
   for (let i = 0; i < win.length; i++) {
     if (drop[i]) continue;
-    if (cur && win[i] === cur.endW) cur.endW++;
+    if (cur && win[i] === cur.endW && fast[i] === cur.speed) cur.endW++;
     else {
       if (cur) out.push(cur);
-      cur = { startW: win[i], endW: win[i] + 1 };
+      cur = { startW: win[i], endW: win[i] + 1, speed: fast[i] };
     }
   }
   if (cur) out.push(cur);
-  return out.map((c) => ({ start: (c.startW * WIN_MS) / 1000, end: (c.endW * WIN_MS) / 1000 }));
+  return out.map((c) => {
+    const piece = { start: (c.startW * WIN_MS) / 1000, end: (c.endW * WIN_MS) / 1000 };
+    return c.speed ? { ...piece, speed: c.speed, mute: true } : piece;
+  });
 }
 
 /**
