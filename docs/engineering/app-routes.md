@@ -408,8 +408,13 @@ What each screen leads with:
 - **A desktop app before 0.11.0 has no `listen` job** and keeps
   `RecordingPlayer`, whose "Skip the cuts" jumps by the words' times with a
   gap at each cut.
-- **What plays is what exists**: cuts, pauses, the camera's place and the
-  sound's mix. Zooms, captions and visuals join the preview when Duct makes
+- **A long wait plays fast, never cut** (#599). Five seconds or more with
+  nobody talking is the screen at work, so the helper's `cut` keeps it at four
+  to sixteen times the speed, silent. The player plays it that way, with the
+  render's fast-forward mark in the top right corner, and the Cut card says
+  how many waits there are and how long they now play.
+- **What plays is what exists**: cuts, pauses, waits, the camera's place and
+  the sound's mix. Zooms, captions and visuals join the preview when Duct makes
   them.
 - **One file can be added without attaching its folder** (`useAddRecording`,
   the shell's `addRecording`): chosen, or on a Mac dropped anywhere on the

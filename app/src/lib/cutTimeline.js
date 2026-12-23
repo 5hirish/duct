@@ -5,7 +5,8 @@
  *
  * `layOut` puts the pieces on the render's frame grid, exactly as the engine
  * does (`layoutRanges` in `engine/lib/timeline.mjs`; the test runs both), so a
- * moment here is the same moment in the finished file.
+ * moment here is the same moment in the finished file. A wait the helper kept
+ * plays fast: its piece has a `speed`, and lasts that many times less.
  */
 
 import { cutSpans } from "./recordingPlayer.js";
@@ -16,7 +17,10 @@ const DEFAULT_FPS = 30;
 // How far a join may be from the word it was made for (the search windows in `engine/lib/cut.mjs`).
 const JOIN_SLACK = 0.2;
 
-/** The kept ranges (`[{ start, end }]`) end to end: `[{ start, end, at }]`, `at` where each begins in the cut. */
+/**
+ * The kept ranges (`[{ start, end, speed?, mute? }]`) end to end: `[{ start, end, at, lasts, speed, mute }]`,
+ * `at` where each begins in the cut and `lasts` how long it plays there.
+ */
 export function layOut(ranges, fps = DEFAULT_FPS) {
   const rate = fps > 0 ? fps : DEFAULT_FPS;
   const laid = [];
@@ -25,8 +29,10 @@ export function layOut(ranges, fps = DEFAULT_FPS) {
     const first = Math.round(range.start * rate);
     const last = Math.round(range.end * rate);
     if (last <= first) continue;
-    laid.push({ start: first / rate, end: last / rate, at: frames / rate });
-    frames += last - first;
+    const speed = range.speed > 0 ? range.speed : 1;
+    const played = Math.round((last - first) / speed);
+    laid.push({ start: first / rate, end: last / rate, at: frames / rate, lasts: played / rate, speed, mute: Boolean(range.mute) });
+    frames += played;
   }
   return laid;
 }
@@ -34,7 +40,7 @@ export function layOut(ranges, fps = DEFAULT_FPS) {
 /** How long the cut is. */
 export function cutLength(laid) {
   const last = laid[laid.length - 1];
-  return last ? last.at + last.end - last.start : 0;
+  return last ? last.at + last.lasts : 0;
 }
 
 /** The last piece for which `before` holds, by halves: a long recording has hundreds, asked for at every frame. */
@@ -62,14 +68,14 @@ export function pieceAt(laid, moment) {
 /** A moment of the cut as a moment of the recording. */
 export function toRecording(laid, moment) {
   const piece = laid[pieceAt(laid, moment)];
-  return piece ? Math.min(piece.end, piece.start + Math.max(0, moment - piece.at)) : 0;
+  return piece ? Math.min(piece.end, piece.start + Math.max(0, moment - piece.at) * piece.speed) : 0;
 }
 
 /** A moment of the recording as one of the cut. One that was cut out is where the next kept piece begins. */
 export function toCut(laid, moment) {
   const n = lastWhere(laid, (piece) => piece.start <= moment);
   const piece = laid[n];
-  if (piece && moment < piece.end) return piece.at + moment - piece.start;
+  if (piece && moment < piece.end) return piece.at + (moment - piece.start) / piece.speed;
   return laid[n + 1]?.at ?? cutLength(laid);
 }
 
@@ -80,7 +86,7 @@ export function toCut(laid, moment) {
 function without(ranges, span) {
   return ranges.flatMap((range) => {
     if (range.end <= span.start || range.start >= span.end) return [range];
-    return [{ start: range.start, end: Math.min(range.end, span.start) }, { start: Math.max(range.start, span.end), end: range.end }].filter((piece) => piece.end - piece.start >= SHORTEST);
+    return [{ ...range, end: Math.min(range.end, span.start) }, { ...range, start: Math.max(range.start, span.end) }].filter((piece) => piece.end - piece.start >= SHORTEST);
   });
 }
 
@@ -106,7 +112,8 @@ export function afterEdit(ranges, was, now, words) {
   const on = (cut) => new Map(cutSpans(cut, words).filter((span) => !span.off).map((span) => [`${span.start}-${span.end}`, span]));
   const before = on(was);
   const after = on(now);
-  let out = ranges.map(({ start, end }) => ({ start, end }));
+  // A wait keeps its speed. What `withBack` joins is a plain piece until the helper answers, a moment later.
+  let out = ranges.map((range) => ({ ...range }));
   for (const [key, span] of before) if (!after.has(key)) out = withBack(out, span);
   // After what came back, so a cut widened into its neighbour still cuts all of it.
   for (const [, span] of after) out = without(out, span);

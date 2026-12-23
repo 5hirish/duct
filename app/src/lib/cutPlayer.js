@@ -14,6 +14,9 @@
  * already wait at the next ones and are rolling when their join comes. A
  * picture that is late holds the last frame; the sound never waits for it.
  *
+ * A wait the helper kept plays as the render plays it: its pictures that many
+ * times faster, and silence for exactly as long as it lasts.
+ *
  * Nothing here knows React, and nothing is uploaded: the files are played
  * from the person's own folder.
  */
@@ -180,12 +183,14 @@ export class CutSound {
       }
       const n = pieceAt(this.laid, moment);
       const piece = this.laid[n];
+      const pace = this.speed * piece.speed;
       const from = toRecording(this.laid, moment);
-      const to = Math.min(piece.end, from + STRETCH_SECONDS);
+      // A muted piece is nothing to read: it is one stretch of silence, however long.
+      const to = piece.mute ? piece.end : Math.min(piece.end, from + STRETCH_SECONDS);
       const last = to >= piece.end - 1e-4;
       const opens = n > 0 && from <= piece.start + 1e-4 ? JOIN_SECONDS : SEAM_SECONDS;
       const closes = last ? JOIN_SECONDS : SEAM_SECONDS;
-      const heard = await this.samples(from, to + closes * this.speed);
+      const heard = piece.mute ? null : await this.samples(from, to + closes * pace);
       if (!still()) return;
       if (at === null) {
         at = context.currentTime + after;
@@ -196,10 +201,12 @@ export class CutSound {
         at += late;
         this.startsAt += late;
       }
-      const lasts = (to - from) / this.speed;
-      if (heard) this.queue(quicken(heard, this.speed, this.source.rate), at, lasts, opens, closes);
+      // A piece's last stretch ends where the cut says it does, on the render's frame, not where its speed alone would.
+      const ends = last ? piece.at + piece.lasts : moment + (to - from) / piece.speed;
+      const lasts = (ends - moment) / this.speed;
+      if (heard) this.queue(quicken(heard, pace, this.source.rate), at, lasts, opens, closes);
       at += lasts;
-      moment = last && n + 1 < this.laid.length ? this.laid[n + 1].at : last ? cutLength(this.laid) : moment + (to - from);
+      moment = last && n + 1 < this.laid.length ? this.laid[n + 1].at : last ? cutLength(this.laid) : ends;
     }
   }
 
@@ -293,6 +300,8 @@ const IN_STEP = 0.1;
 const JUMP = 0.35;
 const JUMP_AGAIN_MS = 400;
 const BEND = 0.4;
+// The fastest a browser plays a video (Chromium refuses more). A wait faster still keeps up by jumps.
+const FASTEST = 16;
 
 /** One file's pictures, kept in step with a moment of the cut. */
 export class CutPictures {
@@ -333,7 +342,7 @@ export class CutPictures {
       if (!slot || slot === this.shown) break;
       const wait = laid[k].at - moment;
       if (playing && wait <= ROLL_SECONDS * speed) this.hold(slot, moment, { playing, speed });
-      else this.rest(slot, laid[k].start - this.offset - ROLL_SECONDS * speed);
+      else this.rest(slot, laid[k].start - this.offset - ROLL_SECONDS * speed * laid[k].speed);
     }
     for (const slot of this.slots) {
       // Nobody's piece, or one that has gone by: it must not play on into what was cut.
@@ -344,7 +353,7 @@ export class CutPictures {
   /** Where this slot's file should be when the sound is at `moment`: before its join, that much before its piece. */
   wanted(slot, moment) {
     const piece = this.laid[slot.piece];
-    return piece.start + (moment - piece.at) - this.offset;
+    return piece.start + (moment - piece.at) * piece.speed - this.offset;
   }
 
   ready(slot, moment, speed) {
@@ -352,11 +361,14 @@ export class CutPictures {
     const want = this.wanted(slot, moment);
     // Before the file began or after it ended there is no right frame to wait for.
     if (want < 0 || want > el.duration) return true;
-    return el.readyState >= 2 && !el.seeking && Math.abs(el.currentTime - want) < IN_STEP * speed;
+    return el.readyState >= 2 && !el.seeking && Math.abs(el.currentTime - want) < IN_STEP * speed * this.laid[slot.piece].speed;
   }
 
-  hold(slot, moment, { playing, speed }) {
+  hold(slot, moment, { playing, speed: chosen }) {
     const { el } = slot;
+    // In a wait the file runs that many times faster, and may stray as many times further before a jump.
+    const fast = this.laid[slot.piece].speed;
+    const speed = chosen * fast;
     const want = this.wanted(slot, moment);
     const outside = want < 0 || want > el.duration;
     el.style.visibility = outside ? "hidden" : "";
@@ -374,12 +386,13 @@ export class CutPictures {
       slot.to = undefined;
       el.play().catch(() => {});
     }
-    if (Math.abs(off) > JUMP) {
+    if (Math.abs(off) > JUMP * fast) {
       this.jump(slot, want, JUMP_AGAIN_MS);
       return;
     }
-    const bent = Math.abs(off) < 0.015 ? speed : speed * (1 - Math.max(-BEND, Math.min(BEND, (off / speed) * 2)));
-    if (Math.abs(el.playbackRate - bent) > 0.02 * speed) el.playbackRate = bent;
+    const bent = Math.abs(off) < 0.015 * fast ? speed : speed * (1 - Math.max(-BEND, Math.min(BEND, (off / speed) * 2)));
+    const rate = Math.min(FASTEST, bent);
+    if (Math.abs(el.playbackRate - rate) > 0.02 * speed) el.playbackRate = rate;
   }
 
   /** Waiting at the start of a piece that is still to come. */

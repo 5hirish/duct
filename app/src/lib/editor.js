@@ -327,19 +327,45 @@ export function cutRequest(video) {
   return { path: video.path, captions: video.transcript.captions, spec: video.spec };
 }
 
+/** A kept range as the backend and the render take it: a wait the helper kept keeps its speed and its silence. */
+const keptRange = (r) => ({ start: r.start, end: r.end, ...(r.speed && r.speed !== 1 && { speed: r.speed }), ...(r.mute && { mute: true }) });
+
 /**
  * The helper's `cut` result as Apply records it. `removed` (a line per word)
- * stays on the computer; the counts say the same in a few numbers.
+ * stays on the computer; the counts say the same in a few numbers, and
+ * `counts.wait` how many waits play fast.
  */
 export function compiledBody(result) {
   return {
     fps: result.fps,
     seconds: { source: result.seconds.source, cut: result.seconds.cut },
-    ranges: result.ranges.map((r) => ({ start: r.start, end: r.end })),
+    ranges: result.ranges.map(keptRange),
     counts: result.counts || {},
     chapters: result.chapters ?? null,
     chapterProblem: result.chapterProblem ?? null,
     ...(result.kept?.length ? { kept: result.kept.map(([at, why]) => [at, why]) } : {}),
+  };
+}
+
+// The slowest a wait plays (`WAITS.minSpeed` in engine/lib/cut.mjs). The
+// render marks a muted piece this fast as a wait (`isWait` in
+// engine/lib/render.mjs), and the page says the same.
+const WAIT_SPEED = 4;
+
+/** Whether a kept range, or a piece of the cut laid out, is a wait played fast and silent. */
+export const isWait = (range) => Boolean(range?.mute && range.speed >= WAIT_SPEED);
+
+/**
+ * The waits the helper kept and plays fast (a page loading, an agent
+ * answering): how many, how long they were and how long they play. All zero
+ * for a list compiled by a helper from before waits.
+ */
+export function waitTotals(compiled) {
+  const fast = (compiled?.ranges || []).filter(isWait);
+  return {
+    count: compiled?.counts?.wait || 0,
+    seconds: fast.reduce((sum, r) => sum + r.end - r.start, 0),
+    plays: fast.reduce((sum, r) => sum + (r.end - r.start) / r.speed, 0),
   };
 }
 
@@ -372,7 +398,7 @@ export function renderRequest(video, out) {
     edit: {
       fps: compiled.fps,
       sources: { a: { path: video.path } },
-      ranges: compiled.ranges.map((r) => ({ source: "a", start: r.start, end: r.end })),
+      ranges: compiled.ranges.map((r) => ({ source: "a", ...keptRange(r) })),
       ...(zooms.length ? { zooms } : {}),
     },
     out,

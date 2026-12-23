@@ -30,6 +30,7 @@ import {
   staticPlacement,
   transitionEnds,
 } from "./layout.mjs";
+import { WAITS } from "./cut.mjs";
 import { ensureMattes } from "./matte.mjs";
 import { onVideoClock } from "./take.mjs";
 
@@ -166,12 +167,32 @@ export function zoomExpressions(zooms, pieceStartSec, pieceDur, crop, canvas, so
 }
 
 /**
- * One batch's ffmpeg arguments (inputs + filter graph), without the encoder and output.
- * `still(spec)` returns the path of a precomputed PNG (masks, border plates, shadows) for steady layouts,
- * and `matteFor(source, srcStartSec, srcEndSec)` the matte file covering that source time, if any.
- * Pure apart from those two callbacks.
+ * A range that plays a wait: muted, and at least as fast as the slowest wait the helper keeps (`WAITS` in
+ * cut.mjs). A slower muted piece, say an agent's 2x shot under music, is a choice, not a wait, and gets no mark.
  */
-export function batchGraph(plan, batch, { segments, still = () => "still.png", matteFor = () => null } = {}) {
+const isWait = (range) => range.mute && range.speed >= WAITS.minSpeed;
+
+/**
+ * Where a wait's mark sits (#599): a small dark tab with a fast-forward sign, in the top right corner,
+ * clear of the camera bubble in the bottom right (`cornerCamera` in take.mjs) and sized from the canvas
+ * as that is. The page draws the same tab over its preview (`.recording-wait` in app/src/app/styles/editor.css);
+ * change both together. Pure.
+ */
+export function waitMark([width, height]) {
+  const short = Math.min(width, height);
+  const h = Math.max(12, 2 * Math.round(short * 0.0275));
+  const w = 2 * Math.round(h * 0.8);
+  const margin = Math.round(short * 0.035);
+  return { w, h, x: width - w - margin, y: margin };
+}
+
+/**
+ * One batch's ffmpeg arguments (inputs + filter graph), without the encoder and output.
+ * `still(spec)` returns the path of a precomputed PNG (masks, border plates, shadows, the wait mark) for
+ * steady layouts, and `matteFor(source, srcStartSec, srcEndSec)` the matte file covering that source time,
+ * if any. `markWaits` lays `waitMark` over every piece of a wait. Pure apart from those two callbacks.
+ */
+export function batchGraph(plan, batch, { segments, still = () => "still.png", matteFor = () => null, markWaits = false } = {}) {
   const { fps, canvas } = plan;
   const [cw, ch] = canvas;
   const rateStr = `${plan.rate.num}/${plan.rate.den}`;
@@ -328,6 +349,13 @@ export function batchGraph(plan, batch, { segments, still = () => "still.png", m
         cur = d.out;
       }
     }
+    // On the piece itself, so the mark starts and stops on the wait's own frames, whatever the batch holds.
+    if (markWaits && isWait(plan.ranges[p.range])) {
+      const m = waitMark(canvas);
+      const idx = loopStill({ kind: "wait", w: m.w, h: m.h });
+      chains.push(`[${cur}][${idx}:v]overlay=${m.x}:${m.y}:shortest=1:format=auto[wm${i}]`);
+      cur = `wm${i}`;
+    }
     chains.push(`[${cur}]format=yuv420p[p${i}]`);
     labels.push(`[p${i}]`);
   }
@@ -355,7 +383,7 @@ export function batchGraph(plan, batch, { segments, still = () => "still.png", m
   return { inputs, graph: chains.join(";"), warnings, overlays, files: [...files] };
 }
 
-/** ffmpeg arguments that write one still PNG (mask, border plate or shadow) for a steady layout. Pure. */
+/** ffmpeg arguments that write one still PNG (mask, border plate, shadow or wait mark) for a steady layout. Pure. */
 export function stillArgs(spec, file) {
   const { w, h, r } = spec;
   if (spec.kind === "mask") {
@@ -366,6 +394,19 @@ export function stillArgs(spec, file) {
     const color = spec.color.replace("#", "0x");
     const inner = roundedRectAlpha("W/2", "H/2", `W-${2 * spec.bw}`, `H-${2 * spec.bw}`, Math.max(0, r - spec.bw));
     return ["-f", "lavfi", "-i", `color=c=${color}:s=${w}x${h}`, "-vf", `format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='255*${roundedRectAlpha("W/2", "H/2", "W", "H", r)}*(1-${inner})'`, "-frames:v", "1", file];
+  }
+  if (spec.kind === "wait") {
+    // Two white triangles on a dark tab, drawn four times as large and scaled down so the edges are
+    // smooth: the ffmpeg inside Duct has no drawtext and no fonts, so the sign is geometry.
+    const k = 4;
+    const [W, H] = [w * k, h * k];
+    const [tw, th] = [0.36 * H, 0.5 * H];
+    const x0 = (W - 2 * tw) / 2;
+    const tri = (x) => `gte(X,${s(x)})*lte(X-${s(x)},${s(tw)}*(1-abs(Y-${s(H / 2)})/${s(th / 2)}))`;
+    const sign = `min(1,${tri(x0)}+${tri(x0 + tw)})`;
+    const tab = roundedRectAlpha("W/2", "H/2", "W", "H", 0.3 * H);
+    const graph = `format=rgba,geq=r='255*${sign}':g='255*${sign}':b='255*${sign}':a='255*max(${sign},0.55*${tab})',scale=${w}:${h}:flags=area`;
+    return ["-f", "lavfi", "-i", `color=c=black:s=${W}x${H}`, "-vf", graph, "-frames:v", "1", file];
   }
   if (spec.kind === "shadow") {
     const pw = w + 2 * spec.pad;
@@ -381,9 +422,10 @@ function ensureStill(work, spec) {
   return file;
 }
 
-function renderBatch(plan, batch, { work, encoder, segments, mattes, log }) {
+function renderBatch(plan, batch, { work, encoder, segments, mattes, markWaits, log }) {
   const { inputs, graph, warnings, files } = batchGraph(plan, batch, {
     segments,
+    markWaits,
     still: (spec) => ensureStill(work, spec),
     matteFor: (source, a, b) => mattes.find((m) => m.source === source && m.start <= a + 1e-6 && m.end >= b - 1e-6) ?? null,
   });
@@ -599,8 +641,8 @@ export function masterAudio(input, output, { i = -14, tp = -1.5 } = {}) {
   };
 }
 
-/** Render a timeline plan to `out`. Returns a summary. */
-export function render(plan, { out, work = `${out}.parts`, encoder, batchSec = 60, log = console.log, progress = () => {} } = {}) {
+/** Render a timeline plan to `out`. Returns a summary. `markWaits` draws `waitMark` on every wait. */
+export function render(plan, { out, work = `${out}.parts`, encoder, batchSec = 60, markWaits = false, log = console.log, progress = () => {} } = {}) {
   mkdirSync(work, { recursive: true });
   mkdirSync(path.dirname(out), { recursive: true });
   const t0 = Date.now();
@@ -622,7 +664,7 @@ export function render(plan, { out, work = `${out}.parts`, encoder, batchSec = 6
   let framesDone = 0;
   progress({ stage: "video", done: 0, total: plan.totalFrames });
   for (const b of batches) {
-    const r = renderBatch(plan, b, { work, encoder, segments, mattes, log });
+    const r = renderBatch(plan, b, { work, encoder, segments, mattes, markWaits, log });
     r.warnings.forEach((w) => warnings.add(w));
     files.push(r.file);
     if (!r.cached) rendered++;

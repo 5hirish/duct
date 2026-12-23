@@ -24,7 +24,17 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    StringConstraints,
+    model_serializer,
+    model_validator,
+)
 from sqlmodel import Session
 from starlette.status import HTTP_409_CONFLICT, HTTP_502_BAD_GATEWAY
 
@@ -241,8 +251,20 @@ class CutListEdit(_Body):
 
 
 class Range(_Body):
+    """A piece of the recording that stays. A wait the helper keeps (a page
+    loading, an agent answering) plays fast with its sound off: ``speed`` and
+    ``mute`` are on those pieces only, in the helper's own bounds
+    (``guardEdit`` in engine/lib/guard.mjs)."""
+
     start: Seconds
     end: Seconds
+    speed: Annotated[float, Field(ge=0.1, le=100)] | None = None
+    mute: bool | None = None
+
+    @model_serializer(mode="wrap")
+    def _only_what_was_said(self, handler: SerializerFunctionWrapHandler) -> dict:
+        # Stored as sent: an ordinary piece stays {start, end}, as before waits.
+        return {k: v for k, v in handler(self).items() if v is not None}
 
 
 class Lengths(_Body):

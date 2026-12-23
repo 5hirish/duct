@@ -44,7 +44,7 @@ border, shadow and opacity. Full schema and examples: the header of `lib/layout.
 | Branded backdrop | `background`: `color`, `image` or `video` (looped) |
 | Webcam recorded as its own file | `"camera": { "path": ..., "offset": 0 }` on each source, and a camera layer with no `source`; each piece uses its own source's camera file |
 | Selfie view, light and colour | `"mirror": true`, `"filter": "eq=gamma=1.15"` on the camera layer |
-| A wait sped up with no voice | a range with `"speed": 12, "mute": true` (Ep 0004's fast-forwards) |
+| A wait sped up with no voice | a range with `"speed": 12, "mute": true` (Ep 0004's fast-forwards); Duct's helper also draws a fast-forward mark on it |
 
 Keys switch at the anchor and ease with smoothstep. Keep keys at least `ease` apart.
 

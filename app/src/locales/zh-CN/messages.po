@@ -244,6 +244,11 @@ msgstr "{0, plural, one {# 项保留原样} other {# 项保留原样}}"
 msgid "{0, plural, one {# thing today} other {# things today}}"
 msgstr "{0, plural, one {# 项动态} other {# 项动态}}"
 
+#. placeholder {0}: waits.count
+#: src/components/editor/CutPanel.jsx
+msgid "{0, plural, one {# wait sped up: {was} of waiting plays in {plays}} other {# waits sped up: {was} of waiting plays in {plays}}}"
+msgstr "{0, plural, one {# 个等待已加速：{was} 的等待在 {plays} 中播放} other {# 个等待已加速：{was} 的等待在 {plays} 中播放}}"
+
 #. placeholder {0}: counts.warn
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "{0, plural, one {# watch} other {# watch}}"
@@ -15211,6 +15216,10 @@ msgstr "来源："
 #: src/components/content/FormatLibrary.jsx
 msgid "Spec document"
 msgstr "规范文档"
+
+#: src/components/editor/CutPlayer.jsx
+msgid "Sped-up wait"
+msgstr "已加速等待"
 
 #: src/components/editor/PlayerFrame.jsx
 msgid "Speed, now {speed} times"

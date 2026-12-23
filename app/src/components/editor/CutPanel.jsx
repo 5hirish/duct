@@ -5,10 +5,14 @@
 // forty. A reason's square is the colour its cuts have on the player's bar and
 // around the struck words; pointing at a row picks its cuts out on the bar.
 // The finished length is measured on the audio, pauses and all. Until the
-// helper has (a second after a click), the time is the words' own.
+// helper has (a second after a click), the time is the words' own. A wait
+// the helper kept (a page loading, an agent answering) is said apart: it is
+// not cut, it plays fast, and the person should know where the time went.
 
+import { plural } from "@lingui/core/macro";
 import { Trans, Plural, useLingui } from "@lingui/react/macro";
-import { chaptersOf, clock, cutTotals } from "@/lib/editor";
+import { FastForward } from "lucide-react";
+import { chaptersOf, clock, cutTotals, waitTotals } from "@/lib/editor";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -28,7 +32,11 @@ export default function CutPanel({ video, applied, compiled, onReason, onLight, 
   const { i18n, t } = useLingui();
   const cut = video.cut;
   const totals = cutTotals(cut, video.transcript?.captions);
-  const lengths = applied ? video.applied.compiled.seconds : compiled?.seconds;
+  const measured = applied ? video.applied.compiled : compiled;
+  const lengths = measured?.seconds;
+  const waits = waitTotals(measured);
+  const was = clock(waits.seconds);
+  const plays = clock(waits.plays);
   const all = (cut?.cuts || []).reduce((by, c) => ({ ...by, [c.why]: (by[c.why] || 0) + 1 }), {});
   const cuts = totals.on;
   const found = cut?.cuts?.length || 0;
@@ -55,6 +63,13 @@ export default function CutPanel({ video, applied, compiled, onReason, onLight, 
           </p>
         )}
       </div>
+
+      {waits.count > 0 && (
+        <p className="flex items-center gap-2 text-xs tabular-nums text-muted-foreground">
+          <FastForward aria-hidden="true" fill="currentColor" className="size-3.5 shrink-0" />
+          {plural(waits.count, { one: `# wait sped up: ${was} of waiting plays in ${plays}`, other: `# waits sped up: ${was} of waiting plays in ${plays}` })}
+        </p>
+      )}
 
       {found > 0 && <ul className="grid gap-x-6 gap-y-2 @md:grid-cols-2">
         {REASON_ROWS.filter(([why]) => all[why]).map(([why, label]) => {
