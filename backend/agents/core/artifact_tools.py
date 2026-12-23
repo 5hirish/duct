@@ -56,7 +56,9 @@ class ListArtifactsArgs(BaseModel):
 
 
 class GetArtifactArgs(BaseModel):
-    artifact_id: str = Field(description="The artifact id (UUID) to fetch.")
+    artifact_id: str = Field(
+        description="The artifact to fetch: its id, or the art:<slug> reference a memory shows."
+    )
     source: bool = Field(False, description="Also return a page's or app's source, to revise it with edits.")
 
 
@@ -234,9 +236,14 @@ def build_artifact_tools_lc(
             from models.artifact import Artifact
             from service.artifact_store import resolve_reference
 
+            try:
+                version_id = UUID(raw_id)
+            except ValueError:
+                version_id = None  # not an id at all: a slug, or what a memory shows
             with next(db_session()) as db:
-                row = db.get(Artifact, UUID(raw_id))
-                if row is None:  # a frame's own id, which every version shares
+                row = db.get(Artifact, version_id) if version_id is not None else None
+                # A frame's own id, which every version shares, or a slug.
+                if row is None:
                     row = resolve_reference(db, project_id, raw_id)
                 # Scope check: only artifacts of THIS session's project.
                 if row is None or row.project_id != project_id:

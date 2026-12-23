@@ -1382,6 +1382,23 @@ def render_entry(row: ProjectMemory, now: datetime | None = None) -> str:
     return f"{line} ← {ref}" if ref else line
 
 
+#: How a digest line names the artifact a memory came from: ``art:<slug>``,
+#: then `` §<section>`` when it points at one part of it.
+ARTIFACT_REF_PREFIX = "art:"
+ARTIFACT_REF_SECTION = " §"
+
+
+def artifact_slug_of(ref: str) -> str:
+    """The slug in a reference written the way a digest line prints one, or
+    ``ref`` as it came. The model reads ``← art:report-2`` in its memory and
+    hands exactly that to GetArtifact, so whatever resolves an artifact has to
+    read what ``_render_ref`` writes."""
+    text = (ref or "").strip()
+    if not text.startswith(ARTIFACT_REF_PREFIX):
+        return text
+    return text[len(ARTIFACT_REF_PREFIX):].split(ARTIFACT_REF_SECTION, 1)[0].strip()
+
+
 def _render_ref(row: ProjectMemory) -> str:
     """Compact provenance suffix — what the UI turns into a clickable chip."""
     for ref in row.source_refs or []:
@@ -1389,7 +1406,7 @@ def _render_ref(row: ProjectMemory) -> str:
             continue
         if ref.get("slug"):
             section = ref.get("section")
-            return f"art:{ref['slug']}" + (f" §{section}" if section else "")
+            return f"{ARTIFACT_REF_PREFIX}{ref['slug']}" + (f"{ARTIFACT_REF_SECTION}{section}" if section else "")
         if ref.get("artifact_id"):
             return f"artifact {str(ref['artifact_id'])[:8]}"
         if ref.get("change_set_id"):

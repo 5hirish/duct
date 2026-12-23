@@ -76,6 +76,38 @@ def test_the_write_tools_carry_their_arguments_as_a_schema():
 
 
 # ---------------------------------------------------------------------------
+# Reading one
+# ---------------------------------------------------------------------------
+
+async def test_get_artifact_reads_one_named_the_way_a_memory_names_it(monkeypatch):
+    """A reference that is no UUID used to fail before it was looked up."""
+    import service.artifact_store as store
+
+    row = _row(project_id=PROJECT, summary="s", created_at=None, structured_json={"verdict": "ok"})
+    asked: list[str] = []
+    monkeypatch.setattr(store, "resolve_reference", lambda _db, _project, ref: asked.append(ref) or row)
+    _fake_db_session(monkeypatch)
+    read: list[str] = []
+
+    result = await _call(_tools(on_read=read.append), "GetArtifact", artifact_id="art:keyword-gap-plan")
+
+    assert asked == ["art:keyword-gap-plan"]
+    assert json.loads(result)["artifact_id"] == str(row.id)
+    assert read == [str(row.id)]
+
+
+async def test_get_artifact_says_so_when_nothing_matches(monkeypatch):
+    import service.artifact_store as store
+
+    monkeypatch.setattr(store, "resolve_reference", lambda *_a, **_k: None)
+    _fake_db_session(monkeypatch)
+
+    result = await _call(_tools(), "GetArtifact", artifact_id="art:no-such-report")
+
+    assert result == "No artifact 'art:no-such-report' in this project."
+
+
+# ---------------------------------------------------------------------------
 # Reports stay out of the generic write path
 # ---------------------------------------------------------------------------
 
