@@ -54,7 +54,7 @@ export default function EditorHero({ badge, title, says, children }) {
   // The locale is what changes the words; `i18n` itself is one object for the session.
   const sample = useMemo(() => sampleTake(i18n), [i18n, i18n.locale]);
   return (
-    <Card variant="hero" size="lg" className="grid items-center gap-8 @4xl:grid-cols-2">
+    <Card variant="hero" size="lg" className="grid grid-cols-1 items-center gap-8 @4xl:grid-cols-2">
       <div className="flex min-w-0 flex-col items-start gap-6">
         {badge}
         <div className="flex max-w-(--measure) flex-col gap-3">

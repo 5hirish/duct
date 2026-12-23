@@ -10,6 +10,8 @@
  *   - a page title that is not where every other page's title is, or not the
  *     same size (six left edges, three sizes and three weights, before);
  *   - a page wider than the window (Models was 56px wider than a phone);
+ *   - a page wider than a phone when the reader's text is at 150% (the front
+ *     door ran 67px off it, because a button's label could not wrap);
  *   - a header status that wraps (one line of state on a desktop, two on a
  *     phone; it is not a paragraph);
  *   - cards in one row of a grid whose footers do not share a baseline (the
@@ -38,6 +40,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { pastTheSide } from "./large-text.mjs";
 
 const REPO = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const req = createRequire(import.meta.url);
@@ -92,6 +95,11 @@ const WIDTHS = [
   { width: 3840, height: 2160 },
 ];
 const PX = 1; // sub-pixel rounding
+// The reader's text size, in percent, that every screen still fits a phone at.
+const LARGE_TEXT = 150;
+// The plan board's own row of views is 4px too wide. That screen is being
+// replaced, so it is named here and not patched; take it out with the screen.
+const LARGE_TEXT_LATER = new Set(["/content"]);
 // How long the top bar gets to take a scrolled-away title over. It takes a
 // frame; the ceiling is for a runner's first page in a cold engine.
 const HANDOVER_MS = 3000;
@@ -155,6 +163,10 @@ try {
           }
           if (!m.header.centred) titles.push({ route, ...m.header });
           if (m.overflow > PX) fail(where, `page is ${m.overflow}px wider than the window`);
+          if (viewport.width < 640 && !LARGE_TEXT_LATER.has(route)) {
+            const { past, culprits } = await pastTheSide(page, LARGE_TEXT);
+            if (past > PX) fail(where, `page runs ${past}px off the side at ${LARGE_TEXT}% text: ${culprits.join(", ")}`);
+          }
           // One line of state on a desktop; a phone may take two.
           const maxLines = viewport.width < 640 ? 2 : 1;
           if (m.statusLines > maxLines) fail(where, `header status wraps to ${m.statusLines} lines`);

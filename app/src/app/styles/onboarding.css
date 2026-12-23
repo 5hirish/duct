@@ -31,6 +31,7 @@
   flex: 1;
   display: grid;
   grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 0;
 }
 
@@ -172,10 +173,12 @@
   width: 100%;
   max-width: 32.5rem;
   margin-inline: auto;
+  container: start-stage / inline-size;
 }
 
 /* ── Type on the stage ───────────────────────────────────────── */
 .start-eyebrow {
+  overflow-wrap: break-word;
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -185,6 +188,11 @@
 }
 
 .start-title {
+  overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
+  -webkit-hyphenate-limit-before: 5;
+  -webkit-hyphenate-limit-after: 5;
   font-size: 1.875rem;
   line-height: 1.2;
   font-weight: 600;
@@ -276,6 +284,7 @@
   gap: 0.375rem;
   margin-top: 0.5rem;
   font-size: 0.75rem;
+  overflow-wrap: anywhere;
   color: var(--muted-foreground);
 }
 
@@ -503,6 +512,48 @@
   color: var(--muted-foreground);
 }
 
+/* A narrow stage, from a 320px phone or large text on any phone: a label that
+   may not wrap widens its card, and the card the page (51px for the German
+   button under the answer). The front door turns at the same width. */
+@container start-stage (width < 18rem) {
+  .start-title {
+    font-size: 1.5rem;
+  }
+
+  .start-way {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+  }
+
+  .start-chips .start-chip {
+    padding-inline: 0.5rem;
+  }
+
+  /* The twelve stones share the card's width instead of setting it. */
+  .start-scan {
+    padding-inline: 1rem;
+  }
+
+  .start-scan > *,
+  .start-scan [role="img"] {
+    width: 100%;
+  }
+
+  .start-scan .qc-stone {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+
+/* Double text on a phone: a picture beside words leaves the words a column of
+   single letters, so it sits above them. */
+@container start-stage (width < 13rem) {
+  .start-site {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* The providers, as chips: five names to pick from, not five cards to read. */
 .start-chips {
   display: flex;
@@ -575,6 +626,7 @@
 /* ── Aqueduct ────────────────────────────────────────────────── */
 .aqueduct {
   width: 100%;
+  container: aqueduct / inline-size;
 }
 
 .aqueduct-strip {
@@ -635,6 +687,19 @@
   color: var(--muted-foreground);
 }
 
+/* Three labels side by side need about 13 letters' width each. At double text
+   on a phone they had four, so they become a list. */
+@container aqueduct (width < 13rem) {
+  .aqueduct-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.125rem;
+  }
+
+  .aqueduct-step {
+    justify-content: flex-start;
+  }
+}
+
 .aqueduct-step-index {
   font-family: var(--serif);
   font-size: 0.75rem;
@@ -649,6 +714,17 @@
 
 .aqueduct-step-done {
   color: var(--foreground);
+}
+
+/* Hyphens for "vollständige", never for "answer": eight letters and up. Safari
+   has its own names for the limit. */
+.aqueduct-step-label {
+  min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 8 4 4;
+  -webkit-hyphenate-limit-before: 4;
+  -webkit-hyphenate-limit-after: 4;
 }
 
 .aqueduct-step-dry .aqueduct-step-label {

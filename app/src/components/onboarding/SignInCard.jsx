@@ -59,7 +59,7 @@ export default function SignInCard({
         <GoogleSignInButton
           tone={TONE_LIGHT}
           label={t`Continue with Google`}
-          className="front-signin-button"
+          className="front-signin-button h-11 @max-2xs:min-h-11"
           onClick={onSignIn}
           disabled={busy}
           isLoading={busy}

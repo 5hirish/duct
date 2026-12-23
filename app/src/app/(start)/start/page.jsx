@@ -471,7 +471,7 @@ function StartPageContent() {
       <section className="start-stage">
         <div className="start-stage-inner">
           {step === STEP.URL && !siteFound && (
-            <form onSubmit={readSite} className="grid gap-5">
+            <form onSubmit={readSite} className="grid grid-cols-1 gap-5">
               <div>
                 <Eyebrow><Trans>Step I of III · Your answer</Trans></Eyebrow>
                 <h1 className="start-title"><Trans>Start with your website.</Trans></h1>
@@ -529,7 +529,7 @@ function StartPageContent() {
           )}
 
           {step === STEP.URL && siteFound && (
-            <div className="grid gap-5">
+            <div className="grid grid-cols-1 gap-5">
               <div>
                 <Eyebrow><Trans>Step I of III · Your answer</Trans></Eyebrow>
                 <h1 className="start-title">
@@ -673,7 +673,7 @@ function StartPageContent() {
           )}
 
           {step === STEP.PROVIDER && (
-            <div className="relative grid gap-5">
+            <div className="relative grid grid-cols-1 gap-5">
               {verified && !verified.skipped && <TesseraBurst />}
               <div>
                 <Eyebrow><Trans>Step II of III · Your AI</Trans></Eyebrow>

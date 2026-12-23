@@ -17,6 +17,7 @@
 .invite {
   flex: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
   justify-items: center;
   gap: 1.75rem;
@@ -26,6 +27,7 @@
 
 .invite-stage {
   position: relative;
+  max-width: 100%;
 }
 
 /* Every length inside is a share of the panel, measured on its 1024px master,
@@ -33,6 +35,7 @@
 .invite-bridge {
   position: relative;
   width: clamp(17rem, 40vw, 30rem);
+  max-width: 100%;
   aspect-ratio: 1;
 }
 
@@ -215,7 +218,9 @@
 }
 
 .invite-words {
+  container-type: inline-size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.875rem;
   width: 100%;
   max-width: 27rem;

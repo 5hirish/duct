@@ -34,6 +34,7 @@ import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/comp
 import { Page, PageHeader, Section, TileGrid } from "@/components/ui/page";
 import { Textarea } from "@/components/ui/textarea";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ErrorCard } from "@/components/ui/error-card";
 import { PinCard } from "@/components/artifacts/PinCard";
 import DocEditor from "@/components/docs/DocEditor";
@@ -195,6 +196,30 @@ const EXAMPLES = {
         "Looking for the number that moved…",
       ]}
     />
+  ),
+
+  // Two containers, one set of components: the second is what a phone at 150%
+  // text leaves a card. German, because its labels are the longest we ship.
+  "Label in a narrow space": () => (
+    <div className="flex flex-wrap items-start gap-6">
+      {["26rem", "11rem"].map((width) => (
+        <Specimen key={width} label={width}>
+          <div className="@container max-w-full" style={{ width }}>
+            <Card size="sm" className="items-start gap-3">
+              <Button size="lg">Suchanfragen finden, die ich gewinnen kann</Button>
+              <Badge variant="outline">Noch nicht verbunden</Badge>
+              <Tabs defaultValue="all">
+                <TabsList>
+                  <TabsTrigger value="all">Alles</TabsTrigger>
+                  <TabsTrigger value="changes">Änderungen</TabsTrigger>
+                  <TabsTrigger value="documents">Dokumente</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </Card>
+          </div>
+        </Specimen>
+      ))}
+    </div>
   ),
 
   "Status badge": () => (
