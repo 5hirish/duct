@@ -17,6 +17,10 @@ const SECONDS = 12;
 // second after the video, the camera a second and a half before it.
 const VOICE_MS = 500;
 const CAMERA_MS = -1500;
+// A take with music on the screen, for ducking. The first take's voice pauses for only 0.4 s, which the
+// ducking holds through on purpose (music that bobs between words is worse), so this one speaks for one
+// second in every three.
+const MUSIC_SECONDS = 9;
 let root;
 
 async function job(name, request) {
@@ -56,6 +60,11 @@ beforeAll(() => {
   // The same screen with the computer's sound off, and only a voice beside it.
   run(["-i", at("recordings", "a.mp4"), "-an", "-c:v", "copy", at("recordings", "quiet.mp4")]);
   write("quiet", { version: 1, video: "quiet.mp4", voice: { file: "a.voice.mp4", startsAfterMs: VOICE_MS } });
+  // Loud music on the screen (440 Hz at half of full scale) and a quiet voice (1500 Hz, 14 dB under it)
+  // for the first second of every three.
+  run(["-f", "lavfi", "-i", `color=c=black:s=640x360:r=30:d=${MUSIC_SECONDS}`, "-f", "lavfi", "-i", `aevalsrc=0.5*sin(2*PI*440*t):d=${MUSIC_SECONDS}:s=48000`, ...x264, "-c:a", "aac", at("recordings", "music.mp4")]);
+  run(["-f", "lavfi", "-i", `aevalsrc=0.1*sin(2*PI*1500*t)*lt(mod(t\\,3)\\,1):d=${MUSIC_SECONDS}:s=48000`, "-c:a", "aac", at("recordings", "music.voice.mp4")]);
+  write("music", { version: 1, video: "music.mp4", voice: { file: "music.voice.mp4", startsAfterMs: 0 } });
 }, 60_000);
 afterAll(() => {
   if (root) rmSync(root, { recursive: true, force: true });
@@ -157,7 +166,8 @@ test.skipIf(!ffmpeg)("a render holds the screen, the voice, the computer's sound
     expect(loud(out, 1500, sec + 0.1, sec + 0.5)).toBeGreaterThan(-30);
     expect(loud(out, 1500, sec + 0.7, sec + 0.95)).toBeLessThan(-45);
   }
-  expect(loud(out, 440, 0.5, 4.5)).toBeGreaterThan(-35);
+  // The computer's sound is there all through, held down under a voice that never pauses for long.
+  expect(loud(out, 440, 0.5, 4.5)).toBeGreaterThan(-60);
   // The camera turns blue at the video's 6.0, which is 3.0 in the cut.
   const { rect: [x, y, side] } = cornerCamera([640, 360]).states.corner;
   const face = (sec) => pixel(out, sec, x + side / 2, y + side / 2);
@@ -203,12 +213,34 @@ test.skipIf(!ffmpeg)("what the page plays while editing is the sound a render cu
   // As a file ffmpeg can listen to; the job's own has no header.
   const heard = at("heard.wav");
   run(["-f", "s16le", "-ar", String(result.rate), "-ac", "1", "-i", at(result.file), heard]);
-  // The voice sounds for the first 0.6 s of every second of the video, and the computer all through.
+  // The voice sounds for the first 0.6 s of every second of the video, and the computer all through,
+  // under it.
   expect(loud(heard, 1500, 3.1, 3.5)).toBeGreaterThan(-25);
   expect(loud(heard, 1500, 3.7, 3.95)).toBeLessThan(-45);
-  expect(loud(heard, 440, 3.7, 3.95)).toBeGreaterThan(-35);
+  expect(loud(heard, 440, 3.7, 3.95)).toBeGreaterThan(-60);
   // Asked again it is the same file, and a path outside the folder is refused like any other.
   expect((await job("listen", { path: "recordings/a.mp4" })).result).toEqual(result);
   expect((await job("listen", { path: "../a.mp4" })).code).toBe(1);
   expect((await job("listen", { path: "recordings/a.mp4", rate: 8 })).error).toMatchObject({ where: "request.rate" });
 });
+
+test.skipIf(!ffmpeg)("music on the screen dips under the voice and comes back in its pauses, the same in the preview and the render", async () => {
+  const listened = await job("listen", { path: "recordings/music.mp4" });
+  expect(listened.error).toBeNull();
+  const heard = at("music-heard.wav");
+  run(["-f", "s16le", "-ar", String(listened.result.rate), "-ac", "1", "-i", at(listened.result.file), heard]);
+  const edit = { fps: 30, sources: { a: { path: "recordings/music.mp4" } }, ranges: [{ source: "a", start: 0, end: MUSIC_SECONDS }] };
+  const rendered = await job("render", { edit, out: "recordings/music.edited.mp4", encoder: "draft" });
+  expect(rendered.error).toBeNull();
+  const dips = [heard, at(rendered.result.out)].map((file) => {
+    // The voice speaks from 3 to 4; by 5 it has been quiet for a second.
+    const speaking = loud(file, 440, 3.3, 3.9);
+    const paused = loud(file, 440, 5, 5.9);
+    expect(paused - speaking).toBeGreaterThan(12);
+    // Recorded, the music was 14 dB over the voice; now the voice is over the music.
+    expect(loud(file, 1500, 3.3, 3.9)).toBeGreaterThan(speaking + 3);
+    return paused - speaking;
+  });
+  // Mastering moves the whole render by one gain, so the render dips as far as the preview does.
+  expect(Math.abs(dips[0] - dips[1])).toBeLessThan(1.5);
+}, 120_000);
