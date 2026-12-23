@@ -2283,8 +2283,12 @@ msgid "A recipe the drafting agent follows. Say what it applies to, then write t
 msgstr "A recipe the drafting agent follows. Say what it applies to, then write the spec."
 
 #: src/components/editor/RecordDialog.jsx
-msgid "A recording is already running. Stop it from the bar at the top of your screen first."
-msgstr "A recording is already running. Stop it from the bar at the top of your screen first."
+msgid "A recording is already running. Stop it from Duct's bar on your screen first."
+msgstr "A recording is already running. Stop it from Duct's bar on your screen first."
+
+#: src/components/editor/RecordDialog.jsx
+#~ msgid "A recording is already running. Stop it from the bar at the top of your screen first."
+#~ msgstr "A recording is already running. Stop it from the bar at the top of your screen first."
 
 #: src/components/insights/desk/DeskNextDone.jsx
 msgid "A report"
@@ -10442,6 +10446,10 @@ msgstr "More about posting on {label}"
 msgid "More for {title}"
 msgstr "More for {title}"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "More shortcuts"
+msgstr "More shortcuts"
+
 #: src/app/(app)/connections/page.jsx
 #~ msgid "More sources"
 #~ msgstr "More sources"
@@ -15945,6 +15953,10 @@ msgstr "Ships with Duct · customising makes your own copy"
 msgid "Short description"
 msgstr "Short description"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Shortcuts while you record"
+msgstr "Shortcuts while you record"
+
 #: src/app/(app)/execute/page.jsx
 #: src/components/connections/ConnectorBrowser.jsx
 #: src/components/content/PlanList.jsx
@@ -16075,6 +16087,10 @@ msgstr "Shown in English. Duct still writes to you in {language}; only this prev
 #: src/app/(app)/connections/page.jsx
 msgid "Shown once when the account is created"
 msgstr "Shown once when the account is created"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Shrink or show the controls"
+msgstr "Shrink or show the controls"
 
 #: src/app/(app)/activity/page.jsx
 #: src/app/(app)/artifacts/page.jsx
@@ -16624,6 +16640,10 @@ msgstr "Start"
 msgid "Start a fresh conversation"
 msgstr "Start a fresh conversation"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Start again"
+msgstr "Start again"
+
 #: src/components/settings/AgentConsent.jsx
 msgid "Start again from your agent, so it can send a fresh one."
 msgstr "Start again from your agent, so it can send a fresh one."
@@ -16754,6 +16774,10 @@ msgstr "Still watching at 3 s (%)"
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr "Stop"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Stop and save"
+msgstr "Stop and save"
 
 #: src/components/editor/JobProgress.jsx
 msgid "Stop sending"
@@ -18020,6 +18044,10 @@ msgstr "They left within a week."
 #: src/components/ProjectMembers.jsx
 msgid "They lose access immediately. Anything they already created stays with the project. You can invite them again later."
 msgstr "They lose access immediately. Anything they already created stays with the project. You can invite them again later."
+
+#: src/components/editor/RecordSetup.jsx
+msgid "They work in any app, and only while Duct is recording."
+msgstr "They work in any app, and only while Duct is recording."
 
 #: src/components/ProjectMembers.jsx
 msgid "They’ll get an email with a link that works only for this address. Collaborators can edit the project and run agents; only you can invite people or delete it."

@@ -28,6 +28,14 @@ mod recorder;
 mod sidecar;
 mod telemetry;
 
+/// What `examples/bar.rs` needs to put the recorder's bar on the screen with
+/// no recording behind it. A debug build only: nothing here ships.
+#[cfg(all(debug_assertions, target_os = "macos"))]
+#[doc(hidden)]
+pub mod bar_tryout {
+    pub use crate::recorder::{bar_level, bar_response, key_pressed, recorder_status, try_bar, try_take, BAR_ASK_AGAIN, BAR_LABEL, BAR_RECORDING, BAR_SAVING, BAR_SCHEME, BAR_SHRINK};
+}
+
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::OnceLock;
 use std::time::Duration;
@@ -1344,16 +1352,16 @@ pub fn run() {
     // (src/media.rs). Registered everywhere, offered where it plays.
     let builder = builder.register_asynchronous_uri_scheme_protocol(media::SCHEME, |_context, request, responder| media::serve(request, responder));
 
-    // The recorder's one shortcut (src/recorder/). The plugin is told what a
-    // press means here; the recorder registers the key only while a recording
-    // runs, so at any other time the keys are whoever else's they were.
+    // The recorder's keys (src/recorder/). The plugin is told where a press
+    // goes here; the recorder registers them only while a recording runs, so
+    // at any other time the keys are whoever else's they were.
     #[cfg(target_os = "macos")]
     let builder = builder.plugin(
         tauri_plugin_global_shortcut::Builder::new()
-            .with_handler(|app, _shortcut, event| {
+            .with_handler(|app, shortcut, event| {
                 if event.state == tauri_plugin_global_shortcut::ShortcutState::Pressed {
-                    let app = app.clone();
-                    std::thread::spawn(move || recorder::stop_from_shortcut(&app));
+                    let (app, shortcut) = (app.clone(), *shortcut);
+                    std::thread::spawn(move || recorder::key_pressed(&app, &shortcut));
                 }
             })
             .build(),

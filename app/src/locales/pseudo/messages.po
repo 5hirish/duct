@@ -2277,8 +2277,12 @@ msgid "A recipe the drafting agent follows. Say what it applies to, then write t
 msgstr ""
 
 #: src/components/editor/RecordDialog.jsx
-msgid "A recording is already running. Stop it from the bar at the top of your screen first."
+msgid "A recording is already running. Stop it from Duct's bar on your screen first."
 msgstr ""
+
+#: src/components/editor/RecordDialog.jsx
+#~ msgid "A recording is already running. Stop it from the bar at the top of your screen first."
+#~ msgstr ""
 
 #: src/components/insights/desk/DeskNextDone.jsx
 msgid "A report"
@@ -10436,6 +10440,10 @@ msgstr ""
 msgid "More for {title}"
 msgstr ""
 
+#: src/components/editor/RecordSetup.jsx
+msgid "More shortcuts"
+msgstr ""
+
 #: src/app/(app)/connections/page.jsx
 #~ msgid "More sources"
 #~ msgstr ""
@@ -15939,6 +15947,10 @@ msgstr ""
 msgid "Short description"
 msgstr ""
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Shortcuts while you record"
+msgstr ""
+
 #: src/app/(app)/execute/page.jsx
 #: src/components/connections/ConnectorBrowser.jsx
 #: src/components/content/PlanList.jsx
@@ -16068,6 +16080,10 @@ msgstr ""
 
 #: src/app/(app)/connections/page.jsx
 msgid "Shown once when the account is created"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Shrink or show the controls"
 msgstr ""
 
 #: src/app/(app)/activity/page.jsx
@@ -16618,6 +16634,10 @@ msgstr ""
 msgid "Start a fresh conversation"
 msgstr ""
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Start again"
+msgstr ""
+
 #: src/components/settings/AgentConsent.jsx
 msgid "Start again from your agent, so it can send a fresh one."
 msgstr ""
@@ -16747,6 +16767,10 @@ msgstr ""
 #: src/app/(app)/editor/page.jsx
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Stop and save"
 msgstr ""
 
 #: src/components/editor/JobProgress.jsx
@@ -18013,6 +18037,10 @@ msgstr ""
 
 #: src/components/ProjectMembers.jsx
 msgid "They lose access immediately. Anything they already created stays with the project. You can invite them again later."
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "They work in any app, and only while Duct is recording."
 msgstr ""
 
 #: src/components/ProjectMembers.jsx

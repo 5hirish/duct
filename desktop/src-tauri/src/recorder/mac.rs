@@ -31,8 +31,9 @@ use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use objc2::msg_send;
+use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
+use objc2::{class, msg_send};
 use screencapturekit::content_sharing_picker::{
     SCContentSharingPicker, SCContentSharingPickerConfiguration, SCContentSharingPickerMode, SCPickedSource, SCPickerOutcome, SCPickerResult,
 };
@@ -45,8 +46,8 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, Modifiers, Shortcut};
 
 use super::camera::{self, Camera};
 use super::{
-    bar_navigation, bar_url, clicks, clicks_in_video, count_down, mic, set_phase, take_notes, tracks, Access, Area, BarNavigation, Code, Phase, Picks, Saved, StartRequest, Take, Target, BAR_LABEL,
-    BAR_RECORDING, COUNTDOWN,
+    bar_counting, bar_level, bar_navigation, bar_url, clicks, clicks_in_video, count_down, island, made_by_duct, mic, set_phase, take_for, take_notes, tracks, Access, Area, BarKey, BarNavigation, Code,
+    Phase, Picks, Saved, StartRequest, Take, Target, BAR_ASK_AGAIN, BAR_FIRST, BAR_LABEL, BAR_RECORDING, BAR_SAVING, BAR_SHRINK, COUNTDOWN,
 };
 
 /// The first macOS whose writer saves a stream straight to a file.
@@ -68,9 +69,8 @@ const CAMERA_WAIT: Duration = Duration::from_secs(15);
 /// mid-sentence is worse than a clear no.
 const ROOM_TO_START: u64 = 1024 * 1024 * 1024;
 
-/// The stop bar, in points: a clock and one button, top centre, under the menu bar.
-const BAR_SIZE: (f64, f64) = (168.0, 44.0);
-const BAR_TOP: f64 = 44.0;
+/// How often the bar's meter is told how loud the mic is.
+const LEVEL_EVERY: Duration = Duration::from_millis(125);
 
 /// AppKit's `NSWindowSharingNone`: a window no capture may read. What
 /// `content_protected` asks for, and what `in_no_picture` reads back.
@@ -128,6 +128,22 @@ struct Shared {
     camera_began: OnceLock<Instant>,
     /// When Stop was asked for, by the page, the bar or the shortcut.
     asked: OnceLock<Instant>,
+    /// What becomes of the take once its files are whole.
+    fate: Mutex<Fate>,
+    /// The take is over: what was running beside it (the meter) ends.
+    over: AtomicBool,
+}
+
+/// What becomes of a take when it is stopped.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+enum Fate {
+    /// Stop: it is saved.
+    #[default]
+    Keep,
+    /// Start again: it goes to the Trash and a new one counts down.
+    Again,
+    /// Discard: it goes to the Trash.
+    Discard,
 }
 
 static RUNNING: Mutex<Option<Running>> = Mutex::new(None);
@@ -162,9 +178,6 @@ impl Drop for Starting {
     }
 }
 
-/// Where the stop bar sits on the screen, so a click on Stop is not a zoom.
-static BAR_AREA: Mutex<Option<Area>> = Mutex::new(None);
-
 /// What the writers and the stream tell the watcher.
 enum Event {
     Finished,
@@ -182,9 +195,52 @@ enum Event {
     CameraFailed,
 }
 
-/// ⌘⇧2, beside macOS's own ⌘⇧3 to 5 for screenshots.
-fn stop_shortcut() -> Shortcut {
-    Shortcut::new(Some(Modifiers::SUPER | Modifiers::SHIFT), tauri_plugin_global_shortcut::Code::Digit2)
+/// The keys that work from any app while a recording runs, and what each
+/// means. Stop is ⌘⇧2, beside macOS's own ⌘⇧3 to 5 for screenshots; the rest
+/// are ⌥⇧ and a letter, which is what other recorders taught hands. While a
+/// recording runs those letters do not reach the app being shown, so there
+/// are as few as there are things to do. The bar's page lists the same ones
+/// (`the_bar_lists_every_key_it_has_and_no_other`).
+fn keys() -> [(Shortcut, BarKey); 3] {
+    use tauri_plugin_global_shortcut::Code as Key;
+    let with_option = |key| Shortcut::new(Some(Modifiers::ALT | Modifiers::SHIFT), key);
+    [
+        (Shortcut::new(Some(Modifiers::SUPER | Modifiers::SHIFT), Key::Digit2), BarKey::Stop),
+        (with_option(Key::KeyR), BarKey::Again),
+        (with_option(Key::KeyH), BarKey::Shrink),
+    ]
+}
+
+fn hold_keys(app: &AppHandle) {
+    for (key, _) in keys() {
+        // Already held, when a take starts again: that is the same answer.
+        let _ = app.global_shortcut().register(key);
+    }
+}
+
+fn let_keys_go(app: &AppHandle) {
+    for (key, _) in keys() {
+        let _ = app.global_shortcut().unregister(key);
+    }
+}
+
+/// One of them was pressed. Stop stops; the others are the bar's to show,
+/// since starting again asks first and shrinking is how the bar looks.
+pub fn key_pressed(app: &AppHandle, pressed: &Shortcut) {
+    let Some((_, key)) = keys().into_iter().find(|(key, _)| key == pressed) else {
+        return;
+    };
+    match key {
+        BarKey::Stop => stop(app),
+        BarKey::Again => tell_bar(app, BAR_ASK_AGAIN),
+        BarKey::Shrink => tell_bar(app, BAR_SHRINK),
+    }
+}
+
+fn tell_bar(app: &AppHandle, said: &str) {
+    if let Some(bar) = app.get_webview_window(BAR_LABEL) {
+        let _ = bar.eval(said);
+    }
 }
 
 pub fn supported() -> bool {
@@ -465,27 +521,42 @@ pub fn start(app: &AppHandle, request: &StartRequest, take: &Take) -> Result<(),
     // The bar first: a recording with no visible Stop is one this module
     // does not make, so no bar, no recording.
     open_bar(app)?;
-    let started = count_and_record(app, request, take, &picked);
-    if let Err(code) = started {
-        close_bar(app);
-        // The camera's file begins before the take does. With no take it is a
-        // video of someone who was told nothing was recorded: it goes. The
-        // path was a new one a moment ago, so it is nobody else's file.
-        if let Some(camera) = &take.camera {
-            let _ = std::fs::remove_file(&camera.file);
-        }
+    count_and_record(app, request, take, picked).map_err(|(code, picked)| {
+        end_bar(app);
         if code == Code::Cancelled {
             // Called off, not used: the person is back where they were.
             if let Ok(mut picks) = PICKS.lock() {
                 picks.put(request.source.clone(), picked.made, picked);
             }
         }
-    }
-    started
+        code
+    })
 }
 
-/// Count down with the bar up, the camera waking meanwhile, then record.
-fn count_and_record(app: &AppHandle, request: &StartRequest, take: &Take, picked: &Picked) -> Result<(), Code> {
+/// Count down with the bar up, the camera waking meanwhile, then record, and
+/// leave a watcher with the take. A start that does not happen hands the
+/// pick back, and leaves nothing of the camera's: its file begins before the
+/// take does, and with no take it is a video of someone who was told nothing
+/// was recorded. The path was a new one a moment ago, so it is nobody else's.
+fn count_and_record(app: &AppHandle, request: &StartRequest, take: &Take, picked: Picked) -> Result<(), (Code, Picked)> {
+    match begin(app, request, take, &picked) {
+        Ok((shared, events, area, listening)) => {
+            let watch = Watch { app: app.clone(), shared, take: take.clone(), request: request.clone(), picked, area, listening };
+            std::thread::spawn(move || watch.until_done(&events));
+            Ok(())
+        }
+        Err(code) => {
+            if let Some(camera) = &take.camera {
+                let _ = std::fs::remove_file(&camera.file);
+            }
+            Err((code, picked))
+        }
+    }
+}
+
+/// The counting and the starting: answers once every stream is running, with
+/// what the watcher needs.
+fn begin(app: &AppHandle, request: &StartRequest, take: &Take, picked: &Picked) -> Result<(Arc<Shared>, mpsc::Receiver<Event>, Area, bool), Code> {
     let shared = Arc::new(Shared::default());
     let (tx, rx) = mpsc::channel();
     let waking = match (&request.camera, &take.camera) {
@@ -524,26 +595,55 @@ fn count_and_record(app: &AppHandle, request: &StartRequest, take: &Take, picked
         }
         return Err(Code::Failed);
     }
-    if let Some(bar) = app.get_webview_window(BAR_LABEL) {
-        let _ = bar.eval(BAR_RECORDING);
+    tell_bar(app, BAR_RECORDING);
+    hold_keys(app);
+    if let (Some(mic), true) = (&request.mic, live.voice.is_some()) {
+        show_level(app, mic.clone(), &shared);
     }
-    let _ = app.global_shortcut().register(stop_shortcut());
 
     set_phase(Phase::Recording { started: Instant::now() });
     UNFINISHED.store(true, Ordering::SeqCst);
     *running = Some(live);
-    drop(running);
+    Ok((shared, rx, area, listening))
+}
 
-    let watch = Watch { app: app.clone(), shared, take: take.clone(), grant_id: request.grant_id.clone(), tracks: tracks(request), area, listening };
-    std::thread::spawn(move || watch.until_done(&rx));
-    Ok(())
+/// Tell the bar how loud the mic is, a few times a second, for as long as
+/// this take is being recorded: a voice that is not being heard shows in the
+/// first second, not when the take is played back. The level only: the
+/// meter keeps no sound (`mic.rs`).
+fn show_level(app: &AppHandle, mic: String, shared: &Arc<Shared>) {
+    let (app, shared) = (app.clone(), shared.clone());
+    std::thread::spawn(move || {
+        while !shared.over.load(Ordering::SeqCst) && shared.asked.get().is_none() {
+            tell_bar(&app, &bar_level(mic::level(Some(&mic))));
+            std::thread::sleep(LEVEL_EVERY);
+        }
+        mic::quiet();
+    });
 }
 
 /// Ask the recording to stop. The watcher finishes the job when the writers
 /// say their files are whole. Asked while it still counts down, the start is
 /// called off and nothing was recorded. Never from the main thread: a
 /// camera's file ends there, and this waits for it.
-pub fn stop(_app: &AppHandle) {
+pub fn stop(app: &AppHandle) {
+    end_with(app, Fate::Keep);
+}
+
+/// This take goes to the Trash and a new one of the same pick counts down.
+/// The bar asks first (`bar.html`); this is the yes.
+pub fn again(app: &AppHandle) {
+    end_with(app, Fate::Again);
+}
+
+/// This take goes to the Trash and nothing is kept. The bar asks first.
+pub fn discard(app: &AppHandle) {
+    end_with(app, Fate::Discard);
+}
+
+/// End the take under way, to be kept or not. While it still counts down
+/// there is no take: all three call the start off.
+fn end_with(app: &AppHandle, fate: Fate) {
     let Ok(running) = RUNNING.lock() else {
         return;
     };
@@ -553,10 +653,18 @@ pub fn stop(_app: &AppHandle) {
         }
         return;
     };
+    // Said before the asking, which is what the watcher wakes on.
+    if let Ok(mut how) = running.shared.fate.lock() {
+        *how = fate;
+    }
     if running.shared.asked.set(Instant::now()).is_err() {
         return; // already asked
     }
-    set_phase(Phase::Saving);
+    // A take that starts again is, to the page, one recording that goes on.
+    if fate != Fate::Again {
+        set_phase(Phase::Saving);
+        tell_bar(app, BAR_SAVING);
+    }
     running.stop_streams();
 }
 
@@ -566,8 +674,9 @@ struct Watch {
     app: AppHandle,
     shared: Arc<Shared>,
     take: Take,
-    grant_id: String,
-    tracks: Vec<&'static str>,
+    /// What was asked for and what was picked, kept so the take can start again.
+    request: StartRequest,
+    picked: Picked,
     area: Area,
     listening: bool,
 }
@@ -592,6 +701,7 @@ impl Watch {
                 Ok(Event::StoppedInMacos) => {
                     if self.shared.asked.set(Instant::now()).is_ok() {
                         set_phase(Phase::Saving);
+                        tell_bar(&self.app, BAR_SAVING);
                     }
                 }
                 Ok(Event::VoiceFinished) => voice_done = true,
@@ -630,26 +740,60 @@ impl Watch {
         // since a camera may take a moment.
         let ended = RUNNING.lock().ok().and_then(|mut running| running.take());
         drop(ended);
+        self.shared.over.store(true, Ordering::SeqCst);
 
         let heard = if self.listening { clicks::stop() } else { Vec::new() };
+        // A take that ended by itself is kept, whatever was being decided.
+        let asked = self.shared.asked.get().is_some();
+        let fate = if asked && outcome.is_ok() { self.shared.fate.lock().map_or(Fate::Keep, |fate| *fate) } else { Fate::Keep };
+        if fate != Fate::Keep {
+            for file in [Some(&self.take.video), self.take.voice.as_ref(), self.take.camera.as_ref()].into_iter().flatten() {
+                let _ = to_trash(&file.file);
+            }
+            UNFINISHED.store(false, Ordering::SeqCst);
+            return if fate == Fate::Again { self.start_again() } else { self.end(Phase::Idle) };
+        }
         let saved = self.saved();
         if let Some(saved) = &saved {
             self.write_notes(saved, &heard);
         }
-        // Everything is on disk. Before the two below, which ask the main
-        // thread for something: it may be waiting on this, to quit.
+        // Everything is on disk. Before what asks the main thread for
+        // something: it may be waiting on this, to quit.
         UNFINISHED.store(false, Ordering::SeqCst);
-        let _ = self.app.global_shortcut().unregister(stop_shortcut());
-        close_bar(&self.app);
-
-        let asked = self.shared.asked.get().is_some();
-        set_phase(match (outcome, asked, saved) {
+        self.end(match (outcome, asked, saved) {
             (Ok(()), true, Some(file)) => Phase::Saved(file),
             // Finished without being asked: what was being recorded went away.
             (Ok(()), false, saved) => Phase::Failed { code: Code::SourceGone, saved },
             (Ok(()), true, None) => Phase::Failed { code: Code::Failed, saved: None },
             (Err(code), _, saved) => Phase::Failed { code, saved },
         });
+    }
+
+    /// The recording is over, and this is how: the keys go back to whoever
+    /// had them, the bar goes, and the page is told.
+    fn end(&self, phase: Phase) {
+        let_keys_go(&self.app);
+        end_bar(&self.app);
+        set_phase(phase);
+    }
+
+    /// The same pick and the same tracks, into new files, after a new
+    /// countdown: the bar stays up and the keys stay held. Called off in the
+    /// countdown, there is no take at all, which is the same as discarding.
+    fn start_again(self) {
+        let Some(_starting) = Starting::begin() else {
+            return self.end(Phase::Failed { code: Code::Failed, saved: None });
+        };
+        tell_bar(&self.app, &bar_counting());
+        let Watch { app, request, picked, .. } = self;
+        let started = take_for(&request).map_err(|code| (code, None)).and_then(|take| {
+            count_and_record(&app, &request, &take, picked).map(|()| made_by_duct(&request, &take)).map_err(|(code, picked)| (code, Some(picked)))
+        });
+        if let Err((code, _pick)) = started {
+            let_keys_go(&app);
+            end_bar(&app);
+            set_phase(if code == Code::Cancelled { Phase::Idle } else { Phase::Failed { code, saved: None } });
+        }
     }
 
     /// Why a writer gave up. It says so in a sentence of its own; the disk says
@@ -670,14 +814,14 @@ impl Watch {
         let end = self.shared.asked.get().copied().unwrap_or_else(Instant::now);
         let modified_ms = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis() as u64);
         let (voice, camera) = (self.voice().is_some(), self.camera().is_some());
-        let tracks = self.tracks.iter().copied().filter(|track| match *track {
+        let tracks = tracks(&self.request).into_iter().filter(|track| match *track {
             "mic" => voice,
             "camera" => camera,
             "clicks" => self.listening,
             _ => true,
         });
         let tracks = tracks.collect();
-        Some(Saved { grant_id: self.grant_id.clone(), path: self.take.video.rel.clone(), seconds: end.saturating_duration_since(began).as_secs_f64(), tracks, modified_ms })
+        Some(Saved { grant_id: self.request.grant_id.clone(), path: self.take.video.rel.clone(), seconds: end.saturating_duration_since(began).as_secs_f64(), tracks, modified_ms })
     }
 
     /// A moment on the video's own clock, in milliseconds: negative before its
@@ -708,8 +852,8 @@ impl Watch {
         use std::io::Write;
         let clicks = self.listening.then(|| {
             let heard: Vec<(i64, f64, f64)> = heard.iter().filter_map(|(at, x, y)| Some((self.in_video(*at)?, *x, *y))).collect();
-            let bar = BAR_AREA.lock().ok().and_then(|bar| *bar);
-            clicks_in_video(&heard, (saved.seconds * 1000.0) as i64, self.area, bar)
+            let bar: Vec<(i64, Area)> = island::trail().into_iter().filter_map(|(since, bar)| Some((self.in_video(since)?, bar))).collect();
+            clicks_in_video(&heard, (saved.seconds * 1000.0) as i64, self.area, &bar)
         });
         let notes = take_notes(&self.take.video.rel, self.voice(), self.camera(), clicks);
         if let Ok(mut file) = std::fs::OpenOptions::new().write(true).create_new(true).open(&self.take.notes.file) {
@@ -729,14 +873,15 @@ impl Watch {
 /// it is shared once it is up, and a bar that would be in the picture is no
 /// bar: the start is refused.
 fn open_bar(app: &AppHandle) -> Result<(), Code> {
-    close_bar(app);
-    let stopper = app.clone();
+    end_bar(app);
+    let asker = app.clone();
     let page = bar_url().parse().map_err(|_| Code::Failed)?;
-    let mut builder = WebviewWindowBuilder::new(app, BAR_LABEL, WebviewUrl::CustomProtocol(page))
+    let bar = WebviewWindowBuilder::new(app, BAR_LABEL, WebviewUrl::CustomProtocol(page))
         .title("Duct")
-        .inner_size(BAR_SIZE.0, BAR_SIZE.1)
+        .inner_size(BAR_FIRST.0, BAR_FIRST.1)
         .resizable(false)
         .decorations(false)
+        .shadow(true)
         .always_on_top(true)
         .visible_on_all_workspaces(true)
         .skip_taskbar(true)
@@ -744,28 +889,36 @@ fn open_bar(app: &AppHandle) -> Result<(), Code> {
         .focused(false)
         // One click stops, even while another app is in front.
         .accept_first_mouse(true)
-        .on_navigation(move |url| match bar_navigation(url) {
-            BarNavigation::Page => true,
-            BarNavigation::Stop => {
-                let app = stopper.clone();
-                std::thread::spawn(move || stop(&app));
-                false
+        .on_navigation(move |url| {
+            let app = asker.clone();
+            let bar = || app.get_webview_window(BAR_LABEL);
+            match bar_navigation(url) {
+                BarNavigation::Page => return true,
+                // Never on this thread: a camera's file ends here, and a stop waits for it.
+                BarNavigation::Stop => drop(std::thread::spawn(move || stop(&app))),
+                BarNavigation::Again => drop(std::thread::spawn(move || again(&app))),
+                BarNavigation::Discard => drop(std::thread::spawn(move || discard(&app))),
+                BarNavigation::Size(width, height) => {
+                    if let Some(bar) = bar() {
+                        island::resize(&app, &bar, (width, height));
+                    }
+                }
+                BarNavigation::Drag => {
+                    if let Some(bar) = bar() {
+                        island::drag(&app, &bar);
+                    }
+                }
+                BarNavigation::Refuse => {}
             }
-            BarNavigation::Refuse => false,
-        });
-    if let Ok(Some(monitor)) = app.primary_monitor() {
-        let width = monitor.size().width as f64 / monitor.scale_factor();
-        let x = (width - BAR_SIZE.0) / 2.0;
-        builder = builder.position(x, BAR_TOP);
-        if let Ok(mut bar) = BAR_AREA.lock() {
-            *bar = Some(Area { x, y: BAR_TOP, width: BAR_SIZE.0, height: BAR_SIZE.1, scale: 1.0 });
-        }
-    }
-    let bar = builder.build().map_err(|_| Code::Failed)?;
+            false
+        })
+        .build()
+        .map_err(|_| Code::Failed)?;
     if !in_no_picture(app, &bar) {
         let _ = bar.destroy();
         return Err(Code::Failed);
     }
+    island::open(app, &bar, BAR_FIRST);
     Ok(())
 }
 
@@ -787,10 +940,62 @@ fn in_no_picture(app: &AppHandle, window: &WebviewWindow) -> bool {
     asked.is_ok() && rx.recv_timeout(BAR_CHECK_WAIT).unwrap_or(false)
 }
 
-fn close_bar(app: &AppHandle) {
+/// The bar alone (`try_bar` in mod.rs): opened as a take opens it, checked
+/// the same way, with nothing recording.
+#[cfg(debug_assertions)]
+pub fn try_bar(app: &AppHandle) -> bool {
+    open_bar(app).is_ok()
+}
+
+/// The main screen, picked without the picker (`try_take` in mod.rs).
+#[cfg(debug_assertions)]
+pub fn try_pick(id: &str) -> Result<(), Code> {
+    let content = SCShareableContent::get().map_err(|_| Code::Failed)?;
+    let display = content.displays().into_iter().find(|display| display.frame().origin.x == 0.0 && display.frame().origin.y == 0.0).ok_or(Code::Failed)?;
+    let filter = SCContentFilter::create().with_display(&display).with_excluding_windows(&[]).build();
+    let picked = Picked { filter, size: (display.width() * 2, display.height() * 2), made: Instant::now() };
+    PICKS.lock().map_err(|_| Code::Failed)?.put(id.to_string(), picked.made, picked);
+    Ok(())
+}
+
+fn end_bar(app: &AppHandle) {
+    island::close();
     if let Some(window) = app.get_webview_window(BAR_LABEL) {
         let _ = window.destroy();
     }
+}
+
+/// Move one of a take's files to the Trash, where a wrong press can still be
+/// undone, and say where in it the file now is. Where a folder has no Trash
+/// (some network disks) the file is deleted and the answer is none: the
+/// person said this take is not wanted, twice.
+fn to_trash(file: &Path) -> Option<PathBuf> {
+    use std::os::unix::ffi::OsStrExt;
+    if !file.exists() {
+        return None;
+    }
+    let path = std::ffi::CString::new(file.as_os_str().as_bytes()).ok()?;
+    // SAFETY: Foundation's own classes, inside a pool that frees what they
+    // hand back. `path` is a C string that outlives the call that copies it;
+    // `put` is filled with the file's new address, read before the pool
+    // ends; nobody reads the error, and null is allowed for it.
+    let put = objc2::rc::autoreleasepool(|_| unsafe {
+        let path: Option<Retained<AnyObject>> = msg_send![class!(NSString), stringWithUTF8String: path.as_ptr()];
+        let url: Option<Retained<AnyObject>> = msg_send![class!(NSURL), fileURLWithPath: &*path?];
+        let files: Option<Retained<AnyObject>> = msg_send![class!(NSFileManager), defaultManager];
+        let mut put: *mut AnyObject = std::ptr::null_mut();
+        let moved: bool = msg_send![&*files?, trashItemAtURL: &*url?, resultingItemURL: &mut put as *mut *mut AnyObject, error: std::ptr::null_mut::<*mut AnyObject>()];
+        if !moved || put.is_null() {
+            return None;
+        }
+        let there: *mut AnyObject = msg_send![put, path];
+        let there: *const std::ffi::c_char = msg_send![there, UTF8String];
+        (!there.is_null()).then(|| PathBuf::from(std::ffi::OsStr::from_bytes(std::ffi::CStr::from_ptr(there).to_bytes())))
+    });
+    if put.is_none() {
+        let _ = std::fs::remove_file(file);
+    }
+    put
 }
 
 /// How much room is left where `file` is going, in bytes.
@@ -840,6 +1045,18 @@ mod tests {
     use super::*;
 
     #[test]
+    fn every_key_the_page_is_told_of_is_held_once_and_they_are_all_different() {
+        let held = keys();
+        for named in super::super::BAR_KEYS {
+            assert_eq!(held.iter().filter(|(_, key)| *key == named).count(), 1, "{named:?}");
+        }
+        assert_eq!(held.len(), super::super::BAR_KEYS.len());
+        for (i, (key, _)) in held.iter().enumerate() {
+            assert!(held[i + 1..].iter().all(|(other, _)| other != key), "two things on one key");
+        }
+    }
+
+    #[test]
     fn only_the_persons_own_stop_in_macos_counts_as_a_stop() {
         let by = |code| SCError::SCStreamError { code, message: None };
         assert!(stopped_by_the_person(&by(SCStreamErrorCode::UserStopped)));
@@ -848,6 +1065,31 @@ mod tests {
         assert!(!stopped_by_the_person(&by(SCStreamErrorCode::SystemStoppedStream)));
         assert!(!stopped_by_the_person(&by(SCStreamErrorCode::UserDeclined)));
         assert!(!stopped_by_the_person(&SCError::StreamError("the window closed".into())));
+    }
+
+    /// Start again and Discard put a take in the Trash, not in the bin for
+    /// good: the file leaves its folder, is in the Trash under its own name,
+    /// and what was in it is still in it. Ignored by default: it uses this
+    /// Mac's real Trash, and takes its file back out.
+    ///
+    ///   cargo test --lib the_real_trash -- --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn the_real_trash_gets_a_take_that_is_thrown_away() {
+        // Under the home folder: a file in the system's temporary folder is
+        // on a disk whose Trash is somewhere else again.
+        let dir = tempfile::tempdir_in(std::env::var_os("HOME").expect("a home folder")).unwrap();
+        let file = dir.path().join("2026-12-09 at 20.31.07.mp4");
+        std::fs::write(&file, b"a take nobody wanted").unwrap();
+
+        let put = to_trash(&file).expect("this Mac has a Trash for the home folder");
+        println!("in the Trash as {}", put.display());
+        assert!(!file.exists(), "it left its folder");
+        assert!(put.to_string_lossy().contains("/.Trash/"));
+        assert_eq!(std::fs::read(&put).unwrap(), b"a take nobody wanted");
+        std::fs::remove_file(&put).unwrap();
+        // A file that is not there is not an error, and not in the Trash.
+        assert_eq!(to_trash(&file), None);
     }
 
     /// Two windows from another program, until it is ended: one magenta and

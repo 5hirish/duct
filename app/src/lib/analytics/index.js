@@ -213,6 +213,12 @@ export const AnalyticsEvent = {
   EditorRecordStarted: "editor_record_started",
   EditorRecordCompleted: "editor_record_completed",
   EditorRecordFailed: "editor_record_failed",
+  // What the bar's own buttons did to a take (#914), read from the shell's
+  // answers since the page is not where they are pressed: thrown away, or
+  // started again. Against editor_record_completed, how many takes it costs
+  // to get one worth keeping.
+  EditorRecordDiscarded: "editor_record_discarded",
+  EditorRecordRestarted: "editor_record_restarted",
 
   // The editor's funnel (#599), each sent once the server has recorded the
   // step (lib/editorApi.js): added → transcribed → proposed → applied →

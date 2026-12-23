@@ -7,12 +7,13 @@
 // Mac, and a recording stopped from the bar (or ⌘⇧2) while this window was
 // hidden lands as saved when the person comes back to it.
 //
-// The three events (started, completed, failed) are counted here, at the
-// moment the shell says so, never at a click.
+// The events (started, completed, failed, and a take discarded or started
+// again from the bar) are counted here, at the moment the shell says so,
+// never at a click.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
-import { RecordCode, RecordPhase, requestTracks } from "@/lib/recorder";
+import { RecordCode, RecordPhase, endedOnTheBar, requestTracks } from "@/lib/recorder";
 import { pollWhileVisible } from "@/lib/visibility";
 
 const POLL_MS = 1000;
@@ -32,6 +33,8 @@ export function useRecorder(recorder) {
   // Between Stop and the shell's "saved", a late answer still saying
   // "recording" must not bring the Stop button back.
   const stopping = useRef(false);
+  // The last answer, to tell what the bar's own buttons did since.
+  const last = useRef(IDLE);
   const running = RUNNING.includes(state.phase);
 
   const read = useCallback(
@@ -44,6 +47,9 @@ export function useRecorder(recorder) {
       }
       const phase = Object.values(RecordPhase).includes(status?.phase) ? status.phase : RecordPhase.FAILED;
       if (!adopt && !RUNNING.includes(phase)) return;
+      const onTheBar = stopping.current ? null : endedOnTheBar(last.current, { ...status, phase });
+      last.current = { ...status, phase };
+      if (onTheBar) trackEvent(onTheBar === "discarded" ? AnalyticsEvent.EditorRecordDiscarded : AnalyticsEvent.EditorRecordRestarted);
       if (stopping.current && phase === RecordPhase.RECORDING) return;
       if (!RUNNING.includes(phase)) stopping.current = false;
       setState(phase === RecordPhase.FAILED ? { phase, code: codeOf(status?.code), file: status?.file } : { ...status, phase });
@@ -92,6 +98,7 @@ export function useRecorder(recorder) {
       }
       tracks.current = requestTracks(request).join(",");
       trackEvent(AnalyticsEvent.EditorRecordStarted, { [AnalyticsParam.Tracks]: tracks.current, [AnalyticsParam.Kind]: request.kind });
+      last.current = { phase: RecordPhase.RECORDING, seconds: 0 };
       setState({ phase: RecordPhase.RECORDING, seconds: 0 });
       return true;
     },
