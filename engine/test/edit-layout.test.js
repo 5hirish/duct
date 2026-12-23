@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { countFrames, FFMPEG, hasFfmpeg, run } from "../lib/ffmpeg.mjs";
-import { layerSegments, layoutBoundaries, normalizeLayout, normalizeState, staticPlacement } from "../lib/layout.mjs";
+import { SHADOW, layerSegments, layoutBoundaries, normalizeLayout, normalizeState, shadowOf, staticPlacement } from "../lib/layout.mjs";
 import { matteSpans } from "../lib/matte.mjs";
 import { planBatches, render } from "../lib/render.mjs";
 import { buildTimeline, layoutRanges, readTimeline } from "../lib/timeline.mjs";
@@ -17,6 +17,11 @@ test("states normalise shapes, and cutouts drop borders and shadows", () => {
   expect(normalizeState({}, CANVAS)).toMatchObject({ x: 0, y: 0, w: 1920, h: 1080, r: 0, hidden: false });
   const cut = normalizeState({ rect: [0, 0, 400, 600], removeBg: true, shadow: true, border: { width: 6 } }, CANVAS);
   expect(cut).toMatchObject({ removeBg: true, shadow: false, bw: 0 });
+  // A shadow is drawn for a 1440-line picture; a number is the same shadow at another size.
+  expect(shadowOf(normalizeState({ rect: [0, 0, 400, 300], shadow: true }, CANVAS))).toBe(SHADOW);
+  const small = normalizeState({ rect: [0, 0, 400, 300], shadow: 0.75 }, CANVAS);
+  expect(small).toMatchObject({ shadow: true, ss: 0.75 });
+  expect(shadowOf(small)).toEqual({ blur: 18, dy: 10.5, pad: 48 });
 });
 
 test("the old single webcam shorthand becomes a one-state camera", () => {

@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { clicksIn } from "@/lib/editorShell";
+import { offersFor } from "@/lib/editorShell";
 
 /**
- * A take's clicks and the zooms suggested from them (`clicksIn`).
+ * What the helper offers for a recording, asked once (`offersFor`): a take's
+ * clicks with the zooms suggested from them, and the looks it can be given.
  *
  * @param load  The shell's side, replaceable so the preview needs no shell.
- * @returns  undefined while the helper looks, null where there are none (or
- *           no helper to ask), else `{ clicks, zooms }`.
+ * @returns  undefined while the helper looks, null where there is no helper
+ *           to ask, else `{ clicks, zooms, looks }`.
  */
-export function useTakeZooms(grantId, path, load = clicksIn) {
+export function useRecordingOffers(grantId, path, load = offersFor) {
   const [found, setFound] = useState(undefined);
   useEffect(() => {
     if (!grantId || !path) {

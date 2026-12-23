@@ -11,17 +11,23 @@
 //
 // A wait the helper kept plays fast and silent, with the mark the render puts
 // on it in the same corner.
+//
+// With a look (issue #905) the picture is the look's: its background, the
+// screen on its card and the camera where the look puts it, all placed from
+// the numbers the helper listed (`lookGeometry`), so this is the render's frame.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { FastForward } from "lucide-react";
 import { isAudioPath, isWait } from "@/lib/editor";
+import { lookGeometry } from "@/lib/editorLooks";
 import { JobCode } from "@/lib/editorShell";
 import { marksOn } from "@/lib/recordingPlayer";
 import { CutPictures, CutSound, PICTURES } from "@/lib/cutPlayer";
 import { cutLength, layOut, pieceAt, toCut, toRecording } from "@/lib/cutTimeline";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import PlayerFrame, { FULL_VOLUME, usePlayerSettings } from "./PlayerFrame";
 
 const NO_CUTS = [];
@@ -71,9 +77,11 @@ function Track({ url, elements, className, onFirst }) {
  * @param playhead  `createPlayhead()`: told where it is in the recording, and asked to play from a moment of it.
  * @param framing   (moment of the recording) => `{ scale, left, top }` or null: the zooms, played as the
  *                  render will frame them (`framingAt` in `lib/editorZooms.js`). The camera is not zoomed.
+ * @param look      The look to draw it in, as the helper listed it (`chosenLook`), or nothing for the
+ *                  recording as it is. A zoom stays inside the look's card, as it does in the render.
  * @param initialView  For the preview.
  */
-export default function CutPlayer({ media, sound, path, seconds, width, height, fps, laid, cuts = NO_CUTS, lit, playhead, framing, className, initialView = CUT }) {
+export default function CutPlayer({ media, sound, path, seconds, width, height, fps, laid, cuts = NO_CUTS, lit, playhead, framing, look: listed, className, initialView = CUT }) {
   const { i18n, t } = useLingui();
   const screens = useRef([]);
   const picture = useRef(null);
@@ -90,6 +98,8 @@ export default function CutPlayer({ media, sound, path, seconds, width, height, 
   const [ratio, setRatio] = useState(width && height ? width / height : WIDESCREEN);
 
   const listening = isAudioPath(path);
+  // Where the look puts everything, as CSS; null for the recording as it is.
+  const layout = useMemo(() => (listed ? lookGeometry(listed) : null), [listed]);
   const whole = useMemo(() => layOut([{ start: 0, end: Number(seconds) || 0 }], fps), [seconds, fps]);
   // Not "has cuts": with none, the long pauses still get shorter.
   const edited = Boolean(laid) && cutLength(whole) - cutLength(laid) > SAME_SECONDS;
@@ -215,7 +225,7 @@ export default function CutPlayer({ media, sound, path, seconds, width, height, 
       ready={ready}
       problem={broken ? JobCode.FAILED : null}
       listening={listening}
-      ratio={ratio}
+      ratio={layout ? layout.ratio : ratio}
       at={at}
       length={length}
       playing={playing}
@@ -237,16 +247,21 @@ export default function CutPlayer({ media, sound, path, seconds, width, height, 
     >
       {media && !listening && (
         <div className="recording-picture overflow-hidden">
-          <div ref={picture} className="absolute inset-0 origin-top-left">
-            <Track
-              url={media.video.url}
-              elements={screens}
-              className="absolute inset-0 size-full object-contain"
-              onFirst={(el) => (el ? el.videoWidth && setRatio(el.videoWidth / el.videoHeight) : setBroken(true))}
-            />
+          {layout?.image && <span aria-hidden="true" className="recording-sky" style={{ backgroundImage: `url(${layout.image})` }} />}
+          {/* The screen's own box: the whole picture, or the look's card. A zoom moves the picture inside it. */}
+          <div className={cn("absolute overflow-hidden", layout ? "isolate" : "inset-0")} style={layout?.screen}>
+            <div ref={picture} className="absolute inset-0 origin-top-left">
+              <Track
+                url={media.video.url}
+                elements={screens}
+                className="absolute inset-0 size-full object-contain"
+                onFirst={(el) => (el ? el.videoWidth && setRatio(el.videoWidth / el.videoHeight) : setBroken(true))}
+              />
+            </div>
           </div>
           {media.camera && (
-            <div className="recording-camera z-2 overflow-hidden">
+            // The look's own place and shape for the camera win over the corner circle of a plain video.
+            <div className={cn("z-2 overflow-hidden", layout?.camera ? "absolute" : "recording-camera")} style={layout?.camera || undefined}>
               <Track url={media.camera.url} elements={cameras} className="absolute inset-0 size-full object-cover" />
             </div>
           )}

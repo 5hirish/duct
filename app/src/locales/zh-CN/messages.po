@@ -2030,6 +2030,10 @@ msgstr "一个密钥仅限于一个广告账户——请确保它是正确的账
 msgid "A long recording takes a minute or two."
 msgstr "较长的录制文件需要一两分钟。"
 
+#: src/components/editor/LookPanel.jsx
+msgid "A look is only the frame around your video. Your cuts, words and zooms stay as they are."
+msgstr "外观只是视频四周的边框。你的剪辑、文字和缩放均保持原样。"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "A month of posts, planned in about three minutes."
 msgstr "一个月的帖子，在大约三分钟内规划完成。"
@@ -3016,12 +3020,20 @@ msgid "Apply a cut list first."
 msgstr "请先应用删减清单。"
 
 #: src/components/editor/EditorWorkspace.jsx
+msgid "Apply changes"
+msgstr "应用变更"
+
+#: src/components/editor/EditorWorkspace.jsx
 msgid "Apply cuts"
 msgstr "应用删减"
 
 #: src/app/(app)/execute/page.jsx
 #~ msgid "Apply failed: {applyError}"
 #~ msgstr "应用失败：{applyError}"
+
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Apply look"
+msgstr "应用外观"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Apply now"
@@ -3030,6 +3042,10 @@ msgstr "立即应用"
 #: src/components/editor/ZoomPanel.jsx
 msgid "Apply to put the zooms you kept into the video."
 msgstr "应用以将你保留的缩放添加到视频中。"
+
+#: src/components/editor/LookPanel.jsx
+msgid "Apply to put this look into the video."
+msgstr "应用以将此外观置入视频。"
 
 #: src/components/editor/EditorWorkspace.jsx
 msgid "Apply zooms"
@@ -3585,6 +3601,10 @@ msgstr "简报"
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Briefs, approved changes and what they did"
 #~ msgstr "简报、已批准的更改及其效果"
+
+#: src/components/editor/copy.js
+msgid "Bright and light. Your screen on a card over a soft sky."
+msgstr "明亮轻柔。你的屏幕置于柔和天空背景下的卡片上。"
 
 #: src/components/connections/BringAnyTool.jsx
 #: src/components/connections/ToolboxHero.jsx
@@ -9044,6 +9064,12 @@ msgstr "已缩短长停顿"
 msgid "Longer than the platform allows: {at}"
 msgstr "超出平台允许的长度：{at}"
 
+#: src/components/editor/EditorWorkspace.jsx
+#: src/components/editor/LookPanel.jsx
+msgctxt "how a video is framed"
+msgid "Look"
+msgstr "外观"
+
 #: src/components/content/PlanQuickActions.jsx
 msgid "Look at how this plan is doing so far and revise the days from today on. Keep the days I've already drafted."
 msgstr "查看此计划目前的进展，并修改从今天开始的日期。保留我已起草的日期。"
@@ -11810,6 +11836,11 @@ msgstr "{at} 上的占位符文本"
 #: src/components/editor/JobProgress.jsx
 msgid "Placing the cuts on the audio"
 msgstr "正在将删减对齐到音频"
+
+#: src/components/editor/copy.js
+msgctxt "a video with no look"
+msgid "Plain"
+msgstr "原样"
 
 #: src/lib/breadcrumbs.js
 msgid "Plan"
@@ -15020,6 +15051,10 @@ msgstr "已跳过 TikTok 搜索"
 msgid "Skipping is fine — Duct will say what it couldn’t check."
 msgstr "跳过没关系——Duct 会说明它无法检查的内容。"
 
+#: src/components/editor/copy.js
+msgid "Sky card"
+msgstr "天空卡片"
+
 #: src/components/connections/ToolboxHero.jsx
 msgid "slide"
 msgstr "幻灯片"
@@ -16996,6 +17031,10 @@ msgstr "此视频长 {length}。{scheduler} 最多可向 {platform} 传送 {limi
 #: src/components/editor/copy.js
 msgid "This video is longer than that account's scheduler can carry."
 msgstr "此视频超过了该账号的调度器可传送的时长。"
+
+#: src/components/editor/copy.js
+msgid "This video's look needs a newer Duct than this computer has. Update Duct, or choose Plain on the Look tab and apply."
+msgstr "此视频的外观需要比此电脑更新的 Duct。更新 Duct，或在 Look 标签页中选择 Plain 并应用。"
 
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "This video's words are not in the shape their template expects, so they are not shown."
@@ -19509,6 +19548,10 @@ msgstr "你的计划"
 #: src/components/editor/FirstVideo.jsx
 msgid "Your screen, camera and voice. The video stays on this computer."
 msgstr "你的屏幕、摄像头和语音。视频留在此电脑上。"
+
+#: src/components/editor/copy.js
+msgid "Your screen, just as you recorded it."
+msgstr "你的屏幕，保持录制时的原样。"
 
 #: src/components/onboarding/SignInCard.jsx
 msgid "Your session ended. Sign in again and we’ll take you back to where you were."

@@ -12,6 +12,7 @@
  */
 
 import { CutReason, EditorStatus } from "./editorEnums.js";
+import { PLAIN_LOOK, lookOf } from "./editorLooks.js";
 import { planZooms } from "./editorZooms.js";
 
 // A silence this long starts a new paragraph on screen: about where a person
@@ -249,15 +250,32 @@ export function chaptersOf(video) {
   return (video?.probe?.seconds || 0) < CHAPTERS_FROM_SECONDS ? [] : video?.cut?.chapters || [];
 }
 
-/** Whether two lists cut the same words, whatever zooms they keep. */
+/** Whether two lists cut the same words, whatever zooms they keep and whatever look they have. */
 export function sameCuts(a, b) {
-  const words = (cut) => ({ ...editBody(cut), zooms: undefined });
+  const words = (cut) => ({ ...editBody(cut), zooms: undefined, look: undefined });
   return JSON.stringify(words(a)) === JSON.stringify(words(b));
 }
 
-/** Whether two lists say the same thing to the backend (order aside). */
+/** What pressing Apply would put into the video, for the button to say. */
+export const ApplyChange = Object.freeze({ CUTS: "cuts", ZOOMS: "zooms", LOOK: "look", BOTH: "both" });
+
+/**
+ * What changed between the list that was applied and the one on screen: its
+ * cuts (or nothing was applied yet), only the zooms kept, only the look, or
+ * both of those. A zoom that was skipped changes nothing the video will be.
+ */
+export function applyChange(applied, cut) {
+  if (!applied || !sameCuts(applied, cut)) return ApplyChange.CUTS;
+  const kept = (list) => JSON.stringify((list.zooms || []).filter((z) => z.kept));
+  const look = lookOf(applied) !== lookOf(cut);
+  if (kept(applied) === kept(cut)) return look ? ApplyChange.LOOK : ApplyChange.ZOOMS;
+  return look ? ApplyChange.BOTH : ApplyChange.ZOOMS;
+}
+
+/** Whether two lists say the same thing to the backend (order aside). Plain, said or left unsaid, is the same look. */
 export function sameList(a, b) {
-  return JSON.stringify(editBody(a)) === JSON.stringify(editBody(b));
+  const said = (cut) => JSON.stringify({ ...editBody(cut), look: lookOf(cut) });
+  return said(a) === said(b);
 }
 
 // ---------------------------------------------------------------------------
@@ -306,8 +324,9 @@ export function setReason(cut, why, off) {
 
 /**
  * What `PUT …/cut` takes: word numbers and reasons (the text is read from the
- * transcript there), and the zooms the person decided on, when there are any
- * (`lib/editorZooms.js`); left out, the backend keeps the ones it has.
+ * transcript there), the zooms the person decided on, when there are any
+ * (`lib/editorZooms.js`), and the look they chose (`lib/editorLooks.js`).
+ * Either left out, the backend keeps what it has.
  */
 export function editBody(cut) {
   return {
@@ -315,6 +334,7 @@ export function editBody(cut) {
     cuts: (cut.cuts || []).map((c) => ({ words: [c.words[0], c.words[1]], why: c.why, off: Boolean(c.off) })),
     chapters: (cut.chapters || []).map((c) => ({ word: c.word, title: c.title })),
     ...(cut.zooms ? { zooms: cut.zooms } : {}),
+    ...(cut.look ? { look: cut.look } : {}),
   };
 }
 
@@ -390,12 +410,19 @@ export function renderOut(path, n = 1) {
   return `${base}.edited${n > 1 ? `-${n}` : ""}.mp4`;
 }
 
-/** The helper's `render` job for the list that was applied: the kept pieces of one recording, and its kept zooms. */
+/**
+ * The helper's `render` job for the list that was applied: the kept pieces of
+ * one recording, its kept zooms, and its look by name. The helper fits the
+ * look to the recording itself; Plain names none, which is the plan as it
+ * always was.
+ */
 export function renderRequest(video, out) {
   const { compiled } = video.applied;
   const zooms = planZooms(video.applied.cut, { source: "a", width: video.probe?.width, height: video.probe?.height });
+  const look = lookOf(video.applied.cut);
   return {
     edit: {
+      ...(look !== PLAIN_LOOK ? { style: look } : {}),
       fps: compiled.fps,
       sources: { a: { path: video.path } },
       ranges: compiled.ranges.map((r) => ({ source: "a", ...keptRange(r) })),

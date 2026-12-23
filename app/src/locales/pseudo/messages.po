@@ -2212,6 +2212,10 @@ msgstr ""
 msgid "A long recording takes a minute or two."
 msgstr ""
 
+#: src/components/editor/LookPanel.jsx
+msgid "A look is only the frame around your video. Your cuts, words and zooms stay as they are."
+msgstr ""
+
 #: src/components/content/PlanDayOne.jsx
 msgid "A month of posts, planned in about three minutes."
 msgstr ""
@@ -3291,6 +3295,10 @@ msgid "Apply a cut list first."
 msgstr ""
 
 #: src/components/editor/EditorWorkspace.jsx
+msgid "Apply changes"
+msgstr ""
+
+#: src/components/editor/EditorWorkspace.jsx
 msgid "Apply cuts"
 msgstr ""
 
@@ -3298,12 +3306,20 @@ msgstr ""
 #~ msgid "Apply failed: {applyError}"
 #~ msgstr ""
 
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Apply look"
+msgstr ""
+
 #: src/app/(app)/execute/page.jsx
 msgid "Apply now"
 msgstr ""
 
 #: src/components/editor/ZoomPanel.jsx
 msgid "Apply to put the zooms you kept into the video."
+msgstr ""
+
+#: src/components/editor/LookPanel.jsx
+msgid "Apply to put this look into the video."
 msgstr ""
 
 #: src/components/editor/EditorWorkspace.jsx
@@ -3929,6 +3945,10 @@ msgstr ""
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Briefs, approved changes and what they did"
 #~ msgstr ""
+
+#: src/components/editor/copy.js
+msgid "Bright and light. Your screen on a card over a soft sky."
+msgstr ""
 
 #: src/components/connections/BringAnyTool.jsx
 #: src/components/connections/ToolboxHero.jsx
@@ -9860,6 +9880,12 @@ msgstr ""
 msgid "Longer than the platform allows: {at}"
 msgstr ""
 
+#: src/components/editor/EditorWorkspace.jsx
+#: src/components/editor/LookPanel.jsx
+msgctxt "how a video is framed"
+msgid "Look"
+msgstr ""
+
 #: src/components/content/PlanQuickActions.jsx
 msgid "Look at how this plan is doing so far and revise the days from today on. Keep the days I've already drafted."
 msgstr ""
@@ -12872,6 +12898,11 @@ msgstr ""
 
 #: src/components/editor/JobProgress.jsx
 msgid "Placing the cuts on the audio"
+msgstr ""
+
+#: src/components/editor/copy.js
+msgctxt "a video with no look"
+msgid "Plain"
 msgstr ""
 
 #: src/app/(app)/content/page.jsx
@@ -16310,6 +16341,10 @@ msgstr ""
 msgid "Skipping is fine — Duct will say what it couldn’t check."
 msgstr ""
 
+#: src/components/editor/copy.js
+msgid "Sky card"
+msgstr ""
+
 #: src/components/connections/ToolboxHero.jsx
 msgid "slide"
 msgstr ""
@@ -18389,6 +18424,10 @@ msgstr ""
 
 #: src/components/editor/copy.js
 msgid "This video is longer than that account's scheduler can carry."
+msgstr ""
+
+#: src/components/editor/copy.js
+msgid "This video's look needs a newer Duct than this computer has. Update Duct, or choose Plain on the Look tab and apply."
 msgstr ""
 
 #: src/components/artifacts/host/TimeStage.jsx
@@ -21066,6 +21105,10 @@ msgstr ""
 
 #: src/components/editor/FirstVideo.jsx
 msgid "Your screen, camera and voice. The video stays on this computer."
+msgstr ""
+
+#: src/components/editor/copy.js
+msgid "Your screen, just as you recorded it."
 msgstr ""
 
 #: src/app/(auth)/page.js

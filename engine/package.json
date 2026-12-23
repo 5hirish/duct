@@ -11,6 +11,7 @@
     "edit": "node cli.mjs",
     "helper": "node helper.mjs",
     "build": "bun build --compile helper.mjs --outfile dist/duct-engine",
+    "assets": "node styles/build-assets.mjs",
     "test": "bun test test"
   },
   "repository": {

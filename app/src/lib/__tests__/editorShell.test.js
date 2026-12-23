@@ -13,6 +13,7 @@ import {
   helperState,
   listRecordings,
   listenTo,
+  offersFor,
   runJob,
   runQuietly,
   startJob,
@@ -167,6 +168,32 @@ describe("a recording's sound", () => {
     expect(await listenTo("g1", "a.mov", { invoke: shell({ state: "error", code: "no_audio" }), has })).toEqual({ source: null });
     const invoke = shell();
     expect(await listenTo("g1", "a.mov", { invoke, has: () => false })).toBe(null);
+    expect(invoke).not.toHaveBeenCalled();
+  });
+});
+
+describe("what the helper offers for a recording", () => {
+  const has = () => true;
+  const shell = (result) => vi.fn(async (command) => (command === "editor_start" ? { ok: true, job_id: "j1" } : { state: "done", result }));
+  const clicks = [{ sec: 5, x: 10, y: 10 }];
+  const zooms = [{ start: 4.4, end: 9, click: 5, x: 10, y: 10, clicks: 1 }];
+  const look = { id: "sky-card", canvas: [1920, 1080], screen: { rect: [174, 114, 1522, 856], radius: 23 }, background: { image: "AA-_" } };
+
+  it("is a take's clicks with their zooms and the looks it can have, from one probe", async () => {
+    const invoke = shell({ seconds: 60, clicks, zooms, looks: [look] });
+    expect(await offersFor("g1", "a.mp4", { invoke, has })).toEqual({ clicks, zooms, looks: [look] });
+    expect(invoke.mock.calls.filter(([command]) => command === "editor_start")).toEqual([["editor_start", { request: { job: EditorJob.PROBE, grant_id: "g1", request: { path: "a.mp4" } } }]]);
+  });
+
+  it("has looks without clicks for another recorder's video, and clicks without looks from an older helper", async () => {
+    expect(await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, looks: [look] }), has })).toEqual({ clicks: null, zooms: null, looks: [look] });
+    expect(await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, clicks, zooms }), has })).toEqual({ clicks, zooms, looks: [] });
+    expect(await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, looks: [{ id: "broken" }] }), has })).toEqual({ clicks: null, zooms: null, looks: [] });
+  });
+
+  it("is not asked for where the helper has no probe", async () => {
+    const invoke = shell({});
+    expect(await offersFor("g1", "a.mp4", { invoke, has: () => false })).toBe(null);
     expect(invoke).not.toHaveBeenCalled();
   });
 });

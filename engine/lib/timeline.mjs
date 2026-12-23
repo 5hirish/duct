@@ -177,7 +177,7 @@ function itemsToChildren(items, rate, toClip) {
 }
 
 /** The recording an edit opens on: what sets its size and frame rate when the edit does not. */
-const firstSource = (edit) => edit.sources[edit.ranges[0].source] ?? Object.values(edit.sources)[0];
+export const firstSource = (edit) => edit.sources[edit.ranges[0].source] ?? Object.values(edit.sources)[0];
 
 /** The output's size: the edit's own, or its first recording's (cropped) picture. */
 export function canvasOf(edit) {

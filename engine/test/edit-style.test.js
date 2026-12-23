@@ -1,7 +1,9 @@
 import { expect, test } from "bun:test";
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { LOOKS, lookFor } from "../lib/look.mjs";
 import { applyStyle, BUILT_IN, deepMerge, loadStyle, lookFiles, withAssets } from "../lib/style.mjs";
+import { ASSETS } from "../styles/assets.gen.mjs";
 
 const STYLES_DIR = path.join(import.meta.dir, "..", "styles");
 
@@ -42,6 +44,15 @@ test("every style file is built in, so a compiled engine has it", () => {
   // A caller gets its own copy: changing it must not change the style for the next render.
   loadStyle("plain").fps = 1;
   expect(loadStyle("plain").fps).toBe(60);
+});
+
+test("every picture a look is drawn from is inside the program, the same bytes as its file", () => {
+  // A compiled helper has no styles/assets folder beside it, so it carries the pictures as a module.
+  const dir = path.join(STYLES_DIR, "assets");
+  const files = readdirSync(dir).filter((f) => /\.(jpe?g|png)$/i.test(f)).sort();
+  const same = Object.keys(ASSETS).sort().join() === files.join() && files.every((f) => readFileSync(path.join(dir, f)).toString("base64") === ASSETS[f]);
+  if (!same) throw new Error("styles/assets.gen.mjs is not what styles/assets/ holds: run `npm --prefix engine run assets` and commit the result");
+  for (const id of LOOKS) expect(ASSETS[lookFor(id, { width: 1920, height: 1080 }).still]).toBeDefined();
 });
 
 test("a style's library files are pointed into the asset folder, and nothing else moves", () => {

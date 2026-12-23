@@ -65,6 +65,20 @@
   box-shadow: 0 0 0 max(2px, 0.4cqmin) #fff, 0 1cqmin 3cqmin rgb(0 0 0 / 0.3);
 }
 
+/* What is behind the screen in a look (issue #905): the helper's still, a
+ * little larger than the picture and softly blurred, as the render's drifting
+ * loop shows it (`driftLoop` in engine/lib/style.mjs: about 1.1 times, a blur
+ * of five pixels on 1920). It does not drift here; where the screen and the
+ * camera sit comes from the helper's list, never from this file. */
+.recording-sky {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  transform: scale(1.1);
+  filter: blur(0.26cqw);
+}
+
 /* The mark the render draws on a wait it plays fast (`waitMark` in
  * engine/lib/render.mjs): a dark tab in the top right corner, clear of the
  * camera, as tall as 5.5% of the picture's shorter side. Change both together. */

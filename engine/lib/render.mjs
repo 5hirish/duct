@@ -27,6 +27,7 @@ import {
   roundedRectAlpha,
   segmentAt,
   shadowAlpha,
+  shadowOf,
   staticPlacement,
   transitionEnds,
 } from "./layout.mjs";
@@ -101,6 +102,11 @@ export function fitCrop(crop, canvas) {
   }
   const nh = Math.round(w / target / 2) * 2;
   return [w, nh, x, y + Math.round((h - nh) / 2)];
+}
+
+/** The size a recording shown whole ("aspect": "keep") is scaled to before it is placed: its own shape, as tall as the canvas. Pure. */
+export function keptPicture([w, h], [, canvasH]) {
+  return [Math.round((canvasH * w) / h / 2) * 2, canvasH];
 }
 
 /** Zoom factor cap: never upscale past the source's own pixels (Ep1 feedback: "zoom so much it's blurry"). */
@@ -220,8 +226,9 @@ export function batchGraph(plan, batch, { segments, still = () => "still.png", m
     const { sw, sh, cropX, cropY } = staticPlacement(srcW, srcH, st);
     let cur = base;
     if (st.shadow) {
-      const pad = SHADOW.pad;
-      const idx = loopStill({ kind: "shadow", w: st.w, h: st.h, r: st.r, pad });
+      // The usual shadow keeps the spec, and so the file and the batches cached from it, that it always had.
+      const { pad, blur, dy } = shadowOf(st);
+      const idx = loopStill({ kind: "shadow", w: st.w, h: st.h, r: st.r, pad, ...(st.ss !== 1 && { blur, dy }) });
       chains.push(`[${cur}][${idx}:v]overlay=${st.x - pad}:${st.y - pad}:shortest=1:format=auto[${tag}sh]`);
       cur = `${tag}sh`;
     }
@@ -272,7 +279,7 @@ export function batchGraph(plan, batch, { segments, still = () => "still.png", m
     // background instead of cropping it to the canvas; the picture keeps the canvas height.
     const keep = src.aspect === "keep";
     const crop = keep ? (src.crop ?? [info.width, info.height, 0, 0]) : fitCrop(src.crop ?? [info.width, info.height, 0, 0], canvas);
-    const pic = keep ? [Math.round((ch * crop[0]) / crop[1] / 2) * 2, ch] : [cw, ch];
+    const pic = keep ? keptPicture(crop, canvas) : [cw, ch];
     const pieceStart = p.outStart / fps;
     const mid = pieceStart + p.frames / fps / 2;
     const zoom = zoomExpressions(plan.zooms ?? [], pieceStart, p.frames / fps, crop, pic, p.source, rateStr);
@@ -411,7 +418,9 @@ export function stillArgs(spec, file) {
   if (spec.kind === "shadow") {
     const pw = w + 2 * spec.pad;
     const ph = h + 2 * spec.pad;
-    return ["-f", "lavfi", "-i", `color=c=black:s=${pw}x${ph}`, "-vf", `format=rgba,geq=r=0:g=0:b=0:a='255*${shadowAlpha("W/2", "H/2", w, h, r, SHADOW.blur, SHADOW.dy)}'`, "-frames:v", "1", file];
+    // A spec says its own blur and offset only where the shadow is not the usual size.
+    const { blur = SHADOW.blur, dy = SHADOW.dy } = spec;
+    return ["-f", "lavfi", "-i", `color=c=black:s=${pw}x${ph}`, "-vf", `format=rgba,geq=r=0:g=0:b=0:a='255*${shadowAlpha("W/2", "H/2", w, h, r, blur, dy)}'`, "-frames:v", "1", file];
   }
   throw new Error(`Unknown still kind ${spec.kind}`);
 }

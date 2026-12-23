@@ -73,13 +73,13 @@ import { ALL_ALLOWED, FIRST_TIME, MIC_DENIED, RECORDED_PATH, RECORDER_PICKS, sta
 import VideoCard from "@/components/editor/VideoCard";
 import VideoHero from "@/components/editor/VideoHero";
 import { keptByWords } from "@/lib/cutTimeline";
-import { notEditedYet } from "@/lib/editor";
+import { notEditedYet, sameList } from "@/lib/editor";
 import { glanceId } from "@/hooks/useRecordingGlances";
 import { EditorPhase, EditorProblem } from "@/hooks/useEditorVideo";
 import { JobCode } from "@/lib/editorShell";
 import {
   EDITOR_FOLDER, EDITOR_GOING_UP, EDITOR_NEW, EDITOR_NO_CHANNEL, EDITOR_NO_SCHEDULER, EDITOR_OUTLETS, EDITOR_OUTLETS_SHORT, EDITOR_OUTLETS_TWO,
-  EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_TAKE, EDITOR_TAKE_CLICKS, EDITOR_TAKE_MEDIA, EDITOR_TALL_FRAME, EDITOR_ZOOMING, editorFrame, editorGlance, editorStats, editorStill, editorSummary,
+  EDITOR_LOOKING, EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_SKY_URL, EDITOR_TAKE, EDITOR_TAKE_CLICKS, EDITOR_TAKE_LOOKS, EDITOR_TAKE_MEDIA, EDITOR_TALL_FRAME, EDITOR_ZOOMING, editorFrame, editorGlance, editorStats, editorStill, editorSummary,
 } from "@/lib/__fixtures__/editorStory.mjs";
 import CloneSourceNote from "@/components/content/CloneSourceNote";
 import { FormatCard, FormatDetailSheet, FormatEditorSheet } from "@/components/content/FormatLibrary";
@@ -4581,10 +4581,18 @@ const editorCompilesAWait = async (video) => {
   return { ...kept, ranges, seconds: { ...kept.seconds, cut }, counts: { wait: 1 } };
 };
 const editorCannotListen = async () => null;
-// A take's clicks and the zooms suggested from them, or a recording with none (any other recorder).
+// What the helper offers for a recording: a take's clicks and the zooms suggested from them, the looks
+// it can be given, or nothing at all (any other recorder, on a desktop app from before looks).
 const editorClicks = async () => EDITOR_TAKE_CLICKS;
 const editorNoClicks = async () => null;
+// The looks come with their background as the helper sends it: a JPEG as base64url.
+const editorLooks = async () => {
+  const bytes = new Uint8Array(await (await fetch(EDITOR_SKY_URL)).arrayBuffer());
+  const image = btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return { ...EDITOR_TAKE_CLICKS, looks: EDITOR_TAKE_LOOKS.map((look) => ({ ...look, background: { image } })) };
+};
 const specOf = (cut) => cut && { cuts: cut.cuts.filter((c) => !c.off).map((c) => ({ words: c.words })) };
+const EDITOR_EDITED_ID = "ed17ed17ed17ed17";
 
 function DropScene({ busy = false }) {
   const [here, setHere] = useState(false);
@@ -4597,13 +4605,15 @@ function DropScene({ busy = false }) {
   );
 }
 
-function EditorScene({ live = true, video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null, plays = editorPlays, hasKey = editorHasKey, clicks = editorNoClicks, compiles = editorCompiles }) {
+function EditorScene({ live = true, video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null, plays = editorPlays, hasKey = editorHasKey, offers = editorNoClicks, compiles = editorCompiles }) {
   const [video, setVideo] = useState(() => ({ ...initial, spec: specOf(initial.cut) }));
+  // As the backend does: a list that says what the applied one says is the applied one, and any other is a new list.
+  const listId = (v, cut) => (v.applied && sameList(v.applied.cut, cut) ? v.applied.list_id : EDITOR_EDITED_ID);
   const correct = (fixes) => setVideo((v) => ({ ...v, transcript: { ...v.transcript, captions: v.transcript.captions.map((w, n) => ({ ...w, text: fixes.find((f) => f.at === n)?.text ?? w.text })) } }));
-  const actions = { ...EDITOR_NOOP, correct, edit: (cut) => setVideo((v) => ({ ...v, cut, spec: specOf(cut) })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
+  const actions = { ...EDITOR_NOOP, correct, edit: (cut) => setVideo((v) => ({ ...v, cut, spec: specOf(cut), list_id: listId(v, cut) })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
   return (
     <div className="app-main w-full bg-background p-6">
-      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} stillsWith={editorStills} openWith={plays} listenWith={live ? editorListens : editorCannotListen} compileWith={compiles} zoomsWith={clicks} askSpeech={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
+      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} stillsWith={editorStills} openWith={plays} listenWith={live ? editorListens : editorCannotListen} compileWith={compiles} offersWith={offers} askSpeech={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
     </div>
   );
 }
@@ -8648,7 +8658,15 @@ export const SCENES = [
     group: "Editor Studio",
     title: "Zooms suggested from where you clicked",
     note: "The Zooms tab, there only for a recording made in Duct with clicks on. Each run of clicks is one suggestion that eases in just before the first click, follows the clicks and eases out after. A row keeps or skips it and picks how far it goes in; picking a depth keeps it. Under the player the recording is laid out in lanes: the zooms (dashed until decided, orange once kept, faded when skipped), the video with the cut pieces taken out, and a tick per click. Play it: the picture zooms as the render will, and on the Cut tab only the kept ones play. What to check: the tab says how many; the header's Apply stays the screen's one filled button; a row's Keep and Skip undo themselves on a second press; the header's button reads Apply zooms when only zooms changed since the cut was applied.",
-    render: () => <EditorScene video={EDITOR_ZOOMING} tab="zooms" clicks={editorClicks} />,
+    render: () => <EditorScene video={EDITOR_ZOOMING} tab="zooms" offers={editorClicks} />,
+  },
+  {
+    id: "editor-look",
+    state: "applied and rendered, then Sky card picked and not applied yet",
+    group: "Editor Studio",
+    title: "Picking a look for the video",
+    note: "The Look tab, there only when the helper on this computer lists a look for the recording (a landscape video, an up-to-date desktop app); every other Editor Studio scene stands for an app that lists none, and has no such tab. Plain is the screen as recorded. Sky card puts it on a rounded card over a soft sky, sized to the recording so nothing is cropped, and turns a take's camera into a rounded square in the corner. Each card is a small drawing made from the numbers the helper sent, and the player draws the chosen look from the same numbers, so what plays is the frame the render will have. Play it: the picture plays inside the card, the zoom kept at 0:28 of the original stays inside it, and the camera sits where the drawing shows. What to check: the header's button is the screen's one filled button and reads Apply look, with no scissors, because only the look changed since the cut was applied; picking Plain puts the player back as it was and the button goes, since the file on record was rendered from that list; the line under the cards is there only while the look on screen is not the one applied; below 52rem the cards sit under the player.",
+    render: () => <EditorScene video={EDITOR_LOOKING} tab="look" outlets={EDITOR_OUTLETS} offers={editorLooks} />,
   },
   {
     id: "editor-publish",

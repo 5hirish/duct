@@ -35,6 +35,8 @@
 //   ]
 //
 // Shapes: "circle" (radius = half the short side), "rounded" (`radius`, default 24), "rect" (radius 0).
+// `shadow` is true, or a number where the picture is not 1440 lines tall: the shadow was drawn for that
+// height, and 0.75 is the same shadow on a 1080-line picture.
 // `zoom` (>= 1) tightens the framing; `focus` is the point of the camera picture, as fractions, that the
 // frame centres on. Hidden states fade the layer out in place. Keys should be at least `ease` apart; a key
 // that lands inside another's transition starts from that transition's target.
@@ -62,6 +64,7 @@ export function normalizeState(st = {}, canvas) {
     bw: st.removeBg ? 0 : (st.border?.width ?? 0),
     bc: st.border?.color ?? "#FFFFFF",
     shadow: Boolean(st.shadow) && !st.removeBg,
+    ss: typeof st.shadow === "number" ? st.shadow : 1,
     zoom: Math.max(1, st.zoom ?? 1),
     fx: st.focus?.[0] ?? 0.5,
     fy: st.focus?.[1] ?? 0.5,
@@ -185,6 +188,12 @@ export function shadowAlpha(cx, cy, w, h, r, blur = 24, dy = 14, maxAlpha = 0.45
 
 export const SHADOW = { blur: 24, dy: 14, pad: 64 };
 
+/** A state's own shadow: `SHADOW` at the size the state asks for (`ss`, 1 unless its `shadow` is a number). Pure. */
+export function shadowOf(st) {
+  const k = st.ss ?? 1;
+  return k === 1 ? SHADOW : { blur: s(SHADOW.blur * k), dy: s(SHADOW.dy * k), pad: Math.round(SHADOW.pad * k) };
+}
+
 /** Cover scale of a camera/screen picture into a w x h frame at a given zoom. */
 export function coverScale(srcW, srcH, w, h, zoom = 1) {
   return zoom * Math.max(w / srcW, h / srcH);
@@ -274,12 +283,13 @@ function decorations({ label, base, a, b, p, pg, rate }) {
   });
   const regs = `st(0,${pg});st(1,${L("w")});st(2,${L("h")});st(3,${L("r")});st(6,${L("o")})`;
   if (a.shadow || b.shadow) {
-    const pw = Math.ceil((maxW + 2 * SHADOW.pad) / 4) * 4;
-    const ph = Math.ceil((maxH + 2 * SHADOW.pad) / 4) * 4;
+    const sh = shadowOf(a.shadow ? a : b);
+    const pw = Math.ceil((maxW + 2 * sh.pad) / 4) * 4;
+    const ph = Math.ceil((maxH + 2 * sh.pad) / 4) * 4;
     const so = lerpExpr(a.shadow ? 1 : 0, b.shadow ? 1 : 0, "ld(0)");
     const mask = maskSource({
       label: `${label}shm`, w: pw, h: ph, f: 4, rate,
-      expr: (f) => `${regs};255*${so}*ld(6)*${shadowAlpha(`${pw / 2}`, `${ph / 2}`, "ld(1)", "ld(2)", "ld(3)", SHADOW.blur, SHADOW.dy, 0.45, f)}`,
+      expr: (f) => `${regs};255*${so}*ld(6)*${shadowAlpha(`${pw / 2}`, `${ph / 2}`, "ld(1)", "ld(2)", "ld(3)", sh.blur, sh.dy, 0.45, f)}`,
     });
     chains.push(...mask.chains);
     chains.push(`color=c=black:s=${pw}x${ph}:r=${rate},format=yuva420p[${label}shc]`);

@@ -2218,6 +2218,10 @@ msgstr "Ein Schlüssel ist auf EIN Anzeigenkonto beschränkt — stelle sicher, 
 msgid "A long recording takes a minute or two."
 msgstr "Eine lange Aufnahme braucht ein, zwei Minuten."
 
+#: src/components/editor/LookPanel.jsx
+msgid "A look is only the frame around your video. Your cuts, words and zooms stay as they are."
+msgstr "Ein Look ist nur der Rahmen um dein Video. Deine Schnitte, Wörter und Zooms bleiben, wie sie sind."
+
 #: src/components/content/PlanDayOne.jsx
 msgid "A month of posts, planned in about three minutes."
 msgstr "Beiträge für einen Monat, in etwa drei Minuten geplant."
@@ -3297,12 +3301,20 @@ msgid "Apply a cut list first."
 msgstr "Wende zuerst eine Schnittliste an."
 
 #: src/components/editor/EditorWorkspace.jsx
+msgid "Apply changes"
+msgstr "Änderungen anwenden"
+
+#: src/components/editor/EditorWorkspace.jsx
 msgid "Apply cuts"
 msgstr "Schnitte anwenden"
 
 #: src/app/(app)/execute/page.jsx
 #~ msgid "Apply failed: {applyError}"
 #~ msgstr "Anwenden fehlgeschlagen: {applyError}"
+
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Apply look"
+msgstr "Look anwenden"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Apply now"
@@ -3311,6 +3323,10 @@ msgstr "Jetzt anwenden"
 #: src/components/editor/ZoomPanel.jsx
 msgid "Apply to put the zooms you kept into the video."
 msgstr "Anwenden, um die behaltenen Zooms im Video zu übernehmen."
+
+#: src/components/editor/LookPanel.jsx
+msgid "Apply to put this look into the video."
+msgstr "Anwenden, um diesen Look im Video zu verwenden."
 
 #: src/components/editor/EditorWorkspace.jsx
 msgid "Apply zooms"
@@ -3935,6 +3951,10 @@ msgstr "Briefings"
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Briefs, approved changes and what they did"
 #~ msgstr "Briefings, freigegebene Änderungen und ihre Wirkung"
+
+#: src/components/editor/copy.js
+msgid "Bright and light. Your screen on a card over a soft sky."
+msgstr "Hell und leicht. Dein Bildschirm auf einer Karte über einem sanften Himmel."
 
 #: src/components/connections/BringAnyTool.jsx
 #: src/components/connections/ToolboxHero.jsx
@@ -9866,6 +9886,12 @@ msgstr "Lange Pausen gekürzt"
 msgid "Longer than the platform allows: {at}"
 msgstr "Länger, als die Plattform erlaubt: {at}"
 
+#: src/components/editor/EditorWorkspace.jsx
+#: src/components/editor/LookPanel.jsx
+msgctxt "how a video is framed"
+msgid "Look"
+msgstr "Look"
+
 #: src/components/content/PlanQuickActions.jsx
 msgid "Look at how this plan is doing so far and revise the days from today on. Keep the days I've already drafted."
 msgstr "Sieh dir an, wie dieser Plan bisher läuft, und überarbeite die Tage ab heute. Behalte die Tage bei, die ich bereits entworfen habe."
@@ -12878,6 +12904,11 @@ msgstr "Platzhaltertext vom {at}"
 #: src/components/editor/JobProgress.jsx
 msgid "Placing the cuts on the audio"
 msgstr "Schnitte werden auf dem Audio platziert"
+
+#: src/components/editor/copy.js
+msgctxt "a video with no look"
+msgid "Plain"
+msgstr "Schlicht"
 
 #: src/app/(app)/content/page.jsx
 #~ msgid "plan"
@@ -16315,6 +16346,10 @@ msgstr "Hat die TikTok-Suche übersprungen"
 msgid "Skipping is fine — Duct will say what it couldn’t check."
 msgstr "Überspringen ist in Ordnung — Duct wird sagen, was es nicht prüfen konnte."
 
+#: src/components/editor/copy.js
+msgid "Sky card"
+msgstr "Himmelskarte"
+
 #: src/components/connections/ToolboxHero.jsx
 msgid "slide"
 msgstr "Folie"
@@ -18395,6 +18430,10 @@ msgstr "Dieses Video ist {length} lang. {scheduler} überträgt bis zu {limit} a
 #: src/components/editor/copy.js
 msgid "This video is longer than that account's scheduler can carry."
 msgstr "Dieses Video ist länger, als der Planer dieses Kontos übertragen kann."
+
+#: src/components/editor/copy.js
+msgid "This video's look needs a newer Duct than this computer has. Update Duct, or choose Plain on the Look tab and apply."
+msgstr "Für den Look dieses Videos wird ein neueres Duct benötigt als auf diesem Computer vorhanden ist. Aktualisiere Duct oder wähle „Plain“ auf dem Tab „Look“ und wende es an."
 
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "This video's words are not in the shape their template expects, so they are not shown."
@@ -21072,6 +21111,10 @@ msgstr "deine Zeitpläne"
 #: src/components/editor/FirstVideo.jsx
 msgid "Your screen, camera and voice. The video stays on this computer."
 msgstr "Dein Bildschirm, deine Kamera und deine Stimme. Das Video bleibt auf diesem Computer."
+
+#: src/components/editor/copy.js
+msgid "Your screen, just as you recorded it."
+msgstr "Dein Bildschirm, genau wie du ihn aufgenommen hast."
 
 #: src/app/(auth)/page.js
 #~ msgid "Your session ended. Sign in again and we'll take you back to where you were."

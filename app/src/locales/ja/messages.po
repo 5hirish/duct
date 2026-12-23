@@ -2218,6 +2218,10 @@ msgstr "キーは1つの広告アカウントにスコープされます — 正
 msgid "A long recording takes a minute or two."
 msgstr "長い録画では 1〜2 分かかります。"
 
+#: src/components/editor/LookPanel.jsx
+msgid "A look is only the frame around your video. Your cuts, words and zooms stay as they are."
+msgstr "ルックは動画の周囲のフレームにすぎません。カット、文字、ズームはそのまま維持されます。"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "A month of posts, planned in about three minutes."
 msgstr "約3分で計画された1ヶ月分の投稿。"
@@ -3297,12 +3301,20 @@ msgid "Apply a cut list first."
 msgstr "先にカットリストを適用してください。"
 
 #: src/components/editor/EditorWorkspace.jsx
+msgid "Apply changes"
+msgstr "変更を適用"
+
+#: src/components/editor/EditorWorkspace.jsx
 msgid "Apply cuts"
 msgstr "カットを適用"
 
 #: src/app/(app)/execute/page.jsx
 #~ msgid "Apply failed: {applyError}"
 #~ msgstr "適用に失敗しました: {applyError}"
+
+#: src/components/editor/EditorWorkspace.jsx
+msgid "Apply look"
+msgstr "ルックを適用"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Apply now"
@@ -3311,6 +3323,10 @@ msgstr "今すぐ適用"
 #: src/components/editor/ZoomPanel.jsx
 msgid "Apply to put the zooms you kept into the video."
 msgstr "適用すると、保持したズームが動画に反映されます。"
+
+#: src/components/editor/LookPanel.jsx
+msgid "Apply to put this look into the video."
+msgstr "適用してこのルックを動画に反映します。"
 
 #: src/components/editor/EditorWorkspace.jsx
 msgid "Apply zooms"
@@ -3935,6 +3951,10 @@ msgstr "ブリーフ"
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Briefs, approved changes and what they did"
 #~ msgstr "ブリーフ、承認した変更とその効果"
+
+#: src/components/editor/copy.js
+msgid "Bright and light. Your screen on a card over a soft sky."
+msgstr "明るく軽やか。柔らかい空を背景にしたカード状の画面。"
 
 #: src/components/connections/BringAnyTool.jsx
 #: src/components/connections/ToolboxHero.jsx
@@ -9866,6 +9886,12 @@ msgstr "長い間を短縮しました"
 msgid "Longer than the platform allows: {at}"
 msgstr "プラットフォームの上限を超えています：{at}"
 
+#: src/components/editor/EditorWorkspace.jsx
+#: src/components/editor/LookPanel.jsx
+msgctxt "how a video is framed"
+msgid "Look"
+msgstr "ルック"
+
 #: src/components/content/PlanQuickActions.jsx
 msgid "Look at how this plan is doing so far and revise the days from today on. Keep the days I've already drafted."
 msgstr "これまでの計画の進捗を確認し、今日以降の日程を修正してください。すでに下書きした日程は維持してください。"
@@ -12879,6 +12905,11 @@ msgstr "{at} にプレースホルダーテキスト"
 #: src/components/editor/JobProgress.jsx
 msgid "Placing the cuts on the audio"
 msgstr "カットを音声に合わせています"
+
+#: src/components/editor/copy.js
+msgctxt "a video with no look"
+msgid "Plain"
+msgstr "プレーン"
 
 #: src/app/(app)/content/page.jsx
 #~ msgid "plan"
@@ -16316,6 +16347,10 @@ msgstr "TikTok検索をスキップしました"
 msgid "Skipping is fine — Duct will say what it couldn’t check."
 msgstr "スキップしても問題ありません — Ductは確認できなかったことを伝えます。"
 
+#: src/components/editor/copy.js
+msgid "Sky card"
+msgstr "スカイカード"
+
 #: src/components/connections/ToolboxHero.jsx
 msgid "slide"
 msgstr "スライド"
@@ -18396,6 +18431,10 @@ msgstr "この動画の長さは {length} です。{scheduler} が {platform} �
 #: src/components/editor/copy.js
 msgid "This video is longer than that account's scheduler can carry."
 msgstr "この動画は、そのアカウントのスケジューラーが扱える長さを超えています。"
+
+#: src/components/editor/copy.js
+msgid "This video's look needs a newer Duct than this computer has. Update Duct, or choose Plain on the Look tab and apply."
+msgstr "この動画のルックには、このコンピューターにあるバージョンより新しいDuctが必要です。Ductを更新するか、「Look」タブで「Plain」を選択して適用してください。"
 
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "This video's words are not in the shape their template expects, so they are not shown."
@@ -21073,6 +21112,10 @@ msgstr "スケジュール"
 #: src/components/editor/FirstVideo.jsx
 msgid "Your screen, camera and voice. The video stays on this computer."
 msgstr "画面、カメラ、音声を録画します。動画はこのコンピュータに残ります。"
+
+#: src/components/editor/copy.js
+msgid "Your screen, just as you recorded it."
+msgstr "録画したままの画面。"
 
 #: src/app/(auth)/page.js
 #~ msgid "Your session ended. Sign in again and we'll take you back to where you were."

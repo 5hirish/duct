@@ -12,7 +12,8 @@
 //
 // Jobs:
 //   version                          what this helper is and what it can do
-//   probe   { path }                 a recording's length, size, frame rate and audio streams; for a take, its clicks and the zooms they suggest
+//   probe   { path }                 a recording's length, size, frame rate and audio streams; for a take, its clicks and the zooms
+//                                    they suggest; for a landscape video, the looks it can be given
 //   thumbnail { paths }              up to twelve recordings at a glance: each one's length, size, date and a small picture
 //   stills  { path, at }             up to six pictures of one video, at the seconds asked for
 //   audio   { path, stream? }        the recording's voice as small MP3 pieces, for speech-to-text
@@ -20,7 +21,7 @@
 //   transcribe { path, stream?, key }   every word with its times, from the speech model on the person's own key
 //   cut     { path, stream?, captions, spec }   a cut list to the ranges that are kept, placed on the real audio;
 //                                    a long wait is kept too, played fast and muted
-//   render  { edit, out, encoder? }  the edit plan to a video file, a fast-forward mark on each wait
+//   render  { edit, out, encoder? }  the edit plan to a video file, a fast-forward mark on each wait, in the look it names
 //   upload  { path, url, headers? }  a finished video, sent to the address a scheduler gave for it
 //
 // A recording made by Duct's own recorder keeps the voice and the camera in files of their own beside the
@@ -47,10 +48,11 @@ import path from "node:path";
 import { ENCODERS, PlanError, VIDEO_EXT, AUDIO_EXT, existingFile, guardApiKey, guardCaptions, guardCutSpec, guardEdit, guardOutput, resolveRoot, workDir } from "./lib/guard.mjs";
 import { WAITS, chapterLines, clippingHabits, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims, trimSounds } from "./lib/cut.mjs";
 import { hasFfmpeg, parseRate, probe, run, setSafeInputs } from "./lib/ffmpeg.mjs";
+import { LOOKS, listLooks, lookFor, lookStill } from "./lib/look.mjs";
 import { render, soundOf } from "./lib/render.mjs";
-import { applyStyle, loadStyle, lookFiles, withAssets } from "./lib/style.mjs";
+import { applyStyle, driftLoop, loadStyle, lookFiles, withAssets } from "./lib/style.mjs";
 import { cornerCamera, onVideoClock, readTake } from "./lib/take.mjs";
-import { buildTimeline, canvasOf, layoutRanges, mapSourceTime, readTimeline } from "./lib/timeline.mjs";
+import { buildTimeline, canvasOf, firstSource, layoutRanges, mapSourceTime, readTimeline } from "./lib/timeline.mjs";
 import { suggestZooms } from "./lib/zooms.mjs";
 import { UPLOAD_EXT, guardUploadHeaders, guardUploadUrl, putFile } from "./lib/upload.mjs";
 import { OPENROUTER_STT_DEFAULT_MODEL, ownedWords, planChunks, transcribeWithOpenRouter } from "./transcribe/openrouter-stt.mjs";
@@ -89,6 +91,11 @@ function probeJob(req, { root }) {
     answer.clicks = clicks.map((c) => ({ sec: Number(c.sec.toFixed(3)), x: Math.round(c.x), y: Math.round(c.y) }));
     answer.zooms = suggestZooms(clicks, { width: info.width, height: info.height, seconds: info.duration });
   }
+  // The looks this recording can be given, each with where its parts sit and a small picture of its
+  // background, so the page draws what `render` will. No key asks for them, and a page that does not
+  // know them reads past; an older helper lists none, which is how a page knows not to offer any.
+  const looks = listLooks({ width: info.width, height: info.height, camera: Boolean(take.camera) });
+  if (looks.length) answer.looks = looks;
   return answer;
 }
 
@@ -441,6 +448,43 @@ function cutJob(req, { root }) {
   };
 }
 
+// A build of a look's background that was stopped leaves its working files; one still running is minutes old.
+const LOOK_BUILD_STALE_MS = 3600 * 1000;
+
+/**
+ * A look's moving background, made once for a folder and a picture size: the still the helper carries,
+ * written out and drifted (`driftLoop`). Kept in `.duct/looks` in a folder named for what it was made
+ * from, so the next render of any recording here finds it, and cleared like other working files once
+ * nobody has used it for two weeks.
+ */
+function lookBackground(root, look, emit) {
+  const still = lookStill(look);
+  const [width, height] = look.canvas;
+  const dir = workDir(root, "looks", hash([still.toString("base64"), width, height]));
+  sweepWork(root, "looks", dir);
+  const loop = path.join(dir, "drift.mp4");
+  if (isPlainFile(loop)) return loop;
+  for (const name of readdirSync(dir)) {
+    const left = path.join(dir, name);
+    if (Date.now() - lstatSync(left).mtimeMs > LOOK_BUILD_STALE_MS) rmSync(left, { force: true });
+  }
+  // Names of this run's own, so two renders that start together each build one and neither writes into
+  // the other's; the rename puts a whole file in place whichever finishes last.
+  const from = path.join(dir, `still-${process.pid}${path.extname(look.still)}`);
+  const tmp = path.join(dir, `drift-${process.pid}.part.mp4`);
+  try {
+    // Removed first, then made new: a link planted under either name is replaced, never written through.
+    for (const file of [from, tmp]) rmSync(file, { force: true });
+    writeFileSync(from, still, { flag: "wx" });
+    emit({ event: "log", message: `building the background for "${look.name}" at ${width}x${height}, once for this folder` });
+    driftLoop(from, tmp, { width, height });
+    renameSync(tmp, loop);
+  } finally {
+    for (const file of [from, tmp]) rmSync(file, { force: true });
+  }
+  return loop;
+}
+
 function renderJob(req, { root, assets, emit }) {
   fields(req, "request", ["edit", "out", "encoder"]);
   const encoder = req.encoder ?? (process.platform === "darwin" ? "hw" : "x264");
@@ -456,9 +500,21 @@ function renderJob(req, { root, assets, emit }) {
   }
   const hasCamera = Boolean(edit.camera || edit.webcam || Object.values(edit.sources).some((s) => s.camera));
 
-  // The style is ours, not the plan's: the plan only names it. Its library files come from the asset
-  // folder the shell points at; a look that needs one that is not there is refused before any work.
-  if (edit.style) {
+  // A look is a style fitted to this recording (lib/look.mjs): the first source's shape decides the
+  // picture's size and the card, every source is shown whole, and a take's camera goes where the look
+  // puts it. Its background is built further down, once the plan has passed every check.
+  let look = null;
+  if (LOOKS.includes(edit.style)) {
+    const first = firstSource(edit);
+    const info = probe(first.path);
+    const [width, height] = first.crop ?? [info.width, info.height];
+    look = lookFor(edit.style, { width, height, camera: Object.values(edit.sources).some((s) => s.camera) });
+    if (!look) throw new PlanError("edit.style", `"${edit.style}" is for a video that is wider than it is tall`);
+    for (const source of Object.values(edit.sources)) source.aspect ??= "keep";
+    edit = applyStyle({ ...edit, style: look });
+  } else if (edit.style) {
+    // Any other style is ours too, not the plan's: the plan only names it. Its library files come from the
+    // asset folder the shell points at; one that needs a file that is not there is refused before any work.
     let style = loadStyle(edit.style);
     const needs = lookFiles(style);
     if (needs.length && !assets) throw new PlanError("edit.style", `"${edit.style}" needs files that are not on this computer yet`, "no_assets");
@@ -481,6 +537,7 @@ function renderJob(req, { root, assets, emit }) {
   if (edit.camera && !Object.keys(edit.camera.states ?? {}).length) throw new PlanError("edit.camera.states", "a camera needs at least one state, its own or its style's");
   // Last of the checks, because it makes the output's folder: a refused plan leaves nothing behind.
   const out = guardOutput(root, req.out);
+  if (look && !edit.background) edit.background = { video: lookBackground(root, look, emit) };
   const { timeline, warnings } = buildTimeline(edit, { name: path.basename(out, path.extname(out)) });
   const plan = readTimeline(timeline);
   // One working folder per set of recordings, so a second render of the same recording reuses every

@@ -10,6 +10,7 @@
 
 import { AnalyticsEvent, AnalyticsParam, trackEvent } from "./analytics";
 import { authedFetch, authedRequest } from "./authFetch";
+import { lookOf } from "./editorLooks";
 import { providerKeyHeaders } from "./providerKeys";
 
 const PATH = "/api/editor/videos";
@@ -100,6 +101,7 @@ export function applyCut(id, listId, compiled) {
       [AnalyticsParam.Level]: video.cut.level,
       [AnalyticsParam.Cuts]: video.cut.cuts.length - refused,
       [AnalyticsParam.SwitchedOff]: refused,
+      [AnalyticsParam.Look]: lookOf(video.cut),
       [AnalyticsParam.DurationBefore]: Math.round(compiled.seconds.source),
       [AnalyticsParam.Duration]: Math.round(compiled.seconds.cut),
     };
