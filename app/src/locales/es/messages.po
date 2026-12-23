@@ -1311,6 +1311,10 @@ msgstr "{platform} · vía {scheduler}"
 msgid "{platform} is taking it in. This page checks by itself."
 msgstr "{platform} lo está procesando. Esta página lo comprueba sola."
 
+#: src/components/editor/PublishControls.jsx
+msgid "{platform} shows it only on a channel that has verified a phone number."
+msgstr "{platform} solo la muestra en un canal que haya verificado un número de teléfono."
+
 #: src/components/content/PlanBoard.jsx
 #~ msgid "{postCount, plural, one {# post} other {# posts}}"
 #~ msgstr "{postCount, plural, one {# publicación} other {# publicaciones}}"
@@ -1694,6 +1698,8 @@ msgid "{videoShare} of posts · <0>{videoEng}</0> eng."
 msgstr "{videoShare} de publicaciones · <0>{videoEng}</0> interacciones"
 
 #: src/components/content/AnalyticsView.jsx
+#: src/components/editor/PublishControls.jsx
+#: src/components/editor/VideoCard.jsx
 msgid "{views, plural, one {# view} other {# views}}"
 msgstr "{views, plural, one {# vista} other {# vistas}}"
 
@@ -4313,6 +4319,10 @@ msgstr "Verificar:"
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Checked"
 #~ msgstr "Revisado"
+
+#: src/components/editor/PublishControls.jsx
+msgid "checked {read}"
+msgstr "consultado {read}"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Checked connected sources"
@@ -7676,6 +7686,10 @@ msgstr "Encontrado, pero no incluye ninguna página"
 #: src/lib/userProfile.js
 msgid "Founder / CEO"
 msgstr "Fundador / CEO"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Frame at {at}"
+msgstr "Fotograma en {at}"
 
 #: src/components/artifacts/host/StageView.jsx
 msgid "Frame size"
@@ -18072,6 +18086,10 @@ msgstr "Presupuesto del hilo"
 #: src/components/editor/PublishPanel.jsx
 msgid "Three titles, a description and tags, written from what is still said after the cuts. One call on your own model key."
 msgstr "Tres títulos, una descripción y etiquetas, escritos a partir de lo que se sigue diciendo tras los cortes. Una llamada con tu propia clave de modelo."
+
+#: src/components/editor/PublishControls.jsx
+msgid "Thumbnail"
+msgstr "Miniatura"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Ticked sources are read into the report."

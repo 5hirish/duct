@@ -20,7 +20,8 @@ import { useLiveCut } from "@/hooks/useLiveCut";
 import { useRecordingMedia } from "@/hooks/useRecordingMedia";
 import { useRecordingSound } from "@/hooks/useRecordingSound";
 import { useVideoName } from "@/hooks/useVideoName";
-import { addCut, appliedIsCurrent, clock, cutTotals, renderIsCurrent, setReason, toggleCut } from "@/lib/editor";
+import { useVideoStills } from "@/hooks/useVideoStills";
+import { addCut, appliedIsCurrent, clock, cutTotals, renderIsCurrent, setReason, thumbnailFits, toggleCut } from "@/lib/editor";
 import { CutLevel } from "@/lib/editorEnums";
 import { speechReady } from "@/lib/editorApi";
 import { EditorJob, JobCode, helperHas } from "@/lib/editorShell";
@@ -54,6 +55,7 @@ const OWN_CARD = [EditorPhase.WRITING_KIT, EditorPhase.UPLOADING, EditorPhase.PU
  * @param actions    `{ edit, correct, transcribe, propose, apply, render, cancel, writeKit, saveKit, loadOutlets, publish, dismissProblem }`.
  * @param canUpload  Whether the helper here can send a file; read from the shell unless given (the preview gives it).
  * @param glanceWith  `{ glance, can }` for the video's picture, in place of the shell's (the preview gives it).
+ * @param stillsWith  Takes the frames offered as its thumbnail, in place of the helper (the preview gives it).
  * @param openWith   What to play, in place of the shell's (the preview gives it).
  * @param listenWith  The recording's sound, in place of the helper's (the preview gives it).
  * @param compileWith  The exact joins after an edit, in place of the helper's (the preview gives it).
@@ -61,7 +63,7 @@ const OWN_CARD = [EditorPhase.WRITING_KIT, EditorPhase.UPLOADING, EditorPhase.PU
  * @param onReveal   Shows the recording in Finder; omit where nothing can.
  * @param initialLevel, initialTab  For the preview; a person never sets them.
  */
-export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, openWith, listenWith, compileWith, askSpeech = speechReady, onReveal, initialLevel, initialTab = "cut" }) {
+export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, stillsWith, openWith, listenWith, compileWith, askSpeech = speechReady, onReveal, initialLevel, initialTab = "cut" }) {
   const { t } = useLingui();
   const { confirm, dialog } = useConfirm();
   const [level, setLevel] = useState(initialLevel || video.cut?.level || CutLevel.MEDIUM);
@@ -84,6 +86,21 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
   const glances = useRecordingGlances(framed, { enabled: canEdit && Boolean(video.applied), ...glanceWith });
   const frame = glances && glances[glanceId(grantId, framePath)];
   const source = clock(video.probe?.seconds);
+
+  // The frames the thumbnail can be, taken once the tab offers an account
+  // that sets one and a frame is wide enough to be one. The one picked
+  // becomes the tab's picture, so what is shown is what goes out; a new
+  // render starts again from its first frame.
+  const out = rendered ? video.render.out : null;
+  const thumbnails = thumbnailFits(video) && Boolean(outlets?.destinations?.some((d) => d.thumbnail));
+  const stills = useVideoStills(grantId, out, video.render?.seconds, {
+    enabled: tab === "publish" && canEdit && applied && thumbnails,
+    ...(stillsWith && { take: stillsWith }),
+  });
+  const [pick, setPick] = useState({ out: null, at: 0 });
+  const picked = pick.out === out ? pick.at : 0;
+  const shown = stills?.[picked]?.image;
+  const picture = shown ? { ...frame, image: shown } : frame;
 
   // The recording itself, where this window can play it: a player on its left,
   // and the transcript following along. `answer` is null where it cannot, and
@@ -282,12 +299,15 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
                     <RenderSteps video={video} />
                   </JobProgress>
                 ) : (
-                  <VideoFrame video={video} glance={frame} current={rendered} canRender={canEdit && applied} disabled={busy} onRender={actions.render} />
+                  <VideoFrame video={video} glance={picture} current={rendered} canRender={canEdit && applied} disabled={busy} onRender={actions.render} />
                 )}
                 <VideoTitle video={video} kit={kit} disabled={busy} />
                 <PublishControls
                   video={video}
                   outlets={outlets}
+                  stills={stills}
+                  stillAt={picked}
+                  onStill={(at) => setPick({ out, at })}
                   phase={phase}
                   progress={progress}
                   startedAt={startedAt}

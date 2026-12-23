@@ -10,21 +10,24 @@
 //
 // Publishing is the person's click and nothing else starts it. The
 // description, the chapters and the tags go out as the kit beside it has
-// them. What became of it stays here: where it went, who can see it, and the
-// scheduler's own words if it said no.
+// them, and the thumbnail is the frame picked here (the tab's picture shows
+// it). What became of it stays here: where it went, who can see it, how many
+// have watched, and the scheduler's own words if it said no.
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { ExternalLink, TriangleAlert } from "lucide-react";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { EditorPhase } from "@/hooks/useEditorVideo";
-import { UNVERIFIED_SECONDS, clock, destinationProblem, publishCard, renderIsCurrent } from "@/lib/editor";
+import { UNVERIFIED_SECONDS, VERIFIED_THUMBNAIL, clock, destinationProblem, publishCard, renderIsCurrent, thumbnailBody } from "@/lib/editor";
 import { PublishState } from "@/lib/editorEnums";
+import { relativeTime } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { PlatformGlyph } from "@/components/content/platformGlyphs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { SkeletonText } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import JobProgress from "./JobProgress";
 import LevelPicker from "./LevelPicker";
 import { ACCOUNTS_HREF, PUBLISH_STATE_LABEL, VISIBILITIES } from "./copy";
@@ -46,6 +49,9 @@ function Record({ publish, canAgain, onAgain }) {
   const visibility = VISIBILITIES.find((v) => v.value === publish.visibility);
   const link = publish.state === PublishState.PUBLISHED && publish.url;
   const again = canAgain && publish.state !== PublishState.PUBLISHING;
+  // What the scheduler last reported; absent while it has not, never shown as zero.
+  const views = publish.state === PublishState.PUBLISHED && Number.isFinite(publish.views) ? publish.views : null;
+  const read = relativeTime(publish.views_read_at, { locale: i18n.locale });
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
@@ -55,6 +61,12 @@ function Record({ publish, canAgain, onAgain }) {
           <span className="truncate">{handle(publish)}</span>
         </span>
         {visibility && publish.state !== PublishState.FAILED && <span className="text-muted-foreground">{i18n._(visibility.label)}</span>}
+        {views !== null && (
+          <span className="tabular-nums">
+            <Plural value={views} one="# view" other="# views" />
+            {read && <span className="text-xs text-muted-foreground"> · <Trans>checked {read}</Trans></span>}
+          </span>
+        )}
       </div>
       {publish.state === PublishState.PUBLISHING && (
         <p className="text-xs text-muted-foreground"><Trans>{platform} is taking it in. This page checks by itself.</Trans></p>
@@ -87,6 +99,53 @@ function Record({ publish, canAgain, onAgain }) {
   );
 }
 
+/**
+ * The frames the thumbnail can be: the one the tab's picture shows first,
+ * then moments across the video. One is always picked; a frame still on its
+ * way is a placeholder at its final size.
+ */
+function ThumbnailPicker({ stills, picked, onPick, platform, verifiedOnly, disabled }) {
+  const { t } = useLingui();
+  const label = useId();
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p id={label} className="text-xs text-muted-foreground"><Trans>Thumbnail</Trans></p>
+      <div role="radiogroup" aria-labelledby={label} className="grid grid-cols-3 gap-2 @md:grid-cols-6">
+        {stills.map((still, n) => {
+          const at = clock(still.sec);
+          const chosen = n === picked;
+          return (
+            <button
+              key={still.sec}
+              type="button"
+              role="radio"
+              aria-checked={chosen}
+              aria-label={t`Frame at ${at}`}
+              title={at}
+              disabled={disabled || !still.image}
+              onClick={() => onPick(n)}
+              className={cn(
+                "relative aspect-video overflow-hidden rounded-md border bg-muted outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-default",
+                chosen && still.image && "ring-2 ring-brand ring-offset-2 ring-offset-background",
+              )}
+            >
+              {still.image ? (
+                // A data: URL from the helper, drawn as it is: no optimiser has anything to fetch.
+                <img src={still.image} alt="" className="absolute inset-0 size-full object-contain" />
+              ) : (
+                <Skeleton className="absolute inset-0 rounded-none" />
+              )}
+            </button>
+          );
+        })}
+      </div>
+      {verifiedOnly && (
+        <p className="text-xs text-muted-foreground"><Trans>{platform} shows it only on a channel that has verified a phone number.</Trans></p>
+      )}
+    </div>
+  );
+}
+
 /** Nothing can take the file yet: one line on why, and the one thing to do about it. */
 function NoOutlet({ outlets, onLoad }) {
   const { i18n } = useLingui();
@@ -114,16 +173,18 @@ function NoOutlet({ outlets, onLoad }) {
 /**
  * @param video       The video; shown once its render is current, or a publish is on record.
  * @param outlets     `{ destinations, carriers, connected, failed? }` from `useEditorVideo`, null until asked.
+ * @param stills      Frames the thumbnail can be (`useVideoStills`), null where there are none.
+ * @param stillAt     Which of `stills` is picked; `onStill(n)` picks another.
  * @param phase, progress, startedAt  From `useEditorVideo`.
  * @param canPublish  Whether this window can send the file: the desktop app, helper ready.
  * @param canUpload   Whether the helper here has the upload job (an older desktop app does not).
  * @param quiet       Another step comes first (the kit is not written), so the button is not the filled one.
  * @param disabled    While another step runs.
  * @param onLoad      Asks where the video can go.
- * @param onPublish   ({ account, visibility }) => void: the person's click.
+ * @param onPublish   ({ account, visibility, thumbnail }) => void: the person's click.
  * @param onCancel    Stops the send.
  */
-export default function PublishControls({ video, outlets, phase, progress, startedAt, canPublish, canUpload, quiet, disabled, onLoad, onPublish, onCancel }) {
+export default function PublishControls({ video, outlets, stills = null, stillAt = 0, onStill, phase, progress, startedAt, canPublish, canUpload, quiet, disabled, onLoad, onPublish, onCancel }) {
   const { t } = useLingui();
   const [again, setAgain] = useState(false);
   const [picked, setPicked] = useState("");
@@ -163,10 +224,12 @@ export default function PublishControls({ video, outlets, phase, progress, start
   const long = (Number(video.render?.seconds) || 0) > (UNVERIFIED_SECONDS[destination.platform] ?? Infinity);
   const limit = clock(destination.max_seconds);
   const length = clock(video.render?.seconds);
+  // Only an account whose scheduler sets a thumbnail is offered one; elsewhere the platform picks a frame.
+  const offered = destination.thumbnail && stills?.length > 0 ? stills : null;
   // Once this cut is on its way, this goes back to showing the record.
   const send = () => {
     setAgain(false);
-    onPublish({ account: destination.link_id, visibility });
+    onPublish({ account: destination.link_id, visibility, thumbnail: thumbnailBody(offered?.[stillAt]?.image) });
   };
 
   return (
@@ -178,6 +241,17 @@ export default function PublishControls({ video, outlets, phase, progress, start
             {destinations.map((d) => <SelectItem key={d.link_id} value={d.link_id}>{d.platform_label} · {handle(d)}</SelectItem>)}
           </SelectContent>
         </Select>
+      )}
+
+      {offered && (
+        <ThumbnailPicker
+          stills={offered}
+          picked={stillAt}
+          onPick={onStill}
+          platform={platform}
+          verifiedOnly={VERIFIED_THUMBNAIL.includes(destination.platform)}
+          disabled={disabled}
+        />
       )}
 
       <LevelPicker value={visibility} onChange={setVisibility} options={VISIBILITIES} label={t`Who can see it`} disabled={disabled} />

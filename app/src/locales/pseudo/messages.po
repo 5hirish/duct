@@ -1311,6 +1311,10 @@ msgstr ""
 msgid "{platform} is taking it in. This page checks by itself."
 msgstr ""
 
+#: src/components/editor/PublishControls.jsx
+msgid "{platform} shows it only on a channel that has verified a phone number."
+msgstr ""
+
 #: src/components/content/PlanBoard.jsx
 #~ msgid "{postCount, plural, one {# post} other {# posts}}"
 #~ msgstr ""
@@ -1694,6 +1698,8 @@ msgid "{videoShare} of posts · <0>{videoEng}</0> eng."
 msgstr ""
 
 #: src/components/content/AnalyticsView.jsx
+#: src/components/editor/PublishControls.jsx
+#: src/components/editor/VideoCard.jsx
 msgid "{views, plural, one {# view} other {# views}}"
 msgstr ""
 
@@ -4307,6 +4313,10 @@ msgstr ""
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Checked"
 #~ msgstr ""
+
+#: src/components/editor/PublishControls.jsx
+msgid "checked {read}"
+msgstr ""
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Checked connected sources"
@@ -7669,6 +7679,10 @@ msgstr ""
 
 #: src/lib/userProfile.js
 msgid "Founder / CEO"
+msgstr ""
+
+#: src/components/editor/PublishControls.jsx
+msgid "Frame at {at}"
 msgstr ""
 
 #: src/components/artifacts/host/StageView.jsx
@@ -18066,6 +18080,10 @@ msgstr ""
 
 #: src/components/editor/PublishPanel.jsx
 msgid "Three titles, a description and tags, written from what is still said after the cuts. One call on your own model key."
+msgstr ""
+
+#: src/components/editor/PublishControls.jsx
+msgid "Thumbnail"
 msgstr ""
 
 #: src/components/content/AnalyticsReport.jsx

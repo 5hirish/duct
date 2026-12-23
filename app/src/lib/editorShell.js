@@ -362,6 +362,22 @@ function pictureUrl(image) {
 }
 
 /**
+ * Pictures of one video at the seconds asked for (the helper's `stills` job,
+ * 640 pixels on the long side): `[{ sec, image }]`, `image` a `data:` URL,
+ * with any frame that would not decode left out. Null where the helper here
+ * has no such job or no frame came back. Run quietly: nobody pressed a
+ * button for it, and a person's own job comes first.
+ */
+export async function takeStills(grantId, path, at, { signal, invoke = tauri, has = helperHas } = {}) {
+  if (!has(EditorJob.STILLS)) return null;
+  const result = await runQuietly({ job: EditorJob.STILLS, grantId, request: { path, at } }, { signal, invoke });
+  const stills = (Array.isArray(result?.stills) ? result.stills : [])
+    .map((still) => ({ sec: Number(still?.sec) || 0, image: pictureUrl(still?.image) }))
+    .filter((still) => still.image);
+  return stills.length ? stills : null;
+}
+
+/**
  * A look at recordings in one granted folder: `{ [path]: { seconds, width,
  * height, image } }`, `image` a `data:` URL or null (a voiceover, or a frame
  * that would not decode). `items` are `{ path, modified? }`; the date is

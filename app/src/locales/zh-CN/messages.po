@@ -1212,6 +1212,10 @@ msgstr "{platform} · 通过 {scheduler}"
 msgid "{platform} is taking it in. This page checks by itself."
 msgstr "{platform} 正在处理。此页面会自动检查。"
 
+#: src/components/editor/PublishControls.jsx
+msgid "{platform} shows it only on a channel that has verified a phone number."
+msgstr "{platform} 只在已验证手机号的频道上显示它。"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "{postCount} posts · {avgViewsText} avg views"
 msgstr "{postCount} 篇帖子 · {avgViewsText} 平均浏览量"
@@ -1563,6 +1567,8 @@ msgid "{videoShare} of posts · <0>{videoEng}</0> eng."
 msgstr "{videoShare} 的帖子 · <0>{videoEng}</0> 互动"
 
 #: src/components/content/AnalyticsView.jsx
+#: src/components/editor/PublishControls.jsx
+#: src/components/editor/VideoCard.jsx
 msgid "{views, plural, one {# view} other {# views}}"
 msgstr "{views, plural, other {# 次查看}}"
 
@@ -3939,6 +3945,10 @@ msgstr "检查你选择的项目，然后重试。"
 #: src/components/artifacts/blocks/ActionList.jsx
 msgid "Check:"
 msgstr "检查："
+
+#: src/components/editor/PublishControls.jsx
+msgid "checked {read}"
+msgstr "{read}获取"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Checked connected sources"
@@ -7007,6 +7017,10 @@ msgstr "已找到，但没有列出任何页面"
 #: src/lib/userProfile.js
 msgid "Founder / CEO"
 msgstr "创始人 / CEO"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Frame at {at}"
+msgstr "{at} 处的画面"
 
 #: src/components/artifacts/host/StageView.jsx
 msgid "Frame size"
@@ -16669,6 +16683,10 @@ msgstr "对话预算"
 #: src/components/editor/PublishPanel.jsx
 msgid "Three titles, a description and tags, written from what is still said after the cuts. One call on your own model key."
 msgstr "根据删减后保留的内容，撰写三个标题、一段描述和若干标签。使用你自己的模型密钥调用一次。"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Thumbnail"
+msgstr "缩略图"
 
 #: src/components/content/AnalyticsReport.jsx
 #~ msgid "Ticked sources are read into the report."
