@@ -95,11 +95,13 @@ export function CookieConsent({ onAccept, onDecline }) {
           </Trans>
         </p>
       </div>
-      <div className="flex w-full shrink-0 gap-2.5 sm:w-auto">
-        <Button variant="outline" className="flex-1 sm:flex-none" onClick={onDecline}>
+      {/* Two equal columns, so neither answer is wider for having the longer
+          word: "Akzeptieren" outgrew "Ablehnen" when each fitted its own. */}
+      <div className="grid w-full shrink-0 grid-cols-2 gap-2.5 sm:w-auto">
+        <Button variant="outline" onClick={onDecline}>
           <Trans>Decline</Trans>
         </Button>
-        <Button className="flex-1 sm:flex-none" onClick={onAccept}>
+        <Button onClick={onAccept}>
           <Trans>Accept</Trans>
         </Button>
       </div>
