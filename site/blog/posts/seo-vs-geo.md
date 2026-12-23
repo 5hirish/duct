@@ -1,7 +1,7 @@
 ---
 title: "SEO vs GEO: What Actually Changes for a Small Site"
 seoTitle: "SEO vs GEO: What Actually Changes for a Small Site"
-date: Dec 18 2026
+date: Dec 23 2026
 author: Shirish Kadam
 category: Growth
 tags: seo, geo, ai search, robots.txt, chatgpt
