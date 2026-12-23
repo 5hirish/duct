@@ -15669,6 +15669,7 @@ msgstr "Mostrar chave"
 
 #: src/components/content/DraftsQueue.jsx
 #: src/components/content/PublishModal.jsx
+#: src/components/CookieConsent.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Show less"
 msgstr "Mostrar menos"
@@ -15681,6 +15682,7 @@ msgstr "Mostrar menos sinais"
 #~ msgid "Show me while recording"
 #~ msgstr "Me mostrar durante a gravação"
 
+#: src/components/CookieConsent.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Show more"
 msgstr "Mostrar mais"

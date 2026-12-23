@@ -15668,6 +15668,7 @@ msgstr "Schlüssel anzeigen"
 
 #: src/components/content/DraftsQueue.jsx
 #: src/components/content/PublishModal.jsx
+#: src/components/CookieConsent.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Show less"
 msgstr "Weniger anzeigen"
@@ -15680,6 +15681,7 @@ msgstr "Weniger Signale anzeigen"
 #~ msgid "Show me while recording"
 #~ msgstr "Mich beim Aufnehmen zeigen"
 
+#: src/components/CookieConsent.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Show more"
 msgstr "Mehr anzeigen"

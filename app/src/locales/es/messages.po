@@ -15668,6 +15668,7 @@ msgstr "Mostrar clave"
 
 #: src/components/content/DraftsQueue.jsx
 #: src/components/content/PublishModal.jsx
+#: src/components/CookieConsent.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Show less"
 msgstr "Mostrar menos"
@@ -15680,6 +15681,7 @@ msgstr "Mostrar menos señales"
 #~ msgid "Show me while recording"
 #~ msgstr "Verme mientras grabo"
 
+#: src/components/CookieConsent.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Show more"
 msgstr "Mostrar más"
