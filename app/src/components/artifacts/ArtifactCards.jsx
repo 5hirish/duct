@@ -129,16 +129,18 @@ export function DocumentThumbnail({ content, html = false, svg = false, classNam
  * The top of a report Duct designed, drawn by its own view at thumbnail
  * scale. `row` is the whole stored row (the list leaves the run out).
  * A page or an app draws its own ground, so only a report of sections
- * fades into the card.
+ * fades into the card. `scale` is how small it is drawn: a document's
+ * thumbnail by default, larger where the box is wide and what is inside is a
+ * tool to recognise, not a page to place (an app's card, apps/AppCard.jsx).
  */
-export function RunThumbnail({ row, className = "" }) {
+export function RunThumbnail({ row, className = "", scale = PREVIEW_SCALE }) {
   const own = Boolean(row?.meta?.page || row?.meta?.app);
   return (
     <div className={cn("relative overflow-hidden bg-card", className)} aria-hidden="true">
       <div
         inert
         className="pointer-events-none absolute left-0 top-0 origin-top-left select-none"
-        style={{ width: `${100 / PREVIEW_SCALE}%`, transform: `scale(${PREVIEW_SCALE})` }}
+        style={{ width: `${100 / scale}%`, transform: `scale(${scale})` }}
       >
         <StoredArtifactRun artifact={row} className="px-4 py-5" />
       </div>

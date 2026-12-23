@@ -5,6 +5,7 @@
 // question, `{ __send__ }` is the user typing the next message.
 import { readFileSync } from "node:fs";
 import * as story from "../../app/src/lib/__fixtures__/solo-story.mjs";
+import * as apps from "./routes/apps.mjs";
 import * as content from "./routes/content.mjs";
 import * as editor from "./routes/editor.mjs";
 import * as library from "./routes/library.mjs";
@@ -358,6 +359,8 @@ export function project() {
 // document and post pages (design/tools/screens.mjs).
 export const SHOWCASE = Object.freeze({
   artifactId: library.SHOWCASE_ARTIFACT_ID,
+  // An app on its own page, one of the three pinned (routes/apps.mjs).
+  appId: apps.SHOWCASE_APP_ID,
   // Posted, with synced numbers and a review score (routes/content.mjs).
   postedPostId: "post_1",
   // Editor Studio: a cut list waiting for review, and one applied and rendered.
@@ -375,6 +378,7 @@ export const EDITOR_SHELL = editor.SHELL;
 // below are the ones the session screenshots needed first.
 export function routes() {
   return {
+    ...apps.routes(story),
     ...content.routes(story),
     ...editor.routes(story),
     ...library.routes(story),

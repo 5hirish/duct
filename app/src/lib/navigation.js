@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import { CalendarClock, Clapperboard, FileText, History, House, LayoutPanelTop, PenLine, Plug, Search, ShieldCheck } from "lucide-react";
+import { CalendarClock, Clapperboard, FileText, History, House, LayoutGrid, LayoutPanelTop, PenLine, Plug, Search, ShieldCheck } from "lucide-react";
 
 /** The words a place's `tag` can be. */
 export const NAV_TAGS = {
@@ -24,6 +24,12 @@ export const NAV_TAGS = {
  * `new` for one that people who already know Duct have not seen yet, `beta`
  * for one still finding its shape. Take `new` off with the next place that
  * earns it; two at once and neither is news.
+ *
+ * `showWhen` names something the project must have for the place to exist
+ * for this person yet ("apps": at least one listed app). Unlike `available`
+ * it is known only at run time, so each surface passes what it knows: the
+ * sidebar skips the row, and `navigableItems({ apps: true })` is how the
+ * palette says the project has some.
  *
  * `label` on a section and on an item is a Lingui descriptor, not a string:
  * render it with `i18n._(item.label)` from `useLingui()`. A `t` here would be
@@ -58,6 +64,18 @@ export const NAV_SECTIONS = [
         available: true,
         matchPrefix: "/canvas",
         tag: "new",
+      },
+      {
+        // Small tools kept to open again (#915), with the ones this person
+        // pinned listed under it. No `tag`: Canvas holds `new`. Until the
+        // project has an app there is nothing here to go to.
+        key: "apps",
+        label: msg`Apps`,
+        icon: LayoutGrid,
+        href: "/apps",
+        available: true,
+        matchPrefix: "/apps",
+        showWhen: "apps",
       },
       {
         key: "seo_audit",
@@ -141,11 +159,15 @@ export const NAV_SECTIONS = [
   },
 ];
 
-/** Flat list of the reachable destinations, for search-style surfaces. */
-export function navigableItems() {
+/**
+ * Flat list of the reachable destinations, for search-style surfaces. `has`
+ * says which `showWhen` conditions hold (`{ apps: true }`); a place whose
+ * condition is not named there is left out.
+ */
+export function navigableItems(has = {}) {
   return NAV_SECTIONS.flatMap((section) =>
     section.items
-      .filter((item) => item.available && item.href)
+      .filter((item) => item.available && item.href && (!item.showWhen || Boolean(has[item.showWhen])))
       .map((item) => ({ ...item, sectionLabel: section.label }))
   );
 }

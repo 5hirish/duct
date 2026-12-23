@@ -19,6 +19,10 @@ export const Art = Object.freeze({
   PHONE: "phone",
   IMAGE: "image",
   VIDEO: "video",
+  // An app that is a form with an answer. No stored document maps to it
+  // (`artOf` draws every app as APP); the Apps page's invitation shows it
+  // beside APP so two apps in one row are two different pictures.
+  CALCULATOR: "calculator",
 });
 
 const ART_OF_ARTBOARD = { desktop: Art.PAGE, slides: Art.SLIDE, phone: Art.PHONE };
@@ -37,6 +41,7 @@ export function artOf(doc) {
 export const ART_SIZE = Object.freeze({
   [Art.REPORT]: { w: 86, h: 62 },
   [Art.APP]: { w: 86, h: 62 },
+  [Art.CALCULATOR]: { w: 86, h: 62 },
   [Art.TABLE]: { w: 86, h: 62 },
   [Art.SLIDE]: { w: 96, h: 54 },
   [Art.DOC]: { w: 50, h: 62 },

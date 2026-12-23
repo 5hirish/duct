@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
+  ChevronDown,
   Gauge,
   Check,
   Plus,
@@ -38,9 +39,14 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarSeparator,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import {
   DropdownMenu,
@@ -88,6 +94,8 @@ import { NAV_SECTIONS, NAV_TAGS } from "@/lib/navigation";
 import { runsUnder } from "@/lib/liveRuns";
 import { useLiveRuns } from "@/hooks/useLiveRuns";
 import { useScheduledWaiting } from "@/hooks/useScheduledWaiting";
+import { useApps, useAppsNavOpen } from "@/hooks/useApps";
+import { appHref, appIcon, appIdFromPath, pinnedApps } from "@/lib/appPins";
 import { LanguageMenuItem } from "@/components/LanguageMenu";
 
 // ---------------------------------------------------------------------------
@@ -650,8 +658,12 @@ function useConnectionCount() {
 /**
  * One place in the sidebar. Its tag sits against its name and what is
  * happening there sits at the far edge, so a run working in a new place shows both.
+ *
+ * Two slots for a place that holds other places (Apps and its pinned apps):
+ * `action` is a button of the row's own at its far edge, beside the link and
+ * never inside it, and `children` is what the row opens to underneath.
  */
-export function NavRow({ item, active = false, working = false, waiting = 0, count = 0 }) {
+export function NavRow({ item, active = false, working = false, waiting = 0, count = 0, action = null, children = null }) {
   const { t, i18n } = useLingui();
   const Icon = item.icon;
   const label = i18n._(item.label);
@@ -693,7 +705,94 @@ export function NavRow({ item, active = false, working = false, waiting = 0, cou
           ) : null}
         </Link>
       </SidebarMenuButton>
+      {action}
+      {children}
     </SidebarMenuItem>
+  );
+}
+
+/**
+ * Apps, with the apps this person pinned under it (#915): each with its own
+ * mark and name, the open one marked. The chevron is the row's `action`; it
+ * opens and closes the list and is there only when something is pinned.
+ *
+ * A pinned row is the height of a finger where there is no mouse: these are
+ * the sidebar's shortest rows, and the ones opened most.
+ *
+ * Given its state (`pinned`, `open`) so /preview can draw every one of them.
+ */
+export function AppsNavRow({ item, pinned = [], activeAppId = "", active = false, open = true, onToggle }) {
+  const { t } = useLingui();
+  const listId = useId();
+  const hasPins = pinned.length > 0;
+  return (
+    <NavRow
+      item={item}
+      active={active}
+      action={hasPins && (
+        <SidebarMenuAction
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-label={t`Pinned apps`}
+          // 24px, the floor for a target, where the primitive's is 20,
+          // re-centred on the row for it; a finger gets 44 around it at any
+          // width (the primitive drops its wider reach on a tablet).
+          className="w-6 peer-data-[size=default]/menu-button:top-1.5 pointer-coarse:after:-inset-2.5 pointer-coarse:after:block!"
+        >
+          <ChevronDown className={cn(!open && "-rotate-90")} aria-hidden="true" />
+        </SidebarMenuAction>
+      )}
+    >
+      {hasPins && open && (
+        // No rule down the side: the indent and each app's own mark already
+        // say these belong to Apps.
+        <SidebarMenuSub id={listId} className="mt-1 border-l-0">
+          {pinned.map((app) => {
+            const Icon = appIcon(app.icon);
+            const title = app.title || t`Untitled app`;
+            return (
+              <SidebarMenuSubItem key={app.app_id}>
+                <SidebarMenuSubButton asChild isActive={app.app_id === activeAppId} className="pointer-coarse:h-11">
+                  <Link href={appHref(app.app_id)} title={title}>
+                    <Icon aria-hidden="true" />
+                    <span>{title}</span>
+                  </Link>
+                </SidebarMenuSubButton>
+              </SidebarMenuSubItem>
+            );
+          })}
+        </SidebarMenuSub>
+      )}
+    </NavRow>
+  );
+}
+
+/**
+ * The Apps row as the sidebar draws it: this person's pins, whether they
+ * left the list open, and which app is on screen.
+ *
+ * One row is marked at a time. With an app open that is the app's own row,
+ * so Apps itself is marked only when that row is not on screen: the app is
+ * not pinned, the list is closed, or the sidebar is down to its icons.
+ */
+function SidebarApps({ item, apps, pins, pathname, here }) {
+  const { state, isMobile } = useSidebar();
+  const [open, toggle] = useAppsNavOpen();
+  const pinned = pinnedApps(apps, pins);
+  const activeAppId = appIdFromPath(pathname);
+  const listShowing = open && (isMobile || state === "expanded");
+  const ownRowShowing = listShowing && pinned.some((app) => app.app_id === activeAppId);
+  return (
+    <AppsNavRow
+      item={item}
+      pinned={pinned}
+      activeAppId={activeAppId}
+      active={here && !ownRowShowing}
+      open={open}
+      onToggle={toggle}
+    />
   );
 }
 
@@ -705,6 +804,8 @@ export default function AppSidebar() {
   // Runs this tab left mid-turn: the entry they belong to pulses until the
   // backend says the turn is over or the page picks the run back up.
   const liveRuns = useLiveRuns();
+  // What is listed under Apps in this project, and this person's pins.
+  const { apps, pins } = useApps();
 
   function isActive(item) {
     if (!item.matchPrefix || !pathname) return false;
@@ -769,6 +870,12 @@ export default function AppSidebar() {
                     const working = runsUnder(liveRuns, item.matchPrefix).length > 0;
 
                     if (!item.available) return null;
+                    if (item.showWhen === "apps") {
+                      // Nobody is shown an empty section: Apps is a place
+                      // once the project has one.
+                      if (apps.length === 0) return null;
+                      return <SidebarApps key={item.key} item={item} apps={apps} pins={pins} pathname={pathname} here={isActive(item)} />;
+                    }
                     const count = item.badge === "connections" ? connectionCount : 0;
                     const waiting = item.badge === "scheduled" ? scheduledWaiting : 0;
 

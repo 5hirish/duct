@@ -1,7 +1,8 @@
 /**
  * Small pictures of what lands on a canvas: a report, an app, a page, a
  * carousel slide, a video. One drawing each, used large as the examples on
- * the canvas's start (CanvasStart.jsx) and small in a past canvas's picture.
+ * the canvas's start (CanvasStart.jsx) and on the Apps page's invitation
+ * (apps/AppsInvite.jsx), and small in a past canvas's picture.
  *
  * `words` (already translated, from CanvasStart's EXAMPLES) and `sample`
  * put the example's words and figures in, so each reads as a real piece; a
@@ -104,6 +105,26 @@ const DRAW = {
         <rect x="152" y="86" width="72" height="64" rx="12" fill={WASH} />
         {words && <Words x={152} y={124} w={72} h={14} size={10}><div style={{ textAlign: "center" }}>{words.unit}</div></Words>}
         {sample ? <Figure x={188} y={words ? 117 : 126} size={24} fill={BRAND}>+19</Figure> : <path d="m174 126 14-16 14 16" fill="none" stroke={BRAND} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />}
+      </>
+    ),
+  },
+  [Art.CALCULATOR]: {
+    box: [240, 172],
+    draw: ({ sample, words }) => (
+      <>
+        {words ? <Words x={16} y={11} w={210} h={20} size={14} weight={700}>{words.title}</Words> : <Bars x={16} y={18} widths={[148]} h={10} fill={INK} />}
+        {[16, 126].map((x, i) => (
+          <g key={x}>
+            {words ? <Words x={x} y={40} w={98} h={14} size={9} color="#7a7067">{i ? words.second : words.first}</Words> : <Bars x={x} y={44} widths={[i ? 34 : 46]} h={5} />}
+            <rect x={x + 0.75} y="56.75" width="96.5" height="26.5" rx="6" fill={PAPER} stroke={BAR} strokeWidth="1.5" />
+            {sample ? <Figure x={x + 10} y={74} size={11} anchor="start">{i ? "12" : "5"}</Figure> : <Bars x={x + 10} y={67} widths={[24]} />}
+          </g>
+        ))}
+        <rect x="16" y="98" width="208" height="58" rx="12" fill={WASH} />
+        {sample ? <Figure x={30} y={words ? 126 : 135} size={24} fill={BRAND} anchor="start">€228</Figure> : <Bars x={30} y={119} widths={[84]} h={16} fill={BRAND} />}
+        {words && <Words x={30} y={132} w={120} h={14} size={10}>{words.unit}</Words>}
+        <rect x="166" y="114" width="44" height="26" rx="13" fill={BRAND} />
+        <path d="M181 127h14m-5-5 5 5-5 5" fill="none" stroke={PAPER} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
       </>
     ),
   },

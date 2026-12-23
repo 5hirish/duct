@@ -29,6 +29,8 @@ const SCALE = new Set([
 const CLEAN = new Set([
   // The consent page's water channel: a drawing, no type of its own.
   "agent-consent.css",
+  // The Apps page's invitation: how three papers lie and land, no type.
+  "apps-invite.css",
   "base.css",
   "canvas-start.css",
   // The chat pane and the board frame redefine surface tokens; no type.

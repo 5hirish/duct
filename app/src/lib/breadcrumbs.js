@@ -20,6 +20,7 @@ const SEGMENT_LABELS = {
   seo: msg`SEO Audit`,
   execute: msg`Changes`,
   artifacts: msg`Documents`,
+  apps: msg`Apps`,
   connections: msg`Toolbox`,
   scheduled: msg`Scheduled`,
   projects: msg`Projects`,

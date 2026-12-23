@@ -1,0 +1,56 @@
+"use client";
+
+/**
+ * The Apps section's two calls (#915): what is listed under Apps in a
+ * project with the caller's pins, and replacing those pins.
+ *
+ * Both are the caller's own view of one project (`/api/user/apps`, backend
+ * routes/apps.py; a non-member gets a 404). The app-host calls on the same
+ * router (`/api/user/apps/{id}/call`) are `lib/appHost.js`'s.
+ *
+ * The sidebar, the command palette and the page all ask the same question as
+ * a screen loads, so a read in flight is shared: one request per project,
+ * whoever asks. Nothing is cached past the answer, because a pin made in
+ * another tab has to show on the next focus.
+ */
+import { authedRequest } from "./authFetch";
+import { appsFrom } from "./appPins";
+
+/**
+ * Fired on `window` when the caller's pins change, so the sidebar follows the
+ * page. `detail` is `{ projectId, pins }` when the new list is already known
+ * (a click, before the server has answered); without it a listener reads
+ * again. A `storage` event would not cover this: the write goes to the server.
+ */
+export const APPS_CHANGED = "duct:apps-changed";
+
+export function notifyAppsChanged(detail) {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(APPS_CHANGED, { detail }));
+}
+
+const appsPath = (projectId, rest = "") =>
+  `/api/user/apps${rest}?${new URLSearchParams({ project_id: projectId })}`;
+
+const inFlight = new Map();
+
+/** `{ apps, pins, maxPins, members }` for one project (`appsFrom`). */
+export function listApps(projectId) {
+  const pending = inFlight.get(projectId);
+  if (pending) return pending;
+  const read = authedRequest(appsPath(projectId))
+    .then(appsFrom)
+    .finally(() => inFlight.delete(projectId));
+  inFlight.set(projectId, read);
+  return read;
+}
+
+/**
+ * Replace the caller's pins with `appIds`, in that order. Resolves to the
+ * list the server kept. Throws with `error.reason` set to a `PinRefusal`
+ * when it kept nothing: one too many, or an app that is no longer listed.
+ */
+export async function setPinnedApps(projectId, appIds) {
+  const out = await authedRequest(appsPath(projectId, "/pins"), { method: "PUT", body: { app_ids: appIds } });
+  // A backend that answers without the list (the fixture one) kept what was sent.
+  return Array.isArray(out?.pins) ? out.pins : appIds;
+}
