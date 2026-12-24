@@ -96,6 +96,62 @@ def test_a_changed_fact_is_reported_in_words_a_reviewer_can_check():
     before = {**now, astra: {**now[astra], "price": (5.0, 25.0, 0.5, 6.25)}}
 
     assert sync.changes(now, now) == []
-    assert sync.changes(before, now) == [
+    [change] = sync.changes(before, now)
+    assert change.line() == (
         f"{astra}: price (5.0, 25.0, 0.5, 6.25) here, (10.0, 50.0, 1.0, 12.5) on models.dev (openai:{astra})"
-    ]
+    )
+
+
+def test_the_weekly_issue_names_the_model_both_figures_and_the_command():
+    """Nobody opens a log: the issue alone says what moved and what to run."""
+    now, _ = sync.facts_from(CATALOGUE)
+    astra = ModelName.GPT_6_ASTRA.value
+    before = {**now, astra: {**now[astra], "window": 400_000}}
+
+    issue = sync.report(sync.changes(before, now), [], date(2027, 1, 4))
+
+    assert f"| `{astra}` | window | `400000` | `922000` |" in issue
+    assert f"`{sync.SYNC_COMMAND}`" in issue
+    # A row to delete is a different job from a sync, and is said apart.
+    overdue = sync.report([], ["gemini-3.8-flash: its held price ended."], date(2027, 1, 4))
+    assert "- gemini-3.8-flash: its held price ended." in overdue and "What differs" not in overdue
+
+
+def test_a_clean_check_writes_no_issue():
+    """An empty report is how the workflow tells "nothing to do" from "found
+    something", so it must be empty, not a heading over nothing."""
+    assert sync.report([], [], date(2027, 1, 4)) == ""
+
+
+def _label_row(label: str) -> str:
+    """The issue's table row for a model whose name changed to ``label``."""
+    now, _ = sync.facts_from(CATALOGUE)
+    astra = ModelName.GPT_6_ASTRA.value
+    changed = {**now, astra: {**now[astra], "label": label}}
+    issue = sync.report(sync.changes(now, changed), [], date(2027, 1, 4))
+    [row] = [line for line in issue.splitlines() if line.startswith(f"| `{astra}` | label")]
+    return row
+
+
+def test_a_catalogue_name_cannot_mention_link_or_break_the_table():
+    """The name is a stranger's text and the report becomes an issue."""
+    row = _label_row("GPT | @someone `[x](http://evil.example)`")
+
+    assert row.count("|") == 6 and row.count("`") == 8
+
+
+def test_a_catalogue_name_cannot_end_its_row_with_any_line_ending():
+    """Markdown ends a table row at a bare carriage return as well as a
+    newline, and the text after it would no longer be inside code. Whatever
+    the name holds, its row is one line that still ends the table cell."""
+    for ending in ("\r", "\r\r", "\r\n", "\n", "\u2028", "\u2029", "\x85", "\x0b", "\x0c", "\x1c"):
+        row = _label_row(f"GPT{ending}@someone [x](http://evil.example)")
+
+        assert row.endswith("` |") and "GPT @someone" in row, repr(ending)
+        assert row.count("`") == 8 and not any(ch in row for ch in "\r\n\u2028\u2029\x85\x0b\x0c\x1c"), repr(ending)
+
+
+def test_a_catalogue_name_cannot_bury_the_table():
+    row = _label_row("A" * 5_000 + "\x00\u200b")
+
+    assert len(row) < 400 and "…" in row and "\x00" not in row and "\u200b" not in row

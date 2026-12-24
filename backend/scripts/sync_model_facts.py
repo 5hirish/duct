@@ -2,6 +2,7 @@
 
     python scripts/sync_model_facts.py                 # rewrite agents/model_facts.py
     python scripts/sync_model_facts.py --check         # change nothing; exit 1 on a difference
+    python scripts/sync_model_facts.py --check --report FILE   # and say it in Markdown
     python scripts/sync_model_facts.py --source FILE   # a saved api.json, offline
 
 Four facts about each chat model are not typed in this repository: its
@@ -43,11 +44,20 @@ What is read, and what is left out:
   the catalogue says GPT-6 Luna takes one at OpenAI and refuses one through
   OpenRouter, and a wrong answer is a refused request.
 
-A typed fact must not outlive its reason, so both modes exit 1 when
+A typed fact must not outlive its reason, so both modes fail when
 ``agents/models.py`` still types something models.dev now lists, or holds a
 price past its date. A model models.dev does not list is a warning: a newer
 model can reach Duct before the catalogue has it, and ``UNLISTED_MODELS`` is
 where its facts go until then.
+
+The exit code says which kind of problem, because the weekly workflow
+(.github/workflows/model-facts.yml) treats them differently: 1 is a
+difference from models.dev, which ``make model-facts`` fixes and the workflow
+reports as an issue; 2 is a typed fact with no reason left, which only an
+edit to ``agents/models.py`` fixes, so that run also stays red. ``--report``
+writes what the issue says, and writes nothing when there is nothing to say,
+so a run that broke (the network, a traceback) is never mistaken for one
+that found something.
 """
 
 from __future__ import annotations
@@ -60,6 +70,7 @@ import urllib.error
 import urllib.request
 from datetime import date
 from pathlib import Path
+from typing import Any, NamedTuple
 
 BACKEND = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND))
@@ -80,6 +91,9 @@ FACTS_FILE = BACKEND / "agents" / "model_facts.py"
 # What a person runs to apply a difference; every message that asks for it
 # names it the same way.
 SYNC_COMMAND = "make model-facts"
+# Exit codes, read by the weekly workflow (the module docstring says why two).
+EXIT_DRIFT = 1
+EXIT_OVERDUE = 2
 
 # Duct's provider → models.dev's provider key, for a model reached directly.
 DIRECT = {
@@ -204,23 +218,37 @@ def render(facts: dict[str, dict]) -> str:
     return FILE_HEADER + "".join(rows) + "}\n"
 
 
-def changes(old: dict[str, dict], new: dict[str, dict]) -> list[str]:
-    """What a sync would change, one line a fact, in words a reviewer can
-    check against the provider's page."""
-    lines: list[str] = []
+class Change(NamedTuple):
+    """One fact that differs between the checked-in file and models.dev."""
+
+    model_id: str
+    fact: str  # a row's key, or "row" for a whole row that appeared or left
+    here: Any
+    there: Any
+    listed: str  # where models.dev lists the model
+
+    def line(self) -> str:
+        return f"{self.model_id}: {self.fact} {self.here} here, {self.there} on models.dev ({self.listed})"
+
+
+def changes(old: dict[str, dict], new: dict[str, dict]) -> list[Change]:
+    """What a sync would change, one fact each, so a reviewer can check every
+    one against the provider's page."""
+    found: list[Change] = []
     for model_id in sorted(set(old) | set(new)):
         before, after = old.get(model_id), new.get(model_id)
         if before is None:
-            lines.append(f"{model_id}: new row ({after['listed']})")
+            found.append(Change(model_id, "row", "none", "listed", after["listed"]))
         elif after is None:
-            lines.append(f"{model_id}: row removed (no longer in ModelName, or no longer on models.dev)")
+            # It left ModelName, or models.dev stopped listing it.
+            found.append(Change(model_id, "row", "present", "none", before["listed"]))
         else:
-            lines.extend(
-                f"{model_id}: {field} {before.get(field)} here, {after[field]} on models.dev ({after['listed']})"
-                for field in after
-                if field != "listed" and before.get(field) != after[field]
+            found.extend(
+                Change(model_id, fact, before.get(fact), after[fact], after["listed"])
+                for fact in after
+                if fact != "listed" and before.get(fact) != after[fact]
             )
-    return lines
+    return found
 
 
 def typed_but_listed(facts: dict[str, dict]) -> list[str]:
@@ -252,18 +280,80 @@ def held_past_their_date(today: date) -> list[str]:
     ]
 
 
+# The longest a catalogue value runs in the issue. A real name, id or price is
+# a few dozen characters; past this it is cut, so one field cannot bury the
+# rest of the table.
+REPORT_VALUE_LIMIT = 120
+
+
+def _code(value: Any) -> str:
+    """A value as inline code on one line of a Markdown table. A model's name
+    is text a stranger can change with a pull request to models.dev, and the
+    report becomes an issue: inside code, on one line, it cannot mention
+    anyone, link anywhere or break the table.
+
+    Every line ending has to go, not only ``\n``: Markdown ends a table row
+    at a bare carriage return too, and whatever followed it would be read as
+    the issue's own text. ``split`` takes all of Unicode's, and what is left
+    that does not print (a control or format character) is dropped."""
+    text = "none" if value is None else " ".join(str(value).split())
+    text = "".join(ch for ch in text if ch.isprintable())
+    text = text.replace("`", "'").replace("|", "/")
+    if len(text) > REPORT_VALUE_LIMIT:
+        text = text[: REPORT_VALUE_LIMIT - 1] + "…"
+    return f"`{text or 'empty'}`"
+
+
+def report(drift: list[Change], overdue: list[str], today: date) -> str:
+    """The issue the weekly workflow opens: each difference with both
+    figures, and what to do about it. Empty when there is nothing to do."""
+    if not drift and not overdue:
+        return ""
+    parts = [f"The weekly check of Duct's model facts against models.dev found something to do, on {today.isoformat()}."]
+    if drift:
+        rows = "\n".join(
+            f"| {_code(c.model_id)} | {c.fact} | {_code(c.here)} | {_code(c.there)} | {_code(c.listed)} |" for c in drift
+        )
+        parts.append(
+            "### What differs\n\n"
+            "| Model | Fact | In the facts file | On models.dev | Listed at |\n|---|---|---|---|---|\n"
+            f"{rows}\n\n"
+            "A price is USD per million tokens: input, output, cache read, cache write."
+        )
+        parts.append(
+            "### To apply it\n\n"
+            f"1. On a branch off `main`, run `{SYNC_COMMAND}`.\n"
+            "2. Read each changed fact against the provider's own pricing or models page. "
+            "models.dev is a catalogue, not the provider.\n"
+            "3. Open a pull request with the diff, and close this issue from it.\n\n"
+            "If models.dev is the one that is wrong, keep Duct's figure: a `PRICE_HELD` row or a label row "
+            "in `backend/agents/models.py`, with its reason."
+        )
+    if overdue:
+        parts.append(
+            "### Typed by hand with no reason left\n\n"
+            f"Each is a row to delete in `backend/agents/models.py`; `{SYNC_COMMAND}` does not do it. "
+            "The weekly run stays red until they are gone.\n\n"
+            + "\n".join(f"- {line}" for line in overdue)
+        )
+    return "\n\n".join(parts) + "\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="change nothing; exit 1 on a difference")
+    parser.add_argument("--report", metavar="FILE", help="with --check: write what differs, as Markdown, when anything does")
     parser.add_argument("--source", help="a saved models.dev api.json, instead of fetching it")
     args = parser.parse_args()
+    if args.report and not args.check:
+        parser.error("--report describes a check: pass --check with it")
 
     facts, unlisted = facts_from(load(args.source))
     for line in unlisted:
         print(f"warning  {line}")
     drift = changes(FACTS, facts)
-    for line in drift:
-        print(f"{'DRIFT  ' if args.check else 'changed'}  {line}")
+    for change in drift:
+        print(f"{'DRIFT  ' if args.check else 'changed'}  {change.line()}")
     overdue = typed_but_listed(facts) + held_past_their_date(date.today())
     for line in overdue:
         print(f"TYPED    {line}")
@@ -281,8 +371,12 @@ def main() -> int:
               "wrong, hold Duct's figure in agents/models.py (PRICE_HELD, or a label row) with its reason.")
     if overdue:
         print(f"\n{len(overdue)} fact(s) in agents/models.py are typed by hand without a reason left to type them.")
-    if overdue or (drift and args.check):
-        return 1
+    if args.report and (found := report(drift, overdue, date.today())):
+        Path(args.report).write_text(found)
+    if overdue:
+        return EXIT_OVERDUE
+    if drift and args.check:
+        return EXIT_DRIFT
     if not drift:
         print(f"model facts are current: {len(facts)} models match models.dev")
     return 0
