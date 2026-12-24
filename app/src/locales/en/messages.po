@@ -2307,6 +2307,10 @@ msgstr "A recording is already running. Stop it from Duct's bar on your screen f
 msgid "A report"
 msgstr "A report"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "A request typed into Canvas"
+msgstr "A request typed into Canvas"
+
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "A reusable recipe — slide structure, caption styles, image prompt rules — that the drafting agent follows."
 #~ msgstr "A reusable recipe — slide structure, caption styles, image prompt rules — that the drafting agent follows."
@@ -5842,6 +5846,10 @@ msgstr "Cuts your own videos: a short out of a long recording, a vertical versio
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Daily at {time}, {zone}"
 msgstr "Daily at {time}, {zone}"
+
+#: src/lib/usageApi.js
+msgid "Daily brief ideas"
+msgstr "Daily brief ideas"
 
 #: src/components/content/ReminderSetting.jsx
 msgid "Daily reminder"
@@ -20828,6 +20836,10 @@ msgstr "You rolled back {thing}"
 #: src/lib/skills.js
 msgid "You see each picture before the next is made. They are paid for on your own picture and video keys."
 msgstr "You see each picture before the next is made. They are paid for on your own picture and video keys."
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "You send it"
+msgstr "You send it"
 
 #: src/components/insights/ConnectionRequest.jsx
 msgid "You signed in to {label} again"

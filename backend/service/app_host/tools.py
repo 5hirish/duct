@@ -19,7 +19,13 @@ web_fetch          30 in 10 minutes            a request to someone's site
 mcp/…              30 a minute                 the person's own service
 propose_change     10 an hour                  each is a card to review
 storage, db        60 writes a minute per app  a write is a row and a log
+post_ideas         12 reads in 10 minutes      a read asks several vendors
+post_ideas         6 model calls an hour       billed to the member's key
 =================  ==========================  ==========================
+
+``post_ideas`` has two because it does two things: it reads the week on every
+open with nothing kept for the day, and calls a model only when the week is
+worth it (``ideas.py``). A kept answer costs neither.
 
 A result past ``MAX_RESULT_BYTES`` is refused rather than cut, so an app never
 draws half a table as if it were whole.
@@ -42,7 +48,8 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -55,7 +62,7 @@ from service.activity import log_activity
 from service.app_host import sqlite as app_sql
 from service.app_host.catalogue import (
     CATALOGUE, MAX_DECLARED, MAX_ENTITIES, NOT_WITH_PERSONAL, USES_DATA, USES_MEMORY, USES_PROJECT, USES_WEB,
-    mcp_parts, permission_of, personal,
+    host_side, mcp_parts, permission_of, personal,
 )
 from service.app_host.store import (
     DB_MAX_BYTES, KV_MAX_BYTES, StaleWrite, StorageRefused, store_for,
@@ -98,6 +105,10 @@ class AppCall:
     app: Artifact
     tools: frozenset[str]
     entities: frozenset[str]
+    #: The request's own AI keys (``service/auth.get_user_provider_keys``), for
+    #: the one tool that calls a model (``post_ideas``). Secrets: never logged,
+    #: never kept.
+    provider_keys: Mapping[Any, str] = field(default_factory=dict, repr=False)
 
     @property
     def app_id(self) -> UUID:
@@ -401,6 +412,10 @@ def access_of(ctx: AppCall) -> dict[str, Any]:
 
 def run_call(ctx: AppCall, name: Any, arguments: Any) -> dict[str, Any]:
     """One ``tools/call`` from an app, answered as a ``CallToolResult``."""
+    if isinstance(name, str) and host_side(name):
+        # The page that holds the frame runs these; one that reaches the
+        # server came from somewhere else, whatever the app declared.
+        return refused("host_only", f"{name} runs in Duct's page, beside the app. It was not run.")
     if not isinstance(name, str) or name not in ctx.tools:
         return refused("not_declared", f"This app did not declare {name!r}. It may call: {', '.join(sorted(ctx.tools)) or 'nothing'}.")
     if arguments is None:
@@ -426,6 +441,11 @@ def run_call(ctx: AppCall, name: Any, arguments: Any) -> dict[str, Any]:
             return refused("not_declared", f"{name!r} is not a tool an app can call.")
         if CATALOGUE[name].mcp_server_tool:
             return _cap(_duct_tool(ctx, name, arguments))
+        if name == "post_ideas":
+            # A module of its own: the one tool here that calls a model.
+            from service.app_host.ideas import post_ideas
+
+            return _cap(post_ideas(ctx, arguments))
         runner = {"storage": _storage, "db": _db, "web_fetch": _web_fetch, "web_search": _web_search, "propose_change": _propose}[name]
         return _cap(runner(ctx, arguments))
     except StorageRefused as exc:

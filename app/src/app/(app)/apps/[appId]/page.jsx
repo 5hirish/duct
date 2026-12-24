@@ -34,6 +34,8 @@ import { getArtifact, resolveArtifact } from "@/lib/artifactsApi";
 import { isSessionExpired } from "@/lib/authFetch";
 
 const HTTP_NOT_FOUND = 404;
+// As wide as StoredArtifactRun lets a document be, and starting under the title.
+const APP_COLUMN = "max-w-6xl";
 
 export default function AppPage() {
   const { t } = useLingui();
@@ -110,7 +112,10 @@ export default function AppPage() {
       {!missing && !failed && row && (
         <Reveal className="flex flex-col gap-3">
           <PinRefusalNote refusal={refusal} max={maxPins} />
-          <StoredArtifactRun artifact={row} />
+          {/* The cap is given here too: StoredArtifactRun centres its column
+              in whatever holds it, which on a wide screen moved the app's
+              left edge off its title's (check:layout, at 2560 and 3840). */}
+          <StoredArtifactRun artifact={row} className={APP_COLUMN} />
         </Reveal>
       )}
     </Page>

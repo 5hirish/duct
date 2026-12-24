@@ -120,6 +120,7 @@ from agents.core import session as _core_session
 from agents.core.activity import activity_hooks, announce_context
 from agents.core import device
 from agents.core.connector_tools import build_connector_tools_lc
+from agents.core.context import audience_line
 from agents.core.deferred_tools import deferred_tools
 from agents.core.deep_session import (
     subagent_middleware,
@@ -345,7 +346,7 @@ def _load_brand_context(project_id: UUID) -> ContentBrandContext:
         channels_blob = proj.brand_channels or {}
         channel_config = load_channel_config(channels_blob, linked_pairs(linked_accounts(db, proj.id)))
         brand_voice = str(channels_blob.get("brand_voice") or brand_blob.get("brand_voice") or "")
-        audience = _compose_audience(proj.audience) or str(brand_blob.get("audience") or "")
+        audience = audience_line(proj.audience) or str(brand_blob.get("audience") or "")
 
         return ContentBrandContext(
             project_id=proj.id,
@@ -425,33 +426,6 @@ async def _safely(awaitable: Any, default: Any, what: str) -> Any:
     except Exception:  # noqa: BLE001 — a signal for the plan, never a blocker
         logger.warning("content: %s unavailable", what, exc_info=True)
         return default
-
-
-def _compose_audience(audience: dict | None) -> str:
-    """Render the project's structured audience into a prompt-friendly line.
-
-    Shape: { primary_segment, personas: [{ name, description, priority }] }.
-    Returns "" when nothing usable is set so callers can fall back.
-    """
-    if not isinstance(audience, dict):
-        return ""
-    parts: list[str] = []
-    segment = str(audience.get("primary_segment") or "").strip()
-    if segment:
-        parts.append(segment)
-    personas = audience.get("personas")
-    if isinstance(personas, list):
-        for p in personas:
-            if not isinstance(p, dict):
-                continue
-            name = str(p.get("name") or "").strip()
-            desc = str(p.get("description") or "").strip()
-            if name and desc:
-                parts.append(f"{name} — {desc}")
-            elif name or desc:
-                parts.append(name or desc)
-    return "; ".join(parts)
-
 
 
 def _voice_block(user_id) -> str:
@@ -593,9 +567,9 @@ async def _memory_block(session: ContentSession, *, query: str = "", emit: EmitF
 def _content_language(value: Any) -> str:
     """The brand's content language when it is one Duct offers, else "": a
     value written before the route checked it never reaches a prompt."""
-    from service.project_config import CONTENT_LANGUAGES
+    from service.project_config import offered_content_language
 
-    return value if value in CONTENT_LANGUAGES else ""
+    return offered_content_language(value)
 
 
 def _recent_posts(project_id: Any, limit: int = 5) -> list[dict]:
@@ -645,22 +619,6 @@ def _day_story(user_id: Any, project_id: Any, day: Any) -> Any:
         logger.warning("content: repository visibility unavailable", exc_info=True)
     return digest
 
-
-def _github_repository_facts(user_id: Any, project_id: Any) -> dict | None:
-    """Whether the bound repository is public, and its open asks for help
-    (service/github/work.py). None when either cannot be read: the feed then
-    treats the repository as private, which only ever shows less."""
-    from service.github.access import bound_read_credentials
-    from service.github.work import repository_facts
-
-    creds = bound_read_credentials(user_id, project_id)
-    if creds is None:
-        return None
-    try:
-        return repository_facts(creds)
-    except Exception:  # noqa: BLE001 — the window's events are read; this is extra
-        logger.warning("content: repository facts unavailable", exc_info=True)
-        return None
 
 class ContentRunner:
     """Content Studio as a live session: plan or draft, then chat, on any provider.
@@ -1053,15 +1011,12 @@ class ContentRunner:
     async def _read_work_step(session: ContentSession, options: Any, emit: EmitFn, *, today: date) -> Any:
         """What shipped, read and filtered as a visible step. Its payload is
         the card the app draws: the chips, what was left out, and whether it
-        is worth a plan. Both reads are sync (a connector call, a DB query)
-        and run off the loop so the stream stays live."""
+        is worth a plan. The read itself is ``agents/content/work.read_work``;
+        this step works out the window from the project's plans, and shows it."""
         from sqlmodel import Session, select
 
-        from agents.content.feed import (
-            GITHUB_ENTITY, FeedSource, build_digest, duct_items, feed_window, github_note, planned_refs,
-            set_aside_refs,
-        )
-        from agents.insights.fetchers import fetch_entity
+        from agents.content.feed import feed_window, planned_refs, set_aside_refs
+        from agents.content.work import read_work
         from db.session import get_engine
         from models.content import ContentPlan
 
@@ -1073,7 +1028,6 @@ class ContentRunner:
             "status": StepStatus.RUNNING,
         })
         project_id = session.project_id
-        user_id = getattr(session, "user_id", None)
 
         def _plans() -> list:
             with Session(get_engine()) as db:
@@ -1082,47 +1036,10 @@ class ContentRunner:
                 ).scalars().all())
 
         plans = await asyncio.to_thread(_plans)
-        window = feed_window(options, plans, today=today)
-        already = planned_refs(plans)
-        rows, note = None, ""
-        repo_facts: dict | None = None
-        if FeedSource.GITHUB in options.sources:
-            # A connector read is on someone's credentials; a run with no
-            # user (a legacy stream route) reads Duct's record alone.
-            fetched = await asyncio.to_thread(
-                fetch_entity, GITHUB_ENTITY, user_id=user_id, project_id=project_id,
-                date_from=window[0].isoformat(), date_to=window[1].isoformat(),
-            ) if user_id is not None else {"status": "not_connected", "message": "No signed-in user."}
-            rows, note = github_note(fetched)
-            if rows is not None and fetched.get("status") == "ok":
-                repo_facts = await asyncio.to_thread(_github_repository_facts, user_id, project_id)
-
-        def _duct() -> list:
-            with Session(get_engine()) as db:
-                return duct_items(db, project_id, window[0], window[1], already=already)
-
-        duct = await asyncio.to_thread(_duct) if FeedSource.DUCT in options.sources else None
-        extra = None
-        if user_id is not None and ({FeedSource.LINEAR, FeedSource.NOTION} & set(options.sources)):
-            from agents.content.feed_mcp import read_mcp_feeds
-
-            # Linear and Notion through the user's own trusted connections,
-            # read by code like GitHub so the gate still decides (#565).
-            extra = await read_mcp_feeds(
-                user_id, options.sources, window, disclosure=options.disclosure, already=already,
-                notion_database=options.notion_database, today=today,
-            )
-        more = None
-        if user_id is not None and ({FeedSource.RSS, FeedSource.MILESTONES} & set(options.sources)):
-            from agents.content.feed_more import read_published_and_milestones
-
-            # The project's own feeds and its milestones (#564), read by code too.
-            more = await read_published_and_milestones(
-                user_id, project_id, options.sources, window, already=already,
-            )
-        digest = build_digest(options, window, github_rows=rows, github_note_text=note, duct=duct,
-                              already=already, extra=[e for e in (extra, more) if e is not None],
-                              github_repo=repo_facts, set_aside=set_aside_refs(plans))
+        digest = await read_work(
+            project_id, getattr(session, "user_id", None), options, feed_window(options, plans, today=today),
+            already=planned_refs(plans), set_aside=set_aside_refs(plans), today=today,
+        )
         await emit({
             "event": ContentEvent.STEP_FINISHED,
             "step_id": ContentStep.READ_WORK,

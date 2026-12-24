@@ -43,6 +43,13 @@ CONTENT_LANGUAGES: tuple[str, ...] = (
     "Hindi", "Japanese", "Simplified Chinese",
 )
 
+
+def offered_content_language(value: object) -> str:
+    """A stored content language when it is one Duct offers, else "": a value
+    written before the route checked it never reaches a prompt. One answer for
+    every prompt that names the language (Content Studio, the Daily brief)."""
+    return value if isinstance(value, str) and value in CONTENT_LANGUAGES else ""
+
 NORTH_STAR_OPTIONS: tuple[ConfigOption, ...] = (
     ConfigOption(value="Weekly active users", label="Weekly active users"),
     ConfigOption(value="Monthly active customers", label="Monthly active customers"),

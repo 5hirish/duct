@@ -60,6 +60,8 @@ const AGENT_LABELS = {
   tiktok_studio: msg`Content Studio`,
   editor: msg`Editor Studio`,
   share: msg`Shared links`,
+  // The Daily brief app's one model call a day (backend `post_ideas`, Job.IDEAS).
+  post_ideas: msg`Daily brief ideas`,
 };
 
 /** Returns a Lingui descriptor for a known key, else the key itself: `i18n._()` renders both. */

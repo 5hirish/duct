@@ -43,7 +43,7 @@ from models.artifact import Artifact
 from models.auth import User
 from service.app_host.store import StorageRefused
 from service.app_host.tools import AppCall, access_of, answer_permission, declared, refused, run_call
-from service.auth import get_current_user
+from service.auth import get_current_user, get_user_provider_keys
 from service.membership import get_project_for_user
 from service.ratelimit import RateLimit, client_address
 
@@ -85,14 +85,17 @@ def call_app_tool(
     body: CallBody,
     request: Request,
     user: User = Depends(get_current_user),
+    user_keys: dict = Depends(get_user_provider_keys),
     session: Session = Depends(get_session),
 ) -> dict:
-    """Run one tool the app declared, as this member, on the app's project."""
+    """Run one tool the app declared, as this member, on the app's project.
+    ``user_keys`` are the caller's own AI keys from the request, which the one
+    tool that calls a model spends (``post_ideas``)."""
     _CALLS_BY_USER.enforce(str(user.id), "Too many calls from your apps; wait a moment.")
     _CALLS_BY_ADDRESS.enforce(client_address(request), "Too many calls from this address; wait a moment.")
     if len(json.dumps(body.arguments, default=str)) > MAX_BODY_BYTES:
         raise HTTPException(status_code=HTTP_413_CONTENT_TOO_LARGE, detail="A call is at most 300 KB.")
-    ctx = _ctx(session, user, artifact_id)
+    ctx = _ctx(session, user, artifact_id, provider_keys=user_keys)
     try:
         return run_call(ctx, body.name, body.arguments)
     except HTTPException:
@@ -109,10 +112,13 @@ class GrantBody(BaseModel):
     allowed: bool
 
 
-def _ctx(session: Session, user: User, artifact_id: UUID) -> AppCall:
+def _ctx(session: Session, user: User, artifact_id: UUID, *, provider_keys: dict | None = None) -> AppCall:
     row, project = _app_for_member(session, user, artifact_id)
     tools, entities = declared(row.meta.get("manifest"))
-    return AppCall(session=session, user=user, project=project, app=row, tools=tools, entities=entities)
+    return AppCall(
+        session=session, user=user, project=project, app=row, tools=tools, entities=entities,
+        provider_keys=provider_keys or {},
+    )
 
 
 @router.get("/{artifact_id}/grants")

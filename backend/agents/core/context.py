@@ -293,6 +293,33 @@ def business_context_from_project(project: Any) -> BusinessContext:
     })
 
 
+def audience_line(audience: Any) -> str:
+    """The project's structured audience as one prompt line.
+
+    Shape: ``{primary_segment, personas: [{name, description, priority}]}``.
+    Returns "" when nothing usable is set, so a caller can fall back. It lived
+    in the content runner until the Daily brief needed the same line.
+    """
+    if not isinstance(audience, dict):
+        return ""
+    parts: list[str] = []
+    segment = str(audience.get("primary_segment") or "").strip()
+    if segment:
+        parts.append(segment)
+    personas = audience.get("personas")
+    if isinstance(personas, list):
+        for p in personas:
+            if not isinstance(p, dict):
+                continue
+            name = str(p.get("name") or "").strip()
+            desc = str(p.get("description") or "").strip()
+            if name and desc:
+                parts.append(f"{name} — {desc}")
+            elif name or desc:
+                parts.append(name or desc)
+    return "; ".join(parts)
+
+
 def _number(value: Any) -> float:
     try:
         return float(value) if value not in (None, "") else 0.0

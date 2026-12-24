@@ -26,6 +26,7 @@ from models.membership import ROLE_COLLABORATOR, ProjectMember
 from models.project import Project
 from routes import app_host, apps as routes, namespace
 from service import auth as auth_service
+from service.app_host import shipped
 from service.apps import APP_ICONS, MAX_PINNED_APPS, TOO_MANY_PINS, UNKNOWN_APP, list_app, pinned_apps
 from service.artifact_store import delete_artifact_group
 from service.membership import ensure_owner_membership
@@ -110,8 +111,11 @@ class _Env:
 
 
 @pytest.fixture
-def env():
+def env(monkeypatch):
     engine = make_sqlite_engine(drop_partial_indexes=True)
+    # Listing also adds the apps Duct ships (tests/test_shipped_apps.py); these
+    # tests are about the section itself, so Duct ships none here.
+    monkeypatch.setattr(shipped, "SHIPPED", {})
     session = Session(engine)
     yield _Env(session)
     session.close()

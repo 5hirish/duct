@@ -27,7 +27,7 @@
  * full screen in place rather than in the document viewer.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FileText, Play } from "lucide-react";
 import { MarkdownView, svgDataUrl } from "@/components/artifacts/ArtifactRenderer";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
@@ -132,9 +132,17 @@ export function DocumentThumbnail({ content, html = false, svg = false, classNam
  * fades into the card. `scale` is how small it is drawn: a document's
  * thumbnail by default, larger where the box is wide and what is inside is a
  * tool to recognise, not a page to place (an app's card, apps/AppCard.jsx).
+ *
+ * A thumbnail never has a host: the row is drawn with its id taken off, as a
+ * public share link's is (lib/shareLinks.js). With an id, an app that calls
+ * tools would call them from a card nobody opened: a consent prompt raised
+ * outside the scaled box, or a day's ideas written on the person's AI key
+ * because a list scrolled past. With none every call is refused `no_host`
+ * and the app draws its resting state (lib/appHost.js `createHostlessCaller`).
  */
 export function RunThumbnail({ row, className = "", scale = PREVIEW_SCALE }) {
   const own = Boolean(row?.meta?.page || row?.meta?.app);
+  const still = useMemo(() => (row?.id ? { ...row, id: "" } : row), [row]);
   return (
     <div className={cn("relative overflow-hidden bg-card", className)} aria-hidden="true">
       <div
@@ -142,7 +150,7 @@ export function RunThumbnail({ row, className = "", scale = PREVIEW_SCALE }) {
         className="pointer-events-none absolute left-0 top-0 origin-top-left select-none"
         style={{ width: `${100 / scale}%`, transform: `scale(${scale})` }}
       >
-        <StoredArtifactRun artifact={row} className="px-4 py-5" />
+        <StoredArtifactRun artifact={still} className="px-4 py-5" />
       </div>
       {!own && <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-card to-transparent" />}
     </div>

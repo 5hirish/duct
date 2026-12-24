@@ -375,6 +375,18 @@ export const SCREENS = [
       await ctx.page.waitForTimeout(4000);
     },
   },
+  // Daily brief (#910), the app Duct ships, state by state: its answers come
+  // from a host no story session reaches, so each is shot from /preview.
+  canvasState("daily-brief", "Daily brief · an idea worth posting"),
+  canvasState("daily-brief-long", "Daily brief · German, one fact, a long word"),
+  canvasState("daily-brief-done", "Daily brief · all three passed on"),
+  canvasState("daily-brief-quiet", "Daily brief · a quiet day"),
+  canvasState("daily-brief-empty", "Daily brief · nothing connected"),
+  canvasState("daily-brief-loading", "Daily brief · reading the week"),
+  canvasState("daily-brief-no-key", "Daily brief · no AI key"),
+  canvasState("daily-brief-turned-off", "Daily brief · switched off"),
+  canvasState("daily-brief-failed", "Daily brief · the idea did not arrive"),
+  canvasState("daily-brief-cover", "Daily brief · no host"),
   { id: "seo-audit", group: "Work", title: "SEO Audit", route: "/audit/seo", open: framed("/audit/seo") },
   {
     // The free score after "Check my site": the story's prefetch answer

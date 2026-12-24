@@ -5,11 +5,19 @@
 //
 // Each app is a stored row of the `react` kind (lib/designedReport.js
 // `appArtifact`): a manifest, a schema, the source the host builds when it
-// draws the app, and the run that source is handed as `data`. The sources are
-// a few lines each, enough for a card's look inside to be recognisably one
-// app and not another. None declares a tool, so none ever calls a host.
+// draws the app, and the run that source is handed as `data`.
+//
+// Daily brief is the real one: the app Duct ships (src/shipped-apps/daily-brief,
+// through lib/shippedApps.gen.js), with the tools it declares, so its card
+// shows the cover it really draws where it has no host. The other five are a
+// few lines each, enough for a card's look inside to be recognisably one app
+// and not another, and declare no tool.
 //
 // No JSON import: Node reads this file as plainly as the app's bundler does.
+
+import { SHIPPED_APPS } from "../shippedApps.gen.js";
+
+const DAILY_BRIEF = SHIPPED_APPS["daily-brief"];
 
 /** The cap the fixtures answer with (`max_pins`; MAX_PINNED_APPS in backend service/apps.py). */
 export const FIXTURE_MAX_PINS = 5;
@@ -35,30 +43,6 @@ const SCHEMA = {
     verdict: { type: "string", minLength: 1, maxLength: 640 },
   },
 };
-
-const BRIEF = `export default function App({ data }) {
-  const why = [
-    ["4 of 9", "new trials this month landed on the guide first", "GA4"],
-    ["140", "visits from Google this month, more than any other page", "Search Console"],
-  ];
-  return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-6 px-6 py-8">
-      <p className="text-sm text-muted-foreground">Today's post idea · for freelancers who chase late payments</p>
-      <h1 className="text-3xl font-bold leading-tight">{data.verdict}</h1>
-      <p className="text-lg">4 of your 9 new trials this month started on it, and you have never posted about it.</p>
-      <section className="flex flex-col gap-4">
-        <h2 className="text-sm text-muted-foreground">Why this one</h2>
-        {why.map(([figure, line, source]) => (
-          <div key={figure} className="flex gap-6">
-            <b className="w-20 shrink-0 text-xl">{figure}</b>
-            <p>{line}<br /><span className="text-sm text-muted-foreground">{source}</span></p>
-          </div>
-        ))}
-      </section>
-    </main>
-  );
-}
-`;
 
 const BUDGET = `import { useState } from "react";
 export default function App({ data }) {
@@ -177,9 +161,9 @@ const NUMBERS = `export default function App({ data }) {
 // In the order the server lists them: Duct's own first, then by title.
 const APPS = [
   {
-    n: 1, title: "Daily brief", source: "duct", icon: "lightbulb", version: 3,
-    description: "One post idea a day, from your own numbers.",
-    verdict: "Post about your late-invoice guide.", code: BRIEF,
+    n: 1, title: DAILY_BRIEF.title, source: "duct", icon: DAILY_BRIEF.icon, version: 3,
+    description: DAILY_BRIEF.manifest.description,
+    verdict: DAILY_BRIEF.run.verdict, app: DAILY_BRIEF.app, capabilities: DAILY_BRIEF.manifest.capabilities,
   },
   {
     n: 2, title: "Ad budget planner", source: "member", icon: "chart-pie", version: 4,
@@ -240,7 +224,7 @@ export const SOLO_APP_ROWS = Object.fromEntries(APPS.map((app) => [versionId(app
     layout: null,
     schema: SCHEMA,
     sections: [],
-    app: { entry: "App.jsx", files: { "App.jsx": app.code } },
+    app: app.app || { entry: "App.jsx", files: { "App.jsx": app.code } },
     manifest: {
       $schema: "https://getduct.ai/schemas/artifact/v1.json",
       id: RUNTIME_ARTIFACT_ID,
@@ -249,6 +233,8 @@ export const SOLO_APP_ROWS = Object.fromEntries(APPS.map((app) => [versionId(app
       description: app.description,
       display: ["page"],
       app: { kind: "react", source: "src/App.jsx", runtime: "react@18", entry: "index.html", data: "data.schema.json" },
+      // Only an app that calls its host declares anything.
+      ...(app.capabilities ? { capabilities: app.capabilities } : {}),
     },
   },
   structured_json: { title: app.title, verdict: app.verdict },

@@ -6,7 +6,7 @@ draws from (``models/apps.py``):
 * **Listed.** An app is under Apps once ``list_app`` wrote its row, and only
   while the newest version of its artifact is still an app. Nothing else puts
   one there: an app the agent just built stays on its board until Duct ships
-  it or a member publishes it.
+  it (``service/app_host/shipped.py``) or a member publishes it.
 * **Pinned.** A person keeps up to ``MAX_PINNED_APPS`` of a project's listed
   apps in their sidebar, in the order they chose. ``set_pinned_apps`` replaces
   the whole list at once, so a second tab still showing the old one cannot
@@ -30,6 +30,7 @@ from sqlmodel import Session
 
 from models.apps import APP_SOURCES, SOURCE_DUCT, AppListing, AppPin
 from models.artifact import Artifact
+from models.membership import ProjectMember
 from models.project import Project
 from service.artifact_store import ArtifactType, artifact_type
 
@@ -66,7 +67,8 @@ class PinsRefused(Exception):
 def list_app(
     db: Session, project_id: UUID, app_id: UUID, *, source: str, icon: str = "", created_by: UUID | None = None
 ) -> AppListing:
-    """Put an app under Apps: the one write that does, called only by tests until #910 and #916 land.
+    """Put an app under Apps: the one write that does, for an app Duct ships
+    (#910) and, with #916, for one a member publishes.
 
     Calling it again for the same app changes how it is listed (``source``,
     ``icon``) and never adds a second row. ``app_id`` is the artifact's group
@@ -89,6 +91,46 @@ def list_app(
     db.commit()
     db.refresh(listing)
     return listing
+
+
+def is_listed(db: Session, project_id: UUID, app_id: UUID) -> bool:
+    """Whether ``list_app`` has written this app's row. One indexed read, for
+    a caller that only needs the answer (the page's read is ``listed_apps``)."""
+    found = db.execute(
+        select(AppListing.id).where(AppListing.project_id == project_id, AppListing.app_id == app_id)
+    ).first()
+    return found is not None
+
+
+def pin_for_members(db: Session, project_id: UUID, app_id: UUID) -> int:
+    """Pin an app, after the pins they already have, for every member of the
+    project with room under ``MAX_PINNED_APPS``, and say for how many.
+
+    For an app Duct ships, once, when it is first listed: a member who then
+    unpins it is never given it back, and one who joins later pins it
+    themselves. Commits nothing, so the caller's ``list_app`` writes the
+    listing and the pins together or not at all.
+    """
+    members = db.execute(select(ProjectMember.user_id).where(ProjectMember.project_id == project_id)).scalars().all()
+    held = {
+        user_id: (count, last)
+        for user_id, count, last in db.execute(
+            select(AppPin.user_id, func.count(AppPin.id), func.max(AppPin.position))
+            .where(AppPin.project_id == project_id)
+            .group_by(AppPin.user_id)
+        )
+    }
+    has_it = set(
+        db.execute(select(AppPin.user_id).where(AppPin.project_id == project_id, AppPin.app_id == app_id)).scalars()
+    )
+    pinned = 0
+    for user_id in members:
+        count, last = held.get(user_id, (0, -1))
+        if user_id in has_it or count >= MAX_PINNED_APPS:
+            continue
+        db.add(AppPin(project_id=project_id, user_id=user_id, app_id=app_id, position=last + 1))
+        pinned += 1
+    return pinned
 
 
 def _listed(

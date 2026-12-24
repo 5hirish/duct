@@ -29,6 +29,7 @@ const SRC = join(ROOT, "src");
 const EXEMPT = [
   "src/app/preview/",       // the component harness, dev only
   "src/lib/__fixtures__/",  // recorded streams and the mock story
+  "src/shipped-apps/",      // apps that ship with Duct: built as data and drawn in a frame, English in this version (#910)
   "src/i18n/",              // the plumbing itself
   "src/locales/",
   "src/components/ui/",     // shadcn primitives take their copy as children

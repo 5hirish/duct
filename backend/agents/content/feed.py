@@ -46,7 +46,10 @@ repository adds its changelog's new entries and open "help wanted" issues
 (``service/github/work.repository_facts``). More sources: ``feed_mcp.py``
 (Linear and Notion, #565), ``feed_more.py`` (the project's RSS feeds) and
 ``milestones.py`` (star counts, GA4's best week); ``feed_read.py`` is
-``read_shipped_work``, which opens one item whole.
+``read_shipped_work``, which opens one item whole. ``work.py`` is the read
+itself (``read_work``), for a plan and for anything else that starts from the
+week; ``post_ideas.py`` is the Daily brief's picker (#910), which reads the
+same digest and opens nothing.
 
 A day citing the feed carries a ``DayBrief`` (reader, idea, evidence with refs,
 quotable line, ask): the draft runs later in its own session and reads the
@@ -277,8 +280,8 @@ class DayBrief(BaseModel):
 
     def model_post_init(self, _context: Any) -> None:
         for name in ("reader", "idea", "pasteable", "ask"):
-            setattr(self, name, _clip(getattr(self, name), BRIEF_CHARS))
-        self.evidence = [_clip(e, BRIEF_CHARS) for e in self.evidence if str(e or "").strip()][:MAX_EVIDENCE]
+            setattr(self, name, clip(getattr(self, name), BRIEF_CHARS))
+        self.evidence = [clip(e, BRIEF_CHARS) for e in self.evidence if str(e or "").strip()][:MAX_EVIDENCE]
 
     def empty(self) -> bool:
         return not (self.idea or self.evidence)
@@ -318,6 +321,11 @@ class FeedDigest:
     # The repository's visibility as GitHub reported it; "" is unknown, read as private.
     visibility: str = ""
     reads: int = 0
+    # What each source's read came to, by ``FeedSource``: ``fetch_entity``'s
+    # status ("ok", "not_connected", "fetch_failed", ...). Filled by
+    # ``work.read_work``; a source that was not asked for has no entry. Not in
+    # ``payload``: the plan's card draws notes, the Daily brief draws these.
+    source_status: dict[str, str] = field(default_factory=dict)
 
     @property
     def all_items(self) -> list[FeedItem]:
@@ -415,7 +423,7 @@ def clean_set_aside(entries: Iterable[Any], known: dict[str, "FeedItem"]) -> lis
         ref = str(getattr(entry, "ref", None) or (entry.get("ref") if isinstance(entry, dict) else "") or "")
         why = getattr(entry, "why", None) if not isinstance(entry, dict) else entry.get("why")
         if ref in known and ref not in kept:
-            kept[ref] = _clip(why or "", 200)
+            kept[ref] = clip(why or "", 200)
     return [{"ref": r, "why": w} for r, w in list(kept.items())[:MAX_SET_ASIDE]]
 
 
@@ -485,7 +493,9 @@ def planned_refs(plans: Iterable[Any]) -> set[str]:
 # ---------------------------------------------------------------------------
 
 
-def _clip(text: Any, limit: int = MAX_DETAIL_CHARS) -> str:
+def clip(text: Any, limit: int = MAX_DETAIL_CHARS) -> str:
+    """``text`` on one line, cut to ``limit`` characters with an ellipsis: how
+    every title, detail and model-written line here is held to its length."""
     value = " ".join(str(text or "").split())
     return value if len(value) <= limit else value[: limit - 1].rstrip() + "…"
 
@@ -584,17 +594,17 @@ def github_items(
             detail = added_lines(str(row.get("body") or ""), CHANGELOG_DETAIL_CHARS) if public and changelog else ""
         elif kind == "pull_request":
             body = str(row.get("body") or "")
-            detail = _clip(body, PR_DETAIL_CHARS)
+            detail = clip(body, PR_DETAIL_CHARS)
             if launch_held(launch_line(body)):
                 state = HELD
         else:
-            detail = _clip(row.get("body"))
+            detail = clip(row.get("body"))
         ref = _github_ref(kind, str(row.get("ref") or ""))
         if ref in already:
             left[LeftOut.ALREADY_PLANNED] += 1
             continue
         kept.append(FeedItem(
-            ref=ref, kind=kind, title=_clip(title, 200), detail=detail,
+            ref=ref, kind=kind, title=clip(title, 200), detail=detail,
             url=str(row.get("url") or ""), at=str(row.get("at") or "")[:10],
             state=state, raw=str(row.get("ref") or ""),
         ))
@@ -614,8 +624,8 @@ def ask_items(asks: list[dict], disclosure: Disclosure, *, already: set[str]) ->
             continue
         labels = ", ".join(ask.get("labels") or [])
         out.append(FeedItem(
-            ref=ref, kind="issue", title=_clip(ask.get("title"), 200),
-            detail=_clip(f"{ask.get('body') or ''} (labels: {labels})" if labels else ask.get("body")),
+            ref=ref, kind="issue", title=clip(ask.get("title"), 200),
+            detail=clip(f"{ask.get('body') or ''} (labels: {labels})" if labels else ask.get("body")),
             url=str(ask.get("url") or ""), at=str(ask.get("at") or "")[:10], state=ASK,
             raw=str(ask.get("ref") or ""),
         ))
@@ -674,12 +684,14 @@ def _bounds(start: date, end: date) -> tuple[datetime, datetime]:
 def duct_items(db: Any, project_id: UUID, start: date, end: date, *, already: set[str]) -> list[FeedItem]:
     """Briefs Duct wrote, changes it applied or rolled back, and what the
     project learned, inside the window. Shared memory only: a teammate's
-    private memory is not a source for a public post."""
+    private memory is not a source for a public post. An app that ships with
+    Duct is in every project and is nothing this one did, so it is left out."""
     from sqlmodel import select
 
     from models.artifact import Artifact
     from models.execution import ExecutionChangeSet
     from models.memory import ProjectMemory
+    from service.app_host.shipped import SHIPPED_AGENT_TYPE
     from service.memory import shared_rows
 
     lo, hi = _bounds(start, end)
@@ -687,7 +699,8 @@ def duct_items(db: Any, project_id: UUID, start: date, end: date, *, already: se
 
     artifacts = db.exec(
         select(Artifact)
-        .where(Artifact.project_id == project_id, Artifact.created_at >= lo, Artifact.created_at < hi)
+        .where(Artifact.project_id == project_id, Artifact.created_at >= lo, Artifact.created_at < hi,
+               Artifact.agent_type != SHIPPED_AGENT_TYPE)
         .order_by(Artifact.created_at.desc())
     ).all()
     seen_groups: set[Any] = set()
@@ -699,8 +712,8 @@ def duct_items(db: Any, project_id: UUID, start: date, end: date, *, already: se
         if len(seen_groups) > MAX_RECORD_ITEMS:
             break
         out.append(FeedItem(
-            ref=f"art:{a.slug or _short(a.id)}", kind="artifact", title=_clip(a.title, 200),
-            detail=_clip(a.summary), url=f"/artifacts/{a.id}", at=a.created_at.date().isoformat(),
+            ref=f"art:{a.slug or _short(a.id)}", kind="artifact", title=clip(a.title, 200),
+            detail=clip(a.summary), url=f"/artifacts/{a.id}", at=a.created_at.date().isoformat(),
             state=a.kind,
         ))
 
@@ -714,8 +727,8 @@ def duct_items(db: Any, project_id: UUID, start: date, end: date, *, already: se
     for c in changes[:MAX_RECORD_ITEMS]:
         out.append(FeedItem(
             ref=f"cs:{_short(c.id)}", kind="change_set",
-            title=_clip(f"{c.title} ({c.connector_type}, {c.status})", 200),
-            detail=_clip(c.context), at=c.updated_at.date().isoformat(), state=c.status,
+            title=clip(f"{c.title} ({c.connector_type}, {c.status})", 200),
+            detail=clip(c.context), at=c.updated_at.date().isoformat(), state=c.status,
         ))
 
     memories = db.exec(
@@ -726,8 +739,8 @@ def duct_items(db: Any, project_id: UUID, start: date, end: date, *, already: se
     ).all()
     for m in memories[:MAX_RECORD_ITEMS]:
         out.append(FeedItem(
-            ref=f"mem:{_short(m.id)}", kind="memory", title=_clip(m.title, 200),
-            detail=_clip(m.body), at=m.recorded_at.date().isoformat(), state=m.kind,
+            ref=f"mem:{_short(m.id)}", kind="memory", title=clip(m.title, 200),
+            detail=clip(m.body), at=m.recorded_at.date().isoformat(), state=m.kind,
         ))
     return [i for i in out if i.ref not in already]
 
@@ -793,8 +806,10 @@ def _neg_date(at: str) -> int:
         return 0
 
 
-def render_digest(digest: FeedDigest) -> str:
-    """One line per item, the ref first so the model cites it verbatim."""
+def render_digest(digest: FeedDigest, *, can_open: bool = True) -> str:
+    """One line per item, the ref first so the model cites it verbatim.
+    ``can_open`` is whether the reader has ``read_shipped_work``: a plan run
+    does, a single call (``post_ideas.py``) does not and is not told to use it."""
     lines = []
     for item in digest.items:
         state = f" [{item.state}]" if item.state else ""
@@ -811,7 +826,8 @@ def render_digest(digest: FeedDigest) -> str:
             f"{f' [set aside before: {i.aside}]' if i.aside else ''} · {i.title}"
             for i in digest.more
         )
-        more = f"\n\nAlso in the window, by title only (open one with read_shipped_work before telling it):\n{rest}"
+        how = " (open one with read_shipped_work before telling it)" if can_open else ""
+        more = f"\n\nAlso in the window, by title only{how}:\n{rest}"
     repo = "public" if digest.public else "private or unknown"
     return (
         f"Window: {digest.window_from.isoformat()} to {digest.window_to.isoformat()}. "
@@ -903,6 +919,7 @@ __all__ = [
     "MAX_SET_ASIDE",
     "ask_items",
     "build_digest",
+    "clip",
     "conventional_type",
     "duct_items",
     "feed_window",

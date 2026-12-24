@@ -2307,6 +2307,10 @@ msgstr "録画がすでに実行中です。まず画面上のDuctのバーか�
 msgid "A report"
 msgstr "レポート"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "A request typed into Canvas"
+msgstr "Canvasに入力されたリクエスト"
+
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "A reusable recipe — slide structure, caption styles, image prompt rules — that the drafting agent follows."
 #~ msgstr "下書きエージェントが従う、再利用可能なレシピ — スライド構造、キャプションスタイル、画像プロンプトルールなど。"
@@ -5842,6 +5846,10 @@ msgstr "自分の動画をカット編集します：長い録画からのショ
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Daily at {time}, {zone}"
 msgstr "毎日 {time}（{zone}）"
+
+#: src/lib/usageApi.js
+msgid "Daily brief ideas"
+msgstr "デイリーブリーフのアイデア"
 
 #: src/components/content/ReminderSetting.jsx
 msgid "Daily reminder"
@@ -20828,6 +20836,10 @@ msgstr "{thing} をロールバックしました"
 #: src/lib/skills.js
 msgid "You see each picture before the next is made. They are paid for on your own picture and video keys."
 msgstr "次を作る前に、一枚ずつ確認できます。費用はあなた自身の画像・動画用キーで支払われます。"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "You send it"
+msgstr "送信します"
 
 #: src/components/insights/ConnectionRequest.jsx
 msgid "You signed in to {label} again"

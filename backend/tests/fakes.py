@@ -175,6 +175,31 @@ def fake_llm(*responses: str, cls: type[ToolCallingFake] = ToolCallingFake) -> T
     return cls(responses=[AIMessage(content=r) for r in responses])
 
 
+def structured_fake(schema: type, *replies: dict, model: str = "", input_tokens: int = 50) -> RecordingFake:
+    """A fake for a one-shot structured call (``agents/core/lc.structured_output``):
+    each reply is the schema's fields, answered in order, one per call.
+
+    The reply travels as a tool call named after the schema, which is how
+    LangChain's own ``with_structured_output`` reads one, so the real parser
+    and the real callbacks run: a call made inside ``billed`` or ``recorded``
+    lands on the bill, and ``requests`` holds what each call was sent. A
+    stand-in with its own ``with_structured_output`` skips both.
+    """
+    from agents.models import ModelName
+
+    # A model the price table knows, so the bill's row is a whole one.
+    model = model or ModelName.CLAUDE_HAIKU.value
+    return RecordingFake(responses=[
+        AIMessage(
+            content="",
+            tool_calls=[{"name": schema.__name__, "args": reply, "id": f"structured-{i}"}],
+            usage_metadata={"input_tokens": input_tokens, "output_tokens": 1, "total_tokens": input_tokens + 1},
+            response_metadata={"model_name": model, "stop_reason": "tool_use"},
+        )
+        for i, reply in enumerate(replies)
+    ])
+
+
 def tool_names(agent) -> set[str]:
     """Tool names bound into a compiled agent graph.
 

@@ -55,6 +55,12 @@ from utils.strings import slugify
 
 logger = logging.getLogger(__name__)
 
+# Who an activity row names for a version Duct wrote with nobody asking: the
+# third of ``models/activity.ACTIVITY_SOURCES``, which the feed words "on its own".
+ACTIVITY_BY_DUCT = "auto"
+# The key in a version's ``meta`` that marks it as shipped by Duct (``store_designed_report``).
+SHIPPED_META = "shipped"
+
 _SUMMARY_TIMEOUT = 60.0
 # Cap on the source text handed to the summarizer. Freehand report HTML is
 # already capped by report_source_text; this is the backstop for any adapter
@@ -292,13 +298,16 @@ def persist_artifact_version(
     slug: str = "",
     activity_source: str = "agent",
     tool_call_id: str = "",
+    remembered: bool = True,
 ) -> Artifact:
     """Store one immutable artifact version (bytes to private storage when
     given, row always). Sync — call from a thread in async contexts.
 
     Every artifact write funnels through here (persister, agent tools,
     restores), so this is also the single activity-log call site for the
-    artifact category; ``activity_source`` says who caused the write."""
+    artifact category; ``activity_source`` says who caused the write.
+    ``remembered`` is off for an app that ships with Duct: project memory is
+    what this project did and learned, and that app is in every project."""
     storage_key = ""
     size = 0
     checksum = ""
@@ -368,7 +377,8 @@ def persist_artifact_version(
         # Artifact memory: one entry per version, so reports reach the project
         # timeline and the agent digest without anyone listing them. Best-effort
         # like the activity row above — never fails the artifact write.
-        record_artifact_memory(db, row)
+        if remembered:
+            record_artifact_memory(db, row)
     return row
 
 
@@ -707,6 +717,8 @@ def store_designed_report(
     tool_call_id: str = "",
     builds_on: list[str] | None = None,
     opened_first: list[str] | None = None,
+    group_id: UUID | None = None,
+    shipped: bool = False,
 ) -> Artifact:
     """Store a report the agent designed (``agents/artifacts/runtime.py``):
     a new group at v1, or the next version of ``head``'s group.
@@ -718,6 +730,13 @@ def store_designed_report(
 
     ``builds_on`` and ``opened_first`` are group ids of the frames it rests on
     (``board_links``): what the agent named, and what it had just opened.
+
+    ``group_id`` is the identity a new group takes when its maker already
+    knows it, and ``shipped`` says Duct itself is that maker
+    (``service/app_host/shipped.py``): the activity row then reads "auto",
+    nobody's agent and nobody's click, and project memory is not told. Two
+    writers of the same new version meet at ``UNIQUE(group_id, version)``, and
+    the second raises ``IntegrityError``.
     """
     from agents.artifacts.runtime import RUNTIME_ARTIFACT_ID, RUNTIME_KIND, RUNTIME_VERSION
 
@@ -739,7 +758,7 @@ def store_designed_report(
         content_type=ARTIFACT_RUN_JSON,
         title=str(run.get("title") or title or "Report"),
         filename=f"{utcnow().strftime('%Y-%m-%d')}_{slug or 'report'}_v{version}.json",
-        group_id=current.group_id if current else uuid4(),
+        group_id=current.group_id if current else (group_id or uuid4()),
         version=version,
         conversation_id=conversation_id,
         structured_json=run,
@@ -758,9 +777,14 @@ def store_designed_report(
             "adjusted": [str(a) for a in built.get("adjusted") or []],
             **({"builds_on": builds_on} if builds_on is not None else {}),
             **({"opened_first": opened_first} if opened_first else {}),
+            # Says this version is Duct's own release. A version anyone else writes
+            # lacks it, which is how a member's change to a shipped app is known.
+            **({SHIPPED_META: True} if shipped else {}),
         },
         slug=slug,
         tool_call_id=tool_call_id,
+        activity_source=ACTIVITY_BY_DUCT if shipped else "agent",
+        remembered=not shipped,
     )
 
 

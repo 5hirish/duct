@@ -8,8 +8,10 @@
  * A tool on their own server waits for a yes, asked the first time the app
  * calls it and never again after a no. `AccessPrompt` is that question.
  * `AccessButton` lists everything the app uses with its reasons, a switch for
- * each read, and says which changes ask every time. In /preview (an injected
- * host) the answers live in memory.
+ * each read, and says which changes ask every time. A request the app types
+ * into Canvas (`ask_duct`) is listed there with no switch: nothing is sent
+ * until the person sends it, so there is nothing to turn off. In /preview (an
+ * injected host) the answers live in memory.
  *
  * Duct writes the question from the tool's own name; the app writes only the
  * reason under it, so it cannot call a tool something it is not.
@@ -17,7 +19,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Brain, Database, FolderOpen, Globe, PencilLine } from "lucide-react";
+import { Brain, Database, FolderOpen, Globe, MessageSquareText, PencilLine } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import EntityAvatar from "@/components/connections/EntityAvatar";
 import { CONNECTOR_NAMES, LOGOS } from "@/components/connections/logos";
@@ -85,7 +87,7 @@ export function useAppAccess(artifact, injected) {
   return { ...access, allowed, servers, set, askConsent, answer, asking: access.reads.find((row) => row.permission === asking[0]) || null };
 }
 
-const ICONS = { project: FolderOpen, memory: Brain, web: Globe, changes: PencilLine, storage: Database };
+const ICONS = { project: FolderOpen, memory: Brain, web: Globe, changes: PencilLine, ask: MessageSquareText, storage: Database };
 
 /** The tool's own mark, at the size of the chat's card. */
 function Mark({ row, servers }) {
@@ -117,6 +119,7 @@ function useRowName(servers) {
     if (row.code === "memory") return t`What Duct remembers`;
     if (row.code === "web") return t`The web`;
     if (row.code === "storage") return t`What you save in it`;
+    if (row.code === "ask") return t`A request typed into Canvas`;
     return t`Changes it suggests`;
   };
 }
@@ -220,7 +223,7 @@ export function AccessButton({ access }) {
               {changes.map((row) => (
                 <AccessRow key={row.permission} row={row} access={access} name={nameOf(row)}>
                   <span className="shrink-0 text-xs text-muted-foreground">
-                    {row.code === "storage" ? <Trans>Stays in Duct</Trans> : <Trans>Asks every time</Trans>}
+                    {row.code === "storage" ? <Trans>Stays in Duct</Trans> : row.code === "ask" ? <Trans>You send it</Trans> : <Trans>Asks every time</Trans>}
                   </span>
                 </AccessRow>
               ))}

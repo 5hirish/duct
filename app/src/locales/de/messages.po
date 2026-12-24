@@ -2307,6 +2307,10 @@ msgstr "Eine Aufnahme läuft bereits. Stoppe sie zuerst über die Leiste von Duc
 msgid "A report"
 msgstr "Ein Bericht"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "A request typed into Canvas"
+msgstr "Eine in Canvas eingegebene Anfrage"
+
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "A reusable recipe — slide structure, caption styles, image prompt rules — that the drafting agent follows."
 #~ msgstr "Ein wiederverwendbares Rezept — Folienstruktur, Bildunterschriftenstile, Bild-Prompt-Regeln — das der Entwurfs-Agent befolgt."
@@ -5842,6 +5846,10 @@ msgstr "Schneidet deine eigenen Videos: ein Short aus einer langen Aufnahme, ein
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Daily at {time}, {zone}"
 msgstr "Täglich um {time}, {zone}"
+
+#: src/lib/usageApi.js
+msgid "Daily brief ideas"
+msgstr "Tägliche Briefing-Ideen"
 
 #: src/components/content/ReminderSetting.jsx
 msgid "Daily reminder"
@@ -20827,6 +20835,10 @@ msgstr "Du hast {thing} zurückgenommen"
 #: src/lib/skills.js
 msgid "You see each picture before the next is made. They are paid for on your own picture and video keys."
 msgstr "Du siehst jedes Bild, bevor das nächste entsteht. Bezahlt werden sie über deine eigenen Schlüssel für Bilder und Videos."
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "You send it"
+msgstr "Du sendest es"
 
 #: src/components/insights/ConnectionRequest.jsx
 msgid "You signed in to {label} again"
