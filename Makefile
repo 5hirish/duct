@@ -135,6 +135,13 @@ test: ## Backend tests only — the fastest useful signal
 dump-prompts: ## Re-render docs/engineering/agent-prompts.md from the code
 	cd backend && poetry run python scripts/dump_prompts.py
 
+# After adding or removing a ModelName, and when the weekly model-facts job
+# reports a difference. Needs the network (models.dev); nothing in `check`
+# does, so the offline half is a test (backend/tests/test_model_facts.py).
+# Read the diff against the provider's own page before it merges.
+model-facts: ## Rewrite backend/agents/model_facts.py (windows, prices, names, image support) from models.dev
+	python3 backend/scripts/sync_model_facts.py
+
 session-bundle: ## Pull one agent session for review: make session-bundle ID=<conversation id> [OUT=dir]; ID=list to browse
 	cd backend && poetry run python scripts/session_bundle.py $(ID) $(if $(OUT),--out "$(OUT)") --prompt-check
 

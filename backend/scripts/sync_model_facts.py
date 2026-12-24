@@ -1,0 +1,292 @@
+"""Write Duct's model facts from models.dev, or check them against it.
+
+    python scripts/sync_model_facts.py                 # rewrite agents/model_facts.py
+    python scripts/sync_model_facts.py --check         # change nothing; exit 1 on a difference
+    python scripts/sync_model_facts.py --source FILE   # a saved api.json, offline
+
+Four facts about each chat model are not typed in this repository: its
+context window, its list price, the name a person calls it, and whether it
+reads images. They were typed once, and they drifted: the chat's gauge showed
+a 200k window under Claude Opus 5.5, whose window is 1M, and Sonnet 5.5's
+cache reads were priced at twice the rate Anthropic charges. A weekly check
+then caught the drift, and the fix was still a person retyping a number the
+catalogue already held.
+
+models.dev is the source: an open-source (MIT) catalogue of every provider's
+models, with each provider's own limits and list prices, cache rates
+included, served free as one JSON file (models.dev/api.json, source at
+github.com/anomalyco/models.dev). This script reads it for the ids in
+``ModelName`` and nothing else, and writes ``agents/model_facts.py``, which
+``agents/models.py`` builds its tables from. The file is checked in, so the
+app never reads the network for a fact and a change to one is a diff someone
+reviews. It is a Python module, not JSON, so the frozen desktop sidecar
+carries it as code, with no data file to remember.
+
+What is read, and what is left out:
+
+* The window is the most a request may *send* (``limit.input``, else
+  ``limit.context``): GPT-6 publishes 1.05M of context of which 922k is
+  input, and the gauge measures input.
+* A model reached directly is read from its provider's own entry. When the
+  provider has dropped an older model it still serves, OpenRouter's entry
+  gives the window, the name and the modalities, and no price: OpenRouter's
+  rounds (gpt-5-mini's $0.025 cache read shows as $0.03).
+* A model reached through OpenRouter is read from OpenRouter's entry. Its
+  price is taken only for the vendors whose OpenRouter price is their list
+  price (Anthropic, OpenAI, Google, xAI): an open-weight model's price there
+  is one host's, and ``PRICE_BY_HAND`` carries the model vendor's own rate.
+* The price is the base rate. A tier above a prompt size (GPT-6 above 272k,
+  Haiku 5.5 above 100k) and a dated change are not in this feed's flat
+  ``cost``: the notes above ``PRICING`` say where the base rate
+  under-reports, and ``SCHEDULED_PRICES`` and ``PRICE_HELD`` hold the dates.
+* Whether a model takes a temperature stays typed (``takes_temperature``):
+  the catalogue says GPT-6 Luna takes one at OpenAI and refuses one through
+  OpenRouter, and a wrong answer is a refused request.
+
+A typed fact must not outlive its reason, so both modes exit 1 when
+``agents/models.py`` still types something models.dev now lists, or holds a
+price past its date. A model models.dev does not list is a warning: a newer
+model can reach Duct before the catalogue has it, and ``UNLISTED_MODELS`` is
+where its facts go until then.
+"""
+
+from __future__ import annotations
+
+import argparse
+import http.client
+import json
+import sys
+import urllib.error
+import urllib.request
+from datetime import date
+from pathlib import Path
+
+BACKEND = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BACKEND))
+
+from agents.model_facts import FACTS  # noqa: E402
+from agents.models import (  # noqa: E402
+    PRICE_BY_HAND,
+    PRICE_HELD,
+    UNLISTED_MODELS,
+    ModelName,
+    ModelPrice,
+    Provider,
+    provider_of,
+)
+
+SOURCE_URL = "https://models.dev/api.json"
+FACTS_FILE = BACKEND / "agents" / "model_facts.py"
+# What a person runs to apply a difference; every message that asks for it
+# names it the same way.
+SYNC_COMMAND = "make model-facts"
+
+# Duct's provider → models.dev's provider key, for a model reached directly.
+DIRECT = {
+    Provider.ANTHROPIC: "anthropic",
+    Provider.OPENAI: "openai",
+    Provider.GOOGLE_GENAI: "google",
+    Provider.XAI: "xai",
+}
+# models.dev's provider key → the vendor prefix OpenRouter uses.
+OPENROUTER_VENDOR = {"xai": "x-ai"}
+# Vendors whose OpenRouter price is their own list price.
+LIST_PRICED_ON_OPENROUTER = ("anthropic/", "openai/", "google/", "x-ai/")
+# models.dev's names for the four rates, in ``ModelPrice``'s order. Spelled
+# out, though the two match today: a field added to ModelPrice must not start
+# reading whichever catalogue key happens to share its name.
+COST_FIELDS = ("input", "output", "cache_read", "cache_write")
+
+# The top of the generated file. Its docstring is for whoever opens the file
+# before this script: what it is, and where a correction goes instead.
+FILE_HEADER = '''"""Model facts from models.dev. Generated: do not edit by hand.
+
+``scripts/sync_model_facts.py`` writes this file (``make model-facts``), one
+row for each ``ModelName`` id models.dev lists, and the next sync overwrites
+anything typed here. ``agents/models.py`` builds ``PUBLISHED_WINDOW``,
+``PRICING``, ``MODEL_SEES_IMAGES`` and ``MODEL_LABELS`` from it, and holds
+what is typed by hand: a fact that is wrong here is corrected there
+(``PRICE_HELD``, a label row), with its reason.
+
+Each row: where models.dev lists the model, the name a person calls it, the
+most tokens a request may send, whether it reads images, and its list price
+in USD per million tokens as (input, output, cache read, cache write). The
+price is ``None`` where the listed price is not the model's list price.
+"""
+
+FACTS: dict[str, dict] = {
+'''
+
+
+def load(source: str | None) -> dict:
+    if source:
+        return json.loads(Path(source).read_text())
+    request = urllib.request.Request(SOURCE_URL, headers={"User-Agent": "duct-model-facts-sync"})
+    # Seven megabytes: a download cut short is a network blip, not drift, so
+    # it is tried once more before the run fails on it.
+    for attempt in (1, 2):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                return json.load(response)
+        except (http.client.IncompleteRead, urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+            if attempt == 2:
+                raise
+    raise AssertionError("unreachable")
+
+
+def entry_for(catalogue: dict, model: ModelName) -> tuple[str, dict | None, bool]:
+    """Where models.dev lists this model, its entry, and whether the entry's
+    price is the model's list price."""
+    provider = provider_of(model)
+    openrouter = catalogue.get("openrouter", {}).get("models", {})
+    if provider is Provider.OPENROUTER:
+        listed_price = model.value.startswith(LIST_PRICED_ON_OPENROUTER)
+        return f"openrouter:{model.value}", openrouter.get(model.value), listed_price
+    key = DIRECT.get(provider)
+    found = catalogue.get(key, {}).get("models", {}).get(model.value) if key else None
+    if found is None and key:
+        # A provider drops an older model from its own list before it stops
+        # serving it; OpenRouter often still lists it.
+        slug = f"{OPENROUTER_VENDOR.get(key, key)}/{model.value}"
+        return f"openrouter:{slug}", openrouter.get(slug), False
+    return f"{key}:{model.value}", found, True
+
+
+def window_of(entry: dict) -> int | None:
+    limit = entry.get("limit") or {}
+    return limit.get("input") or limit.get("context")
+
+
+def price_of(entry: dict) -> tuple[float, ...] | None:
+    """The entry's base rates in ``ModelPrice``'s order, or ``None`` when it
+    names no input or output rate. A cache rate it leaves out is one the
+    provider does not charge on that path, which is 0, not unknown."""
+    cost = entry.get("cost") or {}
+    if cost.get("input") is None or cost.get("output") is None:
+        return None
+    return tuple(float(cost.get(field) or 0.0) for field in COST_FIELDS)
+
+
+def facts_from(catalogue: dict) -> tuple[dict[str, dict], list[str]]:
+    """``(the facts file's rows, the catalogue models models.dev does not list)``."""
+    facts: dict[str, dict] = {}
+    unlisted: list[str] = []
+    for model in ModelName:
+        where, entry, listed_price = entry_for(catalogue, model)
+        window = window_of(entry) if entry else None
+        if not window:
+            unlisted.append(f"{model.value}: not on models.dev, or listed without a window ({where})")
+            continue
+        facts[model.value] = {
+            "listed": where,
+            "label": entry.get("name") or model.value,
+            "window": window,
+            "sees_images": "image" in ((entry.get("modalities") or {}).get("input") or []),
+            "price": price_of(entry) if listed_price else None,
+        }
+    return facts, unlisted
+
+
+def render(facts: dict[str, dict]) -> str:
+    """The text of ``agents/model_facts.py`` for these rows. One fact a line,
+    so a changed price is a one-line diff."""
+    rows = []
+    for model_id, row in facts.items():
+        rows.append(
+            f"    {json.dumps(model_id)}: {{\n"
+            f'        "listed": {json.dumps(row["listed"])},\n'
+            f'        "label": {json.dumps(row["label"], ensure_ascii=False)},\n'
+            f'        "window": {row["window"]:_},\n'
+            f'        "sees_images": {row["sees_images"]},\n'
+            f'        "price": {row["price"]},\n'
+            f"    }},\n"
+        )
+    return FILE_HEADER + "".join(rows) + "}\n"
+
+
+def changes(old: dict[str, dict], new: dict[str, dict]) -> list[str]:
+    """What a sync would change, one line a fact, in words a reviewer can
+    check against the provider's page."""
+    lines: list[str] = []
+    for model_id in sorted(set(old) | set(new)):
+        before, after = old.get(model_id), new.get(model_id)
+        if before is None:
+            lines.append(f"{model_id}: new row ({after['listed']})")
+        elif after is None:
+            lines.append(f"{model_id}: row removed (no longer in ModelName, or no longer on models.dev)")
+        else:
+            lines.extend(
+                f"{model_id}: {field} {before.get(field)} here, {after[field]} on models.dev ({after['listed']})"
+                for field in after
+                if field != "listed" and before.get(field) != after[field]
+            )
+    return lines
+
+
+def typed_but_listed(facts: dict[str, dict]) -> list[str]:
+    """Rows in ``agents/models.py`` that type a fact these rows already hold."""
+    found: list[str] = []
+    for model in UNLISTED_MODELS:
+        if model.value in facts:
+            found.append(f"{model.value}: models.dev lists it now. Delete its UNLISTED_MODELS row.")
+    for model in PRICE_BY_HAND:
+        if (facts.get(model.value) or {}).get("price"):
+            found.append(f"{model.value}: models.dev lists its price now. Delete its PRICE_BY_HAND row.")
+    for model, (_, held) in PRICE_HELD.items():
+        listed = (facts.get(model.value) or {}).get("price")
+        if listed is None:
+            found.append(f"{model.value}: PRICE_HELD holds a price against a listed one, and none is listed. Move the row to PRICE_BY_HAND.")
+        elif ModelPrice(*listed) == held:
+            found.append(f"{model.value}: models.dev agrees with the held price now. Delete its PRICE_HELD row.")
+    return found
+
+
+def held_past_their_date(today: date) -> list[str]:
+    """Held prices whose last day has gone. Kept out of ``typed_but_listed``
+    because the offline test runs that one, and a test that fails on a date
+    turns every branch red on the same morning."""
+    return [
+        f"{model.value}: its held price ended on {through.isoformat()}. Delete its PRICE_HELD row."
+        for model, (through, _) in PRICE_HELD.items()
+        if today > through
+    ]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--check", action="store_true", help="change nothing; exit 1 on a difference")
+    parser.add_argument("--source", help="a saved models.dev api.json, instead of fetching it")
+    args = parser.parse_args()
+
+    facts, unlisted = facts_from(load(args.source))
+    for line in unlisted:
+        print(f"warning  {line}")
+    drift = changes(FACTS, facts)
+    for line in drift:
+        print(f"{'DRIFT  ' if args.check else 'changed'}  {line}")
+    overdue = typed_but_listed(facts) + held_past_their_date(date.today())
+    for line in overdue:
+        print(f"TYPED    {line}")
+
+    # Compared as text, not as rows, when writing: a change to this script's
+    # header or layout has to reach the file too, or the offline test that
+    # holds the file to ``render`` fails with nothing a sync would fix.
+    text = render(facts)
+    if not args.check and FACTS_FILE.read_text() != text:
+        FACTS_FILE.write_text(text)
+        print(f"\nwrote {FACTS_FILE.relative_to(BACKEND.parent)}: read the diff against each provider's own page before it merges.")
+    elif drift and args.check:
+        print(f"\n{len(drift)} fact(s) differ from models.dev. Run `{SYNC_COMMAND}`, check the diff against the "
+              "provider's pricing or models page, and open a pull request. If models.dev is the one that is "
+              "wrong, hold Duct's figure in agents/models.py (PRICE_HELD, or a label row) with its reason.")
+    if overdue:
+        print(f"\n{len(overdue)} fact(s) in agents/models.py are typed by hand without a reason left to type them.")
+    if overdue or (drift and args.check):
+        return 1
+    if not drift:
+        print(f"model facts are current: {len(facts)} models match models.dev")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
