@@ -53,7 +53,7 @@ import { hasFfmpeg, parseRate, probe, run, setSafeInputs } from "./lib/ffmpeg.mj
 import { LOOKS, listLooks, lookFor, lookStill } from "./lib/look.mjs";
 import { render, soundOf } from "./lib/render.mjs";
 import { applyStyle, driftLoop, loadStyle, lookFiles, withAssets } from "./lib/style.mjs";
-import { cornerCamera, onVideoClock, readTake } from "./lib/take.mjs";
+import { cornerCamera, joinedVoice, onVideoClock, readTake } from "./lib/take.mjs";
 import { buildTimeline, canvasOf, firstSource, layoutRanges, mapSourceTime, readTimeline } from "./lib/timeline.mjs";
 import { suggestZooms } from "./lib/zooms.mjs";
 import { UPLOAD_EXT, guardUploadHeaders, guardUploadUrl, putFile } from "./lib/upload.mjs";
@@ -295,7 +295,7 @@ function listenJob(req, { root }) {
   fields(req, "request", ["path"]);
   const file = existingFile(root, req.path, "path", [...VIDEO_EXT, ...AUDIO_EXT]);
   const info = probe(file);
-  const { voice } = readTake(root, file);
+  const { voice } = takeOf(root, file);
   if (!info.audioStreams && !voice) throw new PlanError("path", "the recording has no sound in it", "no_audio");
   const rate = LISTEN_RATES.find((hz) => info.duration * hz * 2 <= LISTEN_MAX_BYTES);
   if (!rate) throw new PlanError("path", "is too long to play while it is edited");
@@ -326,10 +326,44 @@ function voiceOf(req, root) {
   const stream = req.stream ?? 0;
   if (!Number.isInteger(stream) || stream < 0 || stream > 31) throw new PlanError("stream", "must be a whole number from 0 to 31");
   const info = probe(file);
-  const { voice } = req.stream === undefined ? readTake(root, file) : {};
+  const { voice } = req.stream === undefined ? takeOf(root, file) : {};
   if (voice) return { file, spoken: lineUp(voice, info.duration, root), stream: 0, info };
   if (stream >= info.audioStreams) throw new PlanError("stream", `the recording has ${info.audioStreams} audio stream(s)`, "no_audio");
   return { file, spoken: file, stream, info };
+}
+
+/**
+ * What was recorded beside a video, for a job that listens to it or renders it: a voice kept in several
+ * files (the mic was muted in between, lib/take.mjs) is made one here, so everything after hears one voice.
+ */
+function takeOf(root, file) {
+  const take = readTake(root, file);
+  if (take.voice?.then) take.voice = oneVoice(take.voice, root);
+  return take;
+}
+
+/**
+ * A voice's files as one, on the first one's clock, made once and kept with the other working files. A file
+ * with no sound in it (the mic was unmuted as the take was stopped) is passed over.
+ */
+function oneVoice(voice, root) {
+  const pieces = [{ path: voice.path, offset: voice.offset }, ...voice.then].filter((piece, k) => k === 0 || probe(piece.path).audioStreams > 0);
+  if (pieces.length === 1) return pieces[0];
+  const made = pieces.map((piece) => {
+    const st = statSync(piece.path);
+    return [piece.path, st.size, Math.round(st.mtimeMs), piece.offset];
+  });
+  const target = path.join(workDir(root, "voice"), `${hash(["joined", made])}.flac`);
+  // Swept like the rest, but never marked as used: the preview and the render name what they made by this
+  // file's date, so touching it would make both again every time. Two weeks on it is simply made once more.
+  sweepWork(root, "voice");
+  if (!isPlainFile(target)) {
+    const tmp = `${target}.part.flac`;
+    rmSync(tmp, { force: true });
+    run([...joinedVoice(pieces), "-vn", "-c:a", "flac", tmp]);
+    renameSync(tmp, target);
+  }
+  return { path: target, offset: voice.offset };
 }
 
 /** A take's voice as a file that starts and ends with the video, made once. 16 kHz mono is what listens to it. */
@@ -528,7 +562,7 @@ function renderJob(req, { root, assets, emit }) {
   // What was recorded beside each video. A camera the plan names itself is the plan's choice.
   const taken = [];
   for (const source of Object.values(edit.sources)) {
-    const { voice, camera, warnings: left } = readTake(root, source.path);
+    const { voice, camera, warnings: left } = takeOf(root, source.path);
     if (voice && source.audioStream === undefined) source.voice = voice;
     if (camera && !source.camera) source.camera = camera;
     taken.push(...left);

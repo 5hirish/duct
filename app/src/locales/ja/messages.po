@@ -10589,6 +10589,10 @@ msgstr "添付後に移動または削除されたため、使用していたチ
 msgid "Mute"
 msgstr "ミュート"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Mute or unmute your microphone"
+msgstr "マイクのミュート・解除"
+
 #: src/app/(app)/settings/profile/page.jsx
 msgid "My timezone"
 msgstr "自分のタイムゾーン"

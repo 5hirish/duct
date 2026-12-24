@@ -2,7 +2,7 @@
 // names the video only, so these drive the helper with the requests the page really sends.
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { countFrames, FFMPEG, hasFfmpeg, run } from "../lib/ffmpeg.mjs";
@@ -21,6 +21,7 @@ const CAMERA_MS = -1500;
 // ducking holds through on purpose (music that bobs between words is worse), so this one speaks for one
 // second in every three.
 const MUSIC_SECONDS = 9;
+const MUTED_THEN = [{ file: "muted.voice-2.mp4", startsAfterMs: 7000 }, { file: "muted.voice-3.mp4", startsAfterMs: 11_500 }];
 let root;
 
 async function job(name, request) {
@@ -65,6 +66,15 @@ beforeAll(() => {
   run(["-f", "lavfi", "-i", `color=c=black:s=640x360:r=30:d=${MUSIC_SECONDS}`, "-f", "lavfi", "-i", `aevalsrc=0.5*sin(2*PI*440*t):d=${MUSIC_SECONDS}:s=48000`, ...x264, "-c:a", "aac", at("recordings", "music.mp4")]);
   run(["-f", "lavfi", "-i", `aevalsrc=0.1*sin(2*PI*1500*t)*lt(mod(t\\,3)\\,1):d=${MUSIC_SECONDS}:s=48000`, "-c:a", "aac", at("recordings", "music.voice.mp4")]);
   write("music", { version: 1, video: "music.mp4", voice: { file: "music.voice.mp4", startsAfterMs: 0 } });
+  // A take whose mic was muted from 3.5 s to 7 s: the voice (a steady 1500 Hz) is in two files, the first
+  // begun half a second into the video and 3 s long, the second begun at 7 s and 2 s long. A third file
+  // has nothing in it: the mic was unmuted as the take was stopped.
+  run(["-i", at("recordings", "a.mp4"), "-an", "-c:v", "copy", at("recordings", "muted.mp4")]);
+  const said = (seconds, file) => run(["-f", "lavfi", "-i", `aevalsrc=0.5*sin(2*PI*1500*t):d=${seconds}:s=48000`, "-c:a", "aac", at("recordings", file)]);
+  said(3, "muted.voice.mp4");
+  said(2, "muted.voice-2.mp4");
+  run(["-f", "lavfi", "-i", "color=c=black:s=16x16:r=1:d=1", ...x264, at("recordings", "muted.voice-3.mp4")]);
+  write("muted", { version: 1, video: "muted.mp4", voice: { file: "muted.voice.mp4", startsAfterMs: 500, then: MUTED_THEN } });
 }, 60_000);
 afterAll(() => {
   if (root) rmSync(root, { recursive: true, force: true });
@@ -208,6 +218,46 @@ test.skipIf(!ffmpeg)("a voice is heard over a silent video, and a camera that is
     expect(Math.max(...pixel(at(result.out), 1, x + side / 2, y + side / 2))).toBeLessThan(30);
   } finally {
     renameSync(at("moved.mov"), at("recordings", "a.camera.mov"));
+  }
+}, 120_000);
+
+test.skipIf(!ffmpeg)("a voice that was muted is heard where the mic was on and is silent where it was not, in the preview and the render", async () => {
+  const video = at("recordings", "muted.mp4");
+  expect(readTake(root, video).voice).toEqual({
+    path: at("recordings", "muted.voice.mp4"), offset: -0.5,
+    then: [{ path: at("recordings", "muted.voice-2.mp4"), offset: -7 }, { path: at("recordings", "muted.voice-3.mp4"), offset: -11.5 }],
+  });
+  // On: 0.5 to 3.5 s and 7 to 9 s. Muted in between, and nothing after.
+  const heardAsSaid = (file) => {
+    expect(loud(file, 1500, 1, 3)).toBeGreaterThan(-25);
+    expect(loud(file, 1500, 4, 6.5)).toBeLessThan(-60);
+    expect(loud(file, 1500, 7.3, 8.7)).toBeGreaterThan(-25);
+    expect(loud(file, 1500, 9.5, 11.5)).toBeLessThan(-60);
+  };
+  const listened = await job("listen", { path: "recordings/muted.mp4" });
+  expect(listened.error).toBeNull();
+  const heard = at("muted-heard.wav");
+  run(["-f", "s16le", "-ar", String(listened.result.rate), "-ac", "1", "-i", at(listened.result.file), heard]);
+  heardAsSaid(heard);
+  const edit = { fps: 30, sources: { a: { path: "recordings/muted.mp4" } }, ranges: [{ source: "a", start: 0, end: SECONDS }] };
+  const rendered = await job("render", { edit, out: "recordings/muted.edited.mp4", encoder: "draft" });
+  expect(rendered.error).toBeNull();
+  heardAsSaid(at(rendered.result.out));
+  // The files are made one once, among the helper's own working files, and never beside the recording.
+  const joined = readdirSync(at(".duct", "voice")).filter((name) => /^[0-9a-f]{16}\.flac$/.test(name));
+  expect(joined.length).toBeGreaterThanOrEqual(1);
+  expect((await job("listen", { path: "recordings/muted.mp4" })).result).toEqual(listened.result);
+
+  try {
+    // A later file is read like the first: by name beside the video, after the one before, or passed over.
+    for (const bad of [{ file: "../private.mp4", startsAfterMs: 7000 }, { file: "muted.voice-2.mp4", startsAfterMs: 400 }, { file: "muted.voice-2.mp4", startsAfterMs: "7000" }, { file: "gone.mp4", startsAfterMs: 7000 }, null]) {
+      write("muted", { version: 1, video: "muted.mp4", voice: { file: "muted.voice.mp4", startsAfterMs: 500, then: [bad] } });
+      const take = readTake(root, video);
+      expect(take.voice).toEqual({ path: at("recordings", "muted.voice.mp4"), offset: -0.5 });
+      expect(take.warnings).toHaveLength(1);
+    }
+  } finally {
+    write("muted", { version: 1, video: "muted.mp4", voice: { file: "muted.voice.mp4", startsAfterMs: 500, then: MUTED_THEN } });
   }
 }, 120_000);
 

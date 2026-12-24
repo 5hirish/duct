@@ -10589,6 +10589,10 @@ msgstr "Moved or deleted since it was attached, so chats that had it cannot reac
 msgid "Mute"
 msgstr "Mute"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Mute or unmute your microphone"
+msgstr "Mute or unmute your microphone"
+
 #: src/app/(app)/settings/profile/page.jsx
 msgid "My timezone"
 msgstr "My timezone"

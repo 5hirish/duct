@@ -10583,6 +10583,10 @@ msgstr ""
 msgid "Mute"
 msgstr ""
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Mute or unmute your microphone"
+msgstr ""
+
 #: src/app/(app)/settings/profile/page.jsx
 msgid "My timezone"
 msgstr ""

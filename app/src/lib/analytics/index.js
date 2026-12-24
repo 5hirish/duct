@@ -207,7 +207,7 @@ export const AnalyticsEvent = {
 
   // A recording made in Duct (#701), as the shell reports it, never at the
   // click: started (`tracks`, and `kind`: screen | window | app), completed
-  // (`tracks`, `duration` in seconds and `marks`) or failed (`code`, a RecordCode in
+  // (`tracks`, `duration` in seconds, `marks` and `mutes`) or failed (`code`, a RecordCode in
   // lib/recorder.js). Against editor_new_take, the share of people who
   // record in Duct rather than in the app they already had.
   EditorRecordStarted: "editor_record_started",
@@ -270,6 +270,7 @@ export const AnalyticsParam = {
   Tracks: "tracks",       // a recording's tracks, comma-separated: screen,camera,mic,sound
   Duration: "duration",   // a recording's or a finished video's length in whole seconds
   Marks: "marks",         // how many moments the person marked while they recorded (#914)
+  Mutes: "mutes",         // how many times they muted the mic while they recorded (#914)
   DurationBefore: "duration_before", // a recording's length before its cuts, beside `duration` after them
   Took: "took",           // whole seconds the person waited for a render
   Words: "words",         // words in a transcript
