@@ -46,7 +46,9 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, utimesSync, writeFileSync, writeSync } from "node:fs";
 import path from "node:path";
 import { ENCODERS, PlanError, VIDEO_EXT, AUDIO_EXT, existingFile, guardApiKey, guardCaptions, guardCutSpec, guardEdit, guardOutput, resolveRoot, workDir } from "./lib/guard.mjs";
-import { WAITS, chapterLines, clippingHabits, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims, trimSounds } from "./lib/cut.mjs";
+import { WAITS, chapterLines, clippingHabits, habitWords, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims, trimSounds } from "./lib/cut.mjs";
+import { cutIntervals, gapPolicy, pacingFor } from "./lib/pacing.mjs";
+import { speechMap } from "./lib/speech.mjs";
 import { hasFfmpeg, parseRate, probe, run, setSafeInputs } from "./lib/ffmpeg.mjs";
 import { LOOKS, listLooks, lookFor, lookStill } from "./lib/look.mjs";
 import { render, soundOf } from "./lib/render.mjs";
@@ -387,6 +389,9 @@ async function transcribeJob(req, { root, emit }) {
 // timings. So the same list gives the same ranges every time, and the page never places a cut itself.
 // One cut is not made: a tic or filler with no quiet join beside it stays in, because a habit heard is
 // better than a word clipped, and the answer lists it in `kept`.
+// Unless the list asks for a tight cut, the cut is also paced (lib/pacing.mjs): a pause after a sentence is
+// left longer than one inside a sentence, and a join keeps the take's own silence, which may add a short
+// range of pure pause between two others. The list's `gaps` say which, as they always have.
 // It also takes out what the list cannot name: a cough or a throat clear the speech model never wrote
 // down, alone in a pause between two kept words (`trimSounds` holds the rules), listed in `sounds`.
 //
@@ -409,10 +414,24 @@ function cutJob(req, { root }) {
   if (why.size >= captions.length) throw new PlanError("spec", "cuts every word");
   const fps = info.rate ? parseRate(info.rate).value : 30;
   const { env, threshold } = loudness(spoken, stream);
-  const kept = clippingHabits(captions, why, env, threshold);
+  const pacing = pacingFor(spec.gaps);
+  const speech = pacing ? speechMap(env, threshold) : null;
+  const kept = clippingHabits(captions, why, env, threshold, speech);
   for (const i of kept) why.delete(i);
-  const { intervals, sounds } = trimSounds(subtractTrims(keptIntervals(captions, why, env), spec.trims, env), captions, why, env, threshold);
-  const { keep, dropped } = shortPieces(shortenGaps(intervals, env, threshold, spec.gaps, WAITS), captions, why, 2 / fps);
+  let joined;
+  if (pacing) {
+    // The joins get their silence, and a habit with none to join on stays in, like one that would clip.
+    const paced = cutIntervals(captions, why, habitWords(why), env, threshold, pacing);
+    joined = paced.intervals;
+    why = paced.why;
+    kept.push(...paced.kept);
+    kept.sort((a, b) => a - b);
+  } else joined = keptIntervals(captions, why, env);
+  const { intervals, sounds } = trimSounds(subtractTrims(joined, spec.trims, env), captions, why, env, threshold);
+  const shortened = pacing
+    ? shortenGaps(intervals, env, threshold, pacing.gaps.clause, WAITS, { limitFor: gapPolicy(pacing, captions, why), speech })
+    : shortenGaps(intervals, env, threshold, spec.gaps, WAITS);
+  const { keep, dropped } = shortPieces(shortened, captions, why, 2 / fps);
   for (const d of dropped) d.words.forEach((i) => why.set(i, "short"));
   const ranges = keep.map((r) => ({ start: +r.start.toFixed(3), end: +r.end.toFixed(3), ...(r.speed && { speed: r.speed, mute: true }) }));
   const laid = layoutRanges(ranges.map((r) => ({ source: "a", ...r })), fps);

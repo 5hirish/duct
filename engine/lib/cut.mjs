@@ -8,6 +8,9 @@
 //   "fillers": true,                                   // drop standalone um / uh / erm / hmm
 //   "gaps": { "maxSec": 0.5, "leadSec": 0.2, "tailSec": 0.15 },   // any silence over maxSec becomes lead + tail
 //                                                      // (in Duct's helper a wait of 5 s or more plays fast instead: WAITS)
+//                                                      // (and unless maxSec is under half a second, Duct's helper paces
+//                                                      // the cut: a longer pause after a sentence, silence kept in
+//                                                      // every join. lib/pacing.mjs)
 //   "cuts": [ { "words": [303, 307], "text": "compare it with uh and", "why": "retake" } ],   // text is required
 //   "trims": [ { "sec": [108.52, 108.81], "text": "uh", "why": "filler" } ],   // sounds the transcript never had
 //   "chapters": [ { "word": 2, "title": "The viral claim" } ]
@@ -74,8 +77,9 @@ export function quietest(env, t, lo, hi) {
  * Kept source intervals from the kept words, each join snapped to the quietest point near the boundary. Pure.
  * The search windows never reach into a removed word (in-points start after the removed word before them,
  * out-points end where the removed word after them begins), and intervals never overlap or run past the audio.
+ * With `speech` (`speechMap` in speech.mjs) each edge is placed by sound instead: see `soundEdge`.
  */
-export function keptIntervals(captions, why, env) {
+export function keptIntervals(captions, why, env, speech = null) {
   const out = [];
   const audioEnd = (env.length * WIN_MS) / 1000;
   let run = null;
@@ -91,11 +95,12 @@ export function keptIntervals(captions, why, env) {
       const t0 = first.startMs / 1000;
       const inLo = Math.max(-0.2, prev ? prev.endMs / 1000 - t0 : -0.2);
       let start = inLo <= 0.03 ? quietestIn(env, t0 + inLo, t0 + 0.03) : t0;
+      if (speech && prev) start = soundEdge(env, speech, heardUntil(prev), t0 + 0.03, 0.2) ?? start;
       let end;
       if (next) {
         const t1 = next.startMs / 1000;
         const outLo = Math.max(t1 - 0.15, last.startMs / 1000);
-        end = quietestIn(env, outLo, t1);
+        end = (speech && soundEdge(env, speech, heardUntil(last), t1, 0.15)) ?? quietestIn(env, outLo, t1);
       } else {
         end = Math.min(last.endMs / 1000 + 0.4, audioEnd);
       }
@@ -108,6 +113,36 @@ export function keptIntervals(captions, why, env) {
   return out;
 }
 
+/** Where a word's last letter was heard: an aligner's `soundEndMs` where there is one (`endMs` runs into the pause). */
+const heardUntil = (word) => (word.soundEndMs ?? word.endMs) / 1000;
+
+/**
+ * A cut edge between two words, placed by sound. A word's times sit a little inside its sound, so the real
+ * boundary lies between where the first was last heard (`lo`) and where the second was first heard (`hi`).
+ * If that stretch holds a silence, the edge goes in the last one, at its quietest 10 ms within `reach`
+ * seconds of the second word (so an "um" timed late is still cut before its real start). With no silence
+ * it goes at the deepest dip in the stretch. Null when the two words overlap, for the caller's own rule. Pure.
+ */
+export function soundEdge(env, speech, lo, hi, reach) {
+  const a = Math.max(0, Math.round((lo * 1000) / WIN_MS));
+  const b = Math.min(env.length, Math.round((hi * 1000) / WIN_MS));
+  if (b - a < 2) return null;
+  let run = null;
+  for (let w = b - 1; w >= a; w--) {
+    if (speech[w]) continue;
+    let s = w;
+    while (s > a && !speech[s - 1]) s--;
+    if (w + 1 - s >= 3) {
+      run = [s, w + 1];
+      break;
+    }
+    w = s;
+  }
+  if (!run) return quietestIn(env, lo, hi);
+  const sec = (w) => (w * WIN_MS) / 1000;
+  return quietestIn(env, Math.max(sec(run[0]), sec(run[1]) - reach), Math.max(sec(run[0]), sec(run[1]) - 0.02));
+}
+
 // A habit said inside a tight phrase can only be cut by slicing a word beside it: cutting a single
 // "actually" clipped "it" and "you" in Ep 0004. Only habits, and only this short, are put back. A retake,
 // a clarity cut or the person's own cut goes whatever the join costs, because the sentence needs it or
@@ -115,12 +150,18 @@ export function keptIntervals(captions, why, env) {
 const HABITS = new Set(["filler", "tic"]);
 const HABIT_WORDS = 2;
 
+/** The removed words that are habits (a filler, a tic): the ones a cut may leave in when cutting costs more. Pure. */
+export function habitWords(why) {
+  return new Set([...why].filter(([, reason]) => HABITS.has(reason)).map(([i]) => i));
+}
+
 /**
  * The words of short habit cuts (one or two words, each a filler or a tic) whose join would fall on voiced
- * audio, so cutting them clips the neighbouring word. The caller keeps them. Pure.
+ * audio, so cutting them clips the neighbouring word. The caller keeps them. `speech` as `keptIntervals`
+ * takes it, so the joins looked at are the joins the cut will have. Pure.
  */
-export function clippingHabits(captions, why, env, threshold) {
-  const joins = keptIntervals(captions, why, env);
+export function clippingHabits(captions, why, env, threshold, speech = null) {
+  const joins = keptIntervals(captions, why, env, speech);
   const outAfter = new Map(joins.map((iv) => [iv.words[1], iv.end]));
   const inBefore = new Map(joins.map((iv) => [iv.words[0], iv.start]));
   // A join sits at the start of the quietest window its search found, so that window says whether it is quiet.
@@ -248,21 +289,22 @@ export function waitSpeed(seconds, { targetSec, minSpeed, maxSpeed } = WAITS) {
  * Shorten every silence longer than maxSec to leadSec + tailSec, measured on the audio across the joined
  * intervals (a pause either side of a cut counts as one pause). Given `waits` (`WAITS`), a silence of
  * `waits.minSec` or more keeps its middle instead, as pieces with `speed` and `mute: true`. The author's
- * command line passes none: its own `cut` refuses to redo ranges with a speed. Returns new intervals. Pure.
+ * command line passes none: its own `cut` refuses to redo ranges with a speed. `limitFor(sourceSec)` may
+ * give a silence a rule of its own, from the instant the speech before it stops (pacing.mjs: a pause after
+ * a sentence), and `speech` (`speechMap`) replaces the bare threshold, so a click inside a pause does not
+ * split it. Returns new intervals. Pure.
  */
-export function shortenGaps(intervals, env, threshold, { maxSec = 0.5, leadSec = 0.2, tailSec = 0.15 } = {}, waits = null) {
+export function shortenGaps(intervals, env, threshold, gaps = {}, waits = null, { limitFor = null, speech = null } = {}) {
   const win = [];
   for (const iv of intervals) {
     for (let w = Math.round((iv.start * 1000) / WIN_MS); w < Math.round((iv.end * 1000) / WIN_MS); w++) win.push(w);
   }
-  const voiced = win.map((w) => (env[w] ?? -100) >= threshold);
+  const voiced = win.map((w) => (speech ? speech[w] === 1 : (env[w] ?? -100) >= threshold));
   const drop = new Uint8Array(win.length);
   // The speed of each window inside a wait, 0 outside one.
   const fast = new Float32Array(win.length);
-  const max = Math.round((maxSec * 1000) / WIN_MS);
-  const lead = Math.round((leadSec * 1000) / WIN_MS);
-  const tail = Math.round((tailSec * 1000) / WIN_MS);
-  const wait = waits ? Math.round((waits.minSec * 1000) / WIN_MS) : Infinity;
+  const windows = (sec) => Math.round((sec * 1000) / WIN_MS);
+  const wait = waits ? windows(waits.minSec) : Infinity;
   for (let i = 0; i < win.length; ) {
     if (voiced[i]) {
       i++;
@@ -270,8 +312,10 @@ export function shortenGaps(intervals, env, threshold, { maxSec = 0.5, leadSec =
     }
     let j = i;
     while (j < win.length && !voiced[j]) j++;
-    if (j - i > max && i > 0 && j < win.length) {
-      const [a, b] = [i + lead, j - tail];
+    // The rule may depend on what was said just before the silence, so it is asked for each one.
+    const { maxSec = 0.5, leadSec = 0.2, tailSec = 0.15 } = (i > 0 && limitFor?.(((win[i - 1] + 1) * WIN_MS) / 1000)) || gaps;
+    if (j - i > windows(maxSec) && i > 0 && j < win.length) {
+      const [a, b] = [i + windows(leadSec), j - windows(tailSec)];
       // The lead and the tail stay at normal speed around a wait, as around any pause. A plan whose lead
       // and tail take up most of the silence leaves too little to play fast, so it is shortened instead.
       if (j - i >= wait && b - a >= wait / 2) fast.fill(waitSpeed(((b - a) * WIN_MS) / 1000, waits), a, b);

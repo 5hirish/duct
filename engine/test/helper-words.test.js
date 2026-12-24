@@ -206,8 +206,9 @@ test.skipIf(!ffmpeg)("chapters follow the cut, and a list that breaks YouTube's 
   const cuts = [{ words: [2, 3], text: "w2 w3", why: "clarity" }];
   const chapters = [{ word: 0, title: "Start" }, { word: 14, title: "Middle" }, { word: 28, title: "End" }];
   const good = (await job("cut", { path: "raw/talk.mp4", captions, spec: { cuts, chapters, gaps: { maxSec: 5 } } })).result;
-  // Word 14 starts at 0:14 in the recording and two seconds earlier in the cut.
-  expect(good.chapters).toEqual(["0:00 Start", "0:12 Middle", "0:26 End"]);
+  // Word 14 starts at 0:14 in the recording and two seconds earlier in the cut, which itself starts a
+  // few hundredths in: 11.97 s, and a chapter is stamped on the second it falls in.
+  expect(good.chapters).toEqual(["0:00 Start", "0:11 Middle", "0:25 End"]);
   expect(good.chapterProblem).toBeNull();
   const close = (await job("cut", { path: "raw/talk.mp4", captions, spec: { cuts, chapters: [chapters[0], { word: 5, title: "Too soon" }, chapters[2]] } })).result;
   expect(close.chapters).toBeNull();
