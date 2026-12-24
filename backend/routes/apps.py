@@ -13,6 +13,11 @@ this module's if the host ever answers ``/{artifact_id}`` itself.
 
 A refused pin list is a 422 whose ``detail.reason`` is a code the app reads
 (``too_many_pins``, ``unknown_app``); the message beside it is for a person.
+
+Listing is also where a project catches up with the apps Duct ships
+(``service/app_host/shipped.py``, #910): a new one is added and a changed one
+gets its next version before the list is read. Nothing is written when
+nothing changed, and a failure there never fails the list.
 """
 
 from __future__ import annotations
@@ -26,6 +31,7 @@ from starlette.status import HTTP_422_UNPROCESSABLE_CONTENT
 
 from db.session import get_session
 from models.auth import User
+from service.app_host.shipped import ensure_shipped_apps
 from service.apps import MAX_PINNED_APPS, TOO_MANY_PINS, PinsRefused, listed_apps, pinned_apps, set_pinned_apps
 from service.auth import get_current_user
 from service.membership import get_project_for_user, member_count
@@ -56,6 +62,7 @@ def list_apps(
     page words itself with: how many may be pinned, how many people can open
     an app."""
     project = get_project_for_user(project_id, user, session)
+    ensure_shipped_apps(session, project)
     return {
         "apps": listed_apps(session, project.id),
         "pins": _ids(pinned_apps(session, project.id, user.id)),

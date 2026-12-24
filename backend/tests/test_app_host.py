@@ -258,6 +258,44 @@ def test_deleting_the_app_deletes_what_it_kept(env):
     assert env.session.execute(select(AppStoreEntry)).scalars().all() == []
 
 
+# -- a tool the page runs ------------------------------------------------------------
+
+
+def test_a_tool_the_page_runs_is_never_run_by_the_server(env):
+    ana = env.user("ana@solo.example")
+    solo = env.project(ana)
+    for app in (env.app(solo, ["ask_duct"]), env.app(solo, ["storage"])):
+        assert env.refused(ana, app, "ask_duct", {"text": "Draft this post"})["code"] == "host_only"
+    assert env.session.execute(select(ActivityLog)).scalars().all() == [], "nothing happened, so nothing is logged"
+
+
+def test_a_tool_the_page_runs_is_declared_with_a_reason_and_has_no_switch():
+    from service.app_host.catalogue import CATALOGUE, USES_ASK, host_side, permission_of, uses_of
+
+    source = {"App.jsx": 'import { callTool } from "duct/host";\nexport default () => callTool("ask_duct", { text: "Draft this" });'}
+    why = {"ask_duct": "Opens Canvas with the request typed, for you to send."}
+    assert check_capabilities({"capabilities": {"tools": ["ask_duct"], "reasons": why}}, source) == []
+    [no_reason] = check_capabilities({"capabilities": {"tools": ["ask_duct"]}}, source)
+    assert no_reason.startswith("manifest/capabilities/reasons/ask_duct")
+    [undeclared] = check_capabilities({"capabilities": {"tools": ["storage"]}}, source)
+    assert "calls 'ask_duct'" in undeclared
+    assert host_tools.declared({"capabilities": {"tools": ["ask_duct"], "reasons": why}}) == (frozenset({"ask_duct"}), frozenset())
+    # The person sends the request themselves, so there is nothing to turn off.
+    assert (uses_of("ask_duct"), permission_of("ask_duct"), host_side("ask_duct")) == (USES_ASK, "", True)
+    assert [name for name, tool in CATALOGUE.items() if tool.host_side] == ["ask_duct"]
+    assert not host_side("post_ideas") and not host_side("mcp/openseo/keyword_volume")
+
+
+def test_post_ideas_is_declared_with_a_reason_and_can_be_turned_off_with_the_apps_data():
+    from service.app_host.catalogue import USES_DATA, permission_of
+
+    source = {"App.jsx": 'import { useTool } from "duct/host";\nexport default () => useTool("post_ideas", {});'}
+    declared = {"capabilities": {"tools": ["post_ideas"], "reasons": {"post_ideas": "Finds what is worth posting today."}}}
+    assert check_capabilities(declared, source) == []
+    assert check_capabilities({"capabilities": {"tools": ["post_ideas"]}}, source) != []
+    assert permission_of("post_ideas") == USES_DATA
+
+
 # -- the person's own MCP tools -------------------------------------------------------
 
 

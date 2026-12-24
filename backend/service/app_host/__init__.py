@@ -19,6 +19,10 @@ MCP servers.
   "Duct storage" plugs into later.
 * ``sqlite`` runs an app's SQL on a copy of its database in memory, in the
   standard library's SQLite, with no way to the disk.
+* ``ideas`` is ``post_ideas``, the one tool here that calls a model: what is
+  worth posting today, answered once a day on the calling member's own key.
+* ``shipped`` puts the apps that ship with Duct in every project and keeps
+  them at their shipped version (``_shipped`` is their generated source).
 
 What an app can reach, and why it cannot leak what it reads
 ------------------------------------------------------------
@@ -51,11 +55,16 @@ prompt, and the frame is never trusted to keep them:
    by itself. No tool here approves, applies, publishes or connects.
 6. **Its own storage**, capped here (1 MB of key-value pairs, a 5 MB
    database), shared by the project's members (per member, under 3).
+7. **A request handed to the person, never sent** (``ask_duct``): the page
+   that holds the frame opens Canvas with the text typed, on the person's own
+   click, and they send it or not. The server runs no part of it
+   (``catalogue.host_side``), so an app cannot start an agent.
 
 So the ways out of the frame are: arguments to a search (the project owner's
 own search key, as the chat's ``WebSearch``), arguments to a vetted read-only
-MCP tool the person connected, an address WebReach allows, and a change set
-the person reads before anything happens. None takes an address the app
+MCP tool the person connected, an address WebReach allows, a change set
+the person reads before anything happens, and a request the person reads in
+Canvas before they send it. None takes an address the app
 chose freely. Text the web or a server returns is a stranger's: it is
 marked untrusted, shown by the app and read by no model.
 
@@ -65,7 +74,8 @@ WebKit): the host's watchdog closes a frame that went silent past its
 ``ping`` (``host/OwnBlock.jsx``), and everything that crosses the bridge is
 capped by size and rate.
 
-Later, not now: an app asking Duct's agent to do something (MCP Apps
-``ui/message``, or sampling) is a seam in ``docs/engineering/artifact-format.md``;
-nothing here answers it.
+Later, not now: an app asking Duct's agent to do something by itself (MCP
+Apps ``ui/message``, or sampling) is a seam in
+``docs/engineering/artifact-format.md``; nothing here answers it. ``ask_duct``
+is not that: a person reads the request and sends it.
 """

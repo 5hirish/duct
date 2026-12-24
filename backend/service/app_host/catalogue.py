@@ -8,6 +8,13 @@ draws its Access list from them, in the reader's language.
 A tool's name is MCP's: what the app passes to ``tools/call``. A tool on one
 of the person's MCP servers is ``mcp/<server>/<tool>``, so it can never be
 mistaken for one of Duct's.
+
+Most tools run on the server (``tools.py``). One marked ``host_side`` runs in
+the browser, in the page that holds the frame, because what it does is the
+page's to do (``ask_duct`` opens Canvas with a request typed and sends
+nothing). The server never runs one: sent to it, the call is refused
+``host_only``. It is declared and given a reason like any other, so the
+person can read what the app may do.
 """
 
 from __future__ import annotations
@@ -23,6 +30,8 @@ USES_WEB = "web"
 USES_CHANGES = "changes"
 USES_STORAGE = "storage"
 USES_MCP = "mcp"
+#: Hands the person a request to send to Duct themselves (``ask_duct``).
+USES_ASK = "ask"
 
 
 @dataclass(frozen=True)
@@ -35,6 +44,8 @@ class AppTool:
     open_world: bool = False
     #: The tool on Duct's MCP server it runs as, when it is one.
     mcp_server_tool: str = ""
+    #: Run by the page that holds the frame, never by the server.
+    host_side: bool = False
 
 
 CATALOGUE: dict[str, AppTool] = {
@@ -45,11 +56,15 @@ CATALOGUE: dict[str, AppTool] = {
         AppTool("fetch_data", USES_DATA, open_world=True, mcp_server_tool="fetch_data"),
         AppTool("read_connector_notes", USES_DATA, mcp_server_tool="read_connector_notes"),
         AppTool("search_memory", USES_MEMORY, mcp_server_tool="search_memory"),
+        # What is worth posting today, from the week's work (``ideas.py``): it
+        # reads the project's sources, and the titles in them are strangers'.
+        AppTool("post_ideas", USES_DATA, open_world=True),
         AppTool("web_search", USES_WEB, open_world=True),
         AppTool("web_fetch", USES_WEB, open_world=True),
         AppTool("propose_change", USES_CHANGES, writes=True),
         AppTool("storage", USES_STORAGE, writes=True),
         AppTool("db", USES_STORAGE, writes=True),
+        AppTool("ask_duct", USES_ASK, host_side=True),
     )
 }
 
@@ -84,7 +99,8 @@ def uses_of(name: str) -> str:
 
 #: What Duct reads for an app that a member can turn off for themselves
 #: ("What this app can use"). Keeping its own data is not a reach into
-#: anything, and a proposal asks every time, so neither has a switch.
+#: anything, a proposal asks every time, and a request handed to the person
+#: (``USES_ASK``) is sent only if they send it, so none of those has a switch.
 READS = frozenset({USES_PROJECT, USES_DATA, USES_MEMORY, USES_WEB})
 
 
@@ -102,7 +118,13 @@ def personal(tools) -> bool:
     return any(mcp_parts(t) for t in tools)
 
 
+def host_side(name: str) -> bool:
+    """Whether ``name`` is a tool the page runs and the server refuses."""
+    tool = CATALOGUE.get(name)
+    return bool(tool and tool.host_side)
+
+
 __all__ = [
-    "CATALOGUE", "MAX_DECLARED", "MAX_ENTITIES", "MCP_NAME", "MCP_PREFIX", "NOT_WITH_PERSONAL", "personal", "AppTool", "mcp_parts", "permission_of", "uses_of",
-    "USES_CHANGES", "USES_DATA", "USES_MCP", "USES_MEMORY", "USES_PROJECT", "USES_STORAGE", "USES_WEB",
+    "CATALOGUE", "MAX_DECLARED", "MAX_ENTITIES", "MCP_NAME", "MCP_PREFIX", "NOT_WITH_PERSONAL", "personal", "AppTool", "host_side", "mcp_parts", "permission_of", "uses_of",
+    "USES_ASK", "USES_CHANGES", "USES_DATA", "USES_MCP", "USES_MEMORY", "USES_PROJECT", "USES_STORAGE", "USES_WEB",
 ]

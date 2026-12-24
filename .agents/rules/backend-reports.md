@@ -101,6 +101,28 @@ the format is: `docs/engineering/artifact-format.md`.
   (`check_capabilities`) and on every call; a new tool is a catalogue entry
   (`service/app_host/catalogue.py`), and one that writes or opens the network
   is a security decision (`tests/test_app_host.py`).
+- **One tool calls a model, and one never reaches the server.** `post_ideas`
+  (`service/app_host/ideas.py`, #910) answers what is worth posting today: the
+  week's work read by `agents/content/work.read_work`, the plan's gate in code,
+  then one structured call on the Light tier on the calling member's own key,
+  billed to them and held to the week's items (`agents/content/post_ideas.py`).
+  A day's answer is kept in the app's store (kind `ideas`) and read back; a
+  quiet week and an empty project make no call and are not kept, and a week
+  the model passed on is not asked about again that day unless something new
+  was read (`tests/test_post_ideas.py`). `ask_duct` is `host_side`: the page that holds
+  the frame opens Canvas with a request typed, and the server refuses it
+  `host_only`. A new tool the page runs is a catalogue entry with that flag,
+  declared and given a reason like any other.
+- **An app that ships with Duct is in every project and updates with Duct**
+  (`service/app_host/shipped.py`). Its source is `app/src/shipped-apps/`,
+  generated into `service/app_host/_shipped.py` (never edit it); listing a
+  project's apps adds a missing one under an id worked out from the project
+  and writes the next version when the shipped source changed, so the listing,
+  pins and kept data stay. A newest version without Duct's mark
+  (`SHIPPED_META`) is a member's own change: it is theirs, and no release
+  is written over it. It passes the build an agent's app passes, has no
+  author, and is left out of project memory and of the week's work. A failure
+  there never fails the list (`tests/test_shipped_apps.py`).
 
 ## What the agent writes reaches the board
 

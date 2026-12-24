@@ -82,6 +82,7 @@ class Job(StrEnum):
     MEMORY = "memory"              # background consolidation
     RECAP = "recap"                # conversation summaries and titles
     EDITING = "editing"            # Editor Studio: the cut list and the publishing kit
+    IDEAS = "ideas"                # the Daily brief: which of the week's work is worth a post
 
 
 # Duct's assignment. Versioned here, shown read-only in the UI, and not
@@ -103,6 +104,10 @@ JOB_TIER: dict[Job, Tier] = {
     # Deciding which of a person's own sentences go is judgement over a long
     # context, and a wrong cut is heard by every viewer.
     Job.EDITING:      Tier.HEAVY,
+    # Choosing among a week's items Duct already filtered and ranked, once a
+    # day on the person's own key: little judgement over a short context, and
+    # the reply is held to those items in code (agents/content/post_ideas.py).
+    Job.IDEAS:        Tier.LIGHT,
 }
 
 # Single-provider triples, one per vendor's own three rungs. Keyed by the

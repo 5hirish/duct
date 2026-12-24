@@ -588,6 +588,35 @@ def render_editor() -> str:
     return "\n".join(out)
 
 
+def render_post_ideas() -> str:
+    """The Daily brief's one call (#910): a constant system prompt, and a turn
+    that carries the project and its week. Synthetic events, so the render is
+    deterministic."""
+    from datetime import date
+
+    from agents.content.feed import FeedOptions, build_digest
+    from agents.content.post_ideas import IDEAS_SYSTEM, build_ideas_turn
+    from agents.core.context import format_business_context
+
+    rows = [
+        {"kind": "release", "ref": "v1.4.0", "title": "v1.4.0: invoices in two clicks", "state": "release",
+         "author": "maker", "url": "https://github.com/acme/app/releases/tag/v1.4.0", "at": "2026-10-06T09:00:00Z"},
+        {"kind": "pull_request", "ref": "#412", "title": "feat(invoices): send from the job card",
+         "state": "merged", "author": "maker", "url": "https://github.com/acme/app/pull/412",
+         "at": "2026-10-05T15:00:00Z", "body": "Why: sending an invoice took six clicks from the job card."},
+    ]
+    today = date(2026, 10, 7)
+    digest = build_digest(FeedOptions(), (date(2026, 10, 1), today), github_rows=rows, duct=[], already=set())
+    turn = build_ideas_turn(
+        digest, business=format_business_context(FIXTURE_BUSINESS, include_paid=False),
+        audience=FIXTURE_BUSINESS["audience_segment"], language="Spanish", today=today,
+    )
+    return "\n".join([
+        section(f"What is worth posting today: system prompt · ~{approx_tokens(IDEAS_SYSTEM):,} tokens", fenced(IDEAS_SYSTEM)),
+        section(f"What is worth posting today: user turn · ~{approx_tokens(turn):,} tokens", fenced(turn)),
+    ])
+
+
 RENDERERS = {
     "insights": ("Growth Insights", render_insights),
     "audit_seo": ("SEO Audit", render_audit),
@@ -657,6 +686,9 @@ def build_document() -> str:
 
     parts.append("\n---\n\n## Editor Studio (one structured call each, no agent)\n")
     parts.append(render_editor())
+
+    parts.append("\n---\n\n## Daily brief (one structured call a day, no agent)\n")
+    parts.append(render_post_ideas())
 
     return "\n".join(parts).rstrip() + "\n"
 

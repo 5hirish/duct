@@ -71,6 +71,9 @@ class McpFeed:
     items: list[FeedItem] = field(default_factory=list)
     left_out: Counter = field(default_factory=Counter)
     notes: list[str] = field(default_factory=list)
+    # ``fetch_entity``'s status for a source read through it, by ``FeedSource``
+    # (``feed_more.py`` fills the RSS one); ``FeedDigest.source_status`` keeps it.
+    source_status: dict[str, str] = field(default_factory=dict)
 
 
 # ---------------------------------------------------------------------------

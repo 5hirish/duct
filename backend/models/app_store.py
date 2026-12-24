@@ -16,6 +16,10 @@ member, and ``service/app_host/store.py`` writes here. One row is one value:
 * ``kind = "grant"``: a member allowing this app to call one of their own MCP
   servers (``key = "<user_id>/<server>"``), revocable. The person's, never
   the app's.
+* ``kind = "ideas"``: the ideas ``post_ideas`` answered on one day
+  (``key = "2026-12-24"``), as JSON, so opening the app again that day makes
+  no second model call (``service/app_host/ideas.py``). Duct's, never the
+  app's to read or write; a fortnight is kept.
 
 An app that calls a member's own MCP tools keeps its key-value pairs and its
 database per member (keys under ``~<user_id>/``): what one person's tools
@@ -47,7 +51,8 @@ KIND_KV = "kv"
 KIND_DB = "db"
 KIND_WEB = "web"
 KIND_GRANT = "grant"
-APP_STORE_KINDS = frozenset({KIND_KV, KIND_DB, KIND_WEB, KIND_GRANT})
+KIND_IDEAS = "ideas"
+APP_STORE_KINDS = frozenset({KIND_KV, KIND_DB, KIND_WEB, KIND_GRANT, KIND_IDEAS})
 
 
 class AppStoreEntry(SQLModel, table=True):

@@ -65,6 +65,7 @@ async def read_published_and_milestones(
             fetch_entity, RSS_ENTITY, user_id=user_id, project_id=project_id,
             date_from=window[0].isoformat(), date_to=window[1].isoformat(),
         )
+        out.source_status[FeedSource.RSS] = str(fetched.get("status") or "")
         if fetched.get("status") == "ok":
             kept, left = rss_items(_rows(fetched), already=already)
             out.items += kept
