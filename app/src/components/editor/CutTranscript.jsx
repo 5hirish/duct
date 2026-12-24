@@ -9,6 +9,7 @@
 //   dotted underline     a suggestion the person switched off (click to cut)
 //   outlined             the first word of a cut being marked
 //   shaded               the word being said, while the recording plays
+//   a flag before it     a moment the person marked while they recorded
 // A struck phrase wears its reason's colour, the one it has on the player's
 // bar. Colour never carries it alone: struck text is gone, plain text stays,
 // and the reason is on the phrase's name.
@@ -22,10 +23,11 @@
 // same end is the summary's switches.
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Flag } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { clock, paragraphs } from "@/lib/editor";
 import { CutReason } from "@/lib/editorEnums";
-import { wordAt } from "@/lib/recordingPlayer";
+import { momentWords, wordAt } from "@/lib/recordingPlayer";
 import { cn } from "@/lib/utils";
 import WordMenu from "./WordMenu";
 import { REASON_LABEL, cutColor } from "./copy";
@@ -45,9 +47,35 @@ function text(words, first, last) {
   return out;
 }
 
-const Paragraph = memo(function Paragraph({ paragraph, words, cuts, anchor, readOnly, labels, onToggle, onWord, onPlay }) {
+// A moment the person marked while they recorded: a flag before what was being said then (`children`,
+// a word or a cut), held on one line with it. Where the recording can be played, the flag plays from there.
+function Moment({ at, onPlay, hold, children }) {
+  const { t } = useLingui();
+  const time = clock(at);
+  const flag = <Flag className="size-3 fill-current" aria-hidden="true" />;
+  const look = "inline-flex size-4 items-center justify-center rounded-sm align-[-0.125rem] text-foreground";
+  return (
+    <span className={hold}>
+      {onPlay ? (
+        <button type="button" aria-label={t`Play from ${time}, a moment you marked`} title={t`You marked this moment`} onClick={() => onPlay(at)} className={cn(look, "cursor-pointer hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring")}>
+          {flag}
+        </button>
+      ) : (
+        <span role="img" aria-label={t`You marked this moment`} title={t`You marked this moment`} className={look}>{flag}</span>
+      )}
+      {children}
+    </span>
+  );
+}
+
+const Paragraph = memo(function Paragraph({ paragraph, words, cuts, anchor, readOnly, labels, flags, onToggle, onWord, onPlay }) {
   const { t } = useLingui();
   const time = clock(paragraph.startMs / 1000);
+  // The first marked word in a stretch, for a cut: it is one button, so its flag goes in front of it.
+  const flagIn = (first, last) => {
+    for (let i = first; i <= last; i += 1) if (flags.has(i)) return i;
+    return -1;
+  };
   return (
     <div className="flex gap-3 [content-visibility:auto]">
       {onPlay ? (
@@ -67,7 +95,7 @@ const Paragraph = memo(function Paragraph({ paragraph, words, cuts, anchor, read
           if (run.cut == null) {
             const out = [];
             for (let i = run.first; i <= run.last; i += 1) {
-              out.push(
+              const word = (
                 <span
                   key={i}
                   data-word={i}
@@ -80,35 +108,39 @@ const Paragraph = memo(function Paragraph({ paragraph, words, cuts, anchor, read
                   )}
                 >
                   {words[i].text}
-                </span>,
-                " ",
+                </span>
               );
+              out.push(flags.has(i) ? <Moment key={`moment-${i}`} at={flags.get(i)} onPlay={onPlay} hold="whitespace-nowrap">{word}</Moment> : word, " ");
             }
             return out;
           }
           const cut = cuts[run.cut];
           const mine = cut.why === CutReason.YOURS;
           const spoken = text(words, run.first, run.last);
+          const flagged = flagIn(run.first, run.last);
+          const struck = (
+            <button
+              type="button"
+              data-cut={run.cut}
+              disabled={readOnly}
+              aria-pressed={!cut.off}
+              aria-label={`${labels[cut.held ? "held" : cut.why]}: ${spoken}`}
+              title={labels[cut.held ? "held" : cut.why]}
+              onClick={() => onToggle(run.cut)}
+              className={cn(
+                "inline text-left focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+                cut.off ? CUT_OFF : mine ? CUT_YOURS : CUT_ON,
+                NOW,
+                !readOnly && "cursor-pointer",
+              )}
+              style={{ "--cut": cutColor(cut.why) }}
+            >
+              {spoken}
+            </button>
+          );
           return (
             <span key={`cut-${run.first}`}>
-              <button
-                type="button"
-                data-cut={run.cut}
-                disabled={readOnly}
-                aria-pressed={!cut.off}
-                aria-label={`${labels[cut.held ? "held" : cut.why]}: ${spoken}`}
-                title={labels[cut.held ? "held" : cut.why]}
-                onClick={() => onToggle(run.cut)}
-                className={cn(
-                  "inline text-left focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
-                  cut.off ? CUT_OFF : mine ? CUT_YOURS : CUT_ON,
-                  NOW,
-                  !readOnly && "cursor-pointer",
-                )}
-                style={{ "--cut": cutColor(cut.why) }}
-              >
-                {spoken}
-              </button>{" "}
+              {flagged === -1 ? struck : <Moment at={flags.get(flagged)} onPlay={onPlay} hold="inline-block">{struck}</Moment>}{" "}
             </span>
           );
         })}
@@ -120,7 +152,7 @@ const Paragraph = memo(function Paragraph({ paragraph, words, cuts, anchor, read
 // A paragraph is drawn again only when something in it changed: its runs, a
 // cut inside it switching, or the marked word entering or leaving it.
 function same(a, b) {
-  if (a.signature !== b.signature || a.readOnly !== b.readOnly || a.words !== b.words || a.onPlay !== b.onPlay) return false;
+  if (a.signature !== b.signature || a.readOnly !== b.readOnly || a.words !== b.words || a.onPlay !== b.onPlay || a.flags !== b.flags) return false;
   const inA = a.anchor != null && a.anchor >= a.paragraph.first && a.anchor <= a.paragraph.last;
   const inB = b.anchor != null && b.anchor >= b.paragraph.first && b.anchor <= b.paragraph.last;
   return inA === inB && (!inA || a.anchor === b.anchor);
@@ -134,14 +166,16 @@ function same(a, b) {
  * @param onAdd     (first word, last word) => void.
  * @param onFix     ([{ at, text }]) => void: words spelled right; omit where they cannot be.
  * @param playhead  The player's (`createPlayhead`), where the recording can be played; else left out.
+ * @param moments   Seconds of the recording the person marked while they recorded: a flag before the word said then.
  */
-export default function CutTranscript({ words, cut, readOnly = false, onToggle, onAdd, onFix, playhead }) {
+export default function CutTranscript({ words, cut, readOnly = false, onToggle, onAdd, onFix, playhead, moments }) {
   const { i18n, t } = useLingui();
   const [anchor, setAnchor] = useState(null);
   const [fixing, setFixing] = useState(false);
   const list = useRef(null);
   const cuts = useMemo(() => cut?.cuts || [], [cut]);
   const shown = useMemo(() => paragraphs(words, cuts), [words, cuts]);
+  const flags = useMemo(() => momentWords(moments, words), [moments, words]);
   const labels = useMemo(
     () => ({ ...Object.fromEntries(Object.entries(REASON_LABEL).map(([why, label]) => [why, i18n._(label)])), held: t`Left in: cutting it would clip the word beside it` }),
     [i18n, t],
@@ -232,6 +266,7 @@ export default function CutTranscript({ words, cut, readOnly = false, onToggle, 
             anchor={anchor}
             readOnly={readOnly}
             labels={labels}
+            flags={flags}
             onToggle={toggle}
             onWord={onWord}
             onPlay={onPlay}

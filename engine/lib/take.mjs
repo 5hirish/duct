@@ -5,10 +5,13 @@
 //   { "version": 1, "video": "a.mp4",
 //     "voice":  { "file": "a.voice.mp4",  "startsAfterMs": 78 },
 //     "camera": { "file": "a.camera.mov", "startsAfterMs": -412 },
-//     "clicks": [{ "ms": 1250, "x": 812, "y": 403 }, ...] }
+//     "clicks": [{ "ms": 1250, "x": 812, "y": 403 }, ...],
+//     "marks": [42000, 118500] }
 //
 // `clicks` are milliseconds into the video and the video's own pixels; they are where zooms are suggested
-// (lib/zooms.mjs). No list means clicks were not listened for.
+// (lib/zooms.mjs). No list means clicks were not listened for. `marks` are the moments the person marked
+// while recording, in milliseconds into the video: places to come back to, which change nothing by
+// themselves. No list means none were made.
 // A plan still names one recording, the video. The helper looks here for the rest, so a take is cut
 // with its voice and its camera without the page knowing they are separate files.
 //
@@ -26,13 +29,15 @@ const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_GAP_MS = 600_000;
 // MAX_CLICKS in the recorder: past it the file was not written by Duct, and the rest is not read.
 const MAX_CLICKS = 10_000;
+// MAX_MARKS in the recorder, held the same way.
+const MAX_MARKS = 200;
 const PIXELS = 20_000;
 
 /**
- * What was recorded beside `video` (absolute, inside `root`): `{ voice?, camera?, clicks?, warnings }`, each
- * track `{ path, offset }`. `offset` is what to add to a time in the video to get the same moment in
+ * What was recorded beside `video` (absolute, inside `root`): `{ voice?, camera?, clicks?, marks?, warnings }`,
+ * each track `{ path, offset }`. `offset` is what to add to a time in the video to get the same moment in
  * that file, in seconds, which is how a source's `camera.offset` counts. `clicks` is `[{ sec, x, y }]`,
- * only the ones that are plainly a time and a place.
+ * only the ones that are plainly a time and a place. `marks` is seconds into the video, earliest first.
  */
 export function readTake(root, video) {
   const take = { warnings: [] };
@@ -47,6 +52,7 @@ export function readTake(root, video) {
   }
   if (notes?.version !== VERSION || notes.video !== path.basename(video)) return take;
   if (Array.isArray(notes.clicks)) take.clicks = clicksOf(notes.clicks);
+  if (Array.isArray(notes.marks)) take.marks = marksOf(notes.marks);
   for (const track of ["voice", "camera"]) {
     const said = notes[track];
     if (!said) continue;
@@ -73,6 +79,12 @@ function clicksOf(list) {
     .slice(0, MAX_CLICKS)
     .filter((c) => c && Number.isFinite(c.ms) && c.ms >= 0 && place(c.x) && place(c.y))
     .map((c) => ({ sec: c.ms / 1000, x: c.x, y: c.y }));
+}
+
+/** The marks that are plainly a time, in seconds, earliest first and each once; anything else is passed over. */
+function marksOf(list) {
+  const seconds = list.slice(0, MAX_MARKS).filter((ms) => Number.isFinite(ms) && ms >= 0).map((ms) => ms / 1000);
+  return [...new Set(seconds)].sort((a, b) => a - b);
 }
 
 /** Filters that put a file's sound on the video's clock: starting with it and `seconds` long. Pure. */

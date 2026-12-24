@@ -181,14 +181,19 @@ describe("what the helper offers for a recording", () => {
 
   it("is a take's clicks with their zooms and the looks it can have, from one probe", async () => {
     const invoke = shell({ seconds: 60, clicks, zooms, looks: [look] });
-    expect(await offersFor("g1", "a.mp4", { invoke, has })).toEqual({ clicks, zooms, looks: [look] });
+    expect(await offersFor("g1", "a.mp4", { invoke, has })).toEqual({ clicks, zooms, looks: [look], moments: [] });
     expect(invoke.mock.calls.filter(([command]) => command === "editor_start")).toEqual([["editor_start", { request: { job: EditorJob.PROBE, grant_id: "g1", request: { path: "a.mp4" } } }]]);
   });
 
   it("has looks without clicks for another recorder's video, and clicks without looks from an older helper", async () => {
-    expect(await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, looks: [look] }), has })).toEqual({ clicks: null, zooms: null, looks: [look] });
-    expect(await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, clicks, zooms }), has })).toEqual({ clicks, zooms, looks: [] });
-    expect(await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, looks: [{ id: "broken" }] }), has })).toEqual({ clicks: null, zooms: null, looks: [] });
+    expect(await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, looks: [look] }), has })).toEqual({ clicks: null, zooms: null, looks: [look], moments: [] });
+    expect(await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, clicks, zooms }), has })).toEqual({ clicks, zooms, looks: [], moments: [] });
+    expect(await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, looks: [{ id: "broken" }] }), has })).toEqual({ clicks: null, zooms: null, looks: [], moments: [] });
+  });
+
+  it("has the moments marked while recording, earliest first, and none from a helper that says nothing of them", async () => {
+    expect((await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, marks: [42, 7.5, 42, "9", null, -1] }), has })).moments).toEqual([7.5, 42]);
+    for (const marks of [undefined, null, "42", {}]) expect((await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, marks }), has })).moments).toEqual([]);
   });
 
   it("is not asked for where the helper has no probe", async () => {

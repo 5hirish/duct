@@ -73,7 +73,7 @@ const OWN_CARD = [EditorPhase.WRITING_KIT, EditorPhase.UPLOADING, EditorPhase.PU
  * @param listenWith  The recording's sound, in place of the helper's (the preview gives it).
  * @param compileWith  The exact joins after an edit, in place of the helper's (the preview gives it).
  * @param offersWith  What the helper offers for the recording (a take's clicks and suggested zooms, the looks it
- *                    can be given), in place of the helper's (the preview gives it).
+ *                    can be given, the moments marked in it), in place of the helper's (the preview gives it).
  * @param askSpeech  Which of the person's keys can transcribe (`speechReady`); the preview gives its own.
  * @param onReveal   Shows the recording in Finder; omit where nothing can.
  * @param initialLevel, initialTab  For the preview; a person never sets them.
@@ -139,6 +139,8 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
   // draws the one on screen on every tab, so a cut and a zoom are judged in the frame they will have.
   const looks = take?.looks;
   const look = useMemo(() => chosenLook(looks, cut), [looks, cut]);
+  // Moments marked while recording (#914): flags on the player's bar and in the words, to go back to.
+  const moments = take?.moments;
   const [pickedZoom, setPickedZoom] = useState(null);
   const width = video.probe?.width;
   const height = video.probe?.height;
@@ -238,6 +240,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
       laid={now?.laid}
       cuts={spans}
       lit={lit}
+      moments={moments}
       playhead={playhead}
       framing={framing}
       look={look}
@@ -252,6 +255,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
       height={video.probe?.height}
       cuts={spans}
       lit={lit}
+      moments={moments}
       playhead={playhead}
     />
   );
@@ -333,6 +337,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
                   onAdd={(first, last) => actions.edit(addCut(cut, first, last, words))}
                   onFix={actions.correct}
                   playhead={player && answer?.media ? playhead : undefined}
+                  moments={moments}
                 />
                 <ChapterList video={video} compiled={now?.compiled || (applied ? video.applied.compiled : null)} />
               </div>

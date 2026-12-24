@@ -32,8 +32,8 @@ The rest, each tested in the module:
   Mac's own: never fetch a catalogue for it.
 - **The bar can call no command: it asks by going to an address.** The
   window's guard turns each into the one thing it means and refuses the
-  navigation (`bar_navigation`): stop, start again, discard, be this size, be
-  dragged. A new button is a new address with its own case in
+  navigation (`bar_navigation`): stop, start again, discard, mark this
+  moment, be this size, be dragged. A new button is a new address with its own case in
   `the_bar_goes_to_its_page_and_what_it_may_ask_for_and_nowhere_else`; the
   page makes addresses in one place (`go`), which
   `every_address_the_bar_goes_to_is_one_the_guard_knows` holds.
@@ -47,6 +47,10 @@ The rest, each tested in the module:
   bar asks before either. Starting again keeps the pick and the tracks, makes
   new files and counts down again; to the page it is one recording that goes
   on.
+- **A mark changes nothing in the recording.** It is a moment written in the
+  take file (`marks`, `marks_in_video`) for the editor to show; two presses
+  inside a second are one (`marks_another`), and the bar's page is told the
+  count so a press that was heard is seen, shrunk or not.
 - **The keys** (`keys` in `mac.rs`, `BAR_KEYS`) are held only while a
   recording runs, and while they are, those letters do not reach the app
   being shown: add one only for something a person does mid-take. Each is
@@ -56,8 +60,8 @@ The rest, each tested in the module:
 - **To see the bar, run its try-out**, since a test cannot open a window:
   `cargo run --example bar` (press things), `-- shots` (photographs of every
   shape, in `target/bar-shots`), `-- take` (a real take of the screen through
-  Start again, Discard and Stop). Run `shots` and `take` after changing the
-  bar.
+  Start again, Discard, three marks and Stop, with the take file printed).
+  Run `shots` and `take` after changing the bar.
 - **The bar is never in the picture, by how its window is shared**
   (`content_protected`, AppKit's `NSWindowSharingNone`), not by leaving it out
   of the filter: naming a window to a filter means listing windows, which
@@ -76,8 +80,9 @@ The rest, each tested in the module:
 The video and the files beside it, named alike: the voice (`.voice.mp4`, the
 mic alone, on a second stream because Apple's writer would mix it into the
 video's sound), the camera (`.camera.mov`, picture only) and the take file
-(`.take.json`, `take_notes`), which holds how far apart they began and where
-each click landed, in the video's own pixels (`clicks_in_video`). The camera
+(`.take.json`, `take_notes`), which holds how far apart they began, where
+each click landed, in the video's own pixels (`clicks_in_video`), and the
+moments the person marked (`marks_in_video`). The camera
 begins first, during the countdown, so its `startsAfterMs` is negative. The
 render helper reads the take file (`engine/lib/take.mjs`), so the page only
 ever names the video.

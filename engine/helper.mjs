@@ -12,8 +12,8 @@
 //
 // Jobs:
 //   version                          what this helper is and what it can do
-//   probe   { path }                 a recording's length, size, frame rate and audio streams; for a take, its clicks and the zooms
-//                                    they suggest; for a landscape video, the looks it can be given
+//   probe   { path }                 a recording's length, size, frame rate and audio streams; for a take, its clicks, the zooms
+//                                    they suggest and the moments marked in it; for a landscape video, the looks it can be given
 //   thumbnail { paths }              up to twelve recordings at a glance: each one's length, size, date and a small picture
 //   stills  { path, at }             up to six pictures of one video, at the seconds asked for
 //   audio   { path, stream? }        the recording's voice as small MP3 pieces, for speech-to-text
@@ -91,6 +91,10 @@ function probeJob(req, { root }) {
     answer.clicks = clicks.map((c) => ({ sec: Number(c.sec.toFixed(3)), x: Math.round(c.x), y: Math.round(c.y) }));
     answer.zooms = suggestZooms(clicks, { width: info.width, height: info.height, seconds: info.duration });
   }
+  // The moments the person marked while they recorded, for the page to show them: only the ones this
+  // video has. They change nothing here; no key asks for them, and an older helper says nothing of them.
+  const marks = (take.marks ?? []).filter((sec) => sec <= info.duration);
+  if (marks.length) answer.marks = marks.map((sec) => Number(sec.toFixed(3)));
   // The looks this recording can be given, each with where its parts sit and a small picture of its
   // background, so the page draws what `render` will. No key asks for them, and a page that does not
   // know them reads past; an older helper lists none, which is how a page knows not to offer any.

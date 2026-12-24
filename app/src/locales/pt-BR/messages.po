@@ -8223,6 +8223,10 @@ msgstr "Volte para o app para desktop do Duct e inicie a conexão novamente."
 msgid "Go to {itemLabel}"
 msgstr "Ir para {itemLabel}"
 
+#: src/components/editor/PlayerFrame.jsx
+msgid "Go to {time}, a moment you marked"
+msgstr "Ir para {time}, um momento que você marcou"
+
 #: src/components/commands/AppCommands.jsx
 #~ msgid "Go to Connections"
 #~ msgstr "Ir para Conexões"
@@ -10179,6 +10183,10 @@ msgstr "Mapeando tópicos para suas datas…"
 #: src/components/audit/AuditReport.jsx
 msgid "Mapping your site structure"
 msgstr "Mapeando a estrutura do seu site"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Mark this moment"
+msgstr "Marcar este momento"
 
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "Markdown"
@@ -13116,6 +13124,10 @@ msgstr "Reproduzir animação"
 #: src/components/editor/CutTranscript.jsx
 msgid "Play from {time}"
 msgstr "Reproduzir a partir de {time}"
+
+#: src/components/editor/CutTranscript.jsx
+msgid "Play from {time}, a moment you marked"
+msgstr "Reproduzir a partir de {time}, um momento que você marcou"
 
 #: src/components/media/AssetMedia.jsx
 msgid "Play GIF"
@@ -20775,6 +20787,11 @@ msgstr "Você vinculou {connector} a <0>{entity}</0>"
 #: src/components/activity/ActivityEntry.jsx
 msgid "You linked {connector} to this project"
 msgstr "Você vinculou {connector} a este projeto"
+
+#: src/components/editor/CutTranscript.jsx
+#: src/components/editor/PlayerFrame.jsx
+msgid "You marked this moment"
+msgstr "Você marcou este momento"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You proposed {thing}"

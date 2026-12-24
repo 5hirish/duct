@@ -222,6 +222,13 @@ export const EDITOR_ZOOMING = Object.freeze({
  * picture is left out here; a scene loads a small copy of the engine's still
  * from `EDITOR_SKY_URL` and puts it in, as the helper would.
  */
+/**
+ * What the helper answers for a take in which three moments were marked
+ * with the bar's flag (issue #914): one mid-sentence, one inside a phrase
+ * Duct proposes to cut, one in a pause.
+ */
+export const EDITOR_TAKE_MOMENTS = Object.freeze({ clicks: null, zooms: null, looks: [], moments: [9.4, 21.2, 48.6] });
+
 export const EDITOR_TAKE_LOOKS = Object.freeze([
   {
     id: "sky-card",

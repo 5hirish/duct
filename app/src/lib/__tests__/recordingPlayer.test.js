@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createPlayhead, cutAt, cutSpans, marksOn, openRecording, pastCuts, playerSupported, wordAt } from "../recordingPlayer.js";
+import { createPlayhead, cutAt, cutSpans, marksOn, momentWords, momentsOn, openRecording, pastCuts, playerSupported, wordAt } from "../recordingPlayer.js";
 
 // Ten words, half a second each, with a two-second silence after the fifth.
 const WORDS = Array.from({ length: 10 }, (_, i) => {
@@ -93,6 +93,23 @@ describe("wordAt", () => {
     expect(wordAt(WORDS, 4.5)).toBe(5);
     expect(wordAt([], 1)).toBe(-1);
     expect(wordAt(undefined, 1)).toBe(-1);
+  });
+});
+
+describe("the moments marked while recording", () => {
+  it("are shown on a bar only where the bar has them", () => {
+    expect(momentsOn([1, 6, 9.99, 10, 42], 10)).toEqual([1, 6, 9.99]);
+    expect(momentsOn(undefined, 10)).toEqual([]);
+  });
+
+  it("sit on the word being said, or the next one after a silence", () => {
+    // 0.7 s is inside w1; 3 s is in the long silence, so it sits on w5 (which starts at 4.5 s).
+    expect([...momentWords([0.7, 3], WORDS)]).toEqual([[1, 0.7], [5, 3]]);
+  });
+
+  it("keep the earliest where two land on one word, and have no word after the last", () => {
+    expect([...momentWords([0.55, 0.8, 60], WORDS)]).toEqual([[1, 0.55]]);
+    expect(momentWords([1], undefined).size).toBe(0);
   });
 });
 

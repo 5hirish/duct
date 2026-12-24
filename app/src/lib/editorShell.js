@@ -250,7 +250,7 @@ export async function listenTo(grantId, path, { signal, invoke = tauri, has = he
 
 /**
  * What the helper offers for one recording, from one quiet `probe`:
- * `{ clicks, zooms, looks }`.
+ * `{ clicks, zooms, looks, moments }`.
  *
  * `clicks` and `zooms` are where the person clicked in a take from Duct's own
  * recorder and the zooms suggested from that (issue #701); both null for a
@@ -258,13 +258,21 @@ export async function listenTo(grantId, path, { signal, invoke = tauri, has = he
  * made). `looks` is the looks the helper can draw on it (issue #905,
  * `lib/editorLooks.js`), empty for an upright or sound-only recording. An
  * older helper says nothing of either, and that is how a tab knows not to
- * appear. Null where the helper cannot be asked at all.
+ * appear. `moments` is the seconds the person marked while they recorded
+ * (issue #914, the bar's Mark), earliest first; empty where none were made.
+ * Null where the helper cannot be asked at all.
  */
 export async function offersFor(grantId, path, { signal, invoke = tauri, has = helperHas } = {}) {
   if (!has(EditorJob.PROBE)) return null;
   const found = await runQuietly({ job: EditorJob.PROBE, grantId, request: { path } }, { signal, invoke });
   const clicked = Array.isArray(found?.clicks) && Array.isArray(found?.zooms);
-  return { clicks: clicked ? found.clicks : null, zooms: clicked ? found.zooms : null, looks: readLooks(found?.looks) };
+  return { clicks: clicked ? found.clicks : null, zooms: clicked ? found.zooms : null, looks: readLooks(found?.looks), moments: readMoments(found?.marks) };
+}
+
+/** The helper's marks as moments of the recording: plain seconds, earliest first, each once. */
+function readMoments(marks) {
+  if (!Array.isArray(marks)) return [];
+  return [...new Set(marks.filter((sec) => Number.isFinite(sec) && sec >= 0))].sort((a, b) => a - b);
 }
 
 /** Stop a job. The helper and its ffmpeg end with it. */
