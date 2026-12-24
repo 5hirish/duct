@@ -10589,6 +10589,10 @@ msgstr "Seit dem Anhängen verschoben oder gelöscht, sodass Chats, die ihn hatt
 msgid "Mute"
 msgstr "Stummschalten"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Mute or unmute your microphone"
+msgstr "Stummschaltung ein oder aus"
+
 #: src/app/(app)/settings/profile/page.jsx
 msgid "My timezone"
 msgstr "Meine Zeitzone"

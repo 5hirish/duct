@@ -120,6 +120,10 @@ fn main() {
                 say(&bar::bar_marked(2));
                 pause(700);
                 shoot("2-marked");
+                say(&bar::bar_muted(true));
+                pause(700);
+                shoot("2-muted");
+                say(&bar::bar_muted(false));
                 say("document.getElementById('more').click()");
                 pause(160);
                 shoot("3-menu-opening");
@@ -137,6 +141,10 @@ fn main() {
                 pause(700);
                 shoot("7-dot-marked");
                 pause(1600);
+                say(&bar::bar_muted(true));
+                pause(500);
+                shoot("7-dot-muted");
+                say(&bar::bar_muted(false));
                 say(bar::BAR_ASK_AGAIN);
                 pause(1000);
                 shoot("8-ask");
@@ -154,7 +162,8 @@ fn main() {
 /// Takes of the main screen through the bar's own buttons: the first is
 /// started again, the second discarded, the third started again and then
 /// stopped while the new one counts down (so nothing follows), the last
-/// marked three times (two of them one moment), then stopped and kept.
+/// marked three times (two of them one moment), then stopped and kept. With
+/// a voice, the last is also muted for a second and a half in its middle.
 #[cfg(target_os = "macos")]
 fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool) {
     use std::time::Duration;
@@ -215,8 +224,16 @@ fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool) {
     press("mark");
     pause(300);
     press("mark"); // inside a second of the last: the same moment
+    if voice {
+        press("mute");
+    }
     pause(1200);
     press("mark");
+    if voice {
+        pause(300);
+        press("mute"); // on again, a second and a half later
+        pause(1500);
+    }
     pause(500);
     press("stop");
     println!("saved after Stop: {}; the folder holds:", until("saved"));
@@ -226,6 +243,11 @@ fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool) {
     println!("status: {}", bar::recorder_status());
     for name in files().iter().filter(|name| name.ends_with(".take.json")) {
         println!("the take file: {}", std::fs::read_to_string(folder.join("recordings").join(name)).unwrap_or_default());
+    }
+    // How long each file of the voice is: with a mute in the middle, two files and neither holds the mute.
+    for name in files().iter().filter(|name| name.contains(".voice")) {
+        let said = std::process::Command::new("/usr/bin/afinfo").arg(folder.join("recordings").join(name)).output().map(|out| String::from_utf8_lossy(&out.stdout).into_owned()).unwrap_or_default();
+        println!("  {name}: {}", said.lines().find(|line| line.contains("estimated duration")).unwrap_or("no length").trim());
     }
     app.exit(0);
 }

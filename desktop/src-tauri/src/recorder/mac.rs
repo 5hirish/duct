@@ -26,7 +26,7 @@
 //!   moved during a take puts its later clicks where it was.
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
@@ -46,9 +46,9 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, Modifiers, Shortcut};
 
 use super::camera::{self, Camera};
 use super::{
-    bar_counting, bar_level, bar_marked, bar_navigation, bar_url, clicks, clicks_in_video, count_down, island, made_by_duct, marks_another, marks_in_video, mic, set_phase, take_for, take_notes, tracks, Access,
-    Area, BarKey, BarNavigation, Code,
-    Phase, Picks, Saved, StartRequest, Take, Target, BAR_ASK_AGAIN, BAR_FIRST, BAR_LABEL, BAR_RECORDING, BAR_SAVING, BAR_SHRINK, COUNTDOWN,
+    bar_counting, bar_level, bar_marked, bar_muted, bar_navigation, bar_url, clicks, clicks_in_video, count_down, island, made_by_duct, marks_another, marks_in_video, mic, set_phase, take_for, take_notes,
+    tracks, voice_file, Access, Area, BarKey, BarNavigation, Code,
+    Phase, Picks, Saved, StartRequest, Take, Target, BAR_ASK_AGAIN, BAR_FIRST, BAR_LABEL, BAR_RECORDING, BAR_SAVING, BAR_SHRINK, COUNTDOWN, MAX_VOICE_FILES, MUTE_APART,
 };
 
 /// The first macOS whose writer saves a stream straight to a file.
@@ -101,16 +101,42 @@ const VOICE_PICTURE: (u32, u32, u32) = (16, 16, 1);
 struct Running {
     stream: SCStream,
     _output: SCRecordingOutput,
-    voice: Option<(SCStream, SCRecordingOutput)>,
+    voice: Option<Voice>,
     camera: Option<Camera>,
     shared: Arc<Shared>,
+}
+
+/// The voice while a take runs. Each file of it has a stream of its own that
+/// carries the mic: muted, there is no stream and no file, so the mic is off
+/// and what was said meanwhile is nowhere (`mute`).
+struct Voice {
+    /// None while the mic is muted.
+    writing: Option<VoiceFile>,
+    /// The files a mute closed, kept until the take ends: a writer dropped
+    /// before it has said its file is whole says nothing at all.
+    closed: Vec<VoiceFile>,
+    /// What the next stream is made of, when the mic is unmuted: the pick,
+    /// the mic, and where its file goes (`n` counts from 2).
+    filter: SCContentFilter,
+    mic: String,
+    next: Box<dyn Fn(usize) -> Result<Target, Code> + Send>,
+    events: mpsc::Sender<Event>,
+}
+
+/// One file of the voice, with its stream and its writer.
+struct VoiceFile {
+    stream: SCStream,
+    _output: SCRecordingOutput,
+    /// Set before a mute closes the file, so its ending is not taken for the
+    /// voice being lost.
+    closing: Arc<AtomicBool>,
 }
 
 impl Running {
     fn stop_streams(&self) {
         let _ = self.stream.stop_capture();
-        if let Some((voice, _)) = &self.voice {
-            let _ = voice.stop_capture();
+        if let Some(file) = self.voice.as_ref().and_then(|voice| voice.writing.as_ref()) {
+            let _ = file.stream.stop_capture();
         }
         if let Some(camera) = &self.camera {
             camera.stop();
@@ -137,6 +163,14 @@ struct Shared {
     over: AtomicBool,
     /// The moments the person marked, oldest first (`mark`).
     marks: Mutex<Vec<Instant>>,
+    /// The voice's later files, one for each time the mic was unmuted, each
+    /// with when its writer said it began (`mute`).
+    voice_then: Mutex<Vec<(Target, Arc<OnceLock<Instant>>)>>,
+    /// The mic is muted: no file of the voice is being written.
+    muted: AtomicBool,
+    /// How many times it was muted, and when mute was last pressed.
+    mutes: AtomicUsize,
+    mute_pressed: Mutex<Option<Instant>>,
 }
 
 /// What becomes of a take when it is stopped.
@@ -229,6 +263,11 @@ enum Event {
     /// The person stopped it from macOS's own controls, in the menu bar.
     StoppedInMacos,
     VoiceFinished,
+    /// A file of the voice was closed because the mic was muted: asked for,
+    /// and the take goes on.
+    VoiceClosed,
+    /// The mic was unmuted and a new file of the voice has been begun.
+    VoiceOpened,
     /// The voice's file stopped being written: the mic was unplugged, or
     /// macOS took it away.
     VoiceFailed,
@@ -243,7 +282,7 @@ enum Event {
 /// recording runs those letters do not reach the app being shown, so there
 /// are as few as there are things to do. The bar's page lists the same ones
 /// (`the_bar_lists_every_key_it_has_and_no_other`).
-fn keys() -> [(Shortcut, BarKey); 4] {
+fn keys() -> [(Shortcut, BarKey); 5] {
     use tauri_plugin_global_shortcut::Code as Key;
     let with_option = |key| Shortcut::new(Some(Modifiers::ALT | Modifiers::SHIFT), key);
     [
@@ -251,11 +290,14 @@ fn keys() -> [(Shortcut, BarKey); 4] {
         (with_option(Key::KeyR), BarKey::Again),
         (with_option(Key::KeyH), BarKey::Shrink),
         (with_option(Key::KeyF), BarKey::Mark),
+        (with_option(Key::KeyM), BarKey::Mute),
     ]
 }
 
-fn hold_keys(app: &AppHandle) {
-    for (key, _) in keys() {
+/// Hold the keys for a take. Mute's only where there is a voice to mute: a
+/// key that does nothing should still reach the app being shown.
+fn hold_keys(app: &AppHandle, voice: bool) {
+    for (key, _) in keys().into_iter().filter(|(_, does)| voice || *does != BarKey::Mute) {
         // Already held, when a take starts again: that is the same answer.
         let _ = app.global_shortcut().register(key);
     }
@@ -267,9 +309,9 @@ fn let_keys_go(app: &AppHandle) {
     }
 }
 
-/// One of them was pressed. Stop stops and Mark marks; the others are the
-/// bar's to show, since starting again asks first and shrinking is how the
-/// bar looks.
+/// One of them was pressed. Stop stops, Mark marks and Mute mutes; the
+/// others are the bar's to show, since starting again asks first and
+/// shrinking is how the bar looks.
 pub fn key_pressed(app: &AppHandle, pressed: &Shortcut) {
     let Some((_, key)) = keys().into_iter().find(|(key, _)| key == pressed) else {
         return;
@@ -279,6 +321,7 @@ pub fn key_pressed(app: &AppHandle, pressed: &Shortcut) {
         BarKey::Again => tell_bar(app, BAR_ASK_AGAIN),
         BarKey::Shrink => tell_bar(app, BAR_SHRINK),
         BarKey::Mark => mark(app, Instant::now()),
+        BarKey::Mute => mute(app),
     }
 }
 
@@ -434,9 +477,16 @@ fn capture(filter: &SCContentFilter, size: (u32, u32), sound: bool, file: &Path,
     Ok((stream, recording))
 }
 
-/// The voice: a second stream of the same pick that carries `mic` and
-/// nothing else worth keeping, with a writer of its own.
-fn voice_capture(filter: &SCContentFilter, mic: &str, file: &Path, shared: &Arc<Shared>, tx: &mpsc::Sender<Event>) -> Result<(SCStream, SCRecordingOutput), Code> {
+/// One file of the voice: a stream of the same pick that carries `mic` and
+/// nothing else worth keeping, with a writer of its own, not yet started.
+/// `began` is told when the file begins; the watcher is told how it ended.
+///
+/// A stream for each file, and not one stream with files put on and taken
+/// off: a writer put on a running stream waits for the stream's next picture
+/// before it writes a thing, which at this stream's one frame a second cost
+/// half a second of speech on average (tried, 24 Dec 2026), and a still
+/// screen sends no pictures at all. A stream that starts sends one at once.
+fn voice_part(filter: &SCContentFilter, mic: &str, file: &Path, began: impl Fn() + Send + 'static, tx: &mpsc::Sender<Event>) -> Result<VoiceFile, Code> {
     let (width, height, fps) = VOICE_PICTURE;
     let config = SCStreamConfiguration::new()
         .with_width(width)
@@ -448,24 +498,40 @@ fn voice_capture(filter: &SCContentFilter, mic: &str, file: &Path, shared: &Arc<
         .with_microphone_capture_device_id(mic);
 
     let output = SCRecordingOutputConfiguration::new().with_output_url(file).with_output_file_type(SCRecordingOutputFileType::MP4);
-    let (began, finished, failed) = (shared.clone(), tx.clone(), tx.clone());
+    let closing = Arc::new(AtomicBool::new(false));
+    let (by_mute, finished, failed) = (closing.clone(), tx.clone(), tx.clone());
     let callbacks = RecordingCallbacks::new()
-        .on_start(move || {
-            let _ = began.voice_began.set(Instant::now());
-        })
+        .on_start(began)
         .on_finish(move || {
-            let _ = finished.send(Event::VoiceFinished);
+            let _ = finished.send(if by_mute.load(Ordering::SeqCst) { Event::VoiceClosed } else { Event::VoiceFinished });
         })
         .on_fail(move |_reason| {
             let _ = failed.send(Event::VoiceFailed);
         });
-    let recording = SCRecordingOutput::new_with_delegate(&output, callbacks).ok_or(Code::Failed)?;
+    let output = SCRecordingOutput::new_with_delegate(&output, callbacks).ok_or(Code::Failed)?;
 
     let mut stream = SCStream::new(filter, &config);
     stream.add_output_handler(Ignore, SCStreamOutputType::Screen);
     stream.add_output_handler(Ignore, SCStreamOutputType::Microphone);
-    stream.add_recording_output(&recording).map_err(|_| Code::Failed)?;
-    Ok((stream, recording))
+    stream.add_recording_output(&output).map_err(|_| Code::Failed)?;
+    Ok(VoiceFile { stream, _output: output, closing })
+}
+
+/// The voice of a take that is about to begin, with its first file ready to
+/// start.
+fn voice_capture(filter: &SCContentFilter, mic: &str, request: &StartRequest, take: &Take, first: &Target, shared: &Arc<Shared>, tx: &mpsc::Sender<Event>) -> Result<Voice, Code> {
+    let began = shared.clone();
+    let writing = voice_part(
+        filter,
+        mic,
+        &first.file,
+        move || {
+            let _ = began.voice_began.set(Instant::now());
+        },
+        tx,
+    )?;
+    let (request, take) = (request.clone(), take.clone());
+    Ok(Voice { writing: Some(writing), closed: Vec::new(), filter: filter.clone(), mic: mic.to_string(), next: Box::new(move |n| voice_file(&request, &take, n)), events: tx.clone() })
 }
 
 /// Wake the camera and start its file, on a thread of its own: both block.
@@ -625,7 +691,7 @@ fn begin(app: &AppHandle, request: &StartRequest, take: &Take, picked: &Picked) 
     let area = area_of(&picked.filter);
     let (stream, recording) = capture(&picked.filter, picked.size, request.sound, &take.video.file, &shared, &tx)?;
     let voice = match (&request.mic, &take.voice) {
-        (Some(mic), Some(target)) => Some(voice_capture(&picked.filter, mic, &target.file, &shared, &tx)?),
+        (Some(mic), Some(target)) => Some(voice_capture(&picked.filter, mic, request, take, target, &shared, &tx)?),
         _ => None,
     };
     // The meter has had the mic while the set-up was open; the take has it now.
@@ -636,7 +702,7 @@ fn begin(app: &AppHandle, request: &StartRequest, take: &Take, picked: &Picked) 
     // lists a click track that heard nothing. Listening starts before the
     // video does; what came before the video's first frame is left out.
     let listening = request.clicks && clicks::allowed() && clicks::start();
-    let started = live.stream.start_capture().is_ok() && live.voice.as_ref().is_none_or(|(voice, _)| voice.start_capture().is_ok());
+    let started = live.stream.start_capture().is_ok() && live.voice.as_ref().and_then(|voice| voice.writing.as_ref()).is_none_or(|file| file.stream.start_capture().is_ok());
     if !started {
         // Whichever did start is stopped, so nothing records without its bar.
         live.stop_streams();
@@ -646,7 +712,7 @@ fn begin(app: &AppHandle, request: &StartRequest, take: &Take, picked: &Picked) 
         return Err(Code::Failed);
     }
     tell_bar(app, BAR_RECORDING);
-    hold_keys(app);
+    hold_keys(app, live.voice.is_some());
     if let (Some(mic), true) = (&request.mic, live.voice.is_some()) {
         show_level(app, mic.clone(), &shared);
     }
@@ -664,8 +730,17 @@ fn begin(app: &AppHandle, request: &StartRequest, take: &Take, picked: &Picked) 
 fn show_level(app: &AppHandle, mic: String, shared: &Arc<Shared>) {
     let (app, shared) = (app.clone(), shared.clone());
     std::thread::spawn(move || {
+        let mut was_muted = false;
         while !shared.over.load(Ordering::SeqCst) && shared.asked.get().is_none() {
-            tell_bar(&app, &bar_level(mic::level(Some(&mic))));
+            // Muted, the bar shows that, and the meter lets the mic go too: nothing of Duct's is
+            // listening, so macOS stops showing the mic in use. Asking for a level opens it again.
+            let muted = shared.muted.load(Ordering::SeqCst);
+            if !muted {
+                tell_bar(&app, &bar_level(mic::level(Some(&mic))));
+            } else if !was_muted {
+                mic::quiet();
+            }
+            was_muted = muted;
             std::thread::sleep(LEVEL_EVERY);
         }
         mic::quiet();
@@ -705,6 +780,77 @@ pub fn mark(app: &AppHandle, at: Instant) {
     let count = marks.len();
     drop(marks);
     tell_bar(app, &bar_marked(count));
+}
+
+/// Mute the mic, or unmute it. Muting stops the voice's stream, which ends its
+/// file, and unmuting starts a new stream with the next file, so what is said
+/// meanwhile is written nowhere: a mute that only hid the sound in the edit
+/// would leave it in a file on disk. Muted, nothing of Duct's has the mic.
+/// The bar is told what was done, once it is done, so it never says "muted"
+/// over a mic that is being recorded, nor "on" before the file has begun.
+/// Nothing happens for a take with no voice, while it counts down, or once it
+/// is stopping. Never from the main thread: a stream is waited for.
+pub fn mute(app: &AppHandle) {
+    let Ok(mut running) = RUNNING.lock() else {
+        return;
+    };
+    let Some(Running { voice: Some(voice), shared, .. }) = running.as_mut() else {
+        return;
+    };
+    if shared.asked.get().is_some() {
+        return;
+    }
+    // A key held down is one press.
+    let now = Instant::now();
+    if let Ok(mut pressed) = shared.mute_pressed.lock() {
+        if pressed.is_some_and(|last| now.saturating_duration_since(last) < MUTE_APART) {
+            return;
+        }
+        *pressed = Some(now);
+    }
+    match voice.writing.take() {
+        Some(file) => {
+            // One more file would be one too many: the mic stays on, and recorded.
+            let files = 1 + shared.voice_then.lock().map_or(0, |then| then.len());
+            file.closing.store(true, Ordering::SeqCst);
+            if files >= MAX_VOICE_FILES || file.stream.stop_capture().is_err() {
+                file.closing.store(false, Ordering::SeqCst);
+                voice.writing = Some(file);
+            } else {
+                voice.closed.push(file);
+                shared.muted.store(true, Ordering::SeqCst);
+                shared.mutes.fetch_add(1, Ordering::SeqCst);
+            }
+        }
+        None => {
+            let n = 2 + shared.voice_then.lock().map_or(0, |then| then.len());
+            let began = Arc::new(OnceLock::new());
+            let told = began.clone();
+            let opened = (voice.next)(n).and_then(|target| {
+                let file = voice_part(
+                    &voice.filter,
+                    &voice.mic,
+                    &target.file,
+                    move || {
+                        let _ = told.set(Instant::now());
+                    },
+                    &voice.events,
+                )?;
+                file.stream.start_capture().map_err(|_| Code::Failed)?;
+                Ok((target, file))
+            });
+            // Could not begin a file: still muted, and the bar goes on saying so.
+            if let Ok((target, file)) = opened {
+                let _ = voice.events.send(Event::VoiceOpened);
+                if let Ok(mut then) = shared.voice_then.lock() {
+                    then.push((target, began));
+                }
+                voice.writing = Some(file);
+                shared.muted.store(false, Ordering::SeqCst);
+            }
+        }
+    }
+    tell_bar(app, &bar_muted(shared.muted.load(Ordering::SeqCst)));
 }
 
 /// This take goes to the Trash and a new one of the same pick counts down.
@@ -776,12 +922,18 @@ impl Watch {
         let mut ended_at: Option<Instant> = None;
         // Each track is done once its writer says so, whole or not. `lost` is a
         // track that was asked for and stopped being written before its time.
-        let (mut video_done, mut voice_done, mut camera_done) = (false, self.take.voice.is_none(), self.take.camera.is_none());
+        let (mut video_done, mut camera_done) = (false, self.take.camera.is_none());
+        // The voice's files being written: one from the start, none while the
+        // mic is muted. Counted, since a file's ending and the next one's
+        // beginning are told from different threads.
+        let mut voice_open = usize::from(self.take.voice.is_some());
         let mut lost = false;
         let outcome = loop {
             let event = events.recv_timeout(Duration::from_millis(250));
             // Nobody asked, so a file that ends is the recording ending.
             let by_itself = self.shared.asked.get().is_none() && ended_at.is_none();
+            // A mute closing a file, or an unmute beginning one: asked for, and the take goes on.
+            let on_purpose = matches!(event, Ok(Event::VoiceClosed | Event::VoiceOpened));
             match event {
                 Ok(Event::Finished) => video_done = true,
                 Ok(Event::Failed) => break Err(self.failure()),
@@ -796,8 +948,9 @@ impl Watch {
                         tell_bar(&self.app, BAR_SAVING);
                     }
                 }
-                Ok(Event::VoiceFinished) => voice_done = true,
-                Ok(Event::VoiceFailed) => (voice_done, lost) = (true, true),
+                Ok(Event::VoiceFinished | Event::VoiceClosed) => voice_open = voice_open.saturating_sub(1),
+                Ok(Event::VoiceOpened) => voice_open += 1,
+                Ok(Event::VoiceFailed) => (voice_open, lost) = (voice_open.saturating_sub(1), true),
                 // A camera that is unplugged ends its file whole.
                 Ok(Event::CameraFinished) => (camera_done, lost) = (true, lost || by_itself),
                 Ok(Event::CameraFailed) => (camera_done, lost) = (true, true),
@@ -807,7 +960,7 @@ impl Watch {
             // Whichever ended, the rest end with it. A take that goes on
             // without its voice or its camera is one nobody asked for: it is
             // brought to its ending instead, and told as failed.
-            if event.is_ok() && by_itself {
+            if event.is_ok() && by_itself && !on_purpose {
                 ended_at = Some(Instant::now());
                 if let Ok(running) = RUNNING.lock() {
                     if let Some(running) = running.as_ref() {
@@ -815,7 +968,7 @@ impl Watch {
                     }
                 }
             }
-            if video_done && voice_done && camera_done {
+            if video_done && voice_open == 0 && camera_done {
                 break if lost { Err(self.failure()) } else { Ok(()) };
             }
             // Asked to stop, or ended by itself, and the writers have had their time.
@@ -843,7 +996,8 @@ impl Watch {
         let next = then(said, asked, outcome.is_ok());
         if next != Then::Save {
             // Whatever of it was written, whole or not.
-            for file in [Some(&self.take.video), self.take.voice.as_ref(), self.take.camera.as_ref()].into_iter().flatten() {
+            let then = self.voice_then();
+            for file in [Some(&self.take.video), self.take.voice.as_ref(), self.take.camera.as_ref()].into_iter().flatten().chain(then.iter().map(|(file, _)| file)) {
                 let _ = to_trash(&file.file);
             }
             UNFINISHED.store(false, Ordering::SeqCst);
@@ -922,7 +1076,8 @@ impl Watch {
         });
         let tracks = tracks.collect();
         let seconds = end.saturating_duration_since(began).as_secs_f64();
-        Some(Saved { grant_id: self.request.grant_id.clone(), path: self.take.video.rel.clone(), seconds, tracks, modified_ms, marks: self.marks(seconds).len() })
+        let mutes = self.shared.mutes.load(Ordering::SeqCst);
+        Some(Saved { grant_id: self.request.grant_id.clone(), path: self.take.video.rel.clone(), seconds, tracks, modified_ms, marks: self.marks(seconds).len(), mutes })
     }
 
     /// The moments marked in a video this long, on its own clock.
@@ -950,6 +1105,11 @@ impl Watch {
         self.beside(self.take.voice.as_ref(), &self.shared.voice_began)
     }
 
+    /// The voice's later files and when each began, as the mutes left them.
+    fn voice_then(&self) -> Vec<(Target, Option<Instant>)> {
+        self.shared.voice_then.lock().map(|then| then.iter().map(|(file, began)| (file.clone(), began.get().copied())).collect()).unwrap_or_default()
+    }
+
     fn camera(&self) -> Option<(&str, i64)> {
         self.beside(self.take.camera.as_ref(), &self.shared.camera_began)
     }
@@ -962,7 +1122,19 @@ impl Watch {
             let bar: Vec<(i64, Area)> = island::trail().into_iter().filter_map(|(since, bar)| Some((self.in_video(since)?, bar))).collect();
             clicks_in_video(&heard, (saved.seconds * 1000.0) as i64, self.area, &bar)
         });
-        let notes = take_notes(&self.take.video.rel, self.voice(), self.camera(), clicks, &self.marks(saved.seconds));
+        // The voice's files with something in them, in the order they were
+        // begun. One that never began (unmuted as the take was stopped) is
+        // not a file of the voice.
+        let then = self.voice_then();
+        let voice: Vec<(&str, i64)> = self
+            .voice()
+            .into_iter()
+            .chain(then.iter().filter_map(|(file, began)| {
+                std::fs::metadata(&file.file).ok().filter(|m| m.len() > 0)?;
+                Some((file.rel.as_str(), self.in_video((*began)?)?))
+            }))
+            .collect();
+        let notes = take_notes(&self.take.video.rel, &voice, self.camera(), clicks, &self.marks(saved.seconds));
         if let Ok(mut file) = std::fs::OpenOptions::new().write(true).create_new(true).open(&self.take.notes.file) {
             let _ = file.write_all(notes.to_string().as_bytes());
         }
@@ -1020,6 +1192,7 @@ fn open_bar(app: &AppHandle) -> Result<(), Code> {
                     let at = Instant::now();
                     drop(std::thread::spawn(move || mark(&app, at)));
                 }
+                BarNavigation::Mute => drop(std::thread::spawn(move || mute(&app))),
                 BarNavigation::Refuse => {}
             }
             false
@@ -1463,12 +1636,13 @@ mod tests {
         let shared = Arc::new(Shared::default());
         let (tx, events) = mpsc::channel();
         let (stream, _recording) = capture(&filter, (display.width() * 2, display.height() * 2), false, &video, &shared, &tx).unwrap();
-        let (second, _voice_recording) = voice_capture(&filter, &mic, &voice, &shared, &tx).unwrap();
+        let began = shared.clone();
+        let second = voice_part(&filter, &mic, &voice, move || drop(began.voice_began.set(Instant::now())), &tx).unwrap();
         stream.start_capture().expect("the stream starts");
-        second.start_capture().expect("the voice's stream starts");
+        second.stream.start_capture().expect("the voice's stream starts");
         std::thread::sleep(Duration::from_secs(2));
         stream.stop_capture().expect("the stream stops");
-        second.stop_capture().expect("the voice's stream stops");
+        second.stream.stop_capture().expect("the voice's stream stops");
 
         let (mut video_whole, mut voice_whole) = (false, false);
         while !(video_whole && voice_whole) {
@@ -1476,12 +1650,85 @@ mod tests {
                 Event::Finished => video_whole = true,
                 Event::VoiceFinished => voice_whole = true,
                 Event::Failed | Event::VoiceFailed | Event::CameraFailed => panic!("a writer failed"),
-                Event::StreamEnded | Event::StoppedInMacos | Event::CameraFinished => {}
+                Event::StreamEnded | Event::StoppedInMacos | Event::CameraFinished | Event::VoiceClosed | Event::VoiceOpened => {}
             }
         }
         let gap = shared.voice_began.get().unwrap().saturating_duration_since(*shared.began.get().unwrap());
         println!("{name}: {} bytes of voice, begun {} ms after the video", std::fs::metadata(&voice).unwrap().len(), gap.as_millis());
         assert!(std::fs::metadata(&voice).unwrap().len() > 1_000);
         assert!(std::fs::metadata(&video).unwrap().len() > 10_000);
+    }
+
+    /// A mute, against the real mic, as `mute` does it: the voice's stream is
+    /// stopped, which ends its file, and a new stream begins the next file.
+    /// Each file is whole and as long as the mic was on, so the second and a
+    /// half it was muted for is in neither, and the second begins when the
+    /// mic was unmuted. Ignored by default: it needs what `the_real_voice`
+    /// needs.
+    ///
+    ///   cargo test --lib the_real_mute -- --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn the_real_mute_leaves_what_was_said_in_no_file() {
+        assert_eq!(mic::access(), Access::Allowed, "the microphone is allowed for this terminal");
+        let (mic, name) = mic::devices().into_iter().next().expect("a microphone");
+        let content = SCShareableContent::get().expect("Screen Recording is allowed for this terminal");
+        let display = content.displays().into_iter().next().expect("a screen, unlocked");
+        let filter = SCContentFilter::create().with_display(&display).with_excluding_windows(&[]).build();
+        let dir = tempfile::tempdir().unwrap();
+        let (first, second) = (dir.path().join("take.voice.mp4"), dir.path().join("take.voice-2.mp4"));
+        let (on, muted) = (Duration::from_secs(2), Duration::from_millis(1_500));
+
+        let (tx, events) = mpsc::channel();
+        let began: [Arc<OnceLock<Instant>>; 2] = [Arc::default(), Arc::default()];
+        let part = |file: &Path, at: &Arc<OnceLock<Instant>>| {
+            let at = at.clone();
+            voice_part(&filter, &mic, file, move || drop(at.set(Instant::now())), &tx).unwrap()
+        };
+        let until = |wanted: fn(&Event) -> bool| std::iter::from_fn(|| events.recv_timeout(SAVE_WAIT).ok()).any(|event| wanted(&event));
+
+        let one = part(&first, &began[0]);
+        one.stream.start_capture().expect("the voice's stream starts");
+        std::thread::sleep(on);
+
+        // Mute: the stream stops and its file says it was closed on purpose.
+        one.closing.store(true, Ordering::SeqCst);
+        let closing = Instant::now();
+        one.stream.stop_capture().expect("the first stream stops");
+        assert!(until(|event| matches!(event, Event::VoiceClosed)), "the first file was closed by the mute");
+        println!("closing the file took {} ms", closing.elapsed().as_millis());
+        std::thread::sleep(muted);
+
+        // Unmute: a new stream, and a new file.
+        let asked = Instant::now();
+        let two = part(&second, &began[1]);
+        two.stream.start_capture().expect("the second stream starts");
+        let started = asked.elapsed();
+        std::thread::sleep(on);
+        two.stream.stop_capture().expect("the second stream stops");
+        assert!(until(|event| matches!(event, Event::VoiceFinished)), "the second file ended with the take");
+
+        let seconds = |file: &Path| {
+            let said = std::process::Command::new("/usr/bin/afinfo").arg(file).output().expect("afinfo");
+            let said = String::from_utf8_lossy(&said.stdout).into_owned();
+            said.lines().find_map(|line| line.trim().strip_prefix("estimated duration: ")?.split(' ').next()?.parse::<f64>().ok()).unwrap_or_else(|| panic!("no length in: {said}"))
+        };
+        let (a, b) = (seconds(&first), seconds(&second));
+        let apart = began[1].get().expect("the second file began").saturating_duration_since(*began[0].get().expect("the first file began"));
+        let late = began[1].get().unwrap().saturating_duration_since(asked);
+        println!(
+            "{name}: {a:.2} s, then muted, then {b:.2} s; the second began {} ms after the first; its stream took {} ms to start and its file began {} ms after it was asked for",
+            apart.as_millis(),
+            started.as_millis(),
+            late.as_millis()
+        );
+        // Each is as long as the mic was on for, give or take a writer's start and end: what was said
+        // while the mic was on is all there, and nothing of the mute is.
+        assert!((a - on.as_secs_f64()).abs() < 0.3, "the first file is {a} s");
+        assert!((b - on.as_secs_f64()).abs() < 0.3, "the second file is {b} s");
+        // And the second sits after the mute on the first one's clock.
+        assert!(apart >= on + muted - Duration::from_millis(100), "the second began {apart:?} after the first");
+        // Unmuting is not a wait a person would notice before the bar says the mic is on.
+        assert!(late < Duration::from_millis(600), "the second file began {late:?} after it was asked for");
     }
 }

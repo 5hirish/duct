@@ -10589,6 +10589,10 @@ msgstr "Se ha movido o eliminado desde que se adjuntó, por lo que los chats que
 msgid "Mute"
 msgstr "Silenciar"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Mute or unmute your microphone"
+msgstr "Silenciar o activar tu micrófono"
+
 #: src/app/(app)/settings/profile/page.jsx
 msgid "My timezone"
 msgstr "Mi zona horaria"

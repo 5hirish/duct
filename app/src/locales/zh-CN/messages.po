@@ -9714,6 +9714,10 @@ msgstr "自附加后已被移动或删除，因此包含它的对话无法访问
 msgid "Mute"
 msgstr "静音"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Mute or unmute your microphone"
+msgstr "静音或取消静音麦克风"
+
 #: src/app/(app)/settings/profile/page.jsx
 msgid "My timezone"
 msgstr "我的时区"

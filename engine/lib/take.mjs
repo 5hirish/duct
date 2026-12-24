@@ -3,7 +3,8 @@
 // (`take_notes` in desktop/src-tauri/src/recorder/mod.rs writes it).
 //
 //   { "version": 1, "video": "a.mp4",
-//     "voice":  { "file": "a.voice.mp4",  "startsAfterMs": 78 },
+//     "voice":  { "file": "a.voice.mp4",  "startsAfterMs": 78,
+//                 "then": [{ "file": "a.voice-2.mp4", "startsAfterMs": 31250 }] },
 //     "camera": { "file": "a.camera.mov", "startsAfterMs": -412 },
 //     "clicks": [{ "ms": 1250, "x": 812, "y": 403 }, ...],
 //     "marks": [42000, 118500] }
@@ -12,6 +13,10 @@
 // (lib/zooms.mjs). No list means clicks were not listened for. `marks` are the moments the person marked
 // while recording, in milliseconds into the video: places to come back to, which change nothing by
 // themselves. No list means none were made.
+// A voice has more than one file when the mic was muted while recording: muting ends a file and unmuting
+// begins the next (`then`, in the order they were begun), so what was said meanwhile is in none of them.
+// The helper lays them on the first one's clock, with silence where the mic was muted, and everything
+// after that hears one voice (`joinedVoice`).
 // A plan still names one recording, the video. The helper looks here for the rest, so a take is cut
 // with its voice and its camera without the page knowing they are separate files.
 //
@@ -31,12 +36,16 @@ const MAX_GAP_MS = 600_000;
 const MAX_CLICKS = 10_000;
 // MAX_MARKS in the recorder, held the same way.
 const MAX_MARKS = 200;
+// MAX_VOICE_FILES in the recorder, less the first; and no take is a day long.
+const MAX_VOICE_THEN = 99;
+const MAX_TAKE_MS = 24 * 3600 * 1000;
 const PIXELS = 20_000;
 
 /**
  * What was recorded beside `video` (absolute, inside `root`): `{ voice?, camera?, clicks?, marks?, warnings }`,
  * each track `{ path, offset }`. `offset` is what to add to a time in the video to get the same moment in
- * that file, in seconds, which is how a source's `camera.offset` counts. `clicks` is `[{ sec, x, y }]`,
+ * that file, in seconds, which is how a source's `camera.offset` counts. A voice that was muted also has
+ * `then`, its later files, each `{ path, offset }` and each beginning after the one before. `clicks` is `[{ sec, x, y }]`,
  * only the ones that are plainly a time and a place. `marks` is seconds into the video, earliest first.
  */
 export function readTake(root, video) {
@@ -67,7 +76,26 @@ export function readTake(root, video) {
       take[track] = { path: existingFile(root, beside(file), `take.${track}`, VIDEO_EXT), offset: -startsAfterMs / 1000 || 0 };
     } catch {
       take.warnings.push(`the ${track} recorded with this video is not beside it any more, so it was left out`);
+      continue;
     }
+    if (track !== "voice" || !Array.isArray(said.then)) continue;
+    // The voice's later files, read like the first: by name, beside the video, each after the one before.
+    const then = [];
+    let after = startsAfterMs;
+    for (const piece of said.then.slice(0, MAX_VOICE_THEN)) {
+      const named = typeof piece?.file === "string" && piece.file === path.basename(piece.file) && !piece.file.includes("\\");
+      if (!named || !Number.isFinite(piece.startsAfterMs) || piece.startsAfterMs <= after || piece.startsAfterMs > MAX_TAKE_MS) {
+        take.warnings.push("a later part of the take's voice could not be read, so it was left out");
+        continue;
+      }
+      try {
+        then.push({ path: existingFile(root, beside(piece.file), "take.voice", VIDEO_EXT), offset: -piece.startsAfterMs / 1000 });
+        after = piece.startsAfterMs;
+      } catch {
+        take.warnings.push("a later part of the voice recorded with this video is not beside it any more, so it was left out");
+      }
+    }
+    if (then.length) take.voice.then = then;
   }
   return take;
 }
@@ -85,6 +113,21 @@ function clicksOf(list) {
 function marksOf(list) {
   const seconds = list.slice(0, MAX_MARKS).filter((ms) => Number.isFinite(ms) && ms >= 0).map((ms) => ms / 1000);
   return [...new Set(seconds)].sort((a, b) => a - b);
+}
+
+/**
+ * ffmpeg's arguments for a voice kept in several files as one sound on the first file's clock: each later
+ * file where it began, and silence where the mic was muted. `pieces` is `[{ path, offset }]`, the first
+ * one first. Pure.
+ */
+export function joinedVoice(pieces) {
+  const [first] = pieces;
+  const laid = pieces.map((piece, k) => {
+    const delayMs = Math.round((first.offset - piece.offset) * 1000);
+    return `[${k}:a:0]aformat=sample_rates=48000:channel_layouts=stereo${delayMs > 0 ? `,adelay=${delayMs}:all=1` : ""}[v${k}]`;
+  });
+  const mix = `${pieces.map((_, k) => `[v${k}]`).join("")}amix=inputs=${pieces.length}:normalize=0:duration=longest[a]`;
+  return [...pieces.flatMap((piece) => ["-i", piece.path]), "-filter_complex", `${laid.join(";")};${mix}`, "-map", "[a]"];
 }
 
 /** Filters that put a file's sound on the video's clock: starting with it and `seconds` long. Pure. */
