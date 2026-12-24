@@ -1,0 +1,23 @@
+/* The Apps page's invitation (components/apps/AppsInvite.jsx): three example
+ * requests as papers on a desk, tilted the way the canvas's own start lays
+ * its examples out (canvas-start.css), so the two screens belong together.
+ * A paper straightens and lifts under the pointer and under keyboard focus,
+ * which is on the link inside it. All of it is rotate, translate and opacity,
+ * 200ms; under reduced motion the papers stand as they lie.
+ */
+
+.apps-invite-card {
+  rotate: var(--tilt, 0deg);
+  transition: rotate 200ms ease-out, translate 200ms ease-out;
+  animation: apps-invite-land 200ms ease-out backwards;
+}
+.apps-invite-card:has(:focus-visible) { rotate: 0deg; translate: 0 -0.25rem; }
+@media (hover: hover) {
+  .apps-invite-card:hover { rotate: 0deg; translate: 0 -0.25rem; }
+}
+
+@keyframes apps-invite-land { from { opacity: 0; translate: 0 0.75rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .apps-invite-card { animation: none; transition: none; }
+}

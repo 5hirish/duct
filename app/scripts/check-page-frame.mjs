@@ -29,6 +29,8 @@ const DELEGATES = {
     "components/insights/Desk.jsx",
     "components/insights/desk/DeskDayOne.jsx",
   ],
+  // The Apps page is a view given its state, so /preview can draw it.
+  "apps/page.jsx": ["components/apps/AppsView.jsx"],
   // Both memory routes are one page with a scope switch.
   "memory/page.jsx": ["components/memory/MemoryPage.jsx"],
   "project/[projectId]/memory/page.jsx": ["components/memory/MemoryPage.jsx"],

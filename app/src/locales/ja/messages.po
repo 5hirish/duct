@@ -509,6 +509,10 @@ msgstr "{appliedCount} / {total} 件の変更を適用済み"
 msgid "{appliedCount} of {total} changes applied. The ones that weren’t say why below."
 msgstr "{total} 件中 {appliedCount} 件の変更を適用しました。適用されなかった理由は以下に表示されています。"
 
+#: src/components/apps/AppsInvite.jsx
+msgid "{ask}: opens Canvas with this typed"
+msgstr "{ask}: これが入力された状態でCanvasを開きます"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "{audited} pages checked, not only the homepage"
 msgstr "トップページだけでなく {audited} ページを確認済み"
@@ -657,6 +661,14 @@ msgstr "{count} {noun}"
 #: src/components/audit/QuickCheck.jsx
 msgid "{count} main headings on the page"
 msgstr "ページに主見出しが{count}個あります"
+
+#: src/components/apps/AppsView.jsx
+msgid "{count} of {max} pinned"
+msgstr "{max}件中{count}件をピン留め中"
+
+#: src/components/apps/AppsView.jsx
+msgid "{count} of {max} pinned · unpin one to pin another"
+msgstr "{max}件中{count}件をピン留め中 · 別のアプリをピン留めするには解除してください"
 
 #: src/components/content/PublishReviewPanel.jsx
 msgid "{count} of {voters} would stop"
@@ -2106,6 +2118,7 @@ msgstr "46 はあなたのチームによるテストでした"
 msgid "7 days"
 msgstr "7日間"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "8–14 Sep · Google Ads, Stripe"
 msgstr "9月8日〜14日 · Google Ads、Stripe"
@@ -2413,6 +2426,10 @@ msgstr "ツール{label}は読み取り専用の実行をすぐにマークし�
 #: src/components/content/VoiceRulesFields.jsx
 msgid "A word or phrase, then Enter"
 msgstr "単語またはフレーズを入力し、Enterキーを押してください"
+
+#: src/components/apps/AppsInvite.jsx
+msgid "a year"
+msgstr "1年"
 
 #: src/components/workspace/AgentChat.jsx
 msgid "Abandon this conversation and start a new one (what it produced is kept)"
@@ -3226,6 +3243,7 @@ msgstr "Apify"
 msgid "Apify is connected. Posts you save in Discover shape the plan's topics."
 msgstr "Apify が接続されました。Discover で保存した投稿がプランのトピックを形成します。"
 
+#: src/app/(app)/apps/[appId]/page.jsx
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/canvas/CanvasStart.jsx
 #: src/components/editor/RecordSetup.jsx
@@ -3404,7 +3422,11 @@ msgstr "承認済み — 適用準備完了"
 #~ msgid "Approved, waiting to run"
 #~ msgstr "承認済み、実行待ち"
 
+#: src/app/(app)/apps/[appId]/page.jsx
 #: src/app/(app)/artifacts/page.jsx
+#: src/components/apps/AppsView.jsx
+#: src/lib/breadcrumbs.js
+#: src/lib/navigation.js
 msgid "Apps"
 msgstr "アプリ"
 
@@ -3505,6 +3527,11 @@ msgstr "広告についてDuctに質問してください。回答には使用�
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Ask Duct something"
 msgstr "Duct に質問する"
+
+#: src/components/apps/AppsInvite.jsx
+#: src/components/apps/AppsView.jsx
+msgid "Ask Duct to make one"
+msgstr "Ductに作成を依頼"
 
 #: src/components/share/ShareSheet.jsx
 #~ msgid "Ask Duct to read it from the data, then share again. Or share your real numbers."
@@ -3985,6 +4012,7 @@ msgstr "ブラウザサインインは Duct のホスト型サービスで機能
 msgid "Build it"
 msgstr "作成する"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "Build me a calculator for my ad budget"
 msgstr "広告予算の計算ツールを作って"
@@ -7264,6 +7292,10 @@ msgstr "毎週月曜、Duct がリリースした内容を読み、承認待ち�
 #~ msgid "Every page checked, not only the homepage"
 #~ msgstr "トップページだけでなく、全ページをチェック"
 
+#: src/components/apps/PinToggle.jsx
+msgid "Every pin is taken. Unpin one to pin another."
+msgstr "すべてのピン留め枠が埋まっています。別のアプリをピン留めするには解除してください。"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "Every post dated, with its pillar and what it is for. Open one and Duct drafts it with you."
 msgstr "すべての投稿には日付、ピラー、目的が記載されています。1つ開くと、Duct があなたと一緒に下書きを作成します。"
@@ -7311,6 +7343,10 @@ msgstr "請求書の入金があるたびに、Solo がその一部をここに�
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 msgid "Every version of it goes with it. This cannot be undone."
 msgstr "すべてのバージョンがこれに付随します。これは元に戻せません。"
+
+#: src/components/apps/AppCard.jsx
+msgid "Everyone in this project"
+msgstr "このプロジェクトの全員"
 
 #: src/app/(app)/project/[projectId]/members/page.jsx
 msgid "Everyone on {name} shares its reports, audits and content."
@@ -8004,6 +8040,7 @@ msgstr "全画面表示"
 msgid "Funnel stage"
 msgstr "ファネルステージ"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "Gained"
 msgstr "獲得"
@@ -9144,6 +9181,10 @@ msgstr "次回のリクエストで Duct へのアクセスを失います。プ
 msgid "It may have been cleared from this browser."
 msgstr "このブラウザからクリアされた可能性があります。"
 
+#: src/app/(app)/apps/[appId]/page.jsx
+msgid "It may have been removed, or it belongs to another project."
+msgstr "削除されたか、別のプロジェクトに属している可能性があります。"
+
 #: src/components/artifacts/host/AppView.jsx
 #~ msgid "It reads with your own access, only the read-only tools Duct trusts. What it reads stays with you: other members of this project never see it."
 #~ msgstr "あなた自身のアクセス権限と、Ductが信頼する読み取り専用ツールのみを使用して読み取ります。読み取った内容はあなただけに保持され、このプロジェクトの他のメンバーに見られることはありません。"
@@ -9805,6 +9846,10 @@ msgstr "プロジェクトを読み込み中"
 msgid "Loading session…"
 msgstr "セッションを読み込み中…"
 
+#: src/app/(app)/apps/[appId]/page.jsx
+msgid "Loading the app"
+msgstr "アプリを読み込み中"
+
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/artifacts/ArtifactRenderer.jsx
 msgid "Loading the artifact"
@@ -9847,6 +9892,10 @@ msgstr "トピックとブランドコンテキストを読み込み中"
 #: src/components/content/PublishModal.jsx
 msgid "Loading your accounts"
 msgstr "アカウントを読み込み中"
+
+#: src/components/apps/AppsView.jsx
+msgid "Loading your apps"
+msgstr "アプリを読み込み中"
 
 #: src/components/content/PlanViewport.jsx
 msgid "Loading your brand & pillars"
@@ -9965,6 +10014,7 @@ msgstr "問題ありません。スライド{nextN}を作成してください"
 msgid "Looks right"
 msgstr "問題ありません"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "Lost"
 msgstr "損失"
@@ -10017,6 +10067,10 @@ msgstr "動画クリップを作成しました"
 msgid "Made by {model}"
 msgstr "作成元: {model}"
 
+#: src/components/apps/AppCard.jsx
+msgid "made by Duct"
+msgstr "Ductが作成"
+
 #: src/components/editor/FirstVideo.jsx
 msgid "Made with any recorder, or your phone. The video stays on this computer."
 msgstr "どの録画アプリでも、スマートフォンでも構いません。動画はこのコンピュータに残ります。"
@@ -10048,6 +10102,10 @@ msgstr "優良顧客向けのランディングページを作って"
 #: src/lib/skills.js
 msgid "Make a picture for the top of this report."
 msgstr "このレポートの冒頭に入れる画像を作って。"
+
+#: src/components/apps/AppsInvite.jsx
+msgid "Make a pricing calculator my customers can use"
+msgstr "顧客が使用できる料金シミュレーターを作成して"
 
 #: src/lib/agentScopes.js
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
@@ -10432,6 +10490,10 @@ msgstr "月間プラン"
 #~ msgid "Monthly plans, post drafts, formats, and analytics for {projectName}."
 #~ msgstr "{projectName}の月間プラン、投稿下書き、フォーマット、および分析。"
 
+#: src/components/apps/AppsInvite.jsx
+msgid "Months"
+msgstr "月"
+
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/docs/DocTools.jsx
 #: src/components/memory/MemoryTimeline.jsx
@@ -10490,6 +10552,7 @@ msgstr "最も保存されたもの"
 msgid "Move {toolName} from {serverName} to the Trash?"
 msgstr "{serverName} の {toolName} をゴミ箱に移動しますか？"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "Move €300 to brand search?"
 msgstr "ブランド検索に€300を移しますか？"
@@ -10553,6 +10616,10 @@ msgstr "ナビゲート"
 #: src/lib/userProfile.js
 msgid "Nederlands"
 msgstr "ネーデルラント語"
+
+#: src/components/apps/AppsInvite.jsx
+msgid "Need a calculator or a planner? Ask for it."
+msgstr "計算ツールやプランナーが必要ですか？リクエストしてください。"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Needed only if the token lacks business_management (no account discovery)."
@@ -12096,6 +12163,7 @@ msgstr "リリースとして公開したもののみ。"
 msgid "Only when you run it"
 msgstr "実行したときのみ"
 
+#: src/components/apps/AppCard.jsx
 #: src/components/memory/MemoryPage.jsx
 msgid "Only you"
 msgstr "あなたのみ"
@@ -12903,9 +12971,27 @@ msgstr "ピン留め"
 msgid "Pin {label}"
 msgstr "{label}をピン留め"
 
+#: src/components/apps/AppsView.jsx
+msgid "Pin up to {max}, so the sidebar stays short. Your pinned apps sit under Apps in the sidebar."
+msgstr "サイドバーをすっきり保つため、最大{max}件までピン留めできます。ピン留めしたアプリはサイドバーの「アプリ」の下に表示されます。"
+
+#: src/components/apps/PinToggle.jsx
+msgctxt "button on an app: keep it in the sidebar"
+msgid "Pin<0> {title}</0>"
+msgstr "<0>{title}</0>をピン留め"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Pinned"
 msgstr "ピン留め済み"
+
+#: src/components/AppSidebar.jsx
+msgid "Pinned apps"
+msgstr "ピン留めされたアプリ"
+
+#: src/components/apps/PinToggle.jsx
+msgctxt "button on an app: it is kept in the sidebar"
+msgid "Pinned<0> {title}</0>"
+msgstr "ピン留め済み<0> {title}</0>"
 
 #: src/components/audit/AuditWorkspace.jsx
 msgid "Pipeline stopped early: {error} — your partial report is still available above."
@@ -14600,6 +14686,7 @@ msgstr "15 分後に再試行"
 msgid "Returning errors"
 msgstr "エラーを返しています"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "Returns up, signups down"
 msgstr "収益は上昇、登録は減少"
@@ -15223,6 +15310,10 @@ msgstr "自分の言葉で伝えてください。Duct がドキュメントを�
 msgid "Say it in your own words. Duct changes the post, and it goes out only when you publish it."
 msgstr "自分の言葉で伝えてください。Duct がこの投稿を直します。あなたが公開するまで外には出ません。"
 
+#: src/components/apps/AppsInvite.jsx
+msgid "Say what you need in a sentence. Duct builds it on a canvas, from your own numbers."
+msgstr "必要なものを一言で伝えてください。Ductがあなたの数値をもとにCanvas上で構築します。"
+
 #: src/components/content/PlanStrategy.jsx
 #~ msgid "Scaling"
 #~ msgstr "スケール"
@@ -15497,6 +15588,10 @@ msgstr "上位を狙える検索と、それぞれに書くべきページ"
 msgid "Searching the MCP Registry"
 msgstr "MCP Registryを検索中"
 
+#: src/components/apps/AppsInvite.jsx
+msgid "Seats"
+msgstr "シート数"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Secondary color"
 msgstr "サブカラー"
@@ -15560,6 +15655,10 @@ msgstr "Googleに見えているものを確認しましょう。"
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "See what we’d do"
 #~ msgstr "提案を見る"
+
+#: src/app/(app)/apps/[appId]/page.jsx
+msgid "See your apps"
+msgstr "アプリを表示"
 
 #: src/components/settings/AgentAbilities.jsx
 msgid "See your keys or passwords"
@@ -16030,6 +16129,10 @@ msgstr "少なく表示"
 msgid "Show less signals"
 msgstr "信号を少なく表示"
 
+#: src/components/apps/AppsInvite.jsx
+msgid "Show me my week on one page: visits, signups and spend"
+msgstr "今週の訪問数、登録数、支出を1ページにまとめて"
+
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "Show me while recording"
 #~ msgstr "録画中に自分を表示"
@@ -16290,6 +16393,7 @@ msgstr "サインイン中..."
 msgid "Signup funnel"
 msgstr "サインアップファネル"
 
+#: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "signups"
 msgstr "件の登録"
@@ -16458,6 +16562,10 @@ msgstr "スラッグは必須です。"
 #: src/components/content/FormatLibrary.jsx
 msgid "Slug must be lowercase letters, numbers, and hyphens only."
 msgstr "スラッグは小文字の英字、数字、ハイフンのみを使用してください。"
+
+#: src/components/apps/AppsView.jsx
+msgid "Small tools you open again and again."
+msgstr "何度も繰り返し使う便利なツール。"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "SMB"
@@ -17176,6 +17284,14 @@ msgstr "ありがとうございます。確認いたします。"
 #: src/components/editor/copy.js
 msgid "That account is no longer linked to this project. Pick another, or link it again."
 msgstr "そのアカウントは、もうこのプロジェクトにリンクされていません。別のアカウントを選ぶか、もう一度リンクしてください。"
+
+#: src/components/apps/PinToggle.jsx
+msgid "That app is no longer listed here, so it wasn’t pinned."
+msgstr "そのアプリはここには一覧表示されていないため、ピン留めされませんでした。"
+
+#: src/app/(app)/apps/[appId]/page.jsx
+msgid "That app isn’t here"
+msgstr "そのアプリは見つかりません"
 
 #: src/app/(app)/connections/page.jsx
 #~ msgid "That connection came back incomplete — please try again."
@@ -18091,6 +18207,10 @@ msgstr "このアカウントではまだそのモデルを使用できません
 msgid "This API key isn't allowed to use that model. Pick another under Settings → Models & providers."
 msgstr "このAPIキーではそのモデルを使用できません。設定 → モデルとプロバイダーで別のモデルを選択してください。"
 
+#: src/app/(app)/apps/[appId]/page.jsx
+msgid "this app"
+msgstr "このアプリ"
+
 #: src/components/artifacts/host/AppView.jsx
 #~ msgid "This app asks to use your {server} connection."
 #~ msgstr "このアプリが {server} 接続の使用を要求しています。"
@@ -18270,6 +18390,10 @@ msgstr "これはライブアカウントを変更します。適用された変
 #: src/components/insights/ToolApproval.jsx
 msgid "This only reads from {serverName}. Allow all reads and Duct stops asking for look-ups and queries here; anything that changes data still asks. Turn it off any time in the Toolbox."
 msgstr "これは {serverName} からのデータの読み込みのみを行います。すべての読み込みを許可すると、Duct はここでの検索やクエリの確認をスキップします。データを変更する操作では引き続き確認が行われます。ツールボックスでいつでもオフに設定できます。"
+
+#: src/components/apps/AppsInvite.jsx
+msgid "This opens Canvas with the request typed. Nothing runs until you send it."
+msgstr "リクエストが入力された状態でCanvasを開きます。送信するまで何も実行されません。"
 
 #: src/components/AppErrorPanel.jsx
 msgid "This page stopped working"
@@ -18955,6 +19079,11 @@ msgstr "根拠のない通説"
 msgid "Untitled"
 msgstr "無題"
 
+#: src/components/apps/AppCard.jsx
+#: src/components/AppSidebar.jsx
+msgid "Untitled app"
+msgstr "無題のアプリ"
+
 #: src/components/insights/desk/DeskNextDone.jsx
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "Untitled change set"
@@ -19461,6 +19590,10 @@ msgstr "あなたを待っています"
 #~ msgid "Want Duct to execute these fixes for you?"
 #~ msgstr "Ductにこれらの修正を実行させますか？"
 
+#: src/components/apps/AppsInvite.jsx
+msgid "Want one of your own?"
+msgstr "自分専用のアプリを作成しますか？"
+
 #: src/components/audit/AuditWorkspace.jsx
 #~ msgid "Want the full picture?"
 #~ msgstr "全体像を把握しますか？"
@@ -19518,6 +19651,10 @@ msgstr "開始方法"
 #: src/components/LoadError.jsx
 msgid "We couldn’t load {what}."
 msgstr "{what}を読み込めませんでした。"
+
+#: src/components/apps/PinToggle.jsx
+msgid "We couldn’t save that pin. Try again in a moment."
+msgstr "ピン留めを保存できませんでした。しばらくしてからやり直してください。"
 
 #: src/hooks/useAgentSession.js
 msgid "We lost the connection and couldn't reconnect. Please retry."
@@ -19914,6 +20051,10 @@ msgstr "記憶する内容"
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "What was rolled back"
 msgstr "ロールバックされた内容"
+
+#: src/components/apps/AppsInvite.jsx
+msgid "What will it cost you?"
+msgstr "費用はいくらかかりますか？"
 
 #: src/lib/growthReportCopy.js
 msgid "What worked"
@@ -20579,6 +20720,10 @@ msgstr "このタブを閉じてエージェントに戻ることができます
 msgid "You can close this tab."
 msgstr "このタブを閉じることができます。"
 
+#: src/components/apps/PinToggle.jsx
+msgid "You can pin up to {max}. Unpin one to pin another."
+msgstr "最大{max}件までピン留めできます。別のアプリをピン留めするには解除してください。"
+
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "You can roll these back afterwards."
 msgstr "これらは後からロールバックできます。"
@@ -20828,6 +20973,10 @@ msgstr "回答が送信されませんでした — ネットワークでドロ�
 #: src/components/workspace/QuestionsCard.jsx
 #~ msgid "Your answers sharpen the result. Skip if you'd rather Duct decide."
 #~ msgstr "あなたの回答が結果を明確にします。Ductに任せる場合はスキップしてください。"
+
+#: src/components/apps/AppsView.jsx
+msgid "your apps"
+msgstr "あなたのアプリ"
 
 #: src/app/(app)/artifacts/page.jsx
 msgid "your artifacts"

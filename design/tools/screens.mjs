@@ -358,6 +358,23 @@ export const SCREENS = [
     }),
     id: "state-doc-editor-library",
   },
+  // Apps (#915): the story lists six and pins three (scripts/shots/routes/apps.mjs).
+  {
+    id: "apps", group: "Work", title: "Apps", route: "/apps",
+    open: async (ctx) => {
+      await framed("/apps")(ctx);
+      // Each card builds its app before it can draw the look inside.
+      await ctx.page.waitForTimeout(4000);
+    },
+  },
+  {
+    id: "app", group: "Work", title: "An app on its own page", route: "/apps/:id",
+    link: ({ fixtures }) => `/apps/${fixtures.SHOWCASE.appId}`,
+    open: async (ctx) => {
+      await framed(`/apps/${ctx.fixtures.SHOWCASE.appId}`)(ctx);
+      await ctx.page.waitForTimeout(4000);
+    },
+  },
   { id: "seo-audit", group: "Work", title: "SEO Audit", route: "/audit/seo", open: framed("/audit/seo") },
   {
     // The free score after "Check my site": the story's prefetch answer

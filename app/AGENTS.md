@@ -33,6 +33,7 @@ before changing a route's flow, layout or copy.
 | `(auth)/` | The front door: the free check first, the sign-in card under it; `desktop-auth/` relays OAuth codes to the shell |
 | `(app)/insights/…` | The Desk, stored insights, generate entry; `session/` is the insights workspace |
 | `(app)/canvas` | The canvas: the insights session as the canvas agent, its documents as frames on a desk you pan, zoom and arrange |
+| `(app)/apps`, `apps/[appId]` | Apps: listed apps as cards, up to five pinned to the sidebar; one app's own page |
 | `(app)/audit/seo/[sessionId]` | SEO audit hub and live workspace |
 | `(app)/content/…` | Content Studio: hub tabs, the `plan/` board, the content workspace under `posts/` and `sessions/` |
 | `(app)/execute`, `scheduled` | Change-set review; runs nobody starts by hand |

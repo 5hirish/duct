@@ -21,7 +21,7 @@ from typing import TypeVar
 from uuid import UUID
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlmodel import Session
 from starlette.status import HTTP_403_FORBIDDEN, HTTP_404_NOT_FOUND
 
@@ -80,6 +80,18 @@ def member_role(project_id: UUID, user_id: UUID, session: Session) -> str | None
         select(Project.user_id).where(Project.id == project_id)
     ).scalars().first()
     return ROLE_OWNER if owner_id == user_id else None
+
+
+def member_count(project_id: UUID, session: Session) -> int:
+    """How many people are on a project.
+
+    Never fewer than one: a project always has its owner, even where the
+    owner's row is missing (``member_role`` covers the same gap).
+    """
+    rows = session.execute(
+        select(func.count()).select_from(ProjectMember).where(ProjectMember.project_id == project_id)
+    ).scalar_one()
+    return max(1, rows)
 
 
 def accessible_projects(user: User, session: Session) -> list[Project]:

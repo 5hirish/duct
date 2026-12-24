@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { Folder, Gauge, Moon, Plus, Brain, Settings, Sun } from "lucide-react";
 import { useLingui } from "@lingui/react/macro";
+import { useApps } from "@/hooks/useApps";
 import { navigableItems } from "@/lib/navigation";
 import { getProjects, resolveActiveProjectId, setActiveProjectId } from "@/lib/projects";
 import { useRegisterCommands } from "./CommandRegistry";
@@ -24,6 +25,8 @@ export default function AppCommands() {
   const { resolvedTheme, setTheme } = useTheme();
   const [projects, setProjects] = useState([]);
   const [activeId, setActiveId] = useState("");
+  // "Go to Apps" exists once the project has an app, as in the sidebar.
+  const hasApps = useApps().apps.length > 0;
 
   useEffect(() => {
     const sync = () => {
@@ -44,7 +47,7 @@ export default function AppCommands() {
     [
       // `i18n._` reads a nav label whether lib/navigation.js holds it as a
       // message descriptor or a plain string.
-      ...navigableItems().map((item) => {
+      ...navigableItems({ apps: hasApps }).map((item) => {
         const itemLabel = i18n._(item.label);
         return {
           id: `nav:${item.key}`,
@@ -114,7 +117,7 @@ export default function AppCommands() {
         run: () => setTheme(resolvedTheme === "dark" ? "light" : "dark"),
       },
     ],
-    [router, resolvedTheme, setTheme, projects, activeId, t, i18n]
+    [router, resolvedTheme, setTheme, projects, activeId, hasApps, t, i18n]
   );
 
   return null;

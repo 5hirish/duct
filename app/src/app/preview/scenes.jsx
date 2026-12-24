@@ -235,7 +235,12 @@ import ProviderStep from "@/components/onboarding/ProviderStep";
 import { SOLO_QUICK_CHECK, SOLO_QUICK_CHECK_NEARLY, SOLO_QUICK_CHECK_WAITING } from "@/lib/__fixtures__/quickCheck.mjs";
 import { SidebarMenu, SidebarProvider } from "@/components/ui/sidebar";
 import { NAV_SECTIONS } from "@/lib/navigation";
-import { AccountMenuItems, NavRow, NotificationRow } from "@/components/AppSidebar";
+import { AccountMenuItems, AppsNavRow, NavRow, NotificationRow } from "@/components/AppSidebar";
+import AppCard from "@/components/apps/AppCard";
+import AppsView from "@/components/apps/AppsView";
+import { PinRefusal, appsFrom, pinnedApps, togglePin } from "@/lib/appPins";
+import { FIXTURE_MAX_PINS, SOLO_APPS, SOLO_APP_ROWS, appsResponse } from "@/lib/__fixtures__/apps.mjs";
+import { TileGrid } from "@/components/ui/page";
 import { LanguageMenuItem } from "@/components/LanguageMenu";
 import {
   DropdownMenu,
@@ -602,6 +607,94 @@ function AppConsentScene() {
     <AppHostContext.Provider value={send}>
       <StoredReportScene row={CONSENT_ROW} />
     </AppHostContext.Provider>
+  );
+}
+
+// The Apps section (#915), from Solo's six apps (lib/__fixtures__/apps.mjs).
+// A card reads its app's stored row to draw the look inside; here that is
+// the fixture row, and one that never arrives or is refused on request.
+const NEVER_ARRIVES = "never-arrives";
+const REFUSED = "refused";
+const loadAppRow = (id) => {
+  if (id === NEVER_ARRIVES) return new Promise(() => {});
+  return SOLO_APP_ROWS[id] ? Promise.resolve(SOLO_APP_ROWS[id]) : Promise.reject(new Error("no such row"));
+};
+const SOLO_APP = Object.fromEntries(SOLO_APPS.map((app) => [app.title, app]));
+// What a card has to hold: a name and a line somebody wrote at length, the
+// same card in German (about a third longer), and an app with neither a line
+// nor an icon the app knows, whose look inside could not be read.
+const HARD_APPS = [
+  {
+    ...SOLO_APP["Late-fee calculator"], app_id: "hard-long",
+    title: "Late-fee and statutory interest calculator for overdue freelance invoices in the EU and the UK",
+    description: "Readers of the blog type in what they are owed and how late it is, and it works out the interest and the flat fee the law lets them add, country by country, with the rule it used.",
+  },
+  {
+    ...SOLO_APP["Ad budget planner"], app_id: "hard-german",
+    title: "Werbebudgetplaner für den nächsten Monat",
+    description: "Ein Plan für die Werbeausgaben des nächsten Monats. Er ändert nichts an Ihren Kampagnen.",
+  },
+  { ...SOLO_APP["Weekly numbers"], app_id: "hard-bare", artifact_id: REFUSED, title: "Untitled 3", description: "", icon: "a-name-from-later", version: 0 },
+  { ...SOLO_APP["Hashtag helper"], app_id: "hard-waiting", artifact_id: NEVER_ARRIVES },
+];
+
+// A project whose only app is the one Duct ships.
+const DUCT_ONLY = [SOLO_APP["Daily brief"]];
+
+/** The Apps page over fixtures, with pins that answer a click. `refuse` makes
+ *  every pin fail the way a second tab taking the last place would. */
+function AppsPageScene({ pinned = 3, members = 1, apps = SOLO_APPS, refuse = "" }) {
+  const start = useMemo(() => appsFrom(appsResponse({ pinned, members, apps })), [pinned, members, apps]);
+  const [pins, setPins] = useState(start.pins);
+  const [refusal, setRefusal] = useState("");
+  const toggle = (appId) => {
+    const next = togglePin(pins, appId, start.maxPins);
+    if (refuse && !next.refused && next.pins.length > pins.length) return setRefusal(refuse);
+    setRefusal(next.refused);
+    return setPins(next.pins);
+  };
+  return (
+    <AppsPageFrame>
+      <AppsView apps={start.apps} pins={pins} maxPins={start.maxPins} members={start.members} refusal={refusal} onTogglePin={toggle} loadRow={loadAppRow} />
+    </AppsPageFrame>
+  );
+}
+
+/** The column a framed page sits in (`.app-main`): its width cap is part of
+ *  how wide a card can get, so the page is judged inside it. */
+function AppsPageFrame({ children }) {
+  return <div className="app-main w-full bg-background">{children}</div>;
+}
+
+/** One sidebar's worth of rows around Apps, so its marks line up against its
+ *  neighbours'. `pinned` is how many of Maya's pins show; `at` the open page. */
+function AppsNavScene({ pinned = 3, at = "/apps", startOpen = true, label }) {
+  const [open, setOpen] = useState(startOpen);
+  const { apps, pins } = useMemo(() => appsFrom(appsResponse({ pinned })), [pinned]);
+  const shown = pinnedApps(apps, pins);
+  const activeAppId = at.startsWith("/apps/") ? at.slice("/apps/".length) : "";
+  const ownRowShowing = open && shown.some((app) => app.app_id === activeAppId);
+  const work = NAV_SECTIONS[0].items;
+  const row = (key) => work.find((item) => item.key === key);
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <div className="w-64 rounded-xl border border-sidebar-border bg-sidebar p-2 text-sidebar-foreground">
+        <SidebarMenu>
+          <NavRow item={row("canvas")} />
+          <AppsNavRow
+            item={row("apps")}
+            pinned={shown}
+            activeAppId={activeAppId}
+            active={at.startsWith("/apps") && !ownRowShowing}
+            open={open}
+            onToggle={() => setOpen((was) => !was)}
+          />
+          <NavRow item={row("seo_audit")} />
+          <NavRow item={row("scheduled")} waiting={1} />
+        </SidebarMenu>
+      </div>
+    </div>
   );
 }
 
@@ -7445,6 +7538,94 @@ export const SCENES = [
     ),
   },
   {
+    id: "app-card",
+    state: "pinned · not pinned · not pinned with every pin taken",
+    group: "Apps",
+    title: "An app's card",
+    note: "A look inside, then the app's mark, its name, Pin, one line and who can open it. The look inside is the app itself drawn small and inert, from its row with the id taken off, so nothing in it can call a tool or ask for access from a thumbnail. The whole card opens the app; Pin sits above that link and is its own tab stop. Pinned is the brand tint with a filled pin. With every pin taken, a card that is not pinned stops offering it, and the page's count says why. Project of one: every card reads Only you.",
+    render: () => (
+      <div className="@container max-w-6xl">
+        <TileGrid cols={3}>
+          <AppCard app={SOLO_APP["Daily brief"]} pinned members={1} onTogglePin={() => {}} loadRow={loadAppRow} />
+          <AppCard app={SOLO_APP["Late-fee calculator"]} members={1} onTogglePin={() => {}} loadRow={loadAppRow} />
+          <AppCard app={SOLO_APP["Weekly numbers"]} full members={1} onTogglePin={() => {}} loadRow={loadAppRow} />
+        </TileGrid>
+      </div>
+    ),
+  },
+  {
+    id: "app-card-hard",
+    state: "a long name and line · German · no line, no known icon, look inside refused · still loading",
+    group: "Apps",
+    title: "An app's card, with what people actually write",
+    note: "The name and the line are whatever the person or the agent wrote. Both stop at two lines, the line keeps the height of two when it is short or missing, and the last line of every card in a row sits on one baseline. The full line is a tooltip on the card's link. An icon name this build does not know draws the default mark, and an app whose row cannot be read shows its mark where the look inside would be. In a project of several the last line reads Everyone in this project.",
+    render: () => (
+      <div className="@container max-w-6xl">
+        <TileGrid cols={3}>
+          {HARD_APPS.map((app, i) => (
+            <AppCard key={app.app_id} app={app} pinned={i === 1} members={4} onTogglePin={() => {}} loadRow={loadAppRow} />
+          ))}
+        </TileGrid>
+      </div>
+    ),
+  },
+  {
+    id: "apps-page",
+    state: "six apps · 3 of 5 pinned · a project of one",
+    group: "Apps",
+    title: "The Apps page",
+    note: "Every app listed in the project, Duct's own first. The count beside the title is the page's one piece of state; pin and unpin here to move it. Cards hold to about 24rem: three columns at a laptop, two at the desktop app's width, one on a phone.",
+    render: () => <AppsPageScene pinned={3} />,
+  },
+  {
+    id: "apps-page-full",
+    state: "5 of 5 pinned · the sixth cannot be",
+    group: "Apps",
+    title: "The Apps page with every pin taken",
+    note: "The count says what to do about it, and the one card that is not pinned stops offering Pin. Unpin any of the five and it comes back.",
+    render: () => <AppsPageScene pinned={5} members={3} />,
+  },
+  {
+    id: "apps-page-refused",
+    state: "a pin the server refused",
+    group: "Apps",
+    title: "The Apps page after a pin that did not stick",
+    note: "Pin anything here: the write is refused the way it is when a second tab took the last place first. The card goes back to Pin and one line above the grid says why and what to do. The same line has a sentence for an app that was unlisted meanwhile and for a write that never got an answer.",
+    render: () => <AppsPageScene pinned={4} refuse={PinRefusal.TOO_MANY} />,
+  },
+  {
+    id: "apps-page-day-one",
+    state: "no apps listed · the page is the invitation",
+    group: "Apps",
+    title: "The Apps page with nothing on it yet: an invitation onto Canvas",
+    note: "Three requests she could make, each drawn as the thing she would get, in the canvas start's own pictures. A card opens Canvas with its sentence already typed and starts nothing; the line under the cards says so. Nothing here asks her to make or build anything, and nothing promises that what she asks for shows up on this page, because it does not until it can be published. The headline reads first; the filled button is the only one. The papers lie a little askew, straighten and lift under the pointer and under keyboard focus, and stand still under reduced motion. Look at it in dark (the drawings stay on paper), at phone width (one column) and in the stretched pseudo-locale.",
+    render: () => <AppsPageFrame><AppsView apps={[]} pins={[]} maxPins={FIXTURE_MAX_PINS} members={1} /></AppsPageFrame>,
+  },
+  {
+    id: "apps-page-duct-only",
+    state: "only an app Duct made · the invitation follows the grid",
+    group: "Apps",
+    title: "The Apps page with only Duct's own app on it",
+    note: "She has something to open and has still never asked for one of her own, so the same three requests follow the grid as a section, with no headline of its own and no second button: the header's is the filled one here, and the only one. Once one app is hers the section goes and that button is an outline again (the apps-page scene).",
+    render: () => <AppsPageScene pinned={1} apps={DUCT_ONLY} />,
+  },
+  {
+    id: "apps-page-loading",
+    state: "the first read is out",
+    group: "Apps",
+    title: "The Apps page, loading",
+    note: "Three cards' worth of shape, so the swap to the real cards changes texture and not geometry.",
+    render: () => <AppsPageFrame><AppsView loading /></AppsPageFrame>,
+  },
+  {
+    id: "apps-page-error",
+    state: "the list did not arrive",
+    group: "Apps",
+    title: "The Apps page when its list could not be read",
+    note: "Never the empty state: a page that did not hear back does not know that it is empty. It says so and offers to try again.",
+    render: () => <AppsPageFrame><AppsView error="Server error 503" onRetry={() => {}} /></AppsPageFrame>,
+  },
+  {
     id: "split-workspace-collapse",
     state: "open · right pane folded",
     group: "SplitWorkspace",
@@ -7537,6 +7718,24 @@ export const SCENES = [
               />
             ))}
           </SidebarMenu>
+        </div>
+      </SidebarProvider>
+    ),
+  },
+  {
+    id: "nav-apps",
+    state: "open on the Apps page · an app open · closed · five pins · none pinned",
+    group: "AppSidebar",
+    title: "Apps in the sidebar, with the pinned apps under it",
+    note: "Apps sits right after Canvas, and only once the project has an app. Under it are the apps this person pinned, in the order they pinned them, each with its own mark; the chevron opens and closes the list and the choice is remembered. One row is marked at a time: with a pinned app open that is the app's row, and Apps itself only when that row is not showing (the list is closed, or the app is not pinned). With nothing pinned there is no chevron. Check that the pinned marks share an edge, that the names start on one line with each other, and that a long name ends in an ellipsis, never a second line.",
+    render: () => (
+      <SidebarProvider className="min-h-0">
+        <div className="flex flex-wrap items-start gap-6">
+          <AppsNavScene label="Open, on the Apps page" />
+          <AppsNavScene label="A pinned app open" at={`/apps/${SOLO_APPS[1].app_id}`} />
+          <AppsNavScene label="Closed, the same app open" at={`/apps/${SOLO_APPS[1].app_id}`} startOpen={false} />
+          <AppsNavScene label="Five pinned, the most there can be" pinned={5} at="/canvas" />
+          <AppsNavScene label="Nothing pinned" pinned={0} />
         </div>
       </SidebarProvider>
     ),
