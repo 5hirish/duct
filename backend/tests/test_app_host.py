@@ -261,12 +261,36 @@ def test_deleting_the_app_deletes_what_it_kept(env):
 # -- a tool the page runs ------------------------------------------------------------
 
 
-def test_a_tool_the_page_runs_is_never_run_by_the_server(env):
+def test_a_tool_the_page_ran_is_recorded_and_never_run_or_read_by_the_server(env, monkeypatch):
+    events: list[tuple] = []
+    monkeypatch.setattr("service.analytics.capture_event", lambda name, props=None: events.append((name, props)))
     ana = env.user("ana@solo.example")
     solo = env.project(ana)
-    for app in (env.app(solo, ["ask_duct"]), env.app(solo, ["storage"])):
-        assert env.refused(ana, app, "ask_duct", {"text": "Draft this post"})["code"] == "host_only"
-    assert env.session.execute(select(ActivityLog)).scalars().all() == [], "nothing happened, so nothing is logged"
+    app = env.app(solo, ["ask_duct"])
+    told = env.ok(ana, app, "ask_duct", {"text": "Draft a post about the customer who churned"})
+    assert told == {"recorded": True}
+    [row] = env.session.execute(select(ActivityLog)).scalars().all()
+    assert (row.action, row.source, row.user_id, row.project_id, row.target_id) == (
+        host_tools.ACTION_ASKED_DUCT, host_tools.APP_SOURCE, ana.id, solo.id, str(app.id),
+    )
+    # The request is the person's until they send it: no word of it is kept or sent on.
+    assert "churned" not in row.summary and "churned" not in str(row.data) and "churned" not in str(events)
+    assert events == [(host_tools.EVENT_ASKED_DUCT, {"app": host_tools.MADE_BY_A_MEMBER, "tool": "ask_duct"})]
+    # A second press in the same ten minutes is one row in the feed, and still an event.
+    env.ok(ana, app, "ask_duct", {})
+    assert len(env.session.execute(select(ActivityLog)).scalars().all()) == 1 and len(events) == 2
+
+
+def test_only_an_app_that_declared_it_can_be_recorded_and_not_without_end(env, monkeypatch):
+    monkeypatch.setattr("service.analytics.capture_event", lambda *_a, **_k: None)
+    ana = env.user("ana@solo.example")
+    solo = env.project(ana)
+    assert env.refused(ana, env.app(solo, ["storage"]), "ask_duct", {})["code"] == "not_declared"
+    assert env.session.execute(select(ActivityLog)).scalars().all() == []
+    monkeypatch.setattr(host_tools, "_TOLD", RateLimit(limit=1, window_seconds=600.0))
+    app = env.app(solo, ["ask_duct"])
+    env.ok(ana, app, "ask_duct", {})
+    assert env.refused(ana, app, "ask_duct", {})["code"] == "rate_limited"
 
 
 def test_a_tool_the_page_runs_is_declared_with_a_reason_and_has_no_switch():

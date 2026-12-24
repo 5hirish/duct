@@ -21,6 +21,7 @@ propose_change     10 an hour                  each is a card to review
 storage, db        60 writes a minute per app  a write is a row and a log
 post_ideas         12 reads in 10 minutes      a read asks several vendors
 post_ideas         6 model calls an hour       billed to the member's key
+ask_duct           30 tellings in 10 minutes   each is a press of theirs
 =================  ==========================  ==========================
 
 ``post_ideas`` has two because it does two things: it reads the week on every
@@ -36,6 +37,11 @@ app cannot raise it), and are refused with ``needs_consent`` until then. Duct's
 own reads of the project need no yes, and a member can turn each off for
 themselves. A no is kept: ``turned_off`` until they turn it on. Such an app keeps its storage per member and may not declare a tool that would carry
 what those tools returned to anyone else (``catalogue.NOT_WITH_PERSONAL``).
+
+A tool the page runs itself (``catalogue.host_side``: ``ask_duct``) is never
+run here. The page tells Duct after it ran one, and ``_told`` keeps that it
+happened (``app.asked_duct``, one row per member and app in ten minutes, and a
+product event each time); whatever arguments arrive are dropped unread.
 
 Writes leave an ``activity_logs`` row (``app.data_saved``), one per member,
 app and tool in ten minutes: an app that saves as the person types would
@@ -87,8 +93,22 @@ _PROPOSE = RateLimit(limit=10, window_seconds=3600.0)
 _WRITES = RateLimit(limit=60, window_seconds=60.0)
 #: One activity row per member, app and tool in this window.
 _LOGGED = RateLimit(limit=1, window_seconds=600.0)
+# How often the page may tell Duct it ran a tool of its own for a member:
+# each is a press of theirs, and nobody presses this often.
+_TOLD = RateLimit(limit=30, window_seconds=600.0)
 
 APP_SOURCE = "app"
+# The ``activity_logs`` actions an app's calls leave. The strings are read
+# back to count what apps did (#910's "brief to draft"): add one, never
+# change one.
+ACTION_DATA_SAVED = "app.data_saved"
+ACTION_ASKED_DUCT = "app.asked_duct"
+ACTION_IDEAS_WRITTEN = "app.ideas_written"
+# The product events beside them (``service/analytics.capture_event``), each
+# with ``app``: a shipped app's key, or this for one somebody made.
+EVENT_ASKED_DUCT = "app_asked_duct"
+EVENT_IDEAS_SHOWN = "app_ideas_shown"
+MADE_BY_A_MEMBER = "member"
 APP_AGENT_TYPE = "app"
 #: The scopes an app's calls to Duct's MCP server tools carry: reading the
 #: project, its sources and its memory. No write scope, whatever it declared.
@@ -172,10 +192,19 @@ def _release(ctx: AppCall) -> None:
     ctx.session.commit()
 
 
-def _logged(ctx: AppCall, tool: str, summary: str, data: dict) -> None:
+def app_name(ctx: AppCall) -> str:
+    """What a product event calls this app: the key it ships under
+    ("daily-brief"), or ``MADE_BY_A_MEMBER``. Never its title, which is a
+    person's words."""
+    from service.app_host.shipped import shipped_key_of
+
+    return shipped_key_of(ctx.project.id, ctx.app_id) or MADE_BY_A_MEMBER
+
+
+def _logged(ctx: AppCall, tool: str, summary: str, data: dict, *, action: str = ACTION_DATA_SAVED) -> None:
     if _LOGGED.allow(f"{ctx.user.id}:{ctx.app_id}:{tool}")[0]:
         log_activity(
-            ctx.session, category="project", action="app.data_saved", source=APP_SOURCE,
+            ctx.session, category="project", action=action, source=APP_SOURCE,
             project_id=ctx.project.id, user_id=ctx.user.id, agent_type=APP_AGENT_TYPE,
             target_type="artifact", target_id=str(ctx.app.id), summary=summary, data={"tool": tool, "app_id": str(ctx.app_id), **data},
         )
@@ -407,17 +436,36 @@ def access_of(ctx: AppCall) -> dict[str, Any]:
     }
 
 
+# -- what the page ran itself ------------------------------------------------------------------
+
+
+def _told(ctx: AppCall, name: str) -> dict:
+    """The page ran a tool of its own (``ask_duct``) and says so. Nothing is
+    run here and nothing it was given is read or kept: the request the person
+    was handed is theirs until they send it. What is kept is that it
+    happened, which is the only record of a press of "Draft this" (#910)."""
+    if (limit := _limited(_TOLD, str(ctx.user.id))) is not None:
+        return limit
+    from service.analytics import capture_event
+
+    _logged(
+        ctx, name, f"“{ctx.app.title}” typed a request into Canvas for you to send",
+        {}, action=ACTION_ASKED_DUCT,
+    )
+    ctx.session.commit()
+    capture_event(EVENT_ASKED_DUCT, {"app": app_name(ctx), "tool": name})
+    return ok({"recorded": True})
+
+
 # -- the one entry point ---------------------------------------------------------------------
 
 
 def run_call(ctx: AppCall, name: Any, arguments: Any) -> dict[str, Any]:
     """One ``tools/call`` from an app, answered as a ``CallToolResult``."""
-    if isinstance(name, str) and host_side(name):
-        # The page that holds the frame runs these; one that reaches the
-        # server came from somewhere else, whatever the app declared.
-        return refused("host_only", f"{name} runs in Duct's page, beside the app. It was not run.")
     if not isinstance(name, str) or name not in ctx.tools:
         return refused("not_declared", f"This app did not declare {name!r}. It may call: {', '.join(sorted(ctx.tools)) or 'nothing'}.")
+    if host_side(name):
+        return _told(ctx, name)
     if arguments is None:
         arguments = {}
     if not isinstance(arguments, dict):
@@ -456,4 +504,8 @@ def run_call(ctx: AppCall, name: Any, arguments: Any) -> dict[str, Any]:
         return refused(exc.code, str(exc))
 
 
-__all__ = ["MAX_RESULT_BYTES", "AppCall", "access_of", "answer_permission", "declared", "ok", "refused", "run_call"]
+__all__ = [
+    "ACTION_ASKED_DUCT", "ACTION_DATA_SAVED", "ACTION_IDEAS_WRITTEN", "EVENT_ASKED_DUCT", "EVENT_IDEAS_SHOWN",
+    "MADE_BY_A_MEMBER", "MAX_RESULT_BYTES", "AppCall", "access_of", "answer_permission", "app_name", "declared",
+    "ok", "refused", "run_call",
+]

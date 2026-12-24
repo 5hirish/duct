@@ -58,7 +58,8 @@ prompt, and the frame is never trusted to keep them:
 7. **A request handed to the person, never sent** (``ask_duct``): the page
    that holds the frame opens Canvas with the text typed, on the person's own
    click, and they send it or not. The server runs no part of it
-   (``catalogue.host_side``), so an app cannot start an agent.
+   (``catalogue.host_side``), so an app cannot start an agent. It is told
+   that the page ran it, and keeps that and nothing of the request.
 
 So the ways out of the frame are: arguments to a search (the project owner's
 own search key, as the chat's ``WebSearch``), arguments to a vetted read-only

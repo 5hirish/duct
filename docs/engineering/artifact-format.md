@@ -352,8 +352,9 @@ responding" prompt. Stopping one mid-loop needs the frame on a second origin
 in its own process, MCP Apps' sandbox proxy, which is not built.
 
 **An app can type a request for the person; it cannot ask the agent.**
-`ask_duct` is a tool the browser host runs itself and never sends to Duct:
-it opens Canvas with the app's text in the composer, and only after the
+`ask_duct` is a tool the browser host runs itself. Duct never runs it or
+sees the text, and is told only that it ran, so a press can be counted. It
+opens Canvas with the app's text in the composer, and only after the
 person has pressed something in the app. Nothing starts and nothing is
 sent: they read it, change it and send it, so it reaches the agent as a
 turn they chose to send.

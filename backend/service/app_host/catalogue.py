@@ -12,8 +12,9 @@ mistaken for one of Duct's.
 Most tools run on the server (``tools.py``). One marked ``host_side`` runs in
 the browser, in the page that holds the frame, because what it does is the
 page's to do (``ask_duct`` opens Canvas with a request typed and sends
-nothing). The server never runs one: sent to it, the call is refused
-``host_only``. It is declared and given a reason like any other, so the
+nothing). The server never runs one and never reads what it was given: the
+page tells it once one has run, and the server keeps only that it happened
+(``tools._told``). It is declared and given a reason like any other, so the
 person can read what the app may do.
 """
 

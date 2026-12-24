@@ -110,9 +110,16 @@ the format is: `docs/engineering/artifact-format.md`.
   quiet week and an empty project make no call and are not kept, and a week
   the model passed on is not asked about again that day unless something new
   was read (`tests/test_post_ideas.py`). `ask_duct` is `host_side`: the page that holds
-  the frame opens Canvas with a request typed, and the server refuses it
-  `host_only`. A new tool the page runs is a catalogue entry with that flag,
-  declared and given a reason like any other.
+  the frame opens Canvas with a request typed, and the server never runs it
+  or reads what it was given. A new tool the page runs is a catalogue entry
+  with that flag, declared and given a reason like any other.
+- **What an app did is counted in two places, and neither holds a word of
+  it.** A day's ideas being written is an `activity_logs` row
+  (`app.ideas_written`) and every answer a product event (`app_ideas_shown`);
+  the page telling the server it ran `ask_duct` is a row (`app.asked_duct`)
+  and an event (`app_asked_duct`). An event names the app by the key it ships
+  under, or `member`. The action strings are read back to count, so add one
+  and never change one (`tests/test_app_host.py`, `tests/test_post_ideas.py`).
 - **An app that ships with Duct is in every project and updates with Duct**
   (`service/app_host/shipped.py`). Its source is `app/src/shipped-apps/`,
   generated into `service/app_host/_shipped.py` (never edit it); listing a

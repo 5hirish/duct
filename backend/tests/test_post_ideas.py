@@ -42,6 +42,7 @@ from agents.content.post_ideas import (
 )
 from agents.models import Provider
 from db.session import get_session
+from models.activity import ActivityLog
 from models.app_store import KIND_IDEAS, AppStoreEntry
 from models.artifact import Artifact
 from models.auth import User
@@ -51,6 +52,7 @@ from routes import app_host as routes
 from service import auth as auth_service
 from service.app_host import ideas
 from service.app_host.store import IDEAS_KEPT_DAYS, store_for
+from service.app_host.tools import ACTION_IDEAS_WRITTEN, APP_SOURCE, EVENT_IDEAS_SHOWN, MADE_BY_A_MEMBER
 from service.membership import ensure_owner_membership
 from service.ratelimit import RateLimit
 from tests.conftest import make_sqlite_engine
@@ -241,6 +243,8 @@ class _Env:
         monkeypatch.setattr(ideas, "stored_keys_for", lambda _user_id: dict(self.keys))
         monkeypatch.setattr(ideas, "_chat_model", self._model_for)
         monkeypatch.setattr(usage, "record_usage_event", lambda body, **whose: self.billed.append({**body, **whose}))
+        self.events: list[tuple[str, dict]] = []
+        monkeypatch.setattr(ideas, "capture_event", lambda name, props=None: self.events.append((name, props)))
 
     def _model_for(self, run):
         self.runs.append(run)
@@ -371,6 +375,56 @@ def test_a_day_is_answered_once_and_read_back_for_every_member_after(env):
     [row] = env.billed
     assert (row["user_id"], row["project_id"], row["agent_type"], row["provider"], row["tier"], row["on_plan"]) == (
         ana.id, app.project_id, "post_ideas", "anthropic", "light", False)
+
+
+def test_a_written_day_is_one_row_in_the_feed_and_every_answer_is_an_event(env):
+    ana, ben = env.user("ana@northwind.example"), env.user("ben@northwind.example")
+    app = env.app(env.project(ana, ben))
+    env.shipped(A_RELEASE, A_PULL)
+    env.answers(ON_THE_PULL, ON_THE_RELEASE)
+    env.brief(ana, app)
+    env.brief(ben, app)
+    env.brief(ana, app)
+    # The model call on Ana's key is something Duct did to the project: said once, to her.
+    [row] = env.session.execute(select(ActivityLog)).scalars().all()
+    assert (row.action, row.source, row.user_id, row.project_id, row.target_id) == (
+        ACTION_IDEAS_WRITTEN, APP_SOURCE, ana.id, app.project_id, str(app.id),
+    )
+    assert row.summary == "“Daily brief” wrote 2 post ideas for today"
+    assert row.data == {"day": TODAY.isoformat(), "ideas": 2, "app_id": str(app.group_id)}
+    # Every open is an event, with how the day came out and no word of it.
+    shown = {"app": MADE_BY_A_MEMBER, "status": "ideas", "ideas": 2}
+    assert env.events == [
+        (EVENT_IDEAS_SHOWN, shown | {"read_back": False}),
+        (EVENT_IDEAS_SHOWN, shown | {"read_back": True}),
+        (EVENT_IDEAS_SHOWN, shown | {"read_back": True}),
+    ]
+    assert "invoice" not in str(env.events) and "invoice" not in row.summary
+
+
+def test_a_day_with_nothing_to_offer_is_an_event_and_no_row_in_the_feed(env):
+    ana = env.user("ana@northwind.example")
+    app = env.app(env.project(ana))
+    assert env.brief(ana, app)["status"] == "empty"
+    env.shipped(A_PULL)
+    assert env.brief(ana, app)["status"] == "quiet"
+    assert [(name, props["status"], props["ideas"]) for name, props in env.events] == [
+        (EVENT_IDEAS_SHOWN, "empty", 0), (EVENT_IDEAS_SHOWN, "quiet", 0),
+    ]
+    assert env.session.execute(select(ActivityLog)).scalars().all() == []
+
+
+def test_the_shipped_brief_is_named_by_its_key_in_an_event(env, monkeypatch):
+    from service.app_host import shipped
+
+    ana = env.user("ana@northwind.example")
+    project = env.project(ana)
+    app = env.app(project)
+    app.group_id = shipped.shipped_app_id(project.id, "daily-brief")
+    env.session.add(app)
+    env.session.commit()
+    env.brief(ana, app)
+    assert env.events[0][1]["app"] == "daily-brief"
 
 
 def test_a_week_with_nothing_new_is_quiet_with_no_model_call_and_is_worked_out_again(env):

@@ -27,6 +27,13 @@ order, only as much as the day needs:
 Refs an idea of the last ``IDEAS_KEPT_DAYS`` days stood on are passed to the
 reader as already told, so yesterday's story is not offered again today.
 
+What is recorded, for #910's question of whether a brief leads to a draft:
+every answer is a product event (``app_ideas_shown``, with its status and
+whether it was read back), and a day's ideas being written is one
+``activity_logs`` row (``app.ideas_written``), written once the ideas are
+kept. A model call on a member's key is something Duct did to their project,
+and the activity feed is where that is said.
+
 Refusals are codes the app shows a line for: ``no_key`` (the member has no AI
 key), ``rate_limited``, ``timeout`` and ``failed`` (the model did not answer).
 The limits are in ``tools.py``'s table.
@@ -58,7 +65,12 @@ from agents.models import Provider
 from agents.thinking import ThinkingLevel
 from agents.tiers import Job
 from service.app_host.store import IDEAS_KEPT_DAYS, store_for
-from service.app_host.tools import AppCall, _limited, _release, ok, refused
+from service.activity import log_activity
+from service.analytics import capture_event
+from service.app_host.tools import (
+    ACTION_IDEAS_WRITTEN, APP_AGENT_TYPE, APP_SOURCE, EVENT_IDEAS_SHOWN, AppCall, _limited, _release, app_name, ok,
+    refused,
+)
 from service.model_settings import get_model_settings
 from service.project_config import offered_content_language
 from service.provider_keys import stored_keys_for
@@ -259,7 +271,7 @@ def post_ideas(ctx: AppCall, arguments: dict) -> dict:
     # The project's store, never one member's: the answer is everyone's.
     store = store_for(ctx.session, project_id, app_id)
     if (kept := store.ideas_get(day.isoformat())) is not None:
-        return ok(kept[_KEPT_BRIEF])
+        return _shown(ctx, kept[_KEPT_BRIEF], read_back=True)
     if (limit := _limited(_READS, str(user_id))) is not None:
         return limit
     since = (day - timedelta(days=IDEAS_KEPT_DAYS)).isoformat()
@@ -286,7 +298,7 @@ def post_ideas(ctx: AppCall, arguments: dict) -> dict:
             except IntegrityError:
                 # Another member's call kept it in the same moment: theirs will do.
                 ctx.session.rollback()
-        return ok(brief)
+        return _shown(ctx, brief)
     try:
         store.ideas_set(day.isoformat(), {_KEPT_BRIEF: brief, _KEPT_REFS: refs})
         ctx.session.commit()
@@ -295,7 +307,29 @@ def post_ideas(ctx: AppCall, arguments: dict) -> dict:
         # for everyone, this one included, so nobody reads two briefs.
         ctx.session.rollback()
         if (kept := store.ideas_get(day.isoformat())) is not None:
-            return ok(kept[_KEPT_BRIEF])
+            return _shown(ctx, kept[_KEPT_BRIEF], read_back=True)
+        return _shown(ctx, brief)
+    count = len(brief["ideas"])
+    # After the ideas are kept, never before: the call that lost the race
+    # above has left by now, so each written day has exactly one row. The row
+    # commits by itself and cannot undo the ideas if it fails.
+    log_activity(
+        ctx.session, category="project", action=ACTION_IDEAS_WRITTEN, source=APP_SOURCE,
+        project_id=project_id, user_id=user_id, agent_type=APP_AGENT_TYPE,
+        target_type="artifact", target_id=str(ctx.app.id),
+        summary=f"“{ctx.app.title}” wrote {count} post idea{'' if count == 1 else 's'} for today",
+        data={"day": day.isoformat(), "ideas": count, "app_id": str(app_id)},
+    )
+    return _shown(ctx, brief)
+
+
+def _shown(ctx: AppCall, brief: dict, *, read_back: bool = False) -> dict:
+    """Answer with ``brief``, and say so as a product event: which app, how
+    the day came out, and whether it was read back or worked out now. No
+    words of the brief and no project in it."""
+    capture_event(EVENT_IDEAS_SHOWN, {
+        "app": app_name(ctx), "status": brief["status"], "ideas": len(brief["ideas"]), "read_back": read_back,
+    })
     return ok(brief)
 
 

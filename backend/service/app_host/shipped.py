@@ -69,6 +69,13 @@ def shipped_app_id(project_id: UUID, key: str) -> UUID:
     return uuid5(SHIPPED_NAMESPACE, f"{project_id}:{key}")
 
 
+def shipped_key_of(project_id: UUID, app_id: UUID) -> str:
+    """The key of the shipped app that ``app_id`` is in this project, or ""
+    for an app somebody made. An id is worked out, never stored, so this is
+    arithmetic over the registry and reads nothing."""
+    return next((key for key in SHIPPED if shipped_app_id(project_id, key) == app_id), "")
+
+
 def _title(entry: Mapping[str, Any]) -> str:
     return str((entry.get("run") or {}).get("title") or entry["title"])
 
@@ -162,4 +169,4 @@ def ensure_shipped_apps(
             session.rollback()
 
 
-__all__ = ["SHIPPED_AGENT_TYPE", "SHIPPED_NAMESPACE", "ensure_shipped_apps", "shipped_app_id"]
+__all__ = ["SHIPPED_AGENT_TYPE", "SHIPPED_NAMESPACE", "ensure_shipped_apps", "shipped_app_id", "shipped_key_of"]
