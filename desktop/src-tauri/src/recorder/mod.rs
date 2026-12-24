@@ -101,6 +101,7 @@ const BAR_AGAIN: &str = "/restart";
 const BAR_DISCARD: &str = "/discard";
 const BAR_SIZE: &str = "/size";
 const BAR_DRAG: &str = "/drag";
+const BAR_MARK: &str = "/mark";
 
 /// How small and how large the bar's page may ask its window to be, in
 /// points: a dot with a clock, up to the question it asks before a take is
@@ -128,6 +129,11 @@ pub const BAR_SAVING: &str = "saving()";
 pub const BAR_SHRINK: &str = "shrink()";
 /// The key for starting again was pressed: ask first, as the menu does.
 pub const BAR_ASK_AGAIN: &str = "ask('restart')";
+
+/// A moment was marked, and this many are in the take now.
+pub fn bar_marked(count: usize) -> String {
+    format!("marked({count})")
+}
 
 /// A new take is about to begin: count down again.
 pub fn bar_counting() -> String {
@@ -160,6 +166,8 @@ pub enum BarNavigation {
     Size(f64, f64),
     /// The grip is held: the window follows the pointer until it is let go.
     Drag,
+    /// Mark this moment, to find it again when the take is edited.
+    Mark,
     /// Anything else, a web page included: go nowhere.
     Refuse,
 }
@@ -175,6 +183,7 @@ pub fn bar_navigation(url: &tauri::Url) -> BarNavigation {
         BAR_DISCARD => BarNavigation::Discard,
         BAR_SIZE => bar_size(url).map_or(BarNavigation::Refuse, |(width, height)| BarNavigation::Size(width, height)),
         BAR_DRAG => BarNavigation::Drag,
+        BAR_MARK => BarNavigation::Mark,
         _ => BarNavigation::Refuse,
     }
 }
@@ -195,12 +204,13 @@ pub enum BarKey {
     Stop,
     Again,
     Shrink,
+    Mark,
 }
 
 /// Every key the recorder has. `recorder_access` names them, so the set-up
 /// screen lists what this shell really answers to and no more (`RecordKey`
 /// in app/src/lib/recorder.js; keep the two the same).
-pub const BAR_KEYS: [BarKey; 3] = [BarKey::Stop, BarKey::Again, BarKey::Shrink];
+pub const BAR_KEYS: [BarKey; 4] = [BarKey::Stop, BarKey::Again, BarKey::Shrink, BarKey::Mark];
 
 impl BarKey {
     pub fn as_str(self) -> &'static str {
@@ -208,6 +218,7 @@ impl BarKey {
             BarKey::Stop => "stop",
             BarKey::Again => "again",
             BarKey::Shrink => "shrink",
+            BarKey::Mark => "mark",
         }
     }
 }
@@ -316,6 +327,27 @@ pub fn clicks_in_video(heard: &[(i64, f64, f64)], length_ms: i64, area: Area, ba
         .collect()
 }
 
+/// The most moments one take keeps marked. A mark is a place to come back to,
+/// and past a couple of hundred nobody comes back to them.
+pub const MAX_MARKS: usize = 200;
+
+/// Two presses closer than this are one moment: a key held down, or pressed
+/// twice to be sure.
+pub const MARK_APART: Duration = Duration::from_secs(1);
+
+/// Whether a press now marks a moment of its own, after the ones marked
+/// already (oldest first).
+pub fn marks_another(marked: &[Instant], now: Instant) -> bool {
+    marked.len() < MAX_MARKS && !marked.last().is_some_and(|last| now.saturating_duration_since(*last) < MARK_APART)
+}
+
+/// The marks as the take file holds them: milliseconds into the video, in
+/// the order they were made. One made before the video began or after it
+/// ended is a moment the video does not have.
+pub fn marks_in_video(marked: &[i64], length_ms: i64) -> Vec<i64> {
+    marked.iter().copied().filter(|ms| (0..=length_ms).contains(ms)).take(MAX_MARKS).collect()
+}
+
 /// Where macOS stands on letting Duct use something (`AccessState` on the page).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Access {
@@ -363,11 +395,12 @@ fn name_of(rel: &str) -> &str {
 
 /// The take file: what the files are, by name (they sit side by side), how
 /// long after the video the voice and the camera each began, in milliseconds
-/// (negative when that one began first), and the clicks (`clicks_in_video`)
-/// when they were listened for. An empty list means nobody clicked; no list
-/// means clicks were off. The render helper reads it (`engine/lib/take.mjs`):
-/// change both together.
-pub fn take_notes(video: &str, voice: Option<(&str, i64)>, camera: Option<(&str, i64)>, clicks: Option<Vec<Value>>) -> Value {
+/// (negative when that one began first), the clicks (`clicks_in_video`) when
+/// they were listened for, and the moments the person marked
+/// (`marks_in_video`). An empty list of clicks means nobody clicked; no list
+/// means clicks were off. Marks are listed only when some were made. The
+/// render helper reads it (`engine/lib/take.mjs`): change both together.
+pub fn take_notes(video: &str, voice: Option<(&str, i64)>, camera: Option<(&str, i64)>, clicks: Option<Vec<Value>>, marks: &[i64]) -> Value {
     let mut notes = json!({ "version": 1, "video": name_of(video) });
     for (track, beside) in [("voice", voice), ("camera", camera)] {
         if let Some((file, after_ms)) = beside {
@@ -376,6 +409,9 @@ pub fn take_notes(video: &str, voice: Option<(&str, i64)>, camera: Option<(&str,
     }
     if let Some(clicks) = clicks {
         notes["clicks"] = Value::Array(clicks);
+    }
+    if !marks.is_empty() {
+        notes["marks"] = json!(marks);
     }
     notes
 }
@@ -455,11 +491,13 @@ pub struct Saved {
     pub seconds: f64,
     pub tracks: Vec<&'static str>,
     pub modified_ms: u64,
+    /// How many moments the person marked in it.
+    pub marks: usize,
 }
 
 impl Saved {
     fn view(&self) -> Value {
-        json!({ "grantId": self.grant_id, "path": self.path, "seconds": self.seconds, "tracks": self.tracks, "modified": self.modified_ms })
+        json!({ "grantId": self.grant_id, "path": self.path, "seconds": self.seconds, "tracks": self.tracks, "modified": self.modified_ms, "marks": self.marks })
     }
 }
 
@@ -761,6 +799,7 @@ mod tests {
         assert_eq!(nav("duct-recorder://localhost/restart"), BarNavigation::Again);
         assert_eq!(nav("duct-recorder://localhost/discard"), BarNavigation::Discard);
         assert_eq!(nav("duct-recorder://localhost/drag"), BarNavigation::Drag);
+        assert_eq!(nav("duct-recorder://localhost/mark"), BarNavigation::Mark);
         assert_eq!(nav("duct-recorder://localhost/size?w=396&h=48"), BarNavigation::Size(396.0, 48.0));
         for elsewhere in ["duct-recorder://localhost/other", "https://app.getduct.ai/", "tauri://localhost/index.html", "file:///etc/hosts", "javascript:void(0)"] {
             assert_eq!(nav(elsewhere), BarNavigation::Refuse, "{elsewhere}");
@@ -795,7 +834,7 @@ mod tests {
         // path; every path it is ever handed is spelled in the page.
         assert_eq!(BAR_HTML.matches(BAR_SCHEME).count(), 1, "one place makes an address");
         assert!(BAR_HTML.contains(&format!("location.href = \"{BAR_SCHEME}://localhost/\" + path")));
-        for path in [BAR_STOP, BAR_AGAIN, BAR_DISCARD, BAR_DRAG] {
+        for path in [BAR_STOP, BAR_AGAIN, BAR_DISCARD, BAR_DRAG, BAR_MARK] {
             let name = path.trim_start_matches('/');
             assert!(BAR_HTML.contains(&format!("\"{name}\"")) || BAR_HTML.contains(&format!("go:{name}")), "the page asks for {name}");
             assert_ne!(nav(&format!("{BAR_SCHEME}://localhost{path}")), BarNavigation::Refuse);
@@ -805,7 +844,7 @@ mod tests {
 
     #[test]
     fn the_bar_answers_everything_the_shell_says_to_it() {
-        for said in [BAR_RECORDING.to_string(), BAR_SAVING.to_string(), BAR_SHRINK.to_string(), BAR_ASK_AGAIN.to_string(), bar_counting(), bar_level(0.5), bar_side(true)] {
+        for said in [BAR_RECORDING.to_string(), BAR_SAVING.to_string(), BAR_SHRINK.to_string(), BAR_ASK_AGAIN.to_string(), bar_counting(), bar_level(0.5), bar_side(true), bar_marked(2)] {
             let name = said.split('(').next().unwrap();
             assert!(BAR_HTML.contains(&format!("function {name}(")), "the page has {name}");
         }
@@ -817,12 +856,12 @@ mod tests {
 
     #[test]
     fn the_bar_lists_every_key_it_has_and_no_other() {
-        // The keys are registered in `mac.rs`; this holds the page to the same three.
-        for keys in ["<b>⌘</b><b>⇧</b><b>2</b>", "<b>⌥</b><b>⇧</b><b>R</b>", "<b>⌥</b><b>⇧</b><b>H</b>"] {
+        // The keys are registered in `mac.rs`; this holds the page to the same four.
+        for keys in ["<b>⌘</b><b>⇧</b><b>2</b>", "<b>⌥</b><b>⇧</b><b>R</b>", "<b>⌥</b><b>⇧</b><b>H</b>", "<b>⌥</b><b>⇧</b><b>F</b>"] {
             assert!(BAR_HTML.contains(keys), "the page lists {keys}");
         }
         let listed = BAR_HTML.split("id=\"keys\"").nth(1).and_then(|rest| rest.split("</div>\n\n").next()).expect("the list of keys");
-        assert_eq!(listed.matches("class=\"key\"").count(), 3);
+        assert_eq!(listed.matches("class=\"key\"").count(), BAR_KEYS.len());
     }
 
     #[test]
@@ -842,9 +881,9 @@ mod tests {
         assert_eq!(beside(video, "voice.mp4"), "recordings/2026-12-09 at 20.31.07.voice.mp4");
         assert_eq!(beside(video, "take.json"), "recordings/2026-12-09 at 20.31.07.take.json");
         // By name, not by path: the files sit side by side, wherever the folder is.
-        assert_eq!(take_notes(video, None, None, None), json!({ "version": 1, "video": "2026-12-09 at 20.31.07.mp4" }));
+        assert_eq!(take_notes(video, None, None, None, &[]), json!({ "version": 1, "video": "2026-12-09 at 20.31.07.mp4" }));
         assert_eq!(
-            take_notes(video, Some((&beside(video, "voice.mp4"), 74)), Some((&beside(video, "camera.mov"), -12)), Some(vec![])),
+            take_notes(video, Some((&beside(video, "voice.mp4"), 74)), Some((&beside(video, "camera.mov"), -12)), Some(vec![]), &[]),
             json!({
                 "version": 1, "video": "2026-12-09 at 20.31.07.mp4",
                 "voice": { "file": "2026-12-09 at 20.31.07.voice.mp4", "startsAfterMs": 74 },
@@ -852,6 +891,24 @@ mod tests {
                 "clicks": []
             })
         );
+    }
+
+    #[test]
+    fn a_mark_is_a_moment_of_the_video_and_a_second_press_is_the_same_one() {
+        let began = Instant::now();
+        let at = |ms: u64| began + Duration::from_millis(ms);
+        // The first press marks; one inside a second of it is the same moment.
+        assert!(marks_another(&[], at(0)));
+        assert!(!marks_another(&[at(4_000)], at(4_600)));
+        assert!(marks_another(&[at(4_000)], at(5_000)));
+        // However long the take, there is an end to them.
+        assert!(!marks_another(&vec![began; MAX_MARKS], at(60_000)));
+
+        // In the file: only the ones the video has, in the order they were made.
+        assert_eq!(marks_in_video(&[-200, 1_500, 42_000, 61_000], 60_000), vec![1_500, 42_000]);
+        assert_eq!(marks_in_video(&vec![10; MAX_MARKS + 5], 60_000).len(), MAX_MARKS);
+        let video = "recordings/a.mp4";
+        assert_eq!(take_notes(video, None, None, None, &[1_500, 42_000]), json!({ "version": 1, "video": "a.mp4", "marks": [1_500, 42_000] }));
     }
 
     #[test]
@@ -1006,10 +1063,10 @@ mod tests {
         let now = Instant::now();
         assert_eq!(view(&Phase::Idle, now), json!({ "phase": "idle" }));
         assert_eq!(view(&Phase::Recording { started: now - Duration::from_secs(3) }, now)["phase"], "recording");
-        let saved = Saved { grant_id: "g1".into(), path: "recordings/a.mp4".into(), seconds: 12.5, tracks: vec!["screen"], modified_ms: 9 };
+        let saved = Saved { grant_id: "g1".into(), path: "recordings/a.mp4".into(), seconds: 12.5, tracks: vec!["screen"], modified_ms: 9, marks: 2 };
         assert_eq!(
             view(&Phase::Saved(saved.clone()), now),
-            json!({ "phase": "saved", "file": { "grantId": "g1", "path": "recordings/a.mp4", "seconds": 12.5, "tracks": ["screen"], "modified": 9 } })
+            json!({ "phase": "saved", "file": { "grantId": "g1", "path": "recordings/a.mp4", "seconds": 12.5, "tracks": ["screen"], "modified": 9, "marks": 2 } })
         );
         let failed = view(&Phase::Failed { code: Code::SourceGone, saved: Some(saved) }, now);
         assert_eq!((failed["phase"].as_str(), failed["code"].as_str()), (Some("failed"), Some("source_gone")));

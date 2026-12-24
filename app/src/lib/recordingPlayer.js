@@ -87,6 +87,30 @@ export function marksOn(spans, length) {
   return spans.filter((span) => !span.off && span.start < length).map((span) => (span.end > length ? { ...span, end: length } : span));
 }
 
+/**
+ * The moments a bar of this length can show: the ones inside it. A recording
+ * replaced by a shorter one of the same name has moments past its end.
+ */
+export function momentsOn(moments, length) {
+  return (moments || []).filter((at) => at >= 0 && at < length);
+}
+
+/**
+ * Where each marked moment sits in the transcript: the word being said then,
+ * or the next one when it fell in a silence. `Map(word index → seconds)`, the
+ * earliest moment where two land on one word; a moment after the last word
+ * has no word to sit on.
+ */
+export function momentWords(moments, words) {
+  const at = new Map();
+  for (const moment of moments || []) {
+    let word = wordAt(words, moment);
+    if (word === -1) word = (words || []).findIndex((w) => w.startMs >= moment * 1000);
+    if (word !== -1 && !at.has(word)) at.set(word, moment);
+  }
+  return at;
+}
+
 /** Where to go on from when the cuts are skipped: past every cut that `at` is in, or `at` itself. */
 export function pastCuts(spans, at) {
   let to = at;

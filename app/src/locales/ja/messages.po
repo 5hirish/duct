@@ -8223,6 +8223,10 @@ msgstr "Ductデスクトップアプリに戻って接続をやり直してく�
 msgid "Go to {itemLabel}"
 msgstr "{itemLabel}へ移動"
 
+#: src/components/editor/PlayerFrame.jsx
+msgid "Go to {time}, a moment you marked"
+msgstr "マークした {time} に移動"
+
 #: src/components/commands/AppCommands.jsx
 #~ msgid "Go to Connections"
 #~ msgstr "接続へ移動"
@@ -10179,6 +10183,10 @@ msgstr "日付全体でトピックをマッピング中…"
 #: src/components/audit/AuditReport.jsx
 msgid "Mapping your site structure"
 msgstr "サイト構造をマッピング中"
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Mark this moment"
+msgstr "この瞬間をマーク"
 
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "Markdown"
@@ -13116,6 +13124,10 @@ msgstr "アニメーションを再生"
 #: src/components/editor/CutTranscript.jsx
 msgid "Play from {time}"
 msgstr "{time}から再生"
+
+#: src/components/editor/CutTranscript.jsx
+msgid "Play from {time}, a moment you marked"
+msgstr "マークした {time} から再生"
 
 #: src/components/media/AssetMedia.jsx
 msgid "Play GIF"
@@ -20775,6 +20787,11 @@ msgstr "{connector} を <0>{entity}</0> に連携しました"
 #: src/components/activity/ActivityEntry.jsx
 msgid "You linked {connector} to this project"
 msgstr "{connector} をこのプロジェクトに連携しました"
+
+#: src/components/editor/CutTranscript.jsx
+#: src/components/editor/PlayerFrame.jsx
+msgid "You marked this moment"
+msgstr "この瞬間をマークしました"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You proposed {thing}"

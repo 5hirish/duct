@@ -46,7 +46,8 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, Modifiers, Shortcut};
 
 use super::camera::{self, Camera};
 use super::{
-    bar_counting, bar_level, bar_navigation, bar_url, clicks, clicks_in_video, count_down, island, made_by_duct, mic, set_phase, take_for, take_notes, tracks, Access, Area, BarKey, BarNavigation, Code,
+    bar_counting, bar_level, bar_marked, bar_navigation, bar_url, clicks, clicks_in_video, count_down, island, made_by_duct, marks_another, marks_in_video, mic, set_phase, take_for, take_notes, tracks, Access,
+    Area, BarKey, BarNavigation, Code,
     Phase, Picks, Saved, StartRequest, Take, Target, BAR_ASK_AGAIN, BAR_FIRST, BAR_LABEL, BAR_RECORDING, BAR_SAVING, BAR_SHRINK, COUNTDOWN,
 };
 
@@ -134,6 +135,8 @@ struct Shared {
     fate: OnceLock<Fate>,
     /// The take is over: what was running beside it (the meter) ends.
     over: AtomicBool,
+    /// The moments the person marked, oldest first (`mark`).
+    marks: Mutex<Vec<Instant>>,
 }
 
 /// What becomes of a take when it is stopped.
@@ -240,13 +243,14 @@ enum Event {
 /// recording runs those letters do not reach the app being shown, so there
 /// are as few as there are things to do. The bar's page lists the same ones
 /// (`the_bar_lists_every_key_it_has_and_no_other`).
-fn keys() -> [(Shortcut, BarKey); 3] {
+fn keys() -> [(Shortcut, BarKey); 4] {
     use tauri_plugin_global_shortcut::Code as Key;
     let with_option = |key| Shortcut::new(Some(Modifiers::ALT | Modifiers::SHIFT), key);
     [
         (Shortcut::new(Some(Modifiers::SUPER | Modifiers::SHIFT), Key::Digit2), BarKey::Stop),
         (with_option(Key::KeyR), BarKey::Again),
         (with_option(Key::KeyH), BarKey::Shrink),
+        (with_option(Key::KeyF), BarKey::Mark),
     ]
 }
 
@@ -263,8 +267,9 @@ fn let_keys_go(app: &AppHandle) {
     }
 }
 
-/// One of them was pressed. Stop stops; the others are the bar's to show,
-/// since starting again asks first and shrinking is how the bar looks.
+/// One of them was pressed. Stop stops and Mark marks; the others are the
+/// bar's to show, since starting again asks first and shrinking is how the
+/// bar looks.
 pub fn key_pressed(app: &AppHandle, pressed: &Shortcut) {
     let Some((_, key)) = keys().into_iter().find(|(key, _)| key == pressed) else {
         return;
@@ -273,6 +278,7 @@ pub fn key_pressed(app: &AppHandle, pressed: &Shortcut) {
         BarKey::Stop => stop(app),
         BarKey::Again => tell_bar(app, BAR_ASK_AGAIN),
         BarKey::Shrink => tell_bar(app, BAR_SHRINK),
+        BarKey::Mark => mark(app, Instant::now()),
     }
 }
 
@@ -674,6 +680,33 @@ pub fn stop(app: &AppHandle) {
     end_with(app, Fate::Keep);
 }
 
+/// Mark the moment `at` in the take being recorded: a place the person wants
+/// to find again when they edit it. It changes nothing in the recording. The
+/// bar is told how many there are now, so a press that was heard is seen.
+/// Nothing to mark while it counts down, before the video's first frame, or
+/// once it has been asked to stop: the count the bar shows is the count the
+/// take file will hold.
+pub fn mark(app: &AppHandle, at: Instant) {
+    let Ok(running) = RUNNING.lock() else {
+        return;
+    };
+    let Some(shared) = running.as_ref().map(|running| &running.shared) else {
+        return;
+    };
+    if shared.asked.get().is_some() || !shared.began.get().is_some_and(|began| at >= *began) {
+        return;
+    }
+    let Ok(mut marks) = shared.marks.lock() else {
+        return;
+    };
+    if marks_another(&marks, at) {
+        marks.push(at);
+    }
+    let count = marks.len();
+    drop(marks);
+    tell_bar(app, &bar_marked(count));
+}
+
 /// This take goes to the Trash and a new one of the same pick counts down.
 /// The bar asks first (`bar.html`); this is the yes.
 pub fn again(app: &AppHandle) {
@@ -888,7 +921,14 @@ impl Watch {
             _ => true,
         });
         let tracks = tracks.collect();
-        Some(Saved { grant_id: self.request.grant_id.clone(), path: self.take.video.rel.clone(), seconds: end.saturating_duration_since(began).as_secs_f64(), tracks, modified_ms })
+        let seconds = end.saturating_duration_since(began).as_secs_f64();
+        Some(Saved { grant_id: self.request.grant_id.clone(), path: self.take.video.rel.clone(), seconds, tracks, modified_ms, marks: self.marks(seconds).len() })
+    }
+
+    /// The moments marked in a video this long, on its own clock.
+    fn marks(&self, seconds: f64) -> Vec<i64> {
+        let marked: Vec<i64> = self.shared.marks.lock().map(|marks| marks.iter().filter_map(|at| self.in_video(*at)).collect()).unwrap_or_default();
+        marks_in_video(&marked, (seconds * 1000.0) as i64)
     }
 
     /// A moment on the video's own clock, in milliseconds: negative before its
@@ -922,7 +962,7 @@ impl Watch {
             let bar: Vec<(i64, Area)> = island::trail().into_iter().filter_map(|(since, bar)| Some((self.in_video(since)?, bar))).collect();
             clicks_in_video(&heard, (saved.seconds * 1000.0) as i64, self.area, &bar)
         });
-        let notes = take_notes(&self.take.video.rel, self.voice(), self.camera(), clicks);
+        let notes = take_notes(&self.take.video.rel, self.voice(), self.camera(), clicks, &self.marks(saved.seconds));
         if let Ok(mut file) = std::fs::OpenOptions::new().write(true).create_new(true).open(&self.take.notes.file) {
             let _ = file.write_all(notes.to_string().as_bytes());
         }
@@ -974,6 +1014,11 @@ fn open_bar(app: &AppHandle) -> Result<(), Code> {
                     if let Some(bar) = bar() {
                         island::drag(&app, &bar);
                     }
+                }
+                // The moment is now, whenever the thread that writes it down runs.
+                BarNavigation::Mark => {
+                    let at = Instant::now();
+                    drop(std::thread::spawn(move || mark(&app, at)));
                 }
                 BarNavigation::Refuse => {}
             }

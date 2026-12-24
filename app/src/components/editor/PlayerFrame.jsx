@@ -9,7 +9,7 @@
 // never wears the colour that is.
 
 import { useEffect, useRef, useState } from "react";
-import { AudioLines, Maximize, Minimize, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { AudioLines, Flag, Maximize, Minimize, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { clock } from "@/lib/editor";
 import { JobCode } from "@/lib/editorShell";
@@ -25,6 +25,7 @@ export const SPEEDS = [1, 1.5, 2];
 export const FULL_VOLUME = 100;
 // How near the pointer has to be to a mark to name it, as a share of the bar.
 const NEAR_SHARE = 0.008;
+const NO_MOMENTS = [];
 
 /** The player's own settings, which are the same whatever it plays. */
 export function usePlayerSettings() {
@@ -44,12 +45,14 @@ export function usePlayerSettings() {
  * @param marks      `[{ start, end, why }]` on this bar's own clock. One with no length is a join: the cut was there.
  * @param lit        A `CutReason` to pick out: the others fade.
  * @param dim        Marks at less than full strength, for cuts that are being played.
+ * @param moments    Seconds on this bar's own clock that the person marked while they recorded: a flag over
+ *                   the bar at each, which goes there when pressed.
  * @param settings   `usePlayerSettings()`.
  * @param onToggle, onGo  Play or pause; go to a moment.
  * @param control    The control of this player's own, between the clock and the speed.
  * @param children   What fills the picture's box.
  */
-export default function PlayerFrame({ ready, problem, listening, ratio, at, length, playing, touched, marks, lit, dim, settings, onToggle, onGo, control, children, className }) {
+export default function PlayerFrame({ ready, problem, listening, ratio, at, length, playing, touched, marks, lit, dim, moments = NO_MOMENTS, settings, onToggle, onGo, control, children, className }) {
   const { i18n, t } = useLingui();
   const root = useRef(null);
   const [pointed, setPointed] = useState(null);
@@ -141,7 +144,26 @@ export default function PlayerFrame({ ready, problem, listening, ratio, at, leng
             )}
           </div>
 
-          <div className="relative" onPointerMove={onPoint} onPointerLeave={() => setPointed(null)}>
+          {/* Room over the bar for the flags, only where there are any. */}
+          <div className={cn("relative", ready && moments.length > 0 && "pt-3")} onPointerMove={onPoint} onPointerLeave={() => setPointed(null)}>
+            {ready && moments.map((moment) => {
+              const time = clock(moment);
+              return (
+                <button
+                  key={moment}
+                  type="button"
+                  aria-label={t`Go to ${time}, a moment you marked`}
+                  title={t`You marked this moment`}
+                  onClick={() => onGo(moment)}
+                  // Wider and taller than the flag it shows, down over the top of the bar: a flag is a small thing to hit.
+                  className="absolute top-0 z-1 flex h-5 w-6 -translate-x-1/2 cursor-pointer items-start justify-center rounded-sm pt-0.5 text-foreground hover:text-foreground/70 focus-visible:outline-2 focus-visible:outline-ring"
+                  style={{ left: sliderAt(moment / length) }}
+                >
+                  {/* Moved so the flag's pole stands on its foot, which is the moment itself. */}
+                  <Flag className="size-3 translate-x-1 fill-current" aria-hidden="true" />
+                </button>
+              );
+            })}
             {pointed != null && ready && (
               <p
                 className="pointer-events-none absolute bottom-full z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-md bg-foreground px-2 py-0.5 text-xs whitespace-nowrap tabular-nums text-background"
@@ -164,6 +186,10 @@ export default function PlayerFrame({ ready, problem, listening, ratio, at, leng
               aria-valuetext={t`${now} of ${total}`}
               onValueChange={([to]) => onGo(to)}
             >
+              {/* Each flag's foot, down through the bar, so the eye ties it to its place. */}
+              {moments.map((moment) => (
+                <span key={`moment-${moment}`} aria-hidden="true" className="pointer-events-none absolute top-0 h-6 w-px -translate-x-1/2 bg-foreground/70" style={{ left: sliderAt(moment / length) }} />
+              ))}
               {marks.map((span, n) => (
                 <span
                   key={`${n}-${span.why}`}

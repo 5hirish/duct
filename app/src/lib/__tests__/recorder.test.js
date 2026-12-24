@@ -113,7 +113,7 @@ describe("startRequest", () => {
 
 describe("recordKeys", () => {
   it("lists the keys the shell names, in its order", () => {
-    expect(recordKeys({ keys: ["stop", "again", "shrink"] })).toEqual([RecordKey.STOP, RecordKey.AGAIN, RecordKey.SHRINK]);
+    expect(recordKeys({ keys: ["stop", "again", "shrink", "mark"] })).toEqual([RecordKey.STOP, RecordKey.AGAIN, RecordKey.SHRINK, RecordKey.MARK]);
   });
 
   it("has Stop's alone on a shell that names none, or nothing it knows", () => {
@@ -121,7 +121,7 @@ describe("recordKeys", () => {
   });
 
   it("leaves out a key this page has no cap for", () => {
-    expect(recordKeys({ keys: ["stop", "mark", "again"] })).toEqual([RecordKey.STOP, RecordKey.AGAIN]);
+    expect(recordKeys({ keys: ["stop", "pause", "again"] })).toEqual([RecordKey.STOP, RecordKey.AGAIN]);
   });
 
   it("has a cap for every key it knows", () => {

@@ -79,7 +79,7 @@ import { EditorPhase, EditorProblem } from "@/hooks/useEditorVideo";
 import { JobCode } from "@/lib/editorShell";
 import {
   EDITOR_FOLDER, EDITOR_GOING_UP, EDITOR_NEW, EDITOR_NO_CHANNEL, EDITOR_NO_SCHEDULER, EDITOR_OUTLETS, EDITOR_OUTLETS_SHORT, EDITOR_OUTLETS_TWO,
-  EDITOR_LOOKING, EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_SKY_URL, EDITOR_TAKE, EDITOR_TAKE_CLICKS, EDITOR_TAKE_LOOKS, EDITOR_TAKE_MEDIA, EDITOR_TALL_FRAME, EDITOR_ZOOMING, editorFrame, editorGlance, editorStats, editorStill, editorSummary,
+  EDITOR_LOOKING, EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_SKY_URL, EDITOR_TAKE, EDITOR_TAKE_CLICKS, EDITOR_TAKE_LOOKS, EDITOR_TAKE_MEDIA, EDITOR_TAKE_MOMENTS, EDITOR_TALL_FRAME, EDITOR_ZOOMING, editorFrame, editorGlance, editorStats, editorStill, editorSummary,
 } from "@/lib/__fixtures__/editorStory.mjs";
 import CloneSourceNote from "@/components/content/CloneSourceNote";
 import { FormatCard, FormatDetailSheet, FormatEditorSheet } from "@/components/content/FormatLibrary";
@@ -4678,6 +4678,7 @@ const editorCannotListen = async () => null;
 // it can be given, or nothing at all (any other recorder, on a desktop app from before looks).
 const editorClicks = async () => EDITOR_TAKE_CLICKS;
 const editorNoClicks = async () => null;
+const editorMoments = async () => EDITOR_TAKE_MOMENTS;
 // The looks come with their background as the helper sends it: a JPEG as base64url.
 const editorLooks = async () => {
   const bytes = new Uint8Array(await (await fetch(EDITOR_SKY_URL)).arrayBuffer());
@@ -8831,6 +8832,14 @@ export const SCENES = [
     title: "Reviewing a cut list on the transcript",
     note: "The screen /editor/:id opens on once Duct has proposed cuts. The recording plays on the left and the words follow it; each kind of cut has one colour, on the player's bar, in the list and around the struck words. Play it: Cut is the edited video before anything is cut or rendered, Original the recording with every cut marked, and going between them keeps the moment. Struck words in a dashed box go; a dotted underline is a suggestion switched off. Click a time to play from there, a cut to keep it, two kept words to cut between them, or a kind's switch to keep all of it. What to check: the one filled button is Apply cuts; the counts and the bar follow every click; pointing at a kind fades the others on the bar; the player and the list stay in view while the words scroll; below 52rem they sit above the words.",
     render: () => <EditorScene video={EDITOR_PROPOSED} />,
+  },
+  {
+    id: "editor-review-moments",
+    state: "cuts proposed, for a take with three moments marked while it was recorded",
+    group: "Editor Studio",
+    title: "The moments you marked while recording",
+    note: "Pressing the flag on the recorder's bar (or its key) marks a moment and changes nothing else. Here it is again: a flag over the player's bar and one in the words, before the word that was being said. Pressing either plays from there. What to check: three flags on the bar in Original and in Cut (one marked inside a cut phrase sits where the cut joins); the flag in the words sits before the struck phrase, not inside it; nothing else on the screen moved against editor-review but twelve pixels over the bar.",
+    render: () => <EditorScene video={EDITOR_PROPOSED} offers={editorMoments} />,
   },
   {
     id: "editor-review-wait",

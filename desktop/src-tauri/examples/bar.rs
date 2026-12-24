@@ -2,7 +2,7 @@
 //!
 //!     cargo run --example bar            # look at it, press things, drag it
 //!     cargo run --example bar -- shots   # walk its shapes and photograph them into ./target/bar-shots
-//!     cargo run --example bar -- take    # a real take of the main screen: start again, discard, then stop
+//!     cargo run --example bar -- take    # a real take of the main screen: start again, discard, then mark and stop
 //!     cargo run --example bar -- take voice   # the same, with the first microphone on the last take
 //!
 //! A test cannot open a window, so this is the bar's try-out, the way
@@ -13,8 +13,9 @@
 //! shrinking and dragging are all real.
 //!
 //! `take` records the main screen for a few seconds at a time into
-//! ./target/bar-shots/takes, pressing the bar's own Start again, Discard and
-//! Stop, and says what became of the files. It needs Screen Recording allowed
+//! ./target/bar-shots/takes, pressing the bar's own Start again, Discard,
+//! Mark and Stop, and says what became of the files and what the take file
+//! holds. It needs Screen Recording allowed
 //! for whatever runs it, and three short recordings of the screen end up in
 //! the Trash, which is what Start again and Discard are for.
 //!
@@ -116,6 +117,9 @@ fn main() {
                 }
                 pause(1300);
                 shoot("2-recording");
+                say(&bar::bar_marked(2));
+                pause(700);
+                shoot("2-marked");
                 say("document.getElementById('more').click()");
                 pause(160);
                 shoot("3-menu-opening");
@@ -129,6 +133,10 @@ fn main() {
                 shoot("6-shrinking");
                 pause(900);
                 shoot("7-dot");
+                say(&bar::bar_marked(3));
+                pause(700);
+                shoot("7-dot-marked");
+                pause(1600);
                 say(bar::BAR_ASK_AGAIN);
                 pause(1000);
                 shoot("8-ask");
@@ -146,7 +154,7 @@ fn main() {
 /// Takes of the main screen through the bar's own buttons: the first is
 /// started again, the second discarded, the third started again and then
 /// stopped while the new one counts down (so nothing follows), the last
-/// stopped and kept.
+/// marked three times (two of them one moment), then stopped and kept.
 #[cfg(target_os = "macos")]
 fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool) {
     use std::time::Duration;
@@ -203,12 +211,21 @@ fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool) {
         println!("did not start: {why}");
         return app.exit(1);
     }
-    pause(3000);
+    pause(1000);
+    press("mark");
+    pause(300);
+    press("mark"); // inside a second of the last: the same moment
+    pause(1200);
+    press("mark");
+    pause(500);
     press("stop");
     println!("saved after Stop: {}; the folder holds:", until("saved"));
     for name in files() {
         println!("  {name}  {} bytes", std::fs::metadata(folder.join("recordings").join(&name)).map(|meta| meta.len()).unwrap_or(0));
     }
     println!("status: {}", bar::recorder_status());
+    for name in files().iter().filter(|name| name.ends_with(".take.json")) {
+        println!("the take file: {}", std::fs::read_to_string(folder.join("recordings").join(name)).unwrap_or_default());
+    }
     app.exit(0);
 }

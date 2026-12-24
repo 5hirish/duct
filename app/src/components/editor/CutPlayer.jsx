@@ -23,7 +23,7 @@ import { FastForward } from "lucide-react";
 import { isAudioPath, isWait } from "@/lib/editor";
 import { lookGeometry } from "@/lib/editorLooks";
 import { JobCode } from "@/lib/editorShell";
-import { marksOn } from "@/lib/recordingPlayer";
+import { marksOn, momentsOn } from "@/lib/recordingPlayer";
 import { CutPictures, CutSound, PICTURES } from "@/lib/cutPlayer";
 import { cutLength, layOut, pieceAt, toCut, toRecording } from "@/lib/cutTimeline";
 import { Segmented } from "@/components/ui/segmented";
@@ -74,6 +74,7 @@ function Track({ url, elements, className, onFirst }) {
  * @param laid      The pieces the cut list leaves (`useLiveCut`), or nothing where there is no list yet.
  * @param cuts      `cutSpans(…)`: marked on the bar.
  * @param lit       A `CutReason` to pick out: the other cuts' marks fade.
+ * @param moments   Seconds of the recording the person marked while they recorded: flags over the bar.
  * @param playhead  `createPlayhead()`: told where it is in the recording, and asked to play from a moment of it.
  * @param framing   (moment of the recording) => `{ scale, left, top }` or null: the zooms, played as the
  *                  render will frame them (`framingAt` in `lib/editorZooms.js`). The camera is not zoomed.
@@ -81,7 +82,7 @@ function Track({ url, elements, className, onFirst }) {
  *                  recording as it is. A zoom stays inside the look's card, as it does in the render.
  * @param initialView  For the preview.
  */
-export default function CutPlayer({ media, sound, path, seconds, width, height, fps, laid, cuts = NO_CUTS, lit, playhead, framing, look: listed, className, initialView = CUT }) {
+export default function CutPlayer({ media, sound, path, seconds, width, height, fps, laid, cuts = NO_CUTS, lit, moments, playhead, framing, look: listed, className, initialView = CUT }) {
   const { i18n, t } = useLingui();
   const screens = useRef([]);
   const picture = useRef(null);
@@ -218,6 +219,11 @@ export default function CutPlayer({ media, sound, path, seconds, width, height, 
     const on = marksOn(cuts, Number(seconds) || 0);
     return shown === whole ? on : on.map((span) => ({ start: toCut(shown, span.start), end: 0, why: span.why }));
   }, [cuts, seconds, shown, whole]);
+  // A marked moment that was cut out is where the cut joins: still the place to look.
+  const flags = useMemo(() => {
+    const on = momentsOn(moments, Number(seconds) || 0);
+    return shown === whole ? on : [...new Set(on.map((moment) => toCut(shown, moment)))].filter((moment) => moment < cutLength(shown));
+  }, [moments, seconds, shown, whole]);
 
   return (
     <PlayerFrame
@@ -232,6 +238,7 @@ export default function CutPlayer({ media, sound, path, seconds, width, height, 
       touched={touched}
       marks={marks}
       lit={lit}
+      moments={flags}
       settings={settings}
       onToggle={toggle}
       onGo={go}
