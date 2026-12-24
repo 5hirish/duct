@@ -8217,6 +8217,10 @@ msgstr ""
 msgid "Go to {itemLabel}"
 msgstr ""
 
+#: src/components/editor/PlayerFrame.jsx
+msgid "Go to {time}, a moment you marked"
+msgstr ""
+
 #: src/components/commands/AppCommands.jsx
 #~ msgid "Go to Connections"
 #~ msgstr ""
@@ -10172,6 +10176,10 @@ msgstr ""
 
 #: src/components/audit/AuditReport.jsx
 msgid "Mapping your site structure"
+msgstr ""
+
+#: src/components/editor/RecordSetup.jsx
+msgid "Mark this moment"
 msgstr ""
 
 #: src/components/workspace/ComposerDials.jsx
@@ -13109,6 +13117,10 @@ msgstr ""
 
 #: src/components/editor/CutTranscript.jsx
 msgid "Play from {time}"
+msgstr ""
+
+#: src/components/editor/CutTranscript.jsx
+msgid "Play from {time}, a moment you marked"
 msgstr ""
 
 #: src/components/media/AssetMedia.jsx
@@ -20768,6 +20780,11 @@ msgstr ""
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You linked {connector} to this project"
+msgstr ""
+
+#: src/components/editor/CutTranscript.jsx
+#: src/components/editor/PlayerFrame.jsx
+msgid "You marked this moment"
 msgstr ""
 
 #: src/components/activity/ActivityEntry.jsx

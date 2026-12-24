@@ -9,7 +9,8 @@
   It can call no command. Everything it asks of the shell is an address it
   goes to, which the window's guard in Rust (`bar_navigation`) turns into the
   one thing that address means and then refuses: stop, start again, discard,
-  be this size, be dragged. `go()` is the only place an address is made.
+  mark this moment, be this size, be dragged. `go()` is the only place an
+  address is made.
 
   The window is the bar: one shape that the shell grows and shrinks with a
   spring (`island.rs`). This page only says how big it wants to be (`fit`),
@@ -70,11 +71,17 @@
   .key { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2rem; padding: 0 0.625rem; }
   /* As wide as the bar and no wider: a sentence wraps, it does not stretch the bar. */
   .foot { width: 0; min-width: 100%; padding: 0.5rem 0.625rem 0.25rem; border-top: 1px solid var(--line); margin-top: 0.25rem; color: var(--dim); font-size: 0.75rem; line-height: 1.35; white-space: normal; }
+  /* How many moments are marked, beside the flag: a number the eye finds without reading. */
+  .tally { display: inline-flex; align-items: center; justify-content: center; min-width: 1rem; height: 1rem; padding: 0 0.25rem; border-radius: 0.5rem; background: var(--paper); color: var(--ink); font-size: 0.625rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pop { animation: pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+  @keyframes pop { from { transform: scale(0.6); } }
+  .peek { display: inline-flex; align-items: center; gap: 0.375rem; padding-left: 0.5rem; border-left: 1px solid var(--line); }
+  .peek svg { width: 0.875rem; height: 0.875rem; }
   .mini { gap: 0.5rem; height: 2rem; padding: 0 0.75rem 0 0.625rem; font-weight: 600; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
   .spin { width: 0.875rem; height: 0.875rem; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--paper); animation: turn 0.8s linear infinite; }
   @keyframes pulse { 50% { opacity: 0.35; } }
   @keyframes turn { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .dot, .spin, .fade { animation: none; } .meter i { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .dot, .spin, .fade, .pop { animation: none; } .meter i { transition: none; } }
 </style>
 </head>
 <body class="bottom">
@@ -91,6 +98,7 @@
     <div class="rule"></div>
     <div class="key"><span data-t="keyStop"></span><kbd><b>⌘</b><b>⇧</b><b>2</b></kbd></div>
     <div class="key"><span data-t="again"></span><kbd><b>⌥</b><b>⇧</b><b>R</b></kbd></div>
+    <div class="key"><span data-t="mark"></span><kbd><b>⌥</b><b>⇧</b><b>F</b></kbd></div>
     <div class="key"><span data-t="keyShrink"></span><kbd><b>⌥</b><b>⇧</b><b>H</b></kbd></div>
     <p class="foot" data-t="keyFoot"></p>
   </div>
@@ -104,6 +112,7 @@
     <span class="clock"><span class="dot" aria-hidden="true"></span><span class="time" role="timer" aria-live="off"></span></span>
     <span class="sep"></span>
     <span id="mic" class="icon" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span>
+    <button id="mark" class="icon" data-do="go:mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg><b class="tally" hidden></b></button>
     <button id="more" class="icon" data-do="toggle:menu" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
     <span class="sep"></span>
     <button class="fill" data-do="go:stop"><span class="square" aria-hidden="true"></span><span data-t="stop"></span></button>
@@ -115,23 +124,24 @@
   <div id="saving" class="row fade" role="status" hidden>
     <span class="words" style="display:inline-flex;align-items:center;gap:0.625rem"><span class="spin"></span><b data-t="saving"></b></span>
   </div>
-  <button id="dot" class="row mini fade" data-do="shrink" hidden><span class="dot" aria-hidden="true"></span><span class="time"></span></button>
+  <button id="dot" class="row mini fade" data-do="shrink" hidden><span class="dot" aria-hidden="true"></span><span class="time"></span><span id="peek" class="peek fade" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg><b class="tally"></b></span></button>
 </div>
 <script>
   const WORDS = {
-    en: { stop: "Stop", cancel: "Cancel", in: "Recording in", more: "More", again: "Start again", discard: "Discard this take", shrink: "Shrink the controls", show: "Show the controls", keys: "Keyboard shortcuts", keyStop: "Stop and save", keyShrink: "Shrink or show the controls", keyFoot: "They work in any app, and only while Duct is recording.", askAgain: "Start again?", askDiscard: "Discard this take?", trash: "This take goes to the Trash.", keep: "Keep recording", yesDiscard: "Discard", saving: "Saving your recording", mic: "Your microphone", drag: "Drag to move" },
-    de: { stop: "Stopp", cancel: "Abbrechen", in: "Aufnahme in", more: "Mehr", again: "Neu beginnen", discard: "Aufnahme verwerfen", shrink: "Leiste verkleinern", show: "Leiste anzeigen", keys: "Tastenkürzel", keyStop: "Stoppen und sichern", keyShrink: "Leiste verkleinern oder anzeigen", keyFoot: "Sie funktionieren in jeder App, nur während Duct aufnimmt.", askAgain: "Neu beginnen?", askDiscard: "Aufnahme verwerfen?", trash: "Diese Aufnahme kommt in den Papierkorb.", keep: "Weiter aufnehmen", yesDiscard: "Verwerfen", saving: "Aufnahme wird gesichert", mic: "Dein Mikrofon", drag: "Zum Bewegen ziehen" },
-    es: { stop: "Detener", cancel: "Cancelar", in: "Grabando en", more: "Más", again: "Empezar de nuevo", discard: "Descartar esta toma", shrink: "Encoger los controles", show: "Mostrar los controles", keys: "Atajos de teclado", keyStop: "Detener y guardar", keyShrink: "Encoger o mostrar los controles", keyFoot: "Funcionan en cualquier app, solo mientras Duct graba.", askAgain: "¿Empezar de nuevo?", askDiscard: "¿Descartar esta toma?", trash: "Esta toma va a la Papelera.", keep: "Seguir grabando", yesDiscard: "Descartar", saving: "Guardando tu grabación", mic: "Tu micrófono", drag: "Arrastra para mover" },
-    ja: { stop: "停止", cancel: "キャンセル", in: "収録開始まで", more: "その他", again: "やり直す", discard: "このテイクを破棄", shrink: "コントロールを縮小", show: "コントロールを表示", keys: "キーボードショートカット", keyStop: "停止して保存", keyShrink: "コントロールを縮小または表示", keyFoot: "Duct の収録中だけ、どのアプリでも使えます。", askAgain: "やり直しますか？", askDiscard: "このテイクを破棄しますか？", trash: "このテイクはゴミ箱に入ります。", keep: "収録を続ける", yesDiscard: "破棄", saving: "収録を保存中", mic: "マイク", drag: "ドラッグして移動" },
-    pt: { stop: "Parar", cancel: "Cancelar", in: "Gravando em", more: "Mais", again: "Começar de novo", discard: "Descartar esta gravação", shrink: "Encolher os controles", show: "Mostrar os controles", keys: "Atalhos de teclado", keyStop: "Parar e salvar", keyShrink: "Encolher ou mostrar os controles", keyFoot: "Funcionam em qualquer app, só enquanto o Duct grava.", askAgain: "Começar de novo?", askDiscard: "Descartar esta gravação?", trash: "Esta gravação vai para o Lixo.", keep: "Continuar gravando", yesDiscard: "Descartar", saving: "Salvando sua gravação", mic: "Seu microfone", drag: "Arraste para mover" },
-    zh: { stop: "停止", cancel: "取消", in: "即将开始录制", more: "更多", again: "重新开始", discard: "放弃这次录制", shrink: "收起控制条", show: "显示控制条", keys: "键盘快捷键", keyStop: "停止并保存", keyShrink: "收起或显示控制条", keyFoot: "在任何 App 中都可用，仅在 Duct 录制期间有效。", askAgain: "重新开始？", askDiscard: "放弃这次录制？", trash: "这次录制会移到废纸篓。", keep: "继续录制", yesDiscard: "放弃", saving: "正在保存录制", mic: "你的麦克风", drag: "拖动以移动" },
+    en: { mark: "Mark this moment", marked: "{n} marked", stop: "Stop", cancel: "Cancel", in: "Recording in", more: "More", again: "Start again", discard: "Discard this take", shrink: "Shrink the controls", show: "Show the controls", keys: "Keyboard shortcuts", keyStop: "Stop and save", keyShrink: "Shrink or show the controls", keyFoot: "They work in any app, and only while Duct is recording.", askAgain: "Start again?", askDiscard: "Discard this take?", trash: "This take goes to the Trash.", keep: "Keep recording", yesDiscard: "Discard", saving: "Saving your recording", mic: "Your microphone", drag: "Drag to move" },
+    de: { mark: "Diesen Moment markieren", marked: "{n} markiert", stop: "Stopp", cancel: "Abbrechen", in: "Aufnahme in", more: "Mehr", again: "Neu beginnen", discard: "Aufnahme verwerfen", shrink: "Leiste verkleinern", show: "Leiste anzeigen", keys: "Tastenkürzel", keyStop: "Stoppen und sichern", keyShrink: "Leiste verkleinern oder anzeigen", keyFoot: "Sie funktionieren in jeder App, nur während Duct aufnimmt.", askAgain: "Neu beginnen?", askDiscard: "Aufnahme verwerfen?", trash: "Diese Aufnahme kommt in den Papierkorb.", keep: "Weiter aufnehmen", yesDiscard: "Verwerfen", saving: "Aufnahme wird gesichert", mic: "Dein Mikrofon", drag: "Zum Bewegen ziehen" },
+    es: { mark: "Marcar este momento", marked: "{n} marcados", stop: "Detener", cancel: "Cancelar", in: "Grabando en", more: "Más", again: "Empezar de nuevo", discard: "Descartar esta toma", shrink: "Encoger los controles", show: "Mostrar los controles", keys: "Atajos de teclado", keyStop: "Detener y guardar", keyShrink: "Encoger o mostrar los controles", keyFoot: "Funcionan en cualquier app, solo mientras Duct graba.", askAgain: "¿Empezar de nuevo?", askDiscard: "¿Descartar esta toma?", trash: "Esta toma va a la Papelera.", keep: "Seguir grabando", yesDiscard: "Descartar", saving: "Guardando tu grabación", mic: "Tu micrófono", drag: "Arrastra para mover" },
+    ja: { mark: "この瞬間をマーク", marked: "{n} 件マーク済み", stop: "停止", cancel: "キャンセル", in: "収録開始まで", more: "その他", again: "やり直す", discard: "このテイクを破棄", shrink: "コントロールを縮小", show: "コントロールを表示", keys: "キーボードショートカット", keyStop: "停止して保存", keyShrink: "コントロールを縮小または表示", keyFoot: "Duct の収録中だけ、どのアプリでも使えます。", askAgain: "やり直しますか？", askDiscard: "このテイクを破棄しますか？", trash: "このテイクはゴミ箱に入ります。", keep: "収録を続ける", yesDiscard: "破棄", saving: "収録を保存中", mic: "マイク", drag: "ドラッグして移動" },
+    pt: { mark: "Marcar este momento", marked: "{n} marcados", stop: "Parar", cancel: "Cancelar", in: "Gravando em", more: "Mais", again: "Começar de novo", discard: "Descartar esta gravação", shrink: "Encolher os controles", show: "Mostrar os controles", keys: "Atalhos de teclado", keyStop: "Parar e salvar", keyShrink: "Encolher ou mostrar os controles", keyFoot: "Funcionam em qualquer app, só enquanto o Duct grava.", askAgain: "Começar de novo?", askDiscard: "Descartar esta gravação?", trash: "Esta gravação vai para o Lixo.", keep: "Continuar gravando", yesDiscard: "Descartar", saving: "Salvando sua gravação", mic: "Seu microfone", drag: "Arraste para mover" },
+    zh: { mark: "标记这一刻", marked: "已标记 {n} 处", stop: "停止", cancel: "取消", in: "即将开始录制", more: "更多", again: "重新开始", discard: "放弃这次录制", shrink: "收起控制条", show: "显示控制条", keys: "键盘快捷键", keyStop: "停止并保存", keyShrink: "收起或显示控制条", keyFoot: "在任何 App 中都可用，仅在 Duct 录制期间有效。", askAgain: "重新开始？", askDiscard: "放弃这次录制？", trash: "这次录制会移到废纸篓。", keep: "继续录制", yesDiscard: "放弃", saving: "正在保存录制", mic: "你的麦克风", drag: "拖动以移动" },
   };
   const t = WORDS[(navigator.language || "en").slice(0, 2).toLowerCase()] || WORDS.en;
   const $ = (id) => document.getElementById(id);
   const isle = $("isle");
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = t[el.dataset.t];
-  for (const [id, word] of [["more", t.more], ["mic", t.mic], ["dot", t.show]]) { $(id).setAttribute("aria-label", word); $(id).title = word; }
+  for (const [id, word] of [["more", t.more], ["mic", t.mic], ["dot", t.show], ["mark", t.mark]]) { $(id).setAttribute("aria-label", word); $(id).title = word; }
   document.querySelector(".grip").title = t.drag;
+  $("mark").title = `${t.mark}  \u2325\u21e7F`;
 
   // Everything this page asks of the shell: an address, which the guard reads and then refuses to load.
   const go = (path) => { location.href = "duct-recorder://localhost/" + path; };
@@ -180,6 +190,7 @@
   // What the shell says to this page (`mod.rs`, the `BAR_` names).
   function counting(left) {
     clearInterval(ticking);
+    marked(0);
     const tick = () => { $("left").textContent = left > 0 ? left-- : "\u2026"; };
     tick();
     ticking = setInterval(tick, 1000);
@@ -208,6 +219,23 @@
   function ask(what) { if (row === "bar" || row === "dot") ACTS.ask(what); }
   function shrink() { if (row === "bar" || row === "dot") ACTS.shrink(); }
   function saving() { clearInterval(ticking); show("saving"); }
+  // A moment was marked, by the button or the key, and the take now has this many. Shrunk, the dot shows it
+  // for a moment and goes back to being a dot: a press nobody saw land is a press made twice.
+  let peeking = 0;
+  function marked(count) {
+    for (const el of document.querySelectorAll(".tally")) {
+      el.textContent = count;
+      el.hidden = count < 1;
+      el.classList.remove("pop");
+      void el.offsetWidth;
+      el.classList.add("pop");
+    }
+    $("mark").setAttribute("aria-label", count > 0 ? `${t.mark} (${t.marked.replace("{n}", count)})` : t.mark);
+    clearTimeout(peeking);
+    $("peek").hidden = !(row === "dot" && count > 0);
+    if (!$("peek").hidden) peeking = setTimeout(() => { $("peek").hidden = true; fit(); }, 1900);
+    fit();
+  }
   // Which edge of the screen the bar is nearer, so a panel opens away from it.
   function side(edge) { document.body.className = edge === "top" ? "top" : "bottom"; }
 

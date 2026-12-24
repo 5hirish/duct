@@ -118,6 +118,24 @@ test.skipIf(!ffmpeg)("a take file is read like a plan: files by name beside the 
   }
 });
 
+test.skipIf(!ffmpeg)("the moments marked in a take reach the page, and only the ones the video has", async () => {
+  const video = at("recordings", "a.mp4");
+  try {
+    expect((await job("probe", { path: "recordings/a.mp4" })).result.marks).toBeUndefined();
+    // Out of order, one twice, some that are no time at all, and one past the end of a 12 s video.
+    write("a", notes("a", { marks: [4250, 1500, 1500, "7000", -30, null, 90_000] }));
+    expect(readTake(root, video).marks).toEqual([1.5, 4.25, 90]);
+    expect((await job("probe", { path: "recordings/a.mp4" })).result.marks).toEqual([1.5, 4.25]);
+    // A list that is not one, or a file that was not ours to begin with, is passed over.
+    write("a", notes("a", { marks: "1500" }));
+    expect(readTake(root, video).marks).toBeUndefined();
+    write("a", notes("a", { marks: Array.from({ length: 500 }, (_, n) => n * 10) }));
+    expect(readTake(root, video).marks).toHaveLength(200);
+  } finally {
+    write("a", notes("a"));
+  }
+});
+
 test.skipIf(!ffmpeg)("a voice beside a silent video counts as its sound", async () => {
   expect((await job("probe", { path: "recordings/quiet.mp4" })).result.audioStreams).toBe(1);
   expect((await job("probe", { path: "recordings/a.mp4" })).result.audioStreams).toBe(2);

@@ -75,6 +75,7 @@ export const RecordKey = Object.freeze({
   STOP: "stop",
   AGAIN: "again",
   SHRINK: "shrink",
+  MARK: "mark",
 });
 
 /** What is pressed for each. */
@@ -82,6 +83,7 @@ export const KEY_CAPS = Object.freeze({
   [RecordKey.STOP]: "⌘⇧2",
   [RecordKey.AGAIN]: "⌥⇧R",
   [RecordKey.SHRINK]: "⌥⇧H",
+  [RecordKey.MARK]: "⌥⇧F",
 });
 
 /**
@@ -147,7 +149,8 @@ export async function recorderSupported(shellInfo = getShellInfo) {
  *   level(mic)          → 0..1, the mic's level now, for the meter
  *   start(request)      → resolves once recording, or throws `{ code }`
  *   stop()              → resolves once the shell has the files
- *   status()            → { phase, seconds?, file?, code? }
+ *   status()            → { phase, seconds?, file?, code? }; a saved `file` says how many
+ *                         moments were marked in it (`marks`), on a shell that has the key
  *   reveal(grantId, path) → shows the file in Finder
  */
 export function shellRecorder(invoke = tauri) {

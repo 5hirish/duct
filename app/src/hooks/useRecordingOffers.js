@@ -5,11 +5,12 @@ import { offersFor } from "@/lib/editorShell";
 
 /**
  * What the helper offers for a recording, asked once (`offersFor`): a take's
- * clicks with the zooms suggested from them, and the looks it can be given.
+ * clicks with the zooms suggested from them, the looks it can be given, and
+ * the moments marked while it was recorded.
  *
  * @param load  The shell's side, replaceable so the preview needs no shell.
  * @returns  undefined while the helper looks, null where there is no helper
- *           to ask, else `{ clicks, zooms, looks }`.
+ *           to ask, else `{ clicks, zooms, looks, moments }`.
  */
 export function useRecordingOffers(grantId, path, load = offersFor) {
   const [found, setFound] = useState(undefined);

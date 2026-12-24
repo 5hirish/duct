@@ -17,7 +17,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { Trans } from "@lingui/react/macro";
 import { isAudioPath } from "@/lib/editor";
 import { JobCode } from "@/lib/editorShell";
-import { marksOn, pastCuts } from "@/lib/recordingPlayer";
+import { marksOn, momentsOn, pastCuts } from "@/lib/recordingPlayer";
 import { Switch } from "@/components/ui/switch";
 import PlayerFrame, { FULL_VOLUME, usePlayerSettings } from "./PlayerFrame";
 
@@ -50,9 +50,10 @@ const WIDESCREEN = 16 / 9;
  * @param seconds, width, height  What the helper measured, so the frame has its size before the file loads.
  * @param cuts      `cutSpans(…)`: marked on the bar, and skipped while the switch is on.
  * @param lit       A `CutReason` to pick out: the other cuts' marks fade.
+ * @param moments   Seconds of the recording the person marked while they recorded: flags over the bar.
  * @param playhead  `createPlayhead()`: told where it is, and asked to play from a moment.
  */
-export default function RecordingPlayer({ answer, path, seconds, width, height, cuts = NO_CUTS, lit, playhead, className }) {
+export default function RecordingPlayer({ answer, path, seconds, width, height, cuts = NO_CUTS, lit, moments, playhead, className }) {
   const skipId = useId();
   const screen = useRef(null);
   const voice = useRef(null);
@@ -263,6 +264,7 @@ export default function RecordingPlayer({ answer, path, seconds, width, height, 
   }, [media]);
 
   const marks = useMemo(() => marksOn(cuts, length), [cuts, length]);
+  const flags = useMemo(() => momentsOn(moments, length), [moments, length]);
   return (
     <PlayerFrame
       className={className}
@@ -276,6 +278,7 @@ export default function RecordingPlayer({ answer, path, seconds, width, height, 
       touched={touched}
       marks={marks}
       lit={lit}
+      moments={flags}
       dim={!skipping}
       settings={settings}
       onToggle={toggle}
