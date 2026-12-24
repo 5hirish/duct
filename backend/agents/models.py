@@ -10,6 +10,8 @@ from datetime import date
 from enum import Enum, StrEnum
 from typing import Any, NamedTuple
 
+from agents.model_facts import FACTS
+
 
 class Provider(str, Enum):
     OPENAI = "openai"
@@ -470,19 +472,60 @@ MODEL_FALLBACK: dict[ModelName, tuple[ModelName, ...]] = {
     ModelName.GPT_4O:                (ModelName.GPT_4O_MINI,),
 }
 
-# Gateways — providers that front other vendors' models and whose endpoint is
-# therefore a config value rather than a fixed vendor URL. Overridable per
-# install (config.openrouter_base_url) so the same code path reaches a
-# self-hosted router or a local model server.
+# ---------------------------------------------------------------------------
+# Facts from models.dev
+# ---------------------------------------------------------------------------
+# A model's window, its list price, the name a person calls it and whether it
+# reads images are not typed in this file. scripts/sync_model_facts.py
+# (`make model-facts`) writes them into agents/model_facts.py from models.dev,
+# an open-source catalogue of every provider's models, for the ids in
+# ModelName and nothing else. Typed by hand they drifted: the gauge showed a
+# 200k window under Claude Opus 5.5, whose window is 1M, and Sonnet 5.5's
+# cache reads were priced at twice the rate Anthropic charges.
+#
+# What is still typed is what the catalogue cannot say, or says wrongly, and
+# each table sits beside the one it feeds:
+#
+# * UNLISTED_MODELS: a model that reached Duct before the catalogue had it.
+# * PRICE_BY_HAND: a price that is not the catalogue's to give.
+# * PRICE_HELD: a price Duct holds against the catalogue's, through a date.
+# * The rows of MODEL_LABELS that word a name differently.
+#
+# A typed fact must not outlive its reason. The sync refuses a row in the
+# first two once models.dev lists the fact, and a held price past its date;
+# tests/test_model_facts.py holds the first two offline. The weekly workflow
+# (.github/workflows/model-facts.yml) runs the sync's check, so a provider's
+# change arrives as a diff to review, never as a number to retype.
+
+
+def _listed(fact: str) -> dict[ModelName, Any]:
+    """One generated fact, for every catalogue model models.dev has it for."""
+    rows = ((model, FACTS.get(model.value, {}).get(fact)) for model in ModelName)
+    return {model: value for model, value in rows if value is not None}
+
+
+class UnlistedModel(NamedTuple):
+    """The two facts every catalogue model must have, typed for one models.dev
+    does not list yet. Its price goes in ``PRICE_BY_HAND`` and its name in
+    ``MODEL_LABELS``; a model with neither shows tokens without a cost, under
+    its id."""
+
+    window: int  # PUBLISHED_WINDOW's meaning
+    sees_images: bool  # MODEL_SEES_IMAGES's meaning
+
+
+# Empty is the normal state: models.dev has listed every model here within
+# days of its release. A row exists so a release never waits on a third
+# party's catalogue, and leaves the day the sync finds the model there.
+UNLISTED_MODELS: dict[ModelName, UnlistedModel] = {}
+
 # Two numbers per model, kept apart because mixing them put a wrong fact on
 # screen: the gauge said "Context window: 200k" under Claude Opus 5.5, whose
 # window is 1M. 200k was Duct's budget, never the model's window.
 #
 # PUBLISHED_WINDOW is a fact about the model: the most its provider lets a
 # request send, in tokens. Usually the whole context window; GPT-6's is 1.05M
-# of which 922k may be input, and the gauge measures input. scripts/check_model_facts.py compares it (and PRICING)
-# with OpenRouter's live catalogue every week and on every change to this
-# file (.github/workflows/model-facts.yml), so it cannot drift unnoticed.
+# of which 922k may be input, and the gauge measures input.
 #
 # THREAD_BUDGET is Duct's choice: where a thread is summarised, below the
 # published window for the models listed. Every turn re-sends the whole
@@ -492,30 +535,8 @@ MODEL_FALLBACK: dict[ModelName, tuple[ModelName, ...]] = {
 # (core/lc.py, _within_ducts_window) and fills the chat's gauge, which names
 # it a budget and shows the published window beside it.
 PUBLISHED_WINDOW: dict[ModelName, int] = {
-    ModelName.GPT_6_ASTRA: 922_000,
-    ModelName.GPT_6_1_SOL: 922_000,
-    ModelName.GPT_6_LUNA: 922_000,
-    ModelName.GPT_5_MINI: 272_000,
-    ModelName.GPT_4O: 128_000,
-    ModelName.GPT_4O_MINI: 128_000,
-    ModelName.GEMINI_4_CARBON: 1_048_576,
-    ModelName.GEMINI_4_NEON: 1_048_576,
-    ModelName.GEMINI_4_HYDROGEN: 1_048_576,
-    ModelName.GEMINI_3_8_FLASH: 1_048_576,
-    ModelName.GEMINI_3_5_FLASH_LITE: 1_048_576,
-    ModelName.CLAUDE_FABLE: 1_000_000,
-    ModelName.CLAUDE_OPUS: 1_000_000,
-    ModelName.CLAUDE_SONNET: 1_000_000,
-    ModelName.CLAUDE_HAIKU: 1_000_000,
-    ModelName.GROK_4_7: 500_000,
-    ModelName.OR_DEEPSEEK_V4_1_FLASH: 1_048_576,
-    ModelName.OR_DEEPSEEK_V4_PRO: 1_048_576,
-    ModelName.OR_QWEN3_8_FLASH: 1_000_000,
-    ModelName.OR_KIMI_K3: 1_048_576,
-    ModelName.OR_GLM_5_3_FLASH: 1_048_576,
-    ModelName.OR_CLAUDE_OPUS: 1_000_000,
-    ModelName.OR_CLAUDE_SONNET: 1_000_000,
-    ModelName.OR_GPT_6_LUNA: 922_000,
+    **_listed("window"),
+    **{model: unlisted.window for model, unlisted in UNLISTED_MODELS.items()},
 }
 
 # Fable keeps its full window on purpose: it is the model picked for the
@@ -547,47 +568,34 @@ class ModelPrice(NamedTuple):
     cache_write: float = 0.0
 
 
-# List prices, USD per million tokens, from the providers' pricing pages on
-# 2026-09-29. This feeds the cost figure beside the context gauge and nothing
-# else: a stale price makes the figure slightly wrong, never a request wrong,
-# so a table is right and a live lookup is not. A model that is missing here
-# shows tokens without a dollar figure rather than a made-up one — on BYO keys
-# the number is what the user actually pays, so a guess is worse than a blank.
+# List prices, USD per million tokens. This feeds the cost figure beside the
+# context gauge and nothing else: a stale price makes the figure slightly
+# wrong, never a request wrong, so a checked-in table is right and a live
+# lookup is not. A model that is missing here shows tokens without a dollar
+# figure rather than a made-up one — on BYO keys the number is what the user
+# actually pays, so a guess is worse than a blank.
 #
-# An OpenRouter slug carries its *model vendor's* rate, read off the vendor's
+# ModelPrice holds one rate per kind of token, and the generated rows are
+# each provider's base rate, so the figure under-reports where a provider
+# charges more by prompt size: GPT-6 doubles input above a 272k-token prompt
+# and Duct budgets it at 400k; Haiku 5.5 charges 5x every rate above 100k
+# ($0.50 / $2.50 in and out) against a 200k budget; xAI doubles both above
+# 200k. Two cache rates read oddly and are right: a cached token is 5% of
+# input on Gemini 4 and on Opus 5.5 and Sonnet 5.5, not their families' 10%.
+#
+# PRICE_BY_HAND is the prices models.dev cannot give. An OpenRouter slug of an
+# open-weight model carries its *model vendor's* rate, read off the vendor's
 # own endpoint in /api/v1/models/<slug>/endpoints. OpenRouter bills whichever
 # host served the call, and Duct sets no provider preference, so its default
 # routing (weighted toward cheaper hosts) decides. The single price
-# /api/v1/models shows per model is one host's, not a list price: for the
-# retired V4 Flash preview it was a host at 0% uptime.
-PRICING: dict[ModelName, ModelPrice] = {
-    # Short-context rates. GPT-6 doubles input above a 272k-token prompt and
-    # Duct budgets it at 400k, so a turn in between under-reports.
-    ModelName.GPT_6_ASTRA: ModelPrice(10.0, 50.0, 1.0, 12.5),
-    ModelName.GPT_6_1_SOL: ModelPrice(2.0, 10.0, 0.1, 2.5),
-    ModelName.GPT_6_LUNA: ModelPrice(0.1, 0.5, 0.01, 0.125),
+# /api/v1/models shows per model, which is the one models.dev repeats, is one
+# host's, not a list price: for the retired V4 Flash preview it was a host at
+# 0% uptime.
+PRICE_BY_HAND: dict[ModelName, ModelPrice] = {
+    # OpenAI still serves it and no longer lists it, so models.dev has it only
+    # under OpenRouter, whose price rounds (its $0.025 cache read shows as
+    # $0.03). OpenAI's own rates, from its pricing page on 2026-09-29.
     ModelName.GPT_5_MINI: ModelPrice(0.25, 2.0, 0.025),
-    ModelName.GPT_4O: ModelPrice(2.5, 10.0, 1.25),
-    ModelName.GPT_4O_MINI: ModelPrice(0.15, 0.6, 0.075),
-    # A cached token is 5% of input on Gemini 4, not the 10% of Gemini 3.
-    ModelName.GEMINI_4_CARBON: ModelPrice(4.0, 20.0, 0.2),
-    ModelName.GEMINI_4_NEON: ModelPrice(3.0, 15.0, 0.15),
-    ModelName.GEMINI_4_HYDROGEN: ModelPrice(1.5, 7.5, 0.075),
-    ModelName.GEMINI_3_8_FLASH: ModelPrice(0.75, 3.75, 0.075),
-    ModelName.GEMINI_3_5_FLASH_LITE: ModelPrice(0.3, 2.5, 0.03),
-    ModelName.CLAUDE_FABLE: ModelPrice(8.0, 40.0, 0.2, 10.0),
-    # Opus 5.5's and Sonnet 5.5's cache reads are 5% of input, not the
-    # family's 10%.
-    ModelName.CLAUDE_OPUS: ModelPrice(4.0, 20.0, 0.2, 5.0),
-    ModelName.CLAUDE_SONNET: ModelPrice(2.0, 10.0, 0.1, 2.5),
-    # Haiku 5.5's short-prompt card. Above a 100k-token prompt every rate is
-    # 5x ($0.50 / $2.50 in and out); ModelPrice has no tier for that, so a
-    # turn between 100k and the 200k budget under-reports, as GPT-6 does
-    # above 272k.
-    ModelName.CLAUDE_HAIKU: ModelPrice(0.1, 0.5, 0.01, 0.125),
-    # Base rates. xAI doubles both above a 200k-token prompt; ModelPrice has
-    # no tier for that, so a very long Grok run under-reports.
-    ModelName.GROK_4_7: ModelPrice(2.0, 6.0, 0.5),
     # DeepSeek's off-peak rates. It doubles them 01:00-04:00 and 06:00-10:00
     # UTC on weekdays; ModelPrice has no clock, so a call then under-reports.
     ModelName.OR_DEEPSEEK_V4_1_FLASH: ModelPrice(0.15, 0.6, 0.003),
@@ -595,9 +603,25 @@ PRICING: dict[ModelName, ModelPrice] = {
     ModelName.OR_QWEN3_8_FLASH: ModelPrice(0.15, 0.47, 0.016),
     ModelName.OR_KIMI_K3: ModelPrice(3.0, 15.0, 0.3),
     ModelName.OR_GLM_5_3_FLASH: ModelPrice(0.15, 0.5, 0.03),
-    ModelName.OR_CLAUDE_OPUS: ModelPrice(4.0, 20.0, 0.2, 5.0),
-    ModelName.OR_CLAUDE_SONNET: ModelPrice(2.0, 10.0, 0.1, 2.5),
-    ModelName.OR_GPT_6_LUNA: ModelPrice(0.1, 0.5, 0.01, 0.125),
+}
+
+# Prices Duct holds against the generated one, each through its last day
+# (inclusive), because models.dev's flat price is wrong until then. The sync
+# fails once the day has passed, or once the two agree, so a row is deleted
+# rather than forgotten.
+PRICE_HELD: dict[ModelName, tuple[date, ModelPrice]] = {
+    # Google sells Gemini 3.8 Flash at half its standard rate through
+    # 2026-12-31 (aistudio.google.com/docs/pricing, read 2026-12-24).
+    # models.dev records the standard rate with a dated half-price rule, and
+    # the feed the sync reads carries only the rate. From 2027-01-01 the
+    # generated row is right: delete this one and its SCHEDULED_PRICES row.
+    ModelName.GEMINI_3_8_FLASH: (date(2026, 12, 31), ModelPrice(0.75, 3.75, 0.075)),
+}
+
+PRICING: dict[ModelName, ModelPrice] = {
+    **{model: ModelPrice(*rates) for model, rates in _listed("price").items()},
+    **PRICE_BY_HAND,
+    **{model: price for model, (_, price) in PRICE_HELD.items()},
 }
 
 # Price changes a provider has announced with a date, so the table is right
@@ -756,6 +780,10 @@ def published_window_for(model: "ModelName | str | None") -> int | None:
     return retired.window if retired is not None else None
 
 
+# Gateways — providers that front other vendors' models and whose endpoint is
+# therefore a config value rather than a fixed vendor URL. Overridable per
+# install (config.openrouter_base_url) so the same code path reaches a
+# self-hosted router or a local model server.
 GATEWAY_BASE_URL: dict[Provider, str] = {
     Provider.OPENROUTER: "https://openrouter.ai/api/v1",
 }
@@ -1052,8 +1080,8 @@ def model_emits(model: "ModelName | str", modality: Modality) -> bool:
 # cannot see, the tools return URLs and the prompt says so; a text-only model
 # handed a picture refuses the whole request. Per model, not per provider: a
 # gateway fronts both kinds (DeepSeek V4.1 Flash reads images, V4 Pro does
-# not). Checked against OpenRouter's /api/v1/models `input_modalities` on
-# 2026-11-27, which lists the first-party models too.
+# not). Generated from each model's input modalities on models.dev (see
+# "Facts from models.dev" above), which lists the first-party models too.
 #
 # Every ``ModelName`` is classified (``tests/test_model_transport.py``), so a
 # new model joins this table when it joins the catalogue. An id it does not
@@ -1061,30 +1089,8 @@ def model_emits(model: "ModelName | str", modality: Modality) -> bool:
 # endpoint's model) is treated as blind: guessing wrong that way costs the
 # agent its look, guessing wrong the other way costs the run.
 MODEL_SEES_IMAGES: dict[str, bool] = {
-    ModelName.GPT_6_ASTRA.value: True,
-    ModelName.GPT_6_1_SOL.value: True,
-    ModelName.GPT_6_LUNA.value: True,
-    ModelName.GPT_5_MINI.value: True,
-    ModelName.GPT_4O.value: True,
-    ModelName.GPT_4O_MINI.value: True,
-    ModelName.GEMINI_4_CARBON.value: True,
-    ModelName.GEMINI_4_NEON.value: True,
-    ModelName.GEMINI_4_HYDROGEN.value: True,
-    ModelName.GEMINI_3_8_FLASH.value: True,
-    ModelName.GEMINI_3_5_FLASH_LITE.value: True,
-    ModelName.CLAUDE_FABLE.value: True,
-    ModelName.CLAUDE_OPUS.value: True,
-    ModelName.CLAUDE_SONNET.value: True,
-    ModelName.CLAUDE_HAIKU.value: True,
-    ModelName.GROK_4_7.value: True,
-    ModelName.OR_DEEPSEEK_V4_1_FLASH.value: True,
-    ModelName.OR_DEEPSEEK_V4_PRO.value: False,  # text only
-    ModelName.OR_QWEN3_8_FLASH.value: True,
-    ModelName.OR_KIMI_K3.value: True,
-    ModelName.OR_GLM_5_3_FLASH.value: True,
-    ModelName.OR_CLAUDE_OPUS.value: True,
-    ModelName.OR_CLAUDE_SONNET.value: True,
-    ModelName.OR_GPT_6_LUNA.value: True,
+    **{model.value: sees for model, sees in _listed("sees_images").items()},
+    **{model.value: unlisted.sees_images for model, unlisted in UNLISTED_MODELS.items()},
 }
 
 
@@ -1113,30 +1119,15 @@ def model_is_blind(model: "ModelName | str | None") -> bool:
 # regression, and making this map mandatory would mean a failing test every
 # time the catalogue gained a row.
 MODEL_LABELS: dict[str, str] = {
-    ModelName.GPT_6_ASTRA.value: "GPT-6 Astra",
-    ModelName.GPT_6_1_SOL.value: "GPT-6.1 Sol",
-    ModelName.GPT_6_LUNA.value: "GPT-6 Luna",
+    # The chat models take models.dev's name for them (see "Facts from
+    # models.dev" above), except the four worded here: OpenAI and Google write
+    # "mini" and "Flash-Lite" their own way, a build date is noise in a
+    # picker, and GLM's name is spaced like the Flash models beside it.
+    **{model.value: name for model, name in _listed("label").items()},
     ModelName.GPT_5_MINI.value: "GPT-5 mini",
-    ModelName.GPT_4O.value: "GPT-4o",
-    ModelName.GPT_4O_MINI.value: "GPT-4o mini",
-    ModelName.GEMINI_4_CARBON.value: "Gemini 4 Carbon",
-    ModelName.GEMINI_4_NEON.value: "Gemini 4 Neon",
-    ModelName.GEMINI_4_HYDROGEN.value: "Gemini 4 Hydrogen",
-    ModelName.GEMINI_3_8_FLASH.value: "Gemini 3.8 Flash",
     ModelName.GEMINI_3_5_FLASH_LITE.value: "Gemini 3.5 Flash-Lite",
-    ModelName.CLAUDE_FABLE.value: "Claude Fable 5.2",
-    ModelName.CLAUDE_OPUS.value: "Claude Opus 5.5",
-    ModelName.CLAUDE_SONNET.value: "Claude Sonnet 5.5",
-    ModelName.CLAUDE_HAIKU.value: "Claude Haiku 5.5",
-    ModelName.GROK_4_7.value: "Grok 4.7",
-    ModelName.OR_DEEPSEEK_V4_1_FLASH.value: "DeepSeek V4.1 Flash",
     ModelName.OR_DEEPSEEK_V4_PRO.value: "DeepSeek V4 Pro",
-    ModelName.OR_QWEN3_8_FLASH.value: "Qwen3.8 Flash",
-    ModelName.OR_KIMI_K3.value: "Kimi K3",
     ModelName.OR_GLM_5_3_FLASH.value: "GLM-5.3 Flash",
-    ModelName.OR_CLAUDE_OPUS.value: "Claude Opus 5.5",
-    ModelName.OR_CLAUDE_SONNET.value: "Claude Sonnet 5.5",
-    ModelName.OR_GPT_6_LUNA.value: "GPT-6 Luna",
     # The image models are not tier picks, but they are rendered in the same
     # sentence as one, and a raw id beside a name reads as a different kind
     # of thing.

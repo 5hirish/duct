@@ -1,14 +1,16 @@
 name: Model Facts
 
-# Each model's context window and list price in backend/agents/models.py,
-# held to models.dev (backend/scripts/check_model_facts.py says what is
-# compared and why). They were typed by hand and drifted unnoticed: a 200k
-# window shown under a 1M model, a cache price at twice Anthropic's rate.
-# Weekly, because a provider changes a price without touching this repo; and
-# on any pull request that touches the tables.
+# Each chat model's context window, list price, name and image support come
+# from models.dev: backend/scripts/sync_model_facts.py writes them into
+# backend/agents/model_facts.py, which is checked in, and says in its
+# docstring what is read and what stays typed. This job runs its check:
+# nothing is written, and the run fails when the file differs from the
+# catalogue or a hand-typed fact has outlived its reason. Weekly, because a
+# provider changes a price without touching this repo; and on any pull
+# request that touches the facts or the tables built from them.
 #
-# A failed scheduled run emails the maintainer. The fix is the table, checked
-# against the provider's own page, not this workflow.
+# A failed scheduled run emails the maintainer. The fix is `make model-facts`
+# and a pull request with its diff, read against the provider's own page.
 
 on:
   schedule:
@@ -20,7 +22,8 @@ on:
       - reopened
     paths:
       - 'backend/agents/models.py'
-      - 'backend/scripts/check_model_facts.py'
+      - 'backend/agents/model_facts.py'
+      - 'backend/scripts/sync_model_facts.py'
       - '.github/workflows/model-facts.yml'
   workflow_dispatch:
 
@@ -29,7 +32,7 @@ permissions:
 
 jobs:
   facts:
-    name: windows and prices match models.dev
+    name: model facts match models.dev
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -43,4 +46,4 @@ jobs:
           python-version: "3.12"
 
       - name: Check model facts
-        run: python3 backend/scripts/check_model_facts.py
+        run: python3 backend/scripts/sync_model_facts.py --check
