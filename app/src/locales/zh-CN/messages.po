@@ -2111,6 +2111,10 @@ msgstr "录制已在进行中。请先从屏幕上的 Duct 工具条停止录制
 msgid "A report"
 msgstr "一份报告"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "A request typed into Canvas"
+msgstr "在 Canvas 中输入的请求"
+
 #: src/components/content/FormatLibrary.jsx
 msgid "A reusable recipe — structure, hook rules, image prompt rules — that the drafting agent follows for the media and channels you pick."
 msgstr "一个可复用的配方——结构、钩子规则、图片提示规则——起草智能体根据你选择的媒体和渠道遵循的。"
@@ -5346,6 +5350,10 @@ msgstr "剪辑你自己的视频：从长录像中截取短视频、竖屏版本
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Daily at {time}, {zone}"
 msgstr "每天 {time}，{zone}"
+
+#: src/lib/usageApi.js
+msgid "Daily brief ideas"
+msgstr "每日简报想法"
 
 #: src/components/content/ReminderSetting.jsx
 msgid "Daily reminder"
@@ -19296,6 +19304,10 @@ msgstr "你回滚了 {thing}"
 #: src/lib/skills.js
 msgid "You see each picture before the next is made. They are paid for on your own picture and video keys."
 msgstr "每张图片完成后你先看过，才会做下一张。费用由你自己的图片和视频密钥支付。"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "You send it"
+msgstr "由你发送"
 
 #: src/components/insights/ConnectionRequest.jsx
 msgid "You signed in to {label} again"

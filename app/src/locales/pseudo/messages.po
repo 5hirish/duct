@@ -2301,6 +2301,10 @@ msgstr ""
 msgid "A report"
 msgstr ""
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "A request typed into Canvas"
+msgstr ""
+
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "A reusable recipe — slide structure, caption styles, image prompt rules — that the drafting agent follows."
 #~ msgstr ""
@@ -5835,6 +5839,10 @@ msgstr ""
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Daily at {time}, {zone}"
+msgstr ""
+
+#: src/lib/usageApi.js
+msgid "Daily brief ideas"
 msgstr ""
 
 #: src/components/content/ReminderSetting.jsx
@@ -20821,6 +20829,10 @@ msgstr ""
 
 #: src/lib/skills.js
 msgid "You see each picture before the next is made. They are paid for on your own picture and video keys."
+msgstr ""
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "You send it"
 msgstr ""
 
 #: src/components/insights/ConnectionRequest.jsx
