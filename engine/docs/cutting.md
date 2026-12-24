@@ -20,12 +20,30 @@ The schema is in the header of `lib/cut.mjs`.
 
 Duct's helper does one thing more than step 3: a silence of five seconds or more is a wait (a page loading, an agent answering), not a pause. It stays in, four to sixteen times as fast, with no sound and a fast-forward mark, so the viewer sees the wait happen instead of a jump (`WAITS` in `lib/cut.mjs`). The command line leaves it to you, as Ep 0004's format did.
 
+## Pacing: a long video keeps its pauses
+
+A Short wants every pause gone. A long video cut that way sounds chopped: two went out with every pause flattened to a third of a second and one join in five with no silence in it, and a viewer said so. So Duct's helper paces every cut that does not ask to be tight (`lib/pacing.mjs`).
+
+| What a paced cut does | Why |
+|---|---|
+| Leaves the pause after a sentence longer than one inside a sentence | That pause is the beat between two thoughts; the other is a search for a word |
+| Gives a join the take's own silence: what sits beside it, then a slice of a pause from the removed stretch | A retake cut with no air sounds like a skipped record |
+| Leaves a habit word in when there is no silence to join on | Cut out of running speech it leaves a scar |
+| Ignores a click of 30 ms or less inside a pause | Counted as speech, it splits one pause into two that are never shortened |
+| Places each cut edge in the last silence before the removed word, or at the dip where two words meet | A word's times sit a little inside its sound |
+
+No request key asks for it. A cut list says how hard to cut with the `gaps` it always had, and a list whose pauses may not reach half a second is cut tight, as before: in Duct that is Heavy, and Light and Medium are paced. The command line still cuts with one flat rule.
+
+Not here yet, and in the channel's own cut step: a beat written down by hand, a shorter video from spans of a longer take, and the checks that refuse a cut. Those checks lean on an aligner's score for each word, which the helper does not have.
+
 ## What went wrong, and the rule it left
 
 | Symptom | Cause | Rule |
 |---|---|---|
 | Fragments like "'tually" at joins | The ASR's word times drift 0.2–0.8 s | Align before cutting (wav2vec 2.0; under a minute per 18 min of speech on four cores) |
 | An "um" survives every pass | The ASR never transcribed it, so it has no index | Remove it with a `trims` span in source seconds; its edges snap to silence |
+| Cuts feel abrupt, the beats are gone | A Short's pacing on a long video: every pause became 0.35 s, a join every 2 to 3 s | Pace anything that is not a Short (above) |
+| A long hole with a click in it, at a beat | A lip smack counted as speech and split one pause into two | Clicks of 30 ms or less are not speech |
 | A clipped "it" or "you" | A single tic cut out of a tight phrase | Cut tics only where a pause surrounds them; keep the rest |
 | A 350 GB WAV | An open-ended `apad` after `amix` never ends in ffmpeg 9 | Every `apad` states its length; audio outputs carry `-t` |
 

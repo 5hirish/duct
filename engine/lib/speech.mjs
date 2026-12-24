@@ -22,6 +22,38 @@ export function envelopeOf(pcm, windowSamples) {
   return out;
 }
 
+const maps = new WeakMap();
+
+/**
+ * Which 10 ms windows are speech: over the threshold, minus clicks. A voiced run of 30 ms or less with 50 ms
+ * of quiet on both sides is a lip smack or a mouse, not a word; counted as speech it splits one pause into
+ * two, and neither half is then long enough to shorten (it left a 1.6 s hole at a beat in a published
+ * video). Pure (kept per envelope, since every step of a cut asks for the same one).
+ */
+export function speechMap(env, threshold) {
+  const hit = maps.get(env);
+  if (hit?.threshold === threshold) return hit.map;
+  const raw = (w) => (env[w] ?? -100) >= threshold;
+  const map = Uint8Array.from(env, (v) => (v >= threshold ? 1 : 0));
+  const quietRun = (from, step) => {
+    let n = 0;
+    for (let k = from; k >= 0 && k < env.length && !raw(k) && n < 5; k += step) n++;
+    return n;
+  };
+  for (let i = 0; i < env.length; ) {
+    if (!raw(i)) {
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j < env.length && raw(j)) j++;
+    if (j - i <= 3 && quietRun(i - 1, -1) === 5 && quietRun(j, 1) === 5) map.fill(0, i, j);
+    i = j;
+  }
+  maps.set(env, { threshold, map });
+  return map;
+}
+
 export function percentile(values, p) {
   if (!values.length) return -100;
   const sorted = [...values].sort((a, b) => a - b);

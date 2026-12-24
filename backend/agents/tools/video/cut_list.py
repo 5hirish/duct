@@ -43,11 +43,16 @@ LEVEL_REASONS: dict[CutLevel, frozenset[CutReason]] = {
     CutLevel.HEAVY: frozenset({CutReason.RETAKE, CutReason.EARLY_GOODBYE, CutReason.CLARITY, CutReason.TIC, CutReason.AWKWARD}),
 }
 
-# Any silence longer than maxSec becomes leadSec + tailSec (the helper measures
-# it on the waveform). Medium is the setting two published episodes were cut at.
+# A silence inside a sentence that is longer than maxSec becomes leadSec +
+# tailSec (the helper measures it on the waveform), and the helper leaves the
+# pause after a sentence longer than that by itself (`engine/lib/pacing.mjs`,
+# #925). Medium was 0.5 s down to 0.35 s, the setting two long published videos
+# were cut at, and a viewer called those cuts drastic: that is a Short's
+# pacing, so only Heavy has it now. The helper reads a maxSec under half a
+# second as "cut it tight", so Heavy's must stay under it and the others' over.
 LEVEL_GAPS: dict[CutLevel, dict[str, float]] = {
-    CutLevel.LIGHT: {"maxSec": 0.8, "leadSec": 0.25, "tailSec": 0.2},
-    CutLevel.MEDIUM: {"maxSec": 0.5, "leadSec": 0.2, "tailSec": 0.15},
+    CutLevel.LIGHT: {"maxSec": 0.9, "leadSec": 0.35, "tailSec": 0.3},
+    CutLevel.MEDIUM: {"maxSec": 0.7, "leadSec": 0.3, "tailSec": 0.25},
     CutLevel.HEAVY: {"maxSec": 0.35, "leadSec": 0.15, "tailSec": 0.1},
 }
 

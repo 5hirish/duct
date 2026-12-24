@@ -233,8 +233,24 @@ def test_the_computer_is_sent_only_the_cuts_left_on():
     spec = cut_list.helper_spec(cut)
     assert spec["fillers"] is False  # or the helper would take back the "um" switched off above
     assert spec["cuts"] == [{"words": [10, 11], "text": "uh um", "why": "filler"}]
-    assert spec["gaps"] == {"maxSec": 0.8, "leadSec": 0.25, "tailSec": 0.2}
+    assert spec["gaps"] == {"maxSec": 0.9, "leadSec": 0.35, "tailSec": 0.3}
     assert kept_text(words, cut["cuts"]).startswith("So um the hook, the quality of the hook is what")
+
+
+def test_only_heavy_asks_the_computer_for_a_tight_cut():
+    # The helper tells a tight cut from a paced one by the pauses a list names
+    # (no key says so, since a helper already installed refuses a key it does
+    # not know): read from its own file, so the two cannot drift apart.
+    pacing = (Path(__file__).resolve().parents[2] / "engine" / "lib" / "pacing.mjs").read_text()
+    tight_under = float(re.search(r"export const TIGHT_UNDER_SEC = ([0-9.]+);", pacing).group(1))
+    gaps = cut_list.LEVEL_GAPS
+    assert gaps[CutLevel.HEAVY]["maxSec"] < tight_under
+    assert min(gaps[CutLevel.LIGHT]["maxSec"], gaps[CutLevel.MEDIUM]["maxSec"]) >= tight_under
+    # A gentler level never leaves less of a pause than a harder one.
+    left = [gaps[level]["leadSec"] + gaps[level]["tailSec"] for level in (CutLevel.LIGHT, CutLevel.MEDIUM, CutLevel.HEAVY)]
+    assert left == sorted(left, reverse=True)
+    longest = [gaps[level]["maxSec"] for level in (CutLevel.LIGHT, CutLevel.MEDIUM, CutLevel.HEAVY)]
+    assert longest == sorted(longest, reverse=True)
 
 
 def test_a_kit_is_held_to_what_youtube_shows():
