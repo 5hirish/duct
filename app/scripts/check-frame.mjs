@@ -31,6 +31,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { measureInPage } from "../../desktop/e2e/page.mjs";
+import { REFUSAL, refusal } from "../src/lib/appHost.js";
 import { hostContext } from "../src/lib/artifactFormat.js";
 import { withFramePolicy } from "../src/lib/framePolicy.js";
 import { appPage } from "./frame-kit-node.mjs";
@@ -112,6 +113,12 @@ const css = ["tokens.css", "theme.css"].map((f) => readFileSync(join(APP, "src",
 // JSON written into an inline script: a "</script>" in a page would end it.
 const embed = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
 
+// What this host answers an app's every call: there is no Duct behind it, so
+// the app is measured as a card or a share link draws it, with no host
+// (lib/appHost.js `createHostlessCaller`). Left unanswered, a call waited out
+// the kit's five minutes and the check measured the app's waiting state.
+const NO_HOST = refusal(REFUSAL.noHost, "This app is not open in Duct.");
+
 // The host: OwnBlock's half of the bridge, as small as it can be.
 const HOST = (doc, run, ctx, accents) => `<!doctype html><html class="${ctx.theme === "dark" ? "dark" : ""}"><head><style>${css}
 html,body{margin:0;background:var(--background)} iframe{display:block;width:100%;border:0;height:40rem;color-scheme:light}</style></head>
@@ -126,6 +133,8 @@ addEventListener("message", (e) => {
   else if (m.method === "ui/notifications/initialized") { post({ method: "ui/notifications/tool-result", params: { content: [], structuredContent: ${embed(run)}, _meta: { "ai.getduct/theme": ${embed(accents)} } } }); document.body.dataset.sent = "1"; }
   else if (m.method === "ui/notifications/size-changed") frame.style.height = Math.min(20000, Math.ceil(m.params.height)) + "px";
   else if (m.method === "notifications/message" && m.params && m.params.level === "error") document.body.dataset.error = String(m.params.data).slice(0, 200);
+  else if (m.method === "tools/call" && m.id != null) post({ id: m.id, result: ${embed(NO_HOST)} });
+  else if (m.method === "tools/list" && m.id != null) post({ id: m.id, result: { tools: [] } });
 });
 </script></body></html>`;
 

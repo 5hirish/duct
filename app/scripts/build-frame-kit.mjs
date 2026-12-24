@@ -141,7 +141,10 @@ async function kitCss() {
     ...readdirSync(KIT).filter((f) => /\.(jsx?|tsx?)$/.test(f)).map((f) => read(KIT, f)),
     read(KIT, "ui", "extra.tsx"),
   ];
-  return compiler.build([...new Set(sources.flatMap(candidatesOf))]);
+  // `Skeleton` is styled by a class of the app's own (styles/skeleton.css),
+  // not by Tailwind classes, so the compiler above never sees it: without
+  // this the kit's Skeleton drew nothing at all in a frame.
+  return compiler.build([...new Set(sources.flatMap(candidatesOf))]) + read(APP, "src", "app", "styles", "skeleton.css");
 }
 
 // --- The reference ---------------------------------------------------------------------

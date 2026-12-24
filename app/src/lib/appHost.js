@@ -14,11 +14,24 @@
 //     CALL_LIMITS.inFlight at once, per frame;
 //   - arguments past maxArgsChars are refused unsent, an answer past
 //     maxResultChars is refused rather than handed over cut;
-//   - a call Duct does not answer in timeoutMs fails.
+//   - a call Duct does not answer in timeoutMs fails; a tool that writes
+//     with a model is given longer by name (timeoutMsByTool).
 //
 // A refusal is a `CallToolResult` with `isError`, as an MCP tool's failure
 // is, so the app can show its sentence. What it says is the host's words or
 // Duct's, never the app's.
+//
+// Some tools are the host's own (`local`): they act in this browser and are
+// never sent to Duct. `ask_duct` is the one today (`askDuctTool`): it opens
+// Canvas with a request typed for the person to read, change and send. It is
+// held to the same declaration and limits as a tool Duct runs.
+//
+// An app drawn with no host (a card's look inside on the Apps page, a public
+// share link) still gets a caller when it declares tools
+// (`createHostlessCaller`): every call is refused with code `no_host`, the
+// code the kit gives a page drawn alone. With no caller at all the frame's
+// first call was answered "Method not found", which the frame's holder reads
+// as a failure, and the whole app was replaced by a failure card.
 //
 // A tool on the person's own MCP server needs their yes for this app first:
 // Duct answers `needs_consent`, the caller asks `askConsent(permission)` (a
@@ -42,6 +55,20 @@ export const CALL_LIMITS = {
   maxArgsChars: 300_000,
   maxResultChars: 256_000,
   timeoutMs: 30_000,
+  // Tools that are given longer, by name. `post_ideas` reads a week of work
+  // and then waits on one model call on the person's own key, which a slow
+  // provider can take most of a minute to answer.
+  timeoutMsByTool: { post_ideas: 90_000 },
+};
+
+/** The most a request typed into Canvas may hold (`fromCanvasHref` in lib/canvasLinks.js cuts at the same length). */
+export const ASK_MAX_CHARS = 2000;
+
+/** The refusal codes the host itself gives, which an app's own states are written against. */
+export const REFUSAL = {
+  noHost: "no_host",
+  needsClick: "needs_click",
+  badArguments: "bad_arguments",
 };
 
 /** How many tools and entities a manifest may declare (backend catalogue.py). */
@@ -55,17 +82,22 @@ const DUCT_TOOLS = {
   list_data_sources: "data",
   fetch_data: "data",
   read_connector_notes: "data",
+  post_ideas: "data",
   search_memory: "memory",
   web_search: "web",
   web_fetch: "web",
   propose_change: "changes",
+  ask_duct: "ask",
   storage: "storage",
   db: "storage",
 };
 
 /** Groups Duct reads for an app, which a person can turn off (catalogue.py `READS`), in the order listed. */
 const READS = ["data", "project", "memory", "web"];
-const CHANGES = ["changes", "storage"];
+// What an app does rather than reads, none with a switch: a change waits for
+// approval, a request typed into Canvas waits to be sent, and what is saved
+// stays in Duct.
+const CHANGES = ["changes", "ask", "storage"];
 const MAX_REASON = 120;
 
 /** What a stored manifest declares: `{ tools, entities, sources }`, lists of strings, and `reasons` by tool. */
@@ -122,31 +154,75 @@ export class RpcError extends Error {
 
 const statusCode = (status) => (status === 404 ? "not_found" : status === 429 ? "rate_limited" : status === 413 ? "too_large" : status === 401 ? "signed_out" : "failed");
 
+/** A tool's answer in MCP's shape, for a tool the host runs itself. */
+export function answered(structuredContent) {
+  return { content: [], structuredContent, isError: false };
+}
+
+const METHOD_NOT_FOUND = -32601;
+const listed = (tools) => ({ tools: tools.map((name) => ({ name, inputSchema: { type: "object" } })) });
+
+/**
+ * The host's own `ask_duct`: `({ text }) => CallToolResult`. `open(text)` is
+ * what shows the request to the person (AppView opens Canvas with it typed).
+ *
+ * Nothing is sent: the person reads the request and sends it themselves. It
+ * is still refused unless they have just pressed something, so an app cannot
+ * move them off the page by itself. `activation()` is the browser's record
+ * of that press (`navigator.userActivation`), which a press inside the app's
+ * frame also sets on this window; a browser without one is not held to it.
+ */
+export function askDuctTool({ open, activation = () => globalThis.navigator?.userActivation }) {
+  return async function askDuct(args) {
+    const text = typeof args?.text === "string" ? args.text.trim() : "";
+    if (!text) return refusal(REFUSAL.badArguments, "text is the request to type, in words.");
+    if (text.length > ASK_MAX_CHARS) return refusal(REFUSAL.badArguments, `text is at most ${ASK_MAX_CHARS} characters.`);
+    const pressed = activation();
+    if (pressed && !pressed.isActive) return refusal(REFUSAL.needsClick, "Ask when the person presses a button, not before.");
+    open(text);
+    return answered({ opened: true });
+  };
+}
+
+/**
+ * The caller for an app that declares tools and is drawn with no host: it
+ * lists what the app declared and refuses every call with `no_host`, as a
+ * normal refusal, so the app can draw a resting state (see the header).
+ */
+export function createHostlessCaller({ manifest }) {
+  const { tools } = capabilitiesOf(manifest);
+  return async function call(method) {
+    if (method === "tools/list") return listed(tools);
+    if (method !== "tools/call") throw new RpcError(METHOD_NOT_FOUND, "Method not found");
+    return refusal(REFUSAL.noHost, "This app is not open in Duct.");
+  };
+}
+
 /**
  * The caller one app frame's requests go to: `(method, params) => result`.
  * `send({ name, arguments })` asks Duct and resolves to its `CallToolResult`
  * (AppView passes `authedRequest` on `appCallPath`; /preview a fake).
+ * `local` maps a tool's name to a handler the host runs here,
+ * `(arguments) => CallToolResult`; a tool in it is never sent to Duct.
  * `askConsent(permission)` resolves to whether the person allowed the app that
  * tool of theirs, once they answer the host's card. `now` and `limits` are
  * for tests.
  */
-export function createAppCaller({ manifest, send, askConsent, now = () => Date.now(), limits = CALL_LIMITS }) {
+export function createAppCaller({ manifest, send, local = {}, askConsent, now = () => Date.now(), limits = CALL_LIMITS }) {
   const { tools } = capabilitiesOf(manifest);
   const declared = new Set(tools);
   let stamps = [];
   let inFlight = 0;
 
   return async function call(method, params) {
-    if (method === "tools/list") {
-      return { tools: tools.map((name) => ({ name, inputSchema: { type: "object" } })) };
-    }
-    if (method !== "tools/call") throw new RpcError(-32601, "Method not found");
+    if (method === "tools/list") return listed(tools);
+    if (method !== "tools/call") throw new RpcError(METHOD_NOT_FOUND, "Method not found");
     const name = params?.name;
     if (typeof name !== "string" || !declared.has(name)) {
       return refusal("not_declared", `This app did not declare ${typeof name === "string" ? name : "that tool"}. It may call: ${tools.join(", ") || "nothing"}.`);
     }
     const args = params?.arguments ?? {};
-    if (typeof args !== "object" || Array.isArray(args)) return refusal("bad_arguments", "arguments is a JSON object.");
+    if (typeof args !== "object" || Array.isArray(args)) return refusal(REFUSAL.badArguments, "arguments is a JSON object.");
     if (JSON.stringify(args).length > limits.maxArgsChars) return refusal("too_large", "That call is too large to send.");
     const at = now();
     stamps = stamps.filter((t) => at - t < limits.windowMs);
@@ -155,12 +231,15 @@ export function createAppCaller({ manifest, send, askConsent, now = () => Date.n
     stamps.push(at);
     inFlight += 1;
     let timer;
+    const own = Object.hasOwn(local, name) ? local[name] : null;
+    const within = limits.timeoutMsByTool?.[name] ?? limits.timeoutMs;
     const ask = () => {
       clearTimeout(timer);
       return Promise.race([
-        send({ name, arguments: args }),
+        // `Promise.resolve().then`: a handler of the host's that throws is a failed call, as a failed request is.
+        own ? Promise.resolve().then(() => own(args)) : send({ name, arguments: args }),
         new Promise((_, reject) => {
-          timer = setTimeout(() => reject(Object.assign(new Error("timeout"), { code: "timeout" })), limits.timeoutMs);
+          timer = setTimeout(() => reject(Object.assign(new Error("timeout"), { code: "timeout" })), within);
         }),
       ]);
     };

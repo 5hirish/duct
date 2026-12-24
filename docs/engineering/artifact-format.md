@@ -1,6 +1,6 @@
 # The artifact format: a folder that Duct can show, keep and refresh
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-18
+**Author:** Shirish Kadam · **Updated:** 2026-12-24
 
 An artifact is a small thing Duct shows a person and keeps for them: a report
 today, a widget or a small app later. It is one folder in an open shape, so
@@ -333,8 +333,9 @@ pragmas, a size cap SQLite enforces itself (`service/app_host/sqlite.py`).
 **Why it cannot leak what it reads.** The app's source may have been steered
 by a stranger's words, so the rules are code. Its only ways out are a search
 query, a WebReach address (none an address it chose freely on someone else's
-site), a vetted read-only MCP tool's arguments and a change set the person
-reads. A member's own MCP tools are the one thing not shared by membership:
+site), a vetted read-only MCP tool's arguments, and a change set or a
+request typed into Canvas (`ask_duct`, below), each of which the person
+reads before it goes anywhere. A member's own MCP tools are the one thing not shared by membership:
 each member allows each app per server on a prompt the host draws outside
 the frame (revocable, an `activity_logs` row each way), such an app's storage
 is that member's own, and it may not declare the web or proposals, so what
@@ -350,11 +351,19 @@ freeze the tab twice; a loop that never ends meets the browser's own "not
 responding" prompt. Stopping one mid-loop needs the frame on a second origin
 in its own process, MCP Apps' sandbox proxy, which is not built.
 
-**Later, not now: an app asking the agent.** MCP Apps' `ui/message` (a
-message in the person's voice) and sampling would let an app hand Duct's
-agent a task. The host refuses both by name today. When it answers them,
-the message is the app's words, not the person's: it goes to the agent as
-untrusted data with the person's click, never as a turn they typed.
+**An app can type a request for the person; it cannot ask the agent.**
+`ask_duct` is a tool the browser host runs itself and never sends to Duct:
+it opens Canvas with the app's text in the composer, and only after the
+person has pressed something in the app. Nothing starts and nothing is
+sent: they read it, change it and send it, so it reaches the agent as a
+turn they chose to send.
+
+**Later, not now: an app asking the agent directly.** MCP Apps'
+`ui/message` (a message in the person's voice) and sampling would let an
+app hand Duct's agent a task with nobody reading it first. The host refuses
+both by name today. When it answers them, the message is the app's words,
+not the person's: it goes to the agent as untrusted data with the person's
+click, never as a turn they typed.
 
 ## A report forms on the canvas while it is written
 
@@ -412,7 +421,8 @@ and so does a change to the artifact that breaks its own promise.
   a whole page instead (above).
 - Refreshing a report on a schedule with what moved since last time (#631).
 - Skills from anyone but Duct, and skills that carry scripts.
-- An app asking Duct's agent to do something (`ui/message`, sampling).
+- An app asking Duct's agent to do something by itself (`ui/message`,
+  sampling). `ask_duct` only types a request for the person to send.
 - Apps beyond the agent's own page report and React app: either on a `tile`
   or in a `window`, and a shipped static app with no stage. The manifest
   describes them; only a page or an app shown as a page runs.

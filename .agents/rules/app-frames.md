@@ -1,20 +1,24 @@
 ---
 trigger: glob
-globs: app/src/components/artifacts/host/**, app/src/components/canvas/**, app/src/frame-kit/**, app/src/lib/designedReport.js, app/src/lib/reactApp.js, app/src/lib/frameStyles.js, app/src/lib/frameKit.gen.js, app/src/lib/appHost.js, app/src/lib/artifactHost.js, app/src/lib/framePolicy.js, app/src/lib/reportDraft.js, app/src/lib/filePreview.js, app/scripts/build-frame-kit.mjs, app/scripts/check-frame.mjs
+globs: app/src/components/artifacts/host/**, app/src/components/canvas/**, app/src/frame-kit/**, app/src/shipped-apps/**, app/src/lib/designedReport.js, app/src/lib/reactApp.js, app/src/lib/frameStyles.js, app/src/lib/frameKit.gen.js, app/src/lib/appHost.js, app/src/lib/shippedApps.js, app/src/lib/shippedApps.gen.js, app/src/lib/artifactHost.js, app/src/lib/framePolicy.js, app/src/lib/reportDraft.js, app/src/lib/filePreview.js, app/scripts/build-frame-kit.mjs, app/scripts/build-shipped-apps.mjs, app/scripts/check-frame.mjs
 paths:
   - "app/src/components/artifacts/host/**"
   - "app/src/components/canvas/**"
   - "app/src/frame-kit/**"
+  - "app/src/shipped-apps/**"
   - "app/src/lib/designedReport.js"
   - "app/src/lib/reactApp.js"
   - "app/src/lib/frameStyles.js"
   - "app/src/lib/frameKit.gen.js"
   - "app/src/lib/appHost.js"
+  - "app/src/lib/shippedApps.js"
+  - "app/src/lib/shippedApps.gen.js"
   - "app/src/lib/artifactHost.js"
   - "app/src/lib/framePolicy.js"
   - "app/src/lib/reportDraft.js"
   - "app/src/lib/filePreview.js"
   - "app/scripts/build-frame-kit.mjs"
+  - "app/scripts/build-shipped-apps.mjs"
   - "app/scripts/check-frame.mjs"
 ---
 
@@ -66,6 +70,36 @@ the document itself. Everything a model wrote is untrusted: it runs in
   draws, outside the frame, the question for a tool on the person's own MCP
   server and the Access list; the frame can raise neither. `OwnBlock`'s watchdog closes an app that stops
   answering (`FAILURE.unresponsive`). `/preview`: `designed-report-app-host`.
+- **Some tools are the host's own and never reach Duct** (`local` on
+  `createAppCaller`): held to the same declaration and limits, run in this
+  browser. `ask_duct` is the one today (`askDuctTool`, supplied by
+  `host/AppView.jsx`): it opens Canvas with the app's request typed
+  (`canvasHref({ ask })`) and sends nothing. It is refused `needs_click`
+  unless the person has just pressed something, so an app cannot move them
+  off the page by itself. The backend refuses it `host_only`. A tool that
+  waits on a model is given longer by name (`CALL_LIMITS.timeoutMsByTool`).
+- **An app drawn with no host still gets a caller** when it declares tools
+  (`createHostlessCaller`): a thumbnail (`RunThumbnail` takes the row's id
+  off, so no card ever calls for an app nobody opened) and a public share
+  link. Every call is refused with code `no_host` and the app draws a resting
+  state; it gets no Access button. With no caller at all the frame's first
+  call was answered "Method not found", which `PageView` reads as a failure,
+  and the whole app became a failure card. An app that calls tools designs
+  its `no_host` state: `/preview` `daily-brief-cover`.
+- **An app that ships with Duct is ordinary files** in
+  `app/src/shipped-apps/<key>/`: its source, flat, and an `app.json` (title,
+  icon, manifest, the run it opens on). Nothing imports them.
+  `app/scripts/build-shipped-apps.mjs` holds each to the rules an agent's app
+  is stored under (`shippedProblems` in `lib/shippedApps.js`; the backend's
+  `check_app` is the authority) and writes them to
+  `backend/service/app_host/_shipped.py`, which the backend stores as each
+  project's copy, and to `lib/shippedApps.gen.js`, which `/preview`, the
+  fixtures and the tests draw. Both are checked in and held by
+  `check:parity`: change an app, run `npm run shipped-apps:build`, commit
+  both. Its words are English and outside the catalogue. No year in its
+  source, comments included: the backend refuses a source that repeats a
+  figure of its run, and the run's window holds the year. Daily brief (#910)
+  is the first: `/preview` `daily-brief*`, one scene a state.
 - **`app/scripts/check-frame.mjs` measures a stored page or app as drawn**
   (contrast, text size, names, targets, overflow); the canvas eval runs it.
 - **Refresh weekly is offered only when `canRefresh` finds a source to read

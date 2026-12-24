@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { transform } from "sucrase";
-import { accessOf, CALL_LIMITS, capabilitiesOf, createAppCaller, toolWords } from "../appHost.js";
+import { accessOf, answered, ASK_MAX_CHARS, askDuctTool, CALL_LIMITS, capabilitiesOf, createAppCaller, createHostlessCaller, REFUSAL, toolWords } from "../appHost.js";
 import { checkBundle, validateManifest } from "../artifactFormat.js";
 import { designedArtifact } from "../designedReport.js";
 import { appFolder, compileApp, documentFor, kitSources } from "../reactApp.js";
@@ -27,6 +27,18 @@ describe("what an app declares", () => {
     ]);
     expect(changes.map((row) => row.code)).toEqual(["changes", "storage"]);
     expect(accessOf({})).toEqual({ reads: [], changes: [] });
+  });
+
+  it("lists a request typed into Canvas with what the app does, and post ideas with what it reads", () => {
+    const { reads, changes } = accessOf(manifest(["ask_duct", "post_ideas", "storage"], {
+      reasons: { post_ideas: "Reads this week's work for something worth a post.", ask_duct: "Types a request into Canvas for you to send." },
+    }));
+    expect(reads).toEqual([{ permission: "data", code: "data", reason: "Reads this week's work for something worth a post.", sources: [] }]);
+    // No switch for either: `changes` rows are the ones the Access list draws without one.
+    expect(changes).toEqual([
+      { permission: "ask", code: "ask", reason: "Types a request into Canvas for you to send." },
+      { permission: "storage", code: "storage", reason: "" },
+    ]);
   });
 
   it("says a vendor's tool name in words", () => {
@@ -99,6 +111,136 @@ describe("the host's caller", () => {
 
     const no = createAppCaller({ manifest: manifest(["mcp/openseo/keyword_volume"]), send: async () => answer({ code: "needs_consent", server: "openseo" }, true), askConsent: async () => false });
     expect((await no("tools/call", { name: "mcp/openseo/keyword_volume" })).structuredContent.code).toBe("needs_consent");
+  });
+});
+
+describe("a tool that is given longer", () => {
+  it("gives post_ideas 90 seconds and every other tool 30", () => {
+    expect(CALL_LIMITS.timeoutMs).toBe(30_000);
+    expect(CALL_LIMITS.timeoutMsByTool).toEqual({ post_ideas: 90_000 });
+  });
+
+  it("holds each call to its own tool's limit", async () => {
+    // The clock is scaled down: 5 ms for any tool, 60 for the slow one, and an answer after 25.
+    const limits = { ...CALL_LIMITS, timeoutMs: 5, timeoutMsByTool: { post_ideas: 60 } };
+    const send = ({ name }) => new Promise((resolve) => setTimeout(() => resolve(answer({ name })), 25));
+    const call = createAppCaller({ manifest: manifest(["post_ideas", "storage"]), send, limits });
+    const [slow, quick] = await Promise.all([call("tools/call", { name: "post_ideas" }), call("tools/call", { name: "storage" })]);
+    expect(slow).toEqual(answer({ name: "post_ideas" }));
+    expect(quick.structuredContent.code).toBe("timeout");
+  });
+});
+
+describe("a tool the host runs itself", () => {
+  it("is answered here and never sent to Duct", async () => {
+    const sent = [];
+    const got = [];
+    const call = createAppCaller({
+      manifest: manifest(["ask_duct", "storage"]),
+      send: async (body) => {
+        sent.push(body.name);
+        return answer({});
+      },
+      local: { ask_duct: async (args) => { got.push(args); return answered({ opened: true }); } },
+    });
+    expect(await call("tools/call", { name: "ask_duct", arguments: { text: "Draft this" } })).toEqual(answer({ opened: true }));
+    await call("tools/call", { name: "storage", arguments: { op: "get", key: "k" } });
+    expect(got).toEqual([{ text: "Draft this" }]);
+    expect(sent).toEqual(["storage"]);
+  });
+
+  it("is still held to the declaration, the rate and the clock", async () => {
+    const ran = [];
+    const local = { ask_duct: async () => { ran.push(1); return answered({ opened: true }); } };
+    const undeclared = createAppCaller({ manifest: manifest(["storage"]), send: async () => answer({}), local });
+    expect((await undeclared("tools/call", { name: "ask_duct", arguments: { text: "x" } })).structuredContent.code).toBe("not_declared");
+    expect(ran).toEqual([]);
+
+    const limited = createAppCaller({ manifest: manifest(["ask_duct"]), send: async () => answer({}), local, limits: { ...CALL_LIMITS, perWindow: 1 } });
+    expect((await limited("tools/call", { name: "ask_duct", arguments: { text: "x" } })).isError).toBe(false);
+    expect((await limited("tools/call", { name: "ask_duct", arguments: { text: "x" } })).structuredContent.code).toBe("rate_limited");
+
+    const hung = createAppCaller({ manifest: manifest(["ask_duct"]), send: async () => answer({}), local: { ask_duct: () => new Promise(() => {}) }, limits: { ...CALL_LIMITS, timeoutMs: 5 } });
+    expect((await hung("tools/call", { name: "ask_duct", arguments: { text: "x" } })).structuredContent.code).toBe("timeout");
+  });
+
+  it("fails the call, not the frame, when the handler throws", async () => {
+    const call = createAppCaller({ manifest: manifest(["ask_duct"]), send: async () => answer({}), local: { ask_duct: () => { throw new Error("no router"); } } });
+    expect((await call("tools/call", { name: "ask_duct", arguments: { text: "x" } })).structuredContent.code).toBe("failed");
+  });
+
+  it("sends Duct a tool whose name every object carries, and never takes it for a handler", async () => {
+    // `constructor` is a legal tool name; `local.constructor` is Object itself.
+    const sent = [];
+    const call = createAppCaller({ manifest: manifest(["constructor"]), send: async (body) => { sent.push(body.name); return answer({}); }, local: {} });
+    expect((await call("tools/call", { name: "constructor" })).isError).toBe(false);
+    expect(sent).toEqual(["constructor"]);
+  });
+});
+
+describe("ask_duct, as the browser host answers it", () => {
+  const pressed = () => ({ isActive: true });
+
+  it("opens Canvas with the request and says so", async () => {
+    const opened = [];
+    const ask = askDuctTool({ open: (text) => opened.push(text), activation: pressed });
+    expect(await ask({ text: "  Draft a LinkedIn post about the late-invoice guide.  " })).toEqual(answered({ opened: true }));
+    expect(opened).toEqual(["Draft a LinkedIn post about the late-invoice guide."]);
+  });
+
+  it("refuses an empty request, one that is not words, and one too long to type", async () => {
+    const opened = [];
+    const ask = askDuctTool({ open: (text) => opened.push(text), activation: pressed });
+    for (const args of [{}, { text: "" }, { text: "   " }, { text: 7 }, { text: "x".repeat(ASK_MAX_CHARS + 1) }]) {
+      const result = await ask(args);
+      expect(result.isError).toBe(true);
+      expect(result.structuredContent.code).toBe(REFUSAL.badArguments);
+    }
+    expect((await ask({ text: "x".repeat(ASK_MAX_CHARS) })).isError).toBe(false);
+    expect(opened).toHaveLength(1);
+  });
+
+  it("refuses when the person has not just pressed something", async () => {
+    const opened = [];
+    const ask = askDuctTool({ open: (text) => opened.push(text), activation: () => ({ isActive: false }) });
+    const result = await ask({ text: "Draft this" });
+    expect(result.structuredContent.code).toBe(REFUSAL.needsClick);
+    expect(opened).toEqual([]);
+  });
+
+  it("is not held to a press in a browser that cannot say whether there was one", async () => {
+    const opened = [];
+    const ask = askDuctTool({ open: (text) => opened.push(text), activation: () => undefined });
+    expect((await ask({ text: "Draft this" })).isError).toBe(false);
+    expect(opened).toEqual(["Draft this"]);
+  });
+
+  it("checks the request before the press, so an app learns what was wrong with it", async () => {
+    const ask = askDuctTool({ open: () => {}, activation: () => ({ isActive: false }) });
+    expect((await ask({ text: "" })).structuredContent.code).toBe(REFUSAL.badArguments);
+  });
+});
+
+describe("an app drawn with no host", () => {
+  it("is refused every call with no_host, as a normal refusal, and can list its tools", async () => {
+    const call = createHostlessCaller({ manifest: manifest(["ask_duct", "post_ideas", "storage"]) });
+    for (const name of ["post_ideas", "storage", "ask_duct", "not_a_tool"]) {
+      const result = await call("tools/call", { name, arguments: {} });
+      expect(result.isError).toBe(true);
+      expect(result.structuredContent.code).toBe(REFUSAL.noHost);
+      expect(result.content[0].text).toBe(result.structuredContent.error);
+    }
+    expect(await call("tools/list", {})).toEqual({ tools: ["ask_duct", "post_ideas", "storage"].map((name) => ({ name, inputSchema: { type: "object" } })) });
+  });
+
+  it("answers no other method, as the hosted caller does not", async () => {
+    const call = createHostlessCaller({ manifest: manifest(["storage"]) });
+    await expect(call("ui/message", {})).rejects.toMatchObject({ code: -32601 });
+  });
+
+  it("gives the code the kit gives a page drawn alone, which useStored already treats as no error", () => {
+    // frame-kit/host.js: `request` rejects with "no_host" when the page has no parent.
+    expect(REFUSAL.noHost).toBe("no_host");
   });
 });
 

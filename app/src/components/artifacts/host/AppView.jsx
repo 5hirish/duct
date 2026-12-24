@@ -1,12 +1,14 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useLingui } from "@lingui/react/macro";
 import { Skeleton } from "@/components/ui/skeleton";
-import { appCallPath, capabilitiesOf, createAppCaller } from "@/lib/appHost";
+import { appCallPath, askDuctTool, capabilitiesOf, createAppCaller, createHostlessCaller } from "@/lib/appHost";
 import { buildApp } from "@/lib/appPage";
 import { FAILURE } from "@/lib/artifactFormat";
 import { authedRequest } from "@/lib/authFetch";
+import { canvasHref } from "@/lib/canvasLinks";
 import { AccessButton, AccessPrompt, useAppAccess } from "./AppAccess";
 import PageView from "./PageView";
 
@@ -14,7 +16,9 @@ import PageView from "./PageView";
  * Where an app's calls go: `(artifact, { name, arguments })` resolving to a
  * `CallToolResult`. Duct's API by default (`POST /api/user/apps/{id}/call`);
  * /preview provides a fake, so a scene can show an app that calls tools
- * with no backend (its `servers` names the person's, as Duct's answer does).
+ * with no backend (its `servers` names the person's, as Duct's answer does,
+ * and its `local` stands in for the tools this host runs itself, so a scene's
+ * "Draft this" shows what would be typed and does not leave the scene).
  */
 export const AppHostContext = createContext(null);
 
@@ -28,20 +32,32 @@ const askDuct = (artifact, body) => authedRequest(appCallPath(artifact.rowId), {
  *
  * An app that declares tools (`capabilities` on its manifest) gets a caller
  * (lib/appHost.js) for its `tools/call` requests and an Access
- * button above it (AppAccess.jsx) for what it uses. One stored before apps could call anything, or drawn with no
- * row to call for, gets neither, and every call it makes is refused.
+ * button above it (AppAccess.jsx) for what it uses. One stored before apps
+ * could call anything gets neither, and every call it makes is refused.
+ *
+ * One that declares tools and is drawn with no row to call for (a card's look
+ * inside on the Apps page, a public share link) has no host: it gets the
+ * caller that refuses every call with `no_host`, so it can draw its resting
+ * state, and no Access button, because there is nothing there to turn off.
+ *
+ * `ask_duct` is this host's own tool, never Duct's: it opens Canvas with the
+ * app's request typed, and the person sends it or does not (lib/canvasLinks.js).
  */
 export default function AppView({ artifact, run, label, theme, onFailure }) {
   const { t } = useLingui();
+  const router = useRouter();
   const injected = useContext(AppHostContext);
   const box = useRef(null);
   const access = useAppAccess(artifact, injected);
   const { askConsent } = access;
+  const hosted = Boolean(injected || artifact.rowId);
   const onCall = useMemo(() => {
     if (!capabilitiesOf(artifact.manifest).tools.length) return undefined;
     const send = injected || (artifact.rowId ? askDuct : null);
-    return send ? createAppCaller({ manifest: artifact.manifest, send: (body) => send(artifact, body), askConsent }) : undefined;
-  }, [artifact, injected, askConsent]);
+    if (!send) return createHostlessCaller({ manifest: artifact.manifest });
+    const local = { ask_duct: askDuctTool({ open: (ask) => router.push(canvasHref({ ask })) }), ...injected?.local };
+    return createAppCaller({ manifest: artifact.manifest, send: (body) => send(artifact, body), local, askConsent });
+  }, [artifact, injected, askConsent, router]);
   // The kit's blocks hold these few words; the reader's language reaches
   // the frame through the page (`host.strings`).
   // `{n}` stays a placeholder: the block puts the row count there.
@@ -67,7 +83,7 @@ export default function AppView({ artifact, run, label, theme, onFailure }) {
   if (!built) return <Skeleton className="h-[40rem] w-full" aria-hidden />;
   return (
     <div ref={box} className="flex flex-col items-stretch gap-2">
-      <div className="self-end empty:hidden"><AccessButton access={access} /></div>
+      <div className="self-end empty:hidden">{hosted && <AccessButton access={access} />}</div>
       <AccessPrompt access={access} anchor={box} />
       <PageView page={built.page || ""} run={run} label={label} theme={theme} onFailure={onFailure} failed={Boolean(built.problem)} kind="app" onCall={onCall} />
     </div>

@@ -236,11 +236,13 @@ import { SOLO_QUICK_CHECK, SOLO_QUICK_CHECK_NEARLY, SOLO_QUICK_CHECK_WAITING } f
 import { SidebarMenu, SidebarProvider } from "@/components/ui/sidebar";
 import { NAV_SECTIONS } from "@/lib/navigation";
 import { AccountMenuItems, AppsNavRow, NavRow, NotificationRow } from "@/components/AppSidebar";
-import AppCard from "@/components/apps/AppCard";
+import AppCard, { AppAccessLine } from "@/components/apps/AppCard";
 import AppsView from "@/components/apps/AppsView";
+import PinToggle from "@/components/apps/PinToggle";
 import { PinRefusal, appsFrom, pinnedApps, togglePin } from "@/lib/appPins";
 import { FIXTURE_MAX_PINS, SOLO_APPS, SOLO_APP_ROWS, appsResponse } from "@/lib/__fixtures__/apps.mjs";
-import { TileGrid } from "@/components/ui/page";
+import { DAILY_BRIEF, DAILY_BRIEF_REFUSALS } from "@/lib/__fixtures__/dailyBrief.mjs";
+import { Page, PageHeader, TileGrid } from "@/components/ui/page";
 import { LanguageMenuItem } from "@/components/LanguageMenu";
 import {
   DropdownMenu,
@@ -694,6 +696,80 @@ function AppsNavScene({ pinned = 3, at = "/apps", startOpen = true, label }) {
           <NavRow item={row("scheduled")} waiting={1} />
         </SidebarMenu>
       </div>
+    </div>
+  );
+}
+
+// Daily brief (#910), the app Duct ships, drawn as its own page draws it
+// (app/(app)/apps/[appId]) from the Apps fixtures' row, which holds the real
+// source. The host is faked: `post_ideas` answers with `answer` after a
+// moment (or refuses, or never answers), storage keeps the person's place
+// while the scene is open and can start with ideas already passed on, and
+// "Draft this" shows what would be typed into Canvas under the app, where
+// the real host would have opened Canvas with it.
+const BRIEF_APP = SOLO_APPS[0];
+const BRIEF_ROW = SOLO_APP_ROWS[BRIEF_APP.artifact_id];
+// The key the app keeps its place under starts with this and ends with the day.
+const PASSED_PREFIX = "passed:";
+// Named once, out here: a list made in a render is a new list every render,
+// and the fake host (and what it has kept) would be made again with it.
+const NONE_PASSED = [];
+const ALL_PASSED = DAILY_BRIEF.ideas.ideas.map((idea) => idea.id);
+const answered = (structuredContent) => ({ content: [], structuredContent, isError: false });
+const refused = ({ code, error }) => ({ content: [{ type: "text", text: error }], structuredContent: { code, error }, isError: true });
+
+function DailyBriefScene({ answer = DAILY_BRIEF.ideas, refusal = null, never = false, passed = NONE_PASSED }) {
+  const [typed, setTyped] = useState("");
+  const send = useMemo(() => {
+    const kept = new Map();
+    const host = async (_artifact, { name, arguments: args }) => {
+      if (name === "storage" && args.op === "get") {
+        const value = kept.has(args.key) ? kept.get(args.key) : args.key.startsWith(PASSED_PREFIX) && passed.length ? passed : null;
+        return answered({ key: args.key, value, found: value !== null });
+      }
+      if (name === "storage" && args.op === "set") {
+        kept.set(args.key, args.value);
+        return answered({ key: args.key, saved: true });
+      }
+      if (name === "post_ideas") {
+        // Never answered: the host gives up after its own limit and the app says so.
+        if (never) return new Promise(() => {});
+        return later(refusal ? refused(refusal) : answered(answer), 600);
+      }
+      return refused({ code: "not_declared", error: "not in this scene" });
+    };
+    // This host's own tool, in place of the real one that would leave the scene for Canvas.
+    return Object.assign(host, { local: { ask_duct: async ({ text }) => { setTyped(text); return answered({ opened: true }); } } });
+  }, [answer, refusal, never, passed]);
+  return (
+    <AppHostContext.Provider value={send}>
+      <AppsPageFrame>
+        <Page>
+          <PageHeader
+            back={{ href: "/apps", label: "Apps" }}
+            title={BRIEF_APP.title}
+            status={<AppAccessLine app={BRIEF_APP} members={1} className="text-sm" />}
+            actions={<PinToggle title={BRIEF_APP.title} pinned onToggle={() => {}} />}
+          />
+          <StoredArtifactRun artifact={BRIEF_ROW} className="max-w-6xl" />
+          {typed && (
+            <div className="mt-6 flex flex-col gap-2 rounded-xl border border-dashed border-border p-4" data-preview-note="">
+              <p className="text-xs text-muted-foreground">Preview only: what Canvas would open with, typed and not sent</p>
+              <pre className="text-sm whitespace-pre-wrap">{typed}</pre>
+            </div>
+          )}
+        </Page>
+      </AppsPageFrame>
+    </AppHostContext.Provider>
+  );
+}
+
+// The same app with no host at all, as a public share link draws it (a row
+// with no id): every call is refused `no_host` and it shows its cover.
+function DailyBriefCoverScene() {
+  return (
+    <div className="max-w-3xl rounded-xl border border-border">
+      <StoredArtifactRun artifact={{ ...BRIEF_ROW, id: "" }} className="px-4 py-5" />
     </div>
   );
 }
@@ -7542,7 +7618,7 @@ export const SCENES = [
     state: "pinned · not pinned · not pinned with every pin taken",
     group: "Apps",
     title: "An app's card",
-    note: "A look inside, then the app's mark, its name, Pin, one line and who can open it. The look inside is the app itself drawn small and inert, from its row with the id taken off, so nothing in it can call a tool or ask for access from a thumbnail. The whole card opens the app; Pin sits above that link and is its own tab stop. Pinned is the brand tint with a filled pin. With every pin taken, a card that is not pinned stops offering it, and the page's count says why. Project of one: every card reads Only you.",
+    note: "A look inside, then the app's mark, its name, Pin, one line and who can open it. The look inside is the app itself drawn small and inert, with no host (RunThumbnail takes the row's id off), so nothing in it can call a tool or ask for access from a thumbnail: Daily brief, which declares tools, shows its cover. The whole card opens the app; Pin sits above that link and is its own tab stop. Pinned is the brand tint with a filled pin. With every pin taken, a card that is not pinned stops offering it, and the page's count says why. Project of one: every card reads Only you.",
     render: () => (
       <div className="@container max-w-6xl">
         <TileGrid cols={3}>
@@ -7624,6 +7700,86 @@ export const SCENES = [
     title: "The Apps page when its list could not be read",
     note: "Never the empty state: a page that did not hear back does not know that it is empty. It says so and offers to try again.",
     render: () => <AppsPageFrame><AppsView error="Server error 503" onRetry={() => {}} /></AppsPageFrame>,
+  },
+  {
+    id: "daily-brief",
+    state: "today's first idea of three",
+    group: "Apps",
+    title: "Daily brief: an idea worth posting",
+    note: "The app Duct ships (src/shipped-apps/daily-brief), on its own page, with a faked host. Who it is for, then the idea as the heaviest thing on the screen, why (up to three facts, each with where it came from, in words and never a link), a line to post with Copy, what to check first when there is something, then one filled button and one quiet one. Draft this types a request into Canvas and sends nothing: here the request shows under the app. Not this one moves to the next idea and keeps the place; the third leads to the end. Access lists what it reads (a switch) and what it does (no switch). Check: 390, 1100, 1440, dark, the idea reads first, one filled button, Copy answers.",
+    render: () => <DailyBriefScene />,
+  },
+  {
+    id: "daily-brief-long",
+    state: "German, one fact, a 60-character word",
+    group: "Apps",
+    title: "Daily brief with what a model actually writes",
+    note: "Every word of an idea is written at run time. This one is German (about a third longer), has a single fact, a word of 60 characters with nowhere to break, and an address in the line to post. Nothing may push the page wider than its frame: each part wraps anywhere, Copy drops under the line, and the two buttons stack. With one idea the count reads Today's one idea.",
+    render: () => <DailyBriefScene answer={DAILY_BRIEF.long} />,
+  },
+  {
+    id: "daily-brief-done",
+    state: "all three passed on",
+    group: "Apps",
+    title: "Daily brief after the last idea",
+    note: "She said Not this one to all three. The app says so, says when it looks again, and offers the way back to the first. No filled button: nothing here needs doing. The place is kept under a key with the day in it, so it survives a reload and starts again tomorrow.",
+    render: () => <DailyBriefScene passed={ALL_PASSED} />,
+  },
+  {
+    id: "daily-brief-quiet",
+    state: "connected, and nothing new",
+    group: "Apps",
+    title: "Daily brief on a quiet day",
+    note: "Something is connected and nothing new is worth a post. It says so kindly, says that looking cost nothing (no model was called), and lists what Duct read with how each source fared. No button: there is nothing to press.",
+    render: () => <DailyBriefScene answer={DAILY_BRIEF.quiet} />,
+  },
+  {
+    id: "daily-brief-empty",
+    state: "nothing connected",
+    group: "Apps",
+    title: "Daily brief with nothing to read",
+    note: "No source is connected and Duct has no record yet. It says what to connect and where, in words: an app opens nothing by itself, so there is no link and no button.",
+    render: () => <DailyBriefScene answer={DAILY_BRIEF.empty} />,
+  },
+  {
+    id: "daily-brief-loading",
+    state: "the day's answer is on its way",
+    group: "Apps",
+    title: "Daily brief, reading the week",
+    note: "The idea's own shape as a placeholder under a line that says what Duct is doing; after eight seconds the line says it is writing and may take a minute. Here the host never answers: after its 90 second limit for this tool the app shows that today's idea did not arrive.",
+    render: () => <DailyBriefScene never />,
+  },
+  {
+    id: "daily-brief-no-key",
+    state: "no AI key to write the idea with",
+    group: "Apps",
+    title: "Daily brief with no AI key",
+    note: "The idea is written on the person's own key and there is none. One line on where to add it, in words, and Try again.",
+    render: () => <DailyBriefScene refusal={DAILY_BRIEF_REFUSALS.noKey} />,
+  },
+  {
+    id: "daily-brief-turned-off",
+    state: "what it reads is switched off under Access",
+    group: "Apps",
+    title: "Daily brief, switched off",
+    note: "She turned off what the app reads. It says so and where to turn it back on: Access is the host's button above the app, which the app cannot press for her.",
+    render: () => <DailyBriefScene refusal={DAILY_BRIEF_REFUSALS.turnedOff} />,
+  },
+  {
+    id: "daily-brief-failed",
+    state: "the idea did not arrive",
+    group: "Apps",
+    title: "Daily brief when today's idea didn't arrive",
+    note: "Any other refusal: the headline owns the failure, one line says why (Duct's own sentence when it is short, the app's when it is not), and Try again asks once more. The filled button is the only one.",
+    render: () => <DailyBriefScene refusal={DAILY_BRIEF_REFUSALS.failed} />,
+  },
+  {
+    id: "daily-brief-cover",
+    state: "no host: a share link, a card's look inside",
+    group: "Apps",
+    title: "Daily brief with no host",
+    note: "Drawn from a row with no id, as a public share link draws it and as a card on the Apps page does (see app-card): every call is refused no_host, and the app shows its mark, its name and what it is for. No error words, no Access button. Before the host-less caller (lib/appHost.js createHostlessCaller) the first call was answered Method not found and the whole app was replaced by a failure card.",
+    render: () => <DailyBriefCoverScene />,
   },
   {
     id: "split-workspace-collapse",

@@ -5,11 +5,9 @@
  * name, Pin, one line about it, and who can open it.
  *
  * The look inside is the app itself, drawn small by the same view the canvas
- * frames it with (`RunThumbnail`), from its stored row with the id taken off.
- * With an id the app has a host: its tool calls would reach the backend from
- * a thumbnail and could raise a consent prompt outside the scaled box. With
- * none every call is refused, as on a public share link (lib/shareLinks.js).
- * The row is read only once the card is near the screen.
+ * frames it with (`RunThumbnail`), which draws every row with no host: an
+ * app's calls are refused there, as on a public share link, and it shows its
+ * resting state. The row is read only once the card is near the screen.
  *
  * The whole card opens the app: the name is the link and stretches over it
  * (`cardLinkClass`), so there is one tab stop with a readable name. Pin sits
@@ -114,8 +112,7 @@ export default function AppCard({ app, pinned = false, full = false, members = 0
     setFailed(!app.artifact_id);
     if (!near || !app.artifact_id) return undefined;
     loadRow(app.artifact_id)
-      // No id: a thumbnail has no host to call (see the header).
-      .then((stored) => { if (!cancelled) setRow({ ...stored, id: "" }); })
+      .then((stored) => { if (!cancelled) setRow(stored); })
       .catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; };
   }, [app.artifact_id, loadRow, near]);
