@@ -3,14 +3,21 @@ name: Model Facts
 # Each chat model's context window, list price, name and image support come
 # from models.dev: backend/scripts/sync_model_facts.py writes them into
 # backend/agents/model_facts.py, which is checked in, and says in its
-# docstring what is read and what stays typed. This job runs its check:
-# nothing is written, and the run fails when the file differs from the
-# catalogue or a hand-typed fact has outlived its reason. Weekly, because a
-# provider changes a price without touching this repo; and on any pull
-# request that touches the facts or the tables built from them.
+# docstring what is read and what stays typed. This workflow runs its check,
+# which writes nothing, in two jobs:
 #
-# A failed scheduled run emails the maintainer. The fix is `make model-facts`
-# and a pull request with its diff, read against the provider's own page.
+# * On a pull request that touches the facts or the tables built from them,
+#   the check passes or fails the pull request.
+# * Weekly, because a provider changes a price without touching this repo, a
+#   difference becomes an issue: each model, both figures, and the command
+#   that applies it (`make model-facts`). A red scheduled run said only that
+#   something moved, to whoever opened its log. The same issue is updated
+#   while it stays open, and closed by the first run that finds nothing.
+#   A run started by hand is the weekly job, a week early.
+#
+# The weekly run still goes red in two cases, because neither is fixed by a
+# sync: the check itself broke (the network, a traceback), or a fact typed by
+# hand has outlived its reason and its row has to be deleted.
 
 on:
   schedule:
@@ -27,12 +34,21 @@ on:
       - '.github/workflows/model-facts.yml'
   workflow_dispatch:
 
+# The default for both jobs. The weekly job adds `issues: write` for itself,
+# so the job that runs a pull request's own copy of the script never holds a
+# token that can write.
 permissions:
   contents: read
+
+env:
+  # The title is how the weekly job finds the issue it opened, so it is
+  # written once, here.
+  ISSUE_TITLE: Model facts differ from models.dev
 
 jobs:
   facts:
     name: model facts match models.dev
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -47,3 +63,68 @@ jobs:
 
       - name: Check model facts
         run: python3 backend/scripts/sync_model_facts.py --check
+
+  weekly:
+    name: report a difference as an issue
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      # The exit code is kept, not acted on: the next step decides, because a
+      # difference (1) is reported and not failed, and a broken run is also 1.
+      - name: Check model facts
+        id: check
+        run: |
+          set +e
+          python3 backend/scripts/sync_model_facts.py --check --report "$RUNNER_TEMP/model-facts.md"
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CODE: ${{ steps.check.outputs.code }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          report="$RUNNER_TEMP/model-facts.md"
+          # Listed, not searched: the search index can lag an issue by minutes.
+          open=$(gh issue list --state open --label ci --limit 200 --json number,title \
+            --jq "map(select(.title == \"$ISSUE_TITLE\"))[0].number // empty")
+
+          if [ ! -s "$report" ]; then
+            # No report is either "nothing to do" or a check that broke before
+            # it could write one, and a broken check must not read as clean.
+            if [ "$CODE" -ne 0 ]; then
+              echo "The check failed without a report (exit $CODE): see the step above."
+              exit 1
+            fi
+            if [ -n "$open" ]; then
+              gh issue close "$open" --comment "The facts file and models.dev agree again: $RUN_URL"
+            fi
+            exit 0
+          fi
+
+          printf '\n---\nFrom the weekly model-facts run: %s\n' "$RUN_URL" >> "$report"
+          if [ -n "$open" ]; then
+            gh issue edit "$open" --body-file "$report"
+          else
+            gh issue create --title "$ISSUE_TITLE" --body-file "$report" \
+              --label ci,agents --assignee "$GITHUB_REPOSITORY_OWNER"
+          fi
+
+          # 2 is a typed fact with no reason left (sync_model_facts.py): a row
+          # someone has to delete, so this run stays red until it is gone.
+          if [ "$CODE" -eq 2 ]; then
+            exit 1
+          fi

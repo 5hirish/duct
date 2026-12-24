@@ -96,6 +96,39 @@ def test_a_changed_fact_is_reported_in_words_a_reviewer_can_check():
     before = {**now, astra: {**now[astra], "price": (5.0, 25.0, 0.5, 6.25)}}
 
     assert sync.changes(now, now) == []
-    assert sync.changes(before, now) == [
+    [change] = sync.changes(before, now)
+    assert change.line() == (
         f"{astra}: price (5.0, 25.0, 0.5, 6.25) here, (10.0, 50.0, 1.0, 12.5) on models.dev (openai:{astra})"
-    ]
+    )
+
+
+def test_the_weekly_issue_names_the_model_both_figures_and_the_command():
+    """Nobody opens a log: the issue alone says what moved and what to run."""
+    now, _ = sync.facts_from(CATALOGUE)
+    astra = ModelName.GPT_6_ASTRA.value
+    before = {**now, astra: {**now[astra], "window": 400_000}}
+
+    issue = sync.report(sync.changes(before, now), [], date(2027, 1, 4))
+
+    assert f"| `{astra}` | window | `400000` | `922000` |" in issue
+    assert f"`{sync.SYNC_COMMAND}`" in issue
+    # A row to delete is a different job from a sync, and is said apart.
+    overdue = sync.report([], ["gemini-3.8-flash: its held price ended."], date(2027, 1, 4))
+    assert "- gemini-3.8-flash: its held price ended." in overdue and "What differs" not in overdue
+
+
+def test_a_clean_check_writes_no_issue():
+    """An empty report is how the workflow tells "nothing to do" from "found
+    something", so it must be empty, not a heading over nothing."""
+    assert sync.report([], [], date(2027, 1, 4)) == ""
+
+
+def test_a_catalogue_name_cannot_mention_link_or_break_the_table():
+    """The name is a stranger's text and the report becomes an issue."""
+    now, _ = sync.facts_from(CATALOGUE)
+    astra = ModelName.GPT_6_ASTRA.value
+    hostile = {**now, astra: {**now[astra], "label": "GPT | @someone `[x](http://evil.example)`"}}
+
+    row = next(line for line in sync.report(sync.changes(now, hostile), [], date(2027, 1, 4)).splitlines() if "label" in line)
+
+    assert row.count("|") == 6 and row.count("`") == 8
