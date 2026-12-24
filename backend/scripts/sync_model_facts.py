@@ -280,13 +280,28 @@ def held_past_their_date(today: date) -> list[str]:
     ]
 
 
+# The longest a catalogue value runs in the issue. A real name, id or price is
+# a few dozen characters; past this it is cut, so one field cannot bury the
+# rest of the table.
+REPORT_VALUE_LIMIT = 120
+
+
 def _code(value: Any) -> str:
-    """A value as inline code in a Markdown table. A model's name is text a
-    stranger can change with a pull request to models.dev, and the report
-    becomes an issue: inside code it cannot mention anyone, link anywhere or
-    break the table."""
-    text = "none" if value is None else str(value).replace("`", "'").replace("|", "/").replace("\n", " ")
-    return f"`{text}`"
+    """A value as inline code on one line of a Markdown table. A model's name
+    is text a stranger can change with a pull request to models.dev, and the
+    report becomes an issue: inside code, on one line, it cannot mention
+    anyone, link anywhere or break the table.
+
+    Every line ending has to go, not only ``\n``: Markdown ends a table row
+    at a bare carriage return too, and whatever followed it would be read as
+    the issue's own text. ``split`` takes all of Unicode's, and what is left
+    that does not print (a control or format character) is dropped."""
+    text = "none" if value is None else " ".join(str(value).split())
+    text = "".join(ch for ch in text if ch.isprintable())
+    text = text.replace("`", "'").replace("|", "/")
+    if len(text) > REPORT_VALUE_LIMIT:
+        text = text[: REPORT_VALUE_LIMIT - 1] + "…"
+    return f"`{text or 'empty'}`"
 
 
 def report(drift: list[Change], overdue: list[str], today: date) -> str:

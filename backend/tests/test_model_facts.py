@@ -123,12 +123,35 @@ def test_a_clean_check_writes_no_issue():
     assert sync.report([], [], date(2027, 1, 4)) == ""
 
 
-def test_a_catalogue_name_cannot_mention_link_or_break_the_table():
-    """The name is a stranger's text and the report becomes an issue."""
+def _label_row(label: str) -> str:
+    """The issue's table row for a model whose name changed to ``label``."""
     now, _ = sync.facts_from(CATALOGUE)
     astra = ModelName.GPT_6_ASTRA.value
-    hostile = {**now, astra: {**now[astra], "label": "GPT | @someone `[x](http://evil.example)`"}}
+    changed = {**now, astra: {**now[astra], "label": label}}
+    issue = sync.report(sync.changes(now, changed), [], date(2027, 1, 4))
+    [row] = [line for line in issue.splitlines() if line.startswith(f"| `{astra}` | label")]
+    return row
 
-    row = next(line for line in sync.report(sync.changes(now, hostile), [], date(2027, 1, 4)).splitlines() if "label" in line)
+
+def test_a_catalogue_name_cannot_mention_link_or_break_the_table():
+    """The name is a stranger's text and the report becomes an issue."""
+    row = _label_row("GPT | @someone `[x](http://evil.example)`")
 
     assert row.count("|") == 6 and row.count("`") == 8
+
+
+def test_a_catalogue_name_cannot_end_its_row_with_any_line_ending():
+    """Markdown ends a table row at a bare carriage return as well as a
+    newline, and the text after it would no longer be inside code. Whatever
+    the name holds, its row is one line that still ends the table cell."""
+    for ending in ("\r", "\r\r", "\r\n", "\n", "\u2028", "\u2029", "\x85", "\x0b", "\x0c", "\x1c"):
+        row = _label_row(f"GPT{ending}@someone [x](http://evil.example)")
+
+        assert row.endswith("` |") and "GPT @someone" in row, repr(ending)
+        assert row.count("`") == 8 and not any(ch in row for ch in "\r\n\u2028\u2029\x85\x0b\x0c\x1c"), repr(ending)
+
+
+def test_a_catalogue_name_cannot_bury_the_table():
+    row = _label_row("A" * 5_000 + "\x00\u200b")
+
+    assert len(row) < 400 and "…" in row and "\x00" not in row and "\u200b" not in row
