@@ -70,13 +70,14 @@ the document itself. Everything a model wrote is untrusted: it runs in
   draws, outside the frame, the question for a tool on the person's own MCP
   server and the Access list; the frame can raise neither. `OwnBlock`'s watchdog closes an app that stops
   answering (`FAILURE.unresponsive`). `/preview`: `designed-report-app-host`.
-- **Some tools are the host's own and never reach Duct** (`local` on
+- **Some tools are the host's own, and Duct never runs them** (`local` on
   `createAppCaller`): held to the same declaration and limits, run in this
   browser. `ask_duct` is the one today (`askDuctTool`, supplied by
   `host/AppView.jsx`): it opens Canvas with the app's request typed
   (`canvasHref({ ask })`) and sends nothing. It is refused `needs_click`
   unless the person has just pressed something, so an app cannot move them
-  off the page by itself. The backend refuses it `host_only`. A tool that
+  off the page by itself. Once one has run, the caller tells Duct its name
+  and nothing it was given, which is the only record of the press. A tool that
   waits on a model is given longer by name (`CALL_LIMITS.timeoutMsByTool`).
 - **An app drawn with no host still gets a caller** when it declares tools
   (`createHostlessCaller`): a thumbnail (`RunThumbnail` takes the row's id

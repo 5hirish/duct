@@ -21,10 +21,12 @@
 // is, so the app can show its sentence. What it says is the host's words or
 // Duct's, never the app's.
 //
-// Some tools are the host's own (`local`): they act in this browser and are
-// never sent to Duct. `ask_duct` is the one today (`askDuctTool`): it opens
-// Canvas with a request typed for the person to read, change and send. It is
-// held to the same declaration and limits as a tool Duct runs.
+// Some tools are the host's own (`local`): they act in this browser, and Duct
+// never runs them or sees what they were given. `ask_duct` is the one today
+// (`askDuctTool`): it opens Canvas with a request typed for the person to
+// read, change and send. It is held to the same declaration and limits as a
+// tool Duct runs. Once one has run, Duct is told its name and nothing else,
+// so a press of "Draft this" is counted somewhere (#910).
 //
 // An app drawn with no host (a card's look inside on the Apps page, a public
 // share link) still gets a caller when it declares tools
@@ -203,7 +205,8 @@ export function createHostlessCaller({ manifest }) {
  * `send({ name, arguments })` asks Duct and resolves to its `CallToolResult`
  * (AppView passes `authedRequest` on `appCallPath`; /preview a fake).
  * `local` maps a tool's name to a handler the host runs here,
- * `(arguments) => CallToolResult`; a tool in it is never sent to Duct.
+ * `(arguments) => CallToolResult`. Duct never runs a tool in it and never
+ * sees what it was given; once one has run, Duct is told its name.
  * `askConsent(permission)` resolves to whether the person allowed the app that
  * tool of theirs, once they answer the host's card. `now` and `limits` are
  * for tests.
@@ -245,6 +248,11 @@ export function createAppCaller({ manifest, send, local = {}, askConsent, now = 
     };
     try {
       let answer = await ask();
+      // A tool the host ran itself is told to Duct once it has run: its name
+      // and nothing it was given. Duct runs nothing and keeps that it
+      // happened, the only record of a press (backend tools.py `_told`). Not
+      // awaited: the app has its answer, and a telling that fails changes none of it.
+      if (own && answer && answer.isError === false) Promise.resolve().then(() => send({ name, arguments: {} })).catch(() => {});
       if (answer?.isError && answer.structuredContent?.code === "needs_consent" && askConsent) {
         clearTimeout(timer);
         // The person's answer is not on the call's clock: they read first.

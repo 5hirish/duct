@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { transform } from "sucrase";
-import { accessOf, answered, ASK_MAX_CHARS, askDuctTool, CALL_LIMITS, capabilitiesOf, createAppCaller, createHostlessCaller, REFUSAL, toolWords } from "../appHost.js";
+import { accessOf, answered, ASK_MAX_CHARS, askDuctTool, CALL_LIMITS, capabilitiesOf, createAppCaller, createHostlessCaller, REFUSAL, refusal, toolWords } from "../appHost.js";
 import { checkBundle, validateManifest } from "../artifactFormat.js";
 import { designedArtifact } from "../designedReport.js";
 import { appFolder, compileApp, documentFor, kitSources } from "../reactApp.js";
@@ -132,13 +132,13 @@ describe("a tool that is given longer", () => {
 });
 
 describe("a tool the host runs itself", () => {
-  it("is answered here and never sent to Duct", async () => {
+  it("is answered here, and Duct is told only that it ran", async () => {
     const sent = [];
     const got = [];
     const call = createAppCaller({
       manifest: manifest(["ask_duct", "storage"]),
       send: async (body) => {
-        sent.push(body.name);
+        sent.push(body);
         return answer({});
       },
       local: { ask_duct: async (args) => { got.push(args); return answered({ opened: true }); } },
@@ -146,7 +146,27 @@ describe("a tool the host runs itself", () => {
     expect(await call("tools/call", { name: "ask_duct", arguments: { text: "Draft this" } })).toEqual(answer({ opened: true }));
     await call("tools/call", { name: "storage", arguments: { op: "get", key: "k" } });
     expect(got).toEqual([{ text: "Draft this" }]);
-    expect(sent).toEqual(["storage"]);
+    // Duct is told the tool ran, by name: none of what the app handed over.
+    expect(sent).toEqual([{ name: "ask_duct", arguments: {} }, { name: "storage", arguments: { op: "get", key: "k" } }]);
+  });
+
+  it("tells Duct only about one that ran, and the app's answer never waits on the telling", async () => {
+    const sent = [];
+    const refusing = createAppCaller({
+      manifest: manifest(["ask_duct"]),
+      send: async (body) => { sent.push(body.name); return answer({}); },
+      local: { ask_duct: async () => refusal("needs_click", "Ask when the person presses a button.") },
+    });
+    expect((await refusing("tools/call", { name: "ask_duct", arguments: { text: "x" } })).structuredContent.code).toBe("needs_click");
+    await Promise.resolve();
+    expect(sent).toEqual([]);
+
+    const deaf = createAppCaller({
+      manifest: manifest(["ask_duct"]),
+      send: () => Promise.reject(Object.assign(new Error("offline"), { status: 503 })),
+      local: { ask_duct: async () => answered({ opened: true }) },
+    });
+    expect(await deaf("tools/call", { name: "ask_duct", arguments: { text: "x" } })).toEqual(answer({ opened: true }));
   });
 
   it("is still held to the declaration, the rate and the clock", async () => {
