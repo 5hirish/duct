@@ -330,14 +330,24 @@ fn stop_group(pid: u32, _now: bool) {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
-    use std::os::unix::fs::PermissionsExt;
+    use std::process::Command;
     use std::time::{Duration, Instant};
 
     /// A stand-in helper: a shell script that speaks the helper's lines.
+    ///
+    /// Written by a shell, never by this process. Tests run side by side and
+    /// each starts programs. A file this process has open for writing at the
+    /// moment another test starts one is open in that new process too, until
+    /// it becomes its own program, and Linux refuses to run a file anyone has
+    /// open for writing ("text file busy"). Starting the script in that
+    /// moment failed a test on CI once (24 Dec 2026, #933). A file only a
+    /// shell ever had open is closed for good once the shell has ended.
     fn fake(dir: &Path, script: &str) -> Found {
+        use std::io::Write;
         let file = dir.join("helper.sh");
-        std::fs::write(&file, format!("#!/bin/sh\n{script}\n")).unwrap();
-        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let mut shell = Command::new("/bin/sh").arg("-c").arg(r#"cat > "$0" && chmod 755 "$0""#).arg(&file).stdin(Stdio::piped()).spawn().unwrap();
+        shell.stdin.take().unwrap().write_all(format!("#!/bin/sh\n{script}\n").as_bytes()).unwrap();
+        assert!(shell.wait().unwrap().success(), "the stand-in helper was written");
         Found { helper: file, ffmpeg: None, ffprobe: None }
     }
 
