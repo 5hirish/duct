@@ -81,6 +81,7 @@ export function useRecorder(recorder) {
         [AnalyticsParam.Duration]: Math.round(Number(state.file?.seconds) || 0),
         [AnalyticsParam.Marks]: Number(state.file?.marks) || 0,
         [AnalyticsParam.Mutes]: Number(state.file?.mutes) || 0,
+        [AnalyticsParam.Pauses]: Number(state.file?.pauses) || 0,
       });
     } else if (state.phase === RecordPhase.FAILED) {
       trackEvent(AnalyticsEvent.EditorRecordFailed, { [AnalyticsParam.Code]: state.code });

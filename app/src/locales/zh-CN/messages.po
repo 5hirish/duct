@@ -11759,6 +11759,10 @@ msgstr "粘贴的图片"
 msgid "Pause"
 msgstr "暂停"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Pause or resume the recording"
+msgstr "暂停或继续录制"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Pause remembering"
 msgstr "暂停记忆"

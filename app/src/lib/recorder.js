@@ -77,6 +77,7 @@ export const RecordKey = Object.freeze({
   SHRINK: "shrink",
   MARK: "mark",
   MUTE: "mute",
+  PAUSE: "pause",
 });
 
 /** What is pressed for each. */
@@ -86,6 +87,7 @@ export const KEY_CAPS = Object.freeze({
   [RecordKey.SHRINK]: "⌥⇧H",
   [RecordKey.MARK]: "⌥⇧F",
   [RecordKey.MUTE]: "⌥⇧M",
+  [RecordKey.PAUSE]: "⌥⇧P",
 });
 
 /**
@@ -151,9 +153,11 @@ export async function recorderSupported(shellInfo = getShellInfo) {
  *   level(mic)          → 0..1, the mic's level now, for the meter
  *   start(request)      → resolves once recording, or throws `{ code }`
  *   stop()              → resolves once the shell has the files
- *   status()            → { phase, seconds?, file?, code? }; a saved `file` says how many
- *                         moments were marked in it (`marks`) and how many times the mic
- *                         was muted (`mutes`), on a shell that has those keys
+ *   status()            → { phase, seconds?, paused?, file?, code? }. `seconds` is how much
+ *                         is recorded, so it stands still while a take is paused. A saved
+ *                         `file` says how many moments were marked in it (`marks`), how
+ *                         many times the mic was muted (`mutes`) and how many times the
+ *                         take was paused (`pauses`), on a shell that has those keys
  *   reveal(grantId, path) → shows the file in Finder
  */
 export function shellRecorder(invoke = tauri) {

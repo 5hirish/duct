@@ -360,7 +360,7 @@ mod tests {
         }
         // Written by the recorder's own function, with more clicks than `device_call` would read whole.
         let clicks = (0..2000).map(|n| json!({ "ms": n, "x": 10, "y": 20 })).collect();
-        let notes = crate::recorder::take_notes("takes/a.mp4", &[("takes/a.voice.mp4", 103), ("takes/a.voice-2.mp4", 9_000)], Some(("takes/a.camera.mov", -1014)), Some(clicks), &[5_000]);
+        let notes = crate::recorder::take_notes("takes/a.mp4", &[("takes/a.voice.mp4", 103), ("takes/a.voice-2.mp4", 9_000)], Some(("takes/a.camera.mov", -1014)), Some(clicks), &[5_000], &[]);
         desk.put("takes/a.take.json", notes.to_string().as_bytes());
         let opened = open(&desk.store, &desk.grant, "takes/a.mp4");
         assert_eq!(opened["voice"]["startsAfterMs"], 103);

@@ -12819,6 +12819,10 @@ msgstr "imagen pegada"
 msgid "Pause"
 msgstr "Pausar"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Pause or resume the recording"
+msgstr "Pausar o reanudar la grabación"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Pause remembering"
 msgstr "Pausar memoria"

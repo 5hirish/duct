@@ -33,7 +33,7 @@ mod telemetry;
 #[cfg(all(debug_assertions, target_os = "macos"))]
 #[doc(hidden)]
 pub mod bar_tryout {
-    pub use crate::recorder::{bar_level, bar_marked, bar_muted, bar_response, key_pressed, recorder_status, try_bar, try_take, BAR_ASK_AGAIN, BAR_LABEL, BAR_RECORDING, BAR_SAVING, BAR_SCHEME, BAR_SHRINK};
+    pub use crate::recorder::{bar_level, bar_marked, bar_muted, bar_paused, bar_response, key_pressed, recorder_status, try_bar, try_take, BAR_ASK_AGAIN, BAR_LABEL, BAR_RECORDING, BAR_SAVING, BAR_SCHEME, BAR_SHRINK};
 }
 
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};

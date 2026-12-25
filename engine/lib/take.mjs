@@ -7,12 +7,16 @@
 //                 "then": [{ "file": "a.voice-2.mp4", "startsAfterMs": 31250 }] },
 //     "camera": { "file": "a.camera.mov", "startsAfterMs": -412 },
 //     "clicks": [{ "ms": 1250, "x": 812, "y": 403 }, ...],
-//     "marks": [42000, 118500] }
+//     "marks": [42000, 118500],
+//     "pauses": [61200] }
 //
 // `clicks` are milliseconds into the video and the video's own pixels; they are where zooms are suggested
 // (lib/zooms.mjs). No list means clicks were not listened for. `marks` are the moments the person marked
 // while recording, in milliseconds into the video: places to come back to, which change nothing by
-// themselves. No list means none were made.
+// themselves. No list means none were made. `pauses` are where the take was paused, in milliseconds into
+// the video. The recorder has already joined the stretches into the one video, with the pause in none of
+// its files, so nothing here reads them: they are written down for whoever wants to know where two
+// stretches meet.
 // A voice has more than one file when the mic was muted while recording: muting ends a file and unmuting
 // begins the next (`then`, in the order they were begun), so what was said meanwhile is in none of them.
 // The helper lays them on the first one's clock, with silence where the mic was muted, and everything

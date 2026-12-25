@@ -113,15 +113,15 @@ describe("startRequest", () => {
 
 describe("recordKeys", () => {
   it("lists the keys the shell names, in its order", () => {
-    expect(recordKeys({ keys: ["stop", "again", "shrink", "mark", "mute"] })).toEqual([RecordKey.STOP, RecordKey.AGAIN, RecordKey.SHRINK, RecordKey.MARK, RecordKey.MUTE]);
+    expect(recordKeys({ keys: ["stop", "again", "shrink", "mark", "mute", "pause"] })).toEqual([RecordKey.STOP, RecordKey.AGAIN, RecordKey.SHRINK, RecordKey.MARK, RecordKey.MUTE, RecordKey.PAUSE]);
   });
 
   it("has Stop's alone on a shell that names none, or nothing it knows", () => {
-    for (const access of [undefined, null, {}, { keys: [] }, { keys: "stop" }, { keys: ["pause", 7, null] }]) expect(recordKeys(access)).toEqual([RecordKey.STOP]);
+    for (const access of [undefined, null, {}, { keys: [] }, { keys: "stop" }, { keys: ["zoom", 7, null] }]) expect(recordKeys(access)).toEqual([RecordKey.STOP]);
   });
 
   it("leaves out a key this page has no cap for", () => {
-    expect(recordKeys({ keys: ["stop", "pause", "again"] })).toEqual([RecordKey.STOP, RecordKey.AGAIN]);
+    expect(recordKeys({ keys: ["stop", "zoom", "again"] })).toEqual([RecordKey.STOP, RecordKey.AGAIN]);
   });
 
   it("has a cap for every key it knows", () => {
@@ -148,6 +148,8 @@ describe("endedOnTheBar", () => {
   it("is neither while the clock runs on, or wobbles by less than a second", () => {
     expect(endedOnTheBar(recording(40), recording(41))).toBeNull();
     expect(endedOnTheBar(recording(40), recording(39.6))).toBeNull();
+    // Paused, the clock stands still: the same take, not a new one.
+    expect(endedOnTheBar(recording(40), { ...recording(40), paused: true })).toBeNull();
   });
 
   it("is neither for a stop, a failure, or anything that was not recording", () => {

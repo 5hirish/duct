@@ -33,7 +33,9 @@ The rest, each tested in the module:
 - **The bar can call no command: it asks by going to an address.** The
   window's guard turns each into the one thing it means and refuses the
   navigation (`bar_navigation`): stop, start again, discard, mark this
-  moment, mute the mic, be this size, be dragged. A new button is a new address with its own case in
+  moment, mute the mic, pause, resume, be this size, be dragged. The page
+  sends them one at a time (`go`): a page that goes to two addresses in one
+  breath is taken to the second alone. A new button is a new address with its own case in
   `the_bar_goes_to_its_page_and_what_it_may_ask_for_and_nowhere_else`; the
   page makes addresses in one place (`go`), which
   `every_address_the_bar_goes_to_is_one_the_guard_knows` holds.
@@ -53,13 +55,41 @@ The rest, each tested in the module:
   count so a press that was heard is seen, shrunk or not.
 - **Muted means written nowhere.** Muting stops the voice's stream, which
   ends its file, and unmuting starts a new stream with the next file (`mute`,
-  `voice_part`, `voice_file`), so what was said meanwhile is in no file:
+  `voice_part`, `open_voice`), so what was said meanwhile is in no file:
   silencing it in the edit would leave it on disk. Muted, nothing of Duct's
   has the mic. The bar is told what was done after it is done, never before.
   **A stream for each file, never one stream with files put on and taken
   off**: a writer put on a running stream waits for the stream's next picture,
   which cost half a second of speech after each unmute, and a still screen
   sends none. `the_real_mute` holds each file to the time the mic was on.
+- **Paused means written nowhere, too.** Pausing ends every file being
+  written and resuming begins new ones (`pause`, `resume`, `next_part`), a
+  stream and a writer for each part, for mute's reason. What happened in the
+  pause is in no file: cutting it in the edit would leave it on disk. Each
+  part is begun the way a take is, the camera's file first, then the picture,
+  then the voice, and ended the other way round, so a part never has voice or
+  camera missing at its start. **Do not change that order**: a camera's file
+  that began after its picture leaves the camera standing still until it
+  does. The camera stays awake through a
+  pause, with nothing of it written, because waking it takes seconds. The bar
+  is told how the take stands after every press, so its button never waits
+  on an answer that does not come; the question Start again and Discard ask
+  holds the take still while it is answered.
+- **A paused take is joined when it stops** (`Watch::whole`, `join.rs`), so
+  the rest of Duct still gets one video and one camera file. Every picture
+  is copied as it is into a new file and given its time on that file's one
+  clock; the computer's sound is decoded and encoded once, as one track.
+  **Never join by listing the parts as edits** (Apple's exporter, a
+  composition): WebKit follows such a list and ffmpeg, which renders, drops
+  the holes in it, so the screen sat 80 ms early after a pause and the
+  camera slid further with each one. `join.rs` holds the measurements. The
+  video's clock is the parts' own lengths (`Stretches`), each a few
+  milliseconds longer where the next part needs it to start on the screen's
+  beat (`in_step`: ffmpeg guesses the frame rate from it), and every time in
+  the take file (clicks, marks, where each file of the voice begins) is put
+  on it, so a moment in a pause is in no video. Parts go only once the whole
+  is written and named; where they will not join, the first part is the
+  video, the rest stay beside it, and the take is told as failed.
 - **The keys** (`keys` in `mac.rs`, `BAR_KEYS`) are held only while a
   recording runs, and while they are, those letters do not reach the app
   being shown: add one only for something a person does mid-take. Each is
@@ -69,8 +99,8 @@ The rest, each tested in the module:
 - **To see the bar, run its try-out**, since a test cannot open a window:
   `cargo run --example bar` (press things), `-- shots` (photographs of every
   shape, in `target/bar-shots`), `-- take` (a real take of the screen through
-  Start again, Discard, three marks and Stop, with the take file printed;
-  `-- take voice` also mutes the mic in the middle).
+  Start again, Discard, marks, two pauses and Stop, with the take file
+  printed; `-- take voice` also mutes the mic in the middle).
   Run `shots` and `take` after changing the bar.
 - **The bar is never in the picture, by how its window is shared**
   (`content_protected`, AppKit's `NSWindowSharingNone`), not by leaving it out
@@ -92,8 +122,11 @@ mic alone, on a second stream because Apple's writer would mix it into the
 video's sound; `.voice-2.mp4` and on after each mute, listed in order under
 the first as `then`), the camera (`.camera.mov`, picture only) and the take file
 (`.take.json`, `take_notes`), which holds how far apart they began, where
-each click landed, in the video's own pixels (`clicks_in_video`), and the
-moments the person marked (`marks_in_video`). The camera
+each click landed, in the video's own pixels (`clicks_in_video`), the
+moments the person marked (`marks_in_video`), and where the take was paused
+(`pauses`: the video is whole, and these are where two stretches of it
+meet). While a paused take records, its later parts are beside it
+(`.part-2.mp4`, `.camera.part-2.mov`); they are gone once it is saved. The camera
 begins first, during the countdown, so its `startsAfterMs` is negative. The
 render helper reads the take file (`engine/lib/take.mjs`), so the page only
 ever names the video.
@@ -126,12 +159,13 @@ and changes size, so each click is held against where the bar was then
 
 Pull requests that touch the module build and test it on a Mac
 (`.github/workflows/desktop-mac-check.yml`), but a runner has no screen or mic.
-After touching it, also run the seven ignored tests (`the_real_screen`,
-`the_real_voice`, `the_real_mute`, `the_real_mic`, `the_real_clicks`,
-`the_real_bar`, `the_real_trash`, each with `-- --ignored`) to record the
-real screen, hear the real mic, mute it and see that neither file holds the
-mute, click, look for a window shared like the bar in what was recorded, and
-put a file in the Trash. They need Screen Recording and the
+After touching it, also run the eight ignored tests (`the_real_screen`,
+`the_real_voice`, `the_real_mute`, `the_real_pause`, `the_real_mic`,
+`the_real_clicks`, `the_real_bar`, `the_real_trash`, each with
+`-- --ignored`) to record the real screen, hear the real mic, mute it and see
+that neither file holds the mute, pause and see that the parts join into one
+video as long as both, click, look for a window shared like the bar in what
+was recorded, and put a file in the Trash. They need Screen Recording and the
 microphone allowed for whatever runs them.
 
 The capture crate's Swift bridge is built for macOS 13, and the app links it
