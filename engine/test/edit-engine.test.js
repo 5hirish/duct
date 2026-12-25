@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { countFrames, FFMPEG, FFPROBE, hasFfmpeg, probe, run, runForLog } from "../lib/ffmpeg.mjs";
+import { countFrames, FFMPEG, FFPROBE, hasFfmpeg, probe, run, runForLog, workingRate } from "../lib/ffmpeg.mjs";
 import { atempoChain, audioGraph, fitCrop, planBatches, render, voiceGroupGraph, voiceGroups, zoomCap, zoomExpressions } from "../lib/render.mjs";
 import { analyse } from "../lib/speech.mjs";
 import { buildTimeline, layoutRanges, mapSourceTime, readTimeline, retimeCaptions } from "../lib/timeline.mjs";
@@ -57,6 +57,26 @@ test("zooms are capped at the source's own resolution and absent outside their w
   const hit = zoomExpressions(z, 9, 5, [2560, 1600, 0, 0], [1920, 1200]);
   expect(hit.filter).toContain("zoompan=");
   expect(hit.warnings[0]).toContain("capped");
+});
+
+// What a file says is ffprobe's guess from the gaps between pictures: a take from a 120 Hz screen says 120
+// and holds 30 pictures a second. 0.11.0 rendered at whatever the file said (#943).
+test("the rate Duct works at is the file's own, or a whole fraction of it at 60 or under", () => {
+  const held = (rate) => {
+    const { num, den, value } = workingRate(rate);
+    return [`${num}/${den}`, Number(value.toFixed(3))];
+  };
+  for (const same of ["24/1", "25/1", "30/1", "30000/1001", "50/1", "60/1", "60000/1001"]) expect(held(same)[0]).toBe(same);
+  expect(held("120/1")).toEqual(["60/1", 60]);
+  expect(held("240/1")).toEqual(["60/1", 60]);
+  expect(held("120000/1001")).toEqual(["60000/1001", 59.94]);
+  // A whole fraction, so a recording that really is this fast plays evenly: every second or third picture.
+  expect(held("100/1")).toEqual(["50/1", 50]);
+  expect(held("144/1")).toEqual(["48/1", 48]);
+  // A page states a rate as a number, and holding one twice changes nothing.
+  expect(held(120)).toEqual(["60/1", 60]);
+  expect(held(119.88)[1]).toBe(59.94);
+  expect(held("60/1")).toEqual(held(held("240/1")[0]));
 });
 
 test("long ranges are split so batches stay near the target length", () => {

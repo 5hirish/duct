@@ -49,7 +49,7 @@ import { ENCODERS, PlanError, VIDEO_EXT, AUDIO_EXT, existingFile, guardApiKey, g
 import { WAITS, chapterLines, clippingHabits, habitWords, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims, trimSounds } from "./lib/cut.mjs";
 import { cutIntervals, gapPolicy, pacingFor } from "./lib/pacing.mjs";
 import { speechMap } from "./lib/speech.mjs";
-import { hasFfmpeg, openAt, parseRate, picturesFrom, probe, run, setSafeInputs } from "./lib/ffmpeg.mjs";
+import { hasFfmpeg, openAt, parseRate, picturesFrom, probe, run, setSafeInputs, workingRate } from "./lib/ffmpeg.mjs";
 import { LOOKS, listLooks, lookFor, lookStill } from "./lib/look.mjs";
 import { render, soundOf } from "./lib/render.mjs";
 import { applyStyle, driftLoop, loadStyle, lookFiles, withAssets } from "./lib/style.mjs";
@@ -82,7 +82,8 @@ function probeJob(req, { root }) {
     seconds: info.duration,
     width: info.width,
     height: info.height,
-    fps: info.rate ? Number(parseRate(info.rate).value.toFixed(3)) : null,
+    // The rate Duct works at, which a fast screen's take is above (`workingRate`), not the file's own.
+    fps: info.rate ? Number(workingRate(info.rate).value.toFixed(3)) : null,
     // A take's voice is a track of it, wherever it is kept: with the computer's sound off it is the only one.
     audioStreams: info.audioStreams + (take.voice ? 1 : 0),
     bytes: statSync(file).size,
@@ -458,7 +459,7 @@ function cutJob(req, { root }) {
     throw new PlanError("spec.cuts", err.message);
   }
   if (why.size >= captions.length) throw new PlanError("spec", "cuts every word");
-  const fps = info.rate ? parseRate(info.rate).value : 30;
+  const fps = info.rate ? workingRate(info.rate).value : 30;
   const { env, threshold } = loudness(spoken, stream);
   const pacing = pacingFor(spec.gaps);
   const speech = pacing ? speechMap(env, threshold) : null;
@@ -567,6 +568,12 @@ function renderJob(req, { root, assets, emit }) {
   const encoder = req.encoder ?? (process.platform === "darwin" ? "hw" : "x264");
   if (!ENCODERS.includes(encoder)) throw new PlanError("encoder", `must be one of ${ENCODERS.join(", ")}`);
   let edit = guardEdit(req.edit, { root });
+  // A plan's rate is the one `cut` answered. A cut kept from before that was held to `workingRate` may
+  // still say 120, and no page states a rate of its own, so it is held here too.
+  if (edit.fps !== undefined) {
+    const held = workingRate(edit.fps);
+    edit.fps = `${held.num}/${held.den}`;
+  }
   // What was recorded beside each video. A camera the plan names itself is the plan's choice.
   const taken = [];
   for (const source of Object.values(edit.sources)) {

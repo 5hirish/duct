@@ -19,7 +19,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CHANNEL_FIXES, applyCaptionFixes, captionFixes } from "./lib/caption-fixes.mjs";
 import { chapterLines, cutMarkdown, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims } from "./lib/cut.mjs";
-import { FFMPEG, parseRate, probe, run } from "./lib/ffmpeg.mjs";
+import { FFMPEG, probe, run, workingRate } from "./lib/ffmpeg.mjs";
 import { bakeCursor } from "./lib/cursor.mjs";
 import { blurBackground } from "./lib/matte.mjs";
 import { render } from "./lib/render.mjs";
@@ -130,7 +130,7 @@ try {
       if (foreign.length) throw new Error(`edit.json has ${foreign.length} range(s) cut cannot reproduce (another source, a speed or a note); move them out first`);
       const { captions } = loadJson(src.transcript);
       const why = removedWords(captions, spec);
-      const fps = edit.fps ?? parseRate(probe(src.path).rate).value;
+      const fps = edit.fps ?? workingRate(probe(src.path).rate).value;
       const { env, threshold } = loudness(src.path, src.audioStream ?? 0);
       const shortened = shortenGaps(subtractTrims(keptIntervals(captions, why, env), spec.trims, env), env, threshold, spec.gaps);
       // Pieces under two frames cannot be cut cleanly; drop them out loud and strike their words.
