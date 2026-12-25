@@ -206,6 +206,55 @@ test.skipIf(!hasFfmpeg())(
   120_000,
 );
 
+// Duct's recorder writes a picture only when the screen changes. This recording is black for a second,
+// stands still for two (no picture is written), turns white at 3 s and grey at 3.6 s, and its last picture
+// is at 4 s although its sound runs to 6 s: a screen that stood still until Stop was pressed.
+const STILL_SCREEN = [
+  "-f", "lavfi", "-i", "color=c=black:s=160x90:r=30:d=6,drawbox=enable='gte(n,90)':c=white:t=fill,drawbox=enable='gte(n,108)':c=gray:t=fill,select='lt(n,30)+between(n,90,120)'",
+  "-f", "lavfi", "-i", "sine=f=440:d=6:sample_rate=48000",
+  "-fps_mode", "passthrough", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac",
+];
+/** What each frame of a video shows, as runs: [["black", 30], ["white", 15], …]. */
+function shades(file) {
+  const runs = [];
+  for (const level of execFileSync(FFMPEG, ["-v", "error", "-i", file, "-an", "-vf", "scale=1:1,format=gray", "-f", "rawvideo", "-"])) {
+    const shade = level < 60 ? "black" : level > 200 ? "white" : "grey";
+    if (runs.at(-1)?.[0] === shade) runs.at(-1)[1] += 1;
+    else runs.push([shade, 1]);
+  }
+  return runs;
+}
+
+// 0.11.0 opened a piece on the first picture from its start on, and called that picture time zero: a piece
+// that began while the screen stood still showed the screen's next change at once and stayed that much
+// early, here a whole second, and a piece that began after the last picture had no picture at all (#940).
+test.skipIf(!hasFfmpeg())(
+  "a piece that starts while the screen stands still opens on what was on screen, and the next change lands when it did",
+  () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "edit-still-"));
+    try {
+      const src = path.join(dir, "src.mp4");
+      run([...STILL_SCREEN, src]);
+      const cut = (name, ranges) => {
+        const out = path.join(dir, `${name}.mp4`);
+        const { timeline } = buildTimeline({ fps: 30, sources: { a: { path: src } }, ranges: ranges.map(([start, end, speed = 1]) => ({ source: "a", start, end, speed })) });
+        render(readTimeline(timeline), { out, work: path.join(dir, `w-${name}`), encoder: "draft", log: () => {} });
+        return shades(out);
+      };
+      // From the middle of the still: a second more of black, then each change where it was.
+      expect(cut("still", [[2, 4]])).toEqual([["black", 30], ["white", 18], ["grey", 12]]);
+      // The same at twice the speed, and a piece that starts on a picture is what it always was.
+      expect(cut("fast", [[2, 4, 2]])).toEqual([["black", 15], ["white", 9], ["grey", 6]]);
+      expect(cut("steady", [[0.5, 1], [3, 4]])).toEqual([["black", 15], ["white", 18], ["grey", 12]]);
+      // After the last picture there is: it is still on screen, for every frame of the piece.
+      expect(cut("after", [[2.5, 3.5], [4.5, 5.5]])).toEqual([["black", 15], ["white", 15], ["grey", 30]]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  },
+  120_000,
+);
+
 test("every apad states its length and nothing is trimmed inside a graph (either one loses or never ends the sound in ffmpeg 9)", () => {
   const ranges = layoutRanges(Array.from({ length: 30 }, (_, i) => ({ source: "a", start: i * 2, end: i * 2 + 1 })), 30);
   const plan = { fps: 30, totalFrames: 900, crossfadeMs: 30, ranges, audio: [{ start: 0, frames: 900, file: "bed.wav", gainDb: -18, duck: true }] };

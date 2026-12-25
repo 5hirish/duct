@@ -16,7 +16,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { encoderArgs, filterGraphArgs, probe, run, runForLog } from "./ffmpeg.mjs";
+import { encoderArgs, filterGraphArgs, openAt, picturesFrom, probe, run, runForLog } from "./ffmpeg.mjs";
 import {
   SHADOW,
   dynamicLayer,
@@ -213,8 +213,12 @@ export function batchGraph(plan, batch, { segments, still = () => "still.png", m
     inputs.push(...args);
     return inputs.filter((x) => x === "-i").length - 1;
   };
-  const timingFor = (p) =>
-    `setpts=(PTS-STARTPTS)/${p.speed},fps=${rateStr},tpad=stop_mode=clone:stop_duration=1,trim=end_frame=${p.frames},setpts=PTS-STARTPTS`;
+  // A piece of a recording, read from `sec` seconds into its file: opened so that the picture on screen
+  // at `sec` is its first (`openAt` and `picturesFrom` in ffmpeg.mjs say why), and ended by its own count
+  // of frames, since such an input can be given no length.
+  const opened = (sec, file) => addInput(...openAt(s(sec)), "-i", file);
+  const timingFor = (p, sec) =>
+    `${picturesFrom({ rate: rateStr, speed: p.speed, reach: s(sec + (p.srcEnd - p.srcStart) / fps + 1) })},trim=end_frame=${p.frames},setpts=PTS-STARTPTS`;
   const loopStill = (spec) => {
     const file = still(spec);
     files.add(file);
@@ -273,7 +277,7 @@ export function batchGraph(plan, batch, { segments, still = () => "still.png", m
     const src = plan.sources[p.source];
     const startSec = p.srcStart / fps;
     const srcDur = (p.srcEnd - p.srcStart) / fps;
-    const inIdx = addInput("-ss", String(s(startSec)), "-t", String(s(srcDur + 1)), "-i", src.path);
+    const inIdx = opened(startSec, src.path);
     const info = probe(src.path);
     // "aspect": "keep" shows the whole recording (a 3024x1964 Mac screen is 1.54:1) as a card on the
     // background instead of cropping it to the canvas; the picture keeps the canvas height.
@@ -297,13 +301,14 @@ export function batchGraph(plan, batch, { segments, still = () => "still.png", m
     let camCrop = camLayer?.crop;
     if (camVisible && camFile) {
       files.add(camFile.path);
-      const cIdx = addInput("-ss", String(s(Math.max(0, startSec + camFile.offset))), "-t", String(s(srcDur + 1)), "-i", camFile.path);
+      const camSec = Math.max(0, startSec + camFile.offset);
+      const cIdx = opened(camSec, camFile.path);
       const ci = probe(camFile.path);
       camCrop = camCrop ?? [ci.width, ci.height, 0, 0];
-      chains.push(`[${inIdx}:v]${timingFor(p)}[sr${i}]`);
-      chains.push(`[${cIdx}:v]${timingFor(p)}[cr${i}]`);
-    } else if (camVisible) chains.push(`[${inIdx}:v]${timingFor(p)},split=2[sr${i}][cr${i}]`);
-    else chains.push(`[${inIdx}:v]${timingFor(p)}[sr${i}]`);
+      chains.push(`[${inIdx}:v]${timingFor(p, startSec)}[sr${i}]`);
+      chains.push(`[${cIdx}:v]${timingFor(p, camSec)}[cr${i}]`);
+    } else if (camVisible) chains.push(`[${inIdx}:v]${timingFor(p, startSec)},split=2[sr${i}][cr${i}]`);
+    else chains.push(`[${inIdx}:v]${timingFor(p, startSec)}[sr${i}]`);
     chains.push(`[sr${i}]${screenPic}[sf${i}]`);
 
     // Screen layer.
@@ -336,8 +341,8 @@ export function batchGraph(plan, batch, { segments, still = () => "still.png", m
         const m = matteFor(p.source, startSec, startSec + srcDur);
         if (m) {
           files.add(m.file);
-          const mIdx = addInput("-ss", String(s(startSec - m.start)), "-t", String(s(srcDur + 1)), "-i", m.file);
-          chains.push(`[${mIdx}:v]${timingFor(p)},scale=${ccw}:${cch}:flags=bicubic,format=gray[mt${i}]`);
+          const mIdx = opened(startSec - m.start, m.file);
+          chains.push(`[${mIdx}:v]${timingFor(p, startSec - m.start)},scale=${ccw}:${cch}:flags=bicubic,format=gray[mt${i}]`);
           pic += `,format=yuva420p[cp${i}];[cp${i}][mt${i}]alphamerge`;
           useMatte = true;
         } else {
