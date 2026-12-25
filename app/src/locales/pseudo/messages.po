@@ -12814,6 +12814,10 @@ msgstr ""
 msgid "Pause"
 msgstr ""
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Pause or resume the recording"
+msgstr ""
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Pause remembering"
 msgstr ""

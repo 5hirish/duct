@@ -32,7 +32,9 @@
 //! (`.voice.mp4`), the camera (`.camera.mov`) and the take file
 //! (`.take.json`), which says what the files are, how far apart they began,
 //! and where each click landed in the picture. Both are known only while
-//! recording, which is why the shell writes them down.
+//! recording, which is why the shell writes them down. A take that was
+//! paused is recorded in parts and is one video all the same by the time it
+//! is saved (`Stretches`, and `join.rs` on a Mac).
 //!
 //! The design, and what was left out of it:
 //! docs/engineering/2026-12-09-shell-recorder-plan.md.
@@ -48,6 +50,8 @@ mod camera;
 mod clicks;
 #[cfg(target_os = "macos")]
 mod island;
+#[cfg(target_os = "macos")]
+mod join;
 #[cfg(target_os = "macos")]
 mod mac;
 #[cfg(target_os = "macos")]
@@ -103,6 +107,8 @@ const BAR_SIZE: &str = "/size";
 const BAR_DRAG: &str = "/drag";
 const BAR_MARK: &str = "/mark";
 const BAR_MUTE: &str = "/mute";
+const BAR_PAUSE: &str = "/pause";
+const BAR_RESUME: &str = "/resume";
 
 /// How small and how large the bar's page may ask its window to be, in
 /// points: a dot with a clock, up to the question it asks before a take is
@@ -141,6 +147,13 @@ pub fn bar_muted(muted: bool) -> String {
     format!("muted({muted})")
 }
 
+/// The take was paused or goes on again, and this many seconds of it are
+/// recorded: what the bar shows is what the shell did, and its clock is the
+/// video's length, which a pause does not add to.
+pub fn bar_paused(paused: bool, seconds: f64) -> String {
+    format!("paused({paused}, {:.1})", if seconds.is_finite() { seconds.max(0.0) } else { 0.0 })
+}
+
 /// A new take is about to begin: count down again.
 pub fn bar_counting() -> String {
     format!("counting({})", COUNTDOWN.as_secs())
@@ -176,6 +189,10 @@ pub enum BarNavigation {
     Mark,
     /// Mute the mic, or unmute it: nothing of the voice is written meanwhile.
     Mute,
+    /// Pause: nothing at all is written until it is resumed.
+    Pause,
+    /// Go on recording after a pause.
+    Resume,
     /// Anything else, a web page included: go nowhere.
     Refuse,
 }
@@ -193,6 +210,8 @@ pub fn bar_navigation(url: &tauri::Url) -> BarNavigation {
         BAR_DRAG => BarNavigation::Drag,
         BAR_MARK => BarNavigation::Mark,
         BAR_MUTE => BarNavigation::Mute,
+        BAR_PAUSE => BarNavigation::Pause,
+        BAR_RESUME => BarNavigation::Resume,
         _ => BarNavigation::Refuse,
     }
 }
@@ -215,12 +234,13 @@ pub enum BarKey {
     Shrink,
     Mark,
     Mute,
+    Pause,
 }
 
 /// Every key the recorder has. `recorder_access` names them, so the set-up
 /// screen lists what this shell really answers to and no more (`RecordKey`
 /// in app/src/lib/recorder.js; keep the two the same).
-pub const BAR_KEYS: [BarKey; 5] = [BarKey::Stop, BarKey::Again, BarKey::Shrink, BarKey::Mark, BarKey::Mute];
+pub const BAR_KEYS: [BarKey; 6] = [BarKey::Stop, BarKey::Again, BarKey::Shrink, BarKey::Mark, BarKey::Mute, BarKey::Pause];
 
 impl BarKey {
     pub fn as_str(self) -> &'static str {
@@ -230,6 +250,7 @@ impl BarKey {
             BarKey::Shrink => "shrink",
             BarKey::Mark => "mark",
             BarKey::Mute => "mute",
+            BarKey::Pause => "pause",
         }
     }
 }
@@ -343,6 +364,14 @@ pub fn clicks_in_video(heard: &[(i64, f64, f64)], length_ms: i64, area: Area, ba
 /// a voice that is recorded.
 pub const MAX_VOICE_FILES: usize = 100;
 
+/// Whether the mic may be muted now, in a take whose voice is in `files`
+/// files and that is in its `parts`th part: unmuting begins one more file,
+/// and so does every time the take may still go on after a pause, and the
+/// render helper reads no more than `MAX_VOICE_FILES` of them.
+pub fn voice_has_room(files: usize, parts: usize) -> bool {
+    files.saturating_add(1).saturating_add(MAX_PARTS.saturating_sub(parts)) <= MAX_VOICE_FILES
+}
+
 /// Two presses of mute closer than this are one: a key held down.
 pub const MUTE_APART: Duration = Duration::from_millis(400);
 
@@ -365,6 +394,109 @@ pub fn marks_another(marked: &[Instant], now: Instant) -> bool {
 /// ended is a moment the video does not have.
 pub fn marks_in_video(marked: &[i64], length_ms: i64) -> Vec<i64> {
     marked.iter().copied().filter(|ms| (0..=length_ms).contains(ms)).take(MAX_MARKS).collect()
+}
+
+/// The most parts one take is recorded in: one more for each time it is
+/// paused and resumed. Past it a take can no longer be paused, which errs on
+/// the side of a recording that goes on.
+pub const MAX_PARTS: usize = 50;
+
+/// Two presses of pause closer than this are one: a key held down.
+pub const PAUSE_APART: Duration = Duration::from_millis(400);
+
+/// How long a take has recorded for. Time it was paused for does not count:
+/// the clock is the length of the video, not the time on the wall.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Clock {
+    /// What had been recorded when it was last paused.
+    run: Duration,
+    /// Since when it has been recording; none while it is paused.
+    since: Option<Instant>,
+}
+
+impl Clock {
+    pub fn started(at: Instant) -> Self {
+        Self { run: Duration::ZERO, since: Some(at) }
+    }
+
+    pub fn paused(self, at: Instant) -> Self {
+        Self { run: self.at(at), since: None }
+    }
+
+    pub fn resumed(self, at: Instant) -> Self {
+        Self { run: self.run, since: self.since.or(Some(at)) }
+    }
+
+    pub fn is_paused(&self) -> bool {
+        self.since.is_none()
+    }
+
+    pub fn at(&self, now: Instant) -> Duration {
+        self.run + self.since.map_or(Duration::ZERO, |since| now.saturating_duration_since(since))
+    }
+}
+
+/// The stretches a take was recorded in, oldest first: when each one's
+/// picture began and how long its picture is. One for a take that was never
+/// paused. Put end to end they are the video, so this is how a moment on the
+/// wall's clock becomes a moment of the video's: what happened in a pause is
+/// in no stretch, and so is nowhere in the video.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Stretches(Vec<(Instant, Duration)>);
+
+impl Stretches {
+    pub fn new(stretches: Vec<(Instant, Duration)>) -> Self {
+        Self(stretches)
+    }
+
+    /// How long the video is.
+    pub fn length(&self) -> Duration {
+        self.0.iter().map(|(_, lasts)| *lasts).sum()
+    }
+
+    /// Where in the video stretch `k` starts.
+    pub fn starts(&self, k: usize) -> Duration {
+        self.0.iter().take(k).map(|(_, lasts)| *lasts).sum()
+    }
+
+    /// A moment of the video, in milliseconds: none for one in a pause,
+    /// before the first picture or after the last.
+    pub fn at(&self, moment: Instant) -> Option<i64> {
+        self.0.iter().enumerate().find_map(|(k, (began, lasts))| {
+            let into = moment.checked_duration_since(*began).filter(|into| into <= lasts)?;
+            Some((self.starts(k) + into).as_millis() as i64)
+        })
+    }
+
+    /// Where a file begun for stretch `k` starts on the video's clock, in
+    /// milliseconds: that stretch's start, and however long after its
+    /// picture the file began. Negative for one begun before the first
+    /// picture of all, as a camera is.
+    pub fn beside(&self, k: usize, began: Instant) -> Option<i64> {
+        let (picture, _) = *self.0.get(k)?;
+        let after = if began >= picture { began.duration_since(picture).as_millis() as i64 } else { -(picture.duration_since(began).as_millis() as i64) };
+        Some(self.starts(k).as_millis() as i64 + after)
+    }
+
+    /// A moment as the video has it, for something that stays as it is until
+    /// it next changes (where the bar is): one in a pause is the start of the
+    /// stretch after it, and one before the first picture is before zero.
+    pub fn from(&self, moment: Instant) -> i64 {
+        if let Some(at) = self.at(moment) {
+            return at;
+        }
+        match self.0.iter().position(|(began, _)| moment < *began) {
+            Some(0) => self.beside(0, moment).unwrap_or(0),
+            Some(k) => self.starts(k).as_millis() as i64,
+            None => self.length().as_millis() as i64,
+        }
+    }
+
+    /// Where the video was paused: the start of each stretch after the first,
+    /// in milliseconds. What the take file lists as `pauses`.
+    pub fn pauses(&self) -> Vec<i64> {
+        (1..self.0.len()).map(|k| self.starts(k).as_millis() as i64).collect()
+    }
 }
 
 /// Where macOS stands on letting Duct use something (`AccessState` on the page).
@@ -415,16 +547,18 @@ fn name_of(rel: &str) -> &str {
 /// The take file: what the files are, by name (they sit side by side), how
 /// long after the video the voice and the camera each began, in milliseconds
 /// (negative when that one began first), the clicks (`clicks_in_video`) when
-/// they were listened for, and the moments the person marked
-/// (`marks_in_video`). An empty list of clicks means nobody clicked; no list
-/// means clicks were off. Marks are listed only when some were made. The
-/// render helper reads it (`engine/lib/take.mjs`): change both together.
+/// they were listened for, the moments the person marked
+/// (`marks_in_video`), and where the video was paused (`Stretches::pauses`):
+/// the video is whole, and these are the places two stretches of it meet. An
+/// empty list of clicks means nobody clicked; no list means clicks were off.
+/// Marks and pauses are listed only when there were some. The render helper
+/// reads it (`engine/lib/take.mjs`): change both together.
 ///
 /// `voice` is the voice's files in the order they were begun. There is more
 /// than one when the mic was muted: muting ends a file and unmuting begins
 /// the next, so what was said meanwhile is in none of them. The first is
 /// where a reader has always looked; the rest are listed under it, in `then`.
-pub fn take_notes(video: &str, voice: &[(&str, i64)], camera: Option<(&str, i64)>, clicks: Option<Vec<Value>>, marks: &[i64]) -> Value {
+pub fn take_notes(video: &str, voice: &[(&str, i64)], camera: Option<(&str, i64)>, clicks: Option<Vec<Value>>, marks: &[i64], pauses: &[i64]) -> Value {
     let piece = |(file, after_ms): &(&str, i64)| json!({ "file": name_of(file), "startsAfterMs": after_ms });
     let mut notes = json!({ "version": 1, "video": name_of(video) });
     if let Some((first, then)) = voice.split_first() {
@@ -441,6 +575,9 @@ pub fn take_notes(video: &str, voice: &[(&str, i64)], camera: Option<(&str, i64)
     }
     if !marks.is_empty() {
         notes["marks"] = json!(marks);
+    }
+    if !pauses.is_empty() {
+        notes["pauses"] = json!(pauses);
     }
     notes
 }
@@ -504,7 +641,7 @@ impl<T> Picks<T> {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Phase {
     Idle,
-    Recording { started: Instant },
+    Recording { clock: Clock },
     Saving,
     Saved(Saved),
     /// `saved` is the part that was written before it stopped, if any.
@@ -524,11 +661,13 @@ pub struct Saved {
     pub marks: usize,
     /// How many times the mic was muted in it.
     pub mutes: usize,
+    /// How many times it was paused.
+    pub pauses: usize,
 }
 
 impl Saved {
     fn view(&self) -> Value {
-        json!({ "grantId": self.grant_id, "path": self.path, "seconds": self.seconds, "tracks": self.tracks, "modified": self.modified_ms, "marks": self.marks, "mutes": self.mutes })
+        json!({ "grantId": self.grant_id, "path": self.path, "seconds": self.seconds, "tracks": self.tracks, "modified": self.modified_ms, "marks": self.marks, "mutes": self.mutes, "pauses": self.pauses })
     }
 }
 
@@ -540,10 +679,23 @@ pub fn set_phase(next: Phase) {
     }
 }
 
+/// Pause the recording's clock, or set it going again, and say how many
+/// seconds it shows. Nothing where nothing is being recorded.
+pub fn turn_clock(turn: impl FnOnce(Clock) -> Clock, now: Instant) -> f64 {
+    let Ok(mut phase) = PHASE.lock() else {
+        return 0.0;
+    };
+    let Phase::Recording { clock } = &mut *phase else {
+        return 0.0;
+    };
+    *clock = turn(*clock);
+    clock.at(now).as_secs_f64()
+}
+
 fn view(phase: &Phase, now: Instant) -> Value {
     match phase {
         Phase::Idle => json!({ "phase": "idle" }),
-        Phase::Recording { started } => json!({ "phase": "recording", "seconds": now.duration_since(*started).as_secs_f64() }),
+        Phase::Recording { clock } => json!({ "phase": "recording", "seconds": clock.at(now).as_secs_f64(), "paused": clock.is_paused() }),
         Phase::Saving => json!({ "phase": "saving" }),
         Phase::Saved(file) => json!({ "phase": "saved", "file": file.view() }),
         Phase::Failed { code, saved } => json!({ "phase": "failed", "code": code.as_str(), "file": saved.as_ref().map(Saved::view) }),
@@ -734,17 +886,44 @@ pub fn take_for(request: &StartRequest) -> Result<Take, Code> {
     })
 }
 
-/// The voice's next file, for a take whose mic was muted and is unmuted
-/// again: `a.voice-2.mp4` beside `a.voice.mp4`, through the same gate as the
-/// take's first files, and Duct's own like them. `n` counts from 2.
-pub fn voice_file(request: &StartRequest, take: &Take, n: usize) -> Result<Target, Code> {
+/// One more file of a take, made after it began: beside the video and named
+/// like it, through the same gate as the take's first files, and Duct's own
+/// like them.
+///
+/// `lasting` is a file the take keeps (the voice's next file): it is noted
+/// as made by Duct. A part of a paused take, or the joined file before it
+/// takes the video's name, is gone again by the time the take is saved.
+pub fn another_file(request: &StartRequest, take: &Take, ending: &str, lasting: bool) -> Result<Target, Code> {
     let store = store().ok_or(Code::Failed)?;
     let grant = store.get(&request.grant_id).ok_or(Code::Revoked)?;
     let root = guard::root(&grant.path).map_err(|_| Code::Revoked)?;
-    let rel = beside(&take.video.rel, &format!("voice-{n}.mp4"));
+    let rel = beside(&take.video.rel, ending);
     let file = guard::new_file(&root, &rel).map_err(|_| Code::Failed)?;
-    let _ = store.touch(&request.grant_id, grants::now(), Some(rel.clone()));
+    if lasting {
+        let _ = store.touch(&request.grant_id, grants::now(), Some(rel.clone()));
+    }
     Ok(Target { file, rel })
+}
+
+/// The voice's next file, for a take whose mic was muted and is unmuted
+/// again, or that goes on after a pause: `a.voice-2.mp4` beside
+/// `a.voice.mp4`. `n` counts from 2.
+pub fn voice_ending(n: usize) -> String {
+    format!("voice-{n}.mp4")
+}
+
+/// What a paused take is written in until it is stopped: the screen's next
+/// part, `a.part-2.mp4` beside `a.mp4`, and the camera's,
+/// `a.camera.part-2.mov`. `n` counts from 2. They are joined into the video
+/// and the camera's file when the take is stopped, and then they go.
+pub fn part_ending(camera: bool, n: usize) -> String {
+    if camera { format!("camera.part-{n}.mov") } else { format!("part-{n}.mp4") }
+}
+
+/// The joined file while it is being written: it takes the name of the
+/// video, or of the camera's file, once it is whole.
+pub fn joined_ending(camera: bool) -> &'static str {
+    if camera { "camera.joined.mov" } else { "joined.mp4" }
 }
 
 /// A take's files were made by Duct, so the agent may edit them later like
@@ -803,12 +982,14 @@ pub fn try_bar(app: &AppHandle) -> bool {
 /// pick is made here where a person would make it in Apple's picker, and
 /// everything after it is the recorder as it ships. Needs Screen Recording
 /// allowed for whatever runs it, like the real-Mac tests. With `voice`, the
-/// first microphone too.
+/// first microphone too, and with `camera` the first camera: the try-out is
+/// a running app, so it is the one place outside Duct a camera can be tried.
 #[cfg(all(debug_assertions, target_os = "macos"))]
-pub fn try_take(app: &AppHandle, folder: &Path, voice: bool) -> Result<(), Value> {
+pub fn try_take(app: &AppHandle, folder: &Path, voice: bool, camera: bool) -> Result<(), Value> {
     let grant = store().ok_or_else(|| refusal(Code::Failed))?.grant(folder, grants::now()).map_err(|_| refusal(Code::Revoked))?;
     let mic = voice.then(|| native::mics().into_iter().next().map(|(id, _)| id)).flatten();
-    let request = StartRequest { source: "try-out".into(), grant_id: grant.id, mic, camera: None, sound: false, clicks: false };
+    let camera = camera.then(|| native::cameras().into_iter().next().map(|(id, _)| id)).flatten();
+    let request = StartRequest { source: "try-out".into(), grant_id: grant.id, mic, camera, sound: false, clicks: false };
     native::try_pick(&request.source).map_err(refusal)?;
     recorder_start(app.clone(), request)
 }
@@ -845,6 +1026,8 @@ mod tests {
         assert_eq!(nav("duct-recorder://localhost/drag"), BarNavigation::Drag);
         assert_eq!(nav("duct-recorder://localhost/mark"), BarNavigation::Mark);
         assert_eq!(nav("duct-recorder://localhost/mute"), BarNavigation::Mute);
+        assert_eq!(nav("duct-recorder://localhost/pause"), BarNavigation::Pause);
+        assert_eq!(nav("duct-recorder://localhost/resume"), BarNavigation::Resume);
         assert_eq!(nav("duct-recorder://localhost/size?w=396&h=48"), BarNavigation::Size(396.0, 48.0));
         for elsewhere in ["duct-recorder://localhost/other", "https://app.getduct.ai/", "tauri://localhost/index.html", "file:///etc/hosts", "javascript:void(0)"] {
             assert_eq!(nav(elsewhere), BarNavigation::Refuse, "{elsewhere}");
@@ -879,7 +1062,7 @@ mod tests {
         // path; every path it is ever handed is spelled in the page.
         assert_eq!(BAR_HTML.matches(BAR_SCHEME).count(), 1, "one place makes an address");
         assert!(BAR_HTML.contains(&format!("location.href = \"{BAR_SCHEME}://localhost/\" + path")));
-        for path in [BAR_STOP, BAR_AGAIN, BAR_DISCARD, BAR_DRAG, BAR_MARK, BAR_MUTE] {
+        for path in [BAR_STOP, BAR_AGAIN, BAR_DISCARD, BAR_DRAG, BAR_MARK, BAR_MUTE, BAR_PAUSE, BAR_RESUME] {
             let name = path.trim_start_matches('/');
             assert!(BAR_HTML.contains(&format!("\"{name}\"")) || BAR_HTML.contains(&format!("go:{name}")), "the page asks for {name}");
             assert_ne!(nav(&format!("{BAR_SCHEME}://localhost{path}")), BarNavigation::Refuse);
@@ -889,7 +1072,7 @@ mod tests {
 
     #[test]
     fn the_bar_answers_everything_the_shell_says_to_it() {
-        for said in [BAR_RECORDING.to_string(), BAR_SAVING.to_string(), BAR_SHRINK.to_string(), BAR_ASK_AGAIN.to_string(), bar_counting(), bar_level(0.5), bar_side(true), bar_marked(2), bar_muted(true)] {
+        for said in [BAR_RECORDING.to_string(), BAR_SAVING.to_string(), BAR_SHRINK.to_string(), BAR_ASK_AGAIN.to_string(), bar_counting(), bar_level(0.5), bar_side(true), bar_marked(2), bar_muted(true), bar_paused(true, 4.0)] {
             let name = said.split('(').next().unwrap();
             assert!(BAR_HTML.contains(&format!("function {name}(")), "the page has {name}");
         }
@@ -897,12 +1080,14 @@ mod tests {
         assert_eq!(bar_level(7.0), "level(1.00)");
         assert_eq!(bar_level(f64::NAN), "level(0.00)");
         assert_eq!((bar_side(true), bar_side(false)), ("side('top')".to_string(), "side('bottom')".to_string()));
+        // The clock the bar shows while paused is the shell's, to a tenth of a second.
+        assert_eq!((bar_paused(true, 12.34), bar_paused(false, f64::NAN)), ("paused(true, 12.3)".to_string(), "paused(false, 0.0)".to_string()));
     }
 
     #[test]
     fn the_bar_lists_every_key_it_has_and_no_other() {
-        // The keys are registered in `mac.rs`; this holds the page to the same five.
-        for keys in ["<b>⌘</b><b>⇧</b><b>2</b>", "<b>⌥</b><b>⇧</b><b>R</b>", "<b>⌥</b><b>⇧</b><b>H</b>", "<b>⌥</b><b>⇧</b><b>F</b>", "<b>⌥</b><b>⇧</b><b>M</b>"] {
+        // The keys are registered in `mac.rs`; this holds the page to the same six.
+        for keys in ["<b>⌘</b><b>⇧</b><b>2</b>", "<b>⌥</b><b>⇧</b><b>R</b>", "<b>⌥</b><b>⇧</b><b>H</b>", "<b>⌥</b><b>⇧</b><b>F</b>", "<b>⌥</b><b>⇧</b><b>M</b>", "<b>⌥</b><b>⇧</b><b>P</b>"] {
             assert!(BAR_HTML.contains(keys), "the page lists {keys}");
         }
         let listed = BAR_HTML.split("id=\"keys\"").nth(1).and_then(|rest| rest.split("</div>\n\n").next()).expect("the list of keys");
@@ -926,9 +1111,9 @@ mod tests {
         assert_eq!(beside(video, "voice.mp4"), "recordings/2026-12-09 at 20.31.07.voice.mp4");
         assert_eq!(beside(video, "take.json"), "recordings/2026-12-09 at 20.31.07.take.json");
         // By name, not by path: the files sit side by side, wherever the folder is.
-        assert_eq!(take_notes(video, &[], None, None, &[]), json!({ "version": 1, "video": "2026-12-09 at 20.31.07.mp4" }));
+        assert_eq!(take_notes(video, &[], None, None, &[], &[]), json!({ "version": 1, "video": "2026-12-09 at 20.31.07.mp4" }));
         assert_eq!(
-            take_notes(video, &[(&beside(video, "voice.mp4"), 74)], Some((&beside(video, "camera.mov"), -12)), Some(vec![]), &[]),
+            take_notes(video, &[(&beside(video, "voice.mp4"), 74)], Some((&beside(video, "camera.mov"), -12)), Some(vec![]), &[], &[]),
             json!({
                 "version": 1, "video": "2026-12-09 at 20.31.07.mp4",
                 "voice": { "file": "2026-12-09 at 20.31.07.voice.mp4", "startsAfterMs": 74 },
@@ -953,7 +1138,7 @@ mod tests {
         assert_eq!(marks_in_video(&[-200, 1_500, 42_000, 61_000], 60_000), vec![1_500, 42_000]);
         assert_eq!(marks_in_video(&vec![10; MAX_MARKS + 5], 60_000).len(), MAX_MARKS);
         let video = "recordings/a.mp4";
-        assert_eq!(take_notes(video, &[], None, None, &[1_500, 42_000]), json!({ "version": 1, "video": "a.mp4", "marks": [1_500, 42_000] }));
+        assert_eq!(take_notes(video, &[], None, None, &[1_500, 42_000], &[]), json!({ "version": 1, "video": "a.mp4", "marks": [1_500, 42_000] }));
     }
 
     #[test]
@@ -962,7 +1147,7 @@ mod tests {
         // Muted from 0:20 to 0:31: the first file ends, and the next begins 31.25 s into the video.
         let voice = [("recordings/a.voice.mp4", 74), ("recordings/a.voice-2.mp4", 31_250), ("recordings/a.voice-3.mp4", 95_010)];
         assert_eq!(
-            take_notes(video, &voice, None, None, &[]),
+            take_notes(video, &voice, None, None, &[], &[]),
             json!({
                 "version": 1, "video": "a.mp4",
                 // The first is where a reader has always looked; the rest are under it.
@@ -973,8 +1158,83 @@ mod tests {
             })
         );
         // Never muted, the take file is the one it always was.
-        assert_eq!(take_notes(video, &voice[..1], None, None, &[])["voice"], json!({ "file": "a.voice.mp4", "startsAfterMs": 74 }));
+        assert_eq!(take_notes(video, &voice[..1], None, None, &[], &[])["voice"], json!({ "file": "a.voice.mp4", "startsAfterMs": 74 }));
         assert_eq!(beside(video, "voice-2.mp4"), "recordings/a.voice-2.mp4");
+    }
+
+    #[test]
+    fn a_paused_take_is_its_stretches_end_to_end_and_a_pause_is_nowhere_in_it() {
+        let wall = Instant::now();
+        let at = |ms: u64| wall + Duration::from_millis(ms);
+        let ms = Duration::from_millis;
+        // Recorded for 10 s, paused for 20, recorded for 5 more, paused again, and 3 more.
+        let take = Stretches::new(vec![(at(1_000), ms(10_000)), (at(31_000), ms(5_000)), (at(60_000), ms(3_000))]);
+        assert_eq!(take.length(), ms(18_000));
+        assert_eq!((take.starts(0), take.starts(1), take.starts(2)), (ms(0), ms(10_000), ms(15_000)));
+        assert_eq!(take.pauses(), vec![10_000, 15_000]);
+
+        // A moment in a stretch is that far into it, after everything recorded before.
+        assert_eq!(take.at(at(1_000)), Some(0));
+        assert_eq!(take.at(at(4_500)), Some(3_500));
+        assert_eq!(take.at(at(33_000)), Some(12_000));
+        assert_eq!(take.at(at(63_000)), Some(18_000));
+        // One in a pause, before the first picture or after the last is in no video.
+        for nowhere in [0, 500, 11_001, 20_000, 30_999, 36_001, 63_001, 90_000] {
+            assert_eq!(take.at(at(nowhere)), None, "{nowhere}");
+        }
+
+        // A file begun for a stretch sits that long after the stretch's first picture:
+        // a voice 80 ms into the second, a camera a second before the first.
+        assert_eq!(take.beside(1, at(31_080)), Some(10_080));
+        assert_eq!(take.beside(0, at(0)), Some(-1_000));
+        assert_eq!(take.beside(3, at(0)), None);
+
+        // Where the bar was put while paused is where it is when the next stretch begins.
+        assert_eq!(take.from(at(200)), -800);
+        assert_eq!(take.from(at(4_500)), 3_500);
+        assert_eq!(take.from(at(20_000)), 10_000);
+        assert_eq!(take.from(at(40_000)), 15_000);
+        assert_eq!(take.from(at(90_000)), 18_000);
+
+        // Never paused, a take is one stretch, and its file says nothing of pauses.
+        let plain = Stretches::new(vec![(at(1_000), ms(8_000))]);
+        assert_eq!((plain.at(at(3_000)), plain.at(at(9_500)), plain.beside(0, at(1_074))), (Some(2_000), None, Some(74)));
+        assert!(plain.pauses().is_empty());
+        assert_eq!(take_notes("recordings/a.mp4", &[], None, None, &[], &plain.pauses()), json!({ "version": 1, "video": "a.mp4" }));
+        assert_eq!(take_notes("recordings/a.mp4", &[], None, None, &[], &take.pauses()), json!({ "version": 1, "video": "a.mp4", "pauses": [10_000, 15_000] }));
+    }
+
+    #[test]
+    fn the_clock_counts_what_was_recorded_and_stands_still_in_a_pause() {
+        let began = Instant::now();
+        let at = |seconds: u64| began + Duration::from_secs(seconds);
+        let clock = Clock::started(began);
+        assert_eq!((clock.at(at(7)), clock.is_paused()), (Duration::from_secs(7), false));
+        let paused = clock.paused(at(10));
+        assert_eq!((paused.at(at(10)), paused.at(at(95)), paused.is_paused()), (Duration::from_secs(10), Duration::from_secs(10), true));
+        // Paused twice is paused once, and so is going on twice.
+        assert_eq!(paused.paused(at(50)), paused);
+        let going = paused.resumed(at(100));
+        assert_eq!((going.at(at(104)), going.is_paused()), (Duration::from_secs(14), false));
+        assert_eq!(going.resumed(at(103)), going);
+    }
+
+    #[test]
+    fn a_paused_take_names_its_parts_beside_the_video_and_keeps_room_for_its_voice() {
+        let video = "recordings/a.mp4";
+        assert_eq!(beside(video, &part_ending(false, 2)), "recordings/a.part-2.mp4");
+        assert_eq!(beside(video, &part_ending(true, 3)), "recordings/a.camera.part-3.mov");
+        assert_eq!((beside(video, joined_ending(false)), beside(video, joined_ending(true))), ("recordings/a.joined.mp4".to_string(), "recordings/a.camera.joined.mov".to_string()));
+        assert_eq!(beside(video, &voice_ending(2)), "recordings/a.voice-2.mp4");
+
+        // A take that can still go on after 49 pauses needs a file of the voice for each:
+        // muting is refused once unmuting would leave too few.
+        assert!(voice_has_room(1, 1));
+        assert!(voice_has_room(MAX_VOICE_FILES - MAX_PARTS, 1));
+        assert!(!voice_has_room(MAX_VOICE_FILES - MAX_PARTS + 1, 1));
+        // In its last part it can use every file there is, but one for the unmute.
+        assert!(voice_has_room(MAX_VOICE_FILES - 1, MAX_PARTS));
+        assert!(!voice_has_room(MAX_VOICE_FILES, MAX_PARTS));
     }
 
     #[test]
@@ -1128,11 +1388,14 @@ mod tests {
     fn the_status_speaks_the_pages_words() {
         let now = Instant::now();
         assert_eq!(view(&Phase::Idle, now), json!({ "phase": "idle" }));
-        assert_eq!(view(&Phase::Recording { started: now - Duration::from_secs(3) }, now)["phase"], "recording");
-        let saved = Saved { grant_id: "g1".into(), path: "recordings/a.mp4".into(), seconds: 12.5, tracks: vec!["screen"], modified_ms: 9, marks: 2, mutes: 1 };
+        let clock = Clock::started(now - Duration::from_secs(3));
+        assert_eq!(view(&Phase::Recording { clock }, now), json!({ "phase": "recording", "seconds": 3.0, "paused": false }));
+        // Paused a second ago, the clock stands where it stood then.
+        assert_eq!(view(&Phase::Recording { clock: clock.paused(now - Duration::from_secs(1)) }, now), json!({ "phase": "recording", "seconds": 2.0, "paused": true }));
+        let saved = Saved { grant_id: "g1".into(), path: "recordings/a.mp4".into(), seconds: 12.5, tracks: vec!["screen"], modified_ms: 9, marks: 2, mutes: 1, pauses: 3 };
         assert_eq!(
             view(&Phase::Saved(saved.clone()), now),
-            json!({ "phase": "saved", "file": { "grantId": "g1", "path": "recordings/a.mp4", "seconds": 12.5, "tracks": ["screen"], "modified": 9, "marks": 2, "mutes": 1 } })
+            json!({ "phase": "saved", "file": { "grantId": "g1", "path": "recordings/a.mp4", "seconds": 12.5, "tracks": ["screen"], "modified": 9, "marks": 2, "mutes": 1, "pauses": 3 } })
         );
         let failed = view(&Phase::Failed { code: Code::SourceGone, saved: Some(saved) }, now);
         assert_eq!((failed["phase"].as_str(), failed["code"].as_str()), (Some("failed"), Some("source_gone")));

@@ -230,6 +230,7 @@ const KEY_DOES = {
   [RecordKey.SHRINK]: msg`Shrink or show the controls`,
   [RecordKey.MARK]: msg`Mark this moment`,
   [RecordKey.MUTE]: msg`Mute or unmute your microphone`,
+  [RecordKey.PAUSE]: msg`Pause or resume the recording`,
 };
 
 // The keys that work while recording, said before it starts: Stop's always,

@@ -137,6 +137,10 @@ test.skipIf(!ffmpeg)("the moments marked in a take reach the page, and only the 
     expect(readTake(root, video).marks).toEqual([1.5, 4.25, 90]);
     expect((await job("probe", { path: "recordings/a.mp4" })).result.marks).toEqual([1.5, 4.25]);
     // A list that is not one, or a file that was not ours to begin with, is passed over.
+    // Where a take was paused is written beside them and read by nothing: the video is already whole.
+    write("a", notes("a", { marks: [1500], pauses: [61_200] }));
+    expect(readTake(root, video)).toMatchObject({ marks: [1.5], warnings: [] });
+    expect(readTake(root, video).pauses).toBeUndefined();
     write("a", notes("a", { marks: "1500" }));
     expect(readTake(root, video).marks).toBeUndefined();
     write("a", notes("a", { marks: Array.from({ length: 500 }, (_, n) => n * 10) }));

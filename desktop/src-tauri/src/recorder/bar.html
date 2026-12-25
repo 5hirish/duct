@@ -9,8 +9,8 @@
   It can call no command. Everything it asks of the shell is an address it
   goes to, which the window's guard in Rust (`bar_navigation`) turns into the
   one thing that address means and then refuses: stop, start again, discard,
-  mark this moment, mute the mic, be this size, be dragged. `go()` is the
-  only place an address is made.
+  mark this moment, mute the mic, pause, go on, be this size, be dragged.
+  `go()` is the only place an address is made.
 
   The window is the bar: one shape that the shell grows and shrinks with a
   spring (`island.rs`). This page only says how big it wants to be (`fit`),
@@ -75,6 +75,14 @@
   .muted, #mic.off .live, #mic.off .meter { display: none; }
   #mic.off .muted, #dot .muted { display: inline; color: var(--amber); }
   #dot .muted { width: 0.875rem; height: 0.875rem; }
+  /* Paused: the clock stands still in amber, the button offers to go on, and nothing can be marked. */
+  .paused .dot { background: var(--amber); animation: none; }
+  .paused .time { color: var(--amber); }
+  .paused #mark { opacity: 0.4; }
+  .paused .meter i { height: 2px !important; }
+  #pause .on, .paused #pause .off { display: none; }
+  .paused #pause .on { display: inline; color: var(--amber); }
+  #pause.busy { animation: pulse 0.9s ease-in-out infinite; }
   /* How many moments are marked, beside the flag: a number the eye finds without reading. */
   .tally { display: inline-flex; align-items: center; justify-content: center; min-width: 1rem; height: 1rem; padding: 0 0.25rem; border-radius: 0.5rem; background: var(--paper); color: var(--ink); font-size: 0.625rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   .pop { animation: pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
@@ -102,6 +110,7 @@
     <div class="rule"></div>
     <div class="key"><span data-t="keyStop"></span><kbd><b>⌘</b><b>⇧</b><b>2</b></kbd></div>
     <div class="key"><span data-t="again"></span><kbd><b>⌥</b><b>⇧</b><b>R</b></kbd></div>
+    <div class="key"><span data-t="keyPause"></span><kbd><b>⌥</b><b>⇧</b><b>P</b></kbd></div>
     <div class="key"><span data-t="keyMute"></span><kbd><b>⌥</b><b>⇧</b><b>M</b></kbd></div>
     <div class="key"><span data-t="mark"></span><kbd><b>⌥</b><b>⇧</b><b>F</b></kbd></div>
     <div class="key"><span data-t="keyShrink"></span><kbd><b>⌥</b><b>⇧</b><b>H</b></kbd></div>
@@ -117,6 +126,7 @@
     <span class="clock"><span class="dot" aria-hidden="true"></span><span class="time" role="timer" aria-live="off"></span></span>
     <span class="sep"></span>
     <button id="mic" class="icon" data-do="go:mute" aria-pressed="false" hidden><svg class="live" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><svg class="muted" viewBox="0 0 24 24" aria-hidden="true"><line x1="2" x2="22" y1="2" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+    <button id="pause" class="icon" data-do="pause" aria-pressed="false"><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg></button>
     <button id="mark" class="icon" data-do="go:mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg><b class="tally" hidden></b></button>
     <button id="more" class="icon" data-do="toggle:menu" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
     <span class="sep"></span>
@@ -124,7 +134,7 @@
   </div>
   <div id="ask" class="row fade" role="alertdialog" hidden>
     <span class="words"><b id="ask-title"></b> <span data-t="trash"></span></span>
-    <button class="quiet" data-do="show:bar" data-t="keep"></button><button id="ask-yes" class="fill red"></button>
+    <button class="quiet" data-do="keep" data-t="keep"></button><button id="ask-yes" class="fill red"></button>
   </div>
   <div id="saving" class="row fade" role="status" hidden>
     <span class="words" style="display:inline-flex;align-items:center;gap:0.625rem"><span class="spin"></span><b data-t="saving"></b></span>
@@ -133,12 +143,12 @@
 </div>
 <script>
   const WORDS = {
-    en: { mute: "Mute your microphone", unmute: "Unmute your microphone", keyMute: "Mute or unmute your microphone", mark: "Mark this moment", marked: "{n} marked", stop: "Stop", cancel: "Cancel", in: "Recording in", more: "More", again: "Start again", discard: "Discard this take", shrink: "Shrink the controls", show: "Show the controls", keys: "Keyboard shortcuts", keyStop: "Stop and save", keyShrink: "Shrink or show the controls", keyFoot: "They work in any app, and only while Duct is recording.", askAgain: "Start again?", askDiscard: "Discard this take?", trash: "This take goes to the Trash.", keep: "Keep recording", yesDiscard: "Discard", saving: "Saving your recording", drag: "Drag to move" },
-    de: { mute: "Mikrofon stummschalten", unmute: "Stummschaltung aufheben", keyMute: "Stummschaltung ein oder aus", mark: "Diesen Moment markieren", marked: "{n} markiert", stop: "Stopp", cancel: "Abbrechen", in: "Aufnahme in", more: "Mehr", again: "Neu beginnen", discard: "Aufnahme verwerfen", shrink: "Leiste verkleinern", show: "Leiste anzeigen", keys: "Tastenkürzel", keyStop: "Stoppen und sichern", keyShrink: "Leiste verkleinern oder anzeigen", keyFoot: "Sie funktionieren in jeder App, nur während Duct aufnimmt.", askAgain: "Neu beginnen?", askDiscard: "Aufnahme verwerfen?", trash: "Diese Aufnahme kommt in den Papierkorb.", keep: "Weiter aufnehmen", yesDiscard: "Verwerfen", saving: "Aufnahme wird gesichert", drag: "Zum Bewegen ziehen" },
-    es: { mute: "Silenciar tu micrófono", unmute: "Activar tu micrófono", keyMute: "Silenciar o activar tu micrófono", mark: "Marcar este momento", marked: "{n} marcados", stop: "Detener", cancel: "Cancelar", in: "Grabando en", more: "Más", again: "Empezar de nuevo", discard: "Descartar esta toma", shrink: "Encoger los controles", show: "Mostrar los controles", keys: "Atajos de teclado", keyStop: "Detener y guardar", keyShrink: "Encoger o mostrar los controles", keyFoot: "Funcionan en cualquier app, solo mientras Duct graba.", askAgain: "¿Empezar de nuevo?", askDiscard: "¿Descartar esta toma?", trash: "Esta toma va a la Papelera.", keep: "Seguir grabando", yesDiscard: "Descartar", saving: "Guardando tu grabación", drag: "Arrastra para mover" },
-    ja: { mute: "マイクをミュート", unmute: "ミュートを解除", keyMute: "マイクのミュート・解除", mark: "この瞬間をマーク", marked: "{n} 件マーク済み", stop: "停止", cancel: "キャンセル", in: "収録開始まで", more: "その他", again: "やり直す", discard: "このテイクを破棄", shrink: "コントロールを縮小", show: "コントロールを表示", keys: "キーボードショートカット", keyStop: "停止して保存", keyShrink: "コントロールを縮小または表示", keyFoot: "Duct の収録中だけ、どのアプリでも使えます。", askAgain: "やり直しますか？", askDiscard: "このテイクを破棄しますか？", trash: "このテイクはゴミ箱に入ります。", keep: "収録を続ける", yesDiscard: "破棄", saving: "収録を保存中", drag: "ドラッグして移動" },
-    pt: { mute: "Silenciar seu microfone", unmute: "Reativar seu microfone", keyMute: "Silenciar ou reativar seu microfone", mark: "Marcar este momento", marked: "{n} marcados", stop: "Parar", cancel: "Cancelar", in: "Gravando em", more: "Mais", again: "Começar de novo", discard: "Descartar esta gravação", shrink: "Encolher os controles", show: "Mostrar os controles", keys: "Atalhos de teclado", keyStop: "Parar e salvar", keyShrink: "Encolher ou mostrar os controles", keyFoot: "Funcionam em qualquer app, só enquanto o Duct grava.", askAgain: "Começar de novo?", askDiscard: "Descartar esta gravação?", trash: "Esta gravação vai para o Lixo.", keep: "Continuar gravando", yesDiscard: "Descartar", saving: "Salvando sua gravação", drag: "Arraste para mover" },
-    zh: { mute: "静音麦克风", unmute: "取消静音", keyMute: "静音或取消静音麦克风", mark: "标记这一刻", marked: "已标记 {n} 处", stop: "停止", cancel: "取消", in: "即将开始录制", more: "更多", again: "重新开始", discard: "放弃这次录制", shrink: "收起控制条", show: "显示控制条", keys: "键盘快捷键", keyStop: "停止并保存", keyShrink: "收起或显示控制条", keyFoot: "在任何 App 中都可用，仅在 Duct 录制期间有效。", askAgain: "重新开始？", askDiscard: "放弃这次录制？", trash: "这次录制会移到废纸篓。", keep: "继续录制", yesDiscard: "放弃", saving: "正在保存录制", drag: "拖动以移动" },
+    en: { pause: "Pause the recording", resume: "Resume the recording", keyPause: "Pause or resume the recording", mute: "Mute your microphone", unmute: "Unmute your microphone", keyMute: "Mute or unmute your microphone", mark: "Mark this moment", marked: "{n} marked", stop: "Stop", cancel: "Cancel", in: "Recording in", more: "More", again: "Start again", discard: "Discard this take", shrink: "Shrink the controls", show: "Show the controls", keys: "Keyboard shortcuts", keyStop: "Stop and save", keyShrink: "Shrink or show the controls", keyFoot: "They work in any app, and only while Duct is recording.", askAgain: "Start again?", askDiscard: "Discard this take?", trash: "This take goes to the Trash.", keep: "Keep recording", yesDiscard: "Discard", saving: "Saving your recording", drag: "Drag to move" },
+    de: { pause: "Aufnahme pausieren", resume: "Aufnahme fortsetzen", keyPause: "Aufnahme pausieren oder fortsetzen", mute: "Mikrofon stummschalten", unmute: "Stummschaltung aufheben", keyMute: "Stummschaltung ein oder aus", mark: "Diesen Moment markieren", marked: "{n} markiert", stop: "Stopp", cancel: "Abbrechen", in: "Aufnahme in", more: "Mehr", again: "Neu beginnen", discard: "Aufnahme verwerfen", shrink: "Leiste verkleinern", show: "Leiste anzeigen", keys: "Tastenkürzel", keyStop: "Stoppen und sichern", keyShrink: "Leiste verkleinern oder anzeigen", keyFoot: "Sie funktionieren in jeder App, nur während Duct aufnimmt.", askAgain: "Neu beginnen?", askDiscard: "Aufnahme verwerfen?", trash: "Diese Aufnahme kommt in den Papierkorb.", keep: "Weiter aufnehmen", yesDiscard: "Verwerfen", saving: "Aufnahme wird gesichert", drag: "Zum Bewegen ziehen" },
+    es: { pause: "Pausar la grabación", resume: "Reanudar la grabación", keyPause: "Pausar o reanudar la grabación", mute: "Silenciar tu micrófono", unmute: "Activar tu micrófono", keyMute: "Silenciar o activar tu micrófono", mark: "Marcar este momento", marked: "{n} marcados", stop: "Detener", cancel: "Cancelar", in: "Grabando en", more: "Más", again: "Empezar de nuevo", discard: "Descartar esta toma", shrink: "Encoger los controles", show: "Mostrar los controles", keys: "Atajos de teclado", keyStop: "Detener y guardar", keyShrink: "Encoger o mostrar los controles", keyFoot: "Funcionan en cualquier app, solo mientras Duct graba.", askAgain: "¿Empezar de nuevo?", askDiscard: "¿Descartar esta toma?", trash: "Esta toma va a la Papelera.", keep: "Seguir grabando", yesDiscard: "Descartar", saving: "Guardando tu grabación", drag: "Arrastra para mover" },
+    ja: { pause: "収録を一時停止", resume: "収録を再開", keyPause: "収録を一時停止または再開", mute: "マイクをミュート", unmute: "ミュートを解除", keyMute: "マイクのミュート・解除", mark: "この瞬間をマーク", marked: "{n} 件マーク済み", stop: "停止", cancel: "キャンセル", in: "収録開始まで", more: "その他", again: "やり直す", discard: "このテイクを破棄", shrink: "コントロールを縮小", show: "コントロールを表示", keys: "キーボードショートカット", keyStop: "停止して保存", keyShrink: "コントロールを縮小または表示", keyFoot: "Duct の収録中だけ、どのアプリでも使えます。", askAgain: "やり直しますか？", askDiscard: "このテイクを破棄しますか？", trash: "このテイクはゴミ箱に入ります。", keep: "収録を続ける", yesDiscard: "破棄", saving: "収録を保存中", drag: "ドラッグして移動" },
+    pt: { pause: "Pausar a gravação", resume: "Retomar a gravação", keyPause: "Pausar ou retomar a gravação", mute: "Silenciar seu microfone", unmute: "Reativar seu microfone", keyMute: "Silenciar ou reativar seu microfone", mark: "Marcar este momento", marked: "{n} marcados", stop: "Parar", cancel: "Cancelar", in: "Gravando em", more: "Mais", again: "Começar de novo", discard: "Descartar esta gravação", shrink: "Encolher os controles", show: "Mostrar os controles", keys: "Atalhos de teclado", keyStop: "Parar e salvar", keyShrink: "Encolher ou mostrar os controles", keyFoot: "Funcionam em qualquer app, só enquanto o Duct grava.", askAgain: "Começar de novo?", askDiscard: "Descartar esta gravação?", trash: "Esta gravação vai para o Lixo.", keep: "Continuar gravando", yesDiscard: "Descartar", saving: "Salvando sua gravação", drag: "Arraste para mover" },
+    zh: { pause: "暂停录制", resume: "继续录制", keyPause: "暂停或继续录制", mute: "静音麦克风", unmute: "取消静音", keyMute: "静音或取消静音麦克风", mark: "标记这一刻", marked: "已标记 {n} 处", stop: "停止", cancel: "取消", in: "即将开始录制", more: "更多", again: "重新开始", discard: "放弃这次录制", shrink: "收起控制条", show: "显示控制条", keys: "键盘快捷键", keyStop: "停止并保存", keyShrink: "收起或显示控制条", keyFoot: "在任何 App 中都可用，仅在 Duct 录制期间有效。", askAgain: "重新开始？", askDiscard: "放弃这次录制？", trash: "这次录制会移到废纸篓。", keep: "继续录制", yesDiscard: "放弃", saving: "正在保存录制", drag: "拖动以移动" },
   };
   const t = WORDS[(navigator.language || "en").slice(0, 2).toLowerCase()] || WORDS.en;
   const $ = (id) => document.getElementById(id);
@@ -149,11 +159,25 @@
   $("mark").title = `${t.mark}  \u2325\u21e7F`;
 
   // Everything this page asks of the shell: an address, which the guard reads and then refuses to load.
-  const go = (path) => { location.href = "duct-recorder://localhost/" + path; };
+  // One at a time: a page that goes to two addresses in one breath is taken to the second alone, so they
+  // wait in line, and a size nobody has been told yet gives way to the size after it.
+  const line = [];
+  let sending = 0;
+  function send() {
+    const path = line.shift();
+    if (path === undefined) { sending = 0; return; }
+    location.href = "duct-recorder://localhost/" + path;
+    sending = setTimeout(send, 12);
+  }
+  const go = (path) => {
+    if (path.startsWith("size?") && line.length && line[line.length - 1].startsWith("size?")) line.pop();
+    line.push(path);
+    if (!sending) send();
+  };
 
   // What is showing: one row, and at most one panel on it.
   const ROWS = ["count", "bar", "ask", "saving", "dot"];
-  let row = "count", panel = null, asking = null;
+  let row = "count", panel = null, asking = null, held = false;
   function draw() {
     for (const id of ROWS) $(id).hidden = id !== row;
     for (const id of ["menu", "keys"]) $(id).hidden = !(row === "bar" && panel === id);
@@ -175,8 +199,12 @@
     go: (path) => go(path),
     toggle: (id) => show("bar", panel === id ? null : id),
     show: (what) => (what === "bar" ? show("bar") : show("bar", what)),
-    ask: (what) => { asking = what; show("ask"); },
+    // The question holds the take still while it is answered, and "keep recording" sets it going again.
+    // A take the person paused themselves stays paused either way.
+    ask: (what) => { asking = what; if (!held && !document.body.classList.contains("paused")) { held = true; go("pause"); } show("ask"); },
+    keep: () => { if (held) go("resume"); held = false; show("bar"); },
     shrink: () => show(row === "dot" ? "bar" : "dot"),
+    pause: () => { $("pause").classList.add("busy"); go(document.body.classList.contains("paused") ? "resume" : "pause"); },
   };
   document.addEventListener("click", (event) => {
     const el = event.target.closest("[data-do]");
@@ -186,17 +214,27 @@
   });
   $("ask-yes").addEventListener("click", () => { go(asking); });
   document.addEventListener("mousedown", (event) => { if (event.button === 0 && event.target.closest("[data-drag]")) go("drag"); });
-  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && row !== "count" && row !== "saving" && row !== "dot") show("bar"); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && row !== "count" && row !== "saving" && row !== "dot") (row === "ask" ? ACTS.keep() : show("bar")); });
 
   const two = (n) => String(n).padStart(2, "0");
   let ticking = 0;
-  function clock(text) { for (const el of document.querySelectorAll(".time")) el.textContent = text; }
+  // The clock is the length of the video: what was recorded before the last pause, and since it went on.
+  let ran = 0, since = 0;
+  function clock() {
+    const s = Math.floor((ran + (since ? Date.now() - since : 0)) / 1000), h = Math.floor(s / 3600);
+    const text = h ? `${h}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${two(Math.floor(s / 60))}:${two(s % 60)}`;
+    for (const el of document.querySelectorAll(".time")) el.textContent = text;
+    fit();
+  }
 
   // What the shell says to this page (`mod.rs`, the `BAR_` names).
   function counting(left) {
     clearInterval(ticking);
     marked(0);
     muted(false);
+    held = false;
+    paused(false, 0);
+    since = 0;
     const tick = () => { $("left").textContent = left > 0 ? left-- : "\u2026"; };
     tick();
     ticking = setInterval(tick, 1000);
@@ -204,15 +242,25 @@
   }
   function recording() {
     clearInterval(ticking);
-    const began = Date.now();
-    const tick = () => {
-      const s = Math.floor((Date.now() - began) / 1000), h = Math.floor(s / 3600);
-      clock(h ? `${h}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${two(Math.floor(s / 60))}:${two(s % 60)}`);
-      fit();
-    };
-    tick();
-    ticking = setInterval(tick, 250);
+    ran = 0;
+    since = Date.now();
+    clock();
+    ticking = setInterval(clock, 250);
     show("bar");
+  }
+  // The take was paused or resumed, by the button, the key or a question the bar asked: the shell says
+  // which it now is, after doing it, with the seconds recorded so far. Resuming takes as long as a start
+  // does, so the button waits (`busy`) until this says it happened.
+  function paused(on, seconds) {
+    const button = $("pause"), word = on ? t.resume : t.pause;
+    document.body.classList.toggle("paused", on);
+    button.classList.remove("busy");
+    button.setAttribute("aria-pressed", String(on));
+    button.setAttribute("aria-label", word);
+    button.title = `${word}  \u2325\u21e7P`;
+    ran = seconds * 1000;
+    since = on ? 0 : Date.now();
+    clock();
   }
   // The mic's level, 0 to 1, a few times a second while a voice is recorded.
   const bars = [...document.querySelectorAll(".meter i")], WEIGHT = [0.6, 1, 0.75, 0.9, 0.5];
@@ -254,7 +302,7 @@
     fit();
   }
   // Which edge of the screen the bar is nearer, so a panel opens away from it.
-  function side(edge) { document.body.className = edge === "top" ? "top" : "bottom"; }
+  function side(edge) { document.body.classList.toggle("top", edge === "top"); document.body.classList.toggle("bottom", edge !== "top"); }
 
   counting(Number(new URLSearchParams(location.search).get("count")) || 0);
 </script>

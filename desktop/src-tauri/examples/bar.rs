@@ -2,8 +2,9 @@
 //!
 //!     cargo run --example bar            # look at it, press things, drag it
 //!     cargo run --example bar -- shots   # walk its shapes and photograph them into ./target/bar-shots
-//!     cargo run --example bar -- take    # a real take of the main screen: start again, discard, then mark and stop
+//!     cargo run --example bar -- take    # a real take of the main screen: start again, discard, then mark, pause and stop
 //!     cargo run --example bar -- take voice   # the same, with the first microphone on the last take
+//!     cargo run --example bar -- take voice camera   # and the first camera: it records whoever sits at the Mac
 //!
 //! A test cannot open a window, so this is the bar's try-out, the way
 //! `/preview` is a component's. It opens the bar exactly as a take does
@@ -14,8 +15,8 @@
 //!
 //! `take` records the main screen for a few seconds at a time into
 //! ./target/bar-shots/takes, pressing the bar's own Start again, Discard,
-//! Mark and Stop, and says what became of the files and what the take file
-//! holds. It needs Screen Recording allowed
+//! Mark, Pause and Stop, and says what became of the files and what the take
+//! file holds. It needs Screen Recording allowed
 //! for whatever runs it, and three short recordings of the screen end up in
 //! the Trash, which is what Start again and Discard are for.
 //!
@@ -36,7 +37,7 @@ fn main() {
     use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 
     let shots = std::env::args().any(|arg| arg == "shots");
-    let (take, voice) = (std::env::args().any(|arg| arg == "take"), std::env::args().any(|arg| arg == "voice"));
+    let (take, voice, camera) = (std::env::args().any(|arg| arg == "take"), std::env::args().any(|arg| arg == "voice"), std::env::args().any(|arg| arg == "camera"));
     let out = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/bar-shots");
     let _ = std::fs::create_dir_all(&out);
     // The bar remembers where it was left beside Duct's settings: not here.
@@ -68,7 +69,7 @@ fn main() {
                 let folder = out.join("takes");
                 let _ = std::fs::remove_dir_all(&folder);
                 std::fs::create_dir_all(&folder)?;
-                std::thread::spawn(move || real_takes(&handle, &folder, voice));
+                std::thread::spawn(move || real_takes(&handle, &folder, voice, camera));
                 return Ok(());
             }
             std::thread::spawn(move || {
@@ -124,6 +125,10 @@ fn main() {
                 pause(700);
                 shoot("2-muted");
                 say(&bar::bar_muted(false));
+                say(&bar::bar_paused(true, 4.0));
+                pause(700);
+                shoot("2-paused");
+                say(&bar::bar_paused(false, 4.0));
                 say("document.getElementById('more').click()");
                 pause(160);
                 shoot("3-menu-opening");
@@ -145,6 +150,10 @@ fn main() {
                 pause(500);
                 shoot("7-dot-muted");
                 say(&bar::bar_muted(false));
+                say(&bar::bar_paused(true, 9.0));
+                pause(500);
+                shoot("7-dot-paused");
+                say(&bar::bar_paused(false, 9.0));
                 say(bar::BAR_ASK_AGAIN);
                 pause(1000);
                 shoot("8-ask");
@@ -162,10 +171,13 @@ fn main() {
 /// Takes of the main screen through the bar's own buttons: the first is
 /// started again, the second discarded, the third started again and then
 /// stopped while the new one counts down (so nothing follows), the last
-/// marked three times (two of them one moment), then stopped and kept. With
-/// a voice, the last is also muted for a second and a half in its middle.
+/// marked three times (two of them one moment), paused twice (once by its
+/// button, once by the question Start again asks, answered "keep recording"),
+/// marked once more, then stopped and kept: one video out of three parts.
+/// With a voice, the last is also muted for a second and a half before the
+/// first pause; with a camera, it has the camera's picture beside it.
 #[cfg(target_os = "macos")]
-fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool) {
+fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool, camera: bool) {
     use std::time::Duration;
 
     use desktop_lib::bar_tryout as bar;
@@ -188,7 +200,7 @@ fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool) {
     let until = |wanted: &str| (0..80).any(|_| (phase() == wanted) || (pause(250), false).1);
 
     println!("take 1: starting (a countdown first)");
-    if let Err(why) = bar::try_take(app, folder, false) {
+    if let Err(why) = bar::try_take(app, folder, false, false) {
         println!("did not start: {why}");
         return app.exit(1);
     }
@@ -205,7 +217,7 @@ fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool) {
     println!("idle after the discard: {}; the folder holds {:?}; the bar is gone: {}", until("idle"), files(), app.get_webview_window(bar::BAR_LABEL).is_none());
 
     println!("a change of mind: starting, then Start again, then Stop while it counts down");
-    if let Err(why) = bar::try_take(app, folder, false) {
+    if let Err(why) = bar::try_take(app, folder, false, false) {
         println!("did not start: {why}");
         return app.exit(1);
     }
@@ -215,8 +227,8 @@ fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool) {
     press("stop");
     println!("idle after the change of mind: {}; the folder holds {:?}; the bar is gone: {}", until("idle"), files(), app.get_webview_window(bar::BAR_LABEL).is_none());
 
-    println!("take 3: starting{}", if voice { ", with the first microphone" } else { "" });
-    if let Err(why) = bar::try_take(app, folder, voice) {
+    println!("take 3: starting{}{}", if voice { ", with the first microphone" } else { "" }, if camera { ", and the first camera" } else { "" });
+    if let Err(why) = bar::try_take(app, folder, voice, camera) {
         println!("did not start: {why}");
         return app.exit(1);
     }
@@ -235,6 +247,30 @@ fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool) {
         pause(1500);
     }
     pause(500);
+    let say = |said: &str| {
+        if let Some(window) = app.get_webview_window(bar::BAR_LABEL) {
+            let _ = window.eval(said);
+        }
+    };
+    press("pause");
+    pause(1500);
+    println!("paused: {}; the folder holds {:?}", bar::recorder_status(), files());
+    press("mark"); // in a pause there is no moment to mark
+    let asked = std::time::Instant::now();
+    press("resume");
+    let going = (0..200).any(|_| bar::recorder_status()["paused"] == false || (pause(25), false).1);
+    println!("recording again: {going}, {} ms after Resume was pressed: {}", asked.elapsed().as_millis(), bar::recorder_status());
+    pause(1500);
+    press("mark");
+    pause(500);
+    // The question Start again asks holds the take still, and "keep recording" sets it going again.
+    say(bar::BAR_ASK_AGAIN);
+    pause(1500);
+    println!("while it asks: {}", bar::recorder_status());
+    say("ACTS.keep()");
+    let going = (0..200).any(|_| bar::recorder_status()["paused"] == false || (pause(25), false).1);
+    println!("kept, and recording again: {going}: {}", bar::recorder_status());
+    pause(1500);
     press("stop");
     println!("saved after Stop: {}; the folder holds:", until("saved"));
     for name in files() {

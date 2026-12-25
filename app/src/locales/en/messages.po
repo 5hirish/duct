@@ -12820,6 +12820,10 @@ msgstr "pasted image"
 msgid "Pause"
 msgstr "Pause"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Pause or resume the recording"
+msgstr "Pause or resume the recording"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Pause remembering"
 msgstr "Pause remembering"

@@ -47,14 +47,14 @@ extern "C" {
     static AVErrorRecordingSuccessfullyFinishedKey: *const AnyObject;
 }
 
-/// A time, as CoreMedia writes one.
+/// A time, as CoreMedia writes one. `join.rs` reads and makes them too.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct CMTime {
-    value: i64,
-    timescale: i32,
-    flags: u32,
-    epoch: i64,
+pub(super) struct CMTime {
+    pub(super) value: i64,
+    pub(super) timescale: i32,
+    pub(super) flags: u32,
+    pub(super) epoch: i64,
 }
 
 // SAFETY: the same four fields in the same order as CoreMedia's own struct.
@@ -204,8 +204,9 @@ fn is_whole(error: Option<&AnyObject>) -> bool {
 pub struct Camera {
     session: Retained<AnyObject>,
     output: Retained<AnyObject>,
-    /// Kept here because the output does not say it keeps it.
-    recording: Option<Retained<Recording>>,
+    /// Kept here because the output does not say it keeps it: one for each
+    /// file, since a take that is paused and goes on has several.
+    recordings: Vec<Retained<Recording>>,
 }
 
 // SAFETY: `AVCaptureSession` and its outputs may be used from any thread
@@ -244,7 +245,7 @@ impl Camera {
             if fits {
                 let _: () = msg_send![&*session, setSessionPreset: AVCaptureSessionPreset1280x720];
             }
-            let camera = Self { session, output, recording: None };
+            let camera = Self { session, output, recordings: Vec::new() };
             let _: () = msg_send![&*camera.session, startRunning];
             let running: bool = msg_send![&*camera.session, isRunning];
             running.then_some(camera)
@@ -253,6 +254,8 @@ impl Camera {
 
     /// Start writing the picture to `file`. False when the camera has nothing
     /// to give: asked then, AVFoundation would end the app with an exception.
+    /// Again after `stop`, for the next part of a take that was paused: the
+    /// camera stays awake between the two, and nothing of it is written.
     pub fn record(&mut self, file: &Path, callbacks: Callbacks) -> bool {
         let Ok(path) = CString::new(file.as_os_str().as_bytes()) else {
             return false;
@@ -273,8 +276,15 @@ impl Camera {
             let url: Retained<AnyObject> = msg_send![class!(NSURL), fileURLWithPath: &*path];
             let _: () = msg_send![&*self.output, startRecordingToOutputFileURL: &*url, recordingDelegate: &*recording];
         }
-        self.recording = Some(recording);
+        self.recordings.push(recording);
         true
+    }
+
+    /// Whether a file is still being written: after `stop`, until its writer
+    /// has ended it. The next file can begin only once this one has.
+    pub fn is_recording(&self) -> bool {
+        // SAFETY: a getter that returns a `BOOL`.
+        unsafe { msg_send![&*self.output, isRecording] }
     }
 
     /// End the file. `Callbacks::finished` says when it is whole. Waits for the

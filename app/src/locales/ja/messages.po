@@ -12820,6 +12820,10 @@ msgstr "貼り付けた画像"
 msgid "Pause"
 msgstr "一時停止"
 
+#: src/components/editor/RecordSetup.jsx
+msgid "Pause or resume the recording"
+msgstr "収録を一時停止または再開"
+
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Pause remembering"
 msgstr "メモリを一時停止する"
