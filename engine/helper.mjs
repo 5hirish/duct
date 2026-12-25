@@ -49,7 +49,7 @@ import { ENCODERS, PlanError, VIDEO_EXT, AUDIO_EXT, existingFile, guardApiKey, g
 import { WAITS, chapterLines, clippingHabits, habitWords, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims, trimSounds } from "./lib/cut.mjs";
 import { cutIntervals, gapPolicy, pacingFor } from "./lib/pacing.mjs";
 import { speechMap } from "./lib/speech.mjs";
-import { hasFfmpeg, parseRate, probe, run, setSafeInputs } from "./lib/ffmpeg.mjs";
+import { hasFfmpeg, openAt, parseRate, picturesFrom, probe, run, setSafeInputs } from "./lib/ffmpeg.mjs";
 import { LOOKS, listLooks, lookFor, lookStill } from "./lib/look.mjs";
 import { render, soundOf } from "./lib/render.mjs";
 import { applyStyle, driftLoop, loadStyle, lookFiles, withAssets } from "./lib/style.mjs";
@@ -105,6 +105,14 @@ function probeJob(req, { root }) {
   return answer;
 }
 
+// One picture out of a recording: the one that was on screen `sec` seconds in, which in a screen recording
+// can be seconds older than `sec` (`openAt` in lib/ffmpeg.mjs). Asking ffmpeg for the first picture from
+// `sec` on gave the screen's next change, and no picture at all once the screen stood still to the end.
+// `STILL_CLOCK` is how finely "on screen then" is told: a picture half a millisecond late still counts.
+const STILL_CLOCK = 1000;
+const pictureAt = (sec, file, fit) =>
+  [...openAt(sec.toFixed(3)), "-i", file, "-frames:v", "1", "-an", "-vf", `${picturesFrom({ rate: STILL_CLOCK, reach: (sec + 1).toFixed(3) })},${fit}`];
+
 // A dozen is a shelf or a screen of tiles, and one job for all of them is one program started, not twelve.
 // 480 pixels is a tile at twice its size on screen; a frame that still comes out heavier than the cap
 // (it would be noise) is left out, so the answer stays a few hundred kilobytes at most.
@@ -153,7 +161,7 @@ function glance(root, dir, rel, where) {
       rmSync(tmp, { force: true });
       const at = Math.min(10, (info.duration || 0) * 0.2);
       const fit = `scale=${THUMBNAIL_SIDE}:${THUMBNAIL_SIDE}:force_original_aspect_ratio=decrease:force_divisible_by=2`;
-      run(["-ss", at.toFixed(3), "-i", file, "-frames:v", "1", "-an", "-vf", fit, "-pix_fmt", "yuvj420p", "-q:v", "6", tmp]);
+      run([...pictureAt(at, file, fit), "-pix_fmt", "yuvj420p", "-q:v", "6", tmp]);
       renameSync(tmp, target);
     }
     const bytes = readFileSync(target);
@@ -195,7 +203,7 @@ function stillsJob(req, { root, emit }) {
       try {
         for (const q of STILLS_QUALITY) {
           rmSync(tmp, { force: true });
-          run(["-ss", sec.toFixed(3), "-i", file, "-frames:v", "1", "-an", "-vf", fit, "-pix_fmt", "yuvj420p", "-q:v", q, tmp]);
+          run([...pictureAt(sec, file, fit), "-pix_fmt", "yuvj420p", "-q:v", q, tmp]);
           const bytes = readFileSync(tmp);
           if (bytes.length > 0 && bytes.length <= THUMBNAIL_MAX_BYTES) image = bytes.toString("base64url");
           if (image) break;

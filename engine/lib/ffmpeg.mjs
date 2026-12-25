@@ -58,6 +58,29 @@ export function run(args, { quiet = true } = {}) {
   return res.stderr || "";
 }
 
+/**
+ * A recording opened `sec` seconds in, with the picture that was on screen then as its first.
+ *
+ * A screen recorder writes a picture only when the screen changes, so `sec` can fall between two pictures
+ * that are seconds apart. ffmpeg's own `-ss` throws away every picture before `sec`, the one on screen
+ * then among them, and the next change is the first picture it hands over. A stretch that then called its
+ * first picture time zero ran early by however long the screen had stood still, and one that began after
+ * the file's last picture had no picture at all (#940).
+ *
+ * So the file is opened at the key frame before `sec` (`openAt`: ffmpeg still calls `sec` zero, and what
+ * came earlier is below it), and `picturesFrom` is the start of the filter chain that reads it: `fps`
+ * told to begin at zero keeps the last picture at or before zero and shows every later one when it was,
+ * at `rate`. A screen that stood still until the recording was stopped has a picture track shorter than
+ * its sound, so the last picture is held as far as `reach` seconds into the file, which is as far as the
+ * caller reads.
+ *
+ * **Give such an input no length (`-t`).** ffmpeg counts one from the first picture it reads, which is
+ * now the key frame and not `sec`, so the stretch would end early. End it in the chain (`trim`,
+ * `-frames:v`): ffmpeg stops reading a file once its chain has what it asked for.
+ */
+export const openAt = (sec) => ["-noaccurate_seek", "-ss", String(sec)];
+export const picturesFrom = ({ rate, reach, speed = 1 }) => `tpad=stop_mode=clone:stop_duration=${reach},setpts=PTS/${speed},fps=${rate}:start_time=0`;
+
 /** ffmpeg with stderr returned even on success, for filters that report through the log (loudnorm, ebur128). */
 export function runForLog(args) {
   const res = spawnSync(FFMPEG, ["-hide_banner", "-nostats", ...guardInputs(args)], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });

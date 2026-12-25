@@ -216,6 +216,35 @@ test.skipIf(!ffmpeg)("thumbnail answers for each recording it can read, and a ba
   expect((await job("thumbnail", { paths: asked, width: 4000 })).error).toMatchObject({ where: "request.width" });
 });
 
+// A screen recording has a picture only where the screen changed: this one is black for a second, stands
+// still for two, is white from 3 s to 4 s, and its sound runs on to 6 s. 0.11.0 answered a moment in the
+// still with the screen's next change, and a moment after the last picture with no picture (#940).
+test.skipIf(!ffmpeg)("a still and a tile show what was on screen at that moment, however long ago it was drawn", async () => {
+  const file = path.join(root, "raw", "still.mp4");
+  run([
+    "-f", "lavfi", "-i", "color=c=black:s=160x90:r=30:d=6,drawbox=enable='gte(n,90)':c=white:t=fill,select='lt(n,30)+between(n,90,120)'",
+    "-f", "lavfi", "-i", "sine=f=440:d=6", "-fps_mode", "passthrough", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", file,
+  ]);
+  const white = (image) => {
+    const jpg = path.join(root, "still.jpg");
+    const dot = path.join(root, "still.gray");
+    writeFileSync(jpg, Buffer.from(image, "base64url"));
+    run(["-i", jpg, "-frames:v", "1", "-vf", "scale=1:1,format=gray", "-f", "rawvideo", dot]);
+    const lit = readFileSync(dot)[0] > 128;
+    for (const made of [jpg, dot]) rmSync(made);
+    return lit;
+  };
+  try {
+    const { result } = await job("stills", { path: "raw/still.mp4", at: [0.5, 2, 3.5, 5] });
+    expect(result.stills.map((s) => white(s.image))).toEqual([false, false, true, true]);
+    // The tile is from a fifth of the way in, 1.2 s here: inside the still, so black.
+    const { result: tiles } = await job("thumbnail", { paths: ["raw/still.mp4"] });
+    expect(white(tiles.items[0].image)).toBe(false);
+  } finally {
+    rmSync(file);
+  }
+});
+
 test.skipIf(!ffmpeg)("a text file named like a video is not run as a list of files to open", async () => {
   // The guard passes it (it is a file in the folder with a video's name), and plain ffmpeg follows it:
   // this probe reads screen.mp4 through the list. The helper's allowlists are what stop that.
