@@ -5,7 +5,7 @@
 //
 // edit.json (all times in seconds; paths relative to the repo root):
 // {
-//   "fps": 30,                                  // optional; default = first source's frame rate
+//   "fps": 30,                                  // optional; default = the first source's rate, at 60 or under (`workingRate`)
 //   "canvas": [1920, 1080],                     // optional; default = first source's (cropped) size
 //   "crossfadeMs": 30,                          // audio crossfade at every join (Ep1 feedback: no clicks)
 //   "sources": {
@@ -43,7 +43,7 @@
 // are mapped through the cut, so re-cutting never moves a cue off its word; an anchor that lands in
 // removed footage is dropped with a warning.
 import { readFileSync } from "node:fs";
-import { parseRate, probe } from "./ffmpeg.mjs";
+import { parseRate, probe, workingRate } from "./ffmpeg.mjs";
 import { normalizeLayout } from "./layout.mjs";
 
 const SHIP = "ship"; // our metadata namespace inside OTIO objects
@@ -193,7 +193,10 @@ export function buildTimeline(edit, { name = "edit" } = {}) {
   const sourceIds = Object.keys(edit.sources ?? {});
   if (!sourceIds.length) throw new Error("edit.json has no sources");
   if (!edit.ranges?.length) throw new Error("edit.json has no ranges");
-  const rate = parseRate(edit.fps ?? probe(firstSource(edit).path).rate);
+  // A rate the edit states is the author's own choice. One read from the recording is held to what Duct
+  // works at (`workingRate`).
+  const stated = edit.fps ?? null;
+  const rate = stated === null ? workingRate(probe(firstSource(edit).path).rate) : parseRate(stated);
   const fps = rate.value;
   const canvas = canvasOf(edit);
   for (const r of edit.ranges) if (!edit.sources[r.source]) throw new Error(`Range uses unknown source "${r.source}"`);

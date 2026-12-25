@@ -102,6 +102,31 @@ export function parseRate(rate) {
   return { num, den, value: num / den };
 }
 
+/**
+ * The frame rate Duct works at for a recording whose file says `rate`: that rate, or the nearest whole
+ * fraction of it at `TOP_RATE` or under. 120 → 60, 240 → 60, 100 → 50, "120000/1001" → "60000/1001".
+ *
+ * What a file says is ffprobe's guess from the smallest gap between two pictures, not a count of
+ * pictures. Duct's recorder asks for 30 a second and macOS hands them over on the screen's own beat, so
+ * a take from a 120 Hz screen says 120: rendered at that, three frames in four were copies, the render
+ * took 1.7 times as long, and the file was faster than the 60 most places take (#943). A whole fraction
+ * keeps a recording that really is that fast even: every second or third picture, never a stutter.
+ *
+ * Cuts snap to this rate's frames and the render makes this many, so `probe`, `cut` and `render` must
+ * all take it from here.
+ */
+export const TOP_RATE = 60;
+export function workingRate(rate) {
+  const { num, den, value } = parseRate(rate);
+  const parts = Math.ceil(value / TOP_RATE - 1e-9);
+  if (parts <= 1) return { num, den, value };
+  // A rate given as a number that is not whole (59.94) has no fraction to keep exact.
+  if (!Number.isInteger(num) || !Number.isInteger(den)) return parseRate(value / parts);
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  const shared = gcd(num, den * parts);
+  return { num: num / shared, den: (den * parts) / shared, value: value / parts };
+}
+
 const probeCache = new Map();
 
 /** Video size, frame rate, duration and audio stream count of a media file. */

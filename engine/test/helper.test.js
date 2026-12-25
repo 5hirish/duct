@@ -245,6 +245,41 @@ test.skipIf(!ffmpeg)("a still and a tile show what was on screen at that moment,
   }
 });
 
+// A take from a 120 Hz screen: 30 pictures a second, handed over on the screen's own beat, so two of them
+// are a 120th of a second apart now and then and the file says 120 frames a second. 0.11.0 took the file's
+// word: `probe` and `cut` answered 120, and the render made 120 frames a second, three in four of them
+// copies (#943).
+test.skipIf(!ffmpeg)("a recording that says 120 frames a second is worked on at 60, by probe, cut and render alike", async () => {
+  const file = path.join(root, "raw", "fast.mp4");
+  run([
+    "-f", "lavfi", "-i", "testsrc2=d=3:s=320x180:r=120,select='not(mod(n,4))+eq(n,5)+eq(n,131)'",
+    "-f", "lavfi", "-i", "aevalsrc=0.5*sin(2*PI*440*t)*lt(mod(t\\,1)\\,0.6):d=3:s=16000",
+    "-fps_mode", "passthrough", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", file,
+  ]);
+  try {
+    expect(probe(file).rate).toBe("120/1");
+    expect((await job("probe", { path: "raw/fast.mp4" })).result.fps).toBe(60);
+    const captions = [0, 1, 2].map((i) => ({ text: `w${i}`, startMs: i * 1000, endMs: i * 1000 + 600 }));
+    const cut = (await job("cut", { path: "raw/fast.mp4", captions, spec: {} })).result;
+    expect(cut.fps).toBe(60);
+    // A plan carries the rate `cut` answered. One kept from before still says 120, and one that says
+    // nothing is read from the file: each is two seconds at 60 frames a second.
+    for (const fps of [cut.fps, 120, undefined]) {
+      const { code } = await job("render", {
+        edit: { ...(fps && { fps }), sources: { a: { path: "raw/fast.mp4" } }, ranges: [{ source: "a", start: 0.5, end: 2.5 }] },
+        out: "fast-cut.mp4", encoder: "x264",
+      });
+      expect(code).toBe(0);
+      const out = path.join(root, "fast-cut.mp4");
+      expect(probe(out).rate).toBe("60/1");
+      expect(countFrames(out)).toBe(120);
+      rmSync(out);
+    }
+  } finally {
+    rmSync(file);
+  }
+}, 60_000);
+
 test.skipIf(!ffmpeg)("a text file named like a video is not run as a list of files to open", async () => {
   // The guard passes it (it is a file in the folder with a video's name), and plain ffmpeg follows it:
   // this probe reads screen.mp4 through the list. The helper's allowlists are what stop that.
