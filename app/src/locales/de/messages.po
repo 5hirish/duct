@@ -3704,6 +3704,10 @@ msgstr "Audit fehlgeschlagen"
 #~ msgid "Audit my site"
 #~ msgstr "Meine Website auditieren"
 
+#: src/lib/skills.js
+msgid "Audit my website and tell me what to fix first."
+msgstr "Führe ein Audit meiner Website durch und sag mir, was zuerst behoben werden soll."
+
 #: src/app/(start)/start/page.jsx
 #~ msgid "Audits it in about three minutes"
 #~ msgstr "Auditiert sie in etwa drei Minuten"
@@ -4555,6 +4559,10 @@ msgstr "Wird geprüft…"
 #: src/components/docs/DocTools.jsx
 msgid "Checklist"
 msgstr "Checkliste"
+
+#: src/lib/skills.js
+msgid "Checks your website the way a search engine reads it, scores it, and ranks what to fix first."
+msgstr "Prüft deine Website so, wie eine Suchmaschine sie liest, bewertet sie und ordnet, was zuerst behoben werden sollte."
 
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "Chimes, videos, music"
@@ -16441,6 +16449,10 @@ msgstr "Registrierungen, Anmeldungen und Upgrades, ein Name über Web und App hi
 msgid "Since last time"
 msgstr "Seit dem letzten Mal"
 
+#: src/lib/skills.js
+msgid "Site audit"
+msgstr "Website-Audit"
+
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "Site to audit"
 #~ msgstr "Zu prüfende Website"
@@ -17899,6 +17911,10 @@ msgstr "Die Aufnahme liegt nicht mehr in ihrem Ordner. Lege sie zurück oder fü
 #: src/hooks/useAgentNotifications.js
 msgid "The reply is ready when you are."
 msgstr "Die Antwort ist bereit, wenn du es bist."
+
+#: src/lib/skills.js
+msgid "The report appears on your canvas. Press Fix it on any fix and Duct works out that one change with you. Your site is never changed for you."
+msgstr "Der Bericht erscheint auf deiner Canvas. Klicke bei jeder Korrektur auf „Beheben“ und Duct erarbeitet diese eine Änderung mit dir. Deine Website wird nie für dich verändert."
 
 #: src/lib/skills.js
 msgid "The report appears on your canvas. Set it to refresh weekly and the same page shows the new numbers."

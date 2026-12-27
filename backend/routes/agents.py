@@ -89,8 +89,8 @@ from service.artifact_store import (
     FILE_ATTACHED,
     ArtifactPersister,
     artifacts_for_conversation,
-    load_report_as_versioned,
     store_file,
+    stored_report_versions,
 )
 from service.auth import get_current_user, get_current_user_optional, get_user_provider_keys
 from service.crawl.fetcher import SSRFError, validate_public_url
@@ -2144,11 +2144,7 @@ async def _start_seo_audit(
         group_id = None
         try:
             with next(db_session()) as db:
-                rows = [a for a in artifacts_for_conversation(db, conv_id) if a.kind == "report"]
-            if rows:
-                group_id = rows[-1].group_id
-                versions = sorted((a for a in rows if a.group_id == group_id), key=lambda a: a.version)
-                rehydrated = [load_report_as_versioned(a) for a in versions]
+                group_id, rehydrated = stored_report_versions(db, conv_id)
         except Exception:
             logger.warning("agents: report rehydration failed for %s", conv_id, exc_info=True)
         if not rehydrated:

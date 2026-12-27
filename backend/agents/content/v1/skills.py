@@ -3,6 +3,9 @@
 ``agents/skills/library`` holds the steps; this is where they meet Content's
 own tools. A runner calls :func:`build_canvas_skills` and mounts what comes
 back: the sets to hide until asked for, and the reader who checks a post.
+
+A job that is another agent's own (the site audit) is built by that agent and
+handed in by the runner: Content knows nothing of it but the skill's name.
 """
 
 from __future__ import annotations
@@ -21,7 +24,7 @@ from agents.content.v1.writer import build_writer_tools_lc, restore_writer
 from agents.core.deep_session import RunLimits, tool_sources_middleware
 from agents.models import ModelName, Provider, model_sees_images
 from agents.tools.video.tools import EDIT_VIDEO
-from agents.skills import ACCESSIBILITY, APP, CONTENT_PLANNER, DASHBOARD, DESIGN, DOCUMENT, POST_WRITER, READABILITY, REPORT, UI_UX, VIDEO_EDITOR, VISUALS, builtin_skills, skill_guidance, skill_reference
+from agents.skills import ACCESSIBILITY, APP, CONTENT_PLANNER, DASHBOARD, DESIGN, DOCUMENT, POST_WRITER, READABILITY, REPORT, SITE_AUDIT, UI_UX, VIDEO_EDITOR, VISUALS, builtin_skills, skill_guidance, skill_reference
 
 
 @dataclass
@@ -67,9 +70,12 @@ def build_canvas_skills(
     llm: Any,
     injected_llm: bool,
     guards: list[Any],
+    audit: tuple[dict[str, Any], str],
 ) -> CanvasSkills:
     """``llm`` runs the reader who checks a post; ``injected_llm`` says it is a
-    test's, which the planner's research must then use too."""
+    test's, which the planner's research must then use too. ``audit`` is the
+    site audit's tools by name and its rules, as the audit built them
+    (``agents/audit/v1/canvas.build_audit_skill_lc``)."""
     vision = model_sees_images(model)
     planner = build_planner_tools_lc(
         chat, project_id, emit, api_key=api_key, provider=provider, model=model, thinking=thinking,
@@ -82,6 +88,7 @@ def build_canvas_skills(
         POST_WRITER: (writer, post_rules()),
         VISUALS: (writer, visual_rules(vision=vision)),
         VIDEO_EDITOR: ({**writer, **video}, ""),
+        SITE_AUDIT: audit,
         # The page artifacts work with BuildReport, the chat's own, which
         # stays mounted on the canvas: loading one brings its words alone.
         REPORT: ({}, ""),

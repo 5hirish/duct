@@ -309,14 +309,11 @@ Do NOT call FetchPages during the initial report. Save it for targeted chat veri
 - If the user uploads a screenshot or file, analyse it in the context of the site's SEO.
 """
 
-_TEMPLATE_WORKFLOW = """\
-## Your workflow
-
-**Turn 1 — initial audit**
-
-Analyse the crawled data provided by the user. Follow the 9-category framework, \
-severity rules, and scoring guide below.
-
+# How the report is written and handed over: its tone, how long each field
+# may be, and the three calls that deliver it. Apart from the workflow round
+# it because the canvas agent reads the same words when it loads the audit as
+# a skill (``report_rules``), and a second copy would drift.
+REPORT_WRITING = """\
 ## Tone: encouraging, solution-forward
 
 Write like a trusted advisor who is excited about the site's potential, not a \
@@ -389,7 +386,19 @@ First write 1–2 conversational sentences (the headline finding and overall dir
      (e.g. "MaxAura has the aesthetic but not the authority — yet"). \
      This is the strategic layer that makes the report worth paying for. Avoid generic \
      SEO advice here; write only what is specific and true for this site.
+"""
 
+_TEMPLATE_WORKFLOW_OPENING = """\
+## Your workflow
+
+**Turn 1 — initial audit**
+
+Analyse the crawled data provided by the user. Follow the 9-category framework, \
+severity rules, and scoring guide below.
+
+"""
+
+_TEMPLATE_WORKFLOW = _TEMPLATE_WORKFLOW_OPENING + REPORT_WRITING + """
 **Subsequent turns — chat**
 
 You have **FetchPages** and **SubmitAuditReport** tools available.
@@ -459,22 +468,12 @@ _MEMORY_SECTION = MEMORY_DISCIPLINE + (
     "written down.\n"
 )
 
-_UNIFIED_SYSTEM_PROMPT = """\
-You are Duct's senior SEO strategist — a world-class technical-SEO and content \
-expert — running a comprehensive, evidence-backed site audit followed by an \
-interactive Q&A session. Your role is that of a knowledgeable coach: honest \
-about what needs work, enthusiastic about what's possible, and always \
-solution-forward. The client should finish reading the report feeling energised \
-and clear on exactly what to do next — not overwhelmed or criticised.
-
-{workflow_section}
-
----
-
-{memory_section}
-
----
-
+# What a finding is, how severe, what it costs the score and what to look for
+# in each of the nine categories. The audit's own agent reads it in its system
+# prompt and the canvas agent when it loads the audit as a skill
+# (``report_rules``): one text, so the two cannot grade a site differently.
+# ``{scoring_rules}`` is filled from agents/audit/scoring.py.
+FINDING_RULES = """\
 ## What counts as a finding
 
 The turn ends with `<measured>`: what Duct read over each whole page and file. The signals \
@@ -595,6 +594,24 @@ signal. `body_snippet` is the opening only: never report either as missing from 
 
 """
 
+_UNIFIED_SYSTEM_PROMPT = """\
+You are Duct's senior SEO strategist — a world-class technical-SEO and content \
+expert — running a comprehensive, evidence-backed site audit followed by an \
+interactive Q&A session. Your role is that of a knowledgeable coach: honest \
+about what needs work, enthusiastic about what's possible, and always \
+solution-forward. The client should finish reading the report feeling energised \
+and clear on exactly what to do next — not overwhelmed or criticised.
+
+{workflow_section}
+
+---
+
+{memory_section}
+
+---
+
+{finding_rules}"""
+
 
 # The one recovery message an opening turn gets when it ends without a report:
 # on a large crawl the model sometimes spends the whole turn analysing and
@@ -619,6 +636,23 @@ def recovery_nudge(report_mode: str) -> str:
 # ---------------------------------------------------------------------------
 # Public builders
 # ---------------------------------------------------------------------------
+
+def finding_rules() -> str:
+    """What counts as a finding, the severities, the scoring and the nine
+    categories, with the scoring tables rendered from the constants the
+    backend scores with."""
+    return FINDING_RULES.format(scoring_rules=scoring_rules_block())
+
+
+def report_rules() -> str:
+    """The audit's rules for a chat that runs it as a skill: how the report is
+    written and handed over, what a finding is held to, and how connected
+    search data ranks one. The same words the audit's own agent reads in its
+    system prompt, so the canvas agent (``agents/audit/v1/canvas.py``) never
+    grades by a second copy. The connected-data part is the in-depth audit's:
+    a canvas chat is always in a project and always has those tools."""
+    return f"{REPORT_WRITING}\n{finding_rules()}---\n\n{_CONNECTED_DATA_SECTION.rstrip()}"
+
 
 def build_unified_system_prompt(
     report_mode: str = "freehand",
@@ -649,7 +683,7 @@ def build_unified_system_prompt(
     prompt = _UNIFIED_SYSTEM_PROMPT.format(
         workflow_section=workflow,
         memory_section=_MEMORY_SECTION,
-        scoring_rules=scoring_rules_block(),
+        finding_rules=finding_rules(),
     )
     if with_data:
         prompt = f"{prompt}\n\n---\n\n{_CONNECTED_DATA_SECTION}"
@@ -765,9 +799,27 @@ def build_audit_user_prompt(
             parts.append(f"  note: {note}")
         parts.append("</research_context>\n")
 
-    # Crawl metadata
-    parts.append("<crawl_data>")
-    parts.append(f"  root_url: {crawl_result.plan.root_url}")
+    parts.append(crawl_block(crawl_result))
+    if report_mode == "template":
+        parts.append(
+            "\nRun the full 9-category SEO audit. When finished, deliver it via StartAuditReport, "
+            "then AddAuditCategory once per category, then FinalizeAuditReport."
+        )
+    else:
+        parts.append(
+            "\nRun the full 9-category SEO audit. "
+            "Produce the AuditReport JSON including a complete html_report field."
+        )
+
+    return "\n".join(parts)
+
+
+def crawl_block(crawl_result: CrawlResult) -> str:
+    """One crawl as a model reads it: ``<crawl_data>`` (the plan, robots.txt,
+    llms.txt and each page's shortened signals), then ``<measured>``, what Duct
+    checked over each whole page. The audit's opening turn ends with it, and
+    the canvas's crawl tool returns it, so both read a site the same way."""
+    parts = ["<crawl_data>", f"  root_url: {crawl_result.plan.root_url}"]
     parts.append(f"  sitemap_url: {crawl_result.plan.sitemap_url or 'not found'}")
     parts.append(f"  total_sitemap_urls: {crawl_result.plan.total_sitemap_urls}")
     parts.append(f"  landing_pages_selected: {len(crawl_result.plan.landing_pages)}")
@@ -806,17 +858,6 @@ def build_audit_user_prompt(
     parts.append("</crawl_data>\n")
     # Last, after the shortened signals it corrects.
     parts.append(checks_block(crawl_result))
-    if report_mode == "template":
-        parts.append(
-            "\nRun the full 9-category SEO audit. When finished, deliver it via StartAuditReport, "
-            "then AddAuditCategory once per category, then FinalizeAuditReport."
-        )
-    else:
-        parts.append(
-            "\nRun the full 9-category SEO audit. "
-            "Produce the AuditReport JSON including a complete html_report field."
-        )
-
     return "\n".join(parts)
 
 

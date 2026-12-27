@@ -221,6 +221,18 @@ describe("the wider allowlist", () => {
     expect(row.meta.urls).toHaveLength(3);
   });
 
+  it("draws a reopened crawl as it was live: the site, the pages read, a refusal as failed", () => {
+    const crawl = '<page url="https://acme.io/" type="home" status="200">…</page><page url="https://acme.io/blog" type="blog" status="200">…</page><page url="https://acme.io/gone" type="page" status="0">';
+    const [read, refused] = activitiesFromEvents([
+      use("CrawlSite", "c1", { url: "acme.io" }),
+      { kind: "tool_result", data: { name: "CrawlSite", tool_use_id: "c1", result: crawl, is_error: false } },
+      use("CrawlSite", "c2", { url: "https://elsewhere.example" }),
+      result("CrawlSite", "c2", { status: "error", message: "Not a site this chat may open." }),
+    ]);
+    expect(read).toMatchObject({ kind: ActivityKind.WEB_FETCH, status: StepStatus.SUCCESS, title: "acme.io", meta: { count: 2, failed: 1 } });
+    expect(refused).toMatchObject({ status: StepStatus.ERROR, title: "elsewhere.example", error: "Not a site this chat may open." });
+  });
+
   it("says what memory was asked and how much it had, never the entries", () => {
     const [row] = activitiesFromEvents([
       use("SearchMemory", "m1", { query: "pricing" }),

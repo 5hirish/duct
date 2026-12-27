@@ -9,6 +9,9 @@
  *  - a report (a run of an artifact): the artifact's own layout at its full
  *    height, under a PinLayer, because pointing at a part is the canvas's
  *    whole argument;
+ *  - the SEO audit's report (the site-audit skill): the report the SEO Audit
+ *    screen draws, under the same pins, and "Fix it" on a fix asks the canvas
+ *    agent for that one fix in this chat;
  *  - an HTML brief: a sandboxed frame under the frame policy, at a fixed
  *    height with its own scroll (a model's page cannot be measured from out
  *    here);
@@ -50,6 +53,10 @@ import { MarkdownView } from "@/components/artifacts/ArtifactRenderer";
 import PinLayer from "@/components/artifacts/PinLayer";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import DraftView from "@/components/artifacts/host/DraftView";
+// A static import on purpose: what it draws with (the artifact host and its
+// blocks) is already here through StoredArtifactRun, so there is nothing
+// heavy left to load late.
+import SiteHealthReport from "@/components/audit/SiteHealthReport";
 import SealedHtmlFrame from "@/components/artifacts/host/SealedHtmlFrame";
 import PlanViewport from "@/components/content/PlanViewport";
 import PostViewport from "@/components/content/PostViewport";
@@ -73,6 +80,7 @@ import { formatBytes, relativeTime } from "@/lib/format";
 import { LoadError, canRetry, loadError } from "@/lib/loadError";
 import { isClip, mediaTitle } from "@/lib/mediaAssets";
 import { draftReady, draftRevises, draftStoredAs } from "@/lib/reportDraft";
+import { fixAsk } from "@/lib/siteHealth";
 import { cn } from "@/lib/utils";
 import FilePreview, { fileIcon, fileLabel } from "./FilePreview";
 
@@ -142,10 +150,14 @@ export function frameIcon(frame) {
   return KIND_ICON[frame.kind] || FileText;
 }
 
-/** One stored document, ready to draw: a run's row, or a brief's bytes. */
+// Drawn from the stored row's data (structured_json), which the list leaves
+// out, never from bytes to sniff: a report, and the SEO audit's report.
+const ROW_FORMATS = new Set([FrameFormat.RUN, FrameFormat.AUDIT]);
+
+/** One stored document, ready to draw: a report's row, or a brief's bytes. */
 export async function loadStoredFrame(doc) {
-  if (frameFormat(doc) === FrameFormat.RUN) {
-    return { format: FrameFormat.RUN, row: await getArtifact(doc.id) };
+  if (ROW_FORMATS.has(frameFormat(doc))) {
+    return { format: frameFormat(doc), row: await getArtifact(doc.id) };
   }
   if (frameFormat(doc) === FrameFormat.FILE) {
     // Too big or of a kind nothing draws: a card, and nothing is fetched.
@@ -176,6 +188,8 @@ export function cacheLoads(load) {
 
 const KIND_OF_FORMAT = {
   [FrameFormat.RUN]: FrameKind.RUN,
+  // A report like any other on the desk: its width, its icon, its pins.
+  [FrameFormat.AUDIT]: FrameKind.RUN,
   [FrameFormat.HTML]: FrameKind.HTML,
   [FrameFormat.MARKDOWN]: FrameKind.MARKDOWN,
 };
@@ -245,26 +259,31 @@ export function useBoardFrames({
       const title = doc.title || t`Untitled`;
       const version = doc.version;
       const when = relativeTime(doc.created_at, { locale: i18n.locale });
-      if (frameFormat(doc) === FrameFormat.FILE) {
+      const format = frameFormat(doc);
+      if (format === FrameFormat.FILE) {
         out.push(fileDocFrame(doc, { pins, load, i18n, t }));
         continue;
       }
       out.push({
         key: doc.group_id || doc.id,
-        kind: KIND_OF_FORMAT[frameFormat(doc)] || FrameKind.DOC,
+        kind: KIND_OF_FORMAT[format] || FrameKind.DOC,
         artboard: artboardOf(doc),
         bare: Boolean(artboardOf(doc)),
         buildsOn: doc.builds_on,
         // A report takes comment pins; on the desk their toggle is in the
         // frame's title bar rather than over the shrunken report.
-        commentable: Boolean(pins) && frameFormat(doc) === FrameFormat.RUN,
+        commentable: Boolean(pins) && ROW_FORMATS.has(format),
         title,
         meta: doc === revises ? t`being revised` : when ? t`v${version} · ${when}` : t`v${version}`,
         succeeds: doc === storedAs ? DRAFT_FRAME : undefined,
-        onOpen: onOpen ? () => onOpen(doc) : null,
+        // The workspace's document view reads a brief's bytes or a run, and
+        // would open the audit's report as an empty page: no way there yet.
+        onOpen: onOpen && format !== FrameFormat.AUDIT ? () => onOpen(doc) : null,
         // The stored row a public link is made of (#838), where one can be.
         share: canShare(doc) ? doc : null,
-        body: <StoredBody doc={doc} title={title} pins={pins} onOpen={onOpen} loadFrame={load} />,
+        // Whoever a fix would be handed to is working unless the session is
+        // idle, so the audit's "Fix it" buttons wait, as its own screen's do.
+        body: <StoredBody doc={doc} title={title} pins={pins} onOpen={onOpen} loadFrame={load} onSendMessage={onSendMessage} busy={!idle} />,
       });
     }
     if (!storedAs && !revises && draftReady(draft)) {
@@ -499,7 +518,7 @@ function WritingBody({ writing }) {
   );
 }
 
-function StoredBody({ doc, title, pins, onOpen, loadFrame }) {
+function StoredBody({ doc, title, pins, onOpen, loadFrame, onSendMessage, busy }) {
   const { t } = useLingui();
   const focusFrame = useContext(FocusFrameContext);
   const readOn = () => (focusFrame ? focusFrame(doc.group_id || doc.id) : onOpen?.(doc));
@@ -547,7 +566,7 @@ function StoredBody({ doc, title, pins, onOpen, loadFrame }) {
           <SkeletonDocument className="px-4 py-5 @md:px-6" label={t`Loading ${title}`} />
         </ZoomBox>
       ) : (
-        <FrameBody frame={frame} title={title} pins={pins} onReadOn={readOn} doc={doc} />
+        <FrameBody frame={frame} title={title} pins={pins} onReadOn={readOn} doc={doc} onSendMessage={onSendMessage} busy={busy} />
       )}
     </div>
   );
@@ -588,14 +607,29 @@ function FrameError({ code, onRetry }) {
 const DESK_PINS = "[&>[data-pin-ui]:first-child]:hidden";
 const barOwnsPins = (mode) => mode === FrameMode.DESK || mode === FrameMode.FOCUS;
 
-export function FrameBody({ frame, title, pins, onReadOn, doc = null }) {
+/** The SEO audit's report, drawn as the SEO Audit screen draws it. "Fix it"
+ *  asks for that one fix in this chat, in the words that screen sends
+ *  (`fixAsk`); with nobody to ask, the cards have no button. */
+function AuditBody({ row, pinnable, onSendMessage, busy }) {
+  const onFix = useMemo(() => onSendMessage && ((fix) => onSendMessage(fixAsk(fix))), [onSendMessage]);
+  return <SiteHealthReport data={row?.structured_json?.structured_data} onFix={onFix} busy={busy} pinnable={pinnable} />;
+}
+
+/** `onSendMessage` and `busy` are for a frame with a button that asks the
+ *  agent for something (the audit's fixes); the others take neither. */
+export function FrameBody({ frame, title, pins, onReadOn, doc = null, onSendMessage, busy = false }) {
   const mode = useFrameMode();
   const focused = mode === FrameMode.FOCUS;
   if (frame.format === FrameFormat.FILE) return <FileBody file={frame.file} doc={doc} title={title} pins={pins} onReadOn={onReadOn} />;
-  if (frame.format === FrameFormat.RUN) {
+  if (ROW_FORMATS.has(frame.format)) {
     const report = frame.row;
     const reportId = report?.id || "";
-    const body = <StoredArtifactRun artifact={report} pinnable={Boolean(pins)} className="px-4 py-5 @md:px-6" />;
+    const audit = frame.format === FrameFormat.AUDIT;
+    const body = audit ? (
+      <AuditBody row={report} pinnable={Boolean(pins)} onSendMessage={onSendMessage} busy={busy} />
+    ) : (
+      <StoredArtifactRun artifact={report} pinnable={Boolean(pins)} className="px-4 py-5 @md:px-6" />
+    );
     // Edge to edge, so the frame's rounded corners have to cut it.
     const edge = Boolean(artboardOf(report));
     if (!pins) return <ZoomBox clip={edge}>{body}</ZoomBox>;
@@ -613,7 +647,9 @@ export function FrameBody({ frame, title, pins, onReadOn, doc = null }) {
         <ZoomBox clip={edge}>{body}</ZoomBox>
       </PinLayer>
     );
-    return focused ? <div className={cn("mx-auto w-full", edge ? "max-w-7xl py-4 @md:py-6" : "max-w-3xl")}>{layer}</div> : layer;
+    // The audit's report centres itself at its own measure (SiteHealthReport).
+    if (!focused || audit) return layer;
+    return <div className={cn("mx-auto w-full", edge ? "max-w-7xl py-4 @md:py-6" : "max-w-3xl")}>{layer}</div>;
   }
   if (frame.format === FrameFormat.HTML) {
     return (

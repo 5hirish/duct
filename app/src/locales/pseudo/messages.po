@@ -3698,6 +3698,10 @@ msgstr ""
 #~ msgid "Audit my site"
 #~ msgstr ""
 
+#: src/lib/skills.js
+msgid "Audit my website and tell me what to fix first."
+msgstr ""
+
 #: src/app/(start)/start/page.jsx
 #~ msgid "Audits it in about three minutes"
 #~ msgstr ""
@@ -4548,6 +4552,10 @@ msgstr ""
 
 #: src/components/docs/DocTools.jsx
 msgid "Checklist"
+msgstr ""
+
+#: src/lib/skills.js
+msgid "Checks your website the way a search engine reads it, scores it, and ranks what to fix first."
 msgstr ""
 
 #: src/components/editor/RecordSetup.jsx
@@ -16436,6 +16444,10 @@ msgstr ""
 msgid "Since last time"
 msgstr ""
 
+#: src/lib/skills.js
+msgid "Site audit"
+msgstr ""
+
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "Site to audit"
 #~ msgstr ""
@@ -17893,6 +17905,10 @@ msgstr ""
 
 #: src/hooks/useAgentNotifications.js
 msgid "The reply is ready when you are."
+msgstr ""
+
+#: src/lib/skills.js
+msgid "The report appears on your canvas. Press Fix it on any fix and Duct works out that one change with you. Your site is never changed for you."
 msgstr ""
 
 #: src/lib/skills.js

@@ -47,6 +47,7 @@ from service.crawl.fetcher import SSRFError, fetch, make_client, validate_public
 
 logger = logging.getLogger(__name__)
 
+FETCH_PAGES_TOOL = "FetchPages"
 _MAX_URLS_PER_CALL = 10
 _FULL_BODY_CHARS = 5_000  # vs the 500-char snippet in the shallow crawl
 
@@ -126,17 +127,30 @@ def build_audit_tools(
     report_mode: str = "freehand",
     on_submit_report: Callable[[dict], Any] | None = None,
     on_category_added: Callable[[int, dict], Any] | None = None,
+    refuse: Callable[[str], str | None] | None = None,
 ) -> list[StructuredTool]:
     """Build the audit tools scoped to this session's site.
 
     Returns a list for ``create_agent(tools=...)``. ``report_mode="template"``
     adds the incremental report-building tools; ``"freehand"`` exposes only
     FetchPages.
+
+    The tools read ``crawl_result`` when they are called, never when they are
+    built: on the canvas they are built before any site is crawled, and the
+    crawl fills the same object later (``agents/audit/v1/canvas.py``).
+
+    ``refuse`` says why a page may not be opened, or None when it may: the
+    canvas agent holds the person's accounts, so which addresses it opens is
+    decided in code (``agents/core/web_reach.py``). The audit's own agent
+    holds none and passes nothing.
     """
-    root_host = urlparse(crawl_result.plan.root_url).netloc.lower().removeprefix("www.")
-    page_types = {page_key(p.url): p.page_type for p in crawl_result.pages}
 
     async def fetch_pages(urls: list[str]) -> str:
+        root_host = urlparse(crawl_result.plan.root_url).netloc.lower().removeprefix("www.")
+        if not root_host:
+            # In FetchPages' own shape, so its row in the chat reads as failed.
+            return json.dumps({"pages": [], "errors": ["No site is being audited yet. Crawl the site first."]})
+        page_types = {page_key(p.url): p.page_type for p in crawl_result.pages}
         capped = urls[:_MAX_URLS_PER_CALL]
         valid: list[str] = []
         errors: list[str] = []
@@ -145,6 +159,9 @@ def build_audit_tools(
             host = urlparse(url).netloc.lower().removeprefix("www.")
             if host != root_host:
                 errors.append(f"{url}: not from audited site (expected {root_host})")
+                continue
+            if refuse is not None and (why := refuse(url)):
+                errors.append(f"{url}: {why}")
                 continue
             try:
                 validate_public_url(url)
@@ -187,7 +204,7 @@ def build_audit_tools(
     tools: list[StructuredTool] = [
         StructuredTool.from_function(
             coroutine=fetch_pages,
-            name="FetchPages",
+            name=FETCH_PAGES_TOOL,
             description=(
                 "Fetch full page signals for one or more URLs from the audited site. "
                 "Returns structured SEO signals plus up to 5 000 chars of body text — "

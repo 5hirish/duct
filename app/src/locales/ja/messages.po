@@ -3704,6 +3704,10 @@ msgstr "監査に失敗しました"
 #~ msgid "Audit my site"
 #~ msgstr "サイトを監査"
 
+#: src/lib/skills.js
+msgid "Audit my website and tell me what to fix first."
+msgstr "ウェブサイトを監査して、最初に修正すべき箇所を教えてください。"
+
 #: src/app/(start)/start/page.jsx
 #~ msgid "Audits it in about three minutes"
 #~ msgstr "約3分で監査します"
@@ -4555,6 +4559,10 @@ msgstr "確認中…"
 #: src/components/docs/DocTools.jsx
 msgid "Checklist"
 msgstr "チェックリスト"
+
+#: src/lib/skills.js
+msgid "Checks your website the way a search engine reads it, scores it, and ranks what to fix first."
+msgstr "検索エンジンが読み取る方法でウェブサイトをチェックし、スコア化して、最初に修正すべき箇所の優先順位を付けます。"
 
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "Chimes, videos, music"
@@ -16442,6 +16450,10 @@ msgstr "登録、ログイン、アップグレード、ウェブとアプリで
 msgid "Since last time"
 msgstr "前回から"
 
+#: src/lib/skills.js
+msgid "Site audit"
+msgstr "サイト監査"
+
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "Site to audit"
 #~ msgstr "監査対象サイト"
@@ -17900,6 +17912,10 @@ msgstr "録画が元のフォルダにありません。元に戻すか、もう
 #: src/hooks/useAgentNotifications.js
 msgid "The reply is ready when you are."
 msgstr "準備ができたら返信できます。"
+
+#: src/lib/skills.js
+msgid "The report appears on your canvas. Press Fix it on any fix and Duct works out that one change with you. Your site is never changed for you."
+msgstr "レポートはキャンバスに表示されます。修正項目で「Fix it（修正する）」を押すと、Ductがその変更をあなたと一緒に進めます。サイトが勝手に変更されることはありません。"
 
 #: src/lib/skills.js
 msgid "The report appears on your canvas. Set it to refresh weekly and the same page shows the new numbers."
