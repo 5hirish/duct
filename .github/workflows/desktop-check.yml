@@ -22,8 +22,8 @@ name: desktop — compile check
 # the three places a regression reaches a user as "the app does nothing": the
 # sidecar handshake line, deep-link parsing, and the keyring error text. They
 # ran nowhere before this step existed. `--lib` only: no integration-test
-# target, no doctests, and the ChatGPT callback tests bind a fixed loopback
-# port, which a runner has free.
+# target and no doctests. The ChatGPT callback tests listen on loopback ports
+# the OS picks, never on the fixed pair the sign-in itself uses.
 
 on:
   pull_request:
