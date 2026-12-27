@@ -18131,6 +18131,10 @@ msgid "Transcripts"
 msgstr "转录文本"
 
 #: src/app/(app)/settings/models/page.jsx
+msgid "Transcripts may then use an online model, which sends the recording’s sound online."
+msgstr "转录随后可能会使用在线模型，这会将录音的声音发送至线上。"
+
+#: src/app/(app)/settings/models/page.jsx
 msgid "Transcripts will stop until you download it again or add a key."
 msgstr "转录将停止，直到你重新下载或添加密钥。"
 

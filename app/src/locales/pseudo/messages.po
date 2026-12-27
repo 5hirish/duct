@@ -19533,6 +19533,10 @@ msgid "Transcripts"
 msgstr ""
 
 #: src/app/(app)/settings/models/page.jsx
+msgid "Transcripts may then use an online model, which sends the recording’s sound online."
+msgstr ""
+
+#: src/app/(app)/settings/models/page.jsx
 msgid "Transcripts will stop until you download it again or add a key."
 msgstr ""
 

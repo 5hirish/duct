@@ -19539,6 +19539,10 @@ msgid "Transcripts"
 msgstr "文字起こし"
 
 #: src/app/(app)/settings/models/page.jsx
+msgid "Transcripts may then use an online model, which sends the recording’s sound online."
+msgstr "文字起こしではオンラインモデルを使用する場合があり、録音された音声がオンラインに送信されます。"
+
+#: src/app/(app)/settings/models/page.jsx
 msgid "Transcripts will stop until you download it again or add a key."
 msgstr "再ダウンロードするかキーを追加するまで、文字起こしは停止します。"
 

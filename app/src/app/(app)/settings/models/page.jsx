@@ -369,12 +369,15 @@ function YourAi() {
     const job = local?.models?.find((model) => model.id === id)?.job;
     // What her next transcript runs on once the files are gone. Said before
     // she agrees: with a key, removing this is choosing to send sound online.
-    const goesOnline = job === "transcripts" && Boolean(speech?.provider);
+    // `providers` is null until the status has answered: not knowing whether
+    // she has a key is not "she has none", so the dialog then says "may".
     const after = job !== "transcripts"
       ? ""
-      : goesOnline
-        ? t`Transcripts will then use your online model, which sends the recording’s sound online.`
-        : t`Transcripts will stop until you download it again or add a key.`;
+      : providers === null
+        ? t`Transcripts may then use an online model, which sends the recording’s sound online.`
+        : speech?.provider
+          ? t`Transcripts will then use your online model, which sends the recording’s sound online.`
+          : t`Transcripts will stop until you download it again or add a key.`;
     const sure = await confirm({
       title: t`Remove “${name}” from this computer?`,
       description: [t`Its files are deleted. You can download it again any time.`, after].filter(Boolean).join(" "),
