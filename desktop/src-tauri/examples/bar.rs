@@ -5,6 +5,7 @@
 //!     cargo run --example bar -- take    # a real take of the main screen: start again, discard, then mark, pause and stop
 //!     cargo run --example bar -- take voice   # the same, with the first microphone on the last take
 //!     cargo run --example bar -- take voice camera   # and the first camera: it records whoever sits at the Mac
+//!     cargo run --example bar -- take sound   # the last take records the computer's sound, switched off across a pause
 //!
 //! A test cannot open a window, so this is the bar's try-out, the way
 //! `/preview` is a component's. It opens the bar exactly as a take does
@@ -38,6 +39,7 @@ fn main() {
 
     let shots = std::env::args().any(|arg| arg == "shots");
     let (take, voice, camera) = (std::env::args().any(|arg| arg == "take"), std::env::args().any(|arg| arg == "voice"), std::env::args().any(|arg| arg == "camera"));
+    let sound = std::env::args().any(|arg| arg == "sound");
     let out = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/bar-shots");
     let _ = std::fs::create_dir_all(&out);
     // The bar remembers where it was left beside Duct's settings: not here.
@@ -69,7 +71,7 @@ fn main() {
                 let folder = out.join("takes");
                 let _ = std::fs::remove_dir_all(&folder);
                 std::fs::create_dir_all(&folder)?;
-                std::thread::spawn(move || real_takes(&handle, &folder, voice, camera));
+                std::thread::spawn(move || real_takes(&handle, &folder, voice, camera, sound));
                 return Ok(());
             }
             std::thread::spawn(move || {
@@ -103,6 +105,8 @@ fn main() {
                 shoot("1-counting");
                 pause(2000);
                 say(bar::BAR_RECORDING);
+                // A take that records the computer's sound: the menu has its switch.
+                say(&bar::bar_sound(true));
                 // A voice, more or less: the meter moves.
                 let (meter, levels) = (window.clone(), [0.2, 0.55, 0.8, 0.35, 0.6, 0.15, 0.7, 0.45]);
                 std::thread::spawn(move || {
@@ -137,6 +141,10 @@ fn main() {
                 shoot("3-menu-opening");
                 pause(900);
                 shoot("4-menu");
+                say(&bar::bar_sound(false));
+                pause(500);
+                shoot("4-menu-sound-off");
+                say(&bar::bar_sound(true));
                 say("document.querySelector('[data-do=\"show:keys\"]').click()");
                 pause(1000);
                 shoot("5-keys");
@@ -181,9 +189,11 @@ fn main() {
 /// button, once by the question Start again asks, answered "keep recording"),
 /// marked once more, then stopped and kept: one video out of three parts.
 /// With a voice, the last is also muted for a second and a half before the
-/// first pause; with a camera, it has the camera's picture beside it.
+/// first pause; with a camera, it has the camera's picture beside it; with
+/// the computer's sound, the sound is switched off before the first pause
+/// and on again after it, so one stretch without it runs across the pause.
 #[cfg(target_os = "macos")]
-fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool, camera: bool) {
+fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool, camera: bool, sound: bool) {
     use std::time::Duration;
 
     use desktop_lib::bar_tryout as bar;
@@ -206,7 +216,7 @@ fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool, cam
     let until = |wanted: &str| (0..80).any(|_| (phase() == wanted) || (pause(250), false).1);
 
     println!("take 1: starting (a countdown first)");
-    if let Err(why) = bar::try_take(app, folder, false, false) {
+    if let Err(why) = bar::try_take(app, folder, false, false, false) {
         println!("did not start: {why}");
         return app.exit(1);
     }
@@ -223,7 +233,7 @@ fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool, cam
     println!("idle after the discard: {}; the folder holds {:?}; the bar is gone: {}", until("idle"), files(), app.get_webview_window(bar::BAR_LABEL).is_none());
 
     println!("a change of mind: starting, then Start again, then Stop while it counts down");
-    if let Err(why) = bar::try_take(app, folder, false, false) {
+    if let Err(why) = bar::try_take(app, folder, false, false, false) {
         println!("did not start: {why}");
         return app.exit(1);
     }
@@ -234,7 +244,7 @@ fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool, cam
     println!("idle after the change of mind: {}; the folder holds {:?}; the bar is gone: {}", until("idle"), files(), app.get_webview_window(bar::BAR_LABEL).is_none());
 
     println!("take 3: starting{}{}", if voice { ", with the first microphone" } else { "" }, if camera { ", and the first camera" } else { "" });
-    if let Err(why) = bar::try_take(app, folder, voice, camera) {
+    if let Err(why) = bar::try_take(app, folder, voice, camera, sound) {
         println!("did not start: {why}");
         return app.exit(1);
     }
@@ -258,6 +268,12 @@ fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool, cam
             let _ = window.eval(said);
         }
     };
+    if sound {
+        // Off while it records: the screen goes on in a new file that takes no sound.
+        press("sound");
+        pause(1500);
+        println!("the computer's sound is off; the folder holds {:?}", files());
+    }
     press("pause");
     pause(1500);
     println!("paused: {}; the folder holds {:?}", bar::recorder_status(), files());
@@ -269,6 +285,12 @@ fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool, cam
     pause(1500);
     press("mark");
     pause(500);
+    if sound {
+        // On again, in the part that began without it.
+        press("sound");
+        pause(1500);
+        println!("the computer's sound is on again; the folder holds {:?}", files());
+    }
     // The question Start again asks holds the take still, and "keep recording" sets it going again.
     say(bar::BAR_ASK_AGAIN);
     pause(1500);

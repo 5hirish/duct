@@ -109,6 +109,7 @@ const BAR_MARK: &str = "/mark";
 const BAR_MUTE: &str = "/mute";
 const BAR_PAUSE: &str = "/pause";
 const BAR_RESUME: &str = "/resume";
+const BAR_SOUND: &str = "/sound";
 
 /// How small and how large the bar's page may ask its window to be, in
 /// points: a dot with a clock, up to the question it asks before a take is
@@ -151,6 +152,13 @@ pub fn bar_muted(muted: bool) -> String {
 /// says so, since a voice nobody is recording is otherwise found at playback.
 pub fn bar_talking(talking: bool) -> String {
     format!("talking({talking})")
+}
+
+/// The computer's sound is being recorded, or was switched off: what the bar
+/// shows is what the shell did. Said first as the take begins, and only for
+/// a take that records it: the bar has a switch for it from then on.
+pub fn bar_sound(on: bool) -> String {
+    format!("sound({on})")
 }
 
 /// The take was paused or goes on again, and this many seconds of it are
@@ -199,6 +207,9 @@ pub enum BarNavigation {
     Pause,
     /// Go on recording after a pause.
     Resume,
+    /// Switch the computer's sound off, or on again: nothing of it is
+    /// written meanwhile.
+    Sound,
     /// Anything else, a web page included: go nowhere.
     Refuse,
 }
@@ -218,6 +229,7 @@ pub fn bar_navigation(url: &tauri::Url) -> BarNavigation {
         BAR_MUTE => BarNavigation::Mute,
         BAR_PAUSE => BarNavigation::Pause,
         BAR_RESUME => BarNavigation::Resume,
+        BAR_SOUND => BarNavigation::Sound,
         _ => BarNavigation::Refuse,
     }
 }
@@ -380,6 +392,26 @@ pub fn voice_has_room(files: usize, parts: usize) -> bool {
 
 /// Two presses of mute closer than this are one: a key held down.
 pub const MUTE_APART: Duration = Duration::from_millis(400);
+
+/// Two presses of the computer sound's switch closer than this are one.
+pub const SOUND_APART: Duration = Duration::from_millis(400);
+
+/// The stretches of a video the computer's sound was switched off for, in
+/// milliseconds from and to, as the take file lists them. `files` is the
+/// screen's files in order: where each starts in the video, how long it is
+/// there, and whether it records the sound. Files without it that meet are
+/// one stretch: a take that went on after a pause with the sound still off.
+pub fn sound_off(files: &[(Duration, Duration, bool)]) -> Vec<(i64, i64)> {
+    let mut off: Vec<(i64, i64)> = Vec::new();
+    for (at, lasts, _) in files.iter().filter(|(_, _, sound)| !sound) {
+        let (from, to) = (at.as_millis() as i64, (*at + *lasts).as_millis() as i64);
+        match off.last_mut().filter(|(_, until)| *until >= from) {
+            Some((_, until)) => *until = to,
+            None => off.push((from, to)),
+        }
+    }
+    off
+}
 
 /// How loud, on the meter's 0 to 1, a reading has to be to count as a voice:
 /// 35 decibels below full scale. Speech at arm's length from a laptop reads
@@ -603,14 +635,17 @@ fn name_of(rel: &str) -> &str {
 /// (`marks_in_video`), and where the video was paused (`Stretches::pauses`):
 /// the video is whole, and these are the places two stretches of it meet. An
 /// empty list of clicks means nobody clicked; no list means clicks were off.
-/// Marks and pauses are listed only when there were some. The render helper
+/// Marks and pauses are listed only when there were some, and so are the
+/// stretches the computer's sound was switched off for (`soundOff`, each
+/// from and to, in milliseconds): the video is silent there, and this says it
+/// was meant. The render helper
 /// reads it (`engine/lib/take.mjs`): change both together.
 ///
 /// `voice` is the voice's files in the order they were begun. There is more
 /// than one when the mic was muted: muting ends a file and unmuting begins
 /// the next, so what was said meanwhile is in none of them. The first is
 /// where a reader has always looked; the rest are listed under it, in `then`.
-pub fn take_notes(video: &str, voice: &[(&str, i64)], camera: Option<(&str, i64)>, clicks: Option<Vec<Value>>, marks: &[i64], pauses: &[i64]) -> Value {
+pub fn take_notes(video: &str, voice: &[(&str, i64)], camera: Option<(&str, i64)>, clicks: Option<Vec<Value>>, marks: &[i64], pauses: &[i64], sound_off: &[(i64, i64)]) -> Value {
     let piece = |(file, after_ms): &(&str, i64)| json!({ "file": name_of(file), "startsAfterMs": after_ms });
     let mut notes = json!({ "version": 1, "video": name_of(video) });
     if let Some((first, then)) = voice.split_first() {
@@ -630,6 +665,9 @@ pub fn take_notes(video: &str, voice: &[(&str, i64)], camera: Option<(&str, i64)
     }
     if !pauses.is_empty() {
         notes["pauses"] = json!(pauses);
+    }
+    if !sound_off.is_empty() {
+        notes["soundOff"] = sound_off.iter().map(|(from, to)| json!([from, to])).collect();
     }
     notes
 }
@@ -715,11 +753,13 @@ pub struct Saved {
     pub mutes: usize,
     /// How many times it was paused.
     pub pauses: usize,
+    /// How many times the computer's sound was switched off or on in it.
+    pub sound_switches: usize,
 }
 
 impl Saved {
     fn view(&self) -> Value {
-        json!({ "grantId": self.grant_id, "path": self.path, "seconds": self.seconds, "tracks": self.tracks, "modified": self.modified_ms, "marks": self.marks, "mutes": self.mutes, "pauses": self.pauses })
+        json!({ "grantId": self.grant_id, "path": self.path, "seconds": self.seconds, "tracks": self.tracks, "modified": self.modified_ms, "marks": self.marks, "mutes": self.mutes, "pauses": self.pauses, "soundSwitches": self.sound_switches })
     }
 }
 
@@ -1034,14 +1074,15 @@ pub fn try_bar(app: &AppHandle) -> bool {
 /// pick is made here where a person would make it in Apple's picker, and
 /// everything after it is the recorder as it ships. Needs Screen Recording
 /// allowed for whatever runs it, like the real-Mac tests. With `voice`, the
-/// first microphone too, and with `camera` the first camera: the try-out is
-/// a running app, so it is the one place outside Duct a camera can be tried.
+/// first microphone too, with `camera` the first camera, and with `sound`
+/// the computer's sound: the try-out is a running app, so it is the one place
+/// outside Duct a camera can be tried.
 #[cfg(all(debug_assertions, target_os = "macos"))]
-pub fn try_take(app: &AppHandle, folder: &Path, voice: bool, camera: bool) -> Result<(), Value> {
+pub fn try_take(app: &AppHandle, folder: &Path, voice: bool, camera: bool, sound: bool) -> Result<(), Value> {
     let grant = store().ok_or_else(|| refusal(Code::Failed))?.grant(folder, grants::now()).map_err(|_| refusal(Code::Revoked))?;
     let mic = voice.then(|| native::mics().into_iter().next().map(|(id, _)| id)).flatten();
     let camera = camera.then(|| native::cameras().into_iter().next().map(|(id, _)| id)).flatten();
-    let request = StartRequest { source: "try-out".into(), grant_id: grant.id, mic, camera, sound: false, clicks: false };
+    let request = StartRequest { source: "try-out".into(), grant_id: grant.id, mic, camera, sound, clicks: false };
     native::try_pick(&request.source).map_err(refusal)?;
     recorder_start(app.clone(), request)
 }
@@ -1080,6 +1121,7 @@ mod tests {
         assert_eq!(nav("duct-recorder://localhost/mute"), BarNavigation::Mute);
         assert_eq!(nav("duct-recorder://localhost/pause"), BarNavigation::Pause);
         assert_eq!(nav("duct-recorder://localhost/resume"), BarNavigation::Resume);
+        assert_eq!(nav("duct-recorder://localhost/sound"), BarNavigation::Sound);
         assert_eq!(nav("duct-recorder://localhost/size?w=396&h=48"), BarNavigation::Size(396.0, 48.0));
         for elsewhere in ["duct-recorder://localhost/other", "https://app.getduct.ai/", "tauri://localhost/index.html", "file:///etc/hosts", "javascript:void(0)"] {
             assert_eq!(nav(elsewhere), BarNavigation::Refuse, "{elsewhere}");
@@ -1114,7 +1156,7 @@ mod tests {
         // path; every path it is ever handed is spelled in the page.
         assert_eq!(BAR_HTML.matches(BAR_SCHEME).count(), 1, "one place makes an address");
         assert!(BAR_HTML.contains(&format!("location.href = \"{BAR_SCHEME}://localhost/\" + path")));
-        for path in [BAR_STOP, BAR_AGAIN, BAR_DISCARD, BAR_DRAG, BAR_MARK, BAR_MUTE, BAR_PAUSE, BAR_RESUME] {
+        for path in [BAR_STOP, BAR_AGAIN, BAR_DISCARD, BAR_DRAG, BAR_MARK, BAR_MUTE, BAR_PAUSE, BAR_RESUME, BAR_SOUND] {
             let name = path.trim_start_matches('/');
             assert!(BAR_HTML.contains(&format!("\"{name}\"")) || BAR_HTML.contains(&format!("go:{name}")), "the page asks for {name}");
             assert_ne!(nav(&format!("{BAR_SCHEME}://localhost{path}")), BarNavigation::Refuse);
@@ -1124,7 +1166,7 @@ mod tests {
 
     #[test]
     fn the_bar_answers_everything_the_shell_says_to_it() {
-        for said in [BAR_RECORDING.to_string(), BAR_SAVING.to_string(), BAR_SHRINK.to_string(), BAR_ASK_AGAIN.to_string(), bar_counting(), bar_level(0.5), bar_side(true), bar_marked(2), bar_muted(true), bar_paused(true, 4.0), bar_talking(true)] {
+        for said in [BAR_RECORDING.to_string(), BAR_SAVING.to_string(), BAR_SHRINK.to_string(), BAR_ASK_AGAIN.to_string(), bar_counting(), bar_level(0.5), bar_side(true), bar_marked(2), bar_muted(true), bar_paused(true, 4.0), bar_talking(true), bar_sound(false)] {
             let name = said.split('(').next().unwrap();
             assert!(BAR_HTML.contains(&format!("function {name}(")), "the page has {name}");
         }
@@ -1163,9 +1205,9 @@ mod tests {
         assert_eq!(beside(video, "voice.mp4"), "recordings/2026-12-09 at 20.31.07.voice.mp4");
         assert_eq!(beside(video, "take.json"), "recordings/2026-12-09 at 20.31.07.take.json");
         // By name, not by path: the files sit side by side, wherever the folder is.
-        assert_eq!(take_notes(video, &[], None, None, &[], &[]), json!({ "version": 1, "video": "2026-12-09 at 20.31.07.mp4" }));
+        assert_eq!(take_notes(video, &[], None, None, &[], &[], &[]), json!({ "version": 1, "video": "2026-12-09 at 20.31.07.mp4" }));
         assert_eq!(
-            take_notes(video, &[(&beside(video, "voice.mp4"), 74)], Some((&beside(video, "camera.mov"), -12)), Some(vec![]), &[], &[]),
+            take_notes(video, &[(&beside(video, "voice.mp4"), 74)], Some((&beside(video, "camera.mov"), -12)), Some(vec![]), &[], &[], &[]),
             json!({
                 "version": 1, "video": "2026-12-09 at 20.31.07.mp4",
                 "voice": { "file": "2026-12-09 at 20.31.07.voice.mp4", "startsAfterMs": 74 },
@@ -1190,7 +1232,7 @@ mod tests {
         assert_eq!(marks_in_video(&[-200, 1_500, 42_000, 61_000], 60_000), vec![1_500, 42_000]);
         assert_eq!(marks_in_video(&vec![10; MAX_MARKS + 5], 60_000).len(), MAX_MARKS);
         let video = "recordings/a.mp4";
-        assert_eq!(take_notes(video, &[], None, None, &[1_500, 42_000], &[]), json!({ "version": 1, "video": "a.mp4", "marks": [1_500, 42_000] }));
+        assert_eq!(take_notes(video, &[], None, None, &[1_500, 42_000], &[], &[]), json!({ "version": 1, "video": "a.mp4", "marks": [1_500, 42_000] }));
     }
 
     #[test]
@@ -1245,7 +1287,7 @@ mod tests {
         // Muted from 0:20 to 0:31: the first file ends, and the next begins 31.25 s into the video.
         let voice = [("recordings/a.voice.mp4", 74), ("recordings/a.voice-2.mp4", 31_250), ("recordings/a.voice-3.mp4", 95_010)];
         assert_eq!(
-            take_notes(video, &voice, None, None, &[], &[]),
+            take_notes(video, &voice, None, None, &[], &[], &[]),
             json!({
                 "version": 1, "video": "a.mp4",
                 // The first is where a reader has always looked; the rest are under it.
@@ -1256,7 +1298,7 @@ mod tests {
             })
         );
         // Never muted, the take file is the one it always was.
-        assert_eq!(take_notes(video, &voice[..1], None, None, &[], &[])["voice"], json!({ "file": "a.voice.mp4", "startsAfterMs": 74 }));
+        assert_eq!(take_notes(video, &voice[..1], None, None, &[], &[], &[])["voice"], json!({ "file": "a.voice.mp4", "startsAfterMs": 74 }));
         assert_eq!(beside(video, "voice-2.mp4"), "recordings/a.voice-2.mp4");
     }
 
@@ -1298,8 +1340,14 @@ mod tests {
         let plain = Stretches::new(vec![(at(1_000), ms(8_000))]);
         assert_eq!((plain.at(at(3_000)), plain.at(at(9_500)), plain.beside(0, at(1_074))), (Some(2_000), None, Some(74)));
         assert!(plain.pauses().is_empty());
-        assert_eq!(take_notes("recordings/a.mp4", &[], None, None, &[], &plain.pauses()), json!({ "version": 1, "video": "a.mp4" }));
-        assert_eq!(take_notes("recordings/a.mp4", &[], None, None, &[], &take.pauses()), json!({ "version": 1, "video": "a.mp4", "pauses": [10_000, 15_000] }));
+        assert_eq!(take_notes("recordings/a.mp4", &[], None, None, &[], &plain.pauses(), &[]), json!({ "version": 1, "video": "a.mp4" }));
+        assert_eq!(take_notes("recordings/a.mp4", &[], None, None, &[], &take.pauses(), &[]), json!({ "version": 1, "video": "a.mp4", "pauses": [10_000, 15_000] }));
+        // The stretches the computer's sound was switched off for, each from and to: the files without
+        // it, and two of them that meet (a pause with the sound off) are one stretch.
+        let file = |at: u64, lasts: u64, sound: bool| (ms(at), ms(lasts), sound);
+        assert_eq!(sound_off(&[file(0, 4_000, true), file(4_000, 5_500, false), file(9_500, 2_500, true), file(12_000, 400, false), file(12_400, 600, false), file(13_000, 2_000, true)]), [(4_000, 9_500), (12_000, 13_000)]);
+        assert!(sound_off(&[file(0, 4_000, true)]).is_empty());
+        assert_eq!(take_notes("recordings/a.mp4", &[], None, None, &[], &[], &[(4_000, 9_500), (12_000, 13_000)]), json!({ "version": 1, "video": "a.mp4", "soundOff": [[4_000, 9_500], [12_000, 13_000]] }));
     }
 
     #[test]
@@ -1490,10 +1538,10 @@ mod tests {
         assert_eq!(view(&Phase::Recording { clock }, now), json!({ "phase": "recording", "seconds": 3.0, "paused": false }));
         // Paused a second ago, the clock stands where it stood then.
         assert_eq!(view(&Phase::Recording { clock: clock.paused(now - Duration::from_secs(1)) }, now), json!({ "phase": "recording", "seconds": 2.0, "paused": true }));
-        let saved = Saved { grant_id: "g1".into(), path: "recordings/a.mp4".into(), seconds: 12.5, tracks: vec!["screen"], modified_ms: 9, marks: 2, mutes: 1, pauses: 3 };
+        let saved = Saved { grant_id: "g1".into(), path: "recordings/a.mp4".into(), seconds: 12.5, tracks: vec!["screen"], modified_ms: 9, marks: 2, mutes: 1, pauses: 3, sound_switches: 4 };
         assert_eq!(
             view(&Phase::Saved(saved.clone()), now),
-            json!({ "phase": "saved", "file": { "grantId": "g1", "path": "recordings/a.mp4", "seconds": 12.5, "tracks": ["screen"], "modified": 9, "marks": 2, "mutes": 1, "pauses": 3 } })
+            json!({ "phase": "saved", "file": { "grantId": "g1", "path": "recordings/a.mp4", "seconds": 12.5, "tracks": ["screen"], "modified": 9, "marks": 2, "mutes": 1, "pauses": 3, "soundSwitches": 4 } })
         );
         let failed = view(&Phase::Failed { code: Code::SourceGone, saved: Some(saved) }, now);
         assert_eq!((failed["phase"].as_str(), failed["code"].as_str()), (Some("failed"), Some("source_gone")));
