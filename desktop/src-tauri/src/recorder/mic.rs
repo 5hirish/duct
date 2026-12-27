@@ -301,4 +301,39 @@ mod tests {
         std::thread::sleep(METER_IDLE * 2);
         assert!(METER.lock().unwrap().is_none(), "the meter closed");
     }
+
+    /// What the bar's "you're talking" rests on (`Talking`), against the
+    /// real microphone: a quiet room is nobody talking, the Mac reading a
+    /// sentence aloud is, and it stops being said once the room is quiet
+    /// again. Ignored by default: it needs a mic that hears this Mac's
+    /// speakers, at a volume a person would talk at, and it speaks aloud.
+    ///
+    ///   cargo test --lib the_real_talking -- --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn the_real_talking_is_heard_and_a_quiet_room_is_not() {
+        use super::super::{Talking, TALKING_LEVEL, TALKING_QUIET};
+        const EVERY: Duration = Duration::from_millis(125);
+        assert_eq!(access(), Access::Allowed, "the microphone is allowed for this terminal");
+        let mut talking = Talking::default();
+        let mut read = |readings: usize| -> (Vec<f64>, Vec<bool>) {
+            (0..readings).map(|_| (std::thread::sleep(EVERY), level(None)).1).map(|heard| (heard, talking.hears(heard, Instant::now()))).unzip()
+        };
+        let loudest = |levels: &[f64]| levels.iter().copied().fold(0.0, f64::max);
+
+        let _ = read(8); // the meter opening
+        let (room, said) = read(24);
+        println!("a quiet room: loudest {:.2}, {} of {} readings at {TALKING_LEVEL} or over", loudest(&room), room.iter().filter(|heard| **heard >= TALKING_LEVEL).count(), room.len());
+        assert!(said.iter().all(|said| !said), "nobody is talking in a quiet room");
+
+        let mut voice = std::process::Command::new("/usr/bin/say").arg("I am talking now, and I go on talking, about what is on this screen, and nobody is recording a word of it.").spawn().unwrap();
+        let (spoken, said) = read(40);
+        let _ = voice.wait();
+        println!("a voice: loudest {:.2}, {} of {} readings at {TALKING_LEVEL} or over, said after {:?} readings", loudest(&spoken), spoken.iter().filter(|heard| **heard >= TALKING_LEVEL).count(), spoken.len(), said.iter().position(|said| *said));
+        assert!(said.iter().any(|said| *said), "a voice at the mic is somebody talking");
+
+        let quiet = (TALKING_QUIET.as_millis() / EVERY.as_millis()) as usize + 16;
+        let (_, said) = read(quiet);
+        assert_eq!(said.last(), Some(&false), "and quiet again is nobody talking");
+    }
 }

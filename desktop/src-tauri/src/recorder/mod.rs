@@ -147,6 +147,12 @@ pub fn bar_muted(muted: bool) -> String {
     format!("muted({muted})")
 }
 
+/// Someone is talking into a muted mic, or has stopped (`Talking`): the bar
+/// says so, since a voice nobody is recording is otherwise found at playback.
+pub fn bar_talking(talking: bool) -> String {
+    format!("talking({talking})")
+}
+
 /// The take was paused or goes on again, and this many seconds of it are
 /// recorded: what the bar shows is what the shell did, and its clock is the
 /// video's length, which a pause does not add to.
@@ -374,6 +380,52 @@ pub fn voice_has_room(files: usize, parts: usize) -> bool {
 
 /// Two presses of mute closer than this are one: a key held down.
 pub const MUTE_APART: Duration = Duration::from_millis(400);
+
+/// How loud, on the meter's 0 to 1, a reading has to be to count as a voice:
+/// 35 decibels below full scale. Speech at arm's length from a laptop reads
+/// 0.4 to 0.7, a quiet room under 0.1.
+pub const TALKING_LEVEL: f64 = 0.3;
+
+/// Of the last eight readings, a second of them at the pace the meter is read
+/// (`LEVEL_EVERY` in `mac.rs`), this many loud ones are somebody talking. A
+/// door, a key, one cough are a reading or two, and the person muted for the
+/// cough: saying "you're talking" over it would be the bar being wrong.
+pub const TALKING_READINGS: u32 = 4;
+
+/// Quiet this long, they have stopped: the bar stops saying it.
+pub const TALKING_QUIET: Duration = Duration::from_secs(3);
+
+/// Whether somebody is talking into a mic that is muted, from its level alone
+/// (the meter keeps no sound, `mic.rs`). Told each reading while the mic is
+/// muted, and forgotten when it is unmuted or the take is paused.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct Talking {
+    /// The last eight readings, the newest in the lowest bit: loud or not.
+    recent: u8,
+    /// When a reading was last loud, once they have been taken for talking.
+    since: Option<Instant>,
+}
+
+impl Talking {
+    /// One more reading of the muted mic. True while they are talking.
+    pub fn hears(&mut self, level: f64, now: Instant) -> bool {
+        let loud = level.is_finite() && level >= TALKING_LEVEL;
+        self.recent = (self.recent << 1) | u8::from(loud);
+        if loud && (self.recent.count_ones() >= TALKING_READINGS || self.since.is_some()) {
+            self.since = Some(now);
+        }
+        if self.since.is_some_and(|last| now.saturating_duration_since(last) >= TALKING_QUIET) {
+            *self = Self::default();
+        }
+        self.since.is_some()
+    }
+
+    /// The mic is on again, or nothing is being recorded: nobody is talking
+    /// into a muted mic.
+    pub fn forgets(&mut self) {
+        *self = Self::default();
+    }
+}
 
 /// The most moments one take keeps marked. A mark is a place to come back to,
 /// and past a couple of hundred nobody comes back to them.
@@ -1072,7 +1124,7 @@ mod tests {
 
     #[test]
     fn the_bar_answers_everything_the_shell_says_to_it() {
-        for said in [BAR_RECORDING.to_string(), BAR_SAVING.to_string(), BAR_SHRINK.to_string(), BAR_ASK_AGAIN.to_string(), bar_counting(), bar_level(0.5), bar_side(true), bar_marked(2), bar_muted(true), bar_paused(true, 4.0)] {
+        for said in [BAR_RECORDING.to_string(), BAR_SAVING.to_string(), BAR_SHRINK.to_string(), BAR_ASK_AGAIN.to_string(), bar_counting(), bar_level(0.5), bar_side(true), bar_marked(2), bar_muted(true), bar_paused(true, 4.0), bar_talking(true)] {
             let name = said.split('(').next().unwrap();
             assert!(BAR_HTML.contains(&format!("function {name}(")), "the page has {name}");
         }
@@ -1139,6 +1191,52 @@ mod tests {
         assert_eq!(marks_in_video(&vec![10; MAX_MARKS + 5], 60_000).len(), MAX_MARKS);
         let video = "recordings/a.mp4";
         assert_eq!(take_notes(video, &[], None, None, &[1_500, 42_000], &[]), json!({ "version": 1, "video": "a.mp4", "marks": [1_500, 42_000] }));
+    }
+
+    #[test]
+    fn talking_into_a_muted_mic_is_a_second_of_voice_and_not_one_cough() {
+        let start = Instant::now();
+        // A reading every eighth of a second, as the meter is read.
+        let at = |reading: u64| start + Duration::from_millis(125 * reading);
+        let hear = |levels: &[f64]| {
+            let mut talking = Talking::default();
+            levels.iter().enumerate().map(|(i, level)| talking.hears(*level, at(i as u64))).collect::<Vec<_>>()
+        };
+        let (voice, room) = (0.55, 0.05);
+
+        // A quiet room, a door, a cough of three readings: nobody is talking.
+        assert!(hear(&[room; 40]).iter().all(|said| !said));
+        assert!(hear(&[room, 0.9, room, room, room, room, room, room, room]).iter().all(|said| !said));
+        assert!(hear(&[room, voice, voice, voice, room, room, room, room, room, room, room, room]).iter().all(|said| !said));
+        // Words with gaps between them: said by the fourth loud reading in a second.
+        assert_eq!(hear(&[voice, room, voice, voice, room, voice, voice]), [false, false, false, false, false, true, true]);
+        // Just under the level is not a voice, and a level that is no number is no reading.
+        assert!(hear(&[TALKING_LEVEL - 0.01; 16]).iter().all(|said| !said));
+        assert!(hear(&[f64::NAN; 16]).iter().all(|said| !said));
+
+        // They stop: the bar goes on saying it for three seconds, then stops.
+        let mut talking = Talking::default();
+        for reading in 0..8 {
+            talking.hears(voice, at(reading));
+        }
+        assert!(talking.hears(room, at(8)));
+        assert!(talking.hears(room, at(7) + TALKING_QUIET - Duration::from_millis(1)));
+        assert!(!talking.hears(room, at(7) + TALKING_QUIET));
+        // And a single word after that is one reading again, not talking.
+        assert!(!talking.hears(voice, at(7) + TALKING_QUIET + Duration::from_millis(125)));
+        // While they are taken for talking, one more loud reading keeps it said.
+        let mut talking = Talking::default();
+        for reading in 0..8 {
+            talking.hears(voice, at(reading));
+        }
+        for reading in 8..28 {
+            talking.hears(room, at(reading));
+        }
+        assert!(talking.hears(voice, at(28)));
+        assert!(talking.hears(room, at(28) + TALKING_QUIET - Duration::from_millis(1)));
+        // Unmuted or paused, it is forgotten.
+        talking.forgets();
+        assert!(!talking.hears(room, at(29)));
     }
 
     #[test]
