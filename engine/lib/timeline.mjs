@@ -68,6 +68,30 @@ export function layoutRanges(ranges, fps) {
   });
 }
 
+/**
+ * The stretches of the output a take's camera was switched off for, as `[[from, to]]` in output seconds,
+ * earliest first: each laid range's share of its source's `off` stretches (seconds of the source), with two
+ * that meet made one. A stretch that was cut out is nowhere, and one a cut runs through is where what is
+ * left of it plays. Pure.
+ */
+export function cameraOff(laid, fps, offBySource) {
+  const out = [];
+  for (const r of laid) {
+    for (const [from, to] of offBySource[r.source] ?? []) {
+      const a = Math.max(r.srcStart, Math.round(from * fps));
+      const b = Math.min(r.srcEnd, Math.round(to * fps));
+      if (b <= a) continue;
+      const at = (f) => Math.min(r.outStart + r.frames, r.outStart + Math.round((f - r.srcStart) / r.speed)) / fps;
+      const [start, end] = [at(a), at(b)];
+      if (end <= start) continue;
+      const last = out[out.length - 1];
+      if (last && start <= last[1] + 1e-9) last[1] = Math.max(last[1], end);
+      else out.push([start, end]);
+    }
+  }
+  return out;
+}
+
 /** Output time (seconds) of a source instant, or null when that instant was cut. First occurrence wins. */
 export function mapSourceTime(laid, fps, source, t) {
   const f = t * fps;
@@ -283,6 +307,8 @@ export function buildTimeline(edit, { name = "edit" } = {}) {
     const cam = typeof s.camera === "string" ? { path: s.camera } : (s.camera ?? null);
     sources[id] = { path: s.path, crop: s.crop ?? null, aspect: s.aspect ?? null, audioStream: s.audioStream ?? 0, camera: cam && { path: cam.path, offset: cam.offset ?? 0 }, voice: s.voice ? { path: s.voice.path, offset: s.voice.offset ?? 0 } : null };
   }
+  // Where a take's camera was switched off while it recorded, the camera is hidden (`planLayout`).
+  const hiddenCamera = cameraOff(laid, fps, Object.fromEntries(sourceIds.map((id) => [id, edit.sources[id].camera?.off ?? []])));
 
   const tracks = [track("V1 base", "Video", base)];
   packTracks(overlays).forEach((items, i) =>
@@ -339,6 +365,7 @@ export function buildTimeline(edit, { name = "edit" } = {}) {
         sources,
         layout,
         layoutKeys,
+        ...(hiddenCamera.length ? { cameraOff: hiddenCamera } : {}),
         zooms,
         voiceFilters: edit.voiceFilters ?? null,
         loudness: { i: edit.loudness?.i ?? -14, tp: edit.loudness?.tp ?? -1.5 },
@@ -394,6 +421,7 @@ export function readTimeline(timeline) {
     sources: ship.sources,
     layout: ship.layout,
     layoutKeys: ship.layoutKeys ?? [],
+    cameraOff: ship.cameraOff ?? [],
     zooms: ship.zooms,
     voiceFilters: ship.voiceFilters,
     loudness: ship.loudness,

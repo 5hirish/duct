@@ -204,7 +204,8 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   - Editor Studio's render helper, the one program the shell starts for a page
     (`src-tauri/src/editor/`): `.agents/rules/desktop-editor.md`.
   - Duct's own recorder (`src-tauri/src/recorder/`):
-    `.agents/rules/desktop-recorder.md`.
+    `.agents/rules/desktop-recorder.md`, and for what a take writes
+    (`mac.rs`, `join.rs`, `camera.rs`) `.agents/rules/desktop-recorder-files.md`.
   - Models that run on this computer (`src-tauri/src/local_models/`, #935):
     `docs/engineering/local-models.md`. The page names a model by id, never
     an address or a hash; Apple silicon only until CI builds the other targets.

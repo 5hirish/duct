@@ -5,7 +5,7 @@
 //   { "version": 1, "video": "a.mp4",
 //     "voice":  { "file": "a.voice.mp4",  "startsAfterMs": 78,
 //                 "then": [{ "file": "a.voice-2.mp4", "startsAfterMs": 31250 }] },
-//     "camera": { "file": "a.camera.mov", "startsAfterMs": -412 },
+//     "camera": { "file": "a.camera.mov", "startsAfterMs": -412, "off": [[95000, 131400]] },
 //     "clicks": [{ "ms": 1250, "x": 812, "y": 403 }, ...],
 //     "marks": [42000, 118500],
 //     "pauses": [61200],
@@ -23,6 +23,9 @@
 // begins the next (`then`, in the order they were begun), so what was said meanwhile is in none of them.
 // The helper lays them on the first one's clock, with silence where the mic was muted, and everything
 // after that hears one voice (`joinedVoice`).
+// A camera has `off` when it was switched off while recording: the stretches of the video it was off
+// for, from and to, in milliseconds. Its file is still one file, with the picture standing still through
+// them, so the render hides the camera there (`cameraOff` in lib/timeline.mjs).
 // A plan still names one recording, the video. The helper looks here for the rest, so a take is cut
 // with its voice and its camera without the page knowing they are separate files.
 //
@@ -45,12 +48,15 @@ const MAX_MARKS = 200;
 // MAX_VOICE_FILES in the recorder, less the first; and no take is a day long.
 const MAX_VOICE_THEN = 99;
 const MAX_TAKE_MS = 24 * 3600 * 1000;
+// More switches than a take has parts: past it the file was not written by Duct.
+const MAX_OFF = 200;
 const PIXELS = 20_000;
 
 /**
  * What was recorded beside `video` (absolute, inside `root`): `{ voice?, camera?, clicks?, marks?, warnings }`,
  * each track `{ path, offset }`. `offset` is what to add to a time in the video to get the same moment in
- * that file, in seconds, which is how a source's `camera.offset` counts. A voice that was muted also has
+ * that file, in seconds, which is how a source's `camera.offset` counts. A camera that was switched off also
+ * has `off`, `[[from, to]]` in seconds of the video, earliest first. A voice that was muted also has
  * `then`, its later files, each `{ path, offset }` and each beginning after the one before. `clicks` is `[{ sec, x, y }]`,
  * only the ones that are plainly a time and a place. `marks` is seconds into the video, earliest first.
  */
@@ -84,6 +90,10 @@ export function readTake(root, video) {
       take.warnings.push(`the ${track} recorded with this video is not beside it any more, so it was left out`);
       continue;
     }
+    if (track === "camera" && Array.isArray(said.off)) {
+      const off = offOf(said.off);
+      if (off.length) take.camera.off = off;
+    }
     if (track !== "voice" || !Array.isArray(said.then)) continue;
     // The voice's later files, read like the first: by name, beside the video, each after the one before.
     const then = [];
@@ -113,6 +123,16 @@ function clicksOf(list) {
     .slice(0, MAX_CLICKS)
     .filter((c) => c && Number.isFinite(c.ms) && c.ms >= 0 && place(c.x) && place(c.y))
     .map((c) => ({ sec: c.ms / 1000, x: c.x, y: c.y }));
+}
+
+/** The stretches that are plainly a from and a later to, in seconds, earliest first; anything else is passed over. */
+function offOf(list) {
+  const time = (ms) => Number.isFinite(ms) && ms >= 0 && ms <= MAX_TAKE_MS;
+  return list
+    .slice(0, MAX_OFF)
+    .filter((pair) => Array.isArray(pair) && pair.length === 2 && time(pair[0]) && time(pair[1]) && pair[1] > pair[0])
+    .map(([from, to]) => [from / 1000, to / 1000])
+    .sort((a, b) => a[0] - b[0]);
 }
 
 /** The marks that are plainly a time, in seconds, earliest first and each once; anything else is passed over. */

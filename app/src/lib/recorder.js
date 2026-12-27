@@ -158,7 +158,8 @@ export async function recorderSupported(shellInfo = getShellInfo) {
  *                         `file` says how many moments were marked in it (`marks`), how
  *                         many times the mic was muted (`mutes`), how many times the
  *                         take was paused (`pauses`) and how many times the computer's
- *                         sound was switched (`soundSwitches`), on a shell that has those keys
+ *                         sound and the camera were switched (`soundSwitches`,
+ *                         `cameraSwitches`), on a shell that has those keys
  *   reveal(grantId, path) → shows the file in Finder
  */
 export function shellRecorder(invoke = tauri) {

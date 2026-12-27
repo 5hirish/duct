@@ -23,7 +23,7 @@ import { FastForward } from "lucide-react";
 import { isAudioPath, isWait } from "@/lib/editor";
 import { lookGeometry } from "@/lib/editorLooks";
 import { JobCode } from "@/lib/editorShell";
-import { marksOn, momentsOn } from "@/lib/recordingPlayer";
+import { cameraOffAt, marksOn, momentsOn } from "@/lib/recordingPlayer";
 import { CutPictures, CutSound, PICTURES } from "@/lib/cutPlayer";
 import { cutLength, layOut, pieceAt, toCut, toRecording } from "@/lib/cutTimeline";
 import { Segmented } from "@/components/ui/segmented";
@@ -268,7 +268,8 @@ export default function CutPlayer({ media, sound, path, seconds, width, height, 
           </div>
           {media.camera && (
             // The look's own place and shape for the camera win over the corner circle of a plain video.
-            <div className={cn("z-2 overflow-hidden", layout?.camera ? "absolute" : "recording-camera")} style={layout?.camera || undefined}>
+            // Where the camera was switched off while recording there is none, as in the render.
+            <div className={cn("z-2 overflow-hidden", layout?.camera ? "absolute" : "recording-camera", cameraOffAt(media.camera, toRecording(shown, at)) && "invisible")} style={layout?.camera || undefined}>
               <Track url={media.camera.url} elements={cameras} className="absolute inset-0 size-full object-cover" />
             </div>
           )}

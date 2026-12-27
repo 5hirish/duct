@@ -52,9 +52,9 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, Modifiers, Shortcut};
 use super::camera::{self, Camera};
 use super::join::{self, Kind, Piece};
 use super::{
-    another_file, bar_counting, bar_level, bar_marked, bar_muted, bar_navigation, bar_paused, bar_sound, bar_talking, bar_url, clicks, clicks_in_video, count_down, island, joined_ending, made_by_duct, marks_another, marks_in_video, mic, part_ending,
-    set_phase, sound_off, take_for, take_notes, tracks, turn_clock, voice_ending, voice_has_room, Access, Area, BarKey, BarNavigation, Clock, Code, Phase, Picks, Saved, StartRequest, Stretches, Take, Talking, Target, BAR_ASK_AGAIN, BAR_FIRST,
-    BAR_LABEL, BAR_RECORDING, BAR_SAVING, BAR_SHRINK, COUNTDOWN, MAX_PARTS, MUTE_APART, PAUSE_APART, SOUND_APART,
+    another_file, bar_camera, bar_counting, bar_level, bar_marked, bar_muted, bar_navigation, bar_paused, bar_sound, bar_talking, bar_url, clicks, clicks_in_video, count_down, island, joined_ending, made_by_duct, marks_another, marks_in_video, mic, part_ending,
+    filmed_in, set_phase, sound_off, stretches_off, take_for, take_notes, tracks, turn_clock, voice_ending, voice_has_room, Access, Area, BarKey, BarNavigation, Clock, Code, Phase, Picks, Saved, StartRequest, Stretches, Take, Talking, Target, BAR_ASK_AGAIN, BAR_FIRST,
+    BAR_LABEL, BAR_RECORDING, BAR_SAVING, BAR_SHRINK, CAMERA_APART, COUNTDOWN, MAX_PARTS, MUTE_APART, PAUSE_APART, SOUND_APART,
 };
 
 /// The first macOS whose writer saves a stream straight to a file.
@@ -145,6 +145,9 @@ const ENDS_PAUSED: u8 = 1;
 /// It was begun for a part that never came to be, and nobody is counting it:
 /// its ending is told to no one.
 const ENDS_UNTOLD: u8 = 2;
+/// A file of the camera's has ended and its ending has been told: whoever
+/// waits to put the camera out can (`camera_off`).
+const ENDS_OVER: u8 = 3;
 
 /// What a part after the first is made of: the pick, how it is recorded, and
 /// where one more file of the take goes, by its ending (`another_file`).
@@ -157,6 +160,9 @@ struct Next {
     /// The take was asked to record the computer's sound: only then is there
     /// a switch for it.
     with_sound: bool,
+    /// The camera the take was asked to record, where it was: only then is
+    /// there a switch for it, and it is the one that is woken again.
+    camera_id: Option<String>,
     file: FileBeside,
     events: mpsc::Sender<Event>,
 }
@@ -238,6 +244,14 @@ struct Shared {
     /// was last pressed.
     sounds: AtomicUsize,
     sound_pressed: Mutex<Option<Instant>>,
+    /// How many times the camera was switched off or on, when its switch was
+    /// last pressed, and each stretch it was off for: from when its file was
+    /// ended to when the next one began, or to the take's end.
+    cameras: AtomicUsize,
+    camera_pressed: Mutex<Option<Instant>>,
+    camera_off: Mutex<Vec<(Instant, Option<Instant>)>>,
+    /// How many more files the take has begun, so each has a name of its own.
+    begun: AtomicUsize,
     /// Files begun for a part that never came to be: a take that would not
     /// go on after a pause. They are no part of the take, and go when it ends.
     strays: Mutex<Vec<Target>>,
@@ -253,12 +267,31 @@ struct Part {
     /// When a pause ended it. A part that Stop ended has none: Stop's own
     /// time is its end.
     ended: Arc<OnceLock<Instant>>,
-    camera: Option<(Target, Arc<OnceLock<Instant>>)>,
+    /// The camera's files in this part, oldest first: the one begun with the
+    /// part, ahead of its picture, where the camera was on then, and one more
+    /// for each time the camera was switched on in it (`camera_switch`).
+    cameras: Vec<Filmed>,
     /// Whether `video` records the computer's sound.
     sound: bool,
     /// The files the screen went on in with no pause, oldest first: one for
     /// each time the computer's sound was switched in this part (`sound`).
     then: Vec<Sequel>,
+}
+
+/// One file of the camera's.
+#[derive(Clone)]
+struct Filmed {
+    file: Target,
+    began: Arc<OnceLock<Instant>>,
+    /// When the camera was switched off and this file ended with it. One
+    /// that ran until its part did has none.
+    ended: Arc<OnceLock<Instant>>,
+}
+
+impl Filmed {
+    fn new(file: Target, began: Arc<OnceLock<Instant>>) -> Self {
+        Self { file, began, ended: Arc::default() }
+    }
 }
 
 /// One more file of the screen's inside a part. Apple's writer ends its file
@@ -292,6 +325,12 @@ impl Shared {
     /// more for each time the computer's sound was switched in it.
     fn screens(&self) -> usize {
         self.parts.lock().map_or(0, |parts| parts.iter().map(|part| 1 + part.then.len()).sum())
+    }
+
+    /// The number the take's next file is named by: it counts from 2, and no
+    /// two files of a take get the same, whether or not they came to be.
+    fn another(&self) -> usize {
+        self.begun.fetch_add(1, Ordering::SeqCst) + 2
     }
 
     /// A file begun for something that never came to be: no part of the take.
@@ -738,6 +777,7 @@ fn camera_callbacks(began: Arc<OnceLock<Instant>>, ends: Arc<AtomicU8>, events: 
                 (_, true) => events.send(Event::CameraFinished),
                 (_, false) => events.send(Event::CameraFailed),
             };
+            ends.store(ENDS_OVER, Ordering::SeqCst);
         }),
     };
     (callbacks, beginning)
@@ -871,10 +911,10 @@ fn count_and_record(app: &AppHandle, request: &StartRequest, take: &Take, picked
 fn begin(app: &AppHandle, request: &StartRequest, take: &Take, picked: &Picked) -> Result<(Arc<Shared>, mpsc::Receiver<Event>, Area, bool), Code> {
     let shared = Arc::new(Shared::default());
     let (tx, rx) = mpsc::channel();
-    let first = Part { video: take.video.clone(), began: Arc::default(), ended: Arc::default(), camera: take.camera.clone().map(|file| (file, Arc::default())), sound: request.sound, then: Vec::new() };
+    let first = Part { video: take.video.clone(), began: Arc::default(), ended: Arc::default(), cameras: take.camera.clone().map(|file| Filmed::new(file, Arc::default())).into_iter().collect(), sound: request.sound, then: Vec::new() };
     let camera_ends = Arc::new(AtomicU8::new(ENDS_ITSELF));
-    let waking = match (&request.camera, &first.camera) {
-        (Some(id), Some((target, began))) => Some(wake_camera(id.clone(), target.file.clone(), began.clone(), camera_ends.clone(), &tx)),
+    let waking = match (&request.camera, first.cameras.first()) {
+        (Some(id), Some(filmed)) => Some(wake_camera(id.clone(), filmed.file.file.clone(), filmed.began.clone(), camera_ends.clone(), &tx)),
         _ => None,
     };
     let camera = count_down(waking.as_ref(), &CANCELLED, COUNTDOWN, CAMERA_WAIT)?;
@@ -906,7 +946,7 @@ fn begin(app: &AppHandle, request: &StartRequest, take: &Take, picked: &Picked) 
     mic::quiet();
 
     let (of_request, of_take) = (request.clone(), take.clone());
-    let next = Next { filter: picked.filter.clone(), size: picked.size, sound: request.sound, with_sound: request.sound, file: Box::new(move |ending| another_file(&of_request, &of_take, ending, false)), events: tx.clone() };
+    let next = Next { filter: picked.filter.clone(), size: picked.size, sound: request.sound, with_sound: request.sound, camera_id: request.camera.clone().filter(|_| take.camera.is_some()), file: Box::new(move |ending| another_file(&of_request, &of_take, ending, false)), events: tx.clone() };
     let live = Running { screen: Some(screen), closed: Vec::new(), voice, camera, camera_ends, next, shared: shared.clone() };
     // Clicks are listened for only where macOS allows it, so a take never
     // lists a click track that heard nothing. Listening starts before the
@@ -924,6 +964,9 @@ fn begin(app: &AppHandle, request: &StartRequest, take: &Take, picked: &Picked) 
     tell_bar(app, BAR_RECORDING);
     if request.sound {
         tell_bar(app, &bar_sound(true));
+    }
+    if live.camera.is_some() {
+        tell_bar(app, &bar_camera(true));
     }
     hold_keys(app, live.voice.is_some());
     if let (Some(mic), true) = (&request.mic, live.voice.is_some()) {
@@ -1213,7 +1256,7 @@ fn resume_take(app: &AppHandle, running: &mut Running) {
         return;
     }
     let parts = shared.parts();
-    let Ok(part) = next_part(running, shared.screens() + 1) else {
+    let Ok(part) = next_part(running, shared.another()) else {
         return;
     };
     if let Ok(mut all) = shared.parts.lock() {
@@ -1264,7 +1307,7 @@ fn next_part(running: &mut Running, n: usize) -> Result<Part, Code> {
     match opened {
         Ok((video, began, part)) => {
             *screen = Some(part);
-            Ok(Part { video, began, ended: Arc::default(), camera: of_camera, sound: next.sound, then: Vec::new() })
+            Ok(Part { video, began, ended: Arc::default(), cameras: of_camera.map(|(file, began)| Filmed::new(file, began)).into_iter().collect(), sound: next.sound, then: Vec::new() })
         }
         Err(code) => {
             // The camera's file had begun: ended as a pause ends one, and no part of the take.
@@ -1356,7 +1399,7 @@ fn go_on_with(running: &mut Running, sound: bool) -> Result<(), Code> {
     if shared.recording_since().is_none() || files >= MAX_PARTS || screen.is_none() {
         return Err(Code::Failed);
     }
-    let (video, began, opened) = open_screen(next, closed, shared, files + 1, sound)?;
+    let (video, began, opened) = open_screen(next, closed, shared, shared.another(), sound)?;
     if let Some(before) = screen.take() {
         before.ends.store(ENDS_PAUSED, Ordering::SeqCst);
         if before.stream.stop_capture().is_err() {
@@ -1378,6 +1421,113 @@ fn go_on_with(running: &mut Running, sound: bool) -> Result<(), Code> {
         part.then.push(Sequel { video, began, sound });
     }
     Ok(())
+}
+
+/// Switch the camera off, or on again. Off, its file is ended and the camera
+/// is let go, so its light goes out: a camera kept awake would be a light
+/// that says somebody is still being watched. On, it is woken again, which
+/// takes as long as a camera takes, and records into a new file. The screen,
+/// the voice and the computer's sound go on as they were; the camera's files
+/// are joined when the take stops, each where it began, and the take file
+/// says when there was none (`Watch::whole`).
+///
+/// The bar is told how the camera stands once this is done, switched or not,
+/// so its switch waits for a camera that is waking. While the take is paused
+/// no file is being written either way: the camera is let go, or woken to be
+/// ready, and the part the take goes on in has it or has not. Nothing happens
+/// for a take that was begun without a camera, while it counts down, or once
+/// it is stopping. Never from the main thread: a camera's file ends there,
+/// and waking one blocks.
+pub fn camera_switch(app: &AppHandle) {
+    let Ok(mut running) = RUNNING.lock() else {
+        return;
+    };
+    let Some(running) = running.as_mut().filter(|running| running.next.camera_id.is_some() && running.shared.asked.get().is_none()) else {
+        return;
+    };
+    let shared = running.shared.clone();
+    if !pressed_apart(&shared.camera_pressed, CAMERA_APART) {
+        return;
+    }
+    let switched = if running.camera.is_some() { camera_off(running) } else { camera_on(running) };
+    if switched {
+        shared.cameras.fetch_add(1, Ordering::SeqCst);
+    }
+    tell_bar(app, &bar_camera(running.camera.is_some()));
+}
+
+/// End the camera's file, where one is being written, and let the camera go.
+fn camera_off(running: &mut Running) -> bool {
+    let Some(camera) = running.camera.take() else {
+        return false;
+    };
+    let shared = running.shared.clone();
+    let at = Instant::now();
+    if camera.is_recording() {
+        running.camera_ends.store(ENDS_PAUSED, Ordering::SeqCst);
+        camera.stop();
+        // Its ending is told before the camera goes: a camera dropped with its file half ended tells nobody.
+        let until = Instant::now() + CAMERA_FREE_WAIT;
+        while running.camera_ends.load(Ordering::SeqCst) != ENDS_OVER && Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        if running.camera_ends.swap(ENDS_UNTOLD, Ordering::SeqCst) != ENDS_OVER {
+            // It never said: counted closed here, and a late word from it is told to no one.
+            let _ = running.next.events.send(Event::CameraClosed);
+        }
+        if let Some(filmed) = shared.parts.lock().ok().as_ref().and_then(|parts| parts.last()).and_then(|part| part.cameras.last()) {
+            let _ = filmed.ended.set(at);
+        }
+    }
+    if let Ok(mut off) = shared.camera_off.lock() {
+        off.push((at, None));
+    }
+    // The light goes out here.
+    drop(camera);
+    true
+}
+
+/// Wake the camera again. Recording, it begins a new file in the part being
+/// recorded; paused, it only wakes, and the next part begins its file.
+fn camera_on(running: &mut Running) -> bool {
+    let Running { camera, camera_ends, next, shared, .. } = running;
+    let Some(id) = next.camera_id.clone() else {
+        return false;
+    };
+    let on_at = if shared.paused.load(Ordering::SeqCst) {
+        let Some(woken) = Camera::open(&id) else {
+            return false;
+        };
+        *camera = Some(woken);
+        Instant::now()
+    } else {
+        if shared.recording_since().is_none() {
+            return false;
+        }
+        let Ok(target) = (next.file)(&part_ending(true, shared.another())) else {
+            return false;
+        };
+        let (began, ends) = (Arc::new(OnceLock::new()), Arc::new(AtomicU8::new(ENDS_ITSELF)));
+        let waking = wake_camera(id, target.file.clone(), began.clone(), ends.clone(), &next.events);
+        let Some(woken) = waking.recv_timeout(CAMERA_WAIT + CAMERA_FREE_WAIT).ok().flatten() else {
+            // Whatever it wrote is no part of the take, and its ending is told to no one.
+            ends.store(ENDS_UNTOLD, Ordering::SeqCst);
+            shared.stray(&target);
+            return false;
+        };
+        *camera = Some(woken);
+        *camera_ends = ends;
+        let _ = next.events.send(Event::CameraOpened);
+        let at = began.get().copied().unwrap_or_else(Instant::now);
+        if let Some(part) = shared.parts.lock().ok().as_mut().and_then(|parts| parts.last_mut()) {
+            part.cameras.push(Filmed::new(target, began));
+        }
+        at
+    };
+    if let Some((_, on)) = shared.camera_off.lock().ok().as_mut().and_then(|off| off.last_mut()) {
+        *on = Some(on_at);
+    }
+    true
 }
 
 /// This take goes to the Trash and a new one of the same pick counts down.
@@ -1460,6 +1610,8 @@ struct Whole {
     /// The stretches of the video the computer's sound was switched off for,
     /// in milliseconds from and to.
     sound_off: Vec<(i64, i64)>,
+    /// And the stretches the camera was switched off for.
+    camera_off: Vec<(i64, i64)>,
 }
 
 /// A camera's pieces, laid out on the video's clock, as pieces of its own
@@ -1652,7 +1804,7 @@ impl Watch {
             return strays;
         }
         let parts = self.parts();
-        let of_parts = parts.iter().flat_map(|part| std::iter::once(part.video.clone()).chain(part.then.iter().map(|more| more.video.clone())).chain(part.camera.as_ref().map(|(file, _)| file.clone())));
+        let of_parts = parts.iter().flat_map(|part| std::iter::once(part.video.clone()).chain(part.then.iter().map(|more| more.video.clone())).chain(part.cameras.iter().map(|filmed| filmed.file.clone())));
         let voice = self.shared.voice.lock().map(|files| files.iter().map(|piece| piece.file.clone()).collect::<Vec<_>>()).unwrap_or_default();
         of_parts.chain(voice).chain(strays).collect()
     }
@@ -1673,11 +1825,13 @@ impl Watch {
             let first = parts.first();
             let stretch = first.and_then(|part| part.began.get().copied()).zip(lasts);
             let stretches = Stretches::new(stretch.into_iter().collect());
-            let camera = first.and_then(|part| part.camera.as_ref()).filter(|(file, _)| has_content(&file.file)).and_then(|(_, began)| stretches.beside(0, *began.get()?));
+            let camera = first.and_then(|part| part.cameras.first()).filter(|filmed| has_content(&filmed.file.file)).and_then(|filmed| stretches.beside(0, *filmed.began.get()?));
             let of = (0..parts.len()).map(|n| (n == 0 && stretch.is_some()).then_some(0)).collect();
-            Whole { stretches, of, camera, failed, sound_off: Vec::new() }
+            let camera_off = if camera.is_some() { self.camera_off(&stretches) } else { Vec::new() };
+            Whole { stretches, of, camera, failed, sound_off: Vec::new(), camera_off }
         };
-        if parts.len() < 2 && parts.first().is_none_or(|part| part.then.is_empty()) {
+        // In one file of the screen's and no more than one of the camera's, there is nothing to join.
+        if parts.iter().map(|part| 1 + part.then.len()).sum::<usize>() < 2 && parts.iter().map(|part| part.cameras.len()).sum::<usize>() < 2 {
             // As long as it was recorded for: to Stop, or to the pause it never went on from.
             let lasts = parts.first().and_then(|part| Some(part.ended.get().copied().unwrap_or(end).saturating_duration_since(*part.began.get()?)));
             return alone(lasts, None);
@@ -1717,12 +1871,14 @@ impl Watch {
             video.push(Piece { file: file.file.clone(), from: Duration::ZERO, lasts, at });
         }
         let stretches = Stretches::new(kept.iter().map(|(_, began, lasts)| (*began, *lasts)).collect());
-        if let Err(code) = self.join(&video, &self.take.video, false) {
+        // One file that is already the video is the video as it is.
+        let as_it_is = video.len() == 1 && video[0].file == self.take.video.file;
+        if let Err(code) = if as_it_is { Ok(()) } else { self.join(&video, &self.take.video, false) } {
             return alone(of.first().copied().flatten().and_then(|_| video.first()).map(|first| first.lasts), Some(code));
         }
         // A part with no picture in it (the take was stopped as it went on) is no part of the video.
         for (part, _) in parts.iter().zip(&of).filter(|(part, of)| of.is_none() && part.video.file != self.take.video.file) {
-            for file in std::iter::once(&part.video).chain(part.then.iter().map(|more| &more.video)).chain(part.camera.as_ref().map(|(file, _)| file)) {
+            for file in std::iter::once(&part.video).chain(part.then.iter().map(|more| &more.video)).chain(part.cameras.iter().map(|filmed| &filmed.file)) {
                 let _ = to_trash(&file.file);
             }
         }
@@ -1733,23 +1889,26 @@ impl Watch {
         // Only a take that records the computer's sound has stretches without it.
         let sound_off = if self.request.sound { sound_off(&heard) } else { Vec::new() };
 
-        // The camera's parts, each cut to its stretch of the video: it begins
-        // before the picture and ends after it. One that began late starts
-        // that much into its stretch, and the camera's picture holds until
-        // then.
+        // The camera's files, each cut to its stretch of the video: one begun with its part begins before
+        // the picture and ends after it, and one the camera was switched on or off for begins or ends
+        // inside it. One that began late starts that much into its stretch, and the camera's picture
+        // holds until then.
         let camera: Vec<Piece> = kept
             .iter()
             .enumerate()
-            .filter_map(|(k, (part, began, lasts))| {
-                let (file, at) = part.camera.as_ref()?;
-                let at = *at.get()?;
-                let (from, late) = if at <= *began { (began.duration_since(at), Duration::ZERO) } else { (Duration::ZERO, at.duration_since(*began)) };
-                let lasts = lasts.checked_sub(late).filter(|_| has_content(&file.file))?;
-                Some(Piece { file: file.file.clone(), from, lasts, at: stretches.starts(k) + late })
+            .flat_map(|(k, (part, began, lasts))| {
+                let stretches = &stretches;
+                part.cameras.iter().filter_map(move |filmed| {
+                    let (from, lasts, late) = filmed_in((*began, *lasts), *filmed.began.get()?, filmed.ended.get().copied()).filter(|_| has_content(&filmed.file.file))?;
+                    Some(Piece { file: filmed.file.file.clone(), from, lasts, at: stretches.starts(k) + late })
+                })
             })
             .collect();
         let (camera, after) = on_its_own_clock(camera);
+        // One file that is already the camera's own is the camera's file as it is.
+        let as_it_is = |file: &Target| camera.len() == 1 && camera[0].file == file.file;
         let (camera, failed) = match (&self.take.camera, camera.is_empty()) {
+            (Some(file), false) if as_it_is(file) => (Some(after), None),
             (Some(file), false) => match self.join(&camera, file, true) {
                 Ok(()) => (Some(after), None),
                 // The video is whole and the camera's parts are not one file: a take without the camera it was asked for.
@@ -1758,7 +1917,17 @@ impl Watch {
             (Some(_), true) => (None, Some(Code::Failed)),
             (None, _) => (None, None),
         };
-        Whole { stretches, of, camera, failed, sound_off }
+        let camera_off = if camera.is_some() { self.camera_off(&stretches) } else { Vec::new() };
+        Whole { stretches, of, camera, failed, sound_off, camera_off }
+    }
+
+    /// The stretches of the video the camera was switched off for, in
+    /// milliseconds from and to. Off in a pause is off from where the take
+    /// goes on; never on again is off to the end.
+    fn camera_off(&self, stretches: &Stretches) -> Vec<(i64, i64)> {
+        let switched = self.shared.camera_off.lock().map(|off| off.clone()).unwrap_or_default();
+        let length = stretches.length().as_millis() as i64;
+        stretches_off(&switched.iter().map(|(off, on)| (stretches.from(*off), on.map(|on| stretches.from(on)))).collect::<Vec<_>>(), length)
     }
 
     /// Join `pieces` into one file that takes `into`'s name, which is the
@@ -1795,8 +1964,8 @@ impl Watch {
             _ => true,
         });
         let tracks = tracks.collect();
-        let (mutes, pauses, sound_switches) = (self.shared.mutes.load(Ordering::SeqCst), self.shared.pauses.load(Ordering::SeqCst), self.shared.sounds.load(Ordering::SeqCst));
-        Some(Saved { grant_id: self.request.grant_id.clone(), path: self.take.video.rel.clone(), seconds, tracks, modified_ms, marks: self.marks(whole).len(), mutes, pauses, sound_switches })
+        let (mutes, pauses, sound_switches, camera_switches) = (self.shared.mutes.load(Ordering::SeqCst), self.shared.pauses.load(Ordering::SeqCst), self.shared.sounds.load(Ordering::SeqCst), self.shared.cameras.load(Ordering::SeqCst));
+        Some(Saved { grant_id: self.request.grant_id.clone(), path: self.take.video.rel.clone(), seconds, tracks, modified_ms, marks: self.marks(whole).len(), mutes, pauses, sound_switches, camera_switches })
     }
 
     /// The moments marked, on the video's own clock.
@@ -1828,7 +1997,7 @@ impl Watch {
         });
         let voice = self.voice(whole);
         let voice: Vec<(&str, i64)> = voice.iter().map(|(file, after)| (file.as_str(), *after)).collect();
-        let camera = self.take.camera.as_ref().zip(whole.camera).map(|(file, after)| (file.rel.as_str(), after));
+        let camera = self.take.camera.as_ref().zip(whole.camera).map(|(file, after)| (file.rel.as_str(), after, whole.camera_off.as_slice()));
         let notes = take_notes(&self.take.video.rel, &voice, camera, clicks, &self.marks(whole), &whole.stretches.pauses(), &whole.sound_off);
         if let Ok(mut file) = std::fs::OpenOptions::new().write(true).create_new(true).open(&self.take.notes.file) {
             let _ = file.write_all(notes.to_string().as_bytes());
@@ -1892,6 +2061,8 @@ fn open_bar(app: &AppHandle) -> Result<(), Code> {
                 BarNavigation::Pause => drop(std::thread::spawn(move || pause(&app))),
                 BarNavigation::Resume => drop(std::thread::spawn(move || resume(&app))),
                 BarNavigation::Sound => drop(std::thread::spawn(move || sound(&app))),
+                // Off this thread, and for more than its reason: a camera's file ends here, and one wakes.
+                BarNavigation::Camera => drop(std::thread::spawn(move || camera_switch(&app))),
                 BarNavigation::Refuse => {}
             }
             false

@@ -4,7 +4,8 @@
 //!     cargo run --example bar -- shots   # walk its shapes and photograph them into ./target/bar-shots
 //!     cargo run --example bar -- take    # a real take of the main screen: start again, discard, then mark, pause and stop
 //!     cargo run --example bar -- take voice   # the same, with the first microphone on the last take
-//!     cargo run --example bar -- take voice camera   # and the first camera: it records whoever sits at the Mac
+//!     cargo run --example bar -- take voice camera   # and the first camera: it records whoever sits at the Mac,
+//!                                                    # and is switched off across the first pause, its light with it
 //!     cargo run --example bar -- take sound   # the last take records the computer's sound, switched off across a pause
 //!
 //! A test cannot open a window, so this is the bar's try-out, the way
@@ -105,8 +106,9 @@ fn main() {
                 shoot("1-counting");
                 pause(2000);
                 say(bar::BAR_RECORDING);
-                // A take that records the computer's sound: the menu has its switch.
+                // A take that records the computer's sound and a camera: the menu has their switches.
                 say(&bar::bar_sound(true));
+                say(&bar::bar_camera(true));
                 // A voice, more or less: the meter moves.
                 let (meter, levels) = (window.clone(), [0.2, 0.55, 0.8, 0.35, 0.6, 0.15, 0.7, 0.45]);
                 std::thread::spawn(move || {
@@ -145,6 +147,10 @@ fn main() {
                 pause(500);
                 shoot("4-menu-sound-off");
                 say(&bar::bar_sound(true));
+                say(&bar::bar_camera(false));
+                pause(500);
+                shoot("4-menu-camera-off");
+                say(&bar::bar_camera(true));
                 say("document.querySelector('[data-do=\"show:keys\"]').click()");
                 pause(1000);
                 shoot("5-keys");
@@ -189,7 +195,9 @@ fn main() {
 /// button, once by the question Start again asks, answered "keep recording"),
 /// marked once more, then stopped and kept: one video out of three parts.
 /// With a voice, the last is also muted for a second and a half before the
-/// first pause; with a camera, it has the camera's picture beside it; with
+/// first pause; with a camera, it has the camera's picture beside it, and
+/// the camera is switched off before the first pause and on again after it,
+/// so its light is out for a few seconds and the take file says when; with
 /// the computer's sound, the sound is switched off before the first pause
 /// and on again after it, so one stretch without it runs across the pause.
 #[cfg(target_os = "macos")]
@@ -268,6 +276,12 @@ fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool, cam
             let _ = window.eval(said);
         }
     };
+    if camera {
+        // Off while it records: its file ends and its light goes out.
+        press("camera");
+        pause(2000);
+        println!("the camera is off; the folder holds {:?}", files());
+    }
     if sound {
         // Off while it records: the screen goes on in a new file that takes no sound.
         press("sound");
@@ -285,6 +299,13 @@ fn real_takes(app: &tauri::AppHandle, folder: &std::path::Path, voice: bool, cam
     pause(1500);
     press("mark");
     pause(500);
+    if camera {
+        // On again, in a part that began without it: it wakes, which takes a camera's time.
+        let asked = std::time::Instant::now();
+        press("camera");
+        pause(4000);
+        println!("the camera was asked back {} ms ago; the folder holds {:?}", asked.elapsed().as_millis(), files());
+    }
     if sound {
         // On again, in the part that began without it.
         press("sound");

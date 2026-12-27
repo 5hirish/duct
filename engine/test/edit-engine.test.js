@@ -6,7 +6,7 @@ import path from "node:path";
 import { countFrames, FFMPEG, FFPROBE, hasFfmpeg, probe, run, runForLog, workingRate } from "../lib/ffmpeg.mjs";
 import { atempoChain, audioGraph, fitCrop, planBatches, render, voiceGroupGraph, voiceGroups, zoomCap, zoomExpressions } from "../lib/render.mjs";
 import { analyse } from "../lib/speech.mjs";
-import { buildTimeline, layoutRanges, mapSourceTime, readTimeline, retimeCaptions } from "../lib/timeline.mjs";
+import { buildTimeline, cameraOff, layoutRanges, mapSourceTime, readTimeline, retimeCaptions } from "../lib/timeline.mjs";
 
 test("ranges snap to the frame grid and lay end to end, with speed changing the output length", () => {
   const laid = layoutRanges(
@@ -20,6 +20,22 @@ test("ranges snap to the frame grid and lay end to end, with speed changing the 
     [30, 60, 0, 30],
     [150, 270, 30, 60],
   ]);
+});
+
+test("where a take's camera was off is where it is hidden in the cut, and a stretch that was cut is nowhere", () => {
+  // Kept: 10 to 12 s, then 20 to 24 s at twice the speed, so 2 s and then 2 s more of output.
+  const laid = layoutRanges([{ source: "a", start: 10, end: 12 }, { source: "a", start: 20, end: 24, speed: 2 }, { source: "b", start: 0, end: 1 }], 30);
+  const off = (...stretches) => cameraOff(laid, 30, { a: stretches });
+  expect(off()).toEqual([]);
+  expect(cameraOff(laid, 30, {})).toEqual([]);
+  // Inside the first range; all of it cut; and running from the first range through the cut into the second.
+  expect(off([10.5, 11])).toEqual([[0.5, 1]]);
+  expect(off([13, 19])).toEqual([]);
+  expect(off([11.5, 22])).toEqual([[1.5, 3]]);
+  // Before the first range into it, and from the fast range past its end: only what plays.
+  expect(off([0, 10.2], [23, 60])).toEqual([[0, 0.2], [3.5, 4]]);
+  // Another source's camera was never off.
+  expect(cameraOff(laid, 30, { b: [[0, 0.5]] })).toEqual([[4, 4.5]]);
 });
 
 test("source instants map onto the cut, and cut footage maps to null", () => {

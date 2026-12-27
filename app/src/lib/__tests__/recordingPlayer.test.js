@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createPlayhead, cutAt, cutSpans, marksOn, momentWords, momentsOn, openRecording, pastCuts, playerSupported, wordAt } from "../recordingPlayer.js";
+import { cameraOffAt, createPlayhead, cutAt, cutSpans, marksOn, momentWords, momentsOn, openRecording, pastCuts, playerSupported, wordAt } from "../recordingPlayer.js";
 
 // Ten words, half a second each, with a two-second silence after the fifth.
 const WORDS = Array.from({ length: 10 }, (_, i) => {
@@ -35,6 +35,22 @@ describe("openRecording", () => {
       },
     });
     expect(asked.invoke).toHaveBeenCalledWith("recording_open", { grantId: "g", path: "a.mp4" });
+  });
+
+  it("knows when a take's camera was switched off, and passes over what is no stretch", async () => {
+    const asked = shell({
+      ok: true,
+      video: { url: "duct-media://localhost/g/a.mp4" },
+      voice: { url: "duct-media://localhost/g/a.voice.mp4", startsAfterMs: 0, off: [[1, 2]] },
+      camera: { url: "duct-media://localhost/g/a.camera.mov", startsAfterMs: -400, off: [[8000, 21500], [30000, 29000], "soon", [1, 2, 3], [-4, 9], [40000, 41000]] },
+    });
+    const { media } = await openRecording("g", "a.mp4", asked);
+    expect(media.camera).toEqual({ url: "duct-media://localhost/g/a.camera.mov", startsAfterMs: -400, off: [[8, 21.5], [40, 41]] });
+    expect(media.voice.off).toBeUndefined();
+    expect([7.99, 8, 21.49, 21.5, 40.5].map((at) => cameraOffAt(media.camera, at))).toEqual([false, true, true, false, true]);
+    // A camera that was never off, and a recording with none.
+    expect(cameraOffAt({ url: "x", startsAfterMs: 0 }, 5)).toBe(false);
+    expect(cameraOffAt(undefined, 5)).toBe(false);
   });
 
   it("says why in a code the page has a sentence for", async () => {

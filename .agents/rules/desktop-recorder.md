@@ -33,8 +33,8 @@ The rest, each tested in the module:
 - **The bar can call no command: it asks by going to an address.** The
   window's guard turns each into the one thing it means and refuses the
   navigation (`bar_navigation`): stop, start again, discard, mark this
-  moment, mute the mic, pause, resume, switch the computer's sound, be this
-  size, be dragged. The page
+  moment, mute the mic, pause, resume, switch the computer's sound or the
+  camera, be this size, be dragged. The page
   sends them one at a time (`go`): a page that goes to two addresses in one
   breath is taken to the second alone. A new button is a new address with its own case in
   `the_bar_goes_to_its_page_and_what_it_may_ask_for_and_nowhere_else`; the
@@ -54,56 +54,11 @@ The rest, each tested in the module:
   take file (`marks`, `marks_in_video`) for the editor to show; two presses
   inside a second are one (`marks_another`), and the bar's page is told the
   count so a press that was heard is seen, shrunk or not.
-- **Muted means written nowhere.** Muting stops the voice's stream, which
-  ends its file, and unmuting starts a new stream with the next file (`mute`,
-  `voice_part`, `open_voice`), so what was said meanwhile is in no file:
-  silencing it in the edit would leave it on disk. The bar is told what was
-  done after it is done, never before. Muted, the meter still reads the mic's
-  level and nothing else, so the bar can say when somebody is talking into it
-  (`Talking`, `show_level`): macOS goes on showing the mic in use, which is
-  the price of that line. Paused, the meter lets the mic go.
-  **A stream for each file, never one stream with files put on and taken
-  off**: a writer put on a running stream waits for the stream's next picture,
-  which cost half a second of speech after each unmute, and a still screen
-  sends none. `the_real_mute` holds each file to the time the mic was on.
-- **Paused means written nowhere, too.** Pausing ends every file being
-  written and resuming begins new ones (`pause`, `resume`, `next_part`), a
-  stream and a writer for each part, for mute's reason. What happened in the
-  pause is in no file: cutting it in the edit would leave it on disk. Each
-  part is begun the way a take is, the camera's file first, then the picture,
-  then the voice, and ended the other way round, so a part never has voice or
-  camera missing at its start. **Do not change that order**: a camera's file
-  that began after its picture leaves the camera standing still until it
-  does. The camera stays awake through a
-  pause, with nothing of it written, because waking it takes seconds. The bar
-  is told how the take stands after every press, so its button never waits
-  on an answer that does not come; the question Start again and Discard ask
-  holds the take still while it is answered.
-- **A paused take is joined when it stops** (`Watch::whole`, `join.rs`), so
-  the rest of Duct still gets one video and one camera file. Every picture
-  is copied as it is into a new file and given its time on that file's one
-  clock; the computer's sound is decoded and encoded once, as one track.
-  **Never join by listing the parts as edits** (Apple's exporter, a
-  composition): WebKit follows such a list and ffmpeg, which renders, drops
-  the holes in it, so the screen sat 80 ms early after a pause and the
-  camera slid further with each one. `join.rs` holds the measurements. The
-  video's clock is the parts' own lengths (`Stretches`), each a few
-  milliseconds longer where the next part needs it to start on the screen's
-  beat (`in_step`: ffmpeg guesses the frame rate from it), and every time in
-  the take file (clicks, marks, where each file of the voice begins) is put
-  on it, so a moment in a pause is in no video. Parts go only once the whole
-  is written and named; where they will not join, the first part is the
-  video, the rest stay beside it, and the take is told as failed.
-- **The computer's sound switched off is written nowhere, and the screen
-  goes on in a new file** (`sound`, `go_on_with`). Apple's writer ends the
-  video's file when a running capture is told to stop taking sound (tried 27
-  Dec 2026), so the switch begins a stream and file with the sound or
-  without, and ends the one before it once the new one has a picture: no
-  gap, and the voice and the camera go on untouched. **A part is one stretch
-  of the wall's clock in one or more files of the screen's** (`Part::then`);
-  the join puts each where it began in its part (`in_step`), and a file
-  with no sound track is silence. Only a take that records the sound has
-  the switch. `the_real_sound_switch` holds it.
+- **Switched off means written nowhere**, for the mic, a pause, the
+  computer's sound and the camera alike, and a take written in several files
+  is joined when it stops. How each is done and why is in
+  `.agents/rules/desktop-recorder-files.md`, which loads with `mac.rs`,
+  `join.rs` and `camera.rs`. Read it before touching what a take writes.
 - **The keys** (`keys` in `mac.rs`, `BAR_KEYS`) are held only while a
   recording runs, and while they are, those letters do not reach the app
   being shown: add one only for something a person does mid-take. Each is
@@ -114,7 +69,8 @@ The rest, each tested in the module:
   `cargo run --example bar` (press things), `-- shots` (photographs of every
   shape, in `target/bar-shots`), `-- take` (a real take of the screen through
   Start again, Discard, marks, two pauses and Stop, with the take file
-  printed; `-- take voice` also mutes the mic in the middle).
+  printed; `-- take voice` also mutes the mic in the middle, `sound`
+  switches the computer's sound and `camera` the camera, off across a pause).
   Run `shots` and `take` after changing the bar.
 - **The bar is never in the picture, by how its window is shared**
   (`content_protected`, AppKit's `NSWindowSharingNone`), not by leaving it out
@@ -139,8 +95,9 @@ the first as `then`), the camera (`.camera.mov`, picture only) and the take file
 each click landed, in the video's own pixels (`clicks_in_video`), the
 moments the person marked (`marks_in_video`), where the take was paused
 (`pauses`: where two stretches of the whole video meet) and the stretches
-the computer's sound was off for (`soundOff`). While a take that was paused
-or had its sound switched records, its later files are beside it
+the computer's sound was off for (`soundOff`); under the camera, the
+stretches it was switched off for (`off`). While a take that was paused or
+had its sound or camera switched records, its later files are beside it
 (`.part-2.mp4`, `.camera.part-2.mov`); they are gone once it is saved. The camera
 begins first, during the countdown, so its `startsAfterMs` is negative. The
 render helper reads the take file (`engine/lib/take.mjs`), so the page only
