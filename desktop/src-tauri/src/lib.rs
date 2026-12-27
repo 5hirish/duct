@@ -20,8 +20,10 @@
 compile_error!("`e2e` lets any local program drive a signed-in window; it is for debug builds only");
 
 mod chatgpt;
+mod disk;
 mod editor;
 mod folders;
+mod local_models;
 mod macos;
 mod media;
 mod recorder;
@@ -287,7 +289,14 @@ fn get_shell_info(app: AppHandle) -> serde_json::Value {
                     // credential. Older shells lack them and show the API-key path
                     // alone. Whether the path is *allowed* is the backend's
                     // CHATGPT_AUTH_ENABLED, read from /api/providers/status.
-                    "chatgptAuth": true
+                    "chatgptAuth": true,
+                    // The `local_*` commands exist (src/local_models/) *and* this
+                    // computer can run a model: the web app may offer transcripts
+                    // made here (issue #935). A probe, never a literal: an Apple
+                    // silicon Mac on macOS 13.4 or later for now, the same answer
+                    // `local_models` gives. Everywhere else the commands are there
+                    // and answer "unsupported".
+                    "localModels": local_models::available()
                 }
             })
         })
@@ -1536,7 +1545,14 @@ pub fn run() {
             recorder::recorder_stop,
             recorder::recorder_status,
             recorder::recorder_reveal,
-            media::recording_open
+            media::recording_open,
+            local_models::local_models,
+            local_models::local_model_get,
+            local_models::local_model_cancel,
+            local_models::local_model_remove,
+            local_models::local_speech_start,
+            local_models::local_speech_job,
+            local_models::local_speech_cancel
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
