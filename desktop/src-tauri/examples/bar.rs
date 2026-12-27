@@ -124,6 +124,9 @@ fn main() {
                 say(&bar::bar_muted(true));
                 pause(700);
                 shoot("2-muted");
+                say(&bar::bar_talking(true));
+                pause(700);
+                shoot("2-talking");
                 say(&bar::bar_muted(false));
                 say(&bar::bar_paused(true, 4.0));
                 pause(700);
@@ -149,6 +152,9 @@ fn main() {
                 say(&bar::bar_muted(true));
                 pause(500);
                 shoot("7-dot-muted");
+                say(&bar::bar_talking(true));
+                pause(700);
+                shoot("7-dot-talking");
                 say(&bar::bar_muted(false));
                 say(&bar::bar_paused(true, 9.0));
                 pause(500);

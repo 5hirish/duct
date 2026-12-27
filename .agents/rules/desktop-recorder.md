@@ -56,8 +56,11 @@ The rest, each tested in the module:
 - **Muted means written nowhere.** Muting stops the voice's stream, which
   ends its file, and unmuting starts a new stream with the next file (`mute`,
   `voice_part`, `open_voice`), so what was said meanwhile is in no file:
-  silencing it in the edit would leave it on disk. Muted, nothing of Duct's
-  has the mic. The bar is told what was done after it is done, never before.
+  silencing it in the edit would leave it on disk. The bar is told what was
+  done after it is done, never before. Muted, the meter still reads the mic's
+  level and nothing else, so the bar can say when somebody is talking into it
+  (`Talking`, `show_level`): macOS goes on showing the mic in use, which is
+  the price of that line. Paused, the meter lets the mic go.
   **A stream for each file, never one stream with files put on and taken
   off**: a writer put on a running stream waits for the stream's next picture,
   which cost half a second of speech after each unmute, and a still screen
@@ -159,13 +162,14 @@ and changes size, so each click is held against where the bar was then
 
 Pull requests that touch the module build and test it on a Mac
 (`.github/workflows/desktop-mac-check.yml`), but a runner has no screen or mic.
-After touching it, also run the eight ignored tests (`the_real_screen`,
+After touching it, also run the nine ignored tests (`the_real_screen`,
 `the_real_voice`, `the_real_mute`, `the_real_pause`, `the_real_mic`,
-`the_real_clicks`, `the_real_bar`, `the_real_trash`, each with
-`-- --ignored`) to record the real screen, hear the real mic, mute it and see
-that neither file holds the mute, pause and see that the parts join into one
-video as long as both, click, look for a window shared like the bar in what
-was recorded, and put a file in the Trash. They need Screen Recording and the
+`the_real_talking`, `the_real_clicks`, `the_real_bar`, `the_real_trash`, each
+with `-- --ignored`) to record the real screen, hear the real mic, mute it and
+see that neither file holds the mute, pause and see that the parts join into
+one video as long as both, tell a voice from a quiet room (it speaks aloud),
+click, look for a window shared like the bar in what was recorded, and put a
+file in the Trash. They need Screen Recording and the
 microphone allowed for whatever runs them.
 
 The capture crate's Swift bridge is built for macOS 13, and the app links it

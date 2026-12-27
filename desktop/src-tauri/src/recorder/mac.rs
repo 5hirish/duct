@@ -52,8 +52,8 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, Modifiers, Shortcut};
 use super::camera::{self, Camera};
 use super::join::{self, Kind, Piece};
 use super::{
-    another_file, bar_counting, bar_level, bar_marked, bar_muted, bar_navigation, bar_paused, bar_url, clicks, clicks_in_video, count_down, island, joined_ending, made_by_duct, marks_another, marks_in_video, mic, part_ending,
-    set_phase, take_for, take_notes, tracks, turn_clock, voice_ending, voice_has_room, Access, Area, BarKey, BarNavigation, Clock, Code, Phase, Picks, Saved, StartRequest, Stretches, Take, Target, BAR_ASK_AGAIN, BAR_FIRST,
+    another_file, bar_counting, bar_level, bar_marked, bar_muted, bar_navigation, bar_paused, bar_talking, bar_url, clicks, clicks_in_video, count_down, island, joined_ending, made_by_duct, marks_another, marks_in_video, mic, part_ending,
+    set_phase, take_for, take_notes, tracks, turn_clock, voice_ending, voice_has_room, Access, Area, BarKey, BarNavigation, Clock, Code, Phase, Picks, Saved, StartRequest, Stretches, Take, Talking, Target, BAR_ASK_AGAIN, BAR_FIRST,
     BAR_LABEL, BAR_RECORDING, BAR_SAVING, BAR_SHRINK, COUNTDOWN, MAX_PARTS, MUTE_APART, PAUSE_APART,
 };
 
@@ -898,20 +898,37 @@ fn begin(app: &AppHandle, request: &StartRequest, take: &Take, picked: &Picked) 
 /// this take is being recorded: a voice that is not being heard shows in the
 /// first second, not when the take is played back. The level only: the
 /// meter keeps no sound (`mic.rs`).
+///
+/// Muted, the level is still read and the bar is not shown it: it is told
+/// instead when somebody is talking (`Talking`), since a voice nobody is
+/// recording is otherwise found at playback. So macOS goes on showing the mic
+/// in use while a take is muted, and nothing of it is written anywhere.
+/// Paused, nothing is recorded and nobody is talking to a take: the meter
+/// lets the mic go, and asking for a level opens it again.
 fn show_level(app: &AppHandle, mic: String, shared: &Arc<Shared>) {
     let (app, shared) = (app.clone(), shared.clone());
     std::thread::spawn(move || {
-        let mut was_quiet = false;
+        let (mut talking, mut said, mut let_go) = (Talking::default(), false, false);
         while !shared.over.load(Ordering::SeqCst) && shared.asked.get().is_none() {
-            // Muted or paused, the bar shows that, and the meter lets the mic go too: nothing of Duct's is
-            // listening, so macOS stops showing the mic in use. Asking for a level opens it again.
-            let quiet = shared.muted.load(Ordering::SeqCst) || shared.paused.load(Ordering::SeqCst);
-            if !quiet {
-                tell_bar(&app, &bar_level(mic::level(Some(&mic))));
-            } else if !was_quiet {
-                mic::quiet();
+            let (muted, paused) = (shared.muted.load(Ordering::SeqCst), shared.paused.load(Ordering::SeqCst));
+            let level = (!paused).then(|| mic::level(Some(&mic)));
+            let now = match level {
+                Some(level) if muted => talking.hears(level, Instant::now()),
+                _ => {
+                    talking.forgets();
+                    false
+                }
+            };
+            if now != said {
+                tell_bar(&app, &bar_talking(now));
+                said = now;
             }
-            was_quiet = quiet;
+            match level {
+                Some(level) if !muted => tell_bar(&app, &bar_level(level)),
+                None if !let_go => mic::quiet(),
+                _ => {}
+            }
+            let_go = paused;
             std::thread::sleep(LEVEL_EVERY);
         }
         mic::quiet();
@@ -997,7 +1014,8 @@ fn close_voice(voice: &mut Voice) -> bool {
 /// Mute the mic, or unmute it. Muting stops the voice's stream, which ends its
 /// file, and unmuting starts a new stream with the next file, so what is said
 /// meanwhile is written nowhere: a mute that only hid the sound in the edit
-/// would leave it in a file on disk. Muted, nothing of Duct's has the mic.
+/// would leave it in a file on disk. Muted, only the mic's level is read, so
+/// the bar can say when somebody talks into it (`show_level`).
 /// The bar is told what was done, once it is done, so it never says "muted"
 /// over a mic that is being recorded, nor "on" before the file has begun.
 /// While the take is paused there is no file either way: the press is kept,
