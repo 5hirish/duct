@@ -8145,8 +8145,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/models/JobPlaces.jsx
-msgid "Free, and nothing you make here leaves this computer."
-msgstr ""
+#~ msgid "Free, and nothing you make here leaves this computer."
+#~ msgstr ""
 
 #: src/components/onboarding/FrontDoor.jsx
 #~ msgid "Free, no account, and nothing else connected."
@@ -8154,6 +8154,10 @@ msgstr ""
 
 #: src/components/models/JobPlaces.jsx
 msgid "Free. A recording goes online only when this computer can’t finish it."
+msgstr ""
+
+#: src/components/models/JobPlaces.jsx
+msgid "Free. The recording stays on this computer; only its transcript is saved to your Duct account."
 msgstr ""
 
 #: src/components/insights/ReportSchedule.jsx
@@ -14474,6 +14478,10 @@ msgstr ""
 #: src/components/content/PlanDayOne.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Ready"
+msgstr ""
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Ready for transcripts. You’re using an online model instead."
 msgstr ""
 
 #: src/components/models/JobPlaces.jsx

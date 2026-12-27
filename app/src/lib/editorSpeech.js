@@ -48,9 +48,11 @@ const runs = new Map();
  * chose online on Your AI and has a key that can. Never throws; null is
  * "unknown", which the editor takes as "try".
  *
- * `blocked` is the one answer that stops a run: the shell could not say
- * what this computer holds, and she has not said a recording may go online.
- * Unknown is not "nothing here": her model may be ready.
+ * `blocked` is the one answer that stops a run, for someone who has not said
+ * a recording may go online: the shell could not say what this computer
+ * holds (unknown is not "nothing here": her model may be ready), or she
+ * chose this computer and its model is not ready. Her choice is not an
+ * online transcript she never asked for.
  */
 export async function speechPlan({ ask = speechReady, local = readLocalModels, prefs = loadLocalPrefs } = {}) {
   const [server, shell] = await Promise.all([ask().catch(() => null), local().then((value) => ({ value }), () => ({ unknown: true }))]);
@@ -59,7 +61,9 @@ export async function speechPlan({ ask = speechReady, local = readLocalModels, p
   const online = Boolean(server?.provider);
   const chosen = prefs();
   const choseOnline = chosen.use[JOB] === "online" && online;
-  if (shell.unknown && !choseOnline && !fallbackAllowed(chosen, JOB)) return { ...server, provider: null, blocked: true };
+  const choseHere = chosen.use[JOB] === "mac";
+  const mayGoOnline = choseOnline || fallbackAllowed(chosen, JOB);
+  if (!mayGoOnline && (shell.unknown || (choseHere && !model))) return { ...server, provider: null, blocked: true, canHere: choseHere };
   if (!model || choseOnline) {
     // The computer could do it once its model is downloaded: the editor
     // offers that beside "Add a key" (`canHere`).

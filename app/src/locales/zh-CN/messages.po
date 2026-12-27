@@ -7482,12 +7482,16 @@ msgstr "测试期间免费，使用你自己的模型密钥。录制文件和渲
 #~ msgstr "免费，无需账户。"
 
 #: src/components/models/JobPlaces.jsx
-msgid "Free, and nothing you make here leaves this computer."
-msgstr "免费，且在此生成的任何内容都不会离开这台电脑。"
+#~ msgid "Free, and nothing you make here leaves this computer."
+#~ msgstr "免费，且在此生成的任何内容都不会离开这台电脑。"
 
 #: src/components/models/JobPlaces.jsx
 msgid "Free. A recording goes online only when this computer can’t finish it."
 msgstr "免费。仅当这台电脑无法完成时，录音才会在线处理。"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Free. The recording stays on this computer; only its transcript is saved to your Duct account."
+msgstr "免费。录音仅保留在此电脑上；只有转录文本会保存至你的 Duct 账号。"
 
 #: src/components/insights/ReportSchedule.jsx
 msgid "Fresh numbers every Monday."
@@ -13364,6 +13368,10 @@ msgstr "像 Google 一样读取你的网站"
 #: src/components/workspace/AgentChat.jsx
 msgid "Ready"
 msgstr "就绪"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Ready for transcripts. You’re using an online model instead."
+msgstr "已准备好进行转录。你使用的是在线模型。"
 
 #: src/components/models/JobPlaces.jsx
 msgid "Ready to use"

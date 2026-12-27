@@ -18,7 +18,7 @@
  * to their account would follow them to a browser that has no model.
  */
 
-import { getShellInfo } from "./shell.js";
+import { getShellInfo, isDesktopShell } from "./shell.js";
 import { pollWhileVisible } from "./visibility.js";
 
 /** A model on the disk, as the shell says it (`state` on a `local_models` row). */
@@ -84,11 +84,19 @@ export async function fetchLocalModels(options) {
 
 /**
  * The same answer for a caller deciding where a recording goes: a shell that
- * has local models and cannot say what it holds throws, because "unknown"
- * read as "none" would send the recording online.
+ * cannot say what it can do, or has local models and cannot say what it
+ * holds, throws, because "unknown" read as "none" would send the recording
+ * online. Null is only a browser, or a shell that answered and has none.
  */
-export async function readLocalModels({ invoke = tauri, shellInfo = getShellInfo } = {}) {
-  if (!(await localModelsAvailable(shellInfo))) return null;
+export async function readLocalModels({ invoke = tauri, shellInfo = getShellInfo, inShell = isDesktopShell } = {}) {
+  const info = await shellInfo();
+  if (!info) {
+    // `getShellInfo` answers null for a failed call too. A shell new enough
+    // to cut a recording has the command, so silence here is a failure.
+    if (inShell()) throw new Error("shell_unreadable");
+    return null;
+  }
+  if (!info.capabilities?.localModels) return null;
   const answer = await invoke("local_models");
   return answer?.supported ? answer : null;
 }

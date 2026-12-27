@@ -547,7 +547,7 @@ function ModelList({ jobId, place, pickedId, device, mayGoOnline = false, onPick
             ) : mayGoOnline ? (
               <Trans>Free. A recording goes online only when this computer can’t finish it.</Trans>
             ) : (
-              <Trans>Free, and nothing you make here leaves this computer.</Trans>
+              <Trans>Free. The recording stays on this computer; only its transcript is saved to your Duct account.</Trans>
             )}
           </p>
           {/* An open licence asks for its maker to be named where the work is used. */}

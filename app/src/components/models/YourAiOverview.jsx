@@ -82,7 +82,7 @@ export function Welcome() {
  * for the transcript model, `fact` the catalogue's (its name is not shown
  * here: the card is about the computer, and the model is one click in).
  */
-function ComputerCard({ device, model, lead, href, mayGoOnline = false, onTurnOn }) {
+function ComputerCard({ device, model, lead, href, mayGoOnline = false, inUse = true, onTurnOn }) {
   const { t, i18n } = useLingui();
   const mac = isMac();
   const ready = model.state === LocalState.READY;
@@ -107,6 +107,9 @@ function ComputerCard({ device, model, lead, href, mayGoOnline = false, onTurnOn
               Getting ready: {done} of {size}
             </Trans>
           </span>
+        ) : ready && !inUse ? (
+          // She chose an online model for transcripts: nothing is promised about recordings she sends there.
+          <Trans>Ready for transcripts. You’re using an online model instead.</Trans>
         ) : mayGoOnline ? (
           // She let transcripts go online when this computer cannot finish one, so "never" would be untrue.
           ready ? <Trans>Transcripts. A recording goes online only when this computer can’t finish it.</Trans> : <Trans>Can make transcripts.</Trans>
@@ -152,6 +155,10 @@ export function SourceCards({ sources, jobs = [], loading, accountsHref, account
   const missing = jobs.filter((job) => !job.pending && !job.ready).map((job) => i18n._(job.label));
   const computer = local?.supported ? local.models?.find((model) => model.job === "transcripts") : null;
   const computerOn = computer?.state === LocalState.READY;
+  // False once she chose an online model for transcripts: the card then makes
+  // no promise about recordings she sends there.
+  const transcripts = jobs.find((job) => job.id === "transcripts");
+  const transcriptsHere = transcripts ? Boolean(transcripts.here) : true;
   // Nothing she has yet: the plan she may already pay for is the one step
   // that turns on thinking and writing, so it leads and is the one filled
   // button. With a plan in place the computer's "Turn on" is the next step.
@@ -211,7 +218,7 @@ export function SourceCards({ sources, jobs = [], loading, accountsHref, account
           </Card>
         ))}
       {!loading && computer && (
-        <ComputerCard device={local.device} model={computer} lead={!first && !computerOn} href={jobHref?.("transcripts") || accountsHref} mayGoOnline={localMayGoOnline} onTurnOn={onTurnOn} />
+        <ComputerCard device={local.device} model={computer} lead={!first && !computerOn} href={jobHref?.("transcripts") || accountsHref} mayGoOnline={localMayGoOnline} inUse={transcriptsHere} onTurnOn={onTurnOn} />
       )}
       {!loading && (
         <Card className="border-dashed bg-transparent">

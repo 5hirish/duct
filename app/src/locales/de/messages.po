@@ -8151,8 +8151,8 @@ msgstr "Während der Beta kostenlos, mit deinen eigenen Modellschlüsseln. Aufna
 #~ msgstr "Kostenlos und kein Konto nötig."
 
 #: src/components/models/JobPlaces.jsx
-msgid "Free, and nothing you make here leaves this computer."
-msgstr "Kostenlos, und nichts, was du hier erstellst, verlässt diesen Computer."
+#~ msgid "Free, and nothing you make here leaves this computer."
+#~ msgstr "Kostenlos, und nichts, was du hier erstellst, verlässt diesen Computer."
 
 #: src/components/onboarding/FrontDoor.jsx
 #~ msgid "Free, no account, and nothing else connected."
@@ -8161,6 +8161,10 @@ msgstr "Kostenlos, und nichts, was du hier erstellst, verlässt diesen Computer.
 #: src/components/models/JobPlaces.jsx
 msgid "Free. A recording goes online only when this computer can’t finish it."
 msgstr "Kostenlos. Eine Aufnahme geht nur online, wenn dieser Computer sie nicht fertigstellen kann."
+
+#: src/components/models/JobPlaces.jsx
+msgid "Free. The recording stays on this computer; only its transcript is saved to your Duct account."
+msgstr "Kostenlos. Die Aufnahme bleibt auf diesem Computer; nur ihr Transkript wird in deinem Duct-Konto gespeichert."
 
 #: src/components/insights/ReportSchedule.jsx
 msgid "Fresh numbers every Monday."
@@ -14480,6 +14484,10 @@ msgstr "Liest deine Website so, wie Google es tut"
 #: src/components/workspace/AgentChat.jsx
 msgid "Ready"
 msgstr "Bereit"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Ready for transcripts. You’re using an online model instead."
+msgstr "Bereit für Transkripte. Du nutzt stattdessen ein Online-Modell."
 
 #: src/components/models/JobPlaces.jsx
 msgid "Ready to use"

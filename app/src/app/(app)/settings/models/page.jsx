@@ -371,7 +371,12 @@ function YourAi() {
       action: t`Remove model`,
       destructive: true,
     });
-    if (sure) localAction(removeLocalModel, id);
+    if (!sure) return;
+    // Removing it is also taking back "use this computer": a choice left
+    // behind would stop her next transcript instead of sending it to her key.
+    const job = local?.models?.find((model) => model.id === id)?.job;
+    if (job && localPrefs.use[job] === "mac") saveLocalUse(job, "");
+    localAction(removeLocalModel, id);
   }
 
   function fillFromProvider(providerId) {

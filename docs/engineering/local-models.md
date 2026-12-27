@@ -1,6 +1,6 @@
 # Models that run on this computer
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-25
+**Author:** Shirish Kadam · **Updated:** 2026-12-27
 
 The desktop app can turn a recording's voice into words on the person's own
 Mac: no key, no cost, and the recording never leaves the computer. This is
@@ -19,6 +19,11 @@ the shell's half of #935.
 - **The page names a model, never an address.** What is fetched, and its
   hashes, are fixed in the app.
 - **The page asks, it is never told.**
+- **A recording goes online only if she says so.** If this Mac cannot finish,
+  or cannot say what it holds, the run stops. A switch on Your AI allows a
+  key to finish it; it starts off.
+- **The sound stays; the words do not.** The transcript is saved to the Duct
+  account like any other, so the screen promises only the recording.
 - **Five minutes of voice takes six seconds** on an M6, and 2.2 GB of memory.
 
 ## Seven commands

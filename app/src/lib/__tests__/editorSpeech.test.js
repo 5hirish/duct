@@ -104,6 +104,18 @@ describe("words made on this computer", () => {
     expect(await speechPlan({ ask: server("xai"), local: broken, prefs: prefs({}, { transcripts: true }) })).toMatchObject({ provider: "xai" });
   });
 
+  it("stops when she chose this computer and its model is not ready", async () => {
+    const chose = prefs({ transcripts: "mac" });
+    const downloading = async () => ({ models: [{ id: "parakeet-v3", job: "transcripts", state: "downloading" }] });
+    // Her choice is not an online transcript she never asked for; the editor is told the computer could do it.
+    expect(await speechPlan({ ask: server("xai"), local: downloading, prefs: chose })).toMatchObject({ provider: null, blocked: true, canHere: true });
+    expect(await speechPlan({ ask: server("xai"), local: async () => null, prefs: chose })).toMatchObject({ provider: null, blocked: true });
+    // Unless she switched going online on.
+    expect(await speechPlan({ ask: server("xai"), local: downloading, prefs: prefs({ transcripts: "mac" }, { transcripts: true }) })).toMatchObject({ provider: "xai" });
+    // Ready, it simply runs here.
+    expect(await speechPlan({ ask: server("xai"), local: async () => HERE, prefs: chose })).toMatchObject({ here: "parakeet-v3" });
+  });
+
   it("puts the computer first once it has a model, and prices the transcript at nothing", async () => {
     const plan = await speechPlan({ ask: server("google_genai"), local: async () => HERE, prefs: prefs() });
     // Nothing goes online until she says it may.

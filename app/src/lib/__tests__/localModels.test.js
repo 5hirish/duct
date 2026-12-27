@@ -7,6 +7,7 @@ import {
   fetchLocalModels,
   hearLocally,
   loadLocalPrefs,
+  readLocalModels,
   readySpeechModel,
   removeLocalModel,
   saveLocalFallback,
@@ -26,6 +27,19 @@ describe("this computer's models", () => {
     // A shell that throws is a card that does not appear, never a broken page.
     expect(await fetchLocalModels({ invoke: async () => { throw new Error("x"); }, shellInfo: able })).toBeNull();
     expect((await fetchLocalModels({ invoke, shellInfo: able })).models).toEqual([ROW]);
+  });
+
+  it("throws, for a caller deciding where a recording goes, when a shell cannot answer", async () => {
+    const invoke = vi.fn(async () => ({ supported: true, models: [ROW] }));
+    const inShell = () => true;
+    // No answer inside the desktop app is unknown, not "a browser": the recording must not go online on it.
+    await expect(readLocalModels({ invoke, shellInfo: async () => null, inShell })).rejects.toThrow("shell_unreadable");
+    await expect(readLocalModels({ invoke: async () => { throw new Error("x"); }, shellInfo: able, inShell })).rejects.toThrow("x");
+    expect(invoke).not.toHaveBeenCalled();
+    // A browser, and a shell that answered and has no local models, are a plain "none".
+    expect(await readLocalModels({ invoke, shellInfo: async () => null, inShell: () => false })).toBeNull();
+    expect(await readLocalModels({ invoke, shellInfo: async () => ({ capabilities: {} }), inShell })).toBeNull();
+    expect((await readLocalModels({ invoke, shellInfo: able, inShell })).models).toEqual([ROW]);
   });
 
   it("names a model by its id only, and says why the shell refused", async () => {
