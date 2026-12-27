@@ -204,7 +204,8 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   - Editor Studio's render helper, the one program the shell starts for a page
     (`src-tauri/src/editor/`): `.agents/rules/desktop-editor.md`.
   - Duct's own recorder (`src-tauri/src/recorder/`):
-    `.agents/rules/desktop-recorder.md`.
+    `.agents/rules/desktop-recorder.md`, and for what a take writes
+    (`mac.rs`, `join.rs`, `camera.rs`) `.agents/rules/desktop-recorder-files.md`.
 - **A capability grants the shell's own `allow-*` commands and the three
   `notification:*` entries, nothing else.** `core:default` and
   `opener:default` reached further than the page needs (window enumeration,

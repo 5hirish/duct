@@ -110,6 +110,7 @@ const BAR_MUTE: &str = "/mute";
 const BAR_PAUSE: &str = "/pause";
 const BAR_RESUME: &str = "/resume";
 const BAR_SOUND: &str = "/sound";
+const BAR_CAMERA: &str = "/camera";
 
 /// How small and how large the bar's page may ask its window to be, in
 /// points: a dot with a clock, up to the question it asks before a take is
@@ -161,6 +162,13 @@ pub fn bar_sound(on: bool) -> String {
     format!("sound({on})")
 }
 
+/// The camera is recording, or was switched off and let go: what the bar
+/// shows is what the shell did. Said first as the take begins, and only for
+/// a take that has a camera: the bar has a switch for it from then on.
+pub fn bar_camera(on: bool) -> String {
+    format!("camera({on})")
+}
+
 /// The take was paused or goes on again, and this many seconds of it are
 /// recorded: what the bar shows is what the shell did, and its clock is the
 /// video's length, which a pause does not add to.
@@ -210,6 +218,9 @@ pub enum BarNavigation {
     /// Switch the computer's sound off, or on again: nothing of it is
     /// written meanwhile.
     Sound,
+    /// Switch the camera off, or on again: off, it is let go and its light
+    /// goes out.
+    Camera,
     /// Anything else, a web page included: go nowhere.
     Refuse,
 }
@@ -230,6 +241,7 @@ pub fn bar_navigation(url: &tauri::Url) -> BarNavigation {
         BAR_PAUSE => BarNavigation::Pause,
         BAR_RESUME => BarNavigation::Resume,
         BAR_SOUND => BarNavigation::Sound,
+        BAR_CAMERA => BarNavigation::Camera,
         _ => BarNavigation::Refuse,
     }
 }
@@ -395,6 +407,49 @@ pub const MUTE_APART: Duration = Duration::from_millis(400);
 
 /// Two presses of the computer sound's switch closer than this are one.
 pub const SOUND_APART: Duration = Duration::from_millis(400);
+
+/// The stretch of one file of the camera's that belongs in its part of the
+/// video: how far into the file it starts, how long it is, and how far into
+/// the part it goes. `part` is when the part's picture began and how long the
+/// part is in the video; the file `began` then, and `ended` when the camera
+/// was switched off, where it was.
+///
+/// A file begun with its part began ahead of the picture, so it starts that
+/// far in and goes at the part's start. One begun later (the camera was
+/// switched on) starts at its own start and goes that much into the part.
+/// Either runs to the part's end, or to where the camera was switched off.
+/// None for a file with nothing of the part in it.
+pub fn filmed_in(part: (Instant, Duration), began: Instant, ended: Option<Instant>) -> Option<(Duration, Duration, Duration)> {
+    let (picture, lasts) = part;
+    let (from, late) = if began <= picture { (picture.duration_since(began), Duration::ZERO) } else { (Duration::ZERO, began.duration_since(picture)) };
+    let until = ended.map_or(lasts, |ended| ended.saturating_duration_since(picture).min(lasts));
+    let kept = until.checked_sub(late).filter(|kept| !kept.is_zero())?;
+    Some((from, kept, late))
+}
+
+/// Two presses of the camera's switch closer than this are one.
+pub const CAMERA_APART: Duration = Duration::from_millis(400);
+
+/// The stretches of a video something was switched off for, as the take file
+/// lists them: milliseconds from and to. `switched` is each time it was
+/// switched off and, where it was, on again, as moments of the video; never
+/// on again is off to the video's end, `length`. A stretch that is no time
+/// at all (off and on again inside one pause) is none, and two that meet are
+/// one.
+pub fn stretches_off(switched: &[(i64, Option<i64>)], length: i64) -> Vec<(i64, i64)> {
+    let mut off: Vec<(i64, i64)> = Vec::new();
+    for (from, to) in switched {
+        let (from, to) = (from.clamp(&0, &length), to.unwrap_or(length).clamp(0, length));
+        if to <= *from {
+            continue;
+        }
+        match off.last_mut().filter(|(_, until)| *until >= *from) {
+            Some((_, until)) => *until = to.max(*until),
+            None => off.push((*from, to)),
+        }
+    }
+    off
+}
 
 /// The stretches of a video the computer's sound was switched off for, in
 /// milliseconds from and to, as the take file lists them. `files` is the
@@ -638,14 +693,16 @@ fn name_of(rel: &str) -> &str {
 /// Marks and pauses are listed only when there were some, and so are the
 /// stretches the computer's sound was switched off for (`soundOff`, each
 /// from and to, in milliseconds): the video is silent there, and this says it
-/// was meant. The render helper
+/// was meant. The camera's file is one file too, and `off` under it lists
+/// the stretches the camera was switched off for, on the video's clock: its
+/// picture stands still there, and whoever shows it hides it. The render helper
 /// reads it (`engine/lib/take.mjs`): change both together.
 ///
 /// `voice` is the voice's files in the order they were begun. There is more
 /// than one when the mic was muted: muting ends a file and unmuting begins
 /// the next, so what was said meanwhile is in none of them. The first is
 /// where a reader has always looked; the rest are listed under it, in `then`.
-pub fn take_notes(video: &str, voice: &[(&str, i64)], camera: Option<(&str, i64)>, clicks: Option<Vec<Value>>, marks: &[i64], pauses: &[i64], sound_off: &[(i64, i64)]) -> Value {
+pub fn take_notes(video: &str, voice: &[(&str, i64)], camera: Option<(&str, i64, &[(i64, i64)])>, clicks: Option<Vec<Value>>, marks: &[i64], pauses: &[i64], sound_off: &[(i64, i64)]) -> Value {
     let piece = |(file, after_ms): &(&str, i64)| json!({ "file": name_of(file), "startsAfterMs": after_ms });
     let mut notes = json!({ "version": 1, "video": name_of(video) });
     if let Some((first, then)) = voice.split_first() {
@@ -654,8 +711,11 @@ pub fn take_notes(video: &str, voice: &[(&str, i64)], camera: Option<(&str, i64)
             notes["voice"]["then"] = then.iter().map(piece).collect();
         }
     }
-    if let Some(camera) = camera {
-        notes["camera"] = piece(&camera);
+    if let Some((file, after_ms, off)) = camera {
+        notes["camera"] = piece(&(file, after_ms));
+        if !off.is_empty() {
+            notes["camera"]["off"] = off.iter().map(|(from, to)| json!([from, to])).collect();
+        }
     }
     if let Some(clicks) = clicks {
         notes["clicks"] = Value::Array(clicks);
@@ -755,11 +815,13 @@ pub struct Saved {
     pub pauses: usize,
     /// How many times the computer's sound was switched off or on in it.
     pub sound_switches: usize,
+    /// How many times the camera was.
+    pub camera_switches: usize,
 }
 
 impl Saved {
     fn view(&self) -> Value {
-        json!({ "grantId": self.grant_id, "path": self.path, "seconds": self.seconds, "tracks": self.tracks, "modified": self.modified_ms, "marks": self.marks, "mutes": self.mutes, "pauses": self.pauses, "soundSwitches": self.sound_switches })
+        json!({ "grantId": self.grant_id, "path": self.path, "seconds": self.seconds, "tracks": self.tracks, "modified": self.modified_ms, "marks": self.marks, "mutes": self.mutes, "pauses": self.pauses, "soundSwitches": self.sound_switches, "cameraSwitches": self.camera_switches })
     }
 }
 
@@ -1122,6 +1184,7 @@ mod tests {
         assert_eq!(nav("duct-recorder://localhost/pause"), BarNavigation::Pause);
         assert_eq!(nav("duct-recorder://localhost/resume"), BarNavigation::Resume);
         assert_eq!(nav("duct-recorder://localhost/sound"), BarNavigation::Sound);
+        assert_eq!(nav("duct-recorder://localhost/camera"), BarNavigation::Camera);
         assert_eq!(nav("duct-recorder://localhost/size?w=396&h=48"), BarNavigation::Size(396.0, 48.0));
         for elsewhere in ["duct-recorder://localhost/other", "https://app.getduct.ai/", "tauri://localhost/index.html", "file:///etc/hosts", "javascript:void(0)"] {
             assert_eq!(nav(elsewhere), BarNavigation::Refuse, "{elsewhere}");
@@ -1156,7 +1219,7 @@ mod tests {
         // path; every path it is ever handed is spelled in the page.
         assert_eq!(BAR_HTML.matches(BAR_SCHEME).count(), 1, "one place makes an address");
         assert!(BAR_HTML.contains(&format!("location.href = \"{BAR_SCHEME}://localhost/\" + path")));
-        for path in [BAR_STOP, BAR_AGAIN, BAR_DISCARD, BAR_DRAG, BAR_MARK, BAR_MUTE, BAR_PAUSE, BAR_RESUME, BAR_SOUND] {
+        for path in [BAR_STOP, BAR_AGAIN, BAR_DISCARD, BAR_DRAG, BAR_MARK, BAR_MUTE, BAR_PAUSE, BAR_RESUME, BAR_SOUND, BAR_CAMERA] {
             let name = path.trim_start_matches('/');
             assert!(BAR_HTML.contains(&format!("\"{name}\"")) || BAR_HTML.contains(&format!("go:{name}")), "the page asks for {name}");
             assert_ne!(nav(&format!("{BAR_SCHEME}://localhost{path}")), BarNavigation::Refuse);
@@ -1166,7 +1229,7 @@ mod tests {
 
     #[test]
     fn the_bar_answers_everything_the_shell_says_to_it() {
-        for said in [BAR_RECORDING.to_string(), BAR_SAVING.to_string(), BAR_SHRINK.to_string(), BAR_ASK_AGAIN.to_string(), bar_counting(), bar_level(0.5), bar_side(true), bar_marked(2), bar_muted(true), bar_paused(true, 4.0), bar_talking(true), bar_sound(false)] {
+        for said in [BAR_RECORDING.to_string(), BAR_SAVING.to_string(), BAR_SHRINK.to_string(), BAR_ASK_AGAIN.to_string(), bar_counting(), bar_level(0.5), bar_side(true), bar_marked(2), bar_muted(true), bar_paused(true, 4.0), bar_talking(true), bar_sound(false), bar_camera(false)] {
             let name = said.split('(').next().unwrap();
             assert!(BAR_HTML.contains(&format!("function {name}(")), "the page has {name}");
         }
@@ -1207,7 +1270,7 @@ mod tests {
         // By name, not by path: the files sit side by side, wherever the folder is.
         assert_eq!(take_notes(video, &[], None, None, &[], &[], &[]), json!({ "version": 1, "video": "2026-12-09 at 20.31.07.mp4" }));
         assert_eq!(
-            take_notes(video, &[(&beside(video, "voice.mp4"), 74)], Some((&beside(video, "camera.mov"), -12)), Some(vec![]), &[], &[], &[]),
+            take_notes(video, &[(&beside(video, "voice.mp4"), 74)], Some((&beside(video, "camera.mov"), -12, &[])), Some(vec![]), &[], &[], &[]),
             json!({
                 "version": 1, "video": "2026-12-09 at 20.31.07.mp4",
                 "voice": { "file": "2026-12-09 at 20.31.07.voice.mp4", "startsAfterMs": 74 },
@@ -1347,6 +1410,28 @@ mod tests {
         let file = |at: u64, lasts: u64, sound: bool| (ms(at), ms(lasts), sound);
         assert_eq!(sound_off(&[file(0, 4_000, true), file(4_000, 5_500, false), file(9_500, 2_500, true), file(12_000, 400, false), file(12_400, 600, false), file(13_000, 2_000, true)]), [(4_000, 9_500), (12_000, 13_000)]);
         assert!(sound_off(&[file(0, 4_000, true)]).is_empty());
+        // The camera's file is one file, and the stretches the camera was off for are listed under it.
+        assert_eq!(
+            take_notes("recordings/a.mp4", &[], Some(("recordings/a.camera.mov", -412, &[(8_000, 21_500)])), None, &[], &[], &[])["camera"],
+            json!({ "file": "a.camera.mov", "startsAfterMs": -412, "off": [[8_000, 21_500]] })
+        );
+        // A camera's file in its part, which began at 1.0 s and is 8 s long. Begun 400 ms ahead of the
+        // picture, it starts that far in and runs the part's length; switched off at 4.0 s, three seconds.
+        let part = (at(1_000), ms(8_000));
+        assert_eq!(filmed_in(part, at(600), None), Some((ms(400), ms(8_000), ms(0))));
+        assert_eq!(filmed_in(part, at(600), Some(at(4_000))), Some((ms(400), ms(3_000), ms(0))));
+        // Switched on again at 6.5 s: its own start, 5.5 s into the part, to the part's end or to the next off.
+        assert_eq!(filmed_in(part, at(6_500), None), Some((ms(0), ms(2_500), ms(5_500))));
+        assert_eq!(filmed_in(part, at(6_500), Some(at(7_000))), Some((ms(0), ms(500), ms(5_500))));
+        // Ended after the part did, it is cut to the part; with nothing of the part in it, it is none.
+        assert_eq!(filmed_in(part, at(6_500), Some(at(20_000))), Some((ms(0), ms(2_500), ms(5_500))));
+        assert_eq!(filmed_in(part, at(600), Some(at(900))), None);
+        assert_eq!(filmed_in(part, at(9_500), None), None);
+        // Off and on again as moments of the video: never on again is off to the end, off and on inside
+        // one pause is no time at all, two that meet are one, and none is outside the video.
+        assert_eq!(stretches_off(&[(8_000, Some(21_500)), (30_000, Some(30_000)), (40_000, Some(45_000)), (45_000, None)], 60_000), [(8_000, 21_500), (40_000, 60_000)]);
+        assert_eq!(stretches_off(&[(-300, Some(2_000)), (58_000, Some(70_000))], 60_000), [(0, 2_000), (58_000, 60_000)]);
+        assert!(stretches_off(&[], 60_000).is_empty());
         assert_eq!(take_notes("recordings/a.mp4", &[], None, None, &[], &[], &[(4_000, 9_500), (12_000, 13_000)]), json!({ "version": 1, "video": "a.mp4", "soundOff": [[4_000, 9_500], [12_000, 13_000]] }));
     }
 
@@ -1538,10 +1623,10 @@ mod tests {
         assert_eq!(view(&Phase::Recording { clock }, now), json!({ "phase": "recording", "seconds": 3.0, "paused": false }));
         // Paused a second ago, the clock stands where it stood then.
         assert_eq!(view(&Phase::Recording { clock: clock.paused(now - Duration::from_secs(1)) }, now), json!({ "phase": "recording", "seconds": 2.0, "paused": true }));
-        let saved = Saved { grant_id: "g1".into(), path: "recordings/a.mp4".into(), seconds: 12.5, tracks: vec!["screen"], modified_ms: 9, marks: 2, mutes: 1, pauses: 3, sound_switches: 4 };
+        let saved = Saved { grant_id: "g1".into(), path: "recordings/a.mp4".into(), seconds: 12.5, tracks: vec!["screen"], modified_ms: 9, marks: 2, mutes: 1, pauses: 3, sound_switches: 4, camera_switches: 5 };
         assert_eq!(
             view(&Phase::Saved(saved.clone()), now),
-            json!({ "phase": "saved", "file": { "grantId": "g1", "path": "recordings/a.mp4", "seconds": 12.5, "tracks": ["screen"], "modified": 9, "marks": 2, "mutes": 1, "pauses": 3, "soundSwitches": 4 } })
+            json!({ "phase": "saved", "file": { "grantId": "g1", "path": "recordings/a.mp4", "seconds": 12.5, "tracks": ["screen"], "modified": 9, "marks": 2, "mutes": 1, "pauses": 3, "soundSwitches": 4, "cameraSwitches": 5 } })
         );
         let failed = view(&Phase::Failed { code: Code::SourceGone, saved: Some(saved) }, now);
         assert_eq!((failed["phase"].as_str(), failed["code"].as_str()), (Some("failed"), Some("source_gone")));

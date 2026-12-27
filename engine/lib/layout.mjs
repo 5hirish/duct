@@ -130,6 +130,35 @@ export function layerSegments(layer, keys, total, name) {
   return segs;
 }
 
+/**
+ * A layer's segments with it hidden through `off` (`[[from, to]]` in output seconds, in order, none
+ * overlapping): what a take's camera is where it was switched off while recording. Whatever state or
+ * transition the layer was in gives way for the stretch and is picked up after it, a transition where
+ * it would have been by then. No fade: the camera was not there. Pure.
+ */
+export function hiddenDuring(segs, off) {
+  if (!off?.length) return segs;
+  const out = [];
+  for (const sg of segs) {
+    let t = sg.t0;
+    for (const [from, to] of off) {
+      const [a, b] = [Math.max(from, t), Math.min(to, sg.t1)];
+      if (b <= a) continue;
+      if (a > t) out.push({ ...sg, t0: t, t1: a });
+      out.push({ t0: a, t1: b, state: "hidden" });
+      t = b;
+    }
+    if (t < sg.t1) out.push({ ...sg, t0: t });
+  }
+  // Two hidden stretches that meet, across two of the layer's own segments, are one.
+  return out.reduce((kept, sg) => {
+    const last = kept[kept.length - 1];
+    if (last?.state === "hidden" && sg.state === "hidden" && Math.abs(last.t1 - sg.t0) < 1e-9) last.t1 = sg.t1;
+    else kept.push({ ...sg });
+    return kept;
+  }, []);
+}
+
 /** Output frames at which any layer changes segment; pieces are split there. Pure. */
 export function layoutBoundaries(segmentsByLayer, fps) {
   const frames = new Set();
@@ -328,7 +357,7 @@ export function planLayout(plan) {
   const total = plan.totalFrames / plan.fps;
   const keys = plan.layoutKeys ?? [];
   const screen = layerSegments(plan.layout.screen, keys, total, "screen");
-  const camera = layerSegments(plan.layout.camera, keys, total, "camera");
+  const camera = hiddenDuring(layerSegments(plan.layout.camera, keys, total, "camera"), plan.cameraOff);
   return { screen, camera, boundaries: layoutBoundaries([screen, camera], plan.fps) };
 }
 

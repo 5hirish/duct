@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { countFrames, FFMPEG, hasFfmpeg, run } from "../lib/ffmpeg.mjs";
-import { SHADOW, layerSegments, layoutBoundaries, normalizeLayout, normalizeState, shadowOf, staticPlacement } from "../lib/layout.mjs";
+import { SHADOW, hiddenDuring, layerSegments, layoutBoundaries, normalizeLayout, normalizeState, shadowOf, staticPlacement } from "../lib/layout.mjs";
 import { matteSpans } from "../lib/matte.mjs";
 import { planBatches, render } from "../lib/render.mjs";
 import { buildTimeline, layoutRanges, readTimeline } from "../lib/timeline.mjs";
@@ -42,6 +42,23 @@ test("layout keys become steady and transition segments", () => {
   ]);
   expect(layoutBoundaries([segs], 30)).toEqual([60, 75, 150]);
   expect(() => layerSegments(layer, [{ start: 1, camera: "nope" }], 8, "camera")).toThrow("not defined");
+});
+
+test("a camera that was switched off is hidden for the stretch, and is back as it would have been", () => {
+  const layer = normalizeLayout({ camera: { source: "a", crop: [1, 1, 0, 0], states: { bubble: {}, big: {} } } }, CANVAS).camera;
+  const segs = layerSegments(layer, [{ start: 2, ease: 1, camera: "big" }], 8, "camera");
+  const shape = (list) => list.map((s) => [s.t0, s.t1, s.state ?? `${s.from}>${s.to}`]);
+  expect(hiddenDuring(segs, [])).toBe(segs);
+  expect(hiddenDuring(segs, undefined)).toBe(segs);
+  // Off inside a steady stretch, and off from the middle of a transition into the stretch after it.
+  const hidden = hiddenDuring(segs, [[0.5, 1], [2.5, 4]]);
+  expect(shape(hidden)).toEqual([[0, 0.5, "bubble"], [0.5, 1, "hidden"], [1, 2, "bubble"], [2, 2.5, "bubble>big"], [2.5, 4, "hidden"], [4, 8, "big"]]);
+  // What is left of the transition still counts from where it began, so it does not start over.
+  expect(hidden[3]).toMatchObject({ kStart: 2, ease: 1 });
+  expect(layoutBoundaries([hidden], 30)).toEqual([15, 30, 60, 75, 120]);
+  // Off through everything, and off past the end.
+  expect(shape(hiddenDuring(segs, [[0, 8]]))).toEqual([[0, 8, "hidden"]]);
+  expect(shape(hiddenDuring(segs, [[7, 20]]))).toEqual([[0, 2, "bubble"], [2, 3, "bubble>big"], [3, 7, "big"], [7, 8, "hidden"]]);
 });
 
 test("pieces split at layout boundaries without changing the total", () => {

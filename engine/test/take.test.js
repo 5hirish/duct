@@ -208,6 +208,30 @@ test.skipIf(!ffmpeg)("a render holds the screen, the voice, the computer's sound
   expect(Math.max(...pixel(out, 1, 100, 100))).toBeLessThan(30); // the screen, untouched by the camera
 }, 120_000);
 
+test.skipIf(!ffmpeg)("a camera that was switched off while recording is not in the render for that stretch, and is back after it", async () => {
+  // Off from the video's 2.0 to 5.5 and from 7 to 7.5. The file is one file, its picture standing still
+  // through them, which is red until the video's sixth second and blue after it.
+  write("a", notes("a", { camera: { file: "a.camera.mov", startsAfterMs: CAMERA_MS, off: [[7000, 7500], [2000, 5500], [3000, 1000], "soon", [1, 2, 3], [-5, 9]] } }));
+  try {
+    expect(readTake(root, at("recordings", "a.mp4")).camera).toEqual({ path: at("recordings", "a.camera.mov"), offset: 1.5, off: [[2, 5.5], [7, 7.5]] });
+    // Kept: 1 to 3 and 5 to 8, so off from 1.0 to 2.5 of the cut (through the join at 2.0) and from 4.0 to 4.5.
+    const edit = { fps: 30, sources: { a: { path: "recordings/a.mp4" } }, ranges: [{ source: "a", start: 1, end: 3 }, { source: "a", start: 5, end: 8 }] };
+    const { error, result } = await job("render", { edit, out: "recordings/a.off.mp4", encoder: "draft" });
+    expect(error).toBeNull();
+    expect(result.warnings).toEqual([]);
+    const out = at(result.out);
+    expect(countFrames(out)).toBe(150);
+    const { rect: [x, y, side] } = cornerCamera([640, 360]).states.corner;
+    const face = (sec) => pixel(out, sec, x + side / 2, y + side / 2);
+    expect(face(0.5)[0]).toBeGreaterThan(150); // red, before it was switched off
+    for (const sec of [1.2, 1.9, 2.1, 2.4, 4.2]) expect(Math.max(...face(sec))).toBeLessThan(30); // the screen, where there was no camera
+    expect(face(2.7)[0]).toBeGreaterThan(150); // back, still red: the video's 5.7
+    for (const sec of [3.5, 4.7]) expect(face(sec)[2]).toBeGreaterThan(150); // blue from the video's 6.0, either side of the second stretch
+  } finally {
+    write("a", notes("a"));
+  }
+}, 120_000);
+
 test.skipIf(!ffmpeg)("a voice is heard over a silent video, and a camera that is gone is said and left out", async () => {
   const edit = (name) => ({ fps: 30, sources: { a: { path: `recordings/${name}.mp4` } }, ranges: [{ source: "a", start: 0, end: 2 }] });
   const quiet = await job("render", { edit: edit("quiet"), out: "recordings/quiet.edited.mp4", encoder: "draft" });
