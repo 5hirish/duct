@@ -33,7 +33,8 @@ The rest, each tested in the module:
 - **The bar can call no command: it asks by going to an address.** The
   window's guard turns each into the one thing it means and refuses the
   navigation (`bar_navigation`): stop, start again, discard, mark this
-  moment, mute the mic, pause, resume, be this size, be dragged. The page
+  moment, mute the mic, pause, resume, switch the computer's sound, be this
+  size, be dragged. The page
   sends them one at a time (`go`): a page that goes to two addresses in one
   breath is taken to the second alone. A new button is a new address with its own case in
   `the_bar_goes_to_its_page_and_what_it_may_ask_for_and_nowhere_else`; the
@@ -93,6 +94,16 @@ The rest, each tested in the module:
   on it, so a moment in a pause is in no video. Parts go only once the whole
   is written and named; where they will not join, the first part is the
   video, the rest stay beside it, and the take is told as failed.
+- **The computer's sound switched off is written nowhere, and the screen
+  goes on in a new file** (`sound`, `go_on_with`). Apple's writer ends the
+  video's file when a running capture is told to stop taking sound (tried 27
+  Dec 2026), so the switch begins a stream and file with the sound or
+  without, and ends the one before it once the new one has a picture: no
+  gap, and the voice and the camera go on untouched. **A part is one stretch
+  of the wall's clock in one or more files of the screen's** (`Part::then`);
+  the join puts each where it began in its part (`in_step`), and a file
+  with no sound track is silence. Only a take that records the sound has
+  the switch. `the_real_sound_switch` holds it.
 - **The keys** (`keys` in `mac.rs`, `BAR_KEYS`) are held only while a
   recording runs, and while they are, those letters do not reach the app
   being shown: add one only for something a person does mid-take. Each is
@@ -126,9 +137,10 @@ video's sound; `.voice-2.mp4` and on after each mute, listed in order under
 the first as `then`), the camera (`.camera.mov`, picture only) and the take file
 (`.take.json`, `take_notes`), which holds how far apart they began, where
 each click landed, in the video's own pixels (`clicks_in_video`), the
-moments the person marked (`marks_in_video`), and where the take was paused
-(`pauses`: the video is whole, and these are where two stretches of it
-meet). While a paused take records, its later parts are beside it
+moments the person marked (`marks_in_video`), where the take was paused
+(`pauses`: where two stretches of the whole video meet) and the stretches
+the computer's sound was off for (`soundOff`). While a take that was paused
+or had its sound switched records, its later files are beside it
 (`.part-2.mp4`, `.camera.part-2.mov`); they are gone once it is saved. The camera
 begins first, during the countdown, so its `startsAfterMs` is negative. The
 render helper reads the take file (`engine/lib/take.mjs`), so the page only
@@ -162,13 +174,14 @@ and changes size, so each click is held against where the bar was then
 
 Pull requests that touch the module build and test it on a Mac
 (`.github/workflows/desktop-mac-check.yml`), but a runner has no screen or mic.
-After touching it, also run the nine ignored tests (`the_real_screen`,
-`the_real_voice`, `the_real_mute`, `the_real_pause`, `the_real_mic`,
-`the_real_talking`, `the_real_clicks`, `the_real_bar`, `the_real_trash`, each
-with `-- --ignored`) to record the real screen, hear the real mic, mute it and
-see that neither file holds the mute, pause and see that the parts join into
-one video as long as both, tell a voice from a quiet room (it speaks aloud),
-click, look for a window shared like the bar in what was recorded, and put a
+After touching it, also run the ten ignored tests (`the_real_screen`,
+`the_real_voice`, `the_real_mute`, `the_real_pause`, `the_real_sound_switch`,
+`the_real_mic`, `the_real_talking`, `the_real_clicks`, `the_real_bar`,
+`the_real_trash`, each with `-- --ignored`) to record the real screen, hear
+the real mic, mute it and see that neither file holds the mute, pause and see
+that the parts join into one video as long as both, switch the computer's
+sound and hear a tone only while it was on (plays one, needs ffmpeg), tell
+a voice from a quiet room (it speaks aloud), click, look for a window shared like the bar in what was recorded, and put a
 file in the Trash. They need Screen Recording and the
 microphone allowed for whatever runs them.
 
