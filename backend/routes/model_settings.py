@@ -37,6 +37,7 @@ class ModelSettingsBody(BaseModel):
     engine: str | None = None
     image_model: str | None = None
     video_model: str | None = None
+    speech_model: str | None = None
 
 
 def _payload(settings) -> dict:
@@ -46,6 +47,7 @@ def _payload(settings) -> dict:
         "engine": settings.engine,
         "image_model": settings.image_model,
         "video_model": settings.video_model,
+        "speech_model": settings.speech_model,
     }
 
 
@@ -66,5 +68,6 @@ def write_model_settings(
             engine=body.engine,
             image_model=body.image_model,
             video_model=body.video_model,
+            speech_model=body.speech_model,
         )
     )

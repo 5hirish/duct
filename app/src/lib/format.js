@@ -154,6 +154,19 @@ export function formatBytes(bytes, { locale } = {}) {
   }).format(n / 1024 ** step);
 }
 
+/**
+ * A small price in US dollars, the currency every model is listed in: 0.03 →
+ * "$0.03", 0.045 → "$0.045". Three places at most, because a picture costs
+ * cents and the half cent is the difference between two models.
+ */
+export function formatPrice(usd, { locale } = {}) {
+  const v = Number(usd);
+  if (!Number.isFinite(v)) return "";
+  return new Intl.NumberFormat(locale, {
+    style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 3,
+  }).format(v);
+}
+
 /** A ratio as a percentage in the reader's locale: 0.062 → "6.2%" / "6,2 %". */
 export function formatPercent(ratio, { locale, digits = 1 } = {}) {
   const v = Number(ratio);

@@ -27,10 +27,10 @@ const SEGMENT_LABELS = {
   project: msg`Project`,
   start: msg`Get started`,
   new: msg`New`,
-  // The page is the only thing under /settings, and it owns both questions —
-  // which model, and whose key. Title-casing the segment gave a breadcrumb
-  // reading "Models" under a heading and a menu item that both say more.
-  models: msg`Models & providers`,
+  // The same words as the page's title and the menu item that leads there.
+  // Title-casing the segment gave a breadcrumb reading "Models" under a
+  // heading that says something else.
+  models: msg`Your AI`,
 };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

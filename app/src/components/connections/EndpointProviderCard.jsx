@@ -90,7 +90,7 @@ function ContextLength({ length }) {
  *   `stored`, `private_ok`, and `endpoint` (address and models, never the key).
  * @param onChange  Called after a connect or disconnect, so the page reloads
  *   the status and the tier pickers' catalogue.
- * @param onOpenTiers  Takes the reader to the Tiers tab after connecting.
+ * @param onOpenTiers  Takes the reader to the tiers (Thinking and writing) after connecting.
  * @param readKey, probe, check  The real store and routes by default; `/preview`
  *   passes stubs, since no server answers there.
  */
@@ -99,6 +99,7 @@ export default function EndpointProviderCard({
   logo,
   status,
   loading = false,
+  kind,
   onChange,
   onOpenTiers,
   readKey = readProviderKey,
@@ -345,6 +346,7 @@ export default function EndpointProviderCard({
       <ConnectorTile
         logo={logo}
         title={provider.label}
+        kind={kind}
         description={provider.description}
         tone={tile.tone}
         status={tile.label}
@@ -370,13 +372,12 @@ export default function EndpointProviderCard({
           showForm ? (
             <>
               {live && (
-                <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)} disabled={Boolean(busy)}>
+                <Button type="button" variant="ghost" onClick={() => setEditing(false)} disabled={Boolean(busy)}>
                   <Trans>Cancel</Trans>
                 </Button>
               )}
               <Button
                 type="button"
-                size="sm"
                 onClick={() => connect()}
                 disabled={!found || chosen.length === 0 || Boolean(busy)}
               >
@@ -392,13 +393,13 @@ export default function EndpointProviderCard({
             </>
           ) : (
             <>
-              <Button type="button" variant="destructive" size="sm" onClick={disconnect} disabled={Boolean(busy)}>
+              <Button type="button" variant="destructive" onClick={disconnect} disabled={Boolean(busy)}>
                 <Trans>Disconnect</Trans>
               </Button>
-              <Button type="button" variant="secondary" size="sm" onClick={startEditing} disabled={Boolean(busy)}>
+              <Button type="button" variant="secondary" onClick={startEditing} disabled={Boolean(busy)}>
                 <Trans>Change</Trans>
               </Button>
-              <Button type="button" size="sm" onClick={checkAgain} disabled={Boolean(busy)}>
+              <Button type="button" onClick={checkAgain} disabled={Boolean(busy)}>
                 {busy === "check" ? <Trans>Checking…</Trans> : <Trans>Check again</Trans>}
               </Button>
             </>

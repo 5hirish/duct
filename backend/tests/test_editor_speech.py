@@ -130,6 +130,68 @@ def test_a_persons_own_key_comes_before_one_the_instance_lends(monkeypatch):
     assert (speaker.label, key) == ("OpenRouter", "lent")
 
 
+GEMINI, XAI = (speaker.model for speaker in speech.SPEAKERS[1:])
+
+
+def _saved_pick(monkeypatch, model: str) -> None:
+    """Stand in for the person's row on user_model_settings."""
+    from service.model_settings import ModelSettings
+
+    monkeypatch.setattr(editor_routes, "get_model_settings", lambda _uid: ModelSettings(tiers={}, speech_model=model))
+
+
+def test_the_saved_pick_transcribes_when_a_key_of_theirs_can_run_it(person, vendor, monkeypatch):
+    """OpenRouter leads ``SPEAKERS``, so somebody who wants xAI's model gets it
+    only if the pick outranks the order: on the card and on the call."""
+    _saved_pick(monkeypatch, XAI)
+    api = person({Provider.OPENROUTER: "o"}, saved={Provider.XAI: "x"})
+    assert api.get("/api/editor/speech").json()["provider"] == Provider.XAI.value
+    assert api.post("/api/editor/speech", json=BODY).json()["model"] == XAI
+    (request,) = vendor.requests
+    assert request.url.host == "api.x.ai"
+
+
+def test_a_pick_with_no_key_of_theirs_falls_through_to_the_usual_order(person, vendor, monkeypatch):
+    """The setting travels with the person and the keys do not: a pick this
+    computer cannot pay for is a transcript on the next key, not a refusal."""
+    _saved_pick(monkeypatch, GEMINI)
+    api = person({Provider.OPENROUTER: "o", Provider.XAI: "x"})
+    assert api.get("/api/editor/speech").json()["label"] == "OpenRouter"
+    assert api.post("/api/editor/speech", json=BODY).status_code == 200
+    assert vendor.requests[0].url.host == "openrouter.ai"
+
+
+def test_a_pick_no_speaker_runs_is_ignored(person, vendor, monkeypatch):
+    """A model dropped since it was saved, or an id that was never a speech
+    model: stored as sent (``service/model_settings.py`` validates nothing)
+    and read as no pick."""
+    assert speech.speaker_of("whisper-1") is None and speech.speaker_of("") is None
+    _saved_pick(monkeypatch, "whisper-1")
+    assert person({Provider.XAI: "x"}).get("/api/editor/speech").json()["label"] == "xAI"
+
+
+def test_a_pick_the_instance_would_lend_does_not_jump_the_persons_own_key(monkeypatch):
+    """The pick is for the person's own keys. A picked speaker only the
+    instance has a key for is no further forward than it was unpicked."""
+    def resolve(provider, user_keys, *, stored_keys):
+        if provider in user_keys:
+            return ProviderKey("mine", provider, "user")
+        if provider is Provider.OPENROUTER:
+            return ProviderKey("lent", provider, "env")
+        raise ProviderKeyRequired(provider)
+
+    monkeypatch.setattr(speech, "resolve_provider_key", resolve)
+    lent_pick = speech.SPEAKERS[0].model
+    speaker, key = speech.choose({Provider.XAI: "mine"}, {}, preferred=lent_pick)
+    assert (speaker.label, key) == ("xAI", "mine")
+    # Nobody's own key at all: the lent one, as before there was a pick.
+    speaker, key = speech.choose({}, {}, preferred=XAI)
+    assert (speaker.label, key) == ("OpenRouter", "lent")
+    # Two keys of their own: the pick, not the order.
+    speaker, _ = speech.choose({Provider.GOOGLE_GENAI: "mine", Provider.XAI: "mine"}, {}, preferred=XAI)
+    assert speaker.model == XAI
+
+
 def test_a_person_with_no_such_key_is_told_which_would_do(person, vendor):
     api = person({Provider.ANTHROPIC: "sk-ant-api03-x"})
     ready = api.get("/api/editor/speech").json()

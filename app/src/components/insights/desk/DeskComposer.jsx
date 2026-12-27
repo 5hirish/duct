@@ -188,10 +188,10 @@ export default function DeskComposer({ project, autonomy, onAutonomyChange, plac
               <Trans>
                 No model provider is connected, so this can’t run yet.{" "}
                 <Link
-                  href="/settings/models?tab=providers"
+                  href="/settings/models?tab=accounts"
                   className="font-medium underline underline-offset-2"
                 >
-                  Connect one in Settings → Models & providers →
+                  Connect one in Settings → Your AI →
                 </Link>{" "}
                 — what you typed is still here when you come back.
               </Trans>

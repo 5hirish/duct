@@ -17,7 +17,11 @@ import { Trans } from "@lingui/react/macro";
 import AutoFallbackCard from "@/components/AutoFallbackCard";
 import ContextCompressionCard from "@/components/ContextCompressionCard.jsx";
 
-export default function AdvancedSettings({ ladder }) {
+/**
+ * @param children  Rendered first inside the fold: the page's own rarely-used
+ *   controls (one provider for all three modes, reset).
+ */
+export default function AdvancedSettings({ ladder, children }) {
   return (
     <details className="mt-advanced">
       <summary>
@@ -25,11 +29,16 @@ export default function AdvancedSettings({ ladder }) {
           <Trans>Advanced</Trans>
         </span>
         <span className="mt-advanced-hint">
-          <Trans>Quota fallback and context compression</Trans>
+          {children ? (
+            <Trans>One provider for all three, quota fallback and context compression</Trans>
+          ) : (
+            <Trans>Quota fallback and context compression</Trans>
+          )}
         </span>
       </summary>
 
       <div className="mt-advanced-body">
+        {children}
         <AutoFallbackCard ladder={ladder} />
         <ContextCompressionCard />
       </div>

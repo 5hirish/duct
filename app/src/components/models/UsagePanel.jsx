@@ -5,14 +5,21 @@
  *
  * Lifted out of `app/(app)/usage/page.jsx` rather than copied, because it now
  * has two homes: that route (reached from the sidebar) and the third tab on
- * Models & providers. Two homes and two implementations is how one of them
- * stops matching the API — and this one reads a shape with six fields.
+ * Your AI. Two homes and two implementations is how one of them stops
+ * matching the API — and this one reads a shape with six fields.
  *
- * Three breakdowns rather than one chart, because they answer three different
- * questions people arrive with. "Which agent is expensive" is a decision about
- * what to run. "Which model is expensive" is a decision about the tier map.
- * "Which provider" is a decision about keys. A single stacked chart would
- * answer none of them without a legend nobody reads.
+ * Money first. This opened on four equal figures (spent, tokens, calls,
+ * cached input), and three of them are units only someone tuning a prompt
+ * reads. The person paying asks one thing, "what did this cost me", then
+ * "which account" and "for what". So: one number, then the same money by
+ * account and by Duct app. Tokens, calls and the per-model split answer a
+ * different question (is the tier map right) and sit behind one disclosure.
+ * Work on a ChatGPT plan reads "Included", never "$0": the plan's price is
+ * flat, and zero says free.
+ *
+ * Breakdowns rather than one chart, because each answers a question people
+ * arrive with, and a single stacked chart would answer none of them without
+ * a legend nobody reads.
  *
  * It also does a second job quietly, and it is the reason this belongs beside
  * the tier pickers rather than only in the sidebar: seeing that the expensive
@@ -40,12 +47,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Cpu, KeyRound, Layers, LockKeyhole, Wallet } from "lucide-react";
+import { Cpu, LockKeyhole, Wallet } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { msg, plural } from "@lingui/core/macro";
 import { hasAuthToken } from "@/lib/authFetch";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Segmented } from "@/components/ui/segmented";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { fetchProjectsRemote } from "@/lib/projectsApi";
 import EmptyState from "@/components/ui/empty-state";
 import LoadError from "@/components/LoadError";
 import {
@@ -190,9 +200,61 @@ function Breakdown({ title, icon: Icon, rows, total, labelFor, empty }) {
 }
 
 /**
- * The filled view: four figures and three breakdowns. Split out from the panel
- * so the empty state can render it over invented numbers — the sample and the
- * real thing are the same component or the sample is a lie about the product.
+ * One breakdown of the money: where it went, or what it paid for. The bar is
+ * the row's share of what was spent, so the eye gets the proportion before it
+ * reads a number. A row served wholly on the ChatGPT plan has no bar and
+ * says "Included": no key was charged for it.
+ */
+function Money({ title, rows, total, labelFor, empty }) {
+  const { t } = useLingui();
+  // By money when any was spent, else by tokens: a window served on models
+  // Duct has no price for still has a shape worth showing.
+  const priced = (total.cost_usd || 0) > 0;
+  const of = (row) => share(priced ? row.cost_usd : row.total_tokens, priced ? total.cost_usd : total.total_tokens);
+  return (
+    <Card className="gap-0 p-0">
+      <h2 className="border-b border-border px-4 py-3 text-sm font-semibold @md:px-6">{title}</h2>
+      {rows.length === 0 ? (
+        <p className="px-4 py-3 text-sm text-muted-foreground @md:px-6">{empty}</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {rows.map((row) => {
+            const onPlan = row.plan_calls > 0 && row.plan_calls === row.calls;
+            const cost = formatCost(row.cost_usd);
+            const tokens = formatTokens(row.total_tokens);
+            const percent = Math.round(of(row) * 100);
+            return (
+              <li key={row.key} className="flex flex-col gap-2 px-4 py-3 @md:px-6">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 truncate text-sm font-medium">{labelFor(row.key)}</span>
+                  {/* No dollar figure rather than a made-up one: the price
+                      table does not know every model, and $0.00 reads as free. */}
+                  <span className="shrink-0 text-sm tabular-nums">
+                    {onPlan ? t`Included` : cost ?? t`${tokens} tokens`}
+                  </span>
+                </div>
+                {onPlan ? (
+                  <p className="text-xs text-muted-foreground">
+                    <Trans>On your ChatGPT plan</Trans>
+                  </p>
+                ) : (
+                  <div className="usage-bar" role="img" aria-label={priced ? t`${percent}% of spending` : t`${percent}% of tokens`}>
+                    <span style={{ width: `${of(row) * 100}%` }} />
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
+/**
+ * The filled view. Split out from the panel so the empty state can render it
+ * over invented numbers — the sample and the real thing are the same
+ * component or the sample is a lie about the product.
  */
 export function UsageReport({ usage, modelName }) {
   const { t, i18n } = useLingui();
@@ -208,66 +270,82 @@ export function UsageReport({ usage, modelName }) {
   // person's keys were charged, and the plan's price is flat.
   const planCalls = total.plan_calls || 0;
   const allOnPlan = planCalls > 0 && planCalls === total.calls;
-  let spentHint = cost ? t`over ${windowDays} days` : t`no price for these models`;
-  if (allOnPlan) spentHint = t`all on your ChatGPT plan, no key charged`;
+  let spentHint = cost
+    ? t`Charged to your keys in the last ${windowDays} days. Duct never bills them.`
+    : t`Duct has no price for these models, so it cannot add them up.`;
+  if (allOnPlan) spentHint = t`All of it ran on your ChatGPT plan. No key was charged.`;
   else if (planCalls > 0) {
     spentHint = plural(planCalls, {
-      one: "plus # call on your ChatGPT plan",
-      other: "plus # calls on your ChatGPT plan",
+      one: "Charged to your keys. # more call ran on your ChatGPT plan.",
+      other: "Charged to your keys. # more calls ran on your ChatGPT plan.",
     });
   }
 
   return (
-    <>
-      <div className="usage-stats">
-        <Stat
-          label={t`Spent`}
-          value={cost ?? (allOnPlan ? formatCost(0) : "—")}
-          hint={spentHint}
-        />
-        <Stat
-          label={t`Tokens`}
-          value={formatTokens(total.total_tokens)}
-          hint={t`${tokensIn} in · ${tokensOut} out`}
-        />
-        <Stat label={t`Model calls`} value={total.calls.toLocaleString()} />
-        {/* Cached input is the one number here a user can act on without
-            changing anything: it is the discount prompt caching already
-            won them, and it goes down when a prompt churns. */}
-        <Stat
-          label={t`Cached input`}
-          value={`${cachedShare}%`}
-          hint={t`charged at a fraction of the rate`}
-        />
+    <div className="flex flex-col gap-6">
+      <div>
+        <p className="text-2xl font-semibold tabular-nums tracking-tight" data-usage-total>
+          {allOnPlan ? t`Included` : cost ?? "—"}
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">{spentHint}</p>
       </div>
 
-      <div className="usage-grid">
-        <Breakdown
-          title={t`By agent`}
-          icon={Layers}
+      <div className="grid grid-cols-1 items-start gap-3 @2xl:grid-cols-2">
+        <Money
+          title={t`Where it went`}
+          rows={usage.by_provider}
+          total={total}
+          labelFor={(key) => i18n._(providerLabel(key))}
+          empty={t`No account recorded.`}
+        />
+        <Money
+          title={t`What it paid for`}
           rows={usage.by_agent}
-          total={total.total_tokens}
+          total={total}
           labelFor={(key) => i18n._(agentLabel(key))}
           empty={t`Nothing ran in this window.`}
         />
-        <Breakdown
-          title={t`By model`}
-          icon={Cpu}
-          rows={usage.by_model}
-          total={total.total_tokens}
-          labelFor={modelName}
-          empty={t`No model calls in this window.`}
-        />
-        <Breakdown
-          title={t`By provider`}
-          icon={KeyRound}
-          rows={usage.by_provider}
-          total={total.total_tokens}
-          labelFor={(key) => i18n._(providerLabel(key))}
-          empty={t`No provider recorded.`}
-        />
       </div>
-    </>
+
+      {/* `<details>`: a disclosure, the element exists, and it works before
+          the page's JavaScript does (AdvancedSettings draws the same line). */}
+      <details className="mt-advanced">
+        <summary>
+          <span className="mt-advanced-title">
+            <Trans>Tokens and models</Trans>
+          </span>
+          <span className="mt-advanced-hint">
+            <Trans>What the money bought, in the provider&rsquo;s units</Trans>
+          </span>
+        </summary>
+        <div className="mt-4 flex flex-col gap-4">
+          <div className="usage-stats">
+            <Stat
+              label={t`Tokens`}
+              value={formatTokens(total.total_tokens)}
+              hint={t`${tokensIn} in · ${tokensOut} out`}
+            />
+            <Stat label={t`Model calls`} value={total.calls.toLocaleString()} />
+            {/* Cached input is the one number here a user can act on without
+                changing anything: it is the discount prompt caching already
+                won them, and it goes down when a prompt churns. */}
+            <Stat
+              label={t`Cached input`}
+              value={`${cachedShare}%`}
+              hint={t`charged at a fraction of the rate`}
+            />
+          </div>
+          <Breakdown
+            title={t`By model`}
+            icon={Cpu}
+            rows={usage.by_model}
+            total={total.total_tokens}
+            labelFor={modelName}
+            empty={t`No model calls in this window.`}
+          />
+        </div>
+      </details>
+    </div>
   );
 }
 
@@ -359,9 +437,27 @@ export function UsageEmpty({ windowDays, earlier = null, onWiden }) {
  * `standalone` adds the pointer back to this page's own settings. Inside the
  * tab that link would land on the tab it was clicked from.
  */
-export default function UsagePanel({ catalogue = null, standalone = false }) {
+// The picker's value for "no filter". Radix refuses an empty string as an item.
+const ALL_PROJECTS = "all";
+
+/**
+ * `loadUsage`, `loadProjects` and `isSignedIn` are the seams `/preview`
+ * stubs: this panel's first paint is two fetches behind a sign-in, and a
+ * scene has neither.
+ */
+export default function UsagePanel({
+  catalogue = null,
+  standalone = false,
+  loadUsage = fetchUsage,
+  loadProjects = fetchProjectsRemote,
+  isSignedIn = hasAuthToken,
+}) {
   const { t, i18n } = useLingui();
   const [usage, setUsage] = useState(EMPTY_USAGE);
+  // Offered only to someone with more than one: a filter with one option is
+  // a control that does nothing.
+  const [projects, setProjects] = useState([]);
+  const [projectId, setProjectId] = useState("");
   // What the widest window holds, read only when the chosen one came back
   // empty. Null means "not asked, or asked and it was empty too" — either way
   // there is no earlier spending to point at.
@@ -370,8 +466,8 @@ export default function UsagePanel({ catalogue = null, standalone = false }) {
   const [state, setState] = useState("loading"); // loading | ready | error | signed-out
   const [error, setError] = useState("");
 
-  const load = useCallback(async (days) => {
-    if (!hasAuthToken()) {
+  const load = useCallback(async (days, project) => {
+    if (!isSignedIn()) {
       setState("signed-out");
       return;
     }
@@ -379,11 +475,11 @@ export default function UsagePanel({ catalogue = null, standalone = false }) {
     setError("");
     setEarlier(null);
     try {
-      const data = await fetchUsage({ windowDays: days });
+      const data = await loadUsage({ windowDays: days, projectId: project });
       setUsage(data);
       if (!data.total?.calls && days < WIDEST_WINDOW_DAYS) {
         try {
-          const wide = await fetchUsage({ windowDays: WIDEST_WINDOW_DAYS });
+          const wide = await loadUsage({ windowDays: WIDEST_WINDOW_DAYS, projectId: project });
           if (wide.total?.calls) setEarlier(wide);
         } catch {
           // A failed probe is not a failed page. Falling through leaves the
@@ -398,11 +494,21 @@ export default function UsagePanel({ catalogue = null, standalone = false }) {
       setError(String(err?.message || err));
       setState("error");
     }
-  }, []);
+  }, [loadUsage, isSignedIn]);
 
   useEffect(() => {
-    load(windowDays);
-  }, [load, windowDays]);
+    load(windowDays, projectId);
+  }, [load, windowDays, projectId]);
+
+  useEffect(() => {
+    let alive = true;
+    loadProjects().then((rows) => {
+      if (alive) setProjects(Array.isArray(rows) ? rows : []);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [loadProjects]);
 
   const total = usage.total || EMPTY_USAGE.total;
 
@@ -414,9 +520,26 @@ export default function UsagePanel({ catalogue = null, standalone = false }) {
   return (
     <>
       <div className="usage-head">
-        <p className="app-subtle mt-lede">
-          <Trans>Charges on your own provider key. Duct never bills them.</Trans>
-        </p>
+        {projects.length > 1 && (
+          <Select
+            value={projectId || ALL_PROJECTS}
+            onValueChange={(next) => setProjectId(next === ALL_PROJECTS ? "" : next)}
+          >
+            <SelectTrigger aria-label={t`Project`} className="max-w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent position="popper" align="start" sideOffset={4}>
+              <SelectItem value={ALL_PROJECTS}>
+                <Trans>All projects</Trans>
+              </SelectItem>
+              {projects.map((project) => (
+                <SelectItem key={project.id} value={project.id}>
+                  {project.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
         <Segmented
           aria-label={t`Time window`}
           value={windowDays}
@@ -443,7 +566,7 @@ export default function UsagePanel({ catalogue = null, standalone = false }) {
           </Trans>
         </EmptyState>
       ) : state === "error" ? (
-        <LoadError what={t`your usage`} detail={error} onRetry={() => load(windowDays)} />
+        <LoadError what={t`your usage`} detail={error} onRetry={() => load(windowDays, projectId)} />
       ) : state === "loading" ? (
         <p className="app-subtle usage-empty-line">
           <Trans>Adding it up…</Trans>
@@ -461,8 +584,7 @@ export default function UsagePanel({ catalogue = null, standalone = false }) {
           {standalone && (
             <p className="app-subtle usage-foot">
               <Trans>
-                Which model runs which job is set in{" "}
-                <Link href="/settings/models">Models & providers</Link>.
+                Which model runs which job is set in <Link href="/settings/models">Your AI</Link>.
               </Trans>
             </p>
           )}

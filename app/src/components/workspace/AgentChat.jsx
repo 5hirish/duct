@@ -793,7 +793,7 @@ export default function AgentChat({
   const stepDownTitle = tierStepDown
     ? [
         tierStepDown.detail + (stepDownIn > 0 ? t` — back in about ${stepDownMinutes} min` : "") + ".",
-        t`Set which model runs each job in Settings → Models & providers.`,
+        t`Set which model runs each job in Settings → Your AI.`,
       ].join(" ")
     : "";
   const ranTier = tierStepDown ? tierLabel(tierStepDown.ran, i18n) : "";

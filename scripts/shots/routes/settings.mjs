@@ -300,6 +300,9 @@ function schedules(projectId) {
 // routes/providers.py models_catalogue(), generated from the backend's own
 // enums (ModelName, MODEL_LABELS, _MODEL_TIER_HINT, PROVIDER_TRIPLES, JOB_TIER,
 // ImageModel, VideoModel). No Ollama models: the hosted instance offers none.
+// The picture, video, transcript and local entries carry the generated facts
+// (agents/media_facts.py, agents/local_facts.py) as the catalogue serves them;
+// refresh them from a real models_catalogue() call when those files change.
 const M = (id, label, provider, tier_hint) => ({ id, label, provider, tier_hint, engines: ["v1"] });
 const CATALOGUE = {
   models: [
@@ -346,27 +349,33 @@ const CATALOGUE = {
     { id: "research", tier: "light" }, { id: "memory", tier: "light" }, { id: "recap", tier: "light" },
   ],
   image_models: [
-    { id: "gemini-3.1-flash-image", label: "Gemini 3.1 Flash Image", provider: "google_genai", default: true },
-    { id: "gemini-3.1-flash-lite-image", label: "Gemini 3.1 Flash-Lite Image", provider: "google_genai", default: false },
-    { id: "gemini-3-pro-image", label: "Gemini 3 Pro Image", provider: "google_genai", default: false },
-    { id: "gpt-image-2.5-flare", label: "GPT Image 2.5 Flare", provider: "openai", default: true },
-    { id: "gpt-image-2.5-sunburst", label: "GPT Image 2.5 Sunburst", provider: "openai", default: false },
-    { id: "gpt-image-2", label: "GPT Image 2", provider: "openai", default: false },
-    { id: "grok-imagine-image-2.0", label: "Grok Imagine 2.0", provider: "xai", default: true },
-    { id: "google/gemini-3.1-flash-image", label: "Gemini 3.1 Flash Image", provider: "openrouter", default: true },
-    { id: "bytedance-seed/seedream-5-0-pro", label: "Seedream 5 Pro", provider: "openrouter", default: false },
-    { id: "black-forest-labs/flux.2-pro", label: "FLUX.2 Pro", provider: "openrouter", default: false },
-    { id: "recraft/recraft-v4-styles-vector", label: "Recraft V4 Vector (SVG)", provider: "openrouter", default: false },
+    {"id": "gemini-nano-banana-2.1", "label": "Nano Banana 2.1", "provider": "google_genai", "default": true, "name": "Nano Banana 2.1", "sizes": ["1K", "2K", "4K"], "references": {"min": 0, "max": 14}, "transparent": false, "vector": false, "price": {"unit": "token", "usd": 3e-05, "usd_max": null, "reference_usd": null}, "open": false, "retired": false},
+    {"id": "gemini-3.1-flash-lite-image", "label": "Nano Banana 2 Lite", "provider": "google_genai", "default": false, "name": "Nano Banana 2 Lite", "sizes": ["1K"], "references": {"min": 0, "max": 14}, "transparent": false, "vector": false, "price": {"unit": "token", "usd": 3e-05, "usd_max": null, "reference_usd": null}, "open": false, "retired": false},
+    {"id": "gemini-3-pro-image", "label": "Nano Banana Pro", "provider": "google_genai", "default": false, "name": "Nano Banana Pro", "sizes": ["1K", "2K", "4K"], "references": {"min": 0, "max": 14}, "transparent": false, "vector": false, "price": {"unit": "token", "usd": 0.00012, "usd_max": null, "reference_usd": null}, "open": false, "retired": false},
+    {"id": "gpt-image-2.5-flare", "label": "GPT Image 2.5 Flare", "provider": "openai", "default": true, "name": "GPT Image 2.5 Flare", "sizes": [], "references": {"min": 0, "max": 16}, "transparent": true, "vector": false, "price": {"unit": "token", "usd": 3e-05, "usd_max": null, "reference_usd": null}, "open": false, "retired": false},
+    {"id": "gpt-image-2.5-sunburst", "label": "GPT Image 2.5 Sunburst", "provider": "openai", "default": false, "name": "GPT Image 2.5 Sunburst", "sizes": [], "references": {"min": 0, "max": 16}, "transparent": true, "vector": false, "price": {"unit": "token", "usd": 3e-05, "usd_max": null, "reference_usd": null}, "open": false, "retired": false},
+    {"id": "gpt-image-2", "label": "GPT Image 2", "provider": "openai", "default": false, "name": "GPT Image 2", "sizes": [], "references": {"min": 0, "max": 16}, "transparent": false, "vector": false, "price": {"unit": "token", "usd": 3e-05, "usd_max": null, "reference_usd": null}, "open": false, "retired": true},
+    {"id": "grok-imagine-image-2.0", "label": "Grok Imagine Image 2.0", "provider": "xai", "default": true, "name": "Grok Imagine Image 2.0", "sizes": ["1K", "2K"], "references": {"min": 0, "max": 5}, "transparent": false, "vector": false, "price": {"unit": "image", "usd": 0.04, "usd_max": 0.08, "reference_usd": null}, "open": false, "retired": false},
+    {"id": "google/gemini-nano-banana-2.1", "label": "Nano Banana 2.1", "provider": "openrouter", "default": true, "name": "Nano Banana 2.1", "sizes": ["1K", "2K", "4K"], "references": {"min": 0, "max": 14}, "transparent": false, "vector": false, "price": {"unit": "token", "usd": 3e-05, "usd_max": null, "reference_usd": null}, "open": false, "retired": false},
+    {"id": "bytedance-seed/seedream-5-0-pro", "label": "Seedream 5.0 Pro", "provider": "openrouter", "default": false, "name": "Seedream 5.0 Pro", "sizes": ["1K", "1.5K", "2K"], "references": {"min": 0, "max": 14}, "transparent": true, "vector": false, "price": {"unit": "image", "usd": 0.045, "usd_max": 0.09, "reference_usd": null}, "open": false, "retired": false},
+    {"id": "black-forest-labs/flux.2-pro", "label": "FLUX.2 Pro", "provider": "openrouter", "default": false, "name": "FLUX.2 Pro", "sizes": [], "references": {"min": 0, "max": 8}, "transparent": false, "vector": false, "price": {"unit": "megapixel", "usd": 0.03, "usd_max": null, "reference_usd": null}, "open": false, "retired": false},
+    {"id": "recraft/recraft-v4-styles-vector", "label": "Recraft V4 Styles Vector", "provider": "openrouter", "default": false, "name": "Recraft V4 Styles Vector", "sizes": [], "references": {"min": 1, "max": 10}, "transparent": false, "vector": true, "price": {"unit": "image", "usd": 0.05, "usd_max": null, "reference_usd": 0.005}, "open": false, "retired": false},
   ],
   image_provider_order: ["google_genai", "openai", "xai", "openrouter"],
   video_models: [
-    { id: "veo-3.1-generate-preview", label: "Veo 3.1", provider: "google_genai", default: false },
-    { id: "veo-3.1-fast-generate-preview", label: "Veo 3.1 Fast", provider: "google_genai", default: false },
-    { id: "veo-3.1-lite-generate-preview", label: "Veo 3.1 Lite", provider: "google_genai", default: true },
-    { id: "bytedance/seedance-2.5", label: "Seedance 2.5", provider: "openrouter", default: false },
-    { id: "bytedance/seedance-2.0-mini", label: "Seedance 2.0 Mini", provider: "openrouter", default: true },
+    {"id": "gemini-omni-1.2-flash", "label": "Gemini Omni 1.2 Flash", "provider": "google_genai", "default": true, "name": "Gemini Omni 1.2 Flash", "open": false, "retired": false, "price_unit": "second"},
+    {"id": "bytedance/seedance-2.5", "label": "Seedance 2.5", "provider": "openrouter", "default": false, "name": "Seedance 2.5", "open": false, "retired": false, "price_unit": "token"},
+    {"id": "bytedance/seedance-2.0-mini", "label": "Seedance 2.0 Mini", "provider": "openrouter", "default": true, "name": "Seedance 2.0 Mini", "open": false, "retired": false, "price_unit": "token"},
   ],
   video_provider_order: ["google_genai", "openrouter"],
+  speech_models: [
+    {"id": "nvidia/parakeet-tdt-0.6b-v3", "provider": "openrouter", "label": "OpenRouter", "name": "Parakeet TDT 0.6B v3", "usd_per_hour": 0.09, "measured": true, "open": true},
+    {"id": "gemini-transcribe-1", "provider": "google_genai", "label": "Google Gemini", "name": "Gemini Transcribe 1", "usd_per_hour": 0.19, "measured": false, "open": false},
+    {"id": "grok-voice-transcribe-2.0", "provider": "xai", "label": "xAI", "name": "Grok Voice Transcribe 2.0", "usd_per_hour": 0.1, "measured": false, "open": false},
+  ],
+  local_models: [
+    {"id": "parakeet-v3", "job": "transcripts", "name": "Parakeet v3", "maker": "nvidia", "maker_name": "NVIDIA", "licence": "cc-by-4.0", "open": true, "language_count": 25, "bytes": 660162990, "revision": "14bad591109f9512ad41f964d38c55b3c5d4a67e", "engine": "parakeet-onnx-int8", "files": [{"name": "encoder-model.int8.onnx", "bytes": 636386400}, {"name": "decoder_joint-model.int8.onnx", "bytes": 23543873}, {"name": "nemo128.onnx", "bytes": 138778}, {"name": "vocab.txt", "bytes": 93939}]},
+  ],
 };
 
 // Heavy and Standard on her Anthropic key; Light on her ChatGPT plan.
@@ -445,6 +454,9 @@ export function routes(story) {
     "GET /api/user/usage?window_days=7": usage(7),
     "GET /api/user/usage?window_days=30": usage(30),
     "GET /api/user/usage?window_days=90": usage(90),
+    // The same window narrowed to her one project (`project_id`): every run in
+    // the story is that project's, so the figures are the same ones.
+    ...Object.fromEntries([7, 30, 90].map((days) => [`GET /api/user/usage?window_days=${days}&project_id=${STORY.project.id}`, usage(days)])),
 
     // routes/profile.py read_profile -> _payload()
     "GET /api/user/profile": {

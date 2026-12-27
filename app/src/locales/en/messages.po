@@ -591,6 +591,10 @@ msgid "{contentGaps, plural, one {# gap} other {# gaps}}"
 msgstr "{contentGaps, plural, one {# gap} other {# gaps}}"
 
 #: src/components/editor/CutItDown.jsx
+msgid "{cost} in all, transcribed on this computer for free"
+msgstr "{cost} in all, transcribed on this computer for free"
+
+#: src/components/editor/CutItDown.jsx
 msgid "{cost} in all, transcribed on your {provider} key"
 msgstr "{cost} in all, transcribed on your {provider} key"
 
@@ -601,6 +605,10 @@ msgstr "{cost} on your own key"
 #: src/components/editor/NewVideoDialog.jsx
 msgid "{cost} on your own model keys. Audio and transcript leave this computer, the video stays."
 msgstr "{cost} on your own model keys. Audio and transcript leave this computer, the video stays."
+
+#: src/components/editor/NewVideoDialog.jsx
+msgid "{cost} on your own model keys. Transcribed on this computer: the transcript leaves it, the audio and video stay."
+msgstr "{cost} on your own model keys. Transcribed on this computer: the transcript leaves it, the audio and video stay."
 
 #: src/components/content/PostVideo.jsx
 msgid "{cost} to make"
@@ -735,6 +743,10 @@ msgstr "{destructiveCount, plural, one {# destructive change} other {# destructi
 #~ msgid "{dialName} {dialDefault} · whatever this model does anyway"
 #~ msgstr "{dialName} {dialDefault} · whatever this model does anyway"
 
+#: src/components/models/JobPlaces.jsx
+msgid "{done} of {total}"
+msgstr "{done} of {total}"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "{done} of 12 checks done"
 msgstr "{done} of 12 checks done"
@@ -818,6 +830,10 @@ msgstr "{found, plural, one {# finding across {areaCount} areas} other {# findin
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{found, plural, one {# finding} other {# findings}}"
 msgstr "{found, plural, one {# finding} other {# findings}}"
+
+#: src/components/models/JobPlaces.jsx
+msgid "{free} free on disk"
+msgstr "{free} free on disk"
 
 #: src/components/memory/MemoryTimeline.jsx
 #~ msgid "{from} – {to}"
@@ -1009,6 +1025,10 @@ msgstr "{landingPages, plural, one {# landing page} other {# landing pages}}"
 msgid "{landingPages, plural, one {# page} other {# pages}}"
 msgstr "{landingPages, plural, one {# page} other {# pages}}"
 
+#: src/lib/jobModels.js
+msgid "{languages} languages"
+msgstr "{languages} languages"
+
 #: src/components/content/FeedSummary.jsx
 #~ msgid "{left, plural, one {# item left out} other {# items left out}}"
 #~ msgstr "{left, plural, one {# item left out} other {# items left out}}"
@@ -1071,6 +1091,10 @@ msgstr "{matched} of {total} figures checked"
 msgid "{maxDays, plural, one {Up to # post} other {Up to # posts}}"
 msgstr "{maxDays, plural, one {Up to # post} other {Up to # posts}}"
 
+#: src/components/models/JobPlaces.jsx
+msgid "{memory} memory"
+msgstr "{memory} memory"
+
 #: src/components/insights/desk/DeskLists.jsx
 msgid "{messageCount, plural, one {# message} other {# messages}}"
 msgstr "{messageCount, plural, one {# message} other {# messages}}"
@@ -1111,6 +1135,10 @@ msgstr "{more, plural, one {and # more page} other {and # more pages}}"
 msgid "{more} more to look at, {fine} fine."
 msgstr "{more} more to look at, {fine} fine."
 
+#: src/lib/jobModels.js
+msgid "{most} reference pictures"
+msgstr "{most} reference pictures"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "{ms} ms to the first byte"
 msgstr "{ms} ms to the first byte"
@@ -1146,6 +1174,10 @@ msgstr "{n} days back"
 #: src/components/artifacts/ExportMenu.jsx
 msgid "{name} (.csv)"
 msgstr "{name} (.csv)"
+
+#: src/components/models/JobPlaces.jsx
+msgid "{name} is by {maker}, shared under the {licence} licence."
+msgstr "{name} is by {maker}, shared under the {licence} licence."
 
 #: src/components/connections/FirstSourceCelebration.jsx
 msgid "{name} is connected."
@@ -1210,6 +1242,10 @@ msgstr "{name} was not attached — the limit is {max} MB per file."
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "{named} data"
 msgstr "{named} data"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "{names}, while Duct is open"
+msgstr "{names}, while Duct is open"
 
 #: src/app/(app)/connections/page.jsx
 msgid "{needsYou, plural, one {# needs you} other {# need you}}"
@@ -1322,6 +1358,10 @@ msgstr "{pending, plural, one {Approve & generate # image — one by one} other 
 #~ msgstr "{percent}% context"
 
 #: src/components/models/UsagePanel.jsx
+msgid "{percent}% of spending"
+msgstr "{percent}% of spending"
+
+#: src/components/models/UsagePanel.jsx
 msgid "{percent}% of tokens"
 msgstr "{percent}% of tokens"
 
@@ -1346,16 +1386,20 @@ msgid "{planAccount} — no API key, no extra bill."
 msgstr "{planAccount} — no API key, no extra bill."
 
 #: src/components/models/UsagePanel.jsx
-msgid "{planCalls, plural, one {plus # call on your ChatGPT plan} other {plus # calls on your ChatGPT plan}}"
-msgstr "{planCalls, plural, one {plus # call on your ChatGPT plan} other {plus # calls on your ChatGPT plan}}"
+msgid "{planCalls, plural, one {Charged to your keys. # more call ran on your ChatGPT plan.} other {Charged to your keys. # more calls ran on your ChatGPT plan.}}"
+msgstr "{planCalls, plural, one {Charged to your keys. # more call ran on your ChatGPT plan.} other {Charged to your keys. # more calls ran on your ChatGPT plan.}}"
+
+#: src/components/models/UsagePanel.jsx
+#~ msgid "{planCalls, plural, one {plus # call on your ChatGPT plan} other {plus # calls on your ChatGPT plan}}"
+#~ msgstr "{planCalls, plural, one {plus # call on your ChatGPT plan} other {plus # calls on your ChatGPT plan}}"
 
 #: src/components/models/UsagePanel.jsx
 msgid "{planCalls} on your ChatGPT plan"
 msgstr "{planCalls} on your ChatGPT plan"
 
 #: src/components/models/TierSummary.jsx
-msgid "{planName} · {planModelName} only"
-msgstr "{planName} · {planModelName} only"
+#~ msgid "{planName} · {planModelName} only"
+#~ msgstr "{planName} · {planModelName} only"
 
 #: src/components/content/AccountsTab.jsx
 msgid "{platform} · via {scheduler}"
@@ -1436,6 +1480,10 @@ msgstr "{read}, partly read"
 #: src/components/content/PlanDayOne.jsx
 msgid "{ready} of {total} ready"
 msgstr "{ready} of {total} ready"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "{ready} of {total} set up"
+msgstr "{ready} of {total} set up"
 
 #: src/components/content/PostViewport.jsx
 msgid "{ready} of {total} slides ready · slide {nextN} needs a picture"
@@ -1559,6 +1607,14 @@ msgstr "{shown} of {whole}"
 msgid "{size} context"
 msgstr "{size} context"
 
+#: src/lib/jobModels.js
+msgid "{size} only"
+msgstr "{size} only"
+
+#: src/lib/jobModels.js
+msgid "{size} pictures only"
+msgstr "{size} pictures only"
+
 #: src/components/canvas/FilePreview.jsx
 msgid "{size}, {width}"
 msgstr "{size}, {width}"
@@ -1628,20 +1684,20 @@ msgid "{thing} went through in part"
 msgstr "{thing} went through in part"
 
 #: src/components/models/TierSummary.jsx
-msgid "{tierName} has no key and nothing below it can run either."
-msgstr "{tierName} has no key and nothing below it can run either."
+#~ msgid "{tierName} has no key and nothing below it can run either."
+#~ msgstr "{tierName} has no key and nothing below it can run either."
 
 #: src/components/models/TierSummary.jsx
-msgid "{tierName} has no key, so that work runs on {servesName} instead."
-msgstr "{tierName} has no key, so that work runs on {servesName} instead."
+#~ msgid "{tierName} has no key, so that work runs on {servesName} instead."
+#~ msgstr "{tierName} has no key, so that work runs on {servesName} instead."
 
 #: src/components/models/TierCard.jsx
-msgid "{tierName} jobs run on <0>{servesName}</0> — this engine's default."
-msgstr "{tierName} jobs run on <0>{servesName}</0> — this engine's default."
+#~ msgid "{tierName} jobs run on <0>{servesName}</0> — this engine's default."
+#~ msgstr "{tierName} jobs run on <0>{servesName}</0> — this engine's default."
 
 #: src/components/models/TierCard.jsx
-msgid "{tierName} jobs run on <0>{servesName}</0> until you add a key."
-msgstr "{tierName} jobs run on <0>{servesName}</0> until you add a key."
+#~ msgid "{tierName} jobs run on <0>{servesName}</0> until you add a key."
+#~ msgstr "{tierName} jobs run on <0>{servesName}</0> until you add a key."
 
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "{title}, versions"
@@ -1654,6 +1710,10 @@ msgstr "{title}, versions"
 #: src/components/audit/QuickAnswer.jsx
 #~ msgid "{titleLength} characters, too short to say much"
 #~ msgstr "{titleLength} characters, too short to say much"
+
+#: src/components/models/UsagePanel.jsx
+msgid "{tokens} tokens"
+msgstr "{tokens} tokens"
 
 #: src/components/models/UsagePanel.jsx
 msgid "{tokens} tokens · {calls, plural, one {# call} other {# calls}}"
@@ -2127,6 +2187,18 @@ msgstr "8–14 Sep · Google Ads, Stripe"
 msgid "90 days"
 msgstr "90 days"
 
+#: src/components/models/JobPlaces.jsx
+msgid "A {download} download"
+msgstr "A {download} download"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "A {size} download"
+msgstr "A {size} download"
+
+#: src/components/models/JobPlaces.jsx
+msgid "a bigger picture costs more"
+msgstr "a bigger picture costs more"
+
 #: src/components/content/CarouselLook.jsx
 msgid "A caption over a photo"
 msgstr "A caption over a photo"
@@ -2154,6 +2226,10 @@ msgstr "A chat can work in up to 8 folders. Remove one to add another."
 #: src/components/content/ContentWorkspace.jsx
 #~ msgid "A clearer brief produces sharper content. Skip if you'd rather Duct decide."
 #~ msgstr "A clearer brief produces sharper content. Skip if you'd rather Duct decide."
+
+#: src/components/models/JobPlaces.jsx
+msgid "a clip"
+msgstr "a clip"
 
 #: src/lib/agentSession.js
 msgid "A connected account doesn't have access to that data. Check its permissions in the Toolbox."
@@ -2223,6 +2299,10 @@ msgstr "A helper"
 msgid "A helper agent answered"
 msgstr "A helper agent answered"
 
+#: src/components/connections/ProviderCard.jsx
+msgid "A key is saved. Paste a new one to replace it."
+msgstr "A key is saved. Paste a new one to replace it."
+
 #: src/app/(app)/connections/page.jsx
 msgid "A key is scoped to ONE ad account — make sure it's the right one."
 msgstr "A key is scoped to ONE ad account — make sure it's the right one."
@@ -2263,9 +2343,21 @@ msgstr "A newer version was written while you were typing. Both stay in the vers
 msgid "A one-off. The report is still saved."
 msgstr "A one-off. The report is still saved."
 
+#: src/components/models/JobPlaces.jsx
+msgid "a picture"
+msgstr "a picture"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "A picture shows when the link is shared"
 msgstr "A picture shows when the link is shared"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "A plan or a key"
+msgstr "A plan or a key"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "A plan you already pay for costs nothing more, and a key is pay as you go."
+msgstr "A plan you already pay for costs nothing more, and a key is pay as you go."
 
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "A problem Duct found"
@@ -2328,8 +2420,8 @@ msgid "A sample needs your AI key"
 msgstr "A sample needs your AI key"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "A saved key is already in use. Paste a new one to replace it, or choose Remove key to forget it."
-msgstr "A saved key is already in use. Paste a new one to replace it, or choose Remove key to forget it."
+#~ msgid "A saved key is already in use. Paste a new one to replace it, or choose Remove key to forget it."
+#~ msgstr "A saved key is already in use. Paste a new one to replace it, or choose Remove key to forget it."
 
 #: src/components/content/DiscoverPage.jsx
 msgid "A saved post keeps its slides and numbers, so they're there when you plan."
@@ -2416,8 +2508,8 @@ msgid "a teammate's account"
 msgstr "a teammate's account"
 
 #: src/app/(app)/settings/models/page.jsx
-msgid "A tier whose model has no key falls through to the next one along."
-msgstr "A tier whose model has no key falls through to the next one along."
+#~ msgid "A tier whose model has no key falls through to the next one along."
+#~ msgstr "A tier whose model has no key falls through to the next one along."
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "A tool {label} marks read-only runs straight away. Anything else asks you first, every time."
@@ -2535,6 +2627,7 @@ msgstr "Account: {accountName}"
 msgid "accounts"
 msgstr "accounts"
 
+#: src/app/(app)/settings/models/page.jsx
 #: src/components/content/AccountsTab.jsx
 msgid "Accounts"
 msgstr "Accounts"
@@ -2622,9 +2715,15 @@ msgstr "Add a hashtag"
 
 #: src/components/editor/CutItDown.jsx
 #: src/components/editor/NewVideoDialog.jsx
+#: src/components/models/JobPlaces.jsx
+#: src/components/models/YourAiOverview.jsx
 #: src/components/share/ShareSheet.jsx
 msgid "Add a key"
 msgstr "Add a key"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Add a key for {name}"
+msgstr "Add a key for {name}"
 
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "Add a pitch deck, a positioning doc or a brief, and Duct drafts your project from those too."
@@ -2674,6 +2773,11 @@ msgstr "Add an MCP server"
 #: src/components/audit/QuickCheck.jsx
 msgid "Add an og:image at 1200 × 630 so shared links carry a picture."
 msgstr "Add an og:image at 1200 × 630 so shared links carry a picture."
+
+#: src/app/(app)/settings/models/page.jsx
+#: src/components/models/YourAiOverview.jsx
+msgid "Add another"
+msgstr "Add another"
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Add another account"
@@ -2771,6 +2875,11 @@ msgstr "Add to Cursor"
 #: src/components/docs/DocTools.jsx
 msgid "Add to this document"
 msgstr "Add to this document"
+
+#: src/app/(app)/settings/models/page.jsx
+#: src/components/models/YourAiOverview.jsx
+msgid "Add your AI"
+msgstr "Add your AI"
 
 #: src/components/editor/CutItDown.jsx
 #~ msgid "Add your OpenRouter key"
@@ -2973,14 +3082,19 @@ msgstr "All documents in this thread"
 #~ msgstr "All notes"
 
 #: src/components/models/UsagePanel.jsx
-msgid "all on your ChatGPT plan, no key charged"
-msgstr "all on your ChatGPT plan, no key charged"
+msgid "All of it ran on your ChatGPT plan. No key was charged."
+msgstr "All of it ran on your ChatGPT plan. No key was charged."
+
+#: src/components/models/UsagePanel.jsx
+#~ msgid "all on your ChatGPT plan, no key charged"
+#~ msgstr "all on your ChatGPT plan, no key charged"
 
 #: src/components/content/AnalyticsView.jsx
 msgid "All posts <0>· {rowCount}</0>"
 msgstr "All posts <0>· {rowCount}</0>"
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/models/UsagePanel.jsx
 #: src/components/settings/AgentAccess.jsx
 msgid "All projects"
 msgstr "All projects"
@@ -3235,7 +3349,6 @@ msgstr "Anything else Duct should know"
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/McpConnectDialog.jsx
-#: src/components/connections/ProviderCard.jsx
 msgid "API key"
 msgstr "API key"
 
@@ -3722,20 +3835,20 @@ msgid "Auto"
 msgstr "Auto"
 
 #: src/components/models/TierSummary.jsx
-msgid "Auto — whichever key can draw"
-msgstr "Auto — whichever key can draw"
+#~ msgid "Auto — whichever key can draw"
+#~ msgstr "Auto — whichever key can draw"
 
 #: src/components/models/TierSummary.jsx
-msgid "Auto — whichever key can make video"
-msgstr "Auto — whichever key can make video"
+#~ msgid "Auto — whichever key can make video"
+#~ msgstr "Auto — whichever key can make video"
 
 #: src/components/models/TierSummary.jsx
-msgid "Auto · {drawn}"
-msgstr "Auto · {drawn}"
+#~ msgid "Auto · {drawn}"
+#~ msgstr "Auto · {drawn}"
 
 #: src/components/models/TierSummary.jsx
-msgid "Auto · {made}"
-msgstr "Auto · {made}"
+#~ msgid "Auto · {made}"
+#~ msgstr "Auto · {made}"
 
 #: src/app/(app)/execute/page.jsx
 #~ msgid "auto-applied"
@@ -3893,6 +4006,10 @@ msgstr "Beyond the ones you searched, on two posts or more"
 #~ msgid "Biggest fixes"
 #~ msgstr "Biggest fixes"
 
+#: src/lib/yourAi.js
+msgid "Billed by its host"
+msgstr "Billed by its host"
+
 #: src/components/content/AccountsTab.jsx
 msgid "Bio"
 msgstr "Bio"
@@ -3986,6 +4103,10 @@ msgstr "Briefs"
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Briefs, approved changes and what they did"
 #~ msgstr "Briefs, approved changes and what they did"
+
+#: src/lib/yourAi.js
+msgid "Briefs, audits, answers and drafts"
+msgstr "Briefs, audits, answers and drafts"
 
 #: src/components/editor/copy.js
 msgid "Bright and light. Your screen on a card over a soft sky."
@@ -4115,8 +4236,8 @@ msgid "by {publisher}"
 msgstr "by {publisher}"
 
 #: src/components/models/UsagePanel.jsx
-msgid "By agent"
-msgstr "By agent"
+#~ msgid "By agent"
+#~ msgstr "By agent"
 
 #: src/components/onboarding/SignInCard.jsx
 msgid "By continuing you agree to the <0>Terms</0> and <1>Privacy Policy</1>."
@@ -4139,12 +4260,16 @@ msgid "By model"
 msgstr "By model"
 
 #: src/components/models/UsagePanel.jsx
-msgid "By provider"
-msgstr "By provider"
+#~ msgid "By provider"
+#~ msgstr "By provider"
 
 #: src/app/(auth)/page.js
 #~ msgid "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
 #~ msgstr "By signing in, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>"
+
+#: src/components/models/JobPlaces.jsx
+msgid "By size"
+msgstr "By size"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "by you"
@@ -4197,6 +4322,10 @@ msgstr "Can change"
 #: src/components/audit/QuickCheck.jsx
 msgid "Can Google find it?"
 msgstr "Can Google find it?"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Can make transcripts. Your recordings never leave it."
+msgstr "Can make transcripts. Your recordings never leave it."
 
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "Can read"
@@ -4410,8 +4539,12 @@ msgid "charged at a fraction of the rate"
 msgstr "charged at a fraction of the rate"
 
 #: src/components/models/UsagePanel.jsx
-msgid "Charges on your own provider key. Duct never bills them."
-msgstr "Charges on your own provider key. Duct never bills them."
+msgid "Charged to your keys in the last {windowDays} days. Duct never bills them."
+msgstr "Charged to your keys in the last {windowDays} days. Duct never bills them."
+
+#: src/components/models/UsagePanel.jsx
+#~ msgid "Charges on your own provider key. Duct never bills them."
+#~ msgstr "Charges on your own provider key. Duct never bills them."
 
 #: src/components/connections/ToolboxHero.jsx
 msgid "Charts"
@@ -4423,6 +4556,7 @@ msgstr "Charts"
 msgid "Chat"
 msgstr "Chat"
 
+#: src/components/connections/ProviderCard.jsx
 #: src/components/models/UsagePanel.jsx
 msgid "ChatGPT plan"
 msgstr "ChatGPT plan"
@@ -4434,6 +4568,10 @@ msgstr "ChatGPT sign-in isn't available for this account right now"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "ChatGPT sign-in works in the free desktop app, for Mac, Windows and Linux. No API key, no extra bill."
 msgstr "ChatGPT sign-in works in the free desktop app, for Mac, Windows and Linux. No API key, no extra bill."
+
+#: src/components/models/JobPlaces.jsx
+msgid "Cheapest first"
+msgstr "Cheapest first"
 
 #: src/components/audit/QuickAnswer.jsx
 #: src/components/audit/QuickCheck.jsx
@@ -5103,6 +5241,10 @@ msgstr "Connect Apify and Duct searches TikTok for you, by hashtag or a region's
 msgid "Connect Apify in Toolbox"
 msgstr "Connect Apify in Toolbox"
 
+#: src/components/models/YourAiOverview.jsx
+msgid "Connect ChatGPT"
+msgstr "Connect ChatGPT"
+
 #: src/app/(app)/connections/page.jsx
 #: src/components/content/FeedSummary.jsx
 msgid "Connect GitHub"
@@ -5364,6 +5506,7 @@ msgid "Continue where you left off."
 msgstr "Continue where you left off."
 
 #: src/components/connections/ProviderCard.jsx
+#: src/components/models/YourAiOverview.jsx
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Continue with ChatGPT"
 msgstr "Continue with ChatGPT"
@@ -5431,6 +5574,10 @@ msgstr "Copied closely"
 #: src/components/AppErrorPanel.jsx
 msgid "Copied debug info"
 msgstr "Copied debug info"
+
+#: src/lib/jobModels.js
+msgid "Copies the style of a picture you give it"
+msgstr "Copies the style of a picture you give it"
 
 #: src/components/workspace/CodeBlock.jsx
 msgid "copy"
@@ -5623,6 +5770,10 @@ msgstr "Couldn't propose cuts"
 msgid "Couldn't reach {server}"
 msgstr "Couldn't reach {server}"
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "Couldn’t reach the download. Check your connection"
+msgstr "Couldn’t reach the download. Check your connection"
+
 #: src/lib/agentSession.js
 msgid "Couldn't reach the model provider. Check your connection and try again."
 msgstr "Couldn't reach the model provider. Check your connection and try again."
@@ -5793,7 +5944,6 @@ msgid "Customers, clients and partners are never named unless you say so."
 msgstr "Customers, clients and partners are never named unless you say so."
 
 #: src/components/content/FormatLibrary.jsx
-#: src/components/models/TierSummary.jsx
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Customise"
 msgstr "Customise"
@@ -6340,7 +6490,6 @@ msgstr "Don’t allow"
 #~ msgstr "Don’t have time to fix these? Duct can execute <0>{totalFixes}</0> of them for you."
 
 #: src/components/content/PublishModal.jsx
-#: src/components/models/TierSummary.jsx
 #: src/components/settings/AgentGrantPicker.jsx
 #: src/components/share/ShareSheet.jsx
 msgid "Done"
@@ -6357,6 +6506,7 @@ msgstr "Done"
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/canvas/CanvasFrames.jsx
 #: src/components/canvas/FilePreview.jsx
+#: src/components/models/JobPlaces.jsx
 msgid "Download"
 msgstr "Download"
 
@@ -6371,6 +6521,14 @@ msgstr "Download HTML report"
 #: src/components/artifacts/ExportMenu.jsx
 msgid "Download this document"
 msgstr "Download this document"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Downloading {name}"
+msgstr "Downloading {name}"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Downloading the transcript model"
+msgstr "Downloading the transcript model"
 
 #: src/app/(app)/content/page.jsx
 #~ msgid "draft"
@@ -6657,6 +6815,14 @@ msgstr "Duct had no work to read. Is a repository connected for this project?"
 msgid "Duct has a quick question"
 msgstr "Duct has a quick question"
 
+#: src/components/models/YourAiOverview.jsx
+msgid "Duct has no AI of its own. It works with one you already have."
+msgstr "Duct has no AI of its own. It works with one you already have."
+
+#: src/components/models/UsagePanel.jsx
+msgid "Duct has no price for these models, so it cannot add them up."
+msgstr "Duct has no price for these models, so it cannot add them up."
+
 #: src/components/audit/QuickAnswer.jsx
 msgid "Duct has read {pages} pages."
 msgstr "Duct has read {pages} pages."
@@ -6724,6 +6890,10 @@ msgstr "Duct never deletes your files for good: this one goes to the Trash, wher
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "Duct picks per brief: markdown for a short read, a page when layout or a chart earns it"
 #~ msgstr "Duct picks per brief: markdown for a short read, a page when layout or a chart earns it"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Duct picks the model"
+msgstr "Duct picks the model"
 
 #: src/components/content/AccountsTab.jsx
 #~ msgid "Duct posts through PostBridge, using your own account. Log in to PostBridge, copy your API key, and paste it here."
@@ -6813,6 +6983,10 @@ msgstr "Duct reads your sources again and tells you what changed since {since}."
 msgid "Duct role-plays the personas in your Brand settings. Advice, not a measurement."
 msgstr "Duct role-plays the personas in your Brand settings. Advice, not a measurement."
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "Duct runs on AI you bring: a ChatGPT plan, or a key from a provider. Each can do different things, so this page shows what you have, what it costs you, and what Duct can do with it. A key is billed by its provider, never by Duct. Use one with a spending limit if your provider offers it."
+msgstr "Duct runs on AI you bring: a ChatGPT plan, or a key from a provider. Each can do different things, so this page shows what you have, what it costs you, and what Duct can do with it. A key is billed by its provider, never by Duct. Use one with a spending limit if your provider offers it."
+
 #: src/app/(start)/start/page.jsx
 #~ msgid "Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice."
 #~ msgstr "Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice."
@@ -6822,8 +6996,8 @@ msgid "Duct runs on your own account, so an audit costs you cents. The same mode
 msgstr "Duct runs on your own account, so an audit costs you cents. The same model writes your briefs and posts later."
 
 #: src/app/(app)/settings/models/page.jsx
-msgid "Duct runs on your own provider keys — paste one below, and its card says where that key is kept. Use a restricted or budget-capped key if your provider offers one."
-msgstr "Duct runs on your own provider keys — paste one below, and its card says where that key is kept. Use a restricted or budget-capped key if your provider offers one."
+#~ msgid "Duct runs on your own provider keys — paste one below, and its card says where that key is kept. Use a restricted or budget-capped key if your provider offers one."
+#~ msgstr "Duct runs on your own provider keys — paste one below, and its card says where that key is kept. Use a restricted or budget-capped key if your provider offers one."
 
 #: src/components/editor/RecordClicksAccess.jsx
 msgid "Duct saves where and when you click, in a file beside the recording on this Mac, and never what you type. macOS words this switch as keyboard access."
@@ -6834,8 +7008,8 @@ msgid "Duct scores the opening, the flow and what people would do with it, and y
 msgstr "Duct scores the opening, the flow and what people would do with it, and your personas say whether they would stop."
 
 #: src/app/(app)/settings/models/page.jsx
-msgid "Duct sends each job to the rung it deserves. Pick what sits on each one."
-msgstr "Duct sends each job to the rung it deserves. Pick what sits on each one."
+#~ msgid "Duct sends each job to the rung it deserves. Pick what sits on each one."
+#~ msgstr "Duct sends each job to the rung it deserves. Pick what sits on each one."
 
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Duct should open automatically. If it doesn’t, use the button below."
@@ -6997,6 +7171,10 @@ msgstr "e.g. Team of 3, founder-led sales, runway for 8 months."
 msgid "e.g. We never bid on competitor brand terms"
 msgstr "e.g. We never bid on competitor brand terms"
 
+#: src/components/models/YourAiOverview.jsx
+msgid "Each AI can do different things. Duct only offers the ones that can do the job."
+msgstr "Each AI can do different things. Duct only offers the ones that can do the job."
+
 #: src/app/(app)/execute/page.jsx
 msgid "Each change is reverted using the rollback handle recorded when it was applied."
 msgstr "Each change is reverted using the rollback handle recorded when it was applied."
@@ -7020,6 +7198,10 @@ msgstr "Each search uses this project’s {serverName} credits, so Duct asks fir
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Each source Duct reads shows up here with the period it covers, and the provider’s own words when a pull fails."
 msgstr "Each source Duct reads shows up here with the period it covers, and the provider’s own words when a pull fails."
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Each turns on different jobs. Add the others when you need them."
+msgstr "Each turns on different jobs. Add the others when you need them."
 
 #: src/components/content/PlanList.jsx
 msgid "Earlier"
@@ -7380,6 +7562,10 @@ msgstr "Everything else"
 #: src/components/artifacts/blocks/Details.jsx
 msgid "Everything found"
 msgstr "Everything found"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "Everything is set up"
+msgstr "Everything is set up"
 
 #: src/app/(app)/activity/page.jsx
 #~ msgid "Everything that changed on <0>{projectName}</0> — who proposed it, who approved it, what was applied or rolled back."
@@ -7828,13 +8014,25 @@ msgstr "Font files must be 2.5 MB or smaller."
 msgid "Font upload failed."
 msgstr "Font upload failed."
 
+#: src/components/models/JobPlaces.jsx
+msgid "for a 10-minute video"
+msgstr "for a 10-minute video"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "For an agent that can't open a browser, such as CI or a remote machine. Duct shows a token once, and it works for a year."
 msgstr "For an agent that can't open a browser, such as CI or a remote machine. Duct shows a token once, and it works for a year."
 
+#: src/components/models/YourAiOverview.jsx
+msgid "For each job it uses one that does it well. You never have to choose."
+msgstr "For each job it uses one that does it well. You never have to choose."
+
 #: src/components/editor/NewVideoDialog.jsx
 msgid "For many recordings"
 msgstr "For many recordings"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "For thinking and writing. Works with the plan you already have."
+msgstr "For thinking and writing. Works with the plan you already have."
 
 #: src/components/workspace/MemoryRows.jsx
 msgid "Forget"
@@ -7922,6 +8120,12 @@ msgstr "Frames on this canvas"
 msgid "Français"
 msgstr "Français"
 
+#: src/components/models/JobPlaces.jsx
+#: src/components/models/YourAiOverview.jsx
+#: src/lib/yourAi.js
+msgid "Free"
+msgstr "Free"
+
 #: src/components/onboarding/FrontDoor.jsx
 #~ msgid "Free · No account"
 #~ msgstr "Free · No account"
@@ -7942,6 +8146,10 @@ msgstr "Free during the beta, on your own model keys. Recordings and renders sta
 #~ msgid "Free, and no account needed."
 #~ msgstr "Free, and no account needed."
 
+#: src/components/models/JobPlaces.jsx
+msgid "Free, and nothing you make here leaves this computer."
+msgstr "Free, and nothing you make here leaves this computer."
+
 #: src/components/onboarding/FrontDoor.jsx
 #~ msgid "Free, no account, and nothing else connected."
 #~ msgstr "Free, no account, and nothing else connected."
@@ -7961,6 +8169,10 @@ msgstr "from"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "From"
 msgstr "From"
+
+#: src/components/models/JobPlaces.jsx
+msgid "From {amount}"
+msgstr "From {amount}"
 
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "from {source}"
@@ -8137,13 +8349,14 @@ msgstr "Get Duct for desktop"
 msgid "Get started"
 msgstr "Get started"
 
+#: src/components/connections/ProviderCard.jsx
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Get the desktop app"
 msgstr "Get the desktop app"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Get the desktop app →"
-msgstr "Get the desktop app →"
+#~ msgid "Get the desktop app →"
+#~ msgstr "Get the desktop app →"
 
 #: src/components/audit/AuditWorkspace.jsx
 #~ msgid "Get the full audit →"
@@ -8152,6 +8365,14 @@ msgstr "Get the desktop app →"
 #: src/components/content/VendorKeyForm.jsx
 msgid "Get your key from {vendor}"
 msgstr "Get your key from {vendor}"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Getting ready"
+msgstr "Getting ready"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Getting ready: {done} of {size}"
+msgstr "Getting ready: {done} of {size}"
 
 #: src/components/editor/FindingCuts.jsx
 #: src/components/editor/JobProgress.jsx
@@ -8194,6 +8415,10 @@ msgstr "GitHub is installed, but finishing the connection failed. Open the GitHu
 #: src/app/(auth)/desktop-auth/page.js
 msgid "GitHub isn't set up on this server"
 msgstr "GitHub isn't set up on this server"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Give Duct an AI to work with"
+msgstr "Give Duct an AI to work with"
 
 #: src/components/connections/McpServers.jsx
 #~ msgid "Give Duct’s agent tools from the other apps you use. Connect a server over MCP and the insights chat can use it mid-answer: keyword volumes from OpenSEO, a page from Notion, an issue in Linear."
@@ -8881,6 +9106,14 @@ msgstr "If it’s saved you time, a star on GitHub helps the next team find it."
 msgid "If macOS asks, choose Quit & Reopen. When Duct is back, press Record and choose again"
 msgstr "If macOS asks, choose Quit & Reopen. When Duct is back, press Record and choose again"
 
+#: src/components/models/JobPlaces.jsx
+msgid "If this computer can’t do it, use {backupName}"
+msgstr "If this computer can’t do it, use {backupName}"
+
+#: src/components/models/JobPlaces.jsx
+msgid "If this Mac can’t do it, use {backupName}"
+msgstr "If this Mac can’t do it, use {backupName}"
+
 #: src/components/settings/AgentAbilities.jsx
 msgid "If you also let it work on your behalf, only what you tick"
 msgstr "If you also let it work on your behalf, only what you tick"
@@ -8907,10 +9140,13 @@ msgid "Image uploads aren't enabled in this environment."
 msgstr "Image uploads aren't enabled in this environment."
 
 #: src/components/audit/AuditStepProgress.jsx
-#: src/components/models/TierSummary.jsx
 #: src/lib/agentScopes.js
 msgid "Images"
 msgstr "Images"
+
+#: src/lib/yourAi.js
+msgid "Images for your posts"
+msgstr "Images for your posts"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Impact × Effort"
@@ -8966,6 +9202,10 @@ msgstr "In progress"
 #~ msgid "In Rome, a host broke a tile and gave the guest half. Matching halves meant you were expected."
 #~ msgstr "In Rome, a host broke a tile and gave the guest half. Matching halves meant you were expected."
 
+#: src/lib/jobModels.js
+msgid "In the style of a picture you give it"
+msgstr "In the style of a picture you give it"
+
 #: src/components/content/BrandContextForm.jsx
 #: src/components/content/PublishReviewPanel.jsx
 msgid "In their words"
@@ -8999,9 +9239,15 @@ msgstr "Inactive"
 #~ msgid "Include {name}"
 #~ msgstr "Include {name}"
 
+#: src/components/models/UsagePanel.jsx
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Included"
 msgstr "Included"
+
+#: src/components/models/YourAiOverview.jsx
+#: src/lib/yourAi.js
+msgid "Included in your plan"
+msgstr "Included in your plan"
 
 #: src/components/execution/ChangeSetCard.jsx
 #~ msgid "Includes a change that always waits for you. It can be rolled back from here."
@@ -9037,8 +9283,8 @@ msgid "Install in VS Code"
 msgstr "Install in VS Code"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Install the desktop app. Signing in hands the result back to a program on your computer, which a web page cannot receive."
-msgstr "Install the desktop app. Signing in hands the result back to a program on your computer, which a web page cannot receive."
+#~ msgid "Install the desktop app. Signing in hands the result back to a program on your computer, which a web page cannot receive."
+#~ msgstr "Install the desktop app. Signing in hands the result back to a program on your computer, which a web page cannot receive."
 
 #: src/components/UpdateToast.jsx
 msgid "Installing…"
@@ -9177,6 +9423,10 @@ msgstr "It has a question before it can continue."
 msgid "It holds more data than Duct can swap out in one go. Ask Duct for a shorter version, then share that."
 msgstr "It holds more data than Duct can swap out in one go. Ask Duct for a shorter version, then share that."
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "It is in use. Try again when the transcript is done"
+msgstr "It is in use. Try again when the transcript is done"
+
 #: src/app/(app)/editor/[videoId]/page.jsx
 msgid "It is saved beside the recording."
 msgstr "It is saved beside the recording."
@@ -9290,6 +9540,14 @@ msgstr "its creator left the project"
 msgid "Its file can’t be found. It may have been made in another copy of Duct, on another computer."
 msgstr "Its file can’t be found. It may have been made in another copy of Duct, on another computer."
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "Its files are deleted. You can download it again any time."
+msgstr "Its files are deleted. You can download it again any time."
+
+#: src/components/models/JobPlaces.jsx
+msgid "Its files are public. Anyone can run it, and no company can switch it off."
+msgstr "Its files are public. Anyone can run it, and no company can switch it off."
+
 #: src/lib/mcpServers.js
 msgid "Its sign-in expired or was revoked, so Duct can't use it until you reconnect."
 msgstr "Its sign-in expired or was revoked, so Duct can't use it until you reconnect."
@@ -9386,6 +9644,14 @@ msgstr "Keep this post — adds it to your board"
 msgid "Keep working when you hit a limit"
 msgstr "Keep working when you hit a limit"
 
+#: src/lib/jobModels.js
+msgid "Keeps every “um”"
+msgstr "Keeps every “um”"
+
+#: src/lib/jobModels.js
+msgid "Keeps every “um”, so cuts land on the word"
+msgstr "Keeps every “um”, so cuts land on the word"
+
 #: src/lib/skills.js
 msgid "Keeps every page Duct writes short enough to finish: the answer on the first screen, each number once, a sentence where a chart would repeat itself."
 msgstr "Keeps every page Duct writes short enough to finish: the answer on the first screen, each number once, a sentence where a chart would repeat itself."
@@ -9402,13 +9668,25 @@ msgstr "Kept"
 msgid "Kept back by your setting"
 msgstr "Kept back by your setting"
 
+#: src/components/connections/ProviderCard.jsx
+msgid "Kept in this computer’s keychain. Duct can use it while the app is open."
+msgstr "Kept in this computer’s keychain. Duct can use it while the app is open."
+
 #: src/lib/credentialStorage.js
 msgid "Kept only until you close the app, and reports that run without you cannot use it."
 msgstr "Kept only until you close the app, and reports that run without you cannot use it."
 
+#: src/components/connections/ProviderCard.jsx
+msgid "Kept until you close this tab. Scheduled runs can’t use it."
+msgstr "Kept until you close this tab. Scheduled runs can’t use it."
+
 #: src/components/content/CloneSourceNote.jsx
 msgid "Kept:"
 msgstr "Kept:"
+
+#: src/components/connections/ProviderCard.jsx
+msgid "Key"
+msgstr "Key"
 
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "Key event"
@@ -9918,8 +10196,8 @@ msgstr "Loading your brand & pillars"
 #~ msgstr "Loading your connected accounts…"
 
 #: src/components/models/TierSummary.jsx
-msgid "Loading your models…"
-msgstr "Loading your models…"
+#~ msgid "Loading your models…"
+#~ msgstr "Loading your models…"
 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Loading your projects…"
@@ -10062,6 +10340,10 @@ msgstr "Lowercase, hyphens"
 #: src/components/content/FormatLibrary.jsx
 msgid "Lowercase, numbers, hyphens only"
 msgstr "Lowercase, numbers, hyphens only"
+
+#: src/lib/jobModels.js
+msgid "Lowest price"
+msgstr "Lowest price"
 
 #: src/components/editor/RecordDialog.jsx
 #~ msgid "macOS has switched off Duct’s permission to record the screen. Turn it on again, then record."
@@ -10428,8 +10710,8 @@ msgid "Missing: {names}"
 msgstr "Missing: {names}"
 
 #: src/components/models/TierSummary.jsx
-msgid "Mixed providers"
-msgstr "Mixed providers"
+#~ msgid "Mixed providers"
+#~ msgstr "Mixed providers"
 
 #: src/components/connections/logos.jsx
 msgid "Mixpanel"
@@ -10447,17 +10729,21 @@ msgstr "Mixpanel service accounts guide"
 msgid "Model calls"
 msgstr "Model calls"
 
-#: src/components/models/TierSummary.jsx
-msgid "Model for generating images"
-msgstr "Model for generating images"
+#: src/components/models/ModeList.jsx
+msgid "Model for {name}"
+msgstr "Model for {name}"
 
 #: src/components/models/TierSummary.jsx
-msgid "Model for generating videos"
-msgstr "Model for generating videos"
+#~ msgid "Model for generating images"
+#~ msgstr "Model for generating images"
+
+#: src/components/models/TierSummary.jsx
+#~ msgid "Model for generating videos"
+#~ msgstr "Model for generating videos"
 
 #: src/components/models/TierCard.jsx
-msgid "Model for the {tierName} tier"
-msgstr "Model for the {tierName} tier"
+#~ msgid "Model for the {tierName} tier"
+#~ msgstr "Model for the {tierName} tier"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Model provider"
@@ -10479,8 +10765,16 @@ msgstr "Models"
 #: src/components/AppSidebar.jsx
 #: src/components/schedules/ScheduleCard.jsx
 #: src/lib/breadcrumbs.js
-msgid "Models & providers"
-msgstr "Models & providers"
+#~ msgid "Models & providers"
+#~ msgstr "Models & providers"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Models for this computer"
+msgstr "Models for this computer"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Models for this Mac"
+msgstr "Models for this Mac"
 
 #: src/components/content/PlanViewport.jsx
 msgid "Modify"
@@ -10551,6 +10845,10 @@ msgstr "Most of the page appears only after scripts run"
 #: src/lib/modelTiers.js
 msgid "Most of what runs"
 msgstr "Most of what runs"
+
+#: src/lib/jobModels.js
+msgid "Most private"
+msgstr "Most private"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "Most recent"
@@ -10644,6 +10942,22 @@ msgstr "Need a calculator or a planner? Ask for it."
 #: src/app/(app)/connections/page.jsx
 msgid "Needed only if the token lacks business_management (no account discovery)."
 msgstr "Needed only if the token lacks business_management (no account discovery)."
+
+#: src/components/models/JobPlaces.jsx
+msgid "Needs {needs} of this computer’s {memory} of memory"
+msgstr "Needs {needs} of this computer’s {memory} of memory"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Needs {needs} of this Mac’s {memory} of memory"
+msgstr "Needs {needs} of this Mac’s {memory} of memory"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Needs a download"
+msgstr "Needs a download"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Needs a key"
+msgstr "Needs a key"
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Needs an update"
@@ -10850,6 +11164,10 @@ msgstr "No account matches “{query}”."
 msgid "No account needed. Nothing is sent anywhere but your own model provider."
 msgstr "No account needed. Nothing is sent anywhere but your own model provider."
 
+#: src/components/models/UsagePanel.jsx
+msgid "No account recorded."
+msgstr "No account recorded."
+
 #: src/components/content/AccountsTab.jsx
 #~ msgid "No accounts available yet"
 #~ msgstr "No accounts available yet"
@@ -10882,6 +11200,10 @@ msgstr "No API key needed"
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "No base styles available."
 #~ msgstr "No base styles available."
+
+#: src/components/models/YourAiOverview.jsx
+msgid "No bill from Duct"
+msgstr "No bill from Duct"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "No bill from Duct."
@@ -11021,24 +11343,36 @@ msgid "no key"
 msgstr "no key"
 
 #: src/components/models/TierCard.jsx
-msgid "No key"
-msgstr "No key"
+#~ msgid "No key"
+#~ msgstr "No key"
 
 #: src/components/models/TierSummary.jsx
-msgid "No key for {picked}, so clips are made with {made}."
-msgstr "No key for {picked}, so clips are made with {made}."
+#~ msgid "No key for {picked}, so clips are made with {made}."
+#~ msgstr "No key for {picked}, so clips are made with {made}."
 
 #: src/components/models/TierSummary.jsx
-msgid "No key for {picked}, so images are drawn with {drawn}."
-msgstr "No key for {picked}, so images are drawn with {drawn}."
+#~ msgid "No key for {picked}, so images are drawn with {drawn}."
+#~ msgstr "No key for {picked}, so images are drawn with {drawn}."
+
+#: src/components/models/ModeList.jsx
+msgid "No key for this model, so {runsOn} does this work"
+msgstr "No key for this model, so {runsOn} does this work"
+
+#: src/components/connections/ProviderCard.jsx
+msgid "No key needed, in the desktop app."
+msgstr "No key needed, in the desktop app."
+
+#: src/components/connections/ProviderCard.jsx
+msgid "No key needed. You sign in at OpenAI, so Duct never sees your password."
+msgstr "No key needed. You sign in at OpenAI, so Duct never sees your password."
 
 #: src/components/models/TierSummary.jsx
-msgid "No key of yours can generate images yet — add one on the Providers tab."
-msgstr "No key of yours can generate images yet — add one on the Providers tab."
+#~ msgid "No key of yours can generate images yet — add one on the Providers tab."
+#~ msgstr "No key of yours can generate images yet — add one on the Providers tab."
 
 #: src/components/models/TierSummary.jsx
-msgid "No key of yours can make video yet — add a Gemini or OpenRouter key on the Providers tab."
-msgstr "No key of yours can make video yet — add a Gemini or OpenRouter key on the Providers tab."
+#~ msgid "No key of yours can make video yet — add a Gemini or OpenRouter key on the Providers tab."
+#~ msgstr "No key of yours can make video yet — add a Gemini or OpenRouter key on the Providers tab."
 
 #: src/components/workspace/ComposerDials.jsx
 msgid "No key reaches a top model, so this runs as Heavy"
@@ -11049,8 +11383,8 @@ msgid "No key set"
 msgstr "No key set"
 
 #: src/lib/modelTiers.js
-msgid "No key set for these models yet."
-msgstr "No key set for these models yet."
+#~ msgid "No key set for these models yet."
+#~ msgstr "No key set for these models yet."
 
 #: src/components/editor/PublishCard.jsx
 #~ msgid "No kit yet, so it goes out under the video's name with no description. Write the kit first to send a title, a description and tags."
@@ -11093,12 +11427,17 @@ msgid "No model calls in this window."
 msgstr "No model calls in this window."
 
 #: src/components/connections/EndpointProviderCard.jsx
+#: src/components/models/JobPlaces.jsx
 msgid "No model matches “{query}”."
 msgstr "No model matches “{query}”."
 
 #: src/components/insights/desk/DeskComposer.jsx
-msgid "No model provider is connected, so this can’t run yet. <0>Connect one in Settings → Models & providers →</0> — what you typed is still here when you come back."
-msgstr "No model provider is connected, so this can’t run yet. <0>Connect one in Settings → Models & providers →</0> — what you typed is still here when you come back."
+#~ msgid "No model provider is connected, so this can’t run yet. <0>Connect one in Settings → Models & providers →</0> — what you typed is still here when you come back."
+#~ msgstr "No model provider is connected, so this can’t run yet. <0>Connect one in Settings → Models & providers →</0> — what you typed is still here when you come back."
+
+#: src/components/insights/desk/DeskComposer.jsx
+msgid "No model provider is connected, so this can’t run yet. <0>Connect one in Settings → Your AI →</0> — what you typed is still here when you come back."
+msgstr "No model provider is connected, so this can’t run yet. <0>Connect one in Settings → Your AI →</0> — what you typed is still here when you come back."
 
 #: src/components/content/SynthesisPanel.jsx
 msgid "No other tag repeats across these posts."
@@ -11137,8 +11476,8 @@ msgid "No preview yet"
 msgstr "No preview yet"
 
 #: src/components/models/UsagePanel.jsx
-msgid "no price for these models"
-msgstr "no price for these models"
+#~ msgid "no price for these models"
+#~ msgstr "no price for these models"
 
 #: src/app/(app)/execute/page.jsx
 msgid "No project"
@@ -11149,8 +11488,8 @@ msgid "No projects yet"
 msgstr "No projects yet"
 
 #: src/components/models/UsagePanel.jsx
-msgid "No provider recorded."
-msgstr "No provider recorded."
+#~ msgid "No provider recorded."
+#~ msgstr "No provider recorded."
 
 #: src/components/editor/NewVideoDialog.jsx
 msgid "No recordings in this folder. Duct reads mp4, mov, m4v, mkv and webm, and audio files."
@@ -11385,6 +11724,14 @@ msgstr "Not connected"
 msgid "Not enough dated posts to chart a trend yet."
 msgstr "Not enough dated posts to chart a trend yet."
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "Not enough free space on this computer"
+msgstr "Not enough free space on this computer"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Not enough free space on this computer."
+msgstr "Not enough free space on this computer."
+
 #: src/components/audit/AuditStepProgress.jsx
 msgid "not found"
 msgstr "not found"
@@ -11396,6 +11743,11 @@ msgstr "Not found"
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "Not granted"
 msgstr "Not granted"
+
+#: src/app/(app)/settings/models/page.jsx
+#: src/components/models/YourAiOverview.jsx
+msgid "Not in use yet"
+msgstr "Not in use yet"
 
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "Not included"
@@ -11441,8 +11793,8 @@ msgid "not on this computer"
 msgstr "not on this computer"
 
 #: src/components/models/TierCard.jsx
-msgid "Not on this engine"
-msgstr "Not on this engine"
+#~ msgid "Not on this engine"
+#~ msgstr "Not on this engine"
 
 #: src/components/content/PostCard.jsx
 #: src/components/editor/copy.js
@@ -11503,6 +11855,18 @@ msgstr "Not scored yet. Revise with Duct and ask for a review to get one."
 msgid "Not set"
 msgstr "Not set"
 
+#: src/components/models/JobPlaces.jsx
+msgid "Not set up for pictures yet"
+msgstr "Not set up for pictures yet"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Not set up for transcripts yet"
+msgstr "Not set up for transcripts yet"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Not set up for video yet"
+msgstr "Not set up for video yet"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "Not set. Duct asks you a question or two before it plans."
 msgstr "Not set. Duct asks you a question or two before it plans."
@@ -11535,6 +11899,10 @@ msgstr "Not transcribed"
 msgid "Not true"
 msgstr "Not true"
 
+#: src/lib/jobModels.js
+msgid "Not yet tested by Duct on recordings"
+msgstr "Not yet tested by Duct on recordings"
+
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Note"
 #~ msgstr "Note"
@@ -11552,8 +11920,8 @@ msgid "Nothing banned. Drafts follow plain good writing."
 msgstr "Nothing banned. Drafts follow plain good writing."
 
 #: src/components/models/TierCard.jsx
-msgid "Nothing below this tier can run either — add a key to use {tierName}."
-msgstr "Nothing below this tier can run either — add a key to use {tierName}."
+#~ msgid "Nothing below this tier can run either — add a key to use {tierName}."
+#~ msgstr "Nothing below this tier can run either — add a key to use {tierName}."
 
 #: src/components/content/FeedSummary.jsx
 msgid "Nothing came back"
@@ -11562,6 +11930,10 @@ msgstr "Nothing came back"
 #: src/components/content/FeedSummary.jsx
 #~ msgid "Nothing came back at all. If no repository is connected yet, <0>connect one in the Toolbox</0>."
 #~ msgstr "Nothing came back at all. If no repository is connected yet, <0>connect one in the Toolbox</0>."
+
+#: src/components/models/ModeList.jsx
+msgid "Nothing can run this yet. Add a key."
+msgstr "Nothing can run this yet. Add a key."
 
 #: src/components/settings/AgentConsent.jsx
 msgid "Nothing changed. You can close this tab."
@@ -11743,6 +12115,10 @@ msgstr "Nothing reaches your tools until you approve it"
 #: src/app/(app)/scheduled/page.jsx
 msgid "Nothing scheduled yet"
 msgstr "Nothing scheduled yet"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "Nothing set up yet"
+msgstr "Nothing set up yet"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Nothing set, so each site guesses what to show"
@@ -11967,6 +12343,7 @@ msgid "On slide {0}"
 msgstr "On slide {0}"
 
 #: src/components/connections/FolderTiles.jsx
+#: src/components/models/JobPlaces.jsx
 msgid "On this computer"
 msgstr "On this computer"
 
@@ -11978,6 +12355,10 @@ msgstr "On this computer. Attach it to a chat from the paperclip."
 msgid "On this device"
 msgstr "On this device"
 
+#: src/components/models/JobPlaces.jsx
+msgid "On this Mac"
+msgstr "On this Mac"
+
 #: src/lib/modelTiers.js
 msgid "On this server"
 msgstr "On this server"
@@ -11985,6 +12366,10 @@ msgstr "On this server"
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "On track"
 msgstr "On track"
+
+#: src/components/models/UsagePanel.jsx
+msgid "On your ChatGPT plan"
+msgstr "On your ChatGPT plan"
 
 #: src/components/editor/NewVideoDialog.jsx
 msgid "On your own model keys. Audio and transcript leave this computer, the video stays."
@@ -12071,6 +12456,14 @@ msgstr "One per line, up to ten: a blog, a Substack (/feed), a YouTube channel (
 msgid "One planned post was missed. Fit its topic into the days ahead if it is still worth making, without crowding any channel or moving the days I've drafted."
 msgstr "One planned post was missed. Fit its topic into the days ahead if it is still worth making, without crowding any channel or moving the days I've drafted."
 
+#: src/components/models/AdvancedSettings.jsx
+msgid "One provider for all three, quota fallback and context compression"
+msgstr "One provider for all three, quota fallback and context compression"
+
+#: src/lib/jobModels.js
+msgid "One reference picture"
+msgstr "One reference picture"
+
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "One sentence"
 msgstr "One sentence"
@@ -12102,6 +12495,18 @@ msgstr "One-time setup"
 #: src/components/artifacts/blocks/Details.jsx
 msgid "Ongoing"
 msgstr "Ongoing"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Online models"
+msgstr "Online models"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Online, needs a key"
+msgstr "Online, needs a key"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Online, on your key"
+msgstr "Online, on your key"
 
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "Only {name}"
@@ -12142,6 +12547,18 @@ msgstr "Only if 'Require App Secret' is on"
 #: src/components/audit/ShareReport.jsx
 msgid "Only members of this project can open the link. Nothing here is public."
 msgstr "Only members of this project can open the link. Nothing here is public."
+
+#: src/components/models/JobPlaces.jsx
+msgid "Only models that can make pictures are listed. A ChatGPT plan can’t make them in Duct. What each model can do, and its price, is read from its maker’s public listing."
+msgstr "Only models that can make pictures are listed. A ChatGPT plan can’t make them in Duct. What each model can do, and its price, is read from its maker’s public listing."
+
+#: src/components/models/JobPlaces.jsx
+msgid "Only models that can make video are listed. A ChatGPT plan can’t make it in Duct."
+msgstr "Only models that can make video are listed. A ChatGPT plan can’t make it in Duct."
+
+#: src/components/models/JobPlaces.jsx
+msgid "Only models that time every word are listed. ChatGPT and Claude can’t, so they are not here."
+msgstr "Only models that time every word are listed. ChatGPT and Claude can’t, so they are not here."
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Only on {bindingName}"
@@ -12230,8 +12647,8 @@ msgid "Open {vendor}"
 msgstr "Open {vendor}"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Open <0>Settings → Models & providers → OpenAI</0> and choose <1>Continue with ChatGPT</1>."
-msgstr "Open <0>Settings → Models & providers → OpenAI</0> and choose <1>Continue with ChatGPT</1>."
+#~ msgid "Open <0>Settings → Models & providers → OpenAI</0> and choose <1>Continue with ChatGPT</1>."
+#~ msgstr "Open <0>Settings → Models & providers → OpenAI</0> and choose <1>Continue with ChatGPT</1>."
 
 #: src/components/editor/PublishControls.jsx
 msgid "Open accounts"
@@ -12274,6 +12691,10 @@ msgstr "Open Duct"
 msgid "Open Duct for desktop to keep working in these folders."
 msgstr "Open Duct for desktop to keep working in these folders."
 
+#: src/components/models/JobPlaces.jsx
+msgid "Open model"
+msgstr "Open model"
+
 #: src/components/workspace/AgentChat.jsx
 msgid "Open model settings"
 msgstr "Open model settings"
@@ -12281,6 +12702,10 @@ msgstr "Open model settings"
 #: src/components/workspace/AgentChat.jsx
 msgid "Open model settings →"
 msgstr "Open model settings →"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Open models"
+msgstr "Open models"
 
 #: src/components/editor/PublishControls.jsx
 msgid "Open on {platform}"
@@ -12569,13 +12994,17 @@ msgstr "or paste an API key"
 #~ msgid "Or pick one up"
 #~ msgstr "Or pick one up"
 
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Or transcribe on this computer, free"
+msgstr "Or transcribe on this computer, free"
+
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "Or use"
 #~ msgstr "Or use"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Or use your ChatGPT plan"
-msgstr "Or use your ChatGPT plan"
+#~ msgid "Or use your ChatGPT plan"
+#~ msgstr "Or use your ChatGPT plan"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "or, here in your browser"
@@ -12645,8 +13074,8 @@ msgid "Outcomes"
 msgstr "Outcomes"
 
 #: src/components/models/UsagePanel.jsx
-msgid "over {windowDays} days"
-msgstr "over {windowDays} days"
+#~ msgid "over {windowDays} days"
+#~ msgstr "over {windowDays} days"
 
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "Over 10 MB"
@@ -12717,6 +13146,10 @@ msgstr "Paid Ads"
 #: src/lib/navigation.js
 #~ msgid "Paid Ads Intelligence"
 #~ msgstr "Paid Ads Intelligence"
+
+#: src/lib/yourAi.js
+msgid "Paid by Duct"
+msgstr "Paid by Duct"
 
 #: src/lib/engines.js
 #~ msgid "Paid media & organic growth intelligence."
@@ -12833,6 +13266,11 @@ msgstr "Pause remembering"
 msgid "Paused"
 msgstr "Paused"
 
+#: src/components/models/YourAiOverview.jsx
+#: src/lib/yourAi.js
+msgid "Pay as you go"
+msgstr "Pay as you go"
+
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "PDF, Word, PowerPoint, Markdown or text. Up to five."
 msgstr "PDF, Word, PowerPoint, Markdown or text. Up to five."
@@ -12919,8 +13357,12 @@ msgid "Pick it as the scheduler a project posts through in Content Studio, under
 msgstr "Pick it as the scheduler a project posts through in Content Studio, under Accounts."
 
 #: src/components/connections/InstanceProviderCard.jsx
-msgid "Pick one of its models for a tier on the Tiers tab. Only models that can call tools are listed, because every Duct agent works by calling them."
-msgstr "Pick one of its models for a tier on the Tiers tab. Only models that can call tools are listed, because every Duct agent works by calling them."
+#~ msgid "Pick one of its models for a tier on the Tiers tab. Only models that can call tools are listed, because every Duct agent works by calling them."
+#~ msgstr "Pick one of its models for a tier on the Tiers tab. Only models that can call tools are listed, because every Duct agent works by calling them."
+
+#: src/components/connections/InstanceProviderCard.jsx
+msgid "Pick one of its models under Thinking and writing. Only models that can call tools are listed, because every Duct agent works by calling them."
+msgstr "Pick one of its models under Thinking and writing. Only models that can call tools are listed, because every Duct agent works by calling them."
 
 #: src/components/insights/desk/DeskDayOne.jsx
 #~ msgid "Pick one of the questions below, or type your own."
@@ -12974,9 +13416,21 @@ msgstr "Picking the hook…"
 msgid "Picture"
 msgstr "Picture"
 
+#: src/lib/yourAi.js
+msgid "pictures"
+msgstr "pictures"
+
+#: src/lib/yourAi.js
+msgid "Pictures"
+msgstr "Pictures"
+
 #: src/components/audit/QuickAnswer.jsx
 msgid "Pictures have no description"
 msgstr "Pictures have no description"
+
+#: src/lib/jobModels.js
+msgid "Pictures up to {size}"
+msgstr "Pictures up to {size}"
 
 #: src/components/content/BrandContextForm.jsx
 #: src/components/content/PlanChanges.jsx
@@ -13345,6 +13799,14 @@ msgstr "Previous slide"
 msgid "Previous week"
 msgstr "Previous week"
 
+#: src/components/models/JobPlaces.jsx
+msgid "Prices are for a 10-minute video."
+msgstr "Prices are for a 10-minute video."
+
+#: src/components/models/JobPlaces.jsx
+msgid "Prices are for one picture. “By size” models charge by how big and detailed the picture is."
+msgstr "Prices are for one picture. “By size” models charge by how big and detailed the picture is."
+
 #: src/components/content/AccountsTab.jsx
 #~ msgid "Primary"
 #~ msgstr "Primary"
@@ -13459,6 +13921,7 @@ msgstr "Progress"
 #: src/app/(app)/content/page.jsx
 #: src/app/(app)/execute/page.jsx
 #: src/components/memory/MemoryPage.jsx
+#: src/components/models/UsagePanel.jsx
 #: src/lib/breadcrumbs.js
 msgid "Project"
 msgstr "Project"
@@ -13572,13 +14035,21 @@ msgid "Protect the edge"
 msgstr "Protect the edge"
 
 #: src/app/(app)/settings/models/page.jsx
-msgid "Providers"
-msgstr "Providers"
+#~ msgid "Providers"
+#~ msgstr "Providers"
 
 #: src/components/editor/copy.js
 msgctxt "who can see a video"
 msgid "Public"
 msgstr "Public"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Public files. Nobody can switch it off."
+msgstr "Public files. Nobody can switch it off."
+
+#: src/components/models/JobPlaces.jsx
+msgid "Public files. Nobody can switch them off."
+msgstr "Public files. Nobody can switch them off."
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Public sector"
@@ -13995,10 +14466,13 @@ msgid "Reads your site the way Google does"
 msgstr "Reads your site the way Google does"
 
 #: src/components/content/PlanDayOne.jsx
-#: src/components/models/TierCard.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Ready"
 msgstr "Ready"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Ready to use"
+msgstr "Ready to use"
 
 #: src/components/onboarding/ProviderRequiredCard.jsx
 #~ msgid "Ready when you are"
@@ -14319,8 +14793,8 @@ msgid "Remember this endpoint on Duct, so scheduled runs can use it"
 msgstr "Remember this endpoint on Duct, so scheduled runs can use it"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Remember this key on Duct"
-msgstr "Remember this key on Duct"
+#~ msgid "Remember this key on Duct"
+#~ msgstr "Remember this key on Duct"
 
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "Remember this session"
@@ -14354,9 +14828,14 @@ msgstr "Remind me at {at}"
 #: src/app/(app)/editor/page.jsx
 #: src/app/(app)/execute/page.jsx
 #: src/components/connections/ManualConnectorCard.jsx
+#: src/components/models/JobPlaces.jsx
 #: src/components/ProjectMembers.jsx
 msgid "Remove"
 msgstr "Remove"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "Remove “{name}” from this computer?"
+msgstr "Remove “{name}” from this computer?"
 
 #. placeholder {0}: doc.name
 #: src/components/onboarding/DocumentPicker.jsx
@@ -14395,6 +14874,10 @@ msgstr "Remove from the editor"
 #: src/components/connections/ProviderCard.jsx
 msgid "Remove key"
 msgstr "Remove key"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "Remove model"
+msgstr "Remove model"
 
 #: src/components/content/WritingSamples.jsx
 msgid "Remove post {n}"
@@ -14636,7 +15119,6 @@ msgstr "Reset to built-in"
 
 #: src/app/(app)/settings/models/page.jsx
 #: src/app/(app)/settings/profile/page.jsx
-#: src/components/models/TierSummary.jsx
 msgid "Reset to defaults"
 msgstr "Reset to defaults"
 
@@ -14689,6 +15171,8 @@ msgstr "Restricted API key"
 msgid "Result"
 msgstr "Result"
 
+#: src/components/models/JobPlaces.jsx
+#: src/components/models/YourAiOverview.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Resume"
 msgstr "Resume"
@@ -14700,6 +15184,14 @@ msgstr "Retake"
 #: src/components/editor/copy.js
 msgid "Retakes"
 msgstr "Retakes"
+
+#: src/lib/jobModels.js
+msgid "Retired"
+msgstr "Retired"
+
+#: src/lib/jobModels.js
+msgid "Retired by its maker. Still works for now."
+msgstr "Retired by its maker. Still works for now."
 
 #: src/components/ConnectionBanner.jsx
 #: src/components/insights/desk/DeskQueue.jsx
@@ -15039,28 +15531,28 @@ msgid "Running on {model}: your ChatGPT plan doesn't include {picked}. An API ke
 msgstr "Running on {model}: your ChatGPT plan doesn't include {picked}. An API key or a higher plan does."
 
 #: src/lib/modelTiers.js
-msgid "Running on a key already on this computer, not one you added here."
-msgstr "Running on a key already on this computer, not one you added here."
+#~ msgid "Running on a key already on this computer, not one you added here."
+#~ msgstr "Running on a key already on this computer, not one you added here."
 
 #: src/lib/modelTiers.js
-msgid "Running on an open model this server offers — no key, and nobody is billed."
-msgstr "Running on an open model this server offers — no key, and nobody is billed."
+#~ msgid "Running on an open model this server offers — no key, and nobody is billed."
+#~ msgstr "Running on an open model this server offers — no key, and nobody is billed."
 
 #: src/lib/modelTiers.js
-msgid "Running on Duct's own key — we are paying for these runs."
-msgstr "Running on Duct's own key — we are paying for these runs."
+#~ msgid "Running on Duct's own key — we are paying for these runs."
+#~ msgstr "Running on Duct's own key — we are paying for these runs."
 
 #: src/lib/modelTiers.js
-msgid "Running on the ChatGPT plan you signed in with on this desktop."
-msgstr "Running on the ChatGPT plan you signed in with on this desktop."
+#~ msgid "Running on the ChatGPT plan you signed in with on this desktop."
+#~ msgstr "Running on the ChatGPT plan you signed in with on this desktop."
 
 #: src/lib/modelTiers.js
-msgid "Running on the key you pasted — this browser session only."
-msgstr "Running on the key you pasted — this browser session only."
+#~ msgid "Running on the key you pasted — this browser session only."
+#~ msgstr "Running on the key you pasted — this browser session only."
 
 #: src/lib/modelTiers.js
-msgid "Running on your saved key, the one that also funds scheduled runs."
-msgstr "Running on your saved key, the one that also funds scheduled runs."
+#~ msgid "Running on your saved key, the one that also funds scheduled runs."
+#~ msgstr "Running on your saved key, the one that also funds scheduled runs."
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Runs act as their creator. Recreate it from your account."
@@ -15085,8 +15577,8 @@ msgid "Runs at <0>{0}</0>, which its publisher hasn’t shown they run. What Duc
 msgstr "Runs at <0>{0}</0>, which its publisher hasn’t shown they run. What Duct sends it, your sign-in included, goes to whoever does."
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Runs GPT models on a plan you already pay for. Signing in opens your browser; Duct never sees your password or your chats."
-msgstr "Runs GPT models on a plan you already pay for. Signing in opens your browser; Duct never sees your password or your chats."
+#~ msgid "Runs GPT models on a plan you already pay for. Signing in opens your browser; Duct never sees your password or your chats."
+#~ msgstr "Runs GPT models on a plan you already pay for. Signing in opens your browser; Duct never sees your password or your chats."
 
 #: src/app/(app)/scheduled/page.jsx
 msgid "Runs it already made stay in the project's activity, and their conversations stay open to you."
@@ -15107,6 +15599,14 @@ msgstr "Runs on each GitHub release"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Runs on your ChatGPT Plus or Pro plan. Duct never sees your ChatGPT password or history."
 msgstr "Runs on your ChatGPT Plus or Pro plan. Duct never sees your ChatGPT password or history."
+
+#: src/lib/jobModels.js
+msgid "Runs slowly"
+msgstr "Runs slowly"
+
+#: src/lib/jobModels.js
+msgid "Runs well"
+msgstr "Runs well"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Runs whether you are here or not"
@@ -15144,7 +15644,6 @@ msgstr "sandboxed"
 msgid "Sans serif"
 msgstr "Sans serif"
 
-#: src/components/connections/ProviderCard.jsx
 #: src/components/content/AccountsTab.jsx
 #: src/components/content/DiscoverPage.jsx
 #: src/components/content/PostViewport.jsx
@@ -15183,6 +15682,14 @@ msgstr "Save changes"
 #: src/components/content/FormatLibrary.jsx
 msgid "Save failed."
 msgstr "Save failed."
+
+#: src/components/connections/ProviderCard.jsx
+msgid "Save it to Duct, so scheduled runs can use it"
+msgstr "Save it to Duct, so scheduled runs can use it"
+
+#: src/components/connections/ProviderCard.jsx
+msgid "Save key"
+msgstr "Save key"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Save manager account"
@@ -15404,9 +15911,17 @@ msgstr "Scheduled for {whenText}"
 msgid "Scheduled for you"
 msgstr "Scheduled for you"
 
+#: src/lib/yourAi.js
+msgid "Scheduled runs"
+msgstr "Scheduled runs"
+
 #: src/components/connections/ProviderCard.jsx
-msgid "Scheduled runs happen with no app open, so they always need a key."
-msgstr "Scheduled runs happen with no app open, so they always need a key."
+#~ msgid "Scheduled runs happen with no app open, so they always need a key."
+#~ msgstr "Scheduled runs happen with no app open, so they always need a key."
+
+#: src/components/connections/ProviderCard.jsx
+msgid "Scheduled runs need a key: a plan works only while Duct is open."
+msgstr "Scheduled runs need a key: a plan works only while Duct is open."
 
 #: src/components/content/AccountsTab.jsx
 msgid "Scheduler"
@@ -15547,6 +16062,10 @@ msgstr "Search memory"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Search memory…"
 msgstr "Search memory…"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Search models"
+msgstr "Search models"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Search queries, clicks, impressions and average position."
@@ -15699,6 +16218,10 @@ msgstr "See your keys or passwords"
 #: src/components/settings/AgentAbilities.jsx
 msgid "See your projects and what Duct knows about each"
 msgstr "See your projects and what Duct knows about each"
+
+#: src/lib/jobModels.js
+msgid "See-through backgrounds"
+msgstr "See-through backgrounds"
 
 #: src/components/editor/PlayerFrame.jsx
 msgid "Seek"
@@ -15951,13 +16474,25 @@ msgstr "Set once in project setup, so audit, insights and content agree."
 msgid "Set to {configured}, stepped down for this model."
 msgstr "Set to {configured}, stepped down for this model."
 
+#: src/components/models/JobPlaces.jsx
+msgid "Set up this computer"
+msgstr "Set up this computer"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Set up this Mac"
+msgstr "Set up this Mac"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Set up this product in Duct."
 msgstr "Set up this product in Duct."
 
 #: src/components/workspace/AgentChat.jsx
-msgid "Set which model runs each job in Settings → Models & providers."
-msgstr "Set which model runs each job in Settings → Models & providers."
+#~ msgid "Set which model runs each job in Settings → Models & providers."
+#~ msgstr "Set which model runs each job in Settings → Models & providers."
+
+#: src/components/workspace/AgentChat.jsx
+msgid "Set which model runs each job in Settings → Your AI."
+msgstr "Set which model runs each job in Settings → Your AI."
 
 #: src/app/(app)/connections/page.jsx
 msgid "Settings → API Keys. A read-only key is enough — Duct never flips flags."
@@ -16079,6 +16614,10 @@ msgstr "Ships with Duct · customising makes your own copy"
 #: src/app/(app)/settings/profile/page.jsx
 #~ msgid "Shirish"
 #~ msgstr "Shirish"
+
+#: src/lib/yourAi.js
+msgid "Short clips for your posts"
+msgstr "Short clips for your posts"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Short description"
@@ -16749,8 +17288,8 @@ msgid "Spending is per account, and every figure on this page is a charge on you
 msgstr "Spending is per account, and every figure on this page is a charge on your own provider key."
 
 #: src/components/models/UsagePanel.jsx
-msgid "Spent"
-msgstr "Spent"
+#~ msgid "Spent"
+#~ msgstr "Spent"
 
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "Stable key — lowercase, hyphens"
@@ -16823,6 +17362,10 @@ msgstr "Start with a report"
 #: src/components/content/FormatLibrary.jsx
 msgid "Start with a title, then the structure as a table, then the rules…"
 msgstr "Start with a title, then the structure as a table, then the rules…"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Start with one"
+msgstr "Start with one"
 
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Start with these"
@@ -16910,7 +17453,12 @@ msgstr "Still real in the sample"
 msgid "Still watching at 3 s (%)"
 msgstr "Still watching at 3 s (%)"
 
+#: src/lib/jobModels.js
+msgid "Still works for now"
+msgstr "Still works for now"
+
 #: src/app/(app)/editor/page.jsx
+#: src/components/models/JobPlaces.jsx
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr "Stop"
@@ -17190,6 +17738,14 @@ msgstr "Takes a minute · most audits cost about a cent"
 msgid "Takes a minute or two."
 msgstr "Takes a minute or two."
 
+#: src/lib/jobModels.js
+msgid "Takes a reference picture"
+msgstr "Takes a reference picture"
+
+#: src/lib/jobModels.js
+msgid "Takes up to {most} reference pictures"
+msgstr "Takes up to {most} reference pictures"
+
 #: src/components/artifacts/blocks/ActionList.jsx
 msgid "Takes:"
 msgstr "Takes:"
@@ -17395,6 +17951,10 @@ msgstr "That didn’t work"
 msgid "That didn’t work."
 msgstr "That didn’t work."
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "That didn’t work. Try again"
+msgstr "That didn’t work. Try again"
+
 #: src/components/content/CloneFromUrlDialog.jsx
 msgid "That doesn't look like a link."
 msgstr "That doesn't look like a link."
@@ -17436,8 +17996,12 @@ msgid "That link isn't on tiktok.com."
 msgstr "That link isn't on tiktok.com."
 
 #: src/lib/agentSession.js
-msgid "That model isn't available on this provider. Pick another under Settings → Models & providers."
-msgstr "That model isn't available on this provider. Pick another under Settings → Models & providers."
+#~ msgid "That model isn't available on this provider. Pick another under Settings → Models & providers."
+#~ msgstr "That model isn't available on this provider. Pick another under Settings → Models & providers."
+
+#: src/lib/agentSession.js
+msgid "That model isn't available on this provider. Pick another under Settings → Your AI."
+msgstr "That model isn't available on this provider. Pick another under Settings → Your AI."
 
 #: src/components/connections/McpConnectors.jsx
 msgid "That sign-in expired before it came back. Connect the server again."
@@ -17631,6 +18195,18 @@ msgstr "The design appears on your canvas. Comment on any part to change it, and
 msgid "The document appears on your canvas. Ask for a change and Duct writes the next version."
 msgstr "The document appears on your canvas. Ask for a change and Duct writes the next version."
 
+#: src/components/models/JobPlaces.jsx
+msgid "The download arrived damaged. Try again."
+msgstr "The download arrived damaged. Try again."
+
+#: src/components/models/JobPlaces.jsx
+msgid "The download didn’t finish. Try again."
+msgstr "The download didn’t finish. Try again."
+
+#: src/components/models/JobPlaces.jsx
+msgid "The download stopped. Check your connection and try again."
+msgstr "The download stopped. Check your connection and try again."
+
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "The edited video"
 #~ msgstr "The edited video"
@@ -17774,8 +18350,12 @@ msgid "The manager account wasn't saved."
 msgstr "The manager account wasn't saved."
 
 #: src/lib/agentSession.js
-msgid "The model declined this request. Try wording it differently, or switch to another model under Settings → Models & providers."
-msgstr "The model declined this request. Try wording it differently, or switch to another model under Settings → Models & providers."
+#~ msgid "The model declined this request. Try wording it differently, or switch to another model under Settings → Models & providers."
+#~ msgstr "The model declined this request. Try wording it differently, or switch to another model under Settings → Models & providers."
+
+#: src/lib/agentSession.js
+msgid "The model declined this request. Try wording it differently, or switch to another model under Settings → Your AI."
+msgstr "The model declined this request. Try wording it differently, or switch to another model under Settings → Your AI."
 
 #: src/components/editor/copy.js
 msgid "The model did not answer. Try again."
@@ -17790,8 +18370,12 @@ msgid "The model provider is rate limiting us. Wait a minute, then try again."
 msgstr "The model provider is rate limiting us. Wait a minute, then try again."
 
 #: src/lib/agentSession.js
-msgid "The model provider rejected the API key. Check it under Settings → Models & providers."
-msgstr "The model provider rejected the API key. Check it under Settings → Models & providers."
+#~ msgid "The model provider rejected the API key. Check it under Settings → Models & providers."
+#~ msgstr "The model provider rejected the API key. Check it under Settings → Models & providers."
+
+#: src/lib/agentSession.js
+msgid "The model provider rejected the API key. Check it under Settings → Your AI."
+msgstr "The model provider rejected the API key. Check it under Settings → Your AI."
 
 #: src/lib/agentSession.js
 msgid "The model provider rejected the request. Try rephrasing."
@@ -17896,6 +18480,10 @@ msgstr "The recording didn’t go through"
 #: src/components/editor/copy.js
 msgid "The recording is no longer in its folder. Put it back, or add it again."
 msgstr "The recording is no longer in its folder. Put it back, or add it again."
+
+#: src/lib/jobModels.js
+msgid "The recording never leaves this computer"
+msgstr "The recording never leaves this computer"
 
 #: src/hooks/useAgentNotifications.js
 msgid "The reply is ready when you are."
@@ -18021,6 +18609,10 @@ msgstr "the site audit report"
 msgid "the slide styles"
 msgstr "the slide styles"
 
+#: src/lib/jobModels.js
+msgid "The sound is sent to {sentTo}"
+msgstr "The sound is sent to {sentTo}"
+
 #: src/components/content/TextPostEditor.jsx
 msgid "The source, the link, or the why."
 msgstr "The source, the link, or the why."
@@ -18108,6 +18700,10 @@ msgstr "The window you were recording closed, so the recording stopped."
 #: src/components/onboarding/Invitation.jsx
 #~ msgid "The word on the bridge is Latin. It means both host and guest."
 #~ msgstr "The word on the bridge is Latin. It means both host and guest."
+
+#: src/lib/yourAi.js
+msgid "The words in your recordings, for cuts and captions"
+msgstr "The words in your recordings, for cuts and captions"
 
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
@@ -18218,6 +18814,10 @@ msgstr "Thinking"
 msgid "Thinking · {took}s"
 msgstr "Thinking · {took}s"
 
+#: src/lib/yourAi.js
+msgid "Thinking and writing"
+msgstr "Thinking and writing"
+
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "Thinking: {label}"
 #~ msgstr "Thinking: {label}"
@@ -18232,8 +18832,12 @@ msgid "This account can't use that model yet"
 msgstr "This account can't use that model yet"
 
 #: src/lib/agentSession.js
-msgid "This API key isn't allowed to use that model. Pick another under Settings → Models & providers."
-msgstr "This API key isn't allowed to use that model. Pick another under Settings → Models & providers."
+#~ msgid "This API key isn't allowed to use that model. Pick another under Settings → Models & providers."
+#~ msgstr "This API key isn't allowed to use that model. Pick another under Settings → Models & providers."
+
+#: src/lib/agentSession.js
+msgid "This API key isn't allowed to use that model. Pick another under Settings → Your AI."
+msgstr "This API key isn't allowed to use that model. Pick another under Settings → Your AI."
 
 #: src/app/(app)/apps/[appId]/page.jsx
 msgid "this app"
@@ -18271,6 +18875,8 @@ msgstr "This can take a minute."
 msgid "This can’t be applied: none of its changes can go ahead. Ask Duct in chat to suggest it again."
 msgstr "This can’t be applied: none of its changes can go ahead. Ask Duct in chat to suggest it again."
 
+#: src/components/models/JobPlaces.jsx
+#: src/components/models/YourAiOverview.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "This computer"
 msgstr "This computer"
@@ -18320,16 +18926,16 @@ msgid "This document uses markup the visual editor can’t show, so you’re edi
 msgstr "This document uses markup the visual editor can’t show, so you’re editing it as text. Nothing was changed."
 
 #: src/components/models/TierCard.jsx
-msgid "This engine runs Anthropic models only, so {tierNameLower} jobs run on <0>{servesName}</0> — this engine's default."
-msgstr "This engine runs Anthropic models only, so {tierNameLower} jobs run on <0>{servesName}</0> — this engine's default."
+#~ msgid "This engine runs Anthropic models only, so {tierNameLower} jobs run on <0>{servesName}</0> — this engine's default."
+#~ msgstr "This engine runs Anthropic models only, so {tierNameLower} jobs run on <0>{servesName}</0> — this engine's default."
 
 #: src/components/models/TierCard.jsx
-msgid "This engine runs Anthropic models only, so {tierNameLower} jobs run on <0>{servesName}</0> until you add a key."
-msgstr "This engine runs Anthropic models only, so {tierNameLower} jobs run on <0>{servesName}</0> until you add a key."
+#~ msgid "This engine runs Anthropic models only, so {tierNameLower} jobs run on <0>{servesName}</0> until you add a key."
+#~ msgstr "This engine runs Anthropic models only, so {tierNameLower} jobs run on <0>{servesName}</0> until you add a key."
 
 #: src/app/(app)/settings/models/page.jsx
-msgid "this engine’s default"
-msgstr "this engine’s default"
+#~ msgid "this engine’s default"
+#~ msgstr "this engine’s default"
 
 #: src/components/canvas/FilePreview.jsx
 msgid "This file is empty."
@@ -18386,6 +18992,11 @@ msgstr "This link shows an earlier version of the report."
 #: src/app/(start)/start/page.jsx
 msgid "This looks like a client-rendered app, so the crawler may see very little — the same as a search engine."
 msgstr "This looks like a client-rendered app, so the crawler may see very little — the same as a search engine."
+
+#: src/components/models/JobPlaces.jsx
+#: src/components/models/YourAiOverview.jsx
+msgid "This Mac"
+msgstr "This Mac"
 
 #: src/components/editor/RecordDialog.jsx
 msgid "This Mac is out of space. Free some up, then record again."
@@ -18695,8 +19306,8 @@ msgstr "Thumbnail"
 #~ msgstr "Ticked sources are read into the report."
 
 #: src/app/(app)/settings/models/page.jsx
-msgid "Tiers"
-msgstr "Tiers"
+#~ msgid "Tiers"
+#~ msgstr "Tiers"
 
 #: src/components/content/CloneFromUrlDialog.jsx
 msgid "TikTok link"
@@ -18788,9 +19399,17 @@ msgstr "Token name"
 msgid "Tokens"
 msgstr "Tokens"
 
+#: src/components/models/UsagePanel.jsx
+msgid "Tokens and models"
+msgstr "Tokens and models"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Tone"
 msgstr "Tone"
+
+#: src/lib/jobModels.js
+msgid "Too big"
+msgstr "Too big"
 
 #: src/components/canvas/FilePreview.jsx
 msgid "Too big to show here."
@@ -18847,6 +19466,10 @@ msgstr "Traffic, sessions, engagement and conversions."
 msgid "Transcribe and propose cuts"
 msgstr "Transcribe and propose cuts"
 
+#: src/components/editor/CutItDown.jsx
+msgid "Transcribe on this computer, free"
+msgstr "Transcribe on this computer, free"
+
 #: src/components/editor/copy.js
 msgid "Transcribe the video first."
 msgstr "Transcribe the video first."
@@ -18854,6 +19477,14 @@ msgstr "Transcribe the video first."
 #: src/components/editor/copy.js
 msgid "Transcribed"
 msgstr "Transcribed"
+
+#: src/components/editor/CutItDown.jsx
+msgid "Transcribed on this computer, for free"
+msgstr "Transcribed on this computer, for free"
+
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Transcribed on this computer: the transcript leaves it, the audio and video stay."
+msgstr "Transcribed on this computer: the transcript leaves it, the audio and video stay."
 
 #: src/components/editor/CutItDown.jsx
 msgid "Transcribed on your {provider} key"
@@ -18878,6 +19509,18 @@ msgstr "Transcribed on your {provider} key"
 #: src/components/editor/NewVideoDialog.jsx
 #~ msgid "Transcription runs on your OpenRouter key, and there is none on this computer. <0>Add one in Settings</0>"
 #~ msgstr "Transcription runs on your OpenRouter key, and there is none on this computer. <0>Add one in Settings</0>"
+
+#: src/lib/yourAi.js
+msgid "transcripts"
+msgstr "transcripts"
+
+#: src/lib/yourAi.js
+msgid "Transcripts"
+msgstr "Transcripts"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts. Your recordings never leave it."
+msgstr "Transcripts. Your recordings never leave it."
 
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "Translated metadata and a complete hreflang map so you can rank in new markets."
@@ -18967,6 +19610,7 @@ msgstr "Turn off this link?"
 #~ msgstr "Turn off to audit a different business or competitor — only the fields below are used."
 
 #: src/components/editor/RecordClicksAccess.jsx
+#: src/components/models/YourAiOverview.jsx
 msgid "Turn on"
 msgstr "Turn on"
 
@@ -18977,6 +19621,14 @@ msgstr "Turn on notifications"
 #: src/components/editor/RecordClicksAccess.jsx
 msgid "Turn on opens <0>{where}</0>"
 msgstr "Turn on opens <0>{where}</0>"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Turn on this computer"
+msgstr "Turn on this computer"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Turn on this Mac"
+msgstr "Turn on this Mac"
 
 #: src/components/content/PublishModal.jsx
 msgid "Turn on TikTok's AI-generated label there too: a draft can't carry it."
@@ -19145,6 +19797,10 @@ msgstr "Untitled thread"
 msgid "Up next"
 msgstr "Up next"
 
+#: src/lib/jobModels.js
+msgid "Up to {size}"
+msgstr "Up to {size}"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Up to three things this audience really said, one per line: a review, a comment, a support email. The review speaks from these first."
 msgstr "Up to three things this audience really said, one per line: a review, a comment, a support email. The review speaks from these first."
@@ -19170,8 +19826,12 @@ msgid "Update failed."
 msgstr "Update failed."
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Update the desktop app — this version can’t run the sign-in."
-msgstr "Update the desktop app — this version can’t run the sign-in."
+#~ msgid "Update the desktop app — this version can’t run the sign-in."
+#~ msgstr "Update the desktop app — this version can’t run the sign-in."
+
+#: src/components/connections/ProviderCard.jsx
+msgid "Update the desktop app to sign in with ChatGPT."
+msgstr "Update the desktop app to sign in with ChatGPT."
 
 #: src/components/content/PlanList.jsx
 #: src/components/content/PostMiniCard.jsx
@@ -19201,6 +19861,7 @@ msgstr "Upload WOFF2, WOFF, or TTF files (up to 2.5 MB) to style generated pages
 #: src/app/(app)/settings/models/page.jsx
 #: src/app/(app)/usage/page.jsx
 #: src/components/AppSidebar.jsx
+#: src/components/models/YourAiOverview.jsx
 msgid "Usage"
 msgstr "Usage"
 
@@ -19248,7 +19909,7 @@ msgstr "Use for {projectName}"
 msgid "Use on every project"
 msgstr "Use on every project"
 
-#: src/components/models/TierSummary.jsx
+#: src/app/(app)/settings/models/page.jsx
 msgid "Use one provider for all three"
 msgstr "Use one provider for all three"
 
@@ -19388,6 +20049,14 @@ msgstr "v{version} of {versionCount}"
 msgid "Value proposition"
 msgstr "Value proposition"
 
+#: src/lib/jobModels.js
+msgid "Vector files"
+msgstr "Vector files"
+
+#: src/lib/jobModels.js
+msgid "Vector files you can resize"
+msgstr "Vector files you can resize"
+
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Verified — {accountName}. Credentials saved (encrypted)."
 msgstr "Verified — {accountName}. Credentials saved (encrypted)."
@@ -19458,10 +20127,15 @@ msgstr "via {scheduler}"
 msgid "via Duct"
 msgstr "via Duct"
 
+#: src/lib/yourAi.js
+msgid "video"
+msgstr "video"
+
 #: src/components/canvas/CanvasFrames.jsx
 #: src/components/canvas/CanvasStart.jsx
 #: src/components/editor/ZoomPanel.jsx
 #: src/lib/contentEnums.js
+#: src/lib/yourAi.js
 msgid "Video"
 msgstr "Video"
 
@@ -19481,7 +20155,6 @@ msgstr "Video preview"
 
 #: src/app/(app)/editor/page.jsx
 #: src/components/content/SynthesisPanel.jsx
-#: src/components/models/TierSummary.jsx
 msgid "Videos"
 msgstr "Videos"
 
@@ -19818,6 +20491,10 @@ msgstr "What does success look like in the next 90 days?"
 msgid "What does success look like?"
 msgstr "What does success look like?"
 
+#: src/components/models/YourAiOverview.jsx
+msgid "What Duct can do"
+msgstr "What Duct can do"
+
 #: src/lib/contentFeedLabels.js
 msgid "What Duct did"
 msgstr "What Duct did"
@@ -19902,6 +20579,10 @@ msgstr "What it can do"
 msgid "What it is for"
 msgstr "What it is for"
 
+#: src/components/models/UsagePanel.jsx
+msgid "What it paid for"
+msgstr "What it paid for"
+
 #: src/components/artifacts/host/AppAccess.jsx
 #~ msgid "What it reads from your own tools, only you see."
 #~ msgstr "What it reads from your own tools, only you see."
@@ -19942,6 +20623,14 @@ msgstr "What moved"
 #: src/components/canvas/CanvasStart.jsx
 msgid "What one signup cost us"
 msgstr "What one signup cost us"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "What runs here"
+msgstr "What runs here"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "What runs where"
+msgstr "What runs where"
 
 #: src/components/workspace/ComposerDials.jsx
 #~ msgid "What shape the brief takes"
@@ -20014,6 +20703,10 @@ msgstr "What the check answers"
 #: src/components/share/ShareSheet.jsx
 msgid "What the link shows"
 msgstr "What the link shows"
+
+#: src/components/models/UsagePanel.jsx
+msgid "What the money bought, in the provider’s units"
+msgstr "What the money bought, in the provider’s units"
 
 #: src/components/content/PlanStrategy.jsx
 msgid "What the plan bets on"
@@ -20091,6 +20784,10 @@ msgstr "What worked"
 #: src/components/content/PlanDayOne.jsx
 msgid "What you get"
 msgstr "What you get"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "What you have"
+msgstr "What you have"
 
 #: src/app/(app)/connections/page.jsx
 msgid "What you published: a blog, a Substack, a changelog page, YouTube uploads."
@@ -20177,9 +20874,17 @@ msgstr "Where it goes"
 msgid "Where it is offered. The plan only pulls it for posts on these channels."
 msgstr "Where it is offered. The plan only pulls it for posts on these channels."
 
+#: src/components/models/UsagePanel.jsx
+msgid "Where it went"
+msgstr "Where it went"
+
 #: src/lib/growthReportCopy.js
 msgid "Where people get stuck"
 msgstr "Where people get stuck"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Where pictures are made"
+msgstr "Where pictures are made"
 
 #: src/lib/skills.js
 msgid "Where should I start improving my site?"
@@ -20200,6 +20905,14 @@ msgstr "Where to find these credentials"
 #: src/components/content/PublishModal.jsx
 msgid "Where to post"
 msgstr "Where to post"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Where transcripts are made"
+msgstr "Where transcripts are made"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Where video is made"
+msgstr "Where video is made"
 
 #: src/lib/growthReportCopy.js
 msgid "Where visitors came from"
@@ -20246,8 +20959,12 @@ msgid "Which model each tier means is set in Settings → Models"
 msgstr "Which model each tier means is set in Settings → Models"
 
 #: src/components/models/UsagePanel.jsx
-msgid "Which model runs which job is set in <0>Models & providers</0>."
-msgstr "Which model runs which job is set in <0>Models & providers</0>."
+#~ msgid "Which model runs which job is set in <0>Models & providers</0>."
+#~ msgstr "Which model runs which job is set in <0>Models & providers</0>."
+
+#: src/components/models/UsagePanel.jsx
+msgid "Which model runs which job is set in <0>Your AI</0>."
+msgstr "Which model runs which job is set in <0>Your AI</0>."
 
 #: src/components/workspace/ComposerDials.jsx
 msgid "Which model tier runs this"
@@ -20394,20 +21111,20 @@ msgid "Why we rebuilt onboarding from scratch"
 msgstr "Why we rebuilt onboarding from scratch"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Will be encrypted and stored on Duct, so scheduled runs use your key too."
-msgstr "Will be encrypted and stored on Duct, so scheduled runs use your key too."
+#~ msgid "Will be encrypted and stored on Duct, so scheduled runs use your key too."
+#~ msgstr "Will be encrypted and stored on Duct, so scheduled runs use your key too."
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Will be kept in this browser session only — cleared when you close the tab, and unavailable to scheduled runs."
-msgstr "Will be kept in this browser session only — cleared when you close the tab, and unavailable to scheduled runs."
+#~ msgid "Will be kept in this browser session only — cleared when you close the tab, and unavailable to scheduled runs."
+#~ msgstr "Will be kept in this browser session only — cleared when you close the tab, and unavailable to scheduled runs."
 
 #: src/components/connections/ProviderCard.jsx
 #~ msgid "Will be stored in your OS keychain on this machine."
 #~ msgstr "Will be stored in your OS keychain on this machine."
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Will be stored in your OS keychain on this machine. Duct can use it only while the app is open, so anything that runs while it’s closed waits until you’re back."
-msgstr "Will be stored in your OS keychain on this machine. Duct can use it only while the app is open, so anything that runs while it’s closed waits until you’re back."
+#~ msgid "Will be stored in your OS keychain on this machine. Duct can use it only while the app is open, so anything that runs while it’s closed waits until you’re back."
+#~ msgstr "Will be stored in your OS keychain on this machine. Duct can use it only while the app is open, so anything that runs while it’s closed waits until you’re back."
 
 #: src/components/artifacts/blocks/ReportParts.jsx
 #: src/components/GoogleAdsReport.js
@@ -20585,6 +21302,10 @@ msgstr "Writes each refresh with {topModel}, the strongest model your key reache
 #: src/lib/skills.js
 msgid "Writes the memo, one-pager or page to send that you ask for, with the answer in its first two sentences."
 msgstr "Writes the memo, one-pager or page to send that you ask for, with the answer in its first two sentences."
+
+#: src/lib/yourAi.js
+msgid "writing"
+msgstr "writing"
 
 #: src/components/insights/desk/DeskNextDone.jsx
 msgid "Writing"
@@ -20952,8 +21673,12 @@ msgid "Your {label} account"
 msgstr "Your {label} account"
 
 #: src/components/models/TierSummary.jsx
-msgid "Your {planName} plan"
-msgstr "Your {planName} plan"
+#~ msgid "Your {planName} plan"
+#~ msgstr "Your {planName} plan"
+
+#: src/components/models/ModeList.jsx
+msgid "Your {planName} plan runs {planModel} here"
+msgstr "Your {planName} plan runs {planModel} here"
 
 #: src/components/ChatSidebar.jsx
 msgid "your account"
@@ -20983,8 +21708,12 @@ msgstr "Your agent"
 msgid "your agents and tokens"
 msgstr "your agents and tokens"
 
+#: src/app/(app)/settings/models/page.jsx
 #: src/app/(auth)/page.js
 #: src/app/(start)/start/page.jsx
+#: src/components/AppSidebar.jsx
+#: src/components/schedules/ScheduleCard.jsx
+#: src/lib/breadcrumbs.js
 msgid "Your AI"
 msgstr "Your AI"
 
@@ -21051,14 +21780,13 @@ msgstr "your ChatGPT account"
 msgid "Your ChatGPT account"
 msgstr "Your ChatGPT account"
 
-#: src/components/connections/ProviderCard.jsx
 #: src/lib/modelTiers.js
 msgid "Your ChatGPT plan"
 msgstr "Your ChatGPT plan"
 
 #: src/components/models/TierSummary.jsx
-msgid "Your ChatGPT plan can run the chat models but cannot generate images — add an image key on the Providers tab."
-msgstr "Your ChatGPT plan can run the chat models but cannot generate images — add an image key on the Providers tab."
+#~ msgid "Your ChatGPT plan can run the chat models but cannot generate images — add an image key on the Providers tab."
+#~ msgstr "Your ChatGPT plan can run the chat models but cannot generate images — add an image key on the Providers tab."
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Your ChatGPT plan's window is used up"
@@ -21181,8 +21909,12 @@ msgid "Your key"
 msgstr "Your key"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Your key is used before the plan. Scheduled runs happen with no app open, so they always need a key."
-msgstr "Your key is used before the plan. Scheduled runs happen with no app open, so they always need a key."
+#~ msgid "Your key is used before the plan. Scheduled runs happen with no app open, so they always need a key."
+#~ msgstr "Your key is used before the plan. Scheduled runs happen with no app open, so they always need a key."
+
+#: src/components/connections/ProviderCard.jsx
+msgid "Your key is used first. Scheduled runs use it too."
+msgstr "Your key is used first. Scheduled runs use it too."
 
 #: src/components/models/UsagePanel.jsx
 msgid "Your key was charged {charged} across {earlierCalls, plural, one {# model call} other {# model calls}} in the last {widest} days. This window is just a quiet one."
@@ -21268,6 +22000,10 @@ msgstr "Your own account and API key, stored encrypted. Numbers sync from the po
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Your own chats use it, in any project. Scheduled runs only call the read-only tools of the servers Duct trusts, so one added by address never runs unattended."
 msgstr "Your own chats use it, in any project. Scheduled runs only call the read-only tools of the servers Duct trusts, so one added by address never runs unattended."
+
+#: src/components/connections/ProviderCard.jsx
+msgid "Your own key"
+msgstr "Your own key"
 
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Your personas react just like anyone would, so this says little about your audience. Add lines they really said in Brand settings to tell them apart."
@@ -21386,8 +22122,8 @@ msgid "Your speech model is limiting your key. Try again in a minute."
 msgstr "Your speech model is limiting your key. Try again in a minute."
 
 #: src/components/models/TierSummary.jsx
-msgid "Your three tiers run on different keys — open Customise to see which."
-msgstr "Your three tiers run on different keys — open Customise to see which."
+#~ msgid "Your three tiers run on different keys — open Customise to see which."
+#~ msgstr "Your three tiers run on different keys — open Customise to see which."
 
 #: src/app/(app)/settings/agents/page.jsx
 #~ msgid "your tokens"
@@ -21437,6 +22173,14 @@ msgstr "Your website"
 #: src/app/(start)/start/page.jsx
 msgid "Your website is enough to start. Duct reads it now and keeps reading while you set up the rest."
 msgstr "Your website is enough to start. Duct reads it now and keeps reading while you set up the rest."
+
+#: src/lib/yourAi.js
+msgid "Your weekly brief, on its schedule"
+msgstr "Your weekly brief, on its schedule"
+
+#: src/lib/yourAi.js
+msgid "Your weekly brief, while Duct is closed"
+msgstr "Your weekly brief, while Duct is closed"
 
 #: src/components/connections/BringAnyTool.jsx
 msgid "Yours"

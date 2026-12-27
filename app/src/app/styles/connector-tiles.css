@@ -302,51 +302,110 @@
 
 .conn-dialog-head {
   display: grid;
-  grid-template-columns: 40px 1fr;
-  gap: 0.75rem;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0.875rem;
   align-items: center;
   padding-right: 2rem;
 }
 
+/* The mark at the size the account cards draw it (`SourceMark`, `lg`): the
+   dialog is that card, opened. The tile's hairline goes, since the dialog's
+   own edge is 24px away and two frames around one mark read as a button. */
+.conn-dialog-logo {
+  width: 3rem;
+  height: 3rem;
+  border: 0;
+  border-radius: 12px;
+}
+
+.conn-dialog-logo img,
+.conn-dialog-logo svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+/* Sections are set apart by space and their own heading, not by a rule.
+   Every connector's dialog was a stack of hairlines: header, rule, fields,
+   rule, more fields, rule, button. Three rules in 400px made each group look
+   like a row of a table, and the one thing you came to do (the button) sat
+   under the last of them like a footnote. Proximity does the grouping: 10px
+   inside a section, 24px between two. */
 .conn-dialog-section {
   display: grid;
   gap: 0.625rem;
-  padding-top: 0.875rem;
-  margin-top: 0.875rem;
-  border-top: 1px solid var(--border);
+  margin-top: 1.5rem;
 }
 
-/* The first section sits under the header, which already provides the
-   separation the rule and its padding exist to draw. Keeping the padding as
-   well put 32px of measured nothing between the description and the first
-   control. */
 .conn-dialog-section:first-child {
-  border-top: 0;
   margin-top: 0;
-  padding-top: 0;
 }
 
 /* Dialog body. `DialogContent` is a flex column with no gap of its own, so the
    distance from the header is set here once rather than as an inline
    `marginTop` on the wrapper. */
 .conn-dialog-body {
-  margin-top: 1rem;
+  margin-top: 1.25rem;
 }
 
 /* shadcn's DialogFooter already lays the row out (reversed on narrow, right
-   aligned from sm up). This only adds the separation from the body, matching
-   the rule between sections above. */
+   aligned from sm up). This only adds the distance from the body. */
 .conn-dialog-footer {
-  margin-top: 1.125rem;
-  padding-top: 0.875rem;
-  border-top: 1px solid var(--border);
+  margin-top: 1.5rem;
 }
 
-/* The description was carrying three inline style properties. */
+/* One line under the name, at the size of the body: it says what the
+   connection is for, which is the reason to read on. At 12px it was the
+   smallest text in the header and the only sentence in it. */
 .conn-dialog-desc {
-  margin-top: 0.25rem;
-  font-size: 0.75rem;
+  margin-top: 0.125rem;
+  font-size: 0.875rem;
   line-height: 1.45;
+}
+
+/* A way to connect, where a dialog offers more than one (a ChatGPT plan or a
+   key). Each is a card with its own mark, name and what it costs, the same
+   three facts as an account card on Your AI, so the choice is between two
+   things you can see and not between two paragraphs. A dialog with one way
+   keeps its fields bare: a single card inside a dialog is a box in a box. */
+.conn-way {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.conn-way + .conn-way {
+  margin-top: 0.75rem;
+}
+
+.conn-way-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.conn-way-name {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.conn-way-cost {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+/* A link on a line of its own is a target, so it gets the 24px floor
+   (WCAG 2.5.8): "Get a key from OpenAI" measured 16px tall. */
+.conn-hint > .app-link:only-child {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
 }
 
 .conn-field {

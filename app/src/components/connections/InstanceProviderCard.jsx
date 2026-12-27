@@ -75,7 +75,7 @@ export default function InstanceProviderCard({ provider, logo, status }) {
           </span>
         }
         footer={
-          <Button type="button" size="sm" onClick={checkAgain} disabled={checking}>
+          <Button type="button" onClick={checkAgain} disabled={checking}>
             {checking ? <Trans>Checking…</Trans> : <Trans>Check again</Trans>}
           </Button>
         }
@@ -84,7 +84,7 @@ export default function InstanceProviderCard({ provider, logo, status }) {
           {ready ? (
             <p className="conn-hint">
               <Trans>
-                Pick one of its models for a tier on the Tiers tab. Only models that can call
+                Pick one of its models under Thinking and writing. Only models that can call
                 tools are listed, because every Duct agent works by calling them.
               </Trans>
             </p>

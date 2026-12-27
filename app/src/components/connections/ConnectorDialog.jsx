@@ -65,13 +65,18 @@ export default function ConnectorDialog({
         }}
       >
         <DialogHeader>
+          {/* The identity is the largest thing in the dialog: a 48px mark and
+              the name at the size of a card title. It was a 40px tile, a 16px
+              name and a 12px description, the same weights as the fields
+              under it, so every connector's dialog opened as a form with no
+              subject. */}
           <div className="conn-dialog-head">
-            <span className="conn-tile-logo" aria-hidden="true">
+            <span className="conn-tile-logo conn-dialog-logo" aria-hidden="true">
               {logo}
             </span>
             <div style={{ minWidth: 0 }}>
               <div className="conn-dialog-title-row">
-                <DialogTitle>{title}</DialogTitle>
+                <DialogTitle className="text-lg font-semibold leading-tight tracking-tight">{title}</DialogTitle>
                 {status}
               </div>
               <ConnectorSource source={source} />

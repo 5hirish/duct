@@ -1,64 +1,57 @@
 "use client";
 
 /**
- * Models — the one page that answers "which model runs my work, whose key pays
- * for it, and what has that cost me".
+ * Your AI: what you have, what Duct can do with it, and what it has cost.
  *
- * The first two questions used to live elsewhere: the model came from a server
- * env var nobody could see, and the provider keys sat on the Connections page
- * next to Google Ads. The failure that produced was specific — you could paste
- * an OpenAI key, watch it save, and have every run still go to Claude, with
- * nothing anywhere saying why.
+ * This page was "Models & providers", three tabs named after how Duct is
+ * built: Tiers, Providers, Usage. It answered "which model runs my work" well
+ * and the question people actually arrive with not at all: someone signed in
+ * with a ChatGPT plan, chat worked, a picture failed, and nothing here said a
+ * plan cannot make one or which key would. The three ways to bring AI (a plan,
+ * a key, a server) differ in what they can do, and the page made the reader
+ * work that out from model names.
  *
- * The third is the Usage tab, and it is here rather than only in the sidebar
- * because it is the evidence for the choice the other two tabs ask for. It
- * shares its whole implementation with `/usage`.
+ * So the first tab is two lists (`YourAiOverview`): a card per thing you
+ * have, with its cost, and the five things Duct does, each set up or with the
+ * one step that sets it up. Accounts is the old Providers grid, split into
+ * what you have and what you could add, each tile saying what it adds. Usage
+ * is unchanged in substance and leads with money.
  *
- * ── On the shape of the Tiers tab ──
+ * Nothing that could be chosen before was removed. The three modes, the
+ * picture and video models and the advanced switches are one level down,
+ * behind the job they belong to (`?job=`), which is where someone looking for them
+ * is already standing. The old links still land: `?tab=tiers` and
+ * `?tab=providers` are aliases (`lib/yourAi.js`).
  *
- * This page had grown to ~300 words and twelve blocks of prose on that tab
- * alone. Every sentence had been added to fix a real failure and every one was
- * individually defensible; nothing had ever argued for the whole, which is the
- * specific way an agent-written surface fails. The rule that reorganised it:
- * **most people bring one key**, so the front door is the setup you already
- * have plus a row of providers to switch it to, and the three-way choice is
- * behind Customise. The tiers themselves did not change — they are still real,
- * still three, still resolved by the server.
- *
- * What went where, since a reader will look for the missing parts:
- *  * the fallback rule was told four times (a per-card chip, the chain, the
- *    note under it, and the quota switch's copy) — now the chain, once;
- *  * the credential chip repeated on all three cards — now one sentence on the
- *    summary, and per-card only when the three tiers disagree;
- *  * job chips and tier blurbs — gone; the tagline already says what the
- *    tier is for, and nine chips across the row explained a decision nobody
- *    is being asked to make;
- *  * quota fallback and context compression — Advanced. The image model came
- *    back *out* of that fold and into the summary card: it is a fourth thing
- *    Duct runs on your key, and it now picks rather than only reports.
- *
- * A third tab, Runtime, picked the agent harness. Once v3 was removed it
- * offered a single engine, always active, already selected — a radio group
- * with one button. The engine is still a question the server is asked (it
- * scopes the catalogue and the tier preview), just no longer one to answer
- * here; DEFAULT_ENGINE is what goes over the wire.
+ * Three rules this page keeps from the one it replaces, each learned once:
+ *  * it never computes what will run. `/providers/status` and
+ *    `/models/preview` answer, from the code the run uses, and the page draws
+ *    the answer;
+ *  * whose account pays is said once, on the first tab's cards, and the
+ *    fall-through rule only on the row it applies to (`ModeList`);
+ *  * the tab lives in the URL, so a refresh in the middle of pasting a key
+ *    lands where you were.
  */
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Anvil, ArrowRight, Feather, Scale } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 import ProviderCard from "@/components/connections/ProviderCard";
 import InstanceProviderCard from "@/components/connections/InstanceProviderCard";
 import EndpointProviderCard from "@/components/connections/EndpointProviderCard";
 import TelemetryCard from "@/components/TelemetryCard.jsx";
 import AdvancedSettings from "@/components/models/AdvancedSettings";
-import TierCard from "@/components/models/TierCard";
-import TierSummary from "@/components/models/TierSummary";
+import JobPlaces from "@/components/models/JobPlaces";
+import ModeList from "@/components/models/ModeList";
+import { ProviderMark } from "@/components/models/ModelPicker";
 import UsagePanel from "@/components/models/UsagePanel";
+import { JobList, SourceCards, Welcome } from "@/components/models/YourAiOverview";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { LOGOS } from "@/components/connections/logos";
 import { ENDPOINT_PROVIDER, INSTANCE_PROVIDERS, PROVIDERS } from "@/lib/providerKeys";
+import { chatgptAuthAvailable } from "@/lib/chatgpt";
 import {
   MODEL_MAP_CHANGED,
   TIERS,
@@ -66,37 +59,77 @@ import {
   fetchProviderStatus,
   fetchTierPreview,
   loadModelMap,
-  agreedSource,
   saveModelMap,
   tierPicks,
 } from "@/lib/modelTiers";
 import { fetchModelSettings, saveModelSettings } from "@/lib/modelSettings";
 import { DEFAULT_ENGINE } from "@/lib/engines";
-import { Page, PageHeader } from "@/components/ui/page";
+import {
+  LOCAL_PREFS_CHANGED,
+  LocalCode,
+  LocalState,
+  cancelLocalModel,
+  downloadLocalModel,
+  fallbackAllowed,
+  loadLocalPrefs,
+  removeLocalModel,
+  saveLocalFallback,
+  saveLocalUse,
+  watchLocalModels,
+} from "@/lib/localModels";
+import { PLACE_JOBS } from "@/lib/jobModels";
+import { Page, PageHeader, Section, TileGrid } from "@/components/ui/page";
+import {
+  FIX_SIGN_IN,
+  addsLine,
+  costOf,
+  jobFor,
+  jobStates,
+  setUpCount,
+  sourceName,
+  sources,
+  splitAccounts,
+  tabFor,
+} from "@/lib/yourAi";
 
-/**
- * The tab lives in the URL so a refresh lands where you were.
- *
- * It used to be `defaultValue` — uncontrolled — which meant every reload of a
- * page whose whole purpose is pasting a key dropped you back on Tiers, with
- * the field you were filling one click away and no sign that it had moved.
- * Anything that sends someone here to add a key can now say so in the link.
- */
+const ROUTE = "/settings/models";
 const TAB_QUERY = "tab";
-const TABS = ["tiers", "providers", "usage"];
+// One job opened: its own view, one level down.
+const JOB_QUERY = "job";
+// A provider whose dialog a link asks to open on Accounts.
+const CONNECT_QUERY = "connect";
+// The ChatGPT sign-in lives in OpenAI's card: one company, one card.
+const PLAN_PROVIDER = "openai";
+// A status row's id to the id its card answers to in `?connect=`. They differ
+// for Gemini and for a server of your own, and a link built from the status id
+// landed on Accounts with nothing open.
+const ACCOUNT_IDS = Object.fromEntries(
+  [...PROVIDERS, ENDPOINT_PROVIDER, ...INSTANCE_PROVIDERS].map((provider) => [provider.statusId, provider.id])
+);
 
-/** The tier's own mark, for the chain. Same three the cards use. */
-const TIER_ICONS = { anvil: Anvil, scale: Scale, feather: Feather };
-
-function ModelSettings() {
+function YourAi() {
   const { t, i18n } = useLingui();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  // An unknown `?tab=` is someone's typo or a stale link, not a fourth view —
-  // fall back rather than render a page with no tab selected at all.
-  const requested = searchParams.get(TAB_QUERY);
-  const tab = TABS.includes(requested) ? requested : TABS[0];
+  const tab = tabFor(searchParams.get(TAB_QUERY));
+  const job = jobFor(searchParams.get(JOB_QUERY));
+  const connect = searchParams.get(CONNECT_QUERY) || "";
+
+  // Every link on this page is this route seen another way, so each names
+  // the whole view it wants and nothing carries over by accident: a job left
+  // open in the URL would otherwise follow you onto the Accounts tab.
+  const hrefFor = useCallback(
+    ({ tab: nextTab, job: nextJob, connect: nextConnect } = {}) => {
+      const params = new URLSearchParams();
+      if (nextTab && nextTab !== "where") params.set(TAB_QUERY, nextTab);
+      if (nextJob) params.set(JOB_QUERY, nextJob);
+      if (nextConnect) params.set(CONNECT_QUERY, nextConnect);
+      const query = params.toString();
+      return query ? `${pathname}?${query}` : pathname;
+    },
+    [pathname]
+  );
 
   const [map, setMap] = useState({});
   const [catalogue, setCatalogue] = useState(null);
@@ -108,14 +141,29 @@ function ModelSettings() {
   const [images, setImages] = useState(null);
   // …and for the video tool.
   const [videos, setVideos] = useState(null);
+  // Which key a transcript would run on, and what a run nobody starts would
+  // spend. Same endpoint, same rule: the server answers, the page draws.
+  const [speech, setSpeech] = useState(null);
+  const [scheduled, setScheduled] = useState(null);
+  // The transcript model she picked among her keys, or "" for whichever can.
+  const [speechPick, setSpeechPick] = useState("");
+  // Whether this app can run "Continue with ChatGPT" at all (the desktop
+  // shell, a build that has it). Asked in an effect: the first render has to
+  // match the server's.
+  const [planAvailable, setPlanAvailable] = useState(false);
   // The backend's kill switch for the ChatGPT tile; off until it answers.
   const [chatgptAuthEnabled, setChatgptAuthEnabled] = useState(false);
   const [preview, setPreview] = useState(null);
-  // Closed until asked for. The summary above it is the whole answer for
-  // anyone on one key, which is most people.
-  const [customising, setCustomising] = useState(false);
   const [saved, setSaved] = useState("");
   const savedTimer = useRef(null);
+  // What this computer can run and has on its disk: the desktop shell's own
+  // answer, asked again while a download is under way. null in a browser.
+  const [local, setLocal] = useState(null);
+  const localWatch = useRef(null);
+  // Where each job runs on this computer, and whether it may go online when
+  // the computer cannot. Read in an effect: the first render matches the server's.
+  const [localPrefs, setLocalPrefs] = useState({ use: {}, fallback: {} });
+  const { confirm, dialog: confirmDialog } = useConfirm();
 
   // The catalogue reloads with the status: a connected endpoint's models are
   // the caller's own, so connecting or disconnecting one changes the pickers.
@@ -125,9 +173,21 @@ function ModelSettings() {
       setProviders(status.providers);
       setImages(status.images);
       setVideos(status.videos);
+      setSpeech(status.speech);
+      setScheduled(status.scheduled);
       setChatgptAuthEnabled(Boolean(status.chatgptAuthEnabled));
     });
   }, []);
+
+  // A key or a sign-in changed in a tile's dialog. The tier preview is asked
+  // again too: which keys exist is half of what it resolves, and the row that
+  // just said "Add a key" has to stop saying it without a reload.
+  const accountChanged = useCallback(() => {
+    reloadProviders();
+    fetchTierPreview(tierPicks(loadModelMap()), DEFAULT_ENGINE).then((next) => {
+      if (next) setPreview(next);
+    });
+  }, [reloadProviders]);
 
   // First paint: everything the page renders is server-owned except the map.
   useEffect(() => {
@@ -136,6 +196,7 @@ function ModelSettings() {
     // brief, which has no browser. localStorage paints first so the page is
     // never blank; this corrects it a moment later, and a stale tab loses.
     fetchModelSettings().then((settings) => {
+      setSpeechPick(settings.speech_model || "");
       const tiers = Object.keys(settings.tiers || {}).length ? settings.tiers : null;
       if (!tiers && !settings.image_model && !settings.video_model) return;
       setMap((current) => {
@@ -154,6 +215,7 @@ function ModelSettings() {
       });
     });
     reloadProviders();
+    chatgptAuthAvailable().then(setPlanAvailable);
   }, [reloadProviders]);
 
   const picks = useMemo(() => tierPicks(map), [map]);
@@ -175,6 +237,17 @@ function ModelSettings() {
   }, [picksKey]);
 
   useEffect(() => () => clearTimeout(savedTimer.current), []);
+
+  useEffect(() => {
+    setLocalPrefs(loadLocalPrefs());
+    const sync = (event) => setLocalPrefs(event.detail || loadLocalPrefs());
+    window.addEventListener(LOCAL_PREFS_CHANGED, sync);
+    localWatch.current = watchLocalModels(setLocal);
+    return () => {
+      window.removeEventListener(LOCAL_PREFS_CHANGED, sync);
+      localWatch.current?.stop();
+    };
+  }, []);
 
   const providersById = useMemo(() => {
     const byId = {};
@@ -202,14 +275,6 @@ function ModelSettings() {
     return byTier;
   }, [picks, catalogue]);
 
-  // Whose key pays, when all three tiers say the same thing. The summary
-  // prints it, the tier cards stay quiet about it, and the Images row omits
-  // its own chip when its answer is this one — three surfaces, one fact.
-  const sharedSource = useMemo(
-    () => agreedSource(previewByTier, providersById),
-    [previewByTier, providersById]
-  );
-
   // The whole catalogue. The picker annotates what this engine cannot serve
   // rather than hiding it — see ModelPicker for why filtering was wrong.
   const models = catalogue?.models ?? [];
@@ -220,11 +285,9 @@ function ModelSettings() {
   // navigation you should be yanked to the top for.
   const selectTab = useCallback(
     (next) => {
-      const params = new URLSearchParams(searchParams);
-      params.set(TAB_QUERY, next);
-      router.replace(`${pathname}?${params}`, { scroll: false });
+      router.replace(hrefFor({ tab: next }), { scroll: false });
     },
-    [pathname, router, searchParams]
+    [hrefFor, router]
   );
 
   const flash = useCallback((message) => {
@@ -264,7 +327,7 @@ function ModelSettings() {
     const next = { ...map, modality };
     setMap(next);
     saveModelMap(next);
-    saveModelSettings({ image_model: model || "" });
+    saveModelSettings({ image_model: model || "" }).then(reloadProviders);
     flash(t`Saved`);
   }
 
@@ -275,8 +338,40 @@ function ModelSettings() {
     const next = { ...map, modality };
     setMap(next);
     saveModelMap(next);
-    saveModelSettings({ video_model: model || "" });
+    saveModelSettings({ video_model: model || "" }).then(reloadProviders);
     flash(t`Saved`);
+  }
+
+  function setSpeechModel(model) {
+    setSpeechPick(model || "");
+    saveModelSettings({ speech_model: model || "" }).then(reloadProviders);
+    flash(t`Saved`);
+  }
+
+  // Why this computer refused, in words. Anything else is the last line.
+  const localRefusal = (code) => {
+    if (code === LocalCode.NO_SPACE) return t`Not enough free space on this computer`;
+    if (code === LocalCode.OFFLINE) return t`Couldn’t reach the download. Check your connection`;
+    if (code === LocalCode.BUSY) return t`It is in use. Try again when the transcript is done`;
+    return t`That didn’t work. Try again`;
+  };
+
+  async function localAction(run, id) {
+    const answer = await run(id);
+    if (!answer.ok) flash(localRefusal(answer.code));
+    localWatch.current?.refresh();
+  }
+  const turnOnComputer = (id) => localAction(downloadLocalModel, id);
+  const stopDownload = (id) => localAction(cancelLocalModel, id);
+  async function removeFromComputer(id) {
+    const name = catalogue?.local_models?.find((model) => model.id === id)?.name || id;
+    const sure = await confirm({
+      title: t`Remove “${name}” from this computer?`,
+      description: t`Its files are deleted. You can download it again any time.`,
+      action: t`Remove model`,
+      destructive: true,
+    });
+    if (sure) localAction(removeLocalModel, id);
   }
 
   function fillFromProvider(providerId) {
@@ -302,172 +397,272 @@ function ModelSettings() {
     };
   }, []);
 
+  const providerOfModel = useCallback(
+    (id) => (catalogue?.models ?? []).find((entry) => entry.id === id)?.provider || "",
+    [catalogue]
+  );
+
+  // The five rows and the cards above them: the server's answers, arranged.
+  const jobs = useMemo(
+    () =>
+      jobStates({
+        preview,
+        status: providers === null ? null : { images, videos, speech, scheduled },
+        providerOfModel,
+        canSignIn: planAvailable && chatgptAuthEnabled,
+        local,
+        localUse: localPrefs.use,
+      }),
+    [preview, providers, images, videos, speech, scheduled, providerOfModel, planAvailable, chatgptAuthEnabled, local, localPrefs]
+  );
+  const have = useMemo(() => sources(providers, jobs), [providers, jobs]);
+
+  // Nothing she has yet, and nothing on this computer: the first visit.
+  const firstVisit =
+    providers !== null && have.length === 0 && !local?.models?.some((model) => model.state === LocalState.READY);
+
+  const count = setUpCount(jobs);
+  const ready = count?.ready;
+  const total = count?.total;
+
   const configuredCount = Object.keys(picks).length;
   const fillable = (PROVIDERS || []).filter(
     (provider) => catalogue?.provider_triples?.[provider.statusId]
   );
 
+  const savedNote = (
+    <span aria-live="polite" className={`mt-saved${saved ? " mt-saved--on" : ""}`}>
+      {saved}
+    </span>
+  );
+  const accountsHref = hrefFor({ tab: "accounts" });
+  // One account's own dialog, opened on Accounts.
+  const accountHref = (statusId) => hrefFor({ tab: "accounts", connect: ACCOUNT_IDS[statusId] || "" });
+  const fixHref = (row) =>
+    hrefFor({ tab: "accounts", connect: row.fix === FIX_SIGN_IN ? PLAN_PROVIDER : "" });
+
+  // ------------------------------------------------------------------------
+  // One job, opened. The same data, one level down: what it runs on and the
+  // choices that belong to it.
+  if (job) {
+    return (
+      <Page>
+        <PageHeader title={i18n._(job.label)} back={{ href: ROUTE, label: t`Your AI` }} actions={savedNote} />
+
+        {job.id === "thinking" && (
+          <div>
+            <ModeList
+              picks={effective}
+              models={models}
+              providersById={providersById}
+              previewByTier={previewByTier}
+              engine={DEFAULT_ENGINE}
+              loading={!catalogue}
+              onChange={setTier}
+            />
+
+            <AdvancedSettings ladder={TIERS.map((tier) => i18n._(tier.label))}>
+              {/* The shortcut for someone who brings one key and wants its
+                  recommended three, and the way back to Duct's own defaults.
+                  Both are rare, so they live in the fold. */}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm text-muted-foreground">
+                  <Trans>Use one provider for all three</Trans>
+                </span>
+                {fillable.map((entry) => (
+                  <Button key={entry.id} type="button" variant="outline" size="sm" onClick={() => fillFromProvider(entry.statusId)}>
+                    <ProviderMark providerId={entry.statusId} className="mt-mark mt-mark--sm" />
+                    {entry.label}
+                  </Button>
+                ))}
+                {configuredCount > 0 && (
+                  <Button type="button" variant="ghost" size="sm" onClick={resetToDefaults}>
+                    <Trans>Reset to defaults</Trans>
+                  </Button>
+                )}
+              </div>
+            </AdvancedSettings>
+          </div>
+        )}
+
+        {PLACE_JOBS.includes(job.id) && (
+          <JobPlaces
+            jobId={job.id}
+            catalogue={catalogue}
+            providersById={providersById}
+            status={providers === null ? null : { images, videos, speech }}
+            pick={job.id === "pictures" ? map.modality?.image || "" : job.id === "video" ? map.modality?.video || "" : speechPick}
+            local={local}
+            use={localPrefs.use[job.id] || ""}
+            fallback={fallbackAllowed(localPrefs, job.id)}
+            onPick={job.id === "pictures" ? setImageModel : job.id === "video" ? setVideoModel : setSpeechModel}
+            onUse={(place) => saveLocalUse(job.id, place)}
+            onFallback={(allowed) => saveLocalFallback(job.id, allowed)}
+            onAddKey={(id) => router.push(accountHref(id))}
+            onDownload={turnOnComputer}
+            onCancel={stopDownload}
+            onRemove={removeFromComputer}
+          />
+        )}
+        {confirmDialog}
+      </Page>
+    );
+  }
+
+  // ------------------------------------------------------------------------
+  // Accounts: every way to bring AI, as the one tile the Toolbox uses, split
+  // by the only question that matters on arrival: do I have it yet.
+  const entries = [
+    ...PROVIDERS.map((provider) => ({ provider, statusId: provider.statusId, type: "key" })),
+    { provider: ENDPOINT_PROVIDER, statusId: ENDPOINT_PROVIDER.statusId, type: "endpoint" },
+    ...INSTANCE_PROVIDERS.map((provider) => ({ provider, statusId: provider.statusId, type: "instance" })),
+  ];
+  const accounts = splitAccounts(entries, providersById);
+  const doing = (statusId) => {
+    const does = have.find((source) => source.id === statusId)?.does ?? [];
+    return does.length ? does.map((id) => i18n._(jobs.find((row) => row.id === id).label)).join(" · ") : t`Not in use yet`;
+  };
+  const account = ({ provider, statusId, type }, held) => {
+    const row = providersById[statusId];
+    const kind = held && row?.source && row.source !== "none" ? i18n._(costOf(row)) : undefined;
+    if (type === "instance") {
+      // Offered by the server, not keyed by the reader; renders nothing on a
+      // deployment that does not offer it.
+      return <InstanceProviderCard key={provider.id} provider={provider} logo={LOGOS[provider.id]} status={row} />;
+    }
+    if (type === "endpoint") {
+      // A server the reader brings: an address and models, not a key.
+      return (
+        <EndpointProviderCard
+          key={provider.id}
+          provider={provider}
+          logo={LOGOS[provider.id]}
+          status={row}
+          kind={kind}
+          loading={providers === null}
+          onChange={accountChanged}
+          onOpenTiers={() => router.push(hrefFor({ job: "thinking" }))}
+        />
+      );
+    }
+    return (
+      <ProviderCard
+        key={provider.id}
+        provider={provider}
+        logo={LOGOS[provider.id]}
+        status={row}
+        // The ChatGPT plan is inside the OpenAI card, not a tile of its own:
+        // one company, one card. `planEnabled` is the backend's kill switch
+        // for that path and only OpenAI reads it.
+        planEnabled={chatgptAuthEnabled}
+        loading={providers === null}
+        // A plan is known by its own name once the sign-in reports it; until
+        // then, and for a key, the tile says the vendor's.
+        title={held && row?.source === "subscription" ? sourceName(row) : undefined}
+        kind={kind}
+        // What it is doing for you, or what it would add: the sentence that
+        // decides whether to open the tile.
+        summary={held ? doing(statusId) : addsLine(i18n, row) || undefined}
+        adds={addsLine(i18n, row) || undefined}
+        defaultOpen={connect === provider.id}
+        // The link that opened this dialog is spent once it closes: left in
+        // the URL, a refresh would open it again.
+        onClose={connect === provider.id ? () => router.replace(accountsHref, { scroll: false }) : undefined}
+        onChange={accountChanged}
+      />
+    );
+  };
+
   return (
     <Page>
-      {/* Same words as the menu item that leads here — a menu reading
-          "Models & providers" that lands on a page headed "Models" reads as
-          the wrong page for half a second, every time. */}
       <PageHeader
-        title={<Trans>Models &amp; providers</Trans>}
-        actions={
-          <span aria-live="polite" className={`mt-saved${saved ? " mt-saved--on" : ""}`}>
-            {saved}
-          </span>
+        title={<Trans>Your AI</Trans>}
+        status={
+          ready == null ? undefined : firstVisit ? (
+            <Trans>Nothing set up yet</Trans>
+          ) : ready === total ? (
+            <Trans>Everything is set up</Trans>
+          ) : (
+            <Trans>
+              {ready} of {total} set up
+            </Trans>
+          )
         }
+        help={
+          <Trans>
+            Duct runs on AI you bring: a ChatGPT plan, or a key from a provider. Each can do
+            different things, so this page shows what you have, what it costs you, and what Duct can
+            do with it. A key is billed by its provider, never by Duct. Use one with a spending
+            limit if your provider offers it.
+          </Trans>
+        }
+        actions={savedNote}
       />
 
-      <Tabs value={tab} onValueChange={selectTab}>
+      <Tabs value={tab} onValueChange={selectTab} className="gap-6">
         <TabsList>
-          <TabsTrigger value="tiers"><Trans>Tiers</Trans></TabsTrigger>
-          <TabsTrigger value="providers"><Trans>Providers</Trans></TabsTrigger>
+          <TabsTrigger value="where"><Trans>What runs where</Trans></TabsTrigger>
+          <TabsTrigger value="accounts"><Trans>Accounts</Trans></TabsTrigger>
           {/* Third because it is the evidence for the first two, and reading
               it is what makes them worth changing. */}
           <TabsTrigger value="usage"><Trans>Usage</Trans></TabsTrigger>
         </TabsList>
 
         {/* ---------------------------------------------------------------- */}
-        <TabsContent value="tiers">
-          <TierSummary
-            picks={effective}
-            models={models}
-            providersById={providersById}
-            previewByTier={previewByTier}
-            loading={!catalogue}
-            expanded={customising}
-            onToggle={() => setCustomising((open) => !open)}
-            fillable={fillable}
-            onFill={fillFromProvider}
-            configuredCount={configuredCount}
-            onReset={resetToDefaults}
-            images={images}
-            imageModels={catalogue?.image_models ?? []}
-            imagePick={map.modality?.image || ""}
-            onImageChange={setImageModel}
-            videos={videos}
-            videoModels={catalogue?.video_models ?? []}
-            videoPick={map.modality?.video || ""}
-            onVideoChange={setVideoModel}
-          />
-
-          {customising && (
-            <div className="mt-custom">
-              <p className="app-subtle mt-lede">
-                <Trans>Duct sends each job to the rung it deserves. Pick what sits on each one.</Trans>
-              </p>
-
-              <div className="mt-tiers">
-                {TIERS.map((tier, index) => (
-                  <TierCard
-                    key={tier.key}
-                    tier={tier}
-                    index={index}
-                    value={effective[tier.key]}
-                    models={models}
-                    providersById={providersById}
-                    engine={DEFAULT_ENGINE}
-                    loading={!catalogue}
-                    preview={previewByTier[tier.key]}
-                    showSource={!sharedSource}
-                    onChange={setTier}
-                  />
-                ))}
-              </div>
-
-              {/* The ladder, drawn — and the only place the fall-through rule
-                  is stated. Three cards side by side show three settings; they
-                  do not show that one falls through to the next, which is the
-                  part that surprises people when a key is missing. */}
-              <div className="mt-chain" aria-hidden="true">
-                {TIERS.map((tier, index) => {
-                  const row = previewByTier[tier.key];
-                  const Icon = TIER_ICONS[tier.icon] || Scale;
-                  const dead = row && !row.runnable;
-                  return (
-                    <span key={tier.key} className="mt-chain-step">
-                      {index > 0 && <ArrowRight className="mt-chain-arrow" size={13} />}
-                      <span className={`mt-chain-node${dead ? " mt-chain-node--dead" : ""}`}>
-                        <Icon size={13} strokeWidth={1.75} />
-                        {i18n._(tier.label)}
-                      </span>
-                    </span>
-                  );
-                })}
-                <span className="mt-chain-step">
-                  <ArrowRight className="mt-chain-arrow" size={13} />
-                  <span className="mt-chain-node mt-chain-node--floor"><Trans>this engine&rsquo;s default</Trans></span>
-                </span>
-              </div>
-              <p className="mt-chain-note">
-                <Trans>A tier whose model has no key falls through to the next one along.</Trans>
-              </p>
+        <TabsContent value="where">
+          <div className="flex flex-col gap-10">
+            <div className="flex flex-col gap-6">
+              {firstVisit && <Welcome />}
+              <SourceCards
+                sources={have}
+                jobs={jobs}
+                loading={providers === null}
+                accountsHref={accountsHref}
+                accountHref={accountHref}
+                usageHref={hrefFor({ tab: "usage" })}
+                local={local}
+                planHref={planAvailable && chatgptAuthEnabled ? hrefFor({ tab: "accounts", connect: PLAN_PROVIDER }) : ""}
+                jobHref={(id) => hrefFor({ job: id })}
+                onTurnOn={turnOnComputer}
+              />
             </div>
-          )}
-
-          <AdvancedSettings ladder={TIERS.map((tier) => i18n._(tier.label))} />
+            <JobList
+              jobs={jobs}
+              providersById={providersById}
+              hrefFor={(id) => hrefFor({ job: id })}
+              fixHref={fixHref}
+              onTurnOn={turnOnComputer}
+            />
+          </div>
+          {confirmDialog}
         </TabsContent>
 
         {/* ---------------------------------------------------------------- */}
-        <TabsContent value="providers">
-          {/* Where a key is kept used to be spelled out here in full — keychain,
-              session, remembered-and-encrypted — which is the same answer each
-              card gives for itself, for its own provider, with the storage
-              glyph beside it. Two copies of that rule is how one of them goes
-              stale. This says what the page is for; the card says where your
-              key went. */}
-          <p className="app-subtle mt-lede">
-            <Trans>
-              Duct runs on your own provider keys &mdash; paste one below, and its card says
-              where that key is kept. Use a restricted or budget-capped key if your provider
-              offers one.
-            </Trans>
-          </p>
-
-          <div className="conn-grid">
-            {/* The ChatGPT plan is inside the OpenAI card, not a tile of its
-                own: one company, one card. `planEnabled` is the backend's
-                kill switch for that path and only OpenAI reads it. */}
-            {PROVIDERS.map((provider) => (
-              <ProviderCard
-                key={provider.id}
-                provider={provider}
-                logo={LOGOS[provider.id]}
-                status={providersById[provider.statusId]}
-                planEnabled={chatgptAuthEnabled}
-                loading={providers === null}
-              />
-            ))}
-            {/* A server the reader brings: an address and models, not a key. */}
-            <EndpointProviderCard
-              provider={ENDPOINT_PROVIDER}
-              logo={LOGOS[ENDPOINT_PROVIDER.id]}
-              status={providersById[ENDPOINT_PROVIDER.statusId]}
-              loading={providers === null}
-              onChange={reloadProviders}
-              onOpenTiers={() => {
-                setCustomising(true);
-                selectTab("tiers");
-              }}
-            />
-            {/* Offered by the server, not keyed by the reader; each renders
-                nothing on a deployment that does not offer it. */}
-            {INSTANCE_PROVIDERS.map((provider) => (
-              <InstanceProviderCard
-                key={provider.id}
-                provider={provider}
-                logo={LOGOS[provider.id]}
-                status={providersById[provider.statusId]}
-              />
-            ))}
-            {/* Desktop only, and only in a build that can actually report —
-                renders nothing otherwise. It belongs on this page because this
-                is where the other "what leaves my machine" decisions are made. */}
-            <TelemetryCard />
+        <TabsContent value="accounts">
+          {providers === null ? (
+            // Before the server answers, nobody knows which of these she has:
+            // one unsorted grid, each tile waiting, and no heading that would
+            // tell someone with three accounts to "add your AI".
+            <TileGrid size="md">{entries.map((entry) => account(entry, false))}</TileGrid>
+          ) : (
+          <div className="flex flex-col gap-10">
+            {accounts.have.length > 0 && (
+              <Section title={<Trans>What you have</Trans>}>
+                <TileGrid size="md">{accounts.have.map((entry) => account(entry, true))}</TileGrid>
+              </Section>
+            )}
+            <Section title={accounts.have.length ? <Trans>Add another</Trans> : <Trans>Add your AI</Trans>}>
+              <TileGrid size="md">
+                {accounts.add.map((entry) => account(entry, false))}
+                {/* Desktop only, and only in a build that can actually report:
+                    renders nothing otherwise. It belongs on this page because
+                    this is where the other "what leaves my machine" decisions
+                    are made. */}
+                <TelemetryCard />
+              </TileGrid>
+            </Section>
           </div>
+          )}
         </TabsContent>
 
         {/* ---------------------------------------------------------------- */}
@@ -482,20 +677,20 @@ function ModelSettings() {
   );
 }
 
-export default function ModelSettingsPage() {
+export default function YourAiPage() {
   // useSearchParams needs a Suspense boundary in the App Router. The fallback
-  // is the toolbar alone: the tab it is waiting on decides everything below
+  // is the title alone: the tab it is waiting on decides everything below
   // it, so guessing one would flash the wrong half of the page.
   return (
     <Suspense
       fallback={
         <Page>
-          <PageHeader title={<Trans>Models &amp; providers</Trans>} />
+          <PageHeader title={<Trans>Your AI</Trans>} />
           <p className="text-sm text-muted-foreground"><Trans>Loading&hellip;</Trans></p>
         </Page>
       }
     >
-      <ModelSettings />
+      <YourAi />
     </Suspense>
   );
 }

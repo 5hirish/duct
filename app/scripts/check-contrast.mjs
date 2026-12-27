@@ -172,8 +172,9 @@ const PAIRS = [
   // card divider to 3:1 would box the whole app in.
   // A deliberate step below 1.4.11's 3:1 (2026-11-03): at 3:1 every field
   // drew a bright outline that out-shouted its own text. A field is still
-  // found by three things at once: its visible label, its filled background
-  // and an edge near 2:1; and the focused field gets the full 3:1 ring.
+  // found by its visible label and an edge near 2:1, and the focused field
+  // gets the full 3:1 ring. Its grey fill went on 2026-12-24 (a field is the
+  // page's colour), so this edge now does that work alone: do not ease it.
   ["field edge", "--control", "--background", FIELD_EDGE],
   ["field edge on card", "--control", "--card", FIELD_EDGE],
   ["focus ring", "--ring", "--background", NON_TEXT],

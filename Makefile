@@ -142,6 +142,20 @@ dump-prompts: ## Re-render docs/engineering/agent-prompts.md from the code
 model-facts: ## Rewrite backend/agents/model_facts.py (windows, prices, names, image support) from models.dev
 	python3 backend/scripts/sync_model_facts.py
 
+# After adding or removing an ImageModel, a VideoModel or a speaker, and when
+# the weekly model-facts job reports a difference. Needs the network
+# (OpenRouter, models.dev); the offline half is backend/tests/test_media_facts.py.
+# Read the diff against each model's page on OpenRouter before it merges.
+media-facts: ## Rewrite backend/agents/media_facts.py (picture, video and transcript models: names, sizes, references, prices) from OpenRouter
+	python3 backend/scripts/sync_media_facts.py
+
+# After changing LOCAL_MODELS in the script, and when the weekly model-facts
+# job reports a difference. Needs the network (Hugging Face); the offline half
+# is backend/tests/test_local_facts.py. A new revision is a different
+# download: transcribe with it in the desktop app before it merges.
+local-facts: ## Rewrite backend/agents/local_facts.py (on-computer models: maker, licence, languages, files and hashes) from Hugging Face
+	python3 backend/scripts/sync_local_facts.py
+
 session-bundle: ## Pull one agent session for review: make session-bundle ID=<conversation id> [OUT=dir]; ID=list to browse
 	cd backend && poetry run python scripts/session_bundle.py $(ID) $(if $(OUT),--out "$(OUT)") --prompt-check
 
