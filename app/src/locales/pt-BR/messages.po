@@ -19538,6 +19538,14 @@ msgstr "transcrições"
 msgid "Transcripts"
 msgstr "Transcrições"
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "Transcripts will stop until you download it again or add a key."
+msgstr "As transcrições vão parar até você baixá-lo novamente ou adicionar uma chave."
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "Transcripts will then use your online model, which sends the recording’s sound online."
+msgstr "As transcrições usarão seu modelo online, que envia o áudio da gravação para a internet."
+
 #: src/components/models/YourAiOverview.jsx
 msgid "Transcripts. A recording goes online only when this computer can’t finish it."
 msgstr "Transcrições. Uma gravação só fica online quando este computador não conseguir concluí-la."

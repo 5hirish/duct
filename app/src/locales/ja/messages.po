@@ -19538,6 +19538,14 @@ msgstr "文字起こし"
 msgid "Transcripts"
 msgstr "文字起こし"
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "Transcripts will stop until you download it again or add a key."
+msgstr "再ダウンロードするかキーを追加するまで、文字起こしは停止します。"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "Transcripts will then use your online model, which sends the recording’s sound online."
+msgstr "その場合、文字起こしにはオンラインモデルが使用され、録音の音声がオンラインに送信されます。"
+
 #: src/components/models/YourAiOverview.jsx
 msgid "Transcripts. A recording goes online only when this computer can’t finish it."
 msgstr "文字起こし。このコンピューターで処理を完了できない場合にのみ、録音がオンラインに送信されます。"

@@ -360,23 +360,33 @@ function YourAi() {
     const answer = await run(id);
     if (!answer.ok) flash(localRefusal(answer.code));
     localWatch.current?.refresh();
+    return answer;
   }
   const turnOnComputer = (id) => localAction(downloadLocalModel, id);
   const stopDownload = (id) => localAction(cancelLocalModel, id);
   async function removeFromComputer(id) {
     const name = catalogue?.local_models?.find((model) => model.id === id)?.name || id;
+    const job = local?.models?.find((model) => model.id === id)?.job;
+    // What her next transcript runs on once the files are gone. Said before
+    // she agrees: with a key, removing this is choosing to send sound online.
+    const goesOnline = job === "transcripts" && Boolean(speech?.provider);
+    const after = job !== "transcripts"
+      ? ""
+      : goesOnline
+        ? t`Transcripts will then use your online model, which sends the recording’s sound online.`
+        : t`Transcripts will stop until you download it again or add a key.`;
     const sure = await confirm({
       title: t`Remove “${name}” from this computer?`,
-      description: t`Its files are deleted. You can download it again any time.`,
+      description: [t`Its files are deleted. You can download it again any time.`, after].filter(Boolean).join(" "),
       action: t`Remove model`,
       destructive: true,
     });
     if (!sure) return;
+    const answer = await localAction(removeLocalModel, id);
     // Removing it is also taking back "use this computer": a choice left
-    // behind would stop her next transcript instead of sending it to her key.
-    const job = local?.models?.find((model) => model.id === id)?.job;
-    if (job && localPrefs.use[job] === "mac") saveLocalUse(job, "");
-    localAction(removeLocalModel, id);
+    // behind would stop every later transcript. Only once the files are
+    // gone, so a refused removal leaves her choice as she set it.
+    if (answer.ok && job && localPrefs.use[job] === "mac") saveLocalUse(job, "");
   }
 
   function fillFromProvider(providerId) {
