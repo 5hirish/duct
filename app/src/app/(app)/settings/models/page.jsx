@@ -621,6 +621,7 @@ function YourAi() {
                 accountHref={accountHref}
                 usageHref={hrefFor({ tab: "usage" })}
                 local={local}
+                localMayGoOnline={fallbackAllowed(localPrefs, "transcripts")}
                 planHref={planAvailable && chatgptAuthEnabled ? hrefFor({ tab: "accounts", connect: PLAN_PROVIDER }) : ""}
                 jobHref={(id) => hrefFor({ job: id })}
                 onTurnOn={turnOnComputer}

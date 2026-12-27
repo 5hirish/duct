@@ -147,6 +147,14 @@ describe("transcripts", () => {
     expect(measured.bytes).toBe(660_000_000);
   });
 
+  it("says a recording never leaves only while that is true", () => {
+    const first = (over) => transcripts({ local: shell("ready"), ...over }).places[0].models[0].points[0];
+    expect(said([first({}).text])).toEqual(["The recording never leaves this computer"]);
+    expect(said([first({ fallback: true }).text])).toEqual(["Goes online only when this computer can’t finish"]);
+    // The switch is on but nothing online can run: there is nowhere for it to go.
+    expect(said([first({ fallback: true, status: { speech: null }, providersById: {} }).text])).toEqual(["The recording never leaves this computer"]);
+  });
+
   it("prices ten minutes, finds the cheapest, and says which Duct has tested", () => {
     const online = transcripts().places.at(-1);
     const parakeet = byId(online, "nvidia/parakeet-tdt-0.6b-v3");

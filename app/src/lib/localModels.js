@@ -78,14 +78,19 @@ export async function localModelsAvailable(shellInfo = getShellInfo) {
  * a browser, an older shell, or a computer that cannot run one. Never throws:
  * it gates a card, and a card that fails to appear is the right failure.
  */
-export async function fetchLocalModels({ invoke = tauri, shellInfo = getShellInfo } = {}) {
+export async function fetchLocalModels(options) {
+  return readLocalModels(options).catch(() => null);
+}
+
+/**
+ * The same answer for a caller deciding where a recording goes: a shell that
+ * has local models and cannot say what it holds throws, because "unknown"
+ * read as "none" would send the recording online.
+ */
+export async function readLocalModels({ invoke = tauri, shellInfo = getShellInfo } = {}) {
   if (!(await localModelsAvailable(shellInfo))) return null;
-  try {
-    const answer = await invoke("local_models");
-    return answer?.supported ? answer : null;
-  } catch {
-    return null;
-  }
+  const answer = await invoke("local_models");
+  return answer?.supported ? answer : null;
 }
 
 // The shell answers `{ ok, code, model }` and never rejects, like the editor's
@@ -189,9 +194,13 @@ function store(prefs) {
   }
 }
 
-/** Going online when this computer cannot is on until the person turns it off. */
+/**
+ * Going online when this computer cannot is off until the person turns it on:
+ * the screen says a recording never leaves this computer, and that has to be
+ * true of anyone who has not said otherwise.
+ */
 export function fallbackAllowed(prefs, jobId) {
-  return prefs?.fallback?.[jobId] !== false;
+  return prefs?.fallback?.[jobId] === true;
 }
 
 // ---------------------------------------------------------------------------

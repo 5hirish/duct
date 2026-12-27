@@ -206,11 +206,13 @@ function onlineModel(jobId, model, providersById) {
  *
  * @param fact  a `local_models` row from the catalogue (name, maker, languages).
  * @param held  the shell's row for the same id (`state`, `bytes`, `doneBytes`), or undefined.
+ * @param mayGoOnline  she let the job go online when this computer cannot finish it.
  */
-function localModel(fact, held, device) {
+function localModel(fact, held, device, mayGoOnline) {
   const bytes = held?.bytes || fact.bytes || 0;
   const state = held?.state || "absent";
-  const points = [point(true, msg`The recording never leaves this computer`)];
+  // "Never" is only said while it is true.
+  const points = [point(true, mayGoOnline ? msg`Goes online only when this computer can’t finish` : msg`The recording never leaves this computer`)];
   const line = [];
   const maker = fact.maker_name || fact.maker || "";
   if (maker) line.push(maker);
@@ -277,8 +279,9 @@ const STATUS_KEY = { pictures: "images", video: "videos", transcripts: "speech" 
  * @param pick           the saved online model id for this job, or ""
  * @param local          the shell's `local_models` answer, or null outside the desktop app
  * @param use            the place the person chose for this job on this computer, or ""
+ * @param fallback       she let the job go online when this computer cannot finish it
  */
-export function jobPlaces({ jobId, catalogue, providersById = {}, status, pick = "", local = null, use = "" }) {
+export function jobPlaces({ jobId, catalogue, providersById = {}, status, pick = "", local = null, use = "", fallback = false }) {
   const online = withLabels((catalogue?.[CATALOGUE_KEY[jobId]] ?? []).map((model) => onlineModel(jobId, model, providersById)));
   // What a run will spend is the server's answer, never the saved pick: a pick
   // whose key is gone falls through on the server, and the card that is lit
@@ -298,7 +301,7 @@ export function jobPlaces({ jobId, catalogue, providersById = {}, status, pick =
     ? withLabels(
         (catalogue?.local_models ?? [])
           .filter((fact) => fact.job === jobId && held[fact.id])
-          .map((fact) => localModel(fact, held[fact.id], local.device))
+          .map((fact) => localModel(fact, held[fact.id], local.device, Boolean(fallback && onlineInUse)))
       )
     : [];
   const macInUse = mac.find((model) => model.ready) || null;

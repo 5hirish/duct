@@ -82,7 +82,7 @@ export function Welcome() {
  * for the transcript model, `fact` the catalogue's (its name is not shown
  * here: the card is about the computer, and the model is one click in).
  */
-function ComputerCard({ device, model, lead, href, onTurnOn }) {
+function ComputerCard({ device, model, lead, href, mayGoOnline = false, onTurnOn }) {
   const { t, i18n } = useLingui();
   const mac = isMac();
   const ready = model.state === LocalState.READY;
@@ -107,6 +107,9 @@ function ComputerCard({ device, model, lead, href, onTurnOn }) {
               Getting ready: {done} of {size}
             </Trans>
           </span>
+        ) : mayGoOnline ? (
+          // She let transcripts go online when this computer cannot finish one, so "never" would be untrue.
+          ready ? <Trans>Transcripts. A recording goes online only when this computer can’t finish it.</Trans> : <Trans>Can make transcripts.</Trans>
         ) : ready ? (
           <Trans>Transcripts. Your recordings never leave it.</Trans>
         ) : (
@@ -137,11 +140,12 @@ function ComputerCard({ device, model, lead, href, onTurnOn }) {
 
 /**
  * @param local      the shell's `local_models` answer, or null: adds this computer's card.
+ * @param localMayGoOnline  she let transcripts go online when this computer cannot finish one.
  * @param planHref   where "Continue with ChatGPT" leads, or "" when this app cannot offer it.
  * @param jobHref    (jobId) a job's own page.
  * @param onTurnOn   (modelId) start this computer's download.
  */
-export function SourceCards({ sources, jobs = [], loading, accountsHref, accountHref, usageHref, local = null, planHref = "", jobHref, onTurnOn }) {
+export function SourceCards({ sources, jobs = [], loading, accountsHref, accountHref, usageHref, local = null, localMayGoOnline = false, planHref = "", jobHref, onTurnOn }) {
   const { i18n } = useLingui();
   const jobLabel = (id) => i18n._(jobs.find((job) => job.id === id).label);
   // What a key would add: the jobs nothing runs yet.
@@ -207,7 +211,7 @@ export function SourceCards({ sources, jobs = [], loading, accountsHref, account
           </Card>
         ))}
       {!loading && computer && (
-        <ComputerCard device={local.device} model={computer} lead={!first && !computerOn} href={jobHref?.("transcripts") || accountsHref} onTurnOn={onTurnOn} />
+        <ComputerCard device={local.device} model={computer} lead={!first && !computerOn} href={jobHref?.("transcripts") || accountsHref} mayGoOnline={localMayGoOnline} onTurnOn={onTurnOn} />
       )}
       {!loading && (
         <Card className="border-dashed bg-transparent">

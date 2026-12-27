@@ -3678,7 +3678,7 @@ const computer = (state, doneBytes = 0, error = null) => ({
 function JobPlacesScene({ jobId, keys = "gemini", local = null, pick = "", use = "" }) {
   const [picked, setPicked] = useState(pick);
   const [place, setPlace] = useState(use);
-  const [fallback, setFallback] = useState(true);
+  const [fallback, setFallback] = useState(false);
   // A pick moves what the server would spend, as a reload of the status does on the page.
   const status = { ...JOB_STATUS[keys] };
   const field = { pictures: "images", video: "videos", transcripts: "speech" }[jobId];

@@ -72,8 +72,9 @@ describe("what she chose for this computer", () => {
     expect(loadLocalPrefs().use).toEqual({});
   });
 
-  it("lets a job go online until she turns that off", () => {
-    expect(fallbackAllowed(loadLocalPrefs(), "transcripts")).toBe(true);
+  it("keeps a job on this computer until she lets it go online", () => {
+    expect(fallbackAllowed(loadLocalPrefs(), "transcripts")).toBe(false);
+    expect(fallbackAllowed(saveLocalFallback("transcripts", true), "transcripts")).toBe(true);
     expect(fallbackAllowed(saveLocalFallback("transcripts", false), "transcripts")).toBe(false);
     stored.duct_local_models = "not json";
     expect(loadLocalPrefs()).toEqual({ use: {}, fallback: {} });

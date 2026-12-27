@@ -92,9 +92,24 @@ describe("words made on this computer", () => {
   const prefs = (use = {}, fallback = {}) => () => ({ use, fallback });
   const server = (provider) => async () => ({ provider, label: provider, usd_per_minute: { transcribe: 0.003, cuts: 0.01 } });
 
+  it("stops, and reads nothing, when the shell cannot say what this computer holds", async () => {
+    const broken = async () => { throw new Error("shell"); };
+    const plan = await speechPlan({ ask: server("xai"), local: broken, prefs: prefs() });
+    expect(plan).toMatchObject({ provider: null, blocked: true });
+    const invoke = vi.fn();
+    await expect(go("u1", { invoke, ask: vi.fn(), plan: async () => plan })).rejects.toMatchObject({ code: JobCode.SPEECH_FAILED });
+    expect(invoke).not.toHaveBeenCalled();
+    // She chose online, or allowed it: the provider she named does the work.
+    expect(await speechPlan({ ask: server("xai"), local: broken, prefs: prefs({ transcripts: "online" }) })).toMatchObject({ provider: "xai" });
+    expect(await speechPlan({ ask: server("xai"), local: broken, prefs: prefs({}, { transcripts: true }) })).toMatchObject({ provider: "xai" });
+  });
+
   it("puts the computer first once it has a model, and prices the transcript at nothing", async () => {
     const plan = await speechPlan({ ask: server("google_genai"), local: async () => HERE, prefs: prefs() });
-    expect(plan).toMatchObject({ here: "parakeet-v3", fallback: true, usd_per_minute: { transcribe: 0, cuts: 0.01 } });
+    // Nothing goes online until she says it may.
+    expect(plan).toMatchObject({ here: "parakeet-v3", fallback: false, usd_per_minute: { transcribe: 0, cuts: 0.01 } });
+    const allowed = await speechPlan({ ask: server("google_genai"), local: async () => HERE, prefs: prefs({}, { transcripts: true }) });
+    expect(allowed).toMatchObject({ here: "parakeet-v3", fallback: true });
     // No key at all is still a plan: the computer needs none.
     const alone = await speechPlan({ ask: server(null), local: async () => HERE, prefs: prefs() });
     expect(alone).toMatchObject({ here: "parakeet-v3", fallback: false });

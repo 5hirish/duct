@@ -4324,6 +4324,10 @@ msgid "Can Google find it?"
 msgstr "Googleに見つけてもらえますか？"
 
 #: src/components/models/YourAiOverview.jsx
+msgid "Can make transcripts."
+msgstr "文字起こしを作成できます。"
+
+#: src/components/models/YourAiOverview.jsx
 msgid "Can make transcripts. Your recordings never leave it."
 msgstr "文字起こしが可能。録音データが外部に送信されることはありません。"
 
@@ -8154,6 +8158,10 @@ msgstr "無料です。ここで作成したデータがこのコンピュータ
 #~ msgid "Free, no account, and nothing else connected."
 #~ msgstr "無料、アカウント不要、他の接続もなし。"
 
+#: src/components/models/JobPlaces.jsx
+msgid "Free. A recording goes online only when this computer can’t finish it."
+msgstr "無料。このコンピューターで処理を完了できない場合にのみ、録音がオンラインに送信されます。"
+
 #: src/components/insights/ReportSchedule.jsx
 msgid "Fresh numbers every Monday."
 msgstr "毎週月曜に新しい数値で。"
@@ -8491,6 +8499,10 @@ msgstr "目標:"
 #: src/lib/memoryApi.js
 msgid "Goals"
 msgstr "目標"
+
+#: src/lib/jobModels.js
+msgid "Goes online only when this computer can’t finish"
+msgstr "このコンピューターで完了できない場合のみオンラインになります"
 
 #: src/components/editor/copy.js
 msgid "Going up"
@@ -19517,6 +19529,10 @@ msgstr "文字起こし"
 #: src/lib/yourAi.js
 msgid "Transcripts"
 msgstr "文字起こし"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts. A recording goes online only when this computer can’t finish it."
+msgstr "文字起こし。このコンピューターで処理を完了できない場合にのみ、録音がオンラインに送信されます。"
 
 #: src/components/models/YourAiOverview.jsx
 msgid "Transcripts. Your recordings never leave it."

@@ -4324,6 +4324,10 @@ msgid "Can Google find it?"
 msgstr "¿Puede Google encontrarlo?"
 
 #: src/components/models/YourAiOverview.jsx
+msgid "Can make transcripts."
+msgstr "Puede crear transcripciones."
+
+#: src/components/models/YourAiOverview.jsx
 msgid "Can make transcripts. Your recordings never leave it."
 msgstr "Puede hacer transcripciones. Tus grabaciones nunca salen de aquí."
 
@@ -8154,6 +8158,10 @@ msgstr "Gratis, y nada de lo que crees aquí sale de este equipo."
 #~ msgid "Free, no account, and nothing else connected."
 #~ msgstr "Gratis, sin cuenta y sin nada más conectado."
 
+#: src/components/models/JobPlaces.jsx
+msgid "Free. A recording goes online only when this computer can’t finish it."
+msgstr "Gratis. Una grabación solo se sube a internet si este equipo no puede completarla."
+
 #: src/components/insights/ReportSchedule.jsx
 msgid "Fresh numbers every Monday."
 msgstr "Números nuevos cada lunes."
@@ -8491,6 +8499,10 @@ msgstr "Objetivo:"
 #: src/lib/memoryApi.js
 msgid "Goals"
 msgstr "Objetivos"
+
+#: src/lib/jobModels.js
+msgid "Goes online only when this computer can’t finish"
+msgstr "Pasa a estar en línea solo cuando este equipo no puede terminar"
 
 #: src/components/editor/copy.js
 msgid "Going up"
@@ -19516,6 +19528,10 @@ msgstr "transcripciones"
 #: src/lib/yourAi.js
 msgid "Transcripts"
 msgstr "Transcripciones"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts. A recording goes online only when this computer can’t finish it."
+msgstr "Transcripciones. Una grabación solo se sube a internet si este equipo no puede completarla."
 
 #: src/components/models/YourAiOverview.jsx
 msgid "Transcripts. Your recordings never leave it."

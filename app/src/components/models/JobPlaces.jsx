@@ -184,7 +184,7 @@ function FitMeter({ fit }) {
   const Icon = FIT_ICON[fit.verdict] || Check;
   const verdict = i18n._(FIT_COPY[fit.verdict]);
   const needs = formatBytes(fit.bytes, { locale: i18n.locale });
-  const memory = formatBytes(fit.memoryBytes, { locale: i18n.locale });
+  const memory = formatBytes(fit.memoryBytes, { locale: i18n.locale, memory: true });
   const detail = isMac() ? t`Needs ${needs} of this Mac’s ${memory} of memory` : t`Needs ${needs} of this computer’s ${memory} of memory`;
   return (
     <Tooltip>
@@ -447,7 +447,7 @@ const GROUP_TITLE = {
   download: msg`Needs a download`,
 };
 
-function ModelList({ jobId, place, pickedId, device, onPick, onAddKey, local }) {
+function ModelList({ jobId, place, pickedId, device, mayGoOnline = false, onPick, onAddKey, local }) {
   const { t, i18n } = useLingui();
   const [query, setQuery] = useState("");
   const [order, setOrder] = useState(ORDER_SUGGESTED);
@@ -465,7 +465,7 @@ function ModelList({ jobId, place, pickedId, device, onPick, onAddKey, local }) 
   // More than a handful is where a search earns its place; a list of one or
   // two with a search box over it reads as broken.
   const searchable = place.models.length > 3;
-  const memory = device ? formatBytes(device.memoryBytes, { locale: i18n.locale }) : "";
+  const memory = device ? formatBytes(device.memoryBytes, { locale: i18n.locale, memory: true }) : "";
   const free = device ? formatBytes(device.freeBytes, { locale: i18n.locale }) : "";
   const spec = device ? [device.chip, t`${memory} memory`, t`${free} free on disk`].filter(Boolean).join(" · ") : "";
 
@@ -540,7 +540,16 @@ function ModelList({ jobId, place, pickedId, device, onPick, onAddKey, local }) 
       )}
       {groups.length > 0 && (note || here) && (
         <div className="border-t border-border px-4 py-3 text-sm leading-snug text-muted-foreground @md:px-6">
-          <p>{here ? <Trans>Free, and nothing you make here leaves this computer.</Trans> : i18n._(note)}</p>
+          {/* The promise is made only while it is true: with the switch below on, a recording can go online. */}
+          <p>
+            {!here ? (
+              i18n._(note)
+            ) : mayGoOnline ? (
+              <Trans>Free. A recording goes online only when this computer can’t finish it.</Trans>
+            ) : (
+              <Trans>Free, and nothing you make here leaves this computer.</Trans>
+            )}
+          </p>
           {/* An open licence asks for its maker to be named where the work is used. */}
           {here &&
             place.models.filter((model) => model.maker && model.licence).map((model) => <Credit key={model.id} model={model} />)}
@@ -558,18 +567,18 @@ function ModelList({ jobId, place, pickedId, device, onPick, onAddKey, local }) 
  * @param pick           the saved online model for this job, or ""
  * @param local          the shell's `local_models` answer, or null
  * @param use            the place chosen for this job on this computer, or ""
- * @param fallback       whether the job may go online when this computer cannot do it right now
+ * @param fallback       whether the job may go online when this computer cannot do it right now; off until she turns it on
  * @param onPick         (modelId) the online model to use; null where the job has no saved pick
  * @param onUse          (placeId) the place to use on this computer
  * @param onFallback     (boolean)
  * @param onAddKey       (providerId)
  * @param onDownload, onCancel, onRemove  (modelId) for a model on this computer
  */
-export default function JobPlaces({ jobId, catalogue, providersById, status, pick = "", local = null, use = "", fallback = true, onPick, onUse, onFallback, onAddKey, onDownload, onCancel, onRemove }) {
+export default function JobPlaces({ jobId, catalogue, providersById, status, pick = "", local = null, use = "", fallback = false, onPick, onUse, onFallback, onAddKey, onDownload, onCancel, onRemove }) {
   const { t, i18n } = useLingui();
   const priceText = usePriceText();
   const [looking, setLooking] = useState("");
-  const { places, inUse } = useMemo(() => jobPlaces({ jobId, catalogue, providersById, status, pick, local, use }), [jobId, catalogue, providersById, status, pick, local, use]);
+  const { places, inUse } = useMemo(() => jobPlaces({ jobId, catalogue, providersById, status, pick, local, use, fallback }), [jobId, catalogue, providersById, status, pick, local, use, fallback]);
 
   if (!catalogue || !status) {
     return (
@@ -620,6 +629,7 @@ export default function JobPlaces({ jobId, catalogue, providersById, status, pic
           place={tab}
           pickedId={tab.model?.id}
           device={local?.device}
+          mayGoOnline={Boolean(fallback && online?.model)}
           onPick={tab.id === PLACE_MAC || !onPick ? null : (model) => onPick(model.id)}
           onAddKey={onAddKey}
           local={{ onDownload, onCancel, onRemove }}

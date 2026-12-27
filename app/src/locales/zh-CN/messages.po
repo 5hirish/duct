@@ -3966,6 +3966,10 @@ msgid "Can Google find it?"
 msgstr "Google 能找到它吗？"
 
 #: src/components/models/YourAiOverview.jsx
+msgid "Can make transcripts."
+msgstr "可生成逐字稿。"
+
+#: src/components/models/YourAiOverview.jsx
 msgid "Can make transcripts. Your recordings never leave it."
 msgstr "可生成转录文本。你的录音绝不离开本地。"
 
@@ -7481,6 +7485,10 @@ msgstr "测试期间免费，使用你自己的模型密钥。录制文件和渲
 msgid "Free, and nothing you make here leaves this computer."
 msgstr "免费，且在此生成的任何内容都不会离开这台电脑。"
 
+#: src/components/models/JobPlaces.jsx
+msgid "Free. A recording goes online only when this computer can’t finish it."
+msgstr "免费。仅当这台电脑无法完成时，录音才会在线处理。"
+
 #: src/components/insights/ReportSchedule.jsx
 msgid "Fresh numbers every Monday."
 msgstr "每周一更新数据。"
@@ -7793,6 +7801,10 @@ msgstr "目标："
 #: src/lib/memoryApi.js
 msgid "Goals"
 msgstr "目标"
+
+#: src/lib/jobModels.js
+msgid "Goes online only when this computer can’t finish"
+msgstr "仅当此电脑无法完成时才在线运行"
 
 #: src/components/editor/copy.js
 msgid "Going up"
@@ -18109,6 +18121,10 @@ msgstr "转录文本"
 #: src/lib/yourAi.js
 msgid "Transcripts"
 msgstr "转录文本"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts. A recording goes online only when this computer can’t finish it."
+msgstr "逐字稿。仅当这台电脑无法完成时，录音才会在线处理。"
 
 #: src/components/models/YourAiOverview.jsx
 msgid "Transcripts. Your recordings never leave it."

@@ -20,7 +20,7 @@
 
 import { putTranscript, speechPiece, speechReady } from "./editorApi.js";
 import { EditorJob, JobCode, JobError, cancelJob, runJob } from "./editorShell.js";
-import { LocalCode, fallbackAllowed, fetchLocalModels, hearLocally, loadLocalPrefs, readySpeechModel } from "./localModels.js";
+import { LocalCode, fallbackAllowed, hearLocally, loadLocalPrefs, readLocalModels, readySpeechModel } from "./localModels.js";
 
 // The shell answers with at most 512 KB of a file at a time. A little under,
 // and divisible by three, so the pieces' base64 joins into the file's own.
@@ -47,13 +47,20 @@ const runs = new Map();
  * Open before closed: the computer does it once it can, unless the person
  * chose online on Your AI and has a key that can. Never throws; null is
  * "unknown", which the editor takes as "try".
+ *
+ * `blocked` is the one answer that stops a run: the shell could not say
+ * what this computer holds, and she has not said a recording may go online.
+ * Unknown is not "nothing here": her model may be ready.
  */
-export async function speechPlan({ ask = speechReady, local = fetchLocalModels, prefs = loadLocalPrefs } = {}) {
-  const [server, here] = await Promise.all([ask().catch(() => null), local().catch(() => null)]);
+export async function speechPlan({ ask = speechReady, local = readLocalModels, prefs = loadLocalPrefs } = {}) {
+  const [server, shell] = await Promise.all([ask().catch(() => null), local().then((value) => ({ value }), () => ({ unknown: true }))]);
+  const here = shell.value || null;
   const model = readySpeechModel(here);
   const online = Boolean(server?.provider);
   const chosen = prefs();
-  if (!model || (chosen.use[JOB] === "online" && online)) {
+  const choseOnline = chosen.use[JOB] === "online" && online;
+  if (shell.unknown && !choseOnline && !fallbackAllowed(chosen, JOB)) return { ...server, provider: null, blocked: true };
+  if (!model || choseOnline) {
     // The computer could do it once its model is downloaded: the editor
     // offers that beside "Add a key" (`canHere`).
     const waiting = here?.models?.some((entry) => entry.job === JOB) || false;
@@ -119,6 +126,8 @@ async function transcribe(videoId, { grantId, path }, run, { invoke, ask, save, 
     if (run.cancelled) throw new JobError(JobCode.CANCELLED);
   };
   const where = await plan();
+  // Before any sound is cut: nothing of the recording is read for a run that may not happen.
+  if (where?.blocked) throw new JobError(JobCode.SPEECH_FAILED);
   // On this computer until it fails; from then on a provider, if she allowed it.
   let here = where?.here || "";
   const voice = await runJob(

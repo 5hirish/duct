@@ -4318,6 +4318,10 @@ msgid "Can Google find it?"
 msgstr ""
 
 #: src/components/models/YourAiOverview.jsx
+msgid "Can make transcripts."
+msgstr ""
+
+#: src/components/models/YourAiOverview.jsx
 msgid "Can make transcripts. Your recordings never leave it."
 msgstr ""
 
@@ -8148,6 +8152,10 @@ msgstr ""
 #~ msgid "Free, no account, and nothing else connected."
 #~ msgstr ""
 
+#: src/components/models/JobPlaces.jsx
+msgid "Free. A recording goes online only when this computer can’t finish it."
+msgstr ""
+
 #: src/components/insights/ReportSchedule.jsx
 msgid "Fresh numbers every Monday."
 msgstr ""
@@ -8484,6 +8492,10 @@ msgstr ""
 
 #: src/lib/memoryApi.js
 msgid "Goals"
+msgstr ""
+
+#: src/lib/jobModels.js
+msgid "Goes online only when this computer can’t finish"
 msgstr ""
 
 #: src/components/editor/copy.js
@@ -19510,6 +19522,10 @@ msgstr ""
 
 #: src/lib/yourAi.js
 msgid "Transcripts"
+msgstr ""
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts. A recording goes online only when this computer can’t finish it."
 msgstr ""
 
 #: src/components/models/YourAiOverview.jsx
