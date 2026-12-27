@@ -121,6 +121,26 @@ async def test_a_version_already_replaced_is_not_read(world):
     assert world.prompts == []
 
 
+async def test_a_chat_asked_not_to_be_remembered_leaves_no_findings(world):
+    """The report is kept; what it found stays out of memory, as the chat's
+    own words do. Whichever agent stored the version."""
+    from models.content.conversation import AgentConversation
+
+    chat = AgentConversation(
+        project_id=world.project_id, user_id=world.user_id, agent_type="insights", meta={"memory_off": True},
+    )
+    world.db.add(chat)
+    world.db.commit()
+    row = world.version(1)
+    row.conversation_id = chat.id
+    world.db.add(row)
+    world.db.commit()
+
+    world.answer = ArtifactFindings(findings=[_finding("Pricing page has no title")])
+    assert await extract_artifact_findings(row, "the report", noun="website audit report") == 0
+    assert world.prompts == [] and world.live() == []
+
+
 @pytest.mark.parametrize(("period", "kept"), [("2026-11-01..30", 1), ("2026-W49", 1), ("last 28 days", 0), ("", 0)])
 async def test_a_figure_needs_the_dates_it_covers(world, period, kept):
     assert await world.read(1, _finding("CPA was $71", kind="metric", period=period)) == kept

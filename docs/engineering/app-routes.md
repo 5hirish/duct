@@ -199,7 +199,7 @@ chat and one set of events.
 - **It audits a site with one more** (#950). The report is a frame drawn by
   the report the SEO Audit screen draws (`components/audit/SiteHealthReport.jsx`),
   from the row the audit's own adapter stored for this chat. "Fix it" on a fix
-  sends that one fix to this chat in that screen's words (`fixAsk`), and the
+  sends that one fix to this chat by its number, with none of the report's words (`boardFixAsk` says why), and the
   buttons wait while the agent works. The frame has no Versions button: the
   workspace's document view does not draw an audit yet.
 - **Content Studio's buttons open it.** New post, Plan ahead, a planned day and

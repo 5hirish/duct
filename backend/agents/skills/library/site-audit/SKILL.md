@@ -15,6 +15,7 @@ An audit is one report on the board: a score, the nine areas behind it and the f
 
 - A question about one page or one thing on the site ("is my pricing page indexed"): open it with WebFetch and answer in chat. No crawl, no report.
 - A change to the audit on the board (drop a finding, add what they told you, check a page they fixed): read the report with GetArtifact, read the page again with FetchPages when the change turns on it, and send its `structured_data`, changed, with SubmitAuditReport. It becomes the next version in the same frame.
+- Help with one fix of the audit on the board ("fix 2 from the site audit"): if the report is not above in this chat, read it with GetArtifact. Work on that fix alone: say what to change and on which pages, and draft it. No new crawl, no new version.
 - An audit: the steps below.
 
 **An audit:**

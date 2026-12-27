@@ -1241,7 +1241,7 @@ render first.
 That is how this one job is done. What it is for is still the goal you settled with the person: where a step does not serve it, skip the step. Their next message may be about something else, and then the skill is not.
 ```
 
-### Skill, the site audit · ~4,451 tokens
+### Skill, the site audit · ~4,521 tokens
 
 What LoadTools answers when the canvas agent loads it. The steps are its own file (`backend/agents/skills/library/`); the rules after them are the SEO audit's, unchanged. The site's pages and what Duct measured on them come from its first tool, CrawlSite.
 
@@ -1255,6 +1255,7 @@ An audit is one report on the board: a score, the nine areas behind it and the f
 
 - A question about one page or one thing on the site ("is my pricing page indexed"): open it with WebFetch and answer in chat. No crawl, no report.
 - A change to the audit on the board (drop a finding, add what they told you, check a page they fixed): read the report with GetArtifact, read the page again with FetchPages when the change turns on it, and send its `structured_data`, changed, with SubmitAuditReport. It becomes the next version in the same frame.
+- Help with one fix of the audit on the board ("fix 2 from the site audit"): if the report is not above in this chat, read it with GetArtifact. Work on that fix alone: say what to change and on which pages, and draft it. No new crawl, no new version.
 - An audit: the steps below.
 
 **An audit:**

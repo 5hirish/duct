@@ -80,7 +80,7 @@ import { formatBytes, relativeTime } from "@/lib/format";
 import { LoadError, canRetry, loadError } from "@/lib/loadError";
 import { isClip, mediaTitle } from "@/lib/mediaAssets";
 import { draftReady, draftRevises, draftStoredAs } from "@/lib/reportDraft";
-import { fixAsk } from "@/lib/siteHealth";
+import { boardFixAsk } from "@/lib/siteHealth";
 import { cn } from "@/lib/utils";
 import FilePreview, { fileIcon, fileLabel } from "./FilePreview";
 
@@ -608,10 +608,11 @@ const DESK_PINS = "[&>[data-pin-ui]:first-child]:hidden";
 const barOwnsPins = (mode) => mode === FrameMode.DESK || mode === FrameMode.FOCUS;
 
 /** The SEO audit's report, drawn as the SEO Audit screen draws it. "Fix it"
- *  asks for that one fix in this chat, in the words that screen sends
- *  (`fixAsk`); with nobody to ask, the cards have no button. */
+ *  asks for that one fix in this chat, by its number and with none of the
+ *  report's words (`boardFixAsk` says why); with nobody to ask, the cards
+ *  have no button. */
 function AuditBody({ row, pinnable, onSendMessage, busy }) {
-  const onFix = useMemo(() => onSendMessage && ((fix) => onSendMessage(fixAsk(fix))), [onSendMessage]);
+  const onFix = useMemo(() => onSendMessage && ((fix) => onSendMessage(boardFixAsk(fix))), [onSendMessage]);
   return <SiteHealthReport data={row?.structured_json?.structured_data} onFix={onFix} busy={busy} pinnable={pinnable} />;
 }
 
