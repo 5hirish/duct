@@ -29,7 +29,11 @@ from tests.test_skills import _chat
 from tests.test_skills import world as world  # noqa: PLC0414 — the fixture
 
 
-CANVAS_PROMPT_MAX_CHARS = 28_000
+# Raised by 250 on 2026-12-27 for the site audit's line in the skills list (#950):
+# the prompt stood 3 characters under 28,000, so a tenth skill could not be
+# listed at any length. A skill's line is the one thing here that grows with
+# what the agent can do; a new section is still paid for by cutting one.
+CANVAS_PROMPT_MAX_CHARS = 28_250
 
 
 def test_only_a_chat_on_the_canvas_is_the_canvas_agent():

@@ -1408,7 +1408,7 @@ async function loadFileFrame(doc) {
   return { format: FrameFormat.FILE, file: await fileFrame(doc, blob ? await blob() : null) };
 }
 
-function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", draft = null, loading = false, planStatus = "", posts = [], media = [], videos = [], openVideo, conversationId = "", tall = false, loadFrame = loadCanvasFrame, layoutStore = null }) {
+function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", draft = null, loading = false, planStatus = "", posts = [], media = [], videos = [], openVideo, conversationId = "", tall = false, loadFrame = loadCanvasFrame, layoutStore = null, onSendMessage = NO_SEND, idle = true }) {
   const plan = useMemo(() => (planStatus ? planPayload({ scenario: "fresh", status: planStatus }) : null), [planStatus]);
   const [rows, setRows] = useState([]);
   const threads = useMemo(() => pinThreads(rows).filter((th) => !th.resolved), [rows]);
@@ -1431,13 +1431,52 @@ function CanvasBoardScene({ docs = CANVAS_DOCS, writing = "", draft = null, load
         onOpen={() => {}}
         plan={plan}
         sessionId="preview"
-        onSendMessage={() => {}}
+        onSendMessage={onSendMessage}
         posts={posts}
         media={media}
         videos={videos}
         openVideo={openVideo}
-        idle
+        idle={idle}
       />
+    </div>
+  );
+}
+const NO_SEND = () => {};
+
+// The SEO audit run as a skill on the canvas: the row the audit's own adapter
+// stores for the chat (backend agents/audit/v1/canvas.py), listed with its
+// type and drawn from `structured_json.structured_data`.
+const AUDIT_FRAME_ROW = {
+  id: "canvas-audit", group_id: "canvas-audit-g", agent_type: "insights", kind: "report", version: 1,
+  content_type: "application/vnd.duct.report+json", title: "SEO audit — solobudget.app",
+  structured_json: { structured_data: STORY_AUDIT },
+};
+const AUDIT_FRAME_DOCS = [
+  { id: AUDIT_FRAME_ROW.id, group_id: AUDIT_FRAME_ROW.group_id, agent_type: "insights", kind: "report", title: AUDIT_FRAME_ROW.title, version: 1, has_content: false, content_type: AUDIT_FRAME_ROW.content_type, created_at: "2026-12-05T09:30:00Z" },
+  CANVAS_DOCS[1],
+];
+const loadAuditFrame = async (doc) => (doc.id === AUDIT_FRAME_ROW.id ? { format: FrameFormat.AUDIT, row: AUDIT_FRAME_ROW } : loadCanvasFrame(doc));
+// How long the canned agent "works" on a fix before the buttons come back.
+const AUDIT_FIX_MS = 2500;
+
+/** The board with an audit on it. A fix pressed is a message to the chat: the
+ *  line above the board is that message, and the buttons wait as they do
+ *  while the agent answers. */
+function CanvasAuditScene() {
+  const [sent, setSent] = useState("");
+  const [idle, setIdle] = useState(true);
+  const send = useCallback((text) => {
+    setSent(text);
+    setIdle(false);
+    setTimeout(() => setIdle(true), AUDIT_FIX_MS);
+  }, []);
+  return (
+    <div className="flex flex-col gap-2">
+      {/* Above the board, which is as tall as the window. */}
+      <p data-sent-to-chat className="text-xs text-muted-foreground">
+        {sent ? `Sent to the chat: ${sent}` : "Press Fix it on a card: what the chat is sent shows here."}
+      </p>
+      <CanvasBoardScene docs={AUDIT_FRAME_DOCS} loadFrame={loadAuditFrame} conversationId="preview-audit" onSendMessage={send} idle={idle} tall />
     </div>
   );
 }
@@ -7476,6 +7515,14 @@ export const SCENES = [
     title: "The canvas with files on it, each shown as itself",
     note: "A file the person attaches to a canvas message, or a table or picture the agent writes, is a frame of its own (kind file, lib/filePreview.js), with no report around it. A CSV is a table: the header stays put, a column of numbers is right-aligned and sorts by value, a quoted comma stays in its cell, and the first 1,000 of 2,400 rows are drawn with the count said. A PDF is the browser’s own viewer from a blob (a card where the window has none). A picture is an <img>, JSON folds, and a spreadsheet is a card with its size and a download. Comment pins land on a row of the table or on a file as a whole; the title bar downloads it. Check: the header row stays on top while the table scrolls, numbers line up on the right at 390, and the PDF shows in WebKit.",
     render: () => <CanvasBoardScene docs={FILE_DOCS} loadFrame={loadFileFrame} conversationId="preview-files" tall />,
+  },
+  {
+    id: "canvas-board-audit",
+    state: "the SEO audit as a frame, beside a brief",
+    group: "Canvas",
+    title: "The canvas with a site audit on it",
+    note: "Issue 950. The site-audit skill stores the audit's own report for the chat, and the board draws it with the report the SEO Audit screen draws (SiteHealthReport), at a report's width and under a report's pins. Press Fix it on a card: that one fix goes to the canvas chat in the words the audit screen sends (the line above the board shows them), and every Fix it waits while the agent works. It has no Versions button: the workspace's document view cannot draw it yet. Check: the first screen of the frame is the score, the verdict and the fix cards; nothing in it scrolls sideways at 390px; and the brief beside it is still there.",
+    render: () => <CanvasAuditScene />,
   },
   {
     id: "canvas-board-empty",

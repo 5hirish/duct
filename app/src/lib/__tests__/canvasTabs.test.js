@@ -117,6 +117,18 @@ describe("what a canvas frame holds", () => {
     expect(frameFormat(null)).toBe(FrameFormat.OTHER);
   });
 
+  // The row the site-audit skill stores for a canvas chat, as the list gives
+  // it (backend service/artifact_store.py: the audit's adapter and kind).
+  const audit = (version) => ({ agent_type: "insights", kind: "report", content_type: "application/vnd.duct.report+json", has_content: false, version });
+
+  it("knows the SEO audit's report by its stored type, never by its kind alone", () => {
+    expect(frameFormat(audit(1))).toBe(FrameFormat.AUDIT);
+    // An audit written as a page is HTML bytes, and drawn as one.
+    expect(frameFormat({ kind: "report", content_type: "text/html" })).toBe(FrameFormat.HTML);
+    // A file is a file whatever it holds (lib/filePreview.js).
+    expect(frameFormat({ kind: "file", content_type: "application/vnd.duct.report+json" })).toBe(FrameFormat.FILE);
+  });
+
   it("draws the brief in memory until a stored one of that version is listed", () => {
     const run = { content_type: "application/vnd.duct.artifact-run+json", version: 5 };
     const brief = (version) => ({ content_type: "text/markdown", version });
@@ -126,6 +138,9 @@ describe("what a canvas frame holds", () => {
     expect(liveCovered([run], { version: 1 })).toBe(false);
     expect(liveCovered([run, brief(1)], { version: 2 })).toBe(false);
     expect(liveCovered([run, brief(2)], { version: 2 })).toBe(true);
+    // Nor does an audit's: a second audit beside a first brief hid the brief.
+    expect(liveCovered([audit(2)], { version: 1 })).toBe(false);
+    expect(liveCovered([audit(2), brief(1)], { version: 1 })).toBe(true);
   });
 });
 

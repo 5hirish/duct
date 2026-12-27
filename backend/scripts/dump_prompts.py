@@ -189,9 +189,10 @@ def render_insights() -> str:
         build_insights_system_prompt,
         build_insights_user_prompt,
     )
+    from agents.audit.prompts import report_rules
     from agents.content.prompts import planning_rules, post_rules, visual_rules
     from agents.insights.setup import render_data_sources
-    from agents.skills import CONTENT_PLANNER, POST_WRITER, VISUALS, builtin_skills, skill_guidance
+    from agents.skills import CONTENT_PLANNER, POST_WRITER, SITE_AUDIT, VISUALS, builtin_skills, skill_guidance
 
     out = []
     # The chat: the lookup lane, and the three rare tool sets behind
@@ -221,17 +222,19 @@ def render_insights() -> str:
         "mounted. Shown with a project: the report tool, helpers, the open web and every skill.\n\n"
         + fenced(canvas),
     ))
-    for name, rules, opens in (
-        (CONTENT_PLANNER, planning_rules(), "The brand, the last plan and the numbers come from its first tool, open_plan."),
-        (POST_WRITER, post_rules(), "The brand, the channel's rules and a post's shape come from its first tool, open_post."),
-        (VISUALS, visual_rules(), "Pictures and clips are made on the person's own key, one at a time."),
+    content, audit = "Content Studio's", "the SEO audit's"
+    for name, rules, whose, opens in (
+        (CONTENT_PLANNER, planning_rules(), content, "The brand, the last plan and the numbers come from its first tool, open_plan."),
+        (POST_WRITER, post_rules(), content, "The brand, the channel's rules and a post's shape come from its first tool, open_post."),
+        (VISUALS, visual_rules(), content, "Pictures and clips are made on the person's own key, one at a time."),
+        (SITE_AUDIT, report_rules(), audit, "The site's pages and what Duct measured on them come from its first tool, CrawlSite."),
     ):
         skill = builtin_skills()[name]
         words = skill_guidance(skill, rules)
         out.append(section(
             f"Skill, the {skill.title.lower()} · ~{approx_tokens(words):,} tokens",
             "What LoadTools answers when the canvas agent loads it. The steps are its own file "
-            f"(`backend/agents/skills/library/`); the rules after them are Content Studio's, unchanged. {opens}\n\n"
+            f"(`backend/agents/skills/library/`); the rules after them are {whose}, unchanged. {opens}\n\n"
             + fenced(words),
         ))
     # A second call, never part of the agent's own prompt: what reads a job

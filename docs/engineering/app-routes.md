@@ -1,6 +1,6 @@
 # App routes: what each screen does and why it is shaped that way
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-24
+**Author:** Shirish Kadam · **Updated:** 2026-12-27
 
 Every route in `app/src/app/`, with the decisions a change to it must keep.
 The route table in [`app/AGENTS.md`](../../app/AGENTS.md) is the index; this is
@@ -196,6 +196,12 @@ chat and one set of events.
   reviewed and published on the board as it is there; publishing is the
   person's button, never the agent's. The slides the agent asks to see are
   drawn by this browser (`lib/postStream.js`, shared with Content Studio).
+- **It audits a site with one more** (#950). The report is a frame drawn by
+  the report the SEO Audit screen draws (`components/audit/SiteHealthReport.jsx`),
+  from the row the audit's own adapter stored for this chat. "Fix it" on a fix
+  sends that one fix to this chat by its number, with none of the report's words (`boardFixAsk` says why), and the
+  buttons wait while the agent works. The frame has no Versions button: the
+  workspace's document view does not draw an audit yet.
 - **Content Studio's buttons open it.** New post, Plan ahead, a planned day and
   Edit in chat land on a tab with the request typed, and a draft beside it
   (`lib/canvasLinks.js`). Nothing runs until the person presses Start. The

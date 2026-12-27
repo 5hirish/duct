@@ -42,6 +42,7 @@ export const ACTIVITY_TOOLS = Object.freeze({
   WebSearch: ActivityKind.WEB_SEARCH,
   WebFetch: ActivityKind.WEB_FETCH,
   FetchPages: ActivityKind.WEB_FETCH,
+  CrawlSite: ActivityKind.WEB_FETCH,
   generate_image: ActivityKind.IMAGE,
   edit_image: ActivityKind.IMAGE,
   generate_video: ActivityKind.VIDEO,
@@ -272,6 +273,12 @@ function decisionOf(env) {
   return CONNECTED_DECISIONS.has(status) ? status : "";
 }
 
+// One page of a crawl as the audit writes it for the model, and how many of
+// them a row names: the backend's `_CRAWLED_PAGE` and `CRAWL_URLS_SHOWN`
+// (agents/core/activity.py).
+const CRAWLED_PAGE = /<page url="([^"]*)" type="[^"]*" status="(\d+)">/g;
+const CRAWL_URLS_SHOWN = 10;
+
 /** One stored call → the row it was live. `args` is the recorded input, `env`
  *  the parsed result envelope (null when it could not be parsed). */
 function replayRow({ tool, id, args, env, raw, isError }) {
@@ -289,6 +296,20 @@ function replayRow({ tool, id, args, env, raw, isError }) {
       title: urls.length ? host(urls[0]) : "",
       meta: { urls, count: env ? pages.length : urls.length, failed: errors.length },
       error: some ? "" : errors.slice(0, 3).join("; "),
+    };
+  }
+  if (tool === "CrawlSite") {
+    // A crawl answers with the audit's own text, a tag a page; a refusal is
+    // an envelope. Counted as the backend counts it live (`_crawl_finish`).
+    const pages = env ? [] : [...String(raw || "").matchAll(CRAWLED_PAGE)];
+    const read = pages.filter(([, , status]) => status !== "0").map(([, url]) => url);
+    const some = ok && read.length > 0;
+    return {
+      ...base,
+      status: some ? StepStatus.SUCCESS : StepStatus.ERROR,
+      title: host(args.url || "") || args.url || "",
+      meta: { urls: read.slice(0, CRAWL_URLS_SHOWN), count: read.length, failed: pages.length - read.length },
+      error: some ? "" : String(env?.message || ""),
     };
   }
   if (kind === ActivityKind.MEMORY) {

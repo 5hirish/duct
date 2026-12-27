@@ -3704,6 +3704,10 @@ msgstr "Auditoría fallida"
 #~ msgid "Audit my site"
 #~ msgstr "Auditar mi sitio"
 
+#: src/lib/skills.js
+msgid "Audit my website and tell me what to fix first."
+msgstr "Audita mi sitio web y dime qué arreglar primero."
+
 #: src/app/(start)/start/page.jsx
 #~ msgid "Audits it in about three minutes"
 #~ msgstr "Lo audita en unos tres minutos"
@@ -4555,6 +4559,10 @@ msgstr "Comprobando…"
 #: src/components/docs/DocTools.jsx
 msgid "Checklist"
 msgstr "Lista de tareas"
+
+#: src/lib/skills.js
+msgid "Checks your website the way a search engine reads it, scores it, and ranks what to fix first."
+msgstr "Revisa tu sitio web de la forma en que lo lee un motor de búsqueda, lo puntúa y clasifica qué arreglar primero."
 
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "Chimes, videos, music"
@@ -16441,6 +16449,10 @@ msgstr "Registros, inicios de sesión y actualizaciones, un solo nombre en la we
 msgid "Since last time"
 msgstr "Desde la última vez"
 
+#: src/lib/skills.js
+msgid "Site audit"
+msgstr "Auditoría del sitio"
+
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "Site to audit"
 #~ msgstr "Sitio a auditar"
@@ -17899,6 +17911,10 @@ msgstr "La grabación ya no está en su carpeta. Vuelve a ponerla ahí o añáde
 #: src/hooks/useAgentNotifications.js
 msgid "The reply is ready when you are."
 msgstr "La respuesta está lista cuando tú lo estés."
+
+#: src/lib/skills.js
+msgid "The report appears on your canvas. Press Fix it on any fix and Duct works out that one change with you. Your site is never changed for you."
+msgstr "El informe aparece en tu lienzo. Presiona Arreglarlo en cualquier solución y Duct trabaja en ese cambio contigo. Tu sitio nunca se modifica por ti."
 
 #: src/lib/skills.js
 msgid "The report appears on your canvas. Set it to refresh weekly and the same page shows the new numbers."

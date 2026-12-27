@@ -6,7 +6,8 @@ import { FILE_KIND } from "./filePreview";
  *
  * A frame is a stored document of the session, and how it is drawn follows
  * from its stored type alone: a run of an artifact is drawn by that
- * artifact's layout, an HTML brief in a sandboxed frame, Markdown as text.
+ * artifact's layout, the SEO audit's report by the site-health artifact, an
+ * HTML brief in a sandboxed frame, Markdown as text.
  * A file (kind `file`: one attached or written for the board) is shown as
  * itself, whatever its type (lib/filePreview.js). Anything else is sniffed
  * from its bytes once they are loaded.
@@ -14,9 +15,15 @@ import { FILE_KIND } from "./filePreview";
 
 // backend service/artifact_store.py ARTIFACT_RUN_JSON
 const RUN_TYPE = "application/vnd.duct.artifact-run+json";
+// backend service/artifact_store.py DUCT_REPORT_JSON: the SEO audit's report
+// as its data, which the site-audit skill stores for a canvas chat
+// (backend agents/audit/v1/canvas.py). The list's row says only the type;
+// the data is on the row itself (structured_json.structured_data).
+const AUDIT_TYPE = "application/vnd.duct.report+json";
 
 export const FrameFormat = Object.freeze({
   RUN: "run",
+  AUDIT: "audit",
   HTML: "html",
   MARKDOWN: "markdown",
   FILE: "file",
@@ -27,10 +34,15 @@ export function frameFormat(doc) {
   if (doc?.kind === FILE_KIND) return FrameFormat.FILE;
   const type = (doc?.content_type || "").toLowerCase();
   if (type === RUN_TYPE) return FrameFormat.RUN;
+  if (type === AUDIT_TYPE) return FrameFormat.AUDIT;
   if (type.includes("html")) return FrameFormat.HTML;
   if (type.includes("markdown")) return FrameFormat.MARKDOWN;
   return FrameFormat.OTHER;
 }
+
+// A report, an audit or a file is not the brief, whatever its version: an
+// audit at version 2 beside a brief just written would otherwise hide it.
+const NOT_A_BRIEF = new Set([FrameFormat.RUN, FrameFormat.AUDIT, FrameFormat.FILE]);
 
 /**
  * Whether the stored documents already show the brief this session just
@@ -42,9 +54,7 @@ export function frameFormat(doc) {
  */
 export function liveCovered(docs, live) {
   if (!live) return true;
-  // A run or a file is not the brief, whatever its version.
-  const brief = (doc) => frameFormat(doc) !== FrameFormat.RUN && frameFormat(doc) !== FrameFormat.FILE;
-  return (docs || []).some((doc) => brief(doc) && (doc.version || 0) >= (live.version || 0));
+  return (docs || []).some((doc) => !NOT_A_BRIEF.has(frameFormat(doc)) && (doc.version || 0) >= (live.version || 0));
 }
 
 // What a canvas chat keeps beside its transcript (AgentConversation.meta):

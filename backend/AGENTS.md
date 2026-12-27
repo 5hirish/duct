@@ -248,10 +248,11 @@ Sessions run through `routes/agents.py` (`POST /api/agents/{type}/sessions` →
 stream → messages); beside it, `POST /api/insights/generate` (the unattended
 brief), `POST /api/audit/run/stream` and `/api/content/*` (CRUD, brand, the
 slide-render bridge; `plan/stream` and `post/stream` drive the same runner).
-Agent types do not call each other; a hand-off is the app's. Two binders cross
-over: content mounts insights' `FetchData` (`agents/insights/data_tools.py`),
-and the canvas mounts content's planner and writer
-(`agents/content/v1/skills.py`).
+Agent types do not call each other; a hand-off is the app's. Three binders
+cross over: content mounts insights' `FetchData`
+(`agents/insights/data_tools.py`), and the canvas mounts content's planner and
+writer (`agents/content/v1/skills.py`) and the audit's crawl and report tools
+(`agents/audit/v1/canvas.py`).
 
 **Read the rule for the area before changing it** (Claude Code and
 Antigravity load them by path; everyone else, open them):

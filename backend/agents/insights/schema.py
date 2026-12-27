@@ -282,6 +282,10 @@ class InsightsSession(BaseAgentSession):
     # What this chat has heard in the person's recordings, and the key it
     # listens on (agents/tools/video/tools.VideoDesk).
     video: Any = None
+    # The site audit working in this chat (agents/audit/v1/canvas.SiteAudit):
+    # the crawl, and the versions of the report it has put on the board. None
+    # until the chat can load that skill.
+    audit: Any = None
 
 
 def create_insights_session(session_id: str, agent_type: str = "insights") -> InsightsSession:

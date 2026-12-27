@@ -3704,6 +3704,10 @@ msgstr "Audit failed"
 #~ msgid "Audit my site"
 #~ msgstr "Audit my site"
 
+#: src/lib/skills.js
+msgid "Audit my website and tell me what to fix first."
+msgstr "Audit my website and tell me what to fix first."
+
 #: src/app/(start)/start/page.jsx
 #~ msgid "Audits it in about three minutes"
 #~ msgstr "Audits it in about three minutes"
@@ -4555,6 +4559,10 @@ msgstr "Checking…"
 #: src/components/docs/DocTools.jsx
 msgid "Checklist"
 msgstr "Checklist"
+
+#: src/lib/skills.js
+msgid "Checks your website the way a search engine reads it, scores it, and ranks what to fix first."
+msgstr "Checks your website the way a search engine reads it, scores it, and ranks what to fix first."
 
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "Chimes, videos, music"
@@ -16442,6 +16450,10 @@ msgstr "Signups, logins and upgrades, one name across web and app."
 msgid "Since last time"
 msgstr "Since last time"
 
+#: src/lib/skills.js
+msgid "Site audit"
+msgstr "Site audit"
+
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "Site to audit"
 #~ msgstr "Site to audit"
@@ -17900,6 +17912,10 @@ msgstr "The recording is no longer in its folder. Put it back, or add it again."
 #: src/hooks/useAgentNotifications.js
 msgid "The reply is ready when you are."
 msgstr "The reply is ready when you are."
+
+#: src/lib/skills.js
+msgid "The report appears on your canvas. Press Fix it on any fix and Duct works out that one change with you. Your site is never changed for you."
+msgstr "The report appears on your canvas. Press Fix it on any fix and Duct works out that one change with you. Your site is never changed for you."
 
 #: src/lib/skills.js
 msgid "The report appears on your canvas. Set it to refresh weekly and the same page shows the new numbers."

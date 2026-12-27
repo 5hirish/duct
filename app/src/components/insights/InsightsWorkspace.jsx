@@ -62,7 +62,7 @@ import { pinPayload, pinThreads } from "../../lib/pins";
 import { postPieceLook } from "../../lib/api";
 import { answerPieceLook } from "../../lib/pieceCamera";
 import { answerOpeningStills, answerSlideRender, changePost, drawPostEvent, focusSlide } from "../../lib/postStream";
-import { boardMediaIds, boardPostIds, heldPlan } from "../../lib/canvasFrames";
+import { FrameFormat, boardMediaIds, boardPostIds, frameFormat, heldPlan } from "../../lib/canvasFrames";
 import { FILE_KIND } from "../../lib/filePreview";
 import { draftReady } from "../../lib/reportDraft";
 import { addMedia, loadAsset } from "../../lib/mediaAssets";
@@ -270,8 +270,9 @@ export default function InsightsWorkspace({
         if (card.content_type === RUN_TYPE && card.artifact_id) {
           if (!boardRef.current || openedGroupRef.current !== null) setToOpen(card.artifact_id);
           setDocsRefresh((n) => n + 1);
-        } else if (card.kind === FILE_KIND && boardRef.current) {
-          // A table or picture the agent wrote: a frame of the board, as itself.
+        } else if ((card.kind === FILE_KIND || frameFormat(card) === FrameFormat.AUDIT) && boardRef.current) {
+          // A table or picture the agent wrote, or the audit it ran as a
+          // skill: a frame of the board, as itself.
           setDocsRefresh((n) => n + 1);
         }
         break;

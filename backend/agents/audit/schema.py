@@ -101,6 +101,11 @@ class ContentType(StrEnum):
     docs          = "docs"
 
 
+#: The one structured report template there is: the nine-category report the
+#: app draws as "Site health for search" (app/src/artifacts/site-health).
+SEO_TEMPLATE_ID = "seo_v1"
+
+
 class ReportMode(StrEnum):
     freehand = "freehand"
     template = "template"
@@ -536,7 +541,7 @@ class AuditRequest(BaseModel):
     # which is the standing version of the same switch.
     remember: bool = True
     report_mode: ReportMode = ReportMode.freehand
-    template_id: str = "seo_v1"
+    template_id: str = SEO_TEMPLATE_ID
     # Onboarding. ``crawl_id`` names a crawl ``/api/audit/prefetch`` already ran
     # while the user was connecting a provider; present and live, the pipeline
     # starts at enrichment instead of crawling again. ``draft_project`` asks the

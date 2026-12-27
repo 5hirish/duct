@@ -45,7 +45,11 @@ the canvas draws (reports, apps, files on the board) is in
   (`agents/content/v1/planner.py`, `agents/content/v1/writer.py`, put together
   in `agents/content/v1/skills.py`), never second ones: each keeps a
   `ContentSession` on the chat, the agent opens the dates or the post first,
-  the accept route writes the plan and the post's own button publishes it. A
+  the accept route writes the plan and the post's own button publishes it.
+  The site audit is the SEO audit's own crawl, evidence check, scoring and
+  stored report (`agents/audit/v1/canvas.py`, `tests/test_canvas_audit.py`):
+  the agent crawls with `CrawlSite`, and the report is stored on the chat
+  without being streamed, because a version on that stream is a brief. A
   type of artifact (`report`, `dashboard`, `app`, `document`) brings the craft
   skills in the same load (`loads` in its file); those are never listed as
   jobs. Before writing one, read "Skills" in

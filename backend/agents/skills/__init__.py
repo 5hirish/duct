@@ -37,7 +37,8 @@ Short beats complete. Two skills a model could confuse each say, in the
 description, what they are not for.
 
 **Adding one:** the folder here, its tools and rules where the canvas builds them
-(``agents/content/v1/skills.py``), its words for people
+(``agents/content/v1/skills.py``; a job that is another agent's own is built
+by that agent and handed in, as the audit's is), its words for people
 in ``app/src/lib/skills.js`` (the Toolbox). ``tests/test_skills.py`` holds the
 three together.
 
@@ -74,6 +75,9 @@ READABILITY = "readability"
 APP = "app"
 #: WCAG 2.2 AA as checks: contrast, names, keyboard, targets, reflow.
 ACCESSIBILITY = "accessibility"
+#: The SEO audit as a job on the canvas: the audit's own crawl, evidence
+#: checks and scoring (agents/audit/v1/canvas.py), never a second audit.
+SITE_AUDIT = "site-audit"
 
 
 @dataclass(frozen=True)
@@ -177,6 +181,6 @@ def skills_index(names: tuple[str, ...]) -> str:
 
 
 __all__ = [
-    "ACCESSIBILITY", "APP", "CONTENT_PLANNER", "DASHBOARD", "DOCUMENT", "POST_WRITER", "PUBLISHER_DUCT", "READABILITY", "REPORT", "UI_UX", "VIDEO_EDITOR", "VISUALS", "Skill", "builtin_skills", "load_skill",
+    "ACCESSIBILITY", "APP", "CONTENT_PLANNER", "DASHBOARD", "DOCUMENT", "POST_WRITER", "PUBLISHER_DUCT", "READABILITY", "REPORT", "SITE_AUDIT", "UI_UX", "VIDEO_EDITOR", "VISUALS", "Skill", "builtin_skills", "load_skill",
     "skill_guidance", "skill_reference", "skills_index", "with_companions",
 ]

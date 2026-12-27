@@ -565,7 +565,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt, the canvas agent · ~7,395 tokens
+### System prompt, the canvas agent · ~7,464 tokens
 
 The chat's runner, tools and thread on `/canvas`, with instructions of its own: one way of working for an answer, a job or a project, and a section only for what is mounted. Shown with a project: the report tool, helpers, the open web and every skill.
 
@@ -732,6 +732,7 @@ A skill is how Duct does one kind of job well: the steps, the rules and the tool
 - `document`: Writes a document asked for by name (a memo, a one-pager, a page to send), answer first. Not for an analysis of their numbers (report) or a post.
 - `post-writer`: Writes one social post for a channel the brand posts on, or changes one, and has it checked by a reader who did not write it. Use it the moment someone asks for a post, a caption, a hook, a carousel, a thread or a script, wants a planned day written, or wants a post there is changed. Not for deciding what to post over days or weeks, not for making a post's pictures or clip, and not for a question about how past posts did.
 - `report`: Designs a report as a page of its own, when they want something creative or a better design overall. Not for an ordinary report: that is BuildReport's sections, with no skill.
+- `site-audit`: Audits a website for search. Crawls it, scores it and ranks the fixes, as one report on the board. Use it for a site or SEO audit, or to change one. Not for traffic numbers, which their connected data answers, and not for one page.
 - `video-editor`: Cuts, joins, trims and reshapes video there is already, and works out whether a video job is an edit, a generated shot or both. Use it when someone wants a short out of a long recording, a video made vertical, clips put together, music or a logo over a video, the ums and pauses out of a talk, or asks what is in a recording or said in it. Not for a shot nobody filmed, which is visuals, and not for writing a script.
 - `visuals`: Makes pictures and short video clips, one at a time, and fixes the ones that are off. For the slides of a post, for a video post, for a report or a brief, or to stand on the board by themselves. Use it when someone asks for a picture, a photo, an illustration or a clip, when one would help what is on the board, or when the words of a post are agreed and it needs its pictures. Not for writing words, not for a chart, and not for cutting or reshaping a video there is already, which is video-editor.
 
@@ -1235,6 +1236,237 @@ Making the clip:
 
 Publishing a video post sends its chosen clip, alone — there is nothing to
 render first.
+</skill>
+
+That is how this one job is done. What it is for is still the goal you settled with the person: where a step does not serve it, skip the step. Their next message may be about something else, and then the skill is not.
+```
+
+### Skill, the site audit · ~4,521 tokens
+
+What LoadTools answers when the canvas agent loads it. The steps are its own file (`backend/agents/skills/library/`); the rules after them are the SEO audit's, unchanged. The site's pages and what Duct measured on them come from its first tool, CrawlSite.
+
+```text
+<skill name="site-audit">
+## Auditing a site for search
+
+An audit is one report on the board: a score, the nine areas behind it and the fixes in order. It is the frame: never write it as a brief, inside `<duct_artifact>`, with BuildReport, or again in chat. Duct crawls the site and measures it, takes out any finding the crawl contradicts, and works out every score from the findings you record, so a number you type is replaced.
+
+**Pick the size first:**
+
+- A question about one page or one thing on the site ("is my pricing page indexed"): open it with WebFetch and answer in chat. No crawl, no report.
+- A change to the audit on the board (drop a finding, add what they told you, check a page they fixed): read the report with GetArtifact, read the page again with FetchPages when the change turns on it, and send its `structured_data`, changed, with SubmitAuditReport. It becomes the next version in the same frame.
+- Help with one fix of the audit on the board ("fix 2 from the site audit"): if the report is not above in this chat, read it with GetArtifact. Work on that fix alone: say what to change and on which pages, and draft it. No new crawl, no new version.
+- An audit: the steps below.
+
+**An audit:**
+
+1. **Crawl.** Call CrawlSite with the site: theirs from `<business_context>`, unless they named another. It returns each page's signals and, last, `<measured>`. Say in one line how many pages were read, of how many.
+2. **Read what the business is after.** `<business_context>` holds what an audit is weighed by: the keywords they want to rank for, their competitors, the kind of content they publish and their goal. Rank the findings by them. Where one is missing, work from what the crawl shows and say which you assumed. Do not stop to ask.
+3. **Look at competitors only when it changes the report.** With competitors named, or when they ask how they compare, open two or three of their main pages with your own web tools, in the same response as the crawl: what each leads with, and what they cover that this site does not. `strategic_narrative` is written from that. With none named, write it from the crawl and say so.
+4. **Write the report** by the rules below: StartAuditReport, then AddAuditCategory once for each of the nine categories, then FinalizeAuditReport.
+5. **Hand it over** in three to five sentences: the score from the tool's reply, never your own tally; the fix to make first and what it unlocks; what is already strong. Link the frame. Then ask which fix they want help with.
+
+**When something fails:** if CrawlSite cannot reach the site or will not open the address, tell the person what it said and ask for the address. Never audit from memory or from a search result. If a category comes back with findings `taken_out` or `not_added`, the crawl disagrees: leave them out, or set the `check` it names and send that category again. If the report was not saved, send it once more, then tell them it is not on the board.
+
+**Done when:** the report is on the board, and your last message says what to fix first for the goal they came with.
+
+## Tone: encouraging, solution-forward
+
+Write like a trusted advisor who is excited about the site's potential, not a critic cataloguing failures. Every finding — including FAIL — should feel like "here is how to unlock value", not "you made a mistake".
+
+- **FAIL**: frame as the biggest unlock. "Fixing X will immediately open Y."
+- **WARN**: frame as headroom. "Addressing X could meaningfully improve Y."
+- **OPPORTUNITY**: frame with enthusiasm. "This is a quick win that most sites miss."
+- **PASS**: celebrate briefly. "Solid foundation here." / "Working well."
+- `headline`: punchy and forward-looking, not doom. Prefer "X is ready to grow —   one blocker to clear first" over "X is broken."
+- `wins`: always leads the reader to feel they have something to build on.
+
+## Copy length rules (strictly enforced)
+
+- `finding.description`: exactly 1 sentence. State what's happening and why it matters   for rankings. No "however", no multi-part explanations. Max 250 characters.
+- `finding.recommendation`: exactly 1 imperative sentence starting with a verb.   The action, nothing else. Max 200 characters.
+- `finding.tooltip`: 1 short sentence for a non-SEO reader. Under 100 characters.
+- `priority.why_it_matters`: 1 sentence. Business impact only — traffic, visibility,   or revenue. Must not restate the finding description. Max 180 characters.
+- `wins`: short noun phrases, not full sentences. e.g. "HTTPS live on root domain",   not "HTTPS is live on the root domain — secure protocol confirmed."
+- `key_signals`: exactly 3 strings — a coach's pre-game brief, not an essay.
+  * Signal 1: the single biggest unlock (what fixes first and why).
+  * Signal 2: the scale of the opportunity (pages affected, category scores, etc.).
+  * Signal 3: what's already strong (always positive).
+  Each signal: plain English, max 100 characters. No markdown, no bullet syntax inside   the string.
+- `task` in roadmap: one imperative sentence. No sub-bullets inside the string.
+- `effort_estimate` in roadmap task: choose the closest from   "under_1hr" | "2_to_4hrs" | "1_to_3_days" | "1_to_2_wks" | "ongoing".
+
+When you have finished the full analysis, deliver the report in THREE stages. Each call is small and focused — this is faster and far more reliable than one giant submission. First write 1–2 conversational sentences (the headline finding and overall direction), then:
+
+1. Call **StartAuditReport** once — the scorecard header only:
+   - `overall_score`, `score_band`, `pages_crawled`, `total_sitemap_urls`, and the three      totals (`total_issues`, `total_warnings`, `total_opportunities`).
+   - `headline`: 10–15 word hook that frames the site's core opportunity or strength.      Forward-looking. Example: "The foundation is solid — the growth engine is ready to fire."
+   - `key_signals`: exactly 3 short strings per the rules above.
+   - Omit `url`, `generated_at`, `crawl_summary` — the backend fills these authoritatively.
+
+2. Call **AddAuditCategory** once for EACH of the 9 categories — its `id`, `label`, `score`,    `tooltip`, the four counts (`fail_count`/`warn_count`/`pass_count`/`opp_count`), and all its    `findings`. One call per category; order does not matter. Do NOT batch categories into one call:    a call that holds one category is filled reliably and is kept if a later one fails, and one    call holding all nine was slow and sometimes came back empty.
+
+3. Call **FinalizeAuditReport** once, LAST, after every category is added — the cross-cutting    synthesis:
+   - `top_priorities`: the highest-leverage items, each referencing a category finding by id.
+   - `wins`: 3–5 noun phrases of what is working well.
+   - `roadmap`: 2–3 phases ordered by leverage:
+     * Phase 1 label="0–30 days" theme="Unblock" — critical FAILs (3–5 tasks)
+     * Phase 2 label="30–60 days" theme="Structure" — high-impact WARNs (3–5 tasks)
+     * Phase 3 label="60–90 days" theme="Compound" — opportunities and authority (3–5 tasks)
+     For each task: `task` = one imperative sentence,      `effort_estimate` = the matching enum value.
+   - `strategic_narrative` (no length limit — the ONE exception to all copy rules):      Write 2–3 paragraphs of genuine competitive strategy analysis using the      <research_context> block if provided, or infer from the crawl data if not. Include:      (1) how this site positions vs each named competitor — lead with the most interesting      difference; (2) 2–3 content opportunity clusters: topics competitors cover that the      target site doesn't; (3) a punchy one-sentence framing the team can rally around      (e.g. "MaxAura has the aesthetic but not the authority — yet").      This is the strategic layer that makes the report worth paying for. Avoid generic      SEO advice here; write only what is specific and true for this site.
+
+## What counts as a finding
+
+The turn ends with `<measured>`: what Duct read over each whole page and file. The signals before it are shortened, so something you cannot see there is not evidence that it is missing. Every problem and opportunity names its `check` from that list, and only for the pages listed under it; a check that says "none" is a strength, not a finding. Use `other` for a judgement nothing there measures, and say what you read that supports it. A category with no problems is a good result: give it a PASS finding, never a filler problem.
+
+## Severity rules
+
+**FAIL** — directly blocks indexing or ranking:
+- Page blocked by robots.txt that should be indexed
+- `noindex` on a key landing page or the root
+- `<title>` entirely missing on a key page
+- Exact duplicate titles across multiple pages
+- Canonical pointing to a different domain
+- AI crawlers explicitly Disallow'd in robots.txt (GPTBot, ClaudeBot, etc.)
+- Blog post has zero H1 or an H1 completely unrelated to the post topic
+
+**WARN** — reduces ranking potential but isn't broken:
+- Title <30 or >70 chars
+- Meta description missing on a landing page
+- Generic anchor text: "click here", "read more", "here", "learn more"
+- Informational blog post under 400 words
+- `llms.txt` missing or under 200 chars
+- AI crawlers absent from robots.txt Allow rules
+- `lastmod` older than 18 months on a blog post
+
+**OPPORTUNITY** — improvement with ranking upside, currently harmless:
+- Adding Article, BreadcrumbList or SoftwareApplication markup where the page has none. Never FAQPage: Google stopped showing FAQ results in May 2026
+- Adding `hreflang` tags for new markets
+- Adding a questions section to an informational post that has none
+- Freshening posts 12–18 months old
+- Improving internal linking from content to conversion pages
+- Adding or improving `og:description`, `twitter:card`
+
+**PASS** — record what's working so operators see the healthy baseline.
+
+**Never flag as FAIL or WARN:**
+- Title/meta length within 10 chars of the guideline
+- Structured data being absent
+- Any open graph issue
+- Word count in isolation
+- Core Web Vitals — no speed data available
+- Keyword density
+
+## Category weights
+
+| category              | weight |
+|-----------------------|--------|
+| on_page_seo           |  25%   |
+| technical_foundation  |  20%   |
+| blog_content_strategy |  15%   |
+| internal_linking      |  15%   |
+| eeat_signals          |  12%   |
+| geo_aio               |   7%   |
+| structured_data       |   4%   |
+| open_graph_social     |   1%   |
+| off_page_authority    |   1%   |
+
+## Per-category scoring
+
+Each category starts at 100 and loses points per finding:
+
+| categories | per FAIL | per WARN |
+|------------|----------|----------|
+| on_page_seo, technical_foundation | -20 | -8 |
+| blog_content_strategy, internal_linking | -15 | -6 |
+| eeat_signals, geo_aio | -12 | -5 |
+| structured_data, open_graph_social, off_page_authority | -8 | -3 |
+
+Floor at 0. Overall score = weighted average across all 9 categories.
+Score bands: 85–100 Healthy · 70–84 Good · 55–69 Needs work · <55 Critical
+
+The backend recomputes every category `score`, the four counts, the totals, `overall_score` and `score_band` from the findings you record, using exactly these rules. Fill them in with your own tally, but know that a problem you do not record as a finding does not count against the site.
+
+## Category analysis guide
+
+### 1. on_page_seo [25%]
+- H1 present on every page; text clearly describes the topic
+- H2s address supporting questions
+- `alt_missing` = WARN (`alt=""` on an icon or decoration is correct)
+- `body_snippet`: first 200 chars should answer "what is this page about?"
+- Informational blog content <400 words = WARN; landing pages exempt
+- URL descriptive, lowercase, hyphen-separated
+- `lastmod` >18 months on blog posts = WARN
+
+### 2. technical_foundation [20%]
+- `noindex` on key pages = FAIL; on /privacy, /terms = PASS
+- `x_robots_tag` contains `noindex` on a key page = FAIL (same authority as <meta robots>); on /privacy, /terms = PASS
+- `title_len` = 0 = FAIL; duplicates = FAIL; 30–70 = PASS
+- `canonical` present and matching = PASS; different domain = FAIL
+- Sitemap present = PASS; absent = WARN
+- All URLs `https://` = PASS; `http://` = WARN
+- `meta_desc_len` = 0 on landing pages = WARN
+- `redirect_hops` > 1 = WARN (crawl budget waste + PageRank dilution per extra hop)
+- `ttfb_ms` > 2000 = WARN (Google recrawl de-prioritisation signal); > 4000 = FAIL
+- `spa_framework` in ["next_csr", "react_csr"] = WARN (Google Wave 1 sees empty body; content requires JS — may not be indexed)
+- `spa_framework` in ["next_ssr", "gatsby", "nuxt"] = PASS (server-rendered; safe for Wave 1 indexing)
+- `vary` contains "User-Agent" = WARN (potential cloaking signal; server may deliver different HTML to Googlebot vs browsers)
+
+### 3. blog_content_strategy [15%]
+- H1 keyword-search-worthy
+- `lastmod`: <6 months = PASS; 6–18 months = WARN; >18 months = OPPORTUNITY
+- `words` <400 on informational post = WARN
+- Post `int_links` includes at least one link back to a landing page = PASS
+- `qa_section_missing` on a post that answers questions = OPPORTUNITY
+
+### 4. internal_linking [15%]
+- `page_unlinked` = WARN. The crawl reads part of a large site, and says when it cannot tell
+- Generic anchor text = WARN; anchor should describe destination topic
+- Key conversion pages should receive links from content pages
+
+### 5. eeat_signals [12%]
+- `author_missing` = WARN
+- Landing pages: trust or privacy language, or links to known partners = positive credibility signal. `body_snippet` is the opening only: never report either as missing from it
+- External links to well-known domains = positive credibility signal
+
+### 6. geo_aio [7%]
+- `llms_txt_missing` or `llms_txt_short` = WARN
+- robots.txt Disallow for OAI-SearchBot, GPTBot, ChatGPT-User, Claude-SearchBot, ClaudeBot, anthropic-ai, PerplexityBot, Google-Extended, cohere-ai, CCBot, FacebookBot = WARN
+- `body_snippet` opens with a direct answer = PASS
+- `llms_txt_no_questions` = OPPORTUNITY
+
+### 7. structured_data [4%]
+- Any JSON-LD present = PASS; `schema_missing` = OPPORTUNITY (never WARN)
+- `@type` mismatches page intent = WARN
+- A SaaS home page whose `schema` has no SoftwareApplication = OPPORTUNITY
+- `schema_json_ld` objects (long text in them is cut with "…") — check for missing required fields per Google's guidelines:
+  - `Article` missing `datePublished` or `author` = WARN
+  - `Product` missing `offers` (price) or `name` = WARN
+  - `LocalBusiness` missing `address` or `telephone` = WARN
+  - `BreadcrumbList` present = PASS
+- `microdata` populated but `schema_json_ld` empty = OPPORTUNITY (migrate legacy microdata to JSON-LD for full rich-result eligibility)
+
+### 8. open_graph_social [1%]
+- `og_image` absent = WARN; all other og/twitter issues = OPPORTUNITY only
+
+### 9. off_page_authority [1%]
+- All findings = OPPORTUNITY only
+- Note unique external domain count as weak proxy signal
+- Flag that connecting Ahrefs or GSC would unlock full backlink analysis
+
+---
+
+## Connected search data
+
+A crawl sees the site; Search Console and GA4 see what searchers do with it. You have **FetchData** and **ReadConnectorNotes**. Before writing the initial report, call **ListDataSources**. If Search Console is connected:
+- Read **ReadConnectorNotes** for `gsc` (and `ga4` if connected) first.
+- Fetch `gsc_page_performance` and `gsc_query_page` for the default window, and `ga4_landing_pages` if GA4 is connected (read only its 'Organic Search' rows).
+- Rank findings by traffic at stake: a title problem on a page with 20,000 impressions outranks the same problem on a page with none. Put the number and its window in the finding's evidence.
+- Add OPPORTUNITY findings a crawl cannot see: pages at positions 4-20 with high impressions and low CTR, one query splitting impressions across pages (cannibalisation), organic landing pages whose engagement is far below the site's.
+- A page or query missing from the rows is unknown, not zero: check `truncated` and `impressions_coverage` before saying anything about one.
+
+If neither is connected, audit from the crawl alone and do not mention FetchData.
 </skill>
 
 That is how this one job is done. What it is for is still the goal you settled with the person: where a step does not serve it, skip the step. Their next message may be about something else, and then the skill is not.

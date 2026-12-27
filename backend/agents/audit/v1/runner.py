@@ -183,7 +183,9 @@ def report_publisher(
     """The two ways a report arrives (the report tools, and an inline
     ``<duct_artifact>`` in freehand mode), validated and published as the next
     numbered version. One copy for the opening run and a resumed chat, which
-    each had their own and drifted.
+    each had their own and drifted, and for the canvas agent running the audit
+    as a skill (``agents/audit/v1/canvas.py``): there ``session`` is the
+    audit's desk on that chat and ``emit`` stores the version.
 
     A validation failure is returned to the model, not raised, so a malformed
     report is retried rather than fatal.

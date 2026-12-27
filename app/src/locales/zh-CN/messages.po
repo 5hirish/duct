@@ -3387,6 +3387,10 @@ msgstr "审计失败"
 #~ msgid "Audit my site"
 #~ msgstr "审计我的网站"
 
+#: src/lib/skills.js
+msgid "Audit my website and tell me what to fix first."
+msgstr "审计我的网站，告诉我先修复什么。"
+
 #: src/app/(start)/start/page.jsx
 #~ msgid "Audits it in about three minutes"
 #~ msgstr "在大约三分钟内审计它"
@@ -4181,6 +4185,10 @@ msgstr "正在检查…"
 #: src/components/docs/DocTools.jsx
 msgid "Checklist"
 msgstr "清单"
+
+#: src/lib/skills.js
+msgid "Checks your website the way a search engine reads it, scores it, and ranks what to fix first."
+msgstr "以搜索引擎的方式检查你的网站，进行评分，并对优先修复事项排序。"
 
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "Chimes, videos, music"
@@ -15146,6 +15154,10 @@ msgstr "注册、登录和升级，在网页和应用中保持一致的名称。
 msgid "Since last time"
 msgstr "自上次以来"
 
+#: src/lib/skills.js
+msgid "Site audit"
+msgstr "网站审计"
+
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "Site to audit"
 #~ msgstr "待审计网站"
@@ -16524,6 +16536,10 @@ msgstr "录制文件已不在原文件夹中。请放回原处，或重新添加
 #: src/hooks/useAgentNotifications.js
 msgid "The reply is ready when you are."
 msgstr "回复已准备就绪，等你确认。"
+
+#: src/lib/skills.js
+msgid "The report appears on your canvas. Press Fix it on any fix and Duct works out that one change with you. Your site is never changed for you."
+msgstr "报告会出现在你的画布上。在任意修复项上点击“修复”，Duct 都会与你共同确定该项修改。你的网站绝不会被擅自修改。"
 
 #: src/lib/skills.js
 msgid "The report appears on your canvas. Set it to refresh weekly and the same page shows the new numbers."
