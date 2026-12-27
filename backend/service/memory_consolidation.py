@@ -918,10 +918,24 @@ def _is_overtaken(db, artifact_row: Any) -> bool:
     return newest is not None and newest > artifact_row.version
 
 
+def _chat_not_remembered(db, artifact_row: Any) -> bool:
+    """Whether the chat that wrote this version was asked not to be remembered.
+
+    Read from the conversation, where ``record_remember_choice`` keeps the
+    choice, so every writer of a version is covered: a brief, an audit, and the
+    audit a canvas chat runs as a skill. The report is still stored; only its
+    findings stay out of memory, as the chat's own words do."""
+    conversation_id = getattr(artifact_row, "conversation_id", None)
+    conv = db.get(AgentConversation, conversation_id) if conversation_id else None
+    return bool(conv is not None and (conv.meta or {}).get("memory_off"))
+
+
 def _findings_prompt(artifact_row: Any, source_text: str, noun: str) -> str | None:
     """What to ask, or None when there is nothing to read this version for."""
     with next(db_session()) as db:
         if is_memory_paused(db, project_id=artifact_row.project_id) or _is_overtaken(db, artifact_row):
+            return None
+        if _chat_not_remembered(db, artifact_row):
             return None
         earlier = _earlier_findings(db, artifact_row)
         return _FINDINGS_PROMPT.format(

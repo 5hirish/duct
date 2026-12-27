@@ -578,7 +578,7 @@ describe("typed failures", () => {
       { kind: "failure", data: { code: "cancelled", retryable: true, error: "Stopped." } },
     ]);
     expect(rows[1]).toMatchObject({ role: Row.SEND_ERROR, code: "auth", retryable: false });
-    expect(words(rows[1].text)).toMatch(/Settings → Models/);
+    expect(words(rows[1].text)).toMatch(/Settings → Your AI/);
     expect(errorAction(rows[1].code)).toBe(ErrorAction.SETTINGS);
     expect(rows[3]).toMatchObject({ role: Row.NOTICE });
     expect(words(rows[3].text)).toMatch(/interrupted/);
@@ -595,7 +595,7 @@ describe("typed failures", () => {
     expect(row.role).toBe(Row.SEND_ERROR);
     expect(row.code).toBe("auth");
     expect(row.retryable).toBe(false);
-    expect(words(row.text)).toMatch(/Settings → Models/);
+    expect(words(row.text)).toMatch(/Settings → Your AI/);
     expect(failed.phase).toBe(Phase.READY);
   });
 

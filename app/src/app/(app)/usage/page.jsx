@@ -8,7 +8,7 @@
 // see it.
 //
 // The view itself is `components/models/UsagePanel`, shared with the Usage tab
-// on Models & providers. This route is the sidebar's destination and supplies
+// on Your AI. This route is the sidebar's destination and supplies
 // the heading; the tab supplies its own. Nothing renders twice — there is one
 // implementation, and the tab reads the same six-field shape this does.
 

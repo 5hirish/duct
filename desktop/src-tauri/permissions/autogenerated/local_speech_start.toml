@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-local-speech-start"
+description = "Enables the local_speech_start command without any pre-configured scope."
+commands.allow = ["local_speech_start"]
+
+[[permission]]
+identifier = "deny-local-speech-start"
+description = "Denies the local_speech_start command without any pre-configured scope."
+commands.deny = ["local_speech_start"]

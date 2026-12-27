@@ -77,6 +77,36 @@ published without one. The same script, with no arguments, holds
   longer sees the address of an invitation, a shared audit or the website you
   check.
 
+## [0.12.0] — 2026-12-25
+
+Your Mac can now make transcripts itself: free, and the recording stays on it.
+Settings has a new screen, Your AI, that shows what you have, what Duct can do
+with it, and every model you could use, with what each one costs.
+
+### Added
+
+- **Transcripts made on this computer** (#935). On a Mac with Apple silicon
+  and macOS 13.4 or later, Duct can download a speech model once (0.66 GB) and
+  turn a recording's voice into words right there. It costs nothing, and the
+  recording never leaves your computer. A download that stops goes on from
+  where it was. Editor Studio uses it as soon as it is ready, so cutting a
+  video no longer needs a key.
+- **Your AI** (#936) replaces Models & providers. One card for each thing you
+  have (a plan, this computer, a key), then the five things Duct does, each
+  saying where it runs or the one step that sets it up.
+- **Every model, with its facts.** Open Transcripts, Pictures or Video to see
+  each model you could use: picture sizes, reference pictures, and the maker's
+  own price where there is one. Search them, or put the cheapest first.
+- **Open models are marked.** A model whose files are public carries a bird
+  and is listed first.
+- **A first visit explains itself.** With nothing set up yet, Your AI says what
+  it is for and offers the ways in.
+
+### Changed
+
+- A model its maker has retired stays in the list, marked Retired, until it
+  stops working.
+
 ## [0.11.0] — 2026-12-13
 
 Press Play and hear the finished video before Duct has made it: keep a phrase

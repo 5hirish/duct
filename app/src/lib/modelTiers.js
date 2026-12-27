@@ -109,24 +109,6 @@ export const SOURCE_LABELS = {
   none: msg`Not set`,
 };
 
-/**
- * The same fact as a whole sentence, for the one place it is said for the
- * entire page rather than pinned to a tile.
- *
- * SOURCE_DETAIL is written as a clause because it lands in a `title=`; read
- * on its own under the summary card it is a fragment, and a fragment is what
- * a sentence written for somewhere else always sounds like.
- */
-export const SOURCE_SENTENCE = {
-  user: msg`Running on the key you pasted — this browser session only.`,
-  stored: msg`Running on your saved key, the one that also funds scheduled runs.`,
-  env: msg`Running on a key already on this computer, not one you added here.`,
-  cloud: msg`Running on Duct's own key — we are paying for these runs.`,
-  subscription: msg`Running on the ChatGPT plan you signed in with on this desktop.`,
-  instance: msg`Running on an open model this server offers — no key, and nobody is billed.`,
-  none: msg`No key set for these models yet.`,
-};
-
 /** Longer form, for the provider tiles where there is room for a clause. */
 export const SOURCE_DETAIL = {
   user: msg`Using the key you pasted — this browser session only`,
@@ -196,29 +178,6 @@ export function saveModelMap(map) {
   }
 }
 
-/**
- * The one answer to "whose key pays" when all three tiers give the same one,
- * and `""` when they do not.
- *
- * Three callers ask, for three reasons, and they must not disagree: the
- * summary says the answer once when there is one, the tier cards say it
- * per-card when there is not, and the Images row stays silent when its own
- * answer is the one already on screen. Written as the *value* rather than as
- * a boolean because two of those three need to print it, and a predicate plus
- * a separate lookup is how the page ends up both saying it once and saying it
- * four times.
- *
- * `""` while any tier is unresolved: "they agree" is a claim, and three
- * pending answers are not three matching ones.
- */
-export function agreedSource(previewByTier = {}, providersById = {}) {
-  const sources = TIER_KEYS.map(
-    (key) => providersById[previewByTier[key]?.provider]?.source
-  ).filter(Boolean);
-  if (sources.length !== TIER_KEYS.length) return "";
-  return new Set(sources).size === 1 ? sources[0] : "";
-}
-
 /** The tier picks alone, which is what every agent request carries. */
 export function tierPicks(map = loadModelMap()) {
   const tiers = map?.tiers || {};
@@ -247,7 +206,14 @@ export function modelPayload(map = loadModelMap()) {
 // ---------------------------------------------------------------------------
 
 /** What `fetchProviderStatus` answers when the server cannot be asked. */
-const NO_PROVIDER_STATUS = Object.freeze({ providers: [], images: null, videos: null, chatgptAuthEnabled: false });
+const NO_PROVIDER_STATUS = Object.freeze({
+  providers: [],
+  images: null,
+  videos: null,
+  speech: null,
+  scheduled: null,
+  chatgptAuthEnabled: false,
+});
 
 /**
  * Which providers this browser can actually reach, and which one would draw.
@@ -273,6 +239,10 @@ export async function fetchProviderStatus() {
       images: payload.images ?? null,
       // The same pick for the video tool, by the same rule.
       videos: payload.videos ?? null,
+      // Which key a transcript would run on, and what a run nobody starts
+      // would spend (Your AI's last two rows). Absent on an older backend.
+      speech: payload.speech ?? null,
+      scheduled: payload.scheduled ?? null,
       // The backend's kill switch for "Continue with ChatGPT". Absent on an
       // older backend, which never offered the path, so absent means off.
       chatgptAuthEnabled: payload.chatgpt_auth_enabled === true,

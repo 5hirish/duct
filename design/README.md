@@ -81,6 +81,26 @@ Every app board links `duct-theme.css` after the app's stylesheet. Change a colo
 
 To ship it, change `tokens.css` and `theme.css` in `app/src/app/styles/`; the next refresh rewrites the file from the code. Type sizes and spacing live only in the code.
 
+## A row names its ticket, a board has a number
+
+A design nobody can point at, or trace to a ticket, gets rebuilt from memory. Two rules for every page a person owns (🔵 and 🟡):
+
+| What | Rule | Example |
+| --- | --- | --- |
+| A row's title | starts with its number and ends with where the work is tracked: the issue, then the branch or pull request once there is one. A row with no ticket says so, and why | `4 · Choosing a model · #938` |
+| A board's title | starts with the row's number and a letter, left to right | `6.b · Proposed · The same in the browser` |
+| A board tracked somewhere else than its row | carries that number after its own | `2.e · #935 · Proposed · One job opened` |
+
+So a comment, a chat message and an issue can all say "6.b" and mean one board. Renumber a row when a board is added in the middle: the number is the board's place, not its name.
+
+**Design before code.** A proposal goes on the canvas and waits for the maintainer's review before the first line is written; a comment on a built screen is answered with a redrawn board first. On 2026-12-24 a dialog and a page were rebuilt in code twice in one afternoon, each from a guess at what a comment meant.
+
+## A part two boards share is one file
+
+A row of boards that show one screen in several states is one file with a `state` prop, and the other boards import it (`<dc-import name="your-ai-connect" state="anthropic">`). The same goes for a part several screens use: a dialog's head, an account card. Draw it once, as the app builds it once, and say in the row's note which file it is.
+
+The test is one edit: change the part, and every board that shows it changes. A row where each board carries its own copy fails it, and the copies drift the way the sidebars did (next section). Styles follow the same rule: one sheet per page, and a new class is checked against it first (two class names collided on 2026-12-24 and recoloured boards that had not been touched).
+
 ## The app's frame is imported, never pasted
 
 Every app board imports one sidebar and one top bar instead of carrying a copy. Copies drift: on 5 Dec 2026 the canvas held four sidebars. A design drawn on a stale copy designs an app that no longer exists.
@@ -108,6 +128,8 @@ Three things are adapted, because a canvas cannot hold them:
 - A document in a frame (a brief, a slide) becomes a picture of itself, fixed at its captured size.
 - Links go to the matching board, so Play moves through the app.
 - A pane scrolled to an answer stays there, pinned to its end, so a narrower board still shows the latest turn.
+
+**A vendor's mark on a proposed board is the app's own file, never a drawing.** Take it from `app/public/icons/` or `connections/logos.jsx` (the app's `check:brand` records where each came from). On 2026-12-24 a row of proposed boards carried a drawn X for xAI and a Gemini mark Google had replaced. One trap: the canvas's asset store strips a picture embedded inside an SVG, which is how Google's Gemini mark carries its colours, so upload that one as a PNG made from the app's file.
 
 ## Refresh the canvas after a release
 

@@ -128,7 +128,7 @@ only in the release workflow: absent, not disabled. **Check it:** in
 without the feature; the sending code needs that and is not compiled. Sent and
 never sent: [table](#what-the-downloaded-app-sends).
 
-**Turning it off:** account menu, *Models & providers*, *Crash reports &
+**Turning it off:** account menu, *Your AI*, *Accounts*, *Crash reports &
 usage*. One switch covers shell, bundled backend, web view and analytics; your
 answer sticks, and an unreadable preference file counts as off.
 

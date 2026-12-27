@@ -27,7 +27,7 @@ import { ApplyChange, addCut, appliedIsCurrent, applyChange, clock, cutTotals, h
 import { chosenLook, lookOf, setLook } from "@/lib/editorLooks";
 import { ZoomState, decideZoom, framingAt, keepAllZooms, zoomRows, zoomState } from "@/lib/editorZooms";
 import { CutLevel } from "@/lib/editorEnums";
-import { speechReady } from "@/lib/editorApi";
+import { speechPlan } from "@/lib/editorSpeech";
 import { EditorJob, JobCode, helperHas } from "@/lib/editorShell";
 import { createPlayhead, cutSpans } from "@/lib/recordingPlayer";
 import { Button } from "@/components/ui/button";
@@ -74,11 +74,11 @@ const OWN_CARD = [EditorPhase.WRITING_KIT, EditorPhase.UPLOADING, EditorPhase.PU
  * @param compileWith  The exact joins after an edit, in place of the helper's (the preview gives it).
  * @param offersWith  What the helper offers for the recording (a take's clicks and suggested zooms, the looks it
  *                    can be given, the moments marked in it), in place of the helper's (the preview gives it).
- * @param askSpeech  Which of the person's keys can transcribe (`speechReady`); the preview gives its own.
+ * @param askSpeech  Where a transcript would be made: this computer or one of the person's keys (`speechPlan`); the preview gives its own.
  * @param onReveal   Shows the recording in Finder; omit where nothing can.
  * @param initialLevel, initialTab  For the preview; a person never sets them.
  */
-export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, stillsWith, openWith, listenWith, compileWith, offersWith, askSpeech = speechReady, onReveal, initialLevel, initialTab = "cut" }) {
+export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, stillsWith, openWith, listenWith, compileWith, offersWith, askSpeech = speechPlan, onReveal, initialLevel, initialTab = "cut" }) {
   const { i18n, t } = useLingui();
   const { confirm, dialog } = useConfirm();
   const [level, setLevel] = useState(initialLevel || video.cut?.level || CutLevel.MEDIUM);

@@ -228,11 +228,11 @@ export default function McpConnectDialog({
       footer={
         <>
           {server && (
-            <Button type="button" size="sm" variant="destructive" onClick={() => onDisconnect?.(server)}>
+            <Button type="button" variant="destructive" onClick={() => onDisconnect?.(server)}>
               <Trans>Disconnect</Trans>
             </Button>
           )}
-          <Button type="submit" form={formId} size="sm" disabled={phase === PHASE_STARTING}>
+          <Button type="submit" form={formId} disabled={phase === PHASE_STARTING}>
             {phase === PHASE_STARTING && <Spinner className="size-3.5" />}
             {primaryLabel}
           </Button>

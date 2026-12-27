@@ -92,7 +92,9 @@ time. A full-bleed workspace has no page title and keeps the bar's trail.
 over once it has scrolled away.
 
 Forms use `Input`, `Textarea` (auto-growing, the field radius) and `Select`.
-A field is a rectangle; capsules are for badges and chips only. Radii are
+A field is a rectangle; capsules are for badges and chips only. All three are
+the page's colour (`bg-background`, white in light) inside the `--control`
+edge, never a grey fill: three grey dropdowns on a white card read as slabs (2026-12-24). Radii are
 concentric: controls `rounded-lg` (8px), cards `rounded-xl`, dialogs
 `rounded-2xl`.
 
@@ -594,6 +596,7 @@ are the canonical choices; migrate the others when a change touches them.
 | Page frame | `ui/page`'s `Page` + `PageHeader` (title, one line of `status`, `actions`, `help` behind a "?") + `Section`. No paragraph under a title: the explanation goes in `help` | `.page-toolbar` rows, a `<p className="app-subtle">` under an `<h1>`, a back arrow on a top-level page |
 | Card | `ui/card`'s `Card`: `rounded-xl border bg-card p-6`, `CardFooter` pinned with `mt-auto`, variants `default` / `interactive` (+ `cardLinkClass` on the title) / `hero` (one a screen) / `quiet`. Items of one kind are rows in one `Card className="gap-0 p-0"`, not a card each | hand-rolled `rounded-xl border bg-card` boxes (a burn-down budget in `check:design`); `.connection-card` CSS; `.conn-tile` |
 | Grid of cards | `ui/page`'s `TileGrid`: `size` sm/md/lg for open sets, `cols` 2/3/4 for a set of known size | per-page `grid-cols-*` ladders and `minmax()` widths (there were eight) |
+| A vendor's mark (a provider, a connector, an agent) | `LOGOS` and the `*Mark` components in `connections/logos.jsx`: the owner's own file in `public/icons/`, or its one-colour mark inline in the page's ink. Each is recorded in `brand-marks.json` with its owner and where it was fetched, and `check:brand` fails a mark with no record or one changed without it. A proposed board on the canvas takes its marks from the same files | a mark drawn by hand, recoloured, or copied from memory (fifteen were stand-ins on 2026-09-29; by 2026-12-24 Gemini's was a shape Google had replaced and Anthropic's wore Claude's orange); a one-colour mark left to inherit a tile's grey |
 | Multi-line field | `ui/textarea`'s `Textarea`: field radius, auto-grows to `max-h-80` then scrolls | raw `<textarea>` with a pasted class string; `.app-textarea`; any capsule radius on a field |
 | Busy indicator | `ui/spinner` (currentColor, `label` prop for `role="status"`) | `<Loader2 className="animate-spin">` — the fork that grew back after twelve were consolidated |
 | Long-running agent work | `PipelineProgress` (ladder + rotating subtitle) | bare spinners on multi-second waits |
@@ -977,7 +980,8 @@ The tree, measured against this file. Fix each when a change touches it.
   field", split out of `--border`, which was doing both jobs at 1.27:1 and
   therefore neither; 3:1 at first, eased to about 2:1 on 2026-11-03 because
   at 3:1 every field's outline out-shouted its text, with the label, the fill
-  and a 3:1 focus ring carrying the rest), and `--text-2xs` (11px, decoration only).
+  and a 3:1 focus ring carrying the rest; the fill went on 2026-12-24, when
+  fields became white), and `--text-2xs` (11px, decoration only).
 - ~~**`ui/card` has zero importers**~~ **Closed 2026-11-02** with the page
   frame: `Card`, `PageHeader`, `Section`, `TileGrid` and `Textarea` exist and
   every routed screen uses them. Forty hand-rolled boxes remain inside

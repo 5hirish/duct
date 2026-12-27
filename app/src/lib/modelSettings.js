@@ -34,6 +34,8 @@ export const SETTINGS_DEFAULTS = Object.freeze({
   image_model: "",
   // The same for clips: empty is "whichever of my keys can make video".
   video_model: "",
+  // And for transcripts: empty is "whichever of my keys can time each word".
+  speech_model: "",
 });
 
 /**
@@ -55,6 +57,7 @@ export async function fetchModelSettings() {
       engine: String(body?.engine || ""),
       image_model: String(body?.image_model || ""),
       video_model: String(body?.video_model || ""),
+      speech_model: String(body?.speech_model || ""),
     };
   } catch {
     return { ...SETTINGS_DEFAULTS };

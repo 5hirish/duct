@@ -137,6 +137,11 @@ the document itself. Everything a model wrote is untrusted: it runs in
   board answers `look` by moving there and ringing it, and `bringRight` opens
   the pane it is on. With no board around it, it is the frame's name.
   `/preview`: `canvas-frame-links`.
+- **The SEO audit's report on the canvas is the audit screen's report**
+  (`FrameFormat.AUDIT` in `lib/canvasFrames.js`): the site-audit skill stores
+  the audit's own row, and the board draws its `structured_json.structured_data`
+  with `SiteHealthReport`. It is Duct's artifact drawn from data, so it gets no
+  sandbox of its own. `/preview`: `canvas-board-audit`.
 - **A file on the canvas is drawn as itself**
   (`components/canvas/FilePreview.jsx`, rules in `lib/filePreview.js`): a
   row of kind `file`, its bytes fetched as a member and capped

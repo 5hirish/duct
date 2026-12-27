@@ -581,9 +581,12 @@ class AutonomousInsightsRunner:
         # plans no posts pays a line for it. After Spawn, like the sets below:
         # a helper is never handed one.
         skills: Any = None
+        audit_web: tuple[str, ...] = ()
         if chat and self._canvas and session is not None and project_id is not None and emit is not None and replay is None:
+            from agents.audit.v1.canvas import AUDIT_WEB_TOOLS, build_audit_skill_lc
             from agents.content.v1.skills import build_canvas_skills
 
+            audit_web = AUDIT_WEB_TOOLS
             skills = build_canvas_skills(
                 session, project_id, emit,
                 api_key=self._api_key, provider=self.provider, model=self.model, thinking=self._thinking,
@@ -593,6 +596,16 @@ class AutonomousInsightsRunner:
                     identity="" if injected_llm else credential_identity(self._api_key),
                     provider=None if injected_llm else self.provider,
                     sees_images=model_sees_images(self.model),
+                ),
+                # The site audit is the audit's own crawl and report tools,
+                # built by it and mounted here: a skill of this chat, never a
+                # call into the audit's agent. It opens what this chat may
+                # open (``reach``), and its report's digest runs on this run's
+                # key, which a caller that brought its own model did not give.
+                audit=build_audit_skill_lc(
+                    session, project_id, emit, user_id=user_id, conversation_id=conversation_id,
+                    api_key="" if injected_llm else self._api_key, provider=self.provider, model=self.model,
+                    refuse=reach.refuse,
                 ),
             )
             tools += skills.tools
@@ -637,9 +650,10 @@ class AutonomousInsightsRunner:
         helper_tools = pick_read_tools([*tools, *helper_web])
         if web_tools:
             tools += web_tools
-            # Before a page is opened, by this agent or a helper it sends.
+            # Before a page is opened, by this agent, a helper it sends or
+            # the audit it runs as a skill.
             own_middleware.append(
-                tool_sources_middleware((WEB_FETCH_TOOL, SPAWN_TOOL, TASK_TOOL), reach.hear)
+                tool_sources_middleware((WEB_FETCH_TOOL, SPAWN_TOOL, TASK_TOOL, *audit_web), reach.hear)
             )
 
         if skills:
@@ -962,6 +976,10 @@ class AutonomousInsightsRunner:
             from agents.content.v1.skills import restore_board
 
             await restore_board(session, emit)
+        if is_resume and session is not None and getattr(session, "audit", None) is not None:
+            from agents.audit.v1.canvas import restore_audit
+
+            await restore_audit(session)
         await loop.run(opening, resume=is_resume, chat_idle_timeout=chat_idle_timeout)
 
     def _looks(self, session: Any, emit: Callable | None) -> Callable | None:

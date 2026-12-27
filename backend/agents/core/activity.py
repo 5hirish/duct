@@ -455,6 +455,35 @@ def _pages_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[str
     }
 
 
+# How many of a crawl's pages its row names. The count says how many were read.
+CRAWL_URLS_SHOWN = 10
+# One page of a crawl as the audit writes it for the model (``crawl_block`` in
+# agents/audit/prompts.py): its address and the status it answered with.
+_CRAWLED_PAGE = re.compile(r'<page url="([^"]*)" type="[^"]*" status="(\d+)">')
+
+
+def _crawl_start(args: dict[str, Any]) -> dict[str, Any]:
+    """The audit's CrawlSite on the canvas: a whole site read in one call."""
+    url = _text(args.get("url"))
+    return {"kind": ActivityKind.WEB_FETCH, "title": _host(url) or url, "meta": {"urls": [url] if url else []}}
+
+
+def _crawl_finish(args: dict[str, Any], result: Any, is_error: bool) -> dict[str, Any]:
+    # A refusal is an envelope; a crawl is the audit's own text, which is none.
+    env = _envelope(result)
+    pages = _CRAWLED_PAGE.findall(result) if isinstance(result, str) and not env else []
+    read = [url for url, status in pages if status != "0"]
+    ok = _ok(env, is_error) and bool(read)
+    url = _text(args.get("url"))
+    return {
+        "kind": ActivityKind.WEB_FETCH,
+        "status": StepStatus.SUCCESS if ok else StepStatus.ERROR,
+        "title": _host(url) or url,
+        "meta": {"urls": read[:CRAWL_URLS_SHOWN], "count": len(read), "failed": len(pages) - len(read)},
+        "error": "" if ok else _text(env.get("message")),
+    }
+
+
 def _memory_search_start(args: dict[str, Any]) -> dict[str, Any]:
     return {"kind": ActivityKind.MEMORY, "title": _text(args.get("query"))[:TITLE_CHARS]}
 
@@ -700,7 +729,8 @@ def _context_fields(record: dict[str, Any], *_rest: Any) -> dict[str, Any]:
 # strip), SayGoal (its words are in the chat), the execution proposal (the
 # change-set card), and the audit's
 # report builders — Start / Add / Finalize / SubmitAuditReport — whose
-# progress is the audit's own step ladder. And LoadTools
+# progress is the audit's own step ladder (on the canvas, where the audit is a
+# skill, the stored report's artifact card). And LoadTools
 # (agents/core/deferred_tools.py): it reads nothing of the person's and does
 # nothing they asked for, and what it loads draws its own row the moment it is
 # used, so a "loaded tools" card would be the harness talking to itself in
@@ -710,6 +740,9 @@ ACTIVITY_TOOLS: dict[str, tuple[Callable[..., dict], Callable[..., dict]]] = {
     "WebSearch": (_search_start, _search_finish),
     "WebFetch": (_fetch_page_start, _fetch_page_finish),
     "FetchPages": (_pages_start, _pages_finish),
+    # The audit's crawl, when the canvas agent runs it as a skill
+    # (agents/audit/v1/canvas.py). On its own screen the crawl is a step.
+    "CrawlSite": (_crawl_start, _crawl_finish),
     GENERATE_IMAGE_TOOL: (_image_start, _image_finish),
     EDIT_IMAGE_TOOL: (_image_start, _image_finish),
     GENERATE_VIDEO_TOOL: (_video_start, _video_finish),

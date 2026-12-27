@@ -552,6 +552,10 @@ msgid "{contentGaps, plural, one {# gap} other {# gaps}}"
 msgstr "{contentGaps, plural, other {# 差距}}"
 
 #: src/components/editor/CutItDown.jsx
+msgid "{cost} in all, transcribed on this computer for free"
+msgstr "共 {cost}，在此计算机上免费转录"
+
+#: src/components/editor/CutItDown.jsx
 msgid "{cost} in all, transcribed on your {provider} key"
 msgstr "共计{cost}，使用你的 {provider} 密钥转写"
 
@@ -562,6 +566,10 @@ msgstr "{cost}，使用你自己的密钥"
 #: src/components/editor/NewVideoDialog.jsx
 msgid "{cost} on your own model keys. Audio and transcript leave this computer, the video stays."
 msgstr "{cost}，使用你自己的模型密钥。音频和文字稿会离开这台电脑，视频留在本地。"
+
+#: src/components/editor/NewVideoDialog.jsx
+msgid "{cost} on your own model keys. Transcribed on this computer: the transcript leaves it, the audio and video stay."
+msgstr "{cost} 使用你自己的模型密钥。在此计算机上转录：转录文本传输出去，音视频保留在本地。"
 
 #: src/components/content/PostVideo.jsx
 msgid "{cost} to make"
@@ -684,6 +692,10 @@ msgstr "{days, plural, other {# 天}}"
 msgid "{destructiveCount, plural, one {# destructive change} other {# destructive changes}} — {destructiveNames}."
 msgstr "{destructiveCount, plural, other {# 破坏性变更}}——{destructiveNames}。"
 
+#: src/components/models/JobPlaces.jsx
+msgid "{done} of {total}"
+msgstr "{done} / {total}"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "{done} of 12 checks done"
 msgstr "已完成 {done} / 12 项检查"
@@ -759,6 +771,10 @@ msgstr "{found, plural, one {跨 {areaCount} 个区域共有 # 项发现} other 
 #: src/components/artifacts/blocks/Details.jsx
 msgid "{found, plural, one {# finding} other {# findings}}"
 msgstr "{found, plural, one {# 项发现} other {# 项发现}}"
+
+#: src/components/models/JobPlaces.jsx
+msgid "{free} free on disk"
+msgstr "磁盘可用空间 {free}"
 
 #: src/components/editor/ZoomPanel.jsx
 msgid "{from} to {to}"
@@ -934,6 +950,10 @@ msgstr "{landingPages, plural, other {# 个着陆页}}"
 msgid "{landingPages, plural, one {# page} other {# pages}}"
 msgstr "{landingPages, plural, other {# 个页面}}"
 
+#: src/lib/jobModels.js
+msgid "{languages} languages"
+msgstr "{languages} 种语言"
+
 #: src/components/content/FeedSummary.jsx
 #~ msgid "{left, plural, one {# item left out} other {# items left out}}"
 #~ msgstr "{left, plural, other {已排除 # 项}}"
@@ -992,6 +1012,10 @@ msgstr "已核对 {total} 个数值中的 {matched} 个"
 msgid "{maxDays, plural, one {Up to # post} other {Up to # posts}}"
 msgstr "{maxDays, plural, one {最多 # 个帖子} other {最多 # 个帖子}}"
 
+#: src/components/models/JobPlaces.jsx
+msgid "{memory} memory"
+msgstr "{memory} 内存"
+
 #: src/components/insights/desk/DeskLists.jsx
 msgid "{messageCount, plural, one {# message} other {# messages}}"
 msgstr "{messageCount, plural, other {# 条消息}}"
@@ -1032,6 +1056,10 @@ msgstr "{more, plural, one {以及另外 # 个页面} other {以及另外 # 个�
 msgid "{more} more to look at, {fine} fine."
 msgstr "还有 {more} 项值得看看，{fine} 项没问题。"
 
+#: src/lib/jobModels.js
+msgid "{most} reference pictures"
+msgstr "最多 {most} 张参考图片"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "{ms} ms to the first byte"
 msgstr "首字节用时 {ms} ms"
@@ -1063,6 +1091,10 @@ msgstr "{n} 天前"
 #: src/components/artifacts/ExportMenu.jsx
 msgid "{name} (.csv)"
 msgstr "{name} (.csv)"
+
+#: src/components/models/JobPlaces.jsx
+msgid "{name} is by {maker}, shared under the {licence} licence."
+msgstr "{name} 由 {maker} 提供，基于 {licence} 许可证共享。"
 
 #: src/components/connections/FirstSourceCelebration.jsx
 msgid "{name} is connected."
@@ -1127,6 +1159,10 @@ msgstr "{name} 未附加——每个文件限制为 {max} MB。"
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "{named} data"
 msgstr "{named} 数据"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "{names}, while Duct is open"
+msgstr "{names}，Duct 打开时"
 
 #: src/app/(app)/connections/page.jsx
 msgid "{needsYou, plural, one {# needs you} other {# need you}}"
@@ -1223,6 +1259,10 @@ msgid "{pending, plural, one {Approve & generate # image — one by one} other {
 msgstr "{pending, plural, other {批准并生成 # 张图片——逐个}}"
 
 #: src/components/models/UsagePanel.jsx
+msgid "{percent}% of spending"
+msgstr "占支出的 {percent}%"
+
+#: src/components/models/UsagePanel.jsx
 msgid "{percent}% of tokens"
 msgstr "{percent}% 的 token"
 
@@ -1247,16 +1287,20 @@ msgid "{planAccount} — no API key, no extra bill."
 msgstr "{planAccount}——无需 API 密钥，无额外费用。"
 
 #: src/components/models/UsagePanel.jsx
-msgid "{planCalls, plural, one {plus # call on your ChatGPT plan} other {plus # calls on your ChatGPT plan}}"
-msgstr "{planCalls, plural, one {外加 ChatGPT 订阅计划中的 # 次调用} other {外加 ChatGPT 订阅计划中的 # 次调用}}"
+msgid "{planCalls, plural, one {Charged to your keys. # more call ran on your ChatGPT plan.} other {Charged to your keys. # more calls ran on your ChatGPT plan.}}"
+msgstr "{planCalls, plural, one {已记入你的密钥。还有 # 次调用在你的 ChatGPT 订阅计划中运行。} other {已记入你的密钥。还有 # 次调用在你的 ChatGPT 订阅计划中运行。}}"
+
+#: src/components/models/UsagePanel.jsx
+#~ msgid "{planCalls, plural, one {plus # call on your ChatGPT plan} other {plus # calls on your ChatGPT plan}}"
+#~ msgstr "{planCalls, plural, one {外加 ChatGPT 订阅计划中的 # 次调用} other {外加 ChatGPT 订阅计划中的 # 次调用}}"
 
 #: src/components/models/UsagePanel.jsx
 msgid "{planCalls} on your ChatGPT plan"
 msgstr "{planCalls} 次来自你的 ChatGPT 订阅计划"
 
 #: src/components/models/TierSummary.jsx
-msgid "{planName} · {planModelName} only"
-msgstr "{planName} · 仅限 {planModelName}"
+#~ msgid "{planName} · {planModelName} only"
+#~ msgstr "{planName} · 仅限 {planModelName}"
 
 #: src/components/content/AccountsTab.jsx
 msgid "{platform} · via {scheduler}"
@@ -1325,6 +1369,10 @@ msgstr "{read}，部分已读"
 #: src/components/content/PlanDayOne.jsx
 msgid "{ready} of {total} ready"
 msgstr "{total} 个中，{ready} 个已就绪"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "{ready} of {total} set up"
+msgstr "已设置 {ready} / {total}"
 
 #: src/components/content/PostViewport.jsx
 msgid "{ready} of {total} slides ready · slide {nextN} needs a picture"
@@ -1444,6 +1492,14 @@ msgstr "{shown} / {whole}"
 msgid "{size} context"
 msgstr "{size} 上下文"
 
+#: src/lib/jobModels.js
+msgid "{size} only"
+msgstr "仅限 {size}"
+
+#: src/lib/jobModels.js
+msgid "{size} pictures only"
+msgstr "仅限 {size} 张图片"
+
 #: src/components/canvas/FilePreview.jsx
 msgid "{size}, {width}"
 msgstr "{size}，{width}"
@@ -1505,20 +1561,20 @@ msgid "{thing} went through in part"
 msgstr "{thing} 已部分生效"
 
 #: src/components/models/TierSummary.jsx
-msgid "{tierName} has no key and nothing below it can run either."
-msgstr "{tierName} 没有密钥，其下方的任何内容也无法运行。"
+#~ msgid "{tierName} has no key and nothing below it can run either."
+#~ msgstr "{tierName} 没有密钥，其下方的任何内容也无法运行。"
 
 #: src/components/models/TierSummary.jsx
-msgid "{tierName} has no key, so that work runs on {servesName} instead."
-msgstr "{tierName} 没有密钥，因此该工作改为在 {servesName} 上运行。"
+#~ msgid "{tierName} has no key, so that work runs on {servesName} instead."
+#~ msgstr "{tierName} 没有密钥，因此该工作改为在 {servesName} 上运行。"
 
 #: src/components/models/TierCard.jsx
-msgid "{tierName} jobs run on <0>{servesName}</0> — this engine's default."
-msgstr "{tierName} 任务在 <0>{servesName}</0> 上运行——这是此引擎的默认设置。"
+#~ msgid "{tierName} jobs run on <0>{servesName}</0> — this engine's default."
+#~ msgstr "{tierName} 任务在 <0>{servesName}</0> 上运行——这是此引擎的默认设置。"
 
 #: src/components/models/TierCard.jsx
-msgid "{tierName} jobs run on <0>{servesName}</0> until you add a key."
-msgstr "{tierName} 任务在 <0>{servesName}</0> 上运行，直到你添加密钥。"
+#~ msgid "{tierName} jobs run on <0>{servesName}</0> until you add a key."
+#~ msgstr "{tierName} 任务在 <0>{servesName}</0> 上运行，直到你添加密钥。"
 
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "{title}, versions"
@@ -1531,6 +1587,10 @@ msgstr "{title}，版本"
 #: src/components/audit/QuickAnswer.jsx
 #~ msgid "{titleLength} characters, too short to say much"
 #~ msgstr ""
+
+#: src/components/models/UsagePanel.jsx
+msgid "{tokens} tokens"
+msgstr "{tokens} 个 token"
 
 #: src/components/models/UsagePanel.jsx
 msgid "{tokens} tokens · {calls, plural, one {# call} other {# calls}}"
@@ -1951,6 +2011,18 @@ msgstr "9月8日–14日 · Google Ads、Stripe"
 msgid "90 days"
 msgstr "90 天"
 
+#: src/components/models/JobPlaces.jsx
+msgid "A {download} download"
+msgstr "需下载 {download}"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "A {size} download"
+msgstr "需下载 {size}"
+
+#: src/components/models/JobPlaces.jsx
+msgid "a bigger picture costs more"
+msgstr "图片越大，费用越高"
+
 #: src/components/content/CarouselLook.jsx
 msgid "A caption over a photo"
 msgstr "照片上的字幕"
@@ -1970,6 +2042,10 @@ msgstr "与护栏匹配的变更会被阻止，无法自行应用。智能体了
 #: src/components/workspace/Folders.jsx
 msgid "A chat can work in up to 8 folders. Remove one to add another."
 msgstr "对话最多可在 8 个文件夹中工作。移除一个即可添加另一个。"
+
+#: src/components/models/JobPlaces.jsx
+msgid "a clip"
+msgstr "视频剪辑"
 
 #: src/lib/agentSession.js
 msgid "A connected account doesn't have access to that data. Check its permissions in the Toolbox."
@@ -2035,6 +2111,10 @@ msgstr "一个助手"
 msgid "A helper agent answered"
 msgstr "一个辅助智能体已回答"
 
+#: src/components/connections/ProviderCard.jsx
+msgid "A key is saved. Paste a new one to replace it."
+msgstr "已保存密钥。粘贴新密钥即可替换。"
+
 #: src/app/(app)/connections/page.jsx
 msgid "A key is scoped to ONE ad account — make sure it's the right one."
 msgstr "一个密钥仅限于一个广告账户——请确保它是正确的账户。"
@@ -2071,9 +2151,21 @@ msgstr "你输入时出现了更新的版本。两个版本都会保留。"
 msgid "A one-off. The report is still saved."
 msgstr "一次性运行。报告仍已保存。"
 
+#: src/components/models/JobPlaces.jsx
+msgid "a picture"
+msgstr "一张图片"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "A picture shows when the link is shared"
 msgstr "分享链接时会显示图片"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "A plan or a key"
+msgstr "订阅计划或密钥"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "A plan you already pay for costs nothing more, and a key is pay as you go."
+msgstr "你已付费的订阅计划无需额外付费，密钥则按量计费。"
 
 #: src/components/insights/desk/DeskQueue.jsx
 msgid "A problem Duct found"
@@ -2128,8 +2220,8 @@ msgid "A sample needs your AI key"
 msgstr "生成示例需要你的 AI 密钥"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "A saved key is already in use. Paste a new one to replace it, or choose Remove key to forget it."
-msgstr "一个已保存的密钥已在使用中。粘贴一个新密钥来替换它，或选择“移除密钥”来忘记它。"
+#~ msgid "A saved key is already in use. Paste a new one to replace it, or choose Remove key to forget it."
+#~ msgstr "一个已保存的密钥已在使用中。粘贴一个新密钥来替换它，或选择“移除密钥”来忘记它。"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "A saved post keeps its slides and numbers, so they're there when you plan."
@@ -2212,8 +2304,8 @@ msgid "a teammate's account"
 msgstr "队友的账户"
 
 #: src/app/(app)/settings/models/page.jsx
-msgid "A tier whose model has no key falls through to the next one along."
-msgstr "如果某个层级的模型没有密钥，则会顺延到下一个层级。"
+#~ msgid "A tier whose model has no key falls through to the next one along."
+#~ msgstr "如果某个层级的模型没有密钥，则会顺延到下一个层级。"
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "A tool {label} marks read-only runs straight away. Anything else asks you first, every time."
@@ -2327,6 +2419,7 @@ msgstr "账户：{accountName}"
 msgid "accounts"
 msgstr "账户"
 
+#: src/app/(app)/settings/models/page.jsx
 #: src/components/content/AccountsTab.jsx
 msgid "Accounts"
 msgstr "账户"
@@ -2410,9 +2503,15 @@ msgstr "添加话题标签"
 
 #: src/components/editor/CutItDown.jsx
 #: src/components/editor/NewVideoDialog.jsx
+#: src/components/models/JobPlaces.jsx
+#: src/components/models/YourAiOverview.jsx
 #: src/components/share/ShareSheet.jsx
 msgid "Add a key"
 msgstr "添加密钥"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Add a key for {name}"
+msgstr "添加 {name} 的密钥"
 
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "Add a pitch deck, a positioning doc or a brief, and Duct drafts your project from those too."
@@ -2454,6 +2553,11 @@ msgstr "添加 MCP 服务器"
 #: src/components/audit/QuickCheck.jsx
 msgid "Add an og:image at 1200 × 630 so shared links carry a picture."
 msgstr "添加 1200 × 630 的 og:image，让分享的链接带上图片。"
+
+#: src/app/(app)/settings/models/page.jsx
+#: src/components/models/YourAiOverview.jsx
+msgid "Add another"
+msgstr "再添加一个"
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Add another account"
@@ -2531,6 +2635,11 @@ msgstr "添加到 Cursor"
 #: src/components/docs/DocTools.jsx
 msgid "Add to this document"
 msgstr "添加到此文档"
+
+#: src/app/(app)/settings/models/page.jsx
+#: src/components/models/YourAiOverview.jsx
+msgid "Add your AI"
+msgstr "添加你的 AI"
 
 #: src/components/editor/CutItDown.jsx
 #~ msgid "Add your OpenRouter key"
@@ -2708,14 +2817,19 @@ msgstr "此线程中的所有文档"
 #~ msgstr "所有笔记"
 
 #: src/components/models/UsagePanel.jsx
-msgid "all on your ChatGPT plan, no key charged"
-msgstr "全部来自你的 ChatGPT 订阅计划，不消耗 Key"
+msgid "All of it ran on your ChatGPT plan. No key was charged."
+msgstr "全部运行在你的 ChatGPT 订阅计划上，未扣除密钥费用。"
+
+#: src/components/models/UsagePanel.jsx
+#~ msgid "all on your ChatGPT plan, no key charged"
+#~ msgstr "全部来自你的 ChatGPT 订阅计划，不消耗 Key"
 
 #: src/components/content/AnalyticsView.jsx
 msgid "All posts <0>· {rowCount}</0>"
 msgstr "所有帖子 <0>· {rowCount}</0>"
 
 #: src/app/(app)/execute/page.jsx
+#: src/components/models/UsagePanel.jsx
 #: src/components/settings/AgentAccess.jsx
 msgid "All projects"
 msgstr "所有项目"
@@ -2954,7 +3068,6 @@ msgstr "Duct 还需要知道什么"
 #: src/app/(app)/connections/page.jsx
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/McpConnectDialog.jsx
-#: src/components/connections/ProviderCard.jsx
 msgid "API key"
 msgstr "API 密钥"
 
@@ -3387,6 +3500,10 @@ msgstr "审计失败"
 #~ msgid "Audit my site"
 #~ msgstr "审计我的网站"
 
+#: src/lib/skills.js
+msgid "Audit my website and tell me what to fix first."
+msgstr "审计我的网站，告诉我先修复什么。"
+
 #: src/app/(start)/start/page.jsx
 #~ msgid "Audits it in about three minutes"
 #~ msgstr "在大约三分钟内审计它"
@@ -3405,20 +3522,20 @@ msgid "Auto"
 msgstr "自动"
 
 #: src/components/models/TierSummary.jsx
-msgid "Auto — whichever key can draw"
-msgstr "自动——任何可绘制的密钥"
+#~ msgid "Auto — whichever key can draw"
+#~ msgstr "自动——任何可绘制的密钥"
 
 #: src/components/models/TierSummary.jsx
-msgid "Auto — whichever key can make video"
-msgstr "自动——任何可制作视频的密钥"
+#~ msgid "Auto — whichever key can make video"
+#~ msgstr "自动——任何可制作视频的密钥"
 
 #: src/components/models/TierSummary.jsx
-msgid "Auto · {drawn}"
-msgstr "自动 · {drawn}"
+#~ msgid "Auto · {drawn}"
+#~ msgstr "自动 · {drawn}"
 
 #: src/components/models/TierSummary.jsx
-msgid "Auto · {made}"
-msgstr "自动 · {made}"
+#~ msgid "Auto · {made}"
+#~ msgstr "自动 · {made}"
 
 #: src/app/(app)/execute/page.jsx
 msgid "Autonomy"
@@ -3551,6 +3668,10 @@ msgstr "除了你搜索的，在两个或更多帖子中"
 #~ msgid "Biggest fixes"
 #~ msgstr "最大修复"
 
+#: src/lib/yourAi.js
+msgid "Billed by its host"
+msgstr "由其托管方计费"
+
 #: src/components/content/AccountsTab.jsx
 msgid "Bio"
 msgstr "简介"
@@ -3636,6 +3757,10 @@ msgstr "简报"
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Briefs, approved changes and what they did"
 #~ msgstr "简报、已批准的更改及其效果"
+
+#: src/lib/yourAi.js
+msgid "Briefs, audits, answers and drafts"
+msgstr "简报、审计、回答和草稿"
 
 #: src/components/editor/copy.js
 msgid "Bright and light. Your screen on a card over a soft sky."
@@ -3761,8 +3886,8 @@ msgid "by {publisher}"
 msgstr "由 {publisher}"
 
 #: src/components/models/UsagePanel.jsx
-msgid "By agent"
-msgstr "按智能体"
+#~ msgid "By agent"
+#~ msgstr "按智能体"
 
 #: src/components/onboarding/SignInCard.jsx
 msgid "By continuing you agree to the <0>Terms</0> and <1>Privacy Policy</1>."
@@ -3785,8 +3910,12 @@ msgid "By model"
 msgstr "按模型"
 
 #: src/components/models/UsagePanel.jsx
-msgid "By provider"
-msgstr "按提供商"
+#~ msgid "By provider"
+#~ msgstr "按提供商"
+
+#: src/components/models/JobPlaces.jsx
+msgid "By size"
+msgstr "按尺寸"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "by you"
@@ -3839,6 +3968,14 @@ msgstr "可更改"
 #: src/components/audit/QuickCheck.jsx
 msgid "Can Google find it?"
 msgstr "Google 能找到它吗？"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Can make transcripts."
+msgstr "可生成逐字稿。"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Can make transcripts. Your recordings never leave it."
+msgstr "可生成转录文本。你的录音绝不离开本地。"
 
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "Can read"
@@ -4044,8 +4181,12 @@ msgid "charged at a fraction of the rate"
 msgstr "以极低费率计费"
 
 #: src/components/models/UsagePanel.jsx
-msgid "Charges on your own provider key. Duct never bills them."
-msgstr "费用由你自己的提供商密钥承担。Duct 从不向你收费。"
+msgid "Charged to your keys in the last {windowDays} days. Duct never bills them."
+msgstr "近 {windowDays} 天记入你的密钥。Duct 从不向其计费。"
+
+#: src/components/models/UsagePanel.jsx
+#~ msgid "Charges on your own provider key. Duct never bills them."
+#~ msgstr "费用由你自己的提供商密钥承担。Duct 从不向你收费。"
 
 #: src/components/connections/ToolboxHero.jsx
 msgid "Charts"
@@ -4057,6 +4198,7 @@ msgstr "图表"
 msgid "Chat"
 msgstr "聊天"
 
+#: src/components/connections/ProviderCard.jsx
 #: src/components/models/UsagePanel.jsx
 msgid "ChatGPT plan"
 msgstr "ChatGPT 订阅计划"
@@ -4068,6 +4210,10 @@ msgstr "此账户暂时无法登录 ChatGPT"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "ChatGPT sign-in works in the free desktop app, for Mac, Windows and Linux. No API key, no extra bill."
 msgstr "ChatGPT 登录可在免费的桌面应用中使用，支持 Mac、Windows 和 Linux。无需 API 密钥，无额外费用。"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Cheapest first"
+msgstr "价格从低到高"
 
 #: src/components/audit/QuickAnswer.jsx
 #: src/components/audit/QuickCheck.jsx
@@ -4181,6 +4327,10 @@ msgstr "正在检查…"
 #: src/components/docs/DocTools.jsx
 msgid "Checklist"
 msgstr "清单"
+
+#: src/lib/skills.js
+msgid "Checks your website the way a search engine reads it, scores it, and ranks what to fix first."
+msgstr "以搜索引擎的方式检查你的网站，进行评分，并对优先修复事项排序。"
 
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "Chimes, videos, music"
@@ -4693,6 +4843,10 @@ msgstr "连接 Apify 后，Duct 会为你搜索 TikTok，通过话题标签或�
 msgid "Connect Apify in Toolbox"
 msgstr "在工具箱中连接 Apify"
 
+#: src/components/models/YourAiOverview.jsx
+msgid "Connect ChatGPT"
+msgstr "连接 ChatGPT"
+
 #: src/app/(app)/connections/page.jsx
 #: src/components/content/FeedSummary.jsx
 msgid "Connect GitHub"
@@ -4908,6 +5062,7 @@ msgid "Continue where you left off."
 msgstr "从上次停下的地方继续。"
 
 #: src/components/connections/ProviderCard.jsx
+#: src/components/models/YourAiOverview.jsx
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Continue with ChatGPT"
 msgstr "继续使用 ChatGPT"
@@ -4959,6 +5114,10 @@ msgstr "已紧密复制"
 #: src/components/AppErrorPanel.jsx
 msgid "Copied debug info"
 msgstr "已复制调试信息"
+
+#: src/lib/jobModels.js
+msgid "Copies the style of a picture you give it"
+msgstr "复制你提供的图片风格"
 
 #: src/components/workspace/CodeBlock.jsx
 msgid "copy"
@@ -5147,6 +5306,10 @@ msgstr "无法建议剪辑"
 msgid "Couldn't reach {server}"
 msgstr "无法连接到 {server}"
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "Couldn’t reach the download. Check your connection"
+msgstr "无法获取下载内容。请检查你的连接"
+
 #: src/lib/agentSession.js
 msgid "Couldn't reach the model provider. Check your connection and try again."
 msgstr "无法连接到模型提供商。请检查你的连接并重试。"
@@ -5297,7 +5460,6 @@ msgid "Customers, clients and partners are never named unless you say so."
 msgstr "除非你明确说明，否则客户、委托人和合作伙伴的名称不会被提及。"
 
 #: src/components/content/FormatLibrary.jsx
-#: src/components/models/TierSummary.jsx
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Customise"
 msgstr "自定义"
@@ -5792,7 +5954,6 @@ msgstr "不允许"
 #~ msgstr "没时间修复这些？Duct 可以为你执行其中的 <0>{totalFixes}</0> 项。"
 
 #: src/components/content/PublishModal.jsx
-#: src/components/models/TierSummary.jsx
 #: src/components/settings/AgentGrantPicker.jsx
 #: src/components/share/ShareSheet.jsx
 msgid "Done"
@@ -5805,6 +5966,7 @@ msgstr "完成"
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/canvas/CanvasFrames.jsx
 #: src/components/canvas/FilePreview.jsx
+#: src/components/models/JobPlaces.jsx
 msgid "Download"
 msgstr "下载"
 
@@ -5819,6 +5981,14 @@ msgstr "下载 HTML 报告"
 #: src/components/artifacts/ExportMenu.jsx
 msgid "Download this document"
 msgstr "下载此文档"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Downloading {name}"
+msgstr "正在下载 {name}"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Downloading the transcript model"
+msgstr "正在下载转录模型"
 
 #: src/lib/contentEnums.js
 msgid "Draft"
@@ -6093,6 +6263,14 @@ msgstr "Duct 没有可读取的工作。这个项目连接了仓库吗？"
 msgid "Duct has a quick question"
 msgstr "Duct 有一个快速问题"
 
+#: src/components/models/YourAiOverview.jsx
+msgid "Duct has no AI of its own. It works with one you already have."
+msgstr "Duct 没有自己的 AI。它配合你已有的 AI 使用。"
+
+#: src/components/models/UsagePanel.jsx
+msgid "Duct has no price for these models, so it cannot add them up."
+msgstr "Duct 没有这些模型的价格信息，因此无法汇总计算。"
+
 #: src/components/audit/QuickAnswer.jsx
 msgid "Duct has read {pages} pages."
 msgstr "Duct 已读取 {pages} 个页面。"
@@ -6156,6 +6334,10 @@ msgstr "Duct 需要获取此账号的更多权限才能进行此变更。"
 #: src/components/insights/ToolApproval.jsx
 msgid "Duct never deletes your files for good: this one goes to the Trash, where you can put it back. Keep it and nothing moves."
 msgstr "Duct 绝不会永久删除你的文件：此文件会被移至废纸篓，你可以将其恢复。选择保留，则什么也不会移动。"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Duct picks the model"
+msgstr "由 Duct 选择模型"
 
 #: src/components/AppSidebar.jsx
 msgid "Duct posts through the OS — open System Settings to turn them on or off"
@@ -6225,6 +6407,10 @@ msgstr "Duct 再次读取你的来源，并告诉你自 {since} 以来发生了�
 msgid "Duct role-plays the personas in your Brand settings. Advice, not a measurement."
 msgstr "Duct 会模拟你品牌设置中的受众画像。仅供参考，并非测量指标。"
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "Duct runs on AI you bring: a ChatGPT plan, or a key from a provider. Each can do different things, so this page shows what you have, what it costs you, and what Duct can do with it. A key is billed by its provider, never by Duct. Use one with a spending limit if your provider offers it."
+msgstr "Duct 基于你自带的 AI 运行：ChatGPT 订阅计划，或来自提供商的 Key。每种 AI 的能力各不相同，因此本页面展示了你拥有的 AI、其成本以及 Duct 如何使用它们。Key 由其提供商计费，Duct 从不收取费用。如果你的提供商提供此功能，建议使用设置了消费限额的 Key。"
+
 #: src/app/(start)/start/page.jsx
 #~ msgid "Duct runs on your own account, so an audit costs you cents — and Duct never sees your data twice."
 #~ msgstr "Duct 在你的账户上运行，因此一次审计只需你几美分——而且 Duct 绝不会两次看到你的数据。"
@@ -6234,8 +6420,8 @@ msgid "Duct runs on your own account, so an audit costs you cents. The same mode
 msgstr "Duct 使用你自己的账户运行，所以一次审计只需几分钱。同一个模型之后还会帮你写简报和帖子。"
 
 #: src/app/(app)/settings/models/page.jsx
-msgid "Duct runs on your own provider keys — paste one below, and its card says where that key is kept. Use a restricted or budget-capped key if your provider offers one."
-msgstr "Duct 在你的提供商密钥上运行——在下方粘贴一个，其卡片会显示该密钥的存储位置。如果你的提供商提供，请使用受限或有预算上限的密钥。"
+#~ msgid "Duct runs on your own provider keys — paste one below, and its card says where that key is kept. Use a restricted or budget-capped key if your provider offers one."
+#~ msgstr "Duct 在你的提供商密钥上运行——在下方粘贴一个，其卡片会显示该密钥的存储位置。如果你的提供商提供，请使用受限或有预算上限的密钥。"
 
 #: src/components/editor/RecordClicksAccess.jsx
 msgid "Duct saves where and when you click, in a file beside the recording on this Mac, and never what you type. macOS words this switch as keyboard access."
@@ -6246,8 +6432,8 @@ msgid "Duct scores the opening, the flow and what people would do with it, and y
 msgstr "Duct 会对开头、行文和受众反应打分，你的用户画像会表明是否会停下阅读。"
 
 #: src/app/(app)/settings/models/page.jsx
-msgid "Duct sends each job to the rung it deserves. Pick what sits on each one."
-msgstr "Duct 将每个任务发送到其应有的层级。选择每个层级上的内容。"
+#~ msgid "Duct sends each job to the rung it deserves. Pick what sits on each one."
+#~ msgstr "Duct 将每个任务发送到其应有的层级。选择每个层级上的内容。"
 
 #: src/app/(auth)/desktop-auth/page.js
 msgid "Duct should open automatically. If it doesn’t, use the button below."
@@ -6393,6 +6579,10 @@ msgstr "例如：3 人团队、创始人主导销售、可维持 8 个月。"
 msgid "e.g. We never bid on competitor brand terms"
 msgstr "例如：我们从不竞标竞争对手的品牌词"
 
+#: src/components/models/YourAiOverview.jsx
+msgid "Each AI can do different things. Duct only offers the ones that can do the job."
+msgstr "每种 AI 的能力各不相同。Duct 仅提供能够胜任该任务的 AI。"
+
 #: src/app/(app)/execute/page.jsx
 msgid "Each change is reverted using the rollback handle recorded when it was applied."
 msgstr "每次变更都会被回滚，使用应用时记录的回滚句柄。"
@@ -6412,6 +6602,10 @@ msgstr "每次搜索都会消耗此项目的 {serverName} 额度，因此 Duct �
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Each source Duct reads shows up here with the period it covers, and the provider’s own words when a pull fails."
 msgstr "Duct 读取的每个来源都会在此处显示，并附带其涵盖的时期，以及拉取失败时提供商自己的说明。"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Each turns on different jobs. Add the others when you need them."
+msgstr "每种 AI 可开启不同的任务。需要时可添加其他 AI。"
 
 #: src/components/content/PlanList.jsx
 msgid "Earlier"
@@ -6756,6 +6950,10 @@ msgstr "其他所有"
 #: src/components/artifacts/blocks/Details.jsx
 msgid "Everything found"
 msgstr "所有发现"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "Everything is set up"
+msgstr "已全部设置完毕"
 
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "Everything this Mac plays"
@@ -7171,13 +7369,25 @@ msgstr "字体文件大小不能超过 2.5 MB。"
 msgid "Font upload failed."
 msgstr "字体上传失败。"
 
+#: src/components/models/JobPlaces.jsx
+msgid "for a 10-minute video"
+msgstr "用于 10 分钟长的视频"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "For an agent that can't open a browser, such as CI or a remote machine. Duct shows a token once, and it works for a year."
 msgstr "适用于无法打开浏览器的智能体，例如 CI 或远程机器。Duct 会显示一次令牌，有效期为一年。"
 
+#: src/components/models/YourAiOverview.jsx
+msgid "For each job it uses one that does it well. You never have to choose."
+msgstr "针对每项任务，它都会自动选择擅长处理的 AI。你无需手动选择。"
+
 #: src/components/editor/NewVideoDialog.jsx
 msgid "For many recordings"
 msgstr "适合多个录制文件"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "For thinking and writing. Works with the plan you already have."
+msgstr "用于思考与写作。支持你已有的订阅计划。"
 
 #: src/components/workspace/MemoryRows.jsx
 msgid "Forget"
@@ -7253,6 +7463,12 @@ msgstr "此画布上的框架"
 msgid "Français"
 msgstr "法语"
 
+#: src/components/models/JobPlaces.jsx
+#: src/components/models/YourAiOverview.jsx
+#: src/lib/yourAi.js
+msgid "Free"
+msgstr "免费"
+
 #: src/components/onboarding/FrontDoor.jsx
 #~ msgid "Free · No account"
 #~ msgstr "免费 · 无需账号"
@@ -7273,6 +7489,18 @@ msgstr "测试期间免费，使用你自己的模型密钥。录制文件和渲
 #~ msgid "Free, and no account needed."
 #~ msgstr "免费，无需账户。"
 
+#: src/components/models/JobPlaces.jsx
+#~ msgid "Free, and nothing you make here leaves this computer."
+#~ msgstr "免费，且在此生成的任何内容都不会离开这台电脑。"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Free. A recording goes online only when this computer can’t finish it."
+msgstr "免费。仅当这台电脑无法完成时，录音才会在线处理。"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Free. The recording stays on this computer; only its transcript is saved to your Duct account."
+msgstr "免费。录音仅保留在此电脑上；只有转录文本会保存至你的 Duct 账号。"
+
 #: src/components/insights/ReportSchedule.jsx
 msgid "Fresh numbers every Monday."
 msgstr "每周一更新数据。"
@@ -7288,6 +7516,10 @@ msgstr "从"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "From"
 msgstr "从"
+
+#: src/components/models/JobPlaces.jsx
+msgid "From {amount}"
+msgstr "{amount} 起"
 
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "from {source}"
@@ -7447,13 +7679,14 @@ msgstr "获取 Duct 桌面应用"
 msgid "Get started"
 msgstr "开始使用"
 
+#: src/components/connections/ProviderCard.jsx
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Get the desktop app"
 msgstr "获取桌面应用"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Get the desktop app →"
-msgstr "获取桌面应用 →"
+#~ msgid "Get the desktop app →"
+#~ msgstr "获取桌面应用 →"
 
 #: src/components/audit/AuditWorkspace.jsx
 #~ msgid "Get the full audit →"
@@ -7462,6 +7695,14 @@ msgstr "获取桌面应用 →"
 #: src/components/content/VendorKeyForm.jsx
 msgid "Get your key from {vendor}"
 msgstr "从 {vendor} 获取你的密钥"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Getting ready"
+msgstr "准备中"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Getting ready: {done} of {size}"
+msgstr "准备中：{done} / {size}"
 
 #: src/components/editor/FindingCuts.jsx
 #: src/components/editor/JobProgress.jsx
@@ -7504,6 +7745,10 @@ msgstr "GitHub 已安装，但完成连接失败。请打开 GitHub 卡片并重
 #: src/app/(auth)/desktop-auth/page.js
 msgid "GitHub isn't set up on this server"
 msgstr "此服务器上未设置 GitHub"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Give Duct an AI to work with"
+msgstr "为 Duct 提供可使用的 AI"
 
 #: src/lib/skills.js
 msgid "Give me a weekly view of sign-ups and ad spend."
@@ -7568,6 +7813,10 @@ msgstr "目标："
 #: src/lib/memoryApi.js
 msgid "Goals"
 msgstr "目标"
+
+#: src/lib/jobModels.js
+msgid "Goes online only when this computer can’t finish"
+msgstr "仅当此电脑无法完成时才在线运行"
 
 #: src/components/editor/copy.js
 msgid "Going up"
@@ -8131,6 +8380,14 @@ msgstr "如果它为你节省了时间，在 GitHub 上点个星标就能帮助�
 msgid "If macOS asks, choose Quit & Reopen. When Duct is back, press Record and choose again"
 msgstr "如果 macOS 询问，选择“退出并重新打开”。Duct 重新打开后，点“录制”并重新选择"
 
+#: src/components/models/JobPlaces.jsx
+msgid "If this computer can’t do it, use {backupName}"
+msgstr "如果这台电脑无法处理，将使用 {backupName}"
+
+#: src/components/models/JobPlaces.jsx
+msgid "If this Mac can’t do it, use {backupName}"
+msgstr "如果这台 Mac 无法处理，将使用 {backupName}"
+
 #: src/components/settings/AgentAbilities.jsx
 msgid "If you also let it work on your behalf, only what you tick"
 msgstr "如果你同时允许其代你工作，则仅限你勾选的内容"
@@ -8157,10 +8414,13 @@ msgid "Image uploads aren't enabled in this environment."
 msgstr "此环境中未启用图片上传。"
 
 #: src/components/audit/AuditStepProgress.jsx
-#: src/components/models/TierSummary.jsx
 #: src/lib/agentScopes.js
 msgid "Images"
 msgstr "图片"
+
+#: src/lib/yourAi.js
+msgid "Images for your posts"
+msgstr "用于帖子的图片"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Impact × Effort"
@@ -8216,6 +8476,10 @@ msgstr "进行中"
 #~ msgid "In Rome, a host broke a tile and gave the guest half. Matching halves meant you were expected."
 #~ msgstr "在古罗马，主人会打碎一块瓦片并将一半交给客人。两半契合，即代表客人受邀而来。"
 
+#: src/lib/jobModels.js
+msgid "In the style of a picture you give it"
+msgstr "采用你所提供图片的风格"
+
 #: src/components/content/BrandContextForm.jsx
 #: src/components/content/PublishReviewPanel.jsx
 msgid "In their words"
@@ -8245,9 +8509,15 @@ msgstr "未启用"
 #~ msgid "Include {name}"
 #~ msgstr "包含 {name}"
 
+#: src/components/models/UsagePanel.jsx
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Included"
 msgstr "已包含"
+
+#: src/components/models/YourAiOverview.jsx
+#: src/lib/yourAi.js
+msgid "Included in your plan"
+msgstr "已包含在你的订阅计划中"
 
 #: src/components/execution/ChangeSetCard.jsx
 #~ msgid "Includes a change that always waits for you. It can be rolled back from here."
@@ -8279,8 +8549,8 @@ msgid "Install in VS Code"
 msgstr "安装到 VS Code"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Install the desktop app. Signing in hands the result back to a program on your computer, which a web page cannot receive."
-msgstr "安装桌面应用。登录会将结果返回到你电脑上的程序，网页无法接收。"
+#~ msgid "Install the desktop app. Signing in hands the result back to a program on your computer, which a web page cannot receive."
+#~ msgstr "安装桌面应用。登录会将结果返回到你电脑上的程序，网页无法接收。"
 
 #: src/components/UpdateToast.jsx
 msgid "Installing…"
@@ -8415,6 +8685,10 @@ msgstr "它在继续之前有一个问题。"
 msgid "It holds more data than Duct can swap out in one go. Ask Duct for a shorter version, then share that."
 msgstr "它包含的数据超出了 Duct 一次可替换的范围。请让 Duct 提供更简短的版本，然后再进行共享。"
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "It is in use. Try again when the transcript is done"
+msgstr "正在使用中。请在逐字稿完成后重试"
+
 #: src/app/(app)/editor/[videoId]/page.jsx
 msgid "It is saved beside the recording."
 msgstr "它保存在录制文件旁边。"
@@ -8528,6 +8802,14 @@ msgstr "创建者已离开项目"
 msgid "Its file can’t be found. It may have been made in another copy of Duct, on another computer."
 msgstr "找不到它的文件。它可能是在另一台电脑上的另一个 Duct 副本中创建的。"
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "Its files are deleted. You can download it again any time."
+msgstr "其文件已被删除。你可以随时重新下载。"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Its files are public. Anyone can run it, and no company can switch it off."
+msgstr "其文件是公开的。任何人都可以运行它，没有任何公司可以将其关闭。"
+
 #: src/lib/mcpServers.js
 msgid "Its sign-in expired or was revoked, so Duct can't use it until you reconnect."
 msgstr "其登录已过期或被撤销，Duct 无法使用它，直到你重新连接。"
@@ -8620,6 +8902,14 @@ msgstr "保留此帖子——将其添加到你的看板"
 msgid "Keep working when you hit a limit"
 msgstr "达到限制后继续工作"
 
+#: src/lib/jobModels.js
+msgid "Keeps every “um”"
+msgstr "保留每一个“嗯”"
+
+#: src/lib/jobModels.js
+msgid "Keeps every “um”, so cuts land on the word"
+msgstr "保留每一个“嗯”，以便剪辑精准落到词语上"
+
 #: src/lib/skills.js
 msgid "Keeps every page Duct writes short enough to finish: the answer on the first screen, each number once, a sentence where a chart would repeat itself."
 msgstr "保持 Duct 撰写的每个页面精短易读：首屏即出答案，每个数字只出现一次，图表重复处用一句话替代。"
@@ -8636,13 +8926,25 @@ msgstr "保留"
 msgid "Kept back by your setting"
 msgstr "已按你的设置保留"
 
+#: src/components/connections/ProviderCard.jsx
+msgid "Kept in this computer’s keychain. Duct can use it while the app is open."
+msgstr "保存在这台电脑的钥匙串中。应用打开期间 Duct 可以使用它。"
+
 #: src/lib/credentialStorage.js
 msgid "Kept only until you close the app, and reports that run without you cannot use it."
 msgstr "仅在你关闭应用前保留，且在你不在场时运行的报告无法使用它。"
 
+#: src/components/connections/ProviderCard.jsx
+msgid "Kept until you close this tab. Scheduled runs can’t use it."
+msgstr "保留至你关闭此标签页。定时运行无法使用它。"
+
 #: src/components/content/CloneSourceNote.jsx
 msgid "Kept:"
 msgstr "已保留："
+
+#: src/components/connections/ProviderCard.jsx
+msgid "Key"
+msgstr "Key"
 
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "Key event"
@@ -9100,8 +9402,8 @@ msgstr "加载你的品牌和支柱"
 #~ msgstr "加载你已连接的账户…"
 
 #: src/components/models/TierSummary.jsx
-msgid "Loading your models…"
-msgstr "加载你的模型…"
+#~ msgid "Loading your models…"
+#~ msgstr "加载你的模型…"
 
 #: src/components/settings/AgentGrantPicker.jsx
 msgid "Loading your projects…"
@@ -9236,6 +9538,10 @@ msgstr "小写，连字符"
 #: src/components/content/FormatLibrary.jsx
 msgid "Lowercase, numbers, hyphens only"
 msgstr "仅限小写、数字、连字符"
+
+#: src/lib/jobModels.js
+msgid "Lowest price"
+msgstr "价格最低"
 
 #: src/components/editor/RecordDialog.jsx
 #~ msgid "macOS has switched off Duct’s permission to record the screen. Turn it on again, then record."
@@ -9573,8 +9879,8 @@ msgid "Missing: {names}"
 msgstr "缺失：{names}"
 
 #: src/components/models/TierSummary.jsx
-msgid "Mixed providers"
-msgstr "混合提供商"
+#~ msgid "Mixed providers"
+#~ msgstr "混合提供商"
 
 #: src/components/connections/logos.jsx
 msgid "Mixpanel"
@@ -9588,17 +9894,21 @@ msgstr "Mixpanel 服务账户指南"
 msgid "Model calls"
 msgstr "模型调用"
 
-#: src/components/models/TierSummary.jsx
-msgid "Model for generating images"
-msgstr "图像生成模型"
+#: src/components/models/ModeList.jsx
+msgid "Model for {name}"
+msgstr "适用于 {name} 的模型"
 
 #: src/components/models/TierSummary.jsx
-msgid "Model for generating videos"
-msgstr "视频生成模型"
+#~ msgid "Model for generating images"
+#~ msgstr "图像生成模型"
+
+#: src/components/models/TierSummary.jsx
+#~ msgid "Model for generating videos"
+#~ msgstr "视频生成模型"
 
 #: src/components/models/TierCard.jsx
-msgid "Model for the {tierName} tier"
-msgstr "{tierName} 层级模型"
+#~ msgid "Model for the {tierName} tier"
+#~ msgstr "{tierName} 层级模型"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Model provider"
@@ -9616,8 +9926,16 @@ msgstr "模型"
 #: src/components/AppSidebar.jsx
 #: src/components/schedules/ScheduleCard.jsx
 #: src/lib/breadcrumbs.js
-msgid "Models & providers"
-msgstr "模型与提供商"
+#~ msgid "Models & providers"
+#~ msgstr "模型与提供商"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Models for this computer"
+msgstr "适用于这台电脑的模型"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Models for this Mac"
+msgstr "适用于这台 Mac 的模型"
 
 #: src/components/content/PlanViewport.jsx
 msgid "Modify"
@@ -9680,6 +9998,10 @@ msgstr "页面大部分内容要等脚本运行后才出现"
 #: src/lib/modelTiers.js
 msgid "Most of what runs"
 msgstr "大部分运行内容"
+
+#: src/lib/jobModels.js
+msgid "Most private"
+msgstr "隐私性最佳"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "Most recent"
@@ -9769,6 +10091,22 @@ msgstr "需要计算器或规划工具？随时提出。"
 #: src/app/(app)/connections/page.jsx
 msgid "Needed only if the token lacks business_management (no account discovery)."
 msgstr "仅当令牌缺少 business_management（无账户发现）时才需要。"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Needs {needs} of this computer’s {memory} of memory"
+msgstr "需要占用这台电脑 {memory} 内存中的 {needs}"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Needs {needs} of this Mac’s {memory} of memory"
+msgstr "需要占用这台 Mac {memory} 内存中的 {needs}"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Needs a download"
+msgstr "需要下载"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Needs a key"
+msgstr "需要 Key"
 
 #: src/components/connections/McpConnectors.jsx
 msgid "Needs an update"
@@ -9970,6 +10308,10 @@ msgstr "没有与“{query}”匹配的账号。"
 msgid "No account needed. Nothing is sent anywhere but your own model provider."
 msgstr "无需账户。数据仅发送到你自己的模型提供商。"
 
+#: src/components/models/UsagePanel.jsx
+msgid "No account recorded."
+msgstr "未记录任何账号。"
+
 #. placeholder {0}: connected.map((p) => p.label).join(", ")
 #: src/components/content/AccountsTab.jsx
 msgid "No accounts in {0} yet. Add them there, then refresh."
@@ -9990,6 +10332,10 @@ msgstr "无需 API 密钥"
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "No apps are open."
 #~ msgstr "没有打开的应用。"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "No bill from Duct"
+msgstr "Duct 不收取任何费用"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "No bill from Duct."
@@ -10129,24 +10475,36 @@ msgid "no key"
 msgstr "无密钥"
 
 #: src/components/models/TierCard.jsx
-msgid "No key"
-msgstr "无密钥"
+#~ msgid "No key"
+#~ msgstr "无密钥"
 
 #: src/components/models/TierSummary.jsx
-msgid "No key for {picked}, so clips are made with {made}."
-msgstr "{picked} 无密钥，因此剪辑由 {made} 制作。"
+#~ msgid "No key for {picked}, so clips are made with {made}."
+#~ msgstr "{picked} 无密钥，因此剪辑由 {made} 制作。"
 
 #: src/components/models/TierSummary.jsx
-msgid "No key for {picked}, so images are drawn with {drawn}."
-msgstr "{picked} 无密钥，因此图片由 {drawn} 绘制。"
+#~ msgid "No key for {picked}, so images are drawn with {drawn}."
+#~ msgstr "{picked} 无密钥，因此图片由 {drawn} 绘制。"
+
+#: src/components/models/ModeList.jsx
+msgid "No key for this model, so {runsOn} does this work"
+msgstr "未提供此模型的 Key，因此由 {runsOn} 执行此工作"
+
+#: src/components/connections/ProviderCard.jsx
+msgid "No key needed, in the desktop app."
+msgstr "在桌面应用中无需 Key。"
+
+#: src/components/connections/ProviderCard.jsx
+msgid "No key needed. You sign in at OpenAI, so Duct never sees your password."
+msgstr "无需 Key。你在 OpenAI 登录，因此 Duct 绝不会看到你的密码。"
 
 #: src/components/models/TierSummary.jsx
-msgid "No key of yours can generate images yet — add one on the Providers tab."
-msgstr "你的密钥尚无法生成图片——请在“提供商”选项卡中添加一个。"
+#~ msgid "No key of yours can generate images yet — add one on the Providers tab."
+#~ msgstr "你的密钥尚无法生成图片——请在“提供商”选项卡中添加一个。"
 
 #: src/components/models/TierSummary.jsx
-msgid "No key of yours can make video yet — add a Gemini or OpenRouter key on the Providers tab."
-msgstr "你的密钥尚无法制作视频——请在“提供商”选项卡中添加 Gemini 或 OpenRouter 密钥。"
+#~ msgid "No key of yours can make video yet — add a Gemini or OpenRouter key on the Providers tab."
+#~ msgstr "你的密钥尚无法制作视频——请在“提供商”选项卡中添加 Gemini 或 OpenRouter 密钥。"
 
 #: src/components/workspace/ComposerDials.jsx
 msgid "No key reaches a top model, so this runs as Heavy"
@@ -10157,8 +10515,8 @@ msgid "No key set"
 msgstr "未设置密钥"
 
 #: src/lib/modelTiers.js
-msgid "No key set for these models yet."
-msgstr "这些模型尚未设置密钥。"
+#~ msgid "No key set for these models yet."
+#~ msgstr "这些模型尚未设置密钥。"
 
 #: src/components/editor/PublishCard.jsx
 #~ msgid "No kit yet, so it goes out under the video's name with no description. Write the kit first to send a title, a description and tags."
@@ -10201,12 +10559,17 @@ msgid "No model calls in this window."
 msgstr "此窗口中无模型调用。"
 
 #: src/components/connections/EndpointProviderCard.jsx
+#: src/components/models/JobPlaces.jsx
 msgid "No model matches “{query}”."
 msgstr "无模型匹配“{query}”。"
 
 #: src/components/insights/desk/DeskComposer.jsx
-msgid "No model provider is connected, so this can’t run yet. <0>Connect one in Settings → Models & providers →</0> — what you typed is still here when you come back."
-msgstr "未连接模型提供商，因此尚无法运行。<0>在“设置”→“模型与提供商”中连接一个</0>——你输入的内容在你回来时仍会保留。"
+#~ msgid "No model provider is connected, so this can’t run yet. <0>Connect one in Settings → Models & providers →</0> — what you typed is still here when you come back."
+#~ msgstr "未连接模型提供商，因此尚无法运行。<0>在“设置”→“模型与提供商”中连接一个</0>——你输入的内容在你回来时仍会保留。"
+
+#: src/components/insights/desk/DeskComposer.jsx
+msgid "No model provider is connected, so this can’t run yet. <0>Connect one in Settings → Your AI →</0> — what you typed is still here when you come back."
+msgstr "尚未连接任何模型提供商，因此暂无法运行。<0>前往设置 → 你的 AI → 进行连接</0>——你输入的内容在返回后仍会保留。"
 
 #: src/components/content/SynthesisPanel.jsx
 msgid "No other tag repeats across these posts."
@@ -10233,8 +10596,8 @@ msgid "No preview yet"
 msgstr "暂无预览"
 
 #: src/components/models/UsagePanel.jsx
-msgid "no price for these models"
-msgstr "这些模型无价格"
+#~ msgid "no price for these models"
+#~ msgstr "这些模型无价格"
 
 #: src/app/(app)/execute/page.jsx
 msgid "No project"
@@ -10245,8 +10608,8 @@ msgid "No projects yet"
 msgstr "暂无项目"
 
 #: src/components/models/UsagePanel.jsx
-msgid "No provider recorded."
-msgstr "未记录提供商。"
+#~ msgid "No provider recorded."
+#~ msgstr "未记录提供商。"
 
 #: src/components/editor/NewVideoDialog.jsx
 msgid "No recordings in this folder. Duct reads mp4, mov, m4v, mkv and webm, and audio files."
@@ -10461,6 +10824,14 @@ msgstr "未连接"
 msgid "Not enough dated posts to chart a trend yet."
 msgstr "日期帖子不足，尚无法绘制趋势图。"
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "Not enough free space on this computer"
+msgstr "此电脑可用空间不足"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Not enough free space on this computer."
+msgstr "此电脑可用空间不足。"
+
 #: src/components/audit/AuditStepProgress.jsx
 msgid "not found"
 msgstr "未找到"
@@ -10472,6 +10843,11 @@ msgstr "未找到"
 #: src/components/connections/ConnectorPermissions.jsx
 msgid "Not granted"
 msgstr "未授予"
+
+#: src/app/(app)/settings/models/page.jsx
+#: src/components/models/YourAiOverview.jsx
+msgid "Not in use yet"
+msgstr "尚未投入使用"
 
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "Not included"
@@ -10517,8 +10893,8 @@ msgid "not on this computer"
 msgstr "不在此电脑上"
 
 #: src/components/models/TierCard.jsx
-msgid "Not on this engine"
-msgstr "不在此引擎上"
+#~ msgid "Not on this engine"
+#~ msgstr "不在此引擎上"
 
 #: src/components/content/PostCard.jsx
 #: src/components/editor/copy.js
@@ -10567,6 +10943,18 @@ msgstr "尚未评分。请与 Duct 一起修改并请求审核以获得评分。
 msgid "Not set"
 msgstr "未设置"
 
+#: src/components/models/JobPlaces.jsx
+msgid "Not set up for pictures yet"
+msgstr "尚未针对图片设置"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Not set up for transcripts yet"
+msgstr "尚未针对转录设置"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Not set up for video yet"
+msgstr "尚未针对视频设置"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "Not set. Duct asks you a question or two before it plans."
 msgstr "未设置。Duct 在规划前会问你一两个问题。"
@@ -10599,6 +10987,10 @@ msgstr "未转录"
 msgid "Not true"
 msgstr "不真实"
 
+#: src/lib/jobModels.js
+msgid "Not yet tested by Duct on recordings"
+msgstr "Duct 尚未在录音上进行测试"
+
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Note"
 #~ msgstr "备注"
@@ -10616,8 +11008,8 @@ msgid "Nothing banned. Drafts follow plain good writing."
 msgstr "无违禁内容。草稿遵循简洁的良好写作规范。"
 
 #: src/components/models/TierCard.jsx
-msgid "Nothing below this tier can run either — add a key to use {tierName}."
-msgstr "低于此层级的都无法运行——添加密钥以使用 {tierName}。"
+#~ msgid "Nothing below this tier can run either — add a key to use {tierName}."
+#~ msgstr "低于此层级的都无法运行——添加密钥以使用 {tierName}。"
 
 #: src/components/content/FeedSummary.jsx
 msgid "Nothing came back"
@@ -10626,6 +11018,10 @@ msgstr "没有返回任何内容"
 #: src/components/content/FeedSummary.jsx
 #~ msgid "Nothing came back at all. If no repository is connected yet, <0>connect one in the Toolbox</0>."
 #~ msgstr "什么也没有返回。如果还没有连接仓库，请<0>在工具箱中连接一个</0>。"
+
+#: src/components/models/ModeList.jsx
+msgid "Nothing can run this yet. Add a key."
+msgstr "暂无可运行项。请添加 Key。"
 
 #: src/components/settings/AgentConsent.jsx
 msgid "Nothing changed. You can close this tab."
@@ -10775,6 +11171,10 @@ msgstr "在你批准之前，任何内容都不会写入你的工具"
 #: src/app/(app)/scheduled/page.jsx
 msgid "Nothing scheduled yet"
 msgstr "还没有任何计划"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "Nothing set up yet"
+msgstr "暂未设置任何内容"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Nothing set, so each site guesses what to show"
@@ -10979,6 +11379,7 @@ msgid "On slide {0}"
 msgstr "在幻灯片 {0}"
 
 #: src/components/connections/FolderTiles.jsx
+#: src/components/models/JobPlaces.jsx
 msgid "On this computer"
 msgstr "在此电脑上"
 
@@ -10990,6 +11391,10 @@ msgstr "在此电脑上。点击曲别针图标将其附加到对话。"
 msgid "On this device"
 msgstr "在此设备上"
 
+#: src/components/models/JobPlaces.jsx
+msgid "On this Mac"
+msgstr "在此 Mac 上"
+
 #: src/lib/modelTiers.js
 msgid "On this server"
 msgstr "在此服务器上"
@@ -10997,6 +11402,10 @@ msgstr "在此服务器上"
 #: src/components/artifacts/blocks/Tracker.jsx
 msgid "On track"
 msgstr "正常"
+
+#: src/components/models/UsagePanel.jsx
+msgid "On your ChatGPT plan"
+msgstr "在你的 ChatGPT 计划中"
 
 #: src/components/editor/NewVideoDialog.jsx
 msgid "On your own model keys. Audio and transcript leave this computer, the video stays."
@@ -11066,6 +11475,14 @@ msgstr "每行一个，最多十个：博客、Substack（/feed）、YouTube 频
 msgid "One planned post was missed. Fit its topic into the days ahead if it is still worth making, without crowding any channel or moving the days I've drafted."
 msgstr "一篇计划中的帖子被遗漏了。如果仍值得制作，请将其主题安排到接下来的几天，避免占用任何渠道或移动已起草的日期。"
 
+#: src/components/models/AdvancedSettings.jsx
+msgid "One provider for all three, quota fallback and context compression"
+msgstr "单个提供商涵盖三者，支持配额回退与上下文压缩"
+
+#: src/lib/jobModels.js
+msgid "One reference picture"
+msgstr "一张参考图片"
+
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "One sentence"
 msgstr "一句话"
@@ -11089,6 +11506,18 @@ msgstr "一次性设置"
 #: src/components/artifacts/blocks/Details.jsx
 msgid "Ongoing"
 msgstr "进行中"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Online models"
+msgstr "在线模型"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Online, needs a key"
+msgstr "在线，需要 Key"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Online, on your key"
+msgstr "在线，使用你的 Key"
 
 #: src/components/editor/RecordSetup.jsx
 #~ msgid "Only {name}"
@@ -11129,6 +11558,18 @@ msgstr "仅当“需要应用密钥”开启时"
 #: src/components/audit/ShareReport.jsx
 msgid "Only members of this project can open the link. Nothing here is public."
 msgstr "只有此项目的成员才能打开链接。这里没有任何内容是公开的。"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Only models that can make pictures are listed. A ChatGPT plan can’t make them in Duct. What each model can do, and its price, is read from its maker’s public listing."
+msgstr "仅列出可生成图片的模型。ChatGPT 计划无法在 Duct 中生成图片。每个模型的功能及价格均读取自其官方公开列表。"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Only models that can make video are listed. A ChatGPT plan can’t make it in Duct."
+msgstr "仅列出可生成视频的模型。ChatGPT 计划无法在 Duct 中生成视频。"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Only models that time every word are listed. ChatGPT and Claude can’t, so they are not here."
+msgstr "仅列出支持逐字时间戳的模型。ChatGPT 和 Claude 不支持，因此未列出。"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Only on {bindingName}"
@@ -11205,8 +11646,8 @@ msgid "Open {vendor}"
 msgstr "打开 {vendor}"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Open <0>Settings → Models & providers → OpenAI</0> and choose <1>Continue with ChatGPT</1>."
-msgstr "打开 <0>设置 → 模型与提供商 → OpenAI</0> 并选择 <1>继续使用 ChatGPT</1>。"
+#~ msgid "Open <0>Settings → Models & providers → OpenAI</0> and choose <1>Continue with ChatGPT</1>."
+#~ msgstr "打开 <0>设置 → 模型与提供商 → OpenAI</0> 并选择 <1>继续使用 ChatGPT</1>。"
 
 #: src/components/editor/PublishControls.jsx
 msgid "Open accounts"
@@ -11241,6 +11682,10 @@ msgstr "打开 Duct"
 msgid "Open Duct for desktop to keep working in these folders."
 msgstr "打开 Duct 桌面应用以继续在这些文件夹中工作。"
 
+#: src/components/models/JobPlaces.jsx
+msgid "Open model"
+msgstr "开放模型"
+
 #: src/components/workspace/AgentChat.jsx
 msgid "Open model settings"
 msgstr "打开模型设置"
@@ -11248,6 +11693,10 @@ msgstr "打开模型设置"
 #: src/components/workspace/AgentChat.jsx
 msgid "Open model settings →"
 msgstr "打开模型设置 →"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Open models"
+msgstr "开放模型"
 
 #: src/components/editor/PublishControls.jsx
 msgid "Open on {platform}"
@@ -11516,13 +11965,17 @@ msgstr "或粘贴 API 密钥"
 #~ msgid "Or pick one up"
 #~ msgstr "或继续之前的会话"
 
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Or transcribe on this computer, free"
+msgstr "或在此电脑上免费转录"
+
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "Or use"
 #~ msgstr "或者使用"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Or use your ChatGPT plan"
-msgstr "或使用你的 ChatGPT 计划"
+#~ msgid "Or use your ChatGPT plan"
+#~ msgstr "或使用你的 ChatGPT 计划"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "or, here in your browser"
@@ -11592,8 +12045,8 @@ msgid "Outcomes"
 msgstr "成果"
 
 #: src/components/models/UsagePanel.jsx
-msgid "over {windowDays} days"
-msgstr "过去 {windowDays} 天"
+#~ msgid "over {windowDays} days"
+#~ msgstr "过去 {windowDays} 天"
 
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "Over 10 MB"
@@ -11660,6 +12113,10 @@ msgstr "付费"
 #: src/components/LocalInsightDetail.jsx
 msgid "Paid Ads"
 msgstr "付费广告"
+
+#: src/lib/yourAi.js
+msgid "Paid by Duct"
+msgstr "由 Duct 支付"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Pain points, goals, motivations..."
@@ -11772,6 +12229,11 @@ msgstr "暂停记忆"
 msgid "Paused"
 msgstr "已暂停"
 
+#: src/components/models/YourAiOverview.jsx
+#: src/lib/yourAi.js
+msgid "Pay as you go"
+msgstr "按量付费"
+
 #: src/components/onboarding/DocumentPicker.jsx
 msgid "PDF, Word, PowerPoint, Markdown or text. Up to five."
 msgstr "PDF、Word、PowerPoint、Markdown 或文本。最多五个。"
@@ -11858,8 +12320,12 @@ msgid "Pick it as the scheduler a project posts through in Content Studio, under
 msgstr "在 Content Studio 的“账号”下，将其选为项目发布帖子所使用的调度器。"
 
 #: src/components/connections/InstanceProviderCard.jsx
-msgid "Pick one of its models for a tier on the Tiers tab. Only models that can call tools are listed, because every Duct agent works by calling them."
-msgstr "在“层级”选项卡上为其层级选择一个模型。只列出可调用工具的模型，因为每个 Duct 智能体都通过调用工具来工作。"
+#~ msgid "Pick one of its models for a tier on the Tiers tab. Only models that can call tools are listed, because every Duct agent works by calling them."
+#~ msgstr "在“层级”选项卡上为其层级选择一个模型。只列出可调用工具的模型，因为每个 Duct 智能体都通过调用工具来工作。"
+
+#: src/components/connections/InstanceProviderCard.jsx
+msgid "Pick one of its models under Thinking and writing. Only models that can call tools are listed, because every Duct agent works by calling them."
+msgstr "在“思考与写作”下选择其模型之一。仅列出支持工具调用的模型，因为每个 Duct 智能体都通过调用工具来工作。"
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Pick the account to use:"
@@ -11905,9 +12371,21 @@ msgstr "正在选择钩子…"
 msgid "Picture"
 msgstr "图片"
 
+#: src/lib/yourAi.js
+msgid "pictures"
+msgstr "图片"
+
+#: src/lib/yourAi.js
+msgid "Pictures"
+msgstr "图片"
+
 #: src/components/audit/QuickAnswer.jsx
 msgid "Pictures have no description"
 msgstr "图片没有描述"
+
+#: src/lib/jobModels.js
+msgid "Pictures up to {size}"
+msgstr "最高 {size} 的图片"
 
 #: src/components/content/BrandContextForm.jsx
 #: src/components/content/PlanChanges.jsx
@@ -12252,6 +12730,14 @@ msgstr "上一张幻灯片"
 msgid "Previous week"
 msgstr "上一周"
 
+#: src/components/models/JobPlaces.jsx
+msgid "Prices are for a 10-minute video."
+msgstr "价格按 10 分钟视频计算。"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Prices are for one picture. “By size” models charge by how big and detailed the picture is."
+msgstr "价格按单张图片计算。“按尺寸”模型根据图片的尺寸和细节程度计费。"
+
 #: src/components/content/AccountsTab.jsx
 #~ msgid "Primary"
 #~ msgstr "主要"
@@ -12358,6 +12844,7 @@ msgstr "进度"
 #: src/app/(app)/content/page.jsx
 #: src/app/(app)/execute/page.jsx
 #: src/components/memory/MemoryPage.jsx
+#: src/components/models/UsagePanel.jsx
 #: src/lib/breadcrumbs.js
 msgid "Project"
 msgstr "项目"
@@ -12463,13 +12950,21 @@ msgid "Protect the edge"
 msgstr "保护边缘"
 
 #: src/app/(app)/settings/models/page.jsx
-msgid "Providers"
-msgstr "提供商"
+#~ msgid "Providers"
+#~ msgstr "提供商"
 
 #: src/components/editor/copy.js
 msgctxt "who can see a video"
 msgid "Public"
 msgstr "公开"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Public files. Nobody can switch it off."
+msgstr "公开文件。无法关闭。"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Public files. Nobody can switch them off."
+msgstr "公开文件。无法关闭。"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Public sector"
@@ -12878,9 +13373,16 @@ msgid "Reads your site the way Google does"
 msgstr "像 Google 一样读取你的网站"
 
 #: src/components/content/PlanDayOne.jsx
-#: src/components/models/TierCard.jsx
 #: src/components/workspace/AgentChat.jsx
 msgid "Ready"
+msgstr "就绪"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Ready for transcripts. You’re using an online model instead."
+msgstr "已准备好进行转录。你使用的是在线模型。"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Ready to use"
 msgstr "就绪"
 
 #: src/components/onboarding/ProviderRequiredCard.jsx
@@ -13168,8 +13670,8 @@ msgid "Remember this endpoint on Duct, so scheduled runs can use it"
 msgstr "在 Duct 上记住此端点，以便计划运行可以使用它。"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Remember this key on Duct"
-msgstr "在 Duct 上记住此密钥"
+#~ msgid "Remember this key on Duct"
+#~ msgstr "在 Duct 上记住此密钥"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/workspace/MemoryRows.jsx
@@ -13199,9 +13701,14 @@ msgstr "在 {at} 提醒我"
 #: src/app/(app)/editor/page.jsx
 #: src/app/(app)/execute/page.jsx
 #: src/components/connections/ManualConnectorCard.jsx
+#: src/components/models/JobPlaces.jsx
 #: src/components/ProjectMembers.jsx
 msgid "Remove"
 msgstr "移除"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "Remove “{name}” from this computer?"
+msgstr "从此电脑移除“{name}”？"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Remove {item}"
@@ -13235,6 +13742,10 @@ msgstr "从编辑器中移除"
 #: src/components/connections/ProviderCard.jsx
 msgid "Remove key"
 msgstr "移除密钥"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "Remove model"
+msgstr "移除模型"
 
 #: src/components/content/WritingSamples.jsx
 msgid "Remove post {n}"
@@ -13476,7 +13987,6 @@ msgstr "重置为内置"
 
 #: src/app/(app)/settings/models/page.jsx
 #: src/app/(app)/settings/profile/page.jsx
-#: src/components/models/TierSummary.jsx
 msgid "Reset to defaults"
 msgstr "重置为默认值"
 
@@ -13529,6 +14039,8 @@ msgstr "受限 API 密钥"
 msgid "Result"
 msgstr "结果"
 
+#: src/components/models/JobPlaces.jsx
+#: src/components/models/YourAiOverview.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Resume"
 msgstr "继续"
@@ -13540,6 +14052,14 @@ msgstr "重说"
 #: src/components/editor/copy.js
 msgid "Retakes"
 msgstr "重说"
+
+#: src/lib/jobModels.js
+msgid "Retired"
+msgstr "已停用"
+
+#: src/lib/jobModels.js
+msgid "Retired by its maker. Still works for now."
+msgstr "提供商已停用。目前仍可使用。"
 
 #: src/components/ConnectionBanner.jsx
 #: src/components/insights/desk/DeskQueue.jsx
@@ -13851,28 +14371,28 @@ msgid "Running on {model}: your ChatGPT plan doesn't include {picked}. An API ke
 msgstr "正在运行 {model}：你的 ChatGPT 套餐未包含 {picked}。需要 API 密钥或更高阶套餐。"
 
 #: src/lib/modelTiers.js
-msgid "Running on a key already on this computer, not one you added here."
-msgstr "正在使用此电脑上已有的密钥运行，而非你在此处添加的密钥。"
+#~ msgid "Running on a key already on this computer, not one you added here."
+#~ msgstr "正在使用此电脑上已有的密钥运行，而非你在此处添加的密钥。"
 
 #: src/lib/modelTiers.js
-msgid "Running on an open model this server offers — no key, and nobody is billed."
-msgstr "正在使用此服务器提供的开放模型运行——无需密钥，也无人计费。"
+#~ msgid "Running on an open model this server offers — no key, and nobody is billed."
+#~ msgstr "正在使用此服务器提供的开放模型运行——无需密钥，也无人计费。"
 
 #: src/lib/modelTiers.js
-msgid "Running on Duct's own key — we are paying for these runs."
-msgstr "正在使用 Duct 自己的密钥运行——我们正在为这些运行付费。"
+#~ msgid "Running on Duct's own key — we are paying for these runs."
+#~ msgstr "正在使用 Duct 自己的密钥运行——我们正在为这些运行付费。"
 
 #: src/lib/modelTiers.js
-msgid "Running on the ChatGPT plan you signed in with on this desktop."
-msgstr "正在使用你在此桌面登录的 ChatGPT 计划运行。"
+#~ msgid "Running on the ChatGPT plan you signed in with on this desktop."
+#~ msgstr "正在使用你在此桌面登录的 ChatGPT 计划运行。"
 
 #: src/lib/modelTiers.js
-msgid "Running on the key you pasted — this browser session only."
-msgstr "正在使用你粘贴的密钥运行——仅限此浏览器会话。"
+#~ msgid "Running on the key you pasted — this browser session only."
+#~ msgstr "正在使用你粘贴的密钥运行——仅限此浏览器会话。"
 
 #: src/lib/modelTiers.js
-msgid "Running on your saved key, the one that also funds scheduled runs."
-msgstr "正在使用你保存的密钥运行，该密钥也用于资助计划运行。"
+#~ msgid "Running on your saved key, the one that also funds scheduled runs."
+#~ msgstr "正在使用你保存的密钥运行，该密钥也用于资助计划运行。"
 
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Runs act as their creator. Recreate it from your account."
@@ -13897,8 +14417,8 @@ msgid "Runs at <0>{0}</0>, which its publisher hasn’t shown they run. What Duc
 msgstr "在 <0>{0}</0> 运行，其发布者尚未证明他们运行该地址。Duct 发送给它的内容，包括你的登录信息，将发送给实际运行者。"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Runs GPT models on a plan you already pay for. Signing in opens your browser; Duct never sees your password or your chats."
-msgstr "在你已付费的计划上运行 GPT 模型。登录会打开你的浏览器；Duct 绝不会看到你的密码或聊天记录。"
+#~ msgid "Runs GPT models on a plan you already pay for. Signing in opens your browser; Duct never sees your password or your chats."
+#~ msgstr "在你已付费的计划上运行 GPT 模型。登录会打开你的浏览器；Duct 绝不会看到你的密码或聊天记录。"
 
 #: src/app/(app)/scheduled/page.jsx
 msgid "Runs it already made stay in the project's activity, and their conversations stay open to you."
@@ -13919,6 +14439,14 @@ msgstr "每次 GitHub 发布版本时运行"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Runs on your ChatGPT Plus or Pro plan. Duct never sees your ChatGPT password or history."
 msgstr "在你的 ChatGPT Plus 或 Pro 计划上运行。Duct 绝不会看到你的 ChatGPT 密码或历史记录。"
+
+#: src/lib/jobModels.js
+msgid "Runs slowly"
+msgstr "运行缓慢"
+
+#: src/lib/jobModels.js
+msgid "Runs well"
+msgstr "运行良好"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Runs whether you are here or not"
@@ -13956,7 +14484,6 @@ msgstr "沙盒化"
 msgid "Sans serif"
 msgstr "无衬线"
 
-#: src/components/connections/ProviderCard.jsx
 #: src/components/content/AccountsTab.jsx
 #: src/components/content/DiscoverPage.jsx
 #: src/components/content/PostViewport.jsx
@@ -13995,6 +14522,14 @@ msgstr "保存更改"
 #: src/components/content/FormatLibrary.jsx
 msgid "Save failed."
 msgstr "保存失败。"
+
+#: src/components/connections/ProviderCard.jsx
+msgid "Save it to Duct, so scheduled runs can use it"
+msgstr "保存至 Duct，以便计划运行使用"
+
+#: src/components/connections/ProviderCard.jsx
+msgid "Save key"
+msgstr "保存密钥"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Save manager account"
@@ -14208,9 +14743,17 @@ msgstr "已预定于 {whenText}"
 msgid "Scheduled for you"
 msgstr "为你安排"
 
+#: src/lib/yourAi.js
+msgid "Scheduled runs"
+msgstr "计划运行"
+
 #: src/components/connections/ProviderCard.jsx
-msgid "Scheduled runs happen with no app open, so they always need a key."
-msgstr "预定运行在应用未打开时进行，因此它们始终需要密钥。"
+#~ msgid "Scheduled runs happen with no app open, so they always need a key."
+#~ msgstr "预定运行在应用未打开时进行，因此它们始终需要密钥。"
+
+#: src/components/connections/ProviderCard.jsx
+msgid "Scheduled runs need a key: a plan works only while Duct is open."
+msgstr "计划运行需要密钥：订阅计划仅在 Duct 打开时有效。"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Scheduler"
@@ -14347,6 +14890,10 @@ msgstr "搜索记忆"
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Search memory…"
 msgstr "搜索记忆…"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Search models"
+msgstr "搜索模型"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Search queries, clicks, impressions and average position."
@@ -14491,6 +15038,10 @@ msgstr "查看你的密钥或密码"
 #: src/components/settings/AgentAbilities.jsx
 msgid "See your projects and what Duct knows about each"
 msgstr "查看你的项目以及 Duct 对每个项目的了解"
+
+#: src/lib/jobModels.js
+msgid "See-through backgrounds"
+msgstr "透明背景"
 
 #: src/components/editor/PlayerFrame.jsx
 msgid "Seek"
@@ -14715,13 +15266,25 @@ msgstr "在项目设置中一次性设置，以便审计、洞察和内容保持
 msgid "Set to {configured}, stepped down for this model."
 msgstr "设置为 {configured}，此模型已降级。"
 
+#: src/components/models/JobPlaces.jsx
+msgid "Set up this computer"
+msgstr "配置此电脑"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Set up this Mac"
+msgstr "配置此 Mac"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Set up this product in Duct."
 msgstr "在 Duct 中设置此产品。"
 
 #: src/components/workspace/AgentChat.jsx
-msgid "Set which model runs each job in Settings → Models & providers."
-msgstr "在“设置”→“模型与提供商”中设置每个作业运行的模型。"
+#~ msgid "Set which model runs each job in Settings → Models & providers."
+#~ msgstr "在“设置”→“模型与提供商”中设置每个作业运行的模型。"
+
+#: src/components/workspace/AgentChat.jsx
+msgid "Set which model runs each job in Settings → Your AI."
+msgstr "在设置 → Your AI 中指定运行各个任务的模型。"
 
 #: src/app/(app)/connections/page.jsx
 msgid "Settings → API Keys. A read-only key is enough — Duct never flips flags."
@@ -14827,6 +15390,10 @@ msgstr "Shift+Enter 换行 · Esc 停止"
 #: src/components/content/FormatLibrary.jsx
 msgid "Ships with Duct · customising makes your own copy"
 msgstr "Duct 内置 · 自定义可创建你自己的副本"
+
+#: src/lib/yourAi.js
+msgid "Short clips for your posts"
+msgstr "用于帖子的短剪辑"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Short description"
@@ -15146,6 +15713,10 @@ msgstr "注册、登录和升级，在网页和应用中保持一致的名称。
 msgid "Since last time"
 msgstr "自上次以来"
 
+#: src/lib/skills.js
+msgid "Site audit"
+msgstr "网站审计"
+
 #: src/app/(app)/audit/seo/page.jsx
 #~ msgid "Site to audit"
 #~ msgstr "待审计网站"
@@ -15437,8 +16008,8 @@ msgid "Spending is per account, and every figure on this page is a charge on you
 msgstr "花费按账户计算，此页面上的每个数字都是你自己的提供商密钥产生的费用。"
 
 #: src/components/models/UsagePanel.jsx
-msgid "Spent"
-msgstr "已花费"
+#~ msgid "Spent"
+#~ msgstr "已花费"
 
 #: src/lib/modelTiers.js
 msgid "Standard"
@@ -15503,6 +16074,10 @@ msgstr "从报告开始"
 #: src/components/content/FormatLibrary.jsx
 msgid "Start with a title, then the structure as a table, then the rules…"
 msgstr "从标题开始，然后是表格结构，接着是规则……"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Start with one"
+msgstr "先从一个开始"
 
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Start with these"
@@ -15590,7 +16165,12 @@ msgstr "示例中仍有真实内容"
 msgid "Still watching at 3 s (%)"
 msgstr "3 秒时仍在观看 (%)"
 
+#: src/lib/jobModels.js
+msgid "Still works for now"
+msgstr "目前仍可用"
+
 #: src/app/(app)/editor/page.jsx
+#: src/components/models/JobPlaces.jsx
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr "停止"
@@ -15846,6 +16426,14 @@ msgstr "需要一分钟 · 大多数审计只需约一分钱"
 msgid "Takes a minute or two."
 msgstr "需要一两分钟。"
 
+#: src/lib/jobModels.js
+msgid "Takes a reference picture"
+msgstr "支持一张参考图"
+
+#: src/lib/jobModels.js
+msgid "Takes up to {most} reference pictures"
+msgstr "最多支持 {most} 张参考图"
+
 #: src/components/artifacts/blocks/ActionList.jsx
 msgid "Takes:"
 msgstr "耗时："
@@ -16039,6 +16627,10 @@ msgstr "操作失败"
 msgid "That didn’t work."
 msgstr "未成功。"
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "That didn’t work. Try again"
+msgstr "操作未成功，请重试"
+
 #: src/components/content/CloneFromUrlDialog.jsx
 msgid "That doesn't look like a link."
 msgstr "这看起来不像一个链接。"
@@ -16080,8 +16672,12 @@ msgid "That link isn't on tiktok.com."
 msgstr "该链接不在 tiktok.com 上。"
 
 #: src/lib/agentSession.js
-msgid "That model isn't available on this provider. Pick another under Settings → Models & providers."
-msgstr "该模型在此提供商上不可用。请在“设置”→“模型与提供商”下选择其他模型。"
+#~ msgid "That model isn't available on this provider. Pick another under Settings → Models & providers."
+#~ msgstr "该模型在此提供商上不可用。请在“设置”→“模型与提供商”下选择其他模型。"
+
+#: src/lib/agentSession.js
+msgid "That model isn't available on this provider. Pick another under Settings → Your AI."
+msgstr "该提供商不支持此模型。请在设置 → Your AI 中选择其他模型。"
 
 #: src/components/connections/McpConnectors.jsx
 msgid "That sign-in expired before it came back. Connect the server again."
@@ -16267,6 +16863,18 @@ msgstr "设计会显示在你的画布上。在任意部分留言即可修改，
 msgid "The document appears on your canvas. Ask for a change and Duct writes the next version."
 msgstr "文档会显示在你的画布上。提出修改需求，Duct 就会编写下一个版本。"
 
+#: src/components/models/JobPlaces.jsx
+msgid "The download arrived damaged. Try again."
+msgstr "下载的文件已损坏，请重试。"
+
+#: src/components/models/JobPlaces.jsx
+msgid "The download didn’t finish. Try again."
+msgstr "下载未完成，请重试。"
+
+#: src/components/models/JobPlaces.jsx
+msgid "The download stopped. Check your connection and try again."
+msgstr "下载已停止。请检查你的连接并重试。"
+
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "The edited video"
 #~ msgstr "剪辑后的视频"
@@ -16398,8 +17006,12 @@ msgid "The manager account wasn't saved."
 msgstr "管理员账户未保存。"
 
 #: src/lib/agentSession.js
-msgid "The model declined this request. Try wording it differently, or switch to another model under Settings → Models & providers."
-msgstr "模型拒绝了此请求。请尝试换种表述方式，或前往“设置 → 模型与提供商”切换至其他模型。"
+#~ msgid "The model declined this request. Try wording it differently, or switch to another model under Settings → Models & providers."
+#~ msgstr "模型拒绝了此请求。请尝试换种表述方式，或前往“设置 → 模型与提供商”切换至其他模型。"
+
+#: src/lib/agentSession.js
+msgid "The model declined this request. Try wording it differently, or switch to another model under Settings → Your AI."
+msgstr "模型拒绝了此请求。请尝试换种表述，或在设置 → Your AI 中切换到其他模型。"
 
 #: src/components/editor/copy.js
 msgid "The model did not answer. Try again."
@@ -16414,8 +17026,12 @@ msgid "The model provider is rate limiting us. Wait a minute, then try again."
 msgstr "模型提供商正在限制我们的请求速率。请等待一分钟，然后重试。"
 
 #: src/lib/agentSession.js
-msgid "The model provider rejected the API key. Check it under Settings → Models & providers."
-msgstr "模型提供商拒绝了 API 密钥。请在“设置”→“模型与提供商”下检查。"
+#~ msgid "The model provider rejected the API key. Check it under Settings → Models & providers."
+#~ msgstr "模型提供商拒绝了 API 密钥。请在“设置”→“模型与提供商”下检查。"
+
+#: src/lib/agentSession.js
+msgid "The model provider rejected the API key. Check it under Settings → Your AI."
+msgstr "模型提供商拒绝了此 API 密钥。请在设置 → Your AI 中检查。"
 
 #: src/lib/agentSession.js
 msgid "The model provider rejected the request. Try rephrasing."
@@ -16521,9 +17137,17 @@ msgstr "录制没有成功"
 msgid "The recording is no longer in its folder. Put it back, or add it again."
 msgstr "录制文件已不在原文件夹中。请放回原处，或重新添加。"
 
+#: src/lib/jobModels.js
+msgid "The recording never leaves this computer"
+msgstr "录音绝不离开此电脑"
+
 #: src/hooks/useAgentNotifications.js
 msgid "The reply is ready when you are."
 msgstr "回复已准备就绪，等你确认。"
+
+#: src/lib/skills.js
+msgid "The report appears on your canvas. Press Fix it on any fix and Duct works out that one change with you. Your site is never changed for you."
+msgstr "报告会出现在你的画布上。在任意修复项上点击“修复”，Duct 都会与你共同确定该项修改。你的网站绝不会被擅自修改。"
 
 #: src/lib/skills.js
 msgid "The report appears on your canvas. Set it to refresh weekly and the same page shows the new numbers."
@@ -16645,6 +17269,10 @@ msgstr "网站审计报告"
 msgid "the slide styles"
 msgstr "幻灯片样式"
 
+#: src/lib/jobModels.js
+msgid "The sound is sent to {sentTo}"
+msgstr "音频将发送至 {sentTo}"
+
 #: src/components/content/TextPostEditor.jsx
 msgid "The source, the link, or the why."
 msgstr "来源、链接或原因。"
@@ -16732,6 +17360,10 @@ msgstr "你正在录制的窗口已关闭，所以录制停止了。"
 #: src/components/onboarding/Invitation.jsx
 #~ msgid "The word on the bridge is Latin. It means both host and guest."
 #~ msgstr "桥上的词是拉丁语。它的意思兼指主人与客人。"
+
+#: src/lib/yourAi.js
+msgid "The words in your recordings, for cuts and captions"
+msgstr "录音中的文字，用于剪辑与字幕"
 
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
@@ -16834,6 +17466,10 @@ msgstr "思考中"
 msgid "Thinking · {took}s"
 msgstr "思考中 · {took} 秒"
 
+#: src/lib/yourAi.js
+msgid "Thinking and writing"
+msgstr "思考与写作"
+
 #: src/components/workspace/AgentChat.jsx
 #: src/components/workspace/Reasoning.jsx
 msgid "Thinking…"
@@ -16844,8 +17480,12 @@ msgid "This account can't use that model yet"
 msgstr "此账户尚不能使用该模型"
 
 #: src/lib/agentSession.js
-msgid "This API key isn't allowed to use that model. Pick another under Settings → Models & providers."
-msgstr "此 API 密钥不允许使用该模型。请在“设置”→“模型与提供商”下选择另一个。"
+#~ msgid "This API key isn't allowed to use that model. Pick another under Settings → Models & providers."
+#~ msgstr "此 API 密钥不允许使用该模型。请在“设置”→“模型与提供商”下选择另一个。"
+
+#: src/lib/agentSession.js
+msgid "This API key isn't allowed to use that model. Pick another under Settings → Your AI."
+msgstr "此 API 密钥无权使用该模型。请在设置 → Your AI 中选择其他模型。"
 
 #: src/app/(app)/apps/[appId]/page.jsx
 msgid "this app"
@@ -16883,6 +17523,8 @@ msgstr "这可能需要一分钟。"
 msgid "This can’t be applied: none of its changes can go ahead. Ask Duct in chat to suggest it again."
 msgstr "无法应用：其中的变更均无法执行。请在对话中让 Duct 重新建议。"
 
+#: src/components/models/JobPlaces.jsx
+#: src/components/models/YourAiOverview.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "This computer"
 msgstr "这台电脑"
@@ -16932,16 +17574,16 @@ msgid "This document uses markup the visual editor can’t show, so you’re edi
 msgstr "此文档使用了可视化编辑器无法显示的标记，因此你正在以文本形式编辑它。未进行任何更改。"
 
 #: src/components/models/TierCard.jsx
-msgid "This engine runs Anthropic models only, so {tierNameLower} jobs run on <0>{servesName}</0> — this engine's default."
-msgstr "此引擎仅运行 Anthropic 模型，因此 {tierNameLower} 任务在此引擎的默认设置 <0>{servesName}</0> 上运行。"
+#~ msgid "This engine runs Anthropic models only, so {tierNameLower} jobs run on <0>{servesName}</0> — this engine's default."
+#~ msgstr "此引擎仅运行 Anthropic 模型，因此 {tierNameLower} 任务在此引擎的默认设置 <0>{servesName}</0> 上运行。"
 
 #: src/components/models/TierCard.jsx
-msgid "This engine runs Anthropic models only, so {tierNameLower} jobs run on <0>{servesName}</0> until you add a key."
-msgstr "此引擎仅运行 Anthropic 模型，因此 {tierNameLower} 任务将在 <0>{servesName}</0> 上运行，直到你添加密钥。"
+#~ msgid "This engine runs Anthropic models only, so {tierNameLower} jobs run on <0>{servesName}</0> until you add a key."
+#~ msgstr "此引擎仅运行 Anthropic 模型，因此 {tierNameLower} 任务将在 <0>{servesName}</0> 上运行，直到你添加密钥。"
 
 #: src/app/(app)/settings/models/page.jsx
-msgid "this engine’s default"
-msgstr "此引擎的默认设置"
+#~ msgid "this engine’s default"
+#~ msgstr "此引擎的默认设置"
 
 #: src/components/canvas/FilePreview.jsx
 msgid "This file is empty."
@@ -16994,6 +17636,11 @@ msgstr "此链接显示的是该报告的较早版本。"
 #: src/app/(start)/start/page.jsx
 msgid "This looks like a client-rendered app, so the crawler may see very little — the same as a search engine."
 msgstr "这看起来像一个客户端渲染的应用，因此爬虫可能只会看到很少的内容——与搜索引擎看到的一样。"
+
+#: src/components/models/JobPlaces.jsx
+#: src/components/models/YourAiOverview.jsx
+msgid "This Mac"
+msgstr "此 Mac"
 
 #: src/components/editor/RecordDialog.jsx
 msgid "This Mac is out of space. Free some up, then record again."
@@ -17291,8 +17938,8 @@ msgstr "缩略图"
 #~ msgstr "勾选的来源将被读取到报告中。"
 
 #: src/app/(app)/settings/models/page.jsx
-msgid "Tiers"
-msgstr "层级"
+#~ msgid "Tiers"
+#~ msgstr "层级"
 
 #: src/components/content/CloneFromUrlDialog.jsx
 msgid "TikTok link"
@@ -17384,9 +18031,17 @@ msgstr "令牌名称"
 msgid "Tokens"
 msgstr "令牌"
 
+#: src/components/models/UsagePanel.jsx
+msgid "Tokens and models"
+msgstr "Token 与模型"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Tone"
 msgstr "语气"
+
+#: src/lib/jobModels.js
+msgid "Too big"
+msgstr "文件过大"
 
 #: src/components/canvas/FilePreview.jsx
 msgid "Too big to show here."
@@ -17439,6 +18094,10 @@ msgstr "流量、会话、互动和转化。"
 msgid "Transcribe and propose cuts"
 msgstr "转录并提议删减"
 
+#: src/components/editor/CutItDown.jsx
+msgid "Transcribe on this computer, free"
+msgstr "在此电脑上免费转录"
+
 #: src/components/editor/copy.js
 msgid "Transcribe the video first."
 msgstr "请先转录视频。"
@@ -17446,6 +18105,14 @@ msgstr "请先转录视频。"
 #: src/components/editor/copy.js
 msgid "Transcribed"
 msgstr "已转录"
+
+#: src/components/editor/CutItDown.jsx
+msgid "Transcribed on this computer, for free"
+msgstr "已在此电脑上免费转录"
+
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Transcribed on this computer: the transcript leaves it, the audio and video stay."
+msgstr "在此电脑上转录：仅转录文本传输出去，音视频留在本地。"
 
 #: src/components/editor/CutItDown.jsx
 msgid "Transcribed on your {provider} key"
@@ -17470,6 +18137,34 @@ msgstr "使用你的 {provider} 密钥转写"
 #: src/components/editor/NewVideoDialog.jsx
 #~ msgid "Transcription runs on your OpenRouter key, and there is none on this computer. <0>Add one in Settings</0>"
 #~ msgstr "转录使用你的 OpenRouter 密钥，但此电脑上还没有。<0>在设置中添加</0>"
+
+#: src/lib/yourAi.js
+msgid "transcripts"
+msgstr "转录文本"
+
+#: src/lib/yourAi.js
+msgid "Transcripts"
+msgstr "转录文本"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "Transcripts may then use an online model, which sends the recording’s sound online."
+msgstr "转录随后可能会使用在线模型，这会将录音的声音发送至线上。"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "Transcripts will stop until you download it again or add a key."
+msgstr "转录将停止，直到你重新下载或添加密钥。"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "Transcripts will then use your online model, which sends the recording’s sound online."
+msgstr "转录随后将使用你的在线模型，这会将录音音频发送至线上。"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts. A recording goes online only when this computer can’t finish it."
+msgstr "逐字稿。仅当这台电脑无法完成时，录音才会在线处理。"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts. Your recordings never leave it."
+msgstr "转录文本。你的录音绝不离开此电脑。"
 
 #: src/components/audit/ExecutionOffer.jsx
 #~ msgid "Translated metadata and a complete hreflang map so you can rank in new markets."
@@ -17551,6 +18246,7 @@ msgid "Turn off this link?"
 msgstr "关闭此链接？"
 
 #: src/components/editor/RecordClicksAccess.jsx
+#: src/components/models/YourAiOverview.jsx
 msgid "Turn on"
 msgstr "开启"
 
@@ -17561,6 +18257,14 @@ msgstr "开启通知"
 #: src/components/editor/RecordClicksAccess.jsx
 msgid "Turn on opens <0>{where}</0>"
 msgstr "“开启”会打开 <0>{where}</0>"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Turn on this computer"
+msgstr "在此电脑上启用"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Turn on this Mac"
+msgstr "在此 Mac 上启用"
 
 #: src/components/content/PublishModal.jsx
 msgid "Turn on TikTok's AI-generated label there too: a draft can't carry it."
@@ -17713,6 +18417,10 @@ msgstr "无标题话题"
 msgid "Up next"
 msgstr "接下来"
 
+#: src/lib/jobModels.js
+msgid "Up to {size}"
+msgstr "最大 {size}"
+
 #: src/components/content/BrandContextForm.jsx
 msgid "Up to three things this audience really said, one per line: a review, a comment, a support email. The review speaks from these first."
 msgstr "最多三条该受众的真实原话，每行一条：如评价、评论或客服邮件。审查将优先基于这些内容进行评估。"
@@ -17738,8 +18446,12 @@ msgid "Update failed."
 msgstr "更新失败。"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Update the desktop app — this version can’t run the sign-in."
-msgstr "更新桌面应用——此版本无法运行登录。"
+#~ msgid "Update the desktop app — this version can’t run the sign-in."
+#~ msgstr "更新桌面应用——此版本无法运行登录。"
+
+#: src/components/connections/ProviderCard.jsx
+msgid "Update the desktop app to sign in with ChatGPT."
+msgstr "更新桌面应用以使用 ChatGPT 登录。"
 
 #: src/components/content/PlanList.jsx
 #: src/components/content/PostMiniCard.jsx
@@ -17769,6 +18481,7 @@ msgstr "上传 WOFF2、WOFF 或 TTF 文件（最大 2.5 MB），用于设置生�
 #: src/app/(app)/settings/models/page.jsx
 #: src/app/(app)/usage/page.jsx
 #: src/components/AppSidebar.jsx
+#: src/components/models/YourAiOverview.jsx
 msgid "Usage"
 msgstr "用量"
 
@@ -17804,7 +18517,7 @@ msgstr "用于 {projectName}"
 msgid "Use on every project"
 msgstr "用于所有项目"
 
-#: src/components/models/TierSummary.jsx
+#: src/app/(app)/settings/models/page.jsx
 msgid "Use one provider for all three"
 msgstr "三者都使用一个提供商"
 
@@ -17936,6 +18649,14 @@ msgstr "{versionCount} 中的 v{version}"
 msgid "Value proposition"
 msgstr "价值主张"
 
+#: src/lib/jobModels.js
+msgid "Vector files"
+msgstr "矢量文件"
+
+#: src/lib/jobModels.js
+msgid "Vector files you can resize"
+msgstr "可缩放的矢量文件"
+
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "Verified — {accountName}. Credentials saved (encrypted)."
 msgstr "已验证——{accountName}。凭据已保存（已加密）。"
@@ -18006,10 +18727,15 @@ msgstr "通过 {scheduler}"
 msgid "via Duct"
 msgstr "通过 Duct"
 
+#: src/lib/yourAi.js
+msgid "video"
+msgstr "视频"
+
 #: src/components/canvas/CanvasFrames.jsx
 #: src/components/canvas/CanvasStart.jsx
 #: src/components/editor/ZoomPanel.jsx
 #: src/lib/contentEnums.js
+#: src/lib/yourAi.js
 msgid "Video"
 msgstr "视频"
 
@@ -18029,7 +18755,6 @@ msgstr "视频预览"
 
 #: src/app/(app)/editor/page.jsx
 #: src/components/content/SynthesisPanel.jsx
-#: src/components/models/TierSummary.jsx
 msgid "Videos"
 msgstr "视频"
 
@@ -18342,6 +19067,10 @@ msgstr "未来 90 天的成功是什么样的？"
 msgid "What does success look like?"
 msgstr "成功是什么样的？"
 
+#: src/components/models/YourAiOverview.jsx
+msgid "What Duct can do"
+msgstr "Duct 能做什么"
+
 #: src/lib/contentFeedLabels.js
 msgid "What Duct did"
 msgstr "Duct 做了什么"
@@ -18414,6 +19143,10 @@ msgstr "它能做什么"
 msgid "What it is for"
 msgstr "用途"
 
+#: src/components/models/UsagePanel.jsx
+msgid "What it paid for"
+msgstr "购买的内容"
+
 #: src/components/artifacts/host/AppAccess.jsx
 #~ msgid "What it reads from your own tools, only you see."
 #~ msgstr ""
@@ -18454,6 +19187,14 @@ msgstr "变动情况"
 #: src/components/canvas/CanvasStart.jsx
 msgid "What one signup cost us"
 msgstr "一个注册花了我们多少"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "What runs here"
+msgstr "此处运行的内容"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "What runs where"
+msgstr "任务运行位置"
 
 #: src/lib/contentFeedLabels.js
 msgid "What shipped"
@@ -18522,6 +19263,10 @@ msgstr "这项检查回答什么"
 #: src/components/share/ShareSheet.jsx
 msgid "What the link shows"
 msgstr "链接显示的内容"
+
+#: src/components/models/UsagePanel.jsx
+msgid "What the money bought, in the provider’s units"
+msgstr "按提供商单位计算的实际购买量"
 
 #: src/components/content/PlanStrategy.jsx
 msgid "What the plan bets on"
@@ -18595,6 +19340,10 @@ msgstr "有效的举措"
 #: src/components/content/PlanDayOne.jsx
 msgid "What you get"
 msgstr "你将获得什么"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "What you have"
+msgstr "已有资源"
 
 #: src/app/(app)/connections/page.jsx
 msgid "What you published: a blog, a Substack, a changelog page, YouTube uploads."
@@ -18677,9 +19426,17 @@ msgstr "发布到哪里"
 msgid "Where it is offered. The plan only pulls it for posts on these channels."
 msgstr "提供位置。此计划仅从这些渠道获取帖子。"
 
+#: src/components/models/UsagePanel.jsx
+msgid "Where it went"
+msgstr "消耗去向"
+
 #: src/lib/growthReportCopy.js
 msgid "Where people get stuck"
 msgstr "用户受阻位置"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Where pictures are made"
+msgstr "图片生成位置"
 
 #: src/lib/skills.js
 msgid "Where should I start improving my site?"
@@ -18700,6 +19457,14 @@ msgstr "在哪里找到这些凭据"
 #: src/components/content/PublishModal.jsx
 msgid "Where to post"
 msgstr "发布到哪里"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Where transcripts are made"
+msgstr "转录生成位置"
+
+#: src/components/models/JobPlaces.jsx
+msgid "Where video is made"
+msgstr "视频生成位置"
 
 #: src/lib/growthReportCopy.js
 msgid "Where visitors came from"
@@ -18746,8 +19511,12 @@ msgid "Which model each tier means is set in Settings → Models"
 msgstr "每个层级对应的模型在“设置”→“模型”中设置"
 
 #: src/components/models/UsagePanel.jsx
-msgid "Which model runs which job is set in <0>Models & providers</0>."
-msgstr "哪个模型运行哪个任务在<0>模型与提供商</0>中设置。"
+#~ msgid "Which model runs which job is set in <0>Models & providers</0>."
+#~ msgstr "哪个模型运行哪个任务在<0>模型与提供商</0>中设置。"
+
+#: src/components/models/UsagePanel.jsx
+msgid "Which model runs which job is set in <0>Your AI</0>."
+msgstr "哪种模型运行哪项任务在 <0>Your AI</0> 中设置。"
 
 #: src/components/workspace/ComposerDials.jsx
 msgid "Which model tier runs this"
@@ -18878,16 +19647,16 @@ msgid "Why we rebuilt onboarding from scratch"
 msgstr "我们为何从头重建新手引导"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Will be encrypted and stored on Duct, so scheduled runs use your key too."
-msgstr "将被加密并存储在 Duct 上，因此计划运行也会使用你的密钥。"
+#~ msgid "Will be encrypted and stored on Duct, so scheduled runs use your key too."
+#~ msgstr "将被加密并存储在 Duct 上，因此计划运行也会使用你的密钥。"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Will be kept in this browser session only — cleared when you close the tab, and unavailable to scheduled runs."
-msgstr "将仅在此浏览器会话中保留——关闭标签页时清除，且计划运行不可用。"
+#~ msgid "Will be kept in this browser session only — cleared when you close the tab, and unavailable to scheduled runs."
+#~ msgstr "将仅在此浏览器会话中保留——关闭标签页时清除，且计划运行不可用。"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Will be stored in your OS keychain on this machine. Duct can use it only while the app is open, so anything that runs while it’s closed waits until you’re back."
-msgstr "将存储在此机器的操作系统钥匙串中。Duct 只能在应用打开时使用它，因此应用关闭时运行的任何任务都会等到你回来后才执行。"
+#~ msgid "Will be stored in your OS keychain on this machine. Duct can use it only while the app is open, so anything that runs while it’s closed waits until you’re back."
+#~ msgstr "将存储在此机器的操作系统钥匙串中。Duct 只能在应用打开时使用它，因此应用关闭时运行的任何任务都会等到你回来后才执行。"
 
 #: src/components/artifacts/blocks/ReportParts.jsx
 #: src/components/GoogleAdsReport.js
@@ -19061,6 +19830,10 @@ msgstr "每次更新均由 {topModel} 撰写，这是你的密钥可调用的最
 #: src/lib/skills.js
 msgid "Writes the memo, one-pager or page to send that you ask for, with the answer in its first two sentences."
 msgstr "按你的要求撰写备忘录、单页文档或可发送页面，在前两句话中给出答案。"
+
+#: src/lib/yourAi.js
+msgid "writing"
+msgstr "写作"
 
 #: src/components/insights/desk/DeskNextDone.jsx
 msgid "Writing"
@@ -19420,8 +20193,12 @@ msgid "Your {label} account"
 msgstr "你的 {label} 账户"
 
 #: src/components/models/TierSummary.jsx
-msgid "Your {planName} plan"
-msgstr "你的 {planName} 方案"
+#~ msgid "Your {planName} plan"
+#~ msgstr "你的 {planName} 方案"
+
+#: src/components/models/ModeList.jsx
+msgid "Your {planName} plan runs {planModel} here"
+msgstr "你的 {planName} 方案在此处运行 {planModel}"
 
 #: src/components/ChatSidebar.jsx
 msgid "your account"
@@ -19443,8 +20220,12 @@ msgstr "你的智能体"
 msgid "your agents and tokens"
 msgstr "你的智能体和令牌"
 
+#: src/app/(app)/settings/models/page.jsx
 #: src/app/(auth)/page.js
 #: src/app/(start)/start/page.jsx
+#: src/components/AppSidebar.jsx
+#: src/components/schedules/ScheduleCard.jsx
+#: src/lib/breadcrumbs.js
 msgid "Your AI"
 msgstr "你的 AI"
 
@@ -19499,14 +20280,13 @@ msgstr "你的 ChatGPT 账户"
 msgid "Your ChatGPT account"
 msgstr "你的 ChatGPT 账户"
 
-#: src/components/connections/ProviderCard.jsx
 #: src/lib/modelTiers.js
 msgid "Your ChatGPT plan"
 msgstr "你的 ChatGPT 套餐"
 
 #: src/components/models/TierSummary.jsx
-msgid "Your ChatGPT plan can run the chat models but cannot generate images — add an image key on the Providers tab."
-msgstr "你的 ChatGPT 套餐可以运行聊天模型，但无法生成图像——请在“提供商”选项卡中添加图像密钥。"
+#~ msgid "Your ChatGPT plan can run the chat models but cannot generate images — add an image key on the Providers tab."
+#~ msgstr "你的 ChatGPT 套餐可以运行聊天模型，但无法生成图像——请在“提供商”选项卡中添加图像密钥。"
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Your ChatGPT plan's window is used up"
@@ -19625,8 +20405,12 @@ msgid "Your key"
 msgstr "你的密钥"
 
 #: src/components/connections/ProviderCard.jsx
-msgid "Your key is used before the plan. Scheduled runs happen with no app open, so they always need a key."
-msgstr "你的密钥在套餐之前使用。计划运行在没有应用打开时发生，因此它们总是需要密钥。"
+#~ msgid "Your key is used before the plan. Scheduled runs happen with no app open, so they always need a key."
+#~ msgstr "你的密钥在套餐之前使用。计划运行在没有应用打开时发生，因此它们总是需要密钥。"
+
+#: src/components/connections/ProviderCard.jsx
+msgid "Your key is used first. Scheduled runs use it too."
+msgstr "优先使用你的密钥。定时运行也会使用它。"
 
 #: src/components/models/UsagePanel.jsx
 msgid "Your key was charged {charged} across {earlierCalls, plural, one {# model call} other {# model calls}} in the last {widest} days. This window is just a quiet one."
@@ -19712,6 +20496,10 @@ msgstr "你自己的账户和 API 密钥，加密存储。数据会从 Duct 发�
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Your own chats use it, in any project. Scheduled runs only call the read-only tools of the servers Duct trusts, so one added by address never runs unattended."
 msgstr "你在任何项目中的对话都可以使用它。定时运行仅会调用 Duct 信任的服务器的只读工具，因此通过地址添加的服务器绝不会无人值守地运行。"
+
+#: src/components/connections/ProviderCard.jsx
+msgid "Your own key"
+msgstr "你的自有密钥"
 
 #: src/components/content/PublishReviewPanel.jsx
 msgid "Your personas react just like anyone would, so this says little about your audience. Add lines they really said in Brand settings to tell them apart."
@@ -19818,8 +20606,8 @@ msgid "Your speech model is limiting your key. Try again in a minute."
 msgstr "你的语音模型正在限制密钥的使用。请一分钟后重试。"
 
 #: src/components/models/TierSummary.jsx
-msgid "Your three tiers run on different keys — open Customise to see which."
-msgstr "你的三个层级运行在不同的密钥上——打开“自定义”查看详情。"
+#~ msgid "Your three tiers run on different keys — open Customise to see which."
+#~ msgstr "你的三个层级运行在不同的密钥上——打开“自定义”查看详情。"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Your tokens"
@@ -19865,6 +20653,14 @@ msgstr "你的网站"
 #: src/app/(start)/start/page.jsx
 msgid "Your website is enough to start. Duct reads it now and keeps reading while you set up the rest."
 msgstr "你的网站足以开始。Duct 现在会读取它，并在你设置其余部分时持续读取。"
+
+#: src/lib/yourAi.js
+msgid "Your weekly brief, on its schedule"
+msgstr "你的每周简报，按计划生成"
+
+#: src/lib/yourAi.js
+msgid "Your weekly brief, while Duct is closed"
+msgstr "你的每周简报，在 Duct 关闭时生成"
 
 #: src/components/connections/BringAnyTool.jsx
 msgid "Yours"

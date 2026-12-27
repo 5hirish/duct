@@ -127,6 +127,8 @@ export const PROBLEM_SAYS = {
 /** The problems whose fix is a key in Settings. */
 export const NEEDS_KEY = [JobCode.NO_KEY, JobCode.BAD_KEY, EditorProblem.NO_MODEL_KEY];
 
-export const PROVIDERS_HREF = "/settings/models?tab=providers";
+export const PROVIDERS_HREF = "/settings/models?tab=accounts";
+/** Where this computer's transcript model is turned on (Your AI, Transcripts). */
+export const TRANSCRIPTS_HREF = "/settings/models?job=transcripts";
 /** Where a scheduler is connected and a project's accounts are linked. */
 export const ACCOUNTS_HREF = "/content?tab=accounts";

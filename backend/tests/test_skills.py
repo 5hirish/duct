@@ -52,9 +52,14 @@ def test_every_skill_is_whole_published_by_duct_and_says_what_it_is_not_for():
 def test_a_skill_is_short():
     """Under 5,000 tokens with its rules, the ceiling the convention sets;
     long ones measure no better than none (docs/engineering/agent-engineering.md)."""
+    from agents.audit.prompts import report_rules
     from agents.content.prompts import planning_rules, post_rules, visual_rules
+    from agents.skills import SITE_AUDIT
 
-    rules = {CONTENT_PLANNER: planning_rules(), POST_WRITER: post_rules(), VISUALS: visual_rules(vision=False), VIDEO_EDITOR: ""}
+    rules = {
+        CONTENT_PLANNER: planning_rules(), POST_WRITER: post_rules(), VISUALS: visual_rules(vision=False), VIDEO_EDITOR: "",
+        SITE_AUDIT: report_rules(),
+    }
     for name, skill in builtin_skills().items():
         assert len(skill_guidance(skill, rules.get(name, ""))) / 4 < 5_000
 

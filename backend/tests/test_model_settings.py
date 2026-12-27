@@ -111,6 +111,57 @@ class TestRunStartFields:
         assert tier_fields(self._Run())["tier_retry_in"] == pytest.approx(214.4)
 
 
+class TestSavedPicks:
+    """The three "which model does this" picks, through the route that saves
+    one control at a time."""
+
+    @pytest.fixture
+    def api(self, monkeypatch):
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+        from sqlmodel import Session
+
+        import routes.model_settings as routes
+        import service.model_settings as store
+        from models.auth import User
+        from service.auth import get_current_user
+        from tests.conftest import make_sqlite_engine
+
+        with Session(make_sqlite_engine()) as db:
+            user = User(email="maya@example.com", name="Maya")
+            db.add(user)
+            db.commit()
+            # The store closes the session after each call, which detaches every
+            # row read on it: the caller is a copy holding the id, not that row.
+            caller = User(id=user.id, email=user.email)
+            monkeypatch.setattr(store, "db_session", lambda: iter([db]))
+            app = FastAPI()
+            app.include_router(routes.router, prefix="/api/user/model-settings")
+            app.dependency_overrides[get_current_user] = lambda: caller
+            yield TestClient(app)
+
+    def test_nobody_picked_is_an_empty_string_for_each(self, api):
+        got = api.get("/api/user/model-settings").json()
+        assert (got["image_model"], got["video_model"], got["speech_model"]) == ("", "", "")
+        assert DEFAULTS.speech_model == ""
+
+    def test_the_transcript_pick_round_trips_and_leaves_the_others_alone(self, api):
+        """Partial by design: saving one pick must not blank the one beside it."""
+        api.put("/api/user/model-settings", json={"video_model": "bytedance/seedance-2.5"})
+        saved = api.put("/api/user/model-settings", json={"speech_model": "  grok-voice-transcribe-2.0 "}).json()
+        assert saved["speech_model"] == "grok-voice-transcribe-2.0"
+        assert saved["video_model"] == "bytedance/seedance-2.5"
+        assert api.get("/api/user/model-settings").json() == saved
+        # And back to "whichever key can".
+        assert api.put("/api/user/model-settings", json={"speech_model": ""}).json()["speech_model"] == ""
+
+    def test_an_unknown_transcript_model_is_stored_not_refused(self, api):
+        """The neighbours' rule (see ``TestCleaning``): storage validates
+        nothing, and ``speech.choose`` reads an id no speaker runs as no pick."""
+        res = api.put("/api/user/model-settings", json={"speech_model": "whisper-1"})
+        assert res.status_code == 200 and res.json()["speech_model"] == "whisper-1"
+
+
 class TestSettingsShape:
     def test_settings_are_comparable(self):
         """The route returns them and the tests compare them; a dataclass that

@@ -74,6 +74,13 @@ fn main() {
             "recorder_status",
             "recorder_reveal",
             "recording_open",
+            "local_models",
+            "local_model_get",
+            "local_model_cancel",
+            "local_model_remove",
+            "local_speech_start",
+            "local_speech_job",
+            "local_speech_cancel",
         ])),
     )
     .expect("failed to run tauri-build");

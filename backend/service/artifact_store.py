@@ -86,6 +86,11 @@ HTML             = "text/html"
 CSV              = "text/csv"
 SVG              = "image/svg+xml"                       # one figure, drawn as vector text
 
+#: ``kind`` of the SEO audit's report, whichever agent ran the audit: the
+#: default of ``ArtifactPersister``, and what a conversation is searched for
+#: when it reads its report back (``stored_report_versions``).
+AUDIT_REPORT_KIND = "report"
+
 # Types agents may author through the generic artifact tools. Reports are
 # excluded on purpose — they have their own validated revision flow
 # (SubmitAuditReport → ArtifactPersister). SVG is here because every frontier
@@ -453,10 +458,15 @@ FRAME_LINK_LINE = f"In chat, link one as {frame_link('its title', '<its id>')}: 
 
 def _frame_gist(row: Artifact) -> str:
     """One line on what a frame says: its stored summary, else the verdict its
-    run leads with, else what its page or app was declared to answer."""
+    run leads with (an audit report's headline), else what its page or app was
+    declared to answer."""
     run = row.structured_json if isinstance(row.structured_json, dict) else {}
     manifest = (row.meta or {}).get("manifest") if isinstance((row.meta or {}).get("manifest"), dict) else {}
-    said = (row.summary or "").strip() or str(run.get("verdict") or "").strip() or str(manifest.get("description") or "").strip()
+    audit = run.get("structured_data") if isinstance(run.get("structured_data"), dict) else {}
+    said = (
+        (row.summary or "").strip() or str(run.get("verdict") or audit.get("headline") or "").strip()
+        or str(manifest.get("description") or "").strip()
+    )
     said = " ".join(said.split())
     return said if len(said) <= BOARD_LINE_CHARS else said[: BOARD_LINE_CHARS - 1].rstrip() + "…"
 
@@ -1021,7 +1031,7 @@ ArtifactType = Literal["report", "dashboard", "app", "document", "media", "other
 # Stored kinds by what they are. A designed report (``custom-report``,
 # agents/artifacts/runtime.py) is told apart by what it holds, below.
 _KIND_TYPE: dict[str, ArtifactType] = {
-    "report": "report",  # the SEO audit
+    AUDIT_REPORT_KIND: "report",  # the SEO audit
     "growth-report": "report",  # agents/insights/artifact_run.py
     "brief": "document",  # prose the agent wrote: agents/insights/brief.py
     "document": "document",  # SaveDocument (agents/core/artifact_tools.py)
@@ -1115,6 +1125,27 @@ def load_report_as_versioned(artifact: Artifact) -> VersionedReport:
         report=report,
         created_at=artifact.created_at.isoformat(),
     )
+
+
+def stored_report_versions(
+    db, conversation_id: UUID, *, site: str = "",
+) -> tuple[UUID | None, list[VersionedReport]]:
+    """The audit report a conversation holds, as a session keeps it: its group
+    and every version, oldest first, or ``(None, [])``.
+
+    The group written last. ``site`` narrows it to the report of that site: an
+    audit's own conversation holds one, a canvas chat may hold one per site it
+    audited (``agents/audit/v1/canvas.py``). One reading for both, so a resumed
+    audit and a reopened canvas number the next version the same way.
+    """
+    rows = [a for a in artifacts_for_conversation(db, conversation_id) if a.kind == AUDIT_REPORT_KIND]
+    if site:
+        rows = [a for a in rows if _host(str((a.meta or {}).get("url") or "")) == _host(site)]
+    if not rows:
+        return None, []
+    group_id = rows[-1].group_id
+    versions = sorted((a for a in rows if a.group_id == group_id), key=lambda a: a.version)
+    return group_id, [load_report_as_versioned(a) for a in versions]
 
 
 def delete_artifact_group(db, group_id: UUID) -> int:
@@ -1255,7 +1286,7 @@ class ArtifactPersister:
         project_id: UUID,
         user_id: UUID | None = None,
         agent_type: str = "audit_seo",
-        kind: str = "report",
+        kind: str = AUDIT_REPORT_KIND,
         conversation_id: UUID | None = None,
         api_key: str = "",
         provider: Any = None,
@@ -1318,7 +1349,24 @@ class ArtifactPersister:
 
         return _emit
 
-    async def _persist_version(self, body: dict) -> None:
+    async def store(self, body: dict) -> Artifact | None:
+        """Store one ARTIFACT_VERSION body now and return the row it became,
+        or None when it could not be stored.
+
+        For a caller with no stream to wrap. On a canvas chat an audit report
+        is stored without being emitted, because an ARTIFACT_VERSION on that
+        stream is a brief (``agents/audit/v1/canvas.py``), and the tool that
+        stored it has to tell the agent which frame it became. Never raises,
+        like ``wrap_emit``."""
+        try:
+            return await self._persist_version(body)
+        except Exception:  # noqa: BLE001 — the caller is told with None, and says so to the agent
+            logger.warning(
+                "artifact_store: failed to store a version for project %s", self.project_id, exc_info=True,
+            )
+            return None
+
+    async def _persist_version(self, body: dict) -> Artifact:
         spec = self.adapt(body)
         date = utcnow().strftime("%Y-%m-%d")
 
@@ -1379,3 +1427,4 @@ class ArtifactPersister:
 
         asyncio.create_task(_summarize())
         asyncio.create_task(_extract_findings())
+        return row

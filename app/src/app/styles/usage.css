@@ -8,19 +8,15 @@
  * which is ~16rem narrower than the window whenever the sidebar is open.
  */
 
+/* The two things that narrow the page (which project, how far back), together
+   at the trailing edge and wrapping under each other on a phone. */
 .usage-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
   margin-bottom: 1.5rem;
-}
-
-/* The lede carries its own bottom margin for the standalone page; inside this
-   flex row the row's own gap is the spacing, and the extra reads as a sag. */
-.usage-head .mt-lede {
-  margin-bottom: 0;
 }
 
 /* --- the headline figures ------------------------------------------------ */

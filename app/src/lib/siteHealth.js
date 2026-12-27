@@ -143,6 +143,9 @@ export function runFromAudit(audit) {
 /** How many findings a run holds, across every area. */
 export const findingCount = (run) => run.areas.reduce((n, a) => n + a.findings.length, 0);
 
+// What every "Fix it" asks for, whichever chat it goes to.
+const FIX_ASK = "Tell me exactly what to change and on which pages, then propose the change for my approval. Only this fix.";
+
 /**
  * What "Fix it" asks the audit agent, on the person's behalf. It quotes the
  * fix in the report's own words, so the agent works on that one and says
@@ -150,10 +153,22 @@ export const findingCount = (run) => run.areas.reduce((n, a) => n + a.findings.l
  */
 export function fixAsk(fix) {
   const how = fix.how ? ` The audit recommended: ${fix.how}` : "";
-  return (
-    `Help me with fix ${fix.rank} from the audit: "${fix.title}".${how} ` +
-    "Tell me exactly what to change and on which pages, then propose the change for my approval. Only this fix."
-  );
+  return `Help me with fix ${fix.rank} from the audit: "${fix.title}".${how} ${FIX_ASK}`;
+}
+
+/**
+ * The same ask on the canvas: the fix by its number, and none of its words.
+ *
+ * The canvas agent holds the person's accounts, and there an address in a
+ * message the person sent is one it may open (backend
+ * agents/core/web_reach.py). A fix's title and advice were written from pages
+ * a stranger wrote, so quoted in the person's message they would turn an
+ * address planted on such a page into one the person "gave". The agent reads
+ * the fix from the report on its board instead (the site-audit skill).
+ */
+export function boardFixAsk(fix) {
+  const rank = Math.trunc(Number(fix?.rank)) || 1;
+  return `Help me with fix ${rank} from the site audit on the board. ${FIX_ASK}`;
 }
 
 /** A kickoff a resumed audit chat sends once: the prefix marks it as free text. */

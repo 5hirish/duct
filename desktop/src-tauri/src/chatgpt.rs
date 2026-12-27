@@ -62,6 +62,19 @@ const REDIRECT_HOST: &str = "localhost";
 const LISTEN_HOST: &str = "127.0.0.1";
 const REDIRECT_PORT: u16 = 1455;
 const FALLBACK_PORT: u16 = 1457;
+
+/// The ports a sign-in may listen on: `first`, and `fallback` when something
+/// else holds it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Ports {
+    first: u16,
+    fallback: u16,
+}
+
+/// The pair above, and the only one the shell ever listens on. `bind_listener`
+/// takes its ports as an argument for its tests' sake: they run it on ports of
+/// their own, so that no test run opens these two (why is in `mod tests`).
+const REGISTERED: Ports = Ports { first: REDIRECT_PORT, fallback: FALLBACK_PORT };
 const REDIRECT_PATH: &str = "/auth/callback";
 /// The path a login server on these ports answers by giving the port up. The
 /// Codex CLI and OpenCode both send it before taking 1455, and both serve it.
@@ -344,33 +357,35 @@ fn send_cancel(port: u16) {
     let _ = stream.read(&mut sink);
 }
 
-/// Take a registered port, and say which.
+/// Take one of `ports`, and say which.
 ///
-/// In order, least disruptive first:
+/// In order, least disruptive first, with the registered pair's numbers:
 /// 1. 1455, giving a sign-in this one replaced a moment to release it.
 /// 2. 1457, the registered fallback. Taken when something else holds 1455,
 ///    most often a Codex CLI or OpenCode login left waiting in a terminal.
 /// 3. 1455 again after asking its holder to cancel. Only when both are held:
 ///    it ends another app's pending login, which by now has sat long enough
 ///    to hold two ports, and the user is signing in here.
-fn bind_listener() -> Result<(TcpListener, u16), String> {
-    let bound = try_bind(REDIRECT_PORT, PORT_HANDOVER)
-        .map(|l| (l, REDIRECT_PORT))
-        .or_else(|_| try_bind(FALLBACK_PORT, Duration::ZERO).map(|l| (l, FALLBACK_PORT)))
+fn bind_listener(ports: Ports) -> Result<(TcpListener, u16), String> {
+    let Ports { first, fallback } = ports;
+    let listener = try_bind(first, PORT_HANDOVER)
+        .or_else(|_| try_bind(fallback, Duration::ZERO))
         .or_else(|_| {
-            send_cancel(REDIRECT_PORT);
-            try_bind(REDIRECT_PORT, PORT_HANDOVER).map(|l| (l, REDIRECT_PORT))
-        });
-    let (listener, port) = bound.map_err(|e| {
-        format!(
-            "could not listen on {REDIRECT_HOST}:{REDIRECT_PORT} or {FALLBACK_PORT} for the ChatGPT \
-             sign-in ({e}). Other apps are holding both ports, most likely a Codex CLI or OpenCode \
-             sign-in. Finish or close it, then try again."
-        )
-    })?;
-    listener
-        .set_nonblocking(true)
-        .map_err(|e| format!("could not configure the sign-in listener: {e}"))?;
+            send_cancel(first);
+            try_bind(first, PORT_HANDOVER)
+        })
+        .map_err(|e| {
+            format!(
+                "could not listen on {REDIRECT_HOST}:{first} or {fallback} for the ChatGPT \
+                 sign-in ({e}). Other apps are holding both ports, most likely a Codex CLI or OpenCode \
+                 sign-in. Finish or close it, then try again."
+            )
+        })?;
+    let unusable = |e: std::io::Error| format!("could not configure the sign-in listener: {e}");
+    listener.set_nonblocking(true).map_err(unusable)?;
+    // Read off the listener, not remembered from whichever attempt won: the
+    // redirect has to name the port the browser will actually find open.
+    let port = listener.local_addr().map_err(unusable)?.port();
     Ok((listener, port))
 }
 
@@ -729,7 +744,7 @@ pub async fn chatgpt_login(app: AppHandle) -> Result<Status, String> {
     // bind that fails must fail here — not after a tab is open with nowhere
     // to land. The port it lands on is the one the redirect names, so the
     // authorize URL is built after it.
-    let (listener, port) = tauri::async_runtime::spawn_blocking(bind_listener)
+    let (listener, port) = tauri::async_runtime::spawn_blocking(|| bind_listener(REGISTERED))
         .await
         .map_err(|e| format!("sign-in listener stopped: {e}"))??;
     let url = authorize_url(&state, &challenge, port)?;
@@ -869,8 +884,43 @@ mod tests {
     use std::io::Write;
     use std::thread;
 
-    /// The listener tests need the real, fixed ports; cargo runs tests in parallel.
-    static PORT: Mutex<()> = Mutex::new(());
+    /// Port 0: the OS picks a free port as it binds, and no test opens 1455 or
+    /// 1457.
+    ///
+    /// They all did once, one at a time behind a mutex. A mutex is nothing to
+    /// another process, and the two ports are the same two on the whole
+    /// machine: a second copy of this test binary (another checkout, another
+    /// agent), a Codex CLI login, a Duct with a sign-in open. Whichever held
+    /// one, the test that wanted it failed. With both held `bind_listener`
+    /// sends the holder `/cancel`, so two runs at once ended each other's
+    /// waits, and a run would end a real sign-in the same way.
+    ///
+    /// A port the OS hands out is one test's alone, and it is bound in the same
+    /// call that picks it, so nothing can take it in between. That the shell
+    /// itself listens on the registered pair, which these tests used to show
+    /// by opening it, is `the_shell_listens_on_the_ports_openai_registered`.
+    const ANY_PORT: u16 = 0;
+
+    /// Something that is not a sign-in, holding a port: the holder, the port.
+    fn squatter() -> (TcpListener, u16) {
+        let listener = TcpListener::bind((LISTEN_HOST, ANY_PORT)).expect("the OS has a port to give");
+        let port = listener.local_addr().expect("a bound listener has an address").port();
+        (listener, port)
+    }
+
+    /// Whether `port` can be had again, by a taker as patient as the real ones.
+    ///
+    /// Not one bare `bind`: a port can outlive its listener by a moment. A
+    /// child process holds a copy of every socket its parent had open until it
+    /// has started its own program, and other tests in this binary start
+    /// children on other threads. The bare bind failed in CI on 2026-12-27,
+    /// and locally in one run of 200 beside those tests and none of 400
+    /// without them. Nothing that wants the port takes it that way: the next
+    /// sign-in here polls for `PORT_HANDOVER`, and the Codex CLI retries for
+    /// two seconds after its `/cancel`.
+    fn let_go(port: u16) -> bool {
+        try_bind(port, PORT_HANDOVER).is_ok()
+    }
 
     /// Longer than `ACCEPT_POLL`, so the listener has accepted the connection
     /// and is already reading when the next piece of a request is sent.
@@ -899,16 +949,15 @@ mod tests {
         exchange(port, &[&format!("GET {target} HTTP/1.1\r\nHost: localhost\r\n\r\n")])
     }
 
-    fn get(query: &str) -> String {
-        request(REDIRECT_PORT, &format!("{REDIRECT_PATH}?{query}"))
+    fn get(port: u16, query: &str) -> String {
+        request(port, &format!("{REDIRECT_PATH}?{query}"))
     }
 
     /// A sign-in waiting on its own thread, the way `chatgpt_login` runs one.
     ///
-    /// Dropping it ends the wait and joins the thread. A failed assertion
-    /// unwinds through here, and without this the thread kept the fixed port
-    /// for the rest of `LOGIN_TIMEOUT`: one red test turned the next one red
-    /// with "address in use", and the report showed two failures for one cause.
+    /// Dropping it ends the wait and joins the thread: a failed assertion
+    /// unwinds through here, and without this the thread waited out the rest
+    /// of `LOGIN_TIMEOUT` on its port.
     struct Waiter {
         port: u16,
         cancel: Arc<AtomicBool>,
@@ -917,7 +966,8 @@ mod tests {
 
     impl Waiter {
         fn start(expected_state: &'static str) -> Self {
-            let (listener, port) = bind_listener().expect("port free for the test");
+            let ports = Ports { first: ANY_PORT, fallback: ANY_PORT };
+            let (listener, port) = bind_listener(ports).expect("the OS has a port to give");
             let cancel = Arc::new(AtomicBool::new(false));
             let thread = {
                 let cancel = cancel.clone();
@@ -944,25 +994,40 @@ mod tests {
     }
 
     #[test]
-    fn a_held_port_falls_back_to_the_registered_one() {
-        let _port = PORT.lock().unwrap_or_else(|p| p.into_inner());
-        // Something that is not a login server sits on 1455 and will not leave.
-        let squatter = TcpListener::bind((LISTEN_HOST, REDIRECT_PORT)).expect("port free for the test");
-        let (_listener, port) = bind_listener().expect("the fallback port is free");
-        assert_eq!(port, FALLBACK_PORT);
-        assert_eq!(redirect_uri(port), "http://localhost:1457/auth/callback");
-        drop(squatter);
+    fn the_shell_listens_on_the_ports_openai_registered() {
+        // Not ours to choose: OpenAI's client accepts these two redirects and
+        // no other, so a sign-in on any other port never comes back.
+        // `REGISTERED` is the one pair `chatgpt_login` binds.
+        assert_eq!(REGISTERED, Ports { first: 1455, fallback: 1457 });
+        assert_eq!(redirect_uri(REGISTERED.first), "http://localhost:1455/auth/callback");
+        assert_eq!(redirect_uri(REGISTERED.fallback), "http://localhost:1457/auth/callback");
+    }
+
+    #[test]
+    fn a_held_port_falls_back_to_the_other_of_the_pair() {
+        // Something that is not a login server sits on the first port and will
+        // not leave.
+        let (_squatter, held) = squatter();
+        let began = Instant::now();
+        let (_listener, port) =
+            bind_listener(Ports { first: held, fallback: ANY_PORT }).expect("the fallback port is free");
+        assert_ne!(port, held);
+        // Second choice, not first: the held port had its handover wait before
+        // the fallback was taken.
+        assert!(began.elapsed() >= PORT_HANDOVER);
+        // The port it reports is the one the redirect will name, so a browser
+        // sent there must find it open.
+        assert!(TcpStream::connect((LISTEN_HOST, port)).is_ok());
     }
 
     #[test]
     fn another_login_asking_for_the_port_ends_the_wait() {
-        let _port = PORT.lock().unwrap_or_else(|p| p.into_inner());
         let waiter = Waiter::start("s");
         let port = waiter.port;
         assert!(request(port, CANCEL_PATH).contains("cancelled"));
         assert_eq!(waiter.outcome().unwrap_err(), CANCELLED);
         // And the port is free for whoever asked.
-        assert!(TcpListener::bind((LISTEN_HOST, port)).is_ok());
+        assert!(let_go(port));
     }
 
     #[test]
@@ -997,21 +1062,20 @@ mod tests {
 
     #[test]
     fn cancel_ends_the_wait_and_frees_the_port() {
-        let _port = PORT.lock().unwrap_or_else(|p| p.into_inner());
         let waiter = Waiter::start("s");
+        let port = waiter.port;
         waiter.cancel.store(true, Ordering::Relaxed);
         assert_eq!(waiter.outcome().unwrap_err(), CANCELLED);
-        // The next sign-in must be able to take the port straight away.
-        assert!(bind_listener().is_ok());
+        // The next sign-in must be able to take that port, not settle for the
+        // fallback.
+        assert!(let_go(port));
     }
 
     #[test]
     fn a_callback_with_someone_elses_state_does_not_end_the_wait() {
-        let _port = PORT.lock().unwrap_or_else(|p| p.into_inner());
         let waiter = Waiter::start("ours");
-        assert_eq!(waiter.port, REDIRECT_PORT);
-        assert!(get("code=stray&state=theirs").contains("Sign-in failed"));
-        assert!(get("code=abc&state=ours").contains("signed in"));
+        assert!(get(waiter.port, "code=stray&state=theirs").contains("Sign-in failed"));
+        assert!(get(waiter.port, "code=abc&state=ours").contains("signed in"));
         let callback = waiter.outcome().expect("our callback ends the wait");
         assert_eq!(callback.code.as_deref(), Some("abc"));
         assert!(callback.error.is_none());
@@ -1019,7 +1083,6 @@ mod tests {
 
     #[test]
     fn a_request_that_arrives_in_two_pieces_is_read_whole() {
-        let _port = PORT.lock().unwrap_or_else(|p| p.into_inner());
         let waiter = Waiter::start("ours");
         // Nothing makes a browser send the request line in one segment. The
         // first read here sees "GET " and no target.
@@ -1031,12 +1094,11 @@ mod tests {
 
     #[test]
     fn a_request_that_cannot_be_parsed_is_answered_and_the_wait_goes_on() {
-        let _port = PORT.lock().unwrap_or_else(|p| p.into_inner());
         let waiter = Waiter::start("ours");
         // Unanswered, this connection was dropped: reset when bytes were still
         // arriving, and an empty reply otherwise.
         assert!(exchange(waiter.port, &["nonsense\r\n\r\n"]).starts_with("HTTP/1.1 400 "));
-        assert!(get("code=abc&state=ours").contains("signed in"));
+        assert!(get(waiter.port, "code=abc&state=ours").contains("signed in"));
         assert!(waiter.outcome().is_ok());
     }
 }

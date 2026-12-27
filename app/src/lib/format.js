@@ -139,19 +139,39 @@ export function formatNumber(value, { fallback = "—", locale } = {}) {
     : fallback;
 }
 
-/** A file's size in the reader's locale: 2,4 MB, 812 KB, 90 bytes as "90 B". */
-export function formatBytes(bytes, { locale } = {}) {
+/**
+ * A file's size in the reader's locale: 2,4 MB, 812 KB, 90 bytes as "90 B".
+ * Thousands, not 1024s: that is what "MB" means, what Finder shows, and what
+ * the place a model is downloaded from says, so the three agree. `memory` is
+ * the one exception: a computer's memory is sold in 1024s, and a 32 GB Mac
+ * that read "34.4 GB" would look like a mistake.
+ */
+export function formatBytes(bytes, { locale, memory = false } = {}) {
+  const BYTES_STEP = memory ? 1024 : 1000;
   const n = Number(bytes);
   if (!Number.isFinite(n) || n < 0) return "";
   const units = ["byte", "kilobyte", "megabyte", "gigabyte"];
-  const step = Math.min(units.length - 1, n > 0 ? Math.floor(Math.log(n) / Math.log(1024)) : 0);
+  const step = Math.min(units.length - 1, n > 0 ? Math.floor(Math.log(n) / Math.log(BYTES_STEP)) : 0);
   return new Intl.NumberFormat(locale, {
     style: "unit",
     unit: units[step],
     // "716 byte" is what the short form writes; the narrow one says "716B".
     unitDisplay: step === 0 ? "narrow" : "short",
     maximumFractionDigits: step > 1 ? 1 : 0,
-  }).format(n / 1024 ** step);
+  }).format(n / BYTES_STEP ** step);
+}
+
+/**
+ * A small price in US dollars, the currency every model is listed in: 0.03 →
+ * "$0.03", 0.045 → "$0.045". Three places at most, because a picture costs
+ * cents and the half cent is the difference between two models.
+ */
+export function formatPrice(usd, { locale } = {}) {
+  const v = Number(usd);
+  if (!Number.isFinite(v)) return "";
+  return new Intl.NumberFormat(locale, {
+    style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 3,
+  }).format(v);
 }
 
 /** A ratio as a percentage in the reader's locale: 0.062 → "6.2%" / "6,2 %". */
