@@ -367,7 +367,7 @@ function ProfileMenuItem() {
  * then the way out to us, then the way out.
  *
  *   Profile · Your memory
- *   Models & providers · Usage · Connect your AI agent
+ *   Your AI · Usage · Connect your AI agent
  *   Language · Appearance · Notifications · Cookie settings
  *   Report a bug · Suggest an improvement · Star Duct on GitHub
  *   Log out
@@ -413,7 +413,7 @@ export function AccountMenuItems({ guest = false, onSignOut }) {
       <DropdownMenuItem asChild>
         <Link href="/settings/models">
           <Cpu className="size-4" />
-          <span><Trans>Models &amp; providers</Trans></span>
+          <span><Trans>Your AI</Trans></span>
         </Link>
       </DropdownMenuItem>
       {/* Out of the sidebar on 2026-11-02: what your key spent is an

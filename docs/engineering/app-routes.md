@@ -103,7 +103,7 @@ stay identity-only.
 | `editor/` + `[videoId]/` | Editor Studio: a recording on this computer, a cut list a person approves, the render and the publishing kit. Below |
 | `connections/` | The Toolbox |
 | `artifacts/` + `[artifactId]/`, `activity/`, `usage/`, `memory/` | Library, cross-agent feed, usage, memory |
-| `settings/models/`, `settings/profile/`, `settings/agents/` | Tiers, providers and usage; profile; connect your AI agent |
+| `settings/models/`, `settings/profile/`, `settings/agents/` | Your AI: what runs where, accounts and usage (below); profile; connect your AI agent |
 | `projects/`, `project/[projectId]/` (+ `members/`, `memory/`) | Project list; Project context; members and invitations; project memory |
 | `generate/` | The retired wizard: a bare redirect to `/insights/session` |
 
@@ -604,6 +604,67 @@ because every OAuth callback and the desktop shell's deep link land on
   never as the backend's raw kinds.
 - Members and invitations (owner/collaborator) are server-only
   (`lib/membersApi.js`).
+
+### Your AI (`settings/models/`, #936)
+
+**It answers "what can Duct do with what I have, and what does it cost", not
+"which model".** The page was "Models & providers" (Tiers, Providers, Usage).
+Someone on a ChatGPT plan had chat working and a picture failing, and nothing
+said a plan cannot make one or which key would.
+
+| Tab (`?tab=`) | What it shows |
+|---|---|
+| `where` (default; `tiers` still lands here) | A card per source (a plan, this computer, a key, a server) with its cost, then five jobs: thinking and writing, transcripts, pictures, video, scheduled runs. Each is set up and names where it runs, or offers the one step that sets it up |
+| `accounts` (`providers` still lands here) | The provider tiles, split into what you have and what you could add, each saying what its key adds |
+| `usage` | Money first, by account and by Duct app, for all projects or one. Tokens and models behind one disclosure |
+
+**A job with something to choose opens one level down** (`?job=thinking`,
+`transcripts`, `pictures`, `video`), set up or not: its page is where someone
+finds out what would make it work.
+
+Thinking and writing is one list: Heavy, Standard and Light, a row each, with
+its model (`ModeList`). One provider for all three, reset, quota fallback and
+compression are in Advanced.
+
+The other three share one page (`JobPlaces`). Cards are the places the job can
+run, this computer and online, each standing for the model it would use.
+Pressing a card makes that place the one in use and lists its models
+underneath, with a search and a price order. A place that is not set up is
+still a full card with one button.
+
+| On the page | Where it comes from |
+|---|---|
+| A model's name, sizes, reference pictures, price | The catalogue, built from generated facts: OpenRouter's public catalogue for online models, Hugging Face for models on the computer (`make media-facts`, `make local-facts`) |
+| "By size" | Google and OpenAI bill a picture by tokens, so no feed has one price. No number is shown |
+| A label (Most private, Lowest price, Vector files, Retired) | A rule over those facts in `lib/jobModels.js`, never typed |
+| "Runs well", "Runs slowly", "Too big" | The download's size against the computer's memory. A rule of thumb, not a measurement |
+
+**Open before closed.** An open model is listed first in its group and marked
+with a bird. A card whose model is open carries a warm band. This computer
+becomes the place in use the moment its model is ready, unless the person
+chose online.
+
+**This computer is one more thing a person has** (#935). In the desktop app,
+on a computer that can run a model, the first tab shows its card: Turn on (one
+download), how far along, then what it does. The shell answers what is on the
+disk (`lib/localModels.js`); the server cannot know, so `lib/yourAi.js` joins
+that one row. Where a job runs on this computer is kept on this computer, not
+in the account.
+
+**The first visit gets a welcome panel**: what the screen is for and three
+things worth knowing, then the same cards. It goes once one thing is set up.
+
+**A provider's dialog says each thing once.** The key, one checkbox that says
+where it is saved, the link to get one. Where the app can run the ChatGPT
+sign-in and nothing is connected, that button comes first and the key is the
+other way.
+
+**The page computes nothing.** `/providers/status` says what each provider's
+key adds (`can`) and what pictures, video, transcripts and scheduled runs would
+use; `/models/preview` says what each tier runs. `lib/yourAi.js` arranges those
+answers into rows and is tested without a browser. A scheduled run on a key
+kept only in this app says "while Duct is open", because that key is lent only
+while the app runs (`service/lent_keys.py`).
 
 ### Connect your AI agent (`settings/agents/`)
 

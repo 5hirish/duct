@@ -265,7 +265,7 @@ export default function ManualConnectorCard({
         source={NATIVE_SOURCE}
         footer={
           perRow && connected && onDisconnect ? (
-            <Button type="button" size="sm" variant="destructive" onClick={disconnectAll}>
+            <Button type="button" variant="destructive" onClick={disconnectAll}>
               <Trans>Disconnect</Trans>
             </Button>
           ) : undefined

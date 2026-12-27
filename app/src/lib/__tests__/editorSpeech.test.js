@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { JobCode } from "../editorShell.js";
-import { cancelTranscription, ownedWords, transcribeRecording, transcribing } from "../editorSpeech.js";
+import { cancelTranscription, ownedWords, speechPlan, transcribeRecording, transcribing } from "../editorSpeech.js";
 
 const RECORDING = { grantId: "g1", path: "take.mov", level: "medium" };
 const PIECES = [
@@ -20,7 +20,9 @@ function shell({ size = 900_000, audio = { state: "done", result: { seconds: 420
 }
 
 const save = async (id, transcript) => ({ id, transcript });
-const go = (id, over = {}) => transcribeRecording(id, RECORDING, { invoke: shell(), save, pollMs: 0, ask: async () => ({ model: "m", words: [] }), ...over });
+// No model on this computer unless a test says so: a provider does the work.
+const ONLINE = async () => ({ provider: "google_genai" });
+const go = (id, over = {}) => transcribeRecording(id, RECORDING, { invoke: shell(), save, pollMs: 0, plan: ONLINE, ask: async () => ({ model: "m", words: [] }), ...over });
 
 describe("a recording's words", () => {
   it("sends each piece whole and times its words on the recording", async () => {
@@ -82,5 +84,95 @@ describe("a recording's words", () => {
     await expect(go("v5", { ask: refuse({ status: 502, reason: "no_credit" }) })).rejects.toMatchObject({ code: JobCode.NO_CREDIT });
     await expect(go("v6", { ask: refuse({ status: 500 }) })).rejects.toMatchObject({ code: JobCode.SPEECH_FAILED });
     await expect(go("v7", { ask: refuse({}) })).rejects.toMatchObject({ code: JobCode.OFFLINE });
+  });
+});
+
+describe("words made on this computer", () => {
+  const HERE = { models: [{ id: "parakeet-v3", job: "transcripts", state: "ready" }] };
+  const prefs = (use = {}, fallback = {}) => () => ({ use, fallback });
+  const server = (provider) => async () => ({ provider, label: provider, usd_per_minute: { transcribe: 0.003, cuts: 0.01 } });
+
+  it("stops, and reads nothing, when the shell cannot say what this computer holds", async () => {
+    const broken = async () => { throw new Error("shell"); };
+    const plan = await speechPlan({ ask: server("xai"), local: broken, prefs: prefs() });
+    expect(plan).toMatchObject({ provider: null, blocked: true });
+    const invoke = vi.fn();
+    await expect(go("u1", { invoke, ask: vi.fn(), plan: async () => plan })).rejects.toMatchObject({ code: JobCode.SPEECH_FAILED });
+    expect(invoke).not.toHaveBeenCalled();
+    // She chose online, or allowed it: the provider she named does the work.
+    expect(await speechPlan({ ask: server("xai"), local: broken, prefs: prefs({ transcripts: "online" }) })).toMatchObject({ provider: "xai" });
+    expect(await speechPlan({ ask: server("xai"), local: broken, prefs: prefs({}, { transcripts: true }) })).toMatchObject({ provider: "xai" });
+  });
+
+  it("stops when she chose this computer and its model is not ready", async () => {
+    const chose = prefs({ transcripts: "mac" });
+    const downloading = async () => ({ models: [{ id: "parakeet-v3", job: "transcripts", state: "downloading" }] });
+    // Her choice is not an online transcript she never asked for; the editor is told the computer could do it.
+    expect(await speechPlan({ ask: server("xai"), local: downloading, prefs: chose })).toMatchObject({ provider: null, blocked: true, canHere: true });
+    expect(await speechPlan({ ask: server("xai"), local: async () => null, prefs: chose })).toMatchObject({ provider: null, blocked: true });
+    // Unless she switched going online on.
+    expect(await speechPlan({ ask: server("xai"), local: downloading, prefs: prefs({ transcripts: "mac" }, { transcripts: true }) })).toMatchObject({ provider: "xai" });
+    // Ready, it simply runs here.
+    expect(await speechPlan({ ask: server("xai"), local: async () => HERE, prefs: chose })).toMatchObject({ here: "parakeet-v3" });
+  });
+
+  it("puts the computer first once it has a model, and prices the transcript at nothing", async () => {
+    const plan = await speechPlan({ ask: server("google_genai"), local: async () => HERE, prefs: prefs() });
+    // Nothing goes online until she says it may.
+    expect(plan).toMatchObject({ here: "parakeet-v3", fallback: false, usd_per_minute: { transcribe: 0, cuts: 0.01 } });
+    const allowed = await speechPlan({ ask: server("google_genai"), local: async () => HERE, prefs: prefs({}, { transcripts: true }) });
+    expect(allowed).toMatchObject({ here: "parakeet-v3", fallback: true });
+    // No key at all is still a plan: the computer needs none.
+    const alone = await speechPlan({ ask: server(null), local: async () => HERE, prefs: prefs() });
+    expect(alone).toMatchObject({ here: "parakeet-v3", fallback: false });
+  });
+
+  it("keeps a provider when she chose online, or the computer has nothing ready", async () => {
+    const online = await speechPlan({ ask: server("xai"), local: async () => HERE, prefs: prefs({ transcripts: "online" }) });
+    expect(online.here).toBeUndefined();
+    // Online chosen, but no key can: the computer still does it.
+    const stuck = await speechPlan({ ask: server(null), local: async () => HERE, prefs: prefs({ transcripts: "online" }) });
+    expect(stuck.here).toBe("parakeet-v3");
+    const empty = await speechPlan({ ask: server("xai"), local: async () => ({ models: [{ id: "parakeet-v3", job: "transcripts", state: "downloading" }] }), prefs: prefs() });
+    expect(empty.here).toBeUndefined();
+    expect(await speechPlan({ ask: async () => { throw new Error("down"); }, local: async () => null, prefs: prefs() })).toBeNull();
+  });
+
+  it("hears every piece here, one at a time, and sends nothing", async () => {
+    const ask = vi.fn();
+    const invoke = shell();
+    let open = 0;
+    let most = 0;
+    const hear = vi.fn(async ({ grantId, path, model }) => {
+      most = Math.max(most, ++open);
+      await Promise.resolve();
+      open -= 1;
+      return { model: `${model} (this computer)`, words: [{ text: path.slice(-7, -4), start: 1, end: 2 }] };
+    });
+    const video = await go("h1", { invoke, ask, hear, plan: async () => ({ here: "parakeet-v3", fallback: true }) });
+    expect(ask).not.toHaveBeenCalled();
+    expect(most).toBe(1);
+    expect(hear.mock.calls.map(([piece]) => piece)).toEqual([
+      { grantId: "g1", path: ".duct/piece-000.mp3", model: "parakeet-v3" },
+      { grantId: "g1", path: ".duct/piece-001.mp3", model: "parakeet-v3" },
+    ]);
+    // No piece was read out of the folder: the shell opens the file itself.
+    expect(invoke.mock.calls.some(([command]) => command === "device_call")).toBe(false);
+    expect(video.transcript.model).toBe("parakeet-v3 (this computer)");
+    expect(video.transcript.captions.map((word) => word.text)).toEqual(["000", "001"]);
+  });
+
+  it("goes to a provider when the computer fails and she allowed it, and stops when she did not", async () => {
+    const broken = async () => { throw Object.assign(new Error("x"), { code: "speech_failed" }); };
+    const ask = vi.fn(async () => ({ model: "online", words: [{ text: "hi", start: 1, end: 2 }] }));
+    const video = await go("h2", { ask, hear: broken, plan: async () => ({ here: "parakeet-v3", fallback: true }) });
+    expect(video.transcript.model).toBe("online");
+    expect(ask).toHaveBeenCalledTimes(2);
+
+    const never = vi.fn();
+    await expect(go("h3", { ask: never, hear: broken, plan: async () => ({ here: "parakeet-v3", fallback: false }) })).rejects.toMatchObject({ code: JobCode.SPEECH_FAILED });
+    expect(never).not.toHaveBeenCalled();
+    const stopped = async () => { throw Object.assign(new Error("x"), { code: "cancelled" }); };
+    await expect(go("h4", { ask: never, hear: stopped, plan: async () => ({ here: "parakeet-v3", fallback: true }) })).rejects.toMatchObject({ code: JobCode.CANCELLED });
   });
 });

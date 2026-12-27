@@ -2469,8 +2469,12 @@ async def _start_insights(
         attach_image_run(writer, user_keys, owner_id)
         attach_video_run(writer, user_keys, owner_id)
         started_on = req.post_id if not is_resume else None
-        # And a recording's words, on their own speech model.
-        video_desk(session).speaker = speech.choose(user_keys or {}, stored_keys_for(owner_id))
+        # And a recording's words, on their own speech model: the owner's
+        # saved pick where a key of theirs can run it.
+        video_desk(session).speaker = speech.choose(
+            user_keys or {}, stored_keys_for(owner_id),
+            preferred=get_model_settings(owner_id).speech_model,
+        )
 
     async def pipeline() -> None:
         try:

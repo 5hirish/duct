@@ -90,7 +90,7 @@ export default function VendorKeyConnectorCard({
         }
         footer={
           connected && vendor.own_key && vendor.is_owner ? (
-            <Button type="button" size="sm" variant="destructive" onClick={disconnect}>
+            <Button type="button" variant="destructive" onClick={disconnect}>
               <Trans>Disconnect</Trans>
             </Button>
           ) : undefined

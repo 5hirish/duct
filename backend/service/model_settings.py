@@ -43,11 +43,15 @@ class ModelSettings:
     image_model: str = ""
     #: Which model makes clips. Empty = whichever key can, in VIDEO_PROVIDER_ORDER.
     video_model: str = ""
+    #: Which model transcribes. Empty = whichever key can, in speech.SPEAKERS.
+    speech_model: str = ""
 
 
 #: What an install that has never opened the settings page gets. Empty map, so
 #: resolution is byte-for-byte the behaviour that shipped before this table.
-DEFAULTS = ModelSettings(tiers={}, auto_fallback=True, engine="", image_model="", video_model="")
+DEFAULTS = ModelSettings(
+    tiers={}, auto_fallback=True, engine="", image_model="", video_model="", speech_model=""
+)
 
 
 def _clean(tiers: object) -> dict[str, str]:
@@ -93,6 +97,7 @@ def save_model_settings(
     engine: str | None = None,
     image_model: str | None = None,
     video_model: str | None = None,
+    speech_model: str | None = None,
 ) -> ModelSettings:
     """Upsert the fields the caller sent, leaving the rest alone.
 
@@ -115,6 +120,8 @@ def save_model_settings(
             row.image_model = str(image_model or "").strip()
         if video_model is not None:
             row.video_model = str(video_model or "").strip()
+        if speech_model is not None:
+            row.speech_model = str(speech_model or "").strip()
         row.updated_at = utcnow()
         db.commit()
         return _settings_of(row)
@@ -127,4 +134,5 @@ def _settings_of(row: UserModelSettings) -> ModelSettings:
         engine=str(row.engine or ""),
         image_model=str(row.image_model or ""),
         video_model=str(row.video_model or ""),
+        speech_model=str(row.speech_model or ""),
     )

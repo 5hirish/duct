@@ -6,8 +6,15 @@
     <atom:link href="https://getduct.ai/changelog/feed.xml" rel="self" type="application/rss+xml"/>
     <description>What shipped in Duct — new connectors, agent and model upgrades, execution controls, and desktop builds.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 13 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 09:00:00 GMT</lastBuildDate>
 
+    <item>
+      <title>Your Mac makes the transcript</title>
+      <link>https://getduct.ai/changelog/#2026-12-25</link>
+      <guid isPermaLink="false">duct-changelog-2026-12-25</guid>
+      <pubDate>Fri, 25 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Desktop 0.12.0 lets a Mac with Apple silicon turn a recording into words itself, with NVIDIA's open Parakeet model: free, and the recording never leaves the computer, so Editor Studio can cut a video with no key. A new screen, Your AI, replaces Models and providers: it shows what you have, what Duct can do with it, and every picture, video and transcript model you could use, with the maker's own price where there is one. You can also share a report or an app by link, edit a document where you read it, and pause, mute or mark a moment while recording.</description>
+    </item>
     <item>
       <title>Hear the edit, arrange the canvas</title>
       <link>https://getduct.ai/changelog/#2026-12-13</link>

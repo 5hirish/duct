@@ -78,6 +78,14 @@ class UserModelSettings(SQLModel, table=True):
         default="", sa_column=Column(String, nullable=False, server_default="")
     )
 
+    # Which model writes down a recording's words, the same kind of preference
+    # again: empty is "whichever of my keys can", best first in
+    # service/speech.SPEAKERS, and a pick whose provider has no key of the
+    # person's own falls through to that order rather than failing.
+    speech_model: str = Field(
+        default="", sa_column=Column(String, nullable=False, server_default="")
+    )
+
     updated_at: datetime = Field(
         default_factory=utcnow, sa_column=Column(utc_datetime(), nullable=False)
     )

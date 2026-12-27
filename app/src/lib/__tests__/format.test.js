@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDateRange, formatDelta, formatElapsed, formatMeasure, formatWindow } from "../format";
+import { formatBytes, formatDateRange, formatDelta, formatElapsed, formatMeasure, formatWindow } from "../format";
 
 describe("formatElapsed", () => {
   it("reads like a clock at every scale", () => {
@@ -65,5 +65,18 @@ describe("the days a pull covers", () => {
   it("is empty with no window", () => {
     expect(label("", "2026-12-21")).toBe("");
     expect(label(undefined)).toBe("");
+  });
+});
+
+describe("formatBytes", () => {
+  it("counts in thousands, as Finder and a download page do", () => {
+    // The transcript model: its source lists 660 MB, and so must the card.
+    expect(formatBytes(660_162_990, { locale: "en" })).toBe("660.2 MB");
+    expect(formatBytes(2_200_000_000, { locale: "en" })).toBe("2.2 GB");
+    expect(formatBytes(812_000, { locale: "en" })).toBe("812 kB");
+    expect(formatBytes(90, { locale: "en" })).toBe("90B");
+    expect(formatBytes(-1)).toBe("");
+    // A computer's memory is the exception: 32 GB is how it was sold.
+    expect(formatBytes(34_359_738_368, { locale: "en", memory: true })).toBe("32 GB");
   });
 });

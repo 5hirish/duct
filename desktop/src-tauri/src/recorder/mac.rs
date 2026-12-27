@@ -1994,18 +1994,7 @@ fn to_trash(file: &Path) -> Option<PathBuf> {
 
 /// How much room is left where `file` is going, in bytes.
 fn free_bytes(file: &Path) -> Option<u64> {
-    use std::os::unix::ffi::OsStrExt;
-    let dir = std::ffi::CString::new(file.parent()?.as_os_str().as_bytes()).ok()?;
-    // SAFETY: `dir` is a C string that outlives the call, and the kernel
-    // fills the `statvfs` it is handed.
-    let stat = unsafe {
-        let mut stat: libc::statvfs = std::mem::zeroed();
-        if libc::statvfs(dir.as_ptr(), &mut stat) != 0 {
-            return None;
-        }
-        stat
-    };
-    Some(stat.f_bavail as u64 * stat.f_frsize as u64)
+    crate::disk::free_bytes(file.parent()?)
 }
 
 /// Show the file in Finder, selected.

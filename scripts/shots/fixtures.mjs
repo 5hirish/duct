@@ -386,12 +386,25 @@ export function routes() {
     ...settings.routes(story),
     ...toolbox.routes(story),
     ...Object.fromEntries(PROPOSED.map((cs) => [`GET /api/execute/${cs.id}`, apiRow(cs)])),
+    // routes/providers.py providers_status(): Maya's ChatGPT plan and one saved
+    // Anthropic key. Between them they think, write and run on a schedule,
+    // and make no picture, video or transcript, which is the state Your AI's
+    // first tab exists to explain. `can` is _can() for each provider.
     "GET /api/providers/status": {
       chatgpt_auth_enabled: true,
       providers: [
-        { id: "openai", source: "subscription", reachable: true, stored: false },
-        { id: "anthropic", source: "user", reachable: true, stored: true },
+        { id: "anthropic", label: "Anthropic", source: "user", reachable: true, stored: true, can: ["writing"] },
+        { id: "openai", label: "OpenAI", source: "subscription", plan_type: "plus", plan_only_model: null, reachable: true, stored: false, can: ["writing", "pictures"] },
+        { id: "google_genai", label: "Google Gemini", source: "none", reachable: false, stored: false, can: ["writing", "pictures", "video", "transcripts"] },
+        { id: "openrouter", label: "OpenRouter", source: "none", reachable: false, stored: false, can: ["writing", "pictures", "video", "transcripts"] },
+        { id: "xai", label: "xAI", source: "none", reachable: false, stored: false, can: ["writing", "pictures", "transcripts"] },
+        { id: "ollama", label: "Local models", source: "none", reachable: false, stored: false, keyless: true, configured: false, can: ["writing"] },
+        { id: "openai_compatible", label: "Bring your own provider", source: "none", reachable: false, stored: false, private_ok: false, endpoint: null, can: ["writing"] },
       ],
+      images: { provider: null, model: null, source: "none" },
+      videos: { provider: null, model: null, source: "none" },
+      speech: { provider: null, model: null, source: "none" },
+      scheduled: { provider: "anthropic", model: "claude-sonnet-5-5", source: "stored", while_open: false },
     },
     "GET /api/user/projects": [
       { id: STORY.project.id, name: STORY.project.name, url: `https://${STORY.company.site}`, profile: { company: { name: STORY.company.name, industry: STORY.company.industry } } },

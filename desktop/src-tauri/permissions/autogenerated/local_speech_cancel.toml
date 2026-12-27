@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-local-speech-cancel"
+description = "Enables the local_speech_cancel command without any pre-configured scope."
+commands.allow = ["local_speech_cancel"]
+
+[[permission]]
+identifier = "deny-local-speech-cancel"
+description = "Denies the local_speech_cancel command without any pre-configured scope."
+commands.deny = ["local_speech_cancel"]

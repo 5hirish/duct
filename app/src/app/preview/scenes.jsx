@@ -138,8 +138,10 @@ import EntityAvatar from "@/components/connections/EntityAvatar";
 import ProjectEntitySelect from "@/components/connections/ProjectEntitySelect";
 import StorageBadge from "@/components/connections/StorageBadge";
 import ContextRing from "@/components/workspace/ContextRing";
-import TierSummary from "@/components/models/TierSummary";
-import TierCard from "@/components/models/TierCard";
+import ModeList from "@/components/models/ModeList";
+import JobPlaces from "@/components/models/JobPlaces";
+import { JobList, SourceCards, Welcome } from "@/components/models/YourAiOverview";
+import { jobStates, sources as yourAiSources } from "@/lib/yourAi";
 import AdvancedSettings from "@/components/models/AdvancedSettings";
 import { TelemetryPanel } from "@/components/TelemetryCard";
 import ChangeSetCard from "@/components/execution/ChangeSetCard";
@@ -224,7 +226,7 @@ import StepProgress from "@/components/workspace/StepProgress";
 import { PASSED_ON, Row as ChatRow } from "@/lib/agentSession";
 import { StepStatus } from "@/lib/agentSteps";
 import VoiceSample from "@/components/profile/VoiceSample";
-import { UsageEmpty, UsageReport } from "@/components/models/UsagePanel";
+import UsagePanel, { UsageEmpty, UsageReport } from "@/components/models/UsagePanel";
 import { TIERS } from "@/lib/modelTiers";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -3516,9 +3518,9 @@ function DeskRaceScene() {
 }
 
 
-// ── Models & providers ────────────────────────────────────────────────────
+// ── Your AI (was Models & providers) ──────────────────────────────────────
 //
-// The Tiers tab is a summary plus a fold, so the state that matters is which
+// Thinking and writing, opened, is a summary plus a fold, so the state that matters is which
 // of them a reader lands on and whether the summary is honest when a tier
 // cannot run. Both the collapsed and blocked cases are unreachable on a
 // healthy dev install, which is exactly why they are pinned here.
@@ -3569,6 +3571,12 @@ const MODEL_PROVIDERS_ON_PLAN = {
   ...MODEL_PROVIDERS,
   google_genai: { ...MODEL_PROVIDERS.google_genai, source: "none", reachable: false },
   openai: { id: "openai", label: "OpenAI", source: "subscription", reachable: true, engines: ["v1"] },
+};
+
+// Two keys that can both draw: the Pictures view becomes a real choice.
+const MODEL_PROVIDERS_TWO_KEYS = {
+  ...MODEL_PROVIDERS,
+  openai: { id: "openai", label: "OpenAI", source: "stored", reachable: true, engines: ["v1"] },
 };
 
 // One month where the conversation ran on a ChatGPT plan and the pictures on
@@ -3627,42 +3635,205 @@ const MODEL_FILLABLE = [
   { id: "gemini", statusId: "google_genai", label: "Google Gemini" },
 ];
 
-function TierSummaryScene({
-  picks,
-  previewByTier,
-  expanded = false,
-  imagePick = "",
-  images = { provider: "google_genai", model: "gemini-nano-banana-2.1", source: "env" },
-  videoPick = "",
-  videos = { provider: "google_genai", model: "gemini-omni-1.2-flash", source: "env" },
-  providersById = MODEL_PROVIDERS,
-}) {
-  const [open, setOpen] = useState(expanded);
-  const [image, setImage] = useState(imagePick);
-  const [video, setVideo] = useState(videoPick);
+/** Thinking and writing, opened: the three modes holding their own picks, as the page does. */
+function ModeListScene({ picks, previewByTier, providersById = MODEL_PROVIDERS }) {
+  const [value, setValue] = useState(picks);
   return (
-    <TierSummary
-      picks={picks}
+    <ModeList
+      picks={value}
       models={MODEL_CATALOGUE.models}
       providersById={providersById}
       previewByTier={previewByTier}
-      expanded={open}
-      onToggle={() => setOpen((v) => !v)}
-      fillable={MODEL_FILLABLE}
-      onFill={() => {}}
-      configuredCount={3}
-      onReset={() => {}}
-      images={images}
-      imageModels={MODEL_CATALOGUE.image_models}
-      imagePick={image}
-      onImageChange={setImage}
-      videos={videos}
-      videoModels={MODEL_CATALOGUE.video_models}
-      videoPick={video}
-      onVideoChange={setVideo}
+      engine="v1"
+      onChange={(tier, model) => setValue((current) => ({ ...current, [tier]: model }))}
     />
   );
 }
+
+// What the server answers when nothing she has can do a job.
+const NO_RUN = { provider: null, model: null, source: "none" };
+
+// The catalogue's facts about each model, as the backend builds them from the
+// feeds (agents/media_facts.py from OpenRouter's catalogue, agents/local_facts.py
+// from Hugging Face): the job pages draw nothing a feed does not hold.
+const picture = (id, provider, name, facts = {}) => ({
+  id, provider, label: name, name, default: false, sizes: [], references: null, transparent: false, vector: false, price: null, open: false, retired: false, ...facts,
+});
+const BY_TOKEN = { unit: "token", usd: 0.00003, usd_max: null, reference_usd: null };
+const JOB_CATALOGUE = {
+  image_models: [
+    picture("gemini-nano-banana-2.1", "google_genai", "Nano Banana 2.1", { default: true, sizes: ["1K", "2K", "4K"], references: { min: 0, max: 14 }, price: BY_TOKEN }),
+    picture("gemini-3-pro-image", "google_genai", "Nano Banana Pro", { sizes: ["1K", "2K", "4K"], references: { min: 0, max: 14 }, price: BY_TOKEN }),
+    picture("gemini-3.1-flash-lite-image", "google_genai", "Nano Banana 2 Lite", { sizes: ["1K"], references: { min: 0, max: 14 }, price: BY_TOKEN }),
+    picture("gpt-image-2.5-flare", "openai", "GPT Image 2.5 Flare", { default: true, references: { min: 0, max: 16 }, transparent: true, price: BY_TOKEN }),
+    picture("gpt-image-2.5-sunburst", "openai", "GPT Image 2.5 Sunburst", { references: { min: 0, max: 16 }, transparent: true, price: BY_TOKEN }),
+    picture("gpt-image-2", "openai", "GPT Image 2", { references: { min: 0, max: 16 }, price: BY_TOKEN, retired: true }),
+    picture("grok-imagine-image-2.0", "xai", "Grok Imagine Image 2.0", { default: true, sizes: ["1K", "2K"], references: { min: 0, max: 5 }, price: { unit: "image", usd: 0.04, usd_max: 0.08, reference_usd: null } }),
+    picture("bytedance-seed/seedream-5-0-pro", "openrouter", "Seedream 5.0 Pro", { sizes: ["1K", "1.5K", "2K"], references: { min: 0, max: 14 }, transparent: true, price: { unit: "image", usd: 0.045, usd_max: 0.09, reference_usd: null } }),
+    picture("black-forest-labs/flux.2-pro", "openrouter", "FLUX.2 Pro", { references: { min: 0, max: 8 }, price: { unit: "megapixel", usd: 0.03, usd_max: null, reference_usd: null } }),
+    picture("recraft/recraft-v4-styles-vector", "openrouter", "Recraft V4 Styles Vector", { vector: true, references: { min: 1, max: 10 }, price: { unit: "image", usd: 0.05, usd_max: null, reference_usd: 0.005 } }),
+  ],
+  video_models: [
+    { id: "gemini-omni-1.2-flash", label: "Gemini Omni 1.2 Flash", name: "Gemini Omni 1.2 Flash", provider: "google_genai", default: true, open: false, retired: false, price_unit: "second" },
+    { id: "bytedance/seedance-2.0-mini", label: "Seedance 2.0 Mini", name: "Seedance 2.0 Mini", provider: "openrouter", default: true, open: false, retired: false, price_unit: "token" },
+    { id: "bytedance/seedance-2.5", label: "Seedance 2.5", name: "Seedance 2.5", provider: "openrouter", open: false, retired: false, price_unit: "token" },
+  ],
+  speech_models: [
+    { id: "nvidia/parakeet-tdt-0.6b-v3", provider: "openrouter", label: "OpenRouter", name: "Parakeet TDT 0.6B v3", usd_per_hour: 0.09, measured: true, open: true },
+    { id: "gemini-transcribe-1", provider: "google_genai", label: "Google Gemini", name: "Gemini Transcribe 1", usd_per_hour: 0.19, measured: false, open: false },
+    { id: "grok-voice-transcribe-2.0", provider: "xai", label: "xAI", name: "Grok Voice Transcribe 2.0", usd_per_hour: 0.1, measured: false, open: false },
+  ],
+  local_models: [
+    { id: "parakeet-v3", job: "transcripts", name: "Parakeet v3", maker: "nvidia", maker_name: "NVIDIA", licence: "cc-by-4.0", open: true, language_count: 25, bytes: 660_162_990 },
+  ],
+};
+// Which keys she has, as `/providers/status` rows: `media` is what a picture,
+// a clip or a transcript would spend.
+const key = (id, label, media) => ({ id, label, source: media === "none" ? "none" : media, media });
+const JOB_KEYS = {
+  none: { google_genai: key("google_genai", "Google Gemini", "none"), openai: { id: "openai", label: "OpenAI", source: "subscription", media: "none" }, xai: key("xai", "xAI", "none"), openrouter: key("openrouter", "OpenRouter", "none") },
+  gemini: { google_genai: key("google_genai", "Google Gemini", "stored"), openai: { id: "openai", label: "OpenAI", source: "subscription", media: "none" }, xai: key("xai", "xAI", "none"), openrouter: key("openrouter", "OpenRouter", "none") },
+  all: { google_genai: key("google_genai", "Google Gemini", "stored"), openai: key("openai", "OpenAI", "stored"), xai: key("xai", "xAI", "stored"), openrouter: key("openrouter", "OpenRouter", "stored") },
+};
+const JOB_STATUS = {
+  none: { images: NO_RUN, videos: NO_RUN, speech: NO_RUN },
+  gemini: {
+    images: { provider: "google_genai", model: "gemini-nano-banana-2.1", source: "stored" },
+    videos: { provider: "google_genai", model: "gemini-omni-1.2-flash", source: "stored" },
+    speech: { provider: "google_genai", model: "gemini-transcribe-1", source: "stored" },
+  },
+};
+JOB_STATUS.all = JOB_STATUS.gemini;
+// This computer, as the desktop shell answers `local_models`: an 8 GB laptop,
+// the size the fit bar has to be honest on.
+const GIB = 1024 ** 3;
+const computer = (state, doneBytes = 0, error = null) => ({
+  supported: true,
+  device: { name: "Maya’s MacBook Air", chip: "Apple M1", memoryBytes: 8 * GIB, freeBytes: 212 * GIB },
+  models: [{ id: "parakeet-v3", job: "transcripts", engine: "parakeet-onnx-int8", revision: "14bad59", bytes: 660_162_990, memoryBytes: 2_200_000_000, state, doneBytes, error }],
+});
+
+/** A job opened from Your AI, holding its own choices as the page does. */
+function JobPlacesScene({ jobId, keys = "gemini", local = null, pick = "", use = "" }) {
+  const [picked, setPicked] = useState(pick);
+  const [place, setPlace] = useState(use);
+  const [fallback, setFallback] = useState(false);
+  // A pick moves what the server would spend, as a reload of the status does on the page.
+  const status = { ...JOB_STATUS[keys] };
+  const field = { pictures: "images", video: "videos", transcripts: "speech" }[jobId];
+  const list = JOB_CATALOGUE[{ pictures: "image_models", video: "video_models", transcripts: "speech_models" }[jobId]];
+  const chosen = list.find((model) => model.id === picked);
+  if (chosen && JOB_KEYS[keys][chosen.provider]?.media !== "none") status[field] = { provider: chosen.provider, model: chosen.id, source: "stored" };
+  return (
+    <JobPlaces
+      jobId={jobId}
+      catalogue={JOB_CATALOGUE}
+      providersById={JOB_KEYS[keys]}
+      status={status}
+      pick={picked}
+      local={local}
+      use={place}
+      fallback={fallback}
+      onPick={setPicked}
+      onUse={setPlace}
+      onFallback={setFallback}
+      onAddKey={() => {}}
+      onDownload={() => {}}
+      onCancel={() => {}}
+      onRemove={() => {}}
+    />
+  );
+}
+
+// Your AI's first tab, from the answers the server would give. `rows` are
+// `/providers/status` rows; the rest is the same status's four picks.
+const NO_PICK = NO_RUN;
+const YOUR_AI_ROWS = {
+  openai: { id: "openai", label: "OpenAI", source: "none", can: ["writing", "pictures"] },
+  anthropic: { id: "anthropic", label: "Anthropic", source: "none", can: ["writing"] },
+  google_genai: { id: "google_genai", label: "Google Gemini", source: "none", can: ["writing", "pictures", "video", "transcripts"] },
+  openrouter: { id: "openrouter", label: "OpenRouter", source: "none", can: ["writing", "pictures", "video", "transcripts"] },
+  xai: { id: "xai", label: "xAI", source: "none", can: ["writing", "pictures", "transcripts"] },
+};
+const tiersOn = (provider) => ({ tiers: ["heavy", "standard", "light"].map((id) => ({ id, provider, runnable: true })) });
+const YOUR_AI_STATES = {
+  // Signed in with ChatGPT and nothing else: the case the page exists for.
+  plan: {
+    rows: { openai: { source: "subscription", plan_type: "go" } },
+    preview: tiersOn("openai"),
+    status: { images: NO_PICK, videos: NO_PICK, speech: NO_PICK, scheduled: { ...NO_PICK, while_open: false } },
+    // A Go plan serves one model, so all three modes say it once.
+  },
+  // The plan and one key kept in the desktop keychain: everything works, and
+  // scheduled runs only while the app is open.
+  all: {
+    rows: { openai: { source: "subscription", plan_type: "go" }, google_genai: { source: "user" } },
+    preview: tiersOn("openai"),
+    status: {
+      images: { provider: "google_genai", model: "gemini-nano-banana-2.1", source: "user" },
+      videos: { provider: "google_genai", model: "gemini-omni-1.2-flash", source: "user" },
+      speech: { provider: "google_genai", model: "gemini-transcribe-1", source: "user" },
+      scheduled: { provider: "google_genai", model: "gemini-4-hydrogen", source: "user", while_open: true },
+    },
+  },
+  // Nothing yet, in a desktop app that can offer the ChatGPT sign-in.
+  none: {
+    rows: {},
+    preview: { tiers: ["heavy", "standard", "light"].map((id) => ({ id, provider: "google_genai", runnable: false, serves: null })) },
+    status: { images: NO_PICK, videos: NO_PICK, speech: NO_PICK, scheduled: { ...NO_PICK, while_open: false } },
+    canSignIn: true,
+  },
+  // Before either endpoint has answered.
+  loading: { rows: null, preview: null, status: null },
+};
+
+function YourAiScene({ state, local = null }) {
+  const { rows, preview, status, canSignIn = false } = YOUR_AI_STATES[state];
+  const providers = rows && Object.values(YOUR_AI_ROWS).map((row) => ({ ...row, ...(rows[row.id] || {}) }));
+  const providersById = Object.fromEntries((providers ?? []).map((row) => [row.id, row]));
+  const jobs = jobStates({
+    preview,
+    status,
+    providerOfModel: (id) => MODEL_CATALOGUE.models.find((model) => model.id === id)?.provider || "",
+    canSignIn,
+    local,
+  });
+  const have = yourAiSources(providers, jobs);
+  const first = Boolean(providers) && have.length === 0 && !local?.models?.some((model) => model.state === "ready");
+  return (
+    <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-6">
+        {first && <Welcome />}
+        <SourceCards
+          sources={have}
+          jobs={jobs}
+          loading={!providers}
+          accountsHref="#accounts"
+          accountHref={(id) => `#accounts-${id}`}
+          usageHref="#usage"
+          local={local}
+          planHref={canSignIn ? "#accounts-openai" : ""}
+          jobHref={(id) => `#${id}`}
+          onTurnOn={() => {}}
+        />
+      </div>
+      <JobList
+        jobs={jobs}
+        providersById={providersById}
+        hrefFor={(id) => `#${id}`}
+        fixHref={() => "#accounts"}
+        onTurnOn={() => {}}
+      />
+    </div>
+  );
+}
+
+// Three projects, so the Usage tab's picker has something to choose between.
+const USAGE_PROJECTS = [
+  { id: "p1", name: "Solo" },
+  { id: "p2", name: "Lindqvist Studio, the photography side of the business" },
+  { id: "p3", name: "Kestrel" },
+];
 
 // A video post's takes, newest first. The clip is the app's own mosaic art,
 // panned, so the scenes play without a backend or a generated file.
@@ -8017,74 +8188,35 @@ export const SCENES = [
     ),
   },
   {
-    id: "model-setup",
-    state: "collapsed, one provider, all three runnable",
-    group: "TierSummary",
-    title: "The setup you already have",
-    note: "What the Models page opens with, and the whole answer for anyone on one key. Check that the provider is named once in the heading rather than three times as a logo per row, that Customise sits hard against the right edge at every width, and that the three model names stay on one line each — they ellipsize rather than wrap, because a two-line model name turns a three-row list into five. The note under the list is the credential answer said once for the page; the tier cards repeat it only when the three disagree.",
-    render: () => <TierSummaryScene picks={MODEL_PICKS} previewByTier={MODEL_PREVIEW_OK} />,
+    id: "model-modes",
+    state: "one provider, all three can run",
+    group: "Your AI",
+    title: "Thinking and writing, opened: three modes, one row each",
+    note: "What the Thinking and writing row on Your AI opens. A mode is its name, one line and its model, and nothing else: no summary above it, no raw model id, no chip for whose key pays, no drawn chain. Count the kinds of thing on the screen: it should be one. The line under each name is the mode's own tagline until something needs saying.",
+    render: () => <ModeListScene picks={MODEL_PICKS} previewByTier={MODEL_PREVIEW_OK} />,
   },
   {
-    id: "model-setup-sources",
-    state: "ChatGPT Go (Luna only) · ChatGPT Plus · this computer's key · saved key · Duct's key",
-    group: "TierSummary",
-    title: "What the three run on, as a label",
-    note: "Whose account pays is the second thing anyone opening the Models page asks, so it is a label beside the provider rather than a muted sentence under the pickers. Green is a credential the person brought (their plan, their saved key); blue is one they did not (this computer's env file, Duct's own key). A ChatGPT plan is named by its tier, and Free or Go, which reach one model through Codex, say so in the label while the rows show the model that runs rather than the pick the plan refuses. The sentence it replaced is the label's title and accessible name.",
+    id: "model-modes-plan",
+    state: "a ChatGPT Go plan, which serves one model",
+    group: "Your AI",
+    title: "A plan that runs one model says so on the rows it overrides",
+    note: "Go reaches GPT-6 Luna only, so a mode set to another OpenAI model runs Luna whatever is picked. The row says that in its one line, in place of the tagline, and only on the rows where the pick and the run differ.",
     render: () => (
-      <div style={{ display: "grid", gap: 16 }}>
-        {[
-          ["go", "openai", "subscription", MODEL_PICKS_OPENAI, MODEL_PREVIEW_OPENAI, { plan_type: "go", plan_only_model: "gpt-6-luna" }],
-          ["plus", "openai", "subscription", MODEL_PICKS_OPENAI, MODEL_PREVIEW_OPENAI, { plan_type: "plus", plan_only_model: null }],
-          ["env", "google_genai", "env", MODEL_PICKS, MODEL_PREVIEW_OK, {}],
-          ["stored", "google_genai", "stored", MODEL_PICKS, MODEL_PREVIEW_OK, {}],
-          ["cloud", "google_genai", "cloud", MODEL_PICKS, MODEL_PREVIEW_OK, {}],
-        ].map(([key, provider, source, picks, preview, extra]) => (
-          <TierSummaryScene
-            key={key}
-            picks={picks}
-            previewByTier={preview}
-            providersById={{ ...MODEL_PROVIDERS, [provider]: { ...MODEL_PROVIDERS[provider], source, reachable: true, ...extra } }}
-          />
-        ))}
-      </div>
-    ),
-  },
-  {
-    id: "model-setup-blocked",
-    state: "Heavy has no key",
-    group: "TierSummary",
-    title: "A tier that cannot run, with the fold closed",
-    note: "The state the redesign is most at risk of hiding: the cards that used to carry the warning are behind Customise now, so the summary has to say it. Heavy is struck through and the note names what serves its work instead. The card loses its tinted ground here — an amber border on a primary-tinted gradient reads as decoration rather than as a problem.",
-    render: () => (
-      <TierSummaryScene
-        picks={{ ...MODEL_PICKS, heavy: "claude-opus-5-5" }}
-        previewByTier={MODEL_PREVIEW_BLOCKED}
+      <ModeListScene
+        picks={MODEL_PICKS_OPENAI}
+        previewByTier={MODEL_PREVIEW_OPENAI}
+        providersById={{ ...MODEL_PROVIDERS, openai: { ...MODEL_PROVIDERS.openai, source: "subscription", reachable: true, plan_type: "go", plan_only_model: "gpt-6-luna" } }}
       />
     ),
   },
   {
-    id: "model-tier-cards",
-    state: "expanded — one runnable, one blocked",
-    group: "TierCard",
-    title: "The three tiers, customising",
-    note: "Click a picker — the list must hang under its own trigger. It used to open at the viewport's bottom-left corner and read as a dead control, because Radix's default item-aligned positioning never resolves a selected item inside a SelectGroup and this is the app's only grouped select. The first card is the blocked case; the other two carry a credential chip because showSource is on, which only happens when the three tiers disagree about whose key pays.",
+    id: "model-modes-blocked",
+    state: "Heavy has no key",
+    group: "Your AI",
+    title: "A mode that cannot run says what runs instead",
+    note: "The fall-through rule used to be a drawn chain and a sentence under it, on every visit. It is said now only where it applies: Heavy is set to a model with no key, so its line turns amber and names the model that does the work. The words carry it; amber is the second channel.",
     render: () => (
-      <div className="mt-tiers">
-        {TIERS.map((tier, index) => (
-          <TierCard
-            key={tier.key}
-            tier={tier}
-            index={index}
-            value={tier.key === "heavy" ? "claude-opus-5-5" : MODEL_PICKS[tier.key]}
-            models={MODEL_CATALOGUE.models}
-            providersById={MODEL_PROVIDERS}
-            engine="v1"
-            preview={MODEL_PREVIEW_BLOCKED[tier.key]}
-            showSource={tier.key !== "heavy"}
-            onChange={() => {}}
-          />
-        ))}
-      </div>
+      <ModeListScene picks={{ ...MODEL_PICKS, heavy: "claude-opus-5-5" }} previewByTier={MODEL_PREVIEW_BLOCKED} />
     ),
   },
   {
@@ -8238,63 +8370,114 @@ export const SCENES = [
     ),
   },
   {
-    id: "model-images",
-    state: "auto · picked · picked but unreachable · nothing can draw",
-    group: "TierSummary",
-    title: "The Images row, in its four states",
-    note: "Images is a fourth row in the setup card rather than a fold in Advanced, because it is a fourth thing Duct runs on your key. Top: nobody picked, and the option says what \"whichever key can draw\" currently resolves to — \"Auto\" alone would make the reader open another surface to find out. Second: an explicit pick, no note, because the row already says it. Third: a pick whose provider has no key — the server resolved past it, and the note has to admit that rather than show a model that will not run. Bottom: signed in with ChatGPT and nothing else. The note has to name the plan, because the OpenAI tile on the next tab is green and \"no key of yours can draw\" would read as a bug rather than as an answer.",
+    id: "job-transcripts",
+    state: "this computer in use · its model downloading · not set up, a key in use · a download that failed · in a browser",
+    group: "Your AI",
+    title: "Transcripts, opened: this computer or online",
+    note: "The two cards are the two places a transcript can be made, each standing for the model it would use. Pressing a card makes it the one in use and lists its models under it. The open card carries the warm band. Check the fit bar on the computer's list (hover it for the numbers), that a download shows how far along it is and can be stopped, and that the switch under the list only appears while the computer is in use and a key could take over.",
     render: () => (
-      <div style={{ display: "grid", gap: 16 }}>
-        <TierSummaryScene picks={MODEL_PICKS} previewByTier={MODEL_PREVIEW_OK} />
-        <TierSummaryScene
-          picks={MODEL_PICKS}
-          previewByTier={MODEL_PREVIEW_OK}
-          imagePick="gemini-3-pro-image"
-          images={{ provider: "google_genai", model: "gemini-3-pro-image", source: "env" }}
-        />
-        <TierSummaryScene
-          picks={MODEL_PICKS}
-          previewByTier={MODEL_PREVIEW_OK}
-          imagePick="gpt-image-2.5-flare"
-          images={{ provider: "google_genai", model: "gemini-nano-banana-2.1", source: "env" }}
-        />
-        <TierSummaryScene
-          picks={MODEL_PICKS}
-          previewByTier={MODEL_PREVIEW_OK}
-          providersById={MODEL_PROVIDERS_ON_PLAN}
-          images={{ provider: null, model: null, source: "none" }}
-        />
+      <div className="grid grid-cols-1 gap-12">
+        <JobPlacesScene jobId="transcripts" local={computer("ready")} />
+        <JobPlacesScene jobId="transcripts" keys="none" local={computer("downloading", 281_000_000)} />
+        <JobPlacesScene jobId="transcripts" local={computer("absent")} />
+        <JobPlacesScene jobId="transcripts" keys="none" local={computer("failed", 120_000_000, "offline")} />
+        <JobPlacesScene jobId="transcripts" keys="all" />
       </div>
     ),
   },
-
   {
-    id: "model-videos",
-    state: "auto · picked · picked but unreachable · nothing can make video",
-    group: "TierSummary",
-    title: "The Videos row, in its four states",
-    note: "Videos sits under Images, a peer of the tiers rather than a rung, under the one rule the two share. The four states are the Images row's: Auto names what it resolves to; a pick says nothing more; a pick whose key is missing admits what will make the clip instead; and with no Gemini or OpenRouter key the note names the two keys that would work.",
+    id: "job-pictures",
+    state: "one key in use · every key, cheapest first to try · nothing can make one",
+    group: "Your AI",
+    title: "Pictures, opened: every model, with what the feed says about it",
+    note: "One place, online, so one card: the model in use. Under it every model Duct offers, the ready ones first. The line under a name and the price are the catalogue's (sizes, reference pictures, see-through backgrounds, the maker's price). Google and OpenAI bill by tokens, so they say By size and carry no number. Try the search (vector, grok) and Cheapest first with every key. The last is a ChatGPT plan alone: the card offers the key worth adding.",
     render: () => (
-      <div style={{ display: "grid", gap: 16 }}>
-        <TierSummaryScene picks={MODEL_PICKS} previewByTier={MODEL_PREVIEW_OK} />
-        <TierSummaryScene
-          picks={MODEL_PICKS}
-          previewByTier={MODEL_PREVIEW_OK}
-          videoPick="gemini-omni-1.2-flash"
-          videos={{ provider: "google_genai", model: "gemini-omni-1.2-flash", source: "env" }}
-        />
-        <TierSummaryScene
-          picks={MODEL_PICKS}
-          previewByTier={MODEL_PREVIEW_OK}
-          videoPick="bytedance/seedance-2.5"
-          videos={{ provider: "google_genai", model: "gemini-omni-1.2-flash", source: "env" }}
-        />
-        <TierSummaryScene
-          picks={MODEL_PICKS}
-          previewByTier={MODEL_PREVIEW_OK}
-          videos={{ provider: null, model: null, source: "none" }}
-        />
+      <div className="grid grid-cols-1 gap-12">
+        <JobPlacesScene jobId="pictures" />
+        <JobPlacesScene jobId="pictures" keys="all" pick="gpt-image-2.5-sunburst" />
+        <JobPlacesScene jobId="pictures" keys="none" />
       </div>
+    ),
+  },
+  {
+    id: "job-video",
+    state: "one key in use · nothing can make one",
+    group: "Your AI",
+    title: "Video, opened: the same page",
+    note: "The same component. No feed has a price per clip, so no row shows one, and with three models there is no search box to look broken over them.",
+    render: () => (
+      <div className="grid grid-cols-1 gap-12">
+        <JobPlacesScene jobId="video" />
+        <JobPlacesScene jobId="video" keys="none" />
+      </div>
+    ),
+  },
+  {
+    id: "your-ai-plan",
+    state: "a ChatGPT plan and nothing else",
+    group: "Your AI",
+    title: "What you have, and what Duct can do with it",
+    note: "The first tab of Your AI for someone who signed in with ChatGPT. One card, one job set up, and four rows that each say which key would set them up. Check that nothing here names a model or a tier, that the plan is called by its own name, and that its cost reads Included in your plan, never $0.",
+    render: () => <YourAiScene state="plan" />,
+  },
+  {
+    id: "your-ai-all",
+    state: "a plan and one key in the keychain: everything set up",
+    group: "Your AI",
+    title: "Every job set up, each saying where it runs",
+    note: "The plan thinks and writes; the key does the rest. Scheduled runs say while Duct is open, because a key kept on this computer is lent only while the app runs, and promising a run on a closed laptop would be false.",
+    render: () => <YourAiScene state="all" />,
+  },
+  {
+    id: "your-ai-none",
+    state: "nothing connected, in the desktop app",
+    group: "Your AI",
+    title: "The first visit: nothing set up yet",
+    note: "A welcome panel says what the screen is for and the three things worth knowing, in the app's first-run shape. Then the ways in: ChatGPT first with the one filled button, because this app can run the sign-in, and the card that adds a key. The panel goes once one thing is set up. Each job row still says which step would turn it on.",
+    render: () => <YourAiScene state="none" />,
+  },
+  {
+    id: "your-ai-computer",
+    state: "a plan, and this computer: off · getting ready · on",
+    group: "Your AI",
+    title: "This computer, as one more thing she has",
+    note: "Only in the desktop app, on a computer that can run a model. Off, the card's Turn on is the page's one filled button and the Transcripts row offers the same step. While it downloads both say so. On, transcripts are set up with no key, and the row says This Mac.",
+    render: () => (
+      <div className="grid grid-cols-1 gap-12">
+        <YourAiScene state="plan" local={computer("absent")} />
+        <YourAiScene state="plan" local={computer("downloading", 281_000_000)} />
+        <YourAiScene state="plan" local={computer("ready")} />
+      </div>
+    ),
+  },
+  {
+    id: "your-ai-first-computer",
+    state: "nothing connected, on a computer that can run a model",
+    group: "Your AI",
+    title: "The first visit, with this computer offered",
+    note: "The welcome panel, then three ways in. ChatGPT leads and holds the one filled button, because it is the one step that turns on thinking and writing; this computer and a key are one press away.",
+    render: () => <YourAiScene state="none" local={computer("absent")} />,
+  },
+  {
+    id: "your-ai-loading",
+    state: "before the server answers",
+    group: "Your AI",
+    title: "Loading claims nothing",
+    note: "A row that said Add a key for the half second before the status arrived would be a wrong instruction shown to exactly the people who have a key. Each row waits instead.",
+    render: () => <YourAiScene state="loading" />,
+  },
+  {
+    id: "usage-projects",
+    state: "three projects · one chosen",
+    group: "UsagePanel",
+    title: "Usage, narrowed to one project",
+    note: "The project picker shows only to someone with more than one project: a filter with one option does nothing. The second name is long on purpose; the trigger keeps one line and the window switch wraps under it on a phone.",
+    render: () => (
+      <UsagePanel
+        isSignedIn={() => true}
+        loadProjects={async () => USAGE_PROJECTS}
+        loadUsage={async ({ windowDays }) => ({ ...USAGE_WITH_PLAN, window_days: windowDays })}
+      />
     ),
   },
   {
@@ -8302,7 +8485,7 @@ export const SCENES = [
     state: "some calls on a key · some on the ChatGPT plan",
     group: "UsagePanel",
     title: "Usage when part of it ran on a ChatGPT plan",
-    note: "Calls on the ChatGPT plan are usage, never spend: they add calls and tokens, and Spent says how many ran on the plan instead of pricing them. A row served wholly on the plan names it where the dollar figure goes; a mixed row adds how many of its calls the plan covered.",
+    note: "Money first: one figure, then where it went and what it paid for. Calls on the ChatGPT plan are usage, never spend: the line under the figure says how many ran on the plan, and a row served wholly on the plan reads Included where the dollar figure goes. Open Tokens and models: the by-model list still says how many of a mixed row's calls the plan covered.",
     render: () => <UsageReport usage={USAGE_WITH_PLAN} modelName={(key) => key} />,
   },
 

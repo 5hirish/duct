@@ -149,18 +149,17 @@ export default function OAuthConnectorCard({
                   rest is only safe because it now asks first. */}
               <Button
                 type="button"
-                size="sm"
                 variant="destructive"
                 onClick={() => setConfirmingDisconnect(true)}
               >
                 <Trans>Disconnect</Trans>
               </Button>
-              <Button size="sm" variant="secondary" onClick={connect} disabled={phase === "starting"}>
+              <Button variant="secondary" onClick={connect} disabled={phase === "starting"}>
                 {phase === "browser" ? <Trans>Waiting for your browser…</Trans> : <Trans>Reconnect</Trans>}
               </Button>
             </>
           ) : (
-            <Button size="sm" onClick={connect} disabled={phase === "starting"}>
+            <Button onClick={connect} disabled={phase === "starting"}>
               {connectLabel}
             </Button>
           )
