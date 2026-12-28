@@ -282,6 +282,12 @@ describe("editing a cut list", () => {
     // Plain said and Plain left unsaid are one list; a look is another.
     expect(sameList(plain, { ...plain, look: "plain" })).toBe(true);
     expect(sameList(plain, { ...plain, look: "sky-card" })).toBe(false);
+    // Captions start on, so saying so changes nothing; off is another list, and it is sent as said.
+    expect(sameList(plain, { ...plain, captions: true })).toBe(true);
+    expect(sameList(plain, { ...plain, captions: false })).toBe(false);
+    expect(editBody(plain)).not.toHaveProperty("captions");
+    expect(editBody({ ...plain, captions: false }).captions).toBe(false);
+    expect(editBody({ ...plain, captions: true }).captions).toBe(true);
   });
 
   it("says what Apply would put into the video: cuts, only zooms, only the look, or both", () => {
@@ -293,6 +299,11 @@ describe("editing a cut list", () => {
     expect(applyChange(applied, { ...applied, look: "sky-card" })).toBe(ApplyChange.LOOK);
     expect(applyChange({ ...applied, look: "sky-card" }, { ...applied, look: "plain" })).toBe(ApplyChange.LOOK);
     expect(applyChange(applied, { ...applied, zooms: [], look: "sky-card" })).toBe(ApplyChange.BOTH);
+    // Captions off is a change of its own; back on, or said to be on, is none.
+    expect(applyChange(applied, { ...applied, captions: false })).toBe(ApplyChange.CAPTIONS);
+    expect(applyChange({ ...applied, captions: false }, applied)).toBe(ApplyChange.CAPTIONS);
+    expect(applyChange(applied, { ...applied, captions: false, look: "sky-card" })).toBe(ApplyChange.BOTH);
+    expect(applyChange(applied, { ...applied, captions: true })).toBe(ApplyChange.ZOOMS);
     // A cut changed too is still a cut to apply, whatever else moved.
     expect(applyChange(applied, { ...list([]), look: "sky-card" })).toBe(ApplyChange.CUTS);
     // A zoom that was only skipped changes nothing the video will be.
@@ -339,7 +350,26 @@ describe("the helper's jobs", () => {
     expect(renderRequest({ ...video, transcript: { captions: [] } }, "o.mp4", { captions: true })).not.toHaveProperty("captions");
     expect(renderRequest({ ...video, transcript: undefined }, "o.mp4", { captions: true })).not.toHaveProperty("captions");
     expect(captionsOf({ out: "o.mp4", captions: { srt: "o.srt", vtt: "o.vtt", cues: 3 } })).toBe("file");
+    expect(captionsOf({ out: "o.mp4", captions: { srt: "o.srt", vtt: "o.vtt", cues: 3, style: "band" } })).toBe("burned");
     for (const result of [{ out: "o.mp4" }, { out: "o.mp4", captions: null }, { out: "o.mp4", captions: { cues: 0 } }, undefined]) expect(captionsOf(result)).toBe("off");
+  });
+
+  it("asks for the words on the video where the helper can draw them, unless the applied list has them off", () => {
+    const captions = [{ text: "Hi.", startMs: 0, endMs: 400 }];
+    const cut = { level: "medium", cuts: [], chapters: [] };
+    const video = (more = {}) => ({ path: "takes/demo.mov", transcript: { captions }, applied: { list_id: "a".repeat(16), cut: { ...cut, ...more }, compiled } });
+    // Captions start on: a list that says nothing of them has them.
+    expect(renderRequest(video(), "o.mp4", { captions: true, draw: true })).toMatchObject({ captions, captionStyle: "band" });
+    expect(renderRequest(video({ captions: true }), "o.mp4", { captions: true, draw: true }).captionStyle).toBe("band");
+    // Switched off, the caption file is still asked for, and nothing is drawn.
+    const off = renderRequest(video({ captions: false }), "o.mp4", { captions: true, draw: true });
+    expect(off.captions).toBe(captions);
+    expect(off).not.toHaveProperty("captionStyle");
+    // A helper that cannot draw is never asked to, and neither is one that was not sent the words.
+    expect(renderRequest(video(), "o.mp4", { captions: true })).not.toHaveProperty("captionStyle");
+    expect(renderRequest(video(), "o.mp4", { draw: true })).toEqual(renderRequest(video(), "o.mp4"));
+    // The list on screen is not the one rendered until it is applied.
+    expect(renderRequest({ ...video(), cut: { ...cut, captions: false } }, "o.mp4", { captions: true, draw: true }).captionStyle).toBe("band");
   });
 
   it("names the applied list's look as the plan's style, and names none for Plain", () => {

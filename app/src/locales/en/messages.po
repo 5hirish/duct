@@ -3482,6 +3482,10 @@ msgid "Apply a cut list first."
 msgstr "Apply a cut list first."
 
 #: src/components/editor/EditorWorkspace.jsx
+msgid "Apply captions"
+msgstr "Apply captions"
+
+#: src/components/editor/EditorWorkspace.jsx
 msgid "Apply changes"
 msgstr "Apply changes"
 
@@ -4461,6 +4465,10 @@ msgstr "Caption"
 #: src/components/content/StyleGallery.jsx
 msgid "Captions"
 msgstr "Captions"
+
+#: src/components/editor/CaptionsCard.jsx
+msgid "Captions on the video"
+msgstr "Captions on the video"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Capture durable business context that applies across paid, organic, and product intelligence use cases."
@@ -11796,6 +11804,10 @@ msgstr "No viewport configured."
 #~ msgid "No windows are open."
 #~ msgstr "No windows are open."
 
+#: src/components/editor/CaptionsCard.jsx
+msgid "No words on the video. A caption file is still saved beside it."
+msgstr "No words on the video. A caption file is still saved beside it."
+
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Nobody had compared them"
 msgstr "Nobody had compared them"
@@ -19002,6 +19014,10 @@ msgstr "The words in your recordings, for cuts and captions"
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
 msgstr "The words on screen"
+
+#: src/components/editor/CaptionsCard.jsx
+msgid "The words you kept, as the finished video shows them. A caption file is saved beside it too."
+msgstr "The words you kept, as the finished video shows them. A caption file is saved beside it too."
 
 #: src/components/docs/DocTools.jsx
 msgid "The words you picked"

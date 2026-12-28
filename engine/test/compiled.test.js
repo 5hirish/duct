@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { countFrames, hasFfmpeg, probe, run } from "../lib/ffmpeg.mjs";
+import { canDrawCaptions, countFrames, hasFfmpeg, probe, run } from "../lib/ffmpeg.mjs";
 import { PROTOCOL } from "../helper.mjs";
 
 // The helper ships as one compiled file, and a compiled file is not the source tree: there is no
@@ -68,3 +68,19 @@ test.skipIf(!ffmpeg)("the compiled helper lists a look and draws it from the pic
   expect(b).toBeGreaterThan(140);
   expect(b - r).toBeGreaterThan(40);
 }, 240_000);
+
+// The font captions are drawn in is inside the compiled file too, and libass looks nowhere else for one:
+// without it the render would end with a band and no words. Skipped where this ffmpeg cannot draw.
+test.skipIf(!ffmpeg || !canDrawCaptions())("the compiled helper draws captions in the font it carries", () => {
+  run(["-f", "lavfi", "-i", "color=0x808080:d=2:s=640x360:r=30", "-f", "lavfi", "-i", "sine=f=440:d=2", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", path.join(root, "raw", "grey.mp4")]);
+  const edit = { fps: 30, sources: { a: { path: "raw/grey.mp4" } }, ranges: [{ source: "a", start: 0, end: 2 }] };
+  const words = [{ text: "Hello", startMs: 200, endMs: 900 }, { text: "there.", startMs: 900, endMs: 1800 }];
+  const ok = helper(["render", "--root", root], JSON.stringify({ edit, out: "said.mp4", encoder: "x264", captions: words, captionStyle: "band" }));
+  expect(ok.last).toMatchObject({ event: "done", result: { captions: { style: "band", cues: 1 } } });
+  // Where the band sits on a 640x360 picture: on mid grey, only the band is darker and only words lighter.
+  const strip = path.join(root, "strip.gray");
+  run(["-ss", "1", "-i", path.join(root, "said.mp4"), "-frames:v", "1", "-vf", "crop=240:20:200:316,format=gray", "-f", "rawvideo", strip]);
+  const px = readFileSync(strip);
+  expect(Math.min(...px)).toBeLessThan(70);
+  expect(Math.max(...px)).toBeGreaterThan(200);
+}, 120_000);

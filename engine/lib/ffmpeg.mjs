@@ -111,6 +111,34 @@ export function hasFfmpeg() {
   return spawnSync(FFMPEG, ["-version"]).status === 0;
 }
 
+let drawsCaptions = null;
+
+/**
+ * Whether this ffmpeg can draw captions on a video. It can when it was built with libass, which is what
+ * its `ass` filter is; the ffmpeg inside Duct is from a release that carries it, and the one on a
+ * contributor's machine may not be. Asked once.
+ */
+export function canDrawCaptions() {
+  if (drawsCaptions === null) {
+    const res = spawnSync(FFMPEG, ["-hide_banner", "-filters"], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+    drawsCaptions = res.status === 0 && /^\s*\S+\s+ass\s+V->V/m.test(res.stdout || "");
+  }
+  return drawsCaptions;
+}
+
+/**
+ * A file's path as the value of one filter option, for a filter that opens a file by itself (`ass`).
+ *
+ * A filter graph is read twice. The option's own reader takes a backslash, a colon and a quote as
+ * syntax, so each is escaped; then the whole value is quoted for the graph's reader, where a quote
+ * inside has to close the quotes, stand escaped, and open them again. A folder is a person's, and
+ * may be called `Q4: Maya's cut [final]`, or sit on `C:\`.
+ */
+export function filterPath(file) {
+  const option = file.replace(/\\/g, "\\\\").replace(/:/g, "\\:").replace(/'/g, "\\'");
+  return `'${option.replace(/'/g, "'\\''")}'`;
+}
+
 /** "30000/1001" | "30" | 30 → { num, den, value } */
 export function parseRate(rate) {
   if (typeof rate === "number") return { num: rate, den: 1, value: rate };

@@ -49,6 +49,7 @@ import {
   JobError,
   cancelJob,
   forgetJob,
+  helperDrawsCaptions,
   helperWritesCaptions,
   recallJob,
   rememberJob,
@@ -353,7 +354,7 @@ export function useEditorVideo(videoId, { notices } = {}) {
     if (!current?.applied || jobRef.current) return;
     for (let n = 1; n <= RENDER_NAMES; n += 1) {
       try {
-        const record = await begin(EditorJob.RENDER, renderRequest(current, renderOut(current.path, n), { captions: helperWritesCaptions() }));
+        const record = await begin(EditorJob.RENDER, renderRequest(current, renderOut(current.path, n), { captions: helperWritesCaptions(), draw: helperDrawsCaptions() }));
         const result = await watchJob(record.jobId, { onProgress: setProgress, signal: leaving.current?.signal });
         forgetJob(videoId);
         await finish(record, result);

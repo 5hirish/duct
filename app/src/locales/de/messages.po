@@ -3482,6 +3482,10 @@ msgid "Apply a cut list first."
 msgstr "Wende zuerst eine Schnittliste an."
 
 #: src/components/editor/EditorWorkspace.jsx
+msgid "Apply captions"
+msgstr "Untertitel anwenden"
+
+#: src/components/editor/EditorWorkspace.jsx
 msgid "Apply changes"
 msgstr "Änderungen anwenden"
 
@@ -4461,6 +4465,10 @@ msgstr "Bildunterschrift"
 #: src/components/content/StyleGallery.jsx
 msgid "Captions"
 msgstr "Bildunterschriften"
+
+#: src/components/editor/CaptionsCard.jsx
+msgid "Captions on the video"
+msgstr "Untertitel im Video"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Capture durable business context that applies across paid, organic, and product intelligence use cases."
@@ -11795,6 +11803,10 @@ msgstr "Kein Viewport konfiguriert."
 #~ msgid "No windows are open."
 #~ msgstr "Keine Fenster geöffnet."
 
+#: src/components/editor/CaptionsCard.jsx
+msgid "No words on the video. A caption file is still saved beside it."
+msgstr "Keine Wörter im Video. Eine Untertiteldatei wird trotzdem daneben gespeichert."
+
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Nobody had compared them"
 msgstr "Niemand hatte sie verglichen"
@@ -19001,6 +19013,10 @@ msgstr "Die Wörter in deinen Aufnahmen, für Schnitte und Untertitel"
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
 msgstr "Der Text im Bild"
+
+#: src/components/editor/CaptionsCard.jsx
+msgid "The words you kept, as the finished video shows them. A caption file is saved beside it too."
+msgstr "Die Wörter, die du behalten hast, so wie das fertige Video sie zeigt. Eine Untertiteldatei wird zusätzlich daneben gespeichert."
 
 #: src/components/docs/DocTools.jsx
 msgid "The words you picked"

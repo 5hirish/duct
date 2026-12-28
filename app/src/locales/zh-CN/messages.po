@@ -3201,6 +3201,10 @@ msgid "Apply a cut list first."
 msgstr "请先应用删减清单。"
 
 #: src/components/editor/EditorWorkspace.jsx
+msgid "Apply captions"
+msgstr "应用字幕"
+
+#: src/components/editor/EditorWorkspace.jsx
 msgid "Apply changes"
 msgstr "应用变更"
 
@@ -4099,6 +4103,10 @@ msgstr "标题"
 #: src/components/content/StyleGallery.jsx
 msgid "Captions"
 msgstr "标题"
+
+#: src/components/editor/CaptionsCard.jsx
+msgid "Captions on the video"
+msgstr "视频上的字幕"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Capture durable business context that applies across paid, organic, and product intelligence use cases."
@@ -10880,6 +10888,10 @@ msgstr "未配置视口。"
 #~ msgid "No windows are open."
 #~ msgstr "没有打开的窗口。"
 
+#: src/components/editor/CaptionsCard.jsx
+msgid "No words on the video. A caption file is still saved beside it."
+msgstr "视频上不显示文字。字幕文件仍会保存在视频旁边。"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Nobody had compared them"
 msgstr "没有人比较过它们"
@@ -17626,6 +17638,10 @@ msgstr "录音中的文字，用于剪辑与字幕"
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
 msgstr "画面上的文字"
+
+#: src/components/editor/CaptionsCard.jsx
+msgid "The words you kept, as the finished video shows them. A caption file is saved beside it too."
+msgstr "你保留的字词，与成片显示的一致。字幕文件也会保存在视频旁边。"
 
 #: src/components/docs/DocTools.jsx
 msgid "The words you picked"

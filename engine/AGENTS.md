@@ -63,13 +63,15 @@ A look is a style fitted to the recording in front of it (`lib/look.mjs`): 1080p
 
 `render` also writes what is said as captions beside the video (`.srt` and `.vtt`, `lib/captions.mjs`) when the request carries the words in `captions`: the words of the plan's first recording that were kept, on the finished video's clock, in lines a person can read. It is the one request key added since the first helper shipped, so a page sends it only to a helper whose `probe` answer lists `captions`; an older one refuses the key. The files take the video's name and are new files like it: a name that is taken refuses the render before any work, with the `exists` a page already answers by asking for the next name.
 
+The same words are drawn on the video when the request also names a style in `captionStyle` (`band`, the only one: white words on a dark band, `ass` in `lib/captions.mjs`). `probe` lists the styles in `captionStyles`, and only where this ffmpeg has the `ass` filter, which it has when it was built with libass (`engine/ffmpeg/build.sh`); the one on your machine may not, and the render tests for it then skip. Each batch gets its own caption file, on the batch's clock, and a finished batch is kept by what that file says, so a changed word re-renders only the batches it shows in. Three things keep it safe. The words are held to being words: a brace or a backslash would be a command to libass. The file and the font are opened by the filter itself, past the input allowlists, and libass opens every file in its font folder, so neither is kept in the attached folder, which other people may write to: each render makes a folder of its own among the computer's temporary files and removes it when it ends (`captionFolder` in `helper.mjs`). And their paths go through `filterPath`.
+
 The page also runs `cut` after every edit, only to hear the exact joins: it must keep writing nothing but its own cache. The page lays the ranges out by itself, and `app/src/lib/__tests__/cutTimeline.test.js` holds that to `layoutRanges` here.
 
 Three things follow when you change the engine:
 
 - **A new key in `edit.json` is invisible to Duct until `guardEdit` names it**, with its type and range. That is the point: add it there on purpose, with a test for what it refuses.
 - **A new place that starts ffmpeg goes through `run`, `runForLog`, `guardInputs` or `probeArgs`**, or its input skips the allowlists.
-- **A style is built in** (`BUILT_IN` in `lib/style.mjs`), and so is each picture a look is drawn from (`styles/assets.gen.mjs`, written by `npm --prefix engine run assets`), because the compiled helper has no `styles/` folder beside it. `test/compiled.test.js` builds the binary and renders a style and a look through it; `test/edit-style.test.js` fails when a style file is not registered or the module is not what `styles/assets/` holds.
+- **A style is built in** (`BUILT_IN` in `lib/style.mjs`), and so are each picture a look is drawn from and the font captions are drawn in (`styles/assets.gen.mjs`, written by `npm --prefix engine run assets`), because the compiled helper has no `styles/` folder beside it. `test/compiled.test.js` builds the binary and renders a style and a look through it; `test/edit-style.test.js` fails when a style file is not registered or the module is not what `styles/assets/` holds.
 
 The request and answer shapes are a contract with shipped desktop apps. Changing one means a new `PROTOCOL` number in `helper.mjs`. Adding to an answer does not, and neither does a request key a page sends only where an answer announced it.
 
@@ -83,7 +85,7 @@ It needs `bun` and `ffmpeg` on the path and fails without them, because the rend
 
 `npm run build` (in `engine/`) compiles the helper to `dist/duct-engine`, about 110 MB on Linux, nearly all of it Bun's runtime.
 
-**The ffmpeg people get is not the one on your machine.** `ffmpeg/build.sh` compiles it with x264, LAME and dav1d and nothing else, so a filter or codec that comes from another library (`drawtext`, `libwebp`) works here and fails in Duct. `.github/workflows/editor-bundle.yml` runs these tests with that build and renders from inside each installer.
+**The ffmpeg people get is not the one on your machine.** `ffmpeg/build.sh` compiles it with x264, LAME and dav1d and nothing else, so a filter or codec that comes from another library (`drawtext`, `libwebp`) works here and fails in Duct. The reverse holds for captions: Duct's is to carry libass (#965), and Homebrew's ffmpeg does not. `.github/workflows/editor-bundle.yml` runs these tests with that build and renders from inside each installer.
 
 ## What still falls short
 

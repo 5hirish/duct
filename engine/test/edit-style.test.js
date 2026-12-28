@@ -46,10 +46,10 @@ test("every style file is built in, so a compiled engine has it", () => {
   expect(loadStyle("plain").fps).toBe(60);
 });
 
-test("every picture a look is drawn from is inside the program, the same bytes as its file", () => {
+test("every picture and font the helper draws with is inside the program, the same bytes as its file", () => {
   // A compiled helper has no styles/assets folder beside it, so it carries the pictures as a module.
   const dir = path.join(STYLES_DIR, "assets");
-  const files = readdirSync(dir).filter((f) => /\.(jpe?g|png)$/i.test(f)).sort();
+  const files = readdirSync(dir).filter((f) => /\.(jpe?g|png|ttf)$/i.test(f)).sort();
   const same = Object.keys(ASSETS).sort().join() === files.join() && files.every((f) => readFileSync(path.join(dir, f)).toString("base64") === ASSETS[f]);
   if (!same) throw new Error("styles/assets.gen.mjs is not what styles/assets/ holds: run `npm --prefix engine run assets` and commit the result");
   for (const id of LOOKS) expect(ASSETS[lookFor(id, { width: 1920, height: 1080 }).still]).toBeDefined();

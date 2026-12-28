@@ -5357,6 +5357,8 @@ const editorCannotListen = async () => null;
 const editorClicks = async () => EDITOR_TAKE_CLICKS;
 const editorNoClicks = async () => null;
 const editorMoments = async () => EDITOR_TAKE_MOMENTS;
+// A helper that can draw captions on the video (issue 965): the styles it lists are what offers the switch.
+const editorCaptions = async () => ({ ...EDITOR_TAKE_MOMENTS, captionStyles: ["band"] });
 // The looks come with their background as the helper sends it: a JPEG as base64url.
 const editorLooks = async () => {
   const bytes = new Uint8Array(await (await fetch(EDITOR_SKY_URL)).arrayBuffer());
@@ -9976,6 +9978,14 @@ export const SCENES = [
     title: "The moments you marked while recording",
     note: "Pressing the flag on the recorder's bar (or its key) marks a moment and changes nothing else. Here it is again: a flag over the player's bar and one in the words, before the word that was being said. The one on the bar plays from there. The one in the words opens what a mark is for (issue 968): play from here, start a chapter here (named from the words that follow, and then it says a chapter starts here), and from the second flag on, cut back to the last mark, which strikes the words between as your own cut and turns into Bring it back. Under the words the chapters can be renamed (click a name; Enter keeps it, Esc does not) and removed, and one started from a flag wears it. What to check: three flags on the bar in Original and in Cut (one marked inside a cut phrase sits where the cut joins); the flag in the words sits before the struck phrase, not inside it; a flag's menu stays inside the column at every width and closes on Esc and when a word is clicked; nothing else on the screen moved against editor-review but twelve pixels over the bar and the taller hint.",
     render: () => <EditorScene video={EDITOR_PROPOSED} offers={editorMoments} />,
+  },
+  {
+    id: "editor-review-captions",
+    state: "cuts proposed, where the helper can draw captions on the video",
+    group: "Editor Studio",
+    title: "Captions on the video",
+    note: "Where the desktop app's helper can draw text (issue 965), a card under the cuts has one switch, on to begin with, and the player shows the captions the render will draw: the words that are kept, two lines at most, white on a dark band with square corners, low in the picture. What to check: press Play and the caption follows the words, with none while a cut phrase would have been said; switch a cut off and its words join the caption; switch Captions off and the band goes, the line under the switch says the caption file is still saved, and the button at the top says Apply captions once a list is applied; Original shows no captions while cuts are on; the band keeps inside the picture at every width and in full screen. The words are drawn in the app's font here and in Inter in the file, so a line's width differs a little. Without such a helper the card is not there and nothing else moves (editor-review-moments).",
+    render: () => <EditorScene video={EDITOR_PROPOSED} offers={editorCaptions} />,
   },
   {
     id: "editor-review-wait",

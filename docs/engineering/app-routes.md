@@ -361,8 +361,15 @@ What each screen leads with:
   on the video's clock, as `.srt` and `.vtt` under the video's name. The page
   sends the words with the render only to a helper that says it writes them
   (`helperWritesCaptions` in `lib/editorShell.js`); an older one renders as
-  before. No screen shows the files yet, and nothing sends them to a
-  scheduler.
+  before. Nothing sends the files to a scheduler.
+- **Captions on the video are one switch under the cuts** (`CaptionsCard`,
+  #965), on until somebody turns it off, and shown only where the helper can
+  draw text (`captionStyles` in its `probe` answer). The player shows the
+  captions the render will draw (`lib/editorCaptions.js`, held to the engine's
+  rules by its test); Original shows none while cuts are on. Off is kept in
+  the cut list, so it is a list to apply again, and the render draws what the
+  applied list says. The card's line is also where a person learns the
+  caption file exists.
 - **A flag in the words is a moment the person marked while recording, and
   it opens what a mark is for** (`MarkMenu`, #968): play from here, start a
   chapter here, cut back to the last mark. The chapter starts on the first

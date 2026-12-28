@@ -31,6 +31,7 @@ from pydantic import (
     ConfigDict,
     Field,
     SerializerFunctionWrapHandler,
+    StrictBool,
     StringConstraints,
     model_serializer,
     model_validator,
@@ -245,14 +246,16 @@ class ZoomEdit(_Body):
 class CutListEdit(_Body):
     """The list as the person left it: word numbers and reasons only. The text
     of each cut is read from the transcript, never taken from the page.
-    ``zooms`` left out keeps the zooms already decided, and ``look`` left out
-    keeps the look already chosen (``plain`` chooses none)."""
+    ``zooms`` left out keeps the zooms already decided, ``look`` left out
+    keeps the look already chosen (``plain`` chooses none), and ``captions``
+    left out keeps the words on the video or off it, as they were."""
 
     level: CutLevel
     cuts: Annotated[list[CutEdit], Field(max_length=MAX_CUTS)]
     chapters: Annotated[list[ChapterEdit], Field(max_length=MAX_CHAPTERS)] = []
     zooms: Annotated[list[ZoomEdit], Field(max_length=videos.MAX_ZOOMS)] | None = None
     look: Annotated[str, StringConstraints(pattern=videos.LOOK_ID)] | None = None
+    captions: StrictBool | None = None
 
 
 class Range(_Body):
@@ -702,6 +705,8 @@ def edit_cut(
             cut["zooms"] = sorted((z.model_dump(exclude_none=True, mode="json") for z in body.zooms), key=lambda z: z["start"])
         if body.look is not None:
             cut["look"] = None if body.look == videos.PLAIN_LOOK else body.look
+        if body.captions is not None:
+            cut["captions"] = body.captions
         video = videos.set_cut(session, video, cut)
     except videos.EditorConflict as exc:
         raise _conflict(exc) from exc
