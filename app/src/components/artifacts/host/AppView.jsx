@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { useRouter } from "next/navigation";
 import { useLingui } from "@lingui/react/macro";
 import { Skeleton } from "@/components/ui/skeleton";
-import { appCallPath, askDuctTool, capabilitiesOf, createAppCaller, createHostlessCaller } from "@/lib/appHost";
+import { appCallPath, askDuctTool, capabilitiesOf, createAppCaller, createHostlessCaller, openDuctTool } from "@/lib/appHost";
 import { buildApp } from "@/lib/appPage";
 import { FAILURE } from "@/lib/artifactFormat";
 import { authedRequest } from "@/lib/authFetch";
@@ -40,8 +40,9 @@ const askDuct = (artifact, body) => authedRequest(appCallPath(artifact.rowId), {
  * caller that refuses every call with `no_host`, so it can draw its resting
  * state, and no Access button, because there is nothing there to turn off.
  *
- * `ask_duct` is this host's own tool, never Duct's: it opens Canvas with the
- * app's request typed, and the person sends it or does not (lib/canvasLinks.js).
+ * Two tools are this host's own, never Duct's. `ask_duct` opens Canvas with
+ * the app's request typed, and the person sends it or does not
+ * (lib/canvasLinks.js); `open_duct` opens a page of Duct by its name.
  */
 export default function AppView({ artifact, run, label, theme, onFailure }) {
   const { t } = useLingui();
@@ -55,7 +56,11 @@ export default function AppView({ artifact, run, label, theme, onFailure }) {
     if (!capabilitiesOf(artifact.manifest).tools.length) return undefined;
     const send = injected || (artifact.rowId ? askDuct : null);
     if (!send) return createHostlessCaller({ manifest: artifact.manifest });
-    const local = { ask_duct: askDuctTool({ open: (ask) => router.push(canvasHref({ ask })) }), ...injected?.local };
+    const local = {
+      ask_duct: askDuctTool({ open: (ask) => router.push(canvasHref({ ask })) }),
+      open_duct: openDuctTool({ open: (href) => router.push(href) }),
+      ...injected?.local,
+    };
     return createAppCaller({ manifest: artifact.manifest, send: (body) => send(artifact, body), local, askConsent });
   }, [artifact, injected, askConsent, router]);
   // The kit's blocks hold these few words; the reader's language reaches

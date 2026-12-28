@@ -1,0 +1,27 @@
+{
+  "key": "planner",
+  "title": "Planner",
+  "icon": "calendar-days",
+  "manifest": {
+    "description": "This week's posts, and the next one to write.",
+    "display": [
+      "page"
+    ],
+    "capabilities": {
+      "tools": [
+        "ask_duct",
+        "open_duct",
+        "read_plans"
+      ],
+      "reasons": {
+        "read_plans": "Reads your content plans and where each post stands.",
+        "open_duct": "Opens a post, or Plan from your work, when you press.",
+        "ask_duct": "Opens Canvas with the request typed in, for you to send."
+      }
+    }
+  },
+  "run": {
+    "title": "Planner",
+    "verdict": "What goes out this week, and what do I write next?"
+  }
+}

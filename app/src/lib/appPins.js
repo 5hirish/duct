@@ -17,7 +17,7 @@
  * (`AppAccess`, `PinRefusal`) and the component maps each to a `msg`,
  * because a `t` handed to a plain helper is never extracted (app/AGENTS.md).
  */
-import { AppWindow, Calculator, ChartColumn, ChartPie, Hash, Lightbulb, Search } from "lucide-react";
+import { AppWindow, Calculator, CalendarDays, ChartColumn, ChartPie, Hash, Lightbulb, Search } from "lucide-react";
 
 export const APPS_ROUTE = "/apps";
 
@@ -67,6 +67,7 @@ const DEFAULT_ICON_NAME = "app-window";
 const ICONS = {
   [DEFAULT_ICON_NAME]: AppWindow,
   calculator: Calculator,
+  "calendar-days": CalendarDays,
   "chart-column": ChartColumn,
   "chart-pie": ChartPie,
   hash: Hash,

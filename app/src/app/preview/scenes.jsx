@@ -241,9 +241,11 @@ import { AccountMenuItems, AppsNavRow, NavRow, NotificationRow } from "@/compone
 import AppCard, { AppAccessLine } from "@/components/apps/AppCard";
 import AppsView from "@/components/apps/AppsView";
 import PinToggle from "@/components/apps/PinToggle";
+import { openDuctTool } from "@/lib/appHost";
 import { PinRefusal, appsFrom, pinnedApps, togglePin } from "@/lib/appPins";
 import { FIXTURE_MAX_PINS, SOLO_APPS, SOLO_APP_ROWS, appsResponse } from "@/lib/__fixtures__/apps.mjs";
 import { DAILY_BRIEF, DAILY_BRIEF_REFUSALS } from "@/lib/__fixtures__/dailyBrief.mjs";
+import { PLANNER, PLANNER_REFUSALS } from "@/lib/__fixtures__/planner.mjs";
 import { SEO_AUDIT, SEO_AUDIT_REFUSALS } from "@/lib/__fixtures__/seoAudit.mjs";
 import { Page, PageHeader, TileGrid } from "@/components/ui/page";
 import { LanguageMenuItem } from "@/components/LanguageMenu";
@@ -643,8 +645,8 @@ const HARD_APPS = [
   { ...SOLO_APP["Hashtag helper"], app_id: "hard-waiting", artifact_id: NEVER_ARRIVES },
 ];
 
-// A project whose only apps are the two Duct ships.
-const DUCT_ONLY = [SOLO_APP["Daily brief"], SOLO_APP["SEO audit"]];
+// A project whose only apps are the three Duct ships.
+const DUCT_ONLY = [SOLO_APP["Daily brief"], SOLO_APP.Planner, SOLO_APP["SEO audit"]];
 
 /** The Apps page over fixtures, with pins that answer a click. `refuse` makes
  *  every pin fail the way a second tab taking the last place would. */
@@ -842,6 +844,70 @@ function SeoAuditCoverScene() {
   return (
     <div className="max-w-3xl rounded-xl border border-border">
       <StoredArtifactRun artifact={{ ...AUDIT_ROW, id: "" }} className="px-4 py-5" />
+    </div>
+  );
+}
+
+// Planner (#962), the third app Duct ships, drawn as its own page draws it
+// from the Apps fixtures' row, which holds the real source. The host is
+// faked: `read_plans` answers with `answer`, or with `picked` once another
+// plan is chosen in the menu (or refuses, or never answers). Its two host
+// tools show under the app what they would have done: the request typed into
+// Canvas, and the page that would have opened. That page's address comes from
+// the real `openDuctTool`, so a scene shows what the product would do.
+const PLANNER_APP = SOLO_APP.Planner;
+const PLANNER_ROW = SOLO_APP_ROWS[PLANNER_APP.artifact_id];
+
+function PlannerScene({ answer = PLANNER.week, picked = null, refusal = null, pickRefusal = null, never = false }) {
+  const [did, setDid] = useState(null);
+  const send = useMemo(() => {
+    const host = async (_artifact, { name, arguments: args }) => {
+      // The page tells Duct a host tool ran, and does not wait to hear back.
+      if (name === "ask_duct" || name === "open_duct") return answered({ recorded: true });
+      if (name !== "read_plans") return refused({ code: "not_declared", error: "not in this scene" });
+      // Never answered: the host gives up after its own limit and the app says so.
+      if (never) return new Promise(() => {});
+      const other = args.plan && args.plan !== answer.plan?.id;
+      if (other && pickRefusal) return later(refused(pickRefusal), 600);
+      return later(refusal ? refused(refusal) : answered(other && picked ? picked : answer), 600);
+    };
+    const local = {
+      ask_duct: async ({ text }) => {
+        setDid({ what: "what Canvas would open with, typed and not sent", text });
+        return answered({ opened: true });
+      },
+      open_duct: openDuctTool({ open: (href) => setDid({ what: "the page Duct would open", text: href }) }),
+    };
+    return Object.assign(host, { local });
+  }, [answer, picked, refusal, pickRefusal, never]);
+  return (
+    <AppHostContext.Provider value={send}>
+      <AppsPageFrame>
+        <Page>
+          <PageHeader
+            back={{ href: "/apps", label: "Apps" }}
+            title={PLANNER_APP.title}
+            status={<AppAccessLine app={PLANNER_APP} members={1} className="text-sm" />}
+            actions={<PinToggle title={PLANNER_APP.title} pinned onToggle={() => {}} />}
+          />
+          <StoredArtifactRun artifact={PLANNER_ROW} className="max-w-6xl" />
+          {did && (
+            <div className="mt-6 flex flex-col gap-2 rounded-xl border border-dashed border-border p-4" data-preview-note="">
+              <p className="text-xs text-muted-foreground">Preview only: {did.what}</p>
+              <pre className="text-sm whitespace-pre-wrap">{did.text}</pre>
+            </div>
+          )}
+        </Page>
+      </AppsPageFrame>
+    </AppHostContext.Provider>
+  );
+}
+
+// The same app with no host at all, as a public share link and a card's look inside draw it.
+function PlannerCoverScene() {
+  return (
+    <div className="max-w-3xl rounded-xl border border-border">
+      <StoredArtifactRun artifact={{ ...PLANNER_ROW, id: "" }} className="px-4 py-5" />
     </div>
   );
 }
@@ -7907,7 +7973,7 @@ export const SCENES = [
     state: "pinned (both of Duct's own) · not pinned · not pinned with every pin taken",
     group: "Apps",
     title: "An app's card",
-    note: "A look inside, then the app's mark, its name, Pin, one line and who can open it. The look inside is the app itself drawn small and inert, with no host (RunThumbnail takes the row's id off), so nothing in it can call a tool or ask for access from a thumbnail: Daily brief and SEO audit, the two apps Duct ships, declare tools and each shows its cover. The whole card opens the app; Pin sits above that link and is its own tab stop. Pinned is the brand tint with a filled pin. With every pin taken, a card that is not pinned stops offering it, and the page's count says why. Project of one: every card reads Only you.",
+    note: "A look inside, then the app's mark, its name, Pin, one line and who can open it. The look inside is the app itself drawn small and inert, with no host (RunThumbnail takes the row's id off), so nothing in it can call a tool or ask for access from a thumbnail: Daily brief, Planner and SEO audit, the three apps Duct ships, declare tools and each shows its cover. The whole card opens the app; Pin sits above that link and is its own tab stop. Pinned is the brand tint with a filled pin. With every pin taken, a card that is not pinned stops offering it, and the page's count says why. Project of one: every card reads Only you.",
     render: () => (
       <div className="@container max-w-6xl">
         <TileGrid cols={3}>
@@ -7937,7 +8003,7 @@ export const SCENES = [
   },
   {
     id: "apps-page",
-    state: "seven apps · 3 of 5 pinned · a project of one",
+    state: "eight apps · 3 of 5 pinned · a project of one",
     group: "Apps",
     title: "The Apps page",
     note: "Every app listed in the project, Duct's own first. The count beside the title is the page's one piece of state; pin and unpin here to move it. Cards hold to about 24rem: three columns at a laptop, two at the desktop app's width, one on a phone.",
@@ -7945,10 +8011,10 @@ export const SCENES = [
   },
   {
     id: "apps-page-full",
-    state: "5 of 5 pinned · the other two cannot be",
+    state: "5 of 5 pinned · the other three cannot be",
     group: "Apps",
     title: "The Apps page with every pin taken",
-    note: "The count says what to do about it, and the two cards that are not pinned stop offering Pin. Unpin any of the five and it comes back.",
+    note: "The count says what to do about it, and the three cards that are not pinned stop offering Pin. Unpin any of the five and it comes back.",
     render: () => <AppsPageScene pinned={5} members={3} />,
   },
   {
@@ -7969,11 +8035,11 @@ export const SCENES = [
   },
   {
     id: "apps-page-duct-only",
-    state: "only the two apps Duct made · the invitation follows the grid",
+    state: "only the three apps Duct made · the invitation follows the grid",
     group: "Apps",
     title: "The Apps page with only Duct's own apps on it",
     note: "She has something to open and has still never asked for one of her own, so the same three requests follow the grid as a section, with no headline of its own and no second button: the header's is the filled one here, and the only one. Once one app is hers the section goes and that button is an outline again (the apps-page scene).",
-    render: () => <AppsPageScene pinned={2} apps={DUCT_ONLY} />,
+    render: () => <AppsPageScene apps={DUCT_ONLY} />,
   },
   {
     id: "apps-page-loading",
@@ -8190,6 +8256,110 @@ export const SCENES = [
     title: "SEO audit with no host",
     note: "Drawn from a row with no id: every call is refused no_host, and the app shows its mark, its name and what it is for. No error words, no Access button.",
     render: () => <SeoAuditCoverScene />,
+  },
+  {
+    id: "planner",
+    state: "this week: one post to write next, one left from last week",
+    group: "Apps",
+    title: "Planner: the week, and the next post to write",
+    note: "The third app Duct ships (src/shipped-apps/planner), on its own page, with a faked host. A ring counts what went out, one sentence says how the plan is going and which day is next, and a bar for each channel narrows the rows when pressed. Then what last week left, this week with the screen's one filled button on the next post to write, and where the plan ends. Every post has one button: Open the post, Draft this post or Fit it back in. The last two type a request into Canvas and send nothing, and here it shows under the app: the app's own words, a date and a channel, never a word read from the plan. Two folds: Why this plan, and The whole plan. Check: 390, 1100, 1440, dark, one filled button, a pressed bar narrows every group, the plan's name opens a menu of three plans.",
+    render: () => <PlannerScene />,
+  },
+  {
+    id: "planner-every-day",
+    state: "a post for every date: one refused, one with no word back, one skipped",
+    group: "Apps",
+    title: "Planner with a post for every date",
+    note: "How the planner agent writes a plan: no day is left out, so every week holds seven rows. Friday's post was approved and the channel would not take it, so its button opens it. This morning's was due at 9:00 and nobody has said whether it went, so it reads Was due and never goes out. One drafted post from last week still waits for a yes, and stays above this week. A skipped post has no button. The plan's name is a menu, and picking Launch week loads it.",
+    render: () => <PlannerScene answer={PLANNER.everyDay} picked={PLANNER.picked} />,
+  },
+  {
+    id: "planner-upcoming",
+    state: "a plan that has not started, with nothing kept about why",
+    group: "Apps",
+    title: "Planner on a plan that is still ahead",
+    note: "Picked from the menu while another plan is on. Its own first week is shown, nothing in it is filled because none of it is due this week, and there is no Why fold: the plan kept no reasons.",
+    render: () => <PlannerScene answer={PLANNER.picked} picked={PLANNER.everyDay} />,
+  },
+  {
+    id: "planner-pick-failed",
+    state: "another plan was picked and did not arrive",
+    group: "Apps",
+    title: "Planner when the plan she picked did not load",
+    note: "Open the plan's name and pick another: the plan on screen stays, and a line above it says the other did not load. A plan that was deleted meanwhile is not a failure: the app opens the current one.",
+    render: () => <PlannerScene pickRefusal={PLANNER_REFUSALS.failed} />,
+  },
+  {
+    id: "planner-done",
+    state: "everything this week is written",
+    group: "Apps",
+    title: "Planner when this week is written",
+    note: "Nothing to write today, and the next post by its day. No filled button: nothing needs doing now. Next week's posts have quiet buttons, for a person who wants to get ahead. One plan, so its name is not a menu.",
+    render: () => <PlannerScene answer={PLANNER.done} />,
+  },
+  {
+    id: "planner-ended",
+    state: "the plan ran out yesterday",
+    group: "Apps",
+    title: "Planner after the plan ended",
+    note: "How the plan did, and the way on: the filled button types a request for the next two weeks. The bars are not buttons, because there are no rows to narrow. Revise and New plan are gone from the top line.",
+    render: () => <PlannerScene answer={PLANNER.ended} />,
+  },
+  {
+    id: "planner-no-plan",
+    state: "no plan yet, two of three things ready",
+    group: "Apps",
+    title: "Planner with no plan yet",
+    note: "What a first plan is made from, each Ready or Missing and where to add what is missing, in words. The button works with any of them missing. Beside it an example week, said to be one: dashed, quiet, nothing in it can be pressed.",
+    render: () => <PlannerScene answer={PLANNER.noPlan} />,
+  },
+  {
+    id: "planner-no-plan-bare",
+    state: "no plan yet, and nothing set up",
+    group: "Apps",
+    title: "Planner with nothing to plan from",
+    note: "None of the three is there. Each line says where to add it in Content Studio.",
+    render: () => <PlannerScene answer={PLANNER.noPlanBare} />,
+  },
+  {
+    id: "planner-long",
+    state: "thirty days, six channels, a topic of three lines, a German word of 41 letters",
+    group: "Apps",
+    title: "Planner with long words",
+    note: "A plan's name of 101 characters, a topic of 195, a hashtag of 67 with nowhere to break, two channels on one post, five posts that did not go out with two of them counted and not listed. Topics stop at three lines. Nothing scrolls sideways at 390 or at 150% text. Open both folds: six channels of reasons, and a calendar of five weeks where a day holds two posts and counts the rest.",
+    render: () => <PlannerScene answer={PLANNER.long} />,
+  },
+  {
+    id: "planner-reading",
+    state: "the plan is on its way",
+    group: "Apps",
+    title: "Planner, reading the plan",
+    note: "The card's own shape and three rows, empty. Here the host never answers: after its 30 second limit the app shows that the plan did not load.",
+    render: () => <PlannerScene never />,
+  },
+  {
+    id: "planner-failed",
+    state: "the plan did not load",
+    group: "Apps",
+    title: "Planner when the plan didn't load",
+    note: "The headline owns the failure, the line says her plan and posts are safe and whose side it was on, and Try again asks once more.",
+    render: () => <PlannerScene refusal={PLANNER_REFUSALS.failed} />,
+  },
+  {
+    id: "planner-turned-off",
+    state: "what it reads is switched off under Access",
+    group: "Apps",
+    title: "Planner, switched off",
+    note: "She turned off what the app reads. It says so and where to turn it back on: Access is the host's button above the app, which the app cannot press for her.",
+    render: () => <PlannerScene refusal={PLANNER_REFUSALS.turnedOff} />,
+  },
+  {
+    id: "planner-cover",
+    state: "no host: a share link, a card's look inside",
+    group: "Apps",
+    title: "Planner with no host",
+    note: "Drawn from a row with no id: every call is refused no_host, and the app shows its mark, its name and what it is for. No error words, no Access button.",
+    render: () => <PlannerCoverScene />,
   },
   {
     id: "split-workspace-collapse",

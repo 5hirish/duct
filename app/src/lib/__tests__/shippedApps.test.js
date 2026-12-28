@@ -141,8 +141,8 @@ describe("SEO audit, as shipped", () => {
     expect(every).not.toMatch(/dangerouslySetInnerHTML|innerHTML/);
   });
 
-  it("is the second app the Apps fixtures list, with the web and the project on its Access list and a request it only types", () => {
-    expect(SOLO_APPS.map((app) => app.shipped).slice(0, 3)).toEqual(["daily-brief", "seo-audit", ""]);
+  it("is on the Apps fixtures after Duct's others by name, with the web and the project on its Access list and a request it only types", () => {
+    expect(SOLO_APPS.map((app) => app.shipped).slice(0, 4)).toEqual(["daily-brief", "planner", "seo-audit", ""]);
     const row = SOLO_APP_ROWS[listed.artifact_id];
     expect(row.meta.app).toEqual(AUDIT.app);
     expect(row.structured_json).toMatchObject(AUDIT.run);
@@ -153,6 +153,51 @@ describe("SEO audit, as shipped", () => {
       project: AUDIT.manifest.capabilities.reasons.audit_summary,
     });
     expect(changes.map((r) => r.code)).toEqual(["ask"]);
+  });
+});
+
+describe("Planner, as shipped", () => {
+  const PLANNER = SHIPPED_APPS.planner;
+  const row = SOLO_APP_ROWS[SOLO_APPS.find((app) => app.shipped === "planner").artifact_id];
+
+  it("is named and declared as the contract says", () => {
+    expect(PLANNER).toMatchObject({ key: "planner", title: "Planner", icon: "calendar-days" });
+    expect(PLANNER.manifest.display).toEqual(["page"]);
+    // No store and nothing that writes: a draft and a new plan are made on Canvas.
+    expect(PLANNER.manifest.capabilities.tools).toEqual(["ask_duct", "open_duct", "read_plans"]);
+    expect(Object.keys(PLANNER.manifest.capabilities.reasons).sort()).toEqual(["ask_duct", "open_duct", "read_plans"]);
+    expect(PLANNER.run).toEqual({ title: "Planner", verdict: "What goes out this week, and what do I write next?" });
+  });
+
+  it("passes every rule an app is stored under", () => {
+    expect(shippedProblems(PLANNER)).toEqual([]);
+    expect(Object.keys(PLANNER.app.files).length).toBeLessThanOrEqual(MAX_FILES);
+    expect(Object.values(PLANNER.app.files).join("").length).toBeLessThanOrEqual(MAX_SOURCE_CHARS);
+  });
+
+  it("compiles, and builds into a page that reaches nothing but the kit", () => {
+    const { modules, problems } = compileApp(PLANNER.app, transform);
+    expect(problems).toEqual([]);
+    const artifact = designedArtifact(row);
+    expect(artifact.broken).toBe("");
+    expect(validateManifest(artifact.manifest)).toEqual([]);
+    const page = documentFor({ modules, entry: PLANNER.app.entry, kit: { origin: "https://getduct.ai" }, title: PLANNER.title });
+    expect(checkBundle(artifact.manifest, appFolder({ manifest: artifact.manifest, app: artifact.app, schema: artifact.schema, page }), { allow: kitSources("https://getduct.ai") })).toEqual([]);
+  });
+
+  it("has no em dash in its words, no year a run's window could repeat, and draws nothing as HTML", () => {
+    const every = Object.values(PLANNER.app.files).join("\n") + JSON.stringify(PLANNER.manifest) + JSON.stringify(PLANNER.run);
+    expect(every).not.toContain("\u2014");
+    expect(every).not.toMatch(/\b20[2-9]\d\b/);
+    expect(every).not.toMatch(/dangerouslySetInnerHTML|innerHTML/);
+  });
+
+  it("is on the Apps fixtures with one read to turn off, a request it types and a page it opens", () => {
+    expect(row.meta.app).toEqual(PLANNER.app);
+    const { reads, changes } = accessOf(row.meta.manifest);
+    const { reasons } = PLANNER.manifest.capabilities;
+    expect(reads.map((r) => [r.code, r.reason])).toEqual([["project", reasons.read_plans]]);
+    expect(changes.map((r) => [r.code, r.reason])).toEqual([["ask", reasons.ask_duct], ["open", reasons.open_duct]]);
   });
 });
 
