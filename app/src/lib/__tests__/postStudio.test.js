@@ -316,6 +316,29 @@ describe("as drawn", () => {
     expect(textOf(posts(POST_STUDIO.mixed, { lead: POST_STUDIO.mixed.waiting[1].post })).join("\n")).toContain("The first post of five.");
   });
 
+  it("draws every slide of a carousel side by side, so a wider card shows more of them", () => {
+    const drawn = posts(POST_STUDIO.waiting);
+    const slides = RULE.slides.length;
+    expect(slides).toBeGreaterThan(1);
+    expect(drawn.match(/role="img" aria-label="Slide \d+ of 6/g)).toHaveLength(slides);
+    // One strip that scrolls sideways and a keyboard can reach, as wide as the card gives it.
+    expect(drawn).toMatch(/role="group" tabindex="0" aria-label="6 slides\. Scroll sideways to see them all\."[^>]*overflow-x-auto/);
+    expect(drawn).toMatch(/style="width:clamp\(15rem, ?\(34\.75rem - 100%\) \* 999, ?100%\)"/);
+  });
+
+  it("folds the words short when there is something to look at, and to six lines when the words are the post", () => {
+    const words = (answer) => posts(answer).match(/<p class="([^"]*)" style="font-size:\.9375rem"/)[1];
+    for (const answer of [POST_STUDIO.waiting, POST_STUDIO.video]) expect(words(answer)).toMatch(/(^| )line-clamp-2( |$)/);
+    expect(words(POST_STUDIO.text)).toMatch(/(^| )line-clamp-6 whitespace-pre-line( |$)/);
+    expect(words(POST_STUDIO.text)).not.toContain("line-clamp-2");
+  });
+
+  it("says the time over the answers, where they are a bar, and never over a post that did not go out", () => {
+    const bar = (answer) => posts(answer).match(/<div class="flex flex-wrap items-center gap-2 [^"]*sticky[^"]*">(.*?)<\/div>/s)[1];
+    expect(textOf(bar(POST_STUDIO.waiting))).toEqual(["Wed, Jan 13, 9:00 AM", "Approve and schedule", "Change it", "Skip"]);
+    expect(textOf(bar(POST_STUDIO.notOut))).toEqual(["Try again", "Change it"]);
+  });
+
   it("says when words were cut, so nobody approves what she was not shown", () => {
     expect(textOf(posts(POST_STUDIO.mixed, { lead: POST_STUDIO.mixed.waiting[1].post }))).toContain("The rest of these words isn’t shown here. Change it opens all of them.");
   });

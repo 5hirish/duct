@@ -125,7 +125,7 @@ export default function Idea({ idea, index, total, onDraft, onPass, draftRefused
       {idea.check_first && (
         <p className="flex gap-2 text-sm">
           <Info className={`mt-0.5 ${ICON} text-muted-foreground`} aria-hidden="true" />
-          <span className={WRAPS}><span className="font-medium">Check first:</span> {idea.check_first}</span>
+          <span className={`max-w-[34rem] ${WRAPS}`}><span className="font-medium">Check first:</span> {idea.check_first}</span>
         </p>
       )}
 

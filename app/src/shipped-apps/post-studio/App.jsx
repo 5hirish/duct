@@ -32,7 +32,10 @@ import Lists, { TopBar } from "./Lists";
 import { ICON, Press, TITLE, WRAPS } from "./parts";
 
 // One column the widest screen fits in, and the container every part sizes itself by.
-const ROOT = "@container flex w-full max-w-6xl flex-col gap-3 px-4 pt-2 pb-6";
+const ROOT = "@container/app flex w-full max-w-6xl flex-col gap-3 px-4 pt-2 pb-6";
+
+// After an answer the next draft leads, and is read from its top: a no-op where the page around the app scrolls.
+const toTop = () => window.scrollTo(0, 0);
 
 const EVERYTHING = { channel: "", went: WENT.latest };
 const keyOf = ({ channel, went }) => `${channel} ${went}`;
@@ -174,6 +177,7 @@ export default function App({ data }) {
       const read = await again();
       setJust(answer.outcome === OUTCOME.scheduled ? post : "");
       setSaid(publishedLine(answer.outcome, read, post));
+      toTop();
     },
     skip: async (post, reason) => {
       const { today } = view.answer;
@@ -182,6 +186,7 @@ export default function App({ data }) {
       forget(post);
       setLead("");
       setSaid(skippedLine(answer, today));
+      toTop();
       await again();
     },
     take: async ({ post, title }) => {
@@ -192,6 +197,7 @@ export default function App({ data }) {
       setJust("");
       await again();
       setSaid(takenLine(title));
+      toTop();
     },
   };
 

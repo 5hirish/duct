@@ -19,6 +19,10 @@ export const ICON = "size-4 shrink-0";
 export const WRAPS = "min-w-0 wrap-anywhere";
 export const SECTION = "text-sm font-semibold";
 export const NOTE = "text-sm text-muted-foreground";
+/** The longest line of small prose, about 80 characters. */
+export const MEASURE = "max-w-[34rem]";
+/** A ring and its sentence: stacked and centred on a phone, side by side from a frame of about 460px. */
+export const RING_ROW = "grid grid-cols-1 gap-y-5 @min-[27rem]:grid-cols-[auto_1fr] @min-[27rem]:items-center @min-[27rem]:gap-x-6 @3xl:gap-x-8";
 /** A section's heading with a line beside it, which drops under it where there is no room. */
 export const HEADING_ROW = "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1";
 
@@ -61,7 +65,7 @@ const CHIP_ICONS = { up: ArrowUp, down: ArrowDown, same: Equal, check: Check, pl
 function Chips({ chips, label }) {
   if (!chips.length) return null;
   return (
-    <ul aria-label={label} className="flex flex-wrap justify-center gap-1.5 @xl:justify-start">
+    <ul aria-label={label} className="flex flex-wrap justify-center gap-1.5 @min-[27rem]:justify-start">
       {chips.slice(0, MAX_CHIPS).map((chip) => {
         const Icon = CHIP_ICONS[chip.icon] || Equal;
         return (
@@ -80,7 +84,8 @@ function Bars({ bars }) {
   if (!bars.length) return null;
   return (
     // One column where two would break a label mid-word: a narrow frame, or large text in one.
-    <dl className="mt-3 grid grid-cols-1 gap-x-5 gap-y-3 @xs:grid-cols-2 @2xl:grid-cols-4">
+    // Four across only where a label keeps to its line or nearly.
+    <dl className="grid grid-cols-1 gap-x-5 gap-y-3 @xs:grid-cols-2 @3xl:grid-cols-4">
       {bars.slice(0, MAX_BARS).map((bar) => (
         <div key={bar.id} className="min-w-0 text-left">
           <dt className={`text-sm font-medium ${WRAPS}`}>{bar.name}</dt>
@@ -97,7 +102,8 @@ function Bars({ bars }) {
 }
 
 /**
- * The card both screens open on.
+ * The card both screens open on. Between a phone and a wide card the bars run
+ * under the ring and its sentence, the card's full width.
  *
  * @param ring      `Ring`'s props.
  * @param kinds     Small labels above the headline: `{ text, tone }`, tone for a band.
@@ -108,18 +114,20 @@ function Bars({ bars }) {
  */
 export function ScoreCard({ ring, kinds, headline, sub, chips, chipsLabel, bars, barsNote }) {
   return (
-    <Card className="gap-6 @2xl:p-8">
-      <div className="flex flex-col items-center gap-6 @xl:flex-row @xl:gap-8">
-        <Ring {...ring} />
-        <div className="flex min-w-0 flex-1 flex-col gap-2 text-center @xl:text-left">
-          <p className="flex flex-wrap justify-center gap-1.5 @xl:justify-start">
+    <Card className="gap-6 @3xl:p-8">
+      <div className={RING_ROW}>
+        <div className="mb-1 justify-self-center @min-[27rem]:mb-0 @3xl:row-span-2"><Ring {...ring} /></div>
+        <div className="flex min-w-0 flex-col gap-2 text-center @min-[27rem]:text-left @3xl:self-end">
+          <p className="flex flex-wrap justify-center gap-1.5 @min-[27rem]:justify-start">
             {kinds.slice(0, MAX_CHIPS).map((kind) => (
               <span key={kind.text} className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${TINTS[kind.tone] || "bg-muted"}`}>{kind.text}</span>
             ))}
           </p>
           <h1 className={`text-xl leading-snug font-semibold tracking-tight text-balance ${WRAPS}`}>{headline}</h1>
-          <p className={NOTE}>{sub}</p>
+          <p className={`${NOTE} @min-[27rem]:text-pretty`}>{sub}</p>
           <Chips chips={chips} label={chipsLabel} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-2 text-center @min-[27rem]:col-span-2 @min-[27rem]:text-left @3xl:col-span-1 @3xl:self-start">
           <Bars bars={bars} />
           {barsNote && <p className="text-xs text-muted-foreground">{barsNote}</p>}
         </div>
@@ -149,7 +157,7 @@ export function Notice({ children }) {
 
 /** The line under a button that types a request: what it does, or that Canvas did not open. */
 export function AskNote({ refused, children = "" }) {
-  return <p role="status" className={`${NOTE} empty:hidden`}>{refused ? CANVAS_CLOSED : children}</p>;
+  return <p role="status" className={`${NOTE} ${MEASURE} empty:hidden`}>{refused ? CANVAS_CLOSED : children}</p>;
 }
 
 const MARKS = { pass: Check, warn: AlertTriangle, fail: X, pending: Clock, unknown: HelpCircle };
@@ -200,7 +208,7 @@ export function AllChecks({ label, checks, own, locale }) {
                 {group.checks.slice(0, MAX_GROUP_CHECKS).map((check) => (
                   <li key={check.id} className="flex gap-3 py-2.5">
                     <Mark status={check.status} />
-                    <div className="min-w-0">
+                    <div className={`min-w-0 ${MEASURE}`}>
                       <p className="text-sm font-medium">{CHECK_NAMES[check.id] || "Check"}</p>
                       <p className={`mt-0.5 text-sm text-muted-foreground ${WRAPS}`}>{foundWords(check, locale)}</p>
                       {own && (check.status === CHECK.warn || check.status === CHECK.fail) && (

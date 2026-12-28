@@ -11,7 +11,7 @@ import {
   ASK_NOTE, CHECK_NAMES, MAX_FIRST, STATUS_WORDS, THEIR_WORDS,
   checksOf, countLine, fixWords, foundWords, fullTitle, headline, numberWords, pagesListed, previousChips, problemTitle, questionBars, readWords, ringTone, tally, topFixes,
 } from "./audit";
-import { AllChecks, AskNote, HEADING_ROW, ICON, NOTE, Notice, SECTION, ScoreCard, TARGET, TopLine, WRAPS } from "./parts";
+import { AllChecks, AskNote, HEADING_ROW, ICON, MEASURE, NOTE, Notice, SECTION, ScoreCard, TARGET, TopLine, WRAPS } from "./parts";
 
 // The page stones beside the full-audit offer: enough to read as "many", few
 // enough to stay a picture and not a count.
@@ -22,7 +22,7 @@ const Rank = ({ n }) => (
   <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground tabular-nums" aria-hidden="true">{n}</span>
 );
 
-/** Up to three checks that fell short, failures first. */
+/** Up to three checks that fell short, failures first: a row each, until three fit side by side. */
 function FixFirst({ fixes, own, locale, refusedAt, onFix }) {
   if (!fixes.length) return null;
   return (
@@ -31,7 +31,7 @@ function FixFirst({ fixes, own, locale, refusedAt, onFix }) {
         <h2 id="first" className={SECTION}>{own ? "Fix these first" : "Where this site falls short"}</h2>
         <p className={NOTE}>{own ? "Duct drafts each one and tells you where it goes. Your site is never changed for you." : "A competitor's site is not yours to fix, so there is nothing to draft."}</p>
       </div>
-      <ol className="grid grid-cols-1 gap-3 @2xl:grid-cols-3">
+      <ol className="grid grid-cols-1 gap-3 @3xl:grid-cols-3">
         {fixes.slice(0, MAX_FIRST).map((check, i) => (
           <li key={check.id}>
             <Card size="sm" className="h-full">
@@ -39,17 +39,19 @@ function FixFirst({ fixes, own, locale, refusedAt, onFix }) {
                 <Rank n={i + 1} />
                 <span className="text-xs text-muted-foreground">{own ? STATUS_WORDS[check.status] : THEIR_WORDS[check.status]}</span>
               </p>
-              <h3 className={`text-base leading-snug font-semibold text-balance ${WRAPS}`}>{own ? problemTitle(check) : CHECK_NAMES[check.id]}</h3>
-              <p className={`${NOTE} ${WRAPS}`}>{own ? fixWords(check) : foundWords(check, locale)}</p>
-              {own && (
-                <div className="mt-auto flex flex-col items-end gap-2 pt-1">
-                  <Button variant="outline" className={TARGET} onClick={() => onFix(check.id)}>
+              <div className="flex grow flex-col gap-4 @xl:flex-row @xl:items-end @xl:justify-between @xl:gap-6 @3xl:flex-col @3xl:items-stretch @3xl:gap-4">
+                <div className={`flex min-w-0 flex-col gap-3 ${MEASURE}`}>
+                  <h3 className={`text-base leading-snug font-semibold text-balance ${WRAPS}`}>{own ? problemTitle(check) : CHECK_NAMES[check.id]}</h3>
+                  <p className={`${NOTE} ${WRAPS}`}>{own ? fixWords(check) : foundWords(check, locale)}</p>
+                </div>
+                {own && (
+                  <Button variant="outline" className={`${TARGET} mt-auto self-end`} onClick={() => onFix(check.id)}>
                     Draft the fix
                     <ArrowRight className={ICON} aria-hidden="true" />
                   </Button>
-                  <AskNote refused={refusedAt === `check:${check.id}`} />
-                </div>
-              )}
+                )}
+              </div>
+              <AskNote refused={refusedAt === `check:${check.id}`} />
             </Card>
           </li>
         ))}
@@ -74,7 +76,7 @@ function FullAudit({ pages, locale, refused, onFull }) {
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <p className="text-xs font-semibold tracking-wide text-brand uppercase">The full audit</p>
           <h2 className="text-xl leading-snug font-semibold tracking-tight text-balance">{fullTitle(pages, locale)}</h2>
-          <p className={NOTE}>The full audit reads the rest, then hands you the fixes in the order they bring visitors.</p>
+          <p className={`${NOTE} ${MEASURE} @2xl:text-pretty`}>The full audit reads the rest, then hands you the fixes in the order they bring visitors.</p>
           <ul className="my-1 grid gap-2 text-sm">
             <Bullet>The searches you could show up for</Bullet>
             <Bullet>Where you stand against the competitors in your project</Bullet>
