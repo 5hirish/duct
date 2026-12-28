@@ -14,6 +14,7 @@ import {
   listRecordings,
   listenTo,
   offersFor,
+  helperDrawsCaptions,
   helperWritesCaptions,
   runJob,
   runQuietly,
@@ -182,14 +183,14 @@ describe("what the helper offers for a recording", () => {
 
   it("is a take's clicks with their zooms and the looks it can have, from one probe", async () => {
     const invoke = shell({ seconds: 60, clicks, zooms, looks: [look] });
-    expect(await offersFor("g1", "a.mp4", { invoke, has })).toEqual({ clicks, zooms, looks: [look], moments: [] });
+    expect(await offersFor("g1", "a.mp4", { invoke, has })).toEqual({ clicks, zooms, looks: [look], moments: [], captionStyles: [] });
     expect(invoke.mock.calls.filter(([command]) => command === "editor_start")).toEqual([["editor_start", { request: { job: EditorJob.PROBE, grant_id: "g1", request: { path: "a.mp4" } } }]]);
   });
 
   it("has looks without clicks for another recorder's video, and clicks without looks from an older helper", async () => {
-    expect(await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, looks: [look] }), has })).toEqual({ clicks: null, zooms: null, looks: [look], moments: [] });
-    expect(await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, clicks, zooms }), has })).toEqual({ clicks, zooms, looks: [], moments: [] });
-    expect(await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, looks: [{ id: "broken" }] }), has })).toEqual({ clicks: null, zooms: null, looks: [], moments: [] });
+    expect(await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, looks: [look] }), has })).toEqual({ clicks: null, zooms: null, looks: [look], moments: [], captionStyles: [] });
+    expect(await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, clicks, zooms }), has })).toEqual({ clicks, zooms, looks: [], moments: [], captionStyles: [] });
+    expect(await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, looks: [{ id: "broken" }] }), has })).toEqual({ clicks: null, zooms: null, looks: [], moments: [], captionStyles: [] });
   });
 
   it("has the moments marked while recording, earliest first, and none from a helper that says nothing of them", async () => {
@@ -210,6 +211,21 @@ describe("what the helper offers for a recording", () => {
     await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, captions: ["srt"] }), has });
     await helperState({ supported: async () => false });
     expect(helperWritesCaptions()).toBe(false);
+  });
+
+  it("says which styles the helper can draw captions in on the video, and remembers that too", async () => {
+    expect((await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, captions: ["srt", "vtt"], captionStyles: ["band"] }), has })).captionStyles).toEqual(["band"]);
+    expect(helperDrawsCaptions()).toBe(true);
+    // A helper whose ffmpeg cannot draw text writes the file and lists no style: no switch is offered.
+    expect((await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, captions: ["srt", "vtt"] }), has })).captionStyles).toEqual([]);
+    expect(helperDrawsCaptions()).toBe(false);
+    expect(helperWritesCaptions()).toBe(true);
+    for (const captionStyles of ["band", [7], null, {}]) {
+      expect((await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, captionStyles }), has })).captionStyles).toEqual([]);
+    }
+    await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, captionStyles: ["band"] }), has });
+    await helperState({ supported: async () => false });
+    expect(helperDrawsCaptions()).toBe(false);
   });
 
   it("is not asked for where the helper has no probe", async () => {

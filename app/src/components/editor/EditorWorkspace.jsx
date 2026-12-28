@@ -25,6 +25,7 @@ import { useVideoName } from "@/hooks/useVideoName";
 import { useVideoStills } from "@/hooks/useVideoStills";
 import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
 import { ApplyChange, addChapter, addCut, appliedIsCurrent, applyChange, chaptersOf, clock, hasChapters, cutTotals, heldCuts, markTimes, removeChapter, renameChapter, renderIsCurrent, setReason, thumbnailFits, toggleCut } from "@/lib/editor";
+import { captionsOn, setCaptions } from "@/lib/editorCaptions";
 import { chosenLook, lookOf, setLook } from "@/lib/editorLooks";
 import { ZoomState, decideZoom, framingAt, keepAllZooms, zoomRows, zoomState } from "@/lib/editorZooms";
 import { CutLevel } from "@/lib/editorEnums";
@@ -37,6 +38,7 @@ import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Page, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import CaptionsCard from "./CaptionsCard";
 import CutItDown from "./CutItDown";
 import CutPlayer from "./CutPlayer";
 import CutPanel, { ChapterList, ProposeAgain } from "./CutPanel";
@@ -56,6 +58,7 @@ const APPLY_SAYS = {
   [ApplyChange.CUTS]: msg`Apply cuts`,
   [ApplyChange.ZOOMS]: msg`Apply zooms`,
   [ApplyChange.LOOK]: msg`Apply look`,
+  [ApplyChange.CAPTIONS]: msg`Apply captions`,
   [ApplyChange.BOTH]: msg`Apply changes`,
 };
 // The steps the helper runs, which Cancel can stop.
@@ -145,6 +148,10 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
   const look = useMemo(() => chosenLook(looks, cut), [looks, cut]);
   // Moments marked while recording (#914): flags on the player's bar and in the words, to go back to.
   const moments = take?.moments;
+  // Captions on the video (#965), where the helper here can draw them: one switch under the cuts, and the
+  // player shows the words the render will draw while they are on.
+  const captioned = Boolean(take?.captionStyles?.length) && words.length > 0;
+  const captions = captioned && captionsOn(cut);
   // The same moments as a cut proposal is sent them, so the model reads a flag where the person sees one (#968).
   const marks = useMemo(() => markTimes(moments), [moments]);
   // Where a flag may start a chapter: the chapters shown, or nothing for a video too short to have any.
@@ -248,6 +255,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
       playhead={playhead}
       framing={framing}
       look={look}
+      captionWords={captions ? words : null}
     />
   ) : (
     <RecordingPlayer
@@ -334,6 +342,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
                 >
                   {canEdit && <ProposeAgain level={level} onLevel={setLevel} onPropose={proposeAgain} disabled={busy} />}
                 </CutPanel>
+                {captioned && <CaptionsCard on={captions} onChange={(on) => actions.edit(setCaptions(cut, on))} disabled={!canEdit || busy} />}
               </div>
               <div className="flex min-w-0 max-w-3xl flex-col gap-6">
                 <CutTranscript
