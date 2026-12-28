@@ -1,6 +1,11 @@
 import { expect, test } from "bun:test";
-import { CAPTION_FONT, CUE, ass, breakLines, captionBand, cuesFrom, srt, vtt } from "../lib/captions.mjs";
+import { readFileSync } from "node:fs";
+import { CAPTION_FONT, CUE, ass, breakLines, captionBand, cuesFrom, drawnWords, srt, vtt } from "../lib/captions.mjs";
 import { filterPath } from "../lib/ffmpeg.mjs";
+import { lettersOf, writes } from "../lib/font.mjs";
+
+/** What the font captions are drawn in can write, read from the file the helper carries. */
+const LETTERS = lettersOf(readFileSync(new URL(`../styles/assets/${CAPTION_FONT.file}`, import.meta.url)));
 
 /** Words said one after another, each `ms` long with `gap` between, from `at`. */
 function said(text, { at = 0, ms = 300, gap = 50 } = {}) {
@@ -117,6 +122,42 @@ test("the file ffmpeg draws from has one style, the cues on the batch's own cloc
   // Nothing a word says can add a line to the file: every line is one of ours.
   const kinds = first.split("\n").filter(Boolean).map((line) => line.split(/[:\]]/)[0]);
   expect(new Set(kinds)).toEqual(new Set(["[Script Info", "ScriptType", "PlayResX", "PlayResY", "WrapStyle", "ScaledBorderAndShadow", "[V4+ Styles", "Format", "Style", "[Events", "Dialogue"]));
+});
+
+test("the caption font says which letters it can write, and they are the ones it has", () => {
+  // Ranges in order with a gap between each two, so a page can look one up without sorting them.
+  expect(LETTERS.length).toBeGreaterThan(0);
+  for (let i = 0; i < LETTERS.length; i++) {
+    expect(LETTERS[i][0]).toBeLessThanOrEqual(LETTERS[i][1]);
+    if (i) expect(LETTERS[i][0]).toBeGreaterThan(LETTERS[i - 1][1] + 1);
+  }
+  const all = (text) => [...text].map((sign) => writes(LETTERS, sign.codePointAt(0)));
+  // Latin with its accents, Greek and Cyrillic, and the signs a speech model writes.
+  expect(all("Zürich, Việt Nam: Ελλάδα и Привет! ♪ 50 % → 3 €")).not.toContain(false);
+  // Japanese, Chinese, Korean, Hindi, Arabic, Hebrew, Thai and an emoji: no shape for any.
+  expect(all("こ世한अعשก😀")).not.toContain(true);
+  // A file with no table of letters writes nothing, which draws nothing.
+  expect(lettersOf(Buffer.alloc(64))).toEqual([]);
+});
+
+test("words are drawn only when the font can write every letter of them, and a sign it lacks is left out", () => {
+  const words = said("Zürich is 40 % cheaper, ♪ they said.");
+  // Nothing to change: the same words, not copies of them.
+  const same = drawnWords(words, LETTERS);
+  expect(same).toEqual(words);
+  expect(same.every((word, i) => word === words[i])).toBe(true);
+
+  // An emoji is a sign: it goes, a word that was nothing else goes with it, and the times stay.
+  const signs = drawnWords([{ text: "Great👍", startMs: 0, endMs: 400 }, { text: "🎉", startMs: 400, endMs: 600 }, { text: "❤️", startMs: 600, endMs: 900 }, { text: "work.", startMs: 900, endMs: 1300 }], LETTERS);
+  expect(signs).toEqual([{ text: "Great", startMs: 0, endMs: 400 }, { text: "❤", startMs: 600, endMs: 900 }, { text: "work.", startMs: 900, endMs: 1300 }]);
+
+  // One word in a script the font lacks, and nothing is drawn: a caption with a word missing is wrong.
+  for (const word of ["こんにちは", "世界。", "안녕하세요", "नमस्ते", "مرحبا", "שלום", "สวัสดี", "٣"]) {
+    expect(drawnWords([...words, { text: word, startMs: 9000, endMs: 9400 }], LETTERS)).toBeNull();
+  }
+  // A font that could not be read can write no word. No words is nothing to refuse.
+  expect(drawnWords(words, [])).toBeNull();
+  expect(drawnWords([], LETTERS)).toEqual([]);
 });
 
 test("a path goes into a filter graph whole, whatever a person called their folder", () => {

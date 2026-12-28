@@ -56,7 +56,8 @@ import { render, soundOf } from "./lib/render.mjs";
 import { applyStyle, driftLoop, loadStyle, lookFiles, withAssets } from "./lib/style.mjs";
 import { cornerCamera, joinedVoice, onVideoClock, readTake } from "./lib/take.mjs";
 import { buildTimeline, canvasOf, firstSource, layoutRanges, mapSourceTime, readTimeline, retimeCaptions } from "./lib/timeline.mjs";
-import { CAPTION_FONT, CAPTION_FORMATS, CAPTION_STYLES, captionText, cuesFrom } from "./lib/captions.mjs";
+import { CAPTION_FONT, CAPTION_FORMATS, CAPTION_STYLES, captionText, cuesFrom, drawnWords } from "./lib/captions.mjs";
+import { lettersOf } from "./lib/font.mjs";
 import { ASSETS } from "./styles/assets.gen.mjs";
 import { suggestZooms } from "./lib/zooms.mjs";
 import { UPLOAD_EXT, guardUploadHeaders, guardUploadUrl, putFile } from "./lib/upload.mjs";
@@ -111,7 +112,12 @@ function probeJob(req, { root }) {
   answer.captions = CAPTION_FORMATS;
   // The styles it can draw those words in on the video itself: none where this ffmpeg was built without
   // the library that draws text, so a page offers captions on the video only where they will be there.
-  if (canDrawCaptions()) answer.captionStyles = CAPTION_STYLES;
+  // With them, the characters its font can write, as ranges of code points: a page offers captions on
+  // the video only for words inside them, and `render` draws no others (`drawnWords`).
+  if (canDrawCaptions()) {
+    answer.captionStyles = CAPTION_STYLES;
+    answer.captionLetters = captionLetters();
+  }
   return answer;
 }
 
@@ -683,9 +689,14 @@ function renderJob(req, { root, assets, emit }) {
   const tmp = path.join(work, `out-${hash([out, Date.now()])}${path.extname(out)}`);
   // The words of the plan's first recording, moved onto the finished video's clock: a word whose middle
   // was cut is in no caption, and one inside a stretch that plays fast is where it is heard.
-  const cues = words ? cuesFrom(retimeCaptions(words, plan.ranges, plan.fps, plan.ranges[0].source), { totalMs: Math.round((plan.totalFrames / plan.fps) * 1000) }) : [];
+  const onVideo = (said) => cuesFrom(retimeCaptions(said, plan.ranges, plan.fps, plan.ranges[0].source), { totalMs: Math.round((plan.totalFrames / plan.fps) * 1000) });
+  const cues = words ? onVideo(words) : [];
+  // On the video, only what the font can write: a recording with a letter it lacks gets no captions
+  // there at all, because the letter would be drawn as an empty box. The files still get every word.
+  const written = drawn ? drawnWords(words, captionLetters()) : null;
+  const drawnCues = written ? onVideo(written) : [];
   // What the caption filter opens by itself is kept out of the attached folder, for this render only.
-  const drawing = drawn && cues.length ? captionFolder() : null;
+  const drawing = drawnCues.length ? captionFolder() : null;
   let summary;
   let captions = null;
   try {
@@ -696,7 +707,7 @@ function renderJob(req, { root, assets, emit }) {
       // A wait the cut sped up carries a fast-forward mark, so the viewer sees time was skipped. The
       // author's command line leaves it off: that format lays its own fast-forward cue over a wait.
       markWaits: true,
-      ...(drawing && { captions: { cues, ...drawing } }),
+      ...(drawing && { captions: { cues: drawnCues, ...drawing } }),
       log: (message) => emit({ event: "log", message }),
       progress: (p) => emit({ event: "progress", ...p }),
     });
@@ -706,7 +717,7 @@ function renderJob(req, { root, assets, emit }) {
     if (cues.length) captions = writeCaptions(root, req.out, tmp, cues);
     // Said only when it is true: the words are on the video. A caption file that could not be written
     // (its name was taken while the render ran) does not undo that.
-    if (drawn && cues.length) captions = { ...captions, style: drawn };
+    if (drawing) captions = { ...captions, style: drawn };
   } finally {
     rmSync(tmp, { force: true });
     if (drawing) rmSync(drawing.dir, { recursive: true, force: true });
@@ -721,6 +732,14 @@ function renderJob(req, { root, assets, emit }) {
     ...(captions && { captions }),
     warnings: [...taken, ...warnings, ...summary.warnings],
   };
+}
+
+let letters = null;
+
+/** The characters the caption font can write (`lib/font.mjs`), read once from the font the helper carries. */
+function captionLetters() {
+  letters ??= lettersOf(Buffer.from(ASSETS[CAPTION_FONT.file], "base64"));
+  return letters;
 }
 
 // Where the caption filter's own two files are kept for one render: the caption file of each batch, and

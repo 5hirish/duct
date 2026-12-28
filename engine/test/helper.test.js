@@ -454,7 +454,11 @@ test.skipIf(!ffmpeg || !canDrawCaptions())(
       const before = left();
       const plan = { fps: 30, sources: { a: { path: "raw/grey.mp4" } }, ranges: [{ source: "a", start: 0, end: 4 }] };
       const words = [{ text: "Hello", startMs: 1000, endMs: 1400 }, { text: "there.", startMs: 1400, endMs: 2000 }];
-      expect((await job("probe", { path: "raw/grey.mp4" }, here)).result.captionStyles).toEqual(["band"]);
+      const offered = (await job("probe", { path: "raw/grey.mp4" }, here)).result;
+      expect(offered.captionStyles).toEqual(["band"]);
+      // With the styles, the letters its font can write: "a" is among them and no kana is.
+      const within = (code) => offered.captionLetters.some(([first, last]) => code >= first && code <= last);
+      expect([within(0x61), within(0x3053)]).toEqual([true, false]);
 
       const drawn = await job("render", { edit: plan, out: "with.mp4", encoder: "x264", captions: words, captionStyle: "band" }, here);
       expect(drawn.error).toBeNull();
@@ -477,6 +481,19 @@ test.skipIf(!ffmpeg || !canDrawCaptions())(
       // Before the first word and after the caption has gone, the picture is the recording's own.
       for (const sec of [0.5, 3.5]) for (const level of range("with.mp4", sec)) expect(Math.abs(level - 128)).toBeLessThan(12);
       for (const level of range("without.mp4", 1.5)) expect(Math.abs(level - 128)).toBeLessThan(12);
+
+      // Words the font cannot write are never drawn: its boxes on a band would be burned into the video.
+      // The render goes ahead with an untouched picture, says no style, and the files keep every word.
+      const japanese = [{ text: "こんにちは", startMs: 1000, endMs: 1400 }, { text: "世界。", startMs: 1400, endMs: 2000 }];
+      const boxes = await job("render", { edit: plan, out: "ja.mp4", encoder: "x264", captions: japanese, captionStyle: "band" }, here);
+      expect(boxes.error).toBeNull();
+      expect(boxes.result.captions).toEqual({ srt: "ja.srt", vtt: "ja.vtt", cues: 1 });
+      for (const level of range("ja.mp4", 1.5)) expect(Math.abs(level - 128)).toBeLessThan(12);
+      expect(readFileSync(path.join(named, "ja.srt"), "utf8")).toContain("こんにちは 世界。");
+      // One such word among others is enough, kept or cut: the page hides the switch by the same rule.
+      const mixed = await job("render", { edit: plan, out: "mixed.mp4", encoder: "x264", captions: [...words, { text: "寿司", startMs: 2400, endMs: 2900 }], captionStyle: "band" }, here);
+      expect(mixed.result.captions.style).toBeUndefined();
+      for (const level of range("mixed.mp4", 1.5)) expect(Math.abs(level - 128)).toBeLessThan(12);
 
       // A style needs the words, and only a style the helper has.
       expect((await job("render", { edit: plan, out: "no-words.mp4", encoder: "x264", captionStyle: "band" }, here)).error).toMatchObject({ where: "captionStyle" });
