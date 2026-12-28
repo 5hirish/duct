@@ -14,9 +14,9 @@
 // butt join clicks (Ep1 feedback); the crossfade idea follows veedstudio/open-edit `apply-edl`
 // (Apache-2.0).
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { encoderArgs, filterGraphArgs, openAt, picturesFrom, probe, run, runForLog } from "./ffmpeg.mjs";
+import { encoderArgs, filterGraphArgs, madeWhole, openAt, picturesFrom, probe, run, runForLog } from "./ffmpeg.mjs";
 import {
   SHADOW,
   dynamicLayer,
@@ -432,7 +432,7 @@ export function stillArgs(spec, file) {
 
 function ensureStill(work, spec) {
   const file = path.join(work, `still-${spec.kind}-${hash(spec)}.png`);
-  if (!existsSync(file)) run(stillArgs(spec, file));
+  madeWhole(file, (tmp) => run(stillArgs(spec, tmp)));
   return file;
 }
 
@@ -452,17 +452,13 @@ function renderBatch(plan, batch, { work, encoder, segments, mattes, markWaits, 
     files: [...new Set([...batch.pieces.map((p) => plan.sources[p.source].path), ...files])].map(signature),
   });
   const out = path.join(work, `v${String(batch.index).padStart(4, "0")}-${key}.mp4`);
-  if (existsSync(out)) {
-    log(`batch ${batch.index + 1}: cached`);
-    return { file: out, warnings, cached: true };
-  }
-  const tmp = `${out}.part.mp4`;
   const t0 = Date.now();
-  run([...inputs, ...filterGraphArgs(graph, `${tmp}.graph.txt`), "-map", "[vout]", "-frames:v", String(batch.frames), "-an", ...encoderArgs(encoder), "-r", `${plan.rate.num}/${plan.rate.den}`, tmp]);
-  renameSync(tmp, out);
-  rmSync(`${tmp}.graph.txt`, { force: true });
-  log(`batch ${batch.index + 1}: ${(batch.frames / plan.fps).toFixed(1)}s rendered in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
-  return { file: out, warnings, cached: false };
+  const made = madeWhole(out, (tmp) => {
+    run([...inputs, ...filterGraphArgs(graph, `${tmp}.graph.txt`), "-map", "[vout]", "-frames:v", String(batch.frames), "-an", ...encoderArgs(encoder), "-r", `${plan.rate.num}/${plan.rate.den}`, tmp]);
+    rmSync(`${tmp}.graph.txt`, { force: true });
+  });
+  log(made ? `batch ${batch.index + 1}: ${(batch.frames / plan.fps).toFixed(1)}s rendered in ${((Date.now() - t0) / 1000).toFixed(1)}s` : `batch ${batch.index + 1}: cached`);
+  return { file: out, warnings, cached: !made };
 }
 
 /**
@@ -498,8 +494,7 @@ function extractAudio(plan, sourceId, work) {
   // instead of an old extract being cut again.
   const key = hash({ sound, sig: signature(src.path), ...(voice ? { voice: signature(voice.path) } : {}) });
   const out = path.join(work, `src-${sourceId}-${key}.flac`);
-  if (existsSync(out)) return out;
-  run([...sound, "-ac", "2", "-ar", String(AUDIO_RATE), "-c:a", "flac", out]);
+  madeWhole(out, (tmp) => run([...sound, "-ac", "2", "-ar", String(AUDIO_RATE), "-c:a", "flac", tmp]));
   return out;
 }
 
@@ -696,12 +691,10 @@ export function render(plan, { out, work = `${out}.parts`, encoder, batchSec = 6
     voiceParts = voiceGroups(plan).map((g) => {
       const vg = voiceGroupGraph(plan, flac, g);
       const file = path.join(work, `voice-${hash({ graph: vg.graph, inputs: vg.inputs, files: Object.values(flac).map(signature) })}.wav`);
-      if (!existsSync(file)) {
-        const tmp = `${file}.part.wav`;
+      madeWhole(file, (tmp) => {
         run([...vg.inputs, ...filterGraphArgs(vg.graph, `${tmp}.graph.txt`), "-map", "[g]", "-t", String(s(g.dur)), "-ar", String(AUDIO_RATE), "-c:a", "pcm_s16le", tmp]);
-        renameSync(tmp, file);
         rmSync(`${tmp}.graph.txt`, { force: true });
-      }
+      });
       return { file, start: g.t0 };
     });
     log(`voice: ${voiceParts.length} group(s) of up to ${VOICE_GROUP} ranges`);
@@ -711,16 +704,15 @@ export function render(plan, { out, work = `${out}.parts`, encoder, batchSec = 6
   const mixed = path.join(work, `mix-${audioKey}.wav`);
   const mastered = path.join(work, `master-${audioKey}.wav`);
   let loudness = null;
-  if (!existsSync(mastered)) {
+  const made = madeWhole(mastered, (tmp) => {
     run([...ag.inputs, ...filterGraphArgs(ag.graph, path.join(work, "audio.graph.txt")), "-map", "[mix]", "-t", String(s(plan.totalFrames / plan.fps)), "-ar", String(AUDIO_RATE), "-c:a", "pcm_s16le", mixed]);
     // A video that goes quiet part way looks finished, so nobody would know until somebody had watched it.
     const heard = probe(mixed).duration;
     if (heard < plan.totalFrames / plan.fps - 0.1) throw new Error(`the sound ended after ${heard.toFixed(1)}s of a ${(plan.totalFrames / plan.fps).toFixed(1)}s video`);
-    loudness = masterAudio(mixed, mastered, plan.loudness);
-    log(loudness.lufs === null ? "there is no sound to master" : `audio mastered: ${loudness.lufs} LUFS, true peak ${loudness.peak} dBTP`);
-  } else {
-    log("audio: cached");
-  }
+    loudness = masterAudio(mixed, tmp, plan.loudness);
+  });
+  if (!made) log("audio: cached");
+  else log(loudness.lufs === null ? "there is no sound to master" : `audio mastered: ${loudness.lufs} LUFS, true peak ${loudness.peak} dBTP`);
   const total = plan.totalFrames / plan.fps;
   progress({ stage: "join" });
   run(["-f", "concat", "-safe", "0", "-i", list, "-i", mastered, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
