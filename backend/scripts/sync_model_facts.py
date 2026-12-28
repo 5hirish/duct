@@ -57,7 +57,9 @@ reports as an issue; 2 is a typed fact with no reason left, which only an
 edit to ``agents/models.py`` fixes, so that run also stays red. ``--report``
 writes what the issue says, and writes nothing when there is nothing to say,
 so a run that broke (the network, a traceback) is never mistaken for one
-that found something.
+that found something. A feed that answers and lists none of Duct's models is
+a run that broke too (``FeedBroken``): nothing is compared, written or
+reported.
 """
 
 from __future__ import annotations
@@ -95,6 +97,28 @@ SYNC_COMMAND = "make model-facts"
 # Exit codes, read by the weekly workflow (the module docstring says why two).
 EXIT_DRIFT = 1
 EXIT_OVERDUE = 2
+
+
+class FeedBroken(SystemExit):
+    """A feed that answered and cannot be synced from: it lists no model, or
+    a file without its hash. An outage answers 200 with an empty list, and a
+    renamed field reads as one.
+
+    Raised before anything is compared, so the run ends non-zero having
+    written no report, which the weekly workflow reads as a check that broke
+    and stays red on. Taken as drift, every row would be reported as gone,
+    the issue would say to run the sync, and the sync would write the empty
+    answer into the facts file. The sibling syncs raise it too.
+    """
+
+    def __init__(self, problems: list[str]) -> None:
+        self.problems = problems
+        said = "\n".join(f"  {problem}" for problem in problems)
+        # A string argument is what Python prints on the way out, with exit code 1.
+        super().__init__(
+            f"A feed's answer cannot be synced from:\n{said}\n"
+            "Nothing was compared, written or reported. Look at what it answers before running a sync."
+        )
 
 # Duct's provider → models.dev's provider key, for a model reached directly.
 DIRECT = {
@@ -392,6 +416,10 @@ def main() -> int:
     args = arguments(__doc__, "a saved models.dev api.json, instead of fetching it")
 
     facts, unlisted = facts_from(load(args.source))
+    if not facts:
+        # One model missing is a model newer than the catalogue; all of them
+        # is a catalogue that did not answer what it holds.
+        raise FeedBroken([f"{SOURCE_URL} lists none of Duct's {len(ModelName)} chat models"])
     for line in unlisted:
         print(f"warning  {line}")
     drift = changes(FACTS, facts)

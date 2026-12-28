@@ -19,6 +19,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 from agents.local_facts import FACTS
 from service import speech
 
@@ -139,15 +141,148 @@ def test_what_hugging_face_no_longer_lists_is_a_warning_never_a_guess():
     facts, unlisted = sync.facts_from(feeds)
     assert facts == {} and unlisted == [f"{PARAKEET.id}: Hugging Face does not list {PARAKEET.upstream}"]
 
-    # A small file that was not downloaded: the row stands, without a hash, and says so.
-    feeds = _feeds()
-    feeds["files"] = {}
-    facts, unlisted = sync.facts_from(feeds)
-    assert facts[PARAKEET.id]["files"][-1]["sha256"] is None and "no hash for vocab.txt" in unlisted[0]
-
     # A build that is not a conversion of the maker's model.
     _, unlisted = sync.facts_from(_feeds(base="someone-else/another-model"))
     assert unlisted == [f"{PARAKEET.id}: {PARAKEET.build} does not name {PARAKEET.upstream} as its base model"]
+
+
+def test_a_file_with_no_hash_is_a_broken_feed_and_never_a_row():
+    """The app holds a download to its hash, so a row without one is a file
+    nobody can check, and reported as drift it would be synced in."""
+    feeds = _feeds()
+    feeds["files"] = {}  # the vocabulary: no hash published, and not downloaded
+
+    with pytest.raises(sync.shared.FeedBroken) as broken:
+        sync.facts_from(feeds)
+    assert "no hash for vocab.txt" in broken.value.problems[0]
+    # A message, so the run prints it and ends non-zero.
+    assert isinstance(broken.value.code, str) and broken.value.code
+
+
+# --- the pin moves only when a downloaded file has ------------------------------
+
+NEWER = "c" * 40
+
+
+def _pinned() -> dict[str, dict]:
+    """The facts file after a sync at ``REVISION``."""
+    return sync.facts_from(_feeds())[0]
+
+
+def _later(change=lambda build: None) -> dict:
+    """Hugging Face after another commit to the build, ``change`` made to it."""
+    feeds = _feeds()
+    build = feeds["repos"][PARAKEET.build]
+    build["sha"] = NEWER
+    change(build)
+    return feeds
+
+
+def _sibling(build: dict, name: str) -> dict:
+    return next(entry for entry in build["siblings"] if entry["rfilename"] == name)
+
+
+def test_a_commit_that_changes_no_downloaded_file_leaves_the_pin_and_is_not_drift():
+    """Someone else's README edit must not have every person download the
+    model again, which is what a new revision means to the desktop app."""
+    pinned = _pinned()
+
+    def readme(build):
+        _sibling(build, "README.md")["size"] = 9_999
+        build["siblings"].append({"rfilename": "notes/benchmarks.md", "size": 400})
+
+    now, unlisted = sync.facts_from(_later(readme), pinned)
+    assert unlisted == [] and now == pinned
+    assert now[PARAKEET.id]["revision"] == REVISION
+    assert all(f"/resolve/{REVISION}/" in entry["url"] for entry in now[PARAKEET.id]["files"])
+    assert sync.shared.changes(pinned, now, sync.FEED) == []
+
+
+@pytest.mark.parametrize("change", [
+    lambda build: _sibling(build, "nemo128.onnx")["lfs"].update(sha256="b" * 64),
+    lambda build: _sibling(build, "nemo128.onnx").update(size=1_000_001),
+], ids=["another hash", "another size"])
+def test_a_commit_that_changes_a_downloaded_file_moves_the_pin_and_every_address(change):
+    pinned = _pinned()
+
+    row = sync.facts_from(_later(change), pinned)[0][PARAKEET.id]
+    assert row["revision"] == NEWER
+    assert [entry["url"] for entry in row["files"]] == [sync.file_url(PARAKEET.build, NEWER, name) for name in PARAKEET.files]
+    moved = {found.fact for found in sync.shared.changes(pinned, {PARAKEET.id: row}, sync.FEED)}
+    assert "revision" in moved and "files" in moved
+
+
+def test_a_small_file_that_changed_moves_the_pin_by_the_hash_worked_out_here():
+    feeds = _later()
+    feeds["files"][f"{PARAKEET.build}/vocab.txt"] = (VOCABULARY + "▁new 2\n").encode()
+    _sibling(feeds["repos"][PARAKEET.build], "vocab.txt")["size"] = len(feeds["files"][f"{PARAKEET.build}/vocab.txt"])
+
+    assert sync.facts_from(feeds, _pinned())[0][PARAKEET.id]["revision"] == NEWER
+
+
+def test_a_row_pinned_to_another_build_or_to_nothing_takes_the_newest_commit():
+    pinned = _pinned()
+    elsewhere = {PARAKEET.id: {**pinned[PARAKEET.id], "build": "someone/an-earlier-conversion"}}
+    fewer = {PARAKEET.id: {**pinned[PARAKEET.id], "files": pinned[PARAKEET.id]["files"][:-1]}}
+
+    for before in (elsewhere, fewer, {}, None):
+        assert sync.facts_from(_later(), before)[0][PARAKEET.id]["revision"] == NEWER
+
+
+def _hugging_face_now(revision: str) -> dict:
+    """What Hugging Face would answer for the facts file as checked in, its
+    build at ``revision``: every fact the same, so only the commit differs."""
+    repos, organizations = {}, {}
+    for row in FACTS.values():
+        repos[row["upstream"]] = {
+            "author": row["maker"], "sha": "f" * 40,
+            "cardData": {"license": row["licence"], "language": list(row["languages"])},
+        }
+        repos[row["build"]] = {
+            "sha": revision,
+            "cardData": {"base_model": [row["upstream"]]},
+            "siblings": [
+                {"rfilename": "README.md", "size": 2_000},
+                *({"rfilename": entry["name"], "size": entry["bytes"], "lfs": {"sha256": entry["sha256"]}} for entry in row["files"]),
+            ],
+        }
+        organizations[row["maker"]] = {"fullname": row["maker_name"]}
+    return {"repos": repos, "organizations": organizations, "files": {}}
+
+
+def _check(monkeypatch, tmp_path, feeds: dict) -> tuple[int, Path]:
+    source, issue = tmp_path / "feeds.json", tmp_path / "issue.md"
+    source.write_text(json.dumps(feeds))
+    monkeypatch.setattr(sys, "argv", [SCRIPT.name, "--check", "--source", str(source), "--report", str(issue)])
+    return sync.main(), issue
+
+
+def test_the_weekly_check_is_quiet_about_a_commit_that_changed_no_file(monkeypatch, tmp_path):
+    """The whole run, on the file as checked in: no drift, no issue."""
+    code, issue = _check(monkeypatch, tmp_path, _hugging_face_now(NEWER))
+    assert code == 0 and not issue.exists()
+
+
+def test_the_weekly_check_reports_a_changed_file_with_the_commit_it_moved_to(monkeypatch, tmp_path):
+    feeds = _hugging_face_now(NEWER)
+    first = next(iter(FACTS.values()))
+    _sibling(feeds["repos"][first["build"]], first["files"][0]["name"])["lfs"]["sha256"] = "b" * 64
+
+    code, issue = _check(monkeypatch, tmp_path, feeds)
+    assert code == sync.shared.EXIT_DRIFT
+    assert f"| revision | `{first['revision']}` | `{NEWER}` |" in issue.read_text()
+
+
+def test_the_weekly_check_breaks_without_an_issue_on_a_file_with_no_hash(monkeypatch, tmp_path):
+    """No report and a non-zero exit is what the workflow reads as a check
+    that broke: the run goes red, and no issue says to sync."""
+    feeds = _hugging_face_now(NEWER)
+    first = next(iter(FACTS.values()))
+    del _sibling(feeds["repos"][first["build"]], first["files"][-1]["name"])["lfs"]
+
+    with pytest.raises(sync.shared.FeedBroken):
+        _check(monkeypatch, tmp_path, feeds)
+    assert not (tmp_path / "issue.md").exists()
 
 
 def test_a_new_commit_reaches_the_issue_with_both_revisions_and_the_command():

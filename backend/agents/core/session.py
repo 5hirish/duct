@@ -195,6 +195,12 @@ class BaseAgentSession:
     # The folders the agent was last told about, so a turn announces a change
     # once rather than on every message.
     folders_announced: tuple = ()
+    # Whether a recording's sound must stay on the person's computer: they make
+    # transcripts there and have not let a key finish the job. That choice
+    # lives in their app, on that computer, so the app declares it when the
+    # chat opens and again with each message (routes/agents.py). False from an
+    # app that does not say, which is how it was before the choice existed.
+    speech_stays_here: bool = False
     # What the person last asked, which a connection card waits behind
     # (agents/core/connector_tools.py). None on a run nobody typed into.
     asked: Asked | None = None

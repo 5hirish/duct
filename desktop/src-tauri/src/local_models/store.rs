@@ -7,9 +7,12 @@
 //!     ready                      the revision, written once every file matched
 //! ```
 //!
-//! A file loses `.part` only after its hash matched (`download::fetch`), so a
-//! name without it is a file that was checked once. `ready` is what makes the
-//! folder a model: status reads that and four file sizes, never 0.6 GB.
+//! A file loses `.part` only after its hash matched (`download::fetch`), and
+//! one found under its name by a later run is hashed again before the mark is
+//! written (`download::fetch_all`). `ready` is what makes the folder a model:
+//! status reads that and four file sizes, never 0.6 GB. So the mark is only
+//! as good as the folder is private, which is why no attached folder reaches
+//! into the app's own (`folders::guard`).
 
 use std::path::{Path, PathBuf};
 
@@ -34,11 +37,16 @@ pub fn part(folder: &Path, file: &File) -> PathBuf {
     folder.join(format!("{}.{PART}", file.name))
 }
 
+/// The size of a file that is itself here. A link is not: what it points at
+/// can be changed after it was checked, so one under a model's name counts as
+/// missing and the download puts the real file in its place.
 fn size(path: &Path) -> Option<u64> {
-    std::fs::metadata(path).ok().filter(|meta| meta.is_file()).map(|meta| meta.len())
+    std::fs::symlink_metadata(path).ok().filter(|meta| meta.is_file()).map(|meta| meta.len())
 }
 
-/// Whether this file arrived and was checked: it has its name and its size.
+/// Whether this file is here under its own name and at its size. That is all
+/// a name says: `download::fetch_all` reads the file again before it marks
+/// the model.
 pub fn arrived(folder: &Path, file: &File) -> bool {
     size(&folder.join(file.name)) == Some(file.bytes)
 }
@@ -158,6 +166,25 @@ pub(super) mod tests {
         assert!(other_model.join("vocab.txt").is_file());
         // Nothing there is still "nothing left".
         assert!(forget(&root, &TINY));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_under_a_models_name_is_not_the_file() {
+        let data = tempfile::tempdir().unwrap();
+        let elsewhere = tempfile::tempdir().unwrap();
+        let folder = folder(&root(data.path()), &TINY);
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(elsewhere.path().join("vocab.txt"), "vocab").unwrap();
+        std::fs::write(elsewhere.path().join("encoder.onnx"), "encoder weights").unwrap();
+        // The right names, the right sizes, and somebody else's to change.
+        for file in TINY.files {
+            std::os::unix::fs::symlink(elsewhere.path().join(file.name), folder.join(file.name)).unwrap();
+            assert!(!arrived(&folder, file), "{}", file.name);
+        }
+        mark_ready(&folder, &TINY).unwrap();
+        assert!(!is_ready(&folder, &TINY));
+        assert_eq!(bytes_here(&folder, &TINY), 0);
     }
 
     #[cfg(unix)]

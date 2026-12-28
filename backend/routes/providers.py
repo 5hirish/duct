@@ -424,28 +424,18 @@ def _media_status(media_sources: dict[str, str], wanted, order, defaults) -> dic
 
 
 def _speech_status(media_sources: dict[str, str], preferred: str = "") -> dict:
-    """Which provider a transcript would run on, by ``speech.choose``'s rule:
-    the saved pick (``preferred``, a speaker's model id) when a key of the
-    person's own can run it, else the person's own key before one the instance
-    lends, whatever the order of the two providers. A ChatGPT plan never
-    appears, since no speaker is OpenAI's; ``media_sources`` already reads
-    that provider without it."""
-    def row(speaker: speech.Speaker, source: str) -> dict:
-        return {"provider": speaker.provider.value, "model": speaker.model, "source": source}
+    """Which provider a transcript would run on: ``speech.pick``, the rule a
+    run itself resolves by (``speech.choose``), asked with the sources this
+    page shows. ``preferred`` is the saved pick, a speaker's model id. A
+    ChatGPT plan never appears, since no speaker is OpenAI's;
+    ``media_sources`` already reads that provider without it."""
+    def source_of(speaker: speech.Speaker) -> str:
+        return media_sources.get(speaker.provider.value, speech.NO_KEY)
 
-    picked = speech.speaker_of(preferred)
-    if picked is not None:
-        source = media_sources.get(picked.provider.value, "none")
-        if source in speech.OWN_KEY_SOURCES:
-            return row(picked, source)
-    lent = None
-    for speaker in speech.SPEAKERS:
-        source = media_sources.get(speaker.provider.value, "none")
-        if source in speech.OWN_KEY_SOURCES:
-            return row(speaker, source)
-        if source != "none" and lent is None:
-            lent = row(speaker, source)
-    return lent or {"provider": None, "model": None, "source": "none"}
+    speaker = speech.pick(source_of, preferred=preferred)
+    if speaker is None:
+        return {"provider": None, "model": None, "source": speech.NO_KEY}
+    return {"provider": speaker.provider.value, "model": speaker.model, "source": source_of(speaker)}
 
 
 def _scheduled_status(background_sources: dict[str, str], tier_map: dict[str, str]) -> dict:

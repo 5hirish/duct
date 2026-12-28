@@ -266,7 +266,7 @@ def _resolve_run_model(
         raise ProviderKeyRequired(
             run.provider,
             f"Content Studio needs a {run.provider.value} API key — a Claude subscription "
-            "login is not enough here. Add your key in Settings → Providers.",
+            "login is not enough here. Add your key in Settings → Your AI.",
         )
     return run
 

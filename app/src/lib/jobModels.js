@@ -27,9 +27,9 @@
  * nothing about what runs, so it is tested without a browser.
  */
 import { msg } from "@lingui/core/macro";
+import { PLACE_MAC, PLACE_ONLINE, placeFor } from "./localModels.js";
 
-export const PLACE_MAC = "mac";
-export const PLACE_ONLINE = "online";
+export { PLACE_MAC, PLACE_ONLINE };
 
 /** The jobs with a page of this kind. Thinking and writing keeps its own (three modes). */
 export const PLACE_JOBS = ["transcripts", "pictures", "video"];
@@ -223,6 +223,7 @@ function localModel(fact, held, device, mayGoOnline) {
   }
   return {
     id: fact.id,
+    job: fact.job,
     place: PLACE_MAC,
     name: fact.name || fact.id,
     mark: PLACE_MAC,
@@ -313,11 +314,16 @@ export function jobPlaces({ jobId, catalogue, providersById = {}, status, pick =
   if (online.length) {
     places.push({ id: PLACE_ONLINE, models: online, model: onlineInUse, offer: onlineOffer, allOpen: online.every((model) => model.open) });
   }
-  // Open before closed: this computer is the default the moment it can do the
-  // job. A choice the person made stands for as long as that place can run.
-  const able = places.filter((place) => place.model);
-  const inUse = able.find((place) => place.id === use)?.id || able[0]?.id || "";
-  return { places, inUse };
+  // The same rule the editor's run follows (`placeFor`), so the card that is
+  // lit is the place the next job goes. `waiting` is this computer chosen and
+  // not ready: no card is lit, because nothing will run until it is.
+  const { place: inUse, blocked: waiting } = placeFor({
+    use,
+    hereReady: Boolean(macInUse),
+    onlineReady: Boolean(onlineInUse),
+    mayFallBack: Boolean(fallback),
+  });
+  return { places, inUse, waiting };
 }
 
 // ---------------------------------------------------------------------------

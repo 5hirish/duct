@@ -170,6 +170,9 @@ SPEAKERS: tuple[Speaker, ...] = (
 #: Where a key of the person's own is kept (``ProviderKey.source``): sent by
 #: their app, or saved to their account. Any other source is the instance's.
 OWN_KEY_SOURCES = ("user", "stored")
+#: A speaker nobody here has a key for, as a source: the word
+#: ``routes/providers.providers_status`` puts on a tile with no key.
+NO_KEY = "none"
 
 
 def speaker_of(model: str) -> Speaker | None:
@@ -187,32 +190,55 @@ def _key_for(speaker: Speaker, user_keys: Mapping[Provider, str], stored_keys: M
         return None
 
 
+def pick(source_of: Callable[[Speaker], str], *, preferred: str = "") -> Speaker | None:
+    """Which speaker a transcript runs on, given where each one's key would
+    come from (a ``ProviderKey.source``, or ``NO_KEY``). None when there is a
+    key for none of them.
+
+    The one statement of the rule. A run asks it with the keys it holds
+    (``choose``) and the Your AI page with the sources it shows
+    (``routes/providers._speech_status``), so the card the page lights is the
+    speaker a run spends: they were two copies of this, kept alike by hand.
+
+    The person's own key comes before one this instance lends (a self-hosted
+    Duct), whatever the order of the two providers. ``preferred`` is the saved
+    pick, a speaker's model id (``user_model_settings.speech_model``), used
+    when one of the person's own keys can run it. A preference, not a
+    guarantee, like ``image_model``: the setting travels with the person and
+    the keys do not, so a pick none of their keys can run resolves as if
+    nobody had picked."""
+    picked = speaker_of(preferred)
+    if picked is not None and source_of(picked) in OWN_KEY_SOURCES:
+        return picked
+    lent = None
+    for speaker in SPEAKERS:
+        source = source_of(speaker)
+        if source in OWN_KEY_SOURCES:
+            return speaker
+        if source != NO_KEY and lent is None:
+            lent = speaker
+    return lent
+
+
 def choose(
     user_keys: Mapping[Provider, str], stored_keys: Mapping[Provider, str], *, preferred: str = "",
 ) -> tuple[Speaker, str] | None:
-    """The speaker to use and the key to use it on, or None when this person
-    has a key for none of them. Their own key comes before one this instance
-    lends (a self-hosted Duct), whatever the order of the two providers.
+    """The speaker to use and the key to use it on, by ``pick``'s rule, or
+    None when this person has a key for none of them."""
+    found: dict[Provider, ProviderKey | None] = {}
 
-    ``preferred`` is the saved pick, a speaker's model id
-    (``user_model_settings.speech_model``). It is used when one of the
-    person's own keys can run it. A preference, not a guarantee, like
-    ``image_model``: the setting travels with the person and the keys do not,
-    so a pick none of their keys can run resolves as if nobody had picked."""
-    picked = speaker_of(preferred)
-    if picked is not None:
-        found = _key_for(picked, user_keys, stored_keys)
-        if found is not None and found.source in OWN_KEY_SOURCES:
-            return picked, found.key
-    lent = None
-    for speaker in SPEAKERS:
-        found = _key_for(speaker, user_keys, stored_keys)
-        if found is None:
-            continue
-        if found.source in OWN_KEY_SOURCES:
-            return speaker, found.key
-        lent = lent or (speaker, found.key)
-    return lent
+    def key_of(speaker: Speaker) -> ProviderKey | None:
+        # Resolved once a provider: ``pick`` may ask about the saved pick twice.
+        if speaker.provider not in found:
+            found[speaker.provider] = _key_for(speaker, user_keys, stored_keys)
+        return found[speaker.provider]
+
+    def source_of(speaker: Speaker) -> str:
+        key = key_of(speaker)
+        return key.source if key is not None else NO_KEY
+
+    speaker = pick(source_of, preferred=preferred)
+    return (speaker, key_of(speaker).key) if speaker is not None else None
 
 
 async def transcribe(speaker: Speaker, key: str, mp3: bytes) -> list[Word]:

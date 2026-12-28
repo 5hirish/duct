@@ -11,9 +11,12 @@ by hand that the file already holds.
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from datetime import date
 from pathlib import Path
+
+import pytest
 
 from agents.model_facts import FACTS
 from agents.models import PRICE_HELD, PRICING, ModelName, ModelPrice
@@ -121,6 +124,21 @@ def test_a_clean_check_writes_no_issue():
     """An empty report is how the workflow tells "nothing to do" from "found
     something", so it must be empty, not a heading over nothing."""
     assert sync.report([], [], date(2027, 1, 4)) == ""
+
+
+@pytest.mark.parametrize("answer", [{}, {"openai": {"models": {}}}, {"error": "try later"}], ids=["empty", "no models", "an error body"])
+def test_a_catalogue_that_lists_none_of_ducts_models_breaks_the_run_and_files_nothing(monkeypatch, tmp_path, answer):
+    """Taken as drift, every row would be reported as gone and a sync would
+    empty the facts file, which the app's windows and prices are built from.
+    No report and a non-zero exit is what the weekly workflow keeps red."""
+    source, issue = tmp_path / "api.json", tmp_path / "issue.md"
+    source.write_text(json.dumps(answer))
+    monkeypatch.setattr(sys, "argv", [SCRIPT.name, "--check", "--source", str(source), "--report", str(issue)])
+
+    with pytest.raises(sync.FeedBroken) as broken:
+        sync.main()
+    assert "lists none of Duct's" in broken.value.problems[0] and isinstance(broken.value.code, str)
+    assert not issue.exists()
 
 
 def _label_row(label: str) -> str:

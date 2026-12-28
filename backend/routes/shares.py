@@ -106,7 +106,7 @@ def _model_run(user: User, user_keys: dict) -> JobRun:
     if not run.api_key:
         raise ProviderKeyRequired(
             run.provider,
-            f"A sample needs a {run.provider.value} API key. Add your key in Settings → Providers.",
+            f"A sample needs a {run.provider.value} API key. Add your key in Settings → Your AI.",
         )
     return run
 

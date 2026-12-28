@@ -143,7 +143,7 @@ class _Ask:
 def _model_run(ask: _Ask) -> JobRun:
     """The model and key the one call runs on: the calling member's own, by
     the same resolution as every other run. ``no_key`` when there is none."""
-    no_key = refused("no_key", "Today's ideas need an AI key. Add yours in Settings, Providers.")
+    no_key = refused("no_key", "Today's ideas need an AI key. Add yours in Settings, Your AI.")
     settings = get_model_settings(ask.user_id)
     try:
         run = resolve_job_run(

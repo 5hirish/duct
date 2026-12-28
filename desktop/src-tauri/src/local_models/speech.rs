@@ -10,19 +10,28 @@
 //! - **It is heard twenty seconds at a time**, each stretch with two seconds
 //!   of its neighbours, so the model's memory does not grow with the recording
 //!   and a word cut at an edge is whole in one of the two. A word belongs to
-//!   the stretch its middle falls in: the rule `ownedWords` has in
-//!   `app/src/lib/editorSpeech.js` and `engine/transcribe/openrouter-stt.mjs`.
+//!   the stretch it begins in, the rule `ownedWords` has for the pieces
+//!   themselves in `app/src/lib/editorSpeech.js`. Not the one its middle
+//!   falls in: that needs an end, and this model gives none (`owned`).
+//! - **A word ends where its sound does**, as near as the model lets anyone
+//!   know (`PIECE_SECONDS`), so the silence after it is a gap before the next
+//!   word. The editor decides what comes out cleanly by those gaps.
 //! - **One piece at a time.** The model uses every core; a second would only
 //!   make both slower. The loaded model is kept for a while after a piece, so
 //!   the next piece of the same recording does not load it again.
+//! - **Nothing is waited on for ever.** Decoding, loading and each stretch
+//!   have a time they may take (`Limits`), and a job is stopped or given up
+//!   on from outside the work (`watch`), so a program or a library that never
+//!   comes back costs one job and not every job after it.
 
 use std::collections::HashMap;
 use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, LazyLock, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde::Serialize;
 
@@ -39,7 +48,23 @@ pub const SAMPLE_RATE: usize = 16_000;
 /// shrinks. `manifest`'s `memory_bytes` was measured at this length: measure
 /// it again when this changes.
 const WINDOW_SECONDS: usize = 20;
+/// A word belongs to the window it begins in, so the reach has to be longer
+/// than a word: one that begins in a window's last moment is heard to its
+/// end, and one that begins in its first has this much said before it. Two
+/// seconds is longer than any word and most drawn-out ones.
 const OVERLAP_SECONDS: usize = 2;
+/// How long one piece of a word is taken to sound, at the most. The model
+/// says when it wrote each piece and never when its sound stopped, so a word
+/// ends this long after its last piece began, or when the next word begins
+/// if that is sooner. It is the long side of how long a syllable lasts, on
+/// purpose. The editor takes an "um" out only where the gap on each side of
+/// it is a real silence (`TIC_PAUSE_MS`, 120 ms, in
+/// `backend/agents/tools/video/cuts.py`): an end set too late hides the
+/// start of a pause and the "um" stays, which is the cheap mistake, and one
+/// set too early invents a pause where the cut would take the end of a
+/// word. A silence longer than this by `TIC_PAUSE_MS` shows however early or
+/// late in a sound the model writes its piece: a little over half a second.
+const PIECE_SECONDS: f64 = 0.4;
 /// The longest piece taken: twice the five minutes the helper cuts to. It
 /// bounds the decoded voice held in memory (38 MB).
 const MAX_SECONDS: usize = 600;
@@ -49,6 +74,32 @@ const PIECE_ENDING: &str = "mp3";
 /// How long a loaded model stays in memory after the last piece. A recording's
 /// pieces come seconds apart; a person's next recording, minutes.
 const KEEP_LOADED: Duration = Duration::from_secs(90);
+/// How long ffmpeg may take over one piece. Ten minutes of MP3 decode in under
+/// a second; a minute is a disk that has stopped answering.
+const DECODE_DEADLINE: Duration = Duration::from_secs(60);
+/// How long the model may take to load. Seconds on a Mac with memory to
+/// spare; on one with 8 GB it first has to push other things out, which is
+/// slow and is not stuck.
+const LOAD_DEADLINE: Duration = Duration::from_secs(120);
+/// How long one window may take. Twenty seconds of voice are heard in under a
+/// second (five minutes took 5.6 s on an M6), so this is a hundred times that
+/// for a slow Mac that is short of memory.
+const WINDOW_DEADLINE: Duration = Duration::from_secs(120);
+/// How often a job is looked at for having been stopped or run out of time,
+/// which is how long a stop takes to show.
+const WATCH_STEP: Duration = Duration::from_millis(25);
+
+/// The times this module waits, in one place so a test can shorten them.
+#[derive(Debug, Clone, Copy)]
+struct Limits {
+    keep_loaded: Duration,
+    decode: Duration,
+    load: Duration,
+    window: Duration,
+}
+
+const LIMITS: Limits = Limits { keep_loaded: KEEP_LOADED, decode: DECODE_DEADLINE, load: LOAD_DEADLINE, window: WINDOW_DEADLINE };
+
 /// Finished jobs kept so a page that asks late still gets its words.
 const MAX_FINISHED: usize = 8;
 
@@ -93,17 +144,29 @@ fn to_millisecond(seconds: f64) -> f64 {
 /// The words a window keeps of what was heard in it, timed on the whole
 /// piece. Nothing is taken out but a word with no text; a word's end is
 /// never before its start.
+///
+/// A word is kept by the window it begins in. Its middle was the rule, and
+/// needs an end the model never gave: with the end a guess, a word before a
+/// pause had its middle in the next window as well, and came back twice.
+///
+/// A word ends `PIECE_SECONDS` after its last sound began, or when the next
+/// word begins, or when the window's sound runs out, whichever is first. The
+/// next word is the next one heard here, kept or not, so the last word a
+/// window keeps is ended by the first one it leaves to its neighbour.
 pub fn owned(window: &Window, heard: Vec<Heard>) -> Vec<Word> {
     let seconds = |samples: usize| samples as f64 / SAMPLE_RATE as f64;
-    let (begins, own_start, own_end) = (seconds(window.start), seconds(window.own_start), seconds(window.own_end));
+    let (begins, ends, own_start, own_end) = (seconds(window.start), seconds(window.end), seconds(window.own_start), seconds(window.own_end));
+    let on_the_piece = |at: f32| begins + f64::from(at.max(0.0));
+    let heard: Vec<Heard> = heard.into_iter().filter(|word| !word.text.trim().is_empty()).collect();
+    let starts: Vec<f64> = heard.iter().map(|word| on_the_piece(word.start)).collect();
     heard
         .into_iter()
-        .filter(|word| !word.text.trim().is_empty())
-        .filter_map(|word| {
-            let start = begins + f64::from(word.start.max(0.0));
-            let end = (begins + f64::from(word.end)).max(start);
-            let middle = (start + end) / 2.0;
-            let kept = middle >= own_start && (middle < own_end || window.last);
+        .enumerate()
+        .filter_map(|(at, word)| {
+            let start = starts[at];
+            let sound_ends = (on_the_piece(word.last_start) + PIECE_SECONDS).min(ends);
+            let end = starts.get(at + 1).map_or(sound_ends, |next| sound_ends.min(*next)).max(start);
+            let kept = start >= own_start && (start < own_end || window.last);
             kept.then(|| Word { text: word.text, start: to_millisecond(start), end: to_millisecond(end) })
         })
         .collect()
@@ -113,7 +176,14 @@ pub fn owned(window: &Window, heard: Vec<Heard>) -> Vec<Word> {
 /// named after `-i` as its own argument and is an absolute path, so no name
 /// can be read as a flag. Before this runs on Windows it needs the flag that
 /// keeps a console window from opening (`CREATE_NO_WINDOW` in `editor/helper.rs`).
-pub fn decode(ffmpeg: &Path, file: &Path) -> Result<Vec<f32>, Code> {
+///
+/// `stop` is the job's: set, the program is ended and this answers
+/// `cancelled`. It is ended too when it has not finished in `DECODE_DEADLINE`.
+pub fn decode(ffmpeg: &Path, file: &Path, stop: &AtomicBool) -> Result<Vec<f32>, Code> {
+    decode_within(ffmpeg, file, stop, DECODE_DEADLINE)
+}
+
+fn decode_within(ffmpeg: &Path, file: &Path, stop: &AtomicBool, within: Duration) -> Result<Vec<f32>, Code> {
     if !file.extension().is_some_and(|ending| ending.eq_ignore_ascii_case(PIECE_ENDING)) {
         return Err(Code::SpeechFailed);
     }
@@ -121,6 +191,7 @@ pub fn decode(ffmpeg: &Path, file: &Path) -> Result<Vec<f32>, Code> {
     if !std::fs::metadata(file).is_ok_and(|meta| meta.is_file() && meta.len() <= MAX_FILE_BYTES) {
         return Err(Code::SpeechFailed);
     }
+    let deadline = Instant::now() + within;
     let mut child = Command::new(ffmpeg)
         .env_clear()
         // `-f mp3` and the whitelist: the file is read as MP3 sound whatever
@@ -137,16 +208,65 @@ pub fn decode(ffmpeg: &Path, file: &Path) -> Result<Vec<f32>, Code> {
         .map_err(|_| Code::SpeechFailed)?;
     const SAMPLE_BYTES: usize = std::mem::size_of::<f32>();
     let most = MAX_SECONDS * SAMPLE_RATE * SAMPLE_BYTES;
-    let mut bytes = Vec::new();
-    let read = child.stdout.take().map(|out| out.take(most as u64 + 1).read_to_end(&mut bytes));
-    if bytes.len() > most {
-        let _ = child.kill();
-    }
-    let ended = child.wait();
-    if !matches!(read, Some(Ok(_))) || bytes.len() > most || !ended.is_ok_and(|status| status.success()) {
+    // Its sound is read on a thread of its own, so this one is free to look
+    // at the clock and at `stop`: a read cannot be interrupted, but the
+    // program writing can be ended, and then the read ends by itself.
+    let Some(out) = child.stdout.take() else {
+        end(&mut child);
         return Err(Code::SpeechFailed);
+    };
+    let (send, sound) = mpsc::channel();
+    std::thread::spawn(move || {
+        let mut bytes = Vec::new();
+        let read = out.take(most as u64 + 1).read_to_end(&mut bytes);
+        let _ = send.send(read.map(|_| bytes));
+    });
+    let given_up = || {
+        if stop.load(Ordering::SeqCst) {
+            Some(Code::Cancelled)
+        } else if Instant::now() >= deadline {
+            Some(Code::SpeechFailed)
+        } else {
+            None
+        }
+    };
+    let sound = loop {
+        match sound.recv_timeout(WATCH_STEP) {
+            Ok(Ok(bytes)) if bytes.len() <= most => break Ok(bytes),
+            // It could not be read, or it is more than the longest piece.
+            Ok(_) | Err(RecvTimeoutError::Disconnected) => break Err(Code::SpeechFailed),
+            Err(RecvTimeoutError::Timeout) => {
+                if let Some(code) = given_up() {
+                    break Err(code);
+                }
+            }
+        }
+    };
+    // Then the program's own word on how it went: a decode that broke off
+    // part-way has sound too, and is not the voice.
+    let decoded = sound.and_then(|bytes| loop {
+        match child.try_wait() {
+            Ok(Some(status)) if status.success() => break Ok(bytes),
+            Ok(Some(_)) | Err(_) => break Err(Code::SpeechFailed),
+            Ok(None) => match given_up() {
+                Some(code) => break Err(code),
+                None => std::thread::sleep(WATCH_STEP),
+            },
+        }
+    });
+    // Whatever went wrong, nothing is left running: ending it is also what
+    // lets the thread reading its sound end.
+    if decoded.is_err() {
+        end(&mut child);
     }
-    Ok(bytes.chunks_exact(SAMPLE_BYTES).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect())
+    Ok(decoded?.chunks_exact(SAMPLE_BYTES).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect())
+}
+
+/// End a program this module started and wait until it is gone, so none is
+/// left running or left for the system to clear away.
+fn end(child: &mut Child) {
+    let _ = child.kill();
+    let _ = child.wait();
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -168,8 +288,22 @@ impl State {
     }
 }
 
+/// What a job is doing now, for the one thing a watcher asks: how long may
+/// this take (`Limits`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Stage {
+    Decoding,
+    /// Waiting its turn for the model, or loading it.
+    Loading,
+    /// One window.
+    Hearing,
+}
+
 struct Progress {
     state: State,
+    stage: Stage,
+    /// When this stage began, or this window.
+    since: Instant,
     done: usize,
     total: usize,
     words: Vec<Word>,
@@ -179,10 +313,51 @@ struct Progress {
 struct Job {
     /// Written beside the words, so a transcript says what heard it.
     label: &'static str,
+    /// Set by the person's stop and by a watcher that gave the job up. The
+    /// work reads it wherever it can end early.
     cancelled: AtomicBool,
     progress: Mutex<Progress>,
     /// Order of starting, to know which finished job is the oldest.
     serial: u64,
+}
+
+impl Job {
+    fn enter(&self, stage: Stage) {
+        let mut progress = lock(&self.progress);
+        progress.stage = stage;
+        progress.since = Instant::now();
+    }
+
+    /// Whether what it is doing has taken longer than that may take.
+    fn overdue(&self, limits: &Limits) -> bool {
+        let progress = lock(&self.progress);
+        let may_take = match progress.stage {
+            Stage::Decoding => limits.decode,
+            Stage::Loading => limits.load,
+            Stage::Hearing => limits.window,
+        };
+        progress.since.elapsed() > may_take
+    }
+
+    /// The job's last word. Only the first counts: work that comes back
+    /// after it was given up on changes nothing.
+    fn settle(&self, outcome: Result<Vec<Word>, Code>) {
+        let mut progress = lock(&self.progress);
+        if progress.state != State::Running {
+            return;
+        }
+        match outcome {
+            Ok(words) => {
+                progress.words = words;
+                progress.state = State::Done;
+            }
+            Err(Code::Cancelled) => progress.state = State::Cancelled,
+            Err(code) => {
+                progress.state = State::Failed;
+                progress.error = Some(code);
+            }
+        }
+    }
 }
 
 /// What `local_speech_job` answers. `words` is null until the job is done.
@@ -207,8 +382,13 @@ struct Kept {
 struct Shared {
     jobs: Mutex<HashMap<String, Arc<Job>>>,
     kept: Mutex<Kept>,
+    /// Held by whoever is loading a model or hearing with one. `Registry::start`
+    /// lets one job run at a time, but a job that was stopped or given up on
+    /// may still be inside the library when the next begins, and two models
+    /// at once is twice the memory on a Mac that has little.
+    model: Mutex<()>,
     started: AtomicU64,
-    keep_loaded: Duration,
+    limits: Limits,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -218,26 +398,30 @@ fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 #[derive(Clone)]
 pub struct Registry(Arc<Shared>);
 
-pub static SPEECH: LazyLock<Registry> = LazyLock::new(|| Registry::keeping(KEEP_LOADED));
+pub static SPEECH: LazyLock<Registry> = LazyLock::new(|| Registry::with(LIMITS));
 
 impl Registry {
-    fn keeping(keep_loaded: Duration) -> Self {
-        Registry(Arc::new(Shared { jobs: Mutex::default(), kept: Mutex::default(), started: AtomicU64::new(0), keep_loaded }))
+    fn with(limits: Limits) -> Self {
+        Registry(Arc::new(Shared { jobs: Mutex::default(), kept: Mutex::default(), model: Mutex::default(), started: AtomicU64::new(0), limits }))
     }
 
-    /// Whether a piece is being transcribed now.
+    /// Whether a model is in use now: a piece is being transcribed, or one
+    /// that was stopped or given up on has not come back from the library
+    /// yet. What `local_model_remove` asks before it deletes the files.
     pub fn busy(&self) -> bool {
-        lock(&self.0.jobs).values().any(|job| lock(&job.progress).state == State::Running)
+        let at_work = matches!(self.0.model.try_lock(), Err(std::sync::TryLockError::WouldBlock));
+        at_work || lock(&self.0.jobs).values().any(|job| lock(&job.progress).state == State::Running)
     }
 
-    /// Transcribe one piece on a thread of its own. `voice` gives its samples
-    /// and `load` the model in `folder`, called only when it is not the one in
-    /// memory. `Err` is `busy` while another piece is being heard.
+    /// Transcribe one piece on a thread of its own. `voice` gives its samples,
+    /// and is handed the job's stop to end early by; `load` gives the model
+    /// in `folder`, and is called only when it is not the one in memory.
+    /// `Err` is `busy` while another piece is being heard.
     pub fn start(
         &self,
         label: &'static str,
         folder: &Path,
-        voice: impl FnOnce() -> Result<Vec<f32>, Code> + Send + 'static,
+        voice: impl FnOnce(&AtomicBool) -> Result<Vec<f32>, Code> + Send + 'static,
         load: impl FnOnce(&Path) -> Result<Box<dyn Engine>, Code> + Send + 'static,
     ) -> Result<String, Code> {
         let id = new_id()?;
@@ -249,7 +433,7 @@ impl Registry {
             let job = Arc::new(Job {
                 label,
                 cancelled: AtomicBool::new(false),
-                progress: Mutex::new(Progress { state: State::Running, done: 0, total: 0, words: Vec::new(), error: None }),
+                progress: Mutex::new(Progress { state: State::Running, stage: Stage::Decoding, since: Instant::now(), done: 0, total: 0, words: Vec::new(), error: None }),
                 serial: self.0.started.fetch_add(1, Ordering::Relaxed),
             });
             jobs.insert(id.clone(), job.clone());
@@ -257,23 +441,7 @@ impl Registry {
             job
         };
         let (shared, folder) = (self.0.clone(), folder.to_path_buf());
-        std::thread::spawn(move || {
-            // A panic inside the model must not leave the job running for
-            // ever, which would answer `busy` to every piece after it.
-            let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| hear(&shared, &job, &folder, voice, load))).unwrap_or(Err(Code::SpeechFailed));
-            let mut progress = lock(&job.progress);
-            match outcome {
-                Ok(words) => {
-                    progress.words = words;
-                    progress.state = State::Done;
-                }
-                Err(Code::Cancelled) => progress.state = State::Cancelled,
-                Err(code) => {
-                    progress.state = State::Failed;
-                    progress.error = Some(code);
-                }
-            }
-        });
+        std::thread::spawn(move || watch(shared, job, folder, voice, load));
         Ok(id)
     }
 
@@ -298,8 +466,10 @@ impl Registry {
         }
     }
 
-    /// Stop a job. It ends before its next window; the window being heard is
-    /// finished first, a few seconds at most. True when there was one running.
+    /// Stop a job. It reads as cancelled within `WATCH_STEP`, whatever it was
+    /// doing: a decode is ended, and a model that is loading or hearing a
+    /// window finishes that with nobody waiting for it and stays in memory.
+    /// True when there was one running.
     pub fn cancel(&self, id: &str) -> bool {
         let Some(job) = lock(&self.0.jobs).get(id).cloned() else {
             return false;
@@ -319,7 +489,7 @@ impl Registry {
     /// A registry of its own, so one test's piece is never another's `busy`.
     #[cfg(test)]
     pub fn for_tests() -> Self {
-        Registry::keeping(KEEP_LOADED)
+        Registry::with(LIMITS)
     }
 
     #[cfg(test)]
@@ -328,16 +498,53 @@ impl Registry {
     }
 }
 
-/// The whole of one job, on its own thread.
+/// One job from outside its work, on the job's own thread. The work runs on
+/// another, because none of what it waits on can be interrupted from inside:
+/// a read of a program's sound, a library loading a model, a library hearing
+/// a window. This thread only waits for the work's answer, and stops waiting
+/// when the person stopped the job or a stage ran out of time. The job is
+/// settled then, so the next piece is not answered `busy` for as long as the
+/// app stays open; the work is told (`cancelled`) and ends when it next looks.
+fn watch(
+    shared: Arc<Shared>,
+    job: Arc<Job>,
+    folder: PathBuf,
+    voice: impl FnOnce(&AtomicBool) -> Result<Vec<f32>, Code> + Send + 'static,
+    load: impl FnOnce(&Path) -> Result<Box<dyn Engine>, Code> + Send + 'static,
+) {
+    let (answer, answered) = mpsc::channel();
+    let limits = shared.limits;
+    let work = job.clone();
+    std::thread::spawn(move || {
+        // A panic inside the model is an answer like any other. Not even
+        // that one arriving (`Disconnected` below) is read the same way.
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| hear(&shared, &work, &folder, voice, load))).unwrap_or(Err(Code::SpeechFailed));
+        let _ = answer.send(outcome);
+    });
+    let outcome = loop {
+        match answered.recv_timeout(WATCH_STEP) {
+            Ok(outcome) => break outcome,
+            Err(RecvTimeoutError::Disconnected) => break Err(Code::SpeechFailed),
+            Err(RecvTimeoutError::Timeout) if job.cancelled.load(Ordering::SeqCst) => break Err(Code::Cancelled),
+            Err(RecvTimeoutError::Timeout) if job.overdue(&limits) => break Err(Code::SpeechFailed),
+            Err(RecvTimeoutError::Timeout) => {}
+        }
+    };
+    job.settle(outcome);
+    // Given up on or done, the work has nothing more to do for this job.
+    job.cancelled.store(true, Ordering::SeqCst);
+}
+
+/// The whole of one job's work, on its own thread.
 fn hear(
     shared: &Arc<Shared>,
     job: &Job,
     folder: &Path,
-    voice: impl FnOnce() -> Result<Vec<f32>, Code>,
+    voice: impl FnOnce(&AtomicBool) -> Result<Vec<f32>, Code>,
     load: impl FnOnce(&Path) -> Result<Box<dyn Engine>, Code>,
 ) -> Result<Vec<Word>, Code> {
     let stopped = || job.cancelled.load(Ordering::SeqCst).then_some(Code::Cancelled).map_or(Ok(()), Err);
-    let samples = voice()?;
+    let samples = voice(&job.cancelled)?;
     let windows = plan(samples.len());
     lock(&job.progress).total = windows.len();
     stopped()?;
@@ -346,6 +553,11 @@ fn hear(
         return Ok(Vec::new());
     }
 
+    job.enter(Stage::Loading);
+    let _one_model = lock(&shared.model);
+    // The wait may have been for a job that was stopped while it loaded, and
+    // this one stopped since: it loads nothing.
+    stopped()?;
     let in_memory = lock(&shared.kept).engine.take().filter(|(kept, _)| kept == folder).map(|(_, engine)| engine);
     let mut engine = match in_memory {
         Some(engine) => engine,
@@ -355,12 +567,15 @@ fn hear(
     let mut heard = || -> Result<(), Code> {
         for window in &windows {
             stopped()?;
+            job.enter(Stage::Hearing);
             words.extend(owned(window, engine.transcribe(&samples[window.start..window.end])?));
             lock(&job.progress).done += 1;
         }
         Ok(())
     };
     let outcome = heard();
+    // Whatever became of the job, the model is loaded and the next piece can
+    // use it: a stop never costs a load.
     keep(shared, folder, engine);
     outcome.map(|()| words)
 }
@@ -375,7 +590,7 @@ fn keep(shared: &Arc<Shared>, folder: &Path, engine: Box<dyn Engine>) {
     };
     let shared = shared.clone();
     std::thread::spawn(move || {
-        std::thread::sleep(shared.keep_loaded);
+        std::thread::sleep(shared.limits.keep_loaded);
         let mut kept = lock(&shared.kept);
         // Used again since: that use has its own wait.
         if kept.uses == uses {
@@ -408,16 +623,19 @@ pub(super) mod tests {
 
     const SECOND: usize = SAMPLE_RATE;
 
-    fn heard(text: &str, start: f32, end: f32) -> Heard {
-        Heard { text: text.into(), start, end }
+    /// A word the model wrote, with when its last sound began: `start` again
+    /// for a word in one piece.
+    fn heard(text: &str, start: f32, last_start: f32) -> Heard {
+        Heard { text: text.into(), start, last_start }
     }
 
     fn word(text: &str, start: f64, end: f64) -> Word {
         Word { text: text.into(), start, end }
     }
 
-    /// An engine that says one word a second, named for when it starts in the
-    /// window it was handed, and waits to be told to go on when `gate` is set.
+    /// An engine that says one word a second, in two pieces a quarter of a
+    /// second apart, named for when it starts in the window it was handed.
+    /// It waits to be told to go on when `gate` is set.
     struct Clock {
         gate: Option<mpsc::Receiver<()>>,
         fail: bool,
@@ -431,7 +649,7 @@ pub(super) mod tests {
             if self.fail {
                 return Err(Code::SpeechFailed);
             }
-            Ok((0..samples.len() / SECOND).map(|at| heard(&format!("w{at}"), at as f32 + 0.25, at as f32 + 0.75)).collect())
+            Ok((0..samples.len() / SECOND).map(|at| heard(&format!("w{at}"), at as f32 + 0.25, at as f32 + 0.5)).collect())
         }
     }
 
@@ -453,6 +671,18 @@ pub(super) mod tests {
             assert!(std::time::Instant::now() < deadline, "the job never ended");
             std::thread::sleep(Duration::from_millis(5));
         }
+    }
+
+    fn wait_until(what: &str, is: impl Fn() -> bool) {
+        let deadline = Instant::now() + Duration::from_secs(30);
+        while !is() {
+            assert!(Instant::now() < deadline, "waited too long for {what}");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    fn a_second_of_voice(_: &AtomicBool) -> Result<Vec<f32>, Code> {
+        Ok(vec![0.0; SECOND])
     }
 
     #[test]
@@ -478,56 +708,116 @@ pub(super) mod tests {
     }
 
     #[test]
-    fn a_word_belongs_to_the_window_its_middle_falls_in() {
+    fn a_word_belongs_to_the_window_it_begins_in() {
         let windows = plan(130 * SECOND);
         let (first, second, last) = (windows[0], windows[1], windows[6]);
-        // The first window hears 0-22 s. A word across the edge at 20 s, said
-        // 19.8-20.4: its middle is 20.1, so it is the second window's.
-        assert_eq!(owned(&first, vec![heard("before", 19.0, 19.6), heard("across", 19.8, 20.4), heard("after", 20.5, 21.0)]), [word("before", 19.0, 19.6)]);
-        // The second hears 18-42 s, so the same word is 1.8-2.4 s into it.
+        // The first window hears 0-22 s and owns up to 20. A word across that
+        // edge, begun at 19.8 with its last sound at 20.1, is the first's:
+        // the window hears two seconds past the edge, so it heard it whole.
         assert_eq!(
-            owned(&second, vec![heard("before", 1.0, 1.6), heard("across", 1.8, 2.4), heard("after", 2.5, 3.0)]),
-            [word("across", 19.8, 20.4), word("after", 20.5, 21.0)]
+            owned(&first, vec![heard("before", 19.0, 19.0), heard("across", 19.8, 20.1), heard("after", 20.5, 20.5)]),
+            [word("before", 19.0, 19.4), word("across", 19.8, 20.5)]
         );
-        // The last window keeps what runs past its end: nobody comes after it.
-        // It owns 120-130 s and hears from 118 s.
-        assert_eq!(owned(&last, vec![heard("end", 11.9, 12.4)]), [word("end", 129.9, 130.4)]);
-        assert!(!second.last && owned(&second, vec![heard("late", 23.9, 24.4)]).is_empty());
+        // The second hears from 18 s, so the same words are two seconds in.
+        // What begins before its own stretch is the first's, and left to it.
+        assert_eq!(owned(&second, vec![heard("before", 1.0, 1.0), heard("across", 1.8, 2.1), heard("after", 2.5, 2.5)]), [word("after", 20.5, 20.9)]);
+        // What begins after a window's own stretch is its neighbour's.
+        assert!(!second.last && owned(&second, vec![heard("late", 22.0, 22.0), heard("later", 23.9, 23.9)]).is_empty());
+        // The last window has no neighbour after it: it owns 120-130 s, hears
+        // from 118 s, and keeps a word to the very end.
+        assert_eq!(owned(&last, vec![heard("early", 1.5, 1.5), heard("end", 11.9, 11.9)]), [word("end", 129.9, 130.0)]);
+        // Every word is owned by exactly one window, wherever it begins.
+        for begins_at in [0.0_f32, 19.96, 20.0, 20.04, 39.99, 40.0, 129.99] {
+            let keepers = windows.iter().filter(|window| {
+                let inside = begins_at - (window.start / SECOND) as f32;
+                inside >= 0.0 && !owned(window, vec![heard("word", inside, inside)]).is_empty()
+            });
+            assert_eq!(keepers.count(), 1, "a word that begins at {begins_at}");
+        }
+    }
+
+    #[test]
+    fn a_word_before_a_long_pause_is_kept_once_and_ends_long_before_the_next() {
+        let windows = plan(60 * SECOND);
+        // "so" is said at 19.5 s, then nothing for five seconds, then "today".
+        // The first window hears up to 22 s, so "so" is the last word in it.
+        let from_first = owned(&windows[0], vec![heard("so", 19.5, 19.5)]);
+        // The second hears from 18 s: "so" is 1.5 s in and "today" 6.9. The
+        // engine's own end for "so" used to be when "today" began, which put
+        // its middle at 22.2 s, in this window: kept here too, a second time.
+        let from_second = owned(&windows[1], vec![heard("so", 1.5, 1.5), heard("today", 6.9, 7.06)]);
+        assert_eq!(from_first, [word("so", 19.5, 19.9)]);
+        assert_eq!(from_second, [word("today", 24.9, 25.46)]);
+        // The five seconds are there to be cut.
+        assert_eq!(to_millisecond(from_second[0].start - from_first[0].end), 5.0);
+    }
+
+    #[test]
+    fn words_said_one_after_another_touch_and_a_silence_between_two_shows() {
+        let window = plan(10 * SECOND)[0];
+        let words = owned(
+            &window,
+            vec![heard("how", 1.0, 1.0), heard("the", 1.16, 1.16), heard("dashboard", 1.32, 1.64), heard("works.", 1.96, 1.96), heard("Um,", 3.0, 3.0), heard("first", 3.2, 3.2)],
+        );
+        assert_eq!(
+            words,
+            [word("how", 1.0, 1.16), word("the", 1.16, 1.32), word("dashboard", 1.32, 1.96), word("works.", 1.96, 2.36), word("Um,", 3.0, 3.2), word("first", 3.2, 3.6)]
+        );
+        let gaps: Vec<f64> = words.windows(2).map(|pair| to_millisecond(pair[1].start - pair[0].end)).collect();
+        // Nothing between words said in one breath, and the breath after the
+        // sentence is the one gap the editor finds.
+        assert_eq!(gaps, [0.0, 0.0, 0.0, 0.64, 0.0]);
+    }
+
+    #[test]
+    fn the_last_word_of_a_piece_ends_with_its_sound_or_with_the_piece() {
+        let window = plan(10 * SECOND)[0];
+        assert!(window.last);
+        // Nothing follows it, so nothing ends it but its own sound.
+        assert_eq!(owned(&window, vec![heard("done", 5.0, 5.16)]), [word("done", 5.0, 5.56)]);
+        // Said as the piece ends: no word is heard past the sound it is in.
+        assert_eq!(owned(&window, vec![heard("end.", 9.8, 9.8)]), [word("end.", 9.8, 10.0)]);
+        // Times a model should never give still make a word that ends no
+        // sooner than it begins, inside the piece.
+        assert_eq!(owned(&window, vec![heard("odd", 2.0, 1.0)]), [word("odd", 2.0, 2.0)]);
+        assert_eq!(owned(&window, vec![heard("past", 10.5, 10.5)]), [word("past", 10.5, 10.5)]);
+        assert_eq!(owned(&window, vec![heard("yeah.", -0.1, -0.1)]), [word("yeah.", 0.0, 0.4)]);
     }
 
     #[test]
     fn fillers_are_kept_and_only_a_word_with_no_text_is_dropped() {
         let window = plan(10 * SECOND)[0];
-        let words = owned(&window, vec![heard("Um,", 0.08, 0.4), heard("", 0.4, 0.5), heard("  ", 0.5, 0.6), heard("uh", 0.64, 0.96), heard("so", 1.2, 1.1), heard("yeah.", -0.1, 0.2)]);
-        assert_eq!(words, [word("Um,", 0.08, 0.4), word("uh", 0.64, 0.96), word("so", 1.2, 1.2), word("yeah.", 0.0, 0.2)]);
+        let words = owned(&window, vec![heard("Um,", 0.08, 0.08), heard("", 0.3, 0.3), heard("  ", 0.35, 0.35), heard("uh", 0.64, 0.64), heard("so", 1.2, 1.2)]);
+        // A word with no text ends nobody else's word either.
+        assert_eq!(words, [word("Um,", 0.08, 0.48), word("uh", 0.64, 1.04), word("so", 1.2, 1.6)]);
         // Times are whole milliseconds, whatever a 32-bit float made of them.
-        assert_eq!(owned(&window, vec![heard("a", 0.48, 0.56)]), [word("a", 0.48, 0.56)]);
-        assert_eq!(serde_json::to_value(&words[0]).unwrap(), serde_json::json!({ "text": "Um,", "start": 0.08, "end": 0.4 }));
+        assert_eq!(owned(&window, vec![heard("a", 0.48, 0.56)]), [word("a", 0.48, 0.96)]);
+        assert_eq!(serde_json::to_value(&words[0]).unwrap(), serde_json::json!({ "text": "Um,", "start": 0.08, "end": 0.48 }));
     }
 
     #[test]
     fn a_piece_is_heard_window_by_window_and_its_words_come_back_once_each() {
-        let registry = Registry::keeping(KEEP_LOADED);
+        let registry = Registry::for_tests();
         let loads = Arc::new(AtomicU64::new(0));
-        let id = registry.start("tiny (tests)", Path::new("/models/tiny"), || Ok(vec![0.0; 125 * SECOND]), clock(&loads)).unwrap();
+        let id = registry.start("tiny (tests)", Path::new("/models/tiny"), |_| Ok(vec![0.0; 125 * SECOND]), clock(&loads)).unwrap();
         let view = wait_for(&registry, &id);
         assert_eq!((view.state, view.done, view.total, view.model, view.error), ("done", 7, 7, Some("tiny (tests)"), None));
         let words = view.words.unwrap();
         // One word a second for 125 seconds, each once, in order, timed on the piece.
         assert_eq!(words.len(), 125);
         assert!(words.windows(2).all(|pair| pair[0].start < pair[1].start));
-        assert_eq!(words[0], word("w0", 0.25, 0.75));
+        assert_eq!(words[0], word("w0", 0.25, 0.9));
         // The fourth window starts at 58 s, so its third word is the piece's 60th second.
-        assert_eq!(words[60], word("w2", 60.25, 60.75));
-        assert_eq!(words[124], word("w6", 124.25, 124.75));
+        assert_eq!(words[60], word("w2", 60.25, 60.9));
+        assert_eq!(words[124], word("w6", 124.25, 124.9));
 
         // The model stayed in memory: the next piece does not load it again.
         assert!(registry.loaded());
-        let again = registry.start("tiny (tests)", Path::new("/models/tiny"), || Ok(vec![0.0; SECOND]), clock(&loads)).unwrap();
+        let again = registry.start("tiny (tests)", Path::new("/models/tiny"), a_second_of_voice, clock(&loads)).unwrap();
         assert_eq!(wait_for(&registry, &again).state, "done");
         assert_eq!(loads.load(Ordering::SeqCst), 1);
         // Another model's folder is another model.
-        let other = registry.start("tiny (tests)", Path::new("/models/other"), || Ok(vec![0.0; SECOND]), clock(&loads)).unwrap();
+        let other = registry.start("tiny (tests)", Path::new("/models/other"), a_second_of_voice, clock(&loads)).unwrap();
         assert_eq!(wait_for(&registry, &other).state, "done");
         assert_eq!(loads.load(Ordering::SeqCst), 2);
         registry.unload();
@@ -536,9 +826,9 @@ pub(super) mod tests {
 
     #[test]
     fn a_voice_with_nothing_in_it_is_done_with_no_words() {
-        let registry = Registry::keeping(KEEP_LOADED);
+        let registry = Registry::for_tests();
         let loads = Arc::new(AtomicU64::new(0));
-        let id = registry.start("tiny (tests)", Path::new("/models/tiny"), || Ok(Vec::new()), clock(&loads)).unwrap();
+        let id = registry.start("tiny (tests)", Path::new("/models/tiny"), |_| Ok(Vec::new()), clock(&loads)).unwrap();
         let view = wait_for(&registry, &id);
         assert_eq!((view.state, view.done, view.total, view.words), ("done", 0, 0, Some(Vec::new())));
         // Nothing to hear was no reason to load the model.
@@ -547,13 +837,13 @@ pub(super) mod tests {
 
     #[test]
     fn one_piece_at_a_time_and_a_stopped_one_ends_before_its_next_window() {
-        let registry = Registry::keeping(KEEP_LOADED);
+        let registry = Registry::for_tests();
         let (go, gate) = mpsc::channel();
         let loads = Arc::new(AtomicU64::new(0));
         let gated = move |_: &Path| Ok(Box::new(Clock { gate: Some(gate), fail: false }) as Box<dyn Engine>);
-        let id = registry.start("tiny (tests)", Path::new("/models/tiny"), || Ok(vec![0.0; 125 * SECOND]), gated).unwrap();
+        let id = registry.start("tiny (tests)", Path::new("/models/tiny"), |_| Ok(vec![0.0; 125 * SECOND]), gated).unwrap();
         assert!(registry.busy());
-        assert_eq!(registry.start("tiny (tests)", Path::new("/models/tiny"), || Ok(Vec::new()), clock(&loads)).unwrap_err(), Code::Busy);
+        assert_eq!(registry.start("tiny (tests)", Path::new("/models/tiny"), |_| Ok(Vec::new()), clock(&loads)).unwrap_err(), Code::Busy);
         let running = registry.view(&id);
         assert_eq!((running.state, running.words, running.error), ("running", None, None));
 
@@ -562,31 +852,32 @@ pub(super) mod tests {
             std::thread::sleep(Duration::from_millis(2));
         }
         assert!(registry.cancel(&id));
-        // The window being heard is let finish; the one after is never started.
-        go.send(()).unwrap();
+        // It reads as stopped at once, whether or not a window is still being heard.
         let view = wait_for(&registry, &id);
         assert_eq!((view.state, view.words, view.error), ("cancelled", None, Some("cancelled")));
-        assert!(view.done < view.total);
         assert!(!registry.cancel(&id));
-        assert!(!registry.busy());
+        // A window that was being heard is let finish; the one after is never started.
+        go.send(()).unwrap();
+        wait_until("the model to be free", || !registry.busy());
+        assert!(registry.view(&id).done < view.total);
         // Stopping did not cost the loaded model.
         assert!(registry.loaded());
     }
 
     #[test]
     fn a_piece_that_cannot_be_heard_says_so_and_frees_the_way_for_the_next() {
-        let registry = Registry::keeping(KEEP_LOADED);
+        let registry = Registry::for_tests();
         let loads = Arc::new(AtomicU64::new(0));
-        let no_voice = registry.start("tiny (tests)", Path::new("/models/tiny"), || Err(Code::SpeechFailed), clock(&loads)).unwrap();
+        let no_voice = registry.start("tiny (tests)", Path::new("/models/tiny"), |_| Err(Code::SpeechFailed), clock(&loads)).unwrap();
         let view = wait_for(&registry, &no_voice);
         assert_eq!((view.state, view.words, view.error), ("failed", None, Some("speech_failed")));
         assert_eq!(loads.load(Ordering::SeqCst), 0);
 
-        let no_model = registry.start("tiny (tests)", Path::new("/models/tiny"), || Ok(vec![0.0; SECOND]), |_| Err(Code::NotReady)).unwrap();
+        let no_model = registry.start("tiny (tests)", Path::new("/models/tiny"), a_second_of_voice, |_| Err(Code::NotReady)).unwrap();
         assert_eq!(wait_for(&registry, &no_model).error, Some("not_ready"));
 
         let failing = |_: &Path| Ok(Box::new(Clock { gate: None, fail: true }) as Box<dyn Engine>);
-        let fails = registry.start("tiny (tests)", Path::new("/models/tiny"), || Ok(vec![0.0; SECOND]), failing).unwrap();
+        let fails = registry.start("tiny (tests)", Path::new("/models/tiny"), a_second_of_voice, failing).unwrap();
         assert_eq!(wait_for(&registry, &fails).error, Some("speech_failed"));
 
         struct Panics;
@@ -595,7 +886,7 @@ pub(super) mod tests {
                 panic!("a model that fell over (this panic is the test)");
             }
         }
-        let falls = registry.start("tiny (tests)", Path::new("/models/falls"), || Ok(vec![0.0; SECOND]), |_| Ok(Box::new(Panics) as Box<dyn Engine>)).unwrap();
+        let falls = registry.start("tiny (tests)", Path::new("/models/falls"), a_second_of_voice, |_| Ok(Box::new(Panics) as Box<dyn Engine>)).unwrap();
         assert_eq!(wait_for(&registry, &falls).error, Some("speech_failed"));
         assert!(!registry.busy());
 
@@ -605,10 +896,10 @@ pub(super) mod tests {
 
     #[test]
     fn a_loaded_model_is_let_go_when_no_piece_follows() {
-        let registry = Registry::keeping(Duration::from_millis(400));
+        let registry = Registry::with(Limits { keep_loaded: Duration::from_millis(400), ..LIMITS });
         let loads = Arc::new(AtomicU64::new(0));
         let hear_one = || {
-            let id = registry.start("tiny (tests)", Path::new("/models/tiny"), || Ok(vec![0.0; SECOND]), clock(&loads)).unwrap();
+            let id = registry.start("tiny (tests)", Path::new("/models/tiny"), a_second_of_voice, clock(&loads)).unwrap();
             assert_eq!(wait_for(&registry, &id).state, "done");
         };
         hear_one();
@@ -626,11 +917,11 @@ pub(super) mod tests {
 
     #[test]
     fn only_so_many_finished_jobs_are_remembered() {
-        let registry = Registry::keeping(KEEP_LOADED);
+        let registry = Registry::for_tests();
         let loads = Arc::new(AtomicU64::new(0));
         let ids: Vec<String> = (0..MAX_FINISHED + 3)
             .map(|_| {
-                let id = registry.start("tiny (tests)", Path::new("/models/tiny"), || Ok(Vec::new()), clock(&loads)).unwrap();
+                let id = registry.start("tiny (tests)", Path::new("/models/tiny"), |_| Ok(Vec::new()), clock(&loads)).unwrap();
                 wait_for(&registry, &id);
                 id
             })
@@ -647,6 +938,7 @@ pub(super) mod tests {
         // None of these gets as far as starting a program: the one named does not exist.
         let no_program = Path::new("/nonexistent/ffmpeg");
         std::fs::write(dir.path().join("voice.wav"), b"RIFF").unwrap();
+        let decode = |program: &Path, file: &Path| decode(program, file, &AtomicBool::new(false));
         assert_eq!(decode(no_program, &dir.path().join("voice.wav")).unwrap_err(), Code::SpeechFailed);
         assert_eq!(decode(no_program, &dir.path().join("missing.mp3")).unwrap_err(), Code::SpeechFailed);
         std::fs::create_dir(dir.path().join("folder.mp3")).unwrap();
@@ -657,5 +949,176 @@ pub(super) mod tests {
         // And a real file with no program to decode it is the same word, not a panic.
         std::fs::write(dir.path().join("piece-000.MP3"), b"ID3").unwrap();
         assert_eq!(decode(no_program, &dir.path().join("piece-000.MP3")).unwrap_err(), Code::SpeechFailed);
+    }
+
+    /// Short enough for a test to wait out, long enough that work which is
+    /// not stuck never runs into them.
+    const SOON: Limits = Limits { decode: Duration::from_millis(500), load: Duration::from_millis(500), window: Duration::from_millis(500), ..LIMITS };
+
+    #[test]
+    fn a_job_that_never_comes_back_is_given_up_on_and_the_next_is_not_answered_busy() {
+        let registry = Registry::with(SOON);
+        let loads = Arc::new(AtomicU64::new(0));
+
+        // A voice that never comes, until it is told nobody is waiting.
+        let (told, was_told) = mpsc::channel();
+        let no_voice = move |stop: &AtomicBool| {
+            while !stop.load(Ordering::SeqCst) {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            let _ = told.send(());
+            Err(Code::Cancelled)
+        };
+        let stuck = registry.start("tiny (tests)", Path::new("/models/tiny"), no_voice, clock(&loads)).unwrap();
+        let view = wait_for(&registry, &stuck);
+        assert_eq!((view.state, view.error), ("failed", Some("speech_failed")));
+        was_told.recv_timeout(Duration::from_secs(30)).expect("the work is told it was given up on");
+
+        // A model that never loads, until the test lets it.
+        let (go, gate) = mpsc::channel::<()>();
+        let never_loads = {
+            let loads = loads.clone();
+            move |_: &Path| {
+                loads.fetch_add(1, Ordering::SeqCst);
+                let _ = gate.recv();
+                Ok(Box::new(Clock { gate: None, fail: false }) as Box<dyn Engine>)
+            }
+        };
+        let loading = registry.start("tiny (tests)", Path::new("/models/tiny"), a_second_of_voice, never_loads).unwrap();
+        assert_eq!(wait_for(&registry, &loading).error, Some("speech_failed"));
+
+        // The next piece is taken, not answered `busy`. It waits its turn for
+        // the model, never loading a second beside the first, and is given
+        // up on in its turn.
+        let next = registry.start("tiny (tests)", Path::new("/models/tiny"), a_second_of_voice, clock(&loads)).unwrap();
+        assert_eq!(wait_for(&registry, &next).error, Some("speech_failed"));
+        assert_eq!(loads.load(Ordering::SeqCst), 1);
+
+        // The model comes back after all: it is kept, and hears the piece after.
+        go.send(()).unwrap();
+        wait_until("the model to be kept", || registry.loaded());
+        let after = registry.start("tiny (tests)", Path::new("/models/tiny"), a_second_of_voice, clock(&loads)).unwrap();
+        assert_eq!(wait_for(&registry, &after).state, "done");
+        assert_eq!(loads.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn a_window_that_never_ends_fails_the_job_and_one_that_is_only_slow_does_not() {
+        const A_WINDOW_MAY_TAKE: Duration = Duration::from_secs(1);
+        let registry = Registry::with(Limits { window: A_WINDOW_MAY_TAKE, ..LIMITS });
+        let (go, gate) = mpsc::channel();
+        let gated = move |_: &Path| Ok(Box::new(Clock { gate: Some(gate), fail: false }) as Box<dyn Engine>);
+        // Three windows. The first two each take most of what a window may,
+        // and together more than it: the clock starts again with every
+        // window, so a long piece is not a stuck one.
+        let id = registry.start("tiny (tests)", Path::new("/models/tiny"), |_| Ok(vec![0.0; 50 * SECOND]), gated).unwrap();
+        for heard in 1..=2 {
+            std::thread::sleep(A_WINDOW_MAY_TAKE * 3 / 5);
+            go.send(()).unwrap();
+            wait_until("a window", || registry.view(&id).done == heard);
+        }
+        assert_eq!(registry.view(&id).state, "running");
+        // The third is never let go.
+        let view = wait_for(&registry, &id);
+        assert_eq!((view.state, view.done, view.total, view.error), ("failed", 2, 3, Some("speech_failed")));
+        drop(go);
+    }
+
+    #[test]
+    fn a_job_stopped_while_its_model_loads_stops_at_once_and_the_model_is_kept() {
+        let registry = Registry::for_tests();
+        let (go, gate) = mpsc::channel::<()>();
+        let (began, has_begun) = mpsc::channel();
+        let slow = move |_: &Path| {
+            let _ = began.send(());
+            let _ = gate.recv();
+            Ok(Box::new(Clock { gate: None, fail: false }) as Box<dyn Engine>)
+        };
+        let id = registry.start("tiny (tests)", Path::new("/models/tiny"), a_second_of_voice, slow).unwrap();
+        has_begun.recv_timeout(Duration::from_secs(30)).expect("the model begins to load");
+        assert!(registry.cancel(&id));
+        let view = wait_for(&registry, &id);
+        assert_eq!((view.state, view.error), ("cancelled", Some("cancelled")));
+        // The load itself cannot be stopped, so the model's files are still in use.
+        assert!(registry.busy() && !registry.loaded());
+
+        go.send(()).unwrap();
+        wait_until("the model to be kept", || registry.loaded());
+        wait_until("the model to be free", || !registry.busy());
+        assert_eq!(registry.view(&id).state, "cancelled");
+    }
+
+    /// A stand-in for ffmpeg: a shell script, written by a shell and never by
+    /// this process, for the reason `editor::jobs`' stand-in helper gives
+    /// (Linux will not run a file another test's new program still has open).
+    #[cfg(unix)]
+    fn stand_in(dir: &Path, script: &str) -> PathBuf {
+        use std::io::Write;
+        let file = dir.join("ffmpeg.sh");
+        let mut shell = Command::new("/bin/sh").arg("-c").arg(r#"cat > "$0" && chmod 755 "$0""#).arg(&file).stdin(Stdio::piped()).spawn().unwrap();
+        shell.stdin.take().unwrap().write_all(format!("#!/bin/sh\n{script}\n").as_bytes()).unwrap();
+        assert!(shell.wait().unwrap().success(), "the stand-in ffmpeg was written");
+        file
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_decode_that_does_not_end_is_ended_when_its_time_is_up_or_the_job_is_stopped() {
+        /// Far longer than the test: only being ended gets it back.
+        const NEVER: &str = "exec /bin/sleep 600";
+        /// What "it did not wait for the program" means here.
+        const PROMPTLY: Duration = Duration::from_secs(60);
+        let dir = tempfile::tempdir().unwrap();
+        let piece = dir.path().join("piece-000.mp3");
+        std::fs::write(&piece, b"ID3").unwrap();
+        let never = stand_in(dir.path(), NEVER);
+
+        // `decode_within` answers only once the program is gone (`end` waits
+        // for it), so an answer at all is a program that was ended.
+        let began = Instant::now();
+        assert_eq!(decode_within(&never, &piece, &AtomicBool::new(false), Duration::from_millis(300)).unwrap_err(), Code::SpeechFailed);
+        assert!(began.elapsed() < PROMPTLY);
+
+        let stop = Arc::new(AtomicBool::new(false));
+        let person = {
+            let stop = stop.clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(200));
+                stop.store(true, Ordering::SeqCst);
+            })
+        };
+        let began = Instant::now();
+        assert_eq!(decode_within(&never, &piece, &stop, Duration::from_secs(600)).unwrap_err(), Code::Cancelled);
+        assert!(began.elapsed() < PROMPTLY);
+        person.join().unwrap();
+
+        // The same through a job: stopped while its voice is decoded, it ends
+        // the program and the next piece is free to start.
+        let registry = Registry::for_tests();
+        let loads = Arc::new(AtomicU64::new(0));
+        let id = registry.start("tiny (tests)", Path::new("/models/tiny"), move |stop| decode(&never, &piece, stop), clock(&loads)).unwrap();
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(registry.cancel(&id));
+        assert_eq!(wait_for(&registry, &id).state, "cancelled");
+        wait_until("the way to be free", || !registry.busy());
+        assert_eq!(loads.load(Ordering::SeqCst), 0);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_decode_gives_its_sound_only_when_the_program_says_it_went_well() {
+        let stop = AtomicBool::new(false);
+        let dir = tempfile::tempdir().unwrap();
+        let piece = dir.path().join("piece-000.mp3");
+        std::fs::write(&piece, b"ID3").unwrap();
+        // 1.0 and -1.0 as 32-bit floats, low byte first, as ffmpeg is asked for them.
+        let two_samples = stand_in(dir.path(), r"printf '\000\000\200\077\000\000\200\277'");
+        assert_eq!(decode(&two_samples, &piece, &stop).unwrap(), [1.0, -1.0]);
+        // Sound, and then a word that it broke off: not a voice.
+        let broke_off = stand_in(dir.path(), "printf '\\000\\000\\200\\077'\nexit 3");
+        assert_eq!(decode(&broke_off, &piece, &stop).unwrap_err(), Code::SpeechFailed);
+        // No sound and no complaint is a voice with nothing in it.
+        let silent = stand_in(dir.path(), "exit 0");
+        assert_eq!(decode(&silent, &piece, &stop).unwrap(), [] as [f32; 0]);
     }
 }

@@ -391,7 +391,7 @@ async def _provider_key_required(request, exc: ProviderKeyRequired):
 
     Raised wherever a run would otherwise have been billed to Duct's own
     provider account (agents/engines.resolve_provider_key). The provider is in
-    the body so the browser can open the right tile in Settings → Providers
+    the body so the browser can open the right tile in Settings → Your AI
     rather than making the user find it. ``code`` is the same ``ErrorCode`` a
     pipeline failure carries (agents/core/errors.py — this exception classifies
     to AUTH there too), so the browser routes this through the one error→copy

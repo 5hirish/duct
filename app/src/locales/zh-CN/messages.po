@@ -552,12 +552,16 @@ msgid "{contentGaps, plural, one {# gap} other {# gaps}}"
 msgstr "{contentGaps, plural, other {# 差距}}"
 
 #: src/components/editor/CutItDown.jsx
-msgid "{cost} in all, transcribed on this computer for free"
-msgstr "共 {cost}，在此计算机上免费转录"
+#~ msgid "{cost} in all, transcribed on this computer for free"
+#~ msgstr "共 {cost}，在此计算机上免费转录"
 
 #: src/components/editor/CutItDown.jsx
 msgid "{cost} in all, transcribed on your {provider} key"
 msgstr "共计{cost}，使用你的 {provider} 密钥转写"
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "{cost} on your own AI account, to mark the cuts. Transcribing is free on this computer."
+#~ msgstr "在你的 AI 账户上花费 {cost} 以标记剪辑。在此计算机上转录是免费的。"
 
 #: src/components/editor/CutItDown.jsx
 msgid "{cost} on your own key"
@@ -574,6 +578,10 @@ msgstr "{cost} 使用你自己的模型密钥。在此计算机上转录：转�
 #: src/components/content/PostVideo.jsx
 msgid "{cost} to make"
 msgstr "{cost} 制作成本"
+
+#: src/components/editor/CutItDown.jsx
+msgid "{cost} to mark the cuts. Transcribing is free here."
+msgstr "标记剪辑点需要 {cost}。在此转录免费。"
 
 #: src/components/activity/WaitingChanges.jsx
 msgid "{count, plural, one {# change waits for your yes} other {# changes wait for your yes}}"
@@ -693,6 +701,7 @@ msgid "{destructiveCount, plural, one {# destructive change} other {# destructiv
 msgstr "{destructiveCount, plural, other {# 破坏性变更}}——{destructiveNames}。"
 
 #: src/components/models/JobPlaces.jsx
+#: src/components/models/LocalSetup.jsx
 msgid "{done} of {total}"
 msgstr "{done} / {total}"
 
@@ -748,6 +757,10 @@ msgstr "{extra} 超出限制"
 msgid "{fails, plural, one {One needs fixing now.} other {# need fixing now.}}"
 msgstr "{fails, plural, one {有 1 项需要马上修复。} other {有 # 项需要马上修复。}}"
 
+#: src/components/editor/CutItDown.jsx
+msgid "{fellBackTo} finished this transcript, so part of the sound went online."
+msgstr "{fellBackTo} 完成了此转录，因此部分音频上传到了线上。"
+
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "{fieldLabel} (optional)"
 msgstr "{fieldLabel} （可选）"
@@ -801,6 +814,10 @@ msgstr "{granted}/{total} 已授予"
 #: src/components/activity/WaitingChanges.jsx
 msgid "{held, plural, one {# held by your guardrails} other {# held by your guardrails}}"
 msgstr "{held, plural, one {# 项被你的护栏拦截} other {# 项被你的护栏拦截}}"
+
+#: src/components/models/LocalSetup.jsx
+msgid "{here} of {total} is here"
+msgstr "已下载 {total} 中的 {here}"
 
 #: src/components/content/TextPostEditor.jsx
 msgid "{hidden, plural, one {# character sits behind the fold.} other {# characters sit behind the fold.}}"
@@ -1020,6 +1037,10 @@ msgstr "{memory} 内存"
 #: src/components/insights/desk/DeskLists.jsx
 msgid "{messageCount, plural, one {# message} other {# messages}}"
 msgstr "{messageCount, plural, other {# 条消息}}"
+
+#: src/components/models/LocalSetup.jsx
+msgid "{minutes, plural, one {about # minute left} other {about # minutes left}}"
+msgstr "{minutes, plural, one {剩余约 # 分钟} other {剩余约 # 分钟}}"
 
 #: src/components/docs/DocTools.jsx
 msgid "{minutes} min read"
@@ -2013,12 +2034,16 @@ msgid "90 days"
 msgstr "90 天"
 
 #: src/components/models/JobPlaces.jsx
-msgid "A {download} download"
-msgstr "需下载 {download}"
+#~ msgid "A {download} download"
+#~ msgstr "需下载 {download}"
 
 #: src/components/models/YourAiOverview.jsx
-msgid "A {size} download"
-msgstr "需下载 {size}"
+#~ msgid "A {size} download"
+#~ msgstr "需下载 {size}"
+
+#: src/components/models/LocalSetup.jsx
+msgid "A {total} download, once"
+msgstr "一次性下载 {total}"
 
 #: src/components/models/JobPlaces.jsx
 msgid "a bigger picture costs more"
@@ -4251,6 +4276,8 @@ msgstr "检查"
 
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/InstanceProviderCard.jsx
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
 #: src/components/editor/PublishControls.jsx
 #: src/components/settings/AgentAccess.jsx
 msgid "Check again"
@@ -5291,6 +5318,18 @@ msgstr "无法更改。请稍后重试。"
 msgid "Couldn't check it. Try again in a moment."
 msgstr "无法检查。请稍后重试。"
 
+#: src/components/editor/CutItDown.jsx
+msgid "Couldn’t check this computer. Nothing was sent anywhere."
+msgstr "无法检查这台电脑。未发送任何内容。"
+
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Couldn’t check this computer. Nothing will be sent anywhere."
+msgstr "无法检查这台电脑。不会发送任何内容。"
+
+#: src/components/editor/CutItDown.jsx
+msgid "Couldn’t check this Mac. Nothing was sent anywhere."
+msgstr "无法检查这台 Mac。未发送任何内容。"
+
 #: src/components/content/PlanViewport.jsx
 msgid "Couldn't discard the plan. Try again."
 msgstr "无法放弃计划。请重试。"
@@ -5343,7 +5382,7 @@ msgstr "无法建议剪辑"
 msgid "Couldn't reach {server}"
 msgstr "无法连接到 {server}"
 
-#: src/app/(app)/settings/models/page.jsx
+#: src/components/models/localCopy.js
 msgid "Couldn’t reach the download. Check your connection"
 msgstr "无法获取下载内容。请检查你的连接"
 
@@ -6028,8 +6067,12 @@ msgid "Downloading {name}"
 msgstr "正在下载 {name}"
 
 #: src/components/models/YourAiOverview.jsx
-msgid "Downloading the transcript model"
-msgstr "正在下载转录模型"
+#~ msgid "Downloading the transcript model"
+#~ msgstr "正在下载转录模型"
+
+#: src/components/models/LocalSetup.jsx
+msgid "Downloading what this computer needs"
+msgstr "正在下载此电脑所需的文件"
 
 #: src/lib/contentEnums.js
 msgid "Draft"
@@ -6198,6 +6241,10 @@ msgstr "Duct 云端"
 msgid "Duct could not add that file. It takes a video or a sound: mp4, mov, m4v, mkv, webm, mp3, m4a or wav."
 msgstr "Duct 无法添加这个文件。支持视频或音频：mp4、mov、m4v、mkv、webm、mp3、m4a 或 wav。"
 
+#: src/components/editor/copy.js
+msgid "Duct could not check what this computer can do, so nothing was sent anywhere. Try again."
+msgstr "Duct 无法检测此电脑的性能，因此未发送任何数据。请重试。"
+
 #: src/components/editor/PublishControls.jsx
 msgid "Duct could not check where this video can go."
 msgstr "Duct 无法确认此视频可以发布到哪里。"
@@ -6229,6 +6276,18 @@ msgstr "Duct 无法连接到你的语音模型。请检查网络连接，然后�
 #: src/lib/changeSets.js
 msgid "Duct couldn’t check this change against your account."
 msgstr "Duct 无法针对你的账号检查此变更。"
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "Duct couldn’t check what this computer can do, so nothing was sent anywhere."
+#~ msgstr "Duct 无法检测此电脑的性能，因此未发送任何数据。"
+
+#: src/components/editor/NewVideoDialog.jsx
+#~ msgid "Duct couldn’t check what this computer can do, so nothing will be sent anywhere."
+#~ msgstr "Duct 无法检测此电脑的性能，因此不会发送任何数据。"
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "Duct couldn’t check what this Mac can do, so nothing was sent anywhere."
+#~ msgstr "Duct 无法检测此 Mac 的性能，因此未发送任何数据。"
 
 #: src/app/(auth)/page.js
 msgid "Duct couldn’t open your browser to finish signing in. Check that you have a default browser set, then try again."
@@ -7749,13 +7808,18 @@ msgstr "获取桌面应用"
 msgid "Get your key from {vendor}"
 msgstr "从 {vendor} 获取你的密钥"
 
+#: src/components/models/JobPlaces.jsx
 #: src/components/models/YourAiOverview.jsx
 msgid "Getting ready"
 msgstr "准备中"
 
 #: src/components/models/YourAiOverview.jsx
-msgid "Getting ready: {done} of {size}"
-msgstr "准备中：{done} / {size}"
+msgid "Getting ready to make transcripts."
+msgstr "正在准备进行转录。"
+
+#: src/components/models/YourAiOverview.jsx
+#~ msgid "Getting ready: {done} of {size}"
+#~ msgstr "准备中：{done} / {size}"
 
 #: src/components/editor/FindingCuts.jsx
 #: src/components/editor/JobProgress.jsx
@@ -7769,6 +7833,40 @@ msgstr "正在获取片段…"
 #: src/components/share/ShareSheet.jsx
 msgid "Getting the page ready…"
 msgstr "正在准备页面…"
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "Getting this computer ready to transcribe. It happens once; after that it is free and the recording stays here."
+#~ msgstr "正在为此电脑准备转录功能。此过程仅需执行一次；完成后即可免费使用，且录音保存在本地。"
+
+#: src/components/editor/NewVideoDialog.jsx
+#~ msgid "Getting this computer ready to transcribe. It happens once."
+#~ msgstr "正在为此电脑准备转录功能。此过程仅需执行一次。"
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "Getting this computer ready to transcribe. It is free and happens once. The recording stays here."
+#~ msgstr "正在准备这台计算机以进行转录。此操作免费且只需一次。录音保留在此处。"
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Getting this computer ready."
+msgstr "正在准备这台电脑。"
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "Getting this Mac ready to transcribe. It happens once; after that it is free and the recording stays here."
+#~ msgstr "正在为此 Mac 准备转录功能。此过程仅需执行一次；完成后即可免费使用，且录音保存在本地。"
+
+#: src/components/editor/NewVideoDialog.jsx
+#~ msgid "Getting this Mac ready to transcribe. It happens once."
+#~ msgstr "正在准备这台 Mac 以进行转录。只需一次。"
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "Getting this Mac ready to transcribe. It is free and happens once. The recording stays here."
+#~ msgstr "正在准备这台 Mac 以进行转录。此操作免费且只需一次。录音保留在此处。"
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Getting this Mac ready."
+msgstr "正在准备这台 Mac。"
 
 #: src/components/connections/logos.jsx
 #: src/lib/contentFeedLabels.js
@@ -8437,6 +8535,10 @@ msgstr "如果 macOS 询问，选择“退出并重新打开”。Duct 重新打
 msgid "If this computer can’t do it, use {backupName}"
 msgstr "如果这台电脑无法处理，将使用 {backupName}"
 
+#: src/components/editor/CutItDown.jsx
+#~ msgid "If this computer can’t finish, {backup} does, and that part of the sound goes online."
+#~ msgstr "若此电脑无法完成，将由 {backup} 接替，该部分音频将上传至网络。"
+
 #: src/components/models/JobPlaces.jsx
 msgid "If this Mac can’t do it, use {backupName}"
 msgstr "如果这台 Mac 无法处理，将使用 {backupName}"
@@ -8738,7 +8840,7 @@ msgstr "它在继续之前有一个问题。"
 msgid "It holds more data than Duct can swap out in one go. Ask Duct for a shorter version, then share that."
 msgstr "它包含的数据超出了 Duct 一次可替换的范围。请让 Duct 提供更简短的版本，然后再进行共享。"
 
-#: src/app/(app)/settings/models/page.jsx
+#: src/components/models/localCopy.js
 msgid "It is in use. Try again when the transcript is done"
 msgstr "正在使用中。请在逐字稿完成后重试"
 
@@ -9168,6 +9270,10 @@ msgstr "未包含："
 #: src/hooks/useExpectedCost.js
 msgid "Less than a cent"
 msgstr "不到一美分"
+
+#: src/components/models/LocalSetup.jsx
+msgid "less than a minute left"
+msgstr "剩余时间不足 1 分钟"
 
 #: src/components/workspace/QuestionsCard.jsx
 msgid "Let Duct decide"
@@ -9745,9 +9851,17 @@ msgstr "已标记为已发布"
 msgid "Marketing managers at SaaS startups"
 msgstr "SaaS 初创公司的营销经理"
 
+#: src/components/editor/CutItDown.jsx
+msgid "Marking the cuts needs an AI. <0>Connect ChatGPT or add a key</0>"
+msgstr "标记剪辑点需要 AI。<0>连接 ChatGPT 或添加密钥</0>"
+
 #: src/components/editor/FindingCuts.jsx
 msgid "Marking what to cut"
 msgstr "正在标记可剪内容"
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "Marking what to cut needs an AI that reads the words. <0>Connect ChatGPT or add a key</0>."
+#~ msgstr "标记剪辑内容需要能读取文本的 AI。<0>连接 ChatGPT 或添加密钥</0>。"
 
 #: src/lib/userProfile.js
 msgid "Match my messages"
@@ -10885,11 +10999,11 @@ msgstr "未连接"
 msgid "Not enough dated posts to chart a trend yet."
 msgstr "日期帖子不足，尚无法绘制趋势图。"
 
-#: src/app/(app)/settings/models/page.jsx
+#: src/components/models/localCopy.js
 msgid "Not enough free space on this computer"
 msgstr "此电脑可用空间不足"
 
-#: src/components/models/JobPlaces.jsx
+#: src/components/models/localCopy.js
 msgid "Not enough free space on this computer."
 msgstr "此电脑可用空间不足。"
 
@@ -11168,6 +11282,10 @@ msgstr "没有内容需要你处理。"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Nothing is wrong with the key. Give it a moment and verify again."
 msgstr "密钥没有问题。请稍等片刻，然后再次验证。"
+
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Nothing leaves this computer until something can transcribe."
+msgstr "在可以进行转录之前，没有任何内容会离开这台计算机。"
 
 #: src/components/memory/MemoryTimeline.jsx
 msgid "Nothing matches that filter."
@@ -11773,8 +11891,8 @@ msgid "Open post"
 msgstr "打开帖子"
 
 #: src/components/editor/EditorProblemNotice.jsx
-msgid "Open provider keys"
-msgstr "打开提供商密钥"
+#~ msgid "Open provider keys"
+#~ msgstr "打开提供商密钥"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Open report"
@@ -11860,6 +11978,10 @@ msgstr "打开 {dayLabel} 所在周"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Open your {label} keys"
 msgstr "打开你的 {label} Key"
+
+#: src/components/editor/EditorProblemNotice.jsx
+msgid "Open Your AI"
+msgstr "打开 Your AI"
 
 #: src/components/canvas/CanvasBoard.jsx
 msgid "Open: versions, download, full screen"
@@ -12006,6 +12128,26 @@ msgstr "选项"
 msgid "or"
 msgstr "或"
 
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Or <0>add a key</0>"
+msgstr "或 <0>添加密钥</0>"
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+#~ msgid "Or <0>add a key</0> and transcribe online."
+#~ msgstr "或者<0>添加密钥</0>在线转录。"
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Or <0>use an online model</0>"
+msgstr "或 <0>使用在线模型</0>"
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+#~ msgid "Or <0>use an online model</0>, which sends the sound online."
+#~ msgstr "或者<0>使用在线模型</0>，这会将音频发送至网络。"
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Or add it by hand"
 msgstr "或手动添加"
@@ -12017,6 +12159,14 @@ msgstr "或拖放到这里"
 #: src/components/editor/FirstVideo.jsx
 msgid "Or drop one here. Have many?"
 msgstr "或拖放到这里。有很多个？"
+
+#: src/components/editor/CutItDown.jsx
+msgid "Or free, on this computer."
+msgstr "或在这台电脑上免费。"
+
+#: src/components/editor/CutItDown.jsx
+msgid "Or free, on this Mac."
+msgstr "或在这台 Mac 上免费。"
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Or have any other agent send this header to the same address:"
@@ -12031,8 +12181,8 @@ msgstr "或粘贴 API 密钥"
 #~ msgstr "或继续之前的会话"
 
 #: src/components/editor/NewVideoDialog.jsx
-msgid "Or transcribe on this computer, free"
-msgstr "或在此电脑上免费转录"
+#~ msgid "Or transcribe on this computer, free"
+#~ msgstr "或在此电脑上免费转录"
 
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "Or use"
@@ -14114,7 +14264,7 @@ msgid "Result"
 msgstr "结果"
 
 #: src/components/models/JobPlaces.jsx
-#: src/components/models/YourAiOverview.jsx
+#: src/components/models/LocalSetup.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Resume"
 msgstr "继续"
@@ -15339,11 +15489,13 @@ msgstr "在项目设置中一次性设置，以便审计、洞察和内容保持
 msgid "Set to {configured}, stepped down for this model."
 msgstr "设置为 {configured}，此模型已降级。"
 
-#: src/components/models/JobPlaces.jsx
+#: src/components/models/LocalSetup.jsx
+#: src/components/models/YourAiOverview.jsx
 msgid "Set up this computer"
 msgstr "配置此电脑"
 
-#: src/components/models/JobPlaces.jsx
+#: src/components/models/LocalSetup.jsx
+#: src/components/models/YourAiOverview.jsx
 msgid "Set up this Mac"
 msgstr "配置此 Mac"
 
@@ -16256,6 +16408,7 @@ msgstr "目前仍可用"
 
 #: src/app/(app)/editor/page.jsx
 #: src/components/models/JobPlaces.jsx
+#: src/components/models/LocalSetup.jsx
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr "停止"
@@ -16716,7 +16869,7 @@ msgstr "操作失败"
 msgid "That didn’t work."
 msgstr "未成功。"
 
-#: src/app/(app)/settings/models/page.jsx
+#: src/components/models/localCopy.js
 msgid "That didn’t work. Try again"
 msgstr "操作未成功，请重试"
 
@@ -16952,15 +17105,15 @@ msgstr "设计会显示在你的画布上。在任意部分留言即可修改，
 msgid "The document appears on your canvas. Ask for a change and Duct writes the next version."
 msgstr "文档会显示在你的画布上。提出修改需求，Duct 就会编写下一个版本。"
 
-#: src/components/models/JobPlaces.jsx
+#: src/components/models/localCopy.js
 msgid "The download arrived damaged. Try again."
 msgstr "下载的文件已损坏，请重试。"
 
-#: src/components/models/JobPlaces.jsx
+#: src/components/models/localCopy.js
 msgid "The download didn’t finish. Try again."
 msgstr "下载未完成，请重试。"
 
-#: src/components/models/JobPlaces.jsx
+#: src/components/models/localCopy.js
 msgid "The download stopped. Check your connection and try again."
 msgstr "下载已停止。请检查你的连接并重试。"
 
@@ -16995,6 +17148,14 @@ msgstr "执行队列"
 #: src/components/canvas/FilePreview.jsx
 msgid "The file is longer than the board reads. Download it for all of it."
 msgstr "文件内容超出画板读取范围。下载即可查看完整内容。"
+
+#: src/components/models/localCopy.js
+msgid "The files can’t be fetched right now. Try again later"
+msgstr "暂时无法获取文件。请稍后重试"
+
+#: src/components/models/localCopy.js
+msgid "The files can’t be fetched right now. Your connection is fine; try again later."
+msgstr "暂时无法获取文件。你的网络正常，请稍后重试。"
 
 #: src/components/content/TextPostEditor.jsx
 msgid "The first line is the hook."
@@ -17622,6 +17783,35 @@ msgstr "无法应用：其中的变更均无法执行。请在对话中让 Duct 
 msgid "This computer"
 msgstr "这台电脑"
 
+#: src/components/editor/CutItDown.jsx
+#~ msgid "This computer can transcribe for free, and the recording stays here."
+#~ msgstr "此电脑可免费进行转录，且录音保存在本地。"
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+msgid "This computer can transcribe it for free."
+msgstr "这台电脑可以免费转录。"
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "This computer couldn’t finish the transcript, so {fellBackTo} did. That part of the sound went online, as you allowed in Your AI."
+#~ msgstr "此电脑未能完成转录，因此由 {fellBackTo} 完成。正如你在 Your AI 中允许的那样，该部分音频已上传至网络。"
+
+#: src/components/editor/copy.js
+msgid "This computer is not set up for transcripts yet. Set it up below, and the recording stays here."
+msgstr "此电脑尚未配置转录功能。请在下方配置，录音将保存在本地。"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "This computer is ready for transcripts"
+msgstr "此电脑已准备好进行转录"
+
+#: src/components/editor/CutItDown.jsx
+msgid "This computer is ready."
+msgstr "这台电脑已就绪。"
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "This computer is ready. Transcripts are made here now."
+#~ msgstr "此电脑已准备就绪。转录现已在本地完成。"
+
 #: src/lib/modelTiers.js
 msgid "This computer's key"
 msgstr "这台电脑的密钥"
@@ -17735,9 +17925,30 @@ msgstr "这看起来像一个客户端渲染的应用，因此爬虫可能只会
 msgid "This Mac"
 msgstr "此 Mac"
 
+#: src/components/editor/CutItDown.jsx
+#~ msgid "This Mac can transcribe for free, and the recording stays here."
+#~ msgstr "此 Mac 可免费进行转录，且录音保存在本地。"
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+msgid "This Mac can transcribe it for free."
+msgstr "这台 Mac 可以免费转录。"
+
 #: src/components/editor/RecordDialog.jsx
 msgid "This Mac is out of space. Free some up, then record again."
 msgstr "这台 Mac 的存储空间不足。请释放一些空间后重新录制。"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "This Mac is ready for transcripts"
+msgstr "此 Mac 已准备好进行转录"
+
+#: src/components/editor/CutItDown.jsx
+msgid "This Mac is ready."
+msgstr "这台 Mac 已就绪。"
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "This Mac is ready. Transcripts are made here now."
+#~ msgstr "此 Mac 已准备就绪。转录现已在本地完成。"
 
 #: src/components/ProjectMembers.jsx
 msgid "this member"
@@ -18091,6 +18302,16 @@ msgstr "迄今为止"
 msgid "To find the words to cut, Duct needs a key from {names}. Claude and ChatGPT can’t time each word."
 msgstr "要找出可剪掉的词，Duct 需要 {names} 的密钥。Claude 和 ChatGPT 无法标出每个词的时间。"
 
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+#~ msgid "To find what to cut, Duct needs the words. This computer can write them down for free, and the recording stays here."
+#~ msgstr "为了确定剪辑内容，Duct 需要获取语音文本。此电脑可免费转录，且录音保存在本地。"
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+#~ msgid "To find what to cut, Duct needs the words. This Mac can write them down for free, and the recording stays here."
+#~ msgstr "为了确定剪辑内容，Duct 需要获取语音文本。此 Mac 可免费转录，且录音保存在本地。"
+
 #: src/components/editor/PublishControls.jsx
 msgid "To publish from here, connect {carriers}."
 msgstr "要从这里发布，请连接 {carriers}。"
@@ -18188,8 +18409,12 @@ msgid "Transcribe and propose cuts"
 msgstr "转录并提议删减"
 
 #: src/components/editor/CutItDown.jsx
-msgid "Transcribe on this computer, free"
-msgstr "在此电脑上免费转录"
+msgid "Transcribe it for now"
+msgstr "先进行转录"
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "Transcribe on this computer, free"
+#~ msgstr "在此电脑上免费转录"
 
 #: src/components/editor/copy.js
 msgid "Transcribe the video first."
@@ -18200,12 +18425,20 @@ msgid "Transcribed"
 msgstr "已转录"
 
 #: src/components/editor/CutItDown.jsx
+msgid "Transcribed here. If this computer can’t finish, {backup} does, online."
+msgstr "在此转录。如果这台电脑无法完成，将由 {backup} 在线完成。"
+
+#: src/components/editor/CutItDown.jsx
 msgid "Transcribed on this computer, for free"
 msgstr "已在此电脑上免费转录"
 
 #: src/components/editor/NewVideoDialog.jsx
 msgid "Transcribed on this computer: the transcript leaves it, the audio and video stay."
 msgstr "在此电脑上转录：仅转录文本传输出去，音视频留在本地。"
+
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Transcribed on this computer. If it can’t finish, {backup} does, and that part of the audio leaves it. The video stays."
+msgstr "在此电脑上转录。若无法完成，将由 {backup} 接替，该部分音频会被发送出去。视频仍保存在本地。"
 
 #: src/components/editor/CutItDown.jsx
 msgid "Transcribed on your {provider} key"
@@ -18297,6 +18530,7 @@ msgstr "信任信号"
 #: src/components/editor/PublishControls.jsx
 #: src/components/execution/ChangeSetCard.jsx
 #: src/components/LoadError.jsx
+#: src/components/models/LocalSetup.jsx
 #: src/components/share/SharedReport.jsx
 #: src/components/share/ShareSheet.jsx
 msgid "Try again"
@@ -18339,7 +18573,6 @@ msgid "Turn off this link?"
 msgstr "关闭此链接？"
 
 #: src/components/editor/RecordClicksAccess.jsx
-#: src/components/models/YourAiOverview.jsx
 msgid "Turn on"
 msgstr "开启"
 
@@ -18352,12 +18585,12 @@ msgid "Turn on opens <0>{where}</0>"
 msgstr "“开启”会打开 <0>{where}</0>"
 
 #: src/components/models/YourAiOverview.jsx
-msgid "Turn on this computer"
-msgstr "在此电脑上启用"
+#~ msgid "Turn on this computer"
+#~ msgstr "在此电脑上启用"
 
 #: src/components/models/YourAiOverview.jsx
-msgid "Turn on this Mac"
-msgstr "在此 Mac 上启用"
+#~ msgid "Turn on this Mac"
+#~ msgstr "在此 Mac 上启用"
 
 #: src/components/content/PublishModal.jsx
 msgid "Turn on TikTok's AI-generated label there too: a draft can't carry it."

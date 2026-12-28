@@ -85,6 +85,53 @@ published without one. The same script, with no arguments, holds
   longer sees the address of an invitation, a shared audit or the website you
   check.
 
+## [0.12.2] — 2026-12-28
+
+Setting a Mac up to make transcripts no longer takes you away from your
+recording, and "the recording stays on this computer" now holds everywhere
+Duct can read one.
+
+### Changed
+
+- **Set up this Mac from your recording** (#935). The card beside a recording,
+  and the New video dialog, start the download themselves and show it running:
+  how much has arrived, how long is left, and Stop. When it ends the card says
+  so and its button starts the cut. The button is called Set up this Mac
+  everywhere; it was Turn on.
+- **A download says why it stopped.** A lost connection says so. Files the
+  host will not serve say your connection is fine. A brief drop is tried again
+  without you.
+- **The card says what a cut still needs.** With transcripts made on this Mac
+  and no plan or key, it says before you press that marking the cuts needs an
+  AI that reads the words.
+
+### Fixed
+
+- **A recording stays on your computer in chat too.** With transcripts made on
+  this Mac, asking Duct's chat about a recording that has no transcript no
+  longer sends its sound to an online key. Transcribe it in Editor Studio
+  first, then ask.
+- **"Busy" is not a reason to go online.** With "let a key finish it" switched
+  on, a second recording waits its turn for the model. When a key does finish
+  a transcript, the card tells you, and nothing says the audio stays while
+  that switch is on.
+- **Pauses show in transcripts made on this Mac.** A word used to end where
+  the next one began, so a habit word was never cut and a word could appear
+  twice at a seam.
+- **A Mac you set up is never skipped without a word.** Setting it up is
+  choosing it: until its model is ready a recording waits, and is not sent to
+  a key you happen to have. The same holds after an update that needs the
+  model again.
+- Your AI's rows, its cards and the editor now read one rule for where a
+  transcript is made, so they cannot disagree.
+- Removing the model says what happens next correctly when Duct could not
+  check your keys.
+
+### Security
+
+- A model file already on the disk is checked against its hash before it is
+  used, and a folder you attach can no longer reach Duct's own data folder.
+
 ## [0.12.1] — 2026-12-28
 
 On a Mac, the recording bar's More menu can now switch the camera and the

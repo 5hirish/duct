@@ -20,6 +20,7 @@
  */
 import { msg } from "@lingui/core/macro";
 import { planLabel } from "./chatgpt.js";
+import { PLACE_MAC, PLACE_ONLINE, placeFor } from "./localModels.js";
 
 /** The page's three tabs, and the names older links used for the first two. */
 export const TABS = ["where", "accounts", "usage"];
@@ -151,8 +152,9 @@ function media(job, pick) {
  * @param canSignIn       the desktop app can offer "Continue with ChatGPT".
  * @param local           the shell's `local_models` answer, or null: what this computer can run.
  * @param localUse        where the person chose to run each job on this computer (`{ transcripts: "online" }`).
+ * @param localFallback   the jobs she let a key finish when this computer cannot (`{ transcripts: true }`).
  */
-export function jobStates({ preview, status, providerOfModel = () => "", canSignIn = false, local = null, localUse = {} }) {
+export function jobStates({ preview, status, providerOfModel = () => "", canSignIn = false, local = null, localUse = {}, localFallback = {} }) {
   return JOBS.map((job) => {
     if (job.id === "thinking") {
       const tiers = preview?.tiers;
@@ -179,13 +181,19 @@ export function jobStates({ preview, status, providerOfModel = () => "", canSign
       const mine = local?.supported ? local.models?.find((model) => model.job === "transcripts") : null;
       if (!mine) return online;
       // The server cannot know what is on this computer, so this one row is
-      // joined here: open before closed, so the computer runs the job once it
-      // can, unless she chose online and online can.
-      if (mine.state === "ready" && !(localUse.transcripts === "online" && online.ready)) {
-        return { ...job, pending: false, ready: true, providers: [], here: true };
-      }
-      if (online.pending || online.ready) return online;
-      return { ...online, waiting: mine.state === "downloading", fix: FIX_TURN_ON, turnOn: mine.id };
+      // joined here, by the rule the editor's run follows (`placeFor`).
+      const { place, blocked } = placeFor({
+        use: localUse.transcripts,
+        hereReady: mine.state === "ready",
+        onlineReady: online.ready,
+        mayFallBack: Boolean(localFallback.transcripts),
+      });
+      if (place === PLACE_MAC) return { ...job, pending: false, ready: true, providers: [], here: true };
+      if (online.pending && !blocked) return online;
+      if (place === PLACE_ONLINE) return online;
+      // She chose this computer and it is not ready, or nothing can do the
+      // job yet: the row offers the set-up, never a provider that will not run.
+      return { ...job, pending: false, ready: false, providers: [], waiting: mine.state === "downloading", failed: mine.state === "failed", fix: FIX_TURN_ON, turnOn: mine.id };
     }
     if (job.id === "pictures") return { ...media(job, status?.images), fix: FIX_ADD_KEY };
     if (job.id === "video") return { ...media(job, status?.videos), fix: FIX_ADD_KEY };

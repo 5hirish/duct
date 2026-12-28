@@ -64,19 +64,11 @@ import {
 } from "@/lib/modelTiers";
 import { fetchModelSettings, saveModelSettings } from "@/lib/modelSettings";
 import { DEFAULT_ENGINE } from "@/lib/engines";
-import {
-  LOCAL_PREFS_CHANGED,
-  LocalCode,
-  LocalState,
-  cancelLocalModel,
-  downloadLocalModel,
-  fallbackAllowed,
-  loadLocalPrefs,
-  removeLocalModel,
-  saveLocalFallback,
-  saveLocalUse,
-  watchLocalModels,
-} from "@/lib/localModels";
+import { LocalState, PLACE_MAC, fallbackAllowed, removeLocalModel, saveLocalFallback, saveLocalUse } from "@/lib/localModels";
+import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
+import { useLocalModels } from "@/hooks/useLocalModels";
+import { isMac } from "@/lib/shell";
+import { SETUP_REFUSED, sentenceFor } from "@/components/models/localCopy";
 import { PLACE_JOBS } from "@/lib/jobModels";
 import { Page, PageHeader, Section, TileGrid } from "@/components/ui/page";
 import {
@@ -158,11 +150,11 @@ function YourAi() {
   const savedTimer = useRef(null);
   // What this computer can run and has on its disk: the desktop shell's own
   // answer, asked again while a download is under way. null in a browser.
-  const [local, setLocal] = useState(null);
-  const localWatch = useRef(null);
   // Where each job runs on this computer, and whether it may go online when
   // the computer cannot. Read in an effect: the first render matches the server's.
-  const [localPrefs, setLocalPrefs] = useState({ use: {}, fallback: {} });
+  // False until the status has answered, and after an ask that failed: what
+  // her keys can do is then not known, which is not "nothing".
+  const [statusKnown, setStatusKnown] = useState(false);
   const { confirm, dialog: confirmDialog } = useConfirm();
 
   // The catalogue reloads with the status: a connected endpoint's models are
@@ -170,6 +162,7 @@ function YourAi() {
   const reloadProviders = useCallback(() => {
     fetchModelCatalogue().then(setCatalogue);
     fetchProviderStatus().then((status) => {
+      setStatusKnown(!status.unknown);
       setProviders(status.providers);
       setImages(status.images);
       setVideos(status.videos);
@@ -238,16 +231,6 @@ function YourAi() {
 
   useEffect(() => () => clearTimeout(savedTimer.current), []);
 
-  useEffect(() => {
-    setLocalPrefs(loadLocalPrefs());
-    const sync = (event) => setLocalPrefs(event.detail || loadLocalPrefs());
-    window.addEventListener(LOCAL_PREFS_CHANGED, sync);
-    localWatch.current = watchLocalModels(setLocal);
-    return () => {
-      window.removeEventListener(LOCAL_PREFS_CHANGED, sync);
-      localWatch.current?.stop();
-    };
-  }, []);
 
   const providersById = useMemo(() => {
     const byId = {};
@@ -348,32 +331,34 @@ function YourAi() {
     flash(t`Saved`);
   }
 
-  // Why this computer refused, in words. Anything else is the last line.
-  const localRefusal = (code) => {
-    if (code === LocalCode.NO_SPACE) return t`Not enough free space on this computer`;
-    if (code === LocalCode.OFFLINE) return t`Couldn’t reach the download. Check your connection`;
-    if (code === LocalCode.BUSY) return t`It is in use. Try again when the transcript is done`;
-    return t`That didn’t work. Try again`;
-  };
+  // This computer's models: what it holds, a download as it runs, and the
+  // presses that start and stop one (`useLocalModels`, the editor's own too).
+  const said = useRef({});
+  said.current = { flash, ready: isMac() ? t`This Mac is ready for transcripts` : t`This computer is ready for transcripts` };
+  const whenReady = useCallback(() => said.current.flash(said.current.ready), []);
+  const { local: localAnswer, prefs: localPrefs, leftOf, setUp, stop, refresh: refreshLocal } = useLocalModels({ screen: "your-ai", onReady: whenReady });
+  const local = localAnswer ?? null;
 
-  async function localAction(run, id) {
-    const answer = await run(id);
-    if (!answer.ok) flash(localRefusal(answer.code));
-    localWatch.current?.refresh();
-    return answer;
+  // A press the computer refused, said in words; a download that stops later
+  // says why on its own card.
+  async function saidIfRefused(answer) {
+    const result = await answer;
+    if (!result.ok) flash(i18n._(sentenceFor(SETUP_REFUSED, result.code)));
+    return result;
   }
-  const turnOnComputer = (id) => localAction(downloadLocalModel, id);
-  const stopDownload = (id) => localAction(cancelLocalModel, id);
+  const setUpComputer = (model) => saidIfRefused(setUp(model));
+  const stopDownload = (model) => saidIfRefused(stop(model));
   async function removeFromComputer(id) {
     const name = catalogue?.local_models?.find((model) => model.id === id)?.name || id;
     const job = local?.models?.find((model) => model.id === id)?.job;
     // What her next transcript runs on once the files are gone. Said before
     // she agrees: with a key, removing this is choosing to send sound online.
-    // `providers` is null until the status has answered: not knowing whether
-    // she has a key is not "she has none", so the dialog then says "may".
+    // Until the status has answered, and after an ask that failed, whether
+    // she has a key is not known: that is not "she has none", so the dialog
+    // then says "may".
     const after = job !== "transcripts"
       ? ""
-      : providers === null
+      : !statusKnown
         ? t`Transcripts may then use an online model, which sends the recording’s sound online.`
         : speech?.provider
           ? t`Transcripts will then use your online model, which sends the recording’s sound online.`
@@ -385,11 +370,14 @@ function YourAi() {
       destructive: true,
     });
     if (!sure) return;
-    const answer = await localAction(removeLocalModel, id);
+    const answer = await saidIfRefused(removeLocalModel(id));
+    refreshLocal();
+    if (!answer.ok) return;
+    trackEvent(AnalyticsEvent.LocalModelRemoved, { [AnalyticsParam.Model]: id });
     // Removing it is also taking back "use this computer": a choice left
     // behind would stop every later transcript. Only once the files are
     // gone, so a refused removal leaves her choice as she set it.
-    if (answer.ok && job && localPrefs.use[job] === "mac") saveLocalUse(job, "");
+    if (job && localPrefs.use[job] === PLACE_MAC) saveLocalUse(job, "");
   }
 
   function fillFromProvider(providerId) {
@@ -430,6 +418,7 @@ function YourAi() {
         canSignIn: planAvailable && chatgptAuthEnabled,
         local,
         localUse: localPrefs.use,
+        localFallback: localPrefs.fallback,
       }),
     [preview, providers, images, videos, speech, scheduled, providerOfModel, planAvailable, chatgptAuthEnabled, local, localPrefs]
   );
@@ -517,8 +506,9 @@ function YourAi() {
             onUse={(place) => saveLocalUse(job.id, place)}
             onFallback={(allowed) => saveLocalFallback(job.id, allowed)}
             onAddKey={(id) => router.push(accountHref(id))}
-            onDownload={turnOnComputer}
-            onCancel={stopDownload}
+            leftOf={leftOf}
+            onSetUp={setUpComputer}
+            onStop={stopDownload}
             onRemove={removeFromComputer}
           />
         )}
@@ -642,7 +632,9 @@ function YourAi() {
                 localMayGoOnline={fallbackAllowed(localPrefs, "transcripts")}
                 planHref={planAvailable && chatgptAuthEnabled ? hrefFor({ tab: "accounts", connect: PLAN_PROVIDER }) : ""}
                 jobHref={(id) => hrefFor({ job: id })}
-                onTurnOn={turnOnComputer}
+                leftOf={leftOf}
+                onSetUp={setUpComputer}
+                onStop={stopDownload}
               />
             </div>
             <JobList
@@ -650,7 +642,7 @@ function YourAi() {
               providersById={providersById}
               hrefFor={(id) => hrefFor({ job: id })}
               fixHref={fixHref}
-              onTurnOn={turnOnComputer}
+              onTurnOn={(id) => setUpComputer(local?.models?.find((model) => model.id === id))}
             />
           </div>
           {confirmDialog}

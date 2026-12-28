@@ -228,6 +228,17 @@ export const AnalyticsEvent = {
   // `switched_off` over `cuts` on applied is how much of the proposal people
   // refuse, and `look` whether they frame the video or leave it plain (#905);
   // `took` on rendered, by `platform`, is whether their laptops cope.
+  // Setting this computer up to do a job itself (a model download, #935):
+  // started, finished, and where it stopped. `screen` is where she pressed
+  // (editor | your-ai), `code` why a download ended early (offline |
+  // unavailable | no_space | checksum | …), `took` the seconds it needed.
+  // Started against finished is whether people get through the one wait this
+  // feature asks of them. Never the computer's name.
+  LocalModelSetUpStarted: "local_model_setup_started",
+  LocalModelSetUpFinished: "local_model_setup_finished",
+  LocalModelSetUpFailed: "local_model_setup_failed",
+  LocalModelSetUpStopped: "local_model_setup_stopped",
+  LocalModelRemoved: "local_model_removed",
   EditorVideoAdded: "editor_video_added",
   EditorVideoTranscribed: "editor_video_transcribed",
   EditorCutProposed: "editor_cut_proposed",
@@ -283,6 +294,9 @@ export const AnalyticsParam = {
   Took: "took",           // whole seconds the person waited for a render
   Captions: "captions",   // what a render did with the words: off | file (a caption file beside the video, #965)
   Words: "words",         // words in a transcript
+  Place: "place",         // where a transcript was made: "here" (this computer) | "online"
+  FellBack: "fell_back",  // "true" when a provider finished a transcript this computer started
+  Model: "model",         // a model on this computer, by Duct's own id ("parakeet-v3"), never a provider's key or a path
   Level: "level",         // how hard a cut was asked for: light | medium | heavy
   Cuts: "cuts",           // cuts in a list: all of them on proposed, the ones left on when applied
   SwitchedOff: "switched_off", // cuts the person refused before Apply

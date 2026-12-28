@@ -322,7 +322,7 @@ class ProviderKeyRequired(RuntimeError):
         self.provider = getattr(provider, "value", str(provider))
         super().__init__(
             detail
-            or f"No {self.provider} API key for this request. Add your own key in Settings → Providers."
+            or f"No {self.provider} API key for this request. Add your own key in Settings → Your AI."
         )
 
 
