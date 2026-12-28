@@ -38,6 +38,9 @@ export function appIdFromPath(pathname) {
 /** Who listed an app. Mirrors `APP_SOURCES` in backend/models/apps.py. */
 export const AppSource = { DUCT: "duct", MEMBER: "member" };
 
+/** The keys of the apps Duct ships that a screen outside Apps sends a person to (the folder names under src/shipped-apps). */
+export const ShippedApp = { SEO_AUDIT: "seo-audit" };
+
 /** Who can open an app, as a code the card turns into words. */
 export const AppAccess = { ONLY_YOU: "only_you", PROJECT: "project" };
 
@@ -99,6 +102,7 @@ export function appsFrom(body) {
       title: text(app.title),
       description: text(app.description),
       source: app.source === AppSource.DUCT ? AppSource.DUCT : AppSource.MEMBER,
+      shipped: text(app.shipped),
       icon: text(app.icon),
       version: Number.isInteger(app.version) ? app.version : 0,
       updated_at: text(app.updated_at),
@@ -147,6 +151,15 @@ export function pinCount(pins, max) {
  */
 export function whoCanOpen(members) {
   return members === 1 ? AppAccess.ONLY_YOU : AppAccess.PROJECT;
+}
+
+/**
+ * The app in this project that Duct ships under `key`, or null. Found by the
+ * listing's `shipped`, never by title: a member may have had the agent change
+ * the app, and it is still that app.
+ */
+export function shippedApp(apps, key) {
+  return apps.find((app) => app.shipped === key) || null;
 }
 
 /** The pinned apps, in the order they were pinned. A pin whose app is no

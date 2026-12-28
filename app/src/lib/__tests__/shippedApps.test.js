@@ -103,6 +103,56 @@ describe("Daily brief, as shipped", () => {
   });
 });
 
+describe("SEO audit, as shipped", () => {
+  const AUDIT = SHIPPED_APPS["seo-audit"];
+  const listed = SOLO_APPS.find((app) => app.shipped === "seo-audit");
+
+  it("is named and declared as the contract says", () => {
+    expect(AUDIT).toMatchObject({ key: "seo-audit", title: "SEO audit", icon: "search" });
+    expect(AUDIT.manifest.display).toEqual(["page"]);
+    // No store: the app keeps nothing of its own. Duct keeps each day's check.
+    expect(AUDIT.manifest.capabilities.tools).toEqual(["ask_duct", "site_check"]);
+    expect(Object.keys(AUDIT.manifest.capabilities.reasons).sort()).toEqual(["ask_duct", "site_check"]);
+    expect(AUDIT.run).toEqual({ title: "SEO audit", verdict: "What's wrong with my site, and what do I fix first?" });
+    expect(AUDIT.app.entry).toBe("App.jsx");
+  });
+
+  it("passes every rule an app is stored under", () => {
+    expect(shippedProblems(AUDIT)).toEqual([]);
+    expect(Object.keys(AUDIT.app.files).length).toBeLessThanOrEqual(MAX_FILES);
+    expect(Object.values(AUDIT.app.files).join("").length).toBeLessThanOrEqual(MAX_SOURCE_CHARS);
+  });
+
+  it("compiles, and builds into a page that reaches nothing but the kit", () => {
+    const { modules, problems } = compileApp(AUDIT.app, transform);
+    expect(problems).toEqual([]);
+    const artifact = designedArtifact(SOLO_APP_ROWS[listed.artifact_id]);
+    expect(artifact.broken).toBe("");
+    expect(validateManifest(artifact.manifest)).toEqual([]);
+    const page = documentFor({ modules, entry: AUDIT.app.entry, kit: { origin: "https://getduct.ai" }, title: AUDIT.title });
+    expect(checkBundle(artifact.manifest, appFolder({ manifest: artifact.manifest, app: artifact.app, schema: artifact.schema, page }), { allow: kitSources("https://getduct.ai") })).toEqual([]);
+  });
+
+  it("has no em dash in its words, no year a run's window could repeat, and draws nothing as HTML", () => {
+    const every = Object.values(AUDIT.app.files).join("\n") + JSON.stringify(AUDIT.manifest) + JSON.stringify(AUDIT.run);
+    expect(every).not.toContain("\u2014");
+    expect(every).not.toMatch(/\b20[2-9]\d\b/);
+    // A title, a heading and an audit's sentences are a stranger's words: text, never markup.
+    expect(every).not.toMatch(/dangerouslySetInnerHTML|innerHTML/);
+  });
+
+  it("is the second app the Apps fixtures list, with the web on its Access list and a request it only types", () => {
+    expect(SOLO_APPS.map((app) => app.shipped).slice(0, 3)).toEqual(["daily-brief", "seo-audit", ""]);
+    const row = SOLO_APP_ROWS[listed.artifact_id];
+    expect(row.meta.app).toEqual(AUDIT.app);
+    expect(row.structured_json).toMatchObject(AUDIT.run);
+    const { reads, changes } = accessOf(row.meta.manifest);
+    expect(reads.map((r) => r.code)).toEqual(["web"]);
+    expect(reads[0].reason).toBe(AUDIT.manifest.capabilities.reasons.site_check);
+    expect(changes.map((r) => r.code)).toEqual(["ask"]);
+  });
+});
+
 describe("the rules, on an app that breaks one", () => {
   const first = (app) => shippedProblems(app).join("\n");
 

@@ -15,6 +15,9 @@ draws from (``models/apps.py``):
 
 What a card carries is named field by field (``_card``). An app's row holds
 its whole source in ``meta``, and the page that lists apps has no use for it.
+A card says which app Duct ships it is (``shipped``: the key, "" for one a
+member made), so the page finds "this project's SEO audit" by that and never
+by a title, which a person can change.
 
 Who may read or write is the route's question (``routes/apps.py``); every
 function here trusts the project and the person it is given.
@@ -32,6 +35,7 @@ from models.apps import APP_SOURCES, SOURCE_DUCT, AppListing, AppPin
 from models.artifact import Artifact
 from models.membership import ProjectMember
 from models.project import Project
+from service.app_host.shipped import shipped_key_of
 from service.artifact_store import ArtifactType, artifact_type
 
 #: How many apps one person pins on one project: each pin is a row of its own
@@ -180,6 +184,8 @@ def _card(listing: AppListing, row: Artifact) -> dict:
         "title": row.title,
         "description": _description(row),
         "source": listing.source,
+        # The key the app ships under ("daily-brief"), or "" for a member's own.
+        "shipped": shipped_key_of(listing.project_id, listing.app_id),
         "icon": listing.icon,
         "version": row.version,
         # A version is never rewritten, so the newest one's birth is when the

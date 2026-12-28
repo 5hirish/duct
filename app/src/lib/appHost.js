@@ -88,6 +88,7 @@ const DUCT_TOOLS = {
   search_memory: "memory",
   web_search: "web",
   web_fetch: "web",
+  site_check: "web",
   propose_change: "changes",
   ask_duct: "ask",
   storage: "storage",

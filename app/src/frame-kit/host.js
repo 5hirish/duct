@@ -23,10 +23,12 @@ const TIMEOUT_MS = 300000;
 const SAVE_AFTER_MS = 600;
 
 export class HostError extends Error {
-  constructor(message, code = "refused") {
+  /** `data` is whatever else a refusal carried beside its sentence and code (a `reason`, a `retry_after`): a tool's own fields, for an app that words the refusal itself. */
+  constructor(message, code = "refused", data = {}) {
     super(message);
     this.name = "HostError";
     this.code = code;
+    this.data = data;
   }
 }
 
@@ -70,7 +72,7 @@ export async function callTool(name, args = {}) {
   const result = await request("tools/call", { name, arguments: args });
   if (!result || result.isError) {
     const said = result?.structuredContent || {};
-    throw new HostError(String(said.error || result?.content?.[0]?.text || "The call failed"), said.code || "tool_error");
+    throw new HostError(String(said.error || result?.content?.[0]?.text || "The call failed"), said.code || "tool_error", said);
   }
   return result.structuredContent ?? null;
 }

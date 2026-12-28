@@ -10,6 +10,13 @@ to ``run_pipeline`` when the session finally starts.
 In-process, with a short TTL. A multi-replica deployment loses an entry on an
 unlucky hop and the session simply crawls again: slower, never wrong. Move
 this to the database only if the miss rate says so.
+
+The free score has a second caller with nobody polling: an app's
+``site_check`` (``service/app_host/site_check.py``) asks once and keeps the
+answer. ``score_once`` is that reading, built from the same three parts an
+entry is (``read_root``, ``is_blocked``, ``free_score``) and the crawl's own
+plan (``agents/audit/crawl.read_plan``), so the page and the app grade a site
+by one set of rules. It keeps no entry and crawls no page.
 """
 
 from __future__ import annotations
@@ -66,7 +73,7 @@ class Prefetch:
 
     @property
     def blocked(self) -> bool:
-        return self.root.http_status in _BLOCKED_STATUSES
+        return is_blocked(self.root)
 
     def site(self) -> dict[str, Any]:
         """The quick facts the URL screen shows back."""
@@ -89,14 +96,8 @@ class Prefetch:
     def score(self) -> dict[str, Any] | None:
         """The SEO page's free score. None for a site that turned the crawler
         away: checks read off a bot wall would grade the wall."""
-        if self.blocked:
-            return None
-        return quick_check(
-            self.root,
-            final_url=self.root.url,
-            plan=self.plan,
-            robots_txt=self.robots_txt,
-            crawl_failed=self.state == STATE_FAILED,
+        return free_score(
+            self.root, plan=self.plan, robots_txt=self.robots_txt, crawl_failed=self.state == STATE_FAILED,
         )
 
     def status(self) -> dict[str, Any]:
@@ -112,6 +113,71 @@ class Prefetch:
 
 
 _entries: dict[str, Prefetch] = {}
+
+
+def is_blocked(root: PageSignals) -> bool:
+    """Whether the site turned the crawler away at its front door."""
+    return root.http_status in _BLOCKED_STATUSES
+
+
+def free_score(
+    root: PageSignals, *, plan: CrawlPlan | None, robots_txt: str, crawl_failed: bool,
+) -> dict[str, Any] | None:
+    """The twelve checks over what has been read so far, or None for a site
+    that turned the crawler away. One function for an entry being polled and
+    for ``score_once``, so neither can grade a bot wall."""
+    if is_blocked(root):
+        return None
+    return quick_check(root, final_url=root.url, plan=plan, robots_txt=robots_txt, crawl_failed=crawl_failed)
+
+
+async def read_root(url: str) -> PageSignals:
+    """The root page's signals, as the address answered after its redirects.
+
+    Raises ``ValueError`` (from ``assert_public_url``) for an address the
+    crawler must not touch and ``SiteUnreachableError`` when the root gives no
+    HTTP response at all. A 403 or a bot wall is a page with that status.
+    """
+    await assert_public_url(url)
+    async with make_client() as client:
+        fetched = await fetch(client, url)
+    if fetched.status == 0:
+        raise SiteUnreachableError(url)
+    # The address after redirects is the site's real one ("acme.com" →
+    # "https://www.acme.com/"); it is what the project and the crawl use.
+    final_url = fetched.final_url or url
+    root = extract_signals(fetched.text, final_url, "landing_page", response_headers=fetched.headers)
+    root.http_status = fetched.status
+    root.ttfb_ms = fetched.ttfb_ms
+    root.redirect_chain = fetched.redirect_chain
+    return root
+
+
+async def score_once(url: str, *, plan_wait: float) -> tuple[PageSignals, dict[str, Any] | None]:
+    """The root page and its free score in one answer, for a caller nobody polls.
+
+    The root is read first, then robots.txt and the sitemap for at most
+    ``plan_wait`` seconds. A plan that is not in by then leaves its checks
+    ``pending``, as a poll that came early would show them; one that failed
+    leaves them ``unknown``. No page past the root is fetched. Raises what
+    ``read_root`` raises; the score is None for a site that turned us away.
+    """
+    from agents.audit.crawl import read_plan
+
+    root = await read_root(url)
+    if is_blocked(root):
+        return root, None
+    plan, robots_txt, failed = None, "", False
+    try:
+        async with make_client() as client:
+            # ``light``: which pages a crawl would read next is not this caller's question.
+            plan, robots_txt, _llms = await asyncio.wait_for(read_plan(client, root.url or url, light=True), plan_wait)
+    except TimeoutError:
+        pass
+    except Exception as exc:  # noqa: BLE001 - a plan that could not be read is two checks with no answer
+        logger.warning("free score: the plan of %s could not be read: %s", url, exc)
+        failed = True
+    return root, free_score(root, plan=plan, robots_txt=robots_txt, crawl_failed=failed)
 
 
 def _single_page_result(url: str, root: PageSignals) -> CrawlResult:
@@ -138,19 +204,7 @@ async def start_prefetch(url: str, *, owner_id: str, light: bool = False) -> Pre
     an error: the entry reports it as ``blocked`` and the user decides.
     """
     _prune()
-    await assert_public_url(url)
-    async with make_client() as client:
-        fetched = await fetch(client, url)
-    if fetched.status == 0:
-        raise SiteUnreachableError(url)
-    # The address after redirects is the site's real one ("acme.com" →
-    # "https://www.acme.com/"); it is what the project and the crawl use.
-    final_url = fetched.final_url or url
-    root = extract_signals(fetched.text, final_url, "landing_page", response_headers=fetched.headers)
-    root.http_status = fetched.status
-    root.ttfb_ms = fetched.ttfb_ms
-    root.redirect_chain = fetched.redirect_chain
-
+    root = await read_root(url)
     entry = Prefetch(crawl_id=secrets.token_urlsafe(16), url=root.url or url, owner_id=owner_id, root=root)
     _entries[entry.crawl_id] = entry
     entry.task = asyncio.create_task(_crawl(entry, light))

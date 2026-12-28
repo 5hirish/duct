@@ -20,6 +20,11 @@ member, and ``service/app_host/store.py`` writes here. One row is one value:
   (``key = "2026-12-24"``), as JSON, so opening the app again that day makes
   no second model call (``service/app_host/ideas.py``). Duct's, never the
   app's to read or write; a fortnight is kept.
+* ``kind = "check"``: the free checks ``site_check`` ran on one site on one
+  day (``key = "solobudget.app/2026-12-27"``), as JSON, so opening the app
+  again that day fetches nothing and the next visit can say what changed
+  (``service/app_host/site_check.py``). Duct's, never the app's to read or
+  write; thirty days are kept.
 
 An app that calls a member's own MCP tools keeps its key-value pairs and its
 database per member (keys under ``~<user_id>/``): what one person's tools
@@ -52,7 +57,8 @@ KIND_DB = "db"
 KIND_WEB = "web"
 KIND_GRANT = "grant"
 KIND_IDEAS = "ideas"
-APP_STORE_KINDS = frozenset({KIND_KV, KIND_DB, KIND_WEB, KIND_GRANT, KIND_IDEAS})
+KIND_CHECK = "check"
+APP_STORE_KINDS = frozenset({KIND_KV, KIND_DB, KIND_WEB, KIND_GRANT, KIND_IDEAS, KIND_CHECK})
 
 
 class AppStoreEntry(SQLModel, table=True):

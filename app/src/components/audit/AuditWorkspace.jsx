@@ -81,7 +81,7 @@ export default function AuditWorkspace({
   // The kickoff fires once, the first time the resume is ready to talk.
   const kickoffSentRef = useRef(false);
   useEffect(() => {
-    // A named kickoff, or free text from a "Fix it" pressed outside the chat.
+    // A named kickoff, or free text from a "Draft the fix" pressed outside the chat.
     const text = KICKOFF_MESSAGES[kickoff] || (kickoff?.startsWith(ASK_PREFIX) ? kickoff.slice(ASK_PREFIX.length) : "");
     if (!text || kickoffSentRef.current || phase !== Phase.READY || !agent.attached) return;
     kickoffSentRef.current = true;

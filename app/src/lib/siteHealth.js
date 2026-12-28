@@ -143,11 +143,11 @@ export function runFromAudit(audit) {
 /** How many findings a run holds, across every area. */
 export const findingCount = (run) => run.areas.reduce((n, a) => n + a.findings.length, 0);
 
-// What every "Fix it" asks for, whichever chat it goes to.
+// What every "Draft the fix" asks for, whichever chat it goes to.
 const FIX_ASK = "Tell me exactly what to change and on which pages, then propose the change for my approval. Only this fix.";
 
 /**
- * What "Fix it" asks the audit agent, on the person's behalf. It quotes the
+ * What "Draft the fix" asks the audit agent, on the person's behalf. It quotes the
  * fix in the report's own words, so the agent works on that one and says
  * what it would change before changing anything.
  */

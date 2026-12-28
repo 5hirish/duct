@@ -58,7 +58,7 @@ export const SKILLS = [
     title: msg`Site audit`,
     description: msg`Checks your website the way a search engine reads it, scores it, and ranks what to fix first.`,
     ask: msg`Audit my website and tell me what to fix first.`,
-    waits: msg`The report appears on your canvas. Press Fix it on any fix and Duct works out that one change with you. Your site is never changed for you.`,
+    waits: msg`The report appears on your canvas. Press Draft the fix on any fix and Duct works out that one change with you. Your site is never changed for you.`,
   },
   {
     name: "dashboard",

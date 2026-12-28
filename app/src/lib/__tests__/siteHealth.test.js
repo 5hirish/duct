@@ -28,7 +28,7 @@ describe("runFromAudit", () => {
     expect(run.fixes.map((f) => f.rank)).toEqual([1, 2, 3, 4, 5]);
     expect(run.fixes.map((f) => f.id)).toEqual(AUDIT_REPORT.top_priorities.map((p) => p.finding_id));
     expect(run.fixes[0]).toMatchObject({ title: AUDIT_REPORT.top_priorities[0].title, impact: "high", effort: "low", pages: 3, area: "on_page_seo" });
-    // The fix carries the finding's recommendation, which is what "Fix it" quotes.
+    // The fix carries the finding's recommendation, which is what "Draft the fix" quotes.
     expect(run.fixes[0].how).toContain("three-row price table");
   });
 

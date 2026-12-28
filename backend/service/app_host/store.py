@@ -21,8 +21,9 @@ member's yes and no to what it may use live here too (``grant_*``).
 
 **What the host keeps for an app** sits beside what the app keeps, under
 kinds the app cannot name: the addresses a search returned (``web_*``) and
-the ideas ``post_ideas`` answered each day (``ideas_*``), always the
-project's, never one member's.
+the ideas ``post_ideas`` answered each day (``ideas_*``) and the checks
+``site_check`` ran on a site each day (``checks_*``), always the project's,
+never one member's.
 
 Everything here takes the session it is given and commits nothing: the
 caller commits once, with the activity row.
@@ -38,7 +39,7 @@ from uuid import UUID
 from sqlalchemy import delete, func, select, update
 from sqlmodel import Session
 
-from models.app_store import KIND_DB, KIND_GRANT, KIND_IDEAS, KIND_KV, KIND_WEB, AppStoreEntry
+from models.app_store import KIND_CHECK, KIND_DB, KIND_GRANT, KIND_IDEAS, KIND_KV, KIND_WEB, AppStoreEntry
 from utils.dates import utcnow
 
 KEY_MAX_CHARS = 150
@@ -59,6 +60,15 @@ WEB_MAX_URLS = 200
 #: last week is not offered again, short enough that one worth telling twice
 #: comes back within the month.
 IDEAS_KEPT_DAYS = 14
+#: How many days of a site's checks are kept: a month, so someone who looks
+#: every week or two is still told what changed since last time, and what an
+#: app holds for a site never grows past thirty small rows.
+CHECKS_KEPT_DAYS = 30
+#: The longest host a day of checks is kept under. The key is the host, a
+#: slash and a ten-character day, in a column of 200.
+CHECK_HOST_MAX_CHARS = 180
+# Between a host and its day in a check's key. No host holds one.
+_CHECK_DAY = "/"
 LIST_MAX = 200
 
 
@@ -91,6 +101,8 @@ class AppStore(Protocol):
     def ideas_set(self, day: str, entry: dict) -> None: ...
     def ideas_passed(self, day: str) -> list[str]: ...
     def ideas_pass(self, day: str, refs: list[str]) -> None: ...
+    def checks_get(self, host: str) -> dict[str, dict]: ...
+    def checks_set(self, host: str, day: str, entry: dict, *, replace: bool = False) -> None: ...
     def grants_of(self, user_id: UUID) -> dict[str, bool]: ...
     def grant_of(self, user_id: UUID, permission: str) -> bool | None: ...
     def grant_set(self, user_id: UUID, permission: str, allowed: bool) -> bool: ...
@@ -289,6 +301,57 @@ class TableAppStore:
         row.value, row.size_bytes, row.updated_at = data, len(data), utcnow()
         self._db.flush()
 
+    # -- what site_check found, by site and day ---------------------------------------
+
+    def _check_host(self, host: str) -> str:
+        if not host or len(host) > CHECK_HOST_MAX_CHARS or _CHECK_DAY in host:
+            raise StorageRefused("a site is named by its host", code="bad_arguments")
+        return host + _CHECK_DAY
+
+    def checks_get(self, host: str) -> dict[str, dict]:
+        """Every day kept for ``host``, as ``{day: entry}``. A month of small
+        rows at most, read whole: the caller wants today's and the one before."""
+        mine = self._check_host(host)
+        rows = self._db.execute(
+            select(AppStoreEntry.key, AppStoreEntry.value).where(
+                AppStoreEntry.project_id == self._project, AppStoreEntry.app_id == self._app,
+                AppStoreEntry.kind == KIND_CHECK, AppStoreEntry.key.startswith(mine, autoescape=True),
+            )
+        ).all()
+        return {key[len(mine):]: json.loads(bytes(value).decode("utf-8")) for key, value in rows}
+
+    def checks_set(self, host: str, day: str, entry: dict, *, replace: bool = False) -> None:
+        """Keep ``host``'s entry for ``day``, and drop every kept day, of any
+        site, older than ``CHECKS_KEPT_DAYS`` before it.
+
+        A day is written once: a second write breaks the table's unique key,
+        which is how two members checking a site in the same minute are told
+        apart, and the caller reads the first one back (``site_check.py``).
+        ``replace`` writes over the day instead: the person asked for the
+        check again."""
+        key = self._check_host(host) + day
+        data = json.dumps(entry, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        oldest = (date.fromisoformat(day) - timedelta(days=CHECKS_KEPT_DAYS)).isoformat()
+        kept = self._db.execute(
+            select(AppStoreEntry.id, AppStoreEntry.key).where(
+                AppStoreEntry.project_id == self._project, AppStoreEntry.app_id == self._app,
+                AppStoreEntry.kind == KIND_CHECK,
+            )
+        ).all()
+        # The day is read off each key here, never compared in SQL: a host
+        # leads the key, and a database's collation orders dots and hyphens
+        # its own way.
+        if old := [row_id for row_id, kept_key in kept if kept_key.rsplit(_CHECK_DAY, 1)[-1] < oldest]:
+            self._db.execute(delete(AppStoreEntry).where(AppStoreEntry.id.in_(old)))
+        row = self._row(KIND_CHECK, key) if replace else None
+        if row is None:
+            row = AppStoreEntry(project_id=self._project, app_id=self._app, kind=KIND_CHECK, key=key, value=data)
+        else:
+            row.version += 1
+        row.value, row.size_bytes, row.updated_at = data, len(data), utcnow()
+        self._db.add(row)
+        self._db.flush()
+
     # -- what a member said yes or no to --------------------------------------------
 
     def grants_of(self, user_id: UUID) -> dict[str, bool]:
@@ -337,6 +400,7 @@ def delete_app_data(session: Session, project_id: UUID, app_id: UUID) -> int:
 
 
 __all__ = [
-    "DB_MAX_BYTES", "IDEAS_KEPT_DAYS", "KEY_MAX_CHARS", "KV_MAX_BYTES", "KV_MAX_KEYS", "KV_VALUE_MAX_BYTES",
+    "CHECK_HOST_MAX_CHARS", "CHECKS_KEPT_DAYS", "DB_MAX_BYTES", "IDEAS_KEPT_DAYS", "KEY_MAX_CHARS", "KV_MAX_BYTES",
+    "KV_MAX_KEYS", "KV_VALUE_MAX_BYTES",
     "AppStore", "StaleWrite", "StorageRefused", "TableAppStore", "delete_app_data", "store_for",
 ]

@@ -10,7 +10,7 @@
  *    height, under a PinLayer, because pointing at a part is the canvas's
  *    whole argument;
  *  - the SEO audit's report (the site-audit skill): the report the SEO Audit
- *    screen draws, under the same pins, and "Fix it" on a fix asks the canvas
+ *    screen draws, under the same pins, and "Draft the fix" on a fix asks the canvas
  *    agent for that one fix in this chat;
  *  - an HTML brief: a sandboxed frame under the frame policy, at a fixed
  *    height with its own scroll (a model's page cannot be measured from out
@@ -282,7 +282,7 @@ export function useBoardFrames({
         // The stored row a public link is made of (#838), where one can be.
         share: canShare(doc) ? doc : null,
         // Whoever a fix would be handed to is working unless the session is
-        // idle, so the audit's "Fix it" buttons wait, as its own screen's do.
+        // idle, so the audit's "Draft the fix" buttons wait, as its own screen's do.
         body: <StoredBody doc={doc} title={title} pins={pins} onOpen={onOpen} loadFrame={load} onSendMessage={onSendMessage} busy={!idle} />,
       });
     }
@@ -607,7 +607,7 @@ function FrameError({ code, onRetry }) {
 const DESK_PINS = "[&>[data-pin-ui]:first-child]:hidden";
 const barOwnsPins = (mode) => mode === FrameMode.DESK || mode === FrameMode.FOCUS;
 
-/** The SEO audit's report, drawn as the SEO Audit screen draws it. "Fix it"
+/** The SEO audit's report, drawn as the SEO Audit screen draws it. "Draft the fix"
  *  asks for that one fix in this chat, by its number and with none of the
  *  report's words (`boardFixAsk` says why); with nobody to ask, the cards
  *  have no button. */

@@ -68,15 +68,17 @@ from service.app_host.store import IDEAS_KEPT_DAYS, store_for
 from service.activity import log_activity
 from service.analytics import capture_event
 from service.app_host.tools import (
-    ACTION_IDEAS_WRITTEN, APP_AGENT_TYPE, APP_SOURCE, EVENT_IDEAS_SHOWN, AppCall, _limited, _release, app_name, ok,
-    refused,
+    ACTION_IDEAS_WRITTEN, APP_AGENT_TYPE, APP_SOURCE, EVENT_IDEAS_SHOWN, AppCall, _limited, _Refused, _release,
+    app_name, ok, refused,
 )
+# The day a brief is for. The rule is the host's (``tools.local_day``), shared
+# with every answer kept by the day; the name is this module's.
+from service.app_host.tools import local_day as brief_day
 from service.model_settings import get_model_settings
 from service.project_config import offered_content_language
 from service.provider_keys import stored_keys_for
 from service.ratelimit import RateLimit
 from service.usage import recorded
-from utils.dates import utcnow
 
 logger = logging.getLogger(__name__)
 
@@ -93,10 +95,6 @@ STATUS_EMPTY = "empty"
 # someone posting a few times a week; the reader's own default is a fortnight,
 # sized for a plan.
 WINDOW_DAYS = 7
-# How far the app's "today" may sit from the server's. The reader's local date
-# is a day ahead or behind UTC for half the world; anything further is a wrong
-# clock or a made-up day, and would mint a brief (and a model call) per date.
-TODAY_SLACK_DAYS = 1
 # How long the one model call may take. A Light model answers this in a few
 # seconds; past a minute the person has left the page.
 IDEAS_TIMEOUT_SECONDS = 60.0
@@ -140,27 +138,6 @@ class _Ask:
     audience: str
     language: str
     provider_keys: Mapping[Any, str] = field(default_factory=dict, repr=False)
-
-
-class _Refused(Exception):
-    """The work stopped for a reason the app is told as a code."""
-
-    def __init__(self, result: dict) -> None:
-        super().__init__(result["structuredContent"]["code"])
-        self.result = result
-
-
-def brief_day(today: Any, *, server_today: date | None = None) -> date:
-    """The day a brief is for: the reader's own ``today`` when it is a date
-    within ``TODAY_SLACK_DAYS`` of the server's, else the server's."""
-    ours = server_today or utcnow().date()
-    try:
-        theirs = date.fromisoformat(today) if isinstance(today, str) else None
-    except ValueError:
-        theirs = None
-    if theirs is None or abs((theirs - ours).days) > TODAY_SLACK_DAYS:
-        return ours
-    return theirs
 
 
 def _model_run(ask: _Ask) -> JobRun:

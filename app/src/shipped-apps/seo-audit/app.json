@@ -1,0 +1,20 @@
+{
+  "key": "seo-audit",
+  "title": "SEO audit",
+  "icon": "search",
+  "manifest": {
+    "description": "What search engines see on your site, and what to fix first.",
+    "display": ["page"],
+    "capabilities": {
+      "tools": ["ask_duct", "site_check"],
+      "reasons": {
+        "site_check": "Reads your homepage, or a competitor's, the way a search engine does.",
+        "ask_duct": "Opens Canvas with the request for an audit or a fix typed in."
+      }
+    }
+  },
+  "run": {
+    "title": "SEO audit",
+    "verdict": "What's wrong with my site, and what do I fix first?"
+  }
+}

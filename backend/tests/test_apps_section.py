@@ -153,6 +153,7 @@ def test_a_listed_app_is_a_card_of_its_newest_version_without_its_source(env):
         "title": "Budget planner",
         "description": "Plan a month of spend.",
         "source": SOURCE_MEMBER,
+        "shipped": "",
         "icon": "calculator",
         "version": 2,
         "updated_at": v2.created_at.isoformat(),

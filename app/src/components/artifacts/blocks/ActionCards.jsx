@@ -48,7 +48,9 @@ const Rank = ({ n, large = false }) => (
  * card: the rest of what was found is behind the report's door.
  *
  * The button calls `ctx.onAction("fix", item)`. Where nothing can act on it
- * (a place with no agent to hand the fix to), there is no button.
+ * (a place with no agent to hand the fix to), there is no button. It reads
+ * "Draft the fix" on every card: "Fix it" left the persona asking whether
+ * Duct was about to change her live site (#950), and it never does.
  */
 export default function ActionCards({ block, ctx }) {
   const { i18n } = useLingui();
@@ -84,7 +86,7 @@ export default function ActionCards({ block, ctx }) {
               </div>
               {act && (
                 <Button size="lg" disabled={ctx.busy} onClick={() => act(first)}>
-                  <Trans>Fix it with Duct</Trans>
+                  <Trans>Draft the fix</Trans>
                   <ArrowRight data-icon="inline-end" />
                 </Button>
               )}
@@ -104,8 +106,8 @@ export default function ActionCards({ block, ctx }) {
                 <div className="mt-auto flex items-end justify-between gap-2 pt-1">
                   <span className="text-sm font-semibold">{i18n._(IMPACT[item.impact] || IMPACT.medium)}</span>
                   {act && (
-                    <Button size="sm" variant="outline" className="shrink-0" aria-label={i18n._(msg`Fix it, number ${rank}`)} disabled={ctx.busy} onClick={() => act(item)}>
-                      <Trans>Fix it</Trans>
+                    <Button size="sm" variant="outline" className="shrink-0" aria-label={i18n._(msg`Draft the fix, number ${rank}`)} disabled={ctx.busy} onClick={() => act(item)}>
+                      <Trans>Draft the fix</Trans>
                       <ArrowRight data-icon="inline-end" />
                     </Button>
                   )}

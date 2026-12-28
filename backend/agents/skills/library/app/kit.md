@@ -87,7 +87,7 @@ Styled with Tailwind classes, as in shadcn. `cn(...)` merges classes.
 ## duct/host: what the app reaches through Duct
 
 Every call goes through Duct to a tool the manifest declares in `capabilities.tools`; a page drawn alone has no host and each call fails with code `no_host`, so draw the run first.
-- `callTool(name, args)`: a tool's structured result; throws `HostError` (`.message`, `.code`: `not_declared`, `rate_limited`, `too_large`, `no_host`, …)
+- `callTool(name, args)`: a tool's structured result; throws `HostError` (`.message`, `.code`: `not_declared`, `rate_limited`, `too_large`, `no_host`, …; `.data`: the refusal's other fields, such as `retry_after`)
 - `useTool(name, args)`: `{ data, error, loading, reload }`, called again when `args` change
 - `useStored(key, initial)`: `[value, setValue, { loaded, saving, error }]`, state kept between visits (needs `storage`)
 - `storage.get(key)`, `.set(key, value)`, `.delete(key)`, `.list(prefix)`: JSON values (needs `storage`)

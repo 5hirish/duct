@@ -71,6 +71,26 @@ async def _fetch_and_extract(client: Any, url: str, page_type: str) -> Any:
     return signals
 
 
+async def read_plan(
+    client: Any, root_url: str, *, max_blog_posts: int = 5, light: bool = False,
+) -> tuple[CrawlPlan, str, str]:
+    """What a crawl knows before it reads a page: the plan (the sitemap and
+    the pages chosen from it), robots.txt and llms.txt.
+
+    The first step of ``run_crawl``, and the whole of what the free score
+    needs past the root page (``agents/audit/prefetch.score_once``)."""
+    plan = await fetch_crawl_plan(client, root_url, max_blog_posts=max_blog_posts, light=light)
+
+    # Fetch robots.txt + llms.txt concurrently. llms.txt may not exist; SPAs
+    # often return a 200 HTML page for unknown paths, so treat an HTML
+    # response as "not found".
+    from service.crawl.sitemap import _is_html_body
+    robots_coro = fetch_text(client, plan.robots_txt_url)
+    llms_coro = fetch_text(client, plan.llms_txt_url)
+    (robots_text, _), (llms_raw, _) = await asyncio.gather(robots_coro, llms_coro)
+    return plan, robots_text, "" if _is_html_body(llms_raw) else llms_raw
+
+
 async def run_crawl(
     root_url: str,
     max_blog_posts: int = 5,
@@ -82,16 +102,7 @@ async def run_crawl(
     are read, seconds before the pages are: the SEO page's free score needs
     only those two to finish its checks."""
     async with make_client() as client:
-        plan = await fetch_crawl_plan(client, root_url, max_blog_posts=max_blog_posts, light=light)
-
-        # Fetch robots.txt + llms.txt concurrently. llms.txt may not exist; SPAs
-        # often return a 200 HTML page for unknown paths, so treat an HTML
-        # response as "not found".
-        from service.crawl.sitemap import _is_html_body
-        robots_coro = fetch_text(client, plan.robots_txt_url)
-        llms_coro = fetch_text(client, plan.llms_txt_url)
-        (robots_text, _), (llms_raw, _) = await asyncio.gather(robots_coro, llms_coro)
-        llms_text = "" if _is_html_body(llms_raw) else llms_raw
+        plan, robots_text, llms_text = await read_plan(client, root_url, max_blog_posts=max_blog_posts, light=light)
         if on_plan is not None:
             on_plan(plan, robots_text)
 

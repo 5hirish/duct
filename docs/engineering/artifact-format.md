@@ -1,6 +1,6 @@
 # The artifact format: a folder that Duct can show, keep and refresh
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-24
+**Author:** Shirish Kadam · **Updated:** 2026-12-27
 
 An artifact is a small thing Duct shows a person and keeps for them: a report
 today, a widget or a small app later. It is one folder in an open shape, so
@@ -313,6 +313,7 @@ and says which changes ask every time.
 | `storage` (`get`, `set`, `delete`, `list`) | JSON values per app and project | 1 MB, 500 keys, 256 KB a value |
 | `db` (`sql` or `batch`) | SQLite per app and project, run by the backend | 5 MB, 1.5 s a query, 1,000 rows |
 | `web_search`, `web_fetch` | Search on the owner's own key; addresses WebReach allows | 10 and 30 in 10 minutes |
+| `site_check` (`today`, `url`, `again`) | The twelve free SEO checks on the homepage of the project's own site or one it names, by the audit's own code and no model; a day's answer is kept and read back, and the project's own site comes with its newest stored audit in brief | 30 answers in 10 minutes, 6 fetches an hour |
 | `propose_change` | A change set, `source="app"`, which policy never applies | 10 an hour |
 | `mcp/<server>/<tool>` | The viewer's own server, a trusted preset's read-only tool | Their yes per app and tool; 30 a minute |
 

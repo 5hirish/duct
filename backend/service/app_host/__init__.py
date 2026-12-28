@@ -21,6 +21,9 @@ MCP servers.
   standard library's SQLite, with no way to the disk.
 * ``ideas`` is ``post_ideas``, the one tool here that calls a model: what is
   worth posting today, answered once a day on the calling member's own key.
+* ``site_check`` is the tool of that name: a site's twelve free homepage
+  checks by the audit's own code, once a day, each day kept, with the
+  project's stored audit of its own site in brief. No model.
 * ``shipped`` puts the apps that ship with Duct in every project and keeps
   them at their shipped version (``_shipped`` is their generated source).
 
@@ -49,7 +52,9 @@ prompt, and the frame is never trusted to keep them:
 4. **The web by WebReach** (``agents/core/web_reach.py``): the project's own
    site, a plain page of a site the project names as a competitor, and an
    address a search returned to this app. An address the app makes up on
-   anyone else's site cannot carry a figure out.
+   anyone else's site cannot carry a figure out. ``site_check`` is held to
+   the same rule and to less: of another site it names the host alone, and
+   the homepage is what is read.
 5. **Propose, never apply**: ``propose_change`` lands as a change set
    (``source="app"``), which ``service/execution/policy.py`` never applies
    by itself. No tool here approves, applies, publishes or connects.
