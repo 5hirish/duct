@@ -77,6 +77,25 @@ published without one. The same script, with no arguments, holds
   longer sees the address of an invitation, a shared audit or the website you
   check.
 
+## [0.12.1] — 2026-12-28
+
+On a Mac, the recording bar's More menu can now switch the camera and the
+computer's sound off and on while you record, and the bar tells you when you
+talk into a muted mic.
+
+### Added
+
+- **Switch the camera off and on while recording** (#948). Off lets the camera
+  go, so its light goes out and nothing of it is kept. The finished video and
+  the editor's previews show no camera for that stretch. Switched back on, a
+  camera takes a second or two to wake.
+- **Switch the computer's sound off and on while recording** (#947), for a
+  take that records it. The stretch it is off for has no sound in any file.
+  This was in 0.12.0 already, without a line here.
+- **The bar says so when you talk into a muted mic** (#946). It listens to how
+  loud the mic is and keeps nothing; macOS goes on showing the mic in use
+  while a take is muted. This was in 0.12.0 already, without a line here.
+
 ## [0.12.0] — 2026-12-25
 
 Your Mac can now make transcripts itself: free, and the recording stays on it.

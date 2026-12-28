@@ -9,7 +9,7 @@ from __future__ import annotations
 ENTITY_CATALOG = {
     "connector_id": "github",
     "schema_version": "1.0.0",
-    "last_audited": "2026-09-28",
+    "last_audited": "2026-12-28",
     "api_version": "github-rest-2022-11-28",
     "audit_notes": "Aligned with service/github/fetch.py work-event rows.",
     "entities": [
