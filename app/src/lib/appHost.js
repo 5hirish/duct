@@ -22,11 +22,13 @@
 // Duct's, never the app's.
 //
 // Some tools are the host's own (`local`): they act in this browser, and Duct
-// never runs them or sees what they were given. `ask_duct` is the one today
-// (`askDuctTool`): it opens Canvas with a request typed for the person to
-// read, change and send. It is held to the same declaration and limits as a
-// tool Duct runs. Once one has run, Duct is told its name and nothing else,
-// so a press of "Draft this" is counted somewhere (#910).
+// never runs them. `ask_duct` (`askDuctTool`) opens Canvas with a request
+// typed for the person to read, change and send. `open_duct` (`openDuctTool`)
+// opens one of the pages of Duct the host names, never an address the app
+// gives. Both are held to the same declaration and limits as a tool Duct
+// runs. Once one has run, Duct is told its name, and for `open_duct` which
+// kind of page (`TOLD`), so a press is counted somewhere (#910). What was
+// typed and which post was opened stay in this browser.
 //
 // An app drawn with no host (a card's look inside on the Apps page, a public
 // share link) still gets a caller when it declares tools
@@ -42,7 +44,9 @@
 //
 // Also what an app uses, for that card and the Access list (`accessOf`).
 //
-// Plain module, no imports: vitest runs it under Node with `send` faked.
+// Plain module: vitest runs it under Node with `send` faked.
+
+import { PLAN_FROM_WORK_HREF, postHref } from "./contentLinks.js";
 
 /** Where a call goes, for an app stored as `artifactId`. */
 export const appCallPath = (artifactId) => `/api/user/apps/${encodeURIComponent(artifactId)}/call`;
@@ -90,8 +94,10 @@ const DUCT_TOOLS = {
   web_fetch: "web",
   site_check: "web",
   audit_summary: "project",
+  read_plans: "project",
   propose_change: "changes",
   ask_duct: "ask",
+  open_duct: "open",
   storage: "storage",
   db: "storage",
 };
@@ -99,9 +105,9 @@ const DUCT_TOOLS = {
 /** Groups Duct reads for an app, which a person can turn off (catalogue.py `READS`), in the order listed. */
 const READS = ["data", "project", "memory", "web"];
 // What an app does rather than reads, none with a switch: a change waits for
-// approval, a request typed into Canvas waits to be sent, and what is saved
-// stays in Duct.
-const CHANGES = ["changes", "ask", "storage"];
+// approval, a request typed into Canvas waits to be sent, a page opens only on
+// a press, and what is saved stays in Duct.
+const CHANGES = ["changes", "ask", "open", "storage"];
 const MAX_REASON = 120;
 
 /** What a stored manifest declares: `{ tools, entities, sources }`, lists of strings, and `reasons` by tool. */
@@ -166,6 +172,13 @@ export function answered(structuredContent) {
 const METHOD_NOT_FOUND = -32601;
 const listed = (tools) => ({ tools: tools.map((name) => ({ name, inputSchema: { type: "object" } })) });
 
+const browserActivation = () => globalThis.navigator?.userActivation;
+/** Whether the person has just pressed something. A browser that keeps no record is not held to it. */
+function isPressed(activation) {
+  const press = activation();
+  return !press || Boolean(press.isActive);
+}
+
 /**
  * The host's own `ask_duct`: `({ text }) => CallToolResult`. `open(text)` is
  * what shows the request to the person (AppView opens Canvas with it typed).
@@ -176,17 +189,51 @@ const listed = (tools) => ({ tools: tools.map((name) => ({ name, inputSchema: { 
  * of that press (`navigator.userActivation`), which a press inside the app's
  * frame also sets on this window; a browser without one is not held to it.
  */
-export function askDuctTool({ open, activation = () => globalThis.navigator?.userActivation }) {
+export function askDuctTool({ open, activation = browserActivation }) {
   return async function askDuct(args) {
     const text = typeof args?.text === "string" ? args.text.trim() : "";
     if (!text) return refusal(REFUSAL.badArguments, "text is the request to type, in words.");
     if (text.length > ASK_MAX_CHARS) return refusal(REFUSAL.badArguments, `text is at most ${ASK_MAX_CHARS} characters.`);
-    const pressed = activation();
-    if (pressed && !pressed.isActive) return refusal(REFUSAL.needsClick, "Ask when the person presses a button, not before.");
+    if (!isPressed(activation)) return refusal(REFUSAL.needsClick, "Ask when the person presses a button, not before.");
     open(text);
     return answered({ opened: true });
   };
 }
+
+/** A post's reference, whole: nothing before or after it, so it can add nothing to an address. */
+const POST_REFERENCE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
+/** The pages an app may open, by kind: each answers its address, or "" for a call that does not name one. */
+const DUCT_PAGES = {
+  post: ({ post }) => (typeof post === "string" && POST_REFERENCE.test(post) ? postHref(post) : ""),
+  plan_from_work: () => PLAN_FROM_WORK_HREF,
+};
+
+/**
+ * The host's own `open_duct`: `({ kind, post }) => CallToolResult`. `open(href)`
+ * is what moves the person there (AppView's router).
+ *
+ * The address is written here from the kind, and the app supplies no part of
+ * it but a post's reference, checked whole: an address in the arguments is
+ * never read. A page opens only when the person has just pressed something, as
+ * for `ask_duct`. A post of another project, or a deleted one, opens on that
+ * page's own "not found": the page checks who may read it.
+ */
+export function openDuctTool({ open, activation = browserActivation }) {
+  return async function openDuct(args) {
+    const kind = args?.kind;
+    if (typeof kind !== "string" || !Object.hasOwn(DUCT_PAGES, kind)) return refusal(REFUSAL.badArguments, `kind is one of: ${Object.keys(DUCT_PAGES).join(", ")}.`);
+    const href = DUCT_PAGES[kind](args);
+    if (!href) return refusal(REFUSAL.badArguments, "post is a post's reference, as Duct gave it.");
+    if (!isPressed(activation)) return refusal(REFUSAL.needsClick, "Open a page when the person presses a button, not before.");
+    open(href);
+    return answered({ opened: true });
+  };
+}
+
+/** What Duct is told once a host tool has run, beside its name. Nothing for a tool that is not here. */
+const TOLD = { open_duct: ({ kind }) => ({ kind }) };
+const toldOf = (name, args) => (Object.hasOwn(TOLD, name) ? TOLD[name](args) : {});
 
 /**
  * The caller for an app that declares tools and is drawn with no host: it
@@ -207,8 +254,8 @@ export function createHostlessCaller({ manifest }) {
  * `send({ name, arguments })` asks Duct and resolves to its `CallToolResult`
  * (AppView passes `authedRequest` on `appCallPath`; /preview a fake).
  * `local` maps a tool's name to a handler the host runs here,
- * `(arguments) => CallToolResult`. Duct never runs a tool in it and never
- * sees what it was given; once one has run, Duct is told its name.
+ * `(arguments) => CallToolResult`. Duct never runs a tool in it; once one has
+ * run, Duct is told its name and what `TOLD` keeps of what it was given.
  * `askConsent(permission)` resolves to whether the person allowed the app that
  * tool of theirs, once they answer the host's card. `now` and `limits` are
  * for tests.
@@ -251,10 +298,10 @@ export function createAppCaller({ manifest, send, local = {}, askConsent, now = 
     try {
       let answer = await ask();
       // A tool the host ran itself is told to Duct once it has run: its name
-      // and nothing it was given. Duct runs nothing and keeps that it
+      // and what `TOLD` keeps. Duct runs nothing and keeps that it
       // happened, the only record of a press (backend tools.py `_told`). Not
       // awaited: the app has its answer, and a telling that fails changes none of it.
-      if (own && answer && answer.isError === false) Promise.resolve().then(() => send({ name, arguments: {} })).catch(() => {});
+      if (own && answer && answer.isError === false) Promise.resolve().then(() => send({ name, arguments: toldOf(name, args) })).catch(() => {});
       if (answer?.isError && answer.structuredContent?.code === "needs_consent" && askConsent) {
         clearTimeout(timer);
         // The person's answer is not on the call's clock: they read first.

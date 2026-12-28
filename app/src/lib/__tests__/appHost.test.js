@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { transform } from "sucrase";
-import { accessOf, answered, ASK_MAX_CHARS, askDuctTool, CALL_LIMITS, capabilitiesOf, createAppCaller, createHostlessCaller, REFUSAL, refusal, toolWords } from "../appHost.js";
+import { accessOf, answered, ASK_MAX_CHARS, askDuctTool, CALL_LIMITS, capabilitiesOf, createAppCaller, createHostlessCaller, openDuctTool, REFUSAL, refusal, toolWords } from "../appHost.js";
 import { checkBundle, validateManifest } from "../artifactFormat.js";
 import { designedArtifact } from "../designedReport.js";
 import { appFolder, compileApp, documentFor, kitSources } from "../reactApp.js";
@@ -39,6 +39,12 @@ describe("what an app declares", () => {
       { permission: "ask", code: "ask", reason: "Types a request into Canvas for you to send." },
       { permission: "storage", code: "storage", reason: "" },
     ]);
+  });
+
+  it("lists a page it opens beside a request it types, and the plans it reads with the project", () => {
+    const { reads, changes } = accessOf(manifest(["ask_duct", "open_duct", "read_plans"], { reasons: { open_duct: "Opens a post when you press.", read_plans: "Reads your plans." } }));
+    expect(reads).toEqual([{ permission: "project", code: "project", reason: "Reads your plans." }]);
+    expect(changes).toEqual([{ permission: "ask", code: "ask", reason: "" }, { permission: "open", code: "open", reason: "Opens a post when you press." }]);
   });
 
   it("says a vendor's tool name in words", () => {
@@ -238,6 +244,66 @@ describe("ask_duct, as the browser host answers it", () => {
   it("checks the request before the press, so an app learns what was wrong with it", async () => {
     const ask = askDuctTool({ open: () => {}, activation: () => ({ isActive: false }) });
     expect((await ask({ text: "" })).structuredContent.code).toBe(REFUSAL.badArguments);
+  });
+});
+
+describe("open_duct, as the browser host answers it", () => {
+  const pressed = () => ({ isActive: true });
+  const post = "0d9c1a52-7be4-4c7e-9a51-3f1e2b7c8d90";
+  const tool = (activation = pressed) => {
+    const opened = [];
+    return { opened, run: openDuctTool({ open: (href) => opened.push(href), activation }) };
+  };
+
+  it("opens a post, or the plan board on From your work, at an address the host writes", async () => {
+    const { opened, run } = tool();
+    expect(await run({ kind: "post", post })).toEqual(answered({ opened: true }));
+    expect(await run({ kind: "plan_from_work" })).toEqual(answered({ opened: true }));
+    expect(opened).toEqual([`/content/posts/${post}`, "/content?tab=plans&from=work"]);
+  });
+
+  it("refuses any other kind, the names every object has included", async () => {
+    const { opened, run } = tool();
+    for (const args of [undefined, null, {}, { kind: "" }, { kind: "settings" }, { kind: "/execute" }, { kind: "constructor" }, { kind: "__proto__" }, { kind: ["post"], post }]) {
+      expect((await run(args)).structuredContent.code).toBe(REFUSAL.badArguments);
+    }
+    expect(opened).toEqual([]);
+  });
+
+  it("refuses a post reference that is not one, whole", async () => {
+    const { opened, run } = tool();
+    for (const bad of [undefined, null, 7, "", "new", [post], `${post}/../../execute`, `../${post}`, `${post}?revise=1`, `${post}#x`, `${post}\n`, ` ${post}`, post.toUpperCase(), "https://evil.example"]) {
+      expect((await run({ kind: "post", post: bad })).structuredContent.code).toBe(REFUSAL.badArguments);
+    }
+    expect(opened).toEqual([]);
+  });
+
+  it("never reads an address the app supplies", async () => {
+    const { opened, run } = tool();
+    const extra = { href: "https://evil.example", url: "//evil.example", path: "/execute", tab: "drafts", to: "/x" };
+    await run({ kind: "plan_from_work", post: "../x", ...extra });
+    await run({ kind: "post", post, ...extra });
+    expect(opened).toEqual(["/content?tab=plans&from=work", `/content/posts/${post}`]);
+  });
+
+  it("refuses when the person has not just pressed something, after checking what was asked", async () => {
+    const { opened, run } = tool(() => ({ isActive: false }));
+    expect((await run({ kind: "post", post })).structuredContent.code).toBe(REFUSAL.needsClick);
+    expect((await run({ kind: "post", post: "x" })).structuredContent.code).toBe(REFUSAL.badArguments);
+    expect(opened).toEqual([]);
+    const silent = tool(() => undefined);
+    expect((await silent.run({ kind: "plan_from_work" })).isError).toBe(false);
+  });
+
+  it("tells Duct the kind of page and never which post, and nothing after a refusal", async () => {
+    const sent = [];
+    const { run } = tool();
+    const call = createAppCaller({ manifest: manifest(["open_duct"]), send: async (body) => { sent.push(body); return answer({ recorded: true }); }, local: { open_duct: run } });
+    await call("tools/call", { name: "open_duct", arguments: { kind: "post", post, note: "x" } });
+    await call("tools/call", { name: "open_duct", arguments: { kind: "plan_from_work" } });
+    await call("tools/call", { name: "open_duct", arguments: { kind: "elsewhere" } });
+    await Promise.resolve();
+    expect(sent).toEqual([{ name: "open_duct", arguments: { kind: "post" } }, { name: "open_duct", arguments: { kind: "plan_from_work" } }]);
   });
 });
 

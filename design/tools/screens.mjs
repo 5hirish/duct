@@ -410,6 +410,26 @@ export const SCREENS = [
   canvasState("seo-audit-unreachable", "SEO audit · the site could not be reached"),
   canvasState("seo-audit-turned-off", "SEO audit · switched off"),
   canvasState("seo-audit-cover", "SEO audit · no host"),
+  // Planner (#962), the third app Duct ships, state by state, shot from
+  // /preview for the same reason.
+  canvasState("planner", "Planner · the week"),
+  canvasState("planner-every-day", "Planner · a post for every date"),
+  canvasState("planner-upcoming", "Planner · a plan still ahead"),
+  canvasState("planner-pick-failed", "Planner · another plan did not load", async (page) => {
+    const app = page.frameLocator("iframe").first();
+    await app.getByRole("button", { name: "Two weeks of posts" }).click();
+    await app.getByRole("menuitemradio", { name: /The December launch/ }).click();
+    await app.getByText("That plan didn’t load.").waitFor({ timeout: 10000 });
+  }),
+  canvasState("planner-done", "Planner · this week is written"),
+  canvasState("planner-ended", "Planner · the plan ended"),
+  canvasState("planner-no-plan", "Planner · no plan yet"),
+  canvasState("planner-no-plan-bare", "Planner · nothing to plan from"),
+  canvasState("planner-long", "Planner · long words"),
+  canvasState("planner-reading", "Planner · reading the plan"),
+  canvasState("planner-failed", "Planner · the plan did not load"),
+  canvasState("planner-turned-off", "Planner · switched off"),
+  canvasState("planner-cover", "Planner · no host"),
   // The screen the app took the place of. /audit/seo now sends a person on to
   // the app and keeps this screen for onboarding's arrival (`seoCheckPath`:
   // a crawl, a parked audit), so both are opened the way onboarding opens them.

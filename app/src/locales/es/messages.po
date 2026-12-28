@@ -2356,6 +2356,10 @@ msgstr "Mientras escribías se guardó una versión más nueva. Las dos quedan e
 msgid "A one-off. The report is still saved."
 msgstr "Puntual. El informe sigue guardado."
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "A page it opens in Duct"
+msgstr "Una página que abre en Duct"
+
 #: src/components/models/JobPlaces.jsx
 msgid "a picture"
 msgstr "una imagen"
@@ -20957,6 +20961,10 @@ msgstr "Cuando se publica una versión en GitHub"
 #: src/components/content/PublishModal.jsx
 msgid "When to post"
 msgstr "Cuándo publicar"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "When you press"
+msgstr "Cuando presionas"
 
 #: src/components/onboarding/FrontDoor.jsx
 #~ msgid "When you’re ready, Duct connects Google Ads, GA4, Search Console and Meta Ads — read-only, and only the ones you pick."

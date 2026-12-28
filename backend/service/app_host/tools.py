@@ -24,7 +24,9 @@ post_ideas         6 model calls an hour       billed to the member's key
 site_check         30 answers in 10 minutes    each reads what the app kept
 site_check         6 fetches an hour           a request to someone's site
 audit_summary      site_check's 30 answers     it reads a report the project holds
+read_plans         30 answers in 10 minutes    it reads the project's plans and posts
 ask_duct           30 tellings in 10 minutes   each is a press of theirs
+open_duct          ask_duct's 30 tellings      the same
 =================  ==========================  ==========================
 
 ``post_ideas`` has two because it does two things: it reads the week on every
@@ -43,10 +45,12 @@ own reads of the project need no yes, and a member can turn each off for
 themselves. A no is kept: ``turned_off`` until they turn it on. Such an app keeps its storage per member and may not declare a tool that would carry
 what those tools returned to anyone else (``catalogue.NOT_WITH_PERSONAL``).
 
-A tool the page runs itself (``catalogue.host_side``: ``ask_duct``) is never
-run here. The page tells Duct after it ran one, and ``_told`` keeps that it
-happened (``app.asked_duct``, one row per member and app in ten minutes, and a
-product event each time); whatever arguments arrive are dropped unread.
+A tool the page runs itself (``catalogue.host_side``: ``ask_duct``,
+``open_duct``) is never run here. The page tells Duct after it ran one, and
+``_told`` keeps that it happened (``app.asked_duct``, ``app.opened_duct``: one
+row per member, app and tool in ten minutes, and a product event each time).
+Of ``open_duct`` it reads the ``kind`` of page and holds it to the list; every
+other argument, for either, is dropped unread.
 
 Writes leave an ``activity_logs`` row (``app.data_saved``), one per member,
 app and tool in ten minutes: an app that saves as the person types would
@@ -73,7 +77,7 @@ from models.project import Project
 from service.activity import log_activity
 from service.app_host import sqlite as app_sql
 from service.app_host.catalogue import (
-    CATALOGUE, MAX_DECLARED, MAX_ENTITIES, NOT_WITH_PERSONAL, USES_DATA, USES_MEMORY, USES_PROJECT, USES_WEB,
+    CATALOGUE, MAX_DECLARED, MAX_ENTITIES, NOT_WITH_PERSONAL, OPEN_KINDS, USES_DATA, USES_MEMORY, USES_PROJECT, USES_WEB,
     host_side, mcp_parts, permission_of, personal,
 )
 from service.app_host.store import (
@@ -109,11 +113,14 @@ APP_SOURCE = "app"
 # change one.
 ACTION_DATA_SAVED = "app.data_saved"
 ACTION_ASKED_DUCT = "app.asked_duct"
+ACTION_OPENED_DUCT = "app.opened_duct"
 ACTION_IDEAS_WRITTEN = "app.ideas_written"
 # The product events beside them (``service/analytics.capture_event``), each
 # with ``app``: a shipped app's key, or this for one somebody made.
 EVENT_ASKED_DUCT = "app_asked_duct"
 EVENT_IDEAS_SHOWN = "app_ideas_shown"
+EVENT_OPENED_DUCT = "app_opened_duct"
+EVENT_PLAN_SHOWN = "app_plan_shown"
 EVENT_SITE_CHECKED = "app_site_checked"
 MADE_BY_A_MEMBER = "member"
 APP_AGENT_TYPE = "app"
@@ -215,8 +222,8 @@ def _release(ctx: AppCall) -> None:
 
 
 def local_day(today: Any, *, server_today: date | None = None) -> date:
-    """The day an answer kept by the day is for (``post_ideas``,
-    ``site_check``): the reader's own ``today`` when it is a date within
+    """The day an answer is for (``post_ideas``, ``site_check``,
+    ``read_plans``): the reader's own ``today`` when it is a date within
     ``TODAY_SLACK_DAYS`` of the server's, else the server's."""
     ours = server_today or utcnow().date()
     try:
@@ -475,21 +482,29 @@ def access_of(ctx: AppCall) -> dict[str, Any]:
 # -- what the page ran itself ------------------------------------------------------------------
 
 
-def _told(ctx: AppCall, name: str) -> dict:
-    """The page ran a tool of its own (``ask_duct``) and says so. Nothing is
-    run here and nothing it was given is read or kept: the request the person
-    was handed is theirs until they send it. What is kept is that it
-    happened, which is the only record of a press of "Draft this" (#910)."""
+def _told(ctx: AppCall, name: str, arguments: Any) -> dict:
+    """The page ran a tool of its own and says so. Nothing is run here. What
+    is kept is that it happened, which is the only record of a press of "Draft
+    this" (#910): the request ``ask_duct`` handed the person is theirs until
+    they send it, and is never read. Of ``open_duct`` the ``kind`` is read, to
+    count which pages apps lead to, and must be one it can open; which post it
+    was is neither read nor kept."""
+    kept: dict[str, str] = {}
+    if name == "open_duct":
+        kind = arguments.get("kind") if isinstance(arguments, dict) else None
+        if not isinstance(kind, str) or kind not in OPEN_KINDS:
+            return refused("bad_arguments", f"open_duct opens one of: {', '.join(sorted(OPEN_KINDS))}.")
+        kept = {"kind": kind}
+        action, event, did = ACTION_OPENED_DUCT, EVENT_OPENED_DUCT, "opened a page of Duct when you pressed"
+    else:
+        action, event, did = ACTION_ASKED_DUCT, EVENT_ASKED_DUCT, "typed a request into Canvas for you to send"
     if (limit := _limited(_TOLD, str(ctx.user.id))) is not None:
         return limit
     from service.analytics import capture_event
 
-    _logged(
-        ctx, name, f"“{ctx.app.title}” typed a request into Canvas for you to send",
-        {}, action=ACTION_ASKED_DUCT,
-    )
+    _logged(ctx, name, f"“{ctx.app.title}” {did}", kept, action=action)
     ctx.session.commit()
-    capture_event(EVENT_ASKED_DUCT, {"app": app_name(ctx), "tool": name})
+    capture_event(event, {"app": app_name(ctx), "tool": name, **kept})
     return ok({"recorded": True})
 
 
@@ -501,7 +516,7 @@ def run_call(ctx: AppCall, name: Any, arguments: Any) -> dict[str, Any]:
     if not isinstance(name, str) or name not in ctx.tools:
         return refused("not_declared", f"This app did not declare {name!r}. It may call: {', '.join(sorted(ctx.tools)) or 'nothing'}.")
     if host_side(name):
-        return _told(ctx, name)
+        return _told(ctx, name, arguments)
     if arguments is None:
         arguments = {}
     if not isinstance(arguments, dict):
@@ -539,6 +554,10 @@ def run_call(ctx: AppCall, name: Any, arguments: Any) -> dict[str, Any]:
             from service.app_host.site_check import stored_audit
 
             return _cap(stored_audit(ctx, arguments))
+        if name == "read_plans":
+            from service.app_host.plans import read_plans
+
+            return _cap(read_plans(ctx, arguments))
         runner = {"storage": _storage, "db": _db, "web_fetch": _web_fetch, "web_search": _web_search, "propose_change": _propose}[name]
         return _cap(runner(ctx, arguments))
     except StorageRefused as exc:
@@ -550,7 +569,7 @@ def run_call(ctx: AppCall, name: Any, arguments: Any) -> dict[str, Any]:
 
 
 __all__ = [
-    "ACTION_ASKED_DUCT", "ACTION_DATA_SAVED", "ACTION_IDEAS_WRITTEN", "EVENT_ASKED_DUCT", "EVENT_IDEAS_SHOWN",
-    "EVENT_SITE_CHECKED", "MADE_BY_A_MEMBER", "MAX_RESULT_BYTES", "TODAY_SLACK_DAYS", "AppCall", "access_of",
+    "ACTION_ASKED_DUCT", "ACTION_DATA_SAVED", "ACTION_IDEAS_WRITTEN", "ACTION_OPENED_DUCT", "EVENT_ASKED_DUCT",
+    "EVENT_IDEAS_SHOWN", "EVENT_OPENED_DUCT", "EVENT_PLAN_SHOWN", "EVENT_SITE_CHECKED", "MADE_BY_A_MEMBER", "MAX_RESULT_BYTES", "TODAY_SLACK_DAYS", "AppCall", "access_of",
     "answer_permission", "app_name", "declared", "local_day", "ok", "refused", "run_call",
 ]

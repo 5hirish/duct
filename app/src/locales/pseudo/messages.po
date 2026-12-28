@@ -2350,6 +2350,10 @@ msgstr ""
 msgid "A one-off. The report is still saved."
 msgstr ""
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "A page it opens in Duct"
+msgstr ""
+
 #: src/components/models/JobPlaces.jsx
 msgid "a picture"
 msgstr ""
@@ -20951,6 +20955,10 @@ msgstr ""
 
 #: src/components/content/PublishModal.jsx
 msgid "When to post"
+msgstr ""
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "When you press"
 msgstr ""
 
 #: src/components/onboarding/FrontDoor.jsx

@@ -71,14 +71,15 @@ the document itself. Everything a model wrote is untrusted: it runs in
   server and the Access list; the frame can raise neither. `OwnBlock`'s watchdog closes an app that stops
   answering (`FAILURE.unresponsive`). `/preview`: `designed-report-app-host`.
 - **Some tools are the host's own, and Duct never runs them** (`local` on
-  `createAppCaller`): held to the same declaration and limits, run in this
-  browser. `ask_duct` is the one today (`askDuctTool`, supplied by
-  `host/AppView.jsx`): it opens Canvas with the app's request typed
-  (`canvasHref({ ask })`) and sends nothing. It is refused `needs_click`
-  unless the person has just pressed something, so an app cannot move them
-  off the page by itself. Once one has run, the caller tells Duct its name
-  and nothing it was given, which is the only record of the press. A tool that
-  waits on a model is given longer by name (`CALL_LIMITS.timeoutMsByTool`).
+  `createAppCaller`, supplied by `host/AppView.jsx`): held to the same
+  declaration and limits, run in this browser. `ask_duct` opens Canvas with the
+  app's request typed and sends nothing. `open_duct` opens a page of Duct by
+  its kind (`DUCT_PAGES`): the host writes the address, and an address in the
+  arguments is never read. Both are refused `needs_click` unless the person has
+  just pressed something. Once one has run, the caller tells Duct its name and
+  what `TOLD` keeps (the kind, never which post), the only record of the press.
+  A tool that waits on a model is given longer by name
+  (`CALL_LIMITS.timeoutMsByTool`).
 - **An app drawn with no host still gets a caller** when it declares tools
   (`createHostlessCaller`): a thumbnail (`RunThumbnail` takes the row's id
   off, so no card ever calls for an app nobody opened) and a public share
@@ -99,14 +100,14 @@ the document itself. Everything a model wrote is untrusted: it runs in
   `check:parity`: change an app, run `npm run shipped-apps:build`, commit
   both. Its words are English and outside the catalogue. No year in its
   source, comments included: the backend refuses a source that repeats a
-  figure of its run, and the run's window holds the year. Daily brief (#910)
-  is the first: `/preview` `daily-brief*`, one scene a state. SEO audit (#950)
-  is the second: `/preview` `seo-audit*`. It asks `site_check`, then `audit_summary` for her own site, and words a
-  refusal from its code and the tool's other fields, which the kit's
-  `HostError` carries as `data`. Every request it types into Canvas holds its
-  own words, her site's host, a fix's number, a date and the audit's
-  reference, never a word read from a page or a report
-  (`lib/__tests__/seoAudit.test.js` feeds it hostile ones).
+  figure of its run, and the run's window holds the year. There are three, each
+  with a `/preview` scene a state: Daily brief (#910, `daily-brief*`), SEO audit
+  (#950, `seo-audit*`) and Planner (#962, `planner*`). An app words a refusal
+  from its code and the tool's other fields (`data` on the kit's `HostError`).
+  **A request it types into Canvas holds the app's own words, a date, a channel,
+  her site's host, a number or an audit's reference, never a word read from a
+  page, a report or a plan** (`seoAudit.test.js` and `planner.test.js` in
+  `lib/__tests__` feed them hostile ones).
 - **`app/scripts/check-frame.mjs` measures a stored page or app as drawn**
   (contrast, text size, names, targets, overflow); the canvas eval runs it.
 - **Refresh weekly is offered only when `canRefresh` finds a source to read

@@ -17,12 +17,10 @@ import EmptyState from "@/components/ui/empty-state";
 import { Page, PageHeader } from "@/components/ui/page";
 import { SkeletonList } from "@/components/ui/skeleton";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { PLAN_FROM_WORK_HREF } from "@/lib/contentLinks";
 import { getActiveProjectId } from "@/lib/projects";
 import { deleteSchedule, listSchedules, runScheduleNow, scheduleHistory, updateSchedule } from "@/lib/schedulesApi";
 import { pollWhileVisible } from "@/lib/visibility";
-
-// The plan board opens its From your work sheet on this, where Repeat weekly is.
-const FEED_SHEET_HREF = "/content?tab=plans&from=work";
 
 // What a schedule looks like after a month of Mondays, drawn by the real card
 // in the empty state's example frame. Dates are relative, so it never ages.
@@ -128,7 +126,7 @@ export default function ScheduledPage() {
           example={<ScheduleCard schedule={EXAMPLE_SCHEDULE} />}
           actions={
             <Button asChild size="sm">
-              <Link href={FEED_SHEET_HREF}><Trans>Plan from your work weekly</Trans></Link>
+              <Link href={PLAN_FROM_WORK_HREF}><Trans>Plan from your work weekly</Trans></Link>
             </Button>
           }
         >

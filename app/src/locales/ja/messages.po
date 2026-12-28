@@ -2356,6 +2356,10 @@ msgstr "入力中に新しいバージョンが作成されました。どちら
 msgid "A one-off. The report is still saved."
 msgstr "一度限り。レポートは保存されたままです。"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "A page it opens in Duct"
+msgstr "Ductで開くページ"
+
 #: src/components/models/JobPlaces.jsx
 msgid "a picture"
 msgstr "画像"
@@ -20958,6 +20962,10 @@ msgstr "GitHub でリリースが公開されたとき"
 #: src/components/content/PublishModal.jsx
 msgid "When to post"
 msgstr "投稿日時"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "When you press"
+msgstr "押したとき"
 
 #: src/components/onboarding/FrontDoor.jsx
 #~ msgid "When you’re ready, Duct connects Google Ads, GA4, Search Console and Meta Ads — read-only, and only the ones you pick."
