@@ -18,6 +18,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
+import agents.content.overdue as overdue
 import agents.content.tools as content_tools
 import routes.content as content_routes
 import service.auth as auth_service
@@ -294,7 +295,7 @@ def test_the_agents_rewrite_of_a_queued_post_reaches_the_queue(engine, db, proje
 @pytest.fixture(autouse=True)
 def fresh_settle_window(monkeypatch):
     """Each test opens the board as if for the first time this minute."""
-    monkeypatch.setattr(content_routes, "_settled_at", {})
+    monkeypatch.setattr(overdue, "_settled_at", {})
 
 
 def _overdue(db, project, queue, remote_status: str, **remote) -> ContentPost:

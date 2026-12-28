@@ -1,4 +1,4 @@
-// The Apps section (#915), answered from the story: the eight small tools Solo
+// The Apps section (#915), answered from the story: the nine small tools Solo
 // keeps, three of them pinned to Maya's sidebar, so the Apps page, an app's
 // own page and the sidebar's Apps row all draw with something on them.
 //
@@ -8,22 +8,24 @@
 //                   order they chose, the cap, and the project's head count
 //   an app's row    routes/artifacts.py _serialize, + structured_json on
 //                   GET /{id}; resolve answers a group id with its head
-//   an app's call   routes/app_host.py: a `CallToolResult`. Two of the apps
+//   an app's call   routes/app_host.py: a `CallToolResult`. Three of the apps
 //                   Duct ships are answered, so a screen drawn from this
 //                   story finds them working: SEO audit (#950) with its
 //                   homepage check, which /audit/seo sends a person on to,
-//                   and Planner (#962) with its week. Whatever one asks is
-//                   answered the same: the story has one site and one day.
+//                   Planner (#962) with its week and Post studio (#963) with
+//                   its posts. Whatever one asks is answered the same: the
+//                   story has one site and one day, and no post changes.
 //
 // The apps and their rows are the app's own fixtures, which /preview draws
-// too: one set of eight, told the same way in both places.
+// too: one set of nine, told the same way in both places.
 
 import { SOLO_APPS, SOLO_APP_ROWS, appsResponse } from "../../../app/src/lib/__fixtures__/apps.mjs";
 import { PLANNER } from "../../../app/src/lib/__fixtures__/planner.mjs";
+import { POST_STUDIO } from "../../../app/src/lib/__fixtures__/postStudio.mjs";
 import { SEO_AUDIT } from "../../../app/src/lib/__fixtures__/seoAudit.mjs";
 
 // What each shipped app's call is answered with, by the key it ships under.
-const CALLS = { "seo-audit": SEO_AUDIT.seven, planner: PLANNER.week };
+const CALLS = { "seo-audit": SEO_AUDIT.seven, planner: PLANNER.week, "post-studio": POST_STUDIO.waiting };
 
 // The app the canvas shows on its own page: pinned, and not Duct's own.
 export const SHOWCASE_APP_ID = SOLO_APPS.find((app) => app.source !== "duct").app_id;

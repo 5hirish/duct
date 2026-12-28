@@ -25,8 +25,14 @@ site_check         30 answers in 10 minutes    each reads what the app kept
 site_check         6 fetches an hour           a request to someone's site
 audit_summary      site_check's 30 answers     it reads a report the project holds
 read_plans         30 answers in 10 minutes    it reads the project's plans and posts
+read_posts         30 answers in 10 minutes    it reads the project's posts and plans
+read_posts         a scheduler asked once a    what became of posts past their time,
+                   minute, per project         ten at most, on the owner's key
+skip_draft         30 in 10 minutes            each is a memory the next draft reads
+take_back          10 in 10 minutes            each asks the owner's scheduler to cancel
 ask_duct           30 tellings in 10 minutes   each is a press of theirs
 open_duct          ask_duct's 30 tellings      the same
+publish_post       ask_duct's 30 tellings      the same
 =================  ==========================  ==========================
 
 ``post_ideas`` has two because it does two things: it reads the week on every
@@ -38,24 +44,30 @@ checked today, or one asked for again, is fetched (``site_check.py``).
 A result past ``MAX_RESULT_BYTES`` is refused rather than cut, so an app never
 draws half a table as if it were whole.
 
-A member's own MCP tools need that member's yes, per app and tool
-(``answer_permission``, from a prompt the host draws outside the frame; the
-app cannot raise it), and are refused with ``needs_consent`` until then. Duct's
-own reads of the project need no yes, and a member can turn each off for
-themselves. A no is kept: ``turned_off`` until they turn it on. Such an app keeps its storage per member and may not declare a tool that would carry
-what those tools returned to anyone else (``catalogue.NOT_WITH_PERSONAL``).
+A member's own MCP tools and the two changes an app makes at once
+(``skip_draft``, ``take_back``: ``catalogue.ACTS``) need that member's yes, per
+app and one at a time (``answer_permission``, from a prompt the host draws
+outside the frame; the app cannot raise it), and are refused with
+``needs_consent`` until then. Duct's own reads of the project need no yes, and a
+member can turn each off for themselves. A no is kept: ``turned_off`` until they
+turn it on. An app that calls a member's own MCP tools keeps its storage per
+member and may not declare a tool that would carry what those tools returned to
+anyone else (``catalogue.NOT_WITH_PERSONAL``).
 
 A tool the page runs itself (``catalogue.host_side``: ``ask_duct``,
-``open_duct``) is never run here. The page tells Duct after it ran one, and
-``_told`` keeps that it happened (``app.asked_duct``, ``app.opened_duct``: one
-row per member, app and tool in ten minutes, and a product event each time).
-Of ``open_duct`` it reads the ``kind`` of page and holds it to the list; every
-other argument, for either, is dropped unread.
+``open_duct``, ``publish_post``) is never run here. The page tells Duct after it
+ran one, and ``_told`` keeps that it happened (``app.asked_duct``,
+``app.opened_duct``, ``app.opened_publish``: one row per member, app and tool in
+ten minutes, and a product event each time). Of ``open_duct`` it reads the
+``kind`` of page and holds it to the list; every other argument, for any of
+them, is dropped unread.
 
 Writes leave an ``activity_logs`` row (``app.data_saved``), one per member,
 app and tool in ten minutes: an app that saves as the person types would
 otherwise fill the feed. A proposal is logged by the execution service
-itself (``change_set.proposed``).
+itself (``change_set.proposed``). A skip and a take-back are recorded as they
+are from Content Studio's own screens, with a product event beside
+(``posts.py``).
 """
 
 from __future__ import annotations
@@ -77,8 +89,8 @@ from models.project import Project
 from service.activity import log_activity
 from service.app_host import sqlite as app_sql
 from service.app_host.catalogue import (
-    CATALOGUE, MAX_DECLARED, MAX_ENTITIES, NOT_WITH_PERSONAL, OPEN_KINDS, USES_DATA, USES_MEMORY, USES_PROJECT, USES_WEB,
-    host_side, mcp_parts, permission_of, personal,
+    ACTS, CATALOGUE, MAX_DECLARED, MAX_ENTITIES, NOT_WITH_PERSONAL, OPEN_KINDS, USES_DATA, USES_MEMORY, USES_PROJECT, USES_SKIP,
+    USES_UNSCHEDULE, USES_WEB, host_side, mcp_parts, permission_of, personal,
 )
 from service.app_host.store import (
     DB_MAX_BYTES, KV_MAX_BYTES, StaleWrite, StorageRefused, store_for,
@@ -114,13 +126,18 @@ APP_SOURCE = "app"
 ACTION_DATA_SAVED = "app.data_saved"
 ACTION_ASKED_DUCT = "app.asked_duct"
 ACTION_OPENED_DUCT = "app.opened_duct"
+ACTION_OPENED_PUBLISH = "app.opened_publish"
 ACTION_IDEAS_WRITTEN = "app.ideas_written"
 # The product events beside them (``service/analytics.capture_event``), each
 # with ``app``: a shipped app's key, or this for one somebody made.
 EVENT_ASKED_DUCT = "app_asked_duct"
+EVENT_DRAFT_SKIPPED = "app_draft_skipped"
 EVENT_IDEAS_SHOWN = "app_ideas_shown"
 EVENT_OPENED_DUCT = "app_opened_duct"
+EVENT_OPENED_PUBLISH = "app_opened_publish"
 EVENT_PLAN_SHOWN = "app_plan_shown"
+EVENT_POSTS_SHOWN = "app_posts_shown"
+EVENT_POST_TAKEN_BACK = "app_post_taken_back"
 EVENT_SITE_CHECKED = "app_site_checked"
 MADE_BY_A_MEMBER = "member"
 APP_AGENT_TYPE = "app"
@@ -223,7 +240,7 @@ def _release(ctx: AppCall) -> None:
 
 def local_day(today: Any, *, server_today: date | None = None) -> date:
     """The day an answer is for (``post_ideas``, ``site_check``,
-    ``read_plans``): the reader's own ``today`` when it is a date within
+    ``read_plans``, ``read_posts``): the reader's own ``today`` when it is a date within
     ``TODAY_SLACK_DAYS`` of the server's, else the server's."""
     ours = server_today or utcnow().date()
     try:
@@ -448,10 +465,14 @@ def answer_permission(ctx: AppCall, permission: str, allowed: bool) -> bool:
         raise StorageRefused(f"This app does not use {permission!r}.", code="not_declared")
     changed = store_for(ctx.session, ctx.project.id, ctx.app_id).grant_set(ctx.user.id, permission, allowed)
     if changed:
+        if permission in ACTS:
+            said = f"{'Let' if allowed else 'Did not let'} “{ctx.app.title}” {_named(permission)}"
+        else:
+            said = f"{'Let' if allowed else 'Stopped'} “{ctx.app.title}” {'use' if allowed else 'using'} {_named(permission)}"
         log_activity(
             ctx.session, category="project", action="app.access_allowed" if allowed else "app.access_refused", source="user",
             project_id=ctx.project.id, user_id=ctx.user.id, target_type="artifact", target_id=str(ctx.app.id),
-            summary=f"{'Let' if allowed else 'Stopped'} “{ctx.app.title}” {'use' if allowed else 'using'} {_named(permission)}",
+            summary=said,
             data={"permission": permission, "app_id": str(ctx.app_id)},
         )
     ctx.session.commit()
@@ -459,9 +480,14 @@ def answer_permission(ctx: AppCall, permission: str, allowed: bool) -> bool:
 
 
 def _named(permission: str) -> str:
+    """A permission in a person's words: a thing the app uses, or for
+    ``catalogue.ACTS`` what it does."""
     if parts := mcp_parts(permission):
         return f"{parts[1]} in {parts[0]}"
-    return {USES_DATA: "your connected data", USES_PROJECT: "your project's details", USES_MEMORY: "project memory", USES_WEB: "the web"}[permission]
+    return {
+        USES_DATA: "your connected data", USES_PROJECT: "your project's details", USES_MEMORY: "project memory", USES_WEB: "the web",
+        USES_SKIP: "skip a draft for you", USES_UNSCHEDULE: "take a scheduled post back to a draft",
+    }[permission]
 
 
 def access_of(ctx: AppCall) -> dict[str, Any]:
@@ -488,7 +514,9 @@ def _told(ctx: AppCall, name: str, arguments: Any) -> dict:
     this" (#910): the request ``ask_duct`` handed the person is theirs until
     they send it, and is never read. Of ``open_duct`` the ``kind`` is read, to
     count which pages apps lead to, and must be one it can open; which post it
-    was is neither read nor kept."""
+    was is neither read nor kept. Of ``publish_post`` nothing is read: that the
+    dialog was opened from an app is the whole record, and what the person did
+    in it is recorded by the publish route, as from any screen."""
     kept: dict[str, str] = {}
     if name == "open_duct":
         kind = arguments.get("kind") if isinstance(arguments, dict) else None
@@ -496,6 +524,8 @@ def _told(ctx: AppCall, name: str, arguments: Any) -> dict:
             return refused("bad_arguments", f"open_duct opens one of: {', '.join(sorted(OPEN_KINDS))}.")
         kept = {"kind": kind}
         action, event, did = ACTION_OPENED_DUCT, EVENT_OPENED_DUCT, "opened a page of Duct when you pressed"
+    elif name == "publish_post":
+        action, event, did = ACTION_OPENED_PUBLISH, EVENT_OPENED_PUBLISH, "opened Duct's publish dialog when you pressed"
     else:
         action, event, did = ACTION_ASKED_DUCT, EVENT_ASKED_DUCT, "typed a request into Canvas for you to send"
     if (limit := _limited(_TOLD, str(ctx.user.id))) is not None:
@@ -529,10 +559,11 @@ def run_call(ctx: AppCall, name: Any, arguments: Any) -> dict[str, Any]:
         said = store_for(ctx.session, ctx.project.id, ctx.app_id).grant_of(ctx.user.id, permission)
         if said is False:
             return refused("turned_off", "You turned this off for this app. Turn it on under Access.")
-        if said is None and parts:
-            # The member's own connection: never used by an app they have
-            # not allowed, for this tool, themselves.
-            return refused("needs_consent", f"This app asks to use {parts[1]} in {parts[0]}. Allow it in Duct, beside the app.", permission=permission)
+        if said is None and (parts or permission in ACTS):
+            # The member's own connection, or a change made at once: never by
+            # an app they have not allowed, for this very thing, themselves.
+            asks = _named(permission) if permission in ACTS else f"use {_named(permission)}"
+            return refused("needs_consent", f"This app asks to {asks}. Allow it in Duct, beside the app.", permission=permission)
     try:
         if parts:
             return _cap(_mcp(ctx, parts[0], parts[1], arguments))
@@ -558,6 +589,10 @@ def run_call(ctx: AppCall, name: Any, arguments: Any) -> dict[str, Any]:
             from service.app_host.plans import read_plans
 
             return _cap(read_plans(ctx, arguments))
+        if name in ("read_posts", "skip_draft", "take_back"):
+            from service.app_host import posts
+
+            return _cap(getattr(posts, name)(ctx, arguments))
         runner = {"storage": _storage, "db": _db, "web_fetch": _web_fetch, "web_search": _web_search, "propose_change": _propose}[name]
         return _cap(runner(ctx, arguments))
     except StorageRefused as exc:
@@ -569,7 +604,8 @@ def run_call(ctx: AppCall, name: Any, arguments: Any) -> dict[str, Any]:
 
 
 __all__ = [
-    "ACTION_ASKED_DUCT", "ACTION_DATA_SAVED", "ACTION_IDEAS_WRITTEN", "ACTION_OPENED_DUCT", "EVENT_ASKED_DUCT",
-    "EVENT_IDEAS_SHOWN", "EVENT_OPENED_DUCT", "EVENT_PLAN_SHOWN", "EVENT_SITE_CHECKED", "MADE_BY_A_MEMBER", "MAX_RESULT_BYTES", "TODAY_SLACK_DAYS", "AppCall", "access_of",
+    "ACTION_ASKED_DUCT", "ACTION_DATA_SAVED", "ACTION_IDEAS_WRITTEN", "ACTION_OPENED_DUCT", "ACTION_OPENED_PUBLISH", "EVENT_ASKED_DUCT",
+    "EVENT_DRAFT_SKIPPED", "EVENT_IDEAS_SHOWN", "EVENT_OPENED_DUCT", "EVENT_OPENED_PUBLISH", "EVENT_PLAN_SHOWN", "EVENT_POSTS_SHOWN",
+    "EVENT_POST_TAKEN_BACK", "EVENT_SITE_CHECKED", "MADE_BY_A_MEMBER", "MAX_RESULT_BYTES", "TODAY_SLACK_DAYS", "AppCall", "access_of",
     "answer_permission", "app_name", "declared", "local_day", "ok", "refused", "run_call",
 ]

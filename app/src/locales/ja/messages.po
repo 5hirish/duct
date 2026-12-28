@@ -2292,7 +2292,7 @@ msgstr "このコンピュータ上のフォルダです。添付されたチャ
 msgid "A free score in about ten seconds. No AI needed."
 msgstr "約10秒で無料スコアを表示します。AIは不要です。"
 
-#: src/components/content/DraftsQueue.jsx
+#: src/components/content/useSlotLine.js
 msgid "A good default for {channelLabel} until five posts have numbers."
 msgstr "{channelLabel} の良いデフォルトです。5 件の投稿に数値がつくまで。"
 
@@ -3751,6 +3751,10 @@ msgstr "検索エンジンを歓迎しているか確認しています…"
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Asks every time"
 msgstr "毎回確認します"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Asks first"
+msgstr "毎回確認"
 
 #: src/components/insights/InsightsWorkspace.jsx
 #~ msgid "Asks freely · nothing applies without you"
@@ -7152,6 +7156,10 @@ msgstr "Ductのローカルバックエンドが応答を停止しました"
 msgid "Duct's pick for the job: Heavy for insights and audits, Standard for content"
 msgstr "Ductの推奨: インサイトと監査にはHeavy、コンテンツにはStandard"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Duct’s publish dialog"
+msgstr "Ductの公開ダイアログ"
+
 #: src/components/connections/EndpointProviderCard.jsx
 #~ msgid "Duct’s servers can’t reach a model on your own computer or network. Give the server a public https address, or run Duct yourself, where any address works."
 #~ msgstr "Duct のサーバーからは、お使いのコンピューターやネットワーク内のモデルに届きません。サーバーに公開 https アドレスを付けるか、Duct をご自身で運用してください。その場合はどのアドレスでも使えます。"
@@ -9958,6 +9966,14 @@ msgstr "リポジトリのコーディングエージェントに、製品を Du
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Let this app read {what} in {server}?"
 msgstr "このアプリに {server} の {what} の読み取りを許可しますか？"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Let this app skip a draft for you?"
+msgstr "このアプリによる下書きのスキップを許可しますか？"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Let this app take a scheduled post back to a draft?"
+msgstr "このアプリが予約投稿を下書きに戻すことを許可しますか？"
 
 #: src/components/artifacts/host/AppView.jsx
 #~ msgid "Let this app use {server}?"
@@ -17136,6 +17152,10 @@ msgstr "{name}をスキップしました"
 msgid "Skipped the TikTok search"
 msgstr "TikTok検索をスキップしました"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Skipping a draft"
+msgstr "下書きのスキップ"
+
 #: src/components/insights/ConnectionRequest.jsx
 msgid "Skipping is fine — Duct will say what it couldn’t check."
 msgstr "スキップしても問題ありません — Ductは確認できなかったことを伝えます。"
@@ -17846,6 +17866,10 @@ msgstr "最大{most}枚の参照画像を使用"
 #: src/components/artifacts/blocks/ActionList.jsx
 msgid "Takes:"
 msgstr "所要時間:"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Taking a scheduled post back"
+msgstr "予約投稿を下書きに戻す"
 
 #: src/components/editor/RecordSetup.jsx
 msgid "Talk to check the level. Too quiet? Move closer, Duct evens it out later."
@@ -21881,7 +21905,7 @@ msgstr "あなたの依頼"
 msgid "Your audit is ready."
 msgstr "監査の準備ができました。"
 
-#: src/components/content/DraftsQueue.jsx
+#: src/components/content/useSlotLine.js
 msgid "Your best hour on {channelLabel}, from {posts} posts with numbers."
 msgstr "{channelLabel}での最高の時間、{posts}件の数字付き投稿から。"
 

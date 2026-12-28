@@ -40,7 +40,6 @@ import time
 import uuid
 from collections.abc import AsyncGenerator
 from datetime import datetime, timezone
-from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Any, Literal
 from uuid import UUID, uuid4
@@ -49,13 +48,22 @@ import anyio.from_thread
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
-from sqlalchemy import delete, or_, select
+from sqlalchemy import delete, select
 from sqlmodel import Session
 from starlette.status import HTTP_409_CONFLICT
 
 from agents.content.assessment import reassess_post
+from agents.content.drafts import (
+    NotWaiting,
+    SkipReason,
+    failure_reasons,
+    keep_queue_in_step,
+    next_slots,
+    skip,
+)
 from agents.brand.channels import channel_payload, primary_channel, resolve as resolve_channel
 from agents.brand.fonts import FONT_TYPES, font_asset_ids, font_problems, resolve_font_mime
+from agents.content.overdue import settle_overdue
 from agents.content.plan_period import PlanPeriod, requested_period
 from agents.content.carousel_brand import carousel_problems, look_for_new_post, post_look
 from agents.brand.voice_rules import VoiceRules, voice_problems, voice_rules_of
@@ -78,12 +86,9 @@ from agents.content.publishing import (
     publish_blockers,
     publish_failure,
     pull_metrics,
-    push_edit,
     record_published,
     send_post,
-    settle,
     went_out,
-    words_changed,
 )
 from agents.content.video import MAX_STILL_B64, VIDEO_POST_TYPE, cut_of, take_for, video_takes
 from agents.content.slide_versions import record_changes, restore as restore_slide_version
@@ -132,12 +137,10 @@ from models.content import (
     ContentPost,
     ContentSocialLink,
 )
-from models.activity import ActivityLog
 from models.auth import User
 from models.project import Project
 from sqlalchemy.orm.attributes import flag_modified
 from service import storage
-from service.activity import log_activity
 from service.analytics import capture_event
 from service.auth import get_current_user, get_user_provider_keys
 from service.content_metrics import merge_manual_metrics
@@ -1754,7 +1757,7 @@ def _enrich_one(db: Session, post: ContentPost) -> PostOut:
     return _post_out(
         post, fmt=_fmt_for(post, by_id), thumbnail_url=thumb, with_assessment=True,
         video_takes=video_takes(db, post),
-        publish_error=_failure_reasons(db, post.project_id, [post]).get(post.id, ""),
+        publish_error=failure_reasons(db, post.project_id, [post]).get(post.id, ""),
         spec=_post_spec(db, post),
     )
 
@@ -1781,120 +1784,6 @@ def _open_publisher(db: Session, proj: Project, publisher_id: str):
         raise HTTPException(400, str(exc)) from exc
 
 
-# ---------------------------------------------------------------------------
-# Scheduled posts whose time has passed (#311)
-# ---------------------------------------------------------------------------
-
-# How often one project's board may ask its schedulers about its overdue
-# scheduled posts, how many it asks about at once, and how long it waits. A
-# board re-lists on every visit and after every save; without the window each
-# listing would be a round of scheduler calls, without the cap a backlog of a
-# hundred overdue posts would hold one listing for two hundred, and without
-# the deadline a slow scheduler would be a slow board.
-_SETTLE_EVERY = 60.0     # seconds
-_SETTLE_BATCH = 10
-_SETTLE_TIMEOUT = 8.0    # seconds
-_settled_at: dict[UUID, float] = {}
-
-# The activity row a failed post's reason lives on. The post row has no column
-# for it, and a migration for one sentence that matters only until the post is
-# published again bought nothing activity_logs does not already record: what
-# happened to a post, when, and that nobody here did it.
-_POST_FAILED = "content_post.failed"
-_POST_TARGET = "content_post"
-
-
-def _settle_overdue(db: Session, proj: Project) -> None:
-    """Settle the project's scheduled posts whose time has passed against the
-    scheduler holding each, before the board lists them: posted, failed with
-    the scheduler's reason, or still waiting (publishing.settle). Best effort
-    in every direction: no key, a closed window, a scheduler error or a slow
-    answer leaves every status as it was, and the listing goes ahead."""
-    now = time.monotonic()
-    last = _settled_at.get(proj.id)
-    if last is not None and now - last < _SETTLE_EVERY:
-        return
-    overdue = db.execute(
-        select(ContentPost)
-        .where(
-            ContentPost.project_id == proj.id,
-            ContentPost.status == ContentStatus.SCHEDULED,
-            ContentPost.publisher_post_id != "",
-            # No stored time: scheduled by the agent before #272. The first
-            # answer gives it one, so it is asked about once, not every time.
-            or_(ContentPost.scheduled_at.is_(None), ContentPost.scheduled_at <= utcnow()),
-        )
-        .order_by(ContentPost.scheduled_at)
-        .limit(_SETTLE_BATCH)
-    ).scalars().all()
-    if not overdue:
-        return
-    _settled_at[proj.id] = now
-    by_publisher: dict[str, list[ContentPost]] = {}
-    for post in overdue:
-        by_publisher.setdefault(post.publisher, []).append(post)
-    for publisher_id, posts in by_publisher.items():
-        try:
-            pub = publisher_for(proj.user_id, publisher_id, db)
-        except VendorNotConnected:
-            continue   # the owner's key for this scheduler is gone; nothing to ask
-        label = pub.spec.label
-        try:
-            failed = anyio.from_thread.run(_settle_all, pub, posts)
-        except Exception:  # noqa: BLE001 — a scheduler outage must not take the board down with it
-            logger.warning("content: settling scheduled posts failed for project %s", proj.id, exc_info=True)
-            db.rollback()
-            continue
-        db.commit()
-        for post, reason in failed:
-            log_activity(
-                db, category="content", action=_POST_FAILED, source="auto",
-                project_id=proj.id, target_type=_POST_TARGET, target_id=str(post.id),
-                summary=f"{label} didn't publish “{post.topic or post.post_dir_slug}” at its scheduled time.",
-                data={"reason": reason, "publisher": publisher_id, "publisher_post_id": post.publisher_post_id},
-            )
-
-
-async def _settle_all(pub, posts: list[ContentPost]) -> list[tuple[ContentPost, str]]:
-    """Ask about every post at once, inside one deadline; return the ones
-    that failed, with the scheduler's reason. A post the scheduler errors on
-    stays as it was and the others still settle."""
-    async with pub:
-        outcomes = await asyncio.wait_for(
-            asyncio.gather(*(settle(pub, p) for p in posts), return_exceptions=True),
-            timeout=_SETTLE_TIMEOUT,
-        )
-    failed: list[tuple[ContentPost, str]] = []
-    for post, outcome in zip(posts, outcomes):
-        if isinstance(outcome, BaseException):
-            logger.warning("content: couldn't settle post %s: %s", post.id, outcome)
-        elif outcome is not None:
-            failed.append((post, outcome))
-    return failed
-
-
-def _failure_reasons(db: Session, project_id: UUID, posts) -> dict[UUID, str]:
-    """The scheduler's reason for each failed post among ``posts``, from the
-    newest activity row that marked it failed."""
-    failed_ids = [str(p.id) for p in posts if p.status == ContentStatus.FAILED]
-    if not failed_ids:
-        return {}
-    rows = db.execute(
-        select(ActivityLog.target_id, ActivityLog.data)
-        .where(
-            ActivityLog.project_id == project_id,
-            ActivityLog.target_type == _POST_TARGET,
-            ActivityLog.action == _POST_FAILED,
-            ActivityLog.target_id.in_(failed_ids),
-        )
-        .order_by(ActivityLog.created_at.desc())
-    ).all()
-    reasons: dict[UUID, str] = {}
-    for target_id, data in rows:
-        reasons.setdefault(UUID(target_id), str((data or {}).get("reason") or ""))
-    return reasons
-
-
 def _rerender_slides(post: ContentPost) -> None:
     """Re-derive slides_html + image_prompts + slide_count from structured
     slides. Called after a slides edit so the rendered preview, the flat
@@ -1919,7 +1808,7 @@ def list_posts(
     db: Session = Depends(db_session),
 ) -> list[PostOut]:
     proj = _project_for_user(db, user, project_id)
-    _settle_overdue(db, proj)
+    settle_overdue(db, proj.id, proj.user_id, now=utcnow(), untimed=True)
     stmt = select(ContentPost).where(ContentPost.project_id == project_id)
     if plan_id is not None:
         stmt = stmt.where(ContentPost.plan_id == plan_id)
@@ -1933,7 +1822,7 @@ def list_posts(
     rows = db.execute(stmt).scalars().all()
     by_id = _format_map(db, project_id)
     thumbs = cover_urls(db, rows)
-    reasons = _failure_reasons(db, project_id, rows)
+    reasons = failure_reasons(db, project_id, rows)
     publishing = _publishing(db, proj)
     return [
         _post_out(
@@ -1973,7 +1862,7 @@ def get_post(
         active_conversation_id=active_conversation_id,
         with_assessment=True,
         video_takes=video_takes(db, post),
-        publish_error=_failure_reasons(db, post.project_id, [post]).get(post.id, ""),
+        publish_error=failure_reasons(db, post.project_id, [post]).get(post.id, ""),
         spec=_post_spec(db, post),
     )
 
@@ -2214,37 +2103,21 @@ def _publisher_of_post(db: Session, user: User, post: ContentPost):
 async def _keep_queue_in_step(
     db: Session, user: User, post: ContentPost, before_caption: str, before_replies: list,
 ) -> None:
-    """An edit to a post a scheduler is holding reaches the scheduler before
-    it is saved here, or it is not saved at all; otherwise the queue publishes
-    words the person already changed. Moving the post out of Scheduled takes
-    it off the queue. Marking it posted by hand touches nothing there."""
-    if post.status == ContentStatus.POSTED:
-        return
-    unscheduled = post.status != ContentStatus.SCHEDULED
-    if not unscheduled and not words_changed(post, before_caption, before_replies):
-        return
-    pub = _publisher_of_post(db, user, post)
+    """``drafts.keep_queue_in_step``, on the key of the project's owner, with
+    what stops it as this API's answer."""
+    owner_id = _project_for_user(db, user, post.project_id).user_id
+    spec = spec_for(post.publisher)
     try:
-        async with pub:
-            if unscheduled:
-                asked_for = post.status
-                await cancel(pub, post)
-                post.status = asked_for
-            else:
-                await push_edit(pub, post)
+        await keep_queue_in_step(db, owner_id, post, before_caption, before_replies)
+    except VendorNotConnected as exc:
+        raise HTTPException(400, str(exc)) from exc
     except PostAlreadyOut:
-        db.rollback()
-        db.refresh(post)
-        went_out(post)
-        db.add(post)
-        db.commit()
         label = resolve_channel(primary_channel(post.platforms)).label
         raise HTTPException(
             409, f"This post already went out on {label}, so the change can't reach it. It's marked posted now.",
         ) from None
     except PublisherError as exc:
-        db.rollback()
-        raise _publisher_http_error(exc, pub.spec) from exc
+        raise _publisher_http_error(exc, spec) from exc
 
 
 @router.post("/content/posts/{post_id}/mark-posted")
@@ -2356,37 +2229,6 @@ def delete_post(
 # card adds: when the draft should go out, and a no that teaches.
 # ---------------------------------------------------------------------------
 
-# A draft nobody has published, scheduled or turned down yet. Pending is the
-# agent's unsaved draft, still open in its workspace; draft is a kept one.
-_SKIPPABLE = (ContentStatus.PENDING, ContentStatus.DRAFT)
-
-
-class SkipReason(StrEnum):
-    """Why a draft got a no. Crosses the wire (the queue card's five chips,
-    app/src/lib/contentEnums.js); each says something different about what
-    the next draft should do, so there are few and they do not overlap."""
-
-    NOT_TRUE        = "not_true"
-    TOO_REVEALING   = "too_revealing"
-    NOT_INTERESTING = "not_interesting"
-    ALREADY_SAID    = "already_said"
-    WRONG_VOICE     = "wrong_voice"
-
-
-# How each reason reads in the memory the agent's next draft sees. The digest
-# renders a memory's title and nothing else, so the lesson is in the title.
-_SKIP_WORDS = {
-    SkipReason.NOT_TRUE:        "it was not true",
-    SkipReason.TOO_REVEALING:   "it gave too much away",
-    SkipReason.NOT_INTERESTING: "it was not interesting enough to post",
-    SkipReason.ALREADY_SAID:    "it had already been said",
-    SkipReason.WRONG_VOICE:     "it did not sound like them",
-}
-# A topic long enough to name the draft, short enough that the title keeps
-# its reason inside the memory's 200-character title.
-_SKIP_TOPIC_CHARS = 90
-
-
 class SkipRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -2400,15 +2242,6 @@ class BestSlotOut(BaseModel):
     hour:   int
 
 
-def _skip_title(post: ContentPost, reason: SkipReason) -> str:
-    channel = resolve_channel(primary_channel(post.platforms)).label
-    topic = (post.topic or "").strip()
-    if len(topic) > _SKIP_TOPIC_CHARS:
-        topic = topic[: _SKIP_TOPIC_CHARS - 1].rstrip() + "…"
-    about = f' on "{topic}"' if topic else ""
-    return f"Skipped a {channel} draft{about}: {_SKIP_WORDS[reason]}"
-
-
 @router.get("/content/best-slot")
 def best_slot(
     project_id: UUID,
@@ -2420,24 +2253,8 @@ def best_slot(
     """The next good time for a post on ``channel``, in the reader's ``tz``:
     the account's own best hour once enough posts there have numbers, else
     the channel's default; never on top of a post already scheduled there."""
-    from agents.content.best_time import next_slot
-
     _project_for_user(db, user, project_id)
-    rows = [
-        p for p in db.execute(
-            select(ContentPost).where(
-                ContentPost.project_id == project_id,
-                ContentPost.status.in_([ContentStatus.POSTED, ContentStatus.SCHEDULED]),
-            )
-        ).scalars().all()
-        if primary_channel(p.platforms) == channel
-    ]
-    posted = [p for p in rows if p.status == ContentStatus.POSTED]
-    taken = [
-        (p.scheduled_at if p.scheduled_at.tzinfo else p.scheduled_at.replace(tzinfo=timezone.utc))
-        for p in rows if p.status == ContentStatus.SCHEDULED and p.scheduled_at
-    ]
-    slot = next_slot(channel, posts=posted, taken=taken, now=utcnow(), tz_name=tz)
+    slot = next_slots(db, project_id, [channel], now=utcnow(), tz_name=tz)[channel]
     return BestSlotOut(at=slot.at.isoformat(), reason=slot.reason, posts=slot.posts, hour=slot.hour)
 
 
@@ -2448,36 +2265,12 @@ def skip_post(
     user: User = Depends(get_current_user),
     db: Session = Depends(db_session),
 ) -> PostOut:
-    """No to a draft, with the one reason that decides what the next one
-    looks like. The draft is discarded, and the reason becomes a feedback
-    memory the next draft reads, so the same miss is not proposed twice.
-    Feedback, not decision: the digest pins the five newest goals and
-    decisions, and a week of skips would have pushed the project's real ones
-    out of it. Feedback ranks high among recent entries instead."""
-    from agents.registry import AgentType
-    from models.memory import SOURCE_USER
-    from service.memory import remember
-
+    """No to a draft, with the reason the next one learns from (``drafts.skip``)."""
     post = _row_for_user(db, user, ContentPost, post_id, "Post")
-    if post.status not in _SKIPPABLE:
-        raise HTTPException(HTTP_409_CONFLICT, "Only a draft that hasn't gone out can be skipped.")
-    post.status = ContentStatus.DISCARDED.value
-    post.updated_at = utcnow()
-    db.add(post)
-    db.commit()
-    db.refresh(post)
-    remember(
-        db,
-        kind="feedback",
-        title=_skip_title(post, body.reason),
-        body=f"The draft read: {(post.caption or '')[:400]}",
-        project_id=post.project_id,
-        user_id=user.id,
-        source_type=SOURCE_USER,
-        confidence="high",
-        agent_type=str(AgentType.TIKTOK_STUDIO),
-        meta={"skip_reason": str(body.reason), "post_id": str(post.id)},
-    )
+    try:
+        skip(db, post, body.reason, user_id=user.id)
+    except NotWaiting:
+        raise HTTPException(HTTP_409_CONFLICT, "Only a draft that hasn't gone out can be skipped.") from None
     return _enrich_one(db, post)
 
 

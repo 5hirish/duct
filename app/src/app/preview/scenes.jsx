@@ -246,6 +246,7 @@ import { PinRefusal, appsFrom, pinnedApps, togglePin } from "@/lib/appPins";
 import { FIXTURE_MAX_PINS, SOLO_APPS, SOLO_APP_ROWS, appsResponse } from "@/lib/__fixtures__/apps.mjs";
 import { DAILY_BRIEF, DAILY_BRIEF_REFUSALS } from "@/lib/__fixtures__/dailyBrief.mjs";
 import { PLANNER, PLANNER_REFUSALS } from "@/lib/__fixtures__/planner.mjs";
+import { POSTS, POST_ART, POST_REFUSALS, postsDesk } from "@/lib/__fixtures__/postStudio.mjs";
 import { SEO_AUDIT, SEO_AUDIT_REFUSALS } from "@/lib/__fixtures__/seoAudit.mjs";
 import { Page, PageHeader, TileGrid } from "@/components/ui/page";
 import { LanguageMenuItem } from "@/components/LanguageMenu";
@@ -617,7 +618,7 @@ function AppConsentScene() {
   );
 }
 
-// The Apps section (#915), from Solo's seven apps (lib/__fixtures__/apps.mjs).
+// The Apps section (#915), from Solo's nine apps (lib/__fixtures__/apps.mjs).
 // A card reads its app's stored row to draw the look inside; here that is
 // the fixture row, and one that never arrives or is refused on request.
 const NEVER_ARRIVES = "never-arrives";
@@ -645,8 +646,8 @@ const HARD_APPS = [
   { ...SOLO_APP["Hashtag helper"], app_id: "hard-waiting", artifact_id: NEVER_ARRIVES },
 ];
 
-// A project whose only apps are the three Duct ships.
-const DUCT_ONLY = [SOLO_APP["Daily brief"], SOLO_APP.Planner, SOLO_APP["SEO audit"]];
+// A project whose only apps are the four Duct ships.
+const DUCT_ONLY = [SOLO_APP["Daily brief"], SOLO_APP.Planner, SOLO_APP["Post studio"], SOLO_APP["SEO audit"]];
 
 /** The Apps page over fixtures, with pins that answer a click. `refuse` makes
  *  every pin fail the way a second tab taking the last place would. */
@@ -908,6 +909,176 @@ function PlannerCoverScene() {
   return (
     <div className="max-w-3xl rounded-xl border border-border">
       <StoredArtifactRun artifact={{ ...PLANNER_ROW, id: "" }} className="px-4 py-5" />
+    </div>
+  );
+}
+
+// Post studio (#963), the fourth app Duct ships, drawn as its own page draws it
+// from the Apps fixtures' row, which holds the real source. The host is faked
+// over `postsDesk`, a project's posts that change as they are answered, so a
+// press here leads where it does in Duct: Skip and Take it back first raise
+// the page's own question (answering "Don't allow" is only kept until the
+// next press, because this host cannot see the answer), and Approve and
+// schedule opens Duct's real publish dialog over a scheduler that is not
+// there. Under the app is what the last press did outside it: the request
+// typed into Canvas, the page that would have opened, or what the scheduler
+// would have been handed. `refusal` refuses the reading, `later` every
+// reading but the first, `skips` and `takes` that one press; `never` never answers.
+const POST_STUDIO_APP = SOLO_APP["Post studio"];
+const POST_STUDIO_ROW = SOLO_APP_ROWS[POST_STUDIO_APP.artifact_id];
+// Two accounts for each channel the scheduler has, one of them linked to the project.
+const SOLO_ACCOUNTS = [["instagram", "solobudget"], ["tiktok", "solobudget"], ["linkedin", "solo-budget"], ["youtube", "solobudget"], ["facebook", "Solo"], ["twitter", "solobudget"]]
+  .map(([platform, username], i) => ({ id: 41 + i, platform, username, publisher: "postbridge", publisher_label: "PostBridge" }));
+
+/** One of Solo's pictures as a PNG: its words on its ground, laid out as the design lays them. */
+async function drawnPicture({ headline, line, ground, ink, ratio, cover }) {
+  const width = 720;
+  const height = Math.round(width / ratio);
+  const canvas = Object.assign(document.createElement("canvas"), { width, height });
+  const pen = canvas.getContext("2d");
+  pen.fillStyle = ground;
+  pen.fillRect(0, 0, width, height);
+  pen.fillStyle = ink;
+  const face = "Arial, Helvetica, sans-serif";
+  // `[weight, size]`, smaller when one word would run off the side.
+  const wrap = (words, [weight, size], x, y, leading) => {
+    const setTo = (px) => { pen.font = `${weight} ${px}px ${face}`; };
+    setTo(size);
+    const longest = Math.max(...words.split(" ").map((word) => pen.measureText(word).width));
+    setTo(Math.min(size, Math.floor((size * (width - 2 * x)) / longest)));
+    const lines = words.split(" ").reduce((all, word) => {
+      const next = `${all.at(-1)} ${word}`.trim();
+      return pen.measureText(next).width > width - 2 * x && all.at(-1) ? [...all, word] : [...all.slice(0, -1), next];
+    }, [""]);
+    lines.forEach((each, i) => pen.fillText(each, x, y + i * leading));
+    return y + lines.length * leading;
+  };
+  if (!headline) {
+    // A photo: two shapes, enough to see how it is cropped.
+    pen.globalAlpha = 0.35;
+    pen.beginPath();
+    pen.arc(width * 0.7, height * 0.3, width * 0.22, 0, 2 * Math.PI);
+    pen.fill();
+    pen.fillRect(0, height * 0.72, width, height * 0.28);
+  } else if (ratio < 0.7) wrap(headline, ["bold", 78], 64, 132, 88);
+  else {
+    pen.font = `bold 40px ${face}`;
+    pen.fillText("solo", 60, 96);
+    const end = wrap(headline, ["bold", cover ? 81 : 66], 60, headline.length > 48 ? 320 : cover ? 410 : 350, cover ? 88 : 73);
+    if (line) wrap(line, ["normal", 40], 60, end + 10, 56);
+  }
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  return blob.arrayBuffer();
+}
+
+/** Solo's pictures drawn, and one real clip for every video: what `useAsset` is handed in these scenes. */
+async function loadSoloAsset(id) {
+  const uri = `duct://assets/${id}`;
+  if (POST_ART[id]) return { id, uri, mimeType: "image/png", buffer: await drawnPicture(POST_ART[id]), title: POST_ART[id].headline, animated: false };
+  const clip = await fetch(here("/art/preview-clip.mp4")).then((answer) => answer.arrayBuffer());
+  return { id, uri, mimeType: "video/mp4", buffer: clip, title: "Clip", animated: false };
+}
+
+function PostStudioScene({ posts = POSTS.waiting, refusal = null, later: laterRefusal = null, skips = null, takes = null, never = false }) {
+  const [did, setDid] = useState(null);
+  const send = useMemo(() => {
+    const desk = postsDesk(posts);
+    const asked = new Set();
+    let readings = 0;
+    const attempt = (work) => {
+      try {
+        return answered(work());
+      } catch (why) {
+        return refused(why);
+      }
+    };
+    const act = (question, refuses, work) => {
+      if (refuses) return refused(refuses);
+      if (asked.has(question.permission)) return attempt(work);
+      asked.add(question.permission);
+      return refused(question);
+    };
+    const host = async (_artifact, { name, arguments: args }) => {
+      // The page tells Duct a host tool ran, and does not wait to hear back.
+      if (name === "ask_duct" || name === "open_duct" || name === "publish_post") return answered({ recorded: true });
+      if (name === "skip_draft") return later(act(POST_REFUSALS.skipConsent, skips, () => desk.skip(args)), 400);
+      if (name === "take_back") return later(act(POST_REFUSALS.takeConsent, takes, () => desk.takeBack(args)), 400);
+      if (name !== "read_posts") return refused({ code: "not_declared", error: "not in this scene" });
+      // Never answered: the host gives up after its own limit and the app says so.
+      if (never) return new Promise(() => {});
+      readings += 1;
+      const no = refusal || (readings > 1 && laterRefusal);
+      return later(no ? refused(no) : answered(desk.read(args)), 600);
+    };
+    const local = {
+      ask_duct: async ({ text }) => {
+        setDid({ what: "what Canvas would open with, typed and not sent", text });
+        return answered({ opened: true });
+      },
+      open_duct: openDuctTool({ open: (href) => setDid({ what: "the page Duct would open", text: href }), listApps: async () => ({ apps: SOLO_APPS }) }),
+    };
+    // What the publish dialog reads, and what pressing its button would have handed the scheduler.
+    const stored = (reference) => {
+      const post = desk.find(reference);
+      if (!post) throw new Error("not found");
+      return {
+        id: post.post, project_id: POST_STUDIO_ROW.project_id, status: post.scheduler_said === undefined ? "draft" : "failed", topic: post.title,
+        caption: post.words, hashtags: post.hashtags, platforms: post.channels, post_type: post.kind, slides: [], slide_count: post.slides_total,
+      };
+    };
+    let opened = null;
+    const publish = {
+      getPost: async (reference) => {
+        opened = desk.find(reference);
+        return stored(reference);
+      },
+      // In the reader's own zone, as Duct answers it: the dialog shows the hour the app does.
+      getBestSlot: async () => ({ ...opened.suggested, at: new Date(`${opened.suggested.day}T${opened.suggested.time}`).toISOString() }),
+      api: {
+        listSocialAccounts: async () => SOLO_ACCOUNTS,
+        listLinkedAccounts: async () => SOLO_ACCOUNTS,
+        getPost: async (reference) => stored(reference),
+        publishPost: async (reference, { socialAccountIds, scheduledAt = "" }) => {
+          const post = stored(reference);
+          desk.publish(reference, scheduledAt);
+          const accounts = SOLO_ACCOUNTS.filter((one) => socialAccountIds.includes(one.id)).map((one) => `${one.platform} @${one.username}`);
+          setDid({ what: "what the scheduler would have been handed", text: `${post.topic}\n${accounts.join(", ")}\n${scheduledAt || "now"}` });
+          return { ...post, status: scheduledAt ? "scheduled" : "posted", scheduled_at: scheduledAt ? new Date(scheduledAt).toISOString() : null };
+        },
+      },
+    };
+    return Object.assign(host, { local, publish });
+  }, [posts, refusal, laterRefusal, skips, takes, never]);
+  return (
+    <AssetBytesLoader.Provider value={loadSoloAsset}>
+      <AppHostContext.Provider value={send}>
+        <AppsPageFrame>
+          <Page>
+            <PageHeader
+              back={{ href: "/apps", label: "Apps" }}
+              title={POST_STUDIO_APP.title}
+              status={<AppAccessLine app={POST_STUDIO_APP} members={1} className="text-sm" />}
+              actions={<PinToggle title={POST_STUDIO_APP.title} pinned onToggle={() => {}} />}
+            />
+            <StoredArtifactRun artifact={POST_STUDIO_ROW} className="max-w-6xl" />
+            {did && (
+              <div className="mt-6 flex flex-col gap-2 rounded-xl border border-dashed border-border p-4" data-preview-note="">
+                <p className="text-xs text-muted-foreground">Preview only: {did.what}</p>
+                <pre className="text-sm whitespace-pre-wrap">{did.text}</pre>
+              </div>
+            )}
+          </Page>
+        </AppsPageFrame>
+      </AppHostContext.Provider>
+    </AssetBytesLoader.Provider>
+  );
+}
+
+// The same app with no host at all, as a public share link and a card's look inside draw it.
+function PostStudioCoverScene() {
+  return (
+    <div className="max-w-3xl rounded-xl border border-border">
+      <StoredArtifactRun artifact={{ ...POST_STUDIO_ROW, id: "" }} className="px-4 py-5" />
     </div>
   );
 }
@@ -8003,7 +8174,7 @@ export const SCENES = [
   },
   {
     id: "apps-page",
-    state: "eight apps · 3 of 5 pinned · a project of one",
+    state: "nine apps · 3 of 5 pinned · a project of one",
     group: "Apps",
     title: "The Apps page",
     note: "Every app listed in the project, Duct's own first. The count beside the title is the page's one piece of state; pin and unpin here to move it. Cards hold to about 24rem: three columns at a laptop, two at the desktop app's width, one on a phone.",
@@ -8011,10 +8182,10 @@ export const SCENES = [
   },
   {
     id: "apps-page-full",
-    state: "5 of 5 pinned · the other three cannot be",
+    state: "5 of 5 pinned · the other four cannot be",
     group: "Apps",
     title: "The Apps page with every pin taken",
-    note: "The count says what to do about it, and the three cards that are not pinned stop offering Pin. Unpin any of the five and it comes back.",
+    note: "The count says what to do about it, and the four cards that are not pinned stop offering Pin. Unpin any of the five and it comes back.",
     render: () => <AppsPageScene pinned={5} members={3} />,
   },
   {
@@ -8035,7 +8206,7 @@ export const SCENES = [
   },
   {
     id: "apps-page-duct-only",
-    state: "only the three apps Duct made · the invitation follows the grid",
+    state: "only the four apps Duct made · the invitation follows the grid",
     group: "Apps",
     title: "The Apps page with only Duct's own apps on it",
     note: "She has something to open and has still never asked for one of her own, so the same three requests follow the grid as a section, with no headline of its own and no second button: the header's is the filled one here, and the only one. Once one app is hers the section goes and that button is an outline again (the apps-page scene).",
@@ -8360,6 +8531,126 @@ export const SCENES = [
     title: "Planner with no host",
     note: "Drawn from a row with no id: every call is refused no_host, and the app shows its mark, its name and what it is for. No error words, no Access button.",
     render: () => <PlannerCoverScene />,
+  },
+  {
+    id: "post-studio",
+    state: "three drafts waiting, two going out, fourteen posted",
+    group: "Apps",
+    title: "Post studio: the draft that has waited longest",
+    note: "The app as it opens. The lead is the oldest draft, with every slide a press away, its words whole, the hour it would go out and why that one. Every press works: Approve and schedule opens Duct's real publish dialog on that hour over a stub scheduler, Skip and Take it back raise the page's own question once, and what a press did outside the app is printed under it. What to check: one filled button, no account named under Going out, and nothing in the app that can publish.",
+    render: () => <PostStudioScene />,
+  },
+  {
+    id: "post-studio-text",
+    state: "a post with no picture leads with its words",
+    group: "Apps",
+    title: "Post studio leading with a text post",
+    note: "No picture and no empty box where one would be: the words start at the card's edge. They fold at six lines, and Show the rest opens all of them, because nobody should approve what they did not read.",
+    render: () => <PostStudioScene posts={POSTS.text} />,
+  },
+  {
+    id: "post-studio-video",
+    state: "a short video leads, on its still",
+    group: "Apps",
+    title: "Post studio leading with a video",
+    note: "The still it opens on, a play mark and its length. Playing it asks for the clip then, and not before. The hour is a default here, and the line says until when.",
+    render: () => <PostStudioScene posts={POSTS.video} />,
+  },
+  {
+    id: "post-studio-pictures",
+    state: "slides with no finished picture, a post with replies, one whose words were cut",
+    group: "Apps",
+    title: "Post studio with posts that are not finished pictures",
+    note: "Page through the lead: a bare photo with its words over it, four pictures on one slide, a slide that is only words, a finished slide taller than the card shown whole, and one with nothing on it yet. Then the thread, which has no title and no scheduler, and the video nobody has made yet.",
+    render: () => <PostStudioScene posts={POSTS.mixed} />,
+  },
+  {
+    id: "post-studio-clear",
+    state: "nothing waiting",
+    group: "Apps",
+    title: "Post studio with nothing waiting",
+    note: "One line in place of the lead, then what is going out and what went out. No filled button: nothing needs her.",
+    render: () => <PostStudioScene posts={POSTS.clear} />,
+  },
+  {
+    id: "post-studio-none",
+    state: "no posts at all",
+    group: "Apps",
+    title: "Post studio with no posts yet",
+    note: "An example said to be one, a button that types a request into Canvas, and the way to Planner for a person who has a plan already.",
+    render: () => <PostStudioScene posts={POSTS.none} />,
+  },
+  {
+    id: "post-studio-not-out",
+    state: "a post the scheduler refused leads",
+    group: "Apps",
+    title: "Post studio when a post didn't go out",
+    note: "It leads over older drafts, with what the scheduler said in its own words and when it was set for. The filled button is Try again, which opens the publish dialog as Approve does.",
+    render: () => <PostStudioScene posts={POSTS.notOut} />,
+  },
+  {
+    id: "post-studio-awaiting",
+    state: "two whose time passed, one asked about a moment ago, one with no hour",
+    group: "Apps",
+    title: "Post studio with posts nobody has heard back about",
+    note: "Their time has passed and no answer came, so no row says it goes out or that it went out: each says it should be out by now, and why nobody knows.",
+    render: () => <PostStudioScene posts={POSTS.late} />,
+  },
+  {
+    id: "post-studio-long",
+    state: "a caption of 2,000 characters, five channels, a German word of 31 letters, millions of views",
+    group: "Apps",
+    title: "Post studio with long words",
+    note: "Titles stop at two or three lines, a link with nowhere to break wraps, a scheduler's sentence with an id in it is shown whole. The second row in Going out was refused and is said to be. Nothing scrolls sideways at 390 or at 150% text.",
+    render: () => <PostStudioScene posts={POSTS.long} />,
+  },
+  {
+    id: "post-studio-reading",
+    state: "the posts are on their way",
+    group: "Apps",
+    title: "Post studio, reading the posts",
+    note: "The lead card's own shape and two rows, empty. Here the host never answers: after its 30 second limit the app shows that the posts could not be read.",
+    render: () => <PostStudioScene never />,
+  },
+  {
+    id: "post-studio-failed",
+    state: "the posts could not be read",
+    group: "Apps",
+    title: "Post studio when the posts couldn't be read",
+    note: "The headline owns the failure, the line says nothing is lost and what is scheduled still goes out, and Try again asks once more. Not \"No posts yet\", which is what the Posts tab says today.",
+    render: () => <PostStudioScene refusal={POST_REFUSALS.failed} />,
+  },
+  {
+    id: "post-studio-later-failed",
+    state: "a later reading did not arrive",
+    group: "Apps",
+    title: "Post studio when reading again failed",
+    note: "Skip a draft here: it goes, and the reading after it is refused. The posts already on screen stay, with one line that says they are from a moment ago.",
+    render: () => <PostStudioScene later={POST_REFUSALS.failed} />,
+  },
+  {
+    id: "post-studio-turned-off",
+    state: "what it reads is switched off under Access",
+    group: "Apps",
+    title: "Post studio, switched off",
+    note: "She turned off what the app reads. It says so, that scheduled posts still go out, and where to turn it back on.",
+    render: () => <PostStudioScene refusal={POST_REFUSALS.turnedOff} />,
+  },
+  {
+    id: "post-studio-press-refused",
+    state: "skipping is switched off, and the scheduler would not cancel",
+    group: "Apps",
+    title: "Post studio when a press did nothing",
+    note: "Skip and Take it back are both refused here, one because she said no to it and one because the scheduler did not cancel. Each line appears where she pressed, says what is still true and what to do.",
+    render: () => <PostStudioScene skips={POST_REFUSALS.turnedOff} takes={POST_REFUSALS.schedulerFailed} />,
+  },
+  {
+    id: "post-studio-cover",
+    state: "no host: a share link, a card's look inside",
+    group: "Apps",
+    title: "Post studio with no host",
+    note: "Drawn from a row with no id: every call is refused no_host, and the app shows its mark, its name and what it is for. No error words, no Access button.",
+    render: () => <PostStudioCoverScene />,
   },
   {
     id: "split-workspace-collapse",

@@ -1,0 +1,33 @@
+{
+  "key": "post-studio",
+  "title": "Post studio",
+  "icon": "send",
+  "manifest": {
+    "description": "The drafts waiting for your yes, and what went out.",
+    "display": [
+      "page"
+    ],
+    "capabilities": {
+      "tools": [
+        "ask_duct",
+        "open_duct",
+        "publish_post",
+        "read_posts",
+        "skip_draft",
+        "take_back"
+      ],
+      "reasons": {
+        "read_posts": "Reads your posts, and asks your scheduler what became of ones past their time.",
+        "skip_draft": "Skips a draft when you say why, so the next one is better.",
+        "take_back": "Cancels a scheduled post when you press, and keeps it as a draft.",
+        "publish_post": "Opens Duct’s publish dialog, where you pick the accounts and the time.",
+        "open_duct": "Opens a post on Canvas, or Planner, when you press.",
+        "ask_duct": "Opens Canvas with the request typed in, for you to send."
+      }
+    }
+  },
+  "run": {
+    "title": "Post studio",
+    "verdict": "What is waiting for my yes, and what went out?"
+  }
+}

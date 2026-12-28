@@ -17,7 +17,7 @@
  * (`AppAccess`, `PinRefusal`) and the component maps each to a `msg`,
  * because a `t` handed to a plain helper is never extracted (app/AGENTS.md).
  */
-import { AppWindow, Calculator, CalendarDays, ChartColumn, ChartPie, Hash, Lightbulb, Search } from "lucide-react";
+import { AppWindow, Calculator, CalendarDays, ChartColumn, ChartPie, Hash, Lightbulb, Search, Send } from "lucide-react";
 
 export const APPS_ROUTE = "/apps";
 
@@ -39,7 +39,7 @@ export function appIdFromPath(pathname) {
 export const AppSource = { DUCT: "duct", MEMBER: "member" };
 
 /** The keys of the apps Duct ships that a screen outside Apps sends a person to (the folder names under src/shipped-apps). */
-export const ShippedApp = { SEO_AUDIT: "seo-audit" };
+export const ShippedApp = { PLANNER: "planner", SEO_AUDIT: "seo-audit" };
 
 /** Who can open an app, as a code the card turns into words. */
 export const AppAccess = { ONLY_YOU: "only_you", PROJECT: "project" };
@@ -73,6 +73,7 @@ const ICONS = {
   hash: Hash,
   lightbulb: Lightbulb,
   search: Search,
+  send: Send,
 };
 const DEFAULT_ICON = ICONS[DEFAULT_ICON_NAME];
 

@@ -26,6 +26,10 @@ MCP servers.
   it, ``audit_summary``: the project's stored audit of its own site in brief.
 * ``plans`` is ``read_plans``: the project's content plans and where each post
   of one stands today, by the plan board's own rules. No model, no write.
+* ``posts`` is ``read_posts`` (what waits for a yes, what is going out, what
+  went out) and the two answers that publish nothing, ``skip_draft`` and
+  ``take_back``, by Content Studio's own code. No model. Reading asks the
+  project's own scheduler what became of posts past their time.
 * ``shipped`` puts the apps that ship with Duct in every project and keeps
   them at their shipped version (``_shipped`` is their generated source).
 
@@ -59,7 +63,11 @@ prompt, and the frame is never trusted to keep them:
    the homepage is what is read.
 5. **Propose, never apply**: ``propose_change`` lands as a change set
    (``source="app"``), which ``service/execution/policy.py`` never applies
-   by itself. No tool here approves, applies, publishes or connects.
+   by itself. No tool here approves, applies, publishes or connects. Two act
+   at once, on one post of the project each: ``skip_draft`` turns a draft down
+   and ``take_back`` cancels a scheduled one. Neither can put anything on a
+   social account, and neither runs until that member has allowed this app
+   that one, on the host's prompt, as with a tool of their own under 3.
 6. **Its own storage**, capped here (1 MB of key-value pairs, a 5 MB
    database), shared by the project's members (per member, under 3).
 7. **A request handed to the person, never sent** (``ask_duct``): the page
@@ -69,16 +77,21 @@ prompt, and the frame is never trusted to keep them:
    that the page ran it, and keeps that and nothing of the request.
 8. **One of Duct's own pages, on a press** (``open_duct``): the app names a
    kind from ``catalogue.OPEN_KINDS`` and, for a post, the reference
-   ``read_plans`` gave it. The page that holds the frame knows the address, so
-   the app never writes one and no page outside Duct can be opened. The post's
-   page checks the person may see it, as it does for any link.
+   ``read_plans`` or ``read_posts`` gave it. The page that holds the frame knows
+   the address, so the app never writes one and no page outside Duct can be
+   opened. The post's page checks the person may see it, as it does for any link.
+9. **Duct's own publish dialog, on a press** (``publish_post``): the app names
+   the post, and the page opens the dialog the rest of Duct opens. Accounts,
+   time and the press that sends are the person's, outside the frame, and the
+   app is told only that something was scheduled, posted or neither.
 
 So the ways out of the frame are: arguments to a search (the project owner's
 own search key, as the chat's ``WebSearch``), arguments to a vetted read-only
 MCP tool the person connected, an address WebReach allows, a change set
 the person reads before anything happens, a request the person reads in
-Canvas before they send it, and a page of Duct's own the person pressed to
-open. None takes an address the app chose freely. Text the web or a server returns is a stranger's: it is
+Canvas before they send it, a page of Duct's own the person pressed to
+open, a publish dialog of Duct's own they decide in, and which of the
+project's posts to skip or take back. None takes an address the app chose freely. Text the web or a server returns is a stranger's: it is
 marked untrusted, shown by the app and read by no model.
 
 What cannot be capped from outside a frame is the JavaScript heap and a

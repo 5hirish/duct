@@ -2292,7 +2292,7 @@ msgstr "A folder on this computer. In a chat it is attached to, Duct reads the f
 msgid "A free score in about ten seconds. No AI needed."
 msgstr "A free score in about ten seconds. No AI needed."
 
-#: src/components/content/DraftsQueue.jsx
+#: src/components/content/useSlotLine.js
 msgid "A good default for {channelLabel} until five posts have numbers."
 msgstr "A good default for {channelLabel} until five posts have numbers."
 
@@ -3751,6 +3751,10 @@ msgstr "Asking whether search engines are welcome…"
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Asks every time"
 msgstr "Asks every time"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Asks first"
+msgstr "Asks first"
 
 #: src/components/insights/InsightsWorkspace.jsx
 #~ msgid "Asks freely · nothing applies without you"
@@ -7152,6 +7156,10 @@ msgstr "Duct's local backend stopped responding"
 msgid "Duct's pick for the job: Heavy for insights and audits, Standard for content"
 msgstr "Duct's pick for the job: Heavy for insights and audits, Standard for content"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Duct’s publish dialog"
+msgstr "Duct’s publish dialog"
+
 #: src/components/connections/EndpointProviderCard.jsx
 #~ msgid "Duct’s servers can’t reach a model on your own computer or network. Give the server a public https address, or run Duct yourself, where any address works."
 #~ msgstr "Duct’s servers can’t reach a model on your own computer or network. Give the server a public https address, or run Duct yourself, where any address works."
@@ -9958,6 +9966,14 @@ msgstr "Let the coding agent in your repo describe your product to Duct."
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Let this app read {what} in {server}?"
 msgstr "Let this app read {what} in {server}?"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Let this app skip a draft for you?"
+msgstr "Let this app skip a draft for you?"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Let this app take a scheduled post back to a draft?"
+msgstr "Let this app take a scheduled post back to a draft?"
 
 #: src/components/artifacts/host/AppView.jsx
 #~ msgid "Let this app use {server}?"
@@ -17136,6 +17152,10 @@ msgstr "Skipped {name}"
 msgid "Skipped the TikTok search"
 msgstr "Skipped the TikTok search"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Skipping a draft"
+msgstr "Skipping a draft"
+
 #: src/components/insights/ConnectionRequest.jsx
 msgid "Skipping is fine — Duct will say what it couldn’t check."
 msgstr "Skipping is fine — Duct will say what it couldn’t check."
@@ -17846,6 +17866,10 @@ msgstr "Takes up to {most} reference pictures"
 #: src/components/artifacts/blocks/ActionList.jsx
 msgid "Takes:"
 msgstr "Takes:"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Taking a scheduled post back"
+msgstr "Taking a scheduled post back"
 
 #: src/components/editor/RecordSetup.jsx
 msgid "Talk to check the level. Too quiet? Move closer, Duct evens it out later."
@@ -21881,7 +21905,7 @@ msgstr "your ask"
 msgid "Your audit is ready."
 msgstr "Your audit is ready."
 
-#: src/components/content/DraftsQueue.jsx
+#: src/components/content/useSlotLine.js
 msgid "Your best hour on {channelLabel}, from {posts} posts with numbers."
 msgstr "Your best hour on {channelLabel}, from {posts} posts with numbers."
 

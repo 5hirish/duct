@@ -96,26 +96,29 @@ the format is: `docs/engineering/artifact-format.md`.
   (key-value and SQLite in `app_store_entries`, capped here), the web by
   `WebReach`, `propose_change` (a change set with `source="app"`, never
   applied) and a viewer's own read-only MCP tools only after that viewer's
-  per-app grant, with that app's storage kept per viewer and no web or
-  proposals beside it. `manifest.capabilities` is checked at build
+  per-app grant, with that app's storage kept per viewer and no tool that
+  reaches others (`NOT_WITH_PERSONAL`). `manifest.capabilities` is checked at build
   (`check_capabilities`) and on every call; a new tool is a catalogue entry
   (`service/app_host/catalogue.py`), and one that writes or opens the network
   is a security decision (`tests/test_app_host.py`).
-- **One tool calls a model, and two never reach the server.** `post_ideas`
+- **One tool calls a model, and three never reach the server.** `post_ideas`
   (`service/app_host/ideas.py`, #910) answers what is worth posting today: the
   week's work read by `agents/content/work.read_work`, the plan's gate in code,
   then one structured call on the Light tier on the calling member's own key,
-  billed to them and held to the week's items (`agents/content/post_ideas.py`).
-  A day's answer is kept in the app's store (kind `ideas`) and read back; a
-  quiet week and an empty project make no call and are not kept, and a week
-  the model passed on is not asked about again that day unless something new
-  was read (`tests/test_post_ideas.py`). `ask_duct` and `open_duct` are
-  `host_side`, run by the page that holds the frame: one opens Canvas with a
-  request typed, the other one of Duct's pages by kind (`OPEN_KINDS`, never an
-  address). The server never runs either, and reads only that kind.
+  held to the week's items (`agents/content/post_ideas.py`). A day's answer is
+  kept in the app's store (kind `ideas`); a quiet week and an empty project
+  make no call, nor does a week the model passed on until something new is
+  read (`tests/test_post_ideas.py`). `ask_duct`, `open_duct` and
+  `publish_post` are `host_side`, run by the page that holds the frame: Canvas
+  with a request typed, a page by kind (`OPEN_KINDS`), the publish dialog.
+  The server reads only that kind.
 - **`read_plans` says what the plan board says** (`service/app_host/plans.py`,
   #962), by the board's rules in `agents/content/plan_board.py`: a copy of
   `app/src/lib/contentSchedule.js`, so change both (`tests/test_read_plans.py`).
+- **No app publishes** (`service/app_host/posts.py`, #963). `read_posts`
+  reads, and asks the scheduler about posts past their time. `skip_draft` and
+  `take_back` act at once, each after the member's yes (`ACTS`), by
+  `agents/content/drafts.py` (`tests/test_read_posts.py`).
 - **One tool opens a site, and it calls no model.** `site_check`
   (`service/app_host/site_check.py`, #950) answers the twelve free homepage
   checks for the project's own website or a site it names, by the audit's own
@@ -126,13 +129,11 @@ the format is: `docs/engineering/artifact-format.md`.
   is not public. `audit_summary` is the stored audit in brief
   (`agents/audit/summary.py` reads as `runFromAudit` does: change both;
   `tests/test_site_check.py`).
-- **What an app did is counted in two places, and neither holds a word of
-  it.** A day's ideas being written is an `activity_logs` row
-  (`app.ideas_written`), as is a page's word that it ran `ask_duct` or
-  `open_duct` (`app.asked_duct`, `app.opened_duct`). Each, and every answer,
-  is a product event too, naming the app by the key it ships under, or
-  `member`. The action strings are read back to count, so add one
-  and never change one (`tests/test_app_host.py`, `tests/test_post_ideas.py`).
+- **What an app did is counted in two places, with no word of it.** A day's
+  ideas written and a page's word that it ran its own tool are `activity_logs`
+  rows (`app.ideas_written`, `app.asked_duct`); each, and every answer, is a
+  product event naming the app by its shipped key, or `member`. The strings are
+  read back: add one, never change one (`tests/test_app_host.py`).
 - **An app that ships with Duct is in every project and updates with Duct**
   (`service/app_host/shipped.py`). Its source is `app/src/shipped-apps/`,
   generated into `service/app_host/_shipped.py` (never edit it); listing a

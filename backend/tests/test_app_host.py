@@ -13,6 +13,7 @@ limits answer as codes.
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from pathlib import Path
 
@@ -36,6 +37,7 @@ from models.project import Project
 from routes import app_host as routes
 from service import auth as auth_service
 from service.app_host import tools as host_tools
+from service.app_host.catalogue import CATALOGUE
 from service.artifact_store import delete_artifact_group
 from service.execution.policy import AUTO_APPLY_ALLOWLIST
 from service.execution.registry import EXECUTOR_REGISTRY, ExecutorSpec
@@ -306,7 +308,22 @@ def test_opening_a_page_is_its_own_group_with_no_switch():
     from service.app_host.catalogue import OPEN_KINDS, USES_OPEN, host_side, permission_of, uses_of
 
     assert (uses_of("open_duct"), permission_of("open_duct"), host_side("open_duct")) == (USES_OPEN, "", True)
-    assert OPEN_KINDS == {"post", "plan_from_work"}, "the app's host holds the same list (appHost.js)"
+    assert OPEN_KINDS == {"post", "post_to_change", "plan_from_work", "planner"}, "the app's host holds the same list (appHost.js)"
+
+
+HOST_JS = Path(__file__).resolve().parents[2] / "app" / "src" / "lib" / "appHost.js"
+
+
+def test_the_browser_host_knows_every_tool_in_the_catalogue():
+    """``DUCT_TOOLS`` says which group the Access list shows a tool under. One
+    it does not hold is on no list, so a person would never see an app use it."""
+    if not HOST_JS.is_file():
+        pytest.skip(f"{HOST_JS} is missing, so there is nothing to compare the catalogue with")
+    body = re.search(r"^const DUCT_TOOLS = \{\n(.*?)^\};", HOST_JS.read_text(), re.S | re.M)
+    if body is None:
+        raise ValueError("DUCT_TOOLS is not written in appHost.js the way this test reads it")
+    known = set(re.findall(r"^\s*(\w+):", body.group(1), re.M))
+    assert set(CATALOGUE) - known == set()
 
 
 def test_only_an_app_that_declared_it_can_be_recorded_and_not_without_end(env, monkeypatch):
@@ -322,7 +339,7 @@ def test_only_an_app_that_declared_it_can_be_recorded_and_not_without_end(env, m
 
 
 def test_a_tool_the_page_runs_is_declared_with_a_reason_and_has_no_switch():
-    from service.app_host.catalogue import CATALOGUE, USES_ASK, host_side, permission_of, uses_of
+    from service.app_host.catalogue import USES_ASK, host_side, permission_of, uses_of
 
     source = {"App.jsx": 'import { callTool } from "duct/host";\nexport default () => callTool("ask_duct", { text: "Draft this" });'}
     why = {"ask_duct": "Opens Canvas with the request typed, for you to send."}
@@ -334,7 +351,7 @@ def test_a_tool_the_page_runs_is_declared_with_a_reason_and_has_no_switch():
     assert host_tools.declared({"capabilities": {"tools": ["ask_duct"], "reasons": why}}) == (frozenset({"ask_duct"}), frozenset())
     # The person sends the request themselves, so there is nothing to turn off.
     assert (uses_of("ask_duct"), permission_of("ask_duct"), host_side("ask_duct")) == (USES_ASK, "", True)
-    assert [name for name, tool in CATALOGUE.items() if tool.host_side] == ["ask_duct", "open_duct"]
+    assert [name for name, tool in CATALOGUE.items() if tool.host_side] == ["ask_duct", "open_duct", "publish_post"]
     assert not host_side("post_ideas") and not host_side("mcp/openseo/keyword_volume")
 
 

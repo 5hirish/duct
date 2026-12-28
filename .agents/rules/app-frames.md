@@ -67,27 +67,29 @@ the document itself. Everything a model wrote is untrusted: it runs in
 - **An app that declares tools** (`manifest.capabilities`) calls them
   through `duct/host` in the kit; `OwnBlock` hands each call to
   `lib/appHost.js`, whose header has the limits. `host/AppAccess.jsx`
-  draws, outside the frame, the question for a tool on the person's own MCP
-  server and the Access list; the frame can raise neither. `OwnBlock`'s watchdog closes an app that stops
+  draws, outside the frame, the Access list and the question for what waits for
+  a stored yes: a tool on the person's own MCP server, and the two that change
+  a post at once (`ACTS`: `skip_draft`, `take_back`), which are also sent only
+  on a press in the app's own frame (`NEEDS_PRESS`, `pressInside`), one at a
+  time and two a press at most: a browser keeps a press for seconds and cannot
+  say which call it was for. `OwnBlock`'s watchdog closes an app that stops
   answering (`FAILURE.unresponsive`). `/preview`: `designed-report-app-host`.
 - **Some tools are the host's own, and Duct never runs them** (`local` on
   `createAppCaller`, supplied by `host/AppView.jsx`): held to the same
   declaration and limits, run in this browser. `ask_duct` opens Canvas with the
   app's request typed and sends nothing. `open_duct` opens a page of Duct by
   its kind (`DUCT_PAGES`): the host writes the address, and an address in the
-  arguments is never read. Both are refused `needs_click` unless the person has
-  just pressed something. Once one has run, the caller tells Duct its name and
-  what `TOLD` keeps (the kind, never which post), the only record of the press.
-  A tool that waits on a model is given longer by name
-  (`CALL_LIMITS.timeoutMsByTool`).
+  arguments is never read. `publish_post` opens Duct's own `PublishModal`
+  and answers only how it closed: **no app can publish**. Each
+  is refused `needs_click` without a press. Once one has run, Duct is told its
+  name and what `TOLD` keeps, never which post. A slow tool is given longer by
+  name (`CALL_LIMITS.timeoutMsByTool`).
 - **An app drawn with no host still gets a caller** when it declares tools
   (`createHostlessCaller`): a thumbnail (`RunThumbnail` takes the row's id
   off, so no card ever calls for an app nobody opened) and a public share
   link. Every call is refused with code `no_host` and the app draws a resting
-  state; it gets no Access button. With no caller at all the frame's first
-  call was answered "Method not found", which `PageView` reads as a failure,
-  and the whole app became a failure card. An app that calls tools designs
-  its `no_host` state: `/preview` `daily-brief-cover`.
+  state; it gets no Access button. An app that calls tools designs its
+  `no_host` state: `/preview` `daily-brief-cover`.
 - **An app that ships with Duct is ordinary files** in
   `app/src/shipped-apps/<key>/`: its source, flat, and an `app.json` (title,
   icon, manifest, the run it opens on). Nothing imports them.
@@ -100,14 +102,15 @@ the document itself. Everything a model wrote is untrusted: it runs in
   `check:parity`: change an app, run `npm run shipped-apps:build`, commit
   both. Its words are English and outside the catalogue. No year in its
   source, comments included: the backend refuses a source that repeats a
-  figure of its run, and the run's window holds the year. There are three, each
+  figure of its run, and the run's window holds the year. There are four, each
   with a `/preview` scene a state: Daily brief (#910, `daily-brief*`), SEO audit
-  (#950, `seo-audit*`) and Planner (#962, `planner*`). An app words a refusal
+  (#950, `seo-audit*`), Planner (#962, `planner*`) and Post studio (#963,
+  `post-studio*`). An app words a refusal
   from its code and the tool's other fields (`data` on the kit's `HostError`).
   **A request it types into Canvas holds the app's own words, a date, a channel,
   her site's host, a number or an audit's reference, never a word read from a
-  page, a report or a plan** (`seoAudit.test.js` and `planner.test.js` in
-  `lib/__tests__` feed them hostile ones).
+  page, a report, a plan or a post** (each app's test in `lib/__tests__` feeds
+  it hostile ones).
 - **`app/scripts/check-frame.mjs` measures a stored page or app as drawn**
   (contrast, text size, names, targets, overflow); the canvas eval runs it.
 - **Refresh weekly is offered only when `canRefresh` finds a source to read
