@@ -329,7 +329,8 @@ describe("as drawn", () => {
     const odd = { ...RULE, title: "<img src=x onerror=alert(1)>", words: "<script>1</script>", hashtags: ["<b>"], channels: ["myspace"], kind: "hologram", slides: [], picture: null };
     const drawn = posts({ ...POST_STUDIO.waiting, waiting: [odd], not_out: [], going_out: [], went_out: [] });
     expect(drawn).toContain("&lt;img src=x");
-    expect(drawn).not.toMatch(/<img|<script|<b>/);
+    // Plain strings, not a pattern: this holds what was drawn, it is not a filter.
+    for (const tag of ["<img", "<script", "<b>"]) expect(drawn).not.toContain(tag);
   });
 
   it("draws each channel with the mark the rest of Duct uses", () => {
