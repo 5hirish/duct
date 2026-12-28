@@ -391,6 +391,51 @@ test("a working file has its name only once it is whole", () => {
   }
 });
 
+test.skipIf(!ffmpeg)(
+  "a render that is sent the words writes them as captions beside the video, on the cut's clock",
+  async () => {
+    // Said in the first second, in the second that is cut, and in the stretch that plays at double speed.
+    const words = [
+      { text: "Hello", startMs: 100, endMs: 400 },
+      { text: "there.", startMs: 500, endMs: 900 },
+      { text: "cut", startMs: 1200, endMs: 1500 },
+      { text: "me.", startMs: 1500, endMs: 1800 },
+      { text: "And", startMs: 2200, endMs: 2600 },
+      { text: "back", startMs: 2800, endMs: 3200 },
+      { text: "again.", startMs: 3400, endMs: 3800 },
+    ];
+    expect((await job("probe", { path: "raw/screen.mp4" })).result.captions).toEqual(["srt", "vtt"]);
+    const { code, result } = await job("render", { edit: edit(), out: "renders/said.mp4", encoder: "draft", captions: words });
+    expect(code).toBe(0);
+    expect(result.captions).toEqual({ srt: "renders/said.srt", vtt: "renders/said.vtt", cues: 1 });
+    // The cut words are in no caption, and a word in the fast stretch is where it is heard: "again." ends
+    // 3.8 s into the recording and 1.9 s into the video.
+    expect(readFileSync(path.join(root, "renders", "said.srt"), "utf8")).toBe("1\n00:00:00,100 --> 00:00:01,900\nHello there. And back again.\n");
+    expect(readFileSync(path.join(root, "renders", "said.vtt"), "utf8")).toBe("WEBVTT\n\n00:00:00.100 --> 00:00:01.900\nHello there. And back again.\n");
+    // No half of a caption file is left among the working files.
+    const work = path.join(root, ".duct", "render");
+    expect(readdirSync(work).flatMap((dir) => readdirSync(path.join(work, dir))).filter((name) => /\.(srt|vtt)$/.test(name))).toEqual([]);
+
+    // A caption file a person already has under that name is never replaced, and the video is not made either.
+    writeFileSync(path.join(root, "renders", "taken.srt"), "theirs");
+    const taken = await job("render", { edit: edit(), out: "renders/taken.mp4", encoder: "draft", captions: words });
+    expect(taken.error).toMatchObject({ code: "exists", where: "out" });
+    expect(existsSync(path.join(root, "renders", "taken.mp4"))).toBe(false);
+    expect(readFileSync(path.join(root, "renders", "taken.srt"), "utf8")).toBe("theirs");
+    // Without the words the same name renders, as it always did, and their file is still theirs.
+    expect((await job("render", { edit: edit(), out: "renders/taken.mp4", encoder: "draft" })).result.captions).toBeUndefined();
+    expect(readFileSync(path.join(root, "renders", "taken.srt"), "utf8")).toBe("theirs");
+
+    // Words that were all cut make no file, and words that are not words are refused before any work.
+    const silent = await job("render", { edit: edit(), out: "renders/silent.mp4", encoder: "draft", captions: words.slice(2, 4) });
+    expect(silent.result.captions).toBeUndefined();
+    expect(existsSync(path.join(root, "renders", "silent.srt"))).toBe(false);
+    expect((await job("render", { edit: edit(), out: "renders/bad.mp4", encoder: "draft", captions: [{ text: "x" }] })).error).toMatchObject({ where: "captions[0].startMs" });
+    expect(existsSync(path.join(root, "renders", "bad.mp4"))).toBe(false);
+  },
+  120_000,
+);
+
 test.skipIf(!ffmpeg)("a render that was stopped leaves nothing the next one trusts, and its half-made video goes", async () => {
   // The working folder of the recording rendered above, put the way a stop in the middle of the sound
   // leaves it: the sound's files half-written under their unfinished names, and none under their own.

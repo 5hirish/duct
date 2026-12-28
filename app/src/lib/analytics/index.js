@@ -281,6 +281,7 @@ export const AnalyticsParam = {
   CameraSwitches: "camera_switches", // how many times they switched the camera off or on while they recorded (#948)
   DurationBefore: "duration_before", // a recording's length before its cuts, beside `duration` after them
   Took: "took",           // whole seconds the person waited for a render
+  Captions: "captions",   // what a render did with the words: off | file (a caption file beside the video, #965)
   Words: "words",         // words in a transcript
   Level: "level",         // how hard a cut was asked for: light | medium | heavy
   Cuts: "cuts",           // cuts in a list: all of them on proposed, the ones left on when applied

@@ -115,9 +115,20 @@ export function helperHas(job) {
   return helperJobs.includes(job);
 }
 
+// The caption files the helper said it writes beside a render ("srt", "vtt"), the last time a recording
+// was looked at (`offersFor`). The words go with a render only to a helper that said so: one from before
+// captions (issue #965) refuses a request key it does not know, and the render with it.
+let captionFiles = [];
+
+/** Whether the helper here writes a caption file beside a render. False until a recording has been looked at. */
+export function helperWritesCaptions() {
+  return captionFiles.length > 0;
+}
+
 /** Whether the helper is ready here: a `HelperState`. */
 export async function helperState({ invoke = tauri, supported = editorSupported } = {}) {
   helperJobs = [];
+  captionFiles = [];
   if (!(await supported())) return HelperState.NO_DESKTOP;
   try {
     const status = await invoke("editor_status");
@@ -261,10 +272,15 @@ export async function listenTo(grantId, path, { signal, invoke = tauri, has = he
  * appear. `moments` is the seconds the person marked while they recorded
  * (issue #914, the bar's Mark), earliest first; empty where none were made.
  * Null where the helper cannot be asked at all.
+ *
+ * The same answer says which caption files the helper writes beside a render
+ * (issue #965). That is about the helper, not this recording, so it is kept
+ * here for `helperWritesCaptions` and is no part of what comes back.
  */
 export async function offersFor(grantId, path, { signal, invoke = tauri, has = helperHas } = {}) {
   if (!has(EditorJob.PROBE)) return null;
   const found = await runQuietly({ job: EditorJob.PROBE, grantId, request: { path } }, { signal, invoke });
+  captionFiles = Array.isArray(found?.captions) ? found.captions.filter((format) => typeof format === "string") : [];
   const clicked = Array.isArray(found?.clicks) && Array.isArray(found?.zooms);
   return { clicks: clicked ? found.clicks : null, zooms: clicked ? found.zooms : null, looks: readLooks(found?.looks), moments: readMoments(found?.marks) };
 }

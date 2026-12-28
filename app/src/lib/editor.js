@@ -531,8 +531,12 @@ export function renderOut(path, n = 1) {
  * one recording, its kept zooms, and its look by name. The helper fits the
  * look to the recording itself; Plain names none, which is the plan as it
  * always was.
+ *
+ * With `captions`, the recording's words go too, and the helper writes the
+ * kept ones beside the video as a caption file (issue #965). Only where the
+ * helper said it does (`helperWritesCaptions`): an older one refuses the key.
  */
-export function renderRequest(video, out) {
+export function renderRequest(video, out, { captions = false } = {}) {
   const { compiled } = video.applied;
   const zooms = planZooms(video.applied.cut, { source: "a", width: video.probe?.width, height: video.probe?.height });
   const look = lookOf(video.applied.cut);
@@ -545,7 +549,13 @@ export function renderRequest(video, out) {
       ...(zooms.length ? { zooms } : {}),
     },
     out,
+    ...(captions && video.transcript?.captions?.length ? { captions: video.transcript.captions } : {}),
   };
+}
+
+/** What a render's answer says became of the captions, as `editor_video_rendered` counts it. */
+export function captionsOf(result) {
+  return result?.captions?.srt || result?.captions?.vtt ? "file" : "off";
 }
 
 /** Whether the file on record was rendered from the list that is applied now. */

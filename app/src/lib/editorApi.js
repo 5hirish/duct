@@ -113,12 +113,13 @@ export function applyCut(id, listId, compiled) {
 }
 
 /** This computer finished the file at `out`, a path inside the folder, `startedAt` (ms) being when it began. */
-export function recordRender(id, out, seconds, startedAt) {
+export function recordRender(id, out, seconds, startedAt, captions = "off") {
   const took = Math.round((Date.now() - startedAt) / 1000);
   const request = authedRequest(`${PATH}/${id}/render`, { method: "POST", body: { out, seconds } });
   return counted(AnalyticsEvent.EditorVideoRendered, request, () => ({
     [AnalyticsParam.Duration]: Math.round(seconds),
     [AnalyticsParam.Took]: took,
+    [AnalyticsParam.Captions]: captions,
   }));
 }
 

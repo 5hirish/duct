@@ -72,7 +72,9 @@ describe("the editor's funnel", () => {
 
   it("counts how long the person waited for a render", async () => {
     vi.useFakeTimers({ now: 100_000 });
-    expect(await sent({ id: "v" }, () => recordRender("v", "a.edited.mp4", 80, 10_000))).toEqual([["editor_video_rendered", { duration: 80, took: 90 }]]);
+    expect(await sent({ id: "v" }, () => recordRender("v", "a.edited.mp4", 80, 10_000))).toEqual([["editor_video_rendered", { duration: 80, took: 90, captions: "off" }]]);
+    // A caption file written beside the video is counted with it.
+    expect((await sent({ id: "v" }, () => recordRender("v", "a.edited.mp4", 80, 10_000, "file"))).at(-1)).toEqual(["editor_video_rendered", { duration: 80, took: 90, captions: "file" }]);
     vi.useRealTimers();
   });
 

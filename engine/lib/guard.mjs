@@ -492,6 +492,15 @@ export function guardOutput(root, rel) {
   return newFile(root, rel, "out", OUTPUT_EXT);
 }
 
+/**
+ * Where a render's caption file goes: beside the video and under its name, with the format's ending.
+ * A new file like the video itself, so a caption file a person already has there is never replaced.
+ */
+export function guardCaptionOutput(root, rel, format) {
+  const ext = path.extname(rel);
+  return newFile(root, `${ext ? rel.slice(0, -ext.length) : rel}.${format}`, "out", [`.${format}`]);
+}
+
 /** The helper's own working folder inside the attached one, made if missing and checked like any path. */
 export function workDir(root, ...parts) {
   let dir = root;

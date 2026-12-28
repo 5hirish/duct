@@ -349,6 +349,12 @@ What each screen leads with:
   also corrected in the chapters and the kit.
 - **With no cut on, the one button is Render the video**, which applies and
   renders: there is nothing to approve.
+- **A render leaves a caption file beside the video** (#965): the kept words
+  on the video's clock, as `.srt` and `.vtt` under the video's name. The page
+  sends the words with the render only to a helper that says it writes them
+  (`helperWritesCaptions` in `lib/editorShell.js`); an older one renders as
+  before. No screen shows the files yet, and nothing sends them to a
+  scheduler.
 - **A flag in the words is a moment the person marked while recording, and
   it opens what a mark is for** (`MarkMenu`, #968): play from here, start a
   chapter here, cut back to the last mark. The chapter starts on the first

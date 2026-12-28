@@ -30,6 +30,10 @@ published without one. The same script, with no arguments, holds
   kept with the conversation, so opening it on another device shows the board
   as you arranged it. Zoom stays with each screen.
 
+- **A caption file with every video you render.** Editor Studio writes what
+  you said beside the finished video, as `.srt` and `.vtt`: only the words you
+  kept, timed to the cut, in lines made to be read. Upload it with the video
+  and the captions carry your spelling of every name.
 - **A flag you pressed while recording now does something.** In Editor Studio,
   press a flag in the words to start a chapter there, or to cut everything back
   to the flag before it. Chapters can be renamed and removed, and Duct is told
