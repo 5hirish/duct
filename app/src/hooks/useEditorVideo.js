@@ -42,6 +42,7 @@ import {
   writeKit as requestKit,
 } from "../lib/editorApi";
 import { appliedIsCurrent, captionsOf, compiledBody, cutRequest, editBody, publishCard, renderOut, renderRequest } from "../lib/editor";
+import { captionWords } from "../lib/editorCaptions";
 import { EditorRefusal, PublishState } from "../lib/editorEnums";
 import {
   EditorJob,
@@ -49,7 +50,7 @@ import {
   JobError,
   cancelJob,
   forgetJob,
-  helperDrawsCaptions,
+  helperCaptions,
   helperWritesCaptions,
   recallJob,
   rememberJob,
@@ -354,7 +355,7 @@ export function useEditorVideo(videoId, { notices } = {}) {
     if (!current?.applied || jobRef.current) return;
     for (let n = 1; n <= RENDER_NAMES; n += 1) {
       try {
-        const record = await begin(EditorJob.RENDER, renderRequest(current, renderOut(current.path, n), { captions: helperWritesCaptions(), draw: helperDrawsCaptions() }));
+        const record = await begin(EditorJob.RENDER, renderRequest(current, renderOut(current.path, n), { captions: helperWritesCaptions(), draw: Boolean(captionWords(current.transcript?.captions, helperCaptions())) }));
         const result = await watchJob(record.jobId, { onProgress: setProgress, signal: leaving.current?.signal });
         forgetJob(videoId);
         await finish(record, result);

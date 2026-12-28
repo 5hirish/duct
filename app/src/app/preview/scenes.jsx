@@ -5347,8 +5347,10 @@ const editorCannotListen = async () => null;
 const editorClicks = async () => EDITOR_TAKE_CLICKS;
 const editorNoClicks = async () => null;
 const editorMoments = async () => EDITOR_TAKE_MOMENTS;
-// A helper that can draw captions on the video (issue 965): the styles it lists are what offers the switch.
-const editorCaptions = async () => ({ ...EDITOR_TAKE_MOMENTS, captionStyles: ["band"] });
+// A helper that can draw captions on the video (issue 965): the styles it lists are what offers the switch,
+// for words its font can write (issue 991). The real list is the font's own, about two hundred ranges;
+// this stand-in has Latin with its accents and the common punctuation.
+const editorCaptions = async () => ({ ...EDITOR_TAKE_MOMENTS, captionStyles: ["band"], captionLetters: [[32, 126], [160, 591], [8192, 8303]] });
 // The looks come with their background as the helper sends it: a JPEG as base64url.
 const editorLooks = async () => {
   const bytes = new Uint8Array(await (await fetch(EDITOR_SKY_URL)).arrayBuffer());
@@ -9966,7 +9968,7 @@ export const SCENES = [
     state: "cuts proposed, where the helper can draw captions on the video",
     group: "Editor Studio",
     title: "Captions on the video",
-    note: "Where the desktop app's helper can draw text (issue 965), a card under the cuts has one switch, on to begin with, and the player shows the captions the render will draw: the words that are kept, two lines at most, white on a dark band with square corners, low in the picture. What to check: press Play and the caption follows the words, with none while a cut phrase would have been said; switch a cut off and its words join the caption; switch Captions off and the band goes, the line under the switch says the caption file is still saved, and the button at the top says Apply captions once a list is applied; Original shows no captions while cuts are on; the band keeps inside the picture at every width and in full screen. The words are drawn in the app's font here and in Inter in the file, so a line's width differs a little. Without such a helper the card is not there and nothing else moves (editor-review-moments).",
+    note: "Where the desktop app's helper can draw text (issue 965), a card under the cuts has one switch, on to begin with, and the player shows the captions the render will draw: the words that are kept, two lines at most, white on a dark band with square corners, low in the picture. What to check: press Play and the caption follows the words, with none while a cut phrase would have been said; switch a cut off and its words join the caption; switch Captions off and the band goes, the line under the switch says the caption file is still saved, and the button at the top says Apply captions once a list is applied; Original shows no captions while cuts are on; the band keeps inside the picture at every width and in full screen. The words are drawn in the app's font here and in Inter in the file, so a line's width differs a little. Without such a helper the card is not there and nothing else moves (editor-review-moments). The same holds for a recording with a letter the helper's font cannot write (Japanese, Hindi, Arabic): it would be drawn as an empty box, so no card and no captions on the video (issue 991).",
     render: () => <EditorScene video={EDITOR_PROPOSED} offers={editorCaptions} />,
   },
   {

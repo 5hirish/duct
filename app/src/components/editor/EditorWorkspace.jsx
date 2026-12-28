@@ -25,7 +25,7 @@ import { useVideoName } from "@/hooks/useVideoName";
 import { useVideoStills } from "@/hooks/useVideoStills";
 import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
 import { ApplyChange, addChapter, addCut, appliedIsCurrent, applyChange, chaptersOf, clock, hasChapters, cutTotals, heldCuts, markTimes, removeChapter, renameChapter, renderIsCurrent, setReason, thumbnailFits, toggleCut } from "@/lib/editor";
-import { captionsOn, setCaptions } from "@/lib/editorCaptions";
+import { captionWords, captionsOn, setCaptions } from "@/lib/editorCaptions";
 import { chosenLook, lookOf, setLook } from "@/lib/editorLooks";
 import { ZoomState, decideZoom, framingAt, keepAllZooms, zoomRows, zoomState } from "@/lib/editorZooms";
 import { CutLevel } from "@/lib/editorEnums";
@@ -148,9 +148,11 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
   const look = useMemo(() => chosenLook(looks, cut), [looks, cut]);
   // Moments marked while recording (#914): flags on the player's bar and in the words, to go back to.
   const moments = take?.moments;
-  // Captions on the video (#965), where the helper here can draw them: one switch under the cuts, and the
-  // player shows the words the render will draw while they are on.
-  const captioned = Boolean(take?.captionStyles?.length) && words.length > 0;
+  // Captions on the video (#965), where the helper here can draw them and its font can write this
+  // recording's words (#991): one switch under the cuts, and the player shows the words the render will
+  // draw while they are on.
+  const drawnCaptions = useMemo(() => captionWords(words, take), [words, take]);
+  const captioned = Boolean(drawnCaptions);
   const captions = captioned && captionsOn(cut);
   // The same moments as a cut proposal is sent them, so the model reads a flag where the person sees one (#968).
   const marks = useMemo(() => markTimes(moments), [moments]);
@@ -255,7 +257,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
       playhead={playhead}
       framing={framing}
       look={look}
-      captionWords={captions ? words : null}
+      captionWords={captions ? drawnCaptions : null}
     />
   ) : (
     <RecordingPlayer

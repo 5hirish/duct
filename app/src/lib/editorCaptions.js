@@ -22,6 +22,58 @@ const CLAUSE_END = /[,;:.?!…]["')\]]?$/;
 const tidy = (text) => String(text).replace(/\s+/g, " ").trim();
 const charsOf = (words) => words.reduce((n, w) => n + w.text.length + 1, -1);
 
+/** Whether a character (a code point) is in the ranges the helper's font can write (`writes` in the engine). */
+function writes(ranges, code) {
+  let low = 0;
+  let high = ranges.length - 1;
+  while (low <= high) {
+    const mid = (low + high) >> 1;
+    if (code < ranges[mid][0]) high = mid - 1;
+    else if (code > ranges[mid][1]) low = mid + 1;
+    else return true;
+  }
+  return false;
+}
+
+// Part of a word: a letter, a digit or an accent. A variation selector only picks how a sign looks.
+const OF_A_WORD = /[\p{L}\p{N}\p{M}]/u;
+const LOOK_ONLY = /\p{Variation_Selector}/u;
+
+/**
+ * The words as the helper's font can draw them, or null when it cannot write
+ * them at all (`drawnWords` in the engine, which refuses by the same rule).
+ *
+ * A letter the font has no shape for is drawn as an empty box, so one such
+ * letter anywhere in the recording (Japanese, Hindi, Arabic) means no captions
+ * on the video. A sign it lacks (an emoji) is only left out. `letters` is the
+ * helper's own list of what its font writes, as ranges of code points.
+ */
+export function drawnWords(words, letters) {
+  const out = [];
+  for (const word of words) {
+    let text = "";
+    for (const sign of String(word.text)) {
+      if (/\s/.test(sign) || writes(letters, sign.codePointAt(0))) text += sign;
+      else if (OF_A_WORD.test(sign) && !LOOK_ONLY.test(sign)) return null;
+    }
+    if (text.trim()) out.push(text === word.text ? word : { ...word, text });
+  }
+  return out;
+}
+
+/**
+ * The words captions on the video would show for a recording, or null where
+ * there are none to offer: the helper here draws no captions, the recording
+ * has no words, or its words hold a letter the helper's font cannot write.
+ * `offer` is what the helper said of itself (`captionStyles`,
+ * `captionLetters`: `offersFor` and `helperCaptions` in `lib/editorShell.js`).
+ */
+export function captionWords(words, offer) {
+  if (!offer?.captionStyles?.length) return null;
+  const shown = drawnWords(words || [], offer.captionLetters || []);
+  return shown?.length ? shown : null;
+}
+
 /** Whether a list draws the words on the video: yes, until the person switches them off. */
 export function captionsOn(cut) {
   return cut?.captions !== false;

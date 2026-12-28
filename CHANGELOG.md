@@ -42,7 +42,9 @@ published without one. The same script, with no arguments, holds
   finished video, white on a dark band, spelled the way you corrected them.
   The player shows them before anything is rendered, and one switch under the
   cuts turns them off. Nothing is uploaded to make them and there is no
-  watermark. (They appear once a desktop release carries the helper that draws
+  watermark. For now they are drawn for words in Latin, Greek or Cyrillic
+  letters; a recording in another script gets its caption file and no words on
+  the video. (They appear once a desktop release carries the helper that draws
   text.)
 - **Edit a document where you read it.** Click into a brief and type. There is
   no edit mode and no Save button: it saves itself, and every earlier version
