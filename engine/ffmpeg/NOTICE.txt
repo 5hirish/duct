@@ -19,3 +19,7 @@ duct-engine
   (https://bun.sh), which is under the MIT License and contains JavaScriptCore,
   under the GNU Library General Public License, version 2
   (https://bun.sh/docs/project/license).
+
+  It carries the font captions are drawn in: Inter (https://rsms.me/inter),
+  copyright The Inter Project Authors, under the SIL Open Font License,
+  version 1.1. The text is in this folder.
