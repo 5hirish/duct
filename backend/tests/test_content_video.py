@@ -168,7 +168,7 @@ def test_the_tool_declines_without_a_video_key_and_names_both_that_would_work(pr
     session.post_id = post.id
     tools = {t.name: t for t in content_tools.build_content_tools_lc(project.id, lambda e: None, session)}
     result = asyncio.run(tools["generate_video"].ainvoke({"prompt": "x"}))
-    assert "Gemini" in result and "OpenRouter" in result and "Providers" in result
+    assert "Gemini" in result and "OpenRouter" in result and "Your AI" in result
 
 
 def test_a_clip_becomes_the_posts_cut_and_its_cost_is_billed(

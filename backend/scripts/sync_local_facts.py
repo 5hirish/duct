@@ -27,6 +27,16 @@ could hold:
   bytes a person gets, and a later push there changes nothing until a sync
   is reviewed.
 
+**The pin moves only when a file the app downloads has changed.** The build
+is someone else's repository, and its newest commit is as often an edit to
+its README. The desktop app pins the same ``revision``
+(``tests/test_local_manifest_parity.py``) and keeps a download by it, so a
+pin that followed every commit would have each person fetch the same 660 MB
+again for a typo fixed upstream. So the files at the newest commit are
+compared, by size and SHA-256, with the ones in the facts file: all the
+same, and the row keeps its ``revision`` and its addresses; any different
+(or another list of files, or another repository), and it takes the newest.
+
 What is read, and by which rule:
 
 * ``name`` is not in any feed, so it is worked out from the upstream
@@ -42,11 +52,14 @@ What is read, and by which rule:
   in business too.
 * Each file's ``bytes`` and ``sha256`` are Hugging Face's own for a file it
   stores as a large file. It publishes no hash for a small one kept in git
-  (a vocabulary), so that file is downloaded at the pinned commit and hashed
+  (a vocabulary), so that file is downloaded at the newest commit and hashed
   here, when it is under ``SMALL_FILE_BYTES``.
 
 A model whose repositories or files Hugging Face no longer lists is a
-warning and loses its row, which the check then reports.
+warning and loses its row, which the check then reports. A file it lists
+with no hash to hold a download to (none published, and none worked out
+here) is not a fact to write down: the feed is broken, and the run stops as
+``sync_model_facts.FeedBroken`` says.
 
 ``--source`` takes what Hugging Face answered, saved: a folder holding
 ``repos/<repository, "/" as "__">.json``, ``organizations/<author>.json``
@@ -57,8 +70,8 @@ text, under ``<repository>/<file>``).
 The exit code and ``--report`` mean what they mean in
 ``sync_model_facts.py``: 1 is a difference, which ``make local-facts`` fixes
 and the weekly workflow reports in its issue. A new ``revision`` is a
-different download, so that diff is tried in the desktop app before it
-merges.
+different download (it moves for no other reason), so that diff is tried in
+the desktop app before it merges.
 """
 
 from __future__ import annotations
@@ -174,8 +187,27 @@ def file_url(repository: str, revision: str, name: str) -> str:
     return f"{HUGGING_FACE}/{repository}/resolve/{revision}/{name}"
 
 
-def facts_from(feeds: dict) -> tuple[dict[str, dict], list[str]]:
-    """``(the facts file's rows, what Hugging Face does not list)``."""
+def _same_download(pinned: dict | None, build: str, files: list[dict]) -> bool:
+    """Whether the files at the build's newest commit are, byte for byte, the
+    ones this row already pins: the same repository, the same names in the
+    same order, each the same size and hash."""
+
+    def identity(entries: object) -> list[tuple]:
+        return [(entry.get("name"), entry.get("bytes"), entry.get("sha256")) for entry in entries or ()]
+
+    if not pinned or pinned.get("build") != build or not pinned.get("revision"):
+        return False
+    return identity(pinned.get("files")) == identity(files)
+
+
+def facts_from(feeds: dict, pinned: dict[str, dict] | None = None) -> tuple[dict[str, dict], list[str]]:
+    """``(the facts file's rows, what Hugging Face does not list)``.
+
+    ``pinned`` is the facts file as it stands. A row whose files have not
+    changed keeps the ``revision`` it has there (the module docstring says
+    why); with nothing pinned, as on a model's first sync, every row is at
+    the build's newest commit.
+    """
     repos = feeds.get("repos") or {}
     facts: dict[str, dict] = {}
     unlisted: list[str] = []
@@ -198,13 +230,16 @@ def facts_from(feeds: dict) -> tuple[dict[str, dict], list[str]]:
             if digest is None and content is not None:
                 digest = hashlib.sha256(content).hexdigest()
             if digest is None:
-                unlisted.append(f"{model.id}: no hash for {name}: Hugging Face publishes none, and it was not downloaded")
-            files.append({
-                "name": name,
-                "url": file_url(model.build, build["sha"], name),
-                "bytes": int(listed[name].get("size") or 0),
-                "sha256": digest,
-            })
+                # Never a row with no hash: the app checks a download against
+                # it, and the weekly issue would say to sync this in.
+                raise shared.FeedBroken([
+                    f"{model.id}: no hash for {name} in {model.build}: Hugging Face publishes none, and the file was not downloaded to work one out",
+                ])
+            files.append({"name": name, "bytes": int(listed[name].get("size") or 0), "sha256": digest})
+        before = (pinned or {}).get(model.id)
+        revision = before["revision"] if _same_download(before, model.build, files) else build["sha"]
+        # The address after the name, where the facts file has always had it.
+        files = [{"name": entry["name"], "url": file_url(model.build, revision, entry["name"]), **entry} for entry in files]
         author = upstream.get("author") or model.upstream.split("/")[0]
         licence = card.get("license")
         facts[model.id] = {
@@ -219,7 +254,7 @@ def facts_from(feeds: dict) -> tuple[dict[str, dict], list[str]]:
             "upstream": model.upstream,
             "build": model.build,
             "engine": model.engine,
-            "revision": build["sha"],
+            "revision": revision,
             "bytes": sum(entry["bytes"] for entry in files),
             "files": tuple(files),
         }
@@ -305,7 +340,7 @@ def load(source: str | None) -> dict:
 def main() -> int:
     args = shared.arguments(__doc__, "saved Hugging Face responses (a folder, or one JSON file), instead of fetching them")
 
-    facts, unlisted = facts_from(load(args.source))
+    facts, unlisted = facts_from(load(args.source), pinned=FACTS)
     for line in unlisted:
         print(f"warning  {line}")
     drift = shared.changes(FACTS, facts, FEED)

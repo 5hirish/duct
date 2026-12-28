@@ -440,7 +440,7 @@ def _resolve_run(user: User, user_keys: dict) -> JobRun:
         # `claude` login) cannot drive a LangChain call.
         raise ProviderKeyRequired(
             run.provider,
-            f"The editor needs a {run.provider.value} API key. Add your key in Settings → Providers.",
+            f"The editor needs a {run.provider.value} API key. Add your key in Settings → Your AI.",
         )
     return run
 
@@ -556,30 +556,37 @@ def _speaker(user: User, user_keys: dict) -> tuple[speech.Speaker, str] | None:
     )
 
 
-def _cuts_usd_per_minute(user: User, user_keys: dict) -> float | None:
-    """About what a cut list costs this person for a minute of recording. Zero
-    on a ChatGPT plan, None when no model is set up or Duct has no price for it."""
+def _cuts(user: User, user_keys: dict) -> tuple[bool, float | None]:
+    """Whether a cut list can be made for this person, and about what it costs
+    for a minute of recording: zero on a ChatGPT plan, None where Duct has no
+    price for the model. ``(False, None)`` when no model of theirs can read
+    the words, which is not the same as a price nobody knows."""
     try:
         run = _resolve_run(user, user_keys)
     except ProviderKeyRequired:
-        return None
+        return False, None
     model, plan = served_model(run.provider, run.model, run.api_key)
-    return 0.0 if plan else cut_list.usd_per_minute(model)
+    return True, 0.0 if plan else cut_list.usd_per_minute(model)
 
 
 @router.get("/speech")
 def speech_ready(user: User = Depends(get_current_user), user_keys: dict = Depends(get_user_provider_keys)) -> dict:
     """Which of this person's keys a transcript would run on, and which
     providers would do when they have none. ``usd_per_minute`` is about what
-    each step costs per minute of recording, None where that is not known."""
+    each step costs per minute of recording, None where that is not known.
+    ``cuts_ready`` is whether the step after the transcript can run at all: a
+    computer that makes its own transcripts needs no key, and the card has to
+    say before she presses that marking the cuts still needs a model."""
     chosen = _speaker(user, user_keys)
+    cuts_ready, cuts_usd = _cuts(user, user_keys)
     return {
         "provider": chosen[0].provider.value if chosen else None,
         "label": chosen[0].label if chosen else None,
         "works_with": [s.label for s in speech.SPEAKERS],
+        "cuts_ready": cuts_ready,
         "usd_per_minute": {
             "transcribe": chosen[0].usd_per_hour / 60 if chosen else None,
-            "cuts": _cuts_usd_per_minute(user, user_keys),
+            "cuts": cuts_usd,
         },
     }
 

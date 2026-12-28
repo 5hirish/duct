@@ -403,7 +403,7 @@ def _web_search(ctx: AppCall, arguments: dict) -> dict:
     # The project owner's own key, as every vendor key a request spends.
     key = web_search_key({}, stored_provider_keys(ctx.session, ctx.project.user_id), billed_to_duct=False)
     if not key:
-        return refused("no_search_key", "Searching needs a Google Gemini key saved by the project's owner (Settings, Providers).")
+        return refused("no_search_key", "Searching needs a Google Gemini key saved by the project's owner (Settings, Your AI).")
     if (limit := _limited(_WEB_SEARCH, str(ctx.user.id))) is not None:
         return limit
     _release(ctx)

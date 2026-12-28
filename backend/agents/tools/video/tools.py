@@ -4,7 +4,9 @@ All four work on a recording in a folder the person attached, through the
 desktop app (``agents/core/device.py``): the render helper measures, pictures,
 cuts the voice out and renders, and the recording stays on their computer.
 What comes to Duct is numbers, a few small pictures, and the sound of the
-voice on its way to their own speech model.
+voice on its way to their own speech model. Not even that when they make
+their transcripts on their computer (``speech_stays_here`` on the chat): a
+recording with no transcript on file is then read in Editor Studio, never here.
 
 What may change on disk is the same as for any file tool: **a new file, never
 over another**. So ``edit_video`` needs no card, as a new spreadsheet needs
@@ -105,11 +107,19 @@ _SOFTWARE_SECONDS = 180
 
 NO_SPEECH_KEY = (
     "Reading what is said needs a key from a provider that can transcribe: {who}. They can add one in "
-    "Settings → Providers. You can still look at the video and cut it by time."
+    "Settings → Your AI. You can still look at the video and cut it by time."
+)
+#: Said in place of a transcript when the person makes theirs on their own
+#: computer (``speech_stays_here`` on the chat): this tool's only way to hear
+#: a recording is an online provider, and their screen says it never leaves.
+SPEECH_STAYS_HERE = (
+    "That recording has no transcript yet, and they make their transcripts on their own computer, so its sound is "
+    "not sent online from this chat. Ask them to open the recording in Editor Studio and transcribe it there, then "
+    "ask again. You can still look at the video and cut it by time."
 )
 _SPEECH_WORDS = {
     "no_speech": "Nobody speaks in that recording, so there are no words to read. Look at it instead.",
-    "bad_key": "The speech provider refused their key. They can check it in Settings → Providers.",
+    "bad_key": "The speech provider refused their key. They can check it in Settings → Your AI.",
     "no_credit": "The account behind their speech key is out of credit.",
     "rate_limited": "The speech provider is limiting requests just now. Try again in a minute.",
     "offline": "The speech provider could not be reached. Try again in a moment.",
@@ -290,6 +300,11 @@ class _Bench:
     async def _transcribe(self, mount: str, rel: str) -> dict:
         from service import speech
 
+        # First, ahead of the key and of the helper's job: with this choice a
+        # key changes nothing, and cutting the voice out is the first step of
+        # sending it. A transcript on file never reaches here (``transcript``).
+        if getattr(self.home.session, "speech_stays_here", False):
+            raise _Refused(SPEECH_STAYS_HERE)
         if self.home.desk.speaker is None:
             raise _Refused(NO_SPEECH_KEY.format(who=" or ".join(s.label for s in speech.SPEAKERS)))
         speaker, key = self.home.desk.speaker
@@ -390,13 +405,15 @@ class _Bench:
 
 def owned_words(piece: dict, words: list[Any]) -> list[Word]:
     """The words one piece of the voice owns, timed on the recording. Pieces
-    overlap, and a word belongs to the one its middle falls in (the page's own
-    rule, ``ownedWords`` in app/src/lib/editorSpeech.js)."""
+    overlap, and a word belongs to the one it starts in (the page's own rule,
+    ``ownedWords`` in app/src/lib/editorSpeech.js). By its start, never its
+    middle: a speech model may run a word's end on into the pause after it,
+    and a middle pulled into the next piece's range is the same word kept
+    twice."""
     owned = []
     for word in words:
         start, end = piece["start"] + word.start, piece["start"] + word.end
-        middle = (start + end) / 2
-        if middle < piece["ownStart"] or (middle >= piece["ownEnd"] and not piece.get("last")):
+        if start < piece["ownStart"] or (start >= piece["ownEnd"] and not piece.get("last")):
             continue
         owned.append({"text": word.text, "startMs": round(start * 1000), "endMs": round(end * 1000)})
     return owned
@@ -654,6 +671,6 @@ def _file_cuts(home: VideoHome, mount: str, rel: str, facts: Facts, heard: dict,
 
 
 __all__ = [
-    "EDIT_VIDEO", "LOOK_AT_VIDEO", "PROPOSE_CUTS", "READ_SPEECH", "VideoDesk", "VideoHome", "VideoTool",
-    "build_video_tools", "owned_words",
+    "EDIT_VIDEO", "LOOK_AT_VIDEO", "PROPOSE_CUTS", "READ_SPEECH", "SPEECH_STAYS_HERE", "VideoDesk", "VideoHome",
+    "VideoTool", "build_video_tools", "owned_words",
 ]

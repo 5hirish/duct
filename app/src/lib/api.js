@@ -4,6 +4,7 @@ import { consumeSseStream } from "./sse.js";
 // the backend personalises only when a valid token is present.
 import { authToken } from "./authFetch.js";
 import { readWithOfflineFallback } from "./offlineCache.js";
+import { speechStaysHere } from "./localModels.js";
 
 const configuredBase = process.env.NEXT_PUBLIC_API_BASE?.trim();
 const normalizedConfiguredBase = configuredBase?.replace(/\/+$/, "");
@@ -283,11 +284,30 @@ export async function listAgents() {
  * Returns { session_id, stream_url, agent_type }.
  * Then connect to openAgentStream(agentType, sessionId) for SSE events.
  */
-// What a session's create body gained after the first backends shipped: the
-// composer's dials, and the screen a session is on (the canvas agent).
-const NEWER_FIELDS = ["user_preferences", "screen"];
+// Whether a recording's sound must stay on this computer (`speechStaysHere`),
+// as the backend names it on a session's create body and on each message
+// (`speech_stays_here` in backend/routes/agents.py). Her choice lives in this
+// browser's storage, so the server only knows it when told, and an agent that
+// was not told sends a recording with no transcript to her online speech key.
+const SPEECH_STAYS_HERE = "speech_stays_here";
 
-export async function createAgentSession(agentType, params) {
+// What a session's create body gained after the first backends shipped: the
+// composer's dials, the screen a session is on (the canvas agent), and where
+// her recordings' sound may go.
+const NEWER_FIELDS = ["user_preferences", "screen", SPEECH_STAYS_HERE];
+
+/**
+ * A create body with her choice on it. Only when the sound stays here: absent
+ * means "as before" to the backend, and a field every session carried would
+ * cost a refused first try against every older server. On the server render
+ * `speechStaysHere()` answers false (it reads storage behind its own guard).
+ */
+function withSpeechChoice(params) {
+  return speechStaysHere() ? { ...params, [SPEECH_STAYS_HERE]: true } : params;
+}
+
+export async function createAgentSession(agentType, asked) {
+  const params = withSpeechChoice(asked);
   // The provider headers ride on session creation for every agent, not just
   // insights: the backend resolves the run's key here, and a request without
   // them is a request the hosted deployment has no key it is allowed to spend.
@@ -306,7 +326,8 @@ export async function createAgentSession(agentType, params) {
   // A backend from before one of these fields refuses it by name: this app
   // deploys first, and someone's own server can be older still. A session at
   // the default effort, or a canvas session that opens as an insights chat,
-  // beats none.
+  // beats none. So does one that was not told where her sound may go: a
+  // server that old reads a recording as it always did, told or not.
   if (res.status === 422) {
     const said = await res.clone().text();
     const refused = NEWER_FIELDS.filter((field) => params?.[field] !== undefined && said.includes(field));
@@ -382,7 +403,10 @@ export async function sendAgentMessage(agentType, sessionId, message) {
         // added since the session started.
         ...(await (message?.type === "chat" ? providerKeyHeaders() : planCredentialHeaders())),
       },
-      body: JSON.stringify(message),
+      // Her choice as it is now, both ways: she can change it in Settings
+      // with a chat open, and an answer to a card resumes a turn that may go
+      // on to read a recording. An older backend ignores the field.
+      body: JSON.stringify({ ...message, [SPEECH_STAYS_HERE]: speechStaysHere() }),
       signal: controlCallSignal(),
     }
   );

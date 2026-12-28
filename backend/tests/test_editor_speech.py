@@ -234,4 +234,12 @@ def test_what_it_will_cost_is_said_before_it_is_spent(person, vendor):
     cannot_listen = person({Provider.ANTHROPIC: "sk-ant-api03-x"}).get("/api/editor/speech").json()["usd_per_minute"]
     assert cannot_listen["transcribe"] is None and cannot_listen["cuts"] > 0
     assert person().get("/api/editor/speech").json()["usd_per_minute"] == {"transcribe": None, "cuts": None}
+
+
+def test_it_says_whether_the_cuts_can_be_marked_apart_from_what_they_cost(person, vendor):
+    # A computer that makes its own transcripts needs no key, so "no price"
+    # must not be the only sign that the step after the transcript cannot run.
+    assert person().get("/api/editor/speech").json()["cuts_ready"] is False
+    assert person({Provider.ANTHROPIC: "sk-ant-api03-x"}).get("/api/editor/speech").json()["cuts_ready"] is True
+    assert person({Provider.OPENROUTER: "o"}).get("/api/editor/speech").json()["cuts_ready"] is True
     assert vendor.requests == []
