@@ -592,6 +592,19 @@ export function auditFixRequest(site, audit, rank) {
   return `Help me with fix ${rank} from the SEO audit of ${host}${ref}. Tell me exactly what to change and on which pages, then draft the change. Only this fix.`;
 }
 
+/**
+ * A check of her own site, with the stored audit in brief beside it as
+ * `audit` (the app's second tool; `ask` calls it). Asked before the
+ * screen is chosen, so the page never draws the homepage check and then
+ * swaps it for the audit. A refusal (she turned that reading off, or it
+ * failed) is no audit: the check stands. A competitor's check asks nothing.
+ */
+export async function withAudit(result, ask) {
+  if (result?.status !== STATUS.checked || result.site?.own !== true) return result;
+  const stored = await ask().catch(() => null);
+  return { ...result, audit: stored?.audit && typeof stored.audit === "object" ? stored.audit : null };
+}
+
 // --- refusals and screens --------------------------------------------------------------
 
 /** A refusal as the app keeps it: its code, and the reason or the wait Duct gave. */

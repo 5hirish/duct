@@ -120,10 +120,10 @@ the format is: `docs/engineering/artifact-format.md`.
   there, never here. A site is fetched once a day and kept by host and day
   (kind `check`, thirty days); `again` replaces the day, and `previous`
   compares with an earlier one. Of another site the app names the host
-  alone, held to `WebReach`; no address is opened that is not public. The
-  project's own site leads with its newest stored audit in brief
-  (`agents/audit/summary.py`, which reads a report as `runFromAudit` in the
-  app does: change both). An answer is a product event (`app_site_checked`),
+  alone, held to `WebReach`; no address is opened that is not public. Its
+  facts are cut to size before a day is kept. The stored audit in brief is
+  `audit_summary`, a tool of its own under the project's details
+  (`agents/audit/summary.py` reads as `runFromAudit` does: change both). An answer is a product event (`app_site_checked`),
   never an `activity_logs` row (`tests/test_site_check.py`).
 - **What an app did is counted in two places, and neither holds a word of
   it.** A day's ideas being written is an `activity_logs` row

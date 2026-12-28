@@ -67,6 +67,10 @@ CHECKS_KEPT_DAYS = 30
 #: The longest host a day of checks is kept under. The key is the host, a
 #: slash and a ten-character day, in a column of 200.
 CHECK_HOST_MAX_CHARS = 180
+#: The most one kept day of checks may weigh. Twelve checks with their facts
+#: cut to size come to a few kilobytes; past this something else is in the
+#: entry, and it is refused before it is written.
+CHECK_VALUE_MAX_BYTES = 32_000
 # Between a host and its day in a check's key. No host holds one.
 _CHECK_DAY = "/"
 LIST_MAX = 200
@@ -331,6 +335,8 @@ class TableAppStore:
         check again."""
         key = self._check_host(host) + day
         data = json.dumps(entry, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        if len(data) > CHECK_VALUE_MAX_BYTES:
+            raise StorageRefused(f"a day of checks is at most {CHECK_VALUE_MAX_BYTES // 1000} KB; this one is {len(data) // 1000} KB")
         oldest = (date.fromisoformat(day) - timedelta(days=CHECKS_KEPT_DAYS)).isoformat()
         kept = self._db.execute(
             select(AppStoreEntry.id, AppStoreEntry.key).where(
@@ -400,7 +406,7 @@ def delete_app_data(session: Session, project_id: UUID, app_id: UUID) -> int:
 
 
 __all__ = [
-    "CHECK_HOST_MAX_CHARS", "CHECKS_KEPT_DAYS", "DB_MAX_BYTES", "IDEAS_KEPT_DAYS", "KEY_MAX_CHARS", "KV_MAX_BYTES",
+    "CHECK_HOST_MAX_CHARS", "CHECK_VALUE_MAX_BYTES", "CHECKS_KEPT_DAYS", "DB_MAX_BYTES", "IDEAS_KEPT_DAYS", "KEY_MAX_CHARS", "KV_MAX_BYTES",
     "KV_MAX_KEYS", "KV_VALUE_MAX_BYTES",
     "AppStore", "StaleWrite", "StorageRefused", "TableAppStore", "delete_app_data", "store_for",
 ]

@@ -111,8 +111,8 @@ describe("SEO audit, as shipped", () => {
     expect(AUDIT).toMatchObject({ key: "seo-audit", title: "SEO audit", icon: "search" });
     expect(AUDIT.manifest.display).toEqual(["page"]);
     // No store: the app keeps nothing of its own. Duct keeps each day's check.
-    expect(AUDIT.manifest.capabilities.tools).toEqual(["ask_duct", "site_check"]);
-    expect(Object.keys(AUDIT.manifest.capabilities.reasons).sort()).toEqual(["ask_duct", "site_check"]);
+    expect(AUDIT.manifest.capabilities.tools).toEqual(["ask_duct", "audit_summary", "site_check"]);
+    expect(Object.keys(AUDIT.manifest.capabilities.reasons).sort()).toEqual(["ask_duct", "audit_summary", "site_check"]);
     expect(AUDIT.run).toEqual({ title: "SEO audit", verdict: "What's wrong with my site, and what do I fix first?" });
     expect(AUDIT.app.entry).toBe("App.jsx");
   });
@@ -141,14 +141,17 @@ describe("SEO audit, as shipped", () => {
     expect(every).not.toMatch(/dangerouslySetInnerHTML|innerHTML/);
   });
 
-  it("is the second app the Apps fixtures list, with the web on its Access list and a request it only types", () => {
+  it("is the second app the Apps fixtures list, with the web and the project on its Access list and a request it only types", () => {
     expect(SOLO_APPS.map((app) => app.shipped).slice(0, 3)).toEqual(["daily-brief", "seo-audit", ""]);
     const row = SOLO_APP_ROWS[listed.artifact_id];
     expect(row.meta.app).toEqual(AUDIT.app);
     expect(row.structured_json).toMatchObject(AUDIT.run);
     const { reads, changes } = accessOf(row.meta.manifest);
-    expect(reads.map((r) => r.code)).toEqual(["web"]);
-    expect(reads[0].reason).toBe(AUDIT.manifest.capabilities.reasons.site_check);
+    // Two reads she allows apart: the public page, and the report her project holds.
+    expect(Object.fromEntries(reads.map((r) => [r.code, r.reason]))).toEqual({
+      web: AUDIT.manifest.capabilities.reasons.site_check,
+      project: AUDIT.manifest.capabilities.reasons.audit_summary,
+    });
     expect(changes.map((r) => r.code)).toEqual(["ask"]);
   });
 });

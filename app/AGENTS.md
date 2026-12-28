@@ -34,7 +34,7 @@ before changing a route's flow, layout or copy.
 | `(app)/insights/…` | The Desk, stored insights, generate entry; `session/` is the insights workspace |
 | `(app)/canvas` | The canvas: the insights session as the canvas agent, its documents as frames on a desk you pan, zoom and arrange |
 | `(app)/apps`, `apps/[appId]` | Apps: listed apps as cards, up to five pinned to the sidebar; one app's own page |
-| `(app)/audit/seo/[sessionId]` | SEO audit hub (sends on to its app) and workspace |
+| `(app)/audit/seo/[sessionId]` | SEO audit hub and live workspace |
 | `(app)/content/…` | Content Studio: hub tabs, the `plan/` board, the content workspace under `posts/` and `sessions/` |
 | `(app)/execute`, `scheduled` | Change-set review; runs nobody starts by hand |
 | `(app)/editor/[videoId]` | Editor Studio: a recording on this computer, a cut list a person approves, the render and its publishing kit |

@@ -4,11 +4,18 @@
   "icon": "search",
   "manifest": {
     "description": "What search engines see on your site, and what to fix first.",
-    "display": ["page"],
+    "display": [
+      "page"
+    ],
     "capabilities": {
-      "tools": ["ask_duct", "site_check"],
+      "tools": [
+        "ask_duct",
+        "audit_summary",
+        "site_check"
+      ],
       "reasons": {
         "site_check": "Reads your homepage, or a competitor's, the way a search engine does.",
+        "audit_summary": "Reads the last full audit stored in your project, to lead with it.",
         "ask_duct": "Opens Canvas with the request for an audit or a fix typed in."
       }
     }

@@ -800,6 +800,8 @@ function SeoAuditScene({ answer = SEO_AUDIT.seven, competitor = SEO_AUDIT.compet
   const send = useMemo(() => {
     let calls = 0;
     const host = async (_artifact, { name, arguments: args }) => {
+      // The stored audit is its own tool: the scene's answer holds it as the app does once both are in.
+      if (name === "audit_summary") return later(answered({ audit: answer?.audit ?? null }), 200);
       if (name !== "site_check") return refused({ code: "not_declared", error: "not in this scene" });
       // Never answered: the host gives up after its own limit and the app says so.
       if (never) return new Promise(() => {});

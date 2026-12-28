@@ -26,14 +26,21 @@ in order, only as much as the day needs:
    ``blocked`` and nothing is kept.
 
 Worked out on every answer, and never kept with the day: ``previous`` (the
-newest kept earlier day of the same site, and which checks moved) and, for the
-project's own site only, ``audit`` (the newest full audit report stored in the
-project for that site, whichever agent stored it, in brief:
-``agents/audit/summary.py``). A competitor's address never reads a report.
+newest kept earlier day of the same site, and which checks moved).
 
 The answer holds codes, numbers and the site's own facts as ``quick_check``
-produces them. The only sentences in it are the stored audit's own, clipped.
-A site's title and headings are a stranger's words: shown, never obeyed.
+produces them, each string cut to ``FACT_TEXT_MAX_CHARS`` before it is kept:
+a page can hold a title a megabyte long, and a kept day is a small row. A
+site's title and headings are a stranger's words: shown, never obeyed.
+
+``audit_summary`` is a second tool, in this module because it reads for the
+same app: the newest full audit report stored in the project for its own
+site, whichever agent stored it, in brief (``agents/audit/summary.py``). It
+is a tool of its own because it reads a different thing. ``site_check`` opens
+a public page and is "the web" to the member who allows it; a stored report
+is the project's, so it sits under "your project's details" and a member
+says yes or no to each. It takes no address: a competitor never has a report.
+The only sentences in its answer are the stored audit's own, clipped.
 
 What is recorded: one product event per answer (``app_site_checked``: which
 app, the status, how many checks passed, whether it was read back, whether it
@@ -115,6 +122,14 @@ CHECK_DEADLINE_SECONDS = 25.0
 _READS = RateLimit(limit=30, window_seconds=600.0)
 _FETCHES = RateLimit(limit=6, window_seconds=3600.0)
 
+# The longest string of a site's own kept from one check (a title, a
+# description, a headline, a schema type), and the most entries of a list.
+# The app quotes a title or a line in a card; ``length`` beside it is the
+# real count, so a cut string never changes what a check found.
+FACT_TEXT_MAX_CHARS = 300
+FACT_LIST_MAX = 8
+_CUT = "…"
+
 # How many stored audits of the site are listed after the newest.
 AUDIT_HISTORY = 5
 # How many of the project's audit reports are looked through for this site's,
@@ -126,6 +141,8 @@ _AUDIT_ROWS_READ = 200
 _KEPT_AT = "at"
 _KEPT_URL = "url"
 _KEPT_CHECKS = "quick_check"
+# The longest address kept as the one that answered: a redirect can end anywhere.
+_KEPT_URL_MAX_CHARS = 500
 
 
 @dataclass(frozen=True)
@@ -206,6 +223,26 @@ def _statuses(kept: dict) -> dict[str, str]:
     """``{check id: status}`` of a kept day, whatever shape an older Duct kept."""
     checks = (kept.get(_KEPT_CHECKS) or {}).get("checks") or []
     return {str(c.get("id")): str(c.get("status")) for c in checks if isinstance(c, dict)}
+
+
+def _cut(value: Any) -> Any:
+    """One fact, small enough to keep: a string cut, a list shortened and
+    its strings cut. Numbers, flags and anything else pass as they are."""
+    if isinstance(value, str):
+        return value if len(value) <= FACT_TEXT_MAX_CHARS else value[: FACT_TEXT_MAX_CHARS - len(_CUT)] + _CUT
+    if isinstance(value, list):
+        return [_cut(item) for item in value[:FACT_LIST_MAX]]
+    return value
+
+
+def _small(score: dict[str, Any]) -> dict[str, Any]:
+    """``quick_check``'s answer with every fact of the site's own cut to
+    size, so what is kept and sent back is bounded whatever the page held."""
+    checks = [
+        {**check, "facts": {name: _cut(fact) for name, fact in (check.get("facts") or {}).items()}}
+        for check in score.get("checks") or [] if isinstance(check, dict)
+    ]
+    return {**score, "checks": checks}
 
 
 def _previous(days: dict[str, dict], day: date, today: dict) -> dict[str, Any] | None:
@@ -341,10 +378,10 @@ def site_check(ctx: AppCall, arguments: dict) -> dict:
         if score is None:
             return _answered(ctx, {
                 "status": STATUS_BLOCKED, "day": day.isoformat(),
-                "site": {"host": site.host, "url": root.url or site.address, "own": site.own},
+                "site": {"host": site.host, "url": (root.url or site.address)[:_KEPT_URL_MAX_CHARS], "own": site.own},
                 "http_status": root.http_status,
             }, own=site.own)
-        today = {_KEPT_AT: now_iso(), _KEPT_URL: root.url or site.address, _KEPT_CHECKS: score}
+        today = {_KEPT_AT: now_iso(), _KEPT_URL: (root.url or site.address)[:_KEPT_URL_MAX_CHARS], _KEPT_CHECKS: _small(score)}
         store = store_for(ctx.session, project_id, app_id)
         try:
             store.checks_set(site.host, day.isoformat(), today, replace=again)
@@ -367,8 +404,17 @@ def site_check(ctx: AppCall, arguments: dict) -> dict:
         "total": len(_statuses(today)),
         _KEPT_CHECKS: checks,
         "previous": _previous(days, day, today),
-        "audit": _stored_audit(ctx.session, project_id, site.host) if site.own else None,
     }, own=site.own)
+
+
+def stored_audit(ctx: AppCall, arguments: dict) -> dict:
+    """One ``audit_summary`` call: ``{"audit": ...}``, the newest stored full
+    audit of the project's own site in brief, or None when there is none or
+    the project has no website. Reads the project's rows and opens nothing."""
+    if (limit := _limited(_READS, str(ctx.user.id))) is not None:
+        return limit
+    own = _host(_address(ctx.project.url)) if (ctx.project.url or "").strip() else ""
+    return ok({"audit": _stored_audit(ctx.session, ctx.project.id, own) if own else None})
 
 
 def _answered(ctx: AppCall, answer: dict, *, own: bool) -> dict:
@@ -383,6 +429,6 @@ def _answered(ctx: AppCall, answer: dict, *, own: bool) -> dict:
 
 
 __all__ = [
-    "AUDIT_HISTORY", "CHECK_DEADLINE_SECONDS", "PLAN_WAIT_SECONDS", "REASON_NOT_NAMED", "REASON_NOT_PLAIN",
-    "REASON_NOT_PUBLIC", "STATUS_BLOCKED", "STATUS_CHECKED", "STATUS_NO_SITE", "site_check",
+    "AUDIT_HISTORY", "CHECK_DEADLINE_SECONDS", "FACT_LIST_MAX", "FACT_TEXT_MAX_CHARS", "PLAN_WAIT_SECONDS", "REASON_NOT_NAMED", "REASON_NOT_PLAIN",
+    "REASON_NOT_PUBLIC", "STATUS_BLOCKED", "STATUS_CHECKED", "STATUS_NO_SITE", "site_check", "stored_audit",
 ]

@@ -3,9 +3,11 @@
 // The second app that ships with Duct. It holds no result of its own: on
 // opening it asks its host for today's check of the project's homepage (the
 // tool it declares as site_check), which Duct runs once a day for each site
-// and keeps, so opening the app again costs nothing and no AI is used. When a
-// full audit is stored the answer carries it in brief, and the app leads with
-// that. A full audit and every fix are asked for on Canvas: a button types
+// and keeps, so opening the app again costs nothing and no AI is used. For
+// her own site it then asks for the last full audit stored in the project,
+// in brief (audit_summary), and leads with that when there is one. They are
+// two tools because she allows them apart: one opens a public page, the
+// other reads a report her project holds. A full audit and every fix are asked for on Canvas: a button types
 // the request there and she decides whether to send it.
 //
 // This file asks, keeps what was last answered and picks the one screen to
@@ -19,7 +21,7 @@
 import { useCallback, useEffect, useId, useState } from "react";
 import { callTool } from "duct/host";
 import { Button, Card, Input, Label } from "duct/ui";
-import { STATUS, VIEW, againRequest, auditFixRequest, checkFixRequest, fullAuditRequest, localDay, refusalOf, screenOf } from "./audit";
+import { STATUS, VIEW, againRequest, auditFixRequest, checkFixRequest, fullAuditRequest, localDay, refusalOf, screenOf, withAudit } from "./audit";
 import Audited from "./Audited";
 import Check from "./Check";
 import { Blocked, Cover, Failed, NoSite, Reading, TurnedOff } from "./States";
@@ -41,7 +43,7 @@ function useCheck(day) {
   useEffect(() => {
     let live = true;
     setState((was) => ({ ...was, loading: true, result: null, refusal: null }));
-    callTool("site_check", { today: day, ...(ask.url ? { url: ask.url } : {}), ...(ask.again ? { again: true } : {}) }).then(
+    callTool("site_check", { today: day, ...(ask.url ? { url: ask.url } : {}), ...(ask.again ? { again: true } : {}) }).then((result) => withAudit(result, () => callTool("audit_summary", {}))).then(
       (result) => live && setState((was) => ({ loading: false, result: result || {}, refusal: null, kept: result?.status === STATUS.checked ? { answer: result, url: ask.url } : was.kept })),
       (error) => live && setState((was) => ({ ...was, loading: false, result: null, refusal: refusalOf(error) })),
     );

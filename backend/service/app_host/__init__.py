@@ -22,8 +22,8 @@ MCP servers.
 * ``ideas`` is ``post_ideas``, the one tool here that calls a model: what is
   worth posting today, answered once a day on the calling member's own key.
 * ``site_check`` is the tool of that name: a site's twelve free homepage
-  checks by the audit's own code, once a day, each day kept, with the
-  project's stored audit of its own site in brief. No model.
+  checks by the audit's own code, once a day, each day kept. No model. Beside
+  it, ``audit_summary``: the project's stored audit of its own site in brief.
 * ``shipped`` puts the apps that ship with Duct in every project and keeps
   them at their shipped version (``_shipped`` is their generated source).
 

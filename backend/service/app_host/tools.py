@@ -23,6 +23,7 @@ post_ideas         12 reads in 10 minutes      a read asks several vendors
 post_ideas         6 model calls an hour       billed to the member's key
 site_check         30 answers in 10 minutes    each reads what the app kept
 site_check         6 fetches an hour           a request to someone's site
+audit_summary      site_check's 30 answers     it reads a report the project holds
 ask_duct           30 tellings in 10 minutes   each is a press of theirs
 =================  ==========================  ==========================
 
@@ -534,6 +535,10 @@ def run_call(ctx: AppCall, name: Any, arguments: Any) -> dict[str, Any]:
             from service.app_host.site_check import site_check
 
             return _cap(site_check(ctx, arguments))
+        if name == "audit_summary":
+            from service.app_host.site_check import stored_audit
+
+            return _cap(stored_audit(ctx, arguments))
         runner = {"storage": _storage, "db": _db, "web_fetch": _web_fetch, "web_search": _web_search, "propose_change": _propose}[name]
         return _cap(runner(ctx, arguments))
     except StorageRefused as exc:

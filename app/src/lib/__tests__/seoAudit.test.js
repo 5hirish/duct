@@ -3,7 +3,7 @@ import {
   CHECK, CHECK_NAMES, CODE, MAX_FIRST, MAX_FIXES, REASON, STATUS, VIEW,
   againRequest, areaBars, areasNote, auditFixRequest, auditHeadline, auditReadWords, canRetry, checkFixRequest, checksOf, countLine, dayWords, findingsLine, fixWords,
   fixesOf, foldNote, foundWords, fullAuditRequest, fullTitle, groupChecks, headline, pagesListed, previousChips, problemTitle, questionBars, readWords,
-  refusalLine, refusalOf, ringTone, runsOf, screenOf, sinceChips, topFixes, typedHost,
+  refusalLine, refusalOf, ringTone, runsOf, screenOf, sinceChips, topFixes, typedHost, withAudit,
 } from "../../shipped-apps/seo-audit/audit.jsx";
 import { ASK_MAX_CHARS } from "../appHost.js";
 import { SEO_AUDIT, SEO_AUDIT_REFUSALS } from "../__fixtures__/seoAudit.mjs";
@@ -465,5 +465,39 @@ describe("the requests a button types into Canvas", () => {
     expect(typedHost("")).toBe("");
     expect(typedHost(null)).toBe("");
     expect(typedHost("a".repeat(300)).length).toBe(80);
+  });
+});
+
+describe("the stored audit, asked for beside the check", () => {
+  let asked = 0;
+  const call = (answer) => async () => {
+    asked += 1;
+    if (answer instanceof Error) throw answer;
+    return answer;
+  };
+
+  it("holds her own site's audit in brief as `audit`, from the app's second tool", async () => {
+    asked = 0;
+    const { audit: _, ...check } = SEO_AUDIT.audited;
+    const both = await withAudit(check, call({ audit: SEO_AUDIT.audited.audit }));
+    expect(asked).toBe(1);
+    expect(both).toEqual(SEO_AUDIT.audited);
+    expect(screenOf({ loading: false, ask: { url: "", n: 0 }, result: both, refusal: null, kept: null }).view).toBe("audited");
+  });
+
+  it("is no audit when there is none, when she turned that reading off, or when the answer is not one", async () => {
+    const { audit: _, ...check } = SEO_AUDIT.seven;
+    expect((await withAudit(check, call({ audit: null }))).audit).toBeNull();
+    expect((await withAudit(check, call(Object.assign(new Error("off"), { code: "turned_off" })))).audit).toBeNull();
+    expect((await withAudit(check, call({ audit: "62" }))).audit).toBeNull();
+    expect((await withAudit(check, call(null))).audit).toBeNull();
+  });
+
+  it("asks nothing for a competitor, a blocked site or a project with no website", async () => {
+    asked = 0;
+    for (const answer of [SEO_AUDIT.competitor, SEO_AUDIT.blocked, SEO_AUDIT.noSite]) {
+      expect(await withAudit(answer, call({ audit: SEO_AUDIT.audited.audit }))).toBe(answer);
+    }
+    expect(asked).toBe(0);
   });
 });

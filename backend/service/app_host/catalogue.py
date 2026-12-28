@@ -65,6 +65,10 @@ CATALOGUE: dict[str, AppTool] = {
         # A site's twelve free homepage checks (``site_check.py``): it opens a
         # public page, and the title and headings it reports are the site's.
         AppTool("site_check", USES_WEB, open_world=True),
+        # The newest full audit stored in the project for its own site, in
+        # brief (``site_check.py``). The project's, so a member allows it
+        # apart from the page ``site_check`` opens; its sentences are a model's.
+        AppTool("audit_summary", USES_PROJECT),
         AppTool("propose_change", USES_CHANGES, writes=True),
         AppTool("storage", USES_STORAGE, writes=True),
         AppTool("db", USES_STORAGE, writes=True),

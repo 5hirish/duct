@@ -1,6 +1,8 @@
 // What the SEO audit app (#950) can be answered, for /preview and the tests:
-// every answer Duct gives the app's one question (the tool `site_check`), in
-// the shape the backend returns it, and each refusal it can meet.
+// every answer Duct gives the app's question (the tool `site_check`), in the
+// shape the backend returns it, and each refusal it can meet. `audit` is the
+// answer of its second tool (`audit_summary`), held beside the check the way
+// the app holds the two once both are in.
 //
 // The business is Solo, the fictional budgeting app for freelancers of
 // solo-story.mjs, and its competitor Ledgerling; nothing here is real. The
@@ -170,7 +172,7 @@ const AUDIT_LONG = {
   since: { at: "2026-12-06T09:00:00+00:00", score_change: -12, gone: 14, new: 23 },
 };
 
-/** Every answer `site_check` gives, by the screen it puts the app on. */
+/** Every answer `site_check` gives (with `audit_summary`'s as `audit`), by the screen it puts the app on. */
 export const SEO_AUDIT = {
   // The tool's own first answer for a site: no earlier day, no stored audit.
   first: checked(TWELVE, { day: "2026-12-26", checked_at: "2026-12-26T07:41:09.153143+00:00" }),

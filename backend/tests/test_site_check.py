@@ -46,8 +46,9 @@ from models.project import Project
 from routes import app_host as routes
 from service import auth as auth_service
 from service.app_host import site_check
-from service.app_host.catalogue import NOT_WITH_PERSONAL, USES_WEB, permission_of
-from service.app_host.store import CHECKS_KEPT_DAYS, store_for
+from service.app_host.catalogue import NOT_WITH_PERSONAL, USES_PROJECT, USES_WEB, permission_of
+from service.app_host.site_check import FACT_TEXT_MAX_CHARS
+from service.app_host.store import CHECK_VALUE_MAX_BYTES, CHECKS_KEPT_DAYS, StorageRefused, store_for
 from service.app_host.tools import EVENT_SITE_CHECKED, MADE_BY_A_MEMBER
 from service.artifact_store import audit_report_version, resolve_reference
 from service.crawl.fetcher import SSRFError
@@ -173,7 +174,7 @@ class _Env:
         self.session.refresh(project)
         return project
 
-    def app(self, project: Project, tools: tuple[str, ...] = ("site_check", "ask_duct")) -> Artifact:
+    def app(self, project: Project, tools: tuple[str, ...] = ("site_check", "audit_summary", "ask_duct")) -> Artifact:
         manifest = {"title": "SEO audit", "app": {"kind": "react"}, "capabilities": {"tools": list(tools)}}
         row = Artifact(
             group_id=uuid.uuid4(), project_id=project.id, agent_type="duct", kind="custom-report", title="SEO audit",
@@ -199,6 +200,14 @@ class _Env:
         body = self.call(who, app, today, **arguments).json()
         assert body["isError"] is True, body
         return body["structuredContent"]
+
+    def audit(self, who: User, app: Artifact) -> dict | None:
+        """What ``audit_summary`` answers: the stored audit in brief, or None."""
+        self.as_user = who
+        body = self.client.post(f"/api/user/apps/{app.id}/call", json={"name": "audit_summary", "arguments": {}}).json()
+        assert body["isError"] is False, body
+        assert set(body["structuredContent"]) == {"audit"}
+        return body["structuredContent"]["audit"]
 
     def kept(self) -> list[str]:
         self.session.expire_all()
@@ -229,7 +238,7 @@ def test_the_first_check_of_the_projects_site_is_answered_in_the_shape_the_app_r
     env.serves(SOLO, description="")
     answer = env.checked(ana, app)
     assert set(answer) == {
-        "status", "day", "site", "checked_at", "read_back", "passed", "total", "quick_check", "previous", "audit",
+        "status", "day", "site", "checked_at", "read_back", "passed", "total", "quick_check", "previous",
     }
     assert (answer["status"], answer["day"], answer["read_back"]) == ("checked", TODAY.isoformat(), False)
     assert answer["site"] == {"host": "solobudget.app", "url": SOLO, "own": True}
@@ -238,7 +247,7 @@ def test_the_first_check_of_the_projects_site_is_answered_in_the_shape_the_app_r
     assert set(answer["quick_check"]) == {"score", "band", "complete", "checks"}
     assert answer["quick_check"]["score"] == 92 and answer["quick_check"]["complete"] is True
     assert _statuses(answer)["description"] == "fail" and _statuses(answer)["sitemap"] == "pass"
-    assert answer["previous"] is None and answer["audit"] is None
+    assert answer["previous"] is None and env.audit(ana, app) is None
     assert env.fetched == [SOLO] and env.held_while_reading == [False]
     assert env.kept() == [f"solobudget.app/{TODAY.isoformat()}"]
     assert env.session.execute(select(ActivityLog)).scalars().all() == [], "a check changes nothing in the project"
@@ -362,7 +371,8 @@ def test_a_competitor_is_checked_at_its_homepage_kept_apart_and_reads_no_audit(e
     _store_audit(env, project, _audit(RIVAL, score=88), agent_type="insights")
     rival = env.checked(ana, app, url="www.ledgerling.example/pricing")
     assert rival["site"] == {"host": "ledgerling.example", "url": "https://www.ledgerling.example/", "own": False}
-    assert _statuses(rival)["share"] == "fail" and rival["audit"] is None, "an audit is never read for another site"
+    assert _statuses(rival)["share"] == "fail" and "audit" not in rival
+    assert env.audit(ana, app) is None, "a stored audit of another site is never the project's own"
     own = env.checked(ana, app)
     assert own["site"]["own"] is True and _statuses(own)["share"] == "pass"
     assert env.fetched == ["https://www.ledgerling.example/", SOLO], "the homepage, whatever page the app named"
@@ -609,7 +619,8 @@ def test_the_projects_own_site_leads_with_its_newest_stored_audit_whichever_agen
                              content_type="text/markdown", meta={"url": SOLO, "overall_score": 12}))
     env.session.commit()
 
-    audit = env.checked(ana, app)["audit"]
+    audit = env.audit(ana, app)
+    assert env.fetched == [], "a stored report is read from the project: nothing is opened"
     assert audit == {
         "ref": "art:seo-audit-solobudget.app-2",
         "at": "2026-12-20T10:02:11+00:00",
@@ -637,7 +648,7 @@ def test_the_projects_own_site_leads_with_its_newest_stored_audit_whichever_agen
     get = next(t for t in build_artifact_tools_lc(project.id, conversation_id=uuid.uuid4()) if t.name == GET_ARTIFACT_TOOL)
     opened = json.loads(asyncio.run(get.ainvoke({"artifact_id": audit["ref"]})))
     assert opened["artifact_id"] == str(newest.id) and opened["structured_json"]["structured_data"]["overall_score"] == 62
-    assert first.id != newest.id and env.checked(ana, app)["audit"] == audit, "worked out again on a day read back"
+    assert first.id != newest.id and env.audit(ana, app) == audit, "worked out again on every call"
 
 
 def test_one_stored_audit_has_nothing_to_compare_with_and_one_with_no_slug_is_named_by_its_id(env):
@@ -646,14 +657,65 @@ def test_one_stored_audit_has_nothing_to_compare_with_and_one_with_no_slug_is_na
     app = env.app(project)
     env.serves("https://solobudget.app")
     row = _store_audit(env, project, _audit("https://www.solobudget.app/"), agent_type="audit_seo", slug="")
-    audit = env.checked(ana, app)["audit"]
+    audit = env.audit(ana, app)
     assert (audit["since"], audit["history"], audit["ref"]) == (None, [], str(row.group_id))
     assert resolve_reference(env.session, project.id, audit["ref"]).id == row.id
     # A report in a shape this version cannot read is passed over, never an error.
     row.structured_json = {"url": SOLO, "structured_data": {"overall_score": "high"}}
     env.session.add(row)
     env.session.commit()
-    assert env.checked(ana, app)["audit"] is None
+    assert env.audit(ana, app) is None
+
+
+def test_the_stored_audit_is_the_projects_and_a_member_turns_it_off_apart_from_the_web(env):
+    """``site_check`` opens a public page; ``audit_summary`` reads a report the
+    project holds. A member who allowed one has not allowed the other."""
+    assert (permission_of("site_check"), permission_of("audit_summary")) == (USES_WEB, USES_PROJECT)
+    ana = env.user("ana@solo.example")
+    project = env.project(ana)
+    env.serves(SOLO)
+    _store_audit(env, project, _audit(), agent_type="audit_seo", slug="seo-audit-solobudget.app")
+    # An app that declared only the page check is never handed the report.
+    page_only = env.app(project, tools=("site_check",))
+    assert "audit" not in env.checked(ana, page_only)
+    env.as_user = ana
+    undeclared = env.client.post(f"/api/user/apps/{page_only.id}/call", json={"name": "audit_summary", "arguments": {}}).json()
+    assert undeclared["isError"] is True and undeclared["structuredContent"]["code"] == "not_declared"
+    # One that declared both: her no to "your project's details" stops the report and leaves the check.
+    app = env.app(project)
+    assert env.audit(ana, app)["score"] == 62
+    store_for(env.session, project.id, app.group_id).grant_set(ana.id, USES_PROJECT, False)
+    env.session.commit()
+    off = env.client.post(f"/api/user/apps/{app.id}/call", json={"name": "audit_summary", "arguments": {}}).json()
+    assert off["isError"] is True and off["structuredContent"]["code"] == "turned_off"
+    assert env.checked(ana, app)["status"] == "checked"
+
+
+def test_what_a_page_says_about_itself_is_cut_to_size_before_it_is_kept(env):
+    """A title can be as long as the page: a kept day stays a small row, and
+    the count beside the words is still the real one."""
+    ana = env.user("ana@solo.example")
+    app = env.app(env.project(ana))
+    long_title = "Solo " * 40_000
+    env.serves(SOLO, title=long_title, heading="H" * 5_000)
+    answer = env.checked(ana, app)
+    facts = {check["id"]: check["facts"] for check in answer["quick_check"]["checks"]}
+    assert len(facts["title"]["text"]) == FACT_TEXT_MAX_CHARS and facts["title"]["text"].endswith("…")
+    assert facts["title"]["length"] == len(long_title.strip()), "what the check measured is untouched"
+    assert len(facts["heading"]["text"]) == FACT_TEXT_MAX_CHARS
+    row = env.session.execute(select(AppStoreEntry).where(AppStoreEntry.kind == KIND_CHECK)).scalars().one()
+    assert row.size_bytes < CHECK_VALUE_MAX_BYTES
+    assert env.checked(ana, app)["quick_check"] == answer["quick_check"], "read back as it was kept"
+
+
+def test_a_day_too_large_to_keep_is_refused_before_it_is_written(env):
+    ana = env.user("ana@solo.example")
+    project = env.project(ana)
+    app = env.app(project)
+    store = store_for(env.session, project.id, app.group_id)
+    with pytest.raises(StorageRefused):
+        store.checks_set("solobudget.app", TODAY.isoformat(), {"quick_check": {"checks": ["x" * CHECK_VALUE_MAX_BYTES]}})
+    assert env.kept() == []
 
 
 def test_a_fix_is_a_priority_joined_to_its_finding_as_the_reports_first_screen_joins_them():
