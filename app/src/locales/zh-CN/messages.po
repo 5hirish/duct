@@ -2151,6 +2151,10 @@ msgstr "你输入时出现了更新的版本。两个版本都会保留。"
 msgid "A one-off. The report is still saved."
 msgstr "一次性运行。报告仍已保存。"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "A page it opens in Duct"
+msgstr "在 Duct 中打开的页面"
+
 #: src/components/models/JobPlaces.jsx
 msgid "a picture"
 msgstr "一张图片"
@@ -19412,6 +19416,10 @@ msgstr "在 GitHub 上发布版本时"
 #: src/components/content/PublishModal.jsx
 msgid "When to post"
 msgstr "发布时间"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "When you press"
+msgstr "当你按下时"
 
 #: src/components/editor/PublishCard.jsx
 #~ msgid "Where"
