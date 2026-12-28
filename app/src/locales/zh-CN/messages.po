@@ -2104,7 +2104,7 @@ msgstr "此电脑上的文件夹。在附加该文件夹的对话中，Duct 会�
 msgid "A free score in about ten seconds. No AI needed."
 msgstr "约十秒出免费评分，无需 AI。"
 
-#: src/components/content/DraftsQueue.jsx
+#: src/components/content/useSlotLine.js
 msgid "A good default for {channelLabel} until five posts have numbers."
 msgstr "对于 {channelLabel} 来说，这是一个很好的默认值，直到有五个帖子有数据。"
 
@@ -3442,6 +3442,10 @@ msgstr "正在确认搜索引擎是否受欢迎…"
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Asks every time"
 msgstr "每次都会询问"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Asks first"
+msgstr "先询问"
 
 #: src/components/insights/InsightsWorkspace.jsx
 #~ msgid "Asks freely · nothing applies without you"
@@ -6560,6 +6564,10 @@ msgstr "Duct 的本地后端停止响应"
 msgid "Duct's pick for the job: Heavy for insights and audits, Standard for content"
 msgstr "Duct 的推荐：洞察与审计使用 Heavy，内容使用 Standard"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Duct’s publish dialog"
+msgstr "Duct 的发布对话框"
+
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "Duct’s servers can’t reach this address. A model on your own computer or network needs a public https address, or Duct running on your side."
 msgstr "Duct 的服务器无法访问此地址。你自己的计算机或网络上的模型需要一个公共 HTTPS 地址，或者 Duct 在你这边运行。"
@@ -9180,6 +9188,14 @@ msgstr "让你的代码仓库中的编码智能体向 Duct 描述你的产品。
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Let this app read {what} in {server}?"
 msgstr "允许此应用读取 {server} 中的 {what} 吗？"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Let this app skip a draft for you?"
+msgstr "允许此应用为你跳过草稿？"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Let this app take a scheduled post back to a draft?"
+msgstr "允许此应用将定时帖子转回草稿？"
 
 #: src/components/artifacts/host/AppView.jsx
 #~ msgid "Let this app use {server}?"
@@ -15840,6 +15856,10 @@ msgstr "已跳过 {name}"
 msgid "Skipped the TikTok search"
 msgstr "已跳过 TikTok 搜索"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Skipping a draft"
+msgstr "跳过草稿"
+
 #: src/components/insights/ConnectionRequest.jsx
 msgid "Skipping is fine — Duct will say what it couldn’t check."
 msgstr "跳过没关系——Duct 会说明它无法检查的内容。"
@@ -16502,6 +16522,10 @@ msgstr "最多支持 {most} 张参考图"
 #: src/components/artifacts/blocks/ActionList.jsx
 msgid "Takes:"
 msgstr "耗时："
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Taking a scheduled post back"
+msgstr "撤回定时帖子"
 
 #: src/components/editor/RecordSetup.jsx
 msgid "Talk to check the level. Too quiet? Move closer, Duct evens it out later."
@@ -20329,7 +20353,7 @@ msgstr "你的请求"
 msgid "Your audit is ready."
 msgstr "你的审计已就绪。"
 
-#: src/components/content/DraftsQueue.jsx
+#: src/components/content/useSlotLine.js
 msgid "Your best hour on {channelLabel}, from {posts} posts with numbers."
 msgstr "你在 {channelLabel} 上的最佳时段，来自 {posts} 篇带数据的帖子。"
 

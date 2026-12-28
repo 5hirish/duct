@@ -2286,7 +2286,7 @@ msgstr ""
 msgid "A free score in about ten seconds. No AI needed."
 msgstr ""
 
-#: src/components/content/DraftsQueue.jsx
+#: src/components/content/useSlotLine.js
 msgid "A good default for {channelLabel} until five posts have numbers."
 msgstr ""
 
@@ -3744,6 +3744,10 @@ msgstr ""
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Asks every time"
+msgstr ""
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Asks first"
 msgstr ""
 
 #: src/components/insights/InsightsWorkspace.jsx
@@ -7146,6 +7150,10 @@ msgstr ""
 msgid "Duct's pick for the job: Heavy for insights and audits, Standard for content"
 msgstr ""
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Duct’s publish dialog"
+msgstr ""
+
 #: src/components/connections/EndpointProviderCard.jsx
 #~ msgid "Duct’s servers can’t reach a model on your own computer or network. Give the server a public https address, or run Duct yourself, where any address works."
 #~ msgstr ""
@@ -9951,6 +9959,14 @@ msgstr ""
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Let this app read {what} in {server}?"
+msgstr ""
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Let this app skip a draft for you?"
+msgstr ""
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Let this app take a scheduled post back to a draft?"
 msgstr ""
 
 #: src/components/artifacts/host/AppView.jsx
@@ -17130,6 +17146,10 @@ msgstr ""
 msgid "Skipped the TikTok search"
 msgstr ""
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Skipping a draft"
+msgstr ""
+
 #: src/components/insights/ConnectionRequest.jsx
 msgid "Skipping is fine — Duct will say what it couldn’t check."
 msgstr ""
@@ -17839,6 +17859,10 @@ msgstr ""
 
 #: src/components/artifacts/blocks/ActionList.jsx
 msgid "Takes:"
+msgstr ""
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Taking a scheduled post back"
 msgstr ""
 
 #: src/components/editor/RecordSetup.jsx
@@ -21875,7 +21899,7 @@ msgstr ""
 msgid "Your audit is ready."
 msgstr ""
 
-#: src/components/content/DraftsQueue.jsx
+#: src/components/content/useSlotLine.js
 msgid "Your best hour on {channelLabel}, from {posts} posts with numbers."
 msgstr ""
 
