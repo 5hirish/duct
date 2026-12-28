@@ -1,4 +1,4 @@
-// Solo's apps (#915): eight small tools as the Apps page lists them and as the
+// Solo's apps (#915): nine small tools as the Apps page lists them and as the
 // artifact store holds them, for /preview and for the fixture backend
 // (scripts/shots/routes/apps.mjs). Solo is the fictional budgeting app for
 // freelancers of solo-story.mjs; nothing here is real.
@@ -7,7 +7,7 @@
 // `appArtifact`): a manifest, a schema, the source the host builds when it
 // draws the app, and the run that source is handed as `data`.
 //
-// Daily brief, Planner and SEO audit are the real ones: the apps Duct ships
+// Daily brief, Planner, Post studio and SEO audit are the real ones: the apps Duct ships
 // (src/shipped-apps, through lib/shippedApps.gen.js), with the tools they
 // declare, so each card shows the cover the app really draws where it has no
 // host. The other five are a few lines each, enough for a card's look inside
@@ -19,6 +19,7 @@ import { SHIPPED_APPS } from "../shippedApps.gen.js";
 
 const DAILY_BRIEF = SHIPPED_APPS["daily-brief"];
 const PLANNER = SHIPPED_APPS.planner;
+const POST_STUDIO = SHIPPED_APPS["post-studio"];
 const SEO_AUDIT = SHIPPED_APPS["seo-audit"];
 
 /** The cap the fixtures answer with (`max_pins`; MAX_PINNED_APPS in backend service/apps.py). */
@@ -175,6 +176,11 @@ const APPS = [
     verdict: PLANNER.run.verdict, app: PLANNER.app, capabilities: PLANNER.manifest.capabilities,
   },
   {
+    n: 9, title: POST_STUDIO.title, source: "duct", shipped: POST_STUDIO.key, icon: POST_STUDIO.icon, version: 1,
+    description: POST_STUDIO.manifest.description,
+    verdict: POST_STUDIO.run.verdict, app: POST_STUDIO.app, capabilities: POST_STUDIO.manifest.capabilities,
+  },
+  {
     n: 7, title: SEO_AUDIT.title, source: "duct", shipped: SEO_AUDIT.key, icon: SEO_AUDIT.icon, version: 1,
     description: SEO_AUDIT.manifest.description,
     verdict: SEO_AUDIT.run.verdict, app: SEO_AUDIT.app, capabilities: SEO_AUDIT.manifest.capabilities,
@@ -208,7 +214,7 @@ const APPS = [
 
 const UPDATED_AT = "2026-09-14T07:05:00+00:00";
 
-/** The eight apps as `GET /api/user/apps` lists them. `shipped` is the key an app of Duct's ships under, "" for one a member made. */
+/** The nine apps as `GET /api/user/apps` lists them. `shipped` is the key an app of Duct's ships under, "" for one a member made. */
 export const SOLO_APPS = APPS.map((app) => ({
   app_id: groupId(app.n),
   artifact_id: versionId(app.n),

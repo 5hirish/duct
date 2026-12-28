@@ -6,21 +6,25 @@
  *
  * `useAppAccess` keeps the person's answers (`/api/user/apps/{id}/grants`).
  * A tool on their own server waits for a yes, asked the first time the app
- * calls it and never again after a no. `AccessPrompt` is that question.
- * `AccessButton` lists everything the app uses with its reasons, a switch for
- * each read, and says which changes ask every time. A request the app types
- * into Canvas (`ask_duct`) is listed there with no switch: nothing is sent
- * until the person sends it, so there is nothing to turn off. A page it opens
- * (`open_duct`) has none either: it opens on a press and nothing else. In
- * /preview (an injected host) the answers live in memory.
+ * calls it and never again after a no; so does each thing an app changes at
+ * once (`asksFirst` in lib/appHost.js: skipping a draft, taking a scheduled
+ * post back). `AccessPrompt` is that question. `AccessButton` lists everything
+ * the app uses with its reasons, a switch for each read and for each of
+ * those, and says which changes ask every time. A request the app types into
+ * Canvas (`ask_duct`) is listed there with no switch: nothing is sent until
+ * the person sends it, so there is nothing to turn off. A page or a dialog of
+ * Duct's it opens (`open_duct`, `publish_post`) has none either: each opens
+ * on a press and nothing else. In /preview (an injected host) the answers
+ * live in memory.
  *
- * Duct writes the question from the tool's own name; the app writes only the
- * reason under it, so it cannot call a tool something it is not.
+ * Duct writes the question, from the tool's own name on their server or from
+ * its own words for the rest; the app writes only the reason under it, so it
+ * cannot call a tool something it is not.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, Brain, Database, FolderOpen, Globe, MessageSquareText, PencilLine } from "lucide-react";
+import { ArrowUpRight, Brain, Database, FolderOpen, Globe, MessageSquareText, PencilLine, Send, SkipForward, Undo2 } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import EntityAvatar from "@/components/connections/EntityAvatar";
 import { CONNECTOR_NAMES, LOGOS } from "@/components/connections/logos";
@@ -28,14 +32,16 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
 import { ASK_TINT, AskHeading } from "@/components/workspace/AskCard";
-import { accessOf, appGrantsPath, toolWords } from "@/lib/appHost";
+import { accessOf, appGrantsPath, asksFirst, toolWords } from "@/lib/appHost";
 import { authedRequest } from "@/lib/authFetch";
 import { serverSite } from "@/lib/mcpServers";
 import { cn } from "@/lib/utils";
 
 export function useAppAccess(artifact, injected) {
   const access = useMemo(() => accessOf(artifact.manifest), [artifact.manifest]);
-  const remote = !injected && artifact.rowId && access.reads.length > 0 ? artifact.rowId : "";
+  // The rows the person says yes or no to: every read, and what the app changes at once.
+  const answerable = useMemo(() => [...access.reads, ...access.changes.filter(asksFirst)], [access]);
+  const remote = !injected && artifact.rowId && answerable.length > 0 ? artifact.rowId : "";
   const [allowed, setAllowed] = useState({});
   const [servers, setServers] = useState(injected?.servers || {});
   // Questions not answered yet, oldest first: an app may need two at once.
@@ -70,6 +76,8 @@ export function useAppAccess(artifact, injected) {
   }, [remote, keep]);
 
   const askConsent = useCallback((permission) => {
+    // A question with no row has nothing to show, and the call would wait for an answer nobody can give.
+    if (!answerable.some((row) => row.permission === permission)) return Promise.resolve(false);
     if (!waiting.current.has(permission)) {
       const question = {};
       question.promise = new Promise((resolve) => { question.resolve = resolve; });
@@ -77,7 +85,7 @@ export function useAppAccess(artifact, injected) {
       setAsking((all) => [...all, permission]);
     }
     return waiting.current.get(permission).promise;
-  }, []);
+  }, [answerable]);
   const answer = useCallback(async (permission, yes) => {
     const kept = await set(permission, yes);
     waiting.current.get(permission)?.resolve(yes && kept);
@@ -85,10 +93,10 @@ export function useAppAccess(artifact, injected) {
     setAsking((all) => all.filter((each) => each !== permission));
   }, [set]);
 
-  return { ...access, allowed, servers, set, askConsent, answer, asking: access.reads.find((row) => row.permission === asking[0]) || null };
+  return { ...access, allowed, servers, set, askConsent, answer, asking: answerable.find((row) => row.permission === asking[0]) || null };
 }
 
-const ICONS = { project: FolderOpen, memory: Brain, web: Globe, changes: PencilLine, ask: MessageSquareText, open: ArrowUpRight, storage: Database };
+const ICONS = { project: FolderOpen, memory: Brain, web: Globe, changes: PencilLine, ask: MessageSquareText, open: ArrowUpRight, publish: Send, skip: SkipForward, unschedule: Undo2, storage: Database };
 
 /** The tool's own mark, at the size of the chat's card. */
 function Mark({ row, servers }) {
@@ -122,14 +130,29 @@ function useRowName(servers) {
     if (row.code === "storage") return t`What you save in it`;
     if (row.code === "ask") return t`A request typed into Canvas`;
     if (row.code === "open") return t`A page it opens in Duct`;
+    if (row.code === "publish") return t`Duct’s publish dialog`;
+    if (row.code === "skip") return t`Skipping a draft`;
+    if (row.code === "unschedule") return t`Taking a scheduled post back`;
     return t`Changes it suggests`;
+  };
+}
+
+/** The question itself, in Duct's words: what an app changes at once is named, a tool on the person's own server by its name there. */
+function useQuestion(servers) {
+  const { t } = useLingui();
+  return (row) => {
+    if (row.code === "skip") return t`Let this app skip a draft for you?`;
+    if (row.code === "unschedule") return t`Let this app take a scheduled post back to a draft?`;
+    const what = toolWords(row.tool);
+    const server = servers[row.server]?.name || row.server;
+    return t`Let this app read ${what} in ${server}?`;
   };
 }
 
 /** The question, floating at the bottom of the window under the app that asks. */
 export function AccessPrompt({ access, anchor }) {
-  const { t } = useLingui();
   const { asking, servers, answer } = access;
+  const questionOf = useQuestion(servers);
   const [place, setPlace] = useState(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -146,8 +169,7 @@ export function AccessPrompt({ access, anchor }) {
   }, [asking, anchor]);
   if (!asking || !place) return null;
 
-  const what = toolWords(asking.tool);
-  const server = servers[asking.server]?.name || asking.server;
+  const question = questionOf(asking);
   const respond = (yes) => {
     setBusy(true);
     answer(asking.permission, yes);
@@ -156,13 +178,13 @@ export function AccessPrompt({ access, anchor }) {
     <div className="pointer-events-none fixed inset-x-4 bottom-6 z-50">
       <div
         role="alertdialog"
-        aria-label={t`Let this app read ${what} in ${server}?`}
+        aria-label={question}
         className="pointer-events-auto relative left-(--at) w-full max-w-sm -translate-x-1/2 overflow-hidden rounded-xl bg-popover shadow-lg"
         style={{ "--at": `clamp(min(12rem, 50%), ${place.centre - 16}px, max(100% - 12rem, 50%))` }}
       >
         <div className={cn("space-y-3 rounded-xl border p-4", ASK_TINT)}>
           <AskHeading mark={<Mark row={asking} servers={servers} />} reason={asking.reason}>
-            <Trans>Let this app read {what} in {server}?</Trans>
+            {question}
           </AskHeading>
           <div className="flex flex-wrap gap-2 pl-7.5">
             <Button size="sm" className="pointer-coarse:h-11" disabled={busy} onClick={() => respond(true)}><Trans>Allow</Trans></Button>
@@ -188,10 +210,15 @@ function AccessRow({ row, access, name, children }) {
   );
 }
 
-/** Everything the app uses, and the switch for each thing it reads. */
+/** Everything the app uses, and the switch for each thing the person can turn on or off. */
 export function AccessButton({ access }) {
   const { reads, changes, allowed, set } = access;
   const nameOf = useRowName(access.servers);
+  // What asks first is off until they say yes; what Duct reads for the project is on until they say no.
+  const switchFor = (row) => {
+    const on = asksFirst(row) ? allowed[row.permission] === true : allowed[row.permission] !== false;
+    return <Switch checked={on} onCheckedChange={(yes) => set(row.permission, yes)} aria-label={nameOf(row)} />;
+  };
   if (!reads.length && !changes.length) return null;
   return (
     <Popover>
@@ -204,17 +231,7 @@ export function AccessButton({ access }) {
           <section>
             <h3 className="text-xs text-muted-foreground"><Trans>Reads</Trans></h3>
             <ul>
-              {reads.map((row) => {
-                const name = nameOf(row);
-                // A tool of the person's own is off until they say yes; what
-                // Duct reads for the project is on until they say no.
-                const on = row.code === "mcp" ? allowed[row.permission] === true : allowed[row.permission] !== false;
-                return (
-                  <AccessRow key={row.permission} row={row} access={access} name={name}>
-                    <Switch checked={on} onCheckedChange={(yes) => set(row.permission, yes)} aria-label={name} />
-                  </AccessRow>
-                );
-              })}
+              {reads.map((row) => <AccessRow key={row.permission} row={row} access={access} name={nameOf(row)}>{switchFor(row)}</AccessRow>)}
             </ul>
           </section>
         )}
@@ -224,9 +241,12 @@ export function AccessButton({ access }) {
             <ul>
               {changes.map((row) => (
                 <AccessRow key={row.permission} row={row} access={access} name={nameOf(row)}>
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {row.code === "storage" ? <Trans>Stays in Duct</Trans> : row.code === "ask" ? <Trans>You send it</Trans> : row.code === "open" ? <Trans>When you press</Trans> : <Trans>Asks every time</Trans>}
-                  </span>
+                  {(!asksFirst(row) || allowed[row.permission] === undefined) && (
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {asksFirst(row) ? <Trans>Asks first</Trans> : row.code === "storage" ? <Trans>Stays in Duct</Trans> : row.code === "ask" ? <Trans>You send it</Trans> : row.code === "open" || row.code === "publish" ? <Trans>When you press</Trans> : <Trans>Asks every time</Trans>}
+                    </span>
+                  )}
+                  {asksFirst(row) && switchFor(row)}
                 </AccessRow>
               ))}
             </ul>

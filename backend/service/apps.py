@@ -49,7 +49,7 @@ MAX_PINNED_APPS = 5
 #: this line and fails when the two differ), so one outside this list would
 #: be a listing with no picture, and ``list_app`` refuses it; ``""`` is the
 #: default icon.
-APP_ICONS = frozenset({"lightbulb", "calculator", "chart-pie", "search", "hash", "chart-column", "app-window", "calendar-days"})
+APP_ICONS = frozenset({"lightbulb", "calculator", "chart-pie", "search", "hash", "chart-column", "app-window", "calendar-days", "send"})
 
 # Why a pin list was refused. The strings cross the wire as ``detail.reason``
 # and the app chooses its words by them, so add one, never change one.

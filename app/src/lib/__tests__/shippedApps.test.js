@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { transform } from "sucrase";
-import { accessOf, capabilitiesOf } from "../appHost.js";
+import { accessOf, asksFirst, capabilitiesOf } from "../appHost.js";
 import { checkBundle, validateManifest } from "../artifactFormat.js";
 import { designedArtifact } from "../designedReport.js";
 import { appFolder, compileApp, documentFor, kitSources } from "../reactApp.js";
@@ -53,6 +53,13 @@ describe("the two generated files", () => {
     expect(shippedPython([second, BRIEF])).toBe(python);
     expect(shippedModule([second, BRIEF])).toBe(shippedModule([BRIEF, second]));
     expect(shippedModule([BRIEF])).toContain("Do not edit.");
+  });
+});
+
+describe("every shipped app", () => {
+  // A menu measures its trigger, and in a frame a function component gives it no element: pressing it took the whole app down.
+  it("hands no menu a component of its own to open from", () => {
+    for (const { app } of Object.values(SHIPPED_APPS)) expect(Object.values(app.files).join("\n")).not.toMatch(/\basChild\b/);
   });
 });
 
@@ -142,7 +149,7 @@ describe("SEO audit, as shipped", () => {
   });
 
   it("is on the Apps fixtures after Duct's others by name, with the web and the project on its Access list and a request it only types", () => {
-    expect(SOLO_APPS.map((app) => app.shipped).slice(0, 4)).toEqual(["daily-brief", "planner", "seo-audit", ""]);
+    expect(SOLO_APPS.map((app) => app.shipped).slice(0, 5)).toEqual(["daily-brief", "planner", "post-studio", "seo-audit", ""]);
     const row = SOLO_APP_ROWS[listed.artifact_id];
     expect(row.meta.app).toEqual(AUDIT.app);
     expect(row.structured_json).toMatchObject(AUDIT.run);
@@ -198,6 +205,55 @@ describe("Planner, as shipped", () => {
     const { reasons } = PLANNER.manifest.capabilities;
     expect(reads.map((r) => [r.code, r.reason])).toEqual([["project", reasons.read_plans]]);
     expect(changes.map((r) => [r.code, r.reason])).toEqual([["ask", reasons.ask_duct], ["open", reasons.open_duct]]);
+  });
+});
+
+describe("Post studio, as shipped", () => {
+  const STUDIO = SHIPPED_APPS["post-studio"];
+  const row = SOLO_APP_ROWS[SOLO_APPS.find((app) => app.shipped === "post-studio").artifact_id];
+
+  it("is named and declared as the contract says", () => {
+    expect(STUDIO).toMatchObject({ key: "post-studio", title: "Post studio", icon: "send" });
+    expect(STUDIO.manifest.display).toEqual(["page"]);
+    // Nothing that publishes: publish_post opens Duct's own dialog, which the app cannot answer.
+    const tools = ["ask_duct", "open_duct", "publish_post", "read_posts", "skip_draft", "take_back"];
+    expect(STUDIO.manifest.capabilities.tools).toEqual(tools);
+    expect(Object.keys(STUDIO.manifest.capabilities.reasons).sort()).toEqual(tools);
+    expect(STUDIO.run).toEqual({ title: "Post studio", verdict: "What is waiting for my yes, and what went out?" });
+  });
+
+  it("passes every rule an app is stored under", () => {
+    expect(shippedProblems(STUDIO)).toEqual([]);
+    expect(Object.keys(STUDIO.app.files).length).toBeLessThanOrEqual(MAX_FILES);
+    expect(Object.values(STUDIO.app.files).join("").length).toBeLessThanOrEqual(MAX_SOURCE_CHARS);
+  });
+
+  it("compiles, and builds into a page that reaches nothing but the kit", () => {
+    const { modules, problems } = compileApp(STUDIO.app, transform);
+    expect(problems).toEqual([]);
+    const artifact = designedArtifact(row);
+    expect(artifact.broken).toBe("");
+    expect(validateManifest(artifact.manifest)).toEqual([]);
+    const page = documentFor({ modules, entry: STUDIO.app.entry, kit: { origin: "https://getduct.ai" }, title: STUDIO.title });
+    expect(checkBundle(artifact.manifest, appFolder({ manifest: artifact.manifest, app: artifact.app, schema: artifact.schema, page }), { allow: kitSources("https://getduct.ai") })).toEqual([]);
+  });
+
+  it("has no em dash in its words, no year a run's window could repeat, and draws nothing as HTML", () => {
+    const every = Object.values(STUDIO.app.files).join("\n") + JSON.stringify(STUDIO.manifest) + JSON.stringify(STUDIO.run);
+    expect(every).not.toContain("\u2014");
+    expect(every).not.toMatch(/\b20[2-9]\d\b/);
+    expect(every).not.toMatch(/dangerouslySetInnerHTML|innerHTML/);
+  });
+
+  it("is on the Apps fixtures with one read to turn off, two answers that ask first, and three things only a press opens", () => {
+    expect(row.meta.app).toEqual(STUDIO.app);
+    const { reads, changes } = accessOf(row.meta.manifest);
+    const { reasons } = STUDIO.manifest.capabilities;
+    expect(reads.map((r) => [r.code, r.reason])).toEqual([["project", reasons.read_posts]]);
+    expect(changes.map((r) => [r.code, r.reason, asksFirst(r)])).toEqual([
+      ["skip", reasons.skip_draft, true], ["unschedule", reasons.take_back, true],
+      ["ask", reasons.ask_duct, false], ["open", reasons.open_duct, false], ["publish", reasons.publish_post, false],
+    ]);
   });
 });
 

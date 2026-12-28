@@ -80,8 +80,9 @@ function appArtifact(row) {
   const problems = [...validateManifest(manifest)];
   if (manifest.app?.kind !== "react" || manifest.stage) problems.unshift("/app: an app is a react app with no stage");
   if (!Object.keys(files).length || !(app.entry in files)) problems.push("/app: no entry among its files");
-  // `rowId` is the version being drawn: what its calls name (host/AppView.jsx).
-  return { manifest, layout: null, schema, app: { entry: app?.entry, files }, blocks: {}, broken: problems[0] || "", rowId: typeof row.id === "string" ? row.id : "" };
+  // `rowId` is the version being drawn, what its calls name, and `projectId`
+  // whose posts and apps this page may open for it (host/AppView.jsx).
+  return { manifest, layout: null, schema, app: { entry: app?.entry, files }, blocks: {}, broken: problems[0] || "", rowId: typeof row.id === "string" ? row.id : "", projectId: typeof row.project_id === "string" ? row.project_id : "" };
 }
 
 /** The artifact a stored designed report is drawn as, or null when the row

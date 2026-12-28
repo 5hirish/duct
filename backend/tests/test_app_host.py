@@ -314,7 +314,6 @@ def test_opening_a_page_is_its_own_group_with_no_switch():
 HOST_JS = Path(__file__).resolve().parents[2] / "app" / "src" / "lib" / "appHost.js"
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="the app half of #963 adds these")
 def test_the_browser_host_knows_every_tool_in_the_catalogue():
     """``DUCT_TOOLS`` says which group the Access list shows a tool under. One
     it does not hold is on no list, so a person would never see an app use it."""

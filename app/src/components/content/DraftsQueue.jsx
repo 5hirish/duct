@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { PlatformGlyph, platformMeta } from "@/components/content/platformGlyphs";
 import PublishModal from "@/components/content/PublishModal";
+import { useSlotLine } from "@/components/content/useSlotLine";
 import { cdnImage, getBestSlot, mediaUrl, skipPost } from "@/lib/contentApi";
-import { PostStatus, PostType, SKIP_REASON_LABELS, SkipReason, SlotReason } from "@/lib/contentEnums";
+import { PostStatus, PostType, SKIP_REASON_LABELS, SkipReason } from "@/lib/contentEnums";
 
 // Past this a caption is folded behind "Show all": a LinkedIn post runs to
 // 3,000 characters, and a queue of them would be a wall nobody answers.
@@ -95,7 +96,8 @@ export default function DraftsQueue({
 
 /** One draft: its words (or its cover), when it would go out and why, and the three answers. */
 export function QueueCard({ post, slot, skip = skipPost, onAnswered }) {
-  const { t, i18n } = useLingui();
+  const { i18n } = useLingui();
+  const slotLine = useSlotLine();
   const channel = post.platforms?.[0] || "";
   const [approving, setApproving] = useState(false);
   const [skipping, setSkipping] = useState(false);
@@ -109,10 +111,7 @@ export function QueueCard({ post, slot, skip = skipPost, onAnswered }) {
   const when = slot?.at
     ? new Date(slot.at).toLocaleString(i18n.locale, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
     : "";
-  const posts = slot?.posts || 0;
-  const why = slot?.reason === SlotReason.HISTORY
-    ? t`Your best hour on ${channelLabel}, from ${posts} posts with numbers.`
-    : t`A good default for ${channelLabel} until five posts have numbers.`;
+  const why = slotLine(slot, channel);
 
   async function answerSkip(reason) {
     setSkipping(true);

@@ -430,6 +430,26 @@ export const SCREENS = [
   canvasState("planner-failed", "Planner · the plan did not load"),
   canvasState("planner-turned-off", "Planner · switched off"),
   canvasState("planner-cover", "Planner · no host"),
+  // Post studio (#963), the fourth app Duct ships, state by state, shot from
+  // /preview for the same reason.
+  canvasState("post-studio", "Post studio · the drafts waiting"),
+  canvasState("post-studio-text", "Post studio · a text post leads"),
+  canvasState("post-studio-video", "Post studio · a video leads"),
+  canvasState("post-studio-pictures", "Post studio · slides with no finished picture"),
+  canvasState("post-studio-clear", "Post studio · nothing waiting"),
+  canvasState("post-studio-none", "Post studio · no posts yet"),
+  canvasState("post-studio-not-out", "Post studio · a post didn’t go out"),
+  canvasState("post-studio-awaiting", "Post studio · no word back yet"),
+  canvasState("post-studio-long", "Post studio · long words"),
+  canvasState("post-studio-reading", "Post studio · reading the posts"),
+  canvasState("post-studio-failed", "Post studio · the posts could not be read"),
+  canvasState("post-studio-turned-off", "Post studio · switched off"),
+  canvasState("post-studio-press-refused", "Post studio · a press that did nothing", async (page) => {
+    const app = page.frameLocator("iframe").first();
+    await app.getByRole("button", { name: /^Take it back/ }).first().click();
+    await app.getByText("Still scheduled.").waitFor({ timeout: 10000 });
+  }),
+  canvasState("post-studio-cover", "Post studio · no host"),
   // The screen the app took the place of. /audit/seo now sends a person on to
   // the app and keeps this screen for onboarding's arrival (`seoCheckPath`:
   // a crawl, a parked audit), so both are opened the way onboarding opens them.

@@ -1,16 +1,23 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useLingui } from "@lingui/react/macro";
 import { Skeleton } from "@/components/ui/skeleton";
-import { appCallPath, askDuctTool, capabilitiesOf, createAppCaller, createHostlessCaller, openDuctTool } from "@/lib/appHost";
+import { appCallPath, askDuctTool, capabilitiesOf, createAppCaller, createHostlessCaller, openDuctTool, publishPostTool } from "@/lib/appHost";
 import { buildApp } from "@/lib/appPage";
+import { listApps } from "@/lib/appsApi";
 import { FAILURE } from "@/lib/artifactFormat";
 import { authedRequest } from "@/lib/authFetch";
 import { canvasHref } from "@/lib/canvasLinks";
+import { getBestSlot, getPost } from "@/lib/contentApi";
+import { useSlotLine } from "@/components/content/useSlotLine";
 import { AccessButton, AccessPrompt, useAppAccess } from "./AppAccess";
 import PageView from "./PageView";
+
+// Fetched when an app first asks for it: this view also draws public share links and every other report.
+const PublishModal = dynamic(() => import("@/components/content/PublishModal"), { ssr: false });
 
 /**
  * Where an app's calls go: `(artifact, { name, arguments })` resolving to a
@@ -18,9 +25,43 @@ import PageView from "./PageView";
  * /preview provides a fake, so a scene can show an app that calls tools
  * with no backend (its `servers` names the person's, as Duct's answer does,
  * and its `local` stands in for the tools this host runs itself, so a scene's
- * "Draft this" shows what would be typed and does not leave the scene).
+ * "Draft this" shows what would be typed and does not leave the scene; its
+ * `publish` holds the calls the publish dialog makes, `{ getPost, getBestSlot,
+ * api }`, so a scene opens Duct's real dialog over a scheduler that is not there).
  */
 export const AppHostContext = createContext(null);
+
+/**
+ * Duct's own publish dialog, opened for an app (`publish_post`) as the drafts
+ * queue opens it: on the hour the account's posts did best, with the reason.
+ *
+ * It is drawn by this page, beside the app's frame and never in it, so no
+ * code of the app's can press anything in it or read what is typed there.
+ * @returns `openDialog({ post, slot })`, which resolves when the person closes
+ *   it to the post as published, or to null; and `dialog`, to draw.
+ */
+function usePublishDialog(api) {
+  const slotLine = useSlotLine();
+  const [asked, setAsked] = useState(null); // { post, slot, close }
+  const updated = useRef(null);
+  const openDialog = useCallback(({ post, slot }) => new Promise((resolve) => {
+    updated.current = null;
+    setAsked({ post, slot, close: resolve });
+  }), []);
+  const dialog = asked && (
+    <PublishModal
+      open
+      post={asked.post}
+      suggestedAt={asked.slot?.at}
+      suggestion={asked.slot ? slotLine(asked.slot, asked.post.platforms?.[0] || "") : ""}
+      // It is published before the dialog closes: what happened is kept until the person is done reading.
+      onPublished={(post) => { updated.current = post; }}
+      onClose={() => { setAsked(null); asked.close(updated.current); }}
+      {...(api ? { api } : {})}
+    />
+  );
+  return { openDialog, dialog };
+}
 
 const askDuct = (artifact, body) => authedRequest(appCallPath(artifact.rowId), { method: "POST", body });
 
@@ -40,9 +81,10 @@ const askDuct = (artifact, body) => authedRequest(appCallPath(artifact.rowId), {
  * caller that refuses every call with `no_host`, so it can draw its resting
  * state, and no Access button, because there is nothing there to turn off.
  *
- * Two tools are this host's own, never Duct's. `ask_duct` opens Canvas with
+ * Three tools are this host's own, never Duct's. `ask_duct` opens Canvas with
  * the app's request typed, and the person sends it or does not
- * (lib/canvasLinks.js); `open_duct` opens a page of Duct by its name.
+ * (lib/canvasLinks.js); `open_duct` opens a page of Duct by its name;
+ * `publish_post` opens Duct's publish dialog over the app (`usePublishDialog`).
  */
 export default function AppView({ artifact, run, label, theme, onFailure }) {
   const { t } = useLingui();
@@ -51,6 +93,7 @@ export default function AppView({ artifact, run, label, theme, onFailure }) {
   const box = useRef(null);
   const access = useAppAccess(artifact, injected);
   const { askConsent } = access;
+  const { openDialog, dialog } = usePublishDialog(injected?.publish?.api);
   const hosted = Boolean(injected || artifact.rowId);
   const onCall = useMemo(() => {
     if (!capabilitiesOf(artifact.manifest).tools.length) return undefined;
@@ -58,11 +101,17 @@ export default function AppView({ artifact, run, label, theme, onFailure }) {
     if (!send) return createHostlessCaller({ manifest: artifact.manifest });
     const local = {
       ask_duct: askDuctTool({ open: (ask) => router.push(canvasHref({ ask })) }),
-      open_duct: openDuctTool({ open: (href) => router.push(href) }),
+      open_duct: openDuctTool({ open: (href) => router.push(href), listApps: () => listApps(artifact.projectId) }),
+      publish_post: publishPostTool({
+        projectId: artifact.projectId,
+        loadPost: injected?.publish?.getPost || getPost,
+        loadSlot: injected?.publish?.getBestSlot || getBestSlot,
+        openDialog,
+      }),
       ...injected?.local,
     };
     return createAppCaller({ manifest: artifact.manifest, send: (body) => send(artifact, body), local, askConsent });
-  }, [artifact, injected, askConsent, router]);
+  }, [artifact, injected, askConsent, openDialog, router]);
   // The kit's blocks hold these few words; the reader's language reaches
   // the frame through the page (`host.strings`).
   // `{n}` stays a placeholder: the block puts the row count there.
@@ -91,6 +140,7 @@ export default function AppView({ artifact, run, label, theme, onFailure }) {
       <div className="self-end empty:hidden">{hosted && <AccessButton access={access} />}</div>
       <AccessPrompt access={access} anchor={box} />
       <PageView page={built.page || ""} run={run} label={label} theme={theme} onFailure={onFailure} failed={Boolean(built.problem)} kind="app" onCall={onCall} />
+      {dialog}
     </div>
   );
 }
