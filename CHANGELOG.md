@@ -38,6 +38,12 @@ published without one. The same script, with no arguments, holds
   press a flag in the words to start a chapter there, or to cut everything back
   to the flag before it. Chapters can be renamed and removed, and Duct is told
   where you flagged when it proposes cuts.
+- **Captions on the video.** Editor Studio draws the words you kept on the
+  finished video, white on a dark band, spelled the way you corrected them.
+  The player shows them before anything is rendered, and one switch under the
+  cuts turns them off. Nothing is uploaded to make them and there is no
+  watermark. (They appear once a desktop release carries the helper that draws
+  text.)
 - **Edit a document where you read it.** Click into a brief and type. There is
   no edit mode and no Save button: it saves itself, and every earlier version
   stays under its title. Pick some words to comment on them, and Duct makes the

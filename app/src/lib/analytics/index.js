@@ -292,7 +292,7 @@ export const AnalyticsParam = {
   CameraSwitches: "camera_switches", // how many times they switched the camera off or on while they recorded (#948)
   DurationBefore: "duration_before", // a recording's length before its cuts, beside `duration` after them
   Took: "took",           // whole seconds the person waited for a render
-  Captions: "captions",   // what a render did with the words: off | file (a caption file beside the video, #965)
+  Captions: "captions",   // what a render did with the words: off | file (a caption file beside the video) | burned (on the video too) (#965)
   Words: "words",         // words in a transcript
   Place: "place",         // where a transcript was made: "here" (this computer) | "online"
   FellBack: "fell_back",  // "true" when a provider finished a transcript this computer started
