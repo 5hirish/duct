@@ -80,6 +80,7 @@ const RULES = [
       ["app/preview/inspect.js", "measures colours, so it parses and prints them"],
       ["components/audit/AuditReport.jsx", "one dashed rule drawn to match the report it frames"],
       ["components/content/platformGlyphs.jsx", "third-party platform brand marks"],
+      ["shipped-apps/planner/parts.jsx", "the same platform marks: an app in a frame can import nothing of the page's (planner.test.js holds the two equal)"],
       ["components/GoogleAdsReport.js", "light-only report: a printed document that declares color-scheme"],
       // Browser and OS chrome. `themeColor` and the PWA manifest are read
       // before any stylesheet exists, so they cannot be a custom property.

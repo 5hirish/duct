@@ -32,7 +32,7 @@ import service.auth as auth_service
 from agents.tools.video import cuts as cut_list
 from agents.editor.kit import Kit, tidy
 from agents.tools.video.cut_list import CutLevel, CutProposal, ProposedChapter, ProposedCut
-from agents.tools.video.words import kept_text, norm, numbered
+from agents.tools.video.words import kept_text, marked_words, norm, numbered
 from agents.models import Provider
 from db.session import get_session as get_session_dep
 from models.activity import ActivityLog
@@ -99,6 +99,34 @@ def test_the_model_reads_every_word_with_its_number_and_the_long_pauses():
         "[0:00] 0:So 1:this 2:works.  (pause 1.4s)",
         "[0:02] 3:Now 4:the 5:next 6:bit",
     ]
+
+
+def test_a_marked_moment_is_a_flag_before_the_word_being_said_then_or_the_next_one():
+    # Words at 40-240, 280-480, 520-720 ms, then 1.4 s of silence, then 2120-2320 and on.
+    words = _words("So this works. Now the next bit", pauses={3: 1400})
+    # In a word, in the breath after one, in the silence, and past the end of the recording.
+    assert marked_words(words, [300]) == {1}
+    assert marked_words(words, [720 + 200]) == {2}
+    assert marked_words(words, [1500]) == {3}
+    assert marked_words(words, [0]) == {0}
+    assert marked_words(words, [60_000]) == set()
+    assert numbered(words, marks_ms=[300, 1500]).splitlines() == [
+        "[0:00] 0:So (flag) 1:this 2:works.  (pause 1.4s)",
+        "[0:02] (flag) 3:Now 4:the 5:next 6:bit",
+    ]
+
+
+def test_the_model_is_told_what_a_flag_is_only_where_there_is_one():
+    words = _words(SPOKEN)
+    plain = cut_list.build_cut_prompt(words, CutLevel.MEDIUM, 0, len(words))
+    assert "(flag)" not in plain
+    # A mark outside the stretch being read is not in it, and neither is the sentence about flags.
+    assert cut_list.build_cut_prompt(words, CutLevel.MEDIUM, 0, 4, [words[10]["startMs"]]) == cut_list.build_cut_prompt(words, CutLevel.MEDIUM, 0, 4)
+    marked = cut_list.build_cut_prompt(words, CutLevel.MEDIUM, 0, len(words), [words[10]["startMs"]])
+    assert f"(flag) 10:{words[10]['text']}" in marked
+    assert "a moment the speaker marked" in marked and "never a cut or a chapter by itself" in marked
+    # Nothing else of the prompt moves: the same text with the one sentence and the one flag taken out.
+    assert marked.replace(cut_list._FLAG_BRIEF, "").replace("(flag) ", "") == plain
 
 
 # ---------------------------------------------------------------------------
@@ -351,6 +379,25 @@ def _transcribe(api, video, text=SPOKEN):
     })
     assert res.status_code == 200, res.text
     return res.json()
+
+
+def test_the_moments_a_person_marked_reach_the_model_with_the_words(db, project, owner, model):
+    api = client(db, owner)
+    video = _transcribe(api, _add(api, project))
+    words = _words(SPOKEN)
+    model.answers = [CutProposal(cuts=[])]
+    base = f"/api/editor/videos/{video['id']}/cut/propose"
+    # Out of order and one past the end: the page sends what the take file holds.
+    assert api.post(base, json={"marks": [600_000, words[13]["startMs"]]}).status_code == 200
+    shown = model.prompts[-1].split("<transcript>")[1]
+    assert f"(flag) 13:{words[13]['text']}" in shown and shown.count("(flag)") == 1
+    # No marks, no word about flags.
+    assert api.post(base, json={}).status_code == 200
+    assert "(flag)" not in model.prompts[-1]
+    # A recording holds 200 at most, and a mark is a time, never a word.
+    assert api.post(base, json={"marks": list(range(201))}).status_code == 422
+    assert api.post(base, json={"marks": [-1]}).status_code == 422
+    assert api.post(base, json={"marks": ["soon"]}).status_code == 422
 
 
 def test_a_video_goes_from_a_file_to_an_applied_cut_only_through_a_persons_apply(db, project, owner, model):

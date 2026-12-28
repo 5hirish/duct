@@ -283,7 +283,7 @@ export function useEditorVideo(videoId, { notices } = {}) {
    * the person has gone by the time the words are in, the list waits for them
    * to ask.
    */
-  const transcribe = useCallback(async (level) => {
+  const transcribe = useCallback(async (level, marks) => {
     const current = videoRef.current;
     if (!current || jobRef.current) return;
     setProblem(null);
@@ -297,7 +297,7 @@ export function useEditorVideo(videoId, { notices } = {}) {
       step = "propose";
       setPhase(EditorPhase.PROPOSING);
       setProgress(null);
-      keep(await proposeCut(videoId, level));
+      keep(await proposeCut(videoId, level, marks));
       idle();
     } catch (error) {
       if (error instanceof JobError && error.code === JobCode.DETACHED) return;
@@ -306,15 +306,18 @@ export function useEditorVideo(videoId, { notices } = {}) {
     }
   }, [videoId, keep, idle, refuse]);
 
-  /** Ask for a cut list at `level`. It replaces the list on screen and cuts nothing. */
-  const propose = useCallback(async (level) => {
+  /**
+   * Ask for a cut list at `level`. It replaces the list on screen and cuts nothing. `marks` are the
+   * moments the person marked while they recorded, in milliseconds (`markTimes` in `lib/editor.js`).
+   */
+  const propose = useCallback(async (level, marks) => {
     if (!videoRef.current || jobRef.current) return;
     clearTimeout(saveTimer.current);
     draft.current = null;
     setProblem(null);
     setPhase(EditorPhase.PROPOSING);
     try {
-      keep(await proposeCut(videoId, level));
+      keep(await proposeCut(videoId, level, marks));
       idle();
     } catch (error) {
       refuse("propose", error);

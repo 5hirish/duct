@@ -776,6 +776,7 @@ msgstr "{found, plural, one {# 项发现} other {# 项发现}}"
 msgid "{free} free on disk"
 msgstr "磁盘可用空间 {free}"
 
+#: src/components/editor/MarkMenu.jsx
 #: src/components/editor/ZoomPanel.jsx
 msgid "{from} to {to}"
 msgstr "{from} 到 {to}"
@@ -2039,6 +2040,10 @@ msgstr "与护栏匹配的变更会被阻止，无法自行应用。智能体了
 #~ msgid "A changelog or launch notes database. Duct reads its rows once a run, nothing else in the workspace."
 #~ msgstr "一个更新日志或发布说明数据库。Duct 每次运行只读取它的行一次，不读取工作区中的其他内容。"
 
+#: src/components/editor/MarkMenu.jsx
+msgid "A chapter starts here"
+msgstr "此处已有章节开始"
+
 #: src/components/workspace/Folders.jsx
 msgid "A chat can work in up to 8 folders. Remove one to add another."
 msgstr "对话最多可在 8 个文件夹中工作。移除一个即可添加另一个。"
@@ -2087,6 +2092,10 @@ msgstr "一个为你撰写的发现"
 msgid "A fix list ranked by impact, with the change written for you"
 msgstr "按影响大小排序的修复清单，改动内容已替你写好"
 
+#: src/components/editor/CutTranscript.jsx
+msgid "A flag is a moment you marked while recording: press it for what you can do there."
+msgstr "旗标是你录制时标记的时刻：点击它，查看可以在那里做什么。"
+
 #: src/components/connections/FolderTiles.jsx
 msgid "A folder on this computer. In a chat it is attached to, Duct reads the files here and saves what it makes beside them. Nothing uploads, and nothing outside this folder can be reached."
 msgstr "此电脑上的文件夹。在附加该文件夹的对话中，Duct 会读取此处的文件，并将生成的内容保存在旁边。不会上传任何内容，且无法访问此文件夹之外的任何内容。"
@@ -2127,6 +2136,10 @@ msgstr "较长的录制文件需要一两分钟。"
 msgid "A look is only the frame around your video. Your cuts, words and zooms stay as they are."
 msgstr "外观只是视频四周的边框。你的剪辑、文字和缩放均保持原样。"
 
+#: src/components/editor/CutTranscript.jsx
+msgid "A moment you marked at {time}"
+msgstr "你在 {time} 标记的时刻"
+
 #: src/components/content/PlanDayOne.jsx
 msgid "A month of posts, planned in about three minutes."
 msgstr "一个月的帖子，在大约三分钟内规划完成。"
@@ -2150,6 +2163,10 @@ msgstr "你输入时出现了更新的版本。两个版本都会保留。"
 #: src/components/audit/AuditSettingsFold.jsx
 msgid "A one-off. The report is still saved."
 msgstr "一次性运行。报告仍已保存。"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "A page it opens in Duct"
+msgstr "在 Duct 中打开的页面"
 
 #: src/components/models/JobPlaces.jsx
 msgid "a picture"
@@ -3771,6 +3788,10 @@ msgstr "明亮轻柔。你的屏幕置于柔和天空背景下的卡片上。"
 msgid "Bring any tool"
 msgstr "引入任何工具"
 
+#: src/components/editor/MarkMenu.jsx
+msgid "Bring it back"
+msgstr "恢复这段"
+
 #: src/components/connections/logos.jsx
 msgid "Bring your own provider"
 msgstr "自带提供商"
@@ -4172,6 +4193,10 @@ msgid "Channels"
 msgstr "渠道"
 
 #: src/components/editor/CutPanel.jsx
+msgid "Chapter name"
+msgstr "章节名称"
+
+#: src/components/editor/CutPanel.jsx
 #: src/components/editor/PublishPanel.jsx
 msgid "Chapters"
 msgstr "章节"
@@ -4437,6 +4462,14 @@ msgstr "清除"
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Clear filters"
 msgstr "清除筛选器"
+
+#: src/components/editor/CutPanel.jsx
+msgid "Click a name to change it."
+msgstr "点击名称即可修改。"
+
+#: src/components/editor/CutPanel.jsx
+msgid "Click a name to change it. Start a new one from a flag."
+msgstr "点击名称即可修改。从旗标处可以开始新的章节。"
 
 #: src/components/canvas/CanvasDesk.jsx
 #~ msgid "Click a part"
@@ -5488,6 +5521,10 @@ msgstr "删减：{name}"
 #: src/components/editor/EditorDesktopHero.jsx
 msgid "Cut a recording without scrubbing a timeline"
 msgstr "不用拖时间线，就能剪好录制文件"
+
+#: src/components/editor/MarkMenu.jsx
+msgid "Cut back to the last mark"
+msgstr "剪到上一个标记"
 
 #: src/components/editor/CutItDown.jsx
 msgid "Cut it down"
@@ -12562,6 +12599,10 @@ msgstr "从 {time} 播放"
 msgid "Play from {time}, a moment you marked"
 msgstr "从 {time} 开始播放，你标记的时刻"
 
+#: src/components/editor/MarkMenu.jsx
+msgid "Play from here"
+msgstr "从这里播放"
+
 #: src/components/media/AssetMedia.jsx
 msgid "Play GIF"
 msgstr "播放 GIF"
@@ -13713,6 +13754,7 @@ msgstr "在 {at} 提醒我"
 #: src/app/(app)/editor/page.jsx
 #: src/app/(app)/execute/page.jsx
 #: src/components/connections/ManualConnectorCard.jsx
+#: src/components/editor/CutPanel.jsx
 #: src/components/models/JobPlaces.jsx
 #: src/components/ProjectMembers.jsx
 msgid "Remove"
@@ -13766,6 +13808,10 @@ msgstr "移除帖子 {n}"
 #: src/components/content/TextPostEditor.jsx
 msgid "Remove reply {n}"
 msgstr "移除回复 {n}"
+
+#: src/components/editor/CutPanel.jsx
+msgid "Remove the chapter “{title}”"
+msgstr "移除章节“{title}”"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Remove the noindex tag if this page should show up in search."
@@ -16042,6 +16088,10 @@ msgstr "在 GitHub 上点星标"
 msgid "Start"
 msgstr "开始"
 
+#: src/components/editor/MarkMenu.jsx
+msgid "Start a chapter here"
+msgstr "从这里开始一个章节"
+
 #: src/components/workspace/AgentChat.jsx
 msgid "Start a fresh conversation"
 msgstr "开始新对话"
@@ -16126,6 +16176,10 @@ msgstr "正在启动会话……"
 #: src/components/audit/QuickCheck.jsx
 msgid "Starting…"
 msgstr "正在启动……"
+
+#: src/components/editor/CutPanel.jsx
+msgid "Starts on a moment you marked"
+msgstr "从你标记的时刻开始"
 
 #: src/app/(app)/execute/page.jsx
 #: src/lib/growthReportCopy.js
@@ -19412,6 +19466,10 @@ msgstr "在 GitHub 上发布版本时"
 #: src/components/content/PublishModal.jsx
 msgid "When to post"
 msgstr "发布时间"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "When you press"
+msgstr "当你按下时"
 
 #: src/components/editor/PublishCard.jsx
 #~ msgid "Where"

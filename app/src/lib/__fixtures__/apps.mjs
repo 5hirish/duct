@@ -1,4 +1,4 @@
-// Solo's apps (#915): seven small tools as the Apps page lists them and as the
+// Solo's apps (#915): eight small tools as the Apps page lists them and as the
 // artifact store holds them, for /preview and for the fixture backend
 // (scripts/shots/routes/apps.mjs). Solo is the fictional budgeting app for
 // freelancers of solo-story.mjs; nothing here is real.
@@ -7,7 +7,7 @@
 // `appArtifact`): a manifest, a schema, the source the host builds when it
 // draws the app, and the run that source is handed as `data`.
 //
-// Daily brief and SEO audit are the real ones: the apps Duct ships
+// Daily brief, Planner and SEO audit are the real ones: the apps Duct ships
 // (src/shipped-apps, through lib/shippedApps.gen.js), with the tools they
 // declare, so each card shows the cover the app really draws where it has no
 // host. The other five are a few lines each, enough for a card's look inside
@@ -18,6 +18,7 @@
 import { SHIPPED_APPS } from "../shippedApps.gen.js";
 
 const DAILY_BRIEF = SHIPPED_APPS["daily-brief"];
+const PLANNER = SHIPPED_APPS.planner;
 const SEO_AUDIT = SHIPPED_APPS["seo-audit"];
 
 /** The cap the fixtures answer with (`max_pins`; MAX_PINNED_APPS in backend service/apps.py). */
@@ -160,13 +161,18 @@ const NUMBERS = `export default function App({ data }) {
 `;
 
 // In the order the server lists them: Duct's own first, then by title. `n`
-// makes an app's ids, so the second app Duct shipped (#950) took the next
-// number and no other app's id moved.
+// makes an app's ids, so each app Duct ships later takes the next number and
+// no other app's id moves.
 const APPS = [
   {
     n: 1, title: DAILY_BRIEF.title, source: "duct", shipped: DAILY_BRIEF.key, icon: DAILY_BRIEF.icon, version: 3,
     description: DAILY_BRIEF.manifest.description,
     verdict: DAILY_BRIEF.run.verdict, app: DAILY_BRIEF.app, capabilities: DAILY_BRIEF.manifest.capabilities,
+  },
+  {
+    n: 8, title: PLANNER.title, source: "duct", shipped: PLANNER.key, icon: PLANNER.icon, version: 1,
+    description: PLANNER.manifest.description,
+    verdict: PLANNER.run.verdict, app: PLANNER.app, capabilities: PLANNER.manifest.capabilities,
   },
   {
     n: 7, title: SEO_AUDIT.title, source: "duct", shipped: SEO_AUDIT.key, icon: SEO_AUDIT.icon, version: 1,
@@ -202,7 +208,7 @@ const APPS = [
 
 const UPDATED_AT = "2026-09-14T07:05:00+00:00";
 
-/** The seven apps as `GET /api/user/apps` lists them. `shipped` is the key an app of Duct's ships under, "" for one a member made. */
+/** The eight apps as `GET /api/user/apps` lists them. `shipped` is the key an app of Duct's ships under, "" for one a member made. */
 export const SOLO_APPS = APPS.map((app) => ({
   app_id: groupId(app.n),
   artifact_id: versionId(app.n),
@@ -251,7 +257,7 @@ export const SOLO_APP_ROWS = Object.fromEntries(APPS.map((app) => [versionId(app
 
 // The order Maya pinned them in, which is not the order they are listed in:
 // the sidebar keeps hers.
-const PINNED_IN_ORDER = [1, 7, 2, 5, 3].map(groupId);
+const PINNED_IN_ORDER = [1, 7, 8, 2, 5].map(groupId);
 
 /**
  * `GET /api/user/apps` for Solo, with the first `pinned` of Maya's pins.

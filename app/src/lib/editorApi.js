@@ -80,10 +80,14 @@ export function correctWords(id, words) {
   return authedRequest(`${PATH}/${id}/transcript`, { method: "PATCH", body: { words } });
 }
 
-export function proposeCut(id, level) {
-  return counted(AnalyticsEvent.EditorCutProposed, onOwnKey(`${PATH}/${id}/cut/propose`, { level }), (video) => ({
+export function proposeCut(id, level, marks = []) {
+  // The moments marked while recording, in milliseconds: the model is shown where each falls (#968).
+  // Left out when there are none, so a recording nobody marked is asked for exactly as before.
+  const body = marks.length ? { level, marks } : { level };
+  return counted(AnalyticsEvent.EditorCutProposed, onOwnKey(`${PATH}/${id}/cut/propose`, body), (video) => ({
     [AnalyticsParam.Level]: level,
     [AnalyticsParam.Cuts]: video.cut.cuts.length,
+    [AnalyticsParam.Marks]: marks.length,
   }));
 }
 

@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from bisect import bisect_right
+from collections.abc import Sequence
 from typing import Any
 
 Word = dict[str, Any]
@@ -57,19 +59,48 @@ def _clock(ms: int) -> str:
     return f"{ms // 60000}:{ms % 60000 // 1000:02d}"
 
 
-def numbered(words: list[Word], start: int = 0, end: int | None = None) -> str:
+# How a marked moment is written in front of its word, and the most a recording
+# carries (the recorder's own cap, ``MAX_MARKS`` in the desktop shell).
+FLAG = "(flag)"
+MAX_MARKS = 200
+# A word still counts as being said for this long after it ends: ``WORD_TAIL``
+# in the page's recordingPlayer.js, so a flag is on the same word in both.
+_WORD_TAIL_MS = 250
+
+
+def marked_words(words: list[Word], marks_ms: Sequence[int]) -> set[int]:
+    """The word each marked moment sits on: the one being said then, or the
+    next one when the moment fell in a silence. A moment after the last word
+    has no word. The same rule the page draws its flags by (``momentWords``
+    in ``app/src/lib/recordingPlayer.js``), so the model reads a flag where
+    the person sees one."""
+    starts = [int(w["startMs"]) for w in words]
+    found: set[int] = set()
+    for mark in marks_ms:
+        # The last word that has started by then, if it is still being said; else the next to start.
+        at = bisect_right(starts, mark) - 1
+        if at < 0 or mark >= int(words[at]["endMs"]) + _WORD_TAIL_MS:
+            at += 1
+        if at < len(words):
+            found.add(at)
+    return found
+
+
+def numbered(words: list[Word], start: int = 0, end: int | None = None, marks_ms: Sequence[int] = ()) -> str:
     """The words from ``start`` to ``end`` as the model reads them: every word
     with its number, a new line at each sentence or pause, the pause written
     out. Numbering every word costs tokens and saves the model from counting,
-    which is where a cut lands one word off."""
+    which is where a cut lands one word off. A moment the person marked while
+    recording is a ``FLAG`` in front of its word."""
     end = len(words) if end is None else end
+    flagged = marked_words(words, marks_ms) if marks_ms else set()
     lines: list[str] = []
     line: list[str] = []
     line_start = start
     for i in range(start, end):
         if not line:
             line_start = i
-        line.append(f"{i}:{words[i]['text']}")
+        line.append(f"{FLAG} {i}:{words[i]['text']}" if i in flagged else f"{i}:{words[i]['text']}")
         gap = pause_before(words, i + 1) if i + 1 < len(words) else 0
         if gap >= PAUSE_MS or len(line) >= _LINE_WORDS or _SENTENCE_END.search(str(words[i]["text"])):
             pause = f"  (pause {gap / 1000:.1f}s)" if gap >= PAUSE_MS else ""
