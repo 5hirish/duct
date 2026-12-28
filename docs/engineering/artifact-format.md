@@ -300,12 +300,13 @@ declare. The host refuses anything else before Duct is asked, and the route
 refuses it again.
 
 **Asked when it is needed, one tool at a time.** The first time an app calls
-a tool on the viewer's own server, the host asks with the app's reason, in a
+a tool on the viewer's own server, or one that changes a post at once
+(`skip_draft`, `take_back`), Duct refuses it with `needs_consent` and the host asks with the app's reason, in a
 card outside the frame. Duct writes the question and the app only the reason,
 so an app cannot name the tool as something it is not. Both answers are kept
 (`GET` and `PUT /api/user/apps/{id}/grants`): a no is not asked again. The
 app's Access button lists everything it uses, with a switch for each read
-and for each change made at once, and says which changes ask every time.
+and for each of those two, and says which changes ask every time.
 
 | Tool | Reaches | Limit |
 |---|---|---|
@@ -317,8 +318,8 @@ and for each change made at once, and says which changes ask every time.
 | `audit_summary` | The newest full audit stored in the project for its own site, in brief: score, weakest areas, five fixes, what changed since the audit before. Under the project's details, so a member allows it apart from `site_check` | shares `site_check`'s 30 answers |
 | `read_plans` (`today`, `tz`, `plan`) | The project's content plans, and one of them as of today: each post's day, channel, kind, topic and where it stands, the counts, and why the plan is made that way. The plan board's own rules (`agents/content/plan_board.py`), no model, every string cut to size | 30 answers in 10 minutes |
 | `read_posts` (`today`, `tz`, `channel`, `went_out`) | The project's posts by what a person does next: drafts waiting with their words and every slide, what is going out and to which accounts, what the scheduler refused, what went out with its numbers. It reads the project's posts, and asks the project's own scheduler what became of ones past their time (`agents/content/overdue.py`, on the owner's key; the post is updated with the answer). No model, every string cut to size | 30 answers in 10 minutes; the scheduler once a minute per project, ten posts, 8 seconds |
-| `skip_draft` (`post`, `reason`) | Turns down one waiting draft for one of five reasons and teaches project memory why, by the drafts queue's own code | 30 in 10 minutes |
-| `take_back` (`post`) | Cancels one scheduled post at its scheduler and makes it a draft again; nothing is deleted. Refused once it is out | 10 in 10 minutes |
+| `skip_draft` (`post`, `reason`) | Turns down one waiting draft for one of five reasons and teaches project memory why, by the drafts queue's own code | Their yes per app; 30 in 10 minutes |
+| `take_back` (`post`) | Cancels one scheduled post at its scheduler and makes it a draft again; nothing is deleted. Refused once it is out | Their yes per app; 10 in 10 minutes |
 | `propose_change` | A change set, `source="app"`, which policy never applies | 10 an hour |
 | `mcp/<server>/<tool>` | The viewer's own server, a trusted preset's read-only tool | Their yes per app and tool; 30 a minute |
 

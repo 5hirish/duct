@@ -9,7 +9,7 @@ changed, for a member. A post past its time is asked about at the project's own
 scheduler, on the owner's key and inside a deadline, and one not yet due never is.
 A skip and a take-back do what Content Studio's own
 buttons do, through the same code, and a booking is cancelled before the row
-says so. Nothing an app can call publishes. Every string and the whole answer
+says so, and neither runs before the member said yes to it. Nothing an app can call publishes. Every string and the whole answer
 are bounded, and what is counted holds no word of a post.
 
 The clock is held at Monday, 11 January 2027, 08:00 UTC, the approved boards' day.
@@ -51,8 +51,9 @@ from routes import app_host as routes
 from service import auth as auth_service
 from service.app_host import posts
 from service.app_host.catalogue import (
-    CATALOGUE, NOT_WITH_PERSONAL, USES_PROJECT, USES_PUBLISH, USES_SKIP, USES_UNSCHEDULE, permission_of, uses_of,
+    ACTS, CATALOGUE, NOT_WITH_PERSONAL, USES_PROJECT, USES_PUBLISH, USES_SKIP, USES_UNSCHEDULE, permission_of, uses_of,
 )
+from service.app_host.store import store_for
 from service.membership import ensure_owner_membership
 from service.ratelimit import RateLimit
 from tests.conftest import make_sqlite_engine
@@ -111,7 +112,23 @@ class _Env:
             self.session.add(ProjectMember(project_id=project.id, user_id=user.id, role=ROLE_COLLABORATOR))
         return self.save(project)
 
-    def app(self, project: Project, tools: tuple[str, ...] = TOOLS) -> Artifact:
+    def app(self, project: Project, tools: tuple[str, ...] = TOOLS, *, yes: tuple[User, ...] = ()) -> Artifact:
+        """The app, already allowed to skip and to take back by each of ``yes``."""
+        app = self._app(project, tools)
+        for user in yes:
+            for permission in ACTS:
+                store_for(self.session, project.id, app.group_id).grant_set(user.id, permission, True)
+        self.session.commit()
+        return app
+
+    def answer(self, who: User, app: Artifact, permission: str, allowed: bool) -> dict:
+        """What the page keeps once the person answered its question."""
+        self.as_user = who
+        reply = self.client.put(f"/api/user/apps/{app.id}/grants", json={"permission": permission, "allowed": allowed})
+        assert reply.status_code == 200, reply.text
+        return reply.json()
+
+    def _app(self, project: Project, tools: tuple[str, ...]) -> Artifact:
         manifest = {"title": "Post studio", "app": {"kind": "react"}, "capabilities": {"tools": list(tools)}}
         return self.save(Artifact(
             group_id=uuid.uuid4(), project_id=project.id, agent_type="duct", kind="custom-report", title="Post studio",
@@ -671,7 +688,7 @@ def test_a_row_no_writer_makes_today_is_read_and_not_a_crash(env, ana):
 def test_a_skip_from_the_app_is_the_skip_the_drafts_queue_makes(env, ana):
     project = env.project(ana)
     here, there = (env.post(project, topic="Our pricing maths") for _ in range(2))
-    app = env.app(project)
+    app = env.app(project, yes=(ana,))
 
     told = env.ok(ana, app, "skip_draft", post=str(here.id), reason="too_revealing")
     env.as_user = ana
@@ -696,7 +713,7 @@ def test_a_skip_says_which_day_of_the_plan_it_was_for(env, ana):
     post = env.post(project, plan_id=plan.id)
     plan.days = [{"post_id": str(post.id)}]
     env.save(plan)
-    app = env.app(project, (*TOOLS, "read_plans"))
+    app = env.app(project, (*TOOLS, "read_plans"), yes=(ana,))
     assert env.ok(ana, app, "skip_draft", post=str(post.id), reason="not_true")["plan_day"] == "2027-01-13"
     # "Wednesday is marked skipped in your plan": the plan says so of that very day.
     [row] = env.ok(ana, app, "read_plans", plan=str(plan.id))["plan"]["rows"]
@@ -705,7 +722,7 @@ def test_a_skip_says_which_day_of_the_plan_it_was_for(env, ana):
 
 def test_only_a_waiting_draft_can_be_skipped_and_only_for_one_of_the_five_reasons(env, ana):
     project = env.project(ana)
-    app = env.app(project)
+    app = env.app(project, yes=(ana,))
     draft = env.post(project)
     for reason in ("meh", None, ["not_true"]):
         assert env.refused(ana, app, "skip_draft", post=str(draft.id), reason=reason)["code"] == "bad_arguments"
@@ -724,7 +741,7 @@ def test_taking_a_post_back_cancels_the_booking_and_deletes_nothing(env, ana):
     project = env.project(ana)
     post = env.booked(project, queue, caption="Kept whole.")
 
-    told = env.ok(ana, env.app(project), "take_back", post=str(post.id))
+    told = env.ok(ana, env.app(project, yes=(ana,)), "take_back", post=str(post.id))
 
     assert told == {"post": str(post.id), "state": "waiting", "channels": ["tiktok"], "plan_day": None, "cancelled": True}
     # One request, to cancel: nothing was created, edited or published there.
@@ -740,14 +757,14 @@ def test_a_collaborator_takes_a_post_back_on_the_owners_key(env, ana):
     bo = env.user("bo@solo.example")
     project = env.project(ana, bo)
     post = env.booked(project, queue)
-    assert env.ok(bo, env.app(project), "take_back", post=str(post.id))["cancelled"] is True
+    assert env.ok(bo, env.app(project, yes=(bo,)), "take_back", post=str(post.id))["cancelled"] is True
 
 
 def test_a_post_that_went_out_meanwhile_is_marked_posted_and_not_a_draft(env, ana):
     queue = env.scheduler(ana)
     project = env.project(ana)
     post = env.booked(project, queue, remote="posted")
-    app = env.app(project)
+    app = env.app(project, yes=(ana,))
 
     assert env.refused(ana, app, "take_back", post=str(post.id))["code"] == "already_out"
 
@@ -762,7 +779,7 @@ def test_a_scheduler_that_does_not_answer_leaves_the_post_scheduled(env, ana):
     post = env.booked(project, queue)
     queue.down = True
 
-    told = env.refused(ana, env.app(project), "take_back", post=str(post.id))
+    told = env.refused(ana, env.app(project, yes=(ana,)), "take_back", post=str(post.id))
 
     assert (told["code"], told["why"]) == ("scheduler_failed", "unreachable") and "maintenance" not in json.dumps(told)
     env.session.refresh(post)
@@ -773,7 +790,7 @@ def test_a_scheduler_that_does_not_answer_leaves_the_post_scheduled(env, ana):
 def test_a_booking_at_a_scheduler_no_longer_connected_stays_and_says_so(env, ana):
     project = env.project(ana)
     post = env.booked(project, PostBridgeQueue())
-    assert env.refused(ana, env.app(project), "take_back", post=str(post.id))["code"] == "not_connected"
+    assert env.refused(ana, env.app(project, yes=(ana,)), "take_back", post=str(post.id))["code"] == "not_connected"
     env.session.refresh(post)
     assert post.status == ContentStatus.SCHEDULED
 
@@ -781,14 +798,14 @@ def test_a_booking_at_a_scheduler_no_longer_connected_stays_and_says_so(env, ana
 def test_a_post_marked_scheduled_by_hand_has_no_booking_to_cancel(env, ana):
     project = env.project(ana)
     post = env.post(project, status=ContentStatus.SCHEDULED, scheduled_at=at(14))
-    assert env.ok(ana, env.app(project), "take_back", post=str(post.id))["cancelled"] is False
+    assert env.ok(ana, env.app(project, yes=(ana,)), "take_back", post=str(post.id))["cancelled"] is False
     env.session.refresh(post)
     assert (post.status, post.scheduled_at) == (ContentStatus.DRAFT, None)
 
 
 def test_only_a_scheduled_post_can_be_taken_back(env, ana):
     project = env.project(ana)
-    app = env.app(project)
+    app = env.app(project, yes=(ana,))
     for status in (ContentStatus.DRAFT, ContentStatus.FAILED, ContentStatus.DISCARDED):
         assert env.refused(ana, app, "take_back", post=str(env.post(project, status=status).id))["code"] == "not_scheduled"
 
@@ -799,7 +816,7 @@ def test_only_a_scheduled_post_can_be_taken_back(env, ana):
 @pytest.mark.parametrize("tool, status", [("skip_draft", ContentStatus.DRAFT), ("take_back", ContentStatus.SCHEDULED)])
 def test_a_reference_is_good_only_for_a_post_of_the_apps_project(env, ana, tool, status):
     project = env.project(ana)
-    app = env.app(project)
+    app = env.app(project, yes=(ana,))
     # Ana owns this one too, and it is still not this app's.
     elsewhere = env.post(env.project(ana), status=status)
     unsaved = env.post(project, status=ContentStatus.PENDING)
@@ -812,23 +829,70 @@ def test_a_reference_is_good_only_for_a_post_of_the_apps_project(env, ana, tool,
     assert (elsewhere.status, unsaved.status) == (status, ContentStatus.PENDING)
 
 
-@pytest.mark.parametrize("tool, status, group", [
-    ("skip_draft", ContentStatus.DRAFT, USES_SKIP), ("take_back", ContentStatus.SCHEDULED, USES_UNSCHEDULE),
+_WRITES = pytest.mark.parametrize("tool, status, group, does, other", [
+    ("skip_draft", ContentStatus.DRAFT, USES_SKIP, "skip a draft for you", "take_back"),
+    ("take_back", ContentStatus.SCHEDULED, USES_UNSCHEDULE, "take a scheduled post back to a draft", "skip_draft"),
 ])
-def test_a_member_can_turn_off_one_write_and_keep_the_other_and_the_reading(env, ana, tool, status, group):
+
+
+@_WRITES
+def test_neither_write_runs_until_the_member_said_yes_to_that_one(env, ana, tool, status, group, does, other):
     project = env.project(ana)
     app = env.app(project)
     post = env.post(project, status=status)
-    env.as_user = ana
-    assert env.client.put(f"/api/user/apps/{app.id}/grants", json={"permission": group, "allowed": False}).status_code == 200
+    call = {"post": str(post.id), "reason": "not_true"}
+
+    asked = env.refused(ana, app, tool, **call)
+
+    assert (asked["code"], asked["permission"]) == ("needs_consent", group) and does in asked["error"]
+    env.session.refresh(post)
+    assert post.status == status and env.events == []
+    # Asked before anything is looked up: a refusal says nothing of the post.
+    assert env.refused(ana, app, tool, post=str(uuid.uuid4()), reason="not_true") == asked
+    env.ok(ana, app)   # reading waits for nobody
+
+    assert env.answer(ana, app, group, True)["allowed"] == {group: True}
+    assert env.refused(ana, app, other, **call)["code"] == "needs_consent", "a yes to one is not a yes to the other"
+    env.ok(ana, app, tool, **call)
+    env.session.refresh(post)
+    assert post.status != status
+    [row] = env.session.execute(select(ActivityLog)).scalars().all()
+    assert (row.action, row.summary) == ("app.access_allowed", f"Let “Post studio” {does}")
+
+
+@_WRITES
+def test_a_no_is_kept_and_not_asked_again(env, ana, tool, status, group, does, other):
+    project = env.project(ana)
+    app = env.app(project)
+    post = env.post(project, status=status)
+
+    assert env.answer(ana, app, group, False)["allowed"] == {group: False}
 
     assert env.refused(ana, app, tool, post=str(post.id), reason="not_true")["code"] == "turned_off"
-
     env.session.refresh(post)
     assert post.status == status
     env.ok(ana, app)
-    other = {"skip_draft": "take_back", "take_back": "skip_draft"}[tool]
-    assert env.refused(ana, app, other, post=str(uuid.uuid4()), reason="not_true")["code"] == "not_found"
+    assert env.refused(ana, app, other, post=str(post.id), reason="not_true")["code"] == "needs_consent"
+    [row] = env.session.execute(select(ActivityLog)).scalars().all()
+    assert (row.action, row.summary) == ("app.access_refused", f"Did not let “Post studio” {does}")
+
+
+@_WRITES
+def test_a_yes_is_one_members_for_one_app(env, ana, tool, status, group, does, other):
+    bo = env.user("bo@solo.example")
+    project = env.project(ana, bo)
+    app = env.app(project, yes=(ana,))
+    call = {"post": str(env.post(project, status=status).id), "reason": "not_true"}
+    assert env.refused(bo, app, tool, **call)["code"] == "needs_consent"
+    assert env.refused(ana, env.app(project), tool, **call)["code"] == "needs_consent"
+
+
+def test_only_an_app_that_declared_a_write_can_be_allowed_it(env, ana):
+    app = env.app(env.project(ana), ("read_posts", "skip_draft"))
+    env.as_user = ana
+    assert env.client.put(f"/api/user/apps/{app.id}/grants", json={"permission": USES_UNSCHEDULE, "allowed": True}).status_code == 422
+    env.answer(ana, app, USES_SKIP, True)
+    assert env.client.get(f"/api/user/apps/{app.id}/grants").json()["allowed"] == {USES_SKIP: True}
 
 
 @pytest.mark.parametrize("tool, limit, status", [
@@ -839,7 +903,7 @@ def test_each_has_a_limit_of_its_own(env, ana, monkeypatch, tool, limit, status)
     post = env.post(project, status=status)
     monkeypatch.setattr(posts, limit, RateLimit(limit=0, window_seconds=600.0))
     arguments = {} if tool == "read_posts" else {"post": str(post.id), "reason": "not_true"}
-    assert env.refused(ana, env.app(project), tool, **arguments)["code"] == "rate_limited"
+    assert env.refused(ana, env.app(project, yes=(ana,)), tool, **arguments)["code"] == "rate_limited"
     env.session.refresh(post)
     assert post.status == status
 
@@ -852,6 +916,7 @@ def test_one_group_a_tool_and_a_write_says_it_is_one():
     groups = {name: uses_of(name) for name in ("skip_draft", "take_back", "publish_post")}
     assert groups == {"skip_draft": USES_SKIP, "take_back": USES_UNSCHEDULE, "publish_post": USES_PUBLISH}
     assert all([name for name, tool in CATALOGUE.items() if tool.uses == group] == [mine] for mine, group in groups.items())
+    assert ACTS == {USES_SKIP, USES_UNSCHEDULE}
     assert CATALOGUE["skip_draft"].writes and CATALOGUE["take_back"].writes
     assert [permission_of(name) for name in groups] == [USES_SKIP, USES_UNSCHEDULE, ""]
     assert {"skip_draft", "take_back"} <= NOT_WITH_PERSONAL

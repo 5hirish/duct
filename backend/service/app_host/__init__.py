@@ -66,7 +66,8 @@ prompt, and the frame is never trusted to keep them:
    by itself. No tool here approves, applies, publishes or connects. Two act
    at once, on one post of the project each: ``skip_draft`` turns a draft down
    and ``take_back`` cancels a scheduled one. Neither can put anything on a
-   social account, and a member can turn off either.
+   social account, and neither runs until that member has allowed this app
+   that one, on the host's prompt, as with a tool of their own under 3.
 6. **Its own storage**, capped here (1 MB of key-value pairs, a 5 MB
    database), shared by the project's members (per member, under 3).
 7. **A request handed to the person, never sent** (``ask_duct``): the page

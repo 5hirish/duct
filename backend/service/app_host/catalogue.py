@@ -103,7 +103,7 @@ CATALOGUE: dict[str, AppTool] = {
         AppTool("read_posts", USES_PROJECT, open_world=True),
         # The two answers to a post that publish nothing (``posts.py``). They
         # act at once, on the project everyone in it shares, and do different
-        # things, so a member can turn off either without the other.
+        # things, so each waits for a yes of its own (``ACTS``).
         AppTool("skip_draft", USES_SKIP, writes=True),
         AppTool("take_back", USES_UNSCHEDULE, writes=True),
         AppTool("propose_change", USES_CHANGES, writes=True),
@@ -159,8 +159,10 @@ def uses_of(name: str) -> str:
 #: opens only when they press (``USES_OPEN``, ``USES_PUBLISH``), so none of
 #: those has a switch.
 READS = frozenset({USES_PROJECT, USES_DATA, USES_MEMORY, USES_WEB})
-#: What an app changes at once, with nothing for the person to read first. Each
-#: has a switch for that reason, on until they turn it off, as a read is.
+#: What an app changes at once, with nothing for the person to read first. None
+#: runs until the member has said yes to it for this app, as with a tool on
+#: their own server: the app's code was written by a model, and a page's check
+#: that something was pressed must not be all that stands before a write.
 ACTS = frozenset({USES_SKIP, USES_UNSCHEDULE})
 
 

@@ -44,13 +44,15 @@ checked today, or one asked for again, is fetched (``site_check.py``).
 A result past ``MAX_RESULT_BYTES`` is refused rather than cut, so an app never
 draws half a table as if it were whole.
 
-A member's own MCP tools need that member's yes, per app and tool
-(``answer_permission``, from a prompt the host draws outside the frame; the
-app cannot raise it), and are refused with ``needs_consent`` until then. Duct's
-own reads of the project need no yes, nor do the two changes an app makes at
-once (``skip_draft``, ``take_back``), and a member can turn each off for
-themselves. A no is kept: ``turned_off`` until they turn it on. Such an app keeps its storage per member and may not declare a tool that would carry
-what those tools returned to anyone else (``catalogue.NOT_WITH_PERSONAL``).
+A member's own MCP tools and the two changes an app makes at once
+(``skip_draft``, ``take_back``: ``catalogue.ACTS``) need that member's yes, per
+app and one at a time (``answer_permission``, from a prompt the host draws
+outside the frame; the app cannot raise it), and are refused with
+``needs_consent`` until then. Duct's own reads of the project need no yes, and a
+member can turn each off for themselves. A no is kept: ``turned_off`` until they
+turn it on. An app that calls a member's own MCP tools keeps its storage per
+member and may not declare a tool that would carry what those tools returned to
+anyone else (``catalogue.NOT_WITH_PERSONAL``).
 
 A tool the page runs itself (``catalogue.host_side``: ``ask_duct``,
 ``open_duct``, ``publish_post``) is never run here. The page tells Duct after it
@@ -87,7 +89,7 @@ from models.project import Project
 from service.activity import log_activity
 from service.app_host import sqlite as app_sql
 from service.app_host.catalogue import (
-    CATALOGUE, MAX_DECLARED, MAX_ENTITIES, NOT_WITH_PERSONAL, OPEN_KINDS, USES_DATA, USES_MEMORY, USES_PROJECT, USES_SKIP,
+    ACTS, CATALOGUE, MAX_DECLARED, MAX_ENTITIES, NOT_WITH_PERSONAL, OPEN_KINDS, USES_DATA, USES_MEMORY, USES_PROJECT, USES_SKIP,
     USES_UNSCHEDULE, USES_WEB, host_side, mcp_parts, permission_of, personal,
 )
 from service.app_host.store import (
@@ -463,10 +465,14 @@ def answer_permission(ctx: AppCall, permission: str, allowed: bool) -> bool:
         raise StorageRefused(f"This app does not use {permission!r}.", code="not_declared")
     changed = store_for(ctx.session, ctx.project.id, ctx.app_id).grant_set(ctx.user.id, permission, allowed)
     if changed:
+        if permission in ACTS:
+            said = f"{'Let' if allowed else 'Did not let'} “{ctx.app.title}” {_named(permission)}"
+        else:
+            said = f"{'Let' if allowed else 'Stopped'} “{ctx.app.title}” {'use' if allowed else 'using'} {_named(permission)}"
         log_activity(
             ctx.session, category="project", action="app.access_allowed" if allowed else "app.access_refused", source="user",
             project_id=ctx.project.id, user_id=ctx.user.id, target_type="artifact", target_id=str(ctx.app.id),
-            summary=f"{'Let' if allowed else 'Stopped'} “{ctx.app.title}” {'use' if allowed else 'using'} {_named(permission)}",
+            summary=said,
             data={"permission": permission, "app_id": str(ctx.app_id)},
         )
     ctx.session.commit()
@@ -474,11 +480,13 @@ def answer_permission(ctx: AppCall, permission: str, allowed: bool) -> bool:
 
 
 def _named(permission: str) -> str:
+    """A permission in a person's words: a thing the app uses, or for
+    ``catalogue.ACTS`` what it does."""
     if parts := mcp_parts(permission):
         return f"{parts[1]} in {parts[0]}"
     return {
         USES_DATA: "your connected data", USES_PROJECT: "your project's details", USES_MEMORY: "project memory", USES_WEB: "the web",
-        USES_SKIP: "Skip on your drafts", USES_UNSCHEDULE: "Take it back on your scheduled posts",
+        USES_SKIP: "skip a draft for you", USES_UNSCHEDULE: "take a scheduled post back to a draft",
     }[permission]
 
 
@@ -551,10 +559,11 @@ def run_call(ctx: AppCall, name: Any, arguments: Any) -> dict[str, Any]:
         said = store_for(ctx.session, ctx.project.id, ctx.app_id).grant_of(ctx.user.id, permission)
         if said is False:
             return refused("turned_off", "You turned this off for this app. Turn it on under Access.")
-        if said is None and parts:
-            # The member's own connection: never used by an app they have
-            # not allowed, for this tool, themselves.
-            return refused("needs_consent", f"This app asks to use {parts[1]} in {parts[0]}. Allow it in Duct, beside the app.", permission=permission)
+        if said is None and (parts or permission in ACTS):
+            # The member's own connection, or a change made at once: never by
+            # an app they have not allowed, for this very thing, themselves.
+            asks = _named(permission) if permission in ACTS else f"use {_named(permission)}"
+            return refused("needs_consent", f"This app asks to {asks}. Allow it in Duct, beside the app.", permission=permission)
     try:
         if parts:
             return _cap(_mcp(ctx, parts[0], parts[1], arguments))

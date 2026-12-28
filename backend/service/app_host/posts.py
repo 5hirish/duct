@@ -21,6 +21,9 @@ code Content Studio's own screens run (``agents/content/drafts.py``):
 * ``take_back`` cancels one scheduled post's booking and makes it a draft
   again. Nothing is deleted. All it can ask of a scheduler is to cancel.
 
+Neither runs until the member has said yes to that one for this app
+(``catalogue.ACTS``, held in ``tools.run_call``).
+
 **Nothing here publishes.** Saying yes is ``publish_post``, which the page
 runs: it opens Duct's own dialog and the server never sees it (``tools._told``).
 This module imports nothing that can send a post, and a test holds it to that.

@@ -116,8 +116,9 @@ the format is: `docs/engineering/artifact-format.md`.
   #962), by the board's rules in `agents/content/plan_board.py`: a copy of
   `app/src/lib/contentSchedule.js`, so change both (`tests/test_read_plans.py`).
 - **No app publishes** (`service/app_host/posts.py`, #963). `read_posts`
-  reads, and asks the scheduler about posts past their time; `skip_draft` and `take_back` act at once, each switchable, with the
-  queue code (`agents/content/drafts.py`; `tests/test_read_posts.py`).
+  reads, and asks the scheduler about posts past their time. `skip_draft` and
+  `take_back` act at once, each after the member's yes (`ACTS`), by
+  `agents/content/drafts.py` (`tests/test_read_posts.py`).
 - **One tool opens a site, and it calls no model.** `site_check`
   (`service/app_host/site_check.py`, #950) answers the twelve free homepage
   checks for the project's own website or a site it names, by the audit's own
