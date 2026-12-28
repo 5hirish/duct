@@ -43,7 +43,7 @@ from agents.core.errors import error_payload
 from agents.tools.video import cuts as cut_list
 from agents.editor import kit as kit_writer
 from agents.tools.video.cut_list import CutLevel, CutReason
-from agents.tools.video.words import kept_text
+from agents.tools.video.words import MAX_MARKS, kept_text
 from agents.engines import JobRun, ProviderKeyRequired, resolve_job_run
 from agents.models import served_model
 from agents.tiers import Job
@@ -196,6 +196,9 @@ class WordFixes(_Body):
 
 class Propose(_Body):
     level: CutLevel = CutLevel.MEDIUM
+    # The moments the person marked while they recorded, in milliseconds of the recording. The page
+    # reads them from the take on the person's computer; the model is shown where each falls.
+    marks: Annotated[list[Annotated[int, Field(ge=0, le=MAX_SECONDS * 1000)]], Field(max_length=MAX_MARKS)] = []
 
 
 class CutEdit(_Body):
@@ -663,7 +666,7 @@ async def propose_cut(
     _release(session)
     try:
         with bill:
-            proposal = await cut_list.propose(_llm(run), words, body.level)
+            proposal = await cut_list.propose(_llm(run), words, body.level, sorted(body.marks))
     except cut_list.CutProposalFailed as exc:
         raise HTTPException(HTTP_502_BAD_GATEWAY, detail=error_payload(exc)) from exc
     video = videos.set_cut(session, _video(session, user, video_id), proposal)
