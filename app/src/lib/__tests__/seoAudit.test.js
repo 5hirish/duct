@@ -214,11 +214,20 @@ describe("the homepage check, read", () => {
     expect(problemTitle(by.description)).toBe("No line under your link on Google");
     expect(problemTitle(by.share)).toBe("Shared links show no picture");
     expect(problemTitle(by.heading)).toBe("More than one headline on the page");
-    expect(fixWords(by.share)).toBe("Add an og:image at 1200 × 630 so shared links carry a picture.");
-    expect(fixWords(by.heading)).toBe("Keep one H1 that names what you do and make the others H2.");
+    // The three cards of the approved board, word for word.
+    expect(fixWords(by.share)).toBe("A link to you on LinkedIn or in a chat shows a blank box. One picture, 1200 × 630, fixes every share.");
+    expect(fixWords(by.description)).toBe("Google writes its own when you leave it out. One sentence of 120 to 155 characters that says who you're for.");
+    expect(fixWords(by.heading)).toBe("Google can't tell which one names the page. Keep one and make the others smaller headings.");
     const short = checksOf(SEO_AUDIT.later).find((check) => check.id === "title");
     expect(foundWords(short)).toBe("“Solo” · 4 characters, too short to say much");
     expect(problemTitle(short)).toBe("The title says too little");
+    // A fix is said in her words: no tag, file or vendor word a founder would have to look up.
+    const variants = [{}, { reason: "robots" }, { empty: true }, { length: 4, bound: "short" }, { length: 90, bound: "long" }, { count: 3 }];
+    for (const id of Object.keys(CHECK_NAMES)) {
+      for (const facts of variants) {
+        expect(fixWords({ id, status: CHECK.fail, facts })).not.toMatch(/og:|\bH[1-6]\b|robots\.txt|noindex|\bCDN\b|markup|schema|\bmeta\b|\bcache\b/i);
+      }
+    }
     // Every check has a name, a title and a fix, so none is ever drawn as an empty row.
     for (const id of Object.keys(CHECK_NAMES)) {
       const failing = { id, status: CHECK.fail, facts: {} };

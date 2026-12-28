@@ -482,25 +482,44 @@ export function foundWords(check, locale) {
   }
 }
 
-/** One sentence that fixes a check that warned or failed. */
+/**
+ * What fixes a check that warned or failed, as the approved boards word it:
+ * first what it costs her, then what to do, in words she uses. No tag or
+ * file name (the SEO Audit page says "og:image" and "H1"; a founder doing
+ * her own marketing does not). The how is what "Draft the fix" is for.
+ */
 export function fixWords(check) {
   const f = check.facts || {};
   switch (check.id) {
     case "indexable":
-      return f.reason === "robots" ? "Change robots.txt so it stops blocking the whole site." : "Remove the noindex tag if this page should show up in search.";
-    case "https": return "Serve the site over HTTPS and send plain HTTP there.";
+      return f.reason === "robots"
+        ? "A file on your site tells every search engine to keep out. Change it and your pages can show up again."
+        : "This page carries a note telling Google not to list it. Remove the note if the page should show up in search.";
+    case "https": return "Browsers warn visitors away from an address without the padlock. Turn on HTTPS and send the old address there.";
     case "sitemap":
-      return f.empty ? "List your pages in the sitemap, and name it in robots.txt." : "Publish a sitemap.xml and name it in robots.txt.";
-    case "rendered": return "Put the main text in the page itself, so crawlers see it without running scripts.";
-    case "title": return "Write a title of 30 to 60 characters that names what you offer.";
-    case "description": return "Write one sentence of 120 to 155 characters that says who it's for.";
+      return f.empty
+        ? "The list is there, with no pages on it. Add your pages so Google finds every one."
+        : "Google has to guess which pages you have. Publish a list of them, called a sitemap, and it finds every one.";
+    case "rendered": return "The words only appear after scripts run, and many crawlers never run them. Put the main text in the page itself.";
+    case "title":
+      if (!whole(f.length)) return "Your link shows up with no name. Write a title of 30 to 60 characters that names what you offer.";
+      return f.bound === "long"
+        ? "Google cuts it off part-way. Keep it to 30 to 60 characters, with what you offer first."
+        : "It is too short to say what you offer. Write 30 to 60 characters that do.";
+    case "description":
+      if (!whole(f.length)) return "Google writes its own when you leave it out. One sentence of 120 to 155 characters that says who you're for.";
+      return f.bound === "long"
+        ? "Google cuts it off part-way. Keep it to 120 to 155 characters that say who you're for."
+        : "It is too short to make anyone click. Write one sentence of 120 to 155 characters that says who you're for.";
     case "heading":
-      return whole(f.count) > 1 ? "Keep one H1 that names what you do and make the others H2." : "Give the page one H1 that names what you do.";
-    case "structured": return "Add Organization markup so results can show your name and logo.";
-    case "speed": return "Cache the homepage or serve it from a CDN so the first byte arrives sooner.";
-    case "redirects": return "Link straight to the final address so visitors skip the extra hops.";
-    case "share": return "Add an og:image at 1200 × 630 so shared links carry a picture.";
-    case "alt": return "Describe each image in a few words. Screen readers and image search read them.";
+      return whole(f.count) > 1
+        ? "Google can't tell which one names the page. Keep one and make the others smaller headings."
+        : "Nothing on the page says what it is about. Give it one headline that names what you do.";
+    case "structured": return "Google guesses your name and logo, and can guess wrong. A few lines in the page tell it both.";
+    case "speed": return "People leave a page that keeps them waiting. Keep a ready copy of the homepage so it answers at once.";
+    case "redirects": return "Every hop adds a wait before your page shows. Link straight to the final address.";
+    case "share": return "A link to you on LinkedIn or in a chat shows a blank box. One picture, 1200 × 630, fixes every share.";
+    case "alt": return "Image search and screen readers can't tell what your pictures show. Describe each one in a few words.";
     default: return "";
   }
 }
