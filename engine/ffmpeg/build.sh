@@ -9,7 +9,8 @@
 # the codecs the engine uses, and can hand over the exact source it was built
 # from (the GPL asks for that: `sources` keeps the archives for the release).
 #
-# Needs a C compiler, make, git, curl, nasm (x86_64 targets), meson and ninja.
+# Needs a C and a C++ compiler, make, git, curl, pkg-config, nasm (x86_64
+# targets), meson and ninja.
 # The release runs it on each platform's own runner; a Mac builds both Mac
 # targets. Windows runs it in MSYS2's CLANG64 shell.
 set -euo pipefail
@@ -23,6 +24,18 @@ DAV1D_VERSION=1.5.5
 DAV1D_SHA256=ca96b1d0ba3f01f55de7231d775892b64994ba061aaeeaaa4f662a390b3abf9e
 LAME_VERSION=4.1
 LAME_SHA256=9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11
+# Captions drawn on the video (#965): libass lays the text out, and it needs the
+# other three (FreeType reads the font, FriBidi orders mixed-direction text,
+# HarfBuzz shapes it). SPIKE: these hashes are of the files as downloaded on
+# 2026-12-28; no signature was checked yet.
+FREETYPE_VERSION=2.15.0
+FREETYPE_SHA256=93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5
+FRIBIDI_VERSION=1.0.18
+FRIBIDI_SHA256=1de5e8073d035388b71d0b2d452b1da1f8caeea8a7702997b401fe1b6250727f
+HARFBUZZ_VERSION=15.2.0
+HARFBUZZ_SHA256=e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb
+LIBASS_VERSION=0.17.5
+LIBASS_SHA256=2dca25c0e0c837ddf00b52011b3f82cac1e4ddd3ad018227806b0c2288864acc
 # The oldest macOS Duct opens on (`minimumSystemVersion` in tauri.conf.json).
 MACOS_MINIMUM=13.0
 
@@ -47,6 +60,7 @@ ASFLAGS=""
 FFMPEG_PLATFORM=()
 X264_PLATFORM=()
 LAME_PLATFORM=()
+LIBASS_PLATFORM=()
 MESON_PLATFORM=()
 case "$TARGET" in
   *-apple-darwin)
@@ -58,16 +72,21 @@ case "$TARGET" in
     FFMPEG_PLATFORM=(--enable-videotoolbox --enable-cross-compile --target-os=darwin --arch="$ARCH")
     X264_PLATFORM=(--host="$ARCH-apple-darwin")
     LAME_PLATFORM=(--host="$ARCH-apple-darwin")
+    LIBASS_PLATFORM=(--host="$ARCH-apple-darwin")
     # x86_64 assembly goes through nasm, which knows no such flag.
     [ "$ARCH" = x86_64 ] || ASFLAGS="$FLAGS"
     cat > "$OUT/meson-$TARGET.ini" <<INI
 [binaries]
 c = 'clang'
+cpp = 'clang++'
 ar = 'ar'
 strip = 'strip'
+pkg-config = 'pkg-config'
 [built-in options]
 c_args = ['-arch', '$MAC_ARCH', '-mmacosx-version-min=$MACOS_MINIMUM']
 c_link_args = ['-arch', '$MAC_ARCH', '-mmacosx-version-min=$MACOS_MINIMUM']
+cpp_args = ['-arch', '$MAC_ARCH', '-mmacosx-version-min=$MACOS_MINIMUM']
+cpp_link_args = ['-arch', '$MAC_ARCH', '-mmacosx-version-min=$MACOS_MINIMUM']
 [host_machine]
 system = 'darwin'
 cpu_family = '$ARCH'
@@ -115,11 +134,16 @@ mkdir -p "$SOURCES" "$PREFIX" "$WORK/src"
 fetch "ffmpeg-$FFMPEG_VERSION.tar.xz" "$FFMPEG_SHA256" "https://ffmpeg.org/releases/ffmpeg-$FFMPEG_VERSION.tar.xz"
 fetch "dav1d-$DAV1D_VERSION.tar.xz" "$DAV1D_SHA256" "https://downloads.videolan.org/pub/videolan/dav1d/$DAV1D_VERSION/dav1d-$DAV1D_VERSION.tar.xz"
 fetch "lame-$LAME_VERSION.tar.gz" "$LAME_SHA256" "https://downloads.sourceforge.net/project/lame/lame/$LAME_VERSION/lame-$LAME_VERSION.tar.gz"
+fetch "freetype-$FREETYPE_VERSION.tar.xz" "$FREETYPE_SHA256" "https://download.savannah.gnu.org/releases/freetype/freetype-$FREETYPE_VERSION.tar.xz"
+fetch "fribidi-$FRIBIDI_VERSION.tar.xz" "$FRIBIDI_SHA256" "https://github.com/fribidi/fribidi/releases/download/v$FRIBIDI_VERSION/fribidi-$FRIBIDI_VERSION.tar.xz"
+fetch "harfbuzz-$HARFBUZZ_VERSION.tar.xz" "$HARFBUZZ_SHA256" "https://github.com/harfbuzz/harfbuzz/releases/download/$HARFBUZZ_VERSION/harfbuzz-$HARFBUZZ_VERSION.tar.xz"
+fetch "libass-$LIBASS_VERSION.tar.xz" "$LIBASS_SHA256" "https://github.com/libass/libass/releases/download/$LIBASS_VERSION/libass-$LIBASS_VERSION.tar.xz"
 git init -q "$WORK/src/x264"
 git -C "$WORK/src/x264" fetch -q --depth 1 https://code.videolan.org/videolan/x264.git "$X264_COMMIT"
 git -C "$WORK/src/x264" -c advice.detachedHead=false -c core.autocrlf=false checkout -q FETCH_HEAD
 git -C "$WORK/src/x264" archive --format=tar.gz --prefix="x264-$X264_COMMIT/" -o "$SOURCES/x264-$X264_COMMIT.tar.gz" FETCH_HEAD
-for archive in ffmpeg-$FFMPEG_VERSION.tar.xz dav1d-$DAV1D_VERSION.tar.xz lame-$LAME_VERSION.tar.gz; do
+for archive in ffmpeg-$FFMPEG_VERSION.tar.xz dav1d-$DAV1D_VERSION.tar.xz lame-$LAME_VERSION.tar.gz \
+  freetype-$FREETYPE_VERSION.tar.xz fribidi-$FRIBIDI_VERSION.tar.xz harfbuzz-$HARFBUZZ_VERSION.tar.xz libass-$LIBASS_VERSION.tar.xz; do
   tar -xf "$SOURCES/$archive" -C "$WORK/src"
 done
 
@@ -140,6 +164,28 @@ export PKG_CONFIG_LIBDIR="$PREFIX/lib/pkgconfig"
   --default-library=static -Denable_tools=false -Denable_tests=false ${MESON_PLATFORM[@]+"${MESON_PLATFORM[@]}"} \
   && ninja -C build install)
 
+# Text for captions. Each is built with every optional part off, so none of them
+# finds a library on the build machine: no PNG or compressed fonts in FreeType,
+# no ICU, glib or Core Text in HarfBuzz. libass gets no way to look for a font
+# on the computer either (no fontconfig, Core Text or DirectWrite): it draws
+# with the font file the engine hands it, so a caption looks the same everywhere.
+MESON_LIB=(--prefix="$PREFIX" --libdir=lib --buildtype=release --default-library=static --auto-features=disabled)
+(cd "$WORK/src/freetype-$FREETYPE_VERSION" && CC="$CC_BIN" meson setup build "${MESON_LIB[@]}" \
+  ${MESON_PLATFORM[@]+"${MESON_PLATFORM[@]}"} && ninja -C build install)
+(cd "$WORK/src/fribidi-$FRIBIDI_VERSION" && CC="$CC_BIN" meson setup build "${MESON_LIB[@]}" -Ddocs=false -Dbin=false -Dtests=false \
+  ${MESON_PLATFORM[@]+"${MESON_PLATFORM[@]}"} && ninja -C build install)
+# HarfBuzz's own programs, tests and its drawing and subsetting libraries are on unless told otherwise.
+(cd "$WORK/src/harfbuzz-$HARFBUZZ_VERSION" && CC="$CC_BIN" meson setup build "${MESON_LIB[@]}" \
+  -Dutilities=disabled -Dtests=disabled -Dgpu=disabled -Draster=disabled -Dvector=disabled -Dsubset=disabled \
+  ${MESON_PLATFORM[@]+"${MESON_PLATFORM[@]}"} && ninja -C build install)
+# libass has no switch for iconv, which it would use to read caption files that are not UTF-8. The
+# engine writes its own, in UTF-8, so configure is told there is none: on a Mac it would otherwise
+# link the system's, and on Windows it would need one more library built.
+(cd "$WORK/src/libass-$LIBASS_VERSION" && CC="$CC_BIN" CFLAGS="-O2 $FLAGS" LDFLAGS="$FLAGS" ac_cv_header_iconv_h=no ./configure --prefix="$PREFIX" \
+  --disable-shared --enable-static --disable-fontconfig --disable-coretext --disable-directwrite --disable-libunibreak \
+  --disable-require-system-font-provider ${LIBASS_PLATFORM[@]+"${LIBASS_PLATFORM[@]}"} \
+  && make -j"$JOBS" && make install)
+
 # `--disable-autodetect` is the important one: without it configure links
 # whatever the build machine happens to have, and the program then looks for
 # that library on a computer that does not. `lavfi` is the one input device
@@ -151,7 +197,7 @@ export PKG_CONFIG_LIBDIR="$PREFIX/lib/pkgconfig"
   --extra-cflags="$FLAGS -I$PREFIX/include" --extra-ldflags="$FLAGS -L$PREFIX/lib" \
   --disable-autodetect --disable-network --disable-ffplay --disable-doc --disable-debug \
   --disable-indevs --enable-indev=lavfi --disable-outdevs \
-  --enable-gpl --enable-zlib --enable-libx264 --enable-libmp3lame --enable-libdav1d \
+  --enable-gpl --enable-zlib --enable-libx264 --enable-libmp3lame --enable-libdav1d --enable-libass \
   ${FFMPEG_PLATFORM[@]+"${FFMPEG_PLATFORM[@]}"} \
   && make -j"$JOBS" ffmpeg"$EXE" ffprobe"$EXE")
 
@@ -162,5 +208,10 @@ mkdir -p "$OUT/licenses"
 cp "$WORK/src/ffmpeg-$FFMPEG_VERSION/COPYING.GPLv2" "$OUT/licenses/ffmpeg-and-x264-GPL-2.0.txt"
 cp "$WORK/src/lame-$LAME_VERSION/COPYING" "$OUT/licenses/lame-LGPL-2.0.txt"
 cp "$WORK/src/dav1d-$DAV1D_VERSION/COPYING" "$OUT/licenses/dav1d-BSD-2-Clause.txt"
+# FreeType offers two licences; beside GPL code it is taken under the GPL, and its own file says so.
+cp "$WORK/src/freetype-$FREETYPE_VERSION/LICENSE.TXT" "$OUT/licenses/freetype-FTL-or-GPL-2.0.txt"
+cp "$WORK/src/fribidi-$FRIBIDI_VERSION/COPYING" "$OUT/licenses/fribidi-LGPL-2.1.txt"
+cp "$WORK/src/harfbuzz-$HARFBUZZ_VERSION/COPYING" "$OUT/licenses/harfbuzz-MIT.txt"
+cp "$WORK/src/libass-$LIBASS_VERSION/COPYING" "$OUT/licenses/libass-ISC.txt"
 rm -rf "$WORK" "$OUT/meson-$TARGET.ini"
 ls -l "$OUT"
