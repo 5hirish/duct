@@ -6556,6 +6556,14 @@ msgstr ""
 msgid "Draft post"
 msgstr ""
 
+#: src/components/artifacts/blocks/ActionCards.jsx
+msgid "Draft the fix"
+msgstr ""
+
+#: src/components/artifacts/blocks/ActionCards.jsx
+msgid "Draft the fix, number {rank}"
+msgstr ""
+
 #: src/components/content/PlanViewport.jsx
 msgid "Draft the next post"
 msgstr ""
@@ -7928,16 +7936,16 @@ msgid "Fix first"
 msgstr ""
 
 #: src/components/artifacts/blocks/ActionCards.jsx
-msgid "Fix it"
-msgstr ""
+#~ msgid "Fix it"
+#~ msgstr ""
 
 #: src/components/artifacts/blocks/ActionCards.jsx
-msgid "Fix it with Duct"
-msgstr ""
+#~ msgid "Fix it with Duct"
+#~ msgstr ""
 
 #: src/components/artifacts/blocks/ActionCards.jsx
-msgid "Fix it, number {rank}"
-msgstr ""
+#~ msgid "Fix it, number {rank}"
+#~ msgstr ""
 
 #: src/components/artifacts/blocks/ActionCards.jsx
 #~ msgid "Fix number {rank}"
@@ -12900,6 +12908,10 @@ msgstr ""
 msgid "Opening the report…"
 msgstr ""
 
+#: src/app/(app)/audit/seo/page.jsx
+msgid "Opening the SEO audit…"
+msgstr ""
+
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Opening the session…"
 msgstr ""
@@ -16401,7 +16413,6 @@ msgstr ""
 
 #: src/app/(app)/audit/seo/page.jsx
 #: src/lib/breadcrumbs.js
-#: src/lib/navigation.js
 #: src/lib/usageApi.js
 msgid "SEO Audit"
 msgstr ""
@@ -18516,8 +18527,12 @@ msgid "The reply is ready when you are."
 msgstr ""
 
 #: src/lib/skills.js
-msgid "The report appears on your canvas. Press Fix it on any fix and Duct works out that one change with you. Your site is never changed for you."
+msgid "The report appears on your canvas. Press Draft the fix on any fix and Duct works out that one change with you. Your site is never changed for you."
 msgstr ""
+
+#: src/lib/skills.js
+#~ msgid "The report appears on your canvas. Press Fix it on any fix and Duct works out that one change with you. Your site is never changed for you."
+#~ msgstr ""
 
 #: src/lib/skills.js
 msgid "The report appears on your canvas. Set it to refresh weekly and the same page shows the new numbers."
