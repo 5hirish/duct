@@ -23,7 +23,8 @@ import { useRecordingSound } from "@/hooks/useRecordingSound";
 import { useRecordingOffers } from "@/hooks/useRecordingOffers";
 import { useVideoName } from "@/hooks/useVideoName";
 import { useVideoStills } from "@/hooks/useVideoStills";
-import { ApplyChange, addCut, appliedIsCurrent, applyChange, clock, cutTotals, heldCuts, renderIsCurrent, setReason, thumbnailFits, toggleCut } from "@/lib/editor";
+import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
+import { ApplyChange, addChapter, addCut, appliedIsCurrent, applyChange, chaptersOf, clock, hasChapters, cutTotals, heldCuts, markTimes, removeChapter, renameChapter, renderIsCurrent, setReason, thumbnailFits, toggleCut } from "@/lib/editor";
 import { chosenLook, lookOf, setLook } from "@/lib/editorLooks";
 import { ZoomState, decideZoom, framingAt, keepAllZooms, zoomRows, zoomState } from "@/lib/editorZooms";
 import { CutLevel } from "@/lib/editorEnums";
@@ -141,6 +142,10 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
   const look = useMemo(() => chosenLook(looks, cut), [looks, cut]);
   // Moments marked while recording (#914): flags on the player's bar and in the words, to go back to.
   const moments = take?.moments;
+  // The same moments as a cut proposal is sent them, so the model reads a flag where the person sees one (#968).
+  const marks = useMemo(() => markTimes(moments), [moments]);
+  // Where a flag may start a chapter: the chapters shown, or nothing for a video too short to have any.
+  const shownChapters = hasChapters(video) ? chaptersOf(video) : null;
   const [pickedZoom, setPickedZoom] = useState(null);
   const width = video.probe?.width;
   const height = video.probe?.height;
@@ -175,7 +180,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
       });
       if (!ok) return;
     }
-    actions.propose(level);
+    actions.propose(level, marks);
   }
 
   function pickZoom(zoom) {
@@ -216,7 +221,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
 
   const retry = {
     [TRANSCRIBE_STEP]: () => actions.transcribe(level),
-    propose: () => actions.propose(level),
+    propose: () => actions.propose(level, marks),
     [EditorJob.CUT]: actions.apply,
     [EditorJob.RENDER]: actions.render,
     kit: actions.writeKit,
@@ -287,7 +292,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
                 seconds={video.probe?.seconds}
                 level={level}
                 onLevel={setLevel}
-                onStart={() => (words ? actions.propose(level) : actions.transcribe(level))}
+                onStart={() => (words ? actions.propose(level, marks) : actions.transcribe(level, marks))}
               />
             )}
           </div>
@@ -338,8 +343,17 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
                   onFix={actions.correct}
                   playhead={player && answer?.media ? playhead : undefined}
                   moments={moments}
+                  chapters={shownChapters}
+                  onChapter={shownChapters ? (word) => actions.edit(addChapter(cut, word, words)) : undefined}
+                  onMarkUsed={(offer) => trackEvent(AnalyticsEvent.EditorMarkUsed, { [AnalyticsParam.Offer]: offer })}
                 />
-                <ChapterList video={video} compiled={now?.compiled || (applied ? video.applied.compiled : null)} />
+                <ChapterList
+                  video={video}
+                  compiled={now?.compiled || (applied ? video.applied.compiled : null)}
+                  moments={moments}
+                  onRename={canEdit && !busy ? (word, title) => actions.edit(renameChapter(cut, word, title)) : undefined}
+                  onRemove={canEdit && !busy ? (word) => actions.edit(removeChapter(cut, word)) : undefined}
+                />
               </div>
             </div>
           </TabsContent>

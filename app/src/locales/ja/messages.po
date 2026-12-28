@@ -839,6 +839,7 @@ msgstr "ディスク空き容量 {free}"
 #~ msgid "{from} – {to}"
 #~ msgstr "{from} ～ {to}"
 
+#: src/components/editor/MarkMenu.jsx
 #: src/components/editor/ZoomPanel.jsx
 msgid "{from} to {to}"
 msgstr "{from} から {to}"
@@ -2219,6 +2220,10 @@ msgstr "ガードレールに一致する変更はブロックされ、単独で
 #~ msgid "A changelog or launch notes database. Duct reads its rows once a run, nothing else in the workspace."
 #~ msgstr "変更履歴やリリースノートのデータベース。Duct は実行ごとにその行を一度読むだけで、ワークスペースのほかの部分は読みません。"
 
+#: src/components/editor/MarkMenu.jsx
+msgid "A chapter starts here"
+msgstr "ここからチャプターが始まります"
+
 #: src/components/workspace/Folders.jsx
 msgid "A chat can work in up to 8 folders. Remove one to add another."
 msgstr "チャットで指定できるフォルダは最大8つです。追加するには1つ削除してください。"
@@ -2275,6 +2280,10 @@ msgstr "あなたのために書かれた指摘事項"
 msgid "A fix list ranked by impact, with the change written for you"
 msgstr "影響の大きい順に並べた修正リスト。変更内容も書き起こします"
 
+#: src/components/editor/CutTranscript.jsx
+msgid "A flag is a moment you marked while recording: press it for what you can do there."
+msgstr "旗は録画中にマークした瞬間です。押すと、そこでできることが表示されます。"
+
 #: src/components/connections/FolderTiles.jsx
 msgid "A folder on this computer. In a chat it is attached to, Duct reads the files here and saves what it makes beside them. Nothing uploads, and nothing outside this folder can be reached."
 msgstr "このコンピュータ上のフォルダです。添付されたチャット内で、Ductはここにあるファイルを読み込み、作成したものを同じ場所に保存します。アップロードは一切行われず、このフォルダ外にはアクセスできません。"
@@ -2314,6 +2323,10 @@ msgstr "長い録画では 1〜2 分かかります。"
 #: src/components/editor/LookPanel.jsx
 msgid "A look is only the frame around your video. Your cuts, words and zooms stay as they are."
 msgstr "ルックは動画の周囲のフレームにすぎません。カット、文字、ズームはそのまま維持されます。"
+
+#: src/components/editor/CutTranscript.jsx
+msgid "A moment you marked at {time}"
+msgstr "{time} にマークした瞬間"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "A month of posts, planned in about three minutes."
@@ -4125,6 +4138,10 @@ msgstr "明るく軽やか。柔らかい空を背景にしたカード状の画
 msgid "Bring any tool"
 msgstr "任意のツールを連携"
 
+#: src/components/editor/MarkMenu.jsx
+msgid "Bring it back"
+msgstr "元に戻す"
+
 #: src/components/connections/logos.jsx
 msgid "Bring your own provider"
 msgstr "独自のプロバイダーを使う"
@@ -4542,6 +4559,10 @@ msgid "Channels"
 msgstr "チャネル"
 
 #: src/components/editor/CutPanel.jsx
+msgid "Chapter name"
+msgstr "チャプター名"
+
+#: src/components/editor/CutPanel.jsx
 #: src/components/editor/PublishPanel.jsx
 msgid "Chapters"
 msgstr "チャプター"
@@ -4823,6 +4844,14 @@ msgstr "クリア"
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Clear filters"
 msgstr "フィルターをクリア"
+
+#: src/components/editor/CutPanel.jsx
+msgid "Click a name to change it."
+msgstr "名前をクリックすると変更できます。"
+
+#: src/components/editor/CutPanel.jsx
+msgid "Click a name to change it. Start a new one from a flag."
+msgstr "名前をクリックすると変更できます。新しいチャプターは旗から始められます。"
 
 #: src/components/canvas/CanvasDesk.jsx
 #~ msgid "Click a part"
@@ -5988,6 +6017,10 @@ msgstr "{name}をカット"
 #: src/components/editor/EditorDesktopHero.jsx
 msgid "Cut a recording without scrubbing a timeline"
 msgstr "タイムラインを行き来せずに録画をカット"
+
+#: src/components/editor/MarkMenu.jsx
+msgid "Cut back to the last mark"
+msgstr "前のマークまでカット"
 
 #: src/components/editor/CutItDown.jsx
 msgid "Cut it down"
@@ -13639,6 +13672,10 @@ msgstr "{time}から再生"
 msgid "Play from {time}, a moment you marked"
 msgstr "マークした {time} から再生"
 
+#: src/components/editor/MarkMenu.jsx
+msgid "Play from here"
+msgstr "ここから再生"
+
 #: src/components/media/AssetMedia.jsx
 msgid "Play GIF"
 msgstr "GIF を再生"
@@ -14872,6 +14909,7 @@ msgstr "{at}にリマインダー"
 #: src/app/(app)/editor/page.jsx
 #: src/app/(app)/execute/page.jsx
 #: src/components/connections/ManualConnectorCard.jsx
+#: src/components/editor/CutPanel.jsx
 #: src/components/models/JobPlaces.jsx
 #: src/components/ProjectMembers.jsx
 msgid "Remove"
@@ -14930,6 +14968,10 @@ msgstr "投稿 {n}を削除"
 #: src/components/content/TextPostEditor.jsx
 msgid "Remove reply {n}"
 msgstr "返信{n}を削除"
+
+#: src/components/editor/CutPanel.jsx
+msgid "Remove the chapter “{title}”"
+msgstr "チャプター「{title}」を削除"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Remove the noindex tag if this page should show up in search."
@@ -17362,6 +17404,10 @@ msgstr "GitHubで星を付ける"
 msgid "Start"
 msgstr "開始"
 
+#: src/components/editor/MarkMenu.jsx
+msgid "Start a chapter here"
+msgstr "ここからチャプターを始める"
+
 #: src/components/workspace/AgentChat.jsx
 msgid "Start a fresh conversation"
 msgstr "新しい会話を開始"
@@ -17450,6 +17496,10 @@ msgstr "セッションを開始しています…"
 #: src/components/audit/QuickCheck.jsx
 msgid "Starting…"
 msgstr "開始中…"
+
+#: src/components/editor/CutPanel.jsx
+msgid "Starts on a moment you marked"
+msgstr "マークした瞬間から始まります"
 
 #: src/app/(app)/execute/page.jsx
 #: src/lib/growthReportCopy.js

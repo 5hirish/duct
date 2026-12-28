@@ -9,7 +9,8 @@
 //   dotted underline     a suggestion the person switched off (click to cut)
 //   outlined             the first word of a cut being marked
 //   shaded               the word being said, while the recording plays
-//   a flag before it     a moment the person marked while they recorded
+//   a flag before it     a moment the person marked while they recorded (press it
+//                        for what can be done there: `MarkMenu`)
 // A struck phrase wears its reason's colour, the one it has on the player's
 // bar. Colour never carries it alone: struck text is gone, plain text stays,
 // and the reason is on the phrase's name.
@@ -25,15 +26,18 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Flag } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { clock, paragraphs } from "@/lib/editor";
+import { chapterWord, clock, markStretch, paragraphs, stretchCut } from "@/lib/editor";
 import { CutReason } from "@/lib/editorEnums";
 import { momentWords, wordAt } from "@/lib/recordingPlayer";
 import { cn } from "@/lib/utils";
+import MarkMenu from "./MarkMenu";
 import WordMenu from "./WordMenu";
 import { REASON_LABEL, cutColor } from "./copy";
 
 // The word menu at its widest (`w-64` and its border), to keep it inside the column.
 const MENU_WIDTH = 258;
+// A mark's menu with its longest line, "Cut back to the last mark" and the two times, in the widest language.
+const MARK_MENU_WIDTH = 340;
 
 const CUT_ON = "rounded-sm border border-dashed border-(--cut) bg-(--cut)/12 px-0.5 text-muted-foreground line-through hover:bg-(--cut)/20";
 const CUT_YOURS = "rounded-sm border border-(--cut) bg-(--cut)/8 px-0.5 text-muted-foreground line-through hover:bg-(--cut)/15";
@@ -48,15 +52,20 @@ function text(words, first, last) {
 }
 
 // A moment the person marked while they recorded: a flag before what was being said then (`children`,
-// a word or a cut), held on one line with it. Where the recording can be played, the flag plays from there.
-function Moment({ at, onPlay, hold, children }) {
+// a word or a cut), held on one line with it. Where the list can be edited the flag opens what can be
+// done there (`onOpen`); where it can only be played, the flag plays from there.
+function Moment({ at, word, open, onOpen, onPlay, hold, children }) {
   const { t } = useLingui();
   const time = clock(at);
   const flag = <Flag className="size-3 fill-current" aria-hidden="true" />;
   const look = "inline-flex size-4 items-center justify-center rounded-sm align-[-0.125rem] text-foreground";
   return (
     <span className={hold}>
-      {onPlay ? (
+      {onOpen ? (
+        <button type="button" data-moment={word} aria-haspopup="menu" aria-expanded={open} aria-label={t`A moment you marked at ${time}`} title={t`You marked this moment`} onClick={() => onOpen(word)} className={cn(look, "cursor-pointer hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-expanded:bg-muted")}>
+          {flag}
+        </button>
+      ) : onPlay ? (
         <button type="button" aria-label={t`Play from ${time}, a moment you marked`} title={t`You marked this moment`} onClick={() => onPlay(at)} className={cn(look, "cursor-pointer hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring")}>
           {flag}
         </button>
@@ -68,13 +77,16 @@ function Moment({ at, onPlay, hold, children }) {
   );
 }
 
-const Paragraph = memo(function Paragraph({ paragraph, words, cuts, anchor, readOnly, labels, flags, onToggle, onWord, onPlay }) {
+const Paragraph = memo(function Paragraph({ paragraph, words, cuts, anchor, marked, readOnly, labels, flags, onToggle, onWord, onMark, onPlay }) {
   const { t } = useLingui();
   const time = clock(paragraph.startMs / 1000);
-  // The first marked word in a stretch, for a cut: it is one button, so its flag goes in front of it.
-  const flagIn = (first, last) => {
-    for (let i = first; i <= last; i += 1) if (flags.has(i)) return i;
-    return -1;
+  // The marked words in a stretch, for a cut: it is one button, so their flags go in front of it, in order.
+  // Every one is drawn: cutting back to a mark folds the cuts it touches into one, and a flag that went
+  // out of sight with them could not be pressed to bring the words back.
+  const flagsIn = (first, last) => {
+    const found = [];
+    for (let i = first; i <= last; i += 1) if (flags.has(i)) found.push(i);
+    return found;
   };
   return (
     <div className="flex gap-3 [content-visibility:auto]">
@@ -110,14 +122,14 @@ const Paragraph = memo(function Paragraph({ paragraph, words, cuts, anchor, read
                   {words[i].text}
                 </span>
               );
-              out.push(flags.has(i) ? <Moment key={`moment-${i}`} at={flags.get(i)} onPlay={onPlay} hold="whitespace-nowrap">{word}</Moment> : word, " ");
+              out.push(flags.has(i) ? <Moment key={`moment-${i}`} at={flags.get(i)} word={i} open={marked === i} onOpen={readOnly ? undefined : onMark} onPlay={onPlay} hold="whitespace-nowrap">{word}</Moment> : word, " ");
             }
             return out;
           }
           const cut = cuts[run.cut];
           const mine = cut.why === CutReason.YOURS;
           const spoken = text(words, run.first, run.last);
-          const flagged = flagIn(run.first, run.last);
+          const flagged = flagsIn(run.first, run.last);
           const struck = (
             <button
               type="button"
@@ -140,7 +152,10 @@ const Paragraph = memo(function Paragraph({ paragraph, words, cuts, anchor, read
           );
           return (
             <span key={`cut-${run.first}`}>
-              {flagged === -1 ? struck : <Moment at={flags.get(flagged)} onPlay={onPlay} hold="inline-block">{struck}</Moment>}{" "}
+              {/* In the line, not held to the cut: a cut can run to several lines, and a box around the flag
+                  and all of them would put the flag on a line by itself. */}
+              {flagged.map((i) => <Moment key={i} at={flags.get(i)} word={i} open={marked === i} onOpen={readOnly ? undefined : onMark} onPlay={onPlay} hold="mr-0.5" />)}
+              {struck}{" "}
             </span>
           );
         })}
@@ -153,9 +168,13 @@ const Paragraph = memo(function Paragraph({ paragraph, words, cuts, anchor, read
 // cut inside it switching, or the marked word entering or leaving it.
 function same(a, b) {
   if (a.signature !== b.signature || a.readOnly !== b.readOnly || a.words !== b.words || a.onPlay !== b.onPlay || a.flags !== b.flags) return false;
-  const inA = a.anchor != null && a.anchor >= a.paragraph.first && a.anchor <= a.paragraph.last;
-  const inB = b.anchor != null && b.anchor >= b.paragraph.first && b.anchor <= b.paragraph.last;
-  return inA === inB && (!inA || a.anchor === b.anchor);
+  // The word being marked for a cut, and the flag whose menu is open: each matters only to its own paragraph.
+  for (const key of ["anchor", "marked"]) {
+    const inA = a[key] != null && a[key] >= a.paragraph.first && a[key] <= a.paragraph.last;
+    const inB = b[key] != null && b[key] >= b.paragraph.first && b[key] <= b.paragraph.last;
+    if (inA !== inB || (inA && a[key] !== b[key])) return false;
+  }
+  return true;
 }
 
 /**
@@ -167,10 +186,15 @@ function same(a, b) {
  * @param onFix     ([{ at, text }]) => void: words spelled right; omit where they cannot be.
  * @param playhead  The player's (`createPlayhead`), where the recording can be played; else left out.
  * @param moments   Seconds of the recording the person marked while they recorded: a flag before the word said then.
+ * @param chapters  The chapters shown for this video, to say where one already starts; omit where none are shown.
+ * @param onChapter (word) => void: start a chapter there. Omit where chapters are not shown.
+ * @param onMarkUsed (offer) => void: which of a flag's offers was taken ("play", "chapter", "cut", "uncut").
  */
-export default function CutTranscript({ words, cut, readOnly = false, onToggle, onAdd, onFix, playhead, moments }) {
+export default function CutTranscript({ words, cut, readOnly = false, onToggle, onAdd, onFix, playhead, moments, chapters, onChapter, onMarkUsed }) {
   const { i18n, t } = useLingui();
   const [anchor, setAnchor] = useState(null);
+  // The flag whose menu is open, by the word it sits on.
+  const [marked, setMarked] = useState(null);
   const [fixing, setFixing] = useState(false);
   const list = useRef(null);
   const cuts = useMemo(() => cut?.cuts || [], [cut]);
@@ -182,15 +206,16 @@ export default function CutTranscript({ words, cut, readOnly = false, onToggle, 
   );
 
   useEffect(() => {
-    if (anchor == null) return undefined;
+    if (anchor == null && marked == null) return undefined;
     const onKey = (event) => {
       if (event.key !== "Escape") return;
       setFixing(false);
       setAnchor(null);
+      setMarked(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [anchor]);
+  }, [anchor, marked]);
 
   // A paragraph that did not change is not drawn again, so it keeps the
   // handlers it was first given: they read the marked word and the callers'
@@ -199,6 +224,7 @@ export default function CutTranscript({ words, cut, readOnly = false, onToggle, 
   live.current = { anchor, fixing, onAdd, onToggle };
   const onWord = useCallback((index) => {
     const { anchor: first, fixing: typing } = live.current;
+    setMarked(null);
     setFixing(false);
     if (first == null || typing) return setAnchor(index);
     setAnchor(null);
@@ -214,6 +240,37 @@ export default function CutTranscript({ words, cut, readOnly = false, onToggle, 
     const at = word.getBoundingClientRect();
     return setPlace({ top: at.bottom - box.top + 6, left: Math.max(0, Math.min(at.left - box.left, box.width - MENU_WIDTH)) });
   }, [anchor, words]);
+
+  // One menu at a time: a flag's puts the word menu away, and the other way round (`onWord`).
+  const onMark = useCallback((word) => {
+    setFixing(false);
+    setAnchor(null);
+    setMarked((open) => (open === word ? null : word));
+  }, []);
+  const [markPlace, setMarkPlace] = useState(null);
+  useLayoutEffect(() => {
+    const flag = marked == null ? null : list.current?.querySelector(`[data-moment="${marked}"]`);
+    if (!flag) return setMarkPlace(null);
+    const box = list.current.getBoundingClientRect();
+    const at = flag.getBoundingClientRect();
+    return setMarkPlace({ top: at.bottom - box.top + 6, left: Math.max(0, Math.min(at.left - box.left - 4, box.width - MARK_MENU_WIDTH)) });
+  }, [marked, words, cuts]);
+  // What the open flag offers. The stretch back to the mark before it is cut as the person's own cut,
+  // so it is undone the way any of theirs is.
+  const offer = useMemo(() => {
+    if (marked == null || !flags.has(marked)) return null;
+    const stretch = markStretch(flags, marked);
+    const starts = chapterWord(cut, marked, words);
+    return {
+      at: flags.get(marked),
+      hasChapter: Boolean(chapters?.some((c) => c.word === starts)),
+      stretch: stretch && { words: stretch, from: flags.get(stretch[0]), to: flags.get(marked), cutAt: stretchCut(cut, stretch[0], stretch[1]) },
+    };
+  }, [marked, flags, cut, words, chapters]);
+  const used = (kind) => {
+    setMarked(null);
+    onMarkUsed?.(kind);
+  };
 
   const toggle = useCallback((at) => live.current.onToggle(at), []);
   const onPlay = useMemo(() => (playhead ? (at) => playhead.playFrom(at) : null), [playhead]);
@@ -244,8 +301,8 @@ export default function CutTranscript({ words, cut, readOnly = false, onToggle, 
   return (
     <div className="flex flex-col gap-4">
       {!readOnly && (
-        // Two lines high whichever hint it holds: the words under it must not move when one is clicked.
-        <p className="min-h-8 text-xs text-muted-foreground" aria-live="polite">
+        // As high as its longest hint, whichever it holds: the words under it must not move when one is clicked.
+        <p className={cn("text-xs text-muted-foreground", flags.size > 0 ? "min-h-12" : "min-h-8")} aria-live="polite">
           {anchor != null && !fixing ? (
             <Trans>To cut more than this word, click the last one. Esc cancels.</Trans>
           ) : playhead ? (
@@ -253,6 +310,7 @@ export default function CutTranscript({ words, cut, readOnly = false, onToggle, 
           ) : (
             <Trans>Click a struck phrase to keep it, or any word to cut it or fix its spelling.</Trans>
           )}
+          {anchor == null && flags.size > 0 && <> <Trans>A flag is a moment you marked while recording: press it for what you can do there.</Trans></>}
         </p>
       )}
       <div ref={list} className="relative flex flex-col gap-4 text-sm">
@@ -264,14 +322,32 @@ export default function CutTranscript({ words, cut, readOnly = false, onToggle, 
             words={words}
             cuts={cuts}
             anchor={anchor}
+            marked={marked}
             readOnly={readOnly}
             labels={labels}
             flags={flags}
             onToggle={toggle}
             onWord={onWord}
+            onMark={onMark}
             onPlay={onPlay}
           />
         ))}
+        {markPlace && !readOnly && offer && (
+          <div className="absolute z-10" style={markPlace}>
+            <MarkMenu
+              onPlay={onPlay ? () => { onPlay(offer.at); used("play"); } : undefined}
+              onChapter={onChapter ? () => { onChapter(marked); used("chapter"); } : undefined}
+              hasChapter={offer.hasChapter}
+              stretch={offer.stretch && { from: offer.stretch.from, to: offer.stretch.to, cut: offer.stretch.cutAt !== -1 }}
+              onCutBack={() => {
+                const { words: [first, last], cutAt } = offer.stretch;
+                if (cutAt === -1) onAdd(first, last);
+                else onToggle(cutAt);
+                used(cutAt === -1 ? "cut" : "uncut");
+              }}
+            />
+          </div>
+        )}
         {place && !readOnly && anchor != null && (
           <div className="absolute z-10" style={place}>
             <WordMenu

@@ -10,10 +10,10 @@
 //                          It must write a greyscale video of the cropped camera for that span.
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, renameSync, rmSync, statSync } from "node:fs";
+import { mkdirSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { FFMPEG, FFPROBE, probe, probeArgs, run } from "./ffmpeg.mjs";
+import { FFMPEG, FFPROBE, madeWhole, probe, probeArgs, run } from "./ffmpeg.mjs";
 import { needsMatte } from "./layout.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -118,12 +118,8 @@ export function ensureMattes(plan, segments, { work, log = console.log }) {
       .digest("hex")
       .slice(0, 16);
     const file = path.join(work, `matte-${sp.source}-${key}.mkv`);
-    if (!existsSync(file)) {
-      const t0 = Date.now();
-      const tmp = `${file}.part.mkv`;
-      rmSync(tmp, { force: true });
-      runBackend(cfg, { input: src.path, start: sp.start, duration: Number((end - sp.start).toFixed(3)), crop: cam.crop, out: tmp });
-      renameSync(tmp, file);
+    const t0 = Date.now();
+    if (madeWhole(file, (tmp) => runBackend(cfg, { input: src.path, start: sp.start, duration: Number((end - sp.start).toFixed(3)), crop: cam.crop, out: tmp }))) {
       log(`matte ${sp.source} ${sp.start.toFixed(1)}–${end.toFixed(1)}s (${cfg.backend ?? "mediapipe"}) in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
     }
     return { source: sp.source, start: sp.start, end, file };
