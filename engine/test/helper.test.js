@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { countFrames, hasFfmpeg, madeWhole, probe, run, runForLog } from "../lib/ffmpeg.mjs";
@@ -406,10 +406,11 @@ test.skipIf(!ffmpeg)("a render that was stopped leaves nothing the next one trus
   }
   // And two videos that never got their names: one from a render stopped an hour ago, one being written now.
   const [stopped, running] = [path.join(work, "out-0123456789abcdef.mp4"), path.join(work, "out-fedcba9876543210.mp4")];
-  writeFileSync(stopped, "half a video");
-  writeFileSync(running, "half a video");
+  // And a file of somebody's own that only looks unfinished: its name is none of the engine's.
+  const theirs = path.join(work, "holiday.part.mp4");
   const hourAgo = new Date(Date.now() - 3600 * 1000);
-  utimesSync(stopped, hourAgo, hourAgo);
+  for (const file of [stopped, running, theirs]) writeFileSync(file, "half a video");
+  for (const file of [stopped, theirs]) utimesSync(file, hourAgo, hourAgo);
 
   const { code, result } = await job("render", { edit: edit(), out: "renders/after-a-stop.mp4", encoder: "draft" });
   expect(code).toBe(0);
@@ -419,11 +420,30 @@ test.skipIf(!ffmpeg)("a render that was stopped leaves nothing the next one trus
   expect(Number(/time=(\d+):(\d+):([\d.]+)/.exec(heard.slice(heard.lastIndexOf("time=")))?.[3])).toBeCloseTo(2, 1);
   expect(existsSync(stopped)).toBe(false);
   expect(existsSync(running)).toBe(true);
+  expect(existsSync(theirs)).toBe(true);
   // What this render needed has its own name again. A half-written file of another plan's stays unfinished,
   // under a name nothing reuses, until that plan is rendered or the sweep's wait is over.
   const whole = readdirSync(work).filter((name) => /^(master|src)-/.test(name) && !name.includes(".part."));
   expect(whole.some((name) => name.startsWith("master-")) && whole.some((name) => name.startsWith("src-"))).toBe(true);
   rmSync(running);
+  rmSync(theirs);
+
+  // A working folder that is a link to a folder of the person's is rendered in, and never swept: what
+  // looks like a stopped render's video there is theirs.
+  const mine = path.join(root, "mine-work");
+  renameSync(work, mine);
+  symlinkSync(mine, work);
+  const kept = path.join(mine, "out-0123456789abcdef.mp4");
+  writeFileSync(kept, "theirs");
+  utimesSync(kept, hourAgo, hourAgo);
+  try {
+    expect((await job("render", { edit: edit(), out: "renders/through-a-link.mp4", encoder: "draft" })).code).toBe(0);
+    expect(existsSync(kept)).toBe(true);
+  } finally {
+    rmSync(work);
+    rmSync(kept, { force: true });
+    renameSync(mine, work);
+  }
 }, 120_000);
 
 test.skipIf(!ffmpeg)("a built-in style is applied by name, and a style that is not built in is refused", async () => {
