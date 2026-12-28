@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
   ApplyChange,
+  CHAPTER_TITLE_MAX,
+  addChapter,
   addCut,
+  chapterTitle,
+  chapterWord,
+  hasChapters,
+  markStretch,
+  markTimes,
+  removeChapter,
+  renameChapter,
+  stretchCut,
   appliedIsCurrent,
   applyChange,
   chaptersOf,
@@ -150,6 +160,80 @@ describe("reading a cut list", () => {
     const drawn = paragraphs(words, [cut(0, 2), cut(2, 4), cut(9, 30)]).flatMap((p) => p.runs.flatMap((r) => Array.from({ length: r.last - r.first + 1 }, (_, k) => r.first + k)));
     expect(drawn).toEqual(words.map((_, i) => i));
     expect(paragraphs([], [])).toEqual([]);
+  });
+});
+
+describe("chapters, and what a marked moment offers", () => {
+  // "So um this is the thing. I mean it works." with "um" cut and "I mean" switched off.
+  const start = list([cut(1, 1, "filler"), cut(6, 7, "clarity", true)]);
+
+  it("names a chapter from the words kept after it, as they were said", () => {
+    expect(chapterTitle(words, start, 2)).toBe("This is the thing");
+    // A cut word is not in the name, and one switched off is: it stays in the video.
+    expect(chapterTitle(words, start, 0)).toBe("So this is the thing");
+    expect(chapterTitle(words, start, 6)).toBe("I mean it works");
+    expect(chapterTitle(words, start, 99)).toBe("");
+  });
+
+  it("starts a chapter at the beginning of the sentence that was marked, on a word that is kept, once", () => {
+    // Marked a beat in ("mean"), or on the last word before it ("thing."): the sentence starts on "I".
+    expect(chapterWord(start, 7, words)).toBe(6);
+    expect(chapterWord(start, 5, words)).toBe(6);
+    expect(chapterWord(start, 6, words)).toBe(6);
+    const added = addChapter(start, 7, words);
+    expect(added.chapters).toEqual([{ word: 0, title: "The thing" }, { word: 6, title: "I mean it works" }]);
+    expect(addChapter(added, 6, words)).toBe(added);
+    // A sentence whose first word is cut starts on the next one kept, as the backend would move it.
+    const opening = { ...list([cut(0, 1)]), chapters: [] };
+    expect(chapterWord(opening, 3, words)).toBe(2);
+    expect(addChapter(opening, 3, words).chapters).toEqual([{ word: 2, title: "This is the thing" }]);
+    // The last word of the recording has no next sentence, and with everything from there cut there is nothing to start on.
+    expect(chapterWord(start, 9, words)).toBe(9);
+    const tail = list([cut(6, 9)]);
+    expect(chapterWord(tail, 8, words)).toBe(-1);
+    expect(addChapter(tail, 8, words)).toBe(tail);
+    expect(chapterWord(start, 99, words)).toBe(-1);
+    // No full stop within reach: the chapter stays on the word that was marked.
+    const run = Array.from({ length: 40 }, (_, i) => ({ text: `w${i}`, startMs: i * 500, endMs: i * 500 + 400 }));
+    expect(chapterWord({ cuts: [] }, 30, run)).toBe(30);
+    expect(chapterWord({ cuts: [] }, 5, run)).toBe(0);
+    expect(start.chapters).toHaveLength(1);
+  });
+
+  it("renames and removes a chapter by the word it starts on", () => {
+    const two = addChapter(start, 7, words);
+    expect(renameChapter(two, 6, "  Why   it works ").chapters[1]).toEqual({ word: 6, title: "Why it works" });
+    expect(renameChapter(two, 6, "x".repeat(200)).chapters[1].title).toHaveLength(CHAPTER_TITLE_MAX);
+    expect(renameChapter(two, 6, "   ")).toBe(two);
+    expect(removeChapter(two, 0).chapters).toEqual([{ word: 6, title: "I mean it works" }]);
+    expect(editBody(renameChapter(two, 6, "Why it works")).chapters).toEqual([{ word: 0, title: "The thing" }, { word: 6, title: "Why it works" }]);
+  });
+
+  it("finds the stretch between a mark and the one before it, and whether the person cut it", () => {
+    // Flags on words 2, 6 and 9, wherever in the map they come.
+    const flags = new Map([[6, 2.1], [2, 0.7], [9, 3.4]]);
+    expect(markStretch(flags, 2)).toBeNull();
+    expect(markStretch(flags, 6)).toEqual([2, 5]);
+    expect(markStretch(flags, 9)).toEqual([6, 8]);
+    // Cutting it is the person's own cut, so it is found and undone like one.
+    const cutBack = addCut(start, 2, 5, words);
+    expect(stretchCut(start, 2, 5)).toBe(-1);
+    expect(stretchCut(cutBack, 2, 5)).toBe(1);
+    expect(toggleCut(cutBack, stretchCut(cutBack, 2, 5)).cuts.some((c) => c.why === "yours")).toBe(false);
+    // A suggestion over the same words is Duct's, not theirs.
+    expect(stretchCut(list([cut(2, 5, "retake")]), 2, 5)).toBe(-1);
+  });
+
+  it("sends the marked moments as whole milliseconds, in order, the recorder's 200 at most", () => {
+    expect(markTimes([42, 1.4996, 0])).toEqual([0, 1500, 42000]);
+    expect(markTimes([3, -1, NaN, Infinity])).toEqual([3000]);
+    expect(markTimes(undefined)).toEqual([]);
+    expect(markTimes(Array.from({ length: 250 }, (_, i) => i))).toHaveLength(200);
+  });
+
+  it("shows chapters only for a video long enough to have them", () => {
+    expect(hasChapters({ probe: { seconds: 29 } })).toBe(false);
+    expect(hasChapters({ probe: { seconds: 30 } })).toBe(true);
   });
 });
 

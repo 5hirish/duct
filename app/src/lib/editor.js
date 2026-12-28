@@ -245,9 +245,14 @@ export function wordFixes(words, at, spelling, everywhere) {
 /** YouTube's own rule: three chapters or more, ten seconds each. A shorter video has none to show. */
 const CHAPTERS_FROM_SECONDS = 30;
 
+/** Whether this video is long enough to have chapters at all. */
+export function hasChapters(video) {
+  return (video?.probe?.seconds || 0) >= CHAPTERS_FROM_SECONDS;
+}
+
 /** The chapters worth showing for this video. */
 export function chaptersOf(video) {
-  return (video?.probe?.seconds || 0) < CHAPTERS_FROM_SECONDS ? [] : video?.cut?.chapters || [];
+  return hasChapters(video) ? video?.cut?.chapters || [] : [];
 }
 
 /** Whether two lists cut the same words, whatever zooms they keep and whatever look they have. */
@@ -315,6 +320,117 @@ export function addCut(cut, a, b, words) {
   const text = (words || []).slice(first, last + 1).map((w) => w.text).join(" ");
   const cuts = [...rest, { words: [first, last], text, why: CutReason.YOURS, off: false }].sort((x, y) => x.words[0] - y.words[0]);
   return { ...cut, cuts };
+}
+
+// ---------------------------------------------------------------------------
+// Chapters, and what a marked moment offers (#968)
+// ---------------------------------------------------------------------------
+
+/** The most a chapter's name runs to: `CHAPTER_TITLE_CHARS` where the backend places them. */
+export const CHAPTER_TITLE_MAX = 60;
+// How many of the words that follow name a chapter started by hand, until the person renames it.
+const CHAPTER_TITLE_WORDS = 5;
+
+/** Every word a cut that is on takes out, as a set of word numbers. */
+function removedWords(cut) {
+  const gone = new Set();
+  for (const c of cut?.cuts || []) if (!c.off) for (let i = c.words[0]; i <= c.words[1]; i += 1) gone.add(i);
+  return gone;
+}
+
+/**
+ * A name for a chapter that starts at word `at`: the first few words kept from
+ * there, as they were said, to the end of their sentence at most and without
+ * the comma or full stop they end on. It is a start to rename from, and says
+ * where the chapter is while it has no better name.
+ */
+export function chapterTitle(words, cut, at) {
+  const gone = removedWords(cut);
+  const said = [];
+  for (let i = at; i < (words?.length || 0) && said.length < CHAPTER_TITLE_WORDS; i += 1) {
+    if (gone.has(i)) continue;
+    said.push(words[i].text);
+    if (SENTENCE_END.test(words[i].text)) break;
+  }
+  const title = said.join(" ").replace(/[.,;:!?…]+$/, "").slice(0, CHAPTER_TITLE_MAX).trim();
+  return title ? title[0].toUpperCase() + title.slice(1) : "";
+}
+
+// How far back a sentence's first word is looked for. A transcript with no full stops has no
+// sentences to find, and a chapter must not jump a paragraph back for the lack of one.
+const SENTENCE_REACH = 12;
+
+/**
+ * The first word of the sentence a chapter asked for at word `at` belongs to.
+ * A mark is pressed a beat into what it marks, or on the last word before it,
+ * and a chapter that starts in the middle of a sentence plays from the middle
+ * of one. So: the next word when `at` ends its sentence, else the start of the
+ * sentence `at` is in, when that is within reach; else `at` itself.
+ */
+function sentenceStart(words, at) {
+  if (SENTENCE_END.test(words[at].text)) return at + 1 < words.length ? at + 1 : at;
+  for (let i = at; i >= 0 && at - i <= SENTENCE_REACH; i -= 1) if (i === 0 || SENTENCE_END.test(words[i - 1].text)) return i;
+  return at;
+}
+
+/**
+ * The word a chapter asked for at word `at` starts on: the first word of its
+ * sentence (`sentenceStart`), or the next word kept when a cut takes that out,
+ * as the backend places one (`place_chapters`). -1 when nothing is kept from
+ * there on.
+ */
+export function chapterWord(cut, at, words) {
+  if (!(at >= 0 && at < (words?.length || 0))) return -1;
+  const gone = removedWords(cut);
+  for (let i = sentenceStart(words, at); i < words.length; i += 1) if (!gone.has(i)) return i;
+  return -1;
+}
+
+/** Start a chapter at word `at`, or at the next word kept. One already there is left as it is. */
+export function addChapter(cut, at, words) {
+  const chapters = cut.chapters || [];
+  const word = chapterWord(cut, at, words);
+  const title = word === -1 ? "" : chapterTitle(words, cut, word);
+  if (!title || chapters.some((c) => c.word === word)) return cut;
+  return { ...cut, chapters: [...chapters, { word, title }].sort((a, b) => a.word - b.word) };
+}
+
+/** Give the chapter at word `at` another name. An empty one changes nothing: a chapter has a name. */
+export function renameChapter(cut, at, title) {
+  const name = String(title || "").replace(/\s+/g, " ").trim().slice(0, CHAPTER_TITLE_MAX).trim();
+  if (!name) return cut;
+  return { ...cut, chapters: (cut.chapters || []).map((c) => (c.word === at ? { ...c, title: name } : c)) };
+}
+
+/** Take the chapter at word `at` out of the list. */
+export function removeChapter(cut, at) {
+  return { ...cut, chapters: (cut.chapters || []).filter((c) => c.word !== at) };
+}
+
+/** The most marks a cut proposal is sent: the recorder's own cap, and `MAX_MARKS` in the backend. */
+const MARKS_MAX = 200;
+
+/** The moments marked while recording (seconds) as the backend takes them: whole milliseconds, in order. */
+export function markTimes(moments) {
+  return (moments || []).filter((at) => Number.isFinite(at) && at >= 0).map((at) => Math.round(at * 1000)).sort((a, b) => a - b).slice(0, MARKS_MAX);
+}
+
+/**
+ * The words between the mark before and the mark at word `at`: `[first, last]`,
+ * what "Cut back to the last mark" takes out, or null at the first mark. `flags`
+ * is where each marked moment sits (`momentWords` in `lib/recordingPlayer.js`).
+ * People mark the start of a try and mark again when they start over, so the
+ * stretch between two marks is the try they gave up on.
+ */
+export function markStretch(flags, at) {
+  let before = -1;
+  for (const word of flags.keys()) if (word < at && word > before) before = word;
+  return before === -1 ? null : [before, at - 1];
+}
+
+/** Which cut of the person's own takes out all of `[first, last]`, or -1: the stretch is already cut by them. */
+export function stretchCut(cut, first, last) {
+  return (cut?.cuts || []).findIndex((c) => c.why === CutReason.YOURS && !c.off && c.words[0] <= first && c.words[1] >= last);
 }
 
 /** Switch every suggestion with this reason off, or all back on. */

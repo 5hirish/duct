@@ -2,12 +2,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const server = vi.hoisted(() => ({
   answer: null,
+  // What the last call on the person's own key was sent.
+  sent: null,
   async reply() {
     if (server.answer instanceof Error) throw server.answer;
     return server.answer;
   },
 }));
-vi.mock("../authFetch", () => ({ authedRequest: server.reply, authedFetch: async () => ({ json: server.reply }) }));
+vi.mock("../authFetch", () => ({
+  authedRequest: server.reply,
+  authedFetch: async (_path, options) => {
+    server.sent = options?.body;
+    return { json: server.reply };
+  },
+}));
 vi.mock("../providerKeys", () => ({ providerKeyHeaders: async () => ({}) }));
 vi.mock("../analytics", async (real) => ({ ...(await real()), trackEvent: vi.fn() }));
 
@@ -38,9 +46,23 @@ describe("the editor's funnel", () => {
     await sent({ cut }, () => proposeCut("v", "medium"));
     await sent({ cut }, () => applyCut("v", "list", { seconds: { source: 100.2, cut: 80.1 } }));
     expect(trackEvent.mock.calls).toEqual([
-      ["editor_cut_proposed", { level: "medium", cuts: 3 }],
+      ["editor_cut_proposed", { level: "medium", cuts: 3, marks: 0 }],
       ["editor_cut_applied", { level: "medium", cuts: 2, switched_off: 1, look: "plain", duration_before: 100, duration: 80 }],
     ]);
+  });
+
+  it("sends the moments a person marked with the ask for a cut, and nothing new when there are none", async () => {
+    const bodies = [];
+    const asked = async (...marks) => {
+      const calls = await sent({ cut }, () => proposeCut("v", "light", ...marks));
+      bodies.push(server.sent);
+      return [...calls];
+    };
+    expect(await asked([1500, 42000])).toEqual([["editor_cut_proposed", { level: "light", cuts: 3, marks: 2 }]]);
+    await asked([]);
+    await asked();
+    expect(trackEvent.mock.calls.map((call) => call[1].marks)).toEqual([2, 0, 0]);
+    expect(bodies).toEqual([{ level: "light", marks: [1500, 42000] }, { level: "light" }, { level: "light" }]);
   });
 
   it("says which look an applied video has, by its id", async () => {
