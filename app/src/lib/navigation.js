@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import { CalendarClock, Clapperboard, FileText, History, House, LayoutGrid, LayoutPanelTop, PenLine, Plug, Search, ShieldCheck } from "lucide-react";
+import { CalendarClock, Clapperboard, FileText, History, House, LayoutGrid, LayoutPanelTop, PenLine, Plug, ShieldCheck } from "lucide-react";
 
 /** The words a place's `tag` can be. */
 export const NAV_TAGS = {
@@ -68,7 +68,10 @@ export const NAV_SECTIONS = [
       {
         // Small tools kept to open again (#915), with the ones this person
         // pinned listed under it. No `tag`: Canvas holds `new`. Until the
-        // project has an app there is nothing here to go to.
+        // project has an app there is nothing here to go to. The SEO audit
+        // is one of them (#950): the app Duct ships took the place of the
+        // "SEO Audit" row that used to follow this one, and /audit/seo sends
+        // a person on to it.
         key: "apps",
         label: msg`Apps`,
         icon: LayoutGrid,
@@ -76,14 +79,6 @@ export const NAV_SECTIONS = [
         available: true,
         matchPrefix: "/apps",
         showWhen: "apps",
-      },
-      {
-        key: "seo_audit",
-        label: msg`SEO Audit`,
-        icon: Search,
-        href: "/audit/seo",
-        available: true,
-        matchPrefix: "/audit/seo",
       },
       {
         // Cutting a recording by its transcript (#599). Listed in a browser

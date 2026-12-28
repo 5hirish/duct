@@ -253,7 +253,7 @@ export default function AuditReport({
   streamingHtml,
   errorMsg,
   onRetry,
-  // `(fix)` when a card's "Fix it" is pressed: the workspace sends it to the
+  // `(fix)` when a card's "Draft the fix" is pressed: the workspace sends it to the
   // audit agent in this conversation. `fixBusy` holds the buttons while the
   // agent is working.
   onFix,

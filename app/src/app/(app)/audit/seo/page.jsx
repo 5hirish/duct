@@ -3,6 +3,12 @@
 /**
  * SEO Audit: a free score first, the full audit when it is wanted.
  *
+ * Since #950 the SEO audit is an app Duct ships, and this address sends a
+ * person on to it (`SeoAuditPage`, at the foot of this file). What follows
+ * is the screen that was here before, `SeoAuditHub`, still drawn for the two
+ * arrivals the app cannot serve: onboarding's, and a project whose app
+ * could not be found.
+ *
  * The page opens on one field. "Check my site" reads the homepage the way
  * the prefetch does for onboarding (`/api/audit/prefetch`, Duct's bandwidth,
  * no model) and draws twelve checks as they settle, then the score. The full
@@ -37,6 +43,8 @@ import { preferencesForMessage } from "@/lib/userPreferences";
 import { getActiveProject } from "@/lib/projects";
 import { ReportMode, DEFAULT_AUDIT_TEMPLATE_ID } from "@/lib/audit";
 import { archiveAgentConversation, listAgentConversations } from "@/lib/api";
+import { useApps } from "@/hooks/useApps";
+import { ShippedApp, appHref, shippedApp } from "@/lib/appPins";
 import { hasAuthToken } from "@/lib/authFetch";
 import { SEO_CHECK_CRAWL_PARAM, SEO_CHECK_SESSION_PARAM, openAuditSession, readAuditSession, seoCheckPath } from "@/lib/auditSession";
 import { fetchProviderStatus } from "@/lib/modelTiers";
@@ -111,7 +119,7 @@ const BUSINESS_FIELDS = ["businessName", "description", "goals", "competitors"];
 
 const splitList = (text) => text.split(",").map((s) => s.trim()).filter(Boolean);
 
-export default function SeoAuditPage() {
+function SeoAuditHub() {
   const { t } = useLingui();
   const router = useRouter();
   const [phase, setPhase] = useState(Phase.IDLE);
@@ -451,6 +459,55 @@ export default function SeoAuditPage() {
         )}
       </div>
       {!scanning && <PreviousAudits audits={prevAudits} onArchive={archivePrevAudit} />}
+    </Page>
+  );
+}
+
+/** How this address was reached. Read from it in an effect: the first render has to match the server's (LocalBackendGate). */
+const Arrival = Object.freeze({ UNKNOWN: "unknown", ONBOARDING: "onboarding", PLAIN: "plain" });
+
+/**
+ * `/audit/seo`: on to the SEO audit app's own page, found in the project's
+ * Apps by the key it ships under.
+ *
+ * Two arrivals stay on the screen above. Onboarding's "Not now, keep my
+ * answer" (`seoCheckPath`) carries a crawl and a parked audit the app knows
+ * nothing about. And a project whose list could not be read, or holds no such
+ * app, gets the screen that was always here: never a dead end.
+ *
+ * Decided once. The list is read again when the window regains focus, and a
+ * person halfway through a check here is not taken away from it because that
+ * read found the app.
+ */
+export default function SeoAuditPage() {
+  const router = useRouter();
+  const { apps, loading } = useApps();
+  const [arrival, setArrival] = useState(Arrival.UNKNOWN);
+  const [staying, setStaying] = useState(false);
+
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    const fromOnboarding = query.has(SEO_CHECK_CRAWL_PARAM) || query.has(SEO_CHECK_SESSION_PARAM);
+    setArrival(fromOnboarding ? Arrival.ONBOARDING : Arrival.PLAIN);
+  }, []);
+
+  const appId = arrival === Arrival.PLAIN ? shippedApp(apps, ShippedApp.SEO_AUDIT)?.app_id || "" : "";
+  const noApp = arrival === Arrival.PLAIN && !loading && !appId;
+  useEffect(() => {
+    if (arrival === Arrival.ONBOARDING || noApp) setStaying(true);
+  }, [arrival, noApp]);
+  useEffect(() => {
+    // `replace`: Back from the app goes where the person was, not here to be sent on again.
+    if (appId && !staying) router.replace(appHref(appId));
+  }, [appId, staying, router]);
+
+  if (staying) return <SeoAuditHub />;
+  return (
+    <Page width="focus">
+      <p role="status" className="flex items-center justify-center gap-2 pt-12 text-sm text-muted-foreground">
+        <Spinner className="size-4" />
+        <Trans>Opening the SEO audit…</Trans>
+      </p>
     </Page>
   );
 }

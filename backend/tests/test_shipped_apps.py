@@ -70,6 +70,22 @@ BRIEF = {
     "app": {"entry": "App.jsx", "files": {"App.jsx": SOURCE}},
 }
 REGISTRY = {"daily-brief": BRIEF}
+# A second app Duct ships, as #950's SEO audit is: its own key, tool and icon.
+AUDIT = {
+    "key": "seo-audit",
+    "title": "SEO audit",
+    "icon": "search",
+    "manifest": {
+        "description": "What search engines see on your site, and what to fix first.",
+        "display": ["page"],
+        "capabilities": {
+            "tools": ["site_check", "ask_duct"],
+            "reasons": {"site_check": "Checks your homepage for what search engines look for.", "ask_duct": "Opens Canvas with a fix request typed."},
+        },
+    },
+    "run": {"title": "SEO audit", "verdict": "What to fix on your site first"},
+    "app": {"entry": "App.jsx", "files": {"App.jsx": SOURCE.replace("post_ideas", "site_check")}},
+}
 
 
 class _Env:
@@ -141,8 +157,8 @@ def test_a_project_gets_the_app_once_listed_as_ducts_and_pinned_for_every_member
     [row] = env.versions(solo)
     assert page["apps"] == [{
         "app_id": str(shipped_app_id(solo.id, "daily-brief")), "artifact_id": str(row.id), "title": "Daily brief",
-        "description": BRIEF["manifest"]["description"], "source": SOURCE_DUCT, "icon": "lightbulb", "version": 1,
-        "updated_at": page["apps"][0]["updated_at"],
+        "description": BRIEF["manifest"]["description"], "source": SOURCE_DUCT, "shipped": "daily-brief",
+        "icon": "lightbulb", "version": 1, "updated_at": page["apps"][0]["updated_at"],
     }]
     assert page["pins"] == [page["apps"][0]["app_id"]]
     assert env.listed(ben, solo)["pins"] == page["pins"], "pinned for a member who has not opened Apps yet too"
@@ -178,8 +194,8 @@ def test_a_changed_source_is_the_next_version_and_the_listing_pins_and_data_stay
     assert (v1.version, v2.version) == (1, 2) and "Reading the week" in v2.meta["app"]["files"]["App.jsx"]
     assert page["apps"][0] | {"updated_at": ""} == {
         "app_id": str(app_id), "artifact_id": str(v2.id), "title": "Daily brief",
-        "description": BRIEF["manifest"]["description"], "source": SOURCE_DUCT, "icon": "lightbulb", "version": 2,
-        "updated_at": "",
+        "description": BRIEF["manifest"]["description"], "source": SOURCE_DUCT, "shipped": "daily-brief",
+        "icon": "lightbulb", "version": 2, "updated_at": "",
     }
     assert page["pins"] == [str(app_id)] and pinned_apps(env.session, solo.id, ben.id) == [], "an unpin is kept"
     assert store_for(env.session, solo.id, app_id).kv_get("dismissed") == ["a1b2c3d4"]
@@ -253,6 +269,41 @@ def test_a_member_with_a_full_sidebar_is_not_given_a_sixth_pin(env):
     assert page["apps"][0]["app_id"] == brief, "listed for everyone, Duct's first"
     assert brief not in page["pins"] and len(page["pins"]) == MAX_PINNED_APPS
     assert env.listed(ben, solo)["pins"] == [str(mine[0]), str(mine[1]), brief], "after the pins they already had"
+
+
+def test_a_second_shipped_app_is_listed_and_pinned_after_the_first_and_never_past_the_cap(env, monkeypatch):
+    ana, ben, cy = env.user("ana@solo.example"), env.user("ben@solo.example"), env.user("cy@solo.example")
+    solo = env.project(ana, ben, cy)
+    brief, audit = (str(shipped_app_id(solo.id, key)) for key in ("daily-brief", "seo-audit"))
+    assert env.listed(ana, solo)["pins"] == [brief]
+    # Before the release that ships the second app: Ana fills her sidebar, Ben unpins the brief.
+    mine = [uuid.UUID(brief)]
+    for n in range(MAX_PINNED_APPS - 1):
+        row = Artifact(
+            group_id=uuid.uuid4(), project_id=solo.id, kind="custom-report", title=f"App {n}",
+            content_type="application/vnd.duct.artifact-run+json",
+            meta={"manifest": {"title": f"App {n}"}, "app": {"entry": "App.jsx", "files": {"App.jsx": "export default () => null"}}},
+        )
+        env.session.add(row)
+        env.session.commit()
+        list_app(env.session, solo.id, row.group_id, source="member")
+        mine.append(row.group_id)
+    set_pinned_apps(env.session, solo.id, ana.id, mine)
+    set_pinned_apps(env.session, solo.id, ben.id, [])
+
+    monkeypatch.setattr(shipped, "SHIPPED", {"daily-brief": BRIEF, "seo-audit": AUDIT})
+    page = env.listed(ana, solo)
+    cards = {card["shipped"]: card for card in page["apps"]}
+    assert [card["shipped"] for card in page["apps"]] == ["daily-brief", "seo-audit", "", "", "", ""], "Duct's first, then by name"
+    assert (cards["seo-audit"]["app_id"], cards["seo-audit"]["title"], cards["seo-audit"]["icon"]) == (audit, "SEO audit", "search")
+    assert cards["seo-audit"]["source"] == SOURCE_DUCT and cards["seo-audit"]["version"] == 1
+    assert page["pins"] == [str(app_id) for app_id in mine], "a full sidebar keeps its five"
+    assert env.listed(ben, solo)["pins"] == [audit], "the new app, and never the one he unpinned"
+    assert env.listed(cy, solo)["pins"] == [brief, audit], "after the pin they already had"
+    [stored] = env.versions(solo, "seo-audit")
+    assert stored.meta["manifest"]["capabilities"]["tools"] == ["ask_duct", "site_check"]
+    counts = [len(env.rows(model)) for model in (Artifact, AppListing, AppPin)]
+    assert env.listed(ana, solo) == page and [len(env.rows(model)) for model in (Artifact, AppListing, AppPin)] == counts
 
 
 def test_an_error_while_adding_an_app_never_fails_the_list(env, monkeypatch):

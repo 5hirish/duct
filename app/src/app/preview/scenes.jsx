@@ -244,6 +244,7 @@ import PinToggle from "@/components/apps/PinToggle";
 import { PinRefusal, appsFrom, pinnedApps, togglePin } from "@/lib/appPins";
 import { FIXTURE_MAX_PINS, SOLO_APPS, SOLO_APP_ROWS, appsResponse } from "@/lib/__fixtures__/apps.mjs";
 import { DAILY_BRIEF, DAILY_BRIEF_REFUSALS } from "@/lib/__fixtures__/dailyBrief.mjs";
+import { SEO_AUDIT, SEO_AUDIT_REFUSALS } from "@/lib/__fixtures__/seoAudit.mjs";
 import { Page, PageHeader, TileGrid } from "@/components/ui/page";
 import { LanguageMenuItem } from "@/components/LanguageMenu";
 import {
@@ -614,7 +615,7 @@ function AppConsentScene() {
   );
 }
 
-// The Apps section (#915), from Solo's six apps (lib/__fixtures__/apps.mjs).
+// The Apps section (#915), from Solo's seven apps (lib/__fixtures__/apps.mjs).
 // A card reads its app's stored row to draw the look inside; here that is
 // the fixture row, and one that never arrives or is refused on request.
 const NEVER_ARRIVES = "never-arrives";
@@ -642,8 +643,8 @@ const HARD_APPS = [
   { ...SOLO_APP["Hashtag helper"], app_id: "hard-waiting", artifact_id: NEVER_ARRIVES },
 ];
 
-// A project whose only app is the one Duct ships.
-const DUCT_ONLY = [SOLO_APP["Daily brief"]];
+// A project whose only apps are the two Duct ships.
+const DUCT_ONLY = [SOLO_APP["Daily brief"], SOLO_APP["SEO audit"]];
 
 /** The Apps page over fixtures, with pins that answer a click. `refuse` makes
  *  every pin fail the way a second tab taking the last place would. */
@@ -672,12 +673,15 @@ function AppsPageFrame({ children }) {
 
 /** One sidebar's worth of rows around Apps, so its marks line up against its
  *  neighbours'. `pinned` is how many of Maya's pins show; `at` the open page. */
-function AppsNavScene({ pinned = 3, at = "/apps", startOpen = true, label }) {
+function AppsNavScene({ pinned = 3, at = "/apps", startOpen = true, auditWorking = false, label }) {
   const [open, setOpen] = useState(startOpen);
   const { apps, pins } = useMemo(() => appsFrom(appsResponse({ pinned })), [pinned]);
   const shown = pinnedApps(apps, pins);
   const activeAppId = at.startsWith("/apps/") ? at.slice("/apps/".length) : "";
   const ownRowShowing = open && shown.some((app) => app.app_id === activeAppId);
+  // As the sidebar marks it: the SEO audit app's row, or Apps when that row is not showing.
+  const workingAppId = auditWorking ? SOLO_APP["SEO audit"].app_id : "";
+  const workingRowShowing = open && shown.some((app) => app.app_id === workingAppId);
   const work = NAV_SECTIONS[0].items;
   const row = (key) => work.find((item) => item.key === key);
   return (
@@ -690,11 +694,13 @@ function AppsNavScene({ pinned = 3, at = "/apps", startOpen = true, label }) {
             item={row("apps")}
             pinned={shown}
             activeAppId={activeAppId}
+            workingAppId={workingAppId}
             active={at.startsWith("/apps") && !ownRowShowing}
+            working={Boolean(workingAppId) && !workingRowShowing}
             open={open}
             onToggle={() => setOpen((was) => !was)}
           />
-          <NavRow item={row("seo_audit")} />
+          <NavRow item={row("editor")} />
           <NavRow item={row("scheduled")} waiting={1} />
         </SidebarMenu>
       </div>
@@ -718,7 +724,8 @@ const PASSED_PREFIX = "passed:";
 const NONE_PASSED = [];
 const ALL_PASSED = DAILY_BRIEF.ideas.ideas.map((idea) => idea.id);
 const answered = (structuredContent) => ({ content: [], structuredContent, isError: false });
-const refused = ({ code, error }) => ({ content: [{ type: "text", text: error }], structuredContent: { code, error }, isError: true });
+// A refusal keeps whatever else it carried (a `reason`, a `retry_after`): an app may word it from those.
+const refused = ({ error, ...more }) => ({ content: [{ type: "text", text: error }], structuredContent: { error, ...more }, isError: true });
 
 function DailyBriefScene({ answer = DAILY_BRIEF.ideas, refusal = null, never = false, passed = NONE_PASSED }) {
   const [typed, setTyped] = useState("");
@@ -772,6 +779,69 @@ function DailyBriefCoverScene() {
   return (
     <div className="max-w-3xl rounded-xl border border-border">
       <StoredArtifactRun artifact={{ ...BRIEF_ROW, id: "" }} className="px-4 py-5" />
+    </div>
+  );
+}
+
+// SEO audit (#950), the second app Duct ships, drawn as its own page draws it
+// from the Apps fixtures' row, which holds the real source. The host is
+// faked: `site_check` answers with `answer` for her own site and with
+// `competitor` for any address typed into "Check a competitor" (or refuses
+// with `refusal`, or `typedRefusal` for a typed address, or never answers),
+// stamped with the day the app asked for so "checked today" is true whenever
+// the scene is opened. `opensOn` is what the very first call is answered, for
+// a scene that starts on a competitor's result and can still go back to hers. A button that types a request shows it under the app,
+// where the real host would have opened Canvas with it.
+const AUDIT_APP = SOLO_APP["SEO audit"];
+const AUDIT_ROW = SOLO_APP_ROWS[AUDIT_APP.artifact_id];
+
+function SeoAuditScene({ answer = SEO_AUDIT.seven, competitor = SEO_AUDIT.competitor, opensOn = null, refusal = null, typedRefusal = SEO_AUDIT_REFUSALS.notNamed, never = false }) {
+  const [typed, setTyped] = useState("");
+  const send = useMemo(() => {
+    let calls = 0;
+    const host = async (_artifact, { name, arguments: args }) => {
+      // The stored audit is its own tool: the scene's answer holds it as the app does once both are in.
+      if (name === "audit_summary") return later(answered({ audit: answer?.audit ?? null }), 200);
+      if (name !== "site_check") return refused({ code: "not_declared", error: "not in this scene" });
+      // Never answered: the host gives up after its own limit and the app says so.
+      if (never) return new Promise(() => {});
+      calls += 1;
+      if (args.url && !competitor) return later(refused(typedRefusal), 600);
+      if (!args.url && refusal) return later(refused(refusal), 600);
+      const first = calls === 1 && opensOn;
+      return later(answered({ ...(first || (args.url ? competitor : answer)), day: args.today }), args.again ? 1400 : 600);
+    };
+    // This host's own tool, in place of the real one that would leave the scene for Canvas.
+    return Object.assign(host, { local: { ask_duct: async ({ text }) => { setTyped(text); return answered({ opened: true }); } } });
+  }, [answer, competitor, opensOn, refusal, typedRefusal, never]);
+  return (
+    <AppHostContext.Provider value={send}>
+      <AppsPageFrame>
+        <Page>
+          <PageHeader
+            back={{ href: "/apps", label: "Apps" }}
+            title={AUDIT_APP.title}
+            status={<AppAccessLine app={AUDIT_APP} members={1} className="text-sm" />}
+            actions={<PinToggle title={AUDIT_APP.title} pinned onToggle={() => {}} />}
+          />
+          <StoredArtifactRun artifact={AUDIT_ROW} className="max-w-6xl" />
+          {typed && (
+            <div className="mt-6 flex flex-col gap-2 rounded-xl border border-dashed border-border p-4" data-preview-note="">
+              <p className="text-xs text-muted-foreground">Preview only: what Canvas would open with, typed and not sent</p>
+              <pre className="text-sm whitespace-pre-wrap">{typed}</pre>
+            </div>
+          )}
+        </Page>
+      </AppsPageFrame>
+    </AppHostContext.Provider>
+  );
+}
+
+// The same app with no host at all, as a public share link and a card's look inside draw it.
+function SeoAuditCoverScene() {
+  return (
+    <div className="max-w-3xl rounded-xl border border-border">
+      <StoredArtifactRun artifact={{ ...AUDIT_ROW, id: "" }} className="px-4 py-5" />
     </div>
   );
 }
@@ -1476,7 +1546,7 @@ function CanvasAuditScene() {
     <div className="flex flex-col gap-2">
       {/* Above the board, which is as tall as the window. */}
       <p data-sent-to-chat className="text-xs text-muted-foreground">
-        {sent ? `Sent to the chat: ${sent}` : "Press Fix it on a card: what the chat is sent shows here."}
+        {sent ? `Sent to the chat: ${sent}` : "Press Draft the fix on a card: what the chat is sent shows here."}
       </p>
       <CanvasBoardScene docs={AUDIT_FRAME_DOCS} loadFrame={loadAuditFrame} conversationId="preview-audit" onSendMessage={send} idle={idle} tall />
     </div>
@@ -7692,7 +7762,7 @@ export const SCENES = [
     state: "the SEO audit as a frame, beside a brief",
     group: "Canvas",
     title: "The canvas with a site audit on it",
-    note: "Issue 950. The site-audit skill stores the audit's own report for the chat, and the board draws it with the report the SEO Audit screen draws (SiteHealthReport), at a report's width and under a report's pins. Press Fix it on a card: that one fix goes to the canvas chat in the words the audit screen sends (the line above the board shows them), and every Fix it waits while the agent works. It has no Versions button: the workspace's document view cannot draw it yet. Check: the first screen of the frame is the score, the verdict and the fix cards; nothing in it scrolls sideways at 390px; and the brief beside it is still there.",
+    note: "Issue 950. The site-audit skill stores the audit's own report for the chat, and the board draws it with the report the SEO Audit screen draws (SiteHealthReport), at a report's width and under a report's pins. Press Draft the fix on a card: that one fix goes to the canvas chat in the words the audit screen sends (the line above the board shows them), and every Draft the fix waits while the agent works. It has no Versions button: the workspace's document view cannot draw it yet. Check: the first screen of the frame is the score, the verdict and the fix cards; nothing in it scrolls sideways at 390px; and the brief beside it is still there.",
     render: () => <CanvasAuditScene />,
   },
   {
@@ -7834,14 +7904,15 @@ export const SCENES = [
   },
   {
     id: "app-card",
-    state: "pinned · not pinned · not pinned with every pin taken",
+    state: "pinned (both of Duct's own) · not pinned · not pinned with every pin taken",
     group: "Apps",
     title: "An app's card",
-    note: "A look inside, then the app's mark, its name, Pin, one line and who can open it. The look inside is the app itself drawn small and inert, with no host (RunThumbnail takes the row's id off), so nothing in it can call a tool or ask for access from a thumbnail: Daily brief, which declares tools, shows its cover. The whole card opens the app; Pin sits above that link and is its own tab stop. Pinned is the brand tint with a filled pin. With every pin taken, a card that is not pinned stops offering it, and the page's count says why. Project of one: every card reads Only you.",
+    note: "A look inside, then the app's mark, its name, Pin, one line and who can open it. The look inside is the app itself drawn small and inert, with no host (RunThumbnail takes the row's id off), so nothing in it can call a tool or ask for access from a thumbnail: Daily brief and SEO audit, the two apps Duct ships, declare tools and each shows its cover. The whole card opens the app; Pin sits above that link and is its own tab stop. Pinned is the brand tint with a filled pin. With every pin taken, a card that is not pinned stops offering it, and the page's count says why. Project of one: every card reads Only you.",
     render: () => (
       <div className="@container max-w-6xl">
         <TileGrid cols={3}>
           <AppCard app={SOLO_APP["Daily brief"]} pinned members={1} onTogglePin={() => {}} loadRow={loadAppRow} />
+          <AppCard app={SOLO_APP["SEO audit"]} pinned members={1} onTogglePin={() => {}} loadRow={loadAppRow} />
           <AppCard app={SOLO_APP["Late-fee calculator"]} members={1} onTogglePin={() => {}} loadRow={loadAppRow} />
           <AppCard app={SOLO_APP["Weekly numbers"]} full members={1} onTogglePin={() => {}} loadRow={loadAppRow} />
         </TileGrid>
@@ -7866,7 +7937,7 @@ export const SCENES = [
   },
   {
     id: "apps-page",
-    state: "six apps · 3 of 5 pinned · a project of one",
+    state: "seven apps · 3 of 5 pinned · a project of one",
     group: "Apps",
     title: "The Apps page",
     note: "Every app listed in the project, Duct's own first. The count beside the title is the page's one piece of state; pin and unpin here to move it. Cards hold to about 24rem: three columns at a laptop, two at the desktop app's width, one on a phone.",
@@ -7874,10 +7945,10 @@ export const SCENES = [
   },
   {
     id: "apps-page-full",
-    state: "5 of 5 pinned · the sixth cannot be",
+    state: "5 of 5 pinned · the other two cannot be",
     group: "Apps",
     title: "The Apps page with every pin taken",
-    note: "The count says what to do about it, and the one card that is not pinned stops offering Pin. Unpin any of the five and it comes back.",
+    note: "The count says what to do about it, and the two cards that are not pinned stop offering Pin. Unpin any of the five and it comes back.",
     render: () => <AppsPageScene pinned={5} members={3} />,
   },
   {
@@ -7898,11 +7969,11 @@ export const SCENES = [
   },
   {
     id: "apps-page-duct-only",
-    state: "only an app Duct made · the invitation follows the grid",
+    state: "only the two apps Duct made · the invitation follows the grid",
     group: "Apps",
-    title: "The Apps page with only Duct's own app on it",
+    title: "The Apps page with only Duct's own apps on it",
     note: "She has something to open and has still never asked for one of her own, so the same three requests follow the grid as a section, with no headline of its own and no second button: the header's is the filled one here, and the only one. Once one app is hers the section goes and that button is an outline again (the apps-page scene).",
-    render: () => <AppsPageScene pinned={1} apps={DUCT_ONLY} />,
+    render: () => <AppsPageScene pinned={2} apps={DUCT_ONLY} />,
   },
   {
     id: "apps-page-loading",
@@ -7999,6 +8070,126 @@ export const SCENES = [
     title: "Daily brief with no host",
     note: "Drawn from a row with no id, as a public share link draws it and as a card on the Apps page does (see app-card): every call is refused no_host, and the app shows its mark, its name and what it is for. No error words, no Access button. Before the host-less caller (lib/appHost.js createHostlessCaller) the first call was answered Method not found and the whole app was replaced by a failure card.",
     render: () => <DailyBriefCoverScene />,
+  },
+  {
+    id: "seo-audit",
+    state: "first open: the homepage check, seven of twelve",
+    group: "Apps",
+    title: "SEO audit: the homepage check",
+    note: "The second app Duct ships (src/shipped-apps/seo-audit), on its own page, with a faked host. Twelve free checks of the homepage, with no AI: a ring that says how many pass (a count, never a score out of 100), one sentence chosen the way the SEO Audit page chooses it, the count line, and a bar for each of the four questions. Then up to three to fix first, failures before warnings, each marked Fix now or Worth a look, and the full-audit card with the screen's one filled button. Every button that hands work on types a request into Canvas and sends nothing: here the request shows under the app. It holds her site's host and the app's own words, never a word read from the page. All 12 checks opens the twelve under the four questions. Check: 390, 1100, 1440, dark, one filled button, the fold opens, Check a competitor opens a field that says which sites it takes.",
+    render: () => <SeoAuditScene />,
+  },
+  {
+    id: "seo-audit-previous",
+    state: "a later day: what changed since the last visit",
+    group: "Apps",
+    title: "SEO audit with an earlier day to compare with",
+    note: "Three chips under the count line: how many checks were fixed and how many are new problems since that day, the first check that now passes, and the first new problem in her own words. Duct sends which checks changed and not how many passed that day, so the first chip counts those two lists and never claims a difference in passes. Check that the chips wrap and stay left of the ring's edge at 390.",
+    render: () => <SeoAuditScene answer={SEO_AUDIT.sevenLater} />,
+  },
+  {
+    id: "seo-audit-unchanged",
+    state: "a later day, and nothing moved",
+    group: "Apps",
+    title: "SEO audit when nothing changed since the last visit",
+    note: "Both lists came back empty: one chip says so, with the day.",
+    render: () => <SeoAuditScene answer={SEO_AUDIT.unchanged} />,
+  },
+  {
+    id: "seo-audit-audited",
+    state: "a full audit is stored: its score, its fixes, how it has moved",
+    group: "Apps",
+    title: "SEO audit once a full audit is stored",
+    note: "The app leads with the stored audit: its score out of 100 with its band, its own headline, findings across areas, what changed since the audit before as chips, and the four weakest areas. Do these next holds up to five fixes, the first large with the screen's one filled button. Draft the fix names a fix by its number and the report's reference, never by its title: the audit's sentences were written by a model from a crawled site and stay out of anything typed. Today's homepage check folds under it, and the scores of this audit and the ones before close the page. Check: one filled button, the fix cards line up, a fix with no page count says nothing about pages.",
+    render: () => <SeoAuditScene answer={SEO_AUDIT.audited} />,
+  },
+  {
+    id: "seo-audit-audited-long",
+    state: "a stored audit whose every sentence runs to its limit",
+    group: "Apps",
+    title: "SEO audit with what an audit actually writes",
+    note: "The headline at 240 characters, every fix title at 160 with a word of 70 and nowhere to break, a long address, an area with a long name, a score that fell, page counts in the thousands. Nothing may push the page wider than its frame: each part wraps anywhere and every button keeps its label on the page.",
+    render: () => <SeoAuditScene answer={SEO_AUDIT.auditedLong} />,
+  },
+  {
+    id: "seo-audit-competitor",
+    state: "a competitor's homepage, two checks still unread",
+    group: "Apps",
+    title: "SEO audit on a competitor's site",
+    note: "The same check for a site the project names, said to be a competitor's in the top line and beside Homepage check, with the way back to her own site. It is not hers to fix: no Draft the fix, no full-audit card, and what fell short is named by the check and what was found. Two checks did not answer in time: they are said as that in the count line and in the fold, never as failures. Here the scene opens straight on the competitor; from any other scene, Check a competitor and any address gets this answer.",
+    render: () => <SeoAuditScene opensOn={SEO_AUDIT.competitor} />,
+  },
+  {
+    id: "seo-audit-not-named",
+    state: "an address the project does not name",
+    group: "Apps",
+    title: "SEO audit when a typed site is not one of the project's",
+    note: "Press Check a competitor, type any address and check it: Duct refuses a site the project does not name. The field stays open with what she typed still in it and says what to do, and her own result stays underneath. Cancel lets go of it.",
+    render: () => <SeoAuditScene competitor={null} />,
+  },
+  {
+    id: "seo-audit-long",
+    state: "a long address, a title with no place to break, a sitemap in the thousands",
+    group: "Apps",
+    title: "SEO audit with long words",
+    note: "A 60-character host, a 142-character title holding one word of 70, one failure and seven warnings, two new problems since the last visit, 1,248 pages. The headline, the top line, the chips and the fold's quoted title each wrap anywhere; nothing scrolls sideways at 390 or at 150% text.",
+    render: () => <SeoAuditScene answer={SEO_AUDIT.long} />,
+  },
+  {
+    id: "seo-audit-reading",
+    state: "the first answer is on its way",
+    group: "Apps",
+    title: "SEO audit, reading the site",
+    note: "The score card's own shape, empty: the ring's track, twelve stones, and a line that says what is happening and that no AI is used. On first open the app does not know the site's name yet, so it reads your homepage; a fresh read of a known site names it. After eight seconds the line says a slow site can take half a minute. Here the host never answers: after its 30 second limit the app shows that the check did not finish.",
+    render: () => <SeoAuditScene never />,
+  },
+  {
+    id: "seo-audit-no-site",
+    state: "the project has no website",
+    group: "Apps",
+    title: "SEO audit with no site to check",
+    note: "What the check answers, as the four questions, and where to add a website, in words: an app opens nothing by itself, so there is no link, and no button because nothing changes until she adds one.",
+    render: () => <SeoAuditScene answer={SEO_AUDIT.noSite} />,
+  },
+  {
+    id: "seo-audit-blocked",
+    state: "the site turned Duct's reader away",
+    group: "Apps",
+    title: "SEO audit when the site answers with a wall",
+    note: "A bot wall or a sign-in page answered, so there is nothing fair to score, and for her own site that is itself worth saying: a search engine may be meeting the same wall. The filled button types the full audit's request into Canvas; Check again reads the site now.",
+    render: () => <SeoAuditScene answer={SEO_AUDIT.blocked} />,
+  },
+  {
+    id: "seo-audit-failed",
+    state: "too many checks in a row: try again in 24 minutes",
+    group: "Apps",
+    title: "SEO audit when the check didn't finish",
+    note: "Any refusal with no earlier result to fall back on: the headline owns the failure, one line says why in the app's own words (here the wait, in minutes), and Try again asks once more without forcing a fresh read. A refusal that trying cannot change (signed out, an address that is not public) has no button.",
+    render: () => <SeoAuditScene refusal={SEO_AUDIT_REFUSALS.rateLimited} />,
+  },
+  {
+    id: "seo-audit-unreachable",
+    state: "the site gave no answer at all",
+    group: "Apps",
+    title: "SEO audit when the site could not be reached",
+    note: "On first open the app does not know the site's name, so the line says your site.",
+    render: () => <SeoAuditScene refusal={SEO_AUDIT_REFUSALS.fetchFailed} />,
+  },
+  {
+    id: "seo-audit-turned-off",
+    state: "the web is switched off under Access",
+    group: "Apps",
+    title: "SEO audit, switched off",
+    note: "She turned off what the app reads. It says so and where to turn it back on: Access is the host's button above the app, which the app cannot press for her.",
+    render: () => <SeoAuditScene refusal={SEO_AUDIT_REFUSALS.turnedOff} />,
+  },
+  {
+    id: "seo-audit-cover",
+    state: "no host: a share link, a card's look inside",
+    group: "Apps",
+    title: "SEO audit with no host",
+    note: "Drawn from a row with no id: every call is refused no_host, and the app shows its mark, its name and what it is for. No error words, no Access button.",
+    render: () => <SeoAuditCoverScene />,
   },
   {
     id: "split-workspace-collapse",
@@ -8099,10 +8290,10 @@ export const SCENES = [
   },
   {
     id: "nav-apps",
-    state: "open on the Apps page · an app open · closed · five pins · none pinned",
+    state: "open on the Apps page · an app open · closed · five pins · an audit running · none pinned",
     group: "AppSidebar",
     title: "Apps in the sidebar, with the pinned apps under it",
-    note: "Apps sits right after Canvas, and only once the project has an app. Under it are the apps this person pinned, in the order they pinned them, each with its own mark; the chevron opens and closes the list and the choice is remembered. One row is marked at a time: with a pinned app open that is the app's row, and Apps itself only when that row is not showing (the list is closed, or the app is not pinned). With nothing pinned there is no chevron. Check that the pinned marks share an edge, that the names start on one line with each other, and that a long name ends in an ellipsis, never a second line.",
+    note: "Apps sits right after Canvas, and only once the project has an app. Under it are the apps this person pinned, in the order they pinned them, each with its own mark; the chevron opens and closes the list and the choice is remembered. One row is marked at a time: with a pinned app open that is the app's row, and Apps itself only when that row is not showing (the list is closed, or the app is not pinned). An audit still running is marked the same way: on the SEO audit app's row, which took the place of the SEO Audit row (issue 950), or on Apps when that row is not showing. With nothing pinned there is no chevron. Check that the pinned marks share an edge, that the names start on one line with each other, and that a long name ends in an ellipsis, never a second line.",
     render: () => (
       <SidebarProvider className="min-h-0">
         <div className="flex flex-wrap items-start gap-6">
@@ -8110,6 +8301,8 @@ export const SCENES = [
           <AppsNavScene label="A pinned app open" at={`/apps/${SOLO_APPS[1].app_id}`} />
           <AppsNavScene label="Closed, the same app open" at={`/apps/${SOLO_APPS[1].app_id}`} startOpen={false} />
           <AppsNavScene label="Five pinned, the most there can be" pinned={5} at="/canvas" />
+          <AppsNavScene label="An audit running, its app pinned" at="/canvas" auditWorking />
+          <AppsNavScene label="An audit running, the list closed" at="/canvas" startOpen={false} auditWorking />
           <AppsNavScene label="Nothing pinned" pinned={0} />
         </div>
       </SidebarProvider>

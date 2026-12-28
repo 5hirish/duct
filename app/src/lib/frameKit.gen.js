@@ -5,9 +5,9 @@
 
 export const FRAME_KIT = {
   "core": {
-    "path": "/frame-kit/kit-02941f08acaa.js",
-    "integrity": "sha384-XFkrZxFxNqe5INegaWNGglukUTOmdpzjz1r1ul39mRHnVuG3EBdpzOcrqPjKRpY8",
-    "bytes": 358100
+    "path": "/frame-kit/kit-c2d1425549fc.js",
+    "integrity": "sha384-OzDh5oAqiPHWImsYaIGTj9Fv3hf95pQz+8S5cK9cYkYiyVV6eKYzMujxJg7+/UOK",
+    "bytes": 358119
   },
   "charts": {
     "path": "/frame-kit/charts-deaf71324060.js",

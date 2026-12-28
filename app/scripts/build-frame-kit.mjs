@@ -214,7 +214,7 @@ async function reference(icons) {
   }
   lines.push("", "## duct/host: what the app reaches through Duct", "");
   lines.push("Every call goes through Duct to a tool the manifest declares in `capabilities.tools`; a page drawn alone has no host and each call fails with code `no_host`, so draw the run first.");
-  lines.push("- `callTool(name, args)`: a tool's structured result; throws `HostError` (`.message`, `.code`: `not_declared`, `rate_limited`, `too_large`, `no_host`, …)");
+  lines.push("- `callTool(name, args)`: a tool's structured result; throws `HostError` (`.message`, `.code`: `not_declared`, `rate_limited`, `too_large`, `no_host`, …; `.data`: the refusal's other fields, such as `retry_after`)");
   lines.push("- `useTool(name, args)`: `{ data, error, loading, reload }`, called again when `args` change");
   lines.push("- `useStored(key, initial)`: `[value, setValue, { loaded, saving, error }]`, state kept between visits (needs `storage`)");
   lines.push("- `storage.get(key)`, `.set(key, value)`, `.delete(key)`, `.list(prefix)`: JSON values (needs `storage`)");

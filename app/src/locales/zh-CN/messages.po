@@ -6006,6 +6006,14 @@ msgstr "起草项目的描述、受众和竞争对手"
 msgid "Draft post"
 msgstr "草稿帖子"
 
+#: src/components/artifacts/blocks/ActionCards.jsx
+msgid "Draft the fix"
+msgstr "起草修复方案"
+
+#: src/components/artifacts/blocks/ActionCards.jsx
+msgid "Draft the fix, number {rank}"
+msgstr "起草修复方案，第 {rank} 项"
+
 #: src/components/content/PlanViewport.jsx
 msgid "Draft the next post"
 msgstr "起草下一篇帖子"
@@ -7277,16 +7285,16 @@ msgid "Fix first"
 msgstr "优先修复"
 
 #: src/components/artifacts/blocks/ActionCards.jsx
-msgid "Fix it"
-msgstr "修复"
+#~ msgid "Fix it"
+#~ msgstr "修复"
 
 #: src/components/artifacts/blocks/ActionCards.jsx
-msgid "Fix it with Duct"
-msgstr "使用 Duct 修复"
+#~ msgid "Fix it with Duct"
+#~ msgstr "使用 Duct 修复"
 
 #: src/components/artifacts/blocks/ActionCards.jsx
-msgid "Fix it, number {rank}"
-msgstr "修复它，第 {rank} 项"
+#~ msgid "Fix it, number {rank}"
+#~ msgstr "修复它，第 {rank} 项"
 
 #: src/components/artifacts/blocks/ActionCards.jsx
 #~ msgid "Fix number {rank}"
@@ -11861,6 +11869,10 @@ msgstr "正在打开会话…"
 msgid "Opening the report…"
 msgstr "正在打开报告…"
 
+#: src/app/(app)/audit/seo/page.jsx
+msgid "Opening the SEO audit…"
+msgstr "正在打开 SEO 审计…"
+
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Opening the session…"
 msgstr "正在打开会话…"
@@ -15191,7 +15203,6 @@ msgstr "SEO 审计"
 
 #: src/app/(app)/audit/seo/page.jsx
 #: src/lib/breadcrumbs.js
-#: src/lib/navigation.js
 #: src/lib/usageApi.js
 msgid "SEO Audit"
 msgstr "SEO 审计"
@@ -17146,8 +17157,12 @@ msgid "The reply is ready when you are."
 msgstr "回复已准备就绪，等你确认。"
 
 #: src/lib/skills.js
-msgid "The report appears on your canvas. Press Fix it on any fix and Duct works out that one change with you. Your site is never changed for you."
-msgstr "报告会出现在你的画布上。在任意修复项上点击“修复”，Duct 都会与你共同确定该项修改。你的网站绝不会被擅自修改。"
+msgid "The report appears on your canvas. Press Draft the fix on any fix and Duct works out that one change with you. Your site is never changed for you."
+msgstr "报告会显示在你的画布上。点击任意修复项上的“起草修复方案”，Duct 会与你共同制定该项变更。你的网站绝不会被自动修改。"
+
+#: src/lib/skills.js
+#~ msgid "The report appears on your canvas. Press Fix it on any fix and Duct works out that one change with you. Your site is never changed for you."
+#~ msgstr "报告会出现在你的画布上。在任意修复项上点击“修复”，Duct 都会与你共同确定该项修改。你的网站绝不会被擅自修改。"
 
 #: src/lib/skills.js
 msgid "The report appears on your canvas. Set it to refresh weekly and the same page shows the new numbers."

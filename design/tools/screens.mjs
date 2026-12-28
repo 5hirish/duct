@@ -387,16 +387,40 @@ export const SCREENS = [
   canvasState("daily-brief-turned-off", "Daily brief · switched off"),
   canvasState("daily-brief-failed", "Daily brief · the idea did not arrive"),
   canvasState("daily-brief-cover", "Daily brief · no host"),
-  { id: "seo-audit", group: "Work", title: "SEO Audit", route: "/audit/seo", open: framed("/audit/seo") },
+  // SEO audit (#950), the second app Duct ships, state by state, shot from
+  // /preview for the same reason.
+  canvasState("seo-audit", "SEO audit · the homepage check"),
+  canvasState("seo-audit-previous", "SEO audit · what changed since the last visit"),
+  canvasState("seo-audit-unchanged", "SEO audit · nothing changed"),
+  canvasState("seo-audit-audited", "SEO audit · a full audit is stored"),
+  canvasState("seo-audit-audited-long", "SEO audit · an audit's own long sentences"),
+  canvasState("seo-audit-competitor", "SEO audit · a competitor's site"),
+  canvasState("seo-audit-not-named", "SEO audit · a site the project does not name", async (page) => {
+    const app = page.frameLocator("iframe").first();
+    await app.getByRole("button", { name: "Check a competitor" }).click();
+    await app.getByLabel("A competitor's website").fill("notnamed.example");
+    await app.getByRole("button", { name: "Check this site" }).click();
+    await page.waitForTimeout(2000);
+  }),
+  canvasState("seo-audit-long", "SEO audit · long words"),
+  canvasState("seo-audit-reading", "SEO audit · reading the site"),
+  canvasState("seo-audit-no-site", "SEO audit · no website yet"),
+  canvasState("seo-audit-blocked", "SEO audit · the site turned the reader away"),
+  canvasState("seo-audit-failed", "SEO audit · the check did not finish"),
+  canvasState("seo-audit-unreachable", "SEO audit · the site could not be reached"),
+  canvasState("seo-audit-turned-off", "SEO audit · switched off"),
+  canvasState("seo-audit-cover", "SEO audit · no host"),
+  // The screen the app took the place of. /audit/seo now sends a person on to
+  // the app and keeps this screen for onboarding's arrival (`seoCheckPath`:
+  // a crawl, a parked audit), so both are opened the way onboarding opens them.
+  // A session nobody parked leaves the field as it always opened.
+  { id: "seo-audit", group: "Work", title: "SEO Audit · the screen onboarding lands on", route: "/audit/seo", open: framed("/audit/seo?session=none") },
   {
-    // The free score after "Check my site": the story's prefetch answer
-    // carries it (scripts/shots/routes/onboarding.mjs).
+    // The free score, read from the crawl onboarding made: the story's
+    // prefetch answer carries it (scripts/shots/routes/onboarding.mjs).
     id: "seo-audit-score", group: "Work", title: "SEO Audit · the free score", route: "/audit/seo",
     open: async ({ page, app, story }) => {
-      await framed("/audit/seo")({ page, app, story });
-      const field = page.locator("#url");
-      if (!(await field.inputValue())) await field.fill(story.company.site);
-      await page.getByRole("button", { name: "Check my site" }).click();
+      await framed("/audit/seo?crawl=crawl-solo")({ page, app, story });
       await page.getByText("out of 100").waitFor({ timeout: 20000 });
       await page.waitForTimeout(1500);
     },

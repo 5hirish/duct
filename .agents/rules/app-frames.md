@@ -100,7 +100,13 @@ the document itself. Everything a model wrote is untrusted: it runs in
   both. Its words are English and outside the catalogue. No year in its
   source, comments included: the backend refuses a source that repeats a
   figure of its run, and the run's window holds the year. Daily brief (#910)
-  is the first: `/preview` `daily-brief*`, one scene a state.
+  is the first: `/preview` `daily-brief*`, one scene a state. SEO audit (#950)
+  is the second: `/preview` `seo-audit*`. It asks `site_check`, then `audit_summary` for her own site, and words a
+  refusal from its code and the tool's other fields, which the kit's
+  `HostError` carries as `data`. Every request it types into Canvas holds its
+  own words, her site's host, a fix's number, a date and the audit's
+  reference, never a word read from a page or a report
+  (`lib/__tests__/seoAudit.test.js` feeds it hostile ones).
 - **`app/scripts/check-frame.mjs` measures a stored page or app as drawn**
   (contrast, text size, names, targets, overflow); the canvas eval runs it.
 - **Refresh weekly is offered only when `canRefresh` finds a source to read

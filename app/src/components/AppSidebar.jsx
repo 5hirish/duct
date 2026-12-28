@@ -80,6 +80,9 @@ import { StarFrom, recordStar } from "@/components/StarAsk";
 // The wordmark is the brand, lower-case by design, and not copy: it is the one
 // string on the sidebar a translator must never touch.
 const WORDMARK = "duct";
+// Where an audit's own workspace lives (app/(app)/audit/seo/[sessionId]): a run
+// this tab left there is what `auditWorking` looks for.
+const AUDIT_WORKSPACE_ROUTE = "/audit/seo";
 import {
   PROJECTS_CHANGED,
   getActiveProjectId,
@@ -95,7 +98,7 @@ import { runsUnder } from "@/lib/liveRuns";
 import { useLiveRuns } from "@/hooks/useLiveRuns";
 import { useScheduledWaiting } from "@/hooks/useScheduledWaiting";
 import { useApps, useAppsNavOpen } from "@/hooks/useApps";
-import { appHref, appIcon, appIdFromPath, pinnedApps } from "@/lib/appPins";
+import { ShippedApp, appHref, appIcon, appIdFromPath, pinnedApps, shippedApp } from "@/lib/appPins";
 import { LanguageMenuItem } from "@/components/LanguageMenu";
 
 // ---------------------------------------------------------------------------
@@ -719,9 +722,14 @@ export function NavRow({ item, active = false, working = false, waiting = 0, cou
  * A pinned row is the height of a finger where there is no mouse: these are
  * the sidebar's shortest rows, and the ones opened most.
  *
+ * `workingAppId` is a pinned app with a run still going in this tab: the
+ * SEO audit app while an audit runs (#950), since it took the place of the
+ * sidebar row that used to pulse. `working` puts the same mark on Apps
+ * itself, for when that app's row is not showing.
+ *
  * Given its state (`pinned`, `open`) so /preview can draw every one of them.
  */
-export function AppsNavRow({ item, pinned = [], activeAppId = "", active = false, open = true, onToggle }) {
+export function AppsNavRow({ item, pinned = [], activeAppId = "", workingAppId = "", active = false, working = false, open = true, onToggle }) {
   const { t } = useLingui();
   const listId = useId();
   const hasPins = pinned.length > 0;
@@ -729,6 +737,7 @@ export function AppsNavRow({ item, pinned = [], activeAppId = "", active = false
     <NavRow
       item={item}
       active={active}
+      working={working}
       action={hasPins && (
         <SidebarMenuAction
           type="button"
@@ -758,6 +767,9 @@ export function AppsNavRow({ item, pinned = [], activeAppId = "", active = false
                   <Link href={appHref(app.app_id)} title={title}>
                     <Icon aria-hidden="true" />
                     <span>{title}</span>
+                    {app.app_id === workingAppId && (
+                      <span role="img" aria-label={t`Working…`} className="ml-auto size-2 shrink-0 animate-pulse rounded-full bg-primary" />
+                    )}
                   </Link>
                 </SidebarMenuSubButton>
               </SidebarMenuSubItem>
@@ -777,19 +789,25 @@ export function AppsNavRow({ item, pinned = [], activeAppId = "", active = false
  * so Apps itself is marked only when that row is not on screen: the app is
  * not pinned, the list is closed, or the sidebar is down to its icons.
  */
-function SidebarApps({ item, apps, pins, pathname, here }) {
+function SidebarApps({ item, apps, pins, pathname, here, auditWorking }) {
   const { state, isMobile } = useSidebar();
   const [open, toggle] = useAppsNavOpen();
   const pinned = pinnedApps(apps, pins);
   const activeAppId = appIdFromPath(pathname);
   const listShowing = open && (isMobile || state === "expanded");
   const ownRowShowing = listShowing && pinned.some((app) => app.app_id === activeAppId);
+  // One mark, as one row is marked: on the app's own row, or on Apps when
+  // that row is not on screen (not pinned, the list closed, icons only).
+  const workingAppId = (auditWorking && shippedApp(apps, ShippedApp.SEO_AUDIT)?.app_id) || "";
+  const workingRowShowing = listShowing && pinned.some((app) => app.app_id === workingAppId);
   return (
     <AppsNavRow
       item={item}
       pinned={pinned}
       activeAppId={activeAppId}
+      workingAppId={workingAppId}
       active={here && !ownRowShowing}
+      working={Boolean(workingAppId) && !workingRowShowing}
       open={open}
       onToggle={toggle}
     />
@@ -806,6 +824,9 @@ export default function AppSidebar() {
   const liveRuns = useLiveRuns();
   // What is listed under Apps in this project, and this person's pins.
   const { apps, pins } = useApps();
+  // An audit this tab left running: its workspace has no row of its own any
+  // more, so the app that shows its result carries the mark.
+  const auditWorking = runsUnder(liveRuns, AUDIT_WORKSPACE_ROUTE).length > 0;
 
   function isActive(item) {
     if (!item.matchPrefix || !pathname) return false;
@@ -874,7 +895,7 @@ export default function AppSidebar() {
                       // Nobody is shown an empty section: Apps is a place
                       // once the project has one.
                       if (apps.length === 0) return null;
-                      return <SidebarApps key={item.key} item={item} apps={apps} pins={pins} pathname={pathname} here={isActive(item)} />;
+                      return <SidebarApps key={item.key} item={item} apps={apps} pins={pins} pathname={pathname} here={isActive(item)} auditWorking={auditWorking} />;
                     }
                     const count = item.badge === "connections" ? connectionCount : 0;
                     const waiting = item.badge === "scheduled" ? scheduledWaiting : 0;

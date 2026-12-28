@@ -74,7 +74,8 @@ const P = STORY.project.id;
 const ROUTES = process.env.ROUTES
   ? process.env.ROUTES.split(",")
   : [
-      "/insights/organic-growth", "/audit/seo", "/content", "/content?tab=brand", "/execute", "/connections",
+      // The SEO hub as onboarding reaches it: without a parameter it sends a person on to the SEO audit app (#950).
+      "/insights/organic-growth", "/audit/seo?session=none", "/content", "/content?tab=brand", "/execute", "/connections",
       "/apps", "/artifacts", "/activity", "/usage", "/projects", `/project/${P}`,
       "/settings/models", "/settings/profile", "/settings/agents",
       "/memory", `/project/${P}/memory`,

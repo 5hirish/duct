@@ -21,12 +21,17 @@ propose_change     10 an hour                  each is a card to review
 storage, db        60 writes a minute per app  a write is a row and a log
 post_ideas         12 reads in 10 minutes      a read asks several vendors
 post_ideas         6 model calls an hour       billed to the member's key
+site_check         30 answers in 10 minutes    each reads what the app kept
+site_check         6 fetches an hour           a request to someone's site
+audit_summary      site_check's 30 answers     it reads a report the project holds
 ask_duct           30 tellings in 10 minutes   each is a press of theirs
 =================  ==========================  ==========================
 
 ``post_ideas`` has two because it does two things: it reads the week on every
 open with nothing kept for the day, and calls a model only when the week is
-worth it (``ideas.py``). A kept answer costs neither.
+worth it (``ideas.py``). A kept answer costs neither. ``site_check`` has two
+as well: every answer reads what the app kept, and only a site not yet
+checked today, or one asked for again, is fetched (``site_check.py``).
 
 A result past ``MAX_RESULT_BYTES`` is refused rather than cut, so an app never
 draws half a table as if it were whole.
@@ -56,6 +61,7 @@ import json
 import logging
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -108,11 +114,17 @@ ACTION_IDEAS_WRITTEN = "app.ideas_written"
 # with ``app``: a shipped app's key, or this for one somebody made.
 EVENT_ASKED_DUCT = "app_asked_duct"
 EVENT_IDEAS_SHOWN = "app_ideas_shown"
+EVENT_SITE_CHECKED = "app_site_checked"
 MADE_BY_A_MEMBER = "member"
 APP_AGENT_TYPE = "app"
 #: The scopes an app's calls to Duct's MCP server tools carry: reading the
 #: project, its sources and its memory. No write scope, whatever it declared.
 _APP_SCOPES = "projects data memory"
+# How far the app's "today" may sit from the server's. The reader's local date
+# is a day ahead or behind UTC for half the world; anything further is a wrong
+# clock or a made-up day, and would mint a day's answer (a model call, a fetch
+# of someone's site) per date.
+TODAY_SLACK_DAYS = 1
 
 
 @dataclass
@@ -171,6 +183,16 @@ def refused(code: str, message: str, **extra: Any) -> dict[str, Any]:
     return {"content": [{"type": "text", "text": message}], "structuredContent": payload, "isError": True}
 
 
+class _Refused(Exception):
+    """A tool's work stopped for a reason the app is told as a code: raised
+    with the refusal deep in a tool's own module (``ideas.py``,
+    ``site_check.py``), and answered by that tool's entry point."""
+
+    def __init__(self, result: dict) -> None:
+        super().__init__(result["structuredContent"]["code"])
+        self.result = result
+
+
 def _limited(limit: RateLimit, key: str) -> dict | None:
     allowed, retry = limit.allow(key)
     if allowed:
@@ -190,6 +212,20 @@ def _release(ctx: AppCall) -> None:
     session holds one only inside a transaction, and takes one again when it
     is next used. Read what the call needs after this off the rows first."""
     ctx.session.commit()
+
+
+def local_day(today: Any, *, server_today: date | None = None) -> date:
+    """The day an answer kept by the day is for (``post_ideas``,
+    ``site_check``): the reader's own ``today`` when it is a date within
+    ``TODAY_SLACK_DAYS`` of the server's, else the server's."""
+    ours = server_today or utcnow().date()
+    try:
+        theirs = date.fromisoformat(today) if isinstance(today, str) else None
+    except ValueError:
+        theirs = None
+    if theirs is None or abs((theirs - ours).days) > TODAY_SLACK_DAYS:
+        return ours
+    return theirs
 
 
 def app_name(ctx: AppCall) -> str:
@@ -494,6 +530,15 @@ def run_call(ctx: AppCall, name: Any, arguments: Any) -> dict[str, Any]:
             from service.app_host.ideas import post_ideas
 
             return _cap(post_ideas(ctx, arguments))
+        if name == "site_check":
+            # A module of its own too: it reads the audit's checks, and keeps a day.
+            from service.app_host.site_check import site_check
+
+            return _cap(site_check(ctx, arguments))
+        if name == "audit_summary":
+            from service.app_host.site_check import stored_audit
+
+            return _cap(stored_audit(ctx, arguments))
         runner = {"storage": _storage, "db": _db, "web_fetch": _web_fetch, "web_search": _web_search, "propose_change": _propose}[name]
         return _cap(runner(ctx, arguments))
     except StorageRefused as exc:
@@ -506,6 +551,6 @@ def run_call(ctx: AppCall, name: Any, arguments: Any) -> dict[str, Any]:
 
 __all__ = [
     "ACTION_ASKED_DUCT", "ACTION_DATA_SAVED", "ACTION_IDEAS_WRITTEN", "EVENT_ASKED_DUCT", "EVENT_IDEAS_SHOWN",
-    "MADE_BY_A_MEMBER", "MAX_RESULT_BYTES", "AppCall", "access_of", "answer_permission", "app_name", "declared",
-    "ok", "refused", "run_call",
+    "EVENT_SITE_CHECKED", "MADE_BY_A_MEMBER", "MAX_RESULT_BYTES", "TODAY_SLACK_DAYS", "AppCall", "access_of",
+    "answer_permission", "app_name", "declared", "local_day", "ok", "refused", "run_call",
 ]

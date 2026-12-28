@@ -113,6 +113,18 @@ the format is: `docs/engineering/artifact-format.md`.
   the frame opens Canvas with a request typed, and the server never runs it
   or reads what it was given. A new tool the page runs is a catalogue entry
   with that flag, declared and given a reason like any other.
+- **One tool opens a site, and it calls no model.** `site_check`
+  (`service/app_host/site_check.py`, #950) answers the twelve free homepage
+  checks for the project's own website or a site it names, by the audit's own
+  code (`agents/audit/prefetch.score_once`): a check or a threshold changes
+  there, never here. A site is fetched once a day and kept by host and day
+  (kind `check`, thirty days); `again` replaces the day, and `previous`
+  compares with an earlier one. Of another site the app names the host
+  alone, held to `WebReach`; no address is opened that is not public. Its
+  facts are cut to size before a day is kept. The stored audit in brief is
+  `audit_summary`, a tool of its own under the project's details
+  (`agents/audit/summary.py` reads as `runFromAudit` does: change both). An answer is a product event (`app_site_checked`),
+  never an `activity_logs` row (`tests/test_site_check.py`).
 - **What an app did is counted in two places, and neither holds a word of
   it.** A day's ideas being written is an `activity_logs` row
   (`app.ideas_written`) and every answer a product event (`app_ideas_shown`);
@@ -129,7 +141,8 @@ the format is: `docs/engineering/artifact-format.md`.
   (`SHIPPED_META`) is a member's own change: it is theirs, and no release
   is written over it. It passes the build an agent's app passes, has no
   author, and is left out of project memory and of the week's work. A failure
-  there never fails the list (`tests/test_shipped_apps.py`).
+  there never fails the list. A listing names its shipped app by key
+  (`shipped`), never by title (`tests/test_shipped_apps.py`).
 
 ## What the agent writes reaches the board
 

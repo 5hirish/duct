@@ -62,6 +62,13 @@ CATALOGUE: dict[str, AppTool] = {
         AppTool("post_ideas", USES_DATA, open_world=True),
         AppTool("web_search", USES_WEB, open_world=True),
         AppTool("web_fetch", USES_WEB, open_world=True),
+        # A site's twelve free homepage checks (``site_check.py``): it opens a
+        # public page, and the title and headings it reports are the site's.
+        AppTool("site_check", USES_WEB, open_world=True),
+        # The newest full audit stored in the project for its own site, in
+        # brief (``site_check.py``). The project's, so a member allows it
+        # apart from the page ``site_check`` opens; its sentences are a model's.
+        AppTool("audit_summary", USES_PROJECT),
         AppTool("propose_change", USES_CHANGES, writes=True),
         AppTool("storage", USES_STORAGE, writes=True),
         AppTool("db", USES_STORAGE, writes=True),
@@ -73,7 +80,10 @@ CATALOGUE: dict[str, AppTool] = {
 #: is a way for what those tools returned to reach someone else (a change set
 #: every member reviews, an address on the project's site, a search query).
 #: Its storage is the member's own for the same reason (store.py).
-NOT_WITH_PERSONAL = frozenset({"propose_change", "web_fetch", "web_search"})
+#: ``site_check`` is here on both counts: the site it names is an address the
+#: app chose (a host, which a name server on the other side reads), and what
+#: it finds is kept for the whole project, under that host.
+NOT_WITH_PERSONAL = frozenset({"propose_change", "site_check", "web_fetch", "web_search"})
 
 #: A tool on one of the person's MCP servers: `mcp/<server>/<tool>`.
 MCP_PREFIX = "mcp/"

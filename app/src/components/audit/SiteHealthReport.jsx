@@ -19,7 +19,7 @@ const NAMES = { areas: AREAS };
  * the report it replaces was handed, so every audit already stored opens
  * here without a new run.
  *
- * @param onFix     `(fix)` when "Fix it" is pressed: the caller hands that one
+ * @param onFix     `(fix)` when "Draft the fix" is pressed: the caller hands that one
  *                  fix to the audit agent. Without it the cards have no
  *                  button, which is right for a place with no agent to ask.
  * @param busy      The agent is working, so the buttons wait.

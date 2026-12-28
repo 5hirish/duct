@@ -6562,6 +6562,14 @@ msgstr "Draft a project's description, audience and competitors"
 msgid "Draft post"
 msgstr "Draft post"
 
+#: src/components/artifacts/blocks/ActionCards.jsx
+msgid "Draft the fix"
+msgstr "Draft the fix"
+
+#: src/components/artifacts/blocks/ActionCards.jsx
+msgid "Draft the fix, number {rank}"
+msgstr "Draft the fix, number {rank}"
+
 #: src/components/content/PlanViewport.jsx
 msgid "Draft the next post"
 msgstr "Draft the next post"
@@ -7934,16 +7942,16 @@ msgid "Fix first"
 msgstr "Fix first"
 
 #: src/components/artifacts/blocks/ActionCards.jsx
-msgid "Fix it"
-msgstr "Fix it"
+#~ msgid "Fix it"
+#~ msgstr "Fix it"
 
 #: src/components/artifacts/blocks/ActionCards.jsx
-msgid "Fix it with Duct"
-msgstr "Fix it with Duct"
+#~ msgid "Fix it with Duct"
+#~ msgstr "Fix it with Duct"
 
 #: src/components/artifacts/blocks/ActionCards.jsx
-msgid "Fix it, number {rank}"
-msgstr "Fix it, number {rank}"
+#~ msgid "Fix it, number {rank}"
+#~ msgstr "Fix it, number {rank}"
 
 #: src/components/artifacts/blocks/ActionCards.jsx
 #~ msgid "Fix number {rank}"
@@ -12906,6 +12914,10 @@ msgstr "Opening session…"
 msgid "Opening the report…"
 msgstr "Opening the report…"
 
+#: src/app/(app)/audit/seo/page.jsx
+msgid "Opening the SEO audit…"
+msgstr "Opening the SEO audit…"
+
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Opening the session…"
 msgstr "Opening the session…"
@@ -16407,7 +16419,6 @@ msgstr "SEO audit"
 
 #: src/app/(app)/audit/seo/page.jsx
 #: src/lib/breadcrumbs.js
-#: src/lib/navigation.js
 #: src/lib/usageApi.js
 msgid "SEO Audit"
 msgstr "SEO Audit"
@@ -18522,8 +18533,12 @@ msgid "The reply is ready when you are."
 msgstr "The reply is ready when you are."
 
 #: src/lib/skills.js
-msgid "The report appears on your canvas. Press Fix it on any fix and Duct works out that one change with you. Your site is never changed for you."
-msgstr "The report appears on your canvas. Press Fix it on any fix and Duct works out that one change with you. Your site is never changed for you."
+msgid "The report appears on your canvas. Press Draft the fix on any fix and Duct works out that one change with you. Your site is never changed for you."
+msgstr "The report appears on your canvas. Press Draft the fix on any fix and Duct works out that one change with you. Your site is never changed for you."
+
+#: src/lib/skills.js
+#~ msgid "The report appears on your canvas. Press Fix it on any fix and Duct works out that one change with you. Your site is never changed for you."
+#~ msgstr "The report appears on your canvas. Press Fix it on any fix and Duct works out that one change with you. Your site is never changed for you."
 
 #: src/lib/skills.js
 msgid "The report appears on your canvas. Set it to refresh weekly and the same page shows the new numbers."

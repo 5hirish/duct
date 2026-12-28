@@ -201,3 +201,54 @@ async def test_a_site_that_turned_the_crawler_away_gets_no_score(offline):
     offline["fetched"]["result"] = _Fetched(status=403, text="<html><title>Just a moment...</title></html>")
     entry = await prefetch.start_prefetch(ROOT, owner_id="guest-1")
     assert entry.status()["quick_check"] is None
+
+
+# -- the free score in one answer, for a caller nobody polls ------------------------
+
+
+async def test_the_score_in_one_answer_reads_the_root_and_the_plan_and_no_other_page(offline, monkeypatch):
+    planned: list[tuple[str, bool]] = []
+
+    async def plan(_client, root_url, *, light=False, **_kwargs):
+        planned.append((root_url, light))
+        return CrawlPlan(root_url=root_url, sitemap_url=root_url + "sitemap.xml", total_sitemap_urls=48), "User-agent: *\nDisallow: /\n", ""
+
+    monkeypatch.setattr(audit_crawl, "read_plan", plan)
+    root, score = await prefetch.score_once(ROOT, plan_wait=1.0)
+    assert root.title == "Meal plans | Acme" and score["complete"] is True
+    found = {c["id"]: c for c in score["checks"]}
+    assert found["sitemap"]["facts"] == {"pages": 48}
+    assert (found["indexable"]["status"], found["indexable"]["facts"]) == ("fail", {"reason": "robots"}), "robots.txt is read too"
+    assert planned == [(ROOT, True)] and offline["calls"] == [], "no crawl is started"
+    assert prefetch._entries == {}, "and no entry is kept for a poll that will never come"
+
+
+async def test_the_score_in_one_answer_stops_waiting_for_a_slow_plan_and_says_what_is_pending(offline, monkeypatch):
+    async def slow(_client, _root_url, **_kwargs):
+        await asyncio.sleep(1.0)
+
+    monkeypatch.setattr(audit_crawl, "read_plan", slow)
+    _root, score = await prefetch.score_once(ROOT, plan_wait=0.01)
+    assert score["complete"] is False
+    assert {c["id"] for c in score["checks"] if c["status"] == "pending"} == {"indexable", "sitemap"}
+
+    async def broken(_client, _root_url, **_kwargs):
+        raise RuntimeError("sitemap exploded")
+
+    monkeypatch.setattr(audit_crawl, "read_plan", broken)
+    _root, score = await prefetch.score_once(ROOT, plan_wait=1.0)
+    assert {c["id"] for c in score["checks"] if c["status"] == "unknown"} == {"indexable", "sitemap"}
+    assert score["complete"] is True, "nothing is waiting: the plan failed, and the page says so"
+
+
+async def test_the_score_in_one_answer_is_none_for_a_site_that_turned_us_away_and_reads_no_plan(offline, monkeypatch):
+    async def never(*_args, **_kwargs):
+        raise AssertionError("a bot wall's sitemap is nobody's question")
+
+    monkeypatch.setattr(audit_crawl, "read_plan", never)
+    offline["fetched"]["result"] = _Fetched(status=403, text="<html><title>Just a moment...</title></html>")
+    root, score = await prefetch.score_once(ROOT, plan_wait=1.0)
+    assert (root.http_status, score) == (403, None)
+    offline["fetched"]["result"] = _Fetched(status=0, text="")
+    with pytest.raises(SiteUnreachableError):
+        await prefetch.score_once(ROOT, plan_wait=1.0)

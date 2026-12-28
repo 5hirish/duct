@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  APP_ICON_NAMES, AppAccess, AppSource, AppsInvitation, PinRefusal, appHref, appIcon, appIdFromPath, appsFrom,
-  canPin, hasOwnApp, invitationFor, isPinned, pinCount, pinRefusalOf, pinnedApps, togglePin, whoCanOpen,
+  APP_ICON_NAMES, AppAccess, AppSource, AppsInvitation, PinRefusal, ShippedApp, appHref, appIcon, appIdFromPath, appsFrom,
+  canPin, hasOwnApp, invitationFor, isPinned, pinCount, pinRefusalOf, pinnedApps, shippedApp, togglePin, whoCanOpen,
 } from "../appPins.js";
 import { NAV_SECTIONS, navigableItems } from "../navigation.js";
 
@@ -43,8 +43,15 @@ describe("appsFrom", () => {
   it("fills what a row leaves out, and drops a row with no id", () => {
     const out = appsFrom({ apps: [{ app_id: "a" }, { title: "no id" }, null] });
     expect(out.apps).toEqual([
-      { app_id: "a", artifact_id: "", title: "", description: "", source: AppSource.MEMBER, icon: "", version: 0, updated_at: "" },
+      { app_id: "a", artifact_id: "", title: "", description: "", source: AppSource.MEMBER, shipped: "", icon: "", version: 0, updated_at: "" },
     ]);
+  });
+
+  it("finds the app Duct ships under a key by the listing's own word for it, never by its title", () => {
+    const { apps } = appsFrom({ apps: [app("mine", { title: "SEO audit" }), app("theirs", { title: "Renamed by a member", source: "duct", shipped: ShippedApp.SEO_AUDIT }), app("other", { shipped: 7 })] });
+    expect(shippedApp(apps, ShippedApp.SEO_AUDIT)).toMatchObject({ app_id: "theirs" });
+    expect(shippedApp(apps, "daily-brief")).toBeNull();
+    expect(shippedApp([], ShippedApp.SEO_AUDIT)).toBeNull();
   });
 
   it("keeps a pin once, in order, and only for an app that is listed", () => {
