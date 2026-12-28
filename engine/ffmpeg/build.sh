@@ -26,12 +26,14 @@ LAME_VERSION=4.1
 LAME_SHA256=9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11
 # Captions drawn on the video (#965): libass lays the text out, and it needs the
 # other three (FreeType reads the font, FriBidi orders mixed-direction text,
-# HarfBuzz shapes it). SPIKE: these hashes are of the files as downloaded on
-# 2026-12-28; no signature was checked yet.
+# HarfBuzz shapes it). How each was checked is in README.md beside this script.
 FREETYPE_VERSION=2.15.0
 FREETYPE_SHA256=93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5
-FRIBIDI_VERSION=1.0.18
-FRIBIDI_SHA256=1de5e8073d035388b71d0b2d452b1da1f8caeea8a7702997b401fe1b6250727f
+# FriBidi is taken from its signed tag, like x264, and not from its release
+# archive: the 1.0.18 archive carries tables made by an older FriBidi from
+# Unicode 14, and a build compiles those in place of the ones it makes itself
+# from the Unicode 18 files of the same release. This is tag v1.0.18.
+FRIBIDI_COMMIT=15393e4937aa95bcf865d92143735746aeb654fa
 HARFBUZZ_VERSION=15.2.0
 HARFBUZZ_SHA256=e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb
 LIBASS_VERSION=0.17.5
@@ -135,15 +137,21 @@ fetch "ffmpeg-$FFMPEG_VERSION.tar.xz" "$FFMPEG_SHA256" "https://ffmpeg.org/relea
 fetch "dav1d-$DAV1D_VERSION.tar.xz" "$DAV1D_SHA256" "https://downloads.videolan.org/pub/videolan/dav1d/$DAV1D_VERSION/dav1d-$DAV1D_VERSION.tar.xz"
 fetch "lame-$LAME_VERSION.tar.gz" "$LAME_SHA256" "https://downloads.sourceforge.net/project/lame/lame/$LAME_VERSION/lame-$LAME_VERSION.tar.gz"
 fetch "freetype-$FREETYPE_VERSION.tar.xz" "$FREETYPE_SHA256" "https://download.savannah.gnu.org/releases/freetype/freetype-$FREETYPE_VERSION.tar.xz"
-fetch "fribidi-$FRIBIDI_VERSION.tar.xz" "$FRIBIDI_SHA256" "https://github.com/fribidi/fribidi/releases/download/v$FRIBIDI_VERSION/fribidi-$FRIBIDI_VERSION.tar.xz"
 fetch "harfbuzz-$HARFBUZZ_VERSION.tar.xz" "$HARFBUZZ_SHA256" "https://github.com/harfbuzz/harfbuzz/releases/download/$HARFBUZZ_VERSION/harfbuzz-$HARFBUZZ_VERSION.tar.xz"
 fetch "libass-$LIBASS_VERSION.tar.xz" "$LIBASS_SHA256" "https://github.com/libass/libass/releases/download/$LIBASS_VERSION/libass-$LIBASS_VERSION.tar.xz"
-git init -q "$WORK/src/x264"
-git -C "$WORK/src/x264" fetch -q --depth 1 https://code.videolan.org/videolan/x264.git "$X264_COMMIT"
-git -C "$WORK/src/x264" -c advice.detachedHead=false -c core.autocrlf=false checkout -q FETCH_HEAD
-git -C "$WORK/src/x264" archive --format=tar.gz --prefix="x264-$X264_COMMIT/" -o "$SOURCES/x264-$X264_COMMIT.tar.gz" FETCH_HEAD
+# checkout <name> <commit> <url>: one commit of a repository, in $WORK/src/<name>,
+# and the same files as an archive in $SOURCES. git refuses a commit whose id
+# is not the hash of what it got, so the id is the check.
+checkout() {
+  git init -q "$WORK/src/$1"
+  git -C "$WORK/src/$1" fetch -q --depth 1 "$3" "$2"
+  git -C "$WORK/src/$1" -c advice.detachedHead=false -c core.autocrlf=false checkout -q FETCH_HEAD
+  git -C "$WORK/src/$1" archive --format=tar.gz --prefix="$1-$2/" -o "$SOURCES/$1-$2.tar.gz" FETCH_HEAD
+}
+checkout x264 "$X264_COMMIT" https://code.videolan.org/videolan/x264.git
+checkout fribidi "$FRIBIDI_COMMIT" https://github.com/fribidi/fribidi.git
 for archive in ffmpeg-$FFMPEG_VERSION.tar.xz dav1d-$DAV1D_VERSION.tar.xz lame-$LAME_VERSION.tar.gz \
-  freetype-$FREETYPE_VERSION.tar.xz fribidi-$FRIBIDI_VERSION.tar.xz harfbuzz-$HARFBUZZ_VERSION.tar.xz libass-$LIBASS_VERSION.tar.xz; do
+  freetype-$FREETYPE_VERSION.tar.xz harfbuzz-$HARFBUZZ_VERSION.tar.xz libass-$LIBASS_VERSION.tar.xz; do
   tar -xf "$SOURCES/$archive" -C "$WORK/src"
 done
 
@@ -172,7 +180,7 @@ export PKG_CONFIG_LIBDIR="$PREFIX/lib/pkgconfig"
 MESON_LIB=(--prefix="$PREFIX" --libdir=lib --buildtype=release --default-library=static --auto-features=disabled)
 (cd "$WORK/src/freetype-$FREETYPE_VERSION" && CC="$CC_BIN" meson setup build "${MESON_LIB[@]}" \
   ${MESON_PLATFORM[@]+"${MESON_PLATFORM[@]}"} && ninja -C build install)
-(cd "$WORK/src/fribidi-$FRIBIDI_VERSION" && CC="$CC_BIN" meson setup build "${MESON_LIB[@]}" -Ddocs=false -Dbin=false -Dtests=false \
+(cd "$WORK/src/fribidi" && CC="$CC_BIN" meson setup build "${MESON_LIB[@]}" -Ddocs=false -Dbin=false -Dtests=false \
   ${MESON_PLATFORM[@]+"${MESON_PLATFORM[@]}"} && ninja -C build install)
 # HarfBuzz's own programs, tests and its drawing and subsetting libraries are on unless told otherwise.
 (cd "$WORK/src/harfbuzz-$HARFBUZZ_VERSION" && CC="$CC_BIN" meson setup build "${MESON_LIB[@]}" \
@@ -210,7 +218,7 @@ cp "$WORK/src/lame-$LAME_VERSION/COPYING" "$OUT/licenses/lame-LGPL-2.0.txt"
 cp "$WORK/src/dav1d-$DAV1D_VERSION/COPYING" "$OUT/licenses/dav1d-BSD-2-Clause.txt"
 # FreeType offers two licences; beside GPL code it is taken under the GPL, and its own file says so.
 cp "$WORK/src/freetype-$FREETYPE_VERSION/LICENSE.TXT" "$OUT/licenses/freetype-FTL-or-GPL-2.0.txt"
-cp "$WORK/src/fribidi-$FRIBIDI_VERSION/COPYING" "$OUT/licenses/fribidi-LGPL-2.1.txt"
+cp "$WORK/src/fribidi/COPYING" "$OUT/licenses/fribidi-LGPL-2.1.txt"
 cp "$WORK/src/harfbuzz-$HARFBUZZ_VERSION/COPYING" "$OUT/licenses/harfbuzz-MIT.txt"
 cp "$WORK/src/libass-$LIBASS_VERSION/COPYING" "$OUT/licenses/libass-ISC.txt"
 rm -rf "$WORK" "$OUT/meson-$TARGET.ini"
