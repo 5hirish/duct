@@ -1,6 +1,7 @@
 // Thin wrappers around ffmpeg/ffprobe shared by the edit engine.
 import { execFileSync, spawnSync } from "node:child_process";
-import { statSync, writeFileSync } from "node:fs";
+import { existsSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import path from "node:path";
 
 export const FFMPEG = process.env.FFMPEG_BIN || "ffmpeg";
 export const FFPROBE = process.env.FFPROBE_BIN || "ffprobe";
@@ -39,6 +40,24 @@ export function guardInputs(args, on = safeInputs) {
     out.push(a);
   }
   return out;
+}
+
+/**
+ * Make the working file `file` unless it is there already, and say whether it was made.
+ *
+ * `write(tmp)` writes it under another name, and it gets its own only once the write has ended. A
+ * working file is reused because its name exists, so one a stopped run left half-written must never
+ * carry that name: a render that is stopped (Cancel, the app quitting) is killed mid-write, and a cut
+ * mix reused as "cached" is a video whose sound ends early with no error. The other name keeps the
+ * file's ending, because ffmpeg picks what to write from it.
+ */
+export function madeWhole(file, write) {
+  if (existsSync(file)) return false;
+  const tmp = `${file}.part${path.extname(file)}`;
+  rmSync(tmp, { force: true });
+  write(tmp);
+  renameSync(tmp, file);
+  return true;
 }
 
 /** ffprobe arguments for one file, under the same allowlists. */

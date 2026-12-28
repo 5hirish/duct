@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { countFrames, hasFfmpeg, probe, run, runForLog } from "../lib/ffmpeg.mjs";
+import { countFrames, hasFfmpeg, madeWhole, probe, run, runForLog } from "../lib/ffmpeg.mjs";
 import { existingFile } from "../lib/guard.mjs";
 import { JOBS, PROTOCOL, STILLS_MAX, THUMBNAIL_MAX, runJob } from "../helper.mjs";
 
@@ -364,6 +364,67 @@ test.skipIf(!ffmpeg)(
   },
   120_000,
 );
+
+test("a working file has its name only once it is whole", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "helper-whole-"));
+  try {
+    const file = path.join(dir, "master-0123.wav");
+    // A write that is stopped part way: the file has no name the next run would trust.
+    const stopped = () =>
+      madeWhole(file, (tmp) => {
+        writeFileSync(tmp, "half");
+        throw new Error("stopped");
+      });
+    expect(stopped).toThrow("stopped");
+    expect(readdirSync(dir)).toEqual(["master-0123.wav.part.wav"]);
+    // The next run writes it again, over what was left, and only then names it.
+    expect(madeWhole(file, (tmp) => writeFileSync(tmp, "whole"))).toBe(true);
+    expect(readdirSync(dir)).toEqual(["master-0123.wav"]);
+    expect(readFileSync(file, "utf8")).toBe("whole");
+    // And a whole one is never made twice.
+    const again = madeWhole(file, () => {
+      throw new Error("made again");
+    });
+    expect(again).toBe(false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test.skipIf(!ffmpeg)("a render that was stopped leaves nothing the next one trusts, and its half-made video goes", async () => {
+  // The working folder of the recording rendered above, put the way a stop in the middle of the sound
+  // leaves it: the sound's files half-written under their unfinished names, and none under their own.
+  // A render marks its working folder as used, so the one this recording's renders share is the newest.
+  expect((await job("render", { edit: edit(), out: "renders/before-a-stop.mp4", encoder: "draft" })).code).toBe(0);
+  const renders = path.join(root, ".duct", "render");
+  const [work] = readdirSync(renders).map((name) => path.join(renders, name)).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+  const sound = readdirSync(work).filter((name) => /^(master|src)-.*\.(wav|flac)$/.test(name) && !name.includes(".part."));
+  expect(sound.some((name) => name.startsWith("master-")) && sound.some((name) => name.startsWith("src-"))).toBe(true);
+  for (const name of sound) {
+    rmSync(path.join(work, name));
+    writeFileSync(path.join(work, `${name}.part${path.extname(name)}`), "half a file");
+  }
+  // And two videos that never got their names: one from a render stopped an hour ago, one being written now.
+  const [stopped, running] = [path.join(work, "out-0123456789abcdef.mp4"), path.join(work, "out-fedcba9876543210.mp4")];
+  writeFileSync(stopped, "half a video");
+  writeFileSync(running, "half a video");
+  const hourAgo = new Date(Date.now() - 3600 * 1000);
+  utimesSync(stopped, hourAgo, hourAgo);
+
+  const { code, result } = await job("render", { edit: edit(), out: "renders/after-a-stop.mp4", encoder: "draft" });
+  expect(code).toBe(0);
+  // The picture's batch was whole and is reused; the sound is made again, all two seconds of it.
+  expect(result).toMatchObject({ rendered: 0 });
+  const heard = runForLog(["-i", path.join(root, "renders", "after-a-stop.mp4"), "-vn", "-af", "astats=metadata=0", "-f", "null", "-"]);
+  expect(Number(/time=(\d+):(\d+):([\d.]+)/.exec(heard.slice(heard.lastIndexOf("time=")))?.[3])).toBeCloseTo(2, 1);
+  expect(existsSync(stopped)).toBe(false);
+  expect(existsSync(running)).toBe(true);
+  // What this render needed has its own name again. A half-written file of another plan's stays unfinished,
+  // under a name nothing reuses, until that plan is rendered or the sweep's wait is over.
+  const whole = readdirSync(work).filter((name) => /^(master|src)-/.test(name) && !name.includes(".part."));
+  expect(whole.some((name) => name.startsWith("master-")) && whole.some((name) => name.startsWith("src-"))).toBe(true);
+  rmSync(running);
+}, 120_000);
 
 test.skipIf(!ffmpeg)("a built-in style is applied by name, and a style that is not built in is refused", async () => {
   const styled = { ...edit(), style: "plain", canvas: [640, 360], fps: 30 };

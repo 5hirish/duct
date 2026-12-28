@@ -277,6 +277,31 @@ const WORK_KEPT_MS = 14 * 24 * 3600 * 1000;
 // sweep onto the person's own files.
 const OWN_WORK = /^[0-9a-f]{16}(\.(pcm|flac))?(\.part(\.flac)?)?$/;
 
+// How long a file a render is still writing can go without growing. What a stopped render left is older.
+const STOPPED_AFTER_MS = 10 * 60 * 1000;
+// A render's own unfinished files in its working folder: the video before it has its name, and a
+// working file before it has its own (`madeWhole` in lib/ffmpeg.mjs).
+const UNFINISHED = /^out-[0-9a-f]{16}\.\w+$|\.part\.\w+$/;
+
+/**
+ * Remove what a stopped render left unfinished in `work`. A render that is stopped is killed, so nothing
+ * of its own clears them, and the folder is kept for as long as the recording is rendered again: the
+ * video alone is the size of the finished file. Another render of the same recording may be at work in
+ * the same folder, so only a file nothing has written to for a while goes.
+ */
+function sweepStopped(work) {
+  for (const name of readdirSync(work)) {
+    if (!UNFINISHED.test(name)) continue;
+    const file = path.join(work, name);
+    try {
+      const st = lstatSync(file);
+      if (st.isFile() && Date.now() - st.mtimeMs > STOPPED_AFTER_MS) rmSync(file, { force: true });
+    } catch {
+      // Gone already: another render finished it or cleared it.
+    }
+  }
+}
+
 /** Remove what in `root/.duct/<kind>` has not been used for WORK_KEPT_MS, except `keep`, and mark `keep` as used now. */
 function sweepWork(root, kind, keep) {
   const dir = path.join(realpathSync(root), ".duct", kind);
@@ -628,6 +653,7 @@ function renderJob(req, { root, assets, emit }) {
   // batch the first one finished, whatever the two outputs are called.
   const work = workDir(root, "render", hash(Object.values(edit.sources).map((s) => s.path).sort()));
   sweepWork(root, "render", work);
+  sweepStopped(work);
   const tmp = path.join(work, `out-${hash([out, Date.now()])}${path.extname(out)}`);
   let summary;
   try {
