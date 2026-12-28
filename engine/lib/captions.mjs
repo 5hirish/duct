@@ -13,6 +13,8 @@
 //
 // Pure: no file is opened here. The helper writes what `srt`, `vtt` and `ass` return.
 
+import { writes } from "./font.mjs";
+
 /** The formats written beside a render, as file endings. `probe` lists them so a page knows to send the words. */
 export const CAPTION_FORMATS = ["srt", "vtt"];
 
@@ -141,6 +143,34 @@ export const CAPTION_STYLES = ["band"];
 
 /** The font captions are drawn in: its file among the helper's assets, and the name libass finds it by. */
 export const CAPTION_FONT = { file: "Inter-SemiBold.ttf", family: "Inter SemiBold" };
+
+// A character that is part of a word: a letter, a digit or an accent. A variation selector is filed with
+// the accents and is not one: it only picks how the sign before it looks.
+const OF_A_WORD = /[\p{L}\p{N}\p{M}]/u;
+const LOOK_ONLY = /\p{Variation_Selector}/u;
+
+/**
+ * The words as the font can draw them, or null when it cannot write them at all.
+ *
+ * `letters` is what the font has a shape for (`lettersOf` in lib/font.mjs). libass draws anything else as
+ * an empty box, so a recording in a script the font lacks (Japanese, Hindi, Arabic) would get a band of
+ * boxes. One letter, digit or accent the font lacks is enough for null: a sentence with a word missing
+ * is not a caption. A sign it lacks (an emoji) is only left out, and a word that was nothing else goes
+ * with it. The caption files are written from the words as they came and lose nothing. The page holds
+ * the same rule (`drawnWords` in app/src/lib/editorCaptions.js), so it offers what will be drawn.
+ */
+export function drawnWords(words, letters) {
+  const out = [];
+  for (const word of words) {
+    let text = "";
+    for (const sign of String(word.text)) {
+      if (/\s/.test(sign) || writes(letters, sign.codePointAt(0))) text += sign;
+      else if (OF_A_WORD.test(sign) && !LOOK_ONLY.test(sign)) return null;
+    }
+    if (text.trim()) out.push(text === word.text ? word : { ...word, text });
+  }
+  return out;
+}
 
 // How wide a letter is on average, as a share of the style's Fontsize, with room to spare: ordinary
 // sentences in this font measure 0.42. (libass sizes a font by its line, ascender to descender, which

@@ -548,8 +548,9 @@ export function renderOut(path, n = 1) {
  * With `captions`, the recording's words go too, and the helper writes the
  * kept ones beside the video as a caption file (issue #965). With `draw` as
  * well, it draws them on the video, unless the applied list has them off.
- * Each only where the helper said it can (`helperWritesCaptions`,
- * `helperDrawsCaptions`): an older one refuses a key it does not know.
+ * Each only where the helper said it can (`helperWritesCaptions`, and
+ * `captionWords` over `helperCaptions` for drawing, which also needs a font
+ * that writes these words): an older one refuses a key it does not know.
  */
 export function renderRequest(video, out, { captions = false, draw = false } = {}) {
   const { compiled } = video.applied;

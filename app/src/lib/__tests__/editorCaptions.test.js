@@ -1,10 +1,12 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 // The engine's own, not a copy: the player must show the captions the render will draw.
 import * as engine from "../../../../engine/lib/captions.mjs";
+import { lettersOf } from "../../../../engine/lib/font.mjs";
 import { layoutRanges, retimeCaptions } from "../../../../engine/lib/timeline.mjs";
 import { EDITOR_PROPOSED } from "../__fixtures__/editorStory.mjs";
 import { layOut } from "../cutTimeline.js";
-import { CUE, breakLines, captionsOn, cueAt, cuesFrom, cuesOn, onTheCut, setCaptions } from "../editorCaptions.js";
+import { CUE, breakLines, captionWords, captionsOn, cueAt, cuesFrom, cuesOn, drawnWords, onTheCut, setCaptions } from "../editorCaptions.js";
 
 const WORDS = EDITOR_PROPOSED.transcript.captions;
 // The take with a stretch cut out of the middle, a wait played fast, and a tail left off.
@@ -50,6 +52,37 @@ describe("captions as the player shows them", () => {
     expect(cueAt(cues, 2)).toBeNull();
     expect(cueAt(cues, 2.6)?.lines).toEqual(["two"]);
     expect(cueAt(null, 1)).toBeNull();
+  });
+
+  it("offers captions only for words the helper's font can write, by the engine's own rule", () => {
+    // The helper's real list: what the font it carries can write.
+    const letters = lettersOf(readFileSync(new URL("../../../../engine/styles/assets/Inter-SemiBold.ttf", import.meta.url)));
+    const word = (text, i = 0) => ({ text, startMs: i * 400, endMs: i * 400 + 300 });
+    const takes = [
+      WORDS,
+      ["Zürich", "is", "40 %", "cheaper,", "♪", "they", "said."].map(word),
+      ["Great👍", "🎉", "❤️", "work."].map(word),
+      ["Hello", "こんにちは"].map(word),
+      ["Привет,", "Ελλάδα!", "नमस्ते"].map(word),
+      ["مرحبا"].map(word),
+      [],
+    ];
+    for (const take of takes) expect(drawnWords(take, letters)).toEqual(engine.drawnWords(take, letters));
+    expect(drawnWords(takes[2], letters).map((w) => w.text)).toEqual(["Great", "❤", "work."]);
+    expect(drawnWords(takes[3], letters)).toBeNull();
+
+    const offer = { captionStyles: ["band"], captionLetters: letters };
+    expect(captionWords(WORDS, offer)).toEqual(WORDS);
+    // No switch where one letter cannot be written, where there are no words, or only signs the font lacks.
+    expect(captionWords(takes[3], offer)).toBeNull();
+    expect(captionWords([], offer)).toBeNull();
+    expect(captionWords(undefined, offer)).toBeNull();
+    expect(captionWords([word("🎉")], offer)).toBeNull();
+    // Nor where the helper draws no captions, said nothing of its letters, or has not been asked yet.
+    expect(captionWords(WORDS, { captionStyles: [], captionLetters: letters })).toBeNull();
+    expect(captionWords(WORDS, { captionStyles: ["band"] })).toBeNull();
+    expect(captionWords(WORDS, { captionStyles: ["band"], captionLetters: [] })).toBeNull();
+    expect(captionWords(WORDS, null)).toBeNull();
   });
 
   it("is on until a person switches it off", () => {

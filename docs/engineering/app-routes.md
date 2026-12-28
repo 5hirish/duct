@@ -364,7 +364,9 @@ What each screen leads with:
   before. Nothing sends the files to a scheduler.
 - **Captions on the video are one switch under the cuts** (`CaptionsCard`,
   #965), on until somebody turns it off, and shown only where the helper can
-  draw text (`captionStyles` in its `probe` answer). The player shows the
+  draw text (`captionStyles` in its `probe` answer) and its font can write
+  every letter of the recording's words (`captionLetters`, #991): a letter it
+  lacks would be an empty box, so such a recording has no card. The player shows the
   captions the render will draw (`lib/editorCaptions.js`, held to the engine's
   rules by its test); Original shows none while cuts are on. Off is kept in
   the cut list, so it is a list to apply again, and the render draws what the

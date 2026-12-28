@@ -132,10 +132,16 @@ export function helperWritesCaptions() {
 // The styles it said it can draw captions in on the video itself ("band"). None from a helper whose
 // ffmpeg cannot draw text, and then the page offers no captions on the video.
 let captionStyles = [];
+// The characters its font can write, as ranges of code points: captions are offered only for words in them.
+let captionLetters = [];
 
-/** Whether the helper here can draw captions on the video. False until a recording has been looked at. */
-export function helperDrawsCaptions() {
-  return captionStyles.length > 0;
+/**
+ * What the helper here said of drawing captions on the video: the styles it
+ * has and the letters its font writes (`captionWords` in `lib/editorCaptions.js`
+ * reads both). Empty until a recording has been looked at.
+ */
+export function helperCaptions() {
+  return { captionStyles, captionLetters };
 }
 
 /** Whether the helper is ready here: a `HelperState`. */
@@ -143,6 +149,7 @@ export async function helperState({ invoke = tauri, supported = editorSupported 
   helperJobs = [];
   captionFiles = [];
   captionStyles = [];
+  captionLetters = [];
   if (!(await supported())) return HelperState.NO_DESKTOP;
   try {
     const status = await invoke("editor_status");
@@ -275,7 +282,7 @@ export async function listenTo(grantId, path, { signal, invoke = tauri, has = he
 
 /**
  * What the helper offers for one recording, from one quiet `probe`:
- * `{ clicks, zooms, looks, moments, captionStyles }`.
+ * `{ clicks, zooms, looks, moments, captionStyles, captionLetters }`.
  *
  * `clicks` and `zooms` are where the person clicked in a take from Duct's own
  * recorder and the zooms suggested from that (issue #701); both null for a
@@ -291,7 +298,9 @@ export async function listenTo(grantId, path, { signal, invoke = tauri, has = he
  * (issue #965). That is about the helper, not this recording, so it is kept
  * here for `helperWritesCaptions` and is no part of what comes back. The
  * styles it can draw captions in on the video are kept too, and also come
- * back (`captionStyles`), because a screen shows the switch for them.
+ * back (`captionStyles`), because a screen shows the switch for them. So do
+ * the letters its font can write (`captionLetters`, ranges of code points):
+ * the switch is shown only for words inside them.
  */
 export async function offersFor(grantId, path, { signal, invoke = tauri, has = helperHas } = {}) {
   if (!has(EditorJob.PROBE)) return null;
@@ -299,8 +308,11 @@ export async function offersFor(grantId, path, { signal, invoke = tauri, has = h
   const strings = (list) => (Array.isArray(list) ? list.filter((item) => typeof item === "string") : []);
   captionFiles = strings(found?.captions);
   captionStyles = strings(found?.captionStyles);
+  // Pairs of whole numbers, first to last, and nothing else: a list this cannot read offers no captions.
+  const range = (pair) => Array.isArray(pair) && pair.length === 2 && pair.every((code) => Number.isInteger(code) && code >= 0) && pair[0] <= pair[1];
+  captionLetters = Array.isArray(found?.captionLetters) && found.captionLetters.every(range) ? found.captionLetters : [];
   const clicked = Array.isArray(found?.clicks) && Array.isArray(found?.zooms);
-  return { clicks: clicked ? found.clicks : null, zooms: clicked ? found.zooms : null, looks: readLooks(found?.looks), moments: readMoments(found?.marks), captionStyles: [...captionStyles] };
+  return { clicks: clicked ? found.clicks : null, zooms: clicked ? found.zooms : null, looks: readLooks(found?.looks), moments: readMoments(found?.marks), captionStyles: [...captionStyles], captionLetters };
 }
 
 /** The helper's marks as moments of the recording: plain seconds, earliest first, each once. */
