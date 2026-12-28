@@ -45,7 +45,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, utimesSync, writeFileSync, writeSync } from "node:fs";
 import path from "node:path";
-import { ENCODERS, PlanError, VIDEO_EXT, AUDIO_EXT, existingFile, guardApiKey, guardCaptions, guardCutSpec, guardEdit, guardOutput, resolveRoot, workDir } from "./lib/guard.mjs";
+import { ENCODERS, PlanError, VIDEO_EXT, AUDIO_EXT, existingFile, guardApiKey, guardCaptions, guardCaptionOutput, guardCutSpec, guardEdit, guardOutput, resolveRoot, workDir } from "./lib/guard.mjs";
 import { WAITS, chapterLines, clippingHabits, habitWords, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims, trimSounds } from "./lib/cut.mjs";
 import { cutIntervals, gapPolicy, pacingFor } from "./lib/pacing.mjs";
 import { speechMap } from "./lib/speech.mjs";
@@ -54,7 +54,8 @@ import { LOOKS, listLooks, lookFor, lookStill } from "./lib/look.mjs";
 import { render, soundOf } from "./lib/render.mjs";
 import { applyStyle, driftLoop, loadStyle, lookFiles, withAssets } from "./lib/style.mjs";
 import { cornerCamera, joinedVoice, onVideoClock, readTake } from "./lib/take.mjs";
-import { buildTimeline, canvasOf, firstSource, layoutRanges, mapSourceTime, readTimeline } from "./lib/timeline.mjs";
+import { buildTimeline, canvasOf, firstSource, layoutRanges, mapSourceTime, readTimeline, retimeCaptions } from "./lib/timeline.mjs";
+import { CAPTION_FORMATS, captionText, cuesFrom } from "./lib/captions.mjs";
 import { suggestZooms } from "./lib/zooms.mjs";
 import { UPLOAD_EXT, guardUploadHeaders, guardUploadUrl, putFile } from "./lib/upload.mjs";
 import { OPENROUTER_STT_DEFAULT_MODEL, ownedWords, planChunks, transcribeWithOpenRouter } from "./transcribe/openrouter-stt.mjs";
@@ -103,6 +104,9 @@ function probeJob(req, { root }) {
   // know them reads past; an older helper lists none, which is how a page knows not to offer any.
   const looks = listLooks({ width: info.width, height: info.height, camera: Boolean(take.camera) });
   if (looks.length) answer.looks = looks;
+  // The caption files `render` writes beside a video when it is sent the words. A page sends them only
+  // to a helper that says so here, because an older one refuses a key it does not know.
+  answer.captions = CAPTION_FORMATS;
   return answer;
 }
 
@@ -282,7 +286,7 @@ const STOPPED_AFTER_MS = 10 * 60 * 1000;
 // A render's own unfinished files, by the names the engine gives them and no others: the video before it
 // has its name, and a working file before it has its own (`madeWhole` in lib/ffmpeg.mjs), with the
 // filter graph ffmpeg read to make it.
-const UNFINISHED = /^(out-[0-9a-f]{16}\.(mp4|mov|m4v|mkv|webm)|(still-[a-z]+|v\d{4,}|src-[A-Za-z0-9_-]{1,40}|voice|master|matte-[A-Za-z0-9_-]{1,40})-[0-9a-f]{16}\.(png|mp4|flac|wav|mkv)\.part\.(png|mp4|flac|wav|mkv)(\.graph\.txt)?)$/;
+const UNFINISHED = /^(out-[0-9a-f]{16}\.(mp4|mov|m4v|mkv|webm|srt|vtt)|(still-[a-z]+|v\d{4,}|src-[A-Za-z0-9_-]{1,40}|voice|master|matte-[A-Za-z0-9_-]{1,40})-[0-9a-f]{16}\.(png|mp4|flac|wav|mkv)\.part\.(png|mp4|flac|wav|mkv)(\.graph\.txt)?)$/;
 
 /**
  * Remove what a stopped render left unfinished in `work`. A render that is stopped is killed, so nothing
@@ -595,7 +599,8 @@ function lookBackground(root, look, emit) {
 }
 
 function renderJob(req, { root, assets, emit }) {
-  fields(req, "request", ["edit", "out", "encoder"]);
+  fields(req, "request", ["edit", "out", "encoder", "captions"]);
+  const words = req.captions === undefined ? null : guardCaptions(req.captions);
   const encoder = req.encoder ?? (process.platform === "darwin" ? "hw" : "x264");
   if (!ENCODERS.includes(encoder)) throw new PlanError("encoder", `must be one of ${ENCODERS.join(", ")}`);
   let edit = guardEdit(req.edit, { root });
@@ -652,6 +657,9 @@ function renderJob(req, { root, assets, emit }) {
   if (edit.camera && !Object.keys(edit.camera.states ?? {}).length) throw new PlanError("edit.camera.states", "a camera needs at least one state, its own or its style's");
   // Last of the checks, because it makes the output's folder: a refused plan leaves nothing behind.
   const out = guardOutput(root, req.out);
+  // The caption files take the video's name, and a name that is taken is refused now, not after minutes
+  // of rendering: the page then asks for the next name, as it does for a video that is already there.
+  if (words) for (const format of CAPTION_FORMATS) guardCaptionOutput(root, req.out, format);
   if (look && !edit.background) edit.background = { video: lookBackground(root, look, emit) };
   const { timeline, warnings } = buildTimeline(edit, { name: path.basename(out, path.extname(out)) });
   const plan = readTimeline(timeline);
@@ -661,7 +669,11 @@ function renderJob(req, { root, assets, emit }) {
   sweepWork(root, "render", work);
   sweepStopped(root, work);
   const tmp = path.join(work, `out-${hash([out, Date.now()])}${path.extname(out)}`);
+  // The words of the plan's first recording, moved onto the finished video's clock: a word whose middle
+  // was cut is in no caption, and one inside a stretch that plays fast is where it is heard.
+  const cues = words ? cuesFrom(retimeCaptions(words, plan.ranges, plan.fps, plan.ranges[0].source), { totalMs: Math.round((plan.totalFrames / plan.fps) * 1000) }) : [];
   let summary;
+  let captions = null;
   try {
     summary = render(plan, {
       out: tmp,
@@ -676,6 +688,7 @@ function renderJob(req, { root, assets, emit }) {
     // Looked at again here, because a render takes minutes and the name could have been taken meanwhile.
     guardOutput(root, req.out);
     renameSync(tmp, out);
+    if (cues.length) captions = writeCaptions(root, req.out, tmp, cues);
   } finally {
     rmSync(tmp, { force: true });
   }
@@ -686,8 +699,31 @@ function renderJob(req, { root, assets, emit }) {
     rendered: summary.rendered,
     elapsed: summary.elapsed,
     loudness: summary.loudness,
+    ...(captions && { captions }),
     warnings: [...taken, ...warnings, ...summary.warnings],
   };
+}
+
+// The caption files of a finished render, beside it and under its name. Each is written whole among the
+// working files and then given its name, like the video, so a stop leaves no half of one for a player
+// to open. The video is already there by now: a caption file that cannot be written (the name was taken
+// while the render ran, the disk filled) is left out of the answer and the render still stands.
+function writeCaptions(root, relOut, tmp, cues) {
+  const made = {};
+  for (const format of CAPTION_FORMATS) {
+    const part = `${tmp.slice(0, -path.extname(tmp).length)}.${format}`;
+    try {
+      const file = guardCaptionOutput(root, relOut, format);
+      writeFileSync(part, captionText[format](cues));
+      renameSync(part, file);
+      made[format] = relative(root, file);
+    } catch {
+      // Nothing to say: the answer lists the files that are there.
+    } finally {
+      rmSync(part, { force: true });
+    }
+  }
+  return Object.keys(made).length ? { ...made, cues: cues.length } : null;
 }
 
 // A finished video goes to the scheduler that will post it, straight from this computer: Duct's servers

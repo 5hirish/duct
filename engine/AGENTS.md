@@ -61,6 +61,8 @@ A look is a style fitted to the recording in front of it (`lib/look.mjs`): 1080p
 
 `listen` writes down everything heard in a recording as plain samples (16-bit mono, in `.duct/listen/`), so the page can play the edit before anything is rendered. It mixes with the render's own code (`soundOf` in `lib/render.mjs`), because a preview that sounds different from the file is worse than none. It stays under the 200 MB the shell will read out, at a lower rate past an hour, and a file nobody used for two weeks is removed, like every other working file in `.duct/` (`sweepWork` in `helper.mjs`).
 
+`render` also writes what is said as captions beside the video (`.srt` and `.vtt`, `lib/captions.mjs`) when the request carries the words in `captions`: the words of the plan's first recording that were kept, on the finished video's clock, in lines a person can read. It is the one request key added since the first helper shipped, so a page sends it only to a helper whose `probe` answer lists `captions`; an older one refuses the key. The files take the video's name and are new files like it: a name that is taken refuses the render before any work, with the `exists` a page already answers by asking for the next name.
+
 The page also runs `cut` after every edit, only to hear the exact joins: it must keep writing nothing but its own cache. The page lays the ranges out by itself, and `app/src/lib/__tests__/cutTimeline.test.js` holds that to `layoutRanges` here.
 
 Three things follow when you change the engine:
@@ -69,7 +71,7 @@ Three things follow when you change the engine:
 - **A new place that starts ffmpeg goes through `run`, `runForLog`, `guardInputs` or `probeArgs`**, or its input skips the allowlists.
 - **A style is built in** (`BUILT_IN` in `lib/style.mjs`), and so is each picture a look is drawn from (`styles/assets.gen.mjs`, written by `npm --prefix engine run assets`), because the compiled helper has no `styles/` folder beside it. `test/compiled.test.js` builds the binary and renders a style and a look through it; `test/edit-style.test.js` fails when a style file is not registered or the module is not what `styles/assets/` holds.
 
-The request and answer shapes are a contract with shipped desktop apps. Changing one means a new `PROTOCOL` number in `helper.mjs`.
+The request and answer shapes are a contract with shipped desktop apps. Changing one means a new `PROTOCOL` number in `helper.mjs`. Adding to an answer does not, and neither does a request key a page sends only where an answer announced it.
 
 ## Check
 
@@ -94,7 +96,7 @@ The helper closes the gaps that mattered for safety. These are what is left.
 | `.duct/` keeps two weeks of working files | Rendered batches, voice pieces and lined-up voices nobody used for two weeks are cleared when the same kind of job next runs. A folder that is never opened again keeps its last files until the person deletes `.duct/` |
 | A style's music, sounds and cue clips are under `public/library/`, in no repository | A look needs only its background, which the helper carries, so `sky-card` renders in Duct as a look: framing, no music bed and no sounds. A format that uses the rest still needs the author's library. The helper still takes an asset folder (`--assets`) for a style that is not a look and refuses one whose files are missing; no built-in style needs it today |
 | No background removal or blur in the helper | `removeBg` needs MediaPipe in Python, which the compiled file does not carry |
-| The helper has no `align` or `retime` yet | Cuts sit on the speech model's word timings, moved to the nearest quiet 10 ms. Forced alignment (Python and a 122 MB model) took Ep 0004 from about 75 audible problems to 21, so it is the next thing the helper needs |
+| The helper has no `align` yet | Cuts sit on the speech model's word timings, moved to the nearest quiet 10 ms. Forced alignment (Python and a 122 MB model) took Ep 0004 from about 75 audible problems to 21, so it is the next thing the helper needs |
 | Through a proxy, `upload` is not held to the address it checked | The proxy looks the name up again, so TLS to the real name is what stops a stand-in there. A name that resolves to a private address here is still refused, but one this machine cannot look up at all answers `offline`, even when the proxy could reach it. A SOCKS proxy is passed over, as `fetch` passes it |
 | `upload` cannot resume | The scheduler's address (Zernio's `/media/presign`, PostBridge's upload URL) is one presigned PUT, and a PUT that stops partway leaves nothing to continue from. A dropped connection or a 5xx sends the whole file again, three tries in all, 2 s and then 4 s apart; a 4xx is not retried. Resuming needs a scheduler that hands out a multipart or resumable session; Zernio documents only the single PUT |
 | No test calls the real speech model | It is faked at `fetch`. The request shape is the one that transcribed Ep 0003 and Ep 0004, but a change at OpenRouter would show up in use first |
