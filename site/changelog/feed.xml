@@ -6,7 +6,14 @@
     <atom:link href="https://getduct.ai/changelog/feed.xml" rel="self" type="application/rss+xml"/>
     <description>What shipped in Duct — new connectors, agent and model upgrades, execution controls, and desktop builds.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 28 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Captions beside every video</title>
+      <link>https://getduct.ai/changelog/#2026-12-29</link>
+      <guid isPermaLink="false">duct-changelog-2026-12-29</guid>
+      <pubDate>Tue, 29 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Desktop 0.12.2 writes a caption file beside every video you render in Editor Studio, as .srt and .vtt: only the words you kept, timed to the cut, with your spelling of every name, ready to add when you upload. The flags you press while recording now do something too: press one in the transcript to start a chapter there, or to cut the retake between two flags in one press. And a render you stop halfway can no longer leave a half-made piece for the next render to reuse.</description>
+    </item>
 
     <item>
       <title>Camera and sound, mid-take</title>

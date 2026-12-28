@@ -30,14 +30,6 @@ published without one. The same script, with no arguments, holds
   kept with the conversation, so opening it on another device shows the board
   as you arranged it. Zoom stays with each screen.
 
-- **A caption file with every video you render.** Editor Studio writes what
-  you said beside the finished video, as `.srt` and `.vtt`: only the words you
-  kept, timed to the cut, in lines made to be read. Upload it with the video
-  and the captions carry your spelling of every name.
-- **A flag you pressed while recording now does something.** In Editor Studio,
-  press a flag in the words to start a chapter there, or to cut everything back
-  to the flag before it. Chapters can be renamed and removed, and Duct is told
-  where you flagged when it proposes cuts.
 - **Edit a document where you read it.** Click into a brief and type. There is
   no edit mode and no Save button: it saves itself, and every earlier version
   stays under its title. Pick some words to comment on them, and Duct makes the
@@ -84,6 +76,32 @@ published without one. The same script, with no arguments, holds
 - **An invitation's address stays between you and Duct.** Google Analytics no
   longer sees the address of an invitation, a shared audit or the website you
   check.
+
+## [0.12.2] — 2026-12-29
+
+Every video you render in Editor Studio now comes with a caption file, and a
+render you stop can no longer spoil the next one. The flags you press while
+recording do something in the editor; that part is in the web app, so it
+reached every version on 28 December.
+
+### Added
+
+- **A caption file with every video you render** (#965). Editor Studio writes
+  what you said beside the finished video, as `.srt` and `.vtt`: only the words
+  you kept, timed to the cut, in lines made to be read. Upload it with the
+  video and the captions carry your spelling of every name. A caption file you
+  already have under that name is never replaced.
+- **A flag you pressed while recording now does something** (#968). In Editor
+  Studio, press a flag in the words to start a chapter there, or to cut
+  everything back to the flag before it. Chapters can be renamed and removed,
+  and Duct is told where you flagged when it proposes cuts.
+
+### Fixed
+
+- **A render you stopped no longer spoils the next one** (#964). Stopping a
+  render could leave a half-written working file that the next render reused,
+  and the video's sound ended early with no error. A working file now gets its
+  name only once it is whole, and what a stopped render left is cleared.
 
 ## [0.12.1] — 2026-12-28
 
