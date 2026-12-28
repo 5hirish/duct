@@ -12275,6 +12275,10 @@ msgstr "投稿にするほどの新しい内容はまだありません"
 msgid "Nothing new, no model call"
 msgstr "新しい内容なし、モデル呼び出しなし"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Nothing of yours. It shows only what it was made with."
+msgstr "あなたのデータは含まれません。作成に使用されたもののみが表示されます。"
+
 #: src/components/canvas/CanvasBoard.jsx
 #~ msgid "Nothing on the canvas yet"
 #~ msgstr "キャンバスにはまだ何もありません"
@@ -21850,6 +21854,10 @@ msgstr "{appliedWhen} に承認しました"
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "You approved this. It hasn’t been applied yet."
 msgstr "これを承認しました。まだ適用されていません。"
+
+#: src/components/ui/page.jsx
+#~ msgid "You are here"
+#~ msgstr "現在地"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You asked to roll back {thing}"

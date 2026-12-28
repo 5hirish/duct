@@ -13,11 +13,11 @@ import { CANVAS_CLOSED, DO_WORDS, PAGE_CLOSED, POST, channelName } from "./plan"
 
 export const WRAPS = "min-w-0 wrap-anywhere";
 export const NOTE = "text-sm text-muted-foreground";
+/** The longest line of small prose, about 80 characters. */
+export const MEASURE = "max-w-[34rem] text-balance";
 export const SECTION = "text-sm font-semibold";
 // An icon beside a label is the label's size, said here: the frame draws an unsized one at its full 24px.
 export const ICON = "size-4 shrink-0";
-/** A section's heading with a line beside it, which drops under it where there is no room. */
-export const HEADING_ROW = "mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1";
 export const LIST = "divide-y divide-border rounded-xl border border-border";
 const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-ring";
 // A finger's width, and taller when the reader's text is large enough to wrap the label.
@@ -100,15 +100,21 @@ export function StateIcon({ state, className = "size-3 shrink-0" }) {
 
 // --- a post, as a row ---------------------------------------------------------------------------------
 
+export function DayMark({ day: { dow, date, isToday } }) {
+  return (
+    <p className="w-14 shrink-0 leading-none">
+      <span className={`block text-xs font-semibold tracking-wide uppercase ${isToday ? "text-brand" : "text-muted-foreground"}`}>{dow}</span>
+      <span className="mt-1 block text-sm font-semibold tabular-nums">{date}</span>
+    </p>
+  );
+}
+
 function Row({ row, onAct }) {
   const topic = useId();
   return (
     <li className={`flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 ${row.isToday ? "bg-primary/5" : ""}`}>
       <div className="flex min-w-0 items-center gap-3" style={{ flex: "999 1 17rem" }}>
-        <p className="w-14 shrink-0 leading-none">
-          <span className={`block text-xs font-semibold tracking-wide uppercase ${row.isToday ? "text-brand" : "text-muted-foreground"}`}>{row.dow}</span>
-          <span className="mt-1 block text-sm font-semibold tabular-nums">{row.date}</span>
-        </p>
+        <DayMark day={row} />
         <Tile channel={row.channels[0]} />
         <div className="min-w-0 flex-1">
           <p id={topic} className={`line-clamp-3 text-sm leading-snug font-medium ${WRAPS}`}>{row.topic}</p>
@@ -123,7 +129,8 @@ function Row({ row, onAct }) {
           </p>
         </div>
       </div>
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2" style={{ flex: "1 1 24.5rem" }}>
+      {/* No wider than a state and its button need, so a day keeps to one line sooner. */}
+      <div className="flex min-w-0 flex-[1_1_20.5rem] flex-wrap items-center justify-between gap-x-3 gap-y-2 @2xl:gap-x-2 @min-[48rem]:flex-[1_1_24.5rem]">
         <span className={`inline-flex min-h-6 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${tintOf(row.state)}`}><StateIcon state={row.state} />{row.status}</span>
         {row.act && (
           <Press variant={row.weight === "default" ? undefined : row.weight} className="ml-auto" aria-describedby={topic} onClick={() => onAct(row)}>
@@ -175,17 +182,23 @@ export function Ring({ value, unit, label, posted = 0, notOut = 0 }) {
   );
 }
 
-/** The card every plan opens on: the ring beside its sentence. */
-export function LeadCard({ ring, children }) {
+/**
+ * The card every plan opens on. Stacked on a phone; then the ring beside its
+ * sentence with `below` under both, and on a wide card beside both.
+ */
+export function LeadCard({ ring, below, children }) {
   return (
     <Card className="@container gap-6 @2xl:p-8">
-      <div className="flex flex-col items-center gap-8 @xl:flex-row">
-        <Ring {...ring} />
-        <div className="flex w-full min-w-0 flex-1 flex-col gap-2 text-center @xl:text-left">{children}</div>
+      <div className="grid grid-cols-1 gap-y-5 @sm:grid-cols-[auto_1fr] @sm:items-center @sm:gap-x-6 @min-[34rem]:gap-x-8">
+        <div className={`mb-3 justify-self-center @sm:mb-0 ${below ? "@min-[34rem]:row-span-2" : ""}`}><Ring {...ring} /></div>
+        <div className={`flex min-w-0 flex-col gap-2 text-center @sm:text-left ${below ? "@min-[34rem]:self-end" : ""}`}>{children}</div>
+        {below && <div className="flex min-w-0 flex-col gap-5 @sm:col-span-2 @min-[34rem]:col-span-1 @min-[34rem]:self-start">{below}</div>}
       </div>
     </Card>
   );
 }
+/** Bars in one column on a phone, then so that none is on a line alone. */
+export const barColumns = (count) => `grid grid-cols-1 items-start gap-x-5 gap-y-4 ${count % 3 ? "@sm:grid-cols-2" : "@sm:grid-cols-3"} @min-[34rem]:grid-cols-3`;
 export const Headline = ({ children }) => <h1 className={`text-xl leading-snug font-semibold tracking-tight text-balance ${WRAPS}`}>{children}</h1>;
 
 /** A line that opens: closed, it says what is inside. */

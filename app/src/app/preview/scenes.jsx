@@ -249,6 +249,7 @@ import { DAILY_BRIEF, DAILY_BRIEF_REFUSALS } from "@/lib/__fixtures__/dailyBrief
 import { PLANNER, PLANNER_REFUSALS } from "@/lib/__fixtures__/planner.mjs";
 import { POSTS, POST_ART, POST_REFUSALS, postsDesk } from "@/lib/__fixtures__/postStudio.mjs";
 import { SEO_AUDIT, SEO_AUDIT_REFUSALS } from "@/lib/__fixtures__/seoAudit.mjs";
+import { AppBar, AppBarProvider } from "@/components/ui/app-bar";
 import { Page, PageHeader, TileGrid } from "@/components/ui/page";
 import { LanguageMenuItem } from "@/components/LanguageMenu";
 import {
@@ -671,8 +672,15 @@ function AppsPageScene({ pinned = 3, members = 1, apps = SOLO_APPS, refuse = "" 
 
 /** The column a framed page sits in (`.app-main`): its width cap is part of
  *  how wide a card can get, so the page is judged inside it. */
-function AppsPageFrame({ children }) {
-  return <div className="app-main w-full bg-background">{children}</div>;
+function AppsPageFrame({ children, fill = false }) {
+  if (!fill) return <div className="app-main w-full bg-background">{children}</div>;
+  // An app's own page: the shell's top bar, which is that page's header, and the window under it.
+  return (
+    <AppBarProvider>
+      <AppBar />
+      <div className="app-main app-main-fill w-full bg-background">{children}</div>
+    </AppBarProvider>
+  );
 }
 
 /** One sidebar's worth of rows around Apps, so its marks line up against its
@@ -980,7 +988,7 @@ async function loadSoloAsset(id) {
   return { id, uri, mimeType: "video/mp4", buffer: clip, title: "Clip", animated: false };
 }
 
-function PostStudioScene({ posts = POSTS.waiting, refusal = null, later: laterRefusal = null, skips = null, takes = null, never = false }) {
+function PostStudioScene({ posts = POSTS.waiting, refusal = null, later: laterRefusal = null, skips = null, takes = null, never = false, fill = false }) {
   const [did, setDid] = useState(null);
   const send = useMemo(() => {
     const desk = postsDesk(posts);
@@ -1053,15 +1061,17 @@ function PostStudioScene({ posts = POSTS.waiting, refusal = null, later: laterRe
   return (
     <AssetBytesLoader.Provider value={loadSoloAsset}>
       <AppHostContext.Provider value={send}>
-        <AppsPageFrame>
-          <Page>
+        <AppsPageFrame fill={fill}>
+          {/* As apps/[appId]/page.jsx draws it: with `fill` the page is a window and the app scrolls inside its frame. */}
+          <Page className={fill ? "min-h-0 flex-1" : undefined}>
             <PageHeader
+              bar={fill}
               back={{ href: "/apps", label: "Apps" }}
               title={POST_STUDIO_APP.title}
               status={<AppAccessLine app={POST_STUDIO_APP} members={1} className="text-sm" />}
-              actions={<PinToggle title={POST_STUDIO_APP.title} pinned onToggle={() => {}} />}
+              actions={<PinToggle compact={fill} title={POST_STUDIO_APP.title} pinned onToggle={() => {}} />}
             />
-            <StoredArtifactRun artifact={POST_STUDIO_ROW} className="max-w-6xl" />
+            <StoredArtifactRun artifact={POST_STUDIO_ROW} className="max-w-6xl" fill={fill} />
             {did && (
               <div className="mt-6 flex flex-col gap-2 rounded-xl border border-dashed border-border p-4" data-preview-note="">
                 <p className="text-xs text-muted-foreground">Preview only: {did.what}</p>
@@ -8621,6 +8631,14 @@ export const SCENES = [
     title: "Post studio: the draft that has waited longest",
     note: "The app as it opens. The lead is the oldest draft, with every slide a press away, its words whole, the hour it would go out and why that one. Every press works: Approve and schedule opens Duct's real publish dialog on that hour over a stub scheduler, Skip and Take it back raise the page's own question once, and what a press did outside the app is printed under it. What to check: one filled button, no account named under Going out, and nothing in the app that can publish.",
     render: () => <PostStudioScene />,
+  },
+  {
+    id: "post-studio-window",
+    state: "on its own page: the top bar is the header, the app scrolls inside its frame",
+    group: "Apps",
+    title: "Post studio as its page draws it, a window",
+    note: "The top bar is this page's header: the way back, the app's name, its line of state, Access and Pin, and the app starts right under it. Narrow the bar: the line of state goes first (it is then the first line of Access's list), then the buttons' words, then the word on the way back; the name is last and truncates. The app's own page gives the app the rest of the window, and the app scrolls inside its frame. Narrow this until the draft is one column: its three answers become a bar that stays at the bottom while the draft is on screen, with the time above them, rests at the card's foot, and leaves with the card when the lists come up. Wider, the answers sit under the words and nothing is pinned. In a window too short for a usable app, the page itself scrolls and the frame keeps its floor. Every other Post studio scene is the app at its full height, as a board on Canvas or a share link holds it: there the bar rests at the card's foot.",
+    render: () => <PostStudioScene fill />,
   },
   {
     id: "post-studio-text",

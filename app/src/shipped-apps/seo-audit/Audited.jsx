@@ -13,7 +13,7 @@ import {
   BAND_NAMES, BAND_TONES, CHECK, EFFORT, EFFORT_STEPS, IMPACT, MAX_FIXES, MAX_RUNS,
   areaBars, areasNote, auditHeadline, auditReadWords, checksOf, findingsLine, fixesOf, numberWords, runsOf, sinceChips,
 } from "./audit";
-import { AllChecks, AskNote, HEADING_ROW, ICON, NOTE, Notice, SECTION, ScoreCard, TARGET, TopLine, WRAPS } from "./parts";
+import { AllChecks, AskNote, HEADING_ROW, ICON, MEASURE, NOTE, Notice, SECTION, ScoreCard, TARGET, TopLine, WRAPS } from "./parts";
 
 const FILLS = { pass: "bg-success", warn: "bg-warning", fail: "bg-destructive" };
 // A finger's height with less at the sides: a small card holds its impact beside the button.
@@ -38,7 +38,10 @@ const Rank = ({ n, large = false }) => (
   <span className={`flex shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground tabular-nums ${large ? "size-7 text-sm" : "size-6 text-xs"}`} aria-hidden="true">{n}</span>
 );
 
-/** Up to five things to do, in order: the first large, with the screen's one filled button. */
+/**
+ * Up to five things to do, in order: the first large, in a row of its own so
+ * nothing stretches it, with the screen's one filled button.
+ */
 function Fixes({ fixes, locale, refusedAt, onFix }) {
   if (!fixes.length) return null;
   const [first, ...rest] = fixes;
@@ -48,18 +51,18 @@ function Fixes({ fixes, locale, refusedAt, onFix }) {
         <h2 id="next" className={SECTION}>Do these next</h2>
         <p className={NOTE}>Duct drafts each fix and tells you where it goes. Your site is never changed for you.</p>
       </div>
-      <ol className="grid grid-cols-1 gap-3 @md:grid-cols-2 @4xl:grid-cols-4">
-        <li className="@md:col-span-2 @4xl:row-span-2">
-          <Card className="h-full gap-5 border-primary/40">
+      <ol className="grid grid-cols-1 gap-3 @lg:grid-cols-2 @5xl:grid-cols-4">
+        <li className="@lg:col-span-2 @5xl:col-span-4">
+          <Card className="gap-5 border-primary/40">
             <p className="flex items-center gap-2.5">
               <Rank n={first.rank} large />
               <span className="text-sm font-medium text-brand">Start here</span>
             </p>
             <div className="flex flex-col gap-2">
               <h3 className={`max-w-[26ch] text-2xl leading-tight font-semibold tracking-tight text-balance ${WRAPS}`}>{first.title}</h3>
-              {first.why && <p className={`max-w-prose ${NOTE} ${WRAPS}`}>{first.why}</p>}
+              {first.why && <p className={`${MEASURE} ${NOTE} ${WRAPS}`}>{first.why}</p>}
             </div>
-            <div className="mt-auto flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
               <div className="flex flex-col gap-2">
                 <span className="text-2xl leading-none font-semibold tracking-tight">{IMPACT[first.impact]}</span>
                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1">

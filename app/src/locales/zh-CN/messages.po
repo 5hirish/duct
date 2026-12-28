@@ -11323,6 +11323,10 @@ msgstr "暂时没有值得发帖的新内容"
 msgid "Nothing new, no model call"
 msgstr "没有新内容，未调用模型"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Nothing of yours. It shows only what it was made with."
+msgstr "不包含你的任何数据。它只显示构建时使用的内容。"
+
 #: src/components/canvas/CanvasBoard.jsx
 #~ msgid "Nothing on the canvas yet"
 #~ msgstr "画布上还没有内容"
@@ -20326,6 +20330,10 @@ msgstr "你已于 {appliedWhen} 批准此项"
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "You approved this. It hasn’t been applied yet."
 msgstr "你已批准此变更。尚未应用。"
+
+#: src/components/ui/page.jsx
+#~ msgid "You are here"
+#~ msgstr "你在此处"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You asked to roll back {thing}"

@@ -10,7 +10,7 @@ import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMe
 import { ArrowRight, CalendarDays, Check, ChevronDown, Plus, X } from "lucide-react";
 import { ASK_NOTE, DO, channelName, planMenu, planScreen, whyOf } from "./plan";
 import { AllPosts, Why } from "./Folds";
-import { Fold, FromWork, HEADING_ROW, Headline, ICON, LeadCard, NOTE, PencilLine, Press, Rows, SECTION, Said, Tile, WRAPS } from "./parts";
+import { Fold, FromWork, Headline, ICON, LeadCard, MEASURE, NOTE, PencilLine, Press, Rows, SECTION, Said, Tile, WRAPS, barColumns } from "./parts";
 
 const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-ring";
 /** Plans the menu lists (Duct answers with no more), and channels a card draws (there are no more). */
@@ -78,7 +78,7 @@ function ChannelBar({ bar, on, onPick }) {
         <span className="block h-full bg-success" style={{ width: `${bar.posted}%` }} />
         <span className="block h-full bg-warning" style={{ width: `${bar.notOut}%` }} />
       </span>
-      <span className="block text-xs text-muted-foreground">{bar.note}</span>
+      <span className="block text-xs text-balance text-muted-foreground">{bar.note}</span>
     </>
   );
   if (!onPick) return <div className="min-w-0 text-left">{inside}</div>;
@@ -93,19 +93,24 @@ function Lead({ screen, channel, onChannel, children }) {
   const { pill, headline, sub, ring } = screen.lead;
   // A bar narrows rows, so it is a button only where there are rows of more than one channel.
   const narrows = screen.live && screen.channels.length > 1;
-  return (
-    <LeadCard ring={ring}>
-      <p><span className="inline-flex rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold">{pill}</span></p>
-      <Headline>{headline}</Headline>
-      <p className={NOTE}>{sub}</p>
-      {screen.channels.length > 0 && (
-        <div role="group" aria-label="Posts by channel" className="mt-3 grid grid-cols-1 gap-x-5 gap-y-4 @md:grid-cols-2 @2xl:grid-cols-3">
-          {screen.channels.slice(0, MAX_CHANNELS).map((bar) => (
+  const bars = screen.channels.slice(0, MAX_CHANNELS);
+  const below = (bars.length > 0 || children) && (
+    <>
+      {bars.length > 0 && (
+        <div role="group" aria-label="Posts by channel" className={barColumns(bars.length)}>
+          {bars.map((bar) => (
             <ChannelBar key={bar.channel} bar={bar} on={bar.channel === channel} onPick={narrows ? () => onChannel(bar.channel === channel ? "" : bar.channel) : undefined} />
           ))}
         </div>
       )}
       {children}
+    </>
+  );
+  return (
+    <LeadCard ring={ring} below={below}>
+      <p><span className="inline-flex rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold">{pill}</span></p>
+      <Headline>{headline}</Headline>
+      <p className={`${NOTE} @sm:text-balance`}>{sub}</p>
     </LeadCard>
   );
 }
@@ -131,7 +136,7 @@ export default function Week({ answer, channel, refused, canRevise, on }) {
       <Said at="bar" refused={refused} />
       <Lead screen={screen} channel={channel} onChannel={on.channel}>
         {screen.ended && (
-          <div className="mt-3 flex flex-col items-center gap-2 @xl:items-start">
+          <div className="flex flex-col items-center gap-2 @sm:items-start">
             {followed && <p className="text-sm">{followed.line}</p>}
             {followed
               ? <Press onClick={() => on.pick(followed.id)}>Open that plan<ArrowRight className={ICON} aria-hidden="true" /></Press>
@@ -142,7 +147,7 @@ export default function Week({ answer, channel, refused, canRevise, on }) {
       </Lead>
       {left.rows.length > 0 && (
         <section className="flex flex-col gap-3">
-          <div className={HEADING_ROW}>
+          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h2 className={SECTION}>{left.title}</h2>
             {left.older && <p className={NOTE}>{left.older}</p>}
           </div>
@@ -152,9 +157,9 @@ export default function Week({ answer, channel, refused, canRevise, on }) {
       )}
       {screen.live && (
         <section className="flex flex-col gap-3">
-          <div className={HEADING_ROW}>
+          <div className="mt-3 flex flex-col gap-1">
             <h2 className={SECTION}>{week.title}</h2>
-            <p className={NOTE}>Duct writes each post on Canvas, on the AI you connected. A post goes out only after you approve it.</p>
+            <p className={`${NOTE} ${MEASURE}`}>Duct writes each post on Canvas, on the AI you connected. A post goes out only after you approve it.</p>
           </div>
           {channel && (
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -173,7 +178,7 @@ export default function Week({ answer, channel, refused, canRevise, on }) {
           {after.any && !after.rows.length && <Quiet><p className={NOTE}>{after.empty}</p></Quiet>}
           {after.ending && (
             <Quiet>
-              <p className="text-sm">{after.ending.line} <span className="text-muted-foreground">{after.ending.more}</span></p>
+              <p className="min-w-0 flex-1 basis-60 text-sm @lg:text-pretty">{after.ending.line} <span className="text-muted-foreground">{after.ending.more}</span></p>
               {after.ending.next
                 ? <Press variant="outline" onClick={() => on.pick(after.ending.next)}>Open that plan</Press>
                 : <Press variant="outline" onClick={() => on.fresh("after")}>Plan the next two weeks</Press>}

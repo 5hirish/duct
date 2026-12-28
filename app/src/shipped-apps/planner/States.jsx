@@ -8,7 +8,7 @@
 
 import { ArrowRight, CalendarDays, Check } from "lucide-react";
 import { ASK_NOTE, EXAMPLE_WEEK, channelName, failedWords, kindWord, plansFrom } from "./plan";
-import { FromWork, Headline, ICON, LIST, LeadCard, NOTE, Press, SECTION, Said, Tile, WRAPS } from "./parts";
+import { FromWork, Headline, ICON, LIST, LeadCard, NOTE, Press, SECTION, Said, Tile, WRAPS, barColumns } from "./parts";
 
 const TITLE = `text-2xl leading-tight font-semibold text-balance ${WRAPS}`;
 // As many columns as fit, each at least this wide. A class cannot hold it: the frame reads classes up to a bracket or a comma.
@@ -20,7 +20,7 @@ function Resting({ title, alert = false, children, onRetry }) {
     <section role={alert ? "alert" : undefined} className="flex flex-col gap-4 py-6">
       <div className="flex flex-col gap-2">
         <h1 className={TITLE}>{title}</h1>
-        <p className={`max-w-prose text-base text-muted-foreground ${WRAPS}`}>{children}</p>
+        <p className={`max-w-[38rem] text-base text-muted-foreground ${WRAPS}`}>{children}</p>
       </div>
       {onRetry && <Press className="self-start" onClick={onRetry}>Try again</Press>}
     </section>
@@ -82,14 +82,10 @@ const Bone = ({ className, width }) => <span className={`block rounded-md bg-mut
 
 /** A plan being read: the screen's own shape, empty. */
 export function Reading() {
+  const bone = (key) => <div key={key}><Bone className="h-3" width="60%" /><Bone className="my-2 h-1.5" /><Bone className="h-2.5" width="40%" /></div>;
   return (
     <div role="status" className="flex flex-col gap-3">
-      <LeadCard ring={{}}>
-        <Headline>Reading your plan…</Headline>
-        <div className="mt-1 grid gap-x-5 gap-y-3" style={columns("8rem")} aria-hidden="true">
-          {["a", "b", "c"].map((key) => <div key={key}><Bone className="h-3" width="60%" /><Bone className="my-2 h-1.5" /><Bone className="h-2.5" width="40%" /></div>)}
-        </div>
-      </LeadCard>
+      <LeadCard ring={{}} below={<div className={barColumns(3)} aria-hidden="true">{["a", "b", "c"].map(bone)}</div>}><Headline>Reading your plan…</Headline></LeadCard>
       <div className={`${LIST} mt-3 bg-card`} aria-hidden="true">
         {["62%", "48%", "70%"].map((width) => (
           <div key={width} className="flex items-center gap-3 px-4 py-3">

@@ -12269,6 +12269,10 @@ msgstr ""
 msgid "Nothing new, no model call"
 msgstr ""
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Nothing of yours. It shows only what it was made with."
+msgstr ""
+
 #: src/components/canvas/CanvasBoard.jsx
 #~ msgid "Nothing on the canvas yet"
 #~ msgstr ""
@@ -21844,6 +21848,10 @@ msgstr ""
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "You approved this. It hasn’t been applied yet."
 msgstr ""
+
+#: src/components/ui/page.jsx
+#~ msgid "You are here"
+#~ msgstr ""
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You asked to roll back {thing}"

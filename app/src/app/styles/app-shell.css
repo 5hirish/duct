@@ -97,6 +97,25 @@
   margin: 0;
 }
 
+/* A page whose content is a window of its own (one app, on its own page):
+   the region is as tall as what the top bar leaves of the screen, and a
+   column, so the page's header keeps its height and the app's frame takes
+   the rest and scrolls inside itself. That is what lets an app keep a bar
+   at the bottom of the window: a frame as tall as its content has nothing
+   to stick to. No padding above or below: the top bar is this page's header
+   (ui/app-bar.jsx), so the frame starts under it and ends where the window does.
+   The floor is for a window too short to hold a header and a usable app:
+   there the page scrolls as any other does, and the frame keeps its floor
+   (FILL_FLOOR in host/PageView.jsx). */
+.app-main-fill {
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - 3.25rem - env(safe-area-inset-top, 0px));
+  min-height: min-content;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
 .report-detail-title {
   overflow-wrap: break-word;
   word-break: break-word;
