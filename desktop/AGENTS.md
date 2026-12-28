@@ -235,8 +235,9 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   (`apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev
   libdbus-1-dev libayatana-appindicator3-dev`); after that `make check-desktop`
   runs there, about three minutes the first time. CI compiles on Linux only
-  (the recorder is the exception), so a `#[cfg(windows)]` or other macOS-only
-  line is first compiled by the release.
+  (the recorder and the local models also on a Mac, `desktop-mac-check.yml`),
+  so a `#[cfg(windows)]` or other macOS-only line is first compiled by the
+  release.
 
 ## Forkability
 

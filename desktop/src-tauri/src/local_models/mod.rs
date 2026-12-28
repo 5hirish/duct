@@ -51,10 +51,14 @@ pub enum Code {
     UnknownModel,
     /// The model is not downloaded, or not all of it.
     NotReady,
-    /// The disk has no room for it, or would not take a file.
+    /// The disk has no room for it.
     NoSpace,
-    /// The files could not be reached. What arrived is kept.
+    /// The files' host could not be reached, or the line dropped and did not
+    /// come back. What arrived is kept.
     Offline,
+    /// The files' host answered and would not serve them: not this
+    /// computer's connection, and not cured by trying again now.
+    Unavailable,
     /// A file arrived and was not the one the manifest names. It was thrown away.
     Checksum,
     /// Something else is using what was asked for: try again in a moment.
@@ -63,6 +67,9 @@ pub enum Code {
     OutsideGrant,
     SpeechFailed,
     Cancelled,
+    /// Anything else: the word the page keeps for what has no word of its
+    /// own, such as a models folder that cannot be written.
+    Failed,
 }
 
 impl Code {
@@ -73,11 +80,13 @@ impl Code {
             Code::NotReady => "not_ready",
             Code::NoSpace => "no_space",
             Code::Offline => "offline",
+            Code::Unavailable => "unavailable",
             Code::Checksum => "checksum",
             Code::Busy => "busy",
             Code::OutsideGrant => "outside_grant",
             Code::SpeechFailed => "speech_failed",
             Code::Cancelled => "cancelled",
+            Code::Failed => "failed",
         }
     }
 }
@@ -172,13 +181,17 @@ fn act(id: &str, action: impl FnOnce(&Path, &'static Model) -> Result<(), Code>)
 }
 
 /// Remove a model from this computer: stop its download, let it go from
-/// memory, delete its folder. Not while it is hearing a recording.
+/// memory, delete its folder. Not while it is hearing a recording, and with
+/// no download of it able to start until the folder is gone (`stop_and`).
 fn remove(downloads: &Downloads, speech: &speech::Registry, root: &Path, model: &Model) -> Result<(), Code> {
-    if speech.busy() || !downloads.stop(model.id) {
+    if speech.busy() {
         return Err(Code::Busy);
     }
-    speech.unload();
-    if !store::forget(root, model) {
+    let gone = downloads.stop_and(model.id, || {
+        speech.unload();
+        store::forget(root, model)
+    });
+    if !gone {
         return Err(Code::Busy);
     }
     downloads.forget(model.id);
@@ -206,7 +219,7 @@ fn start_speech(grant_id: &str, path: &str, model: &str) -> Result<String, Code>
     }
     let file = granted_file(&grants::Store::in_dir(&data_dir), grant_id, path)?;
     let ffmpeg = crate::editor::helper::ffmpeg().ok_or(Code::SpeechFailed)?;
-    SPEECH.start(model.label, &folder, move || speech::decode(&ffmpeg, &file), |folder| engine::load(model.engine, folder))
+    SPEECH.start(model.label, &folder, move |stop| speech::decode(&ffmpeg, &file, stop), |folder| engine::load(model.engine, folder))
 }
 
 /// What this computer is and which models it has.
@@ -272,11 +285,13 @@ mod tests {
             Code::NotReady,
             Code::NoSpace,
             Code::Offline,
+            Code::Unavailable,
             Code::Checksum,
             Code::Busy,
             Code::OutsideGrant,
             Code::SpeechFailed,
             Code::Cancelled,
+            Code::Failed,
         ];
         let words: std::collections::BTreeSet<&str> = codes.iter().map(|code| code.as_str()).collect();
         assert_eq!(words.len(), codes.len());
@@ -383,7 +398,7 @@ mod tests {
         }
         let (go, gate) = std::sync::mpsc::channel();
         let hearing = speech::Registry::for_tests();
-        let job = hearing.start(model.label, &folder, || Ok(vec![0.0; speech::SAMPLE_RATE]), move |_| Ok(Box::new(Waits(gate)) as Box<dyn engine::Engine>)).unwrap();
+        let job = hearing.start(model.label, &folder, |_| Ok(vec![0.0; speech::SAMPLE_RATE]), move |_| Ok(Box::new(Waits(gate)) as Box<dyn engine::Engine>)).unwrap();
         while hearing.view(&job).total == 0 {
             std::thread::sleep(std::time::Duration::from_millis(2));
         }
@@ -480,12 +495,13 @@ mod tests {
         let grants = grants::Store::in_dir(data.path());
         let grant = grants.grant(granted.path(), 1).unwrap();
         let registry = speech::Registry::for_tests();
+        let decode = |file: &std::path::Path| speech::decode(&ffmpeg, file, &std::sync::atomic::AtomicBool::new(false)).unwrap();
         let hear = |path: &str| {
             let file = granted_file(&grants, &grant.id, path).unwrap();
-            let seconds = speech::decode(&ffmpeg, &file).unwrap().len() as f64 / speech::SAMPLE_RATE as f64;
+            let seconds = decode(&file).len() as f64 / speech::SAMPLE_RATE as f64;
             let ffmpeg = ffmpeg.clone();
             let began = Instant::now();
-            let job = registry.start(model.label, &folder, move || speech::decode(&ffmpeg, &file), |folder| engine::load(model.engine, folder)).unwrap();
+            let job = registry.start(model.label, &folder, move |stop| speech::decode(&ffmpeg, &file, stop), |folder| engine::load(model.engine, folder)).unwrap();
             let view = speech::tests::wait_for(&registry, &job);
             let took = began.elapsed().as_secs_f64();
             assert_eq!((view.state, view.error, view.done), ("done", None, view.total), "{path}");
@@ -530,7 +546,7 @@ mod tests {
         // A whole piece of a recording, with the model already in memory.
         let (long, seconds, took) = hear("piece-001.mp3");
         let words = long.words.unwrap();
-        let said_times = seconds / (speech::decode(&ffmpeg, &granted.path().join("piece-000.mp3")).unwrap().len() as f64 / speech::SAMPLE_RATE as f64);
+        let said_times = seconds / (decode(&granted.path().join("piece-000.mp3")).len() as f64 / speech::SAMPLE_RATE as f64);
         println!(
             "long piece: {seconds:.1} s of voice ({} windows, {} words, the sentence about {said_times:.0} times) in {took:.2} s, model in memory: {:.0}x real time; memory at most {:.0} MB",
             long.total,

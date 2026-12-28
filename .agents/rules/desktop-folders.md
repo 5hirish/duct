@@ -32,6 +32,12 @@ answers with a code from the backend's `DeviceCode` list
   and the result must sit inside the folder's canonical root, so a link to
   `~/.ssh` is refused like any other way out. Walks never follow links. The
   backend's spelling check is the first gate; this one counts.
+- **The app's own data folder is never part of an attached folder**, even
+  when the person attached one that holds it (her home folder): a path that
+  resolves into it answers `outside_folder`, nothing is made in it, and a
+  walk does not go into it. It holds the grants, the database and the models
+  this process loads. A new way to reach a granted folder goes through
+  `guard::existing`, `guard::new_file` or `guard::walk`, or it skips this.
 - **One file is added by copying it** (`add.rs`, `recording_add`,
   `capabilities.addRecording`): a person who picks a recording in Downloads
   has not given Duct Downloads. The copy is a clone on a Mac's disk (instant,
