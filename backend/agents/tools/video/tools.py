@@ -300,23 +300,32 @@ class _Bench:
     async def _transcribe(self, mount: str, rel: str) -> dict:
         from service import speech
 
+        def unless_it_stays() -> None:
+            # Asked at every step and not once: each message can change the
+            # answer, and one can arrive while the voice is being cut out, a
+            # job that takes minutes. The last ask is the one beside the send.
+            if getattr(self.home.session, "speech_stays_here", False):
+                raise _Refused(SPEECH_STAYS_HERE)
+
         # First, ahead of the key and of the helper's job: with this choice a
         # key changes nothing, and cutting the voice out is the first step of
         # sending it. A transcript on file never reaches here (``transcript``).
-        if getattr(self.home.session, "speech_stays_here", False):
-            raise _Refused(SPEECH_STAYS_HERE)
+        unless_it_stays()
         if self.home.desk.speaker is None:
             raise _Refused(NO_SPEECH_KEY.format(who=" or ".join(s.label for s in speech.SPEAKERS)))
         speaker, key = self.home.desk.speaker
         voice = await self.job(mount, DeviceJob.AUDIO, {"path": rel}, AUDIO_TIMEOUT, rel)
+        unless_it_stays()
         gate = asyncio.Semaphore(_SPEECH_AT_ONCE)
 
         async def hear(piece: dict) -> list[Word]:
             async with gate:
+                unless_it_stays()
                 got = _ok_or_refuse(await fetch_file(
                     self.home.session, self.home.emit, f"{FOLDERS_ROOT}{mount}/{piece['file']}",
                     max_bytes=MAX_VOICE_PIECE_BYTES,
                 ))
+                unless_it_stays()
                 return owned_words(piece, await speech.transcribe(speaker, key, got["data"]))
 
         try:

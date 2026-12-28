@@ -88,6 +88,29 @@ describe("where a recording's sound may go, said to the agent", () => {
     expect(bodies(fetch)[1]).toEqual({ type: "chat", content: "and the intro?", speech_stays_here: true });
   });
 
+  it("counts a model that is ready on this computer before any screen recorded her choice", async () => {
+    // Set up under a version that did not record the choice, then the chat first.
+    const invoke = vi.fn(async (command) =>
+      command === "get_shell_info"
+        ? { version: "0.12.2", capabilities: { localModels: true } }
+        : { supported: true, models: [{ id: "parakeet-v3", job: "transcripts", state: "ready" }] }
+    );
+    vi.stubGlobal("__TAURI__", { core: { invoke } });
+    const fetch = opened();
+    await createAgentSession("insights", { prompt: "cut my talk" });
+    await sendAgentMessage("insights", "s1", { type: "chat", content: "and the intro?" });
+    expect(bodies(fetch).map((body) => body.speech_stays_here)).toEqual([true, true]);
+  });
+
+  it("keeps the sound here when this computer cannot say what it holds, unless she said it may go", async () => {
+    vi.stubGlobal("__TAURI__", { core: { invoke: vi.fn(async () => { throw new Error("shell gone"); }) } });
+    const fetch = opened();
+    await sendAgentMessage("insights", "s1", { type: "chat", content: "read my talk" });
+    saveLocalFallback("transcripts", true);
+    await sendAgentMessage("insights", "s1", { type: "chat", content: "read my talk" });
+    expect(bodies(fetch).map((body) => body.speech_stays_here)).toEqual([true, false]);
+  });
+
   it("still opens a session on a backend from before it knew the field", async () => {
     saveLocalUse("transcripts", "mac");
     const fetch = vi.fn()

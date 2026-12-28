@@ -400,6 +400,23 @@ async def test_sound_that_stays_on_their_computer_is_never_cut_out_fetched_or_se
         assert db.exec(select(EditorVideo)).all() == []
 
 
+async def test_a_choice_made_while_the_voice_is_being_cut_out_still_keeps_it_from_the_provider(world, desk, heard):
+    """A message can arrive mid-turn and say the sound now stays: asked once
+    at the start, the tool would send what it had already begun on."""
+    cut_out = desk.jobs["audio"]
+
+    def audio_and_she_chooses(request):
+        answer = cut_out(request)
+        desk.chat.speech_stays_here = True
+        return answer
+
+    desk.jobs["audio"] = audio_and_she_chooses
+    messages, _tools = await _run(world, desk.chat, desk, LOAD, _call("read_speech", path="/folders/Launch/talk.mp4"))
+    assert json.loads(_answers(messages)[0]) == {"status": "error", "message": SPEECH_STAYS_HERE}
+    assert heard == [], "no piece reached the speech provider"
+    assert not any(event.get("op") == DeviceOp.BYTES for event in desk.events), "no piece was fetched off their computer"
+
+
 async def test_sound_stays_there_with_no_speech_key_too(world, desk):
     """The key is not what is missing, so adding one is not what they are told."""
     desk.chat.speech_stays_here = True

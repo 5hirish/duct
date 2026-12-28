@@ -330,6 +330,26 @@ export function speechStaysHere(prefs = loadLocalPrefs()) {
   return prefs.use.transcripts === PLACE_MAC && !fallbackAllowed(prefs, "transcripts");
 }
 
+/**
+ * The same answer for a caller about to speak for her (the chat), asked of
+ * this computer first and not only of what the browser kept. Her choice is
+ * recorded the first time a screen that shows it sees her model ready, so
+ * someone who set this computer up under an older version and opens the chat
+ * first has a ready model and nothing on record: read alone, storage would
+ * say her sound may go online. A shell that cannot say what it holds is
+ * `placeFor`'s "unknown": the sound stays unless she said it may go.
+ */
+export async function resolveSpeechStaysHere({ read = readLocalModels, prefs = loadLocalPrefs } = {}) {
+  let local;
+  try {
+    local = await read();
+  } catch {
+    const chosen = prefs();
+    return chosen.use.transcripts !== PLACE_ONLINE && !fallbackAllowed(chosen, "transcripts");
+  }
+  return speechStaysHere(adoptReadyModels(local, prefs()));
+}
+
 // ---------------------------------------------------------------------------
 // Transcripts
 // ---------------------------------------------------------------------------
