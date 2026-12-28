@@ -205,8 +205,14 @@ export function modelPayload(map = loadModelMap()) {
 // Server reads
 // ---------------------------------------------------------------------------
 
-/** What `fetchProviderStatus` answers when the server cannot be asked. */
+/**
+ * What `fetchProviderStatus` answers when the server cannot be asked.
+ * `unknown` is how a caller tells "she has no key" from "nobody could say":
+ * the rows degrade the same way, and a sentence about what her next recording
+ * will do must not.
+ */
 const NO_PROVIDER_STATUS = Object.freeze({
+  unknown: true,
   providers: [],
   images: null,
   videos: null,

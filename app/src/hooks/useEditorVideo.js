@@ -56,7 +56,7 @@ import {
   startJob,
   watchJob,
 } from "../lib/editorShell";
-import { cancelTranscription, transcribeRecording, transcribing } from "../lib/editorSpeech";
+import { cancelTranscription, fellBackTo, transcribeRecording, transcribing } from "../lib/editorSpeech";
 import { notifyIfAway } from "../lib/notify";
 import { pollWhileVisible } from "../lib/visibility";
 
@@ -137,6 +137,8 @@ export function useEditorVideo(videoId, { notices } = {}) {
   const [progress, setProgress] = useState(null);
   const [startedAt, setStartedAt] = useState(null);
   const [problem, setProblem] = useState(null);
+  // The provider that finished the last transcript in place of this computer, or "".
+  const [fellBack, setFellBack] = useState("");
   const [saving, setSaving] = useState(false);
   // Where the finished video can go: `{ destinations, carriers, connected }`,
   // null until asked, `failed` when the question did not get an answer.
@@ -295,6 +297,8 @@ export function useEditorVideo(videoId, { notices } = {}) {
     try {
       const recording = { grantId: current.folder.grant_id, path: current.path, level };
       keep(await transcribeRecording(videoId, recording, { onProgress: setProgress, signal: leaving.current?.signal }));
+      // A key finished what this computer could not: she allowed it, and is told.
+      setFellBack(fellBackTo(videoId) ?? "");
       step = "propose";
       setPhase(EditorPhase.PROPOSING);
       setProgress(null);
@@ -481,7 +485,7 @@ export function useEditorVideo(videoId, { notices } = {}) {
   }, [load, flush]);
 
   return {
-    video, loadError, phase, progress, startedAt, problem, saving, outlets,
+    video, loadError, phase, progress, startedAt, problem, fellBack, saving, outlets,
     reload: load, dismissProblem: () => setProblem(null),
     edit, correct, transcribe, propose, apply, render, cancel, writeKit, saveKit, loadOutlets, publish,
   };

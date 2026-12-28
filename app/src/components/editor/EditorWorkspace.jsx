@@ -29,6 +29,7 @@ import { chosenLook, lookOf, setLook } from "@/lib/editorLooks";
 import { ZoomState, decideZoom, framingAt, keepAllZooms, zoomRows, zoomState } from "@/lib/editorZooms";
 import { CutLevel } from "@/lib/editorEnums";
 import { speechPlan } from "@/lib/editorSpeech";
+import { useSpeechSetup } from "@/hooks/useSpeechSetup";
 import { EditorJob, JobCode, helperHas } from "@/lib/editorShell";
 import { createPlayhead, cutSpans } from "@/lib/recordingPlayer";
 import { Button } from "@/components/ui/button";
@@ -76,10 +77,12 @@ const OWN_CARD = [EditorPhase.WRITING_KIT, EditorPhase.UPLOADING, EditorPhase.PU
  * @param offersWith  What the helper offers for the recording (a take's clicks and suggested zooms, the looks it
  *                    can be given, the moments marked in it), in place of the helper's (the preview gives it).
  * @param askSpeech  Where a transcript would be made: this computer or one of the person's keys (`speechPlan`); the preview gives its own.
+ * @param localWith  This computer's models and presses, in place of the shell's (the preview gives its own).
+ * @param fellBackTo The provider that finished the last transcript because this computer could not, or "".
  * @param onReveal   Shows the recording in Finder; omit where nothing can.
  * @param initialLevel, initialTab  For the preview; a person never sets them.
  */
-export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, stillsWith, openWith, listenWith, compileWith, offersWith, askSpeech = speechPlan, onReveal, initialLevel, initialTab = "cut" }) {
+export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, stillsWith, openWith, listenWith, compileWith, offersWith, askSpeech = speechPlan, localWith, fellBackTo = "", onReveal, initialLevel, initialTab = "cut" }) {
   const { i18n, t } = useLingui();
   const { confirm, dialog } = useConfirm();
   const [level, setLevel] = useState(initialLevel || video.cut?.level || CutLevel.MEDIUM);
@@ -158,11 +161,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
   // Whether a transcription could start. Unknown is taken as yes: pressing
   // the button asks again, and says so if not.
   const asksKey = canEdit && !cut;
-  const [speech, setSpeech] = useState(null);
-  useEffect(() => {
-    if (!asksKey) return;
-    askSpeech().then(setSpeech, () => setSpeech(null));
-  }, [asksKey, askSpeech]);
+  const { speech, setup, checkAgain } = useSpeechSetup({ enabled: asksKey, askSpeech, localWith });
   const needsKey = asksKey && !words && ((speech && !speech.provider) || problem?.code === JobCode.NO_KEY);
 
   const kept = clock(now?.seconds);
@@ -289,6 +288,9 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
                 canEdit={canEdit}
                 needsKey={needsKey}
                 speech={speech}
+                setup={setup}
+                fellBackTo={fellBackTo}
+                onCheckAgain={checkAgain}
                 seconds={video.probe?.seconds}
                 level={level}
                 onLevel={setLevel}

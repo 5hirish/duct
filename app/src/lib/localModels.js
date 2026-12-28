@@ -36,6 +36,8 @@ export const LocalCode = Object.freeze({
   NOT_READY: "not_ready",
   NO_SPACE: "no_space",
   OFFLINE: "offline",
+  // The files' host answered and would not serve them: not her connection.
+  UNAVAILABLE: "unavailable",
   CHECKSUM: "checksum",
   BUSY: "busy",
   // The file is not in a folder she attached (or is gone).
@@ -49,6 +51,10 @@ export const LocalCode = Object.freeze({
 // transcription is asked about as often as the editor's own jobs.
 const DOWNLOAD_POLL_MS = 1000;
 const SPEECH_POLL_MS = 700;
+
+/** The two places a job can run, as the person's choice is stored. */
+export const PLACE_MAC = "mac";
+export const PLACE_ONLINE = "online";
 
 const PREFS_KEY = "duct_local_models";
 /** Fired on this window after the choices below change. */
@@ -134,16 +140,34 @@ export function removeLocalModel(id, { invoke = tauri } = {}) {
  * wait a tick to see what it just did.
  */
 export function watchLocalModels(listener, options = {}) {
+  const read = options.read || readLocalModels;
   let stopped = false;
   let asking = false;
   let downloading = false;
+  let told = false;
   const refresh = async () => {
     if (stopped || asking) return;
     asking = true;
-    const answer = await fetchLocalModels(options);
+    let answer;
+    let failed = false;
+    try {
+      answer = await read(options);
+    } catch {
+      failed = true;
+    }
     asking = false;
     if (stopped) return;
+    // One ask that failed says nothing about the computer: the card stays as
+    // it was and a download keeps being asked about. Only the first answer may
+    // be "nothing here", so a page is never left waiting for one.
+    if (failed) {
+      if (!told) listener(null);
+      told = true;
+      return;
+    }
+    told = true;
     downloading = Boolean(answer?.models?.some((model) => model.state === LocalState.DOWNLOADING));
+    adoptReadyModels(answer);
     listener(answer);
   };
   refresh();
@@ -196,10 +220,11 @@ function store(prefs) {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-    window.dispatchEvent(new CustomEvent(LOCAL_PREFS_CHANGED, { detail: prefs }));
   } catch {
     /* private mode: the choice lasts as long as the page */
   }
+  // After the write, kept or not: the page hears the choice either way.
+  window.dispatchEvent(new CustomEvent(LOCAL_PREFS_CHANGED, { detail: prefs }));
 }
 
 /**
@@ -209,6 +234,100 @@ function store(prefs) {
  */
 export function fallbackAllowed(prefs, jobId) {
   return prefs?.fallback?.[jobId] === true;
+}
+
+/**
+ * Start (or resume) a model's download as the person's choice of this
+ * computer for its job. The choice is saved when she presses, not when the
+ * files land: from that moment a recording waits for this computer and is not
+ * sent to a key she happens to have.
+ */
+export function setUpLocalModel(model, options) {
+  saveLocalUse(model.job, PLACE_MAC);
+  return downloadLocalModel(model.id, options);
+}
+
+/** Stop a download. Stopping is also taking the choice back, so her jobs are not left waiting for it. */
+export async function stopLocalModel(model, options) {
+  const answer = await cancelLocalModel(model.id, options);
+  if (answer.ok && loadLocalPrefs().use[model.job] === PLACE_MAC) saveLocalUse(model.job, "");
+  return answer;
+}
+
+/**
+ * A model that is ready with no choice on record is her choice: the screen
+ * already shows this computer as the one in use, and only a recorded choice
+ * makes a later run wait for it (after an update that needs the files again,
+ * or files damaged outside Duct) and not go online unasked.
+ */
+export function adoptReadyModels(local, prefs = loadLocalPrefs()) {
+  let chosen = prefs;
+  for (const model of local?.models ?? []) {
+    if (model.state !== LocalState.READY || chosen.use[model.job]) continue;
+    saveLocalUse(model.job, PLACE_MAC);
+    // The caller's own copy carries the choice too, whatever the browser kept.
+    chosen = { ...chosen, use: { ...chosen.use, [model.job]: PLACE_MAC } };
+  }
+  return chosen;
+}
+
+/**
+ * The one rule for where a job runs, read by the editor's plan, Your AI's
+ * rows and a job's cards, so the three cannot disagree.
+ *
+ * Open before closed: this computer does the job once it can, unless she
+ * chose online and online can. `blocked` is the answer that stops a run, for
+ * someone who has not said a recording may go online: this computer could not
+ * say what it holds (`why: "unknown"`; unknown is not "nothing here"), or she
+ * chose it and its model is not ready (`why: "not_ready"`).
+ *
+ * @param use          her stored choice: "mac", "online" or "".
+ * @param hereReady    a model for the job is ready on this computer.
+ * @param hereKnown    false when the shell could not be read.
+ * @param onlineReady  a key or plan of hers can do the job.
+ * @param mayFallBack  she let a key finish what this computer cannot.
+ */
+export function placeFor({ use = "", hereReady = false, hereKnown = true, onlineReady = false, mayFallBack = false }) {
+  const choseOnline = use === PLACE_ONLINE && onlineReady;
+  const mayGoOnline = choseOnline || mayFallBack;
+  if (!mayGoOnline && !hereKnown) return { place: "", blocked: true, why: "unknown" };
+  if (!mayGoOnline && use === PLACE_MAC && !hereReady) return { place: "", blocked: true, why: "not_ready" };
+  if (hereReady && !choseOnline) return { place: PLACE_MAC, blocked: false, why: "" };
+  return { place: onlineReady ? PLACE_ONLINE : "", blocked: false, why: "" };
+}
+
+// A download's speed is read over the last few seconds: long enough to smooth
+// a stall, short enough to follow a connection that changed.
+const RATE_WINDOW_MS = 8000;
+const RATE_MIN_MS = 2000;
+
+/**
+ * Seconds a download has left, from `[{ at, done }]` samples (newest last)
+ * and its size, or null while there is too little to go on: a guess from the
+ * first second is a number that halves as she reads it.
+ */
+export function secondsLeft(samples, total) {
+  if (!samples?.length) return null;
+  const last = samples[samples.length - 1];
+  const first = samples.find((sample) => last.at - sample.at <= RATE_WINDOW_MS);
+  const [ms, bytes] = [last.at - first.at, last.done - first.done];
+  if (ms < RATE_MIN_MS || bytes <= 0) return null;
+  return Math.max(0, Math.ceil((total - last.done) / (bytes / (ms / 1000))));
+}
+
+/** Add a sample, dropping those too old to count. */
+export function sampled(samples, at, done) {
+  return [...(samples || []).filter((sample) => at - sample.at <= RATE_WINDOW_MS), { at, done }];
+}
+
+/**
+ * Whether a recording's sound must stay on this computer: she uses it for
+ * transcripts and has not let a key finish the job. Read by everything that
+ * could send sound online on her behalf, the chat agent included, so the
+ * promise on the card holds wherever a transcript is asked for.
+ */
+export function speechStaysHere(prefs = loadLocalPrefs()) {
+  return prefs.use.transcripts === PLACE_MAC && !fallbackAllowed(prefs, "transcripts");
 }
 
 // ---------------------------------------------------------------------------

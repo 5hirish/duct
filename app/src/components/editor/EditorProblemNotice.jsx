@@ -30,7 +30,7 @@ export default function EditorProblemNotice({ problem, onRetry }) {
         <div className="flex flex-wrap gap-2">
           {needsKey && (
             <Button asChild size="sm" variant="outline">
-              <Link href={PROVIDERS_HREF}><Trans>Open provider keys</Trans></Link>
+              <Link href={PROVIDERS_HREF}><Trans>Open Your AI</Trans></Link>
             </Button>
           )}
           {onRetry && (

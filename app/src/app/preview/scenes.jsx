@@ -140,6 +140,7 @@ import StorageBadge from "@/components/connections/StorageBadge";
 import ContextRing from "@/components/workspace/ContextRing";
 import ModeList from "@/components/models/ModeList";
 import JobPlaces from "@/components/models/JobPlaces";
+import { useLocalModels } from "@/hooks/useLocalModels";
 import { JobList, SourceCards, Welcome } from "@/components/models/YourAiOverview";
 import { jobStates, sources as yourAiSources } from "@/lib/yourAi";
 import AdvancedSettings from "@/components/models/AdvancedSettings";
@@ -4020,8 +4021,74 @@ const computer = (state, doneBytes = 0, error = null) => ({
   models: [{ id: "parakeet-v3", job: "transcripts", engine: "parakeet-onnx-int8", revision: "14bad59", bytes: 660_162_990, memoryBytes: 2_200_000_000, state, doneBytes, error }],
 });
 
+// The shell's side of a model on this computer, played: a press starts a
+// download that arrives at `speed` bytes a second and ends ready, so a scene
+// can be walked from "not set up" to "ready" the way the app is. `plan` is
+// what `speechPlan` would answer for the same computer (`key`: she also has a
+// key that can transcribe), so the editor's card follows the download.
+const FAKE_SPEED = 46_000_000;
+function fakeComputer({ state = "absent", doneBytes = 0, error = null, key = false, unsure = false, backup = false, reads = true, speed = FAKE_SPEED } = {}) {
+  let row = computer(state, doneBytes, error).models[0];
+  let chose = state !== "absent";
+  let timer = null;
+  const hearers = new Set();
+  const answer = () => computer(row.state, row.doneBytes, row.error);
+  const tell = () => hearers.forEach((hear) => hear(answer()));
+  const arrive = () => {
+    const done = Math.min(row.bytes, row.doneBytes + speed);
+    row = { ...row, doneBytes: done, state: done >= row.bytes ? "ready" : "downloading" };
+    if (row.state === "ready") clearInterval(timer);
+    tell();
+  };
+  return {
+    watch: (hear) => {
+      hearers.add(hear);
+      hear(answer());
+      return {
+        refresh: () => hear(answer()),
+        stop: () => {
+          hearers.delete(hear);
+          if (!hearers.size) clearInterval(timer);
+        },
+      };
+    },
+    start: async () => {
+      chose = true;
+      row = { ...row, state: "downloading", error: null };
+      clearInterval(timer);
+      timer = setInterval(arrive, 1000);
+      tell();
+      return { ok: true };
+    },
+    halt: async () => {
+      chose = false;
+      clearInterval(timer);
+      row = { ...row, state: "absent" };
+      tell();
+      return { ok: true };
+    },
+    plan: async () => {
+      // `reads`: something of hers can read the words and mark the cuts (a ChatGPT plan, a key).
+      const server = { ...(await (key ? editorHasKey() : editorNoKey())), cuts_ready: reads };
+      if (unsure) return { ...server, provider: null, online: key, blocked: true, why: "unknown", canHere: true, local: row };
+      if (row.state === "ready") {
+        return { ...server, online: key, provider: "this-computer", here: row.id, local: row, fallback: backup && key, fallbackLabel: backup && key ? server.label : "", usd_per_minute: { ...server.usd_per_minute, transcribe: 0, cuts: reads ? 0.012 : null } };
+      }
+      if (chose) return { ...server, provider: null, online: key, blocked: true, why: "not_ready", canHere: true, local: row };
+      return { ...server, online: key, canHere: true, local: row };
+    },
+  };
+}
+/** One fake computer for the life of a scene. */
+function useFakeComputer(options) {
+  return useState(() => fakeComputer(options))[0];
+}
+
 /** A job opened from Your AI, holding its own choices as the page does. */
-function JobPlacesScene({ jobId, keys = "gemini", local = null, pick = "", use = "" }) {
+function JobPlacesScene({ jobId, keys = "gemini", local: start = null, pick = "", use = "" }) {
+  const fake = useFakeComputer(start ? { state: start.models[0].state, doneBytes: start.models[0].doneBytes, error: start.models[0].error } : {});
+  const played = useLocalModels({ screen: "your-ai", enabled: Boolean(start), watch: fake.watch, start: fake.start, halt: fake.halt });
+  const local = start ? played.local ?? start : null;
   const [picked, setPicked] = useState(pick);
   const [place, setPlace] = useState(use);
   const [fallback, setFallback] = useState(false);
@@ -4045,8 +4112,9 @@ function JobPlacesScene({ jobId, keys = "gemini", local = null, pick = "", use =
       onUse={setPlace}
       onFallback={setFallback}
       onAddKey={() => {}}
-      onDownload={() => {}}
-      onCancel={() => {}}
+      leftOf={played.leftOf}
+      onSetUp={played.setUp}
+      onStop={played.stop}
       onRemove={() => {}}
     />
   );
@@ -4094,7 +4162,10 @@ const YOUR_AI_STATES = {
   loading: { rows: null, preview: null, status: null },
 };
 
-function YourAiScene({ state, local = null }) {
+function YourAiScene({ state, local: start = null }) {
+  const fake = useFakeComputer(start ? { state: start.models[0].state, doneBytes: start.models[0].doneBytes, error: start.models[0].error } : {});
+  const played = useLocalModels({ screen: "your-ai", enabled: Boolean(start), watch: fake.watch, start: fake.start, halt: fake.halt });
+  const local = start ? played.local ?? start : null;
   const { rows, preview, status, canSignIn = false } = YOUR_AI_STATES[state];
   const providers = rows && Object.values(YOUR_AI_ROWS).map((row) => ({ ...row, ...(rows[row.id] || {}) }));
   const providersById = Object.fromEntries((providers ?? []).map((row) => [row.id, row]));
@@ -4121,7 +4192,9 @@ function YourAiScene({ state, local = null }) {
           local={local}
           planHref={canSignIn ? "#accounts-openai" : ""}
           jobHref={(id) => `#${id}`}
-          onTurnOn={() => {}}
+          leftOf={played.leftOf}
+          onSetUp={played.setUp}
+          onStop={played.stop}
         />
       </div>
       <JobList
@@ -4129,7 +4202,7 @@ function YourAiScene({ state, local = null }) {
         providersById={providersById}
         hrefFor={(id) => `#${id}`}
         fixHref={() => "#accounts"}
-        onTurnOn={() => {}}
+        onTurnOn={() => local && played.setUp(local.models[0])}
       />
     </div>
   );
@@ -5241,6 +5314,8 @@ const editorUnplayable = async () => ({ code: JobCode.FAILED });
 const SPEECH_WORKS_WITH = ["OpenRouter", "Google Gemini", "xAI"];
 const editorHasKey = async () => ({ provider: "google_genai", label: "Google Gemini", works_with: SPEECH_WORKS_WITH, usd_per_minute: { transcribe: 0.19 / 60, cuts: 0.012 } });
 const editorNoKey = async () => ({ provider: null, label: null, works_with: SPEECH_WORKS_WITH });
+// No computer that runs a model: a browser, or a scene about something else.
+const NO_COMPUTER = { watch: (hear) => (hear(null), { refresh: () => {}, stop: () => {} }) };
 
 // The helper's two answers the live player needs, from the drawn take: its sound
 // as samples, and the pieces a list leaves (the long pauses are still in them).
@@ -5292,7 +5367,9 @@ function DropScene({ busy = false }) {
   );
 }
 
-function EditorScene({ live = true, video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null, plays = editorPlays, hasKey = editorHasKey, offers = editorNoClicks, compiles = editorCompiles }) {
+function EditorScene({ live = true, video: initial, canEdit = true, tab, phase = null, progress = null, problem = null, outlets = null, plays = editorPlays, hasKey = editorHasKey, offers = editorNoClicks, compiles = editorCompiles, computer: machine = null, fellBackTo = "" }) {
+  // With a computer the plan is its own (`fakeComputer`), so the card follows a download started on it.
+  const fake = useFakeComputer(machine || {});
   const [video, setVideo] = useState(() => ({ ...initial, spec: specOf(initial.cut) }));
   // As the backend does: a list that says what the applied one says is the applied one, and any other is a new list.
   const listId = (v, cut) => (v.applied && sameList(v.applied.cut, cut) ? v.applied.list_id : EDITOR_EDITED_ID);
@@ -5300,7 +5377,7 @@ function EditorScene({ live = true, video: initial, canEdit = true, tab, phase =
   const actions = { ...EDITOR_NOOP, correct, edit: (cut) => setVideo((v) => ({ ...v, cut, spec: specOf(cut), list_id: listId(v, cut) })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
   return (
     <div className="app-main w-full bg-background p-6">
-      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} stillsWith={editorStills} openWith={plays} listenWith={live ? editorListens : editorCannotListen} compileWith={compiles} offersWith={offers} askSpeech={hasKey} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
+      <EditorWorkspace video={video} canEdit={canEdit} phase={phase} progress={progress} startedAt={Date.now() - 95_000} problem={problem} outlets={outlets} canUpload glanceWith={EDITOR_GLANCE_WITH} stillsWith={editorStills} openWith={plays} listenWith={live ? editorListens : editorCannotListen} compileWith={compiles} offersWith={offers} askSpeech={machine ? fake.plan : hasKey} localWith={machine ? fake : NO_COMPUTER} fellBackTo={fellBackTo} onReveal={canEdit ? () => {} : undefined} actions={actions} initialTab={tab} />
     </div>
   );
 }
@@ -5340,14 +5417,15 @@ const editorCannotGlance = () => false;
 const EDITOR_ADDER = { canChoose: true, canDrop: true, busy: false, failed: false, choose() {}, drop() {} };
 const EDITOR_CHOSEN = { grant: EDITOR_FOLDER, path: EDITOR_RECORDINGS[1] };
 
-function NewVideoScene({ adder, chosen, pictures = true, folders = EDITOR_FOLDERS, speech = editorHasKey, record = true }) {
+function NewVideoScene({ adder, chosen, pictures = true, folders = EDITOR_FOLDERS, speech = editorHasKey, record = true, computer: machine = null }) {
+  const fake = useFakeComputer(machine || {});
   const [open, setOpen] = useState(true);
   return (
     <>
       <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Open New video</Button>
       <NewVideoDialog open={open} onOpenChange={setOpen} projectId="solo" folders={folders} onCreated={() => setOpen(false)} onRecord={record ? () => setOpen(false) : undefined} adder={adder} chosen={chosen}
         listFiles={pictures ? editorListFiles : editorListNames} glance={editorGlanceAll} canGlance={pictures ? editorCanGlance : editorCannotGlance}
-        probe={editorProbe} askSpeech={speech} />
+        probe={editorProbe} askSpeech={machine ? fake.plan : speech} localWith={machine ? fake : NO_COMPUTER} />
     </>
   );
 }
@@ -9095,7 +9173,7 @@ export const SCENES = [
     state: "a plan, and this computer: off · getting ready · on",
     group: "Your AI",
     title: "This computer, as one more thing she has",
-    note: "Only in the desktop app, on a computer that can run a model. Off, the card's Turn on is the page's one filled button and the Transcripts row offers the same step. While it downloads both say so. On, transcripts are set up with no key, and the row says This Mac.",
+    note: "Only in the desktop app, on a computer that can run a model. Not set up, the card's Set up this Mac is the page's one filled button and the Transcripts row offers the same step; pressing either starts the download on the card, with how much has arrived, how long is left and Stop. On, transcripts are set up with no key, and the row says This Mac.",
     render: () => (
       <div className="grid grid-cols-1 gap-12">
         <YourAiScene state="plan" local={computer("absent")} />
@@ -9985,6 +10063,34 @@ export const SCENES = [
     render: () => <EditorScene video={EDITOR_TAKE} hasKey={editorNoKey} problem={{ step: "transcribe", code: JobCode.NO_KEY }} />,
   },
   {
+    id: "editor-start-setup",
+    state: "no key, and this Mac can transcribe after one download: press Set up this Mac",
+    group: "Editor Studio",
+    title: "A video before anything is heard: this Mac is set up in place",
+    note: "Solo persona. She came to cut a recording and nothing of hers can find the words yet. The card sets this Mac up right here, in one short line and one button: press it and the download runs in the card, with how much has arrived and how long is left, then the card turns into the one button that starts the cut. She never leaves her recording. What to check: every state is one line and one thing to press, never a paragraph; how hard to cut is only asked once the card can run; the download is named as one, with its size; Stop is there while it runs; when it ends the card says the Mac is ready and the button is Transcribe and propose cuts.",
+    render: () => <EditorScene video={EDITOR_TAKE} computer={{}} />,
+  },
+  {
+    id: "editor-start-setup-states",
+    state: "offered, downloading, stopped by a lost connection, files unreachable, could not check, a key too, ready with a key standing by, and after a key finished the job",
+    group: "Editor Studio",
+    title: "Setting this Mac up from a recording, every state",
+    note: "Solo persona. The same card in each state the set-up can be in. A download that stops says why in words that are true: a lost connection says check your connection; files the host will not serve say her connection is fine. Where Duct cannot check what this Mac holds it says nothing was sent anywhere and offers to check again, never a key. With a key of hers that could transcribe, the normal button leads and the Mac is offered quietly under it. Ready with going online allowed, the card says who would finish and that the sound would then go online. After a run a key had to finish, it says so once. Last: this Mac is ready and nothing of hers can read the words, so the card says what the cut still needs before she presses.",
+    render: () => (
+      <div className="grid grid-cols-1 gap-12">
+        <EditorScene video={EDITOR_TAKE} computer={{}} />
+        <EditorScene video={EDITOR_TAKE} computer={{ state: "downloading", doneBytes: 281_000_000 }} />
+        <EditorScene video={EDITOR_TAKE} computer={{ state: "failed", doneBytes: 120_000_000, error: "offline" }} />
+        <EditorScene video={EDITOR_TAKE} computer={{ state: "failed", doneBytes: 0, error: "unavailable" }} />
+        <EditorScene video={EDITOR_TAKE} computer={{ unsure: true, key: true }} />
+        <EditorScene video={EDITOR_TAKE} computer={{ key: true }} />
+        <EditorScene video={EDITOR_TAKE} computer={{ state: "ready", doneBytes: 660_162_990, key: true, backup: true }} />
+        <EditorScene video={EDITOR_TAKE} computer={{ state: "ready", doneBytes: 660_162_990, key: true, backup: true }} fellBackTo="Google Gemini" />
+        <EditorScene video={EDITOR_TAKE} computer={{ state: "ready", doneBytes: 660_162_990, reads: false }} />
+      </div>
+    ),
+  },
+  {
     id: "editor-start-waits",
     state: "getting the audio, writing the words, reading them for cuts",
     group: "Editor Studio",
@@ -10272,6 +10378,14 @@ export const SCENES = [
     title: "New video before anything is attached",
     note: "Two ways in and nothing to pick. The line about the key names every provider that would do, from the backend, so it never sends somebody to open an account they do not need.",
     render: () => <NewVideoScene folders={EDITOR_NO_FOLDERS} speech={editorNoKey} />,
+  },
+  {
+    id: "editor-new-video-setup",
+    state: "a folder attached, no key, and this Mac can transcribe after one download",
+    group: "Editor Studio",
+    title: "New video, with this Mac set up in the dialog",
+    note: "Solo persona. Propose cuts is off until something can find the words. The dialog does not send her away to fix that: Set up this Mac starts the download here and shows it running, and the button comes alive when it ends. What to check: the block names the download and its size; while it runs there is one progress bar and Stop; nothing in the dialog is a dead end.",
+    render: () => <NewVideoScene computer={{}} />,
   },
   {
     id: "editor-new-video",

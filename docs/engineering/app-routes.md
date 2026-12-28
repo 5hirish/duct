@@ -343,6 +343,14 @@ What each screen leads with:
 - **Any key that can do it transcribes**: OpenRouter, Google Gemini or xAI, on
   this computer or saved to the account (`GET /editor/speech` says which). The
   voice passes through the backend and is not kept; the video never leaves.
+- **A computer that can transcribe is set up on the card** (`CutItDown`, and
+  the same block in the New video dialog). One button starts the download
+  there, with how much has arrived, how long is left and Stop; when it ends
+  the card says so and its button starts the cut. She is never sent to
+  another screen to start a download and left to find her way back.
+- **The card says what the cut still needs before she presses**
+  (`cuts_ready` on `GET /editor/speech`): a computer that makes its own
+  transcripts needs no key, and marking the cuts still needs a model.
 - **A corrected word moves nothing** (`WordMenu`, `correct_words` in
   `service/editor.py`): it keeps its place and its time, so what was applied
   and rendered still stands. A spelling that is gone from the transcript is
@@ -658,12 +666,20 @@ with a bird. A card whose model is open carries a warm band. This computer
 becomes the place in use the moment its model is ready, unless the person
 chose online.
 
+**One rule says where a job runs** (`placeFor` in `lib/localModels.js`). The
+editor's run, the row on the first tab and the lit card all read it, and a
+test holds the three to it over every state. Setting this computer up is
+choosing it, from the press: until its model is ready a recording waits, and
+is never sent to a key she happens to have.
+
 **This computer is one more thing a person has** (#935). In the desktop app,
-on a computer that can run a model, the first tab shows its card: Turn on (one
-download), how far along, then what it does. The shell answers what is on the
-disk (`lib/localModels.js`); the server cannot know, so `lib/yourAi.js` joins
-that one row. Where a job runs on this computer is kept on this computer, not
-in the account.
+on a computer that can run a model, the first tab shows its card: Set up this
+Mac (one download), how far along and how long is left, then what it does.
+The same block (`LocalSetup`) is on a job's card and in the editor, so the
+act has one name and one progress bar. The shell answers what is on the disk
+(`lib/localModels.js`); the server cannot know, so `lib/yourAi.js` joins that
+one row. Where a job runs on this computer is kept on this computer, not in
+the account.
 
 **The first visit gets a welcome panel**: what the screen is for and three
 things worth knowing, then the same cards. It goes once one thing is set up.

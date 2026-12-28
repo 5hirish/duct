@@ -58,6 +58,10 @@ export const JobCode = Object.freeze({
   NO_CREDIT: "no_credit",
   RATE_LIMITED: "rate_limited",
   SPEECH_FAILED: "speech_failed",
+  // She chose this computer for transcripts and its model is not here yet.
+  HERE_NOT_READY: "here_not_ready",
+  // The shell could not say what this computer holds, so nothing was sent anywhere.
+  HERE_UNKNOWN: "here_unknown",
   OFFLINE: "offline",
   EXISTS: "exists",
   // The person said no when the computer asked whether this folder may send to a new address.

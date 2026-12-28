@@ -31,7 +31,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import DeviceArt from "./DeviceArt";
+import LocalSetup from "./LocalSetup";
 import SourceMark from "./SourceMark";
+import { DOWNLOAD_STOPPED, sentenceFor } from "./localCopy";
 import { formatBytes, formatPrice } from "@/lib/format";
 import {
   FIT_COPY,
@@ -240,7 +242,7 @@ function Points({ points }) {
  * card is an invitation: the model Duct would reach for (`place.offer`), what
  * it gives her, and the one step that sets it up.
  */
-function PlaceCard({ jobId, place, inUse, looking, onUse, onLook, onAddKey }) {
+function PlaceCard({ jobId, place, inUse, looking, onUse, onLook, onAddKey, left = null, onSetUp, onStop }) {
   const { t, i18n } = useLingui();
   const priceText = usePriceText();
   const copy = COPY[jobId];
@@ -252,8 +254,8 @@ function PlaceCard({ jobId, place, inUse, looking, onUse, onLook, onAddKey }) {
   // By size is the whole answer; a number is a number of something.
   const unit = shown && shown.price.usd > 0 ? i18n._(copy.unit) : shown?.price.kind === PRICE_BY_SIZE ? t`a bigger picture costs more` : "";
   const name = here && !model ? i18n._(THIS_COMPUTER[kind]) : shown.name;
-  const download = shown.bytes > 0 ? formatBytes(shown.bytes, { locale: i18n.locale }) : "";
-  const where = here ? (model ? i18n._(ON_THIS_COMPUTER[kind]) : i18n._(copy.notSetUp)) : model ? t`Online, on your key` : t`Online, needs a key`;
+  const gettingReady = here && !model && shown.state === LocalState.DOWNLOADING;
+  const where = here ? (model ? i18n._(ON_THIS_COMPUTER[kind]) : gettingReady ? t`Getting ready` : i18n._(copy.notSetUp)) : model ? t`Online, on your key` : t`Online, needs a key`;
 
   return (
     <Card
@@ -290,16 +292,19 @@ function PlaceCard({ jobId, place, inUse, looking, onUse, onLook, onAddKey }) {
       {!model && (
         <div className="relative z-10 flex flex-wrap items-center gap-x-3 gap-y-1">
           {here ? (
-            <>
-              <Button type="button" variant="outline" onClick={onLook}>
-                {isMac() ? <Trans>Set up this Mac</Trans> : <Trans>Set up this computer</Trans>}
-              </Button>
-              {download && (
-                <span className="text-xs text-muted-foreground">
-                  <Trans>A {download} download</Trans>
-                </span>
-              )}
-            </>
+            // The press starts the download here, on the card she pressed, and
+            // shows it running. It also shows this place's list, where the
+            // same download can be stopped.
+            <LocalSetup
+              className="w-full"
+              model={shown}
+              left={left}
+              onSetUp={(model) => {
+                onLook();
+                onSetUp(model);
+              }}
+              onStop={onStop}
+            />
           ) : (
             <Button type="button" onClick={() => onAddKey(shown.provider)}>
               <Trans>Add a key</Trans>
@@ -313,7 +318,7 @@ function PlaceCard({ jobId, place, inUse, looking, onUse, onLook, onAddKey }) {
 }
 
 /** What a model on this computer is doing, or the button that changes it. */
-function LocalAction({ model, onDownload, onCancel, onRemove }) {
+function LocalAction({ model, onSetUp, onStop, onRemove }) {
   const { t, i18n } = useLingui();
   if (model.state === LocalState.DOWNLOADING) {
     const name = model.name;
@@ -329,7 +334,7 @@ function LocalAction({ model, onDownload, onCancel, onRemove }) {
             </Trans>
           </p>
         </div>
-        <Button type="button" variant="outline" size="sm" onClick={() => onCancel(model.id)}>
+        <Button type="button" variant="outline" size="sm" onClick={() => onStop(model)}>
           <Trans>Stop</Trans>
         </Button>
       </div>
@@ -343,19 +348,11 @@ function LocalAction({ model, onDownload, onCancel, onRemove }) {
     );
   }
   return (
-    <Button type="button" variant="outline" size="sm" onClick={() => onDownload(model.id)} disabled={model.fit?.verdict === FIT_TOO_BIG}>
+    <Button type="button" variant="outline" size="sm" onClick={() => onSetUp(model)} disabled={model.fit?.verdict === FIT_TOO_BIG}>
       {model.doneBytes > 0 ? <Trans>Resume</Trans> : <Trans>Download</Trans>}
     </Button>
   );
 }
-
-// Why a download stopped, in words; any other reason is the last line.
-const DOWNLOAD_FAILED = {
-  no_space: msg`Not enough free space on this computer.`,
-  offline: msg`The download stopped. Check your connection and try again.`,
-  checksum: msg`The download arrived damaged. Try again.`,
-  failed: msg`The download didn’t finish. Try again.`,
-};
 
 function ModelRow({ model, picked, canPick, onPick, onAddKey, lineOf, local }) {
   const { t, i18n } = useLingui();
@@ -402,7 +399,7 @@ function ModelRow({ model, picked, canPick, onPick, onAddKey, lineOf, local }) {
         {line && <p className="text-xs leading-snug text-muted-foreground">{line}</p>}
         {here && model.state === LocalState.FAILED && (
           <p className="mt-1 text-xs text-destructive" role="alert">
-            {i18n._(DOWNLOAD_FAILED[model.error] || DOWNLOAD_FAILED.failed)}
+            {i18n._(sentenceFor(DOWNLOAD_STOPPED, model.error))}
           </p>
         )}
       </div>
@@ -572,9 +569,11 @@ function ModelList({ jobId, place, pickedId, device, mayGoOnline = false, onPick
  * @param onUse          (placeId) the place to use on this computer
  * @param onFallback     (boolean)
  * @param onAddKey       (providerId)
- * @param onDownload, onCancel, onRemove  (modelId) for a model on this computer
+ * @param leftOf         (modelId) seconds a download has left, or null
+ * @param onSetUp, onStop  (model) start or resume a download on this computer, and stop it
+ * @param onRemove       (modelId) delete a model from this computer
  */
-export default function JobPlaces({ jobId, catalogue, providersById, status, pick = "", local = null, use = "", fallback = false, onPick, onUse, onFallback, onAddKey, onDownload, onCancel, onRemove }) {
+export default function JobPlaces({ jobId, catalogue, providersById, status, pick = "", local = null, use = "", fallback = false, leftOf = () => null, onPick, onUse, onFallback, onAddKey, onSetUp, onStop, onRemove }) {
   const { t, i18n } = useLingui();
   const priceText = usePriceText();
   const [looking, setLooking] = useState("");
@@ -598,8 +597,9 @@ export default function JobPlaces({ jobId, catalogue, providersById, status, pic
   const online = places.find((place) => place.id !== PLACE_MAC);
   const backup = online?.model;
   // Offered only where there is something to fall back to, and only while
-  // this computer is the one in use.
-  const showFallback = inUse === PLACE_MAC && backup;
+  // this computer is the one she chose: also while a key is standing in for
+  // it, or the switch that sent the job online could not be switched off.
+  const showFallback = (inUse === PLACE_MAC || use === PLACE_MAC) && backup;
   const backupPrice = backup ? [priceText(backup.price), backup.price.usd > 0 ? i18n._(copy.unit) : ""].filter(Boolean).join(" ") : "";
   const backupName = backup?.name;
 
@@ -619,6 +619,9 @@ export default function JobPlaces({ jobId, catalogue, providersById, status, pic
             }}
             onLook={() => setLooking(place.id)}
             onAddKey={onAddKey}
+            left={place.offer ? leftOf(place.offer.id) : null}
+            onSetUp={onSetUp}
+            onStop={onStop}
           />
         ))}
       </div>
@@ -632,7 +635,7 @@ export default function JobPlaces({ jobId, catalogue, providersById, status, pic
           mayGoOnline={Boolean(fallback && online?.model)}
           onPick={tab.id === PLACE_MAC || !onPick ? null : (model) => onPick(model.id)}
           onAddKey={onAddKey}
-          local={{ onDownload, onCancel, onRemove }}
+          local={{ onSetUp, onStop, onRemove }}
         />
       </div>
       <p className="max-w-[46rem] text-sm leading-snug text-muted-foreground">{i18n._(copy.fine)}</p>

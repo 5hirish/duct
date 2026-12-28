@@ -591,12 +591,16 @@ msgid "{contentGaps, plural, one {# gap} other {# gaps}}"
 msgstr "{contentGaps, plural, one {# gap} other {# gaps}}"
 
 #: src/components/editor/CutItDown.jsx
-msgid "{cost} in all, transcribed on this computer for free"
-msgstr "{cost} in all, transcribed on this computer for free"
+#~ msgid "{cost} in all, transcribed on this computer for free"
+#~ msgstr "{cost} in all, transcribed on this computer for free"
 
 #: src/components/editor/CutItDown.jsx
 msgid "{cost} in all, transcribed on your {provider} key"
 msgstr "{cost} in all, transcribed on your {provider} key"
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "{cost} on your own AI account, to mark the cuts. Transcribing is free on this computer."
+#~ msgstr "{cost} on your own AI account, to mark the cuts. Transcribing is free on this computer."
 
 #: src/components/editor/CutItDown.jsx
 msgid "{cost} on your own key"
@@ -613,6 +617,10 @@ msgstr "{cost} on your own model keys. Transcribed on this computer: the transcr
 #: src/components/content/PostVideo.jsx
 msgid "{cost} to make"
 msgstr "{cost} to make"
+
+#: src/components/editor/CutItDown.jsx
+msgid "{cost} to mark the cuts. Transcribing is free here."
+msgstr "{cost} to mark the cuts. Transcribing is free here."
 
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "{count, plural, one {# change to approve} other {# changes to approve}}"
@@ -744,6 +752,7 @@ msgstr "{destructiveCount, plural, one {# destructive change} other {# destructi
 #~ msgstr "{dialName} {dialDefault} · whatever this model does anyway"
 
 #: src/components/models/JobPlaces.jsx
+#: src/components/models/LocalSetup.jsx
 msgid "{done} of {total}"
 msgstr "{done} of {total}"
 
@@ -802,6 +811,10 @@ msgstr "{extra} over the limit"
 #: src/components/audit/QuickCheck.jsx
 msgid "{fails, plural, one {One needs fixing now.} other {# need fixing now.}}"
 msgstr "{fails, plural, one {One needs fixing now.} other {# need fixing now.}}"
+
+#: src/components/editor/CutItDown.jsx
+msgid "{fellBackTo} finished this transcript, so part of the sound went online."
+msgstr "{fellBackTo} finished this transcript, so part of the sound went online."
 
 #: src/components/connections/ManualConnectorCard.jsx
 msgid "{fieldLabel} (optional)"
@@ -864,6 +877,10 @@ msgstr "{granted} of {total} granted"
 #: src/components/activity/WaitingChanges.jsx
 msgid "{held, plural, one {# held by your guardrails} other {# held by your guardrails}}"
 msgstr "{held, plural, one {# held by your guardrails} other {# held by your guardrails}}"
+
+#: src/components/models/LocalSetup.jsx
+msgid "{here} of {total} is here"
+msgstr "{here} of {total} is here"
 
 #: src/components/content/TextPostEditor.jsx
 msgid "{hidden, plural, one {# character sits behind the fold.} other {# characters sit behind the fold.}}"
@@ -1099,6 +1116,10 @@ msgstr "{memory} memory"
 #: src/components/insights/desk/DeskLists.jsx
 msgid "{messageCount, plural, one {# message} other {# messages}}"
 msgstr "{messageCount, plural, one {# message} other {# messages}}"
+
+#: src/components/models/LocalSetup.jsx
+msgid "{minutes, plural, one {about # minute left} other {about # minutes left}}"
+msgstr "{minutes, plural, one {about # minute left} other {about # minutes left}}"
 
 #: src/components/docs/DocTools.jsx
 msgid "{minutes} min read"
@@ -2189,12 +2210,16 @@ msgid "90 days"
 msgstr "90 days"
 
 #: src/components/models/JobPlaces.jsx
-msgid "A {download} download"
-msgstr "A {download} download"
+#~ msgid "A {download} download"
+#~ msgstr "A {download} download"
 
 #: src/components/models/YourAiOverview.jsx
-msgid "A {size} download"
-msgstr "A {size} download"
+#~ msgid "A {size} download"
+#~ msgstr "A {size} download"
+
+#: src/components/models/LocalSetup.jsx
+msgid "A {total} download, once"
+msgstr "A {total} download, once"
 
 #: src/components/models/JobPlaces.jsx
 msgid "a bigger picture costs more"
@@ -4617,6 +4642,8 @@ msgstr "Check"
 
 #: src/components/connections/EndpointProviderCard.jsx
 #: src/components/connections/InstanceProviderCard.jsx
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
 #: src/components/editor/PublishControls.jsx
 #: src/components/settings/AgentAccess.jsx
 msgid "Check again"
@@ -5763,6 +5790,18 @@ msgstr "Couldn't change that. Try again in a moment."
 msgid "Couldn't check it. Try again in a moment."
 msgstr "Couldn't check it. Try again in a moment."
 
+#: src/components/editor/CutItDown.jsx
+msgid "Couldn’t check this computer. Nothing was sent anywhere."
+msgstr "Couldn’t check this computer. Nothing was sent anywhere."
+
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Couldn’t check this computer. Nothing will be sent anywhere."
+msgstr "Couldn’t check this computer. Nothing will be sent anywhere."
+
+#: src/components/editor/CutItDown.jsx
+msgid "Couldn’t check this Mac. Nothing was sent anywhere."
+msgstr "Couldn’t check this Mac. Nothing was sent anywhere."
+
 #: src/components/content/PlanViewport.jsx
 msgid "Couldn't discard the plan. Try again."
 msgstr "Couldn't discard the plan. Try again."
@@ -5819,7 +5858,7 @@ msgstr "Couldn't propose cuts"
 msgid "Couldn't reach {server}"
 msgstr "Couldn't reach {server}"
 
-#: src/app/(app)/settings/models/page.jsx
+#: src/components/models/localCopy.js
 msgid "Couldn’t reach the download. Check your connection"
 msgstr "Couldn’t reach the download. Check your connection"
 
@@ -6580,8 +6619,12 @@ msgid "Downloading {name}"
 msgstr "Downloading {name}"
 
 #: src/components/models/YourAiOverview.jsx
-msgid "Downloading the transcript model"
-msgstr "Downloading the transcript model"
+#~ msgid "Downloading the transcript model"
+#~ msgstr "Downloading the transcript model"
+
+#: src/components/models/LocalSetup.jsx
+msgid "Downloading what this computer needs"
+msgstr "Downloading what this computer needs"
 
 #: src/app/(app)/content/page.jsx
 #~ msgid "draft"
@@ -6758,6 +6801,10 @@ msgstr "Duct cloud"
 msgid "Duct could not add that file. It takes a video or a sound: mp4, mov, m4v, mkv, webm, mp3, m4a or wav."
 msgstr "Duct could not add that file. It takes a video or a sound: mp4, mov, m4v, mkv, webm, mp3, m4a or wav."
 
+#: src/components/editor/copy.js
+msgid "Duct could not check what this computer can do, so nothing was sent anywhere. Try again."
+msgstr "Duct could not check what this computer can do, so nothing was sent anywhere. Try again."
+
 #: src/components/editor/PublishControls.jsx
 msgid "Duct could not check where this video can go."
 msgstr "Duct could not check where this video can go."
@@ -6789,6 +6836,18 @@ msgstr "Duct could not reach your speech model. Check your connection, then try 
 #: src/lib/changeSets.js
 msgid "Duct couldn’t check this change against your account."
 msgstr "Duct couldn’t check this change against your account."
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "Duct couldn’t check what this computer can do, so nothing was sent anywhere."
+#~ msgstr "Duct couldn’t check what this computer can do, so nothing was sent anywhere."
+
+#: src/components/editor/NewVideoDialog.jsx
+#~ msgid "Duct couldn’t check what this computer can do, so nothing will be sent anywhere."
+#~ msgstr "Duct couldn’t check what this computer can do, so nothing will be sent anywhere."
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "Duct couldn’t check what this Mac can do, so nothing was sent anywhere."
+#~ msgstr "Duct couldn’t check what this Mac can do, so nothing was sent anywhere."
 
 #: src/app/(auth)/page.js
 msgid "Duct couldn’t open your browser to finish signing in. Check that you have a default browser set, then try again."
@@ -8439,13 +8498,18 @@ msgstr "Get the desktop app"
 msgid "Get your key from {vendor}"
 msgstr "Get your key from {vendor}"
 
+#: src/components/models/JobPlaces.jsx
 #: src/components/models/YourAiOverview.jsx
 msgid "Getting ready"
 msgstr "Getting ready"
 
 #: src/components/models/YourAiOverview.jsx
-msgid "Getting ready: {done} of {size}"
-msgstr "Getting ready: {done} of {size}"
+msgid "Getting ready to make transcripts."
+msgstr "Getting ready to make transcripts."
+
+#: src/components/models/YourAiOverview.jsx
+#~ msgid "Getting ready: {done} of {size}"
+#~ msgstr "Getting ready: {done} of {size}"
 
 #: src/components/editor/FindingCuts.jsx
 #: src/components/editor/JobProgress.jsx
@@ -8459,6 +8523,40 @@ msgstr "Getting the clip…"
 #: src/components/share/ShareSheet.jsx
 msgid "Getting the page ready…"
 msgstr "Getting the page ready…"
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "Getting this computer ready to transcribe. It happens once; after that it is free and the recording stays here."
+#~ msgstr "Getting this computer ready to transcribe. It happens once; after that it is free and the recording stays here."
+
+#: src/components/editor/NewVideoDialog.jsx
+#~ msgid "Getting this computer ready to transcribe. It happens once."
+#~ msgstr "Getting this computer ready to transcribe. It happens once."
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "Getting this computer ready to transcribe. It is free and happens once. The recording stays here."
+#~ msgstr "Getting this computer ready to transcribe. It is free and happens once. The recording stays here."
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Getting this computer ready."
+msgstr "Getting this computer ready."
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "Getting this Mac ready to transcribe. It happens once; after that it is free and the recording stays here."
+#~ msgstr "Getting this Mac ready to transcribe. It happens once; after that it is free and the recording stays here."
+
+#: src/components/editor/NewVideoDialog.jsx
+#~ msgid "Getting this Mac ready to transcribe. It happens once."
+#~ msgstr "Getting this Mac ready to transcribe. It happens once."
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "Getting this Mac ready to transcribe. It is free and happens once. The recording stays here."
+#~ msgstr "Getting this Mac ready to transcribe. It is free and happens once. The recording stays here."
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Getting this Mac ready."
+msgstr "Getting this Mac ready."
 
 #: src/components/connections/logos.jsx
 #: src/lib/contentFeedLabels.js
@@ -9187,6 +9285,10 @@ msgstr "If macOS asks, choose Quit & Reopen. When Duct is back, press Record and
 msgid "If this computer can’t do it, use {backupName}"
 msgstr "If this computer can’t do it, use {backupName}"
 
+#: src/components/editor/CutItDown.jsx
+#~ msgid "If this computer can’t finish, {backup} does, and that part of the sound goes online."
+#~ msgstr "If this computer can’t finish, {backup} does, and that part of the sound goes online."
+
 #: src/components/models/JobPlaces.jsx
 msgid "If this Mac can’t do it, use {backupName}"
 msgstr "If this Mac can’t do it, use {backupName}"
@@ -9500,7 +9602,7 @@ msgstr "It has a question before it can continue."
 msgid "It holds more data than Duct can swap out in one go. Ask Duct for a shorter version, then share that."
 msgstr "It holds more data than Duct can swap out in one go. Ask Duct for a shorter version, then share that."
 
-#: src/app/(app)/settings/models/page.jsx
+#: src/components/models/localCopy.js
 msgid "It is in use. Try again when the transcript is done"
 msgstr "It is in use. Try again when the transcript is done"
 
@@ -9938,6 +10040,10 @@ msgstr "Left out:"
 #: src/hooks/useExpectedCost.js
 msgid "Less than a cent"
 msgstr "Less than a cent"
+
+#: src/components/models/LocalSetup.jsx
+msgid "less than a minute left"
+msgstr "less than a minute left"
 
 #: src/components/settings/AgentAccess.jsx
 #~ msgid "Let Claude Code, Codex or Cursor set up your projects from the repo you are working in."
@@ -10579,9 +10685,17 @@ msgstr "Marked as posted"
 msgid "Marketing managers at SaaS startups"
 msgstr "Marketing managers at SaaS startups"
 
+#: src/components/editor/CutItDown.jsx
+msgid "Marking the cuts needs an AI. <0>Connect ChatGPT or add a key</0>"
+msgstr "Marking the cuts needs an AI. <0>Connect ChatGPT or add a key</0>"
+
 #: src/components/editor/FindingCuts.jsx
 msgid "Marking what to cut"
 msgstr "Marking what to cut"
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "Marking what to cut needs an AI that reads the words. <0>Connect ChatGPT or add a key</0>."
+#~ msgstr "Marking what to cut needs an AI that reads the words. <0>Connect ChatGPT or add a key</0>."
 
 #: src/lib/userProfile.js
 msgid "Match my messages"
@@ -11809,11 +11923,11 @@ msgstr "Not connected"
 msgid "Not enough dated posts to chart a trend yet."
 msgstr "Not enough dated posts to chart a trend yet."
 
-#: src/app/(app)/settings/models/page.jsx
+#: src/components/models/localCopy.js
 msgid "Not enough free space on this computer"
 msgstr "Not enough free space on this computer"
 
-#: src/components/models/JobPlaces.jsx
+#: src/components/models/localCopy.js
 msgid "Not enough free space on this computer."
 msgstr "Not enough free space on this computer."
 
@@ -12116,6 +12230,10 @@ msgstr "Nothing is waiting on you."
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Nothing is wrong with the key. Give it a moment and verify again."
 msgstr "Nothing is wrong with the key. Give it a moment and verify again."
+
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Nothing leaves this computer until something can transcribe."
+msgstr "Nothing leaves this computer until something can transcribe."
 
 #: src/components/connections/ConnectorBrowser.jsx
 #~ msgid "Nothing matches “{query}”."
@@ -12814,8 +12932,8 @@ msgstr "Open post"
 #~ msgstr "Open PostBridge"
 
 #: src/components/editor/EditorProblemNotice.jsx
-msgid "Open provider keys"
-msgstr "Open provider keys"
+#~ msgid "Open provider keys"
+#~ msgstr "Open provider keys"
 
 #: src/components/insights/desk/DeskReports.jsx
 msgid "Open report"
@@ -12901,6 +13019,10 @@ msgstr "Open week of {dayLabel}"
 #: src/components/onboarding/ProviderStep.jsx
 msgid "Open your {label} keys"
 msgstr "Open your {label} keys"
+
+#: src/components/editor/EditorProblemNotice.jsx
+msgid "Open Your AI"
+msgstr "Open Your AI"
 
 #: src/components/canvas/CanvasBoard.jsx
 msgid "Open: versions, download, full screen"
@@ -13059,6 +13181,26 @@ msgstr "Options"
 msgid "or"
 msgstr "or"
 
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Or <0>add a key</0>"
+msgstr "Or <0>add a key</0>"
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+#~ msgid "Or <0>add a key</0> and transcribe online."
+#~ msgstr "Or <0>add a key</0> and transcribe online."
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Or <0>use an online model</0>"
+msgstr "Or <0>use an online model</0>"
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+#~ msgid "Or <0>use an online model</0>, which sends the sound online."
+#~ msgstr "Or <0>use an online model</0>, which sends the sound online."
+
 #: src/components/settings/AgentAccess.jsx
 msgid "Or add it by hand"
 msgstr "Or add it by hand"
@@ -13070,6 +13212,14 @@ msgstr "Or drop one here"
 #: src/components/editor/FirstVideo.jsx
 msgid "Or drop one here. Have many?"
 msgstr "Or drop one here. Have many?"
+
+#: src/components/editor/CutItDown.jsx
+msgid "Or free, on this computer."
+msgstr "Or free, on this computer."
+
+#: src/components/editor/CutItDown.jsx
+msgid "Or free, on this Mac."
+msgstr "Or free, on this Mac."
 
 #: src/components/settings/AgentAccess.jsx
 msgid "Or have any other agent send this header to the same address:"
@@ -13084,8 +13234,8 @@ msgstr "or paste an API key"
 #~ msgstr "Or pick one up"
 
 #: src/components/editor/NewVideoDialog.jsx
-msgid "Or transcribe on this computer, free"
-msgstr "Or transcribe on this computer, free"
+#~ msgid "Or transcribe on this computer, free"
+#~ msgstr "Or transcribe on this computer, free"
 
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "Or use"
@@ -15274,7 +15424,7 @@ msgid "Result"
 msgstr "Result"
 
 #: src/components/models/JobPlaces.jsx
-#: src/components/models/YourAiOverview.jsx
+#: src/components/models/LocalSetup.jsx
 #: src/components/schedules/ScheduleCard.jsx
 msgid "Resume"
 msgstr "Resume"
@@ -16575,11 +16725,13 @@ msgstr "Set once in project setup, so audit, insights and content agree."
 msgid "Set to {configured}, stepped down for this model."
 msgstr "Set to {configured}, stepped down for this model."
 
-#: src/components/models/JobPlaces.jsx
+#: src/components/models/LocalSetup.jsx
+#: src/components/models/YourAiOverview.jsx
 msgid "Set up this computer"
 msgstr "Set up this computer"
 
-#: src/components/models/JobPlaces.jsx
+#: src/components/models/LocalSetup.jsx
+#: src/components/models/YourAiOverview.jsx
 msgid "Set up this Mac"
 msgstr "Set up this Mac"
 
@@ -17576,6 +17728,7 @@ msgstr "Still works for now"
 
 #: src/app/(app)/editor/page.jsx
 #: src/components/models/JobPlaces.jsx
+#: src/components/models/LocalSetup.jsx
 #: src/components/workspace/ChatInput.jsx
 msgid "Stop"
 msgstr "Stop"
@@ -18072,7 +18225,7 @@ msgstr "That didn’t work"
 msgid "That didn’t work."
 msgstr "That didn’t work."
 
-#: src/app/(app)/settings/models/page.jsx
+#: src/components/models/localCopy.js
 msgid "That didn’t work. Try again"
 msgstr "That didn’t work. Try again"
 
@@ -18316,15 +18469,15 @@ msgstr "The design appears on your canvas. Comment on any part to change it, and
 msgid "The document appears on your canvas. Ask for a change and Duct writes the next version."
 msgstr "The document appears on your canvas. Ask for a change and Duct writes the next version."
 
-#: src/components/models/JobPlaces.jsx
+#: src/components/models/localCopy.js
 msgid "The download arrived damaged. Try again."
 msgstr "The download arrived damaged. Try again."
 
-#: src/components/models/JobPlaces.jsx
+#: src/components/models/localCopy.js
 msgid "The download didn’t finish. Try again."
 msgstr "The download didn’t finish. Try again."
 
-#: src/components/models/JobPlaces.jsx
+#: src/components/models/localCopy.js
 msgid "The download stopped. Check your connection and try again."
 msgstr "The download stopped. Check your connection and try again."
 
@@ -18363,6 +18516,14 @@ msgstr "the execution queue"
 #: src/components/canvas/FilePreview.jsx
 msgid "The file is longer than the board reads. Download it for all of it."
 msgstr "The file is longer than the board reads. Download it for all of it."
+
+#: src/components/models/localCopy.js
+msgid "The files can’t be fetched right now. Try again later"
+msgstr "The files can’t be fetched right now. Try again later"
+
+#: src/components/models/localCopy.js
+msgid "The files can’t be fetched right now. Your connection is fine; try again later."
+msgstr "The files can’t be fetched right now. Your connection is fine; try again later."
 
 #: src/components/content/TextPostEditor.jsx
 msgid "The first line is the hook."
@@ -19010,6 +19171,35 @@ msgstr "This can’t be applied: none of its changes can go ahead. Ask Duct in c
 msgid "This computer"
 msgstr "This computer"
 
+#: src/components/editor/CutItDown.jsx
+#~ msgid "This computer can transcribe for free, and the recording stays here."
+#~ msgstr "This computer can transcribe for free, and the recording stays here."
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+msgid "This computer can transcribe it for free."
+msgstr "This computer can transcribe it for free."
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "This computer couldn’t finish the transcript, so {fellBackTo} did. That part of the sound went online, as you allowed in Your AI."
+#~ msgstr "This computer couldn’t finish the transcript, so {fellBackTo} did. That part of the sound went online, as you allowed in Your AI."
+
+#: src/components/editor/copy.js
+msgid "This computer is not set up for transcripts yet. Set it up below, and the recording stays here."
+msgstr "This computer is not set up for transcripts yet. Set it up below, and the recording stays here."
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "This computer is ready for transcripts"
+msgstr "This computer is ready for transcripts"
+
+#: src/components/editor/CutItDown.jsx
+msgid "This computer is ready."
+msgstr "This computer is ready."
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "This computer is ready. Transcripts are made here now."
+#~ msgstr "This computer is ready. Transcripts are made here now."
+
 #: src/lib/modelTiers.js
 msgid "This computer's key"
 msgstr "This computer's key"
@@ -19127,9 +19317,30 @@ msgstr "This looks like a client-rendered app, so the crawler may see very littl
 msgid "This Mac"
 msgstr "This Mac"
 
+#: src/components/editor/CutItDown.jsx
+#~ msgid "This Mac can transcribe for free, and the recording stays here."
+#~ msgstr "This Mac can transcribe for free, and the recording stays here."
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+msgid "This Mac can transcribe it for free."
+msgstr "This Mac can transcribe it for free."
+
 #: src/components/editor/RecordDialog.jsx
 msgid "This Mac is out of space. Free some up, then record again."
 msgstr "This Mac is out of space. Free some up, then record again."
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "This Mac is ready for transcripts"
+msgstr "This Mac is ready for transcripts"
+
+#: src/components/editor/CutItDown.jsx
+msgid "This Mac is ready."
+msgstr "This Mac is ready."
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "This Mac is ready. Transcripts are made here now."
+#~ msgstr "This Mac is ready. Transcripts are made here now."
 
 #: src/components/ProjectMembers.jsx
 msgid "this member"
@@ -19495,6 +19706,16 @@ msgstr "To date"
 msgid "To find the words to cut, Duct needs a key from {names}. Claude and ChatGPT can’t time each word."
 msgstr "To find the words to cut, Duct needs a key from {names}. Claude and ChatGPT can’t time each word."
 
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+#~ msgid "To find what to cut, Duct needs the words. This computer can write them down for free, and the recording stays here."
+#~ msgstr "To find what to cut, Duct needs the words. This computer can write them down for free, and the recording stays here."
+
+#: src/components/editor/CutItDown.jsx
+#: src/components/editor/NewVideoDialog.jsx
+#~ msgid "To find what to cut, Duct needs the words. This Mac can write them down for free, and the recording stays here."
+#~ msgstr "To find what to cut, Duct needs the words. This Mac can write them down for free, and the recording stays here."
+
 #: src/components/editor/PublishControls.jsx
 msgid "To publish from here, connect {carriers}."
 msgstr "To publish from here, connect {carriers}."
@@ -19596,8 +19817,12 @@ msgid "Transcribe and propose cuts"
 msgstr "Transcribe and propose cuts"
 
 #: src/components/editor/CutItDown.jsx
-msgid "Transcribe on this computer, free"
-msgstr "Transcribe on this computer, free"
+msgid "Transcribe it for now"
+msgstr "Transcribe it for now"
+
+#: src/components/editor/CutItDown.jsx
+#~ msgid "Transcribe on this computer, free"
+#~ msgstr "Transcribe on this computer, free"
 
 #: src/components/editor/copy.js
 msgid "Transcribe the video first."
@@ -19608,12 +19833,20 @@ msgid "Transcribed"
 msgstr "Transcribed"
 
 #: src/components/editor/CutItDown.jsx
+msgid "Transcribed here. If this computer can’t finish, {backup} does, online."
+msgstr "Transcribed here. If this computer can’t finish, {backup} does, online."
+
+#: src/components/editor/CutItDown.jsx
 msgid "Transcribed on this computer, for free"
 msgstr "Transcribed on this computer, for free"
 
 #: src/components/editor/NewVideoDialog.jsx
 msgid "Transcribed on this computer: the transcript leaves it, the audio and video stay."
 msgstr "Transcribed on this computer: the transcript leaves it, the audio and video stay."
+
+#: src/components/editor/NewVideoDialog.jsx
+msgid "Transcribed on this computer. If it can’t finish, {backup} does, and that part of the audio leaves it. The video stays."
+msgstr "Transcribed on this computer. If it can’t finish, {backup} does, and that part of the audio leaves it. The video stays."
 
 #: src/components/editor/CutItDown.jsx
 msgid "Transcribed on your {provider} key"
@@ -19709,6 +19942,7 @@ msgstr "Trust signals"
 #: src/components/editor/PublishControls.jsx
 #: src/components/execution/ChangeSetCard.jsx
 #: src/components/LoadError.jsx
+#: src/components/models/LocalSetup.jsx
 #: src/components/share/SharedReport.jsx
 #: src/components/share/ShareSheet.jsx
 msgid "Try again"
@@ -19755,7 +19989,6 @@ msgstr "Turn off this link?"
 #~ msgstr "Turn off to audit a different business or competitor — only the fields below are used."
 
 #: src/components/editor/RecordClicksAccess.jsx
-#: src/components/models/YourAiOverview.jsx
 msgid "Turn on"
 msgstr "Turn on"
 
@@ -19768,12 +20001,12 @@ msgid "Turn on opens <0>{where}</0>"
 msgstr "Turn on opens <0>{where}</0>"
 
 #: src/components/models/YourAiOverview.jsx
-msgid "Turn on this computer"
-msgstr "Turn on this computer"
+#~ msgid "Turn on this computer"
+#~ msgstr "Turn on this computer"
 
 #: src/components/models/YourAiOverview.jsx
-msgid "Turn on this Mac"
-msgstr "Turn on this Mac"
+#~ msgid "Turn on this Mac"
+#~ msgstr "Turn on this Mac"
 
 #: src/components/content/PublishModal.jsx
 msgid "Turn on TikTok's AI-generated label there too: a draft can't carry it."

@@ -70,6 +70,7 @@ export default function EditorVideoPage() {
       progress={editor.progress}
       startedAt={editor.startedAt}
       problem={editor.problem}
+      fellBackTo={editor.fellBack}
       outlets={editor.outlets}
       actions={editor}
       onReveal={canReveal ? () => shellRecorder().reveal(video.folder.grant_id, video.path).catch(() => {}) : undefined}

@@ -21,11 +21,10 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { Card, CardFooter, cardLinkClass } from "@/components/ui/card";
 import { TileGrid } from "@/components/ui/page";
-import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import DeviceArt from "./DeviceArt";
+import LocalSetup from "./LocalSetup";
 import SourceMark from "./SourceMark";
-import { formatBytes } from "@/lib/format";
 import { LocalState } from "@/lib/localModels";
 import { isMac } from "@/lib/shell";
 import { FIX_SIGN_IN, FIX_TURN_ON, sentenceList, sourceName } from "@/lib/yourAi";
@@ -77,18 +76,16 @@ export function Welcome() {
 
 /**
  * This computer, as one more thing she has: free, and what it makes stays on
- * it. Off, it offers the one download that turns it on; while that runs it
- * shows how far along; on, it says what it does. `model` is the shell's row
- * for the transcript model, `fact` the catalogue's (its name is not shown
+ * it. Not set up, it offers the one download that sets it up; while that runs
+ * it shows how far along and how long is left; set up, it says what it does.
+ * `model` is the shell's row for the transcript model (its name is not shown
  * here: the card is about the computer, and the model is one click in).
  */
-function ComputerCard({ device, model, lead, href, mayGoOnline = false, inUse = true, onTurnOn }) {
-  const { t, i18n } = useLingui();
+function ComputerCard({ device, model, lead, href, mayGoOnline = false, inUse = true, left = null, onSetUp, onStop }) {
+  const { t } = useLingui();
   const mac = isMac();
   const ready = model.state === LocalState.READY;
   const downloading = model.state === LocalState.DOWNLOADING;
-  const size = formatBytes(model.bytes, { locale: i18n.locale });
-  const done = formatBytes(model.doneBytes, { locale: i18n.locale });
   return (
     <Card className="shadow-xs">
       <div className="flex min-w-0 items-center gap-3.5">
@@ -102,11 +99,8 @@ function ComputerCard({ device, model, lead, href, mayGoOnline = false, inUse = 
       </div>
       <p className="text-sm leading-snug text-muted-foreground">
         {downloading ? (
-          <span role="status">
-            <Trans>
-              Getting ready: {done} of {size}
-            </Trans>
-          </span>
+          // What is arriving, said once: the numbers are under it, with the bar.
+          <Trans>Getting ready to make transcripts.</Trans>
         ) : ready && !inUse ? (
           // She chose an online model for transcripts: nothing is promised about recordings she sends there.
           <Trans>Ready for transcripts. You’re using an online model instead.</Trans>
@@ -120,21 +114,12 @@ function ComputerCard({ device, model, lead, href, mayGoOnline = false, inUse = 
         )}
       </p>
       <CardFooter className="flex-wrap gap-x-3 gap-y-1">
-        {downloading ? (
-          <Progress value={model.bytes ? Math.round((model.doneBytes / model.bytes) * 100) : 0} aria-label={t`Downloading the transcript model`} />
-        ) : ready ? (
+        {ready ? (
           <Link href={href} scroll={false} className={TEXT_LINK}>
             <Trans>What runs here</Trans>
           </Link>
         ) : (
-          <>
-            <Button type="button" variant={lead ? "default" : "outline"} onClick={() => onTurnOn(model.id)}>
-              {model.doneBytes > 0 ? <Trans>Resume</Trans> : <Trans>Turn on</Trans>}
-            </Button>
-            <span className="text-xs text-muted-foreground">
-              <Trans>A {size} download</Trans>
-            </span>
-          </>
+          <LocalSetup className="w-full" model={model} left={left} lead={lead} onSetUp={onSetUp} onStop={onStop} />
         )}
       </CardFooter>
     </Card>
@@ -146,9 +131,10 @@ function ComputerCard({ device, model, lead, href, mayGoOnline = false, inUse = 
  * @param localMayGoOnline  she let transcripts go online when this computer cannot finish one.
  * @param planHref   where "Continue with ChatGPT" leads, or "" when this app cannot offer it.
  * @param jobHref    (jobId) a job's own page.
- * @param onTurnOn   (modelId) start this computer's download.
+ * @param leftOf     (modelId) seconds a download has left, or null.
+ * @param onSetUp, onStop  (model) start or resume this computer's download, and stop it.
  */
-export function SourceCards({ sources, jobs = [], loading, accountsHref, accountHref, usageHref, local = null, localMayGoOnline = false, planHref = "", jobHref, onTurnOn }) {
+export function SourceCards({ sources, jobs = [], loading, accountsHref, accountHref, usageHref, local = null, localMayGoOnline = false, planHref = "", jobHref, leftOf = () => null, onSetUp, onStop }) {
   const { i18n } = useLingui();
   const jobLabel = (id) => i18n._(jobs.find((job) => job.id === id).label);
   // What a key would add: the jobs nothing runs yet.
@@ -161,7 +147,7 @@ export function SourceCards({ sources, jobs = [], loading, accountsHref, account
   const transcriptsHere = transcripts ? Boolean(transcripts.here) : true;
   // Nothing she has yet: the plan she may already pay for is the one step
   // that turns on thinking and writing, so it leads and is the one filled
-  // button. With a plan in place the computer's "Turn on" is the next step.
+  // button. With a plan in place setting the computer up is the next step.
   const first = !loading && sources.length === 0 && !computerOn;
   const offerPlan = first && Boolean(planHref);
   return (
@@ -218,7 +204,7 @@ export function SourceCards({ sources, jobs = [], loading, accountsHref, account
           </Card>
         ))}
       {!loading && computer && (
-        <ComputerCard device={local.device} model={computer} lead={!first && !computerOn} href={jobHref?.("transcripts") || accountsHref} mayGoOnline={localMayGoOnline} inUse={transcriptsHere} onTurnOn={onTurnOn} />
+        <ComputerCard device={local.device} model={computer} lead={!first && !computerOn} href={jobHref?.("transcripts") || accountsHref} mayGoOnline={localMayGoOnline} inUse={transcriptsHere} left={leftOf(computer.id)} onSetUp={onSetUp} onStop={onStop} />
       )}
       {!loading && (
         <Card className="border-dashed bg-transparent">
@@ -315,7 +301,7 @@ function JobRow({ job, providersById, hrefFor, fixHref, onTurnOn }) {
           </span>
         ) : job.fix === FIX_TURN_ON ? (
           <button type="button" className={TEXT_LINK} onClick={() => onTurnOn(job.turnOn)}>
-            {isMac() ? <Trans>Turn on this Mac</Trans> : <Trans>Turn on this computer</Trans>}
+            {isMac() ? <Trans>Set up this Mac</Trans> : <Trans>Set up this computer</Trans>}
           </button>
         ) : (
           // A link, not a button: four of these can show at once, and the
