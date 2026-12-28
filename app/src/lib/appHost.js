@@ -45,8 +45,9 @@
 // `askConsent(permission)` (a card host/AppAccess.jsx draws outside the
 // frame), and on a yes the call is sent once more. The app can neither raise
 // nor answer the question. Those two are also refused unless the person has
-// just pressed something (`NEEDS_PRESS`): a yes lets the app act on a press,
-// never by itself.
+// just pressed something in the app (`NEEDS_PRESS`, `pressInside`): a yes lets
+// the app act on a press, never by itself, and a press buys one change at a
+// time and two at most (`CALL_LIMITS.writesPerWindow`).
 //
 // Also what an app uses, for that card and the Access list (`accessOf`).
 //
@@ -74,6 +75,11 @@ export const CALL_LIMITS = {
   // person's scheduler, whose client gives up at 30 seconds. `publish_post`
   // waits for the person to close a dialog; the kit gives up at 300.
   timeoutMsByTool: { post_ideas: 90_000, take_back: 60_000, publish_post: 280_000 },
+  // What an app changes at once (`NEEDS_PRESS`): one at a time, and two in the
+  // seconds a browser keeps one press. A person skipping drafts in a row never
+  // reaches it; code that turns one press into a run of changes does.
+  writesPerWindow: 2,
+  writeWindowMs: 5_000,
 };
 
 /** The most a request typed into Canvas may hold (`fromCanvasHref` in lib/canvasLinks.js cuts at the same length). */
@@ -197,6 +203,19 @@ const METHOD_NOT_FOUND = -32601;
 const listed = (tools) => ({ tools: tools.map((name) => ({ name, inputSchema: { type: "object" } })) });
 
 const browserActivation = () => globalThis.navigator?.userActivation;
+/**
+ * The browser's record of a press, counted for an app only while its frame is
+ * where the person last was. A press on the page around the app (its Access
+ * button, the sidebar) is kept by the browser for seconds too, and is not the
+ * app's. `holder()` is the element the app's frame is drawn in.
+ */
+export const pressInside = (holder, activation = browserActivation) => () => {
+  const press = activation();
+  if (!press) return press;
+  const at = globalThis.document?.activeElement;
+  return { isActive: Boolean(press.isActive) && at?.tagName === "IFRAME" && Boolean(holder()?.contains(at)) };
+};
+
 /** Whether the person has just pressed something. A browser that keeps no record is not held to it. */
 function isPressed(activation) {
   const press = activation();
@@ -348,6 +367,8 @@ export function createAppCaller({ manifest, send, local = {}, askConsent, activa
   const declared = new Set(tools);
   let stamps = [];
   let inFlight = 0;
+  let writeStamps = [];
+  let writing = false;
 
   return async function call(method, params) {
     if (method === "tools/list") return listed(tools);
@@ -359,14 +380,27 @@ export function createAppCaller({ manifest, send, local = {}, askConsent, activa
     const args = params?.arguments ?? {};
     if (typeof args !== "object" || Array.isArray(args)) return refusal(REFUSAL.badArguments, "arguments is a JSON object.");
     if (JSON.stringify(args).length > limits.maxArgsChars) return refusal("too_large", "That call is too large to send.");
-    // Before the call and never again after a yes: that yes was itself a press.
-    if (NEEDS_PRESS.has(name) && !isPressed(activation)) return refusal(REFUSAL.needsClick, "Ask when the person presses a button, not before.");
     const at = now();
+    const write = NEEDS_PRESS.has(name);
+    if (write) {
+      // Before the call and never again after a yes: that yes was itself a press.
+      if (!isPressed(activation)) return refusal(REFUSAL.needsClick, "Ask when the person presses a button, not before.");
+      // A browser keeps a press for seconds and cannot say which call it was
+      // for. So a change waits for the one before it, the wait for a yes
+      // included (one Allow lets one change through), and a press buys two at most.
+      if (writing) return refusal(REFUSAL.busy, "One change at a time; wait for the last one.");
+      writeStamps = writeStamps.filter((t) => at - t < (limits.writeWindowMs ?? CALL_LIMITS.writeWindowMs));
+      if (writeStamps.length >= (limits.writesPerWindow ?? CALL_LIMITS.writesPerWindow)) return refusal("rate_limited", "Too many changes at once; wait a moment.");
+    }
     stamps = stamps.filter((t) => at - t < limits.windowMs);
     if (stamps.length >= limits.perWindow) return refusal("rate_limited", "Too many calls at once; wait a moment.");
     if (inFlight >= limits.inFlight) return refusal("busy", "Too many calls are still waiting; wait for them.");
     stamps.push(at);
     inFlight += 1;
+    if (write) {
+      writeStamps.push(at);
+      writing = true;
+    }
     let timer;
     const own = Object.hasOwn(local, name) ? local[name] : null;
     const within = limits.timeoutMsByTool?.[name] ?? limits.timeoutMs;
@@ -403,6 +437,7 @@ export function createAppCaller({ manifest, send, local = {}, askConsent, activa
     } finally {
       clearTimeout(timer);
       inFlight -= 1;
+      if (write) writing = false;
     }
   };
 }

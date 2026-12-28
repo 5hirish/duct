@@ -70,7 +70,9 @@ the document itself. Everything a model wrote is untrusted: it runs in
   draws, outside the frame, the Access list and the question for what waits for
   a stored yes: a tool on the person's own MCP server, and the two that change
   a post at once (`ACTS`: `skip_draft`, `take_back`), which are also sent only
-  on a press (`NEEDS_PRESS`). `OwnBlock`'s watchdog closes an app that stops
+  on a press in the app's own frame (`NEEDS_PRESS`, `pressInside`), one at a
+  time and two a press at most: a browser keeps a press for seconds and cannot
+  say which call it was for. `OwnBlock`'s watchdog closes an app that stops
   answering (`FAILURE.unresponsive`). `/preview`: `designed-report-app-host`.
 - **Some tools are the host's own, and Duct never runs them** (`local` on
   `createAppCaller`, supplied by `host/AppView.jsx`): held to the same

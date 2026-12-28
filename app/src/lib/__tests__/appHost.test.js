@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { transform } from "sucrase";
-import { accessOf, answered, ASK_MAX_CHARS, askDuctTool, asksFirst, CALL_LIMITS, capabilitiesOf, createAppCaller, createHostlessCaller, openDuctTool, OUTCOMES, PUBLISHABLE, publishPostTool, REFUSAL, refusal, toolWords } from "../appHost.js";
+import { accessOf, answered, ASK_MAX_CHARS, askDuctTool, asksFirst, CALL_LIMITS, capabilitiesOf, createAppCaller, createHostlessCaller, openDuctTool, OUTCOMES, pressInside, PUBLISHABLE, publishPostTool, REFUSAL, refusal, toolWords } from "../appHost.js";
 import { checkBundle, validateManifest } from "../artifactFormat.js";
 import { PostStatus } from "../contentEnums.js";
 import { PLANS_HREF, postToChangeHref } from "../contentLinks.js";
@@ -205,9 +205,65 @@ describe("a tool that changes a post", () => {
     expect(sent).toHaveLength(1);
   });
 
+  it("waits for the one before it, so one Allow lets one change through", async () => {
+    const { sent, send, granted } = duct();
+    let allow;
+    const askConsent = (one) => new Promise((resolve) => { allow = () => { granted.add(one); resolve(true); }; });
+    const call = createAppCaller({ manifest: manifest(["skip_draft", "take_back"]), send, askConsent, activation: pressed });
+    const first = call("tools/call", { name: "skip_draft", arguments: { post: "a" } });
+    await vi.waitFor(() => expect(allow).toBeTypeOf("function"));
+    // The same press is still good in the browser, and the app tries to ride it.
+    const rider = await call("tools/call", { name: "skip_draft", arguments: { post: "b" } });
+    const other = await call("tools/call", { name: "take_back", arguments: { post: "c" } });
+    expect([rider.structuredContent.code, other.structuredContent.code]).toEqual([REFUSAL.busy, REFUSAL.busy]);
+    allow();
+    expect(await first).toEqual(answer({ state: "done" }));
+    expect(sent.map((body) => body.arguments.post)).toEqual(["a", "a"]);
+  });
+
+  it("is two at most in the seconds a browser keeps one press", async () => {
+    const { sent, send, granted } = duct();
+    granted.add("skip");
+    let at = 0;
+    const call = createAppCaller({ manifest: manifest(["skip_draft"]), send, activation: pressed, now: () => at });
+    const skip = (post) => call("tools/call", { name: "skip_draft", arguments: { post } });
+    expect((await skip("a")).isError).toBe(false);
+    expect((await skip("b")).isError).toBe(false);
+    expect((await skip("c")).structuredContent.code).toBe("rate_limited");
+    at = CALL_LIMITS.writeWindowMs;
+    expect((await skip("d")).isError).toBe(false);
+    expect(sent.map((body) => body.arguments.post)).toEqual(["a", "b", "d"]);
+  });
+
   it("is the only kind held to a press here: a reading on opening the app is not", async () => {
     const call = createAppCaller({ manifest: manifest(["read_posts"]), send: async () => answer({ status: "posts" }), activation: () => ({ isActive: false }) });
     expect((await call("tools/call", { name: "read_posts", arguments: {} })).isError).toBe(false);
+  });
+});
+
+describe("a press, counted for an app", () => {
+  const frame = { tagName: "IFRAME" };
+  const holder = (...inside) => () => ({ contains: (element) => inside.includes(element) });
+  const withFocusOn = (element, run) => {
+    vi.stubGlobal("document", { activeElement: element });
+    try { return run(); } finally { vi.unstubAllGlobals(); }
+  };
+  const pressed = () => ({ isActive: true });
+
+  it("counts while the app's frame is where the person last was", () => {
+    expect(withFocusOn(frame, () => pressInside(holder(frame), pressed)().isActive)).toBe(true);
+  });
+
+  it("does not count a press on the page around the app, or in another app's frame", () => {
+    const button = { tagName: "BUTTON" };
+    expect(withFocusOn(button, () => pressInside(holder(frame, button), pressed)().isActive)).toBe(false);
+    expect(withFocusOn({ tagName: "IFRAME" }, () => pressInside(holder(frame), pressed)().isActive)).toBe(false);
+    expect(withFocusOn(frame, () => pressInside(() => null, pressed)().isActive)).toBe(false);
+  });
+
+  it("does not count where nobody pressed, and holds no browser to a record it does not keep", () => {
+    expect(withFocusOn(frame, () => pressInside(holder(frame), () => ({ isActive: false }))().isActive)).toBe(false);
+    expect(pressInside(holder(frame), () => undefined)()).toBeUndefined();
   });
 });
 

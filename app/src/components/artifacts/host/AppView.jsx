@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useLingui } from "@lingui/react/macro";
 import { Skeleton } from "@/components/ui/skeleton";
-import { appCallPath, askDuctTool, capabilitiesOf, createAppCaller, createHostlessCaller, openDuctTool, publishPostTool } from "@/lib/appHost";
+import { appCallPath, askDuctTool, capabilitiesOf, createAppCaller, createHostlessCaller, openDuctTool, pressInside, publishPostTool } from "@/lib/appHost";
 import { buildApp } from "@/lib/appPage";
 import { listApps } from "@/lib/appsApi";
 import { FAILURE } from "@/lib/artifactFormat";
@@ -99,18 +99,21 @@ export default function AppView({ artifact, run, label, theme, onFailure }) {
     if (!capabilitiesOf(artifact.manifest).tools.length) return undefined;
     const send = injected || (artifact.rowId ? askDuct : null);
     if (!send) return createHostlessCaller({ manifest: artifact.manifest });
+    // A press counts only when it was made in this app's frame, not on the page around it.
+    const activation = pressInside(() => box.current);
     const local = {
-      ask_duct: askDuctTool({ open: (ask) => router.push(canvasHref({ ask })) }),
-      open_duct: openDuctTool({ open: (href) => router.push(href), listApps: () => listApps(artifact.projectId) }),
+      ask_duct: askDuctTool({ open: (ask) => router.push(canvasHref({ ask })), activation }),
+      open_duct: openDuctTool({ open: (href) => router.push(href), listApps: () => listApps(artifact.projectId), activation }),
       publish_post: publishPostTool({
         projectId: artifact.projectId,
         loadPost: injected?.publish?.getPost || getPost,
         loadSlot: injected?.publish?.getBestSlot || getBestSlot,
         openDialog,
+        activation,
       }),
       ...injected?.local,
     };
-    return createAppCaller({ manifest: artifact.manifest, send: (body) => send(artifact, body), local, askConsent });
+    return createAppCaller({ manifest: artifact.manifest, send: (body) => send(artifact, body), local, askConsent, activation });
   }, [artifact, injected, askConsent, openDialog, router]);
   // The kit's blocks hold these few words; the reader's language reaches
   // the frame through the page (`host.strings`).
