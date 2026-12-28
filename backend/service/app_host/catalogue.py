@@ -12,7 +12,8 @@ mistaken for one of Duct's.
 Most tools run on the server (``tools.py``). One marked ``host_side`` runs in
 the browser, in the page that holds the frame, because what it does is the
 page's to do (``ask_duct`` opens Canvas with a request typed and sends
-nothing; ``open_duct`` opens one of Duct's own pages from a short list). The
+nothing; ``open_duct`` opens one of Duct's own pages from a short list;
+``publish_post`` opens Duct's own publish dialog for one post). The
 server never runs one: the page tells it once one has run, and the server
 keeps that it happened, and for ``open_duct`` which kind of page, and nothing
 else it was given (``tools._told``). It is declared and given a reason like
@@ -36,13 +37,23 @@ USES_MCP = "mcp"
 USES_ASK = "ask"
 #: Takes the person to one of Duct's own pages when they press (``open_duct``).
 USES_OPEN = "open"
+#: Opens Duct's publish dialog when they press (``publish_post``). Not
+#: ``USES_OPEN``: a page opened is nothing to answer for, and this is one press
+#: away from a social account.
+USES_PUBLISH = "publish"
+#: Turns a draft down and teaches project memory why (``skip_draft``).
+USES_SKIP = "skip"
+#: Cancels a scheduled post's booking (``take_back``).
+USES_UNSCHEDULE = "unschedule"
 
 #: What ``open_duct`` can open, and nothing else: the app names a kind, never
 #: an address, and the page that holds the frame knows where each one is
 #: (``app/src/lib/appHost.js``, which holds the same list).
-OPEN_POST = "post"                       # a post's own page, by the reference read_plans gave
+OPEN_POST = "post"                       # a post's own page, by the reference read_plans or read_posts gave
+OPEN_POST_TO_CHANGE = "post_to_change"   # the same post open for changing, whatever became of it: a draft's page is that already, a failed one's is not
 OPEN_PLAN_FROM_WORK = "plan_from_work"   # the plan board with "From your work" open
-OPEN_KINDS = frozenset({OPEN_POST, OPEN_PLAN_FROM_WORK})
+OPEN_PLANNER = "planner"                 # the Planner app
+OPEN_KINDS = frozenset({OPEN_POST, OPEN_POST_TO_CHANGE, OPEN_PLAN_FROM_WORK, OPEN_PLANNER})
 
 
 @dataclass(frozen=True)
@@ -83,11 +94,26 @@ CATALOGUE: dict[str, AppTool] = {
         # project's rows alone, and no model; a post planned from shipped work
         # carries the title of a pull request or an issue, which anyone may have written.
         AppTool("read_plans", USES_PROJECT, open_world=True),
+        # The posts: what waits for a yes, what is going out, what went out
+        # (``posts.py``). It reads the project's posts, and asks the project's
+        # own scheduler what became of ones past their time, on the owner's key;
+        # no model. Not a write: what it asks is Duct's to choose, never the
+        # app's, and Content Studio's list asks the same. The sentence saying why
+        # one did not go out is the scheduler's.
+        AppTool("read_posts", USES_PROJECT, open_world=True),
+        # The two answers to a post that publish nothing (``posts.py``). They
+        # act at once, on the project everyone in it shares, and do different
+        # things, so a member can turn off either without the other.
+        AppTool("skip_draft", USES_SKIP, writes=True),
+        AppTool("take_back", USES_UNSCHEDULE, writes=True),
         AppTool("propose_change", USES_CHANGES, writes=True),
         AppTool("storage", USES_STORAGE, writes=True),
         AppTool("db", USES_STORAGE, writes=True),
         AppTool("ask_duct", USES_ASK, host_side=True),
         AppTool("open_duct", USES_OPEN, host_side=True),
+        # Not a write of the app's: it opens the dialog, and the person's own
+        # press in it is what publishes.
+        AppTool("publish_post", USES_PUBLISH, host_side=True),
     )
 }
 
@@ -97,8 +123,11 @@ CATALOGUE: dict[str, AppTool] = {
 #: Its storage is the member's own for the same reason (store.py).
 #: ``site_check`` is here on both counts: the site it names is an address the
 #: app chose (a host, which a name server on the other side reads), and what
-#: it finds is kept for the whole project, under that host.
-NOT_WITH_PERSONAL = frozenset({"propose_change", "site_check", "web_fetch", "web_search"})
+#: it finds is kept for the whole project, under that host. ``skip_draft``
+#: and ``take_back`` are here because they change the posts every member sees:
+#: which one, and the reason kept in project memory, would be chosen on what
+#: one member's own tools returned.
+NOT_WITH_PERSONAL = frozenset({"propose_change", "site_check", "skip_draft", "take_back", "web_fetch", "web_search"})
 
 #: A tool on one of the person's MCP servers: `mcp/<server>/<tool>`.
 MCP_PREFIX = "mcp/"
@@ -126,18 +155,23 @@ def uses_of(name: str) -> str:
 #: What Duct reads for an app that a member can turn off for themselves
 #: ("What this app can use"). Keeping its own data is not a reach into
 #: anything, a proposal asks every time, a request handed to the person
-#: (``USES_ASK``) is sent only if they send it, and a page of Duct's opens only
-#: when they press (``USES_OPEN``), so none of those has a switch.
+#: (``USES_ASK``) is sent only if they send it, and a page or a dialog of Duct's
+#: opens only when they press (``USES_OPEN``, ``USES_PUBLISH``), so none of
+#: those has a switch.
 READS = frozenset({USES_PROJECT, USES_DATA, USES_MEMORY, USES_WEB})
+#: What an app changes at once, with nothing for the person to read first. Each
+#: has a switch for that reason, on until they turn it off, as a read is.
+ACTS = frozenset({USES_SKIP, USES_UNSCHEDULE})
 
 
 def permission_of(name: str) -> str:
     """What a member says yes or no to when an app calls ``name``: a tool on
-    their own server by itself, Duct's reads by group, "" for the rest."""
+    their own server by itself, Duct's reads and what an app does at once by
+    group, "" for the rest."""
     if mcp_parts(name):
         return name
     uses = uses_of(name)
-    return uses if uses in READS else ""
+    return uses if uses in READS | ACTS else ""
 
 
 def personal(tools) -> bool:
@@ -152,6 +186,8 @@ def host_side(name: str) -> bool:
 
 
 __all__ = [
-    "CATALOGUE", "MAX_DECLARED", "MAX_ENTITIES", "MCP_NAME", "MCP_PREFIX", "NOT_WITH_PERSONAL", "OPEN_KINDS", "OPEN_PLAN_FROM_WORK", "OPEN_POST", "personal", "AppTool", "host_side", "mcp_parts", "permission_of", "uses_of",
-    "USES_ASK", "USES_CHANGES", "USES_DATA", "USES_MCP", "USES_MEMORY", "USES_OPEN", "USES_PROJECT", "USES_STORAGE", "USES_WEB",
+    "CATALOGUE", "MAX_DECLARED", "MAX_ENTITIES", "MCP_NAME", "MCP_PREFIX", "NOT_WITH_PERSONAL", "OPEN_KINDS", "OPEN_PLANNER", "OPEN_PLAN_FROM_WORK", "OPEN_POST",
+    "OPEN_POST_TO_CHANGE", "personal", "AppTool", "host_side", "mcp_parts", "permission_of", "uses_of",
+    "USES_ASK", "USES_CHANGES", "USES_DATA", "USES_MCP", "USES_MEMORY", "USES_OPEN", "USES_PROJECT", "USES_PUBLISH",
+    "USES_SKIP", "USES_STORAGE", "USES_UNSCHEDULE", "USES_WEB",
 ]

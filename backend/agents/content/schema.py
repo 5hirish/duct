@@ -529,7 +529,7 @@ class ContentStatus(StrEnum):
     POSTED    — published.
     FAILED    — its scheduler didn't publish it at its scheduled time. Its reason
                 is the activity log row that recorded the change
-                (routes/content.py, _settle_overdue); publishing again is
+                (agents/content/overdue.py); publishing again is
                 the way out.
     DISCARDED — rejected.
     """

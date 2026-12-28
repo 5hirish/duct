@@ -33,7 +33,7 @@ ACTIVITY_SOURCES = {"user", "agent", "auto"}
 # follow-on call sites. "project" is an outside agent drafting the project's
 # profile through the MCP server, which the person should be able to see.
 # "content" is a scheduled post its scheduler failed to publish, and its reason,
-# which the post's card reads back (routes/content.py, _failure_reasons).
+# which the post's card reads back (agents/content/drafts.py, failure_reasons).
 # "editor" is a person pressing Apply on a cut list, and a finished render
 # (service/editor.py): the approval itself has no other record.
 ACTIVITY_CATEGORIES = {"execution", "artifact", "conversation", "connector", "project", "content", "editor"}
