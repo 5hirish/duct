@@ -141,14 +141,14 @@ class EditImageResult(BaseModel):
 # OpenAI key to Google for something their own key already does.
 NO_IMAGE_KEY = (
     "Image {verb} needs an API key from a provider with an image model \u2014 "
-    "Google Gemini, OpenAI, xAI or OpenRouter. Add one in Settings \u2192 Providers, "
+    "Google Gemini, OpenAI, xAI or OpenRouter. Add one in Settings \u2192 Your AI, "
     "then try again."
 )
 
 # The video tool's refusal, on the same principle: every key that would work.
 NO_VIDEO_KEY = (
     "Video needs an API key from a provider with a video model \u2014 Google Gemini "
-    "(Omni) or OpenRouter (Seedance). Add one in Settings \u2192 Providers, then try again."
+    "(Omni) or OpenRouter (Seedance). Add one in Settings \u2192 Your AI, then try again."
 )
 
 _PROVIDER_NAMES = {Provider.GOOGLE_GENAI: "Gemini", Provider.OPENROUTER: "OpenRouter"}
@@ -177,7 +177,7 @@ def video_failure(exc: Any, provider: Provider) -> str:
     if code is VideoErrorCode.TIMEOUT:
         return "The clip wasn't ready after ten minutes, so it was abandoned. Try again, or a shorter clip."
     if code is VideoErrorCode.AUTH:
-        return f"The {name} key was refused for video. Check it in Settings \u2192 Providers."
+        return f"The {name} key was refused for video. Check it in Settings \u2192 Your AI."
     if code is VideoErrorCode.BILLING:
         return f"The {name} account behind this key is out of credit for video. Top it up, then try again."
     if code is VideoErrorCode.INVALID:

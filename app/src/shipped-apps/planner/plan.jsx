@@ -244,13 +244,16 @@ export function channelBars(plan) {
   });
 }
 
+/** A day as it is headed: "Today" or "Fri", over its date. */
+const dayMark = (day, isToday) => ({ isToday, dow: isToday ? "Today" : weekday(day).slice(0, 3), date: shortDay(day) });
+
 /** One row as it is drawn. `next` marks the one filled button, `quiet` a week that is not on yet. */
 function shown(row, { today, next, quiet }) {
   const channels = channelsOf(row);
   const act = actionOf(row);
   return {
     number: row.number, channels, post: row.post, day: row.day, state: row.state,
-    isToday: row.at_day === today, dow: row.at_day === today ? "Today" : weekday(row.day).slice(0, 3), date: shortDay(row.day),
+    ...dayMark(row.day, row.at_day === today),
     where: named(channels.map(channelName)), kind: row.kind, kindWord: kindWord(row.kind), topic: text(row.topic) || "No topic yet",
     source: sourceWords(row.source), changed: shortDay(row.changed) ? `Changed ${shortDay(row.changed)}` : "",
     status: statusWords(row), act, weight: act && row === next ? "default" : quiet ? "ghost" : "outline",
@@ -344,13 +347,14 @@ export function planMenu(answer) {
 
 const chipOf = (row) => {
   const channels = channelsOf(row);
-  return { number: row.number, state: row.state, channel: channels[0] || "", topic: text(row.topic), title: [named(channels.map(channelName)), kindWord(row.kind), statusWords(row)].filter(Boolean).join(", ") };
+  return { number: row.number, state: row.state, channel: channels[0] || "", topic: text(row.topic), word: own(POST_WORDS, row.state) || POST_WORDS.to_write, title: [named(channels.map(channelName)), kindWord(row.kind), statusWords(row)].filter(Boolean).join(", ") };
 };
 
 /**
  * Every week the plan touches, Monday to Sunday, a box a day:
- * `{ boxes, loose, states }`. A post can go out on a day outside the plan's
- * own dates, so the weeks reach for those too. `loose` are the posts with no
+ * `{ boxes, loose, states }`. A box's `chips` are the few it has room to name,
+ * its `posts` all of them. A post can go out on a day outside the plan's own
+ * dates, so the weeks reach for those too. `loose` are the posts with no
  * date, and any past the most weeks drawn; `states` the marks to explain.
  */
 export function wholePlan(answer) {
@@ -366,9 +370,9 @@ export function wholePlan(answer) {
     const day = dayAt(at);
     const chips = rows.filter((row) => row.at_day === at).map(chipOf);
     return {
-      day, chips: chips.slice(0, MAX_CHIPS), more: chips.length > MAX_CHIPS ? `+${chips.length - MAX_CHIPS} more` : "",
+      ...dayMark(day, at === today), day, posts: chips, chips: chips.slice(0, MAX_CHIPS), more: chips.length > MAX_CHIPS ? `+${chips.length - MAX_CHIPS} more` : "",
       label: i === 0 || day.endsWith("-01") ? shortDay(day) : String(Number(day.slice(-2))),
-      isToday: at === today, inside: first !== null && last !== null && at >= first && at <= last,
+      inside: first !== null && last !== null && at >= first && at <= last,
     };
   });
   const states = Object.keys(POST_WORDS).filter((state) => state !== POST.skipped || rows.some((row) => row.state === state));

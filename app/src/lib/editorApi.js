@@ -66,11 +66,17 @@ export function speechPiece(mp3) {
   return onOwnKey("/api/editor/speech", { mp3 });
 }
 
-export function putTranscript(id, transcript) {
+/**
+ * Save a recording's words. `made` is where they were made, for the count
+ * alone (`{ here, fellBack }`); it is not sent to the server.
+ */
+export function putTranscript(id, transcript, made = {}) {
   const request = authedRequest(`${PATH}/${id}/transcript`, { method: "PUT", body: transcript });
   return counted(AnalyticsEvent.EditorVideoTranscribed, request, () => ({
     [AnalyticsParam.Words]: transcript.captions.length,
     [AnalyticsParam.Duration]: Math.round(transcript.seconds),
+    [AnalyticsParam.Place]: made.here ? "here" : "online",
+    [AnalyticsParam.FellBack]: String(Boolean(made.fellBack)),
   }));
 }
 

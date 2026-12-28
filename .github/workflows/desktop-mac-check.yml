@@ -1,4 +1,4 @@
-name: desktop — recorder on a Mac
+name: desktop — recorder and local models on a Mac
 
 # `desktop-check.yml` compiles the shell on Linux, where Duct's recorder
 # (desktop/src-tauri/src/recorder/, issue #701) is a stand-in that answers
@@ -6,10 +6,20 @@ name: desktop — recorder on a Mac
 # be the release, after the merge. This asks the one question that job cannot:
 # does the recorder build on a Mac, and do its tests pass there.
 #
-# Only for what can break it: the module and the dependencies it stands on.
+# The models that run on the computer (desktop/src-tauri/src/local_models/,
+# issue #935) are the same case, and narrower: their engine is built only on
+# an Apple silicon Mac, so on Linux `transcribe-rs` and ONNX Runtime are not
+# compiled at all and the engine's own code is never type-checked. Their
+# tests run on Linux too, but the tests that start a program, hold a deadline
+# or ask which macOS this is (`macos.rs`, which decides whether a model is
+# offered) mean something only where the feature runs.
 #
-# The tests that record a real screen or a real microphone are `#[ignore]`d:
-# a runner has neither, and macOS would ask someone to allow them.
+# Only for what can break them: the modules and the dependencies they stand on.
+#
+# The tests that record a real screen or a real microphone, and the one that
+# downloads the 0.66 GB model and runs it, are `#[ignore]`d: a runner has no
+# screen or microphone, macOS would ask someone to allow them, and a pull
+# request should not wait on, or fail with, another site's download.
 
 on:
   pull_request:
@@ -19,6 +29,8 @@ on:
       - reopened
     paths:
       - 'desktop/src-tauri/src/recorder/**'
+      - 'desktop/src-tauri/src/local_models/**'
+      - 'desktop/src-tauri/src/macos.rs'
       - 'desktop/src-tauri/Cargo.toml'
       - 'desktop/src-tauri/Cargo.lock'
       - 'desktop/src-tauri/build.rs'
@@ -37,8 +49,12 @@ env:
   RUST_TOOLCHAIN: "1.97.1"
 
 jobs:
+  # The job keeps the name it had when it ran the recorder's tests alone, in
+  # case a branch rule waits for the check by that name.
   recorder:
     name: recorder tests (macOS)
+    # An Apple silicon runner: on an Intel one the engine would not be built
+    # and this would check the local models no better than Linux does.
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -56,3 +72,10 @@ jobs:
       - name: cargo test (recorder)
         working-directory: desktop/src-tauri
         run: cargo test --lib --locked recorder
+
+      # The same build as the step above, so this costs the tests' own time.
+      # A step of its own, so a red run says which of the two it was. Quoted,
+      # because a colon and a space mean something to YAML.
+      - name: cargo test (local models)
+        working-directory: desktop/src-tauri
+        run: 'cargo test --lib --locked -- local_models:: macos::'

@@ -10,6 +10,8 @@ one an open app lends, and never a ChatGPT plan (``routes/schedule_jobs.py``).
 """
 from __future__ import annotations
 
+import itertools
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -17,6 +19,7 @@ from fastapi.testclient import TestClient
 import routes.providers as providers
 import service.auth as auth_service
 import service.provider_keys as provider_keys
+from agents.engines import ProviderKey, ProviderKeyRequired
 from agents.models import IMAGE_PROVIDER_ORDER, VIDEO_PROVIDER_ORDER, Provider
 from models.auth import User
 from service import speech
@@ -76,6 +79,41 @@ def test_a_transcript_pick_that_cannot_run_names_what_will():
     assert providers._speech_status(lent_pick, best.model)["model"] == second.model
     assert providers._speech_status({best.provider.value: "env"}, last.model)["source"] == "env"
     assert providers._speech_status({last.provider.value: "user"}, "whisper-1")["model"] == last.model
+
+
+def test_the_card_the_page_lights_is_the_speaker_a_run_spends_for_every_set_of_keys(monkeypatch):
+    """The page's answer and the run's, side by side: every way each speaker's
+    key can be held (none, sent by their app, saved, lent by the instance)
+    with every saved pick, an id no speaker runs included."""
+    held: dict[Provider, str] = {}
+
+    def resolve(provider, _user_keys, *, stored_keys):
+        source = held[provider]
+        if source == speech.NO_KEY:
+            raise ProviderKeyRequired(provider)
+        return ProviderKey(f"{provider.value}-key", provider, source)
+
+    monkeypatch.setattr(speech, "resolve_provider_key", resolve)
+    picks = ("", "whisper-1", *(speaker.model for speaker in speech.SPEAKERS))
+    ways = (speech.NO_KEY, *speech.OWN_KEY_SOURCES, "env")
+    compared = 0
+    for sources in itertools.product(ways, repeat=len(speech.SPEAKERS)):
+        held.clear()
+        held.update({speaker.provider: source for speaker, source in zip(speech.SPEAKERS, sources)})
+        shown = {provider.value: source for provider, source in held.items()}
+        for pick in picks:
+            status = providers._speech_status(shown, pick)
+            run = speech.choose({}, {}, preferred=pick)
+            if run is None:
+                assert status == NONE, (sources, pick)
+            else:
+                speaker, key = run
+                assert status == {
+                    "provider": speaker.provider.value, "model": speaker.model, "source": held[speaker.provider],
+                }, (sources, pick)
+                assert key == f"{speaker.provider.value}-key"
+            compared += 1
+    assert compared == len(ways) ** len(speech.SPEAKERS) * len(picks)
 
 
 @pytest.fixture

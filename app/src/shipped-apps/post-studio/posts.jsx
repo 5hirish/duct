@@ -60,10 +60,6 @@ export const ASK_NOTE = "It types the request into Canvas. You decide whether to
 /** Rows each list opens on; the rest are behind "See all". */
 export const CUT = { also: 4, going: 4, went: 3 };
 
-// Past either, the words fold: a LinkedIn post runs to 3,000 characters.
-const FOLD_CHARS = 320;
-const FOLD_LINES = 6;
-
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const WEEK = 7;
@@ -225,7 +221,7 @@ const leadOf = (post, refused, today) => {
   const [channel] = channelsOf(post);
   return {
     post: post.post, refused, channel, title: titleOf(post), where: whereLine(post), kind: kindLine(post), kindCode: post.kind,
-    words, folds: words.length > FOLD_CHARS || words.split("\n").length > FOLD_LINES,
+    words,
     // Nobody should approve what they were not shown, so a cut post says so.
     cut: post.words_cut ? "The rest of these words isn’t shown here. Change it opens all of them." : "",
     tags: list(post.hashtags).map(text).filter(Boolean).join(" "),

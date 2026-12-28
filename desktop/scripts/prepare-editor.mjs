@@ -49,6 +49,8 @@ if (!targets.every((t) => BUN[t])) fail(`usage: prepare-editor.mjs <${[...Object
 
 mkdirSync(join(out, "licenses"), { recursive: true });
 copyFileSync(join(repo, "engine", "ffmpeg", "NOTICE.txt"), join(out, "licenses", "NOTICE.txt"));
+// The font the engine carries for captions; its licence asks to travel with it.
+copyFileSync(join(repo, "engine", "styles", "assets", "Inter-LICENSE.txt"), join(out, "licenses", "inter-OFL-1.1.txt"));
 for (const target of targets) {
   for (const name of ["duct-ffmpeg", "duct-ffprobe"]) {
     if (!existsSync(file(name, target))) fail(`${file(name, target)} is not there: run engine/ffmpeg/build.sh ${target} ${out} first`);

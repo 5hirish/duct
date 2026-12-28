@@ -544,6 +544,42 @@ def test_a_look_that_is_not_a_short_id_is_refused(db, project, owner, model, loo
     assert res.status_code == 422
 
 
+def test_captions_are_on_until_switched_off_and_off_is_a_new_list_to_apply(db, project, owner, model):
+    api = client(db, owner)
+    video = _applied(api, project, model)
+    base = f"/api/editor/videos/{video['id']}"
+    applied_id = video["list_id"]
+    same = {
+        "level": video["cut"]["level"],
+        "cuts": [{"words": c["words"], "why": c["why"], "off": bool(c.get("off"))} for c in video["cut"]["cuts"]],
+        "chapters": [{"word": c["word"], "title": c["title"]} for c in video["cut"]["chapters"]],
+    }
+    # A list from before captions has them: on is how it starts, nothing is stored, and it is still the applied list.
+    assert videos.captions_on(video["cut"]) and "captions" not in video["cut"]
+    on = api.put(f"{base}/cut", json={**same, "captions": True}).json()
+    assert on["list_id"] == applied_id and "captions" not in on["cut"]
+
+    # Off changes the video, so it is a list to apply again.
+    off = api.put(f"{base}/cut", json={**same, "captions": False}).json()
+    assert off["cut"]["captions"] is False and off["list_id"] != applied_id
+    assert not videos.captions_on(off["cut"])
+    # An edit that says nothing of captions keeps them off, and so does a fresh proposal of the cuts.
+    assert api.put(f"{base}/cut", json={**same, "look": "sky-card"}).json()["cut"]["captions"] is False
+    again = api.post(f"{base}/cut/propose", json={"level": "medium"}).json()
+    assert again["cut"]["captions"] is False
+    # Back on is the list it was before they were switched off.
+    back = api.put(f"{base}/cut", json={**same, "look": "plain", "captions": True}).json()
+    assert "captions" not in back["cut"] and back["list_id"] == applied_id
+
+
+@pytest.mark.parametrize("captions", ["off", 0, "false", [False]])
+def test_captions_are_on_or_off_and_nothing_else(db, project, owner, model, captions):
+    api = client(db, owner)
+    video = _applied(api, project, model)
+    res = api.put(f"/api/editor/videos/{video['id']}/cut", json={"level": "medium", "cuts": [], "captions": captions})
+    assert res.status_code == 422
+
+
 def test_the_zoom_depths_are_the_ones_the_engine_suggests():
     engine = (Path(__file__).resolve().parents[2] / "engine" / "lib" / "zooms.mjs").read_text()
     match = re.search(r"export const ZOOM_DEPTHS = \[([^\]]+)\];", engine)

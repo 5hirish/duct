@@ -16,7 +16,8 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { encoderArgs, filterGraphArgs, madeWhole, openAt, picturesFrom, probe, run, runForLog } from "./ffmpeg.mjs";
+import { encoderArgs, filterGraphArgs, filterPath, madeWhole, openAt, picturesFrom, probe, run, runForLog } from "./ffmpeg.mjs";
+import { ass } from "./captions.mjs";
 import {
   SHADOW,
   dynamicLayer,
@@ -196,9 +197,11 @@ export function waitMark([width, height]) {
  * One batch's ffmpeg arguments (inputs + filter graph), without the encoder and output.
  * `still(spec)` returns the path of a precomputed PNG (masks, border plates, shadows, the wait mark) for
  * steady layouts, and `matteFor(source, srcStartSec, srcEndSec)` the matte file covering that source time,
- * if any. `markWaits` lays `waitMark` over every piece of a wait. Pure apart from those two callbacks.
+ * if any. `markWaits` lays `waitMark` over every piece of a wait. `captions` is `{ file, fonts }`: the
+ * batch's own caption file (lib/captions.mjs) and the folder its font is in, drawn last, over everything.
+ * Pure apart from those two callbacks.
  */
-export function batchGraph(plan, batch, { segments, still = () => "still.png", matteFor = () => null, markWaits = false } = {}) {
+export function batchGraph(plan, batch, { segments, still = () => "still.png", matteFor = () => null, markWaits = false, captions = null } = {}) {
   const { fps, canvas } = plan;
   const [cw, ch] = canvas;
   const rateStr = `${plan.rate.num}/${plan.rate.den}`;
@@ -390,6 +393,12 @@ export function batchGraph(plan, batch, { segments, still = () => "still.png", m
     chains.push(`[${last}][o${j}]overlay=${o.x ?? 0}:${o.y ?? 0}:eof_action=pass:enable='between(t,${s(delaySec)},${s(endSec)})'[ov${j}]`);
     last = `ov${j}`;
   });
+  if (captions) {
+    // The filter opens these two by itself, so they are not inputs and no allowlist holds them: both are
+    // files the engine wrote, and the words in the first are held to being words (`drawn` in captions.mjs).
+    chains.push(`[${last}]ass=f=${filterPath(captions.file)}:fontsdir=${filterPath(captions.fonts)}[cap]`);
+    last = "cap";
+  }
   chains.push(`[${last}]format=yuv420p[vout]`);
 
   return { inputs, graph: chains.join(";"), warnings, overlays, files: [...files] };
@@ -436,10 +445,28 @@ function ensureStill(work, spec) {
   return file;
 }
 
-function renderBatch(plan, batch, { work, encoder, segments, mattes, markWaits, log }) {
+/**
+ * The captions that show during one batch, as a file in the render's own caption folder, or null where
+ * none does. A batch is rendered from its own zero, so the file's clock starts where the batch does.
+ * `id` is what it says: the folder is new for every render, so a finished batch is kept by this and not
+ * by the file's path (`renderBatch`).
+ */
+function batchCaptions(plan, batch, captions) {
+  if (!captions) return null;
+  const text = ass(captions.cues, plan.canvas, { fromMs: (batch.outStart / plan.fps) * 1000, toMs: ((batch.outStart + batch.frames) / plan.fps) * 1000 });
+  if (!text) return null;
+  const id = hash(text);
+  const file = path.join(captions.dir, `cap-${id}.ass`);
+  writeFileSync(file, text);
+  return { file, fonts: captions.fonts, id };
+}
+
+function renderBatch(plan, batch, { work, encoder, segments, mattes, markWaits, captions, log }) {
+  const drawn = batchCaptions(plan, batch, captions);
   const { inputs, graph, warnings, files } = batchGraph(plan, batch, {
     segments,
     markWaits,
+    captions: drawn,
     still: (spec) => ensureStill(work, spec),
     matteFor: (source, a, b) => mattes.find((m) => m.source === source && m.start <= a + 1e-6 && m.end >= b - 1e-6) ?? null,
   });
@@ -448,7 +475,10 @@ function renderBatch(plan, batch, { work, encoder, segments, mattes, markWaits, 
     encoder,
     fps: plan.fps,
     canvas: plan.canvas,
-    graph,
+    // The graph names the caption file where this render keeps it, which is a new place every time. What
+    // the file says stands in for it here, so a changed word re-renders the batches it shows in and a
+    // second render of the same words reuses them all.
+    graph: drawn ? graph.replace(filterPath(drawn.file), drawn.id).replace(filterPath(drawn.fonts), "") : graph,
     files: [...new Set([...batch.pieces.map((p) => plan.sources[p.source].path), ...files])].map(signature),
   });
   const out = path.join(work, `v${String(batch.index).padStart(4, "0")}-${key}.mp4`);
@@ -650,8 +680,13 @@ export function masterAudio(input, output, { i = -14, tp = -1.5 } = {}) {
   };
 }
 
-/** Render a timeline plan to `out`. Returns a summary. `markWaits` draws `waitMark` on every wait. */
-export function render(plan, { out, work = `${out}.parts`, encoder, batchSec = 60, markWaits = false, log = console.log, progress = () => {} } = {}) {
+/**
+ * Render a timeline plan to `out`. Returns a summary. `markWaits` draws `waitMark` on every wait.
+ * `captions` is `{ cues, dir, fonts }`: the cues of the whole video (lib/captions.mjs), a folder nobody
+ * else writes to for each batch's caption file, and the folder that holds the font they are drawn in.
+ * Left out, nothing is drawn.
+ */
+export function render(plan, { out, work = `${out}.parts`, encoder, batchSec = 60, markWaits = false, captions = null, log = console.log, progress = () => {} } = {}) {
   mkdirSync(work, { recursive: true });
   mkdirSync(path.dirname(out), { recursive: true });
   const t0 = Date.now();
@@ -673,7 +708,7 @@ export function render(plan, { out, work = `${out}.parts`, encoder, batchSec = 6
   let framesDone = 0;
   progress({ stage: "video", done: 0, total: plan.totalFrames });
   for (const b of batches) {
-    const r = renderBatch(plan, b, { work, encoder, segments, mattes, markWaits, log });
+    const r = renderBatch(plan, b, { work, encoder, segments, mattes, markWaits, captions, log });
     r.warnings.forEach((w) => warnings.add(w));
     files.push(r.file);
     if (!r.cached) rendered++;

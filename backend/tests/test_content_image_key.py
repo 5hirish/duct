@@ -62,7 +62,7 @@ def test_an_image_tool_declines_when_the_run_has_no_key(tool, args):
     assert session.image_provider is None and session.image_api_key == ""
 
     result = _call(session, tool, args)
-    assert "Providers" in result
+    assert "Your AI" in result
     for provider_name in ("Gemini", "OpenAI", "xAI"):
         assert provider_name in result
 

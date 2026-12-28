@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { JobCode } from "../editorShell.js";
-import { cancelTranscription, ownedWords, speechPlan, transcribeRecording, transcribing } from "../editorSpeech.js";
+import { cancelTranscription, fellBackTo, ownedWords, speechPlan, transcribeRecording, transcribing } from "../editorSpeech.js";
 
 const RECORDING = { grantId: "g1", path: "take.mov", level: "medium" };
 const PIECES = [
@@ -48,10 +48,18 @@ describe("a recording's words", () => {
     expect(transcribing("v1")).toBeNull();
   });
 
-  it("gives a word cut at an edge to the one piece that heard it whole", () => {
+  it("gives a word at an edge to the piece it starts in, which heard it whole", () => {
     const [first, last] = PIECES;
-    expect(ownedWords(first, [{ text: "edge", start: 299.8, end: 300.4 }])).toEqual([]);
-    expect(ownedWords(last, [{ text: "edge", start: 1.3, end: 1.9 }])).toEqual([{ text: "edge", startMs: 299_800, endMs: 300_400 }]);
+    expect(ownedWords(first, [{ text: "edge", start: 299.8, end: 300.4 }])).toEqual([{ text: "edge", startMs: 299_800, endMs: 300_400 }]);
+    expect(ownedWords(last, [{ text: "edge", start: 1.3, end: 1.9 }])).toEqual([]);
+  });
+
+  it("keeps a word once when a model runs its end on into the pause after it", () => {
+    const [first, last] = PIECES;
+    // "okay." at 299 s, then five seconds of silence: a model that ends a word
+    // where the next begins puts its middle in the next piece's range.
+    expect(ownedWords(first, [{ text: "okay.", start: 299, end: 304 }])).toHaveLength(1);
+    expect(ownedWords(last, [{ text: "okay.", start: 0.5, end: 5.5 }])).toEqual([]);
   });
 
   it("goes on when the page that started it is left, and the next one joins it", async () => {
@@ -97,7 +105,8 @@ describe("words made on this computer", () => {
     const plan = await speechPlan({ ask: server("xai"), local: broken, prefs: prefs() });
     expect(plan).toMatchObject({ provider: null, blocked: true });
     const invoke = vi.fn();
-    await expect(go("u1", { invoke, ask: vi.fn(), plan: async () => plan })).rejects.toMatchObject({ code: JobCode.SPEECH_FAILED });
+    expect(plan.why).toBe("unknown");
+    await expect(go("u1", { invoke, ask: vi.fn(), plan: async () => plan })).rejects.toMatchObject({ code: JobCode.HERE_UNKNOWN });
     expect(invoke).not.toHaveBeenCalled();
     // She chose online, or allowed it: the provider she named does the work.
     expect(await speechPlan({ ask: server("xai"), local: broken, prefs: prefs({ transcripts: "online" }) })).toMatchObject({ provider: "xai" });
@@ -108,7 +117,12 @@ describe("words made on this computer", () => {
     const chose = prefs({ transcripts: "mac" });
     const downloading = async () => ({ models: [{ id: "parakeet-v3", job: "transcripts", state: "downloading" }] });
     // Her choice is not an online transcript she never asked for; the editor is told the computer could do it.
-    expect(await speechPlan({ ask: server("xai"), local: downloading, prefs: chose })).toMatchObject({ provider: null, blocked: true, canHere: true });
+    const waiting = await speechPlan({ ask: server("xai"), local: downloading, prefs: chose });
+    // The plan carries the model's row, so the card that says so can run the download in place.
+    expect(waiting).toMatchObject({ provider: null, online: true, blocked: true, why: "not_ready", canHere: true, local: { id: "parakeet-v3", state: "downloading" } });
+    const never = vi.fn();
+    await expect(go("w1", { invoke: never, ask: never, plan: async () => waiting })).rejects.toMatchObject({ code: JobCode.HERE_NOT_READY });
+    expect(never).not.toHaveBeenCalled();
     expect(await speechPlan({ ask: server("xai"), local: async () => null, prefs: chose })).toMatchObject({ provider: null, blocked: true });
     // Unless she switched going online on.
     expect(await speechPlan({ ask: server("xai"), local: downloading, prefs: prefs({ transcripts: "mac" }, { transcripts: true }) })).toMatchObject({ provider: "xai" });
@@ -147,7 +161,7 @@ describe("words made on this computer", () => {
       most = Math.max(most, ++open);
       await Promise.resolve();
       open -= 1;
-      return { model: `${model} (this computer)`, words: [{ text: path.slice(-7, -4), start: 1, end: 2 }] };
+      return { model: `${model} (this computer)`, words: [{ text: path.slice(-7, -4), start: 2, end: 3 }] };
     });
     const video = await go("h1", { invoke, ask, hear, plan: async () => ({ here: "parakeet-v3", fallback: true }) });
     expect(ask).not.toHaveBeenCalled();
@@ -174,5 +188,41 @@ describe("words made on this computer", () => {
     expect(never).not.toHaveBeenCalled();
     const stopped = async () => { throw Object.assign(new Error("x"), { code: "cancelled" }); };
     await expect(go("h4", { ask: never, hear: stopped, plan: async () => ({ here: "parakeet-v3", fallback: true }) })).rejects.toMatchObject({ code: JobCode.CANCELLED });
+  });
+
+  it("says once who finished the job when a provider had to, and counts where the words were made", async () => {
+    const broken = async () => { throw Object.assign(new Error("x"), { code: "speech_failed" }); };
+    const ask = async () => ({ model: "online", words: [{ text: "hi", start: 2, end: 3 }] });
+    const made = [];
+    const counted = async (id, transcript, where) => {
+      made.push(where);
+      return { id, transcript };
+    };
+    await go("f1", { ask, hear: broken, save: counted, plan: async () => ({ here: "parakeet-v3", fallback: true, fallbackLabel: "Google Gemini" }) });
+    expect(made).toEqual([{ here: true, fellBack: true }]);
+    expect(fellBackTo("f1")).toBe("Google Gemini");
+    // Said once: the page has told her.
+    expect(fellBackTo("f1")).toBeNull();
+    // A run that stayed here has nothing to say.
+    const fine = async ({ model }) => ({ model, words: [{ text: "hi", start: 2, end: 3 }] });
+    await go("f2", { ask, hear: fine, save: counted, plan: async () => ({ here: "parakeet-v3", fallback: true, fallbackLabel: "Google Gemini" }) });
+    expect(made.at(-1)).toEqual({ here: true, fellBack: false });
+    expect(fellBackTo("f2")).toBeNull();
+  });
+
+  it("waits its turn when the model is busy with another recording, and never sends that piece online", async () => {
+    const ask = vi.fn();
+    let calls = 0;
+    const hear = vi.fn(async ({ model }) => {
+      // Busy twice, then free: another recording's piece was being heard.
+      if (calls++ < 2) throw Object.assign(new Error("x"), { code: "busy" });
+      return { model, words: [{ text: "hi", start: 2, end: 3 }] };
+    });
+    const one = { audio: { state: "done", result: { seconds: 60, pieces: [{ ...PIECES[0], last: true }] } } };
+    const video = await go("b1", { invoke: shell(one), ask, hear, busyMs: 0, plan: async () => ({ here: "parakeet-v3", fallback: true, fallbackLabel: "Google Gemini" }) });
+    expect(hear).toHaveBeenCalledTimes(3);
+    expect(ask).not.toHaveBeenCalled();
+    expect(video.transcript.captions).toHaveLength(1);
+    expect(fellBackTo("b1")).toBeNull();
   });
 });

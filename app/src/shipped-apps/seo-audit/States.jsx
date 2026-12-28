@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import { Button, Card } from "duct/ui";
 import { ArrowLeft, ArrowRight, RotateCcw, Search } from "lucide-react";
 import { ASK_NOTE, GROUPS, QUESTIONS, REASON, canRetry, refusalLine } from "./audit";
-import { AskNote, ICON, Ring, TARGET, WRAPS } from "./parts";
+import { AskNote, ICON, MEASURE, NOTE, RING_ROW, Ring, TARGET, WRAPS } from "./parts";
 
 const HEADLINE = `text-2xl leading-tight font-semibold text-balance ${WRAPS}`;
 /** After this long a site is slow, and the line says how long it can take. */
@@ -31,7 +31,7 @@ function Resting({ title, alert = false, children, action }) {
   );
 }
 
-const Lead = ({ children }) => <p className={`max-w-prose text-base text-muted-foreground ${WRAPS}`}>{children}</p>;
+const Lead = ({ children }) => <p className={`max-w-[38rem] text-base text-muted-foreground ${WRAPS}`}>{children}</p>;
 const TryAgain = ({ onRetry }) => <Button className={`${TARGET} self-start`} onClick={onRetry}>Try again</Button>;
 
 /** A site being read: the score card's own shape, empty, and a line that says what is happening. */
@@ -43,15 +43,15 @@ export function Reading({ host }) {
   }, []);
   return (
     <div role="status">
-      <Card className="gap-6 @2xl:p-8">
-        <div className="flex flex-col items-center gap-6 @xl:flex-row @xl:gap-8">
-          <Ring value="" unit={`${CHECKS} checks`} share={null} label="Reading" />
-          <div className="flex min-w-0 flex-1 flex-col gap-3 text-center @xl:text-left">
+      <Card className="gap-6 @3xl:p-8">
+        <div className={RING_ROW}>
+          <div className="mb-1 justify-self-center @min-[27rem]:mb-0"><Ring value="" unit={`${CHECKS} checks`} share={null} label="Reading" /></div>
+          <div className="flex min-w-0 flex-col gap-3 text-center @min-[27rem]:text-left">
             <h1 className={`text-xl leading-snug font-semibold tracking-tight text-balance ${WRAPS}`}>{host ? `Reading ${host}` : "Reading your homepage"}</h1>
-            <p className="text-sm text-muted-foreground">
+            <p className={`${NOTE} ${MEASURE}`}>
               {slow ? "Still reading. A slow site can take up to half a minute." : "Twelve checks, the way a search engine makes them. About ten seconds, and no AI is used."}
             </p>
-            <div className="flex flex-wrap justify-center gap-1.5 @xl:justify-start" aria-hidden="true">
+            <div className="flex flex-wrap justify-center gap-1.5 @min-[27rem]:justify-start" aria-hidden="true">
               {Array.from({ length: CHECKS }, (_, i) => <span key={i} className="size-5 animate-pulse rounded-md bg-foreground/10 motion-reduce:animate-none" />)}
             </div>
           </div>

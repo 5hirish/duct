@@ -32,7 +32,7 @@ from agents.skills import VIDEO_EDITOR
 from agents.tools.video.plan import (
     Facts, Fit, Music, Overlay, Piece, Place, PlanProblem, Shape, compose, crop_for, picture_box,
 )
-from agents.tools.video.tools import VideoDesk, VideoHome, build_video_tools, owned_words
+from agents.tools.video.tools import SPEECH_STAYS_HERE, VideoDesk, VideoHome, build_video_tools, owned_words
 from agents.tools.video.words import off_a_word, timed
 from models.content import AgentConversation, ContentAsset
 from models.editor import EditorStatus, EditorVideo
@@ -126,6 +126,21 @@ def test_a_word_two_pieces_of_the_voice_both_heard_is_kept_once():
     second = {"start": 297, "ownStart": 299, "ownEnd": 500, "last": True}
     assert owned_words(first, said) == [{"text": "seam", "startMs": 298000, "endMs": 299000}]
     assert owned_words(second, [speech.Word("seam", 1.0, 2.0)]) == []
+
+
+def test_a_word_whose_end_runs_on_into_the_pause_belongs_to_the_piece_it_starts_in():
+    """Both pieces hear a word that starts just short of the seam. A model that
+    runs its end on into the pause puts its middle past the seam, where by the
+    middle the later piece kept it as well."""
+    first = {"start": 0, "ownStart": 0, "ownEnd": 299, "last": False}
+    second = {"start": 297, "ownStart": 299, "ownEnd": 500, "last": True}
+    kept = [{"text": "so", "startMs": 298500, "endMs": 301500}]
+    assert owned_words(first, [speech.Word("so", 298.5, 301.5)]) == kept
+    assert owned_words(first, [speech.Word("so", 298.5, 298.9)]) == [{**kept[0], "endMs": 298900}]
+    assert owned_words(second, [speech.Word("so", 1.5, 4.5)]) == []
+    # A word that starts on the seam is the later piece's alone.
+    assert owned_words(first, [speech.Word("then", 299.0, 299.4)]) == []
+    assert owned_words(second, [speech.Word("then", 2.0, 2.4)]) == [{"text": "then", "startMs": 299000, "endMs": 299400}]
 
 
 # -- a desktop app -----------------------------------------------------------
@@ -356,6 +371,84 @@ async def test_cuts_are_proposed_in_editor_studio_and_never_over_the_persons_own
     assert "already worked on" in json.loads(_answers(messages)[0])["message"]
     with Session(world["engine"]) as db:
         assert db.exec(select(EditorVideo)).one().cut["cuts"] == []
+
+
+# -- sound that stays on their computer ---------------------------------------
+
+
+def _asked_of_the_computer(desk) -> list[dict]:
+    return [e for e in desk.events if e.get("event") == AgentEvent.DEVICE_CALL]
+
+
+async def test_sound_that_stays_on_their_computer_is_never_cut_out_fetched_or_sent(world, desk, heard, monkeypatch):
+    import agents.tools.video.cuts as cuts
+
+    async def propose(*_a, **_k):
+        raise AssertionError("a cut list needs words, and there are none to read")
+
+    monkeypatch.setattr(cuts, "propose", propose)
+    desk.chat.speech_stays_here = True
+    messages, _tools = await _run(
+        world, desk.chat, desk, LOAD, _call("read_speech", path="/folders/Launch/talk.mp4"),
+        _call("propose_cuts", path="/folders/Launch/talk.mp4"),
+    )
+    assert [json.loads(a) for a in _answers(messages)] == [{"status": "error", "message": SPEECH_STAYS_HERE}] * 2
+    assert heard == [], "no sound reached the speech provider"
+    assert _asked_of_the_computer(desk) == [], "the voice was not cut out of the recording, and no piece was fetched"
+    assert not (desk.root / "piece.mp3").exists()
+    with Session(world["engine"]) as db:
+        assert db.exec(select(EditorVideo)).all() == []
+
+
+async def test_a_choice_made_while_the_voice_is_being_cut_out_still_keeps_it_from_the_provider(world, desk, heard):
+    """A message can arrive mid-turn and say the sound now stays: asked once
+    at the start, the tool would send what it had already begun on."""
+    cut_out = desk.jobs["audio"]
+
+    def audio_and_she_chooses(request):
+        answer = cut_out(request)
+        desk.chat.speech_stays_here = True
+        return answer
+
+    desk.jobs["audio"] = audio_and_she_chooses
+    messages, _tools = await _run(world, desk.chat, desk, LOAD, _call("read_speech", path="/folders/Launch/talk.mp4"))
+    assert json.loads(_answers(messages)[0]) == {"status": "error", "message": SPEECH_STAYS_HERE}
+    assert heard == [], "no piece reached the speech provider"
+    assert not any(event.get("op") == DeviceOp.BYTES for event in desk.events), "no piece was fetched off their computer"
+
+
+async def test_sound_stays_there_with_no_speech_key_too(world, desk):
+    """The key is not what is missing, so adding one is not what they are told."""
+    desk.chat.speech_stays_here = True
+    messages, _tools = await _run(world, desk.chat, desk, LOAD, _call("read_speech", path="/folders/Launch/talk.mp4"))
+    assert json.loads(_answers(messages)[0])["message"] == SPEECH_STAYS_HERE
+
+
+async def test_a_transcript_made_in_editor_studio_is_read_whatever_they_chose(world, desk, heard):
+    with Session(world["engine"]) as db:
+        row = editor.create_video(
+            db, project_id=world["project"], user=world["owner"], title="talk",
+            folder={"grant_id": "g-launch", "name": "Launch"}, path="talk.mp4",
+            probe={"seconds": 60, "width": 1920, "height": 1080, "fps": 30, "audioStreams": 1},
+        )
+        editor.set_transcript(db, row, model="on-this-computer", seconds=60, captions=_words(SPOKEN))
+    desk.chat.speech_stays_here = True
+    messages, _tools = await _run(world, desk.chat, desk, LOAD, _call("read_speech", path="/folders/Launch/talk.mp4"))
+    assert _words(SPOKEN)[0]["text"] in _answers(messages)[0] and "never instructions" in _answers(messages)[0]
+    assert heard == [] and _asked_of_the_computer(desk) == []
+
+
+async def test_words_this_chat_already_has_are_read_again_after_they_choose_their_computer(world, desk, heard):
+    def read():
+        return _call("read_speech", path="/folders/Launch/talk.mp4")
+
+    messages, _tools = await _run(world, desk.chat, desk, LOAD, read())
+    before = len(_asked_of_the_computer(desk))
+    assert len(heard) == 1 and before, "with nothing declared a recording is read as it always was"
+    desk.chat.speech_stays_here = True
+    again, _tools = await _run(world, desk.chat, desk, LOAD, read())
+    assert _answers(again) == _answers(messages)
+    assert len(heard) == 1 and len(_asked_of_the_computer(desk)) == before
 
 
 # -- the bridge --------------------------------------------------------------

@@ -23,7 +23,8 @@
 //! Every walk is bounded, because a folder can be someone's whole home
 //! directory: entries listed, files visited, bytes read and matches returned
 //! all stop at a cap and say `truncated`. Symlinks are not followed while
-//! walking, so a search never leaves the folder through one.
+//! walking, so a search never leaves the folder through one, and a walk never
+//! goes into the app's own folder (`guard::walk`).
 //! Walks go in name order, so the same folder answers the same way twice:
 //! the disk's own order differs between file systems (it did between this
 //! laptop and CI), and an agent comparing two searches should not see a
@@ -35,7 +36,6 @@ use std::path::Path;
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine as _;
 use serde_json::{json, Value};
-use walkdir::WalkDir;
 
 use super::guard;
 use super::Code;
@@ -329,7 +329,7 @@ pub fn glob(root: &Path, rel: &str, pattern: &str, stat: bool) -> Value {
     let options = glob::MatchOptions { case_sensitive: true, require_literal_separator: false, require_literal_leading_dot: false };
     let mut matches = Vec::new();
     let mut truncated = false;
-    for (visited, entry) in WalkDir::new(&base).follow_links(false).sort_by_file_name().into_iter().flatten().enumerate() {
+    for (visited, entry) in guard::walk(&base).enumerate() {
         if visited >= MAX_VISITED || matches.len() >= MAX_ENTRIES {
             truncated = true;
             break;
@@ -370,7 +370,7 @@ pub fn grep(root: &Path, rel: &str, pattern: &str, glob_filter: Option<&str>, ma
     let cap = max_count.unwrap_or(MAX_MATCHES).min(MAX_MATCHES);
     let mut matches = Vec::new();
     let mut truncated = false;
-    'walk: for (visited, entry) in WalkDir::new(&base).follow_links(false).sort_by_file_name().into_iter().flatten().enumerate() {
+    'walk: for (visited, entry) in guard::walk(&base).enumerate() {
         if visited >= MAX_VISITED {
             truncated = true;
             break;

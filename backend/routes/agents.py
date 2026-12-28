@@ -447,6 +447,23 @@ def _scope_body_to_authorized_project(agent_type: str, body: dict, user: User | 
         body.pop(key, None)
 
 
+# The create body's name for ``speech_stays_here`` (agents/core/session.py);
+# ``AgentMessage`` carries the same name.
+_SPEECH_STAYS_HERE_FIELD = "speech_stays_here"
+
+
+def _declared_speech_stays_here(body: dict) -> bool:
+    """Take the app's word on whether a recording's sound stays on its
+    computer out of a create body. Mutates ``body``.
+
+    Only a JSON ``true`` counts. Absent is an app from before the choice
+    existed, or someone who transcribes online: both run as they always did.
+    The caller is deciding about their own recordings on their own computer,
+    so there is nothing here for the server to check.
+    """
+    return body.pop(_SPEECH_STAYS_HERE_FIELD, None) is True
+
+
 @router.post("/{agent_type}/sessions")
 async def create_session(
     agent_type: str,
@@ -467,6 +484,9 @@ async def create_session(
         raise HTTPException(422, f"Agent {agent_type!r} is not yet available.")
 
     body = await request.json()
+    # Off the body before an agent's own schema reads it: a fact about the
+    # computer the app runs on, the same for every agent type.
+    speech_stays_here = _declared_speech_stays_here(body)
     # Three gates, in this order. First: is there anyone to charge this run to?
     # Then: may they use the project scope they asked for? Then: are they
     # within their limits? All run before anything reads the body — the
@@ -484,6 +504,7 @@ async def create_session(
         )
         if held is not None:
             _cancel_grace(held)
+            held.speech_stays_here = speech_stays_here
             return {
                 "session_id": held.session_id,
                 "stream_url": f"/api/agents/{agent_type}/sessions/{held.session_id}/stream",
@@ -496,6 +517,9 @@ async def create_session(
     # Which screen it was opened for (the canvas runs other instructions), so a
     # reopen attaches only to a session built for the same one.
     session.screen = str(body.get("screen") or "")
+    # Before the start below, whose opening turn may already ask for a
+    # recording's words.
+    session.speech_stays_here = speech_stays_here
     # The creator. Downstream features (artifact persistence, execution
     # proposals) key off this, and so does the live-session cap.
     session.user_id = user.id
@@ -641,6 +665,12 @@ class AgentMessage(BaseModel):
     # session has; an unknown word is ignored, as it is at the start.
     tier: str | None = Field(default=None, max_length=32)
     thinking: str | None = Field(default=None, max_length=32)
+    # Whether a recording's sound must stay on the person's computer, as their
+    # app has it at send time (``speech_stays_here`` on the session): the
+    # choice can change in Settings while a chat is open, and the answer to
+    # this message has to keep the promise made on that screen now. Absent
+    # from an older app, which keeps what the session has.
+    speech_stays_here: bool | None = None
     # A comment dropped on one part of an artifact (agents/core/pins.py). On a
     # chat it addresses the comment; on type="resolve" it names the thread
     # being marked done, and nothing reaches the model.
@@ -688,6 +718,10 @@ async def send_message(
     # off the stale list while a human is interacting with it.
     _core_session.touch_session(session)
     _renew_plan_credential(session, user_keys)
+    # On every kind of message, an answer included: an answered card resumes a
+    # turn whose next tool call may be the one that reads a recording.
+    if msg.speech_stays_here is not None:
+        session.speech_stays_here = msg.speech_stays_here
 
     recorder = getattr(session, "recorder", None)
     pending = getattr(session, "pending_pauses", None) or {}

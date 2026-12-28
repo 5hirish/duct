@@ -100,6 +100,39 @@
   height: 80%;
 }
 
+/* A caption as the render draws it on the video (`captionBand` and `ass` in
+ * engine/lib/captions.mjs): white words on a dark band with square corners,
+ * its bottom edge 6% of the picture's height up, words 5.6% of the height by
+ * libass's measure. libass sizes a font by its line (ascender to descender),
+ * which is 1.21 of what CSS calls the font size for the font it draws in, so
+ * the words here are 5.6 / 1.21 of the height and a line is 1.21 high. On a
+ * picture narrower than 7:5 a full line of 42 characters would not fit, and
+ * the words shrink as they do there. The band's padding is 0.3 of libass's
+ * size. The file is drawn in Inter SemiBold and this in the app's font, so a
+ * line's width differs a little; its words, its breaks and its moments do
+ * not. Change both together. */
+.recording-caption {
+  position: absolute;
+  right: 8cqw;
+  bottom: 6cqh;
+  left: 8cqw;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.recording-caption > span {
+  display: inline-block;
+  padding: 0.363em;
+  background: rgb(20 20 20 / 0.75);
+  color: #fff;
+  font-size: min(4.63cqh, 3.31cqw);
+  font-weight: 600;
+  line-height: 1.21;
+  text-align: center;
+  white-space: pre-line;
+}
+
 /* Full screen is a dark room in either theme, so the player brings its own
  * ink: every control on it reads these tokens. */
 .recording-player:fullscreen {

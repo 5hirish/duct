@@ -7,7 +7,13 @@
 // BBC's subtitle guidelines), which agree: two lines at most, about 42 characters a line, on screen
 // long enough to read and never much longer than a sentence takes to say.
 //
-// Pure: no file is opened here. The helper writes what `srt` and `vtt` return.
+// The same cues can be drawn on the video (`ass`, for ffmpeg's filter of that name). There is one style,
+// `band`: white words on a dark band, because a recording of a screen is as often a white page as a
+// dark one and words with only an edge read badly on white.
+//
+// Pure: no file is opened here. The helper writes what `srt`, `vtt` and `ass` return.
+
+import { writes } from "./font.mjs";
 
 /** The formats written beside a render, as file endings. `probe` lists them so a page knows to send the words. */
 export const CAPTION_FORMATS = ["srt", "vtt"];
@@ -126,6 +132,111 @@ export function srt(cues) {
 export function vtt(cues) {
   const plain = (line) => line.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   return `WEBVTT\n\n${cues.map((c) => `${clock(c.startMs, ".")} --> ${clock(c.endMs, ".")}\n${c.lines.map(plain).join("\n")}\n`).join("\n")}`;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// On the video
+// ---------------------------------------------------------------------------------------------------
+
+/** The styles a caption can be drawn in on the video. `probe` lists them where this ffmpeg can draw. */
+export const CAPTION_STYLES = ["band"];
+
+/** The font captions are drawn in: its file among the helper's assets, and the name libass finds it by. */
+export const CAPTION_FONT = { file: "Inter-SemiBold.ttf", family: "Inter SemiBold" };
+
+// A character that is part of a word: a letter, a digit or an accent. A variation selector is filed with
+// the accents and is not one: it only picks how the sign before it looks.
+const OF_A_WORD = /[\p{L}\p{N}\p{M}]/u;
+const LOOK_ONLY = /\p{Variation_Selector}/u;
+
+/**
+ * The words as the font can draw them, or null when it cannot write them at all.
+ *
+ * `letters` is what the font has a shape for (`lettersOf` in lib/font.mjs). libass draws anything else as
+ * an empty box, so a recording in a script the font lacks (Japanese, Hindi, Arabic) would get a band of
+ * boxes. One letter, digit or accent the font lacks is enough for null: a sentence with a word missing
+ * is not a caption. A sign it lacks (an emoji) is only left out, and a word that was nothing else goes
+ * with it. The caption files are written from the words as they came and lose nothing. The page holds
+ * the same rule (`drawnWords` in app/src/lib/editorCaptions.js), so it offers what will be drawn.
+ */
+export function drawnWords(words, letters) {
+  const out = [];
+  for (const word of words) {
+    let text = "";
+    for (const sign of String(word.text)) {
+      if (/\s/.test(sign) || writes(letters, sign.codePointAt(0))) text += sign;
+      else if (OF_A_WORD.test(sign) && !LOOK_ONLY.test(sign)) return null;
+    }
+    if (text.trim()) out.push(text === word.text ? word : { ...word, text });
+  }
+  return out;
+}
+
+// How wide a letter is on average, as a share of the style's Fontsize, with room to spare: ordinary
+// sentences in this font measure 0.42. (libass sizes a font by its line, ascender to descender, which
+// for Inter is 1.21 of what CSS calls the font size; the page's preview divides by that.)
+const CHAR_WIDTH = 0.5;
+
+/**
+ * Where a caption sits and how large it is on a picture of this size, in its pixels. Everything is a
+ * share of the picture, so a caption is the same size on a 720p video as on a 4K one: the words are
+ * 5.6% of the height, smaller where a full line would not fit between the side margins (a picture
+ * narrower than 7:5), and the band's edge is 6% of the height from the bottom. The page draws its preview from the same numbers
+ * (`captionBand` in app/src/lib/editorCaptions.js).
+ */
+export function captionBand([width, height]) {
+  const side = Math.round(width * 0.08);
+  const size = Math.max(8, Math.round(Math.min(height * 0.056, (width - 2 * side) / (CUE.lineChars * CHAR_WIDTH))));
+  return { size, side, bottom: Math.round(height * 0.06), pad: Math.round(size * 0.3) };
+}
+
+function assClock(ms) {
+  const cs = Math.max(0, Math.round(ms / 10));
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${Math.floor(cs / 360000)}:${pad(Math.floor(cs / 6000) % 60)}:${pad(Math.floor(cs / 100) % 60)}.${pad(cs % 100)}`;
+}
+
+/**
+ * A line as libass will draw it and nothing else. A brace opens a block of commands there and a
+ * backslash starts one (a font, a drawing, a position), and the words came from a page: they are shown
+ * as a bracket and a slash, so a word can only ever be a word. A line break would end the line of the
+ * file it is written on and start one of its own, so there is none.
+ */
+const drawn = (line) => line.replace(/\s+/g, " ").replaceAll("{", "(").replaceAll("}", ")").replaceAll("\\", "/");
+
+/**
+ * The cues between `fromMs` and `toMs` of the video as an .ass file whose clock starts at `fromMs`:
+ * a render draws a video in batches, each from its own zero. Null when no cue falls inside.
+ *
+ * The band is libass's own box behind a whole caption (BorderStyle 4), whose padding is the style's
+ * Shadow number; its Outline number would thicken the letters. Its corners are square: libass has no
+ * rounded box. The lines are the cues' own; libass may only break one that would run off the picture
+ * (WrapStyle 0), which a line of capitals could.
+ */
+export function ass(cues, [width, height], { fromMs = 0, toMs = Infinity } = {}) {
+  const shown = cues.filter((c) => c.endMs > fromMs && c.startMs < toMs);
+  if (!shown.length) return null;
+  const { size, side, bottom, pad } = captionBand([width, height]);
+  // &HAABBGGRR, where AA is how see-through: white words, and a band of #141414 three quarters solid.
+  const style = `Style: band,${CAPTION_FONT.family},${size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H40141414,0,0,0,0,100,100,0,0,4,0,${pad},2,${side},${side},${bottom},1`;
+  const events = shown.map((c) => `Dialogue: 0,${assClock(Math.max(c.startMs, fromMs) - fromMs)},${assClock(Math.min(c.endMs, toMs) - fromMs)},band,,0,0,0,,${c.lines.map(drawn).join("\\N")}`);
+  return [
+    "[Script Info]",
+    "ScriptType: v4.00+",
+    `PlayResX: ${width}`,
+    `PlayResY: ${height}`,
+    "WrapStyle: 0",
+    "ScaledBorderAndShadow: yes",
+    "",
+    "[V4+ Styles]",
+    "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+    style,
+    "",
+    "[Events]",
+    "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+    ...events,
+    "",
+  ].join("\n");
 }
 
 /** The text of one format, by its file ending. */

@@ -49,8 +49,10 @@ WINDOW_WORDS = 6000
 # to share the words.
 ANCHOR_REACH = 6
 # The silence a tic needs on each side to come out clean, by the transcript's
-# timings. Those run a word's end on into the pause after it, so this errs
-# toward keeping the tic, which is the cheap mistake.
+# timings. A speech model may run a word's end on into the pause after it
+# (this computer's own model ends a word 0.4 s after its last sound at most,
+# `desktop/src-tauri/src/local_models/speech.rs`), so this errs toward keeping
+# the tic, which is the cheap mistake.
 TIC_PAUSE_MS = 120
 # A tic is a word or two. Anything longer tagged "tic" is a clarity cut the
 # model mislabelled, and the pause rule is not what should judge it.

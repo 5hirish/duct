@@ -62,7 +62,9 @@ What is read, and what is left out:
 
 A model a feed does not list is a warning and has no row: a newer model can
 reach Duct before the catalogue has it, and the page then shows only what
-Duct itself knows (its label, its provider).
+Duct itself knows (its label, its provider). A feed that lists no model at
+all is not that: it is broken (an outage that answers 200, a renamed field),
+and the run stops there (``empty_feeds``).
 
 ``--source`` takes what the feeds answered, saved: a folder holding
 ``images.json``, ``videos.json``, ``transcripts.json``, ``models.json``,
@@ -72,7 +74,10 @@ JSON file holding the same under those names.
 The exit code and ``--report`` mean what they mean in
 ``sync_model_facts.py``: 1 is a difference, which ``make media-facts`` fixes
 and the weekly workflow reports in its issue; no report is written when there
-is nothing to say. Nothing here is typed by hand, so there is no 2.
+is nothing to say. Nothing here is typed by hand, so there is no 2. A feed
+with no rows ends the run as that script's ``FeedBroken`` does: non-zero, no
+report, nothing written, so the weekly run goes red instead of filing an
+issue that says to sync from it.
 """
 
 from __future__ import annotations
@@ -95,14 +100,18 @@ from agents.media_facts import IMAGE_FACTS, SPEECH_FACTS, VIDEO_FACTS  # noqa: E
 from agents.models import ImageModel, Provider, VideoModel, provider_of  # noqa: E402
 
 OPENROUTER_API = "https://openrouter.ai/api/v1"
+# models.dev answers ``{provider: {"models": {id: entry}}}``.
+MODELS_DEV = "models_dev"
 # Each feed, under the name ``--source`` saves it by.
 FEEDS = {
     "images": f"{OPENROUTER_API}/images/models",
     "videos": f"{OPENROUTER_API}/videos/models",
     "transcripts": f"{OPENROUTER_API}/audio/transcriptions/models",
     "models": f"{OPENROUTER_API}/models",
-    "models_dev": shared.SOURCE_URL,
+    MODELS_DEV: shared.SOURCE_URL,
 }
+# OpenRouter's four catalogues: each answers ``{"data": [a row with an id, ...]}``.
+CATALOGUES = ("images", "videos", "transcripts", "models")
 # One answer per picture model, keyed by its OpenRouter id.
 ENDPOINTS = "image_endpoints"
 FEED = "OpenRouter"
@@ -233,7 +242,7 @@ def _standing(feeds: dict, model_id: str, slug: str) -> dict:
     """``retired`` and ``open`` for one model, from the entries that speak for
     it: its maker's on models.dev, OpenRouter's there, and OpenRouter's own."""
     vendor, _, bare = slug.partition("/")
-    catalogue = feeds.get("models_dev") or {}
+    catalogue = feeds.get(MODELS_DEV) or {}
     maker = catalogue.get(MODELS_DEV_KEY.get(vendor, vendor), {}).get("models", {}).get(bare)
     routed = catalogue.get("openrouter", {}).get("models", {}).get(slug)
     # OpenRouter retiring its route says nothing of a model reached directly.
@@ -251,6 +260,24 @@ def _standing(feeds: dict, model_id: str, slug: str) -> dict:
 
 def _by_id(feeds: dict, feed: str) -> dict[str, dict]:
     return {row["id"]: row for row in (feeds.get(feed) or {}).get("data") or [] if row.get("id")}
+
+
+def empty_feeds(feeds: dict) -> list[str]:
+    """The feeds that list no model at all, each as a line to print.
+
+    Every one of them lists hundreds on any working day, so none is a fact
+    about Duct's models: it is an outage answered with 200, or the list or
+    its ``id`` renamed, which reads the same here. ``main`` stops on any
+    (``shared.FeedBroken``), because ``facts_from`` would answer it with
+    empty tables, or with every model closed and none retired, and a sync
+    would write that.
+    """
+    empty = [f"{FEEDS[name]} lists no model" for name in CATALOGUES if not _by_id(feeds, name)]
+    providers = feeds.get(MODELS_DEV)
+    providers = providers.values() if isinstance(providers, dict) else ()
+    if not any(isinstance(provider, dict) and provider.get("models") for provider in providers):
+        empty.append(f"{FEEDS[MODELS_DEV]} lists no model")
+    return empty
 
 
 def speaker_models() -> tuple[str, ...]:
@@ -397,7 +424,10 @@ def load(source: str | None) -> dict:
 def main() -> int:
     args = shared.arguments(__doc__, "saved feed responses (a folder, or one JSON file), instead of fetching them")
 
-    tables, unlisted = facts_from(load(args.source))
+    feeds = load(args.source)
+    if empty := empty_feeds(feeds):
+        raise shared.FeedBroken(empty)
+    tables, unlisted = facts_from(feeds)
     for line in unlisted:
         print(f"warning  {line}")
     drift = changes({IMAGES: IMAGE_FACTS, VIDEOS: VIDEO_FACTS, SPEECH: SPEECH_FACTS}, tables)

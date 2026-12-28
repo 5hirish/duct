@@ -94,6 +94,8 @@ export const PROBLEM_SAYS = {
   [JobCode.RATE_LIMITED]: msg`Your speech model is limiting your key. Try again in a minute.`,
   [JobCode.OFFLINE]: msg`Duct could not reach your speech model. Check your connection, then try again.`,
   [JobCode.SPEECH_FAILED]: msg`Your speech model did not answer. Try again.`,
+  [JobCode.HERE_NOT_READY]: msg`This computer is not set up for transcripts yet. Set it up below, and the recording stays here.`,
+  [JobCode.HERE_UNKNOWN]: msg`Duct could not check what this computer can do, so nothing was sent anywhere. Try again.`,
   [JobCode.NO_SPEECH]: msg`No speech was found in this recording.`,
   [JobCode.NO_AUDIO]: msg`This recording has no audio to transcribe.`,
   [JobCode.NOT_FOUND]: msg`The recording is no longer in its folder. Put it back, or add it again.`,
@@ -128,6 +130,8 @@ export const PROBLEM_SAYS = {
 export const NEEDS_KEY = [JobCode.NO_KEY, JobCode.BAD_KEY, EditorProblem.NO_MODEL_KEY];
 
 export const PROVIDERS_HREF = "/settings/models?tab=accounts";
+/** Your AI's first tab: what she has, and the one step that turns on what is missing. */
+export const YOUR_AI_HREF = "/settings/models";
 /** Where this computer's transcript model is turned on (Your AI, Transcripts). */
 export const TRANSCRIPTS_HREF = "/settings/models?job=transcripts";
 /** Where a scheduler is connected and a project's accounts are linked. */

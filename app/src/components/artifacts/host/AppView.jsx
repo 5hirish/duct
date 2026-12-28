@@ -13,6 +13,8 @@ import { authedRequest } from "@/lib/authFetch";
 import { canvasHref } from "@/lib/canvasLinks";
 import { getBestSlot, getPost } from "@/lib/contentApi";
 import { useSlotLine } from "@/components/content/useSlotLine";
+import { BarActions, useAppBar } from "@/components/ui/app-bar";
+import { cn } from "@/lib/utils";
 import { AccessButton, AccessPrompt, useAppAccess } from "./AppAccess";
 import PageView from "./PageView";
 
@@ -85,8 +87,13 @@ const askDuct = (artifact, body) => authedRequest(appCallPath(artifact.rowId), {
  * the app's request typed, and the person sends it or does not
  * (lib/canvasLinks.js); `open_duct` opens a page of Duct by its name;
  * `publish_post` opens Duct's publish dialog over the app (`usePublishDialog`).
+ *
+ * `fill`: the holder has a height to give (the app's own page), and the app's
+ * frame takes all of it (`PageView`). The Access button then goes to the top
+ * bar, which is that page's header (ui/app-bar.jsx); with no bar it stays
+ * above the frame.
  */
-export default function AppView({ artifact, run, label, theme, onFailure }) {
+export default function AppView({ artifact, run, label, theme, onFailure, fill = false }) {
   const { t } = useLingui();
   const router = useRouter();
   const injected = useContext(AppHostContext);
@@ -95,6 +102,8 @@ export default function AppView({ artifact, run, label, theme, onFailure }) {
   const { askConsent } = access;
   const { openDialog, dialog } = usePublishDialog(injected?.publish?.api);
   const hosted = Boolean(injected || artifact.rowId);
+  const bar = useAppBar();
+  const inBar = fill && Boolean(bar);
   const onCall = useMemo(() => {
     if (!capabilitiesOf(artifact.manifest).tools.length) return undefined;
     const send = injected || (artifact.rowId ? askDuct : null);
@@ -137,12 +146,12 @@ export default function AppView({ artifact, run, label, theme, onFailure }) {
     if (built?.problem) onFailure?.(FAILURE.block, built.problem);
   }, [built, onFailure]);
 
-  if (!built) return <Skeleton className="h-[40rem] w-full" aria-hidden />;
+  if (!built) return <Skeleton className={cn("w-full", fill ? "min-h-0 flex-1" : "h-[40rem]")} aria-hidden />;
   return (
-    <div ref={box} className="flex flex-col items-stretch gap-2">
-      <div className="self-end empty:hidden">{hosted && <AccessButton access={access} />}</div>
+    <div ref={box} className={cn("flex flex-col items-stretch gap-2", fill && "min-h-0 flex-1")}>
+      {inBar ? <BarActions first>{hosted && <AccessButton access={access} bar />}</BarActions> : <div className="self-end empty:hidden">{hosted && <AccessButton access={access} />}</div>}
       <AccessPrompt access={access} anchor={box} />
-      <PageView page={built.page || ""} run={run} label={label} theme={theme} onFailure={onFailure} failed={Boolean(built.problem)} kind="app" onCall={onCall} />
+      <PageView page={built.page || ""} run={run} label={label} theme={theme} onFailure={onFailure} failed={Boolean(built.problem)} kind="app" onCall={onCall} fill={fill} />
       {dialog}
     </div>
   );

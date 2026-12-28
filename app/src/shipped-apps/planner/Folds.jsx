@@ -1,10 +1,10 @@
 // What the two folds open: why the plan is what it is, and every post of it
-// on a calendar, a box a day.
+// on a calendar, a box a day, or a list where a box is too narrow for a topic.
 
 import { Card } from "duct/ui";
 import { TrendingUp } from "lucide-react";
-import { MAX_CHIPS, MAX_WEEKS, POST_WORDS, WEEKDAYS, wholePlan } from "./plan";
-import { Flask, Glyph, KindIcon, SECTION, StateIcon, Tile, WRAPS, tintOf } from "./parts";
+import { MAX_CHIPS, MAX_WEEKS, POST_WORDS, WEEKDAYS, channelName, wholePlan } from "./plan";
+import { DayMark, Flask, Glyph, KindIcon, LIST, MEASURE, SECTION, StateIcon, Tile, WRAPS, tintOf } from "./parts";
 
 const FACT = "flex min-w-0 flex-col gap-x-4 gap-y-0.5 text-sm @xl:flex-row";
 const FACT_LABEL = "@xl:w-44 @xl:shrink-0";
@@ -12,8 +12,12 @@ const FACT_LABEL = "@xl:w-44 @xl:shrink-0";
 const MAX_FACTS = 4;
 const MAX_CHANNELS = 12;
 const MAX_BETS = 5;
-/** Posts with no day of their own that are listed under the calendar. */
+/** Posts listed for one day, or with no day of their own. */
 const MAX_LOOSE = 30;
+// A phone has room for the calendar's marks alone. Past it topics fit: in a
+// list, until a day's box is wide enough for one.
+const AS_CALENDAR = "@min-[27rem]:hidden @min-[50rem]:grid";
+const AS_LIST = "hidden @min-[27rem]:block @min-[50rem]:hidden";
 
 const BET_ICON = "mr-2 inline size-3.5 align-text-bottom";
 const BET_ICONS = { "Leans on": <TrendingUp className={`${BET_ICON} text-success`} aria-hidden="true" />, Tries: <Flask className={`${BET_ICON} text-info`} /> };
@@ -21,7 +25,7 @@ const BET_ICONS = { "Leans on": <TrendingUp className={`${BET_ICON} text-success
 /** What a channel is given, as one line of text that wraps as text does. */
 function Bet({ bet }) {
   return (
-    <span className={`text-muted-foreground ${WRAPS}`}>
+    <span className={`text-muted-foreground ${MEASURE} ${WRAPS}`}>
       {BET_ICONS[bet.label]}
       {bet.label && <span className="mr-2">{bet.label}</span>}
       <span className="font-medium text-foreground"><KindIcon kind={bet.kind} className="mr-1 inline size-3.5 align-text-bottom" />{bet.count}</span>
@@ -39,7 +43,7 @@ export function Why({ why }) {
           {why.facts.slice(0, MAX_FACTS).map((fact) => (
             <div key={fact.label} className={FACT}>
               <dt className={`text-muted-foreground ${FACT_LABEL}`}>{fact.label}</dt>
-              <dd className={`font-medium ${WRAPS}`}>{fact.value}</dd>
+              <dd className={`font-medium ${MEASURE} ${WRAPS}`}>{fact.value}</dd>
             </div>
           ))}
         </dl>
@@ -95,19 +99,41 @@ function Day({ box }) {
   );
 }
 
+function ListedDay({ box }) {
+  return (
+    <li className={`flex items-center gap-3 px-4 py-3 ${box.isToday ? "bg-primary/5" : ""}`}>
+      <DayMark day={box} />
+      <ul className="flex min-w-0 flex-1 flex-col gap-2">
+        {box.posts.slice(0, MAX_LOOSE).map((post) => (
+          <li key={post.number} className="flex items-center gap-3 text-sm">
+            <Tile channel={post.channel} />
+            <span className={`flex-1 leading-snug font-medium ${WRAPS}`}><span className="sr-only">{channelName(post.channel)}: </span>{post.topic}</span>
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground"><StateIcon state={post.state} />{post.word}</span>
+          </li>
+        ))}
+      </ul>
+    </li>
+  );
+}
+
 /** Every week the plan touches, Monday to Sunday, with what each mark means above it. */
 export function AllPosts({ answer }) {
   const { boxes, loose, states } = wholePlan(answer);
   return (
     <div className="flex flex-col gap-2">
-      <ul aria-label="What each mark means" className="flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-muted-foreground">
+      <ul aria-label="What each mark means" className="flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-muted-foreground @min-[27rem]:hidden @min-[50rem]:flex">
         {states.map((state) => <li key={state} className="inline-flex items-center gap-1.5"><StateIcon state={state} />{POST_WORDS[state]}</li>)}
       </ul>
       {boxes.length > 0 && (
-        <div role="group" aria-label="The plan, a box a day" className="grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-border bg-border">
+        <div role="group" aria-label="The plan, a box a day" className={`grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-border bg-border ${AS_CALENDAR}`}>
           {WEEKDAYS.map((day) => <div key={day} className="min-w-0 overflow-hidden bg-card py-1.5 text-center text-xs font-medium tracking-wide text-muted-foreground uppercase">{day.slice(0, 3)}</div>)}
           {boxes.slice(0, MAX_WEEKS * WEEKDAYS.length).map((box) => <Day key={box.day} box={box} />)}
         </div>
+      )}
+      {boxes.length > 0 && (
+        <ul aria-label="The plan, day by day" className={`${LIST} ${AS_LIST}`}>
+          {boxes.filter((box) => box.posts.length > 0).slice(0, MAX_WEEKS * WEEKDAYS.length).map((box) => <ListedDay key={box.day} box={box} />)}
+        </ul>
       )}
       {loose.length > 0 && (
         <div className="px-1">

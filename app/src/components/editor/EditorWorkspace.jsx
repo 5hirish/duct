@@ -25,10 +25,12 @@ import { useVideoName } from "@/hooks/useVideoName";
 import { useVideoStills } from "@/hooks/useVideoStills";
 import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
 import { ApplyChange, addChapter, addCut, appliedIsCurrent, applyChange, chaptersOf, clock, hasChapters, cutTotals, heldCuts, markTimes, removeChapter, renameChapter, renderIsCurrent, setReason, thumbnailFits, toggleCut } from "@/lib/editor";
+import { captionWords, captionsOn, setCaptions } from "@/lib/editorCaptions";
 import { chosenLook, lookOf, setLook } from "@/lib/editorLooks";
 import { ZoomState, decideZoom, framingAt, keepAllZooms, zoomRows, zoomState } from "@/lib/editorZooms";
 import { CutLevel } from "@/lib/editorEnums";
 import { speechPlan } from "@/lib/editorSpeech";
+import { useSpeechSetup } from "@/hooks/useSpeechSetup";
 import { EditorJob, JobCode, helperHas } from "@/lib/editorShell";
 import { createPlayhead, cutSpans } from "@/lib/recordingPlayer";
 import { Button } from "@/components/ui/button";
@@ -36,6 +38,7 @@ import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Page, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import CaptionsCard from "./CaptionsCard";
 import CutItDown from "./CutItDown";
 import CutPlayer from "./CutPlayer";
 import CutPanel, { ChapterList, ProposeAgain } from "./CutPanel";
@@ -55,6 +58,7 @@ const APPLY_SAYS = {
   [ApplyChange.CUTS]: msg`Apply cuts`,
   [ApplyChange.ZOOMS]: msg`Apply zooms`,
   [ApplyChange.LOOK]: msg`Apply look`,
+  [ApplyChange.CAPTIONS]: msg`Apply captions`,
   [ApplyChange.BOTH]: msg`Apply changes`,
 };
 // The steps the helper runs, which Cancel can stop.
@@ -76,10 +80,12 @@ const OWN_CARD = [EditorPhase.WRITING_KIT, EditorPhase.UPLOADING, EditorPhase.PU
  * @param offersWith  What the helper offers for the recording (a take's clicks and suggested zooms, the looks it
  *                    can be given, the moments marked in it), in place of the helper's (the preview gives it).
  * @param askSpeech  Where a transcript would be made: this computer or one of the person's keys (`speechPlan`); the preview gives its own.
+ * @param localWith  This computer's models and presses, in place of the shell's (the preview gives its own).
+ * @param fellBackTo The provider that finished the last transcript because this computer could not, or "".
  * @param onReveal   Shows the recording in Finder; omit where nothing can.
  * @param initialLevel, initialTab  For the preview; a person never sets them.
  */
-export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, stillsWith, openWith, listenWith, compileWith, offersWith, askSpeech = speechPlan, onReveal, initialLevel, initialTab = "cut" }) {
+export default function EditorWorkspace({ video, canEdit, phase, progress, startedAt, problem, outlets, actions, canUpload, glanceWith, stillsWith, openWith, listenWith, compileWith, offersWith, askSpeech = speechPlan, localWith, fellBackTo = "", onReveal, initialLevel, initialTab = "cut" }) {
   const { i18n, t } = useLingui();
   const { confirm, dialog } = useConfirm();
   const [level, setLevel] = useState(initialLevel || video.cut?.level || CutLevel.MEDIUM);
@@ -142,6 +148,12 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
   const look = useMemo(() => chosenLook(looks, cut), [looks, cut]);
   // Moments marked while recording (#914): flags on the player's bar and in the words, to go back to.
   const moments = take?.moments;
+  // Captions on the video (#965), where the helper here can draw them and its font can write this
+  // recording's words (#991): one switch under the cuts, and the player shows the words the render will
+  // draw while they are on.
+  const drawnCaptions = useMemo(() => captionWords(words, take), [words, take]);
+  const captioned = Boolean(drawnCaptions);
+  const captions = captioned && captionsOn(cut);
   // The same moments as a cut proposal is sent them, so the model reads a flag where the person sees one (#968).
   const marks = useMemo(() => markTimes(moments), [moments]);
   // Where a flag may start a chapter: the chapters shown, or nothing for a video too short to have any.
@@ -158,11 +170,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
   // Whether a transcription could start. Unknown is taken as yes: pressing
   // the button asks again, and says so if not.
   const asksKey = canEdit && !cut;
-  const [speech, setSpeech] = useState(null);
-  useEffect(() => {
-    if (!asksKey) return;
-    askSpeech().then(setSpeech, () => setSpeech(null));
-  }, [asksKey, askSpeech]);
+  const { speech, setup, checkAgain } = useSpeechSetup({ enabled: asksKey, askSpeech, localWith });
   const needsKey = asksKey && !words && ((speech && !speech.provider) || problem?.code === JobCode.NO_KEY);
 
   const kept = clock(now?.seconds);
@@ -249,6 +257,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
       playhead={playhead}
       framing={framing}
       look={look}
+      captionWords={captions ? drawnCaptions : null}
     />
   ) : (
     <RecordingPlayer
@@ -289,6 +298,9 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
                 canEdit={canEdit}
                 needsKey={needsKey}
                 speech={speech}
+                setup={setup}
+                fellBackTo={fellBackTo}
+                onCheckAgain={checkAgain}
                 seconds={video.probe?.seconds}
                 level={level}
                 onLevel={setLevel}
@@ -332,6 +344,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
                 >
                   {canEdit && <ProposeAgain level={level} onLevel={setLevel} onPropose={proposeAgain} disabled={busy} />}
                 </CutPanel>
+                {captioned && <CaptionsCard on={captions} onChange={(on) => actions.edit(setCaptions(cut, on))} disabled={!canEdit || busy} />}
               </div>
               <div className="flex min-w-0 max-w-3xl flex-col gap-6">
                 <CutTranscript

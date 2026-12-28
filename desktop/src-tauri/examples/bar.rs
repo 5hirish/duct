@@ -44,9 +44,13 @@ fn main() {
     let out = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/bar-shots");
     let _ = std::fs::create_dir_all(&out);
     // The bar remembers where it was left beside Duct's settings: not here.
-    std::env::set_var("DUCT_DATA_DIR", &out);
+    // In a folder of its own, beside the takes and not around them: a folder
+    // inside the app's own is one no take may be written to (`folders::guard`).
+    let settings = out.join("settings");
+    let _ = std::fs::create_dir_all(&settings);
+    std::env::set_var("DUCT_DATA_DIR", &settings);
     if shots {
-        let _ = std::fs::remove_file(out.join("recorder-bar.json"));
+        let _ = std::fs::remove_file(settings.join("recorder-bar.json"));
     }
 
     tauri::Builder::default()

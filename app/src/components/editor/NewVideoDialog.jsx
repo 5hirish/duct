@@ -18,6 +18,11 @@ import { useExpectedCost } from "@/hooks/useExpectedCost";
 import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
 import { addVideo } from "@/lib/editorApi";
 import { speechPlan } from "@/lib/editorSpeech";
+import { LocalState } from "@/lib/localModels";
+import { isMac } from "@/lib/shell";
+import { useSpeechSetup } from "@/hooks/useSpeechSetup";
+import LocalSetup from "@/components/models/LocalSetup";
+import { SETUP_REFUSED, sentenceFor } from "@/components/models/localCopy";
 import { probeBody, titleFromPath } from "@/lib/editor";
 import { CutLevel } from "@/lib/editorEnums";
 import { EditorJob, GLANCE_BATCH, JobError, listRecordings, runJob } from "@/lib/editorShell";
@@ -72,6 +77,7 @@ export default function NewVideoDialog({
   canGlance,
   probe = probeRecording,
   askSpeech = speechPlan,
+  localWith,
 }) {
   const { i18n, t } = useLingui();
   const grants = useMemo(() => (folders?.grants || []).filter((g) => g.available), [folders?.grants]);
@@ -83,8 +89,9 @@ export default function NewVideoDialog({
   const [filter, setFilter] = useState("");
   const [path, setPath] = useState("");
   const [level, setLevel] = useState(CutLevel.MEDIUM);
-  // Which key can transcribe; null until the answer is in, which is not a no.
-  const [speech, setSpeech] = useState(null);
+  // Where the words would be made; null until the answer is in, which is not
+  // a no. With it, this computer's own set-up, run here in the dialog.
+  const { speech, setup, checkAgain } = useSpeechSetup({ enabled: open, askSpeech, localWith });
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
 
@@ -95,11 +102,6 @@ export default function NewVideoDialog({
   useEffect(() => {
     if (chosen) setGrantId(chosen.grant.grant_id);
   }, [chosen]);
-
-  useEffect(() => {
-    if (!open) return;
-    askSpeech().then(setSpeech, () => setSpeech(null));
-  }, [open, askSpeech]);
 
   useEffect(() => {
     if (!open || !grantId) return undefined;
@@ -136,6 +138,10 @@ export default function NewVideoDialog({
   }, [files, filter]);
 
   const keyless = Boolean(speech) && !speech.provider;
+  const unsure = Boolean(speech?.blocked) && speech.why === "unknown";
+  const settingUp = Boolean(setup) && setup.model.state !== LocalState.READY;
+  const backup = speech?.fallbackLabel;
+  const mac = isMac();
   const folder = grants.find((g) => g.grant_id === grantId);
   const folderName = folder?.name;
 
@@ -255,16 +261,43 @@ export default function NewVideoDialog({
             <LevelPicker value={level} onChange={setLevel} label={t`How hard to cut`} disabled={busy} layout="row" />
           </div>
 
-          {keyless && (
+          {keyless && unsure && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs">
+              <p className="min-w-0 flex-1"><Trans>Couldn’t check this computer. Nothing will be sent anywhere.</Trans></p>
+              <Button type="button" variant="outline" size="sm" onClick={checkAgain}><Trans>Check again</Trans></Button>
+            </div>
+          )}
+          {/* This computer could do it after a download: started and shown here, so the dialog is never a dead end. */}
+          {keyless && !unsure && settingUp && (
+            <div className="flex flex-col gap-2 rounded-lg border px-3 py-3 text-xs">
+              {setup.model.state !== LocalState.FAILED && (
+                <p>
+                  {setup.model.state === LocalState.DOWNLOADING ? (
+                    mac ? <Trans>Getting this Mac ready.</Trans> : <Trans>Getting this computer ready.</Trans>
+                  ) : mac ? (
+                    <Trans>This Mac can transcribe it for free.</Trans>
+                  ) : (
+                    <Trans>This computer can transcribe it for free.</Trans>
+                  )}
+                </p>
+              )}
+              <LocalSetup model={setup.model} left={setup.left} size="sm" onSetUp={setup.onSetUp} onStop={setup.onStop} />
+              {setup.refused && <p className="text-destructive" role="alert">{i18n._(sentenceFor(SETUP_REFUSED, setup.refused))}</p>}
+              {setup.model.state !== LocalState.DOWNLOADING && (
+                <p className="text-muted-foreground">
+                  {speech.online ? (
+                    <Trans>Or <Link href={TRANSCRIPTS_HREF} className="underline underline-offset-2">use an online model</Link></Trans>
+                  ) : (
+                    <Trans>Or <Link href={PROVIDERS_HREF} className="underline underline-offset-2">add a key</Link></Trans>
+                  )}
+                </p>
+              )}
+            </div>
+          )}
+          {keyless && !unsure && !settingUp && (
             <p className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs">
               <SpeechKeys works={speech.works_with} />{" "}
               <Link href={PROVIDERS_HREF} className="font-medium underline underline-offset-2"><Trans>Add a key</Trans></Link>
-              {speech.canHere && (
-                <>
-                  {" "}
-                  <Link href={TRANSCRIPTS_HREF} className="font-medium underline underline-offset-2"><Trans>Or transcribe on this computer, free</Trans></Link>
-                </>
-              )}
             </p>
           )}
           <EditorProblemNotice problem={adder?.failed ? { step: "add", code: EditorProblem.NOT_ADDED } : problem} />
@@ -276,7 +309,13 @@ export default function NewVideoDialog({
           <p className="mr-auto flex max-w-80 items-start gap-2 self-center text-xs text-muted-foreground">
             <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
             {/* Transcribed here, only the words go on to the model that marks the cuts. */}
-            {speech?.here ? (
+            {keyless ? (
+              // Nothing can find the words yet, so nothing leaves: said plainly, not a claim about keys she does not have.
+              <Trans>Nothing leaves this computer until something can transcribe.</Trans>
+            ) : speech?.here && backup ? (
+              // "The audio stays" is only said while nothing of hers may finish the job online.
+              <Trans>Transcribed on this computer. If it can’t finish, {backup} does, and that part of the audio leaves it. The video stays.</Trans>
+            ) : speech?.here ? (
               cost ? (
                 <Trans>{cost} on your own model keys. Transcribed on this computer: the transcript leaves it, the audio and video stay.</Trans>
               ) : (

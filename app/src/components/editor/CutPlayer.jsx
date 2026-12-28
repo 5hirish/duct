@@ -21,6 +21,7 @@ import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { FastForward } from "lucide-react";
 import { isAudioPath, isWait } from "@/lib/editor";
+import { cueAt, cuesOn } from "@/lib/editorCaptions";
 import { lookGeometry } from "@/lib/editorLooks";
 import { JobCode } from "@/lib/editorShell";
 import { cameraOffAt, marksOn, momentsOn } from "@/lib/recordingPlayer";
@@ -80,9 +81,12 @@ function Track({ url, elements, className, onFirst }) {
  *                  render will frame them (`framingAt` in `lib/editorZooms.js`). The camera is not zoomed.
  * @param look      The look to draw it in, as the helper listed it (`chosenLook`), or nothing for the
  *                  recording as it is. A zoom stays inside the look's card, as it does in the render.
+ * @param captionWords  The recording's words (`{ text, startMs, endMs }`) where captions are on the
+ *                  video (issue #965), else nothing. The cut is shown with the captions the render
+ *                  will draw; the original is the recording as it was made, and has none.
  * @param initialView  For the preview.
  */
-export default function CutPlayer({ media, sound, path, seconds, width, height, fps, laid, cuts = NO_CUTS, lit, moments, playhead, framing, look: listed, className, initialView = CUT }) {
+export default function CutPlayer({ media, sound, path, seconds, width, height, fps, laid, cuts = NO_CUTS, lit, moments, playhead, framing, look: listed, captionWords, className, initialView = CUT }) {
   const { i18n, t } = useLingui();
   const screens = useRef([]);
   const picture = useRef(null);
@@ -108,6 +112,9 @@ export default function CutPlayer({ media, sound, path, seconds, width, height, 
   const length = cutLength(shown);
   const ready = Boolean(media) && sound !== undefined;
   const waiting = isWait(shown[pieceAt(shown, at)]);
+  // The captions of what is playing. With cuts on, the original is not the video, so it shows none.
+  const cues = useMemo(() => (captionWords && !(edited && view === ORIGINAL) ? cuesOn(captionWords, shown) : null), [captionWords, edited, view, shown]);
+  const caption = cueAt(cues, at);
 
   const live = useRef({});
   live.current = { shown, playhead, speed, framing };
@@ -277,6 +284,12 @@ export default function CutPlayer({ media, sound, path, seconds, width, height, 
             <span role="img" aria-label={t`Sped-up wait`} className="recording-wait z-3">
               <FastForward aria-hidden="true" fill="currentColor" />
             </span>
+          )}
+          {/* Not announced: the same words are in the transcript beside it, and a caption changes every few seconds. */}
+          {caption && (
+            <div aria-hidden="true" className="recording-caption z-3">
+              <span>{caption.lines.join("\n")}</span>
+            </div>
           )}
         </div>
       )}

@@ -81,7 +81,7 @@ _IMAGE_LIMIT = RateLimit(limit=10, window_seconds=600.0)
 # about images wherever they asked for one.
 NO_IMAGE_KEY = (
     "Image generation needs an API key from a provider with an image model: Google Gemini, "
-    "OpenAI, xAI or OpenRouter. Add one in Duct (Settings, Providers), then try again."
+    "OpenAI, xAI or OpenRouter. Add one in Duct (Settings, Your AI), then try again."
 )
 
 _LIST_LIMIT = 50

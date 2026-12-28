@@ -39,7 +39,12 @@ describe("the editor's funnel", () => {
 
   it("counts the words, not what they say", async () => {
     const put = () => putTranscript("v", { model: "m", seconds: 9.8, captions: [{ text: "hello" }, { text: "there" }] });
-    expect(await sent({ id: "v" }, put)).toEqual([["editor_video_transcribed", { words: 2, duration: 10 }]]);
+    expect(await sent({ id: "v" }, put)).toEqual([["editor_video_transcribed", { words: 2, duration: 10, place: "online", fell_back: "false" }]]);
+  });
+
+  it("counts where a transcript was made, and whether a provider had to finish it", async () => {
+    const put = () => putTranscript("v", { model: "m", seconds: 9.8, captions: [{ text: "hello" }] }, { here: true, fellBack: true });
+    expect(await sent({ id: "v" }, put)).toEqual([["editor_video_transcribed", { words: 1, duration: 10, place: "here", fell_back: "true" }]]);
   });
 
   it("counts what was proposed, and what was refused before Apply", async () => {

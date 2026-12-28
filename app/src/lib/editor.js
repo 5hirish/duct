@@ -12,6 +12,7 @@
  */
 
 import { CutReason, EditorStatus } from "./editorEnums.js";
+import { CAPTION_BAND, captionsOn } from "./editorCaptions.js";
 import { PLAIN_LOOK, lookOf } from "./editorLooks.js";
 import { planZooms } from "./editorZooms.js";
 
@@ -255,31 +256,41 @@ export function chaptersOf(video) {
   return hasChapters(video) ? video?.cut?.chapters || [] : [];
 }
 
-/** Whether two lists cut the same words, whatever zooms they keep and whatever look they have. */
+/** Whether two lists cut the same words, whatever zooms they keep, whatever look they have, captions or none. */
 export function sameCuts(a, b) {
-  const words = (cut) => ({ ...editBody(cut), zooms: undefined, look: undefined });
+  const words = (cut) => ({ ...editBody(cut), zooms: undefined, look: undefined, captions: undefined });
   return JSON.stringify(words(a)) === JSON.stringify(words(b));
 }
 
 /** What pressing Apply would put into the video, for the button to say. */
-export const ApplyChange = Object.freeze({ CUTS: "cuts", ZOOMS: "zooms", LOOK: "look", BOTH: "both" });
+export const ApplyChange = Object.freeze({ CUTS: "cuts", ZOOMS: "zooms", LOOK: "look", CAPTIONS: "captions", BOTH: "both" });
 
 /**
  * What changed between the list that was applied and the one on screen: its
- * cuts (or nothing was applied yet), only the zooms kept, only the look, or
- * both of those. A zoom that was skipped changes nothing the video will be.
+ * cuts (or nothing was applied yet), only the zooms kept, only the look, only
+ * whether the words are on the video, or more than one of those. A zoom that
+ * was skipped changes nothing the video will be.
  */
 export function applyChange(applied, cut) {
   if (!applied || !sameCuts(applied, cut)) return ApplyChange.CUTS;
   const kept = (list) => JSON.stringify((list.zooms || []).filter((z) => z.kept));
-  const look = lookOf(applied) !== lookOf(cut);
-  if (kept(applied) === kept(cut)) return look ? ApplyChange.LOOK : ApplyChange.ZOOMS;
-  return look ? ApplyChange.BOTH : ApplyChange.ZOOMS;
+  const changed = [
+    kept(applied) !== kept(cut) && ApplyChange.ZOOMS,
+    lookOf(applied) !== lookOf(cut) && ApplyChange.LOOK,
+    captionsOn(applied) !== captionsOn(cut) && ApplyChange.CAPTIONS,
+  ].filter(Boolean);
+  if (changed.length > 1) return ApplyChange.BOTH;
+  return changed[0] || ApplyChange.ZOOMS;
 }
 
-/** Whether two lists say the same thing to the backend (order aside). Plain, said or left unsaid, is the same look. */
+/**
+ * Whether two lists say the same thing to the backend (order aside). Plain,
+ * said or left unsaid, is the same look, and captions said to be on are the
+ * same as captions nobody mentioned.
+ */
 export function sameList(a, b) {
-  const said = (cut) => JSON.stringify({ ...editBody(cut), look: lookOf(cut) });
+  // Said last, so a list that says captions are on reads the same as one that never mentioned them.
+  const said = (cut) => JSON.stringify({ ...editBody({ ...cut, captions: undefined }), look: lookOf(cut), captions: captionsOn(cut) });
   return said(a) === said(b);
 }
 
@@ -441,8 +452,9 @@ export function setReason(cut, why, off) {
 /**
  * What `PUT …/cut` takes: word numbers and reasons (the text is read from the
  * transcript there), the zooms the person decided on, when there are any
- * (`lib/editorZooms.js`), and the look they chose (`lib/editorLooks.js`).
- * Either left out, the backend keeps what it has.
+ * (`lib/editorZooms.js`), the look they chose (`lib/editorLooks.js`), and
+ * whether the words are on the video, once they have said (`lib/editorCaptions.js`).
+ * Any left out, the backend keeps what it has.
  */
 export function editBody(cut) {
   return {
@@ -451,6 +463,7 @@ export function editBody(cut) {
     chapters: (cut.chapters || []).map((c) => ({ word: c.word, title: c.title })),
     ...(cut.zooms ? { zooms: cut.zooms } : {}),
     ...(cut.look ? { look: cut.look } : {}),
+    ...(typeof cut.captions === "boolean" ? { captions: cut.captions } : {}),
   };
 }
 
@@ -533,13 +546,17 @@ export function renderOut(path, n = 1) {
  * always was.
  *
  * With `captions`, the recording's words go too, and the helper writes the
- * kept ones beside the video as a caption file (issue #965). Only where the
- * helper said it does (`helperWritesCaptions`): an older one refuses the key.
+ * kept ones beside the video as a caption file (issue #965). With `draw` as
+ * well, it draws them on the video, unless the applied list has them off.
+ * Each only where the helper said it can (`helperWritesCaptions`, and
+ * `captionWords` over `helperCaptions` for drawing, which also needs a font
+ * that writes these words): an older one refuses a key it does not know.
  */
-export function renderRequest(video, out, { captions = false } = {}) {
+export function renderRequest(video, out, { captions = false, draw = false } = {}) {
   const { compiled } = video.applied;
   const zooms = planZooms(video.applied.cut, { source: "a", width: video.probe?.width, height: video.probe?.height });
   const look = lookOf(video.applied.cut);
+  const words = captions && video.transcript?.captions?.length > 0;
   return {
     edit: {
       ...(look !== PLAIN_LOOK ? { style: look } : {}),
@@ -549,12 +566,14 @@ export function renderRequest(video, out, { captions = false } = {}) {
       ...(zooms.length ? { zooms } : {}),
     },
     out,
-    ...(captions && video.transcript?.captions?.length ? { captions: video.transcript.captions } : {}),
+    ...(words ? { captions: video.transcript.captions } : {}),
+    ...(words && draw && captionsOn(video.applied.cut) ? { captionStyle: CAPTION_BAND } : {}),
   };
 }
 
 /** What a render's answer says became of the captions, as `editor_video_rendered` counts it. */
 export function captionsOf(result) {
+  if (result?.captions?.style) return "burned";
   return result?.captions?.srt || result?.captions?.vtt ? "file" : "off";
 }
 

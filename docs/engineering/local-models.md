@@ -1,6 +1,6 @@
 # Models that run on this computer
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-27
+**Author:** Shirish Kadam · **Updated:** 2026-12-28
 
 The desktop app can turn a recording's voice into words on the person's own
 Mac: no key, no cost, and the recording never leaves the computer. This is
@@ -21,7 +21,14 @@ the shell's half of #935.
 - **The page asks, it is never told.**
 - **A recording goes online only if she says so.** If this Mac cannot finish,
   or cannot say what it holds, the run stops. A switch on Your AI allows a
-  key to finish it; it starts off.
+  key to finish it; it starts off. "Busy" is another recording's turn, never
+  a reason to go online. The chat follows the same choice: it will not send
+  a recording's sound to a key while she makes transcripts here.
+- **Setting it up is choosing it.** From the press, a recording waits for
+  this Mac. It is never sent to a key she happens to have, not while the
+  download runs and not after an update that needs the files again.
+- **It is set up where she is.** The editor's card, its New video dialog and
+  Your AI all start the download in place and show it running.
 - **The sound stays; the words do not.** The transcript is saved to the Duct
   account like any other, so the screen promises only the recording.
 - **Five minutes of voice takes six seconds** on an M6, and 2.2 GB of memory.
@@ -36,7 +43,7 @@ the shell's half of #935.
 | `local_model_remove` | Deletes the model, unless it is transcribing |
 | `local_speech_start` | Transcribes one MP3 piece in a granted folder |
 | `local_speech_job` | Gives progress, then words with start and end times |
-| `local_speech_cancel` | Stops before the next 20 seconds of voice |
+| `local_speech_cancel` | Stops at once, also while the voice is decoded or the model loads |
 
 Answers and error words: `desktop/src-tauri/src/local_models/`.
 
@@ -44,7 +51,34 @@ Answers and error words: `desktop/src-tauri/src/local_models/`.
 
 Models live in the app's data folder, one folder per model and version. A
 file keeps a `.part` ending until its size and SHA-256 match, and a `ready`
-file marks the whole model.
+file marks the whole model. A file that is already there under its name is
+hashed again before the model is marked ready.
+
+A folder the person attached cannot reach the data folder, even when it is a
+parent of it: the grant guard refuses any path that resolves inside.
+
+## A download says why it stopped
+
+| The page hears | When | What the shell did first |
+|---|---|---|
+| `offline` | No connection, or a stall | Went on by itself three times, after 1, 4 and 15 seconds |
+| `unavailable` | The host answered and will not serve the file | Nothing for a 4xx; three tries for a 5xx or 429 |
+| `no_space` | The disk is full | Nothing |
+| `checksum` | A file arrived and was not the one named | Deleted it |
+| `failed` | Any other file error | Nothing |
+
+What arrived is kept, so the next try goes on from there.
+
+## A word ends when its sound does
+
+The engine times a word's end at the next word's start, so a pause looked
+like part of the word before it. The shell now ends a word 0.4 seconds after
+its last sound begins, or at the next word, whichever is first. A real pause
+shows as one, which the cut finder needs to take a habit word out cleanly.
+The 0.4 is a rule of thumb, not measured on a real voice.
+
+A word belongs to the 20-second window it starts in, so one before a long
+pause is kept once.
 
 ## Each model says how much memory it needs
 

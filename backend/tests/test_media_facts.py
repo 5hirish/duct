@@ -16,6 +16,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 from agents.media_facts import IMAGE_FACTS, SPEECH_FACTS, VIDEO_FACTS
 from agents.models import ImageModel, VideoModel
 from service import speech
@@ -220,6 +222,40 @@ def test_a_model_the_feed_does_not_list_is_a_warning_and_has_no_row():
     nothing, all_unlisted = sync.facts_from({})
     assert nothing == {sync.IMAGES: {}, sync.VIDEOS: {}, sync.SPEECH: {}}
     assert len(all_unlisted) == len(ImageModel) + len(VideoModel) + len(speech.SPEAKERS)
+
+
+def test_a_feed_that_lists_no_model_is_broken_whichever_way_it_came_to():
+    """An outage that answers 200 with an empty list, a list under another
+    name, and rows whose id was renamed all read the same: no rows."""
+    assert sync.empty_feeds(FEEDS) == []
+    for name in sync.CATALOGUES:
+        url = sync.FEEDS[name]
+        for answer in ({"data": []}, {}, {"models": FEEDS[name]["data"]}, {"data": [{"slug": row["id"]} for row in FEEDS[name]["data"]]}):
+            assert sync.empty_feeds({**FEEDS, name: answer}) == [f"{url} lists no model"], (name, answer)
+    for answer in ({}, [], {"openai": {"models": {}}}, {"error": "try later"}):
+        assert sync.empty_feeds({**FEEDS, sync.MODELS_DEV: answer}) == [f"{sync.FEEDS[sync.MODELS_DEV]} lists no model"], answer
+    assert len(sync.empty_feeds({})) == len(sync.FEEDS)
+
+
+@pytest.mark.parametrize("flags", [("--check",), ()], ids=["the weekly check", "a sync"])
+def test_a_broken_feed_stops_the_run_with_no_issue_and_the_facts_file_as_it_was(monkeypatch, tmp_path, flags):
+    """Reported as drift, the issue would say to run the sync, and the sync
+    would write empty tables: the page would lose every picture model's facts.
+    No report and a non-zero exit is what the workflow keeps red."""
+    source, issue, facts_file = tmp_path / "feeds.json", tmp_path / "issue.md", tmp_path / "media_facts.py"
+    source.write_text(json.dumps({**FEEDS, "images": {"data": []}}))
+    facts_file.write_text(sync.FACTS_FILE.read_text())
+    monkeypatch.setattr(sync, "FACTS_FILE", facts_file)
+    report = ["--report", str(issue)] if flags else []
+    monkeypatch.setattr(sys, "argv", [SCRIPT.name, *flags, "--source", str(source), *report])
+
+    with pytest.raises(sync.shared.FeedBroken) as broken:
+        sync.main()
+    assert broken.value.problems == [f"{sync.FEEDS['images']} lists no model"]
+    assert isinstance(broken.value.code, str), "a message: Python prints it and exits 1"
+    assert not issue.exists() and facts_file.read_text() == sync.render(
+        {sync.IMAGES: IMAGE_FACTS, sync.VIDEOS: VIDEO_FACTS, sync.SPEECH: SPEECH_FACTS}
+    )
 
 
 def test_a_changed_fact_reaches_the_issue_with_both_figures_and_the_command():

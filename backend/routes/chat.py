@@ -79,7 +79,7 @@ async def insight_chat(
         # `claude` login) cannot drive a LangChain call.
         raise ProviderKeyRequired(
             run.provider,
-            f"Chat needs a {run.provider.value} API key. Add your key in Settings → Providers.",
+            f"Chat needs a {run.provider.value} API key. Add your key in Settings → Your AI.",
         )
 
     cp = req.chat_payload

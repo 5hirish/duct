@@ -15,7 +15,9 @@
  * the person sends it, so there is nothing to turn off. A page or a dialog of
  * Duct's it opens (`open_duct`, `publish_post`) has none either: each opens
  * on a press and nothing else. In /preview (an injected host) the answers
- * live in memory.
+ * live in memory. On an app's own page the button is one of the top bar's
+ * (`bar`, ui/app-bar.jsx): its words give way to a mark as the bar narrows,
+ * and its list opens on the page's line of state, which the bar drops first.
  *
  * Duct writes the question, from the tool's own name on their server or from
  * its own words for the rest; the app writes only the reason under it, so it
@@ -24,8 +26,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, Brain, Database, FolderOpen, Globe, MessageSquareText, PencilLine, Send, SkipForward, Undo2 } from "lucide-react";
+import { ArrowUpRight, Brain, Database, Ellipsis, FolderOpen, Globe, KeyRound, MessageSquareText, PencilLine, Send, SkipForward, Undo2 } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { BAR_WORDS, BarAbout } from "@/components/ui/app-bar";
 import EntityAvatar from "@/components/connections/EntityAvatar";
 import { CONNECTOR_NAMES, LOGOS } from "@/components/connections/logos";
 import { Button } from "@/components/ui/button";
@@ -210,8 +213,14 @@ function AccessRow({ row, access, name, children }) {
   );
 }
 
-/** Everything the app uses, and the switch for each thing the person can turn on or off. */
-export function AccessButton({ access }) {
+/**
+ * Everything the app uses, and the switch for each thing the person can turn on or off.
+ *
+ * `bar`: drawn in the top bar. There it is shown for an app that uses nothing
+ * too, because its list is also where the page's line of state goes when the
+ * bar has no room for it.
+ */
+export function AccessButton({ access, bar = false }) {
   const { reads, changes, allowed, set } = access;
   const nameOf = useRowName(access.servers);
   // What asks first is off until they say yes; what Duct reads for the project is on until they say no.
@@ -219,14 +228,26 @@ export function AccessButton({ access }) {
     const on = asksFirst(row) ? allowed[row.permission] === true : allowed[row.permission] !== false;
     return <Switch checked={on} onCheckedChange={(yes) => set(row.permission, yes)} aria-label={nameOf(row)} />;
   };
-  if (!reads.length && !changes.length) return null;
+  const nothing = !reads.length && !changes.length;
+  if (nothing && !bar) return null;
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="pointer-coarse:h-11"><Trans>Access</Trans></Button>
+        {bar ? (
+          <Button variant="outline" size="sm" className="pointer-coarse:h-11 pointer-coarse:min-w-11">
+            {/* A key while there is room for three marks, three dots on a phone, where it stands for "the rest". */}
+            <KeyRound aria-hidden="true" className="@max-md:hidden @3xl:hidden" />
+            <Ellipsis aria-hidden="true" className="@md:hidden" />
+            <span className={BAR_WORDS}><Trans>Access</Trans></span>
+          </Button>
+        ) : (
+          <Button variant="outline" size="sm" className="pointer-coarse:h-11"><Trans>Access</Trans></Button>
+        )}
       </PopoverTrigger>
       <PopoverContent align="end" className="grid w-96 max-w-[calc(100vw-2rem)] gap-4 p-4">
+        {bar && <BarAbout className="text-sm text-muted-foreground" />}
         <p className="text-sm font-semibold"><Trans>What this app can use</Trans></p>
+        {nothing && <p className="text-sm text-muted-foreground"><Trans>Nothing of yours. It shows only what it was made with.</Trans></p>}
         {reads.length > 0 && (
           <section>
             <h3 className="text-xs text-muted-foreground"><Trans>Reads</Trans></h3>

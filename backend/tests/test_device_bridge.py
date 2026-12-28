@@ -49,6 +49,7 @@ from service.documents import Unreadable
 from agents.core.events import AgentEvent
 from agents.core.session import close_session, get_session
 from models.auth import User
+from service.ratelimit import RateLimit
 
 
 # ---------------------------------------------------------------------------
@@ -538,6 +539,62 @@ def test_the_agent_hears_about_a_change_of_folders_once():
     assert "/folders/Exports/" in str(first)
     assert second == "and the week before?"
     assert "No folders are attached" in str(removed)
+
+
+# What the app declares about its own computer: whether a recording's sound
+# must stay there. The tools that act on it: tests/test_video_tools.py.
+
+@pytest.mark.parametrize("declared, kept", [(True, True), (False, False), (None, False), ("yes", False)])
+def test_a_chat_opens_knowing_whether_sound_stays_on_the_persons_computer(monkeypatch, declared, kept):
+    """The field is taken off the body before an agent's own schema reads it:
+    each refuses a field it does not know, so left in it would fail the start."""
+    started: list[dict] = []
+
+    async def no_pipeline(_agent, _sid, body, *_a, **_k):
+        started.append(body)
+
+    monkeypatch.setattr(agent_routes, "_dispatch_start", no_pipeline)
+    for limit in ("_SESSION_STARTS_PER_USER", "_SESSION_STARTS_PER_ADDRESS"):
+        monkeypatch.setattr(agent_routes, limit, RateLimit(limit=10, window_seconds=600.0))
+    body = {"prompt": "cut the ums out of my talk", "screen": "canvas"}
+    if declared is not None:
+        body["speech_stays_here"] = declared
+    sid = None
+    try:
+        res = _client(_user()).post(f"/api/agents/{AGENT}/sessions", json=body)
+        assert res.status_code == 200, res.text
+        sid = res.json()["session_id"]
+        assert get_session(sid).speech_stays_here is kept
+        assert started == [{"prompt": "cut the ums out of my talk", "screen": "canvas"}]
+    finally:
+        if sid:
+            close_session(sid)
+
+
+def test_each_message_says_it_again_and_an_older_app_changes_nothing():
+    owner = _user()
+    sid = str(uuid.uuid4())
+    try:
+        session = create_insights_session(sid, AGENT)
+        session.user_id = owner.id
+        client = _client(owner)
+
+        def send(**declared):
+            # A resolved comment reaches no model and no database: the
+            # declaration is read off every kind of message alike.
+            res = client.post(
+                f"/api/agents/{AGENT}/sessions/{sid}/messages",
+                json={"type": "resolve", "pin": {"thread_id": "t1", "artifact_id": "brief", "block": "headline"}, **declared},
+            )
+            assert res.status_code == 200, res.text
+            return session.speech_stays_here
+
+        assert send() is False, "an app that says nothing runs as it always did"
+        assert send(speech_stays_here=True) is True
+        assert send() is True, "silence is not a change of mind"
+        assert send(speech_stays_here=False) is False
+    finally:
+        close_session(sid)
 
 
 # ---------------------------------------------------------------------------

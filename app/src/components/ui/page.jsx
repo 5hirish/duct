@@ -38,11 +38,20 @@
  * - **Three type sizes a screen** (NN/g): the title (24px; 36px display on
  *   the one hero screen), body 14px with section headings in its semibold,
  *   and 12px for metadata.
+ *
+ * One kind of screen has no band at all (#992). A screen that is a window (an
+ * app on its own page) gives every pixel of height to what it holds, so its
+ * PageHeader takes `bar` and is drawn in the top bar: the way back, the name,
+ * the line of state, the buttons (ui/app-bar.jsx has what gives way as the
+ * bar narrows). The page then starts with its content. It is the same header
+ * saying the same things once; only where it is drawn changes.
  */
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { CircleHelp } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleHelp } from "lucide-react";
 import { useLingui } from "@lingui/react/macro";
+import { BarActions, BarLead, useAppBar, useSetBarAbout } from "@/components/ui/app-bar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { clearPageTitle, publishPageTitle } from "@/lib/pageTitle";
 import { cn } from "@/lib/utils";
@@ -86,6 +95,10 @@ const STATUS_WORDS = 14;
  * @param eyebrow A short label above a hero title ("Good morning, Maya").
  * @param align   "start" | "center". Center is for a hero on a `focus` page
  *                only: the first screen of a single-action page.
+ * @param bar     Draw the header in the top bar and nothing in the page: for a
+ *                screen that is a window. `actions` size themselves by the
+ *                bar (a button's words go under 48rem of it). Where there is
+ *                no bar (a scene of one component) it is drawn as a band.
  */
 export function PageHeader({
   title,
@@ -96,6 +109,7 @@ export function PageHeader({
   size = "default",
   eyebrow,
   align = "start",
+  bar = false,
   className,
 }) {
   if (process.env.NODE_ENV !== "production" && typeof status === "string") {
@@ -110,15 +124,20 @@ export function PageHeader({
   const hero = size === "hero";
   const centred = align === "center";
   const titleRef = useRef(null);
+  // In the bar only where there is one to draw into.
+  const shell = useAppBar();
+  const inBar = bar && Boolean(shell);
+  useSetBarAbout(inBar ? status : null);
 
   // The top bar shows this title only once it has scrolled under the bar
   // (lib/pageTitle.js). Measured against the bar's own height, so "visible"
   // means visible to the reader, not merely inside the window.
   useEffect(() => {
     const h1 = titleRef.current;
-    if (!h1) return undefined;
-    const bar = document.querySelector(".app-header");
-    const covered = bar ? Math.round(bar.getBoundingClientRect().height) : 0;
+    // In the bar the header is the bar's own: there is nothing to take turns with.
+    if (!h1 || inBar) return undefined;
+    const top = document.querySelector(".app-header");
+    const covered = top ? Math.round(top.getBoundingClientRect().height) : 0;
     publishPageTitle({ present: true, visible: true });
     const observer = new IntersectionObserver(
       ([entry]) => publishPageTitle({ visible: entry.isIntersecting }),
@@ -129,14 +148,40 @@ export function PageHeader({
       observer.disconnect();
       clearPageTitle();
     };
-  }, []);
+  }, [inBar]);
 
   // The words can change after mount (the desk's headline follows its data),
   // so they are read from the rendered title every render; publishing an
   // unchanged value is a no-op.
   useEffect(() => {
+    if (inBar) return;
     publishPageTitle({ title: titleRef.current?.textContent?.trim() || "", back: back || null });
   });
+
+  if (inBar) {
+    return (
+      <>
+        <BarLead>
+          <div className="h-4 w-px shrink-0 bg-border" aria-hidden />
+          <div className="flex min-w-0 items-center gap-1.5 text-sm">
+            {back && (
+              <>
+                <Link href={back.href} className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center">
+                  <ChevronLeft className="size-4 shrink-0" aria-hidden />
+                  <span className="@max-md:sr-only">{back.label}</span>
+                </Link>
+                <ChevronRight className="size-3.5 shrink-0 text-muted-foreground @max-md:hidden" aria-hidden />
+              </>
+            )}
+            <h1 ref={titleRef} className="min-w-0 truncate text-sm font-semibold">{title}</h1>
+            {help && <HelpTip>{help}</HelpTip>}
+          </div>
+          {status && <div data-slot="page-status" className="hidden min-w-0 truncate text-sm text-muted-foreground @5xl:block">{status}</div>}
+        </BarLead>
+        {actions && <BarActions>{actions}</BarActions>}
+      </>
+    );
+  }
 
   return (
     <header
