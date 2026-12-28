@@ -315,6 +315,7 @@ and says which changes ask every time.
 | `web_search`, `web_fetch` | Search on the owner's own key; addresses WebReach allows | 10 and 30 in 10 minutes |
 | `site_check` (`today`, `url`, `again`) | The twelve free SEO checks on the homepage of the project's own site or one it names, by the audit's own code and no model; a day's answer is kept and read back, with what the page says about itself cut to size | 30 answers in 10 minutes, 6 fetches an hour |
 | `audit_summary` | The newest full audit stored in the project for its own site, in brief: score, weakest areas, five fixes, what changed since the audit before. Under the project's details, so a member allows it apart from `site_check` | shares `site_check`'s 30 answers |
+| `read_plans` (`today`, `tz`, `plan`) | The project's content plans, and one of them as of today: each post's day, channel, kind, topic and where it stands, the counts, and why the plan is made that way. The plan board's own rules (`agents/content/plan_board.py`), no model, every string cut to size | 30 answers in 10 minutes |
 | `propose_change` | A change set, `source="app"`, which policy never applies | 10 an hour |
 | `mcp/<server>/<tool>` | The viewer's own server, a trusted preset's read-only tool | Their yes per app and tool; 30 a minute |
 
@@ -335,9 +336,10 @@ pragmas, a size cap SQLite enforces itself (`service/app_host/sqlite.py`).
 **Why it cannot leak what it reads.** The app's source may have been steered
 by a stranger's words, so the rules are code. Its only ways out are a search
 query, a WebReach address (none an address it chose freely on someone else's
-site), a vetted read-only MCP tool's arguments, and a change set or a
+site), a vetted read-only MCP tool's arguments, a change set or a
 request typed into Canvas (`ask_duct`, below), each of which the person
-reads before it goes anywhere. A member's own MCP tools are the one thing not shared by membership:
+reads before it goes anywhere, and one of Duct's own pages the person
+pressed to open (`open_duct`, below). A member's own MCP tools are the one thing not shared by membership:
 each member allows each app per server on a prompt the host draws outside
 the frame (revocable, an `activity_logs` row each way), such an app's storage
 is that member's own, and it may not declare the web or proposals, so what
@@ -360,6 +362,14 @@ opens Canvas with the app's text in the composer, and only after the
 person has pressed something in the app. Nothing starts and nothing is
 sent: they read it, change it and send it, so it reaches the agent as a
 turn they chose to send.
+
+**An app can open one of Duct's pages; it cannot write an address.**
+`open_duct` is run by the browser host too, and only on a press. The app names
+a kind from a closed list (`OPEN_KINDS` in `service/app_host/catalogue.py`):
+`post`, with the reference `read_plans` gave it, or `plan_from_work`, the plan
+board with "From your work" open. The host knows where each one is, so nothing
+outside Duct can be opened, and the page itself checks the person may see it.
+Duct is told which kind was opened, and not which post.
 
 **Later, not now: an app asking the agent directly.** MCP Apps'
 `ui/message` (a message in the person's voice) and sampling would let an

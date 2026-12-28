@@ -12,10 +12,11 @@ mistaken for one of Duct's.
 Most tools run on the server (``tools.py``). One marked ``host_side`` runs in
 the browser, in the page that holds the frame, because what it does is the
 page's to do (``ask_duct`` opens Canvas with a request typed and sends
-nothing). The server never runs one and never reads what it was given: the
-page tells it once one has run, and the server keeps only that it happened
-(``tools._told``). It is declared and given a reason like any other, so the
-person can read what the app may do.
+nothing; ``open_duct`` opens one of Duct's own pages from a short list). The
+server never runs one: the page tells it once one has run, and the server
+keeps that it happened, and for ``open_duct`` which kind of page, and nothing
+else it was given (``tools._told``). It is declared and given a reason like
+any other, so the person can read what the app may do.
 """
 
 from __future__ import annotations
@@ -33,6 +34,15 @@ USES_STORAGE = "storage"
 USES_MCP = "mcp"
 #: Hands the person a request to send to Duct themselves (``ask_duct``).
 USES_ASK = "ask"
+#: Takes the person to one of Duct's own pages when they press (``open_duct``).
+USES_OPEN = "open"
+
+#: What ``open_duct`` can open, and nothing else: the app names a kind, never
+#: an address, and the page that holds the frame knows where each one is
+#: (``app/src/lib/appHost.js``, which holds the same list).
+OPEN_POST = "post"                       # a post's own page, by the reference read_plans gave
+OPEN_PLAN_FROM_WORK = "plan_from_work"   # the plan board with "From your work" open
+OPEN_KINDS = frozenset({OPEN_POST, OPEN_PLAN_FROM_WORK})
 
 
 @dataclass(frozen=True)
@@ -69,10 +79,15 @@ CATALOGUE: dict[str, AppTool] = {
         # brief (``site_check.py``). The project's, so a member allows it
         # apart from the page ``site_check`` opens; its sentences are a model's.
         AppTool("audit_summary", USES_PROJECT),
+        # The content plans and where each post stands (``plans.py``). The
+        # project's rows alone, and no model; a post planned from shipped work
+        # carries the title of a pull request or an issue, which anyone may have written.
+        AppTool("read_plans", USES_PROJECT, open_world=True),
         AppTool("propose_change", USES_CHANGES, writes=True),
         AppTool("storage", USES_STORAGE, writes=True),
         AppTool("db", USES_STORAGE, writes=True),
         AppTool("ask_duct", USES_ASK, host_side=True),
+        AppTool("open_duct", USES_OPEN, host_side=True),
     )
 }
 
@@ -110,8 +125,9 @@ def uses_of(name: str) -> str:
 
 #: What Duct reads for an app that a member can turn off for themselves
 #: ("What this app can use"). Keeping its own data is not a reach into
-#: anything, a proposal asks every time, and a request handed to the person
-#: (``USES_ASK``) is sent only if they send it, so none of those has a switch.
+#: anything, a proposal asks every time, a request handed to the person
+#: (``USES_ASK``) is sent only if they send it, and a page of Duct's opens only
+#: when they press (``USES_OPEN``), so none of those has a switch.
 READS = frozenset({USES_PROJECT, USES_DATA, USES_MEMORY, USES_WEB})
 
 
@@ -136,6 +152,6 @@ def host_side(name: str) -> bool:
 
 
 __all__ = [
-    "CATALOGUE", "MAX_DECLARED", "MAX_ENTITIES", "MCP_NAME", "MCP_PREFIX", "NOT_WITH_PERSONAL", "personal", "AppTool", "host_side", "mcp_parts", "permission_of", "uses_of",
-    "USES_ASK", "USES_CHANGES", "USES_DATA", "USES_MCP", "USES_MEMORY", "USES_PROJECT", "USES_STORAGE", "USES_WEB",
+    "CATALOGUE", "MAX_DECLARED", "MAX_ENTITIES", "MCP_NAME", "MCP_PREFIX", "NOT_WITH_PERSONAL", "OPEN_KINDS", "OPEN_PLAN_FROM_WORK", "OPEN_POST", "personal", "AppTool", "host_side", "mcp_parts", "permission_of", "uses_of",
+    "USES_ASK", "USES_CHANGES", "USES_DATA", "USES_MCP", "USES_MEMORY", "USES_OPEN", "USES_PROJECT", "USES_STORAGE", "USES_WEB",
 ]

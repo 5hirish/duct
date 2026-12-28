@@ -281,6 +281,34 @@ def test_a_tool_the_page_ran_is_recorded_and_never_run_or_read_by_the_server(env
     assert len(env.session.execute(select(ActivityLog)).scalars().all()) == 1 and len(events) == 2
 
 
+def test_a_page_opened_from_an_app_is_recorded_by_its_kind_and_never_by_which_post(env, monkeypatch):
+    events: list[tuple] = []
+    monkeypatch.setattr("service.analytics.capture_event", lambda name, props=None: events.append((name, props)))
+    ana = env.user("ana@solo.example")
+    app = env.app(env.project(ana), ["open_duct"])
+    post = str(uuid.uuid4())
+    assert env.ok(ana, app, "open_duct", {"kind": "post", "post": post}) == {"recorded": True}
+    [row] = env.session.execute(select(ActivityLog)).scalars().all()
+    assert (row.action, row.data["kind"]) == (host_tools.ACTION_OPENED_DUCT, "post")
+    assert events == [(host_tools.EVENT_OPENED_DUCT, {"app": host_tools.MADE_BY_A_MEMBER, "tool": "open_duct", "kind": "post"})]
+    assert post not in row.summary + str(row.data) + str(events)
+    env.ok(ana, app, "open_duct", {"kind": "plan_from_work"})
+    assert events[-1][1]["kind"] == "plan_from_work"
+    # Anything off the list is not a page Duct opens, so there is nothing to record.
+    for odd in ({}, {"kind": "https://evil.example"}, {"kind": "settings"}, {"kind": ["post"]}, {"url": "/content"}):
+        assert env.refused(ana, app, "open_duct", odd)["code"] == "bad_arguments"
+    assert len(events) == 2
+    monkeypatch.setattr(host_tools, "_TOLD", RateLimit(limit=0, window_seconds=600.0))
+    assert env.refused(ana, app, "open_duct", {"kind": "post"})["code"] == "rate_limited"
+
+
+def test_opening_a_page_is_its_own_group_with_no_switch():
+    from service.app_host.catalogue import OPEN_KINDS, USES_OPEN, host_side, permission_of, uses_of
+
+    assert (uses_of("open_duct"), permission_of("open_duct"), host_side("open_duct")) == (USES_OPEN, "", True)
+    assert OPEN_KINDS == {"post", "plan_from_work"}, "the app's host holds the same list (appHost.js)"
+
+
 def test_only_an_app_that_declared_it_can_be_recorded_and_not_without_end(env, monkeypatch):
     monkeypatch.setattr("service.analytics.capture_event", lambda *_a, **_k: None)
     ana = env.user("ana@solo.example")
@@ -306,7 +334,7 @@ def test_a_tool_the_page_runs_is_declared_with_a_reason_and_has_no_switch():
     assert host_tools.declared({"capabilities": {"tools": ["ask_duct"], "reasons": why}}) == (frozenset({"ask_duct"}), frozenset())
     # The person sends the request themselves, so there is nothing to turn off.
     assert (uses_of("ask_duct"), permission_of("ask_duct"), host_side("ask_duct")) == (USES_ASK, "", True)
-    assert [name for name, tool in CATALOGUE.items() if tool.host_side] == ["ask_duct"]
+    assert [name for name, tool in CATALOGUE.items() if tool.host_side] == ["ask_duct", "open_duct"]
     assert not host_side("post_ideas") and not host_side("mcp/openseo/keyword_volume")
 
 
