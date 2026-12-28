@@ -3476,6 +3476,10 @@ msgid "Apply a cut list first."
 msgstr ""
 
 #: src/components/editor/EditorWorkspace.jsx
+msgid "Apply captions"
+msgstr ""
+
+#: src/components/editor/EditorWorkspace.jsx
 msgid "Apply changes"
 msgstr ""
 
@@ -4454,6 +4458,10 @@ msgstr ""
 
 #: src/components/content/StyleGallery.jsx
 msgid "Captions"
+msgstr ""
+
+#: src/components/editor/CaptionsCard.jsx
+msgid "Captions on the video"
 msgstr ""
 
 #: src/app/(app)/project/[projectId]/page.jsx
@@ -11790,6 +11798,10 @@ msgstr ""
 #~ msgid "No windows are open."
 #~ msgstr ""
 
+#: src/components/editor/CaptionsCard.jsx
+msgid "No words on the video. A caption file is still saved beside it."
+msgstr ""
+
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Nobody had compared them"
 msgstr ""
@@ -18991,6 +19003,10 @@ msgstr ""
 
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
+msgstr ""
+
+#: src/components/editor/CaptionsCard.jsx
+msgid "The words you kept, as the finished video shows them. A caption file is saved beside it too."
 msgstr ""
 
 #: src/components/docs/DocTools.jsx

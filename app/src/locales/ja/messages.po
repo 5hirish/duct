@@ -3482,6 +3482,10 @@ msgid "Apply a cut list first."
 msgstr "先にカットリストを適用してください。"
 
 #: src/components/editor/EditorWorkspace.jsx
+msgid "Apply captions"
+msgstr "字幕を適用"
+
+#: src/components/editor/EditorWorkspace.jsx
 msgid "Apply changes"
 msgstr "変更を適用"
 
@@ -4461,6 +4465,10 @@ msgstr "キャプション"
 #: src/components/content/StyleGallery.jsx
 msgid "Captions"
 msgstr "キャプション"
+
+#: src/components/editor/CaptionsCard.jsx
+msgid "Captions on the video"
+msgstr "動画に字幕を入れる"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Capture durable business context that applies across paid, organic, and product intelligence use cases."
@@ -11796,6 +11804,10 @@ msgstr "ビューポートが設定されていません。"
 #~ msgid "No windows are open."
 #~ msgstr "開いているウインドウはありません。"
 
+#: src/components/editor/CaptionsCard.jsx
+msgid "No words on the video. A caption file is still saved beside it."
+msgstr "動画に文字は入りません。字幕ファイルは動画の隣に保存されます。"
+
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Nobody had compared them"
 msgstr "誰も比較していませんでした"
@@ -18998,6 +19010,10 @@ msgstr "カットや字幕用の、録音・録画データ内の文字"
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
 msgstr "画面上のテキスト"
+
+#: src/components/editor/CaptionsCard.jsx
+msgid "The words you kept, as the finished video shows them. A caption file is saved beside it too."
+msgstr "残した言葉が、完成した動画と同じように表示されます。字幕ファイルも動画の隣に保存されます。"
 
 #: src/components/docs/DocTools.jsx
 msgid "The words you picked"

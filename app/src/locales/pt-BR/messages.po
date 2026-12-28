@@ -3482,6 +3482,10 @@ msgid "Apply a cut list first."
 msgstr "Aplique uma lista de cortes primeiro."
 
 #: src/components/editor/EditorWorkspace.jsx
+msgid "Apply captions"
+msgstr "Aplicar legendas"
+
+#: src/components/editor/EditorWorkspace.jsx
 msgid "Apply changes"
 msgstr "Aplicar alterações"
 
@@ -4461,6 +4465,10 @@ msgstr "Legenda"
 #: src/components/content/StyleGallery.jsx
 msgid "Captions"
 msgstr "Legendas"
+
+#: src/components/editor/CaptionsCard.jsx
+msgid "Captions on the video"
+msgstr "Legendas no vídeo"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Capture durable business context that applies across paid, organic, and product intelligence use cases."
@@ -11796,6 +11804,10 @@ msgstr "Nenhuma viewport configurada."
 #~ msgid "No windows are open."
 #~ msgstr "Nenhuma janela aberta."
 
+#: src/components/editor/CaptionsCard.jsx
+msgid "No words on the video. A caption file is still saved beside it."
+msgstr "Sem palavras no vídeo. Um arquivo de legendas ainda é salvo ao lado dele."
+
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Nobody had compared them"
 msgstr "Ninguém os comparou"
@@ -18998,6 +19010,10 @@ msgstr "As palavras em suas gravações, para cortes e legendas"
 #: src/components/artifacts/host/TimeStage.jsx
 msgid "The words on screen"
 msgstr "O texto na tela"
+
+#: src/components/editor/CaptionsCard.jsx
+msgid "The words you kept, as the finished video shows them. A caption file is saved beside it too."
+msgstr "As palavras que você manteve, como o vídeo final as mostra. Um arquivo de legendas também é salvo ao lado dele."
 
 #: src/components/docs/DocTools.jsx
 msgid "The words you picked"
