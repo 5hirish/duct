@@ -26,6 +26,12 @@ on:
       - 'backend/agents/core/voice.py'
       - 'backend/agents/audit/scoring.py'
       - 'backend/agents/registry.py'
+      # A connector's catalog is printed into the data-source block of every
+      # prompt that lists what a project can read, audit date included. On
+      # 2026-12-28 a catalog's date was bumped, this workflow did not run on
+      # that pull request, and main went red after the merge, which held the
+      # backend deploy.
+      - 'backend/agents/insights/catalog/**'
       # The "Model defaults" section: which model, at what effort, under what
       # run limits. A default moved there is behaviour, like a prompt edit.
       - 'backend/agents/models.py'
