@@ -839,6 +839,7 @@ msgstr "{free} libres en disco"
 #~ msgid "{from} – {to}"
 #~ msgstr "{from} – {to}"
 
+#: src/components/editor/MarkMenu.jsx
 #: src/components/editor/ZoomPanel.jsx
 msgid "{from} to {to}"
 msgstr "{from} a {to}"
@@ -2219,6 +2220,10 @@ msgstr "Un cambio que coincide con una barrera de seguridad llega bloqueado y nu
 #~ msgid "A changelog or launch notes database. Duct reads its rows once a run, nothing else in the workspace."
 #~ msgstr "Una base de datos de changelog o notas de lanzamiento. Duct lee sus filas una vez por ejecución y nada más del espacio de trabajo."
 
+#: src/components/editor/MarkMenu.jsx
+msgid "A chapter starts here"
+msgstr "Aquí empieza un capítulo"
+
 #: src/components/workspace/Folders.jsx
 msgid "A chat can work in up to 8 folders. Remove one to add another."
 msgstr "Un chat puede trabajar en hasta 8 carpetas. Elimina una para añadir otra."
@@ -2275,6 +2280,10 @@ msgstr "Un hallazgo, escrito para ti"
 msgid "A fix list ranked by impact, with the change written for you"
 msgstr "Una lista de arreglos ordenada por impacto, con el cambio ya redactado"
 
+#: src/components/editor/CutTranscript.jsx
+msgid "A flag is a moment you marked while recording: press it for what you can do there."
+msgstr "Una bandera es un momento que marcaste al grabar: púlsala para ver qué puedes hacer ahí."
+
 #: src/components/connections/FolderTiles.jsx
 msgid "A folder on this computer. In a chat it is attached to, Duct reads the files here and saves what it makes beside them. Nothing uploads, and nothing outside this folder can be reached."
 msgstr "Una carpeta en este equipo. En un chat al que esté adjunta, Duct lee los archivos de aquí y guarda lo que genera junto a ellos. No se sube nada y no se puede acceder a nada fuera de esta carpeta."
@@ -2314,6 +2323,10 @@ msgstr "Una grabación larga tarda un minuto o dos."
 #: src/components/editor/LookPanel.jsx
 msgid "A look is only the frame around your video. Your cuts, words and zooms stay as they are."
 msgstr "Un estilo es solo el marco alrededor de tu video. Tus cortes, palabras y zooms se mantienen tal como están."
+
+#: src/components/editor/CutTranscript.jsx
+msgid "A moment you marked at {time}"
+msgstr "Un momento que marcaste en {time}"
 
 #: src/components/content/PlanDayOne.jsx
 msgid "A month of posts, planned in about three minutes."
@@ -4121,6 +4134,10 @@ msgstr "Brillante y ligero. Tu pantalla en una tarjeta sobre un cielo suave."
 msgid "Bring any tool"
 msgstr "Trae cualquier herramienta"
 
+#: src/components/editor/MarkMenu.jsx
+msgid "Bring it back"
+msgstr "Recuperarlo"
+
 #: src/components/connections/logos.jsx
 msgid "Bring your own provider"
 msgstr "Trae tu propio proveedor"
@@ -4538,6 +4555,10 @@ msgid "Channels"
 msgstr "Canales"
 
 #: src/components/editor/CutPanel.jsx
+msgid "Chapter name"
+msgstr "Nombre del capítulo"
+
+#: src/components/editor/CutPanel.jsx
 #: src/components/editor/PublishPanel.jsx
 msgid "Chapters"
 msgstr "Capítulos"
@@ -4819,6 +4840,14 @@ msgstr "Borrar"
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Clear filters"
 msgstr "Borrar filtros"
+
+#: src/components/editor/CutPanel.jsx
+msgid "Click a name to change it."
+msgstr "Haz clic en un nombre para cambiarlo."
+
+#: src/components/editor/CutPanel.jsx
+msgid "Click a name to change it. Start a new one from a flag."
+msgstr "Haz clic en un nombre para cambiarlo. Empieza uno nuevo desde una bandera."
 
 #: src/components/canvas/CanvasDesk.jsx
 #~ msgid "Click a part"
@@ -5984,6 +6013,10 @@ msgstr "Cortar: {name}"
 #: src/components/editor/EditorDesktopHero.jsx
 msgid "Cut a recording without scrubbing a timeline"
 msgstr "Corta una grabación sin recorrer una línea de tiempo"
+
+#: src/components/editor/MarkMenu.jsx
+msgid "Cut back to the last mark"
+msgstr "Cortar hasta la marca anterior"
 
 #: src/components/editor/CutItDown.jsx
 msgid "Cut it down"
@@ -13634,6 +13667,10 @@ msgstr "Reproducir desde {time}"
 msgid "Play from {time}, a moment you marked"
 msgstr "Reproduce desde {time}, un momento que marcaste"
 
+#: src/components/editor/MarkMenu.jsx
+msgid "Play from here"
+msgstr "Reproducir desde aquí"
+
 #: src/components/media/AssetMedia.jsx
 msgid "Play GIF"
 msgstr "Reproducir GIF"
@@ -14867,6 +14904,7 @@ msgstr "Recuérdame a las {at}"
 #: src/app/(app)/editor/page.jsx
 #: src/app/(app)/execute/page.jsx
 #: src/components/connections/ManualConnectorCard.jsx
+#: src/components/editor/CutPanel.jsx
 #: src/components/models/JobPlaces.jsx
 #: src/components/ProjectMembers.jsx
 msgid "Remove"
@@ -14925,6 +14963,10 @@ msgstr "Eliminar publicación {n}"
 #: src/components/content/TextPostEditor.jsx
 msgid "Remove reply {n}"
 msgstr "Quitar la respuesta {n}"
+
+#: src/components/editor/CutPanel.jsx
+msgid "Remove the chapter “{title}”"
+msgstr "Eliminar el capítulo «{title}»"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Remove the noindex tag if this page should show up in search."
@@ -17357,6 +17399,10 @@ msgstr "Dar una estrella en GitHub"
 msgid "Start"
 msgstr "Empezar"
 
+#: src/components/editor/MarkMenu.jsx
+msgid "Start a chapter here"
+msgstr "Empezar un capítulo aquí"
+
 #: src/components/workspace/AgentChat.jsx
 msgid "Start a fresh conversation"
 msgstr "Iniciar una nueva conversación"
@@ -17445,6 +17491,10 @@ msgstr "Iniciando sesión…"
 #: src/components/audit/QuickCheck.jsx
 msgid "Starting…"
 msgstr "Iniciando…"
+
+#: src/components/editor/CutPanel.jsx
+msgid "Starts on a moment you marked"
+msgstr "Empieza en un momento que marcaste"
 
 #: src/app/(app)/execute/page.jsx
 #: src/lib/growthReportCopy.js

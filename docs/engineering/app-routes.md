@@ -349,6 +349,14 @@ What each screen leads with:
   also corrected in the chapters and the kit.
 - **With no cut on, the one button is Render the video**, which applies and
   renders: there is nothing to approve.
+- **A flag in the words is a moment the person marked while recording, and
+  it opens what a mark is for** (`MarkMenu`, #968): play from here, start a
+  chapter here, cut back to the last mark. The chapter starts on the first
+  word of the sentence that was marked (`chapterWord` in `lib/editor.js`); the
+  cut is the person's own, so it is undone like any of theirs. Chapters are
+  renamed and removed in the list under the words. A cut proposal is sent the
+  marks, and the model reads each as a flag before its word, never as an
+  instruction (`build_cut_prompt`).
 - **The list's title is the sentence that matters**: "11 cuts are ready to
   review" while a list waits, the plain name otherwise. The hero's button is
   then the one filled button and New video steps down to an outline.

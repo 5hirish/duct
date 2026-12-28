@@ -231,6 +231,10 @@ export const AnalyticsEvent = {
   EditorVideoAdded: "editor_video_added",
   EditorVideoTranscribed: "editor_video_transcribed",
   EditorCutProposed: "editor_cut_proposed",
+  // One of a flag's offers was taken in the transcript (#968): `offer` says
+  // which. Against `marks` on a recording it says what marks are for: finding
+  // a place, starting a chapter, or cutting a retake.
+  EditorMarkUsed: "editor_mark_used",
   EditorCutApplied: "editor_cut_applied",
   EditorVideoRendered: "editor_video_rendered",
   EditorKitWritten: "editor_kit_written",
@@ -269,7 +273,8 @@ export const AnalyticsParam = {
   Tabs: "tabs",           // sessions open on the canvas when one was started or opened
   Tracks: "tracks",       // a recording's tracks, comma-separated: screen,camera,mic,sound
   Duration: "duration",   // a recording's or a finished video's length in whole seconds
-  Marks: "marks",         // how many moments the person marked while they recorded (#914)
+  Marks: "marks",         // how many moments the person marked while they recorded (#914), and how many a cut proposal was shown (#968)
+  Offer: "offer",         // what a flag in the transcript was used for: play | chapter | cut | uncut
   Mutes: "mutes",         // how many times they muted the mic while they recorded (#914)
   Pauses: "pauses",       // how many times they paused the take (#914)
   SoundSwitches: "sound_switches", // how many times they switched the computer's sound off or on while they recorded (#947)

@@ -30,6 +30,10 @@ published without one. The same script, with no arguments, holds
   kept with the conversation, so opening it on another device shows the board
   as you arranged it. Zoom stays with each screen.
 
+- **A flag you pressed while recording now does something.** In Editor Studio,
+  press a flag in the words to start a chapter there, or to cut everything back
+  to the flag before it. Chapters can be renamed and removed, and Duct is told
+  where you flagged when it proposes cuts.
 - **Edit a document where you read it.** Click into a brief and type. There is
   no edit mode and no Save button: it saves itself, and every earlier version
   stays under its title. Pick some words to comment on them, and Duct makes the
