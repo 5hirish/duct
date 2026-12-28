@@ -102,13 +102,20 @@ def look_of(cut: dict | None) -> str | None:
     return (cut or {}).get("look") or None
 
 
+def captions_on(cut: dict | None) -> bool:
+    """Whether a render draws the words on the video. They are on unless the
+    person switched them off, so a list from before captions has them."""
+    return (cut or {}).get("captions") is not False
+
+
 def list_id_of(cut: dict) -> str:
     """A short name for one exact list: the same cuts, chapters, level, kept
-    zooms and look give the same id, and any change gives another. Zooms and
-    the look are not the ``cut`` job's business, but each changes the video,
-    so it is a new list to apply and render. A list with neither keeps the id
-    it always had."""
-    more = {"zooms": kept_zooms(cut), "look": look_of(cut)}
+    zooms, look and captions give the same id, and any change gives another.
+    Zooms, the look and captions are not the ``cut`` job's business, but each
+    changes the video, so it is a new list to apply and render. A list with
+    none of them, and captions as they start (on), keeps the id it always
+    had."""
+    more = {"zooms": kept_zooms(cut), "look": look_of(cut), "captions": None if captions_on(cut) else "off"}
     return spec_id({**helper_spec(cut), **{k: v for k, v in more.items() if v}})
 
 
@@ -247,6 +254,9 @@ def set_cut(session: Session, video: EditorVideo, cut: dict) -> EditorVideo:
     # So is the look. Left out, the one chosen stays; Plain is said as the key with nothing in it.
     look = look_of(cut if "look" in cut else video.cut)
     cut = {k: v for k, v in cut.items() if k != "look"} | ({"look": look} if look else {})
+    # And whether the words are drawn on the video. Only "off" is written down: on is how a list starts.
+    captions = captions_on(cut if "captions" in cut else video.cut)
+    cut = {k: v for k, v in cut.items() if k != "captions"} | ({} if captions else {"captions": False})
     video.cut = cut
     video.status = EditorStatus.PROPOSED.value
     return _save(session, video)

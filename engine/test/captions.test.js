@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { CUE, breakLines, cuesFrom, srt, vtt } from "../lib/captions.mjs";
+import { CAPTION_FONT, CUE, ass, breakLines, captionBand, cuesFrom, srt, vtt } from "../lib/captions.mjs";
+import { filterPath } from "../lib/ffmpeg.mjs";
 
 /** Words said one after another, each `ms` long with `gap` between, from `at`. */
 function said(text, { at = 0, ms = 300, gap = 50 } = {}) {
@@ -83,4 +84,43 @@ test("a word that came with a line break cannot end a caption early", () => {
   expect(cue.lines).toEqual(["two lines"]);
   expect(srt([cue]).split("\n\n").length).toBe(1);
   expect(cuesFrom([{ text: "   ", startMs: 0, endMs: 400 }])).toEqual([]);
+});
+
+test("a caption on the video is the same share of any picture, and smaller only where a line would not fit", () => {
+  expect(captionBand([1920, 1080])).toEqual({ size: 60, side: 154, bottom: 65, pad: 18 });
+  expect(captionBand([3840, 2160]).size).toBe(121);
+  // A screen recording is often 16:10, and its captions are full size too.
+  expect(captionBand([2560, 1600]).size).toBe(Math.round(1600 * 0.056));
+  // A square picture has no room for a full line at that size, so the words shrink rather than run off it.
+  const square = captionBand([1080, 1080]);
+  expect(square.size).toBeLessThan(Math.round(1080 * 0.056));
+  expect(CUE.lineChars * 0.5 * square.size).toBeLessThanOrEqual(1080 - 2 * square.side);
+});
+
+test("the file ffmpeg draws from has one style, the cues on the batch's own clock, and words that are only words", () => {
+  const cues = [
+    { startMs: 500, endMs: 2500, lines: ["Hello {\\fnArial}there", "second\\Nline"] },
+    { startMs: 59000, endMs: 62000, lines: ["across two batches"] },
+    { startMs: 130000, endMs: 131000, lines: ["much later"] },
+  ];
+  const first = ass(cues, [1920, 1080], { fromMs: 0, toMs: 60000 });
+  expect(first).toContain("PlayResX: 1920\nPlayResY: 1080");
+  expect(first).toContain(`Style: band,${CAPTION_FONT.family},60,`);
+  // A brace would open a block of commands and a backslash start one: a word cannot choose a font or draw.
+  expect(first).toContain("Dialogue: 0,0:00:00.50,0:00:02.50,band,,0,0,0,,Hello (/fnArial)there\\Nsecond/Nline");
+  // The caption that runs past the batch's end stops with it here, and goes on from zero in the next.
+  expect(first).toContain("Dialogue: 0,0:00:59.00,0:01:00.00,band,,0,0,0,,across two batches");
+  const second = ass(cues, [1920, 1080], { fromMs: 60000, toMs: 120000 });
+  expect(second.split("\n").filter((line) => line.startsWith("Dialogue:"))).toEqual(["Dialogue: 0,0:00:00.00,0:00:02.00,band,,0,0,0,,across two batches"]);
+  // A batch nothing is said in has no file, so its picture is the one it had without captions.
+  expect(ass(cues, [1920, 1080], { fromMs: 62000, toMs: 120000 })).toBeNull();
+  // Nothing a word says can add a line to the file: every line is one of ours.
+  const kinds = first.split("\n").filter(Boolean).map((line) => line.split(/[:\]]/)[0]);
+  expect(new Set(kinds)).toEqual(new Set(["[Script Info", "ScriptType", "PlayResX", "PlayResY", "WrapStyle", "ScaledBorderAndShadow", "[V4+ Styles", "Format", "Style", "[Events", "Dialogue"]));
+});
+
+test("a path goes into a filter graph whole, whatever a person called their folder", () => {
+  expect(filterPath("/Users/maya/takes/cap.ass")).toBe("'/Users/maya/takes/cap.ass'");
+  expect(filterPath("/Users/maya/Q4: Maya's cut [final]/cap.ass")).toBe("'/Users/maya/Q4\\: Maya\\'\\''s cut [final]/cap.ass'");
+  expect(filterPath("C:\\Users\\maya\\cap.ass")).toBe("'C\\:\\\\Users\\\\maya\\\\cap.ass'");
 });

@@ -43,19 +43,21 @@
 // anything. The shell cancels by ending the helper's whole process group, and the next render picks up
 // from the batches that finished (they are cached by content).
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, utimesSync, writeFileSync, writeSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, utimesSync, writeFileSync, writeSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { ENCODERS, PlanError, VIDEO_EXT, AUDIO_EXT, existingFile, guardApiKey, guardCaptions, guardCaptionOutput, guardCutSpec, guardEdit, guardOutput, resolveRoot, workDir } from "./lib/guard.mjs";
 import { WAITS, chapterLines, clippingHabits, habitWords, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims, trimSounds } from "./lib/cut.mjs";
 import { cutIntervals, gapPolicy, pacingFor } from "./lib/pacing.mjs";
 import { speechMap } from "./lib/speech.mjs";
-import { hasFfmpeg, openAt, parseRate, picturesFrom, probe, run, setSafeInputs, workingRate } from "./lib/ffmpeg.mjs";
+import { canDrawCaptions, hasFfmpeg, openAt, parseRate, picturesFrom, probe, run, setSafeInputs, workingRate } from "./lib/ffmpeg.mjs";
 import { LOOKS, listLooks, lookFor, lookStill } from "./lib/look.mjs";
 import { render, soundOf } from "./lib/render.mjs";
 import { applyStyle, driftLoop, loadStyle, lookFiles, withAssets } from "./lib/style.mjs";
 import { cornerCamera, joinedVoice, onVideoClock, readTake } from "./lib/take.mjs";
 import { buildTimeline, canvasOf, firstSource, layoutRanges, mapSourceTime, readTimeline, retimeCaptions } from "./lib/timeline.mjs";
-import { CAPTION_FORMATS, captionText, cuesFrom } from "./lib/captions.mjs";
+import { CAPTION_FONT, CAPTION_FORMATS, CAPTION_STYLES, captionText, cuesFrom } from "./lib/captions.mjs";
+import { ASSETS } from "./styles/assets.gen.mjs";
 import { suggestZooms } from "./lib/zooms.mjs";
 import { UPLOAD_EXT, guardUploadHeaders, guardUploadUrl, putFile } from "./lib/upload.mjs";
 import { OPENROUTER_STT_DEFAULT_MODEL, ownedWords, planChunks, transcribeWithOpenRouter } from "./transcribe/openrouter-stt.mjs";
@@ -107,6 +109,9 @@ function probeJob(req, { root }) {
   // The caption files `render` writes beside a video when it is sent the words. A page sends them only
   // to a helper that says so here, because an older one refuses a key it does not know.
   answer.captions = CAPTION_FORMATS;
+  // The styles it can draw those words in on the video itself: none where this ffmpeg was built without
+  // the library that draws text, so a page offers captions on the video only where they will be there.
+  if (canDrawCaptions()) answer.captionStyles = CAPTION_STYLES;
   return answer;
 }
 
@@ -599,8 +604,15 @@ function lookBackground(root, look, emit) {
 }
 
 function renderJob(req, { root, assets, emit }) {
-  fields(req, "request", ["edit", "out", "encoder", "captions"]);
+  fields(req, "request", ["edit", "out", "encoder", "captions", "captionStyle"]);
   const words = req.captions === undefined ? null : guardCaptions(req.captions);
+  // Captions on the video itself, in one of the styles `probe` listed. They are the words, so they need them.
+  const drawn = req.captionStyle ?? null;
+  if (drawn !== null) {
+    if (!CAPTION_STYLES.includes(drawn)) throw new PlanError("captionStyle", `must be one of ${CAPTION_STYLES.join(", ")}`);
+    if (!words) throw new PlanError("captionStyle", "needs the words, in captions");
+    if (!canDrawCaptions()) throw new PlanError("captionStyle", "this ffmpeg cannot draw captions", "no_captions");
+  }
   const encoder = req.encoder ?? (process.platform === "darwin" ? "hw" : "x264");
   if (!ENCODERS.includes(encoder)) throw new PlanError("encoder", `must be one of ${ENCODERS.join(", ")}`);
   let edit = guardEdit(req.edit, { root });
@@ -672,6 +684,8 @@ function renderJob(req, { root, assets, emit }) {
   // The words of the plan's first recording, moved onto the finished video's clock: a word whose middle
   // was cut is in no caption, and one inside a stretch that plays fast is where it is heard.
   const cues = words ? cuesFrom(retimeCaptions(words, plan.ranges, plan.fps, plan.ranges[0].source), { totalMs: Math.round((plan.totalFrames / plan.fps) * 1000) }) : [];
+  // What the caption filter opens by itself is kept out of the attached folder, for this render only.
+  const drawing = drawn && cues.length ? captionFolder() : null;
   let summary;
   let captions = null;
   try {
@@ -682,6 +696,7 @@ function renderJob(req, { root, assets, emit }) {
       // A wait the cut sped up carries a fast-forward mark, so the viewer sees time was skipped. The
       // author's command line leaves it off: that format lays its own fast-forward cue over a wait.
       markWaits: true,
+      ...(drawing && { captions: { cues, ...drawing } }),
       log: (message) => emit({ event: "log", message }),
       progress: (p) => emit({ event: "progress", ...p }),
     });
@@ -689,8 +704,12 @@ function renderJob(req, { root, assets, emit }) {
     guardOutput(root, req.out);
     renameSync(tmp, out);
     if (cues.length) captions = writeCaptions(root, req.out, tmp, cues);
+    // Said only when it is true: the words are on the video. A caption file that could not be written
+    // (its name was taken while the render ran) does not undo that.
+    if (drawn && cues.length) captions = { ...captions, style: drawn };
   } finally {
     rmSync(tmp, { force: true });
+    if (drawing) rmSync(drawing.dir, { recursive: true, force: true });
   }
   return {
     out: relative(root, out),
@@ -702,6 +721,41 @@ function renderJob(req, { root, assets, emit }) {
     ...(captions && { captions }),
     warnings: [...taken, ...warnings, ...summary.warnings],
   };
+}
+
+// Where the caption filter's own two files are kept for one render: the caption file of each batch, and
+// under `fonts` the one font the helper carries (styles/assets/). libass is built to look nowhere else,
+// so a caption is drawn in this font on every computer or not at all.
+//
+// The filter opens both by itself, past the input allowlists, and libass opens every file in its font
+// folder as a font. The attached folder may be one several people write to (a shared or synced one),
+// where a check before the render could be undone during it. So neither file is kept there: each render
+// gets a folder of its own among this computer's temporary files, which only this user can write to,
+// made new and removed when the render ends.
+const CAPTION_FOLDER = "duct-captions-";
+// A render that is stopped is killed and removes nothing, so the next one removes what it left. A day is
+// longer than any render: one running in another window keeps its folder.
+const CAPTION_FOLDER_KEPT_MS = 24 * 60 * 60 * 1000;
+
+function captionFolder() {
+  const tmp = tmpdir();
+  try {
+    for (const name of readdirSync(tmp)) {
+      if (!name.startsWith(CAPTION_FOLDER)) continue;
+      const old = path.join(tmp, name);
+      const st = lstatSync(old);
+      // A real folder of this user's, never a link and never somebody else's on a computer they share.
+      const ours = st.isDirectory() && (!process.getuid || st.uid === process.getuid());
+      if (ours && Date.now() - st.mtimeMs > CAPTION_FOLDER_KEPT_MS) rmSync(old, { recursive: true, force: true });
+    }
+  } catch {
+    // Tidying is not what the render is for: a folder that cannot be read or removed is left.
+  }
+  const dir = mkdtempSync(path.join(tmp, CAPTION_FOLDER));
+  const fonts = path.join(dir, "fonts");
+  mkdirSync(fonts);
+  writeFileSync(path.join(fonts, CAPTION_FONT.file), Buffer.from(ASSETS[CAPTION_FONT.file], "base64"));
+  return { dir, fonts };
 }
 
 // The caption files of a finished render, beside it and under its name. Each is written whole among the

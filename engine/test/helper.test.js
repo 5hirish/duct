@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { countFrames, hasFfmpeg, madeWhole, probe, run, runForLog } from "../lib/ffmpeg.mjs";
+import { canDrawCaptions, countFrames, hasFfmpeg, madeWhole, probe, run, runForLog } from "../lib/ffmpeg.mjs";
 import { existingFile } from "../lib/guard.mjs";
 import { JOBS, PROTOCOL, STILLS_MAX, THUMBNAIL_MAX, runJob } from "../helper.mjs";
 
@@ -432,6 +432,95 @@ test.skipIf(!ffmpeg)(
     expect(existsSync(path.join(root, "renders", "silent.srt"))).toBe(false);
     expect((await job("render", { edit: edit(), out: "renders/bad.mp4", encoder: "draft", captions: [{ text: "x" }] })).error).toMatchObject({ where: "captions[0].startMs" });
     expect(existsSync(path.join(root, "renders", "bad.mp4"))).toBe(false);
+  },
+  120_000,
+);
+
+// The ffmpeg inside Duct draws captions; the one on a contributor's machine may have been built without
+// the library for it, and then there is nothing to test here (`editor-bundle.yml` runs these with Duct's).
+test.skipIf(!ffmpeg || !canDrawCaptions())(
+  "captions are drawn on the video while they are said, from files nobody else can write to",
+  async () => {
+    // A folder a person might really have: a colon, a quote, brackets, a comma and a semicolon all mean
+    // something in a filter graph, and the caption file and the font are opened from inside it.
+    const named = realpathSync(mkdtempSync(path.join(tmpdir(), "Q4: Maya's cut [final], take; ")));
+    try {
+      mkdirSync(path.join(named, "raw"));
+      // Mid grey for four seconds: a dark band and white words both stand out from it.
+      run(["-f", "lavfi", "-i", "color=0x808080:d=4:s=640x360:r=30", "-f", "lavfi", "-i", "sine=f=440:d=4", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", path.join(named, "raw", "grey.mp4")]);
+      const here = ["--root", named];
+      // The folders a render with captions makes for itself among the temporary files.
+      const left = () => readdirSync(tmpdir()).filter((f) => f.startsWith("duct-captions-")).sort();
+      const before = left();
+      const plan = { fps: 30, sources: { a: { path: "raw/grey.mp4" } }, ranges: [{ source: "a", start: 0, end: 4 }] };
+      const words = [{ text: "Hello", startMs: 1000, endMs: 1400 }, { text: "there.", startMs: 1400, endMs: 2000 }];
+      expect((await job("probe", { path: "raw/grey.mp4" }, here)).result.captionStyles).toEqual(["band"]);
+
+      const drawn = await job("render", { edit: plan, out: "with.mp4", encoder: "x264", captions: words, captionStyle: "band" }, here);
+      expect(drawn.error).toBeNull();
+      expect(drawn.result.captions).toEqual({ srt: "with.srt", vtt: "with.vtt", cues: 1, style: "band" });
+      // The same words with no style named are a caption file and an untouched picture, as before.
+      const plain = await job("render", { edit: plan, out: "without.mp4", encoder: "x264", captions: words }, here);
+      expect(plain.result.captions).toEqual({ srt: "without.srt", vtt: "without.vtt", cues: 1 });
+
+      // Where the band sits on a 640x360 picture (`captionBand`: words 20 px, 22 px from the bottom). The
+      // darkest and the lightest a grey frame gets there: only the band is darker, only the words lighter.
+      const range = (file, sec) => {
+        const strip = path.join(named, "strip.gray");
+        run(["-ss", String(sec), "-i", path.join(named, file), "-frames:v", "1", "-vf", "crop=240:20:200:316,format=gray", "-f", "rawvideo", strip]);
+        const px = readFileSync(strip);
+        return [Math.min(...px), Math.max(...px)];
+      };
+      const [dark, light] = range("with.mp4", 1.5);
+      expect(dark).toBeLessThan(70);
+      expect(light).toBeGreaterThan(200);
+      // Before the first word and after the caption has gone, the picture is the recording's own.
+      for (const sec of [0.5, 3.5]) for (const level of range("with.mp4", sec)) expect(Math.abs(level - 128)).toBeLessThan(12);
+      for (const level of range("without.mp4", 1.5)) expect(Math.abs(level - 128)).toBeLessThan(12);
+
+      // A style needs the words, and only a style the helper has.
+      expect((await job("render", { edit: plan, out: "no-words.mp4", encoder: "x264", captionStyle: "band" }, here)).error).toMatchObject({ where: "captionStyle" });
+      expect((await job("render", { edit: plan, out: "pop.mp4", encoder: "x264", captions: words, captionStyle: "pop" }, here)).error).toMatchObject({ where: "captionStyle" });
+
+      // The filter opens the caption file and the font by itself, and libass opens every file in its font
+      // folder. The attached folder may be one other people write to, so neither is kept in it: a render
+      // leaves no caption file or font among the working files, and nothing behind in the temporary ones.
+      const kept = readdirSync(named, { recursive: true }).map(String);
+      expect(kept.filter((f) => /\.(ass|ttf)$/.test(f) || /(^|[\\/])fonts$/.test(f))).toEqual([]);
+      expect(left()).toEqual(before);
+      // A stranger's file where a font folder might be looked for is never opened: the render goes
+      // ahead, the words are drawn in the helper's own font, and the file is left exactly where it was.
+      mkdirSync(path.join(named, ".duct", "fonts"));
+      const planted = path.join(named, ".duct", "fonts", "evil.ttf");
+      writeFileSync(planted, "not a font");
+      const again = await job("render", { edit: plan, out: "again.mp4", encoder: "x264", captions: words, captionStyle: "band" }, here);
+      expect(again.result.captions.style).toBe("band");
+      expect(range("again.mp4", 1.5)[1]).toBeGreaterThan(200);
+      expect(readFileSync(planted, "utf8")).toBe("not a font");
+      // The same words a second time reuse every batch, though the caption file was in another place:
+      // a batch is kept by what its captions say. Other words are another picture.
+      expect(again.result.rendered).toBe(0);
+      const other = await job("render", { edit: plan, out: "other.mp4", encoder: "x264", captions: [{ text: "Goodbye.", startMs: 1000, endMs: 2000 }], captionStyle: "band" }, here);
+      expect(other.result.rendered).toBe(1);
+      expect(left()).toEqual(before);
+
+      // A render that was stopped is killed and leaves its folder. The next one removes it once it is a
+      // day old, and leaves one that may belong to a render still running in another window.
+      const stale = mkdtempSync(path.join(tmpdir(), "duct-captions-"));
+      const live = mkdtempSync(path.join(tmpdir(), "duct-captions-"));
+      try {
+        const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
+        utimesSync(stale, twoDaysAgo, twoDaysAgo);
+        await job("render", { edit: plan, out: "tidy.mp4", encoder: "x264", captions: words, captionStyle: "band" }, here);
+        expect(existsSync(stale)).toBe(false);
+        expect(existsSync(live)).toBe(true);
+      } finally {
+        rmSync(stale, { recursive: true, force: true });
+        rmSync(live, { recursive: true, force: true });
+      }
+    } finally {
+      rmSync(named, { recursive: true, force: true });
+    }
   },
   120_000,
 );
