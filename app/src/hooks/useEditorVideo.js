@@ -41,7 +41,7 @@ import {
   uploadTicket,
   writeKit as requestKit,
 } from "../lib/editorApi";
-import { appliedIsCurrent, compiledBody, cutRequest, editBody, publishCard, renderOut, renderRequest } from "../lib/editor";
+import { appliedIsCurrent, captionsOf, compiledBody, cutRequest, editBody, publishCard, renderOut, renderRequest } from "../lib/editor";
 import { EditorRefusal, PublishState } from "../lib/editorEnums";
 import {
   EditorJob,
@@ -49,6 +49,7 @@ import {
   JobError,
   cancelJob,
   forgetJob,
+  helperWritesCaptions,
   recallJob,
   rememberJob,
   runJob,
@@ -224,7 +225,7 @@ export function useEditorVideo(videoId, { notices } = {}) {
     if (record.job === EditorJob.CUT) {
       keep(await applyCut(videoId, record.listId, compiledBody(result)));
     } else if (record.job === EditorJob.RENDER) {
-      keep(await recordRender(videoId, result.out, result.seconds, record.startedAt));
+      keep(await recordRender(videoId, result.out, result.seconds, record.startedAt, captionsOf(result)));
       if (noticesRef.current?.rendered) notifyIfAway({ ...noticesRef.current.rendered, tag: `editor-render-${videoId}` });
     } else if (record.job === EditorJob.UPLOAD) {
       // The file is at the scheduler. The post is made with the words that
@@ -348,7 +349,7 @@ export function useEditorVideo(videoId, { notices } = {}) {
     if (!current?.applied || jobRef.current) return;
     for (let n = 1; n <= RENDER_NAMES; n += 1) {
       try {
-        const record = await begin(EditorJob.RENDER, renderRequest(current, renderOut(current.path, n)));
+        const record = await begin(EditorJob.RENDER, renderRequest(current, renderOut(current.path, n), { captions: helperWritesCaptions() }));
         const result = await watchJob(record.jobId, { onProgress: setProgress, signal: leaving.current?.signal });
         forgetJob(videoId);
         await finish(record, result);

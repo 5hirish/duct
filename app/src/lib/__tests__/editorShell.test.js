@@ -14,6 +14,7 @@ import {
   listRecordings,
   listenTo,
   offersFor,
+  helperWritesCaptions,
   runJob,
   runQuietly,
   startJob,
@@ -194,6 +195,21 @@ describe("what the helper offers for a recording", () => {
   it("has the moments marked while recording, earliest first, and none from a helper that says nothing of them", async () => {
     expect((await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, marks: [42, 7.5, 42, "9", null, -1] }), has })).moments).toEqual([7.5, 42]);
     for (const marks of [undefined, null, "42", {}]) expect((await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, marks }), has })).moments).toEqual([]);
+  });
+
+  it("remembers whether the helper writes caption files, until the helper is asked about again", async () => {
+    await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60 }), has });
+    expect(helperWritesCaptions()).toBe(false);
+    await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, captions: ["srt", "vtt"] }), has });
+    expect(helperWritesCaptions()).toBe(true);
+    for (const captions of [[], "srt", [7], null]) {
+      await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, captions }), has });
+      expect(helperWritesCaptions()).toBe(false);
+    }
+    // Another helper may be answering after an update: what the last one said is forgotten with its jobs.
+    await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, captions: ["srt"] }), has });
+    await helperState({ supported: async () => false });
+    expect(helperWritesCaptions()).toBe(false);
   });
 
   it("is not asked for where the helper has no probe", async () => {

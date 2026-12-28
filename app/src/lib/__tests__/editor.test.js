@@ -35,6 +35,7 @@ import {
   renderIsCurrent,
   renderOut,
   renderRequest,
+  captionsOf,
   sameDay,
   sameList,
   sameWords,
@@ -327,6 +328,18 @@ describe("the helper's jobs", () => {
       },
       out: "takes/demo.edited.mp4",
     });
+  });
+
+  it("sends the words with a render only where the helper writes captions, and says what became of them", () => {
+    const captions = [{ text: "Hi.", startMs: 0, endMs: 400 }];
+    const video = { path: "takes/demo.mov", transcript: { captions }, applied: { list_id: "a".repeat(16), compiled } };
+    expect(renderRequest(video, "o.mp4", { captions: true }).captions).toBe(captions);
+    // An older helper refuses a key it does not know, so by default the request is the one it always was.
+    expect(renderRequest(video, "o.mp4")).not.toHaveProperty("captions");
+    expect(renderRequest({ ...video, transcript: { captions: [] } }, "o.mp4", { captions: true })).not.toHaveProperty("captions");
+    expect(renderRequest({ ...video, transcript: undefined }, "o.mp4", { captions: true })).not.toHaveProperty("captions");
+    expect(captionsOf({ out: "o.mp4", captions: { srt: "o.srt", vtt: "o.vtt", cues: 3 } })).toBe("file");
+    for (const result of [{ out: "o.mp4" }, { out: "o.mp4", captions: null }, { out: "o.mp4", captions: { cues: 0 } }, undefined]) expect(captionsOf(result)).toBe("off");
   });
 
   it("names the applied list's look as the plan's style, and names none for Plain", () => {
