@@ -32,10 +32,13 @@ import { useApps } from "@/hooks/useApps";
 import { APPS_ROUTE, isPinned, pinCount } from "@/lib/appPins";
 import { getArtifact, resolveArtifact } from "@/lib/artifactsApi";
 import { isSessionExpired } from "@/lib/authFetch";
+import { cn } from "@/lib/utils";
 
 const HTTP_NOT_FOUND = 404;
 // As wide as StoredArtifactRun lets a document be, and starting under the title.
 const APP_COLUMN = "max-w-6xl";
+// The page is a window (.app-main-fill): each box down to the app's frame passes on the height that is left.
+const FILLS = "min-h-0 flex-1";
 
 export default function AppPage() {
   const { t } = useLingui();
@@ -73,15 +76,18 @@ export default function AppPage() {
   const failed = !missing && Boolean(error || problem);
   const title = app?.title || row?.title || t`App`;
   const { full } = pinCount(pins, maxPins);
+  const shown = !missing && !failed && Boolean(row);
 
   return (
-    <Page>
+    // The top bar is this page's header, so under it the app starts at once; anything else gets a page's air.
+    <Page className={cn(FILLS, !shown && "pt-8")}>
       <PageHeader
+        bar
         back={{ href: APPS_ROUTE, label: t`Apps` }}
         title={title}
         status={app && !missing ? <AppAccessLine app={app} members={members} className="text-sm" /> : null}
         actions={app && !missing && (
-          <PinToggle title={title} pinned={isPinned(pins, app.app_id)} full={full} onToggle={() => togglePin(app.app_id)} />
+          <PinToggle compact title={title} pinned={isPinned(pins, app.app_id)} full={full} onToggle={() => togglePin(app.app_id)} />
         )}
       />
 
@@ -109,13 +115,13 @@ export default function AppPage() {
 
       {!missing && !failed && !row && <SkeletonDocument label={t`Loading the app`} />}
 
-      {!missing && !failed && row && (
-        <Reveal className="flex flex-col gap-3">
-          <PinRefusalNote refusal={refusal} max={maxPins} />
+      {shown && (
+        <Reveal className={cn("flex flex-col gap-3", FILLS)}>
+          <PinRefusalNote refusal={refusal} max={maxPins} className="mt-3" />
           {/* The cap is given here too: StoredArtifactRun centres its column
               in whatever holds it, which on a wide screen moved the app's
               left edge off its title's (check:layout, at 2560 and 3840). */}
-          <StoredArtifactRun artifact={row} className={APP_COLUMN} />
+          <StoredArtifactRun artifact={row} className={APP_COLUMN} fill />
         </Reveal>
       )}
     </Page>

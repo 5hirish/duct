@@ -37,6 +37,19 @@ the document itself. Everything a model wrote is untrusted: it runs in
 - **A page**: the row carries a `static` manifest and `meta.page`, checked by
   `validateManifest` and `checkBundle` before `host/PageView.jsx` draws it in
   `OwnBlock`'s sandbox at the height the page reports.
+- **An app's own page is a window; everywhere else a frame is as tall as its
+  content** (`fill`, from `apps/[appId]/page.jsx` down to `PageView`, and
+  `.app-main-fill`): the top bar is that page's header (`PageHeader bar`,
+  `ui/app-bar.jsx`, with the app's Access button drawn into it by `AppView`),
+  the frame takes the height under it and
+  the app scrolls inside it, which is the only place something in an app can
+  stay at the bottom of the screen (`sticky`). An app that pins something
+  designs both: on a board or a share link it rests where it is in the
+  document. `/preview`: `post-studio-window`.
+- **Any uncaught error closes an app** (the glue's `fail` in
+  `lib/reactApp.js`), and the browser's "ResizeObserver loop" notice is one:
+  an app that changes its page from inside a `ResizeObserver` does it a frame
+  later (`watching` in `shipped-apps/post-studio/Lead.jsx`).
 - **An app**: a `react` manifest and its source in `meta.app`, which
   `host/AppView.jsx` builds at draw time (`lib/appPage.js`, `lib/reactApp.js`: Sucrase,
   Tailwind for the app's own classes (`lib/frameStyles.js`), then one page

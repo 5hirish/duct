@@ -12263,6 +12263,10 @@ msgstr "Ainda nada novo que valha um post"
 msgid "Nothing new, no model call"
 msgstr "Nada novo, sem chamada ao modelo"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Nothing of yours. It shows only what it was made with."
+msgstr "Nada seu. Mostra apenas com o que foi feito."
+
 #: src/components/canvas/CanvasBoard.jsx
 #~ msgid "Nothing on the canvas yet"
 #~ msgstr "Ainda não há nada no canvas"
@@ -21834,6 +21838,10 @@ msgstr "Você aprovou isso {appliedWhen}"
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "You approved this. It hasn’t been applied yet."
 msgstr "Você aprovou isso. Ainda não foi aplicado."
+
+#: src/components/ui/page.jsx
+#~ msgid "You are here"
+#~ msgstr "Você está aqui"
 
 #: src/components/activity/ActivityEntry.jsx
 msgid "You asked to roll back {thing}"

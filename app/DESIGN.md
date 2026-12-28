@@ -91,6 +91,15 @@ time. A full-bleed workspace has no page title and keeps the bar's trail.
 `check:layout` fails a bar that repeats a visible title, or does not take it
 over once it has scrolled away.
 
+**On a screen that is a window, the top bar is the header** (#992). An app on
+its own page gives all its height to the app, so `PageHeader bar` draws the
+way back, the name, the line of state and the screen's buttons in the bar
+(`ui/app-bar`), and the page starts with the app. As the bar narrows the line
+of state goes first (the Access list then opens on it), then the buttons'
+words, then the word on the way back; the name is last, and it truncates. A
+header band under a bar that holds nothing is two bands for one job: say how
+many px a screen spends before its own content when you show it.
+
 Forms use `Input`, `Textarea` (auto-growing, the field radius) and `Select`.
 A field is a rectangle; capsules are for badges and chips only. All three are
 the page's colour (`bg-background`, white in light) inside the `--control`

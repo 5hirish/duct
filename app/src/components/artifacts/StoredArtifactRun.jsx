@@ -9,8 +9,12 @@ import { artboardOf } from "@/lib/artboards";
 import { ARTIFACT_COPY } from "@/lib/artifactCopy";
 import { RUNTIME_ARTIFACT_ID, designedArtifact } from "@/lib/designedReport";
 import { runFromLegacyReport } from "@/lib/legacyGrowthReport";
+import { cn } from "@/lib/utils";
 import Artboard from "./host/Artboard";
 import ArtifactView from "./host/ArtifactView";
+
+// A box that passes on the height its holder has left.
+const FILLS = "flex min-h-0 flex-1 flex-col";
 
 /**
  * A stored run of an artifact, drawn by the artifact it names (#645).
@@ -30,8 +34,12 @@ import ArtifactView from "./host/ArtifactView";
  *
  * A designed piece (lib/artboards.js) is drawn edge to edge at its own
  * width: the padding in `className` is a report's margin, not its.
+ *
+ * `fill` is for a holder that has a height to give (an app's own page): an
+ * app then takes all of it and scrolls inside its frame (`AppView`).
+ * Everything else is as tall as it is, as without it.
  */
-export default function StoredArtifactRun({ artifact, legacy = false, className, pinnable = false }) {
+export default function StoredArtifactRun({ artifact, legacy = false, className, pinnable = false, fill = false }) {
   const fromLegacy = useMemo(
     () => (legacy ? runFromLegacyReport(artifact?.structured_json, artifact?.meta?.template) : null),
     [legacy, artifact],
@@ -69,9 +77,9 @@ export default function StoredArtifactRun({ artifact, legacy = false, className,
     );
   }
   return (
-    <div className={className} data-export-root="">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
-        <ArtifactView artifact={known} run={run} copy={ARTIFACT_COPY[id]} onFailure={onFailure} pinnable={pinnable} />
+    <div className={cn(className, fill && FILLS)} data-export-root="">
+      <div className={cn("mx-auto flex w-full max-w-6xl flex-col gap-8", fill && FILLS)}>
+        <ArtifactView artifact={known} run={run} copy={ARTIFACT_COPY[id]} onFailure={onFailure} pinnable={pinnable} fill={fill} />
       </div>
     </div>
   );

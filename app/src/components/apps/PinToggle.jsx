@@ -2,6 +2,7 @@
 
 import { Pin } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { BAR_WORDS } from "@/components/ui/app-bar";
 import { Button } from "@/components/ui/button";
 import { PinRefusal } from "@/lib/appPins";
 import { cn } from "@/lib/utils";
@@ -18,8 +19,12 @@ import { cn } from "@/lib/utils";
  * `full` is the list at its cap: an app that is not pinned cannot be, and the
  * page's count says why ("unpin one to pin another"). A pinned one can still
  * come out.
+ *
+ * `compact` is the button in the top bar (ui/app-bar.jsx): under 48rem of bar
+ * it is its pin alone, and keeps its words for a screen reader.
  */
-export default function PinToggle({ title, pinned, full = false, onToggle, className }) {
+export default function PinToggle({ title, pinned, full = false, onToggle, className, compact = false }) {
+  const words = compact ? BAR_WORDS : undefined;
   return (
     <Button
       type="button"
@@ -29,21 +34,23 @@ export default function PinToggle({ title, pinned, full = false, onToggle, class
       disabled={!pinned && full}
       onClick={onToggle}
       className={cn(
-        "pointer-coarse:h-11",
+        "pointer-coarse:h-11 pointer-coarse:min-w-11",
         pinned && "border-transparent bg-primary/10 text-brand hover:bg-primary/15 hover:text-brand dark:bg-primary/15 dark:hover:bg-primary/20",
         className
       )}
     >
       <Pin aria-hidden="true" fill={pinned ? "currentColor" : "none"} />
-      {pinned ? (
-        <Trans context="button on an app: it is kept in the sidebar">
-          Pinned<span className="sr-only"> {title}</span>
-        </Trans>
-      ) : (
-        <Trans context="button on an app: keep it in the sidebar">
-          Pin<span className="sr-only"> {title}</span>
-        </Trans>
-      )}
+      <span className={words}>
+        {pinned ? (
+          <Trans context="button on an app: it is kept in the sidebar">
+            Pinned<span className="sr-only"> {title}</span>
+          </Trans>
+        ) : (
+          <Trans context="button on an app: keep it in the sidebar">
+            Pin<span className="sr-only"> {title}</span>
+          </Trans>
+        )}
+      </span>
     </Button>
   );
 }

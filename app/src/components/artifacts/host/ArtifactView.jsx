@@ -71,8 +71,10 @@ function Column({ block, ctx }) {
  * @param pinnable  Wrap each block in an element that names it
  *                  (`data-pin-block`, `data-pin-pointer`, `data-pin-label`), so
  *                  a comment pin can say which part it is on (PinLayer).
+ * @param fill      The holder has a height to give: an app takes all of it
+ *                  and scrolls inside its frame (`AppView`). Nothing else does.
  */
-export default function ArtifactView({ artifact, run, copy = {}, names = {}, onAction, busy = false, onFailure, pinnable = false }) {
+export default function ArtifactView({ artifact, run, copy = {}, names = {}, onAction, busy = false, onFailure, pinnable = false, fill = false }) {
   const { i18n } = useLingui();
   const { manifest, layout, schema, blocks: pages } = artifact;
   const problems = useMemo(() => (schema ? validate(schema, run) : []), [schema, run]);
@@ -110,6 +112,7 @@ export default function ArtifactView({ artifact, run, copy = {}, names = {}, onA
         label={manifest.title}
         theme={manifest.theme && { primary: manifest.theme.primary?.light, secondary: manifest.theme.secondary?.light }}
         onFailure={blockFailed}
+        fill={fill}
       />
     );
     return pinnable ? <div data-pin-block="page" data-pin-pointer="" data-pin-label={manifest.title}>{view}</div> : view;
