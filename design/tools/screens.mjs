@@ -668,12 +668,15 @@ export const SCREENS = [
   },
 
   // --- Settings ---------------------------------------------------------------------------
-  { id: "models", group: "Settings", title: "Models & providers", route: "/settings/models", open: framed("/settings/models") },
+  { id: "models", group: "Settings", title: "Your AI · what runs where", route: "/settings/models", open: framed("/settings/models") },
+  { id: "models-accounts", group: "Settings", title: "Your AI · accounts", route: "/settings/models?tab=accounts", open: framed("/settings/models?tab=accounts") },
+  { id: "models-usage", group: "Settings", title: "Your AI · usage", route: "/settings/models?tab=usage", open: framed("/settings/models?tab=usage") },
+  { id: "models-thinking", group: "Settings", title: "Your AI · thinking and writing, opened", route: "/settings/models?job=thinking", open: framed("/settings/models?job=thinking") },
   {
-    // The same page signed in with a ChatGPT Go plan, the one plan state the
+    // Thinking and writing on a ChatGPT Go plan, the one plan state the
     // story's own setup does not show: Go reaches one model through Codex, so
-    // the label says so and every OpenAI tier reads GPT-6 Luna.
-    id: "models-chatgpt-go", group: "Settings", title: "Models · on a ChatGPT Go plan", route: "/settings/models#chatgpt-go",
+    // a mode set to another OpenAI model says Luna runs it.
+    id: "models-chatgpt-go", group: "Settings", title: "Your AI · thinking and writing on a ChatGPT Go plan", route: "/settings/models?job=thinking#chatgpt-go",
     open: async (ctx) => {
       const openai = { heavy: "gpt-6.1-sol", standard: "gpt-6.1-sol", light: "gpt-6-luna" };
       const answer = (body) => (route) => route.fulfill({
@@ -685,9 +688,11 @@ export const SCREENS = [
       await ctx.page.route("**/api/providers/status", answer({
         chatgpt_auth_enabled: true,
         providers: [
-          { id: "openai", label: "OpenAI", source: "subscription", reachable: true, stored: false, plan_type: "go", plan_only_model: "gpt-6-luna", engines: ["v1"] },
-          { id: "google_genai", label: "Google Gemini", source: "stored", reachable: true, stored: true, engines: ["v1"] },
+          { id: "openai", label: "OpenAI", source: "subscription", reachable: true, stored: false, plan_type: "go", plan_only_model: "gpt-6-luna", engines: ["v1"], can: ["writing", "pictures"] },
+          { id: "google_genai", label: "Google Gemini", source: "stored", reachable: true, stored: true, engines: ["v1"], can: ["writing", "pictures", "video", "transcripts"] },
         ],
+        speech: { provider: "google_genai", model: "gemini-transcribe-1", source: "stored" },
+        scheduled: { provider: "google_genai", model: "gemini-4-hydrogen", source: "stored", while_open: false },
         images: { provider: "google_genai", model: "gemini-3.1-flash-image", source: "stored" },
         videos: { provider: "google_genai", model: "veo-3.1-lite-generate-preview", source: "stored" },
       }));
@@ -696,8 +701,8 @@ export const SCREENS = [
         engine: "v1",
         tiers: Object.entries(openai).map(([id, model]) => ({ id, model, provider: "openai", runnable: true, serves: null, reason: null })),
       }));
-      await framed("/settings/models")(ctx);
-      await ctx.page.getByText("GPT-6 Luna only").first().waitFor({ timeout: 20000 }).catch(() => {});
+      await framed("/settings/models?job=thinking")(ctx);
+      await ctx.page.getByText("runs GPT-6 Luna here").first().waitFor({ timeout: 20000 }).catch(() => {});
     },
   },
   { id: "profile", group: "Settings", title: "Profile", route: "/settings/profile", open: framed("/settings/profile") },

@@ -25,6 +25,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -233,9 +234,9 @@ export default function ProfilePage() {
             <label className="pf-label" htmlFor="pf-name">
               <Trans>What should Duct call you?</Trans>
             </label>
-            <input
+            <Input
               id="pf-name"
-              className="pf-input"
+              className="pf-control"
               value={profile.display_name}
               maxLength={80}
               placeholder={t`Your first name`}

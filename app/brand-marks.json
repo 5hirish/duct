@@ -1,0 +1,264 @@
+{
+  "files": {
+    "airtable.svg": {
+      "owner": "Airtable",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/airtable.svg",
+      "checked": "2026-12-24",
+      "sha256": "752f03ea13cc75d90de50fc09abf60b6144d1382da4c8881f51abdbde599572a"
+    },
+    "apify.svg": {
+      "owner": "Apify",
+      "via": "owner",
+      "source": "https://apify.com",
+      "checked": null,
+      "vouched": "da5d0d67",
+      "sha256": "17aedf06ae9cb585c5a773e66944174b8ffe44b1df011aa0032faef9b63601b7"
+    },
+    "apple-search-ads.svg": {
+      "owner": "Apple",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/apple.svg",
+      "checked": "2026-12-24",
+      "sha256": "44f95515744773c02ea4e6b4fa34c3d0aed3635960949293b1e15aa5cc680159"
+    },
+    "canva.svg": {
+      "owner": "Canva",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@11.0.0/icons/canva.svg",
+      "checked": "2026-12-24",
+      "sha256": "d3734c68a7effeb11fcbd8d1ba292cb7fb27cc53347571f6413a0eba674e66a2"
+    },
+    "clarity.svg": {
+      "owner": "Microsoft",
+      "via": "owner",
+      "source": "https://claritystatic.azureedge.net (logo.svg)",
+      "checked": null,
+      "vouched": "e382b476",
+      "sha256": "e82a09d170ff3f670e183b2f044d0ad563e08429a27d7ef6513ffaa50f9bffa1"
+    },
+    "claude-code.svg": {
+      "owner": "Anthropic",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/claudecode.svg",
+      "checked": "2026-12-24",
+      "sha256": "645bc8fb1b0bb4b59a808249e81a02d9ad4b3e670e6a1c6ae39e220bcabb7ed9"
+    },
+    "figma.svg": {
+      "owner": "Figma",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/figma.svg",
+      "checked": "2026-12-24",
+      "sha256": "b9171110637bb953781a04044d9957478ae84f6a7ac597a25c0bfdfb3292a45e"
+    },
+    "gemini.svg": {
+      "owner": "Google",
+      "via": "owner",
+      "source": "https://www.gstatic.com/lamda/images/gemini_sparkle_aurora_33f86dc0c0257da337c63.svg",
+      "checked": "2026-12-24",
+      "sha256": "f56df33f86dc0c0257da337c63bf7ad68c0a1b27b796ec707e147984351bccb3"
+    },
+    "github.svg": {
+      "owner": "GitHub",
+      "via": "octicons",
+      "source": "https://github.com/logos",
+      "checked": null,
+      "vouched": "becdd064",
+      "sha256": "b32cb9fa70eda4685a61bd5de6ecb8bab3a365197bf28f49bf0d9efdcfc9015a"
+    },
+    "google-ads.svg": {
+      "owner": "Google",
+      "via": "owner",
+      "source": "https://www.gstatic.com",
+      "checked": null,
+      "vouched": "e382b476",
+      "sha256": "c0453bfa3f91c3f0aed97cb6a61104b7cc5c5d4b514bad855c0f339270e1c3fa"
+    },
+    "google-analytics.svg": {
+      "owner": "Google",
+      "via": "owner",
+      "source": "https://www.gstatic.com",
+      "checked": null,
+      "vouched": "e382b476",
+      "sha256": "aa7d39ae684b9dc29b319257ad078f97fd90350aa6ace71fc9cfb66eb316c045"
+    },
+    "google-search-console.svg": {
+      "owner": "Google",
+      "via": "owner",
+      "source": "https://www.gstatic.com",
+      "checked": null,
+      "vouched": "e382b476",
+      "sha256": "04b5a4ba0f04cb13fe02a5242f30355bd850d55b0d9cfe02138fbb5dce3d648c"
+    },
+    "google-tag-manager.svg": {
+      "owner": "Google",
+      "via": "owner",
+      "source": "https://www.gstatic.com",
+      "checked": null,
+      "vouched": "e382b476",
+      "sha256": "d495f3b6d843a9f5f90ddb1dfedfaa7f48babd4179ce75f534b794d54e7bd621"
+    },
+    "growthbook.svg": {
+      "owner": "GrowthBook",
+      "via": "owner",
+      "source": "https://github.com/growthbook/growthbook",
+      "checked": null,
+      "vouched": "e382b476",
+      "sha256": "d67247c6e1cc8bb043f138e75fd9a9876984bc781a4aefd66743b99950895bf5"
+    },
+    "hubspot.svg": {
+      "owner": "HubSpot",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/hubspot.svg",
+      "checked": "2026-12-24",
+      "sha256": "132edcf74e4f88466e842248fa6712dac5dd6d03328d12f37f4107a5be125c12"
+    },
+    "linear.svg": {
+      "owner": "Linear",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/linear.svg",
+      "checked": "2026-12-24",
+      "sha256": "3700486fede168b1fbaf0987eda06621d0e54dd30968578b857fd7360cb2029e"
+    },
+    "meta-ads.svg": {
+      "owner": "Meta",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/meta.svg",
+      "checked": "2026-12-24",
+      "sha256": "975aff87f19021d866ee6a044a24f4d3417df537b05e844cbd6418556c182e3d"
+    },
+    "mixpanel.svg": {
+      "owner": "Mixpanel",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/mixpanel.svg",
+      "checked": "2026-12-24",
+      "sha256": "7b4975ed1c4597aed2873340a54743924b74418c8ed638b4d5c0387052aa78d1"
+    },
+    "notion.svg": {
+      "owner": "Notion",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/notion.svg",
+      "checked": "2026-12-24",
+      "sha256": "fdddc8f06178df169036d3f5fc336eb98b15cad375afa04d0a5cd7aa61b65739"
+    },
+    "post-bridge.png": {
+      "owner": "PostBridge",
+      "via": "owner",
+      "source": "https://post-bridge.com",
+      "checked": null,
+      "vouched": "da5d0d67",
+      "sha256": "cac83e9005f16f269a969ff74813e4fe1f3aee0e61179f010d6115742cc0a312"
+    },
+    "revenuecat.svg": {
+      "owner": "RevenueCat",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/revenuecat.svg",
+      "checked": "2026-12-24",
+      "sha256": "fc304d010a9a98ab0046133bd8e7320330a9776413f201645f2ff37986c8a5dc"
+    },
+    "rss.svg": {
+      "owner": "RSS",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/rss.svg",
+      "checked": "2026-12-24",
+      "sha256": "d976830642e30ff634c11c092f78059e9ab5705c020812195377ab8d2e289147"
+    },
+    "sentry.svg": {
+      "owner": "Sentry",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/sentry.svg",
+      "checked": "2026-12-24",
+      "sha256": "24ac56868a3b5dd440c4de2a3cf8f6864591ba81067eedd8d6be0b0690b136eb"
+    },
+    "stripe.svg": {
+      "owner": "Stripe",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/stripe.svg",
+      "checked": "2026-12-24",
+      "sha256": "890527195bff1b5c7441cf10bdc016ac4129171614534f5912d7008888c4fdf4"
+    },
+    "vscode.svg": {
+      "owner": "Microsoft",
+      "via": "owner",
+      "source": "https://code.visualstudio.com/brand",
+      "checked": null,
+      "vouched": "e0fd3ee8",
+      "sha256": "74ad401c6487a0dc5af1f6b2935556ab2d3553ae45effc7e1697b4d117d046b6"
+    },
+    "webflow.svg": {
+      "owner": "Webflow",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/webflow.svg",
+      "checked": "2026-12-24",
+      "sha256": "cbd85813c626c03120d3ad66e17ca98a57c1efb3065b567e0054b54bcd2f1943"
+    },
+    "zernio.svg": {
+      "owner": "Zernio",
+      "via": "owner",
+      "source": "https://zernio.com",
+      "checked": null,
+      "vouched": "da5d0d67",
+      "sha256": "ddc4459876752aa35e4e3d71f588e4bca899d5a1c927cbb8d7bcec9ce0fc8834"
+    }
+  },
+  "inline": {
+    "OpenAiMark": {
+      "owner": "OpenAI",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@13.0.0/icons/openai.svg",
+      "checked": "2026-12-24",
+      "sha256": "3fae9b38d571a5ab5aa662bc279dcda580855d6ca6b35330e4b4ba171367ffb1"
+    },
+    "AnthropicMark": {
+      "owner": "Anthropic",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/anthropic.svg",
+      "checked": "2026-12-24",
+      "sha256": "b60ac0305fabf78a3ea4982844bb5306360d284962bee2c6594de87d9062d468"
+    },
+    "OpenRouterMark": {
+      "owner": "OpenRouter",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/openrouter.svg",
+      "checked": "2026-12-24",
+      "sha256": "8c02a25908f5f982906c896087e1bec4c11e664c9569d58250338b58a6e43abd"
+    },
+    "GitHubMark": {
+      "owner": "GitHub",
+      "via": "octicons",
+      "source": "https://github.com/primer/octicons (mark-github)",
+      "checked": null,
+      "vouched": "0e3146e6",
+      "sha256": "787b3a40434a77aa2ceac1dc5030f79c1c4ff453cf6f3eded4d9df81deee2f99"
+    },
+    "XaiMark": {
+      "owner": "xAI",
+      "via": "lobe-icons",
+      "source": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg/icons/xai.svg",
+      "checked": "2026-12-24",
+      "sha256": "87ae7fb842f7b61b028a686ea7d4b6ae659058a5859c2959b96a9f773c38fd5f"
+    },
+    "OllamaMark": {
+      "owner": "Ollama",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/ollama.svg",
+      "checked": "2026-12-24",
+      "sha256": "ad65ea5fec8e7fbf3d0b86f8bc16798d4219a16542aab4f81c32e43ce5a5afbc"
+    },
+    "CursorMark": {
+      "owner": "Cursor",
+      "via": "simple-icons",
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/cursor.svg",
+      "checked": "2026-12-24",
+      "sha256": "85eaa79be69a55d712a4843bf8d65a217d0e5b648177c8e5f2ad67fe9a46d9ad"
+    },
+    "OpenCodeMark": {
+      "owner": "OpenCode",
+      "via": "owner",
+      "source": "https://github.com/sst/opencode (packages/identity/mark.svg)",
+      "checked": null,
+      "vouched": "e0fd3ee8",
+      "sha256": "58089a835b4da7e61acd6c97fe3eb9e570b60b4a42c9083b6775414b51f63f2f"
+    }
+  }
+}

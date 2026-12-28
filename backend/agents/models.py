@@ -10,6 +10,7 @@ from datetime import date
 from enum import Enum, StrEnum
 from typing import Any, NamedTuple
 
+from agents.media_facts import IMAGE_FACTS, VIDEO_FACTS
 from agents.model_facts import FACTS
 
 
@@ -210,6 +211,11 @@ class ImageModel(str, Enum):
 
     ``provider_of`` places each by prefix, the same way it does chat models,
     and ``service/images/client.py`` turns the provider into a backend.
+
+    A model its maker has retired stays listed, marked retired (``retired`` in
+    ``agents/media_facts.py``), until it stops working, and only then leaves
+    this enum (decided 2026-12-25). The removals at deprecation described
+    below were made before that rule.
 
     Google. Nano Banana 2.1 (``gemini-nano-banana-2.1``, GA 2026-10-06) is the
     default: Google deprecated gemini-3.1-flash-image the same day and named it
@@ -489,7 +495,7 @@ MODEL_FALLBACK: dict[ModelName, tuple[ModelName, ...]] = {
 # * UNLISTED_MODELS: a model that reached Duct before the catalogue had it.
 # * PRICE_BY_HAND: a price that is not the catalogue's to give.
 # * PRICE_HELD: a price Duct holds against the catalogue's, through a date.
-# * The rows of MODEL_LABELS that word a name differently.
+# * The rows of MODEL_LABELS that word a chat model's name differently.
 #
 # A typed fact must not outlive its reason. The sync refuses a row in the
 # first two once models.dev lists the fact, and a held price past its date;
@@ -1128,23 +1134,23 @@ MODEL_LABELS: dict[str, str] = {
     ModelName.GEMINI_3_5_FLASH_LITE.value: "Gemini 3.5 Flash-Lite",
     ModelName.OR_DEEPSEEK_V4_PRO.value: "DeepSeek V4 Pro",
     ModelName.OR_GLM_5_3_FLASH.value: "GLM-5.3 Flash",
-    # The image models are not tier picks, but they are rendered in the same
-    # sentence as one, and a raw id beside a name reads as a different kind
-    # of thing.
-    ImageModel.GEMINI_NANO_BANANA_2_1.value: "Nano Banana 2.1",
-    ImageModel.GEMINI_3_1_FLASH_LITE_IMAGE.value: "Nano Banana 2 Lite",
-    ImageModel.GEMINI_3_PRO_IMAGE.value: "Nano Banana Pro",
-    ImageModel.GPT_IMAGE_2_5_FLARE.value: "GPT Image 2.5 Flare",
-    ImageModel.GPT_IMAGE_2_5_SUNBURST.value: "GPT Image 2.5 Sunburst",
-    ImageModel.GPT_IMAGE_2.value: "GPT Image 2",
-    ImageModel.GROK_IMAGINE_IMAGE_2.value: "Grok Imagine 2.0",
-    ImageModel.OR_GEMINI_NANO_BANANA_2_1.value: "Nano Banana 2.1",
-    ImageModel.OR_SEEDREAM_5_PRO.value: "Seedream 5 Pro",
-    ImageModel.OR_FLUX_2_PRO.value: "FLUX.2 Pro",
-    ImageModel.OR_RECRAFT_V4_VECTOR.value: "Recraft V4 Vector (SVG)",
-    VideoModel.GEMINI_OMNI_1_2_FLASH.value: "Gemini Omni 1.2 Flash",
-    VideoModel.OR_SEEDANCE_2_5.value: "Seedance 2.5",
-    VideoModel.OR_SEEDANCE_2_0_MINI.value: "Seedance 2.0 Mini",
+    # The picture and video models are not tier picks, but they are rendered
+    # in the same sentence as one, and a raw id beside a name reads as a
+    # different kind of thing. Each takes the name OpenRouter's catalogue
+    # gives it (agents/media_facts.py, `make media-facts`), which is the name
+    # the Your AI page lists it under: typed here as well, three of them
+    # drifted, and a run's event named a model the page did not ("Grok
+    # Imagine 2.0" beside "Grok Imagine Image 2.0").
+    #
+    # No picture or video name is typed now, because the facts hold a row for
+    # every ImageModel and VideoModel (tests/test_media_facts.py). A row typed
+    # below this spread is only for an id the facts do not list yet, says so
+    # beside it, and goes the day they do.
+    **{
+        model_id: row["name"]
+        for model_id, row in (*IMAGE_FACTS.items(), *VIDEO_FACTS.items())
+        if row.get("name")
+    },
 }
 
 

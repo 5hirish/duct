@@ -77,6 +77,18 @@ fn bundled(dir: &Path) -> Option<Found> {
     helper.is_file().then(|| Found { helper, ffmpeg: Some(program("duct-ffmpeg")), ffprobe: Some(program("duct-ffprobe")) })
 }
 
+/// The ffmpeg that came with the app, for the shell's own use: a voice is
+/// decoded with it before a model on this computer hears it
+/// (`local_models::speech`). A debug build that has none beside it may use
+/// the machine's, as its helper does; a release build never looks there.
+pub fn ffmpeg() -> Option<PathBuf> {
+    let with_the_app = locate().ok().and_then(|found| found.ffmpeg).filter(|path| path.is_file());
+    if with_the_app.is_some() || !cfg!(debug_assertions) {
+        return with_the_app;
+    }
+    find_program("ffmpeg", &search_dirs())
+}
+
 fn dev_override() -> Option<PathBuf> {
     if !cfg!(debug_assertions) {
         return None;

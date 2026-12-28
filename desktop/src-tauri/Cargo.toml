@@ -1,6 +1,6 @@
 [package]
 name = "desktop"
-version = "0.11.0"
+version = "0.12.0"
 description = "Duct desktop shell"
 authors = ["Duct"]
 edition = "2021"
@@ -131,6 +131,20 @@ tauri-plugin-global-shortcut = "2"
 # the tree under Tauri; naming them here adds no code to the build.
 objc2 = "0.6"
 block2 = "0.6"
+
+[target.'cfg(all(target_os = "macos", target_arch = "aarch64"))'.dependencies]
+# Transcripts made on this computer (src/local_models/, issue #935): Parakeet
+# on ONNX Runtime, in this process. `onnx` alone, so no Whisper and no remote
+# client come with it. ONNX Runtime is linked into the binary as a static
+# library (`ort`'s prebuilt one), never loaded beside it: the app's entitlements
+# have no `disable-library-validation` and must not get it. Apple silicon only
+# for now: the engine is unproven on the other four release targets, and those
+# first compile at release. Widen this once CI builds them.
+transcribe-rs = { version = "0.3.12", default-features = false, features = ["onnx"] }
+# Named only to hold it still. `ort` is a release candidate, and a later one
+# changed `Session::builder`, so transcribe-rs 0.3.12 does not compile against
+# what `2.0.0-rc.12` would otherwise resolve to. Move the two together.
+ort = { version = "=2.0.0-rc.12", default-features = false }
 
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 # macOS routes a deep link to the already-running app; Windows and Linux instead

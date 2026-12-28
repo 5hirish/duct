@@ -25,8 +25,8 @@
 // (`lib/memoryCatchUp.js`). The keychain can refuse a read, though, and that
 // is its own state below, not "No key set".
 
-import { useEffect, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Eye, EyeOff, KeyRound } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { msg } from "@lingui/core/macro";
 import {
@@ -69,6 +69,8 @@ import ConnectorDialog from "./ConnectorDialog";
 import ConnectorDot from "./ConnectorDot";
 import ConnectorTile from "./ConnectorTile";
 import StorageBadge from "./StorageBadge";
+import SourceMark from "@/components/models/SourceMark";
+import { COST } from "@/lib/yourAi";
 
 /**
  * `SOURCE_TONE`'s vocabulary → `ConnectorTile`'s.
@@ -127,6 +129,24 @@ const REMOVAL_SCOPE = {
   [STORAGE_NONE]: msg`stored for this provider`,
 };
 
+/**
+ * @param title    The tile's name where the page knows a better one than the
+ *   vendor's: a ChatGPT plan is "ChatGPT Go" on Your AI. The dialog keeps the
+ *   provider's own name, since it holds the plan and the key both.
+ * @param kind     The line under the name (what it costs, on Your AI).
+ * @param summary  The tile's sentence where the page says something more
+ *   useful than the vendor description (what a key would add).
+ * @param adds     What a key from this provider adds ("Writing and pictures"),
+ *   said under the dialog's title in place of the vendor description.
+ * @param defaultOpen  Open the dialog on arrival, for a link that sends
+ *   someone here to connect this one provider.
+ * @param onChange  Called once the dialog closes after a key or the plan
+ *   sign-in changed, so the page can ask the server again. On close and not
+ *   on save: the page re-sorts its tiles on the new answer, and a tile that
+ *   moved lists while its dialog was open would close it mid-sentence.
+ * @param onClose  Called whenever the dialog closes, for a page that opened
+ *   it from its URL and has to take that out again.
+ */
 export default function ProviderCard({
   provider,
   logo,
@@ -134,9 +154,27 @@ export default function ProviderCard({
   planEnabled = true,
   loading = false,
   readKey = readProviderKey,
+  title,
+  kind,
+  summary,
+  adds,
+  defaultOpen = false,
+  onChange,
+  onClose,
 }) {
   const { t, i18n } = useLingui();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
+  // A credential changed while the dialog was open; told to the page on close.
+  const changed = useRef(false);
+  const openChange = (next) => {
+    setOpen(next);
+    if (next) return;
+    onClose?.();
+    if (changed.current) {
+      changed.current = false;
+      onChange?.();
+    }
+  };
   const [value, setValue] = useState("");
   const [saved, setSaved] = useState(false);
   const [revealed, setRevealed] = useState(false);
@@ -330,12 +368,14 @@ export default function ProviderCard({
         await rememberProviderKey(provider.statusId, trimmed);
         await clearProviderKey(provider.id);
         setRemembered(true);
+        changed.current = true;
         setValue("");
         setSaved(false);
         setRevealed(false);
       } else {
         await setProviderKey(provider.id, trimmed);
         setSaved(Boolean(trimmed));
+        changed.current = true;
         setReadError("");
       }
     } catch (err) {
@@ -357,6 +397,7 @@ export default function ProviderCard({
       setValue("");
       setSaved(false);
       setRemembered(false);
+      changed.current = true;
       setRevealed(false);
       setReadError("");
     } catch (err) {
@@ -372,6 +413,7 @@ export default function ProviderCard({
     try {
       const next = await chatgptLogin();
       setPlan((current) => ({ ...current, status: next || { connected: false } }));
+      changed.current = true;
     } catch (err) {
       // Cancelled is the user's own doing — the button below, or a second
       // click that replaced a tab they had closed. Nothing to explain.
@@ -393,6 +435,7 @@ export default function ProviderCard({
     try {
       await chatgptLogout();
       setPlan((current) => ({ ...current, status: { connected: false } }));
+      changed.current = true;
     } catch (err) {
       setPlanError(String(err?.message || err));
     } finally {
@@ -400,63 +443,36 @@ export default function ProviderCard({
     }
   }
 
-  return (
-    <>
-      <ConnectorTile
-        logo={logo}
-        title={provider.label}
-        tag={planOffered ? i18n._(PLAN_TAG) : undefined}
-        description={provider.description}
-        tone={tile.tone}
-        status={tile.label}
-        storage={settling ? undefined : storage}
-        onClick={() => setOpen(true)}
-      />
+  // The easiest way in goes first. Where this app can run the ChatGPT sign-in
+  // and nothing is connected yet, that is one button and no key, so it leads
+  // and the key field follows as the other way. Everywhere else the key
+  // leads: someone who has one should not read past a plan they cannot use
+  // here, and a connected plan is a fact below it, not an offer above.
+  const planFirst = planOffered && plan.available && !planConnected && !saved && !remembered && !settling;
 
-      <ConnectorDialog
-        open={open}
-        onOpenChange={setOpen}
-        logo={logo}
-        title={provider.label}
-        description={provider.description}
-        // Where the key stands, said once, beside the title — the same place
-        // every other connector says it. It used to be a `status-pill` down in
-        // the action row, which is both a second answer to a question the
-        // header already answers and the pill DESIGN.md lists to retire.
-        status={
-          <span className="conn-state">
-            <span className="conn-state-glyph" title={tile.detail}>
-              <ConnectorDot tone={tile.tone} label={tile.label} />
-            </span>
-            <StorageBadge storage={settling ? undefined : storage} />
-          </span>
-        }
-        footer={
-          <>
-            {/* "Remove key", not "Remove": this dialog can hold two
-                credentials at once, and a bare verb in the footer does not say
-                which of them it drops. */}
-            {(saved || remembered || mismatched || unreadable) && (
-              <Button
-                type="button"
-                variant="destructive"
-                size="sm"
-                onClick={() => setConfirmingRemove(true)}
-                disabled={busy}
-              >
-                <Trans>Remove key</Trans>
-              </Button>
-            )}
-            <Button type="button" size="sm" onClick={save} disabled={busy || !trimmed || !looksValid}>
-              <Trans>Save</Trans>
-            </Button>
-          </>
-        }
-      >
-        <div className="conn-dialog-section">
+  // With a plan on offer the dialog holds two ways to pay, and each is a card
+  // that says what it is and what it costs (`.conn-way`). A provider with one
+  // way keeps its field bare.
+  const keySection = (
+        <div className={planOffered ? "conn-way" : "conn-dialog-section"}>
+          {planOffered && (
+            <div className="conn-way-head">
+              <SourceMark>
+                <KeyRound className="size-5" strokeWidth={1.75} />
+              </SourceMark>
+              <div className="min-w-0">
+                <h3 className="conn-way-name">
+                  <Trans>Your own key</Trans>
+                </h3>
+                <p className="conn-way-cost">{i18n._(COST.user)}</p>
+              </div>
+            </div>
+          )}
           <div className="conn-field">
-            <Label htmlFor={`provider-${provider.id}`}>
-              <Trans>API key</Trans>
+            {/* The card's name is the label a sighted reader uses; the field
+                still needs one of its own. */}
+            <Label htmlFor={`provider-${provider.id}`} className={planOffered ? "sr-only" : undefined}>
+              <Trans>Key</Trans>
             </Label>
             {/* The toggle sits inside the field rather than beside it. As a
                 sibling button it was a second control competing with Save for
@@ -503,32 +519,21 @@ export default function ProviderCard({
                 </p>
               ) : keyStorage !== STORAGE_NONE ? (
                 <StorageBadge storage={keyStorage} detail />
-              ) : (
-                // Nothing saved yet, so this describes where the next save lands
-                // rather than where anything currently is.
+              ) : desktop ? (
+                // Nothing saved yet, so this says where the next save lands.
+                // What the keychain costs, before the save rather than
+                // discovered later: the key reaches Duct only with a request
+                // from this app, so work that runs while it is closed waits.
                 <p className="conn-hint">
-                  {desktop ? (
-                    // What the keychain costs, said before the save rather than
-                    // discovered later: the key only reaches Duct with a request
-                    // from this app, so work that would run while it is closed
-                    // (filing what a chat taught Duct, for one) waits for it.
-                    <Trans>
-                      Will be stored in your OS keychain on this machine. Duct can use it only
-                      while the app is open, so anything that runs while it’s closed waits until
-                      you’re back.
-                    </Trans>
-                  ) : remember ? (
-                    <Trans>
-                      Will be encrypted and stored on Duct, so scheduled runs use your key too.
-                    </Trans>
-                  ) : (
-                    <Trans>
-                      Will be kept in this browser session only — cleared when you close the tab,
-                      and unavailable to scheduled runs.
-                    </Trans>
-                  )}
+                  <Trans>Kept in this computer’s keychain. Duct can use it while the app is open.</Trans>
                 </p>
-              )}
+              ) : !remember ? (
+                // On the web the checkbox below says where a saved key goes;
+                // only the other answer needs a line of its own.
+                <p className="conn-hint">
+                  <Trans>Kept until you close this tab. Scheduled runs can’t use it.</Trans>
+                </p>
+              ) : null}
               {mismatched && (
                 <p className="conn-hint conn-hint--alert" role="alert">
                   {tile.detail}
@@ -568,10 +573,7 @@ export default function ProviderCard({
               )}
               {remembered && (
                 <p className="conn-hint">
-                  <Trans>
-                    A saved key is already in use. Paste a new one to replace it, or
-                    choose Remove key to forget it.
-                  </Trans>
+                  <Trans>A key is saved. Paste a new one to replace it.</Trans>
                 </p>
               )}
               {!desktop && (
@@ -582,7 +584,7 @@ export default function ProviderCard({
                     disabled={busy}
                   />
                   <span>
-                    <Trans>Remember this key on Duct</Trans>
+                    <Trans>Save it to Duct, so scheduled runs can use it</Trans>
                   </span>
                 </label>
               )}
@@ -601,26 +603,34 @@ export default function ProviderCard({
           )}
 
         </div>
+  );
 
-        {/* The other way to pay for this provider. Under the key field, not
-            above it: someone who already has a key should not have to read
-            past a plan they may not want. */}
-        {planOffered && (
-          <div className="conn-dialog-section">
-            {/* "Or" offers a choice. Once the choice is made it is just the
-                name of what is connected. */}
-            <h3 className="conn-dialog-heading">
-              {planConnected ? <Trans>Your ChatGPT plan</Trans> : <Trans>Or use your ChatGPT plan</Trans>}
-            </h3>
+  // The other way to pay for this provider.
+  const planSection = planOffered && (
+          <div className="conn-way">
+            {/* The plan by its own name once the sign-in reports one, and
+                what it costs: the two things an account card says. */}
+            <div className="conn-way-head">
+              <SourceMark>{logo}</SourceMark>
+              <div className="min-w-0">
+                <h3 className="conn-way-name">
+                  {planConnected && plan.status.plan_type ? planLabel(plan.status.plan_type) : <Trans>ChatGPT plan</Trans>}
+                </h3>
+                <p className="conn-way-cost">{i18n._(COST.subscription)}</p>
+              </div>
+            </div>
             {/* Only before signing in. Afterwards this was three lines
                 arguing for something the user had already chosen, directly
                 above the row that says they chose it. */}
             {!settling && !planConnected && !planUnreadable && (
               <p className="conn-hint">
-                <Trans>
-                  Runs GPT models on a plan you already pay for. Signing in opens your
-                  browser; Duct never sees your password or your chats.
-                </Trans>
+                {plan.available ? (
+                  <Trans>No key needed. You sign in at OpenAI, so Duct never sees your password.</Trans>
+                ) : desktop ? (
+                  <Trans>Update the desktop app to sign in with ChatGPT.</Trans>
+                ) : (
+                  <Trans>No key needed, in the desktop app.</Trans>
+                )}
               </p>
             )}
 
@@ -635,7 +645,6 @@ export default function ProviderCard({
                     <Trans>
                       Signed in as <b>{planAccount}</b>
                     </Trans>
-                    {plan.status.plan_type ? ` · ${planLabel(plan.status.plan_type)}` : ""}
                   </span>
                   {/* Disconnect + Reconnect, in that order and those variants,
                       because that is what every OAuth connection in this app
@@ -672,7 +681,12 @@ export default function ProviderCard({
                 </div>
               ) : (
                 <div className="flex flex-wrap items-center gap-2">
-                  <Button type="button" size="sm" onClick={signInPlan} disabled={Boolean(planBusy)}>
+                  <Button
+                    type="button"
+                    variant={planFirst || planUnreadable ? "default" : "outline"}
+                    onClick={signInPlan}
+                    disabled={Boolean(planBusy)}
+                  >
                     {signingIn ? (
                       <Trans>Waiting for your browser…</Trans>
                     ) : planUnreadable ? (
@@ -690,30 +704,19 @@ export default function ProviderCard({
                   )}
                 </div>
               )
-            ) : (
+            ) : !desktop ? (
               // Not this surface: the OAuth redirect lands on a loopback port,
               // and only a program on the user's machine can be listening.
-              <ol className="conn-steps">
-                <li>
-                  {desktop ? (
-                    <Trans>Update the desktop app — this version can’t run the sign-in.</Trans>
-                  ) : (
-                    <Trans>
-                      Install the desktop app. Signing in hands the result back to a program on
-                      your computer, which a web page cannot receive.
-                    </Trans>
-                  )}
-                </li>
-                <li>
-                  {/* No "&rarr; Providers" step any more: the page's own name
-                      carries the word, and repeating it read as two hops. */}
-                  <Trans>
-                    Open <b>Settings → Models & providers → OpenAI</b> and choose{" "}
-                    <b>Continue with ChatGPT</b>.
-                  </Trans>
-                </li>
-              </ol>
-            )}
+              // That used to be a numbered list explaining why; the reader
+              // needs the one link that gets them there.
+              <div>
+                <Button asChild variant="outline" size="sm">
+                  <a href={DESKTOP_DOWNLOAD_URL} target="_blank" rel="noreferrer">
+                    <Trans>Get the desktop app</Trans>
+                  </a>
+                </Button>
+              </div>
+            ) : null}
 
             {!settling && planUnreadable && (
               <p className="conn-hint conn-hint--alert" role="alert">
@@ -725,24 +728,90 @@ export default function ProviderCard({
                 {planError}
               </p>
             )}
-            <p className="conn-hint">
-              {saved || remembered ? (
-                <Trans>
-                  Your key is used before the plan. Scheduled runs happen with no app open, so
-                  they always need a key.
-                </Trans>
-              ) : (
-                <Trans>Scheduled runs happen with no app open, so they always need a key.</Trans>
-              )}
-            </p>
-            {!desktop && (
+            {/* Only once the plan is connected, when it is true of what they
+                have. Before that it was a warning about a choice not yet made. */}
+            {planConnected && (
               <p className="conn-hint">
-                <a className="app-link" href={DESKTOP_DOWNLOAD_URL} target="_blank" rel="noreferrer">
-                  <Trans>Get the desktop app →</Trans>
-                </a>
+                {saved || remembered ? (
+                  <Trans>Your key is used first. Scheduled runs use it too.</Trans>
+                ) : (
+                  <Trans>Scheduled runs need a key: a plan works only while Duct is open.</Trans>
+                )}
               </p>
             )}
           </div>
+        );
+
+  return (
+    <>
+      <ConnectorTile
+        logo={logo}
+        title={title || provider.label}
+        kind={kind}
+        tag={planOffered && !kind ? i18n._(PLAN_TAG) : undefined}
+        description={summary || provider.description}
+        tone={tile.tone}
+        status={tile.label}
+        storage={settling ? undefined : storage}
+        onClick={() => setOpen(true)}
+      />
+
+      <ConnectorDialog
+        open={open}
+        onOpenChange={openChange}
+        logo={logo}
+        title={provider.label}
+        description={adds || provider.description}
+        // Where the key stands, said once, beside the title — the same place
+        // every other connector says it. It used to be a `status-pill` down in
+        // the action row, which is both a second answer to a question the
+        // header already answers and the pill DESIGN.md lists to retire.
+        status={
+          <span className="conn-state">
+            <span className="conn-state-glyph" title={tile.detail}>
+              <ConnectorDot tone={tile.tone} label={tile.label} />
+            </span>
+            <StorageBadge storage={settling ? undefined : storage} />
+          </span>
+        }
+        footer={
+          <>
+            {/* "Remove key", not "Remove": this dialog can hold two
+                credentials at once, and a bare verb in the footer does not say
+                which of them it drops. */}
+            {(saved || remembered || mismatched || unreadable) && (
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={() => setConfirmingRemove(true)}
+                disabled={busy}
+              >
+                <Trans>Remove key</Trans>
+              </Button>
+            )}
+            {/* One filled button a view. Where the sign-in leads, it is the
+                filled one and saving a key is the other way. */}
+            <Button
+              type="button"
+              variant={planFirst ? "outline" : "default"}
+              onClick={save}
+              disabled={busy || !trimmed || !looksValid}
+            >
+              <Trans>Save key</Trans>
+            </Button>
+          </>
+        }
+      >
+        {planFirst ? (
+          <>
+            {planSection}
+            {keySection}
+          </>
+        ) : (
+          <>
+            {keySection}
+            {planSection}
+          </>
         )}
       </ConnectorDialog>
 

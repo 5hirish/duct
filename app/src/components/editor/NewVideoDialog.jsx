@@ -16,7 +16,8 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { EditorProblem } from "@/hooks/useEditorVideo";
 import { useExpectedCost } from "@/hooks/useExpectedCost";
 import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
-import { addVideo, speechReady } from "@/lib/editorApi";
+import { addVideo } from "@/lib/editorApi";
+import { speechPlan } from "@/lib/editorSpeech";
 import { probeBody, titleFromPath } from "@/lib/editor";
 import { CutLevel } from "@/lib/editorEnums";
 import { EditorJob, GLANCE_BATCH, JobError, listRecordings, runJob } from "@/lib/editorShell";
@@ -32,7 +33,7 @@ import LevelPicker from "./LevelPicker";
 import RecordingThumb, { RecordingFacts } from "./RecordingThumb";
 import SpeechKeys from "./SpeechKeys";
 import { FileTile, FolderTile, RecordTile } from "./StartTile";
-import { PROVIDERS_HREF } from "./copy";
+import { PROVIDERS_HREF, TRANSCRIPTS_HREF } from "./copy";
 
 // Past this many recordings a list is searched, not scanned.
 const FILTER_FROM = 8;
@@ -70,7 +71,7 @@ export default function NewVideoDialog({
   glance,
   canGlance,
   probe = probeRecording,
-  askSpeech = speechReady,
+  askSpeech = speechPlan,
 }) {
   const { i18n, t } = useLingui();
   const grants = useMemo(() => (folders?.grants || []).filter((g) => g.available), [folders?.grants]);
@@ -258,6 +259,12 @@ export default function NewVideoDialog({
             <p className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs">
               <SpeechKeys works={speech.works_with} />{" "}
               <Link href={PROVIDERS_HREF} className="font-medium underline underline-offset-2"><Trans>Add a key</Trans></Link>
+              {speech.canHere && (
+                <>
+                  {" "}
+                  <Link href={TRANSCRIPTS_HREF} className="font-medium underline underline-offset-2"><Trans>Or transcribe on this computer, free</Trans></Link>
+                </>
+              )}
             </p>
           )}
           <EditorProblemNotice problem={adder?.failed ? { step: "add", code: EditorProblem.NOT_ADDED } : problem} />
@@ -268,7 +275,14 @@ export default function NewVideoDialog({
         <DialogFooter>
           <p className="mr-auto flex max-w-80 items-start gap-2 self-center text-xs text-muted-foreground">
             <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-            {cost ? (
+            {/* Transcribed here, only the words go on to the model that marks the cuts. */}
+            {speech?.here ? (
+              cost ? (
+                <Trans>{cost} on your own model keys. Transcribed on this computer: the transcript leaves it, the audio and video stay.</Trans>
+              ) : (
+                <Trans>Transcribed on this computer: the transcript leaves it, the audio and video stay.</Trans>
+              )
+            ) : cost ? (
               <Trans>{cost} on your own model keys. Audio and transcript leave this computer, the video stays.</Trans>
             ) : (
               <Trans>On your own model keys. Audio and transcript leave this computer, the video stays.</Trans>

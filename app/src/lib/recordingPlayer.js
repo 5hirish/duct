@@ -39,7 +39,9 @@ const playable = (track) => typeof track?.url === "string" && track.url.length >
 
 /**
  * What to play for a recording: `{ media }` with `video: { url }` and, for a
- * take from Duct's recorder, `voice` and `camera` (`{ url, startsAfterMs }`);
+ * take from Duct's recorder, `voice` and `camera` (`{ url, startsAfterMs }`),
+ * the camera also with `off` when it was switched off while recording (the
+ * stretches of the video it was off for, `[[from, to]]` in seconds);
  * `{ code }` (a `JobCode`) when it cannot be opened; null where there is no
  * player to show at all.
  */
@@ -58,7 +60,26 @@ export async function openRecording(grantId, path, { invoke = tauri, supported =
   for (const track of ["voice", "camera"]) {
     if (playable(opened[track])) media[track] = { url: opened[track].url, startsAfterMs: Number(opened[track].startsAfterMs) || 0 };
   }
+  const off = stretchesOff(opened.camera?.off);
+  if (media.camera && off.length) media.camera.off = off;
   return { media };
+}
+
+/** The stretches that are plainly a from and a later to, in seconds; anything else in the list is passed over. */
+function stretchesOff(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((pair) => Array.isArray(pair) && pair.length === 2 && pair.every(Number.isFinite) && pair[0] >= 0 && pair[1] > pair[0])
+    .map(([from, to]) => [from / 1000, to / 1000]);
+}
+
+/**
+ * Whether a take's camera was switched off at this moment of the recording.
+ * Its file is one file, the picture standing still through such a stretch, so
+ * the player hides it there, as the render does.
+ */
+export function cameraOffAt(camera, seconds) {
+  return (camera?.off || []).some(([from, to]) => seconds >= from && seconds < to);
 }
 
 // ---------------------------------------------------------------------------

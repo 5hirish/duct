@@ -546,7 +546,11 @@ class Piece(_Body):
 
 
 def _speaker(user: User, user_keys: dict) -> tuple[speech.Speaker, str] | None:
-    return speech.choose(user_keys, stored_keys_for(user.id))
+    """Who transcribes for this person and on which key: their saved pick
+    where a key of theirs can run it (``speech.choose``)."""
+    return speech.choose(
+        user_keys, stored_keys_for(user.id), preferred=get_model_settings(user.id).speech_model,
+    )
 
 
 def _cuts_usd_per_minute(user: User, user_keys: dict) -> float | None:

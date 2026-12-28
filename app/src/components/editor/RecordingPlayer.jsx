@@ -17,8 +17,9 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { Trans } from "@lingui/react/macro";
 import { isAudioPath } from "@/lib/editor";
 import { JobCode } from "@/lib/editorShell";
-import { marksOn, momentsOn, pastCuts } from "@/lib/recordingPlayer";
+import { cameraOffAt, marksOn, momentsOn, pastCuts } from "@/lib/recordingPlayer";
 import { Switch } from "@/components/ui/switch";
+import { cn } from "@/lib/utils";
 import PlayerFrame, { FULL_VOLUME, usePlayerSettings } from "./PlayerFrame";
 
 const NO_CUTS = [];
@@ -322,7 +323,8 @@ export default function RecordingPlayer({ answer, path, seconds, width, height, 
             onError={() => setBroken(true)}
           />
           {media.camera && (
-            <video ref={camera} src={media.camera.url} preload="auto" playsInline muted aria-hidden="true" className="recording-camera" onLoadedMetadata={() => align(true)} />
+            // Kept playing while it is hidden, so it is in step the moment the camera was switched on again.
+            <video ref={camera} src={media.camera.url} preload="auto" playsInline muted aria-hidden="true" className={cn("recording-camera", cameraOffAt(media.camera, at) && "invisible")} onLoadedMetadata={() => align(true)} />
           )}
         </div>
       )}

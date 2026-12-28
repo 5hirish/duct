@@ -126,7 +126,7 @@ const TryAgain = ({ onRetry }) => <Button className={`${TARGET} self-start`} onC
 export function NoKey({ onRetry }) {
   return (
     <Resting title="Today's idea needs an AI key" action={<TryAgain onRetry={onRetry} />}>
-      <Lead>Duct writes the idea with your own AI key, and there isn't one yet. Add a key under Models &amp; providers, in the menu by your name, then try again.</Lead>
+      <Lead>Duct writes the idea with your own AI key, and there isn't one yet. Add a key under Your AI, in the menu by your name, then try again.</Lead>
     </Resting>
   );
 }

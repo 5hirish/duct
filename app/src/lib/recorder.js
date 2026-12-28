@@ -156,8 +156,10 @@ export async function recorderSupported(shellInfo = getShellInfo) {
  *   status()            → { phase, seconds?, paused?, file?, code? }. `seconds` is how much
  *                         is recorded, so it stands still while a take is paused. A saved
  *                         `file` says how many moments were marked in it (`marks`), how
- *                         many times the mic was muted (`mutes`) and how many times the
- *                         take was paused (`pauses`), on a shell that has those keys
+ *                         many times the mic was muted (`mutes`), how many times the
+ *                         take was paused (`pauses`) and how many times the computer's
+ *                         sound and the camera were switched (`soundSwitches`,
+ *                         `cameraSwitches`), on a shell that has those keys
  *   reveal(grantId, path) → shows the file in Finder
  */
 export function shellRecorder(invoke = tauri) {

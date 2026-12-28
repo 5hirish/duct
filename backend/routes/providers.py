@@ -40,6 +40,8 @@ from agents.engines import (
     ollama_ready,
     resolve_engine_model,
 )
+from agents.local_facts import FACTS as LOCAL_FACTS
+from agents.media_facts import IMAGE_FACTS, SPEECH_FACTS, VIDEO_FACTS
 from agents.models import (
     MODEL_LABELS,
     DEFAULT_IMAGE_MODELS,
@@ -81,7 +83,7 @@ from service.auth import (
     get_current_user_optional,
     get_user_provider_keys,
 )
-from service import compatible
+from service import compatible, speech
 from service.provider_keys import (
     delete_provider_key,
     has_stored_provider_keys,
@@ -89,6 +91,7 @@ from service.provider_keys import (
     stored_provider_keys,
 )
 from service.ratelimit import RateLimit
+from utils.strings import titleize
 
 logger = logging.getLogger(__name__)
 
@@ -160,6 +163,31 @@ _MODEL_TIER_HINT: dict[str, Tier] = {
 
 
 
+# What a provider's key adds, in the words the Your AI page lists them under.
+# Read from the tables each kind of call resolves against, so a provider that
+# gains a picture or a transcription model says so here the same day and the
+# page never keeps a list of its own.
+CAN_WRITE = "writing"
+CAN_DRAW = "pictures"
+CAN_FILM = "video"
+CAN_TRANSCRIBE = "transcripts"
+_SPEECH_PROVIDERS = frozenset(speaker.provider for speaker in speech.SPEAKERS)
+
+
+def _can(provider: Provider) -> list[str]:
+    """The kinds of work a key from ``provider`` makes possible, in page order."""
+    can = []
+    if any(provider in supported for supported in ENGINE_SUPPORTED_PROVIDERS.values()):
+        can.append(CAN_WRITE)
+    if provider in IMAGE_PROVIDER_ORDER:
+        can.append(CAN_DRAW)
+    if provider in VIDEO_PROVIDER_ORDER:
+        can.append(CAN_FILM)
+    if provider in _SPEECH_PROVIDERS:
+        can.append(CAN_TRANSCRIBE)
+    return can
+
+
 def _engines_for(provider: Provider) -> list[str]:
     return [e.value for e in Engine if provider in ENGINE_SUPPORTED_PROVIDERS.get(e, frozenset())]
 
@@ -181,6 +209,12 @@ def providers_status(
     * ``cloud``        — Duct's hosted key; our account is paying
     * ``subscription`` — the user's own ChatGPT plan, signed in on this desktop
     * ``none``         — nothing; this provider cannot be reached
+
+    ``can`` on each row is what a key from that provider adds (writing,
+    pictures, video, transcripts). ``speech`` and ``scheduled`` beside
+    ``images`` and ``videos`` are the same kind of answer for the two jobs that
+    had none: which provider a transcript would run on, and whether a run
+    nobody starts has anything to spend.
 
     The env/cloud split matters: they are the same config field and completely
     different answers to "who is paying for this run". So does user/stored: only
@@ -215,6 +249,11 @@ def providers_status(
     # there. Kept beside the tiles rather than inside them because it is not a
     # fact about the provider, it is a fact about one kind of call.
     media_sources: dict[str, str] = {}
+    # And what a run nobody starts would see: a saved or server key always, a
+    # key this request carries only while the app that sent it stays open
+    # (service/lent_keys.py), a plan never. Its own map because a header key
+    # outranks a saved one on the tile, and here the saved one is the answer.
+    background_sources: dict[str, str] = {}
     for provider in Provider:
         label, description = _PROVIDER_LABELS.get(provider, (provider.value, ""))
         if provider is Provider.OLLAMA:
@@ -236,8 +275,10 @@ def providers_status(
                 "keyless": True,
                 "configured": bool(server_url()),
                 "engines": _engines_for(provider),
+                "can": _can(provider),
             })
             media_sources[provider.value] = "none"
+            background_sources[provider.value] = "instance" if ready else "none"
             continue
         # Not `bool(...)`: a supplied value that this provider cannot accept
         # is not a key, and calling it one is what made the Anthropic tile
@@ -265,6 +306,12 @@ def providers_status(
             )
         else:
             media_sources[provider.value] = source
+        background_sources[provider.value] = (
+            "stored" if has_stored
+            else server_source if has_server
+            else "user" if source == "user"
+            else "none"
+        )
 
         row = {
             "id": provider.value,
@@ -282,6 +329,12 @@ def providers_status(
             "key_mismatch": bool(supplied) and not has_user,
             "keyless": False,
             "engines": _engines_for(provider),
+            "can": _can(provider),
+            # What a picture, a clip or a transcript would spend here: the
+            # tile's source, except that a plan is none. The page offers each
+            # account as a choice for those jobs, and "connected" alone would
+            # offer a ChatGPT plan that cannot draw.
+            "media": media_sources[provider.value],
         }
         if source == "subscription":
             # Which ChatGPT plan, and the one model it serves when it serves
@@ -305,6 +358,8 @@ def providers_status(
             media_sources, preferred_video_model(settings.video_model),
             VIDEO_PROVIDER_ORDER, DEFAULT_VIDEO_MODELS,
         ),
+        "speech": _speech_status(media_sources, settings.speech_model),
+        "scheduled": _scheduled_status(background_sources, settings.tiers),
         # The desktop shell decides whether it *can* offer "Continue with
         # ChatGPT"; this decides whether it *may*. An undocumented backend
         # needs a switch that does not wait for an app release.
@@ -366,6 +421,59 @@ def _media_status(media_sources: dict[str, str], wanted, order, defaults) -> dic
         if source != "none":
             return {"provider": provider.value, "model": defaults[provider].value, "source": source}
     return {"provider": None, "model": None, "source": "none"}
+
+
+def _speech_status(media_sources: dict[str, str], preferred: str = "") -> dict:
+    """Which provider a transcript would run on, by ``speech.choose``'s rule:
+    the saved pick (``preferred``, a speaker's model id) when a key of the
+    person's own can run it, else the person's own key before one the instance
+    lends, whatever the order of the two providers. A ChatGPT plan never
+    appears, since no speaker is OpenAI's; ``media_sources`` already reads
+    that provider without it."""
+    def row(speaker: speech.Speaker, source: str) -> dict:
+        return {"provider": speaker.provider.value, "model": speaker.model, "source": source}
+
+    picked = speech.speaker_of(preferred)
+    if picked is not None:
+        source = media_sources.get(picked.provider.value, "none")
+        if source in speech.OWN_KEY_SOURCES:
+            return row(picked, source)
+    lent = None
+    for speaker in speech.SPEAKERS:
+        source = media_sources.get(speaker.provider.value, "none")
+        if source in speech.OWN_KEY_SOURCES:
+            return row(speaker, source)
+        if source != "none" and lent is None:
+            lent = row(speaker, source)
+    return lent or {"provider": None, "model": None, "source": "none"}
+
+
+def _scheduled_status(background_sources: dict[str, str], tier_map: dict[str, str]) -> dict:
+    """What a run nobody starts would spend (``routes/schedule_jobs.py``).
+
+    Saved keys first, then the keys this person's open app lends
+    (``service/lent_keys.py``), which last only while the app is open:
+    ``while_open`` says the answer is the second kind, because "set up" and
+    "set up as long as you leave the window open" are different promises. A
+    ChatGPT plan is neither, so ``background_sources`` never holds one.
+    """
+    always = {name for name, source in background_sources.items() if source not in ("none", "user")}
+    lent = {name for name, source in background_sources.items() if source == "user"}
+    # Any job on the Standard tier: the ladder depends on the tier, not the job.
+    job = next(j for j in Job if JOB_TIER[j] is Tier.STANDARD)
+    for reach, while_open in ((always, False), (always | lent, True)):
+        reachable = frozenset(provider for provider in Provider if provider.value in reach)
+        resolution = resolve_tier_model(job, Engine.V1, tier_map=tier_map, reachable=reachable) if reachable else None
+        if resolution is not None:
+            model = getattr(resolution.model, "value", str(resolution.model))
+            name = getattr(provider_of(model), "value", None)
+            return {
+                "provider": name,
+                "model": model,
+                "source": background_sources.get(name or "", "none"),
+                "while_open": while_open,
+            }
+    return {"provider": None, "model": None, "source": "none", "while_open": False}
 
 
 class StoreProviderKeyRequest(BaseModel):
@@ -743,12 +851,69 @@ def get_models_catalogue(
     return models_catalogue(endpoint=compatible.unpack(credential))
 
 
+# A speaker's model is open when it is one Duct also runs on the person's
+# computer under an open licence: that licence, read from the maker's own
+# repository (``agents/local_facts.py``), is the only one a feed gives for it.
+_OPEN_UPSTREAMS = frozenset(row["upstream"] for row in LOCAL_FACTS.values() if row["open"])
+
+
+def _listed_label(model_id: str, facts: dict[str, dict]) -> str:
+    """The feed's name for a model, else its label (``MODEL_LABELS``, which
+    takes the same feed's names), else its id."""
+    return (facts.get(model_id) or {}).get("name") or MODEL_LABELS.get(model_id, model_id)
+
+
+def _id_read_aloud(model_id: str) -> str:
+    """A name for a model no feed lists yet, computed from its id and never
+    typed: any "vendor/" dropped, each word capitalised, a version token kept
+    as written (``grok-voice-transcribe-2.0`` reads "Grok Voice Transcribe
+    2.0"). It is the id read aloud and nothing more, used only until a feed
+    lists the model and its own name takes over."""
+    words = model_id.rsplit("/", 1)[-1].split("-")
+    return " ".join(
+        word if any(char.isdigit() for char in word) else titleize(word) for word in words if word
+    )
+
+
+def _image_facts(model_id: str) -> dict:
+    """What the feeds say of a picture model, in the catalogue's keys. A model
+    they do not list yet has every fact unknown (``None``, no sizes), so the
+    page shows less about it rather than a guess."""
+    row = IMAGE_FACTS.get(model_id) or {}
+    price = row.get("price")
+    return {
+        "name": row.get("name"),
+        "sizes": list(row.get("sizes") or ()),
+        "references": (
+            None if row.get("references_max") is None
+            else {"min": row["references_min"], "max": row["references_max"]}
+        ),
+        "transparent": row.get("transparent"),
+        "vector": row.get("vector"),
+        "price": dict(price) if price else None,
+        "open": row.get("open"),
+        "retired": row.get("retired"),
+    }
+
+
+def _video_facts(model_id: str) -> dict:
+    """The same for a video model: the unit its price is counted in and no
+    rate, since a clip's cost moves with its length, size and sound."""
+    row = VIDEO_FACTS.get(model_id) or {}
+    return {name: row.get(name) for name in ("name", "open", "retired", "price_unit")}
+
+
 def models_catalogue(endpoint: compatible.Endpoint | None = None) -> dict:
     """Every model the tier pickers may offer, plus the defaults and the job map.
 
     The job map ships so the settings page can render "what runs on each tier"
     without a second round trip and without a copy of ``JOB_TIER`` in
     JavaScript that would silently stop matching.
+
+    What the page says *about* a picture, video, transcript or on-computer
+    model (its name, sizes, price, licence) is read from the generated facts
+    (``agents/media_facts.py``, ``agents/local_facts.py``) and never typed
+    here: what no feed holds is ``None``, and the page leaves it out.
     """
     models = []
     for model in ModelName:
@@ -808,9 +973,10 @@ def models_catalogue(endpoint: compatible.Endpoint | None = None) -> dict:
         "image_models": [
             {
                 "id": model.value,
-                "label": MODEL_LABELS.get(model.value, model.value),
+                "label": _listed_label(model.value, IMAGE_FACTS),
                 "provider": provider_of(model).value,
                 "default": DEFAULT_IMAGE_MODELS.get(provider_of(model)) is model,
+                **_image_facts(model.value),
             }
             for model in ImageModel
         ],
@@ -818,13 +984,50 @@ def models_catalogue(endpoint: compatible.Endpoint | None = None) -> dict:
         "video_models": [
             {
                 "id": model.value,
-                "label": MODEL_LABELS.get(model.value, model.value),
+                "label": _listed_label(model.value, VIDEO_FACTS),
                 "provider": provider_of(model).value,
                 "default": DEFAULT_VIDEO_MODELS.get(provider_of(model)) is model,
+                **_video_facts(model.value),
             }
             for model in VideoModel
         ],
         "video_provider_order": [provider.value for provider in VIDEO_PROVIDER_ORDER],
+        # Best first, as a transcript picks them (``speech.choose``). ``label``
+        # is the account the model runs on; ``name`` is the model: the feed's
+        # name for it, else its id read aloud, never the account's.
+        "speech_models": [
+            {
+                "id": speaker.model,
+                "provider": speaker.provider.value,
+                "label": speaker.label,
+                "name": (SPEECH_FACTS.get(speaker.model) or {}).get("name") or _id_read_aloud(speaker.model),
+                "usd_per_hour": speaker.usd_per_hour,
+                "measured": speaker.measured,
+                "open": speaker.model in _OPEN_UPSTREAMS,
+            }
+            for speaker in speech.SPEAKERS
+        ],
+        # The models the desktop app runs on the person's own computer. The
+        # app downloads ``files`` and holds each to its hash, so the addresses
+        # ship from here and are pinned to one ``revision``.
+        "local_models": [
+            {
+                "id": model_id,
+                "job": row["job"],
+                "name": row["name"],
+                "maker": row["maker"],
+                "maker_name": row["maker_name"],
+                "licence": row["licence"],
+                "open": row["open"],
+                "languages": list(row["languages"]),
+                "language_count": len(row["languages"]),
+                "bytes": row["bytes"],
+                "revision": row["revision"],
+                "engine": row["engine"],
+                "files": [dict(entry) for entry in row["files"]],
+            }
+            for model_id, row in LOCAL_FACTS.items()
+        ],
     }
 
 

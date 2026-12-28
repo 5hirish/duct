@@ -40,6 +40,8 @@ const TAKE_VERSION: u64 = 1;
 // A click is about 30 bytes, so this is hours of clicking.
 const MAX_TAKE_BYTES: u64 = 4 * 1024 * 1024;
 const MAX_GAP_MS: i64 = 600_000;
+/// The most stretches a camera is listed as switched off for; `MAX_OFF` in the render helper's take.mjs.
+const MAX_OFF: usize = 200;
 
 /// Left as they are in an address; everything else is escaped.
 const PLAIN: &AsciiSet = &NON_ALPHANUMERIC.remove(b'-').remove(b'_').remove(b'.').remove(b'/');
@@ -124,7 +126,10 @@ fn take_beside(store: &grants::Store, grant_id: &str, rel: &str) -> Option<Value
 
 /// `{ ok, video: { url }, voice?: { url, startsAfterMs }, camera?: {…} }`:
 /// the recording, and the files Duct's recorder made with it. A track whose
-/// file is gone is left out, like the render leaves it out.
+/// file is gone is left out, like the render leaves it out. A camera that
+/// was switched off while recording also has `off`, the stretches of the
+/// video it was off for (`[[fromMs, toMs]]`), so the page hides it there as
+/// the render does.
 pub fn open(store: &grants::Store, grant_id: &str, rel: &str) -> Value {
     if let Err(code) = recording(store, grant_id, rel) {
         return json!({ "ok": false, "code": code.as_str() });
@@ -140,8 +145,23 @@ pub fn open(store: &grants::Store, grant_id: &str, rel: &str) -> Value {
             continue;
         }
         out[track] = json!({ "url": address(grant_id, &path), "startsAfterMs": after_ms });
+        let off = camera_off(&said["off"]);
+        if track == "camera" && !off.is_empty() {
+            out[track]["off"] = json!(off);
+        }
     }
     out
+}
+
+/// The stretches a take file says its camera was off for, the ones that are
+/// plainly a from and a later to, in milliseconds: anything else in the list
+/// is passed over, as the render helper passes it over.
+fn camera_off(said: &Value) -> Vec<[i64; 2]> {
+    let pair = |pair: &Value| match (pair.as_array().map(Vec::as_slice), pair[0].as_i64(), pair[1].as_i64()) {
+        (Some([_, _]), Some(from), Some(to)) if from >= 0 && to > from => Some([from, to]),
+        _ => None,
+    };
+    said.as_array().map(|list| list.iter().take(MAX_OFF).filter_map(pair).collect()).unwrap_or_default()
 }
 
 /// Where to play a recording from. The path is checked like any other the
@@ -360,13 +380,23 @@ mod tests {
         }
         // Written by the recorder's own function, with more clicks than `device_call` would read whole.
         let clicks = (0..2000).map(|n| json!({ "ms": n, "x": 10, "y": 20 })).collect();
-        let notes = crate::recorder::take_notes("takes/a.mp4", &[("takes/a.voice.mp4", 103), ("takes/a.voice-2.mp4", 9_000)], Some(("takes/a.camera.mov", -1014)), Some(clicks), &[5_000], &[]);
+        let notes = crate::recorder::take_notes("takes/a.mp4", &[("takes/a.voice.mp4", 103), ("takes/a.voice-2.mp4", 9_000)], Some(("takes/a.camera.mov", -1014, &[])), Some(clicks), &[5_000], &[], &[]);
         desk.put("takes/a.take.json", notes.to_string().as_bytes());
         let opened = open(&desk.store, &desk.grant, "takes/a.mp4");
         assert_eq!(opened["voice"]["startsAfterMs"], 103);
         assert_eq!(opened["camera"]["startsAfterMs"], -1014);
+        assert!(opened["camera"].get("off").is_none() && opened["voice"].get("off").is_none());
         let camera = desk.ask(opened["camera"]["url"].as_str().unwrap(), Some("bytes=0-1"));
         assert_eq!(camera.headers()[header::CONTENT_TYPE], "video/quicktime");
+
+        // A camera that was switched off says for which stretches, the ones that are plainly a from and a later to.
+        let mut switched = crate::recorder::take_notes("takes/a.mp4", &[("takes/a.voice.mp4", 103)], Some(("takes/a.camera.mov", -1014, &[(8_000, 21_500)])), None, &[], &[], &[]);
+        switched["camera"]["off"].as_array_mut().unwrap().extend([json!([30_000, 29_000]), json!("soon"), json!([1, 2, 3]), json!([-4, 9]), json!([40_000, 41_000])]);
+        switched["voice"]["off"] = json!([[1, 2]]);
+        std::fs::write(desk.folder.path().join("takes/a.take.json"), switched.to_string()).unwrap();
+        let opened = open(&desk.store, &desk.grant, "takes/a.mp4");
+        assert_eq!(opened["camera"]["off"], json!([[8_000, 21_500], [40_000, 41_000]]));
+        assert!(opened["voice"].get("off").is_none());
 
         // A track whose file went is left out, and the rest still plays.
         std::fs::remove_file(desk.folder.path().join("takes/a.camera.mov")).unwrap();

@@ -40,7 +40,7 @@ before changing a route's flow, layout or copy.
 | `(app)/editor/[videoId]` | Editor Studio: a recording on this computer, a cut list a person approves, the render and its publishing kit |
 | `(app)/connections` | The Toolbox (the old name stays: OAuth callbacks and the shell's deep link land there) |
 | `(app)/artifacts`, `activity`, `usage`, `memory` | Library, cross-agent feed, usage, memory |
-| `(app)/settings/models`, `profile`, `agents` | Tiers and providers; profile; connect your AI agent |
+| `(app)/settings/models`, `profile`, `agents` | Your AI (models, accounts, usage); profile; connect your AI agent |
 | `(app)/projects`, `project/[projectId]` (+ `members`, `memory`) | Projects; Project context; members; project memory |
 | `invite/[token]`, `authorize`, `open/audit/[conversationId]`, `r/[token]` | Signed-out entry points outside every group: invitation, agent consent, a member's link to an audit, a public share link |
 

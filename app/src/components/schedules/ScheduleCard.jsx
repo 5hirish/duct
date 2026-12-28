@@ -73,7 +73,7 @@ export const JOB_NAMES = {
 
 // What to do about a "Needs you", and where.
 const FIXES = {
-  no_model_key: { text: msg`Save a model key so a run can start without you.`, href: "/settings/models", action: msg`Models & providers` },
+  no_model_key: { text: msg`Save a model key so a run can start without you.`, href: "/settings/models?tab=accounts", action: msg`Your AI` },
   monthly_cap: { text: msg`It will run again next month, or raise the limit.`, href: null, action: null },
   not_member: { text: msg`Runs act as their creator. Recreate it from your account.`, href: null, action: null },
   no_repository: { text: msg`Connect a GitHub repository so there are releases to watch.`, href: "/connections?connector=github", action: msg`Toolbox` },

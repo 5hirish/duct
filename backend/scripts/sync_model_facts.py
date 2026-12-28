@@ -68,6 +68,7 @@ import json
 import sys
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 from typing import Any, NamedTuple
@@ -132,20 +133,27 @@ FACTS: dict[str, dict] = {
 '''
 
 
-def load(source: str | None) -> dict:
-    if source:
-        return json.loads(Path(source).read_text())
-    request = urllib.request.Request(SOURCE_URL, headers={"User-Agent": "duct-model-facts-sync"})
-    # Seven megabytes: a download cut short is a network blip, not drift, so
-    # it is tried once more before the run fails on it.
+def fetch(url: str, parse: Callable[[bytes], Any] = json.loads) -> Any:
+    """One public document, parsed. The sibling syncs (``sync_media_facts.py``,
+    ``sync_local_facts.py``) read their feeds through this too, so all three
+    treat a bad download alike."""
+    request = urllib.request.Request(url, headers={"User-Agent": "duct-model-facts-sync"})
+    # models.dev is seven megabytes: a download cut short is a network blip,
+    # not drift, so it is tried once more before the run fails on it.
     for attempt in (1, 2):
         try:
             with urllib.request.urlopen(request, timeout=60) as response:
-                return json.load(response)
+                return parse(response.read())
         except (http.client.IncompleteRead, urllib.error.URLError, TimeoutError, json.JSONDecodeError):
             if attempt == 2:
                 raise
     raise AssertionError("unreachable")
+
+
+def load(source: str | None) -> dict:
+    if source:
+        return json.loads(Path(source).read_text())
+    return fetch(SOURCE_URL)
 
 
 def entry_for(catalogue: dict, model: ModelName) -> tuple[str, dict | None, bool]:
@@ -201,50 +209,74 @@ def facts_from(catalogue: dict) -> tuple[dict[str, dict], list[str]]:
     return facts, unlisted
 
 
+def literal(value: Any) -> str:
+    """A fact as Python source, in the one style the generated facts modules
+    share (this one and the sibling syncs'): double quotes, digits grouped."""
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False)
+    if value is None or isinstance(value, (bool, float)):
+        return repr(value)
+    if isinstance(value, int):
+        return f"{value:_}"
+    if isinstance(value, tuple):
+        inner = ", ".join(literal(item) for item in value)
+        return f"({inner}{',' if len(value) == 1 else ''})"
+    if isinstance(value, dict):
+        return "{" + ", ".join(f"{literal(key)}: {literal(item)}" for key, item in value.items()) + "}"
+    raise TypeError(f"no facts-file spelling for {type(value).__name__}")
+
+
+def _fact(value: Any) -> str:
+    """A list of records (a model's files) takes a line each; the rest fit one."""
+    if isinstance(value, tuple) and value and all(isinstance(item, dict) for item in value):
+        return "(\n" + "".join(f"            {literal(item)},\n" for item in value) + "        )"
+    return literal(value)
+
+
+def rows_text(rows: dict[str, dict]) -> str:
+    """Rows as the body of a dict literal. One fact a line, so a changed
+    price is a one-line diff."""
+    return "".join(
+        f"    {literal(key)}: {{\n"
+        + "".join(f"        {literal(fact)}: {_fact(value)},\n" for fact, value in row.items())
+        + "    },\n"
+        for key, row in rows.items()
+    )
+
+
 def render(facts: dict[str, dict]) -> str:
-    """The text of ``agents/model_facts.py`` for these rows. One fact a line,
-    so a changed price is a one-line diff."""
-    rows = []
-    for model_id, row in facts.items():
-        rows.append(
-            f"    {json.dumps(model_id)}: {{\n"
-            f'        "listed": {json.dumps(row["listed"])},\n'
-            f'        "label": {json.dumps(row["label"], ensure_ascii=False)},\n'
-            f'        "window": {row["window"]:_},\n'
-            f'        "sees_images": {row["sees_images"]},\n'
-            f'        "price": {row["price"]},\n'
-            f"    }},\n"
-        )
-    return FILE_HEADER + "".join(rows) + "}\n"
+    """The text of ``agents/model_facts.py`` for these rows."""
+    return FILE_HEADER + rows_text(facts) + "}\n"
 
 
 class Change(NamedTuple):
-    """One fact that differs between the checked-in file and models.dev."""
+    """One fact that differs between the checked-in file and its feed."""
 
     model_id: str
     fact: str  # a row's key, or "row" for a whole row that appeared or left
     here: Any
     there: Any
-    listed: str  # where models.dev lists the model
+    listed: str  # where the feed lists the model
+    feed: str = "models.dev"
 
     def line(self) -> str:
-        return f"{self.model_id}: {self.fact} {self.here} here, {self.there} on models.dev ({self.listed})"
+        return f"{self.model_id}: {self.fact} {self.here} here, {self.there} on {self.feed} ({self.listed})"
 
 
-def changes(old: dict[str, dict], new: dict[str, dict]) -> list[Change]:
+def changes(old: dict[str, dict], new: dict[str, dict], feed: str = "models.dev") -> list[Change]:
     """What a sync would change, one fact each, so a reviewer can check every
     one against the provider's page."""
     found: list[Change] = []
     for model_id in sorted(set(old) | set(new)):
         before, after = old.get(model_id), new.get(model_id)
         if before is None:
-            found.append(Change(model_id, "row", "none", "listed", after["listed"]))
+            found.append(Change(model_id, "row", "none", "listed", after["listed"], feed))
         elif after is None:
-            # It left ModelName, or models.dev stopped listing it.
-            found.append(Change(model_id, "row", "present", "none", before["listed"]))
+            # It left the catalogue, or the feed stopped listing it.
+            found.append(Change(model_id, "row", "present", "none", before["listed"], feed))
         else:
             found.extend(
-                Change(model_id, fact, before.get(fact), after[fact], after["listed"])
+                Change(model_id, fact, before.get(fact), after[fact], after["listed"], feed)
                 for fact in after
                 if fact != "listed" and before.get(fact) != after[fact]
             )
@@ -304,6 +336,15 @@ def _code(value: Any) -> str:
     return f"`{text or 'empty'}`"
 
 
+def drift_table(drift: list[Change]) -> str:
+    """The differences as a Markdown table, every value a stranger wrote held
+    inside code. All of them come from one feed: one sync, one feed."""
+    rows = "\n".join(
+        f"| {_code(c.model_id)} | {c.fact} | {_code(c.here)} | {_code(c.there)} | {_code(c.listed)} |" for c in drift
+    )
+    return f"| Model | Fact | In the facts file | On {drift[0].feed} | Listed at |\n|---|---|---|---|---|\n{rows}"
+
+
 def report(drift: list[Change], overdue: list[str], today: date) -> str:
     """The issue the weekly workflow opens: each difference with both
     figures, and what to do about it. Empty when there is nothing to do."""
@@ -311,13 +352,9 @@ def report(drift: list[Change], overdue: list[str], today: date) -> str:
         return ""
     parts = [f"The weekly check of Duct's model facts against models.dev found something to do, on {today.isoformat()}."]
     if drift:
-        rows = "\n".join(
-            f"| {_code(c.model_id)} | {c.fact} | {_code(c.here)} | {_code(c.there)} | {_code(c.listed)} |" for c in drift
-        )
         parts.append(
             "### What differs\n\n"
-            "| Model | Fact | In the facts file | On models.dev | Listed at |\n|---|---|---|---|---|\n"
-            f"{rows}\n\n"
+            f"{drift_table(drift)}\n\n"
             "A price is USD per million tokens: input, output, cache read, cache write."
         )
         parts.append(
@@ -339,14 +376,20 @@ def report(drift: list[Change], overdue: list[str], today: date) -> str:
     return "\n\n".join(parts) + "\n"
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+def arguments(doc: str, source_help: str) -> argparse.Namespace:
+    """The three flags every facts sync takes, read the same way."""
+    parser = argparse.ArgumentParser(description=doc.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="change nothing; exit 1 on a difference")
     parser.add_argument("--report", metavar="FILE", help="with --check: write what differs, as Markdown, when anything does")
-    parser.add_argument("--source", help="a saved models.dev api.json, instead of fetching it")
+    parser.add_argument("--source", help=source_help)
     args = parser.parse_args()
     if args.report and not args.check:
         parser.error("--report describes a check: pass --check with it")
+    return args
+
+
+def main() -> int:
+    args = arguments(__doc__, "a saved models.dev api.json, instead of fetching it")
 
     facts, unlisted = facts_from(load(args.source))
     for line in unlisted:

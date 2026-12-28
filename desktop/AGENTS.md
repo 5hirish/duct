@@ -197,14 +197,18 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
   `src/lib.rs`, `AppManifest::commands` in `build.rs`, and `allow-<kebab-name>`
   in the capabilities. Skip one and the command is unreachable at runtime while
   the JS side degrades silently. `check-shell-contract.py` fails CI on it.
-- **Four features reach the user's disk; each has a rule file.** Read it
-  before touching the module (Claude Code and Antigravity load it by path):
+- **Five features reach the user's disk; each has a rule file or a doc.** Read it
+  before touching the module (Claude Code and Antigravity load a rule by path):
   - Attached folders and playing a recording (`src-tauri/src/folders/`,
     `src-tauri/src/media.rs`): `.agents/rules/desktop-folders.md`.
   - Editor Studio's render helper, the one program the shell starts for a page
     (`src-tauri/src/editor/`): `.agents/rules/desktop-editor.md`.
   - Duct's own recorder (`src-tauri/src/recorder/`):
-    `.agents/rules/desktop-recorder.md`.
+    `.agents/rules/desktop-recorder.md`, and for what a take writes
+    (`mac.rs`, `join.rs`, `camera.rs`) `.agents/rules/desktop-recorder-files.md`.
+  - Models that run on this computer (`src-tauri/src/local_models/`, #935):
+    `docs/engineering/local-models.md`. The page names a model by id, never
+    an address or a hash; Apple silicon only until CI builds the other targets.
 - **A capability grants the shell's own `allow-*` commands and the three
   `notification:*` entries, nothing else.** `core:default` and
   `opener:default` reached further than the page needs (window enumeration,

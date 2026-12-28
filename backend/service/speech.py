@@ -23,7 +23,7 @@ from dataclasses import dataclass
 
 import httpx
 
-from agents.engines import ProviderKeyRequired, resolve_provider_key
+from agents.engines import ProviderKey, ProviderKeyRequired, resolve_provider_key
 from agents.models import Provider
 
 # A five-minute piece takes ten to thirty seconds; a provider that has not
@@ -63,6 +63,8 @@ class Speaker:
     #: and nothing else, so a stale one is a wrong estimate, never a wrong call.
     usd_per_hour: float
     transcribe: Callable[[httpx.AsyncClient, str, str, bytes], Awaitable[list[Word]]]
+    #: Measured by Duct on real recordings (see ``SPEAKERS``), not taken on the provider's word.
+    measured: bool = False
 
 
 def _refused(status: int) -> SpeechError:
@@ -159,23 +161,55 @@ async def _xai(http: httpx.AsyncClient, key: str, model: str, mp3: bytes) -> lis
 # xAI document both behaviours and have not been through that comparison.
 # OpenRouter's price is the dearer of the two hosts it may pick.
 SPEAKERS: tuple[Speaker, ...] = (
-    Speaker(Provider.OPENROUTER, "OpenRouter", "nvidia/parakeet-tdt-0.6b-v3", 0.09, _openrouter),
+    Speaker(Provider.OPENROUTER, "OpenRouter", "nvidia/parakeet-tdt-0.6b-v3", 0.09, _openrouter, measured=True),
     Speaker(Provider.GOOGLE_GENAI, "Google Gemini", "gemini-transcribe-1", 0.19, _gemini),
     Speaker(Provider.XAI, "xAI", "grok-voice-transcribe-2.0", 0.10, _xai),
 )
 
 
-def choose(user_keys: Mapping[Provider, str], stored_keys: Mapping[Provider, str]) -> tuple[Speaker, str] | None:
+#: Where a key of the person's own is kept (``ProviderKey.source``): sent by
+#: their app, or saved to their account. Any other source is the instance's.
+OWN_KEY_SOURCES = ("user", "stored")
+
+
+def speaker_of(model: str) -> Speaker | None:
+    """The speaker a saved pick names, or None for anything else: nobody
+    picked, or an id no speaker here runs (dropped since it was saved, or never
+    a speech model). Both mean "choose as usual", so they are one answer."""
+    wanted = str(model or "").strip()
+    return next((speaker for speaker in SPEAKERS if speaker.model == wanted), None) if wanted else None
+
+
+def _key_for(speaker: Speaker, user_keys: Mapping[Provider, str], stored_keys: Mapping[Provider, str]) -> ProviderKey | None:
+    try:
+        return resolve_provider_key(speaker.provider, user_keys, stored_keys=stored_keys)
+    except ProviderKeyRequired:
+        return None
+
+
+def choose(
+    user_keys: Mapping[Provider, str], stored_keys: Mapping[Provider, str], *, preferred: str = "",
+) -> tuple[Speaker, str] | None:
     """The speaker to use and the key to use it on, or None when this person
     has a key for none of them. Their own key comes before one this instance
-    lends (a self-hosted Duct), whatever the order of the two providers."""
+    lends (a self-hosted Duct), whatever the order of the two providers.
+
+    ``preferred`` is the saved pick, a speaker's model id
+    (``user_model_settings.speech_model``). It is used when one of the
+    person's own keys can run it. A preference, not a guarantee, like
+    ``image_model``: the setting travels with the person and the keys do not,
+    so a pick none of their keys can run resolves as if nobody had picked."""
+    picked = speaker_of(preferred)
+    if picked is not None:
+        found = _key_for(picked, user_keys, stored_keys)
+        if found is not None and found.source in OWN_KEY_SOURCES:
+            return picked, found.key
     lent = None
     for speaker in SPEAKERS:
-        try:
-            found = resolve_provider_key(speaker.provider, user_keys, stored_keys=stored_keys)
-        except ProviderKeyRequired:
+        found = _key_for(speaker, user_keys, stored_keys)
+        if found is None:
             continue
-        if found.source in ("user", "stored"):
+        if found.source in OWN_KEY_SOURCES:
             return speaker, found.key
         lent = lent or (speaker, found.key)
     return lent

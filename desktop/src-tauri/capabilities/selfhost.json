@@ -51,6 +51,13 @@
     "allow-recorder-stop",
     "allow-recorder-status",
     "allow-recorder-reveal",
-    "allow-recording-open"
+    "allow-recording-open",
+    "allow-local-models",
+    "allow-local-model-get",
+    "allow-local-model-cancel",
+    "allow-local-model-remove",
+    "allow-local-speech-start",
+    "allow-local-speech-job",
+    "allow-local-speech-cancel"
   ]
 }

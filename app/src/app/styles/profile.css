@@ -60,26 +60,8 @@
   color: var(--foreground);
 }
 
-.pf-input,
 .pf-control {
   width: 100%;
-}
-
-.pf-input {
-  height: 2.25rem;
-  padding: 0 0.75rem;
-  border: 1px solid var(--input);
-  border-radius: 0.625rem;
-  background: color-mix(in oklab, var(--input) 40%, transparent);
-  color: var(--foreground);
-  font-size: 0.875rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.pf-input:focus-visible {
-  outline: none;
-  border-color: var(--ring);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 30%, transparent);
 }
 
 /* ── Section headings ────────────────────────────────────── */

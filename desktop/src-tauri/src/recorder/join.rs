@@ -264,19 +264,32 @@ pub fn length(file: &Path) -> Option<Duration> {
     })
 }
 
-/// How long each of a take's parts is in the joined video, in the order
-/// given: as long as its picture, and for every part but the last, up to
-/// one step between two pictures longer, so that the part after it starts
-/// on the first part's beat (`stepped`). None for a file that is not a
-/// video, which is no part of one.
-pub fn in_step(parts: &[PathBuf]) -> Vec<Option<Duration>> {
+/// Where each of a take's screen files goes in the joined video and how long
+/// it is there, in the order given. With each file comes how it follows the
+/// one before: nothing for a part's first file, which starts where the part
+/// before it ends, as a take goes on after a pause; and for a file the
+/// screen went on in with no pause (the computer's sound was switched), how
+/// long after its part's first file it began.
+///
+/// A part's last file is as long as its picture. Every other file lasts
+/// until the next begins, and the next begins up to one step between two
+/// pictures late, so that its pictures fall on the first file's beat
+/// (`stepped`). None for a file that is not a video, which is no part of
+/// one, and for a file that follows a part's first when that one is none.
+pub fn in_step(files: &[(PathBuf, Option<Duration>)]) -> Vec<Option<(Duration, Duration)>> {
     // SAFETY: as `length`.
     objc2::rc::autoreleasepool(|_| unsafe {
         let mut scale = 0i32;
         let mut beat = 0i64;
-        let read: Vec<Option<(i64, i64)>> = parts
+        let mut headed = false;
+        let read: Vec<Option<(i64, i64, Option<i64>)>> = files
             .iter()
-            .map(|file| {
+            .map(|(file, into)| {
+                if into.is_none() {
+                    headed = false;
+                } else if !headed {
+                    return None;
+                }
                 let asset = open(file)?;
                 let (video, range) = track(&asset, AVMediaTypeVideo)?;
                 if scale == 0 {
@@ -290,12 +303,15 @@ pub fn in_step(parts: &[PathBuf]) -> Vec<Option<Duration>> {
                 }
                 let (in_track, _) = stretch(&video)?;
                 let lasts = ticks(range.duration, scale).filter(|lasts| *lasts > 0)?;
-                Some((lasts, ticks(in_track, scale)? - ticks(range.start, scale)?))
+                let picture = ticks(in_track, scale)? - ticks(range.start, scale)?;
+                headed |= into.is_none();
+                Some((lasts, picture, into.map(|into| ticks_in(into, scale))))
             })
             .collect();
-        let videos: Vec<(i64, i64)> = read.iter().flatten().copied().collect();
-        let mut lengths = stepped(&videos, beat).into_iter();
-        read.iter().map(|part| part.and_then(|_| lengths.next()).map(|lasts| Duration::from_nanos((lasts as u128 * 1_000_000_000 / scale as u128) as u64))).collect()
+        let videos: Vec<(i64, i64, Option<i64>)> = read.iter().flatten().copied().collect();
+        let mut placed = stepped(&videos, beat).into_iter();
+        let time = |ticks: i64| Duration::from_nanos((ticks as u128 * 1_000_000_000 / scale as u128) as u64);
+        read.iter().map(|file| file.and_then(|_| placed.next()).map(|(at, lasts)| (time(at), time(lasts)))).collect()
     })
 }
 
@@ -303,24 +319,36 @@ pub fn in_step(parts: &[PathBuf]) -> Vec<Option<Duration>> {
 // When each picture is shown: plain numbers, no Apple in it
 // ---------------------------------------------------------------------------
 
-/// How long each part is in the joined video, in ticks. `parts` is each
-/// one's own length and how far into it its first picture is, and `beat`
-/// the step its pictures keep. Every part but the last is made as much
-/// longer, less than a beat, as puts the next part's first picture a whole
-/// number of beats after the first part's.
-fn stepped(parts: &[(i64, i64)], beat: i64) -> Vec<i64> {
-    let first = parts.first().map_or(0, |(_, first)| *first);
-    let mut at = 0;
-    parts
-        .iter()
-        .enumerate()
-        .map(|(n, (lasts, _))| {
-            let off = parts.get(n + 1).filter(|_| beat > 1).map_or(0, |(_, next)| (at + lasts + next - first).rem_euclid(beat));
-            let lasts = lasts + if off == 0 { 0 } else { beat - off };
-            at += lasts;
-            lasts
-        })
-        .collect()
+/// Where each file starts in the joined video and how long it is there, in
+/// ticks. `files` is each one's own length, how far into it its first
+/// picture is, and how far into its part it began: nothing for a part's
+/// first file, which starts where the file before it ends. `beat` is the
+/// step the pictures keep.
+///
+/// Every file after the first starts as much later, less than a beat, as
+/// puts its first picture a whole number of beats after the first file's;
+/// the file before it lasts until then. A file inside a part is placed from
+/// its part's start every time, so what it is late by never adds up.
+fn stepped(files: &[(i64, i64, Option<i64>)], beat: i64) -> Vec<(i64, i64)> {
+    let first = files.first().map_or(0, |(_, picture, _)| *picture);
+    let mut placed: Vec<(i64, i64)> = Vec::with_capacity(files.len());
+    let mut part = 0;
+    for (lasts, picture, into) in files {
+        if let Some(before) = placed.last_mut() {
+            // Where the one before it ends, or so far into its part: and after the one before it began, either way.
+            let wanted = into.map_or(before.0 + before.1, |into| (part + into).max(before.0 + beat.max(1)));
+            let off = if beat > 1 { (wanted + picture - first).rem_euclid(beat) } else { 0 };
+            let at = wanted + if off == 0 { 0 } else { beat - off };
+            before.1 = at - before.0;
+            if into.is_none() {
+                part = at;
+            }
+            placed.push((at, *lasts));
+        } else {
+            placed.push((0, *lasts));
+        }
+    }
+    placed
 }
 
 /// One picture on its way into the joined file. Times are ticks of the
@@ -880,7 +908,12 @@ mod tests {
         // Thirty pictures a second and a whole second of them: the second part is on the beat as it is.
         let text = dir.path().join("notes.mp4");
         std::fs::write(&text, b"not a video").unwrap();
-        assert_eq!(in_step(&[one.clone(), text, two.clone()]), [Some(lengths[0]), None, Some(lengths[1])]);
+        assert_eq!(in_step(&[(one.clone(), None), (text.clone(), None), (two.clone(), None)]), [Some((Duration::ZERO, lengths[0])), None, Some((lengths[0], lengths[1]))]);
+        // The screen went on in the second file 600 ms into the first, with no pause: the first is there
+        // until then, whatever it recorded after. A file that follows one that is no video is none either.
+        let into = Duration::from_millis(600);
+        assert_eq!(in_step(&[(one.clone(), None), (two.clone(), Some(into))]), [Some((Duration::ZERO, into)), Some((into, lengths[1]))]);
+        assert_eq!(in_step(&[(text, None), (two.clone(), Some(into)), (one.clone(), None)]), [None, None, Some((Duration::ZERO, lengths[0]))]);
 
         let whole = dir.path().join("whole.mp4");
         let pieces = [
@@ -956,19 +989,38 @@ mod tests {
 
     #[test]
     fn a_part_is_made_a_little_longer_so_the_next_starts_on_the_beat() {
+        // Parts put end to end, as a take goes on after a pause: how long each is there.
+        let lengths = |parts: &[(i64, i64)], beat| stepped(&parts.iter().map(|(lasts, picture)| (*lasts, *picture, None)).collect::<Vec<_>>(), beat).into_iter().map(|(_, lasts)| lasts).collect::<Vec<_>>();
         // Pictures every 5 ticks, each part's first at its start. The first part is 1,223 long, so the
         // second's would land 2 ticks before a beat: the first part is 2 longer.
-        assert_eq!(stepped(&[(1223, 0), (1220, 0)], 5), [1225, 1220]);
+        assert_eq!(lengths(&[(1223, 0), (1220, 0)], 5), [1225, 1220]);
+        assert_eq!(stepped(&[(1223, 0, None), (1220, 0, None)], 5), [(0, 1225), (1225, 1220)]);
         // The third begins with a still screen, its first picture 417 in: 3 more put it on the beat.
-        assert_eq!(stepped(&[(1223, 0), (1220, 0), (900, 417)], 5), [1225, 1223, 900]);
+        assert_eq!(lengths(&[(1223, 0), (1220, 0), (900, 417)], 5), [1225, 1223, 900]);
         assert_eq!((1225 + 1223 + 417) % 5, 0);
         // The beat is counted from the first part's first picture, wherever in its part that is.
-        assert_eq!(stepped(&[(1223, 3), (1220, 0)], 5), [1223, 1220]);
+        assert_eq!(lengths(&[(1223, 3), (1220, 0)], 5), [1223, 1220]);
         // Already on the beat, one part alone, or no beat to keep: as long as they are.
-        assert_eq!(stepped(&[(1220, 0), (1220, 0)], 5), [1220, 1220]);
-        assert_eq!(stepped(&[(1223, 3)], 5), [1223]);
-        assert_eq!(stepped(&[(1223, 3), (1220, 0)], 0), [1223, 1220]);
-        assert_eq!(stepped(&[], 5), [] as [i64; 0]);
+        assert_eq!(lengths(&[(1220, 0), (1220, 0)], 5), [1220, 1220]);
+        assert_eq!(lengths(&[(1223, 3)], 5), [1223]);
+        assert_eq!(lengths(&[(1223, 3), (1220, 0)], 0), [1223, 1220]);
+        assert_eq!(stepped(&[], 5), []);
+    }
+
+    #[test]
+    fn a_file_the_screen_went_on_in_is_where_it_began_and_the_one_before_it_ends_there() {
+        // One part in three files: the screen went on in the second 1,000 ticks into the part and in the
+        // third at 2,001, each begun before the one before it was ended. A file is there until the next
+        // begins, whatever it recorded after that; the last is as long as its picture.
+        assert_eq!(stepped(&[(1100, 0, None), (1100, 0, Some(1000)), (700, 0, Some(2001))], 5), [(0, 1000), (1000, 1005), (2005, 700)]);
+        // Late by less than a beat each, counted from the part's start: ten files on, still under a beat.
+        let ten: Vec<(i64, i64, Option<i64>)> = (0..10).map(|n| (400, 0, (n > 0).then_some(n * 301))).collect();
+        let placed = stepped(&ten, 5);
+        assert!(placed.iter().zip(&ten).all(|((at, _), (_, _, into))| (0..5).contains(&(at - into.unwrap_or(0)))), "{placed:?}");
+        // A part after a pause starts where the one before it ends, and its own files are counted from there.
+        assert_eq!(stepped(&[(1000, 0, None), (500, 0, Some(800)), (900, 0, None), (300, 0, Some(600))], 5), [(0, 800), (800, 500), (1300, 600), (1900, 300)]);
+        // A file that began before the one before it (the clocks said so): after it by a beat all the same.
+        assert_eq!(stepped(&[(1000, 0, None), (500, 0, Some(800)), (500, 0, Some(800))], 5), [(0, 800), (800, 5), (805, 500)]);
     }
 
     #[test]
