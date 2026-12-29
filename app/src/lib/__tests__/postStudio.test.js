@@ -280,12 +280,13 @@ const STATES = load("States.jsx");
 describe("as drawn", () => {
   it("holds the words of the approved board, word for word", () => {
     const text = textOf(posts(POST_STUDIO.waiting));
+    // The words are as they open, folded: each paragraph on its own line, with no empty line between.
     // The board's own strings, read from its frame (board 1.a), with the two that were corrected:
     // Going out names the channel and no account, and "Went out" says what Duct can know.
     for (const words of [
       "3 drafts waiting", "2 approved and going out", "14 posted", "All", "LinkedIn", "Instagram", "TikTok", "New post",
       "1 / 6", "Carousel, 6 slides", "The 12% rule for tax money",
-      "Every payment that lands, move 12% out the same day.\n\nNot 30%. Not “whatever is left”. 12% is not your tax rate. It is the amount you will not miss, so it is the amount you keep moving.\n\nSwipe for the one account that makes it stick. The full breakdown is in Solo.",
+      "Every payment that lands, move 12% out the same day.\nNot 30%. Not “whatever is left”. 12% is not your tax rate. It is the amount you will not miss, so it is the amount you keep moving.\nSwipe for the one account that makes it stick. The full breakdown is in Solo.",
       "#freelancetax #selfemployed #moneyhabits #solo", "Written Thursday, for Wednesday’s slot in your plan",
       "Wed, Jan 13, 9:00 AM.", "Your Instagram posts did best at this hour, from 9 posts.", "Approve and schedule", "Change it", "Skip",
       "Next you pick the accounts and the time. It goes out through PostBridge, the scheduler you connected.",
@@ -331,6 +332,15 @@ describe("as drawn", () => {
     for (const answer of [POST_STUDIO.waiting, POST_STUDIO.video]) expect(words(answer)).toMatch(/(^| )line-clamp-2( |$)/);
     expect(words(POST_STUDIO.text)).toMatch(/(^| )line-clamp-6 whitespace-pre-line( |$)/);
     expect(words(POST_STUDIO.text)).not.toContain("line-clamp-2");
+  });
+
+  it("folds no empty line: one that the fold landed on would show \"…\" by itself", () => {
+    const folded = (answer) => posts(answer).match(/<p class="[^"]*line-clamp[^"]*" style="font-size:\.9375rem">([\s\S]*?)<\/p>/)[1];
+    for (const answer of [POST_STUDIO.waiting, POST_STUDIO.text]) {
+      expect(RULE.words).toMatch(/\n\n/);
+      expect(folded(answer)).toContain("\n");
+      expect(folded(answer)).not.toMatch(/\n\s*\n/);
+    }
   });
 
   it("says the time over the answers, where they are a bar, and never over a post that did not go out", () => {

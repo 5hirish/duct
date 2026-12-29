@@ -28,6 +28,8 @@ const PILL = `${OVER} px-2 py-0.5 text-xs leading-4 whitespace-nowrap tabular-nu
 const CLEAR = `scroll-mb-36 ${FOCUS}`;
 const ARROW = `pointer-events-auto flex size-11 items-center justify-center rounded-lg ${CLEAR}`;
 const PARAS = "whitespace-pre-line";
+// The empty lines between paragraphs. Folded, the words keep their breaks and lose these: a fold that lands on one shows "…" on a line of its own.
+const GAPS = /\n\s*\n/g;
 // Beside a visual the words are two lines, run together. Where the answers have their own column there is room for six, as written.
 const FOLDED = "line-clamp-2 @min-[59rem]/lead:line-clamp-6 @min-[59rem]/lead:whitespace-pre-line";
 const BOX = "overflow-hidden rounded-xl bg-muted ring-1 ring-foreground/10";
@@ -195,7 +197,7 @@ function Words({ lead, visual }) {
         <span>{lead.kind}</span>
       </p>
       <h1 id="lead" title={lead.title} className="line-clamp-3 text-xl leading-snug font-semibold tracking-tight text-balance wrap-anywhere">{lead.title}</h1>
-      {lead.words && <p ref={words} className={`leading-relaxed wrap-anywhere ${open ? PARAS : visual ? FOLDED : `line-clamp-6 ${PARAS}`}`} style={{ fontSize: ".9375rem" }}>{lead.words}</p>}
+      {lead.words && <p ref={words} className={`leading-relaxed wrap-anywhere ${open ? PARAS : visual ? FOLDED : `line-clamp-6 ${PARAS}`}`} style={{ fontSize: ".9375rem" }}>{open ? lead.words : lead.words.replace(GAPS, "\n")}</p>}
       {visual && (open || !long) && tags}
       {long && <button type="button" aria-expanded={open} onClick={() => setOpen((was) => !was)} className={`-my-2 min-h-11 self-start rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground ${CLEAR}`}>{open ? "Show less" : "Show the rest"}</button>}
       {lead.cut && (open || !long) && <p className={NOTE}>{lead.cut}</p>}
