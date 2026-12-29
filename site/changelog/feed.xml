@@ -6,8 +6,15 @@
     <atom:link href="https://getduct.ai/changelog/feed.xml" rel="self" type="application/rss+xml"/>
     <description>What shipped in Duct — new connectors, agent and model upgrades, execution controls, and desktop builds.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 28 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 09:00:00 GMT</lastBuildDate>
 
+    <item>
+      <title>Captions on your video</title>
+      <link>https://getduct.ai/changelog/#2026-12-29</link>
+      <guid isPermaLink="false">duct-changelog-2026-12-29</guid>
+      <pubDate>Tue, 29 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Desktop 0.12.3 draws your words on the finished video in Editor Studio, so a demo can be watched with the sound off: the words you kept, white on a dark band, two lines at most, spelled the way you corrected them. The player shows the captions before you render and one switch turns them off. Nothing is uploaded to make them and there is no watermark. Beside every finished video Duct also saves the same words as a caption file (.srt and .vtt) to upload with it. For now captions are drawn in Latin, Greek and Cyrillic letters; a recording in another script gets its caption file and no words on the video.</description>
+    </item>
     <item>
       <title>Camera and sound, mid-take</title>
       <link>https://getduct.ai/changelog/#2026-12-28</link>
