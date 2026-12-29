@@ -8,6 +8,13 @@ duct-ffmpeg, duct-ffprobe
   LAME is under the GNU Lesser General Public License; dav1d is under the BSD
   2-Clause License. The texts are in this folder.
 
+  Captions are drawn with libass (https://github.com/libass/libass, ISC
+  License), FreeType (https://freetype.org, taken under the GNU General Public
+  License, version 2), FriBidi (https://github.com/fribidi/fribidi, GNU Lesser
+  General Public License, version 2.1) and HarfBuzz (https://harfbuzz.github.io,
+  MIT License), each unmodified and compiled from its official source. Their
+  texts are in this folder too.
+
   Source: the exact archives these programs were compiled from are attached to
   each release at https://github.com/5hirish/duct/releases, beside the
   installers. The script that compiles them is engine/ffmpeg/build.sh in
