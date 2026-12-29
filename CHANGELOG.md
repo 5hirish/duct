@@ -29,23 +29,6 @@ published without one. The same script, with no arguments, holds
 - **Your canvas looks the same on every computer.** Where you put each frame is
   kept with the conversation, so opening it on another device shows the board
   as you arranged it. Zoom stays with each screen.
-
-- **A caption file with every video you render.** Editor Studio writes what
-  you said beside the finished video, as `.srt` and `.vtt`: only the words you
-  kept, timed to the cut, in lines made to be read. Upload it with the video
-  and the captions carry your spelling of every name.
-- **A flag you pressed while recording now does something.** In Editor Studio,
-  press a flag in the words to start a chapter there, or to cut everything back
-  to the flag before it. Chapters can be renamed and removed, and Duct is told
-  where you flagged when it proposes cuts.
-- **Captions on the video.** Editor Studio draws the words you kept on the
-  finished video, white on a dark band, spelled the way you corrected them.
-  The player shows them before anything is rendered, and one switch under the
-  cuts turns them off. Nothing is uploaded to make them and there is no
-  watermark. For now they are drawn for words in Latin, Greek or Cyrillic
-  letters; a recording in another script gets its caption file and no words on
-  the video. (They appear once a desktop release carries the helper that draws
-  text.)
 - **Edit a document where you read it.** Click into a brief and type. There is
   no edit mode and no Save button: it saves itself, and every earlier version
   stays under its title. Pick some words to comment on them, and Duct makes the
@@ -92,6 +75,46 @@ published without one. The same script, with no arguments, holds
 - **An invitation's address stays between you and Duct.** Google Analytics no
   longer sees the address of an invitation, a shared audit or the website you
   check.
+
+## [0.12.3] — 2026-12-29
+
+Editor Studio draws your words on the finished video, so it can be watched
+with the sound off.
+
+### Added
+
+- **Captions on the video** (#965). Editor Studio draws the words you kept on
+  the finished video, white on a dark band, two lines at most, spelled the way
+  you corrected them. The player shows them before anything is rendered, and
+  one switch under the cuts turns them off. Nothing is uploaded to make them
+  and there is no watermark.
+- **A caption file with every video you render** (#965). Editor Studio writes
+  what you said beside the finished video, as `.srt` and `.vtt`: only the
+  words you kept, timed to the cut, in lines made to be read. Upload it with
+  the video and the captions carry your spelling of every name. This was in
+  0.12.2 already, without a line here.
+- **A flag you pressed while recording now does something** (#968). In Editor
+  Studio, press a flag in the words to start a chapter there, or to cut
+  everything back to the flag before it. Chapters can be renamed and removed,
+  and Duct is told where you flagged when it proposes cuts. This was in 0.12.2
+  already, without a line here.
+
+### Changed
+
+- **Captions are drawn in Latin, Greek and Cyrillic letters for now** (#991).
+  A recording with a word in another script (Japanese, Hindi, Arabic) gets its
+  caption file and no words on the video, because the font would draw empty
+  boxes. An emoji is left out and the rest is drawn.
+- The ffmpeg inside Duct now carries four libraries that draw text (libass,
+  FreeType, FriBidi, HarfBuzz). On a Mac each program is about 2.4 MB larger.
+
+### Security
+
+- The four libraries are pinned to sources that were checked against their
+  own projects' signatures, and FriBidi is built from its signed tag: its
+  release archive carried tables from an older Unicode. A caption's file and
+  font are kept out of the folder you attach, in a folder only you can write
+  to, for the length of one render.
 
 ## [0.12.2] — 2026-12-28
 
