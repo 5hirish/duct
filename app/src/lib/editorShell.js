@@ -280,6 +280,43 @@ export async function listenTo(grantId, path, { signal, invoke = tauri, has = he
   return { source: { rate: made.rate, read } };
 }
 
+// The most the shell hands over of a file in one call (`MAX_READ_BYTES` in its folder operations).
+const PIECE_BYTES = 512 * 1024;
+
+/**
+ * A small text file in a granted folder, whole: the caption file beside a
+ * render. Null where it is not there, is empty or over `maxBytes`, changed
+ * while it was read, or is not UTF-8. Never throws: what it is read for (a
+ * publish) goes on without it.
+ */
+export async function readText(grantId, path, { maxBytes, invoke = tauri } = {}) {
+  try {
+    const pieces = [];
+    let size = null;
+    let offset = 0;
+    do {
+      const part = await invoke("device_call", { request: { op: "bytes", grant_id: grantId, path, args: { offset, limit: PIECE_BYTES } } });
+      if (!part?.ok || !Number.isInteger(part.size) || part.size <= 0 || part.size > maxBytes) return null;
+      if (size !== null && part.size !== size) return null;
+      size = part.size;
+      const piece = Uint8Array.from(atob(part.data || ""), (c) => c.charCodeAt(0));
+      if (!piece.length) return null;
+      pieces.push(piece);
+      offset += piece.length;
+    } while (offset < size);
+    if (offset !== size) return null;
+    const whole = new Uint8Array(size);
+    let at = 0;
+    for (const piece of pieces) {
+      whole.set(piece, at);
+      at += piece.length;
+    }
+    return new TextDecoder("utf-8", { fatal: true }).decode(whole);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * What the helper offers for one recording, from one quiet `probe`:
  * `{ clicks, zooms, looks, moments, captionStyles, captionLetters }`.

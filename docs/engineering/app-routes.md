@@ -330,7 +330,7 @@ writes the three things a model writes (`lib/editorApi.js`), and
 | **Apply** | **The person's click**, then the helper compiles the list | The ranges and the list's id |
 | Render | The helper | Where the file is inside the folder |
 | Publishing kit | One model call in the backend | Nothing: the kit comes back |
-| **Publish** | **The person's click**, then the helper sends the file to their scheduler | The file's size, then the title, description, tags, who can see it and the thumbnail |
+| **Publish** | **The person's click**, then the helper sends the file to their scheduler | The file's size, then the title, description, tags, who can see it, the thumbnail and the caption file |
 
 What each screen leads with:
 
@@ -367,7 +367,8 @@ What each screen leads with:
   on the video's clock, as `.srt` and `.vtt` under the video's name. The page
   sends the words with the render only to a helper that says it writes them
   (`helperWritesCaptions` in `lib/editorShell.js`); an older one renders as
-  before. Nothing sends the files to a scheduler.
+  before. Where the `.srt` is goes on the render's record (`render.srt`), and
+  the Publish tab names it under the video's file.
 - **Captions on the video are one switch under the cuts** (`CaptionsCard`,
   #965), on until somebody turns it off, and shown only where the helper can
   draw text (`captionStyles` in its `probe` answer) and its font can write
@@ -550,6 +551,17 @@ What each screen leads with:
   only for an account whose scheduler sets one (a destination's `thumbnail`)
   and a video at least as wide as it is tall (`thumbnailFits`): YouTube takes
   640 pixels wide at least, and the still is 640 on its long side.
+- **The caption file goes up with the video, and the one question is its
+  language** (#965). Where the render wrote a `.srt` and the account's
+  scheduler passes one on (a destination's `captions`), the page reads the
+  file off the computer (`readText`, at most 1 MB) and sends its text with
+  the post, the second small file that passes through Duct. Nothing knows
+  what was spoken, so the card asks (`lib/captionLanguage.js`): the last
+  language published in on this computer, else the app's own. There is no
+  switch: YouTube writes automatic captions for a video without a track, and
+  this one has the names spelled right. A file the scheduler will not take
+  costs the captions, never the video, and the record says which language
+  went (`publish.captions`).
 - **Private is the default, and the choice sits above the button**
   (`VISIBILITIES`). A first upload that turns out wrong is then seen by
   nobody. The post is made now; scheduling it for later is not here yet.

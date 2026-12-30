@@ -78,7 +78,7 @@ import { glanceId } from "@/hooks/useRecordingGlances";
 import { EditorPhase, EditorProblem } from "@/hooks/useEditorVideo";
 import { JobCode } from "@/lib/editorShell";
 import {
-  EDITOR_FOLDER, EDITOR_GOING_UP, EDITOR_NEW, EDITOR_NO_CHANNEL, EDITOR_NO_SCHEDULER, EDITOR_OUTLETS, EDITOR_OUTLETS_SHORT, EDITOR_OUTLETS_TWO,
+  EDITOR_FOLDER, EDITOR_GOING_UP, EDITOR_NEW, EDITOR_NO_CHANNEL, EDITOR_NO_SCHEDULER, EDITOR_OUTLETS, EDITOR_OUTLETS_NO_CAPTIONS, EDITOR_OUTLETS_SHORT, EDITOR_OUTLETS_TWO,
   EDITOR_LOOKING, EDITOR_PROPOSED, EDITOR_PUBLISHED, EDITOR_PUBLISH_FAILED, EDITOR_RECORDINGS, EDITOR_RENDERED, EDITOR_SKY_URL, EDITOR_TAKE, EDITOR_TAKE_CLICKS, EDITOR_TAKE_LOOKS, EDITOR_TAKE_MEDIA, EDITOR_TAKE_MOMENTS, EDITOR_TALL_FRAME, EDITOR_ZOOMING, editorFrame, editorGlance, editorStats, editorStill, editorSummary,
 } from "@/lib/__fixtures__/editorStory.mjs";
 import CloneSourceNote from "@/components/content/CloneSourceNote";
@@ -10037,21 +10037,22 @@ export const SCENES = [
     state: "applied and rendered, kit written",
     group: "Editor Studio",
     title: "The render and the publishing kit",
-    note: "The Publish tab after Apply. The file's place inside the attached folder (never a path on the disk), then three titles, a description and tags written from the words that are left, then the card that sends the file out. Every field is editable and has a Copy; the description copies with the chapter lines under it. What to check: Publish is the screen's one filled button once the render matches the list; the card shows the title that goes out and it follows Or use; Private is chosen until the person picks otherwise; picking another thumbnail frame changes the picture at the top, because that is what goes out.",
+    note: "The Publish tab after Apply. The file's place inside the attached folder (never a path on the disk), then three titles, a description and tags written from the words that are left, then the card that sends the file out. Every field is editable and has a Copy; the description copies with the chapter lines under it. What to check: under the file's name is the caption file the same render wrote; Publish is the screen's one filled button once the render matches the list; the card shows the title that goes out and it follows Or use; Private is chosen until the person picks otherwise; picking another thumbnail frame changes the picture at the top, because that is what goes out.",
     render: () => <EditorScene video={EDITOR_RENDERED} tab="publish" outlets={EDITOR_OUTLETS} />,
   },
   {
     id: "editor-publish-card",
-    state: "one channel, a thumbnail to pick, frames on their way, two accounts, too long, no scheduler, no channel, an older app, sending at 41%, going up, published with its views, refused",
+    state: "one channel, a thumbnail to pick, frames on their way, two accounts, no place for captions, too long, no scheduler, no channel, an older app, sending at 41%, going up, published with its views, refused",
     group: "Editor Studio",
     title: "Sending the finished video out",
-    note: "Every state of the publish controls, as they sit under the video's picture and title on the Publish tab. The scheduler here is invented (Relay): the page names whichever one the backend says can carry the file. The file goes from this computer to the scheduler, never through Duct. What to check: each state is one decision and one button; an empty state says the one thing to do and links to it; a video too long for the account says both lengths and the button is off; a refusal is in the scheduler's own words; only a published video has a link. The thumbnail strip starts on the frame the video's picture shows and one frame is always picked; it shows only for an account whose scheduler sets a thumbnail, and frames still on their way hold their size. A published video says its views and when they were read, and nothing while they are unknown.",
+    note: "Every state of the publish controls, as they sit under the video's picture and title on the Publish tab. The scheduler here is invented (Relay): the page names whichever one the backend says can carry the file. The file goes from this computer to the scheduler, never through Duct. What to check: each state is one decision and one button; an empty state says the one thing to do and links to it; a video too long for the account says both lengths and the button is off; a refusal is in the scheduler's own words; only a published video has a link. The thumbnail strip starts on the frame the video's picture shows and one frame is always picked; it shows only for an account whose scheduler sets a thumbnail, and frames still on their way hold their size. A published video says its views and when they were read, and nothing while they are unknown. The caption language is asked only where the render wrote a caption file and the account's scheduler passes one on; one language is always picked (the last one used, else the app's own), and a published video says which language went.",
     render: () => (
       <div className="@container flex w-full max-w-xl flex-col divide-y bg-background p-4">
         <PublishStateRow name="One channel" />
         <PublishStateRow name="A thumbnail to pick" stills={EDITOR_STILLS} />
         <PublishStateRow name="Thumbnail frames on their way" stills={EDITOR_STILLS_COMING} />
         <PublishStateRow name="Two accounts" outlets={EDITOR_OUTLETS_TWO} />
+        <PublishStateRow name="A scheduler that passes on no caption file" outlets={EDITOR_OUTLETS_NO_CAPTIONS} />
         <PublishStateRow name="Too long for the account" outlets={EDITOR_OUTLETS_SHORT} />
         <PublishStateRow name="No scheduler connected" outlets={EDITOR_NO_SCHEDULER} />
         <PublishStateRow name="No channel that takes a long video" outlets={EDITOR_NO_CHANNEL} />

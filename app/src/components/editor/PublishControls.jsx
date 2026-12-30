@@ -11,14 +11,18 @@
 // Publishing is the person's click and nothing else starts it. The
 // description, the chapters and the tags go out as the kit beside it has
 // them, and the thumbnail is the frame picked here (the tab's picture shows
-// it). What became of it stays here: where it went, who can see it, how many
-// have watched, and the scheduler's own words if it said no.
+// it). The render's caption file goes too, where the account's scheduler
+// passes one on, so viewers can switch captions on; the one thing asked is
+// the language it is in, because nothing here knows what was spoken. What
+// became of it stays here: where it went, who can see it, whether captions
+// went, how many have watched, and the scheduler's own words if it said no.
 
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { ExternalLink, TriangleAlert } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { EditorPhase } from "@/hooks/useEditorVideo";
+import { captionLanguages, languageName, rememberLanguage, startingLanguage } from "@/lib/captionLanguage";
 import { UNVERIFIED_SECONDS, VERIFIED_THUMBNAIL, clock, destinationProblem, publishCard, renderIsCurrent, thumbnailBody } from "@/lib/editor";
 import { PublishState } from "@/lib/editorEnums";
 import { relativeTime } from "@/lib/format";
@@ -52,6 +56,8 @@ function Record({ publish, canAgain, onAgain }) {
   // What the scheduler last reported; absent while it has not, never shown as zero.
   const views = publish.state === PublishState.PUBLISHED && Number.isFinite(publish.views) ? publish.views : null;
   const read = relativeTime(publish.views_read_at, { locale: i18n.locale });
+  // The language of the caption file that went with it; nothing where none did.
+  const captions = publish.captions && publish.state !== PublishState.FAILED ? languageName(publish.captions, i18n.locale) : null;
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
@@ -61,6 +67,7 @@ function Record({ publish, canAgain, onAgain }) {
           <span className="truncate">{handle(publish)}</span>
         </span>
         {visibility && publish.state !== PublishState.FAILED && <span className="text-muted-foreground">{i18n._(visibility.label)}</span>}
+        {captions && <span className="text-muted-foreground"><Trans>Captions: {captions}</Trans></span>}
         {views !== null && (
           <span className="tabular-nums">
             <Plural value={views} one="# view" other="# views" />
@@ -146,6 +153,26 @@ function ThumbnailPicker({ stills, picked, onPick, platform, verifiedOnly, disab
   );
 }
 
+/**
+ * The language the caption file is in. One is always picked (`startingLanguage`), so a person who
+ * records in the language they read Duct in never touches it.
+ */
+function CaptionLanguage({ value, onChange, disabled }) {
+  const { i18n } = useLingui();
+  const label = useId();
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p id={label} className="text-xs text-muted-foreground"><Trans>Captions are in</Trans></p>
+      <Select value={value} onValueChange={onChange} disabled={disabled}>
+        <SelectTrigger aria-labelledby={label} className="w-full @md:w-72"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          {captionLanguages(i18n.locale).map(({ code, name }) => <SelectItem key={code} value={code}>{name}</SelectItem>)}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
 /** Nothing can take the file yet: one line on why, and the one thing to do about it. */
 function NoOutlet({ outlets, onLoad }) {
   const { i18n } = useLingui();
@@ -181,14 +208,16 @@ function NoOutlet({ outlets, onLoad }) {
  * @param quiet       Another step comes first (the kit is not written), so the button is not the filled one.
  * @param disabled    While another step runs.
  * @param onLoad      Asks where the video can go.
- * @param onPublish   ({ account, visibility, thumbnail }) => void: the person's click.
+ * @param onPublish   ({ account, visibility, thumbnail, captions }) => void: the person's click. `captions` is the
+ *                    language picked for the render's caption file, null where no file goes.
  * @param onCancel    Stops the send.
  */
 export default function PublishControls({ video, outlets, stills = null, stillAt = 0, onStill, phase, progress, startedAt, canPublish, canUpload, quiet, disabled, onLoad, onPublish, onCancel }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const [again, setAgain] = useState(false);
   const [picked, setPicked] = useState("");
   const [visibility, setVisibility] = useState("private");
+  const [language, setLanguage] = useState(() => startingLanguage(i18n.locale));
   const rendered = renderIsCurrent(video);
   const out = video.render?.out;
 
@@ -226,10 +255,13 @@ export default function PublishControls({ video, outlets, stills = null, stillAt
   const length = clock(video.render?.seconds);
   // Only an account whose scheduler sets a thumbnail is offered one; elsewhere the platform picks a frame.
   const offered = destination.thumbnail && stills?.length > 0 ? stills : null;
+  // The caption file goes only where this render wrote one and the account's scheduler passes it on.
+  const captioned = Boolean(destination.captions && video.render?.srt);
   // Once this cut is on its way, this goes back to showing the record.
   const send = () => {
     setAgain(false);
-    onPublish({ account: destination.link_id, visibility, thumbnail: thumbnailBody(offered?.[stillAt]?.image) });
+    if (captioned) rememberLanguage(language);
+    onPublish({ account: destination.link_id, visibility, thumbnail: thumbnailBody(offered?.[stillAt]?.image), captions: captioned ? language : null });
   };
 
   return (
@@ -253,6 +285,8 @@ export default function PublishControls({ video, outlets, stills = null, stillAt
           disabled={disabled}
         />
       )}
+
+      {captioned && <CaptionLanguage value={language} onChange={setLanguage} disabled={disabled} />}
 
       <LevelPicker value={visibility} onChange={setVisibility} options={VISIBILITIES} label={t`Who can see it`} disabled={disabled} />
 

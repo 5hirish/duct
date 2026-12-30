@@ -577,6 +577,12 @@ export function captionsOf(result) {
   return result?.captions?.srt || result?.captions?.vtt ? "file" : "off";
 }
 
+/** The caption file a render wrote beside the video, as a path inside the folder; null where it wrote none. */
+export function captionFileOf(result) {
+  const srt = result?.captions?.srt;
+  return typeof srt === "string" && srt ? srt : null;
+}
+
 /** Whether the file on record was rendered from the list that is applied now. */
 export function renderIsCurrent(video) {
   return Boolean(video?.render?.out && video.applied && video.render.list_id === video.applied.list_id);
@@ -593,6 +599,9 @@ export function appliedIsCurrent(video) {
 
 /** What a platform takes in a title, a description and a tag list (YouTube's). */
 export const PUBLISH_LIMITS = Object.freeze({ title: 100, description: 5000, tag: 100, tags: 30 });
+// The largest caption file that goes out with a video (`MAX_CAPTION_BYTES` in
+// backend/routes/editor.py). An hour of talk is about a tenth of it.
+export const CAPTION_FILE_MAX_BYTES = 1024 * 1024;
 // Where a platform holds a channel that has not verified a phone number to a
 // length (15 minutes on YouTube). A platform with no entry gets no such note.
 export const UNVERIFIED_SECONDS = Object.freeze({ youtube: 15 * 60 });

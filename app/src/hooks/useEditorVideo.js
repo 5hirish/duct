@@ -41,7 +41,7 @@ import {
   uploadTicket,
   writeKit as requestKit,
 } from "../lib/editorApi";
-import { appliedIsCurrent, captionsOf, compiledBody, cutRequest, editBody, publishCard, renderOut, renderRequest } from "../lib/editor";
+import { CAPTION_FILE_MAX_BYTES, appliedIsCurrent, captionFileOf, captionsOf, compiledBody, cutRequest, editBody, publishCard, renderOut, renderRequest } from "../lib/editor";
 import { captionWords } from "../lib/editorCaptions";
 import { EditorRefusal, PublishState } from "../lib/editorEnums";
 import {
@@ -52,6 +52,7 @@ import {
   forgetJob,
   helperCaptions,
   helperWritesCaptions,
+  readText,
   recallJob,
   rememberJob,
   runJob,
@@ -232,7 +233,7 @@ export function useEditorVideo(videoId, { notices } = {}) {
     if (record.job === EditorJob.CUT) {
       keep(await applyCut(videoId, record.listId, compiledBody(result)));
     } else if (record.job === EditorJob.RENDER) {
-      keep(await recordRender(videoId, result.out, result.seconds, record.startedAt, captionsOf(result)));
+      keep(await recordRender(videoId, result.out, result.seconds, record.startedAt, captionsOf(result), captionFileOf(result)));
       if (noticesRef.current?.rendered) notifyIfAway({ ...noticesRef.current.rendered, tag: `editor-render-${videoId}` });
     } else if (record.job === EditorJob.UPLOAD) {
       // The file is at the scheduler. The post is made with the words that
@@ -424,8 +425,10 @@ export function useEditorVideo(videoId, { notices } = {}) {
    * from this computer, then ask for the post. `account` is a destination's
    * `link_id`; the words come from the kit as the card showed them, and
    * `thumbnail` is the frame it showed picked (base64 JPEG), or nothing.
+   * `captions` is the language the card showed for the render's caption
+   * file, where that file goes too; the file is read here, off this computer.
    */
-  const publish = useCallback(async ({ account, visibility, thumbnail }) => {
+  const publish = useCallback(async ({ account, visibility, thumbnail, captions }) => {
     const current = videoRef.current;
     if (!current?.render?.out || jobRef.current || phase) return;
     setProblem(null);
@@ -434,11 +437,14 @@ export function useEditorVideo(videoId, { notices } = {}) {
     try {
       const { title, description, tags } = publishCard(current);
       const path = current.render.out;
+      // Read before the long send, so the post is asked for with what was there when Publish was pressed.
+      // A file that has gone since the render is no reason to stop: the video goes without it.
+      const said = captions && current.render.srt ? await readText(current.folder.grant_id, current.render.srt, { maxBytes: CAPTION_FILE_MAX_BYTES }) : null;
       const measured = await runJob({ job: EditorJob.PROBE, grantId: current.folder.grant_id, request: { path } }, { signal: leaving.current?.signal });
       const { ticket, video: held } = await uploadTicket(videoId, account, measured.bytes);
       keep(held);
       // The address goes to the shell once and is not remembered with the job.
-      const card = { title, description, tags, visibility, ...(thumbnail ? { thumbnail } : {}) };
+      const card = { title, description, tags, visibility, ...(thumbnail ? { thumbnail } : {}), ...(said ? { captions: { text: said, language: captions } } : {}) };
       await follow(await begin(EditorJob.UPLOAD, { path, url: ticket.url, headers: ticket.headers }, { card }));
     } catch (error) {
       if (error instanceof JobError && error.code === JobCode.DETACHED) return;

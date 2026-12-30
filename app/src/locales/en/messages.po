@@ -4492,9 +4492,21 @@ msgstr "Caption"
 msgid "Captions"
 msgstr "Captions"
 
+#: src/components/editor/PublishControls.jsx
+msgid "Captions are in"
+msgstr "Captions are in"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "Captions file: <0>{captionFile}</0>"
+msgstr "Captions file: <0>{captionFile}</0>"
+
 #: src/components/editor/CaptionsCard.jsx
 msgid "Captions on the video"
 msgstr "Captions on the video"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Captions: {captions}"
+msgstr "Captions: {captions}"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Capture durable business context that applies across paid, organic, and product intelligence use cases."
