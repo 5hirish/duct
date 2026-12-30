@@ -1,6 +1,7 @@
 "use client";
 
-import { lazy, Suspense, useMemo, useRef } from "react";
+import { lazy, Suspense, useMemo, useRef, useState } from "react";
+import { Check, Download, History, MessageSquarePlus, Printer } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { msg } from "@lingui/core/macro";
 import { Phase } from "../workspace/agentPhase";
@@ -9,49 +10,16 @@ import { StepStatus } from "../../lib/agentSteps";
 import { errorText } from "../../lib/agentSession";
 import { saveText } from "../../lib/download";
 import PipelineProgress from "../PipelineProgress";
+import { BarButton, BarMenu } from "@/components/ui/app-bar";
+import { PageHeader } from "@/components/ui/page";
 import { SkeletonDocument } from "@/components/ui/skeleton";
+import ShareReport from "./ShareReport";
 import { withFramePolicy } from "@/lib/framePolicy";
 
 // The workspace spends its first minutes on the progress ladder; the report
 // is fetched when a run produces one.
 import PinLayer from "../artifacts/PinLayer";
 const SiteHealthReport = lazy(() => import("./SiteHealthReport"));
-
-// ---------------------------------------------------------------------------
-// Version history — pill toggles
-// ---------------------------------------------------------------------------
-
-function VersionPills({ versions, selectedId, onSelect }) {
-  if (!versions || versions.length === 0) return null;
-  const latest = versions[versions.length - 1];
-  const active = selectedId ?? latest.version_id;
-  const isOld = active !== latest.version_id;
-
-  return (
-    <div className="flex items-center gap-1.5 flex-wrap">
-      {[...versions].reverse().map((v) => {
-        const id = v.version_id;
-        const label = v.label;
-        return (
-          <button
-            key={v.version_id}
-            onClick={() => onSelect(v.version_id)}
-            className={`rounded-full px-2.5 py-0.5 text-xs transition-colors border whitespace-nowrap ${
-              active === v.version_id
-                ? "bg-primary text-primary-foreground border-primary"
-                : "border-border text-muted-foreground hover:border-foreground/50 hover:text-foreground"
-            }`}
-          >
-            <Trans>v{id} — {label}</Trans>
-          </button>
-        );
-      })}
-      {isOld && (
-        <span className="text-xs text-warning font-medium"><Trans>older version</Trans></span>
-      )}
-    </div>
-  );
-}
 
 // ---------------------------------------------------------------------------
 // Synthesis progress — shown in the report panel while Duct works
@@ -258,9 +226,11 @@ export default function AuditReport({
   // agent is working.
   onFix,
   fixBusy = false,
-  // Rendered in the header once there is a report — the share control, which
-  // the workspace owns because it knows the conversation and the project.
-  actions = null,
+  // The site being audited, as the top bar names it.
+  site = "",
+  // What the share control needs once there is a report, from the workspace,
+  // which knows the conversation and the project: `{ conversationId, projectId, siteUrl }`.
+  share = null,
   // Comment pins on the report (components/artifacts/PinLayer.jsx):
   // `{ threads, onSend, onResolve, disabled }` from the workspace, which owns
   // the session. Absent, the report draws as it always did.
@@ -268,6 +238,8 @@ export default function AuditReport({
 }) {
   const { t } = useLingui();
   const iframeRef = useRef(null);
+  // A comment is being placed on the report: the bar's button says so, the layer draws it.
+  const [commenting, setCommenting] = useState(false);
 
   const selectedVersion =
     versions?.find((v) => v.version_id === selectedVersionId) ||
@@ -309,38 +281,66 @@ export default function AuditReport({
     iframeRef.current?.contentWindow?.print();
   }
 
+  const latest = versions?.[versions.length - 1];
+  const older = Boolean(selectedVersion && latest && selectedVersion.version_id !== latest.version_id);
+  const versionId = selectedVersion?.version_id;
+  const versionLabel = selectedVersion?.label || "";
+  const canComment = Boolean(pins) && hasReport && reportMode === "template" && Boolean(structuredData);
+
   return (
     <div className="flex flex-col h-full relative">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-2 shrink-0">
-        <div className="flex items-center gap-2 min-w-0 overflow-x-auto">
-          <span className="text-sm font-medium shrink-0"><Trans>SEO Report</Trans></span>
-          <VersionPills
-            versions={versions}
-            selectedId={selectedVersionId}
-            onSelect={onSelectVersion}
-          />
-        </div>
-        {hasReport && (
-          <div className="flex items-center gap-1 shrink-0">
-            {actions}
-            <button
-              onClick={handleDownload}
-              title={t`Download HTML report`}
-              className="rounded p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted text-sm transition-colors"
+      {/* The top bar is the audit's header (ui/app-bar.jsx): the site is what
+          is open, under SEO Audit, and which version this is is its line of
+          state. What is done to the report is the bar's buttons; taking a
+          copy out (a file, paper) is under the three dots. While the run must
+          not be left, "SEO Audit" is a word and not a way out. */}
+      <PageHeader
+        trail={[{ href: "/audit/seo", label: <Trans>SEO Audit</Trans>, disabled: isPipeline }]}
+        title={site || t`Site audit`}
+        status={
+          isFailed ? <Trans>The audit stopped</Trans>
+            : !hasReport ? (isStreamingReport ? <Trans>Writing the report</Trans> : isPipeline ? <Trans>Reading your site</Trans> : null)
+            : older ? <Trans>{versionLabel} · older version</Trans>
+            : versionLabel
+        }
+        actions={hasReport && (
+          <>
+            <BarMenu
+              icon={History}
+              aria-label={t`Version ${versionId}, versions`}
+              items={versions.length > 1 ? [...versions].reverse().map((v) => {
+                const id = v.version_id;
+                const label = v.label;
+                return {
+                  key: id,
+                  icon: id === versionId ? Check : History,
+                  current: id === versionId,
+                  label: <Trans>v{id} — {label}</Trans>,
+                  onSelect: () => onSelectVersion(id),
+                };
+              }) : []}
             >
-              ↓
-            </button>
-            <button
-              onClick={handlePrint}
-              title={t`Print report`}
-              className="rounded p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-            >
-              🖨
-            </button>
-          </div>
+              {t`v${versionId}`}
+            </BarMenu>
+            {canComment && (
+              <BarButton
+                icon={MessageSquarePlus}
+                variant={commenting ? "default" : undefined}
+                aria-pressed={commenting}
+                disabled={pins.disabled}
+                onClick={() => setCommenting(!commenting)}
+              >
+                {commenting ? <Trans>Click a spot or drag over an area</Trans> : <Trans>Comment</Trans>}
+              </BarButton>
+            )}
+            {share && <ShareReport bar {...share} />}
+          </>
         )}
-      </div>
+        more={hasReport && [
+          { icon: Download, label: <Trans>Download</Trans>, onSelect: handleDownload },
+          { icon: Printer, label: <Trans>Print</Trans>, onSelect: handlePrint },
+        ]}
+      />
 
       {/* Body */}
       <div className="flex-1 overflow-hidden relative">
@@ -357,6 +357,9 @@ export default function AuditReport({
                       onSend={pins.onSend}
                       onResolve={pins.onResolve}
                       disabled={pins.disabled}
+                      // The Comment button is the top bar's, so the bar owns whether one is being placed.
+                      commenting={commenting}
+                      onCommenting={setCommenting}
                     >
                       <SiteHealthReport data={structuredData} onFix={onFix} busy={fixBusy} pinnable />
                     </PinLayer>

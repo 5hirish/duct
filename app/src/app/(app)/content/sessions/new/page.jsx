@@ -15,8 +15,8 @@ import { useLeaveOnProjectSwitch } from "@/hooks/useActiveProjectId";
 import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
 import { formatDateRange } from "@/lib/format";
 import { feedFromParams, feedSessionHref } from "@/lib/contentFeed";
-import { useTrailTitle } from "@/lib/pageTitle";
-import { planDisplayName } from "@/lib/planStrategy";
+import { PageHeader } from "@/components/ui/page";
+import { PLANS_TRAIL } from "@/components/content/StudioHeader";
 
 /**
  * A plan for one period. Planning from goals opens on the canvas with the
@@ -61,9 +61,6 @@ export default function NewPlanSessionPage() {
     ahead: () => t`Plan our posts for the next two weeks.`,
     locale: i18n.locale,
   };
-  // The trail says which plan: its name while revising one, "New" otherwise.
-  const shortId = setup?.plan?.id?.slice(0, 8) || "";
-  useTrailTitle(setup?.plan ? planDisplayName(setup.plan.name) || t`Plan ${shortId}` : "");
 
   useEffect(() => {
     const projectId = getActiveProjectId();
@@ -111,6 +108,7 @@ export default function NewPlanSessionPage() {
   if (!setup) {
     return (
       <div className="flex items-center justify-center h-full">
+        <PageHeader trail={PLANS_TRAIL} title={t`New plan`} />
         <p className="text-sm text-muted-foreground"><Trans>Loading session…</Trans></p>
       </div>
     );
@@ -140,6 +138,7 @@ export default function NewPlanSessionPage() {
         context={context}
         renderViewport={({ payload, steps, building, onSendMessage, sessionId, feed: read }) => (
           <PlanViewport
+            bar
             // A plan from shipped work shows its read first: the plan it may
             // change appears with the proposal, not before the stories.
             payload={payload || (plan && !feed ? { type: "plan", ...plan } : null)}

@@ -7,8 +7,10 @@ import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { ArrowRight, Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page";
 import { Textarea } from "@/components/ui/textarea";
 import FeedSummary from "./FeedSummary";
+import { PLANS_TRAIL } from "./StudioHeader";
 import PlanChanges from "./PlanChanges";
 import PlanList from "./PlanList";
 import PlanStrategy from "./PlanStrategy";
@@ -76,9 +78,13 @@ const REJECTED_CHANGE_MESSAGE = "I rejected these changes to the plan.";
  *   - feed?: a plan from shipped work's read step payload (FeedSummary); with
  *     nothing worth a post it is the whole pane, with onLookFurther and
  *     onPlanFromGoals as its two ways on
+ *   - bar: on the plan session's own page, where the top bar is the plan's
+ *     header (ui/app-bar.jsx): its name, its dates and day count as the line of
+ *     state, the narrator behind the "?". As a frame on the canvas the plan
+ *     keeps its own header row.
  */
 export default function PlanViewport({
-  payload, steps = [], building = false, onSendMessage, sessionId, feed = null, onLookFurther, onPlanFromGoals,
+  payload, steps = [], building = false, onSendMessage, sessionId, feed = null, onLookFurther, onPlanFromGoals, bar = false,
 }) {
   const { t, i18n } = useLingui();
   // Accept answers with the saved plan. It is shown at once rather than
@@ -87,8 +93,11 @@ export default function PlanViewport({
   const [saved, setSaved] = useState(null);
   useEffect(() => { setSaved(null); }, [payload]);
 
+  // Before there is a plan to name, the bar still says where this is.
+  const unnamed = bar && <PageHeader trail={PLANS_TRAIL} title={t`New plan`} />;
+
   if ((!payload || payload.type !== "plan") && feed && !feed.worth_a_plan) {
-    return <FeedSummary payload={feed} onLookFurther={onLookFurther} onPlanFromGoals={onPlanFromGoals} />;
+    return <>{unnamed}<FeedSummary payload={feed} onLookFurther={onLookFurther} onPlanFromGoals={onPlanFromGoals} /></>;
   }
 
   if (!payload || payload.type !== "plan") {
@@ -105,9 +114,10 @@ export default function PlanViewport({
         idleSubtitle={t`Researching pillars and synthesizing the plan…`}
       />
     );
-    if (!feed) return progress;
+    if (!feed) return <>{unnamed}{progress}</>;
     return (
       <div className="flex h-full flex-col">
+        {unnamed}
         <FeedSummary payload={feed} />
         <div className="min-h-0 flex-1">{progress}</div>
       </div>
@@ -123,6 +133,14 @@ export default function PlanViewport({
 
   return (
     <div className="flex flex-col h-full">
+      {bar ? (
+        <PageHeader
+          trail={PLANS_TRAIL}
+          title={plan.name || t`Content plan`}
+          status={<span className="tabular-nums">{period && <>{period} · </>}<Plural value={dayCount} one="# day" other="# days" /></span>}
+          help={narrator && (voice ? <Trans>Narrator: {narrator} · {voice}</Trans> : <Trans>Narrator: {narrator}</Trans>)}
+        />
+      ) : (
       <div className="border-b border-border/60 px-4 py-2 flex items-center justify-between shrink-0">
         <div className="min-w-0">
           <p className="text-sm font-medium truncate">{plan.name || <Trans>Content plan</Trans>}</p>
@@ -137,6 +155,7 @@ export default function PlanViewport({
           <Plural value={dayCount} one="# day" other="# days" />
         </span>
       </div>
+      )}
 
       {feed && <FeedSummary payload={feed} />}
 

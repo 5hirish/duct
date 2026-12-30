@@ -249,7 +249,7 @@ import { DAILY_BRIEF, DAILY_BRIEF_REFUSALS } from "@/lib/__fixtures__/dailyBrief
 import { PLANNER, PLANNER_REFUSALS } from "@/lib/__fixtures__/planner.mjs";
 import { POSTS, POST_ART, POST_REFUSALS, postsDesk } from "@/lib/__fixtures__/postStudio.mjs";
 import { SEO_AUDIT, SEO_AUDIT_REFUSALS } from "@/lib/__fixtures__/seoAudit.mjs";
-import { AppBar, AppBarProvider } from "@/components/ui/app-bar";
+import { BarFrame } from "./shell";
 import { Page, PageHeader, TileGrid } from "@/components/ui/page";
 import { LanguageMenuItem } from "@/components/LanguageMenu";
 import {
@@ -670,17 +670,12 @@ function AppsPageScene({ pinned = 3, members = 1, apps = SOLO_APPS, refuse = "" 
   );
 }
 
-/** The column a framed page sits in (`.app-main`): its width cap is part of
- *  how wide a card can get, so the page is judged inside it. */
+/** A framed page as the shell draws it: the top bar, which is the page's
+ *  header, over the column the page sits in (`.app-main`), whose width cap is
+ *  part of how wide a card can get. `fill` is an app's own page: a window
+ *  under the bar. */
 function AppsPageFrame({ children, fill = false }) {
-  if (!fill) return <div className="app-main w-full bg-background">{children}</div>;
-  // An app's own page: the shell's top bar, which is that page's header, and the window under it.
-  return (
-    <AppBarProvider>
-      <AppBar />
-      <div className="app-main app-main-fill w-full bg-background">{children}</div>
-    </AppBarProvider>
-  );
+  return <BarFrame page={fill ? "fill" : true}>{children}</BarFrame>;
 }
 
 /** One sidebar's worth of rows around Apps, so its marks line up against its
@@ -770,7 +765,7 @@ function DailyBriefScene({ answer = DAILY_BRIEF.ideas, refusal = null, never = f
             back={{ href: "/apps", label: "Apps" }}
             title={BRIEF_APP.title}
             status={<AppAccessLine app={BRIEF_APP} members={1} className="text-sm" />}
-            actions={<PinToggle title={BRIEF_APP.title} pinned onToggle={() => {}} />}
+            actions={<PinToggle compact title={BRIEF_APP.title} pinned onToggle={() => {}} />}
           />
           <StoredArtifactRun artifact={BRIEF_ROW} className="max-w-6xl" />
           {typed && (
@@ -834,7 +829,7 @@ function SeoAuditScene({ answer = SEO_AUDIT.seven, competitor = SEO_AUDIT.compet
             back={{ href: "/apps", label: "Apps" }}
             title={AUDIT_APP.title}
             status={<AppAccessLine app={AUDIT_APP} members={1} className="text-sm" />}
-            actions={<PinToggle title={AUDIT_APP.title} pinned onToggle={() => {}} />}
+            actions={<PinToggle compact title={AUDIT_APP.title} pinned onToggle={() => {}} />}
           />
           <StoredArtifactRun artifact={AUDIT_ROW} className="max-w-6xl" />
           {typed && (
@@ -898,7 +893,7 @@ function PlannerScene({ answer = PLANNER.week, picked = null, refusal = null, pi
             back={{ href: "/apps", label: "Apps" }}
             title={PLANNER_APP.title}
             status={<AppAccessLine app={PLANNER_APP} members={1} className="text-sm" />}
-            actions={<PinToggle title={PLANNER_APP.title} pinned onToggle={() => {}} />}
+            actions={<PinToggle compact title={PLANNER_APP.title} pinned onToggle={() => {}} />}
           />
           <StoredArtifactRun artifact={PLANNER_ROW} className="max-w-6xl" />
           {did && (
@@ -1065,11 +1060,10 @@ function PostStudioScene({ posts = POSTS.waiting, refusal = null, later: laterRe
           {/* As apps/[appId]/page.jsx draws it: with `fill` the page is a window and the app scrolls inside its frame. */}
           <Page className={fill ? "min-h-0 flex-1" : undefined}>
             <PageHeader
-              bar={fill}
               back={{ href: "/apps", label: "Apps" }}
               title={POST_STUDIO_APP.title}
               status={<AppAccessLine app={POST_STUDIO_APP} members={1} className="text-sm" />}
-              actions={<PinToggle compact={fill} title={POST_STUDIO_APP.title} pinned onToggle={() => {}} />}
+              actions={<PinToggle compact title={POST_STUDIO_APP.title} pinned onToggle={() => {}} />}
             />
             <StoredArtifactRun artifact={POST_STUDIO_ROW} className="max-w-6xl" fill={fill} />
             {did && (
@@ -3694,7 +3688,7 @@ function PlanPickerScenario({ id }) {
   const [activeId, setActiveId] = useState(board.plan.id);
   const plan = plans.find((p) => p.id === activeId) || plans[0];
   return (
-    <div style={{ minHeight: 600 }}>
+    <BarFrame page="wide" className="min-h-[600px]">
       <PlanBoardView
         plans={plans}
         activeId={plan.id}
@@ -3711,7 +3705,7 @@ function PlanPickerScenario({ id }) {
         onReviseDay={() => {}}
         pickerOpen
       />
-    </div>
+    </BarFrame>
   );
 }
 
@@ -3737,22 +3731,25 @@ function PlanScenario({ id, view = PlanView.LIST, channel = null }) {
   const [calView, setCalView] = useState("month");
   const [activeId, setActiveId] = useState(data.plan.id);
   return (
-    <PlanBoardView
-      plans={data.plans}
-      activeId={activeId}
-      onSelectPlan={setActiveId}
-      plan={data.plan}
-      postsById={data.postsById}
-      view={current}
-      onViewChange={setCurrent}
-      calView={calView}
-      onCalViewChange={setCalView}
-      today={today}
-      onStartPlan={() => {}}
-      onRevisePlan={() => {}}
-      onReviseDay={() => {}}
-      defaultChannel={channel}
-    />
+    // Under the shell's top bar: the board's name, its views and its buttons are drawn there.
+    <BarFrame page="wide">
+      <PlanBoardView
+        plans={data.plans}
+        activeId={activeId}
+        onSelectPlan={setActiveId}
+        plan={data.plan}
+        postsById={data.postsById}
+        view={current}
+        onViewChange={setCurrent}
+        calView={calView}
+        onCalViewChange={setCalView}
+        today={today}
+        onStartPlan={() => {}}
+        onRevisePlan={() => {}}
+        onReviseDay={() => {}}
+        defaultChannel={channel}
+      />
+    </BarFrame>
   );
 }
 

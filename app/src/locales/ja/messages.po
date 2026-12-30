@@ -194,6 +194,11 @@ msgstr "{0, plural, other {# 一致}}"
 #~ msgid "{0, plural, one {# matches} other {# match}}"
 #~ msgstr "{0, plural, other {#件の一致}}"
 
+#. placeholder {0}: progress.missed
+#: src/components/content/PlanProgress.jsx
+msgid "{0, plural, one {# missed} other {# missed}}"
+msgstr "{0, plural, one {# 件未達成} other {# 件未達成}}"
+
 #. placeholder {0}: fields.length
 #: src/components/content/PlanChanges.jsx
 msgid "{0, plural, one {# more change} other {# more changes}}"
@@ -642,6 +647,10 @@ msgstr "{connector} の{count, plural, one {# 件の変更} other {# 件の変�
 #~ msgid "{count, plural, one {# fix} other {# fixes}}"
 #~ msgstr "{count, plural, other {# 修正}}"
 
+#: src/components/content/FormatLibrary.jsx
+msgid "{count, plural, one {# format} other {# formats}}"
+msgstr "{count, plural, one {# フォーマット} other {# フォーマット}}"
+
 #: src/components/content/SynthesisPanel.jsx
 msgid "{count, plural, one {# post} other {# posts}}"
 msgstr "{count, plural, other {# 投稿}}"
@@ -895,8 +904,8 @@ msgid "{hops, plural, one {One hop on the way in} other {# hops on the way in}}"
 msgstr "{hops, plural, one {転送が1回あります} other {転送が#回あります}}"
 
 #: src/app/(app)/audit/seo/page.jsx
-msgid "{host} · homepage, checked just now"
-msgstr "{host} · トップページ、たった今チェックしました"
+#~ msgid "{host} · homepage, checked just now"
+#~ msgstr "{host} · トップページ、たった今チェックしました"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "{host} is slow to answer, and that costs visitors."
@@ -1829,6 +1838,10 @@ msgstr "{vendor}のAPIキー"
 msgid "{vendor} isn't set up yet"
 msgstr "{vendor}はまだ設定されていません"
 
+#: src/components/audit/AuditReport.jsx
+msgid "{versionLabel} · older version"
+msgstr "{versionLabel} · 以前のバージョン"
+
 #: src/components/content/SynthesisPanel.jsx
 msgid "{videoShare} of posts · <0>{videoEng}</0> eng."
 msgstr "{videoShare} の投稿 · <0>{videoEng}</0> エンゲージメント"
@@ -1843,6 +1856,14 @@ msgstr "{views, plural, one {# ビュー} other {# ビュー}}"
 msgid "{waiting, plural, one {# change set waiting for you} other {# change sets waiting for you}}"
 msgstr "{waiting, plural, other {# 変更セットがあなたを待っています}}"
 
+#: src/app/(app)/content/page.jsx
+msgid "{waiting, plural, one {# draft waiting for you} other {# drafts waiting for you}}"
+msgstr "{waiting, plural, one {確認待ちの下書き # 件} other {確認待ちの下書き # 件}}"
+
+#: src/app/(app)/scheduled/page.jsx
+msgid "{waiting, plural, one {# needs you} other {# need you}}"
+msgstr "{waiting, plural, one {# 件が要確認} other {# 件が要確認}}"
+
 #: src/components/insights/Desk.jsx
 #~ msgid "{waiting, plural, one {# problem found} other {# problems found}} · {sourceCount, plural, one {# source connected} other {# sources connected}}"
 #~ msgstr "{waiting, plural, one {# 件の問題を検出} other {# 件の問題を検出}} · {sourceCount, plural, one {# 件のソースを接続済み} other {# 件のソースを接続済み}}"
@@ -1852,8 +1873,8 @@ msgid "{waiting, plural, one {One thing needs you.} other {# things need you.}}"
 msgstr "{waiting, plural, other {# 件の項目で対応が必要です。}}"
 
 #: src/app/(app)/scheduled/page.jsx
-msgid "{waiting} need you"
-msgstr "{waiting} 件が対応待ち"
+#~ msgid "{waiting} need you"
+#~ msgstr "{waiting} 件が対応待ち"
 
 #: src/components/AppSidebar.jsx
 msgid "{waiting} waiting on you"
@@ -2608,6 +2629,10 @@ msgstr "約10秒で終わります。"
 #~ msgid "About the growth report"
 #~ msgstr "成長レポートについて"
 
+#: src/components/ui/page.jsx
+msgid "About this page"
+msgstr "このページについて"
+
 #: src/components/audit/QuickCheck.jsx
 msgid "About three minutes"
 msgstr "約3分"
@@ -3275,7 +3300,6 @@ msgstr "分析の労力"
 msgid "analytics"
 msgstr "アナリティクス"
 
-#: src/components/content/AnalyticsView.jsx
 #: src/lib/connectorCatalog.js
 msgid "Analytics"
 msgstr "アナリティクス"
@@ -3588,7 +3612,6 @@ msgstr "承認済み — 適用準備完了"
 #: src/app/(app)/apps/[appId]/page.jsx
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/apps/AppsView.jsx
-#: src/lib/breadcrumbs.js
 #: src/lib/navigation.js
 msgid "Apps"
 msgstr "アプリ"
@@ -4092,6 +4115,8 @@ msgstr "ブログ / 記事"
 msgid "Blog and newsletter posts from your Toolbox"
 msgstr "ツールボックスのブログおよびニュースレターの投稿"
 
+#: src/components/canvas/CanvasDesk.jsx
+#: src/components/canvas/CanvasWorkspace.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Board"
 msgstr "ボード"
@@ -4115,8 +4140,8 @@ msgid "brand"
 msgstr "ブランド"
 
 #: src/components/content/BrandContextForm.jsx
-msgid "Brand context"
-msgstr "ブランドコンテキスト"
+#~ msgid "Brand context"
+#~ msgstr "ブランドコンテキスト"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Brand font family names must be 1-60 letters, numbers, spaces, hyphens, or underscores."
@@ -4305,6 +4330,7 @@ msgstr "続行することで、<0>利用規約</0>と<1>プライバシーポ�
 msgid "by Duct"
 msgstr "Ductによる"
 
+#: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "By hand"
 msgstr "手動"
@@ -4554,7 +4580,6 @@ msgstr "承認後にアカウントで変更があったため、適用されま
 #: src/app/(app)/execute/page.jsx
 #: src/components/artifacts/host/AppAccess.jsx
 #: src/components/execution/ChangeSetSheet.jsx
-#: src/lib/breadcrumbs.js
 #: src/lib/navigation.js
 msgid "Changes"
 msgstr "変更"
@@ -4905,6 +4930,7 @@ msgstr "名前をクリックすると変更できます。新しいチャプタ
 #~ msgstr "コメントする部分をクリック"
 
 #: src/components/artifacts/PinLayer.jsx
+#: src/components/audit/AuditReport.jsx
 msgid "Click a spot or drag over an area"
 msgstr "場所をクリックするか、範囲をドラッグします"
 
@@ -5005,6 +5031,10 @@ msgid "Close a tab to open another session"
 msgstr "別のセッションを開くにはタブを閉じてください"
 
 #: src/components/canvas/CanvasTabs.jsx
+msgid "Close this tab"
+msgstr "このタブを閉じる"
+
+#: src/components/canvas/CanvasTabs.jsx
 msgid "Close this tab. The session keeps running and stays in Home."
 msgstr "このタブを閉じます。セッションは動き続け、ホームに残ります。"
 
@@ -5074,6 +5104,7 @@ msgstr "OpenCode 用のコマンド"
 
 #: src/components/artifacts/PinCard.jsx
 #: src/components/artifacts/PinLayer.jsx
+#: src/components/audit/AuditReport.jsx
 #: src/components/canvas/CanvasDesk.jsx
 #: src/components/docs/DocTools.jsx
 msgid "Comment"
@@ -5520,9 +5551,9 @@ msgstr "コンテンツプラン"
 msgid "Content planner"
 msgstr "コンテンツプランナー"
 
-#: src/app/(app)/content/page.jsx
 #: src/components/content/ContentWorkspace.jsx
-#: src/lib/breadcrumbs.js
+#: src/components/content/PlanBoard.jsx
+#: src/components/content/StudioHeader.jsx
 #: src/lib/navigation.js
 #: src/lib/usageApi.js
 msgid "Content Studio"
@@ -5612,7 +5643,7 @@ msgstr "Googleで続ける"
 #~ msgid "conversation"
 #~ msgstr "会話"
 
-#: src/lib/breadcrumbs.js
+#: src/components/insights/InsightsWorkspace.jsx
 msgid "Conversation"
 msgstr "会話"
 
@@ -6132,6 +6163,10 @@ msgstr "破線: 提案 · オレンジ: 保持 · 薄色: スキップ · クリ
 msgid "Data"
 msgstr "データ"
 
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "Data · {dataCount}"
+msgstr "データ · {dataCount}"
+
 #: src/app/(app)/connections/page.jsx
 msgid "Data Export API token"
 msgstr "データエクスポート API トークン"
@@ -6358,8 +6393,8 @@ msgid "Destructive operations change what is live for every visitor."
 msgstr "破壊的な操作は、すべての訪問者に対してライブの状態を変更します。"
 
 #: src/app/(app)/execute/page.jsx
-msgid "Destructive work always waits for you: Tag Manager publishes, archives, unlinks, anything touching budget or status, and new keywords. Assisted and Auto may apply only negative keywords, Analytics key events and audiences, and Tag Manager workspace edits."
-msgstr "破壊的な作業は常にあなたの承認を待ちます：Tag Manager の公開、アーカイブ、リンク解除、予算やステータスに影響するあらゆる変更、および新しいキーワード。アシストおよび自動モードでは、除外キーワード、Analytics の主要イベントとオーディエンス、および Tag Manager のワークスペース編集のみが適用される場合があります。"
+#~ msgid "Destructive work always waits for you: Tag Manager publishes, archives, unlinks, anything touching budget or status, and new keywords. Assisted and Auto may apply only negative keywords, Analytics key events and audiences, and Tag Manager workspace edits."
+#~ msgstr "破壊的な作業は常にあなたの承認を待ちます：Tag Manager の公開、アーカイブ、リンク解除、予算やステータスに影響するあらゆる変更、および新しいキーワード。アシストおよび自動モードでは、除外キーワード、Analytics の主要イベントとオーディエンス、および Tag Manager のワークスペース編集のみが適用される場合があります。"
 
 #: src/app/(app)/execute/page.jsx
 #~ msgid "Destructive work waits here at every level — GTM publishes, archives, unlinks, anything touching budget or status, and new keywords. Assisted and Auto share one narrow allowlist: negative keywords, GA4 key events and audiences, GTM workspace edits."
@@ -6568,7 +6603,6 @@ msgstr "ドキュメントプレビュー"
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/app/(app)/artifacts/page.jsx
 #: src/components/insights/desk/DeskLists.jsx
-#: src/lib/breadcrumbs.js
 #: src/lib/navigation.js
 msgid "Documents"
 msgstr "ドキュメント"
@@ -6604,6 +6638,9 @@ msgstr "完了"
 #~ msgstr "注力する"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/components/artifacts/ExportMenu.jsx
+#: src/components/audit/AuditReport.jsx
+#: src/components/canvas/CanvasDesk.jsx
 #: src/components/canvas/CanvasFrames.jsx
 #: src/components/canvas/FilePreview.jsx
 #: src/components/models/JobPlaces.jsx
@@ -6615,8 +6652,8 @@ msgid "Download {title}"
 msgstr "{title} をダウンロード"
 
 #: src/components/audit/AuditReport.jsx
-msgid "Download HTML report"
-msgstr "HTMLレポートをダウンロード"
+#~ msgid "Download HTML report"
+#~ msgstr "HTMLレポートをダウンロード"
 
 #: src/components/artifacts/ExportMenu.jsx
 msgid "Download this document"
@@ -6694,6 +6731,10 @@ msgstr "レビュー用に投稿を下書きします。勝手に投稿するこ
 msgid "Drafts share the lesson, never the exact prompt, model or sequence that's working."
 msgstr "下書きは教訓を共有しますが、機能している正確なプロンプト、モデル、またはシーケンスは共有しません。"
 
+#: src/components/content/DraftsQueue.jsx
+msgid "Drafts waiting for you"
+msgstr "確認待ちの下書き"
+
 #: src/app/(start)/start/page.jsx
 #~ msgid "Drafts your project from what it finds"
 #~ msgstr "見つけたものからプロジェクトを下書きします"
@@ -6735,6 +6776,7 @@ msgstr "ドロップして編集"
 msgid "Drop to attach"
 msgstr "ドロップして添付"
 
+#: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/artifacts/PinCard.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/components/memory/MemoryTimeline.jsx
@@ -8200,7 +8242,6 @@ msgstr "形式"
 #~ msgstr "format-d"
 
 #: src/app/(app)/content/page.jsx
-#: src/components/content/FormatLibrary.jsx
 msgid "Formats"
 msgstr "フォーマット"
 
@@ -8393,6 +8434,7 @@ msgstr "あなたの作業から"
 #~ msgstr "あなたの作業から · {span}"
 
 #: src/components/editor/PlayerFrame.jsx
+#: src/components/insights/InsightsWorkspace.jsx
 msgid "Full screen"
 msgstr "全画面表示"
 
@@ -8418,8 +8460,8 @@ msgid "Generate an EC P-256 key pair, upload the PUBLIC half at ads.apple.com �
 msgstr "EC P-256キーペアを生成し、公開鍵をads.apple.com → アカウント設定 → APIにアップロードし、秘密鍵をここに貼り付けてください。Appleにはブラウザサインインがありません — キーマテリアルが公式の方法です。"
 
 #: src/lib/breadcrumbs.js
-msgid "Generate Insight"
-msgstr "インサイトを生成"
+#~ msgid "Generate Insight"
+#~ msgstr "インサイトを生成"
 
 #: src/app/(app)/insights/organic-growth/[slug]/page.jsx
 msgid "Generated {generatedAt}"
@@ -8486,8 +8528,8 @@ msgid "Get Duct for desktop"
 msgstr "デスクトップ版Ductを入手"
 
 #: src/lib/breadcrumbs.js
-msgid "Get started"
-msgstr "開始する"
+#~ msgid "Get started"
+#~ msgstr "開始する"
 
 #: src/components/connections/ProviderCard.jsx
 #: src/components/onboarding/ProviderStep.jsx
@@ -9092,11 +9134,15 @@ msgid "Holds every page Duct writes to clear type, one accent colour, honest cha
 msgstr "Duct が作成するすべてのページを、明快なタイポグラフィ、1つのアクセントカラー、誠実なグラフ、大きなタッチターゲット、ライト＆ダーク対応に保ちます。"
 
 #: src/app/(app)/insights/organic-growth/[slug]/page.jsx
+#: src/components/insights/InsightsWorkspace.jsx
 #: src/components/LocalInsightDetail.jsx
-#: src/lib/breadcrumbs.js
 #: src/lib/navigation.js
 msgid "Home"
 msgstr "ホーム"
+
+#: src/app/(app)/audit/seo/page.jsx
+msgid "Homepage, checked just now"
+msgstr "ホームページ、たった今確認済み"
 
 #: src/components/content/PlanChanges.jsx
 #: src/lib/contentReview.js
@@ -9127,6 +9173,7 @@ msgstr "Googleにはあなたのサイトがどう見えていますか？"
 msgid "How Duct writes"
 msgstr "Ductの書き方"
 
+#: src/components/content/PlanBoard.jsx
 #: src/components/content/PlanPeriodPicker.jsx
 msgid "How far ahead?"
 msgstr "どれくらい先まで？"
@@ -11011,9 +11058,9 @@ msgstr "月間プラン"
 msgid "Months"
 msgstr "月"
 
-#: src/app/(app)/artifacts/[artifactId]/page.jsx
 #: src/components/docs/DocTools.jsx
 #: src/components/memory/MemoryTimeline.jsx
+#: src/components/ui/app-bar.jsx
 msgid "More"
 msgstr "詳細"
 
@@ -11233,8 +11280,8 @@ msgid "Never used"
 msgstr "未使用"
 
 #: src/lib/breadcrumbs.js
-msgid "New"
-msgstr "新規"
+#~ msgid "New"
+#~ msgstr "新規"
 
 #: src/lib/navigation.js
 msgctxt "tag beside a feature in the sidebar"
@@ -11257,8 +11304,10 @@ msgstr "新しいフォーマット"
 msgid "New invitation sent to {invitee}."
 msgstr "{invitee}に新しい招待状を送信しました。"
 
+#: src/app/(app)/content/sessions/new/page.jsx
 #: src/components/content/PlanBoard.jsx
 #: src/components/content/PlanDayOne.jsx
+#: src/components/content/PlanViewport.jsx
 msgid "New plan"
 msgstr "新しいプラン"
 
@@ -11267,6 +11316,8 @@ msgid "New plan · <0/>"
 msgstr "新しいプラン · <0/>"
 
 #: src/app/(app)/content/page.jsx
+#: src/app/(app)/content/posts/new/page.jsx
+#: src/components/content/PostViewport.jsx
 msgid "New post"
 msgstr "新規投稿"
 
@@ -11284,6 +11335,8 @@ msgid "New recording"
 msgstr "新しい録画"
 
 #: src/components/canvas/CanvasTabs.jsx
+#: src/components/canvas/CanvasWorkspace.jsx
+#: src/components/insights/InsightsWorkspace.jsx
 msgid "New session"
 msgstr "新しいセッション"
 
@@ -12235,6 +12288,7 @@ msgstr "予定はありません。毎週月曜日、作業を始める前に週
 msgid "Nothing is waiting for you."
 msgstr "あなたを待っているものはありません。"
 
+#: src/app/(app)/content/page.jsx
 #: src/components/content/DraftsQueue.jsx
 msgid "Nothing is waiting on you."
 msgstr "あなたを待っているものはありません。"
@@ -12513,8 +12567,8 @@ msgid "older history summarised to make room"
 msgstr "容量確保のため過去の履歴を要約"
 
 #: src/components/audit/AuditReport.jsx
-msgid "older version"
-msgstr "以前のバージョン"
+#~ msgid "older version"
+#~ msgstr "以前のバージョン"
 
 #: src/components/connections/logos.jsx
 msgid "Ollama"
@@ -12824,6 +12878,10 @@ msgstr "実行したときのみ"
 msgid "Only you"
 msgstr "あなたのみ"
 
+#: src/app/(app)/settings/profile/page.jsx
+msgid "Only you can see it"
+msgstr "あなたのみ閲覧可能"
+
 #: src/components/editor/copy.js
 msgid "Only you can see it."
 msgstr "見られるのはあなただけです。"
@@ -12958,6 +13016,11 @@ msgstr "レポートを開く"
 #: src/components/canvas/CanvasTabs.jsx
 msgid "Open sessions"
 msgstr "開いているセッション"
+
+#. placeholder {0}: open.title
+#: src/components/canvas/CanvasTabs.jsx
+msgid "Open sessions: {0}"
+msgstr "オープンセッション: {0}"
 
 #: src/components/connections/SkillTiles.jsx
 msgid "Open the canvas"
@@ -13639,6 +13702,10 @@ msgstr "投稿が公開されるものを選択してください。"
 msgid "Pick the ones Duct may use, up to {MAX_MODELS}. They join the tier pickers, and the first is used when a tier doesn’t name one."
 msgstr "Duct が使えるモデルを最大 {MAX_MODELS} 個選んでください。ティアの選択肢に加わり、ティアで指定がないときは最初のモデルが使われます。"
 
+#: src/components/content/AccountsTab.jsx
+msgid "Pick the scheduler posts go out through"
+msgstr "投稿の公開に使用するスケジューラーを選択"
+
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Pick up where you left off"
 #~ msgstr "中断したところから再開"
@@ -13747,13 +13814,13 @@ msgstr "プレーン"
 #~ msgid "plan"
 #~ msgstr "プラン"
 
-#: src/lib/breadcrumbs.js
+#: src/components/content/PlanBoard.jsx
 msgid "Plan"
 msgstr "プラン"
 
 #: src/app/(app)/content/sessions/new/page.jsx
-msgid "Plan {shortId}"
-msgstr "プラン {shortId}"
+#~ msgid "Plan {shortId}"
+#~ msgstr "プラン {shortId}"
 
 #: src/components/content/FeedPlanDialog.jsx
 #: src/components/content/PlanBoard.jsx
@@ -13821,7 +13888,7 @@ msgstr "クロール計画中"
 msgid "plans"
 msgstr "プラン"
 
-#: src/lib/breadcrumbs.js
+#: src/components/content/StudioHeader.jsx
 msgid "Plans"
 msgstr "プラン"
 
@@ -13892,6 +13959,7 @@ msgstr "掲載順位"
 msgid "Position in the video"
 msgstr "動画内の位置"
 
+#: src/app/(app)/content/posts/[postId]/page.jsx
 #: src/components/canvas/CanvasFrames.jsx
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PostViewport.jsx
@@ -13980,7 +14048,7 @@ msgstr "{to}へ投稿中…"
 msgid "posts"
 msgstr "投稿"
 
-#: src/lib/breadcrumbs.js
+#: src/components/content/StudioHeader.jsx
 msgid "Posts"
 msgstr "投稿"
 
@@ -13991,6 +14059,10 @@ msgstr "閲覧数別の投稿"
 #: src/components/content/FeedPlanDialog.jsx
 #~ msgid "Posts from the feeds you added in the Toolbox"
 #~ msgstr "Toolbox で追加したフィードの投稿"
+
+#: src/components/content/AccountsTab.jsx
+msgid "Posts go out through {primaryLabel}"
+msgstr "投稿は {primaryLabel} 経由で公開されます"
 
 #: src/components/content/AccountsTab.jsx
 msgid "Posts go out through {primaryLabel}."
@@ -14102,13 +14174,17 @@ msgstr "主要なセグメント"
 msgid "Primary SEO goal"
 msgstr "主要なSEO目標"
 
+#: src/components/audit/AuditReport.jsx
+msgid "Print"
+msgstr "印刷"
+
 #: src/components/artifacts/ExportMenu.jsx
 msgid "Print or save as PDF"
 msgstr "印刷またはPDFとして保存"
 
 #: src/components/audit/AuditReport.jsx
-msgid "Print report"
-msgstr "レポートを印刷"
+#~ msgid "Print report"
+#~ msgstr "レポートを印刷"
 
 #: src/components/editor/RecordClicksAccess.jsx
 msgid "Privacy & Security"
@@ -14118,6 +14194,10 @@ msgstr "プライバシーとセキュリティ"
 msgctxt "who can see a video"
 msgid "Private"
 msgstr "非公開"
+
+#: src/components/memory/MemoryPage.jsx
+msgid "Private to you"
+msgstr "自分のみ"
 
 #: src/components/memory/MemoryPage.jsx
 msgid "Private to you. Agents use it only when they work for you."
@@ -14177,11 +14257,9 @@ msgstr "プロフィール"
 msgid "Progress"
 msgstr "進捗"
 
-#: src/app/(app)/content/page.jsx
 #: src/app/(app)/execute/page.jsx
 #: src/components/memory/MemoryPage.jsx
 #: src/components/models/UsagePanel.jsx
-#: src/lib/breadcrumbs.js
 msgid "Project"
 msgstr "プロジェクト"
 
@@ -14234,7 +14312,6 @@ msgstr "プロジェクトのセットアップ"
 #: src/app/(app)/project/[projectId]/memory/page.jsx
 #: src/app/(app)/projects/page.jsx
 #: src/components/commands/AppCommands.jsx
-#: src/lib/breadcrumbs.js
 msgid "Projects"
 msgstr "プロジェクト"
 
@@ -14664,6 +14741,10 @@ msgstr "コメントを読んでいます…"
 #: src/lib/auditEvents.js
 msgid "Reading your documents"
 msgstr "ドキュメントを読み込み中"
+
+#: src/components/audit/AuditReport.jsx
+msgid "Reading your site"
+msgstr "サイトを読み込み中"
 
 #: src/components/audit/QuickCheck.jsx
 msgid "Reading your sitemap…"
@@ -15269,6 +15350,7 @@ msgstr "返信…"
 #: src/components/audit/AuditWorkspace.jsx
 #: src/components/canvas/CanvasStart.jsx
 #: src/components/insights/desk/DeskLists.jsx
+#: src/components/insights/InsightsWorkspace.jsx
 #: src/components/LocalInsightDetail.jsx
 #: src/components/memory/MemoryTimeline.jsx
 #: src/lib/skills.js
@@ -15423,8 +15505,8 @@ msgid "Restart to update"
 msgstr "更新するには再起動"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
-msgid "Restore this version"
-msgstr "このバージョンを復元"
+#~ msgid "Restore this version"
+#~ msgstr "このバージョンを復元"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Restored an earlier version of a slide"
@@ -16159,7 +16241,6 @@ msgstr "スケジュール済み"
 
 #: src/app/(app)/scheduled/page.jsx
 #: src/components/insights/desk/DeskNextDone.jsx
-#: src/lib/breadcrumbs.js
 #: src/lib/contentEnums.js
 #: src/lib/contentSchedule.js
 #: src/lib/contentStatus.js
@@ -16646,7 +16727,7 @@ msgid "SEO audit"
 msgstr "SEO監査"
 
 #: src/app/(app)/audit/seo/page.jsx
-#: src/lib/breadcrumbs.js
+#: src/components/audit/AuditReport.jsx
 #: src/lib/usageApi.js
 msgid "SEO Audit"
 msgstr "SEO監査"
@@ -16660,8 +16741,8 @@ msgid "SEO Audit Report"
 msgstr "SEO監査レポート"
 
 #: src/components/audit/AuditReport.jsx
-msgid "SEO Report"
-msgstr "SEOレポート"
+#~ msgid "SEO Report"
+#~ msgstr "SEOレポート"
 
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "Separated by commas."
@@ -16724,7 +16805,6 @@ msgstr "セッション失敗"
 #~ msgid "Session settings: thinking, model tier and brief format"
 #~ msgstr "セッション設定：思考、モデルティア、ブリーフ形式"
 
-#: src/lib/breadcrumbs.js
 #: src/lib/growthReportCopy.js
 msgid "Sessions"
 msgstr "セッション"
@@ -16850,8 +16930,12 @@ msgid "Shared links show no picture"
 msgstr "共有リンクに画像が表示されません"
 
 #: src/components/memory/MemoryPage.jsx
-msgid "Shared with everyone on {name}."
-msgstr "{name}の全員と共有されています。"
+msgid "Shared with everyone on {name}"
+msgstr "{name} の全員と共有"
+
+#: src/components/memory/MemoryPage.jsx
+#~ msgid "Shared with everyone on {name}."
+#~ msgstr "{name}の全員と共有されています。"
 
 #: src/components/content/AnalyticsView.jsx
 #: src/components/content/PlanDayOne.jsx
@@ -17250,6 +17334,7 @@ msgstr "登録、ログイン、アップグレード、ウェブとアプリで
 msgid "Since last time"
 msgstr "前回から"
 
+#: src/components/audit/AuditReport.jsx
 #: src/lib/skills.js
 msgid "Site audit"
 msgstr "サイト監査"
@@ -18421,6 +18506,10 @@ msgstr "アシスタントは接続されていません。管理者にセット
 #~ msgid "The audit is on us. Our agents turn these findings into ready-to-ship fixes — so you ship the work, not just the to-do list."
 #~ msgstr "監査はDuctが行います。Ductのエージェントがこれらの指摘事項をすぐに適用できる修正に変換するため、お客様はToDoリストではなく、作業を完了できます。"
 
+#: src/components/audit/AuditReport.jsx
+msgid "The audit stopped"
+msgstr "監査が停止しました"
+
 #: src/components/ConnectionBanner.jsx
 msgid "The backend that runs inside the app is not answering. Quitting and reopening Duct restarts it."
 msgstr "アプリ内で実行されているバックエンドが応答していません。Ductを終了して再起動すると、バックエンドも再起動します。"
@@ -18952,8 +19041,12 @@ msgid "The token IS the project. Clarity allows 10 API requests per project per 
 msgstr "トークンはプロジェクトそのものです。Clarityはプロジェクトごとに1日10回のAPIリクエストを許可しています。検証に1回、Ductのプルごとに2回消費されます。"
 
 #: src/components/content/BrandContextForm.jsx
-msgid "The tone, messaging, pillars and visual identity the content agent works from."
-msgstr "コンテンツエージェントが作業の基盤とするトーン、メッセージング、柱、ビジュアルアイデンティティ。"
+#~ msgid "The tone, messaging, pillars and visual identity the content agent works from."
+#~ msgstr "コンテンツエージェントが作業の基盤とするトーン、メッセージング、柱、ビジュアルアイデンティティ。"
+
+#: src/app/(app)/content/page.jsx
+msgid "The tone, messaging, pillars, and visual identity the content agent works from."
+msgstr "コンテンツエージェントが基盤とするトーン、メッセージング、ピラー、およびビジュアルアイデンティティ。"
 
 #: src/components/content/DiscoverPage.jsx
 msgid "The top posts for any hashtag, ranked by plays, saves or engagement."
@@ -19803,7 +19896,6 @@ msgstr "15 分以上かかった"
 
 #: src/app/(app)/connections/page.jsx
 #: src/components/schedules/ScheduleCard.jsx
-#: src/lib/breadcrumbs.js
 #: src/lib/navigation.js
 msgid "Toolbox"
 msgstr "ツールボックス"
@@ -20426,8 +20518,13 @@ msgstr "v{0}"
 msgid "v{id} — {label}"
 msgstr "v{id} — {label}"
 
+#: src/app/(app)/artifacts/[artifactId]/page.jsx
+msgid "v{n}"
+msgstr "v{n}"
+
 #: src/components/canvas/CanvasFrames.jsx
 #: src/components/insights/desk/DeskLists.jsx
+#: src/components/insights/InsightsWorkspace.jsx
 msgid "v{version}"
 msgstr "v{version}"
 
@@ -20450,6 +20547,10 @@ msgstr "v{version} · {when}"
 #: src/components/insights/desk/DeskLists.jsx
 msgid "v{version} of {versionCount}"
 msgstr "v{version} / {versionCount}"
+
+#: src/components/audit/AuditReport.jsx
+msgid "v{versionId}"
+msgstr "v{versionId}"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Value proposition"
@@ -20492,8 +20593,16 @@ msgid "Verifying…"
 msgstr "確認中…"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
-msgid "Version"
-msgstr "バージョン"
+#~ msgid "Version"
+#~ msgstr "バージョン"
+
+#: src/app/(app)/artifacts/[artifactId]/page.jsx
+msgid "Version {n}"
+msgstr "バージョン {n}"
+
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "Version {number}"
+msgstr "バージョン {number}"
 
 #: src/components/content/PostViewport.jsx
 msgid "Version {showing} of {total}"
@@ -20506,6 +20615,15 @@ msgstr "バージョン {version}"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Version {version}"
 msgstr "バージョン {version}"
+
+#: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "Version {version}, versions"
+msgstr "バージョン {version}、バージョン"
+
+#: src/components/audit/AuditReport.jsx
+msgid "Version {versionId}, versions"
+msgstr "バージョン {versionId}、バージョン"
 
 #: src/components/canvas/CanvasDesk.jsx
 msgid "Versions"
@@ -20537,6 +20655,7 @@ msgstr "Duct経由"
 msgid "video"
 msgstr "動画"
 
+#: src/app/(app)/editor/[videoId]/page.jsx
 #: src/components/canvas/CanvasFrames.jsx
 #: src/components/canvas/CanvasStart.jsx
 #: src/components/editor/ZoomPanel.jsx
@@ -20862,8 +20981,8 @@ msgid "What are you trying to fix today?"
 msgstr "今日は何を解決したいですか？"
 
 #: src/app/(app)/execute/page.jsx
-msgid "What autonomy allows"
-msgstr "自律性が可能にすること"
+#~ msgid "What autonomy allows"
+#~ msgstr "自律性が可能にすること"
 
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "What changed"
@@ -21114,6 +21233,10 @@ msgstr "リンクの表示内容"
 msgid "What the money bought, in the provider’s units"
 msgstr "プロバイダーの単位での使用量"
 
+#: src/components/insights/InsightsWorkspace.jsx
+msgid "What the pane shows"
+msgstr "ペインの表示内容"
+
 #: src/components/content/PlanStrategy.jsx
 msgid "What the plan bets on"
 msgstr "プランが重視するもの"
@@ -21235,6 +21358,10 @@ msgstr "{providerName}に保存されているキーは受け入れられない�
 #: src/components/content/SynthesisPanel.jsx
 msgid "What's working"
 msgstr "効果的なもの"
+
+#: src/app/(app)/execute/page.jsx
+msgid "Whatever Autonomy is set to, destructive work always waits for you: Tag Manager publishes, archives, unlinks, anything touching budget or status, and new keywords. Assisted and Auto may apply only negative keywords, Analytics key events and audiences, and Tag Manager workspace edits."
+msgstr "自律性の設定にかかわらず、破壊的な作業は常に確認待ちになります：Tag Manager の公開、アーカイブ、連携解除、予算やステータスに関わる操作、新規キーワード追加など。Assisted および Auto が適用できるのは、除外キーワード、Analytics のキーイベントやオーディエンス、Tag Manager のワークスペース編集のみです。"
 
 #: src/components/workspace/ComposerDials.jsx
 msgid "Whatever this model does anyway"
@@ -21763,6 +21890,7 @@ msgid "Writing the publishing kit"
 msgstr "公開用キットを作成しています"
 
 #: src/components/artifacts/host/DraftView.jsx
+#: src/components/audit/AuditReport.jsx
 msgid "Writing the report"
 msgstr "レポートを作成中"
 
@@ -22127,7 +22255,6 @@ msgstr "エージェントとトークン"
 #: src/app/(start)/start/page.jsx
 #: src/components/AppSidebar.jsx
 #: src/components/schedules/ScheduleCard.jsx
-#: src/lib/breadcrumbs.js
 msgid "Your AI"
 msgstr "AI"
 

@@ -49,14 +49,14 @@ import {
   rejectChangeSet,
   rollbackChangeSet,
 } from "../../../lib/executionApi";
-import { Segmented } from "@/components/ui/segmented";
+import { BarSwitch } from "@/components/ui/app-bar";
 import { Spinner } from "@/components/ui/spinner";
 import { SkeletonList } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import EmptyState from "@/components/ui/empty-state";
-import { HelpTip, Page, PageHeader, Section } from "@/components/ui/page";
+import { Page, PageHeader, Section } from "@/components/ui/page";
 import { LOGOS } from "@/components/connections/logos";
 import { relativeTime } from "@/lib/format";
 import { ShieldCheck } from "lucide-react";
@@ -228,38 +228,22 @@ function ConfirmDialog({ confirm, destructiveMap, onCancel, onConfirm }) {
  * the invariant that makes the top setting safe is still one click away, in
  * the "?" beside it, where someone deciding to turn the dial will look.
  */
-function AutonomyControl({ project, level, onChange, saving, error }) {
+/** How much the agents may apply without asking: the screen's one switch, in the top bar. */
+function AutonomyControl({ project, level, onChange, saving }) {
   const { t, i18n } = useLingui();
   if (!project || !level) return null;
   return (
-    <div className="flex flex-col items-end gap-1">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-muted-foreground">
-          <Trans>Autonomy</Trans>
-        </span>
-        <Segmented
-          aria-label={t`Execution autonomy`}
-          value={level}
-          onChange={onChange}
-          disabled={saving}
-          options={AUTONOMY_OPTIONS.map((o) => ({ value: o.value, label: i18n._(o.label), title: i18n._(o.blurb) }))}
-        />
-        <HelpTip label={t`What autonomy allows`}>
-          <Trans>
-            Destructive work always waits for you: Tag Manager publishes, archives, unlinks,
-            anything touching budget or status, and new keywords. Assisted and Auto may apply only
-            negative keywords, Analytics key events and audiences, and Tag Manager workspace edits.
-          </Trans>
-        </HelpTip>
-      </div>
-      {error && (
-        <p role="alert" className="text-xs text-destructive">
-          {error.includes("404") || error.toLowerCase().includes("owner")
-            ? <Trans>Only the project owner can change autonomy.</Trans>
-            : error}
-        </p>
-      )}
-    </div>
+    <>
+      {/* The switch's name, where the bar has room for it; its choices say the rest. */}
+      <span className="hidden text-sm text-muted-foreground @5xl:inline"><Trans>Autonomy</Trans></span>
+    <BarSwitch
+      aria-label={t`Execution autonomy`}
+      value={level}
+      onChange={onChange}
+      disabled={saving}
+      options={AUTONOMY_OPTIONS.map((o) => ({ value: o.value, label: i18n._(o.label), title: i18n._(o.blurb) }))}
+    />
+    </>
   );
 }
 
@@ -589,10 +573,23 @@ export default function ExecutePage() {
           )
         }
         help={
-          <Trans>
-            Agents propose changes to your accounts and you approve them. Every change is checked
-            against your guardrails first, and anything applied can be rolled back.
-          </Trans>
+          <>
+            <p>
+              <Trans>
+                Agents propose changes to your accounts and you approve them. Every change is checked
+                against your guardrails first, and anything applied can be rolled back.
+              </Trans>
+            </p>
+            {/* What the switch in the bar allows: the second half of how this page works. */}
+            <p>
+              <Trans>
+                Whatever Autonomy is set to, destructive work always waits for you: Tag Manager publishes,
+                archives, unlinks, anything touching budget or status, and new keywords. Assisted and Auto
+                may apply only negative keywords, Analytics key events and audiences, and Tag Manager
+                workspace edits.
+              </Trans>
+            </p>
+          </>
         }
         actions={
           <AutonomyControl
@@ -600,10 +597,17 @@ export default function ExecutePage() {
             level={autonomy}
             onChange={onChangeAutonomy}
             saving={autonomySaving}
-            error={autonomyError}
           />
         }
       />
+
+      {autonomyError && (
+        <p role="alert" className="-mb-6 text-sm text-destructive">
+          {autonomyError.includes("404") || autonomyError.toLowerCase().includes("owner")
+            ? <Trans>Only the project owner can change autonomy.</Trans>
+            : autonomyError}
+        </p>
+      )}
 
       {error && <LoadError what={t`the execution queue`} detail={error} onRetry={load} />}
 

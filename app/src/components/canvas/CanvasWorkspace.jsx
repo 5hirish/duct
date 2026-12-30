@@ -25,8 +25,10 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import InsightsWorkspace, { BriefPane } from "@/components/insights/InsightsWorkspace";
+import { BarScreen, useAppBar } from "@/components/ui/app-bar";
+import { PageHeader } from "@/components/ui/page";
 import { SkeletonDocument } from "@/components/ui/skeleton";
 import SplitWorkspace from "@/components/workspace/SplitWorkspace";
 import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
@@ -48,6 +50,7 @@ import {
   selectTab,
   startTab,
   tabSession,
+  tabTitle,
   writeTabs,
 } from "@/lib/canvasTabs";
 import { getPost } from "@/lib/contentApi";
@@ -91,6 +94,7 @@ export default function CanvasWorkspace({
   thread = "",
 }) {
   const { t } = useLingui();
+  const bar = useAppBar();
   // null until storage is read: the server has none, and the first render
   // must match it.
   const [state, setState] = useState(null);
@@ -243,6 +247,7 @@ export default function CanvasWorkspace({
     return <SkeletonDocument className="p-8" label={t`Loading the canvas`} />;
   }
 
+
   const tab = activeTab(state);
   const blank = isBlank(tab);
   const kept = held.current;
@@ -257,8 +262,11 @@ export default function CanvasWorkspace({
 
   // A mark from a session no longer mounted would outlive what it says.
   const marks = Object.fromEntries(Object.entries(lives).filter(([key]) => kept.has(key)));
+  // In the app the row of conversations is the top bar's (ui/app-bar.jsx);
+  // with no bar around it (a /preview scene) it is a row above the session.
   const tabs = (
     <CanvasTabs
+      bar={Boolean(bar)}
       state={state}
       conversations={conversations}
       lives={marks}
@@ -284,9 +292,12 @@ export default function CanvasWorkspace({
           inert={!shown || undefined}
           aria-hidden={!shown || undefined}
         >
+          {/* Only the one on screen may fill the top bar. */}
+          <BarScreen value={shown}>
           <InsightsWorkspace
             board
             banner={tabs}
+            name={tabTitle(each, conversations)}
             projectId={projectId}
             initialPrompt={session.initialPrompt}
             conversationId={session.conversationId}
@@ -296,6 +307,7 @@ export default function CanvasWorkspace({
             post={session.post}
             onSession={(info) => onSession(each.key, info)}
           />
+          </BarScreen>
         </div>
       );
     });
@@ -334,20 +346,28 @@ export default function CanvasWorkspace({
               idle
             />
           )}
-          banner={tabs}
+          banner={bar ? null : tabs}
           storageKey="canvas_split_w"
           leftLabel={t`Chat`}
-          rightLabel={t`Canvas`}
+          rightLabel={t`Board`}
           rightStatus={shownPost?.row || shownDoc?.brief ? "ready" : "idle"}
         />
       ) : (
         <div className="flex h-full min-h-0 flex-col">
-          {tabs}
+          {!bar && tabs}
           <div className="@container min-h-0 flex-1">{start}</div>
         </div>
       );
     return (
       <div className="relative h-full min-h-0">
+        {/* A blank tab has no session to draw the bar's header, so the page does. */}
+        {bar && (
+          <PageHeader
+            trail={[{ href: "/canvas", label: <Trans>Canvas</Trans>, disabled: true }]}
+            title={tabTitle(tab, conversations) || t`New session`}
+            lead={tabs}
+          />
+        )}
         {sessions}
         <div className="absolute inset-0 bg-background">{view}</div>
       </div>

@@ -15,6 +15,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Copy, LogIn, Share2, UserPlus } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { BarButton } from "@/components/ui/app-bar";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -40,7 +41,8 @@ export function shareUrl({ conversationId, projectId, siteUrl }) {
   return `${window.location.origin}/open/audit/${encodeURIComponent(conversationId)}${query ? `?${query}` : ""}`;
 }
 
-export default function ShareReport({ conversationId, projectId, siteUrl }) {
+/** `bar` draws the button as the top bar's (ui/app-bar.jsx): its icon where the bar is short. */
+export default function ShareReport({ conversationId, projectId, siteUrl, bar = false }) {
   const { t } = useLingui();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -76,10 +78,14 @@ export default function ShareReport({ conversationId, projectId, siteUrl }) {
 
   return (
     <>
-      <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)}>
-        <Share2 className="size-4" aria-hidden />
-        <Trans>Share</Trans>
-      </Button>
+      {bar ? (
+        <BarButton icon={Share2} onClick={() => setOpen(true)}><Trans>Share</Trans></BarButton>
+      ) : (
+        <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)}>
+          <Share2 className="size-4" aria-hidden />
+          <Trans>Share</Trans>
+        </Button>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           {guest ? (

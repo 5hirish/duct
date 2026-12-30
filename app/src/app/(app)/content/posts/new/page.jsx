@@ -14,6 +14,8 @@ import { planStartOf } from "@/lib/contentSchedule";
 import { formatDate } from "@/lib/format";
 import { getActiveProjectId } from "@/lib/projects";
 import { useLeaveOnProjectSwitch } from "@/hooks/useActiveProjectId";
+import { PageHeader } from "@/components/ui/page";
+import { POSTS_TRAIL } from "@/components/content/StudioHeader";
 
 /**
  * Start a new post: on the canvas, with the request typed and waiting
@@ -88,6 +90,7 @@ export default function NewPostDraftPage() {
   if (!projectId || !cloneUrl) {
     return (
       <div className="flex items-center justify-center h-full">
+        <PageHeader trail={POSTS_TRAIL} title={t`New post`} />
         <p className="text-sm text-muted-foreground"><Trans>Loading session…</Trans></p>
       </div>
     );
@@ -110,6 +113,7 @@ export default function NewPostDraftPage() {
           <>
           <PostAddress postId={payload?.id} />
           <PostViewport
+            bar
             payload={payload}
             onSendMessage={onSendMessage}
             channel={channel}

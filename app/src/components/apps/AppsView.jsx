@@ -22,11 +22,10 @@
  * is `invitationFor` in lib/appPins.js; a screen has one filled button.
  */
 
-import Link from "next/link";
+import { Plus } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import LoadError from "@/components/LoadError";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { BarButton } from "@/components/ui/app-bar";
 import { Page, PageHeader, TileGrid } from "@/components/ui/page";
 import { Reveal } from "@/components/ui/reveal";
 import { AppsInvitation, invitationFor, isPinned, pinCount } from "@/lib/appPins";
@@ -45,9 +44,7 @@ const SKELETON_CARDS = 3;
 /** The header's way onto a blank canvas, where an app is asked for. */
 function MakeAppButton({ filled = false }) {
   return (
-    <Button size="sm" variant={filled ? "default" : "outline"} className="pointer-coarse:h-11" asChild>
-      <Link href={canvasHref()}><Trans>Ask Duct to make one</Trans></Link>
-    </Button>
+    <BarButton icon={Plus} primary={filled} keep href={canvasHref()}><Trans>Ask Duct to make one</Trans></BarButton>
   );
 }
 
@@ -80,25 +77,20 @@ export default function AppsView({
     <Page>
       <PageHeader
         title={<Trans>Apps</Trans>}
-        status={<Trans>Small tools you open again and again.</Trans>}
-        // The rule and its reason are how the page works, so they wait behind
-        // the "?" (ui/page). On one line with the sentence above they are
-        // wider than this column on a tablet and in the desktop app's window.
-        help={listed && max > 0 && (
-          <Trans>Pin up to {max}, so the sidebar stays short. Your pinned apps sit under Apps in the sidebar.</Trans>
-        )}
-        actions={listed && (
+        // How many are pinned is the page's state. What the page is, and the
+        // rule and its reason, are how it works, so they wait behind the "?".
+        status={listed && max > 0 && (full
+          ? <Trans>{count} of {max} pinned · unpin one to pin another</Trans>
+          : <Trans>{count} of {max} pinned</Trans>)}
+        help={
           <>
-            {max > 0 && (
-              <Badge variant="secondary" className="h-8 px-3 font-normal tabular-nums">
-                {full
-                  ? <Trans>{count} of {max} pinned · unpin one to pin another</Trans>
-                  : <Trans>{count} of {max} pinned</Trans>}
-              </Badge>
+            <p><Trans>Small tools you open again and again.</Trans></p>
+            {listed && max > 0 && (
+              <p><Trans>Pin up to {max}, so the sidebar stays short. Your pinned apps sit under Apps in the sidebar.</Trans></p>
             )}
-            <MakeAppButton filled={invitation === AppsInvitation.COMPACT} />
           </>
-        )}
+        }
+        actions={listed && <MakeAppButton filled={invitation === AppsInvitation.COMPACT} />}
       />
 
       {loading && (

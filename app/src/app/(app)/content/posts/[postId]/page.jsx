@@ -13,7 +13,8 @@ import { getActiveProjectId } from "@/lib/projects";
 import { useLeaveOnProjectSwitch } from "@/hooks/useActiveProjectId";
 import LoadError from "@/components/LoadError";
 import { canvasHref } from "@/lib/canvasLinks";
-import { useTrailTitle } from "@/lib/pageTitle";
+import { PageHeader } from "@/components/ui/page";
+import { POSTS_TRAIL } from "@/components/content/StudioHeader";
 
 /**
  * One post, in one of two places:
@@ -42,8 +43,6 @@ export default function PostDetailPage() {
   const [err, setErr] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [publishOpen, setPublishOpen] = useState(false);
-  // The trail names the post by its hook, the way its card does, not "#a9997d".
-  useTrailTitle(post?.hook_text || post?.topic || "");
   // A post belongs to one project; the sidebar naming another is a request
   // to work there.
   useLeaveOnProjectSwitch();
@@ -77,7 +76,8 @@ export default function PostDetailPage() {
 
   if (err) {
     return (
-      <div className="mx-auto w-full max-w-2xl px-4">
+      <div className="mx-auto w-full max-w-2xl px-4 pt-5">
+        <PageHeader trail={POSTS_TRAIL} title={t`Post`} />
         <LoadError what={t`this post`} detail={err} onRetry={() => { setErr(""); setReloadKey((k) => k + 1); }} />
       </div>
     );
@@ -85,6 +85,7 @@ export default function PostDetailPage() {
   if (!post || onCanvas) {
     return (
       <div className="flex items-center justify-center h-full">
+        <PageHeader trail={POSTS_TRAIL} title={t`Post`} />
         <p className="text-sm text-muted-foreground"><Trans>Loading post…</Trans></p>
       </div>
     );
@@ -123,6 +124,7 @@ export default function PostDetailPage() {
           }}
           renderViewport={({ payload, idle, failed, onSendMessage }) => (
             <PostViewport
+              bar
               payload={payload || { type: "post", ...post }}
               onSendMessage={onSendMessage}
               idle={idle}
@@ -140,6 +142,7 @@ export default function PostDetailPage() {
   return (
     <div className="h-full">
       <PostViewport
+        bar
         payload={{ type: "post", ...post }}
         canPublish={canPublish}
         onPublish={() => setPublishOpen(true)}

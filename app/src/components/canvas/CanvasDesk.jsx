@@ -40,9 +40,11 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Hand, History, LayoutGrid, LocateFixed, Maximize2, MessageSquarePlus, Minus, MousePointer2, Plus, Scan, Share2, X } from "lucide-react";
+import { Download, Hand, History, LayoutGrid, LocateFixed, Maximize2, MessageSquarePlus, Minus, MousePointer2, Plus, Scan, Share2, X } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { BarButton, useAppBar } from "@/components/ui/app-bar";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page";
 import { Card } from "@/components/ui/card";
 import {
   DropdownMenu,
@@ -1503,9 +1505,18 @@ function DeskToolbar({ view, tool, onTool, onComment, commentOff, picked, onZoom
   );
 }
 
-/** One frame alone over the desk, at reading size, until "Back to desk". */
+/**
+ * One frame alone over the desk, at reading size, until the way back is taken.
+ *
+ * In the app the top bar is its header while it is open (`PageHeader over`,
+ * ui/app-bar.jsx): the way back to the board, the frame's name, and its
+ * buttons. The conversations and Board | Data are one press away, behind
+ * Board, with the board they belong to. With no bar around it (a /preview
+ * scene) the sheet keeps a header row of its own.
+ */
 function FocusView({ frame, onClose, onShare = null }) {
   const { t } = useLingui();
+  const bar = useAppBar();
   const back = useRef(null);
   const box = useRef(null);
   const Icon = frameIcon(frame);
@@ -1535,7 +1546,39 @@ function FocusView({ frame, onClose, onShare = null }) {
       aria-label={title}
       className="desk-sheet absolute inset-2 z-40 gap-0 overflow-hidden rounded-2xl p-0 shadow-lg @md:inset-4"
     >
-      <header className="flex shrink-0 items-center gap-2 border-b border-border/60 py-2 pl-4 pr-2 @md:gap-3 @md:pl-6 @md:pr-3">
+      {bar && (
+        <PageHeader
+          over
+          trail={[{ label: <Trans>Board</Trans>, onSelect: onClose }]}
+          title={title}
+          status={frame.meta}
+          actions={
+            <>
+              {onShare && <BarButton icon={Share2} onClick={onShare} title={t`Share by a public link`}><Trans>Share</Trans></BarButton>}
+              {frame.commentable && pin.ready && (
+                <BarButton
+                  icon={MessageSquarePlus}
+                  variant={pin.on ? "default" : undefined}
+                  aria-pressed={pin.on}
+                  disabled={pin.off}
+                  title={pin.on ? t`Click a spot or drag over an area of the report to comment on it` : t`Comment`}
+                  onClick={pressPin}
+                >
+                  {pin.on ? <Trans>Click or drag</Trans> : <Trans>Comment</Trans>}
+                </BarButton>
+              )}
+              {frame.onDownload ? (
+                <BarButton icon={Download} onClick={frame.onDownload}><Trans>Download</Trans></BarButton>
+              ) : frame.download ? (
+                <DownloadLink href={frame.download} title={title} className="pointer-coarse:size-11" />
+              ) : frame.onOpen ? (
+                <BarButton icon={History} onClick={frame.onOpen} title={t`Versions, download and the weekly refresh`}><Trans>Versions</Trans></BarButton>
+              ) : null}
+            </>
+          }
+        />
+      )}
+      <header className={cn("flex shrink-0 items-center gap-2 border-b border-border/60 py-2 pl-4 pr-2 @md:gap-3 @md:pl-6 @md:pr-3", bar && "hidden")}>
         <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</h2>
         {frame.meta && <span className="hidden shrink-0 text-xs text-muted-foreground @lg:inline">{frame.meta}</span>}

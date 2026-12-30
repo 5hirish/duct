@@ -15,12 +15,12 @@ import { useAgentSession } from "../../hooks/useAgentSession";
 import { Action, Row } from "../../lib/agentSession";
 import { AuditEvent, STEP_LABELS } from "../../lib/auditEvents";
 import { Phase } from "../../lib/agentPhase";
-import { useAuditNav } from "../../lib/auditNavContext";
 import { applyProjectDraft } from "../../lib/projectDraft";
 import { PROJECT_EXISTING } from "../../lib/auditSession";
 import { KICKOFF_SOURCES } from "../../lib/signInSources";
 import { ASK_PREFIX, fixAsk } from "../../lib/siteHealth";
 import { pinPayload, pinThreads } from "../../lib/pins";
+import { siteHost } from "../../lib/quickCheck";
 import { CornerNotice } from "../ui/corner-notice";
 
 // Re-export so consumers can import Phase from AuditWorkspace if they prefer
@@ -54,7 +54,6 @@ export default function AuditWorkspace({
   projectMode = "",
 }) {
   const { t } = useLingui();
-  const { setIsAuditRunning } = useAuditNav();
 
   const [reportVersions, setReportVersions] = useState([]);
   const [selectedVersionId, setSelectedVersionId] = useState(null);
@@ -101,13 +100,6 @@ export default function AuditWorkspace({
         }
       : null;
 
-  // Tell the nav bar whether to lock the back button
-  useEffect(() => {
-    setIsAuditRunning(phase === Phase.STARTING || phase === Phase.PIPELINE);
-  }, [phase, setIsAuditRunning]);
-
-  // Clear on unmount so the back button re-enables if the user navigates away
-  useEffect(() => () => setIsAuditRunning(false), [setIsAuditRunning]);
 
   function upsertVersion(event) {
     setReportVersions((prev) =>
@@ -317,20 +309,12 @@ export default function AuditWorkspace({
           onSelectVersion={setSelectedVersionId}
           streamingHtml={streamingHtml}
           errorMsg={agent.error}
-          actions={
-            <ShareReport
-              conversationId={agent.conversationId}
-              projectId={auditParams?.project_id || null}
-              siteUrl={auditParams?.url || ""}
-            />
-          }
-          errorCode={agent.errorCode}
-          errorRetryable={agent.errorRetryable}
-          retrying={agent.retrying}
-          tierStepDown={agent.tierStepDown}
-          usage={agent.usage}
-          compacting={agent.compacting}
-          draft={agent.draft}
+          site={siteHost(auditParams?.url || "")}
+          share={{
+            conversationId: agent.conversationId,
+            projectId: auditParams?.project_id || null,
+            siteUrl: auditParams?.url || "",
+          }}
           onRetry={handleRetry}
           // One fix, handed to the agent in this conversation. While it is
           // mid-run or mid-answer there is nobody to hand it to, so the

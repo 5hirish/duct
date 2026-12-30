@@ -16,8 +16,10 @@ import {
   Trash2,
   Type,
 } from "lucide-react";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { BarButton } from "@/components/ui/app-bar";
 import { Button, buttonVariants } from "@/components/ui/button";
+import StudioHeader from "./StudioHeader";
 import EmptyState from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -166,28 +168,20 @@ export default function FormatLibrary({ projectId }) {
     }
   }
 
+  const count = formats.length;
   const deletingName = deleting?.name || deleting?.slug;
   const isReset = !!deleting?.overrides_builtin;
 
   return (
     <section>
-      <div className="mb-4 flex items-end justify-between gap-3">
-        <div>
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <Layers className="h-4 w-4 text-brand" />
-            <Trans>Formats</Trans>
-            <span className="text-xs font-normal tabular-nums text-muted-foreground">
-              {formats.length}
-            </span>
-          </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            <Trans>Recipes the drafting agent follows. Each one says which media and channels it is for; the built-ins can be customised.</Trans>
-          </p>
-        </div>
-        <Button size="sm" onClick={() => setEditing({})}>
-          <Plus className="h-4 w-4" /> <Trans>New format</Trans>
-        </Button>
-      </div>
+      {/* The switch above says "Formats" already: how many is the bar's line
+          of state, what they are waits behind its "?", and New format is its
+          main button. */}
+      <StudioHeader
+        status={<Plural value={count} one="# format" other="# formats" />}
+        help={<Trans>Recipes the drafting agent follows. Each one says which media and channels it is for; the built-ins can be customised.</Trans>}
+        actions={<BarButton icon={Plus} primary onClick={() => setEditing({})}><Trans>New format</Trans></BarButton>}
+      />
 
       {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
 

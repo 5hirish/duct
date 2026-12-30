@@ -39,21 +39,28 @@
  *   the one hero screen), body 14px with section headings in its semibold,
  *   and 12px for metadata.
  *
- * One kind of screen has no band at all (#992). A screen that is a window (an
- * app on its own page) gives every pixel of height to what it holds, so its
- * PageHeader takes `bar` and is drawn in the top bar: the way back, the name,
- * the line of state, the buttons (ui/app-bar.jsx has what gives way as the
- * bar narrows). The page then starts with its content. It is the same header
- * saying the same things once; only where it is drawn changes.
+ * The header is drawn in the top bar, not in the page (#992). Every screen
+ * used to spend a band under a nearly empty bar on its name, its state and
+ * its buttons: 180 px before a plain page's content, 300 and more where tabs
+ * and a toolbar followed. Now PageHeader fills the bar (ui/app-bar.jsx has
+ * what gives way as it narrows) and the page starts with its work: tabs,
+ * filters and search fields are its first rows. The name is said once.
+ *
+ * Two screens keep a headline in the page, because it is their content and
+ * not their name: Home's greeting and the first site check (`size="hero"`).
+ * On those the bar holds no name.
+ *
+ * A workspace (a conversation, a post, a running audit) has the same header:
+ * `trail` is its parents, `title` the real name of what is open (the post's
+ * hook, the site, the plan's week; never "New" or an id).
  */
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight, CircleHelp } from "lucide-react";
+import { Fragment, useRef } from "react";
+import { ChevronLeft, ChevronRight, CircleHelp, Info } from "lucide-react";
 import { useLingui } from "@lingui/react/macro";
-import { BarActions, BarLead, useAppBar, useSetBarAbout } from "@/components/ui/app-bar";
+import { BarActions, BarLead, BarMore, BarOverflowProvider, notDrawn, useAppBar, useBarOverflow, useBarTurn, useOnScreen, useSetBarAbout, useStateFits } from "@/components/ui/app-bar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { clearPageTitle, publishPageTitle } from "@/lib/pageTitle";
 import { cn } from "@/lib/utils";
 
 const WIDTHS = {
@@ -79,37 +86,53 @@ export function Page({ width = "default", className, children, ...props }) {
 // Past this many words a "status" has become a description again.
 const STATUS_WORDS = 14;
 
+// A parent on the way back: quiet, and a full target under a finger.
+const PARENT = "inline-flex min-h-8 min-w-0 items-center gap-1 rounded-md text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 pointer-coarse:min-h-11";
+
 /**
- * @param title   The page's name, or for a hero page the one sentence that
- *                matters ("2 things need you").
+ * @param title   The name of what is open: the page's, or on a workspace the
+ *                thing's own (a post's hook, a site, a plan's week). For a
+ *                hero page, the one sentence that matters ("2 things need you").
  * @param status  One line of live state. Never an explanation of the page.
- * @param actions The page's buttons, right-aligned; the primary one last.
+ *                In the bar it shows whole or not at all; where it does not
+ *                fit it is the first line behind the "?".
+ * @param actions The screen's buttons, in the bar: `BarButton`, `BarSwitch`
+ *                or a menu, the main one last, one `primary` at most.
+ * @param more    What is always under the bar's three dots:
+ *                `[{ icon?, label, onSelect | href, destructive?, disabled? }]`.
  * @param help    What the page is for and how it works, behind a "?".
- * @param back    `{ href, label }` for a page nested under another (an
- *                artifact under the library). It is drawn in the top bar, as
- *                the way back, never above the title: the bar and the page
- *                used to say the parent twice and the title twice. Top-level
- *                pages have none; the sidebar already says where you are.
- * @param size    "default" | "hero". Hero is the home screen's greeting, in
- *                the display serif. One screen uses it.
+ * @param back    `{ href, label }`: the one parent of a page nested under
+ *                another (a document under Documents).
+ * @param trail   `[{ href | onSelect, label, disabled? }]`: a workspace's
+ *                parents, nearest last. Under 48rem of bar only the nearest
+ *                shows. `onSelect` is for a parent that is a state of the same
+ *                screen (a document back to its board); `disabled` makes one a
+ *                word while a run must not be left.
+ * @param lead    Drawn in place of the name (Canvas's row of conversations,
+ *                which is the name and the way to the others). The title is
+ *                then read out, not drawn.
+ * @param over    This header belongs to something opened over the screen (a
+ *                frame in focus over its board): it takes the bar from the
+ *                screen's own header until it goes.
+ * @param size    "default" | "hero". Hero is a headline in the page, in the
+ *                display serif: Home, and the first site check.
  * @param eyebrow A short label above a hero title ("Good morning, Maya").
  * @param align   "start" | "center". Center is for a hero on a `focus` page
  *                only: the first screen of a single-action page.
- * @param bar     Draw the header in the top bar and nothing in the page: for a
- *                screen that is a window. `actions` size themselves by the
- *                bar (a button's words go under 48rem of it). Where there is
- *                no bar (a scene of one component) it is drawn as a band.
  */
 export function PageHeader({
   title,
   status,
   actions,
+  more,
   help,
   back,
+  trail,
+  lead,
+  over = false,
   size = "default",
   eyebrow,
   align = "start",
-  bar = false,
   className,
 }) {
   if (process.env.NODE_ENV !== "production" && typeof status === "string") {
@@ -123,64 +146,19 @@ export function PageHeader({
   }
   const hero = size === "hero";
   const centred = align === "center";
-  const titleRef = useRef(null);
-  // In the bar only where there is one to draw into.
+  // In the bar wherever there is one to draw into; a hero is the page's own.
   const shell = useAppBar();
-  const inBar = bar && Boolean(shell);
-  useSetBarAbout(inBar ? status : null);
+  const inBar = !hero && Boolean(shell);
+  // Not a conversation kept mounted behind the one on screen (BarScreen), and
+  // one header at a time (useBarTurn).
+  const onScreen = useOnScreen();
+  const mine = useBarTurn(over, inBar && onScreen);
+  useSetBarAbout(mine ? status : null);
 
-  // The top bar shows this title only once it has scrolled under the bar
-  // (lib/pageTitle.js). Measured against the bar's own height, so "visible"
-  // means visible to the reader, not merely inside the window.
-  useEffect(() => {
-    const h1 = titleRef.current;
-    // In the bar the header is the bar's own: there is nothing to take turns with.
-    if (!h1 || inBar) return undefined;
-    const top = document.querySelector(".app-header");
-    const covered = top ? Math.round(top.getBoundingClientRect().height) : 0;
-    publishPageTitle({ present: true, visible: true });
-    const observer = new IntersectionObserver(
-      ([entry]) => publishPageTitle({ visible: entry.isIntersecting }),
-      { rootMargin: `-${covered}px 0px 0px 0px` }
-    );
-    observer.observe(h1);
-    return () => {
-      observer.disconnect();
-      clearPageTitle();
-    };
-  }, [inBar]);
-
-  // The words can change after mount (the desk's headline follows its data),
-  // so they are read from the rendered title every render; publishing an
-  // unchanged value is a no-op.
-  useEffect(() => {
-    if (inBar) return;
-    publishPageTitle({ title: titleRef.current?.textContent?.trim() || "", back: back || null });
-  });
-
+  if (!onScreen) return null;
   if (inBar) {
-    return (
-      <>
-        <BarLead>
-          <div className="h-4 w-px shrink-0 bg-border" aria-hidden />
-          <div className="flex min-w-0 items-center gap-1.5 text-sm">
-            {back && (
-              <>
-                <Link href={back.href} className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center">
-                  <ChevronLeft className="size-4 shrink-0" aria-hidden />
-                  <span className="@max-md:sr-only">{back.label}</span>
-                </Link>
-                <ChevronRight className="size-3.5 shrink-0 text-muted-foreground @max-md:hidden" aria-hidden />
-              </>
-            )}
-            <h1 ref={titleRef} className="min-w-0 truncate text-sm font-semibold">{title}</h1>
-            {help && <HelpTip>{help}</HelpTip>}
-          </div>
-          {status && <div data-slot="page-status" className="hidden min-w-0 truncate text-sm text-muted-foreground @5xl:block">{status}</div>}
-        </BarLead>
-        {actions && <BarActions>{actions}</BarActions>}
-      </>
-    );
+    if (!mine) return null;
+    return <BarHeader title={title} status={status} actions={actions} more={more} help={help} parents={trail || (back ? [back] : [])} lead={lead} />;
   }
 
   return (
@@ -190,6 +168,8 @@ export function PageHeader({
       data-align={align}
       className={cn(
         "flex flex-wrap items-end justify-between gap-x-6 gap-y-4",
+        // The bar is not this screen's header, so the headline keeps its air under it.
+        hero && "mt-3",
         centred && "justify-center text-center",
         className
       )}
@@ -200,16 +180,9 @@ export function PageHeader({
         {eyebrow && <p className="mb-2 text-sm font-medium text-muted-foreground">{eyebrow}</p>}
         <div className={cn("flex items-center gap-2", centred && "justify-center")}>
           <h1
-            ref={titleRef}
             className={cn(
               "min-w-0 text-balance",
-              // A page that is one document: its own heading is the title, and
-              // this one only names the file.
-              size === "document"
-                ? "text-sm font-semibold"
-                : hero
-                  ? "font-display text-4xl leading-tight tracking-tight"
-                  : "text-2xl font-semibold leading-tight tracking-tight"
+              hero ? "font-display text-4xl leading-tight tracking-tight" : "text-2xl font-semibold leading-tight tracking-tight"
             )}
           >
             {title}
@@ -229,6 +202,104 @@ export function PageHeader({
       {actions && <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
+}
+
+/** The header as the bar draws it: where you are, the name, its "?", one line of state; then the buttons. */
+function BarHeader({ title, status, actions, more, help, parents, lead }) {
+  const { t } = useLingui();
+  const nameRef = useRef(null);
+  const stateRef = useRef(null);
+  const helpRef = useRef(null);
+  const fits = useStateFits(nameRef, stateRef, Boolean(status));
+  const cut = Boolean(status) && !fits;
+  // A caller may hand `more` over as `ready && [...]`.
+  const always = Array.isArray(more) ? more.filter(Boolean) : [];
+  const overflow = useBarOverflow(always.length);
+  // On a phone the "?" goes under the three dots with the buttons, when there are dots.
+  const dots = overflow.fold || always.length > 0;
+  const nearest = parents.length - 1;
+  // The line of state, where the bar cannot show all of it; then what the page is for.
+  const about = (
+    <>
+      {status && <StateWhenCut of={stateRef}>{status}</StateWhenCut>}
+      {/* A block, so a sentence with a link in it stays one sentence; several paragraphs get their air. */}
+      {help && <div className="space-y-2">{help}</div>}
+    </>
+  );
+  return (
+    <>
+      <BarLead>
+        <div className="h-4 w-px shrink-0 bg-border" aria-hidden />
+        <div ref={nameRef} data-slot="bar-name" className="flex min-w-0 shrink items-center gap-1.5 text-sm">
+          {parents.map((parent, i) => {
+            // One parent is the way back and says so; a trail's parents are a path.
+            const inside = (
+              <>
+                {i === nearest && <ChevronLeft className={cn("size-4 shrink-0", parents.length > 1 && "@3xl:hidden")} aria-hidden />}
+                <span className={cn("truncate", i === nearest && "@max-md:sr-only")}>{parent.label}</span>
+              </>
+            );
+            const way = cn(PARENT, i < nearest ? "@max-3xl:hidden" : "shrink-0 pointer-coarse:min-w-11 pointer-coarse:justify-center");
+            return (
+            <Fragment key={parent.href || i}>
+              {parent.disabled ? (
+                // While a run must not be left (an audit in flight), a parent is a word, not a way out.
+                <span className={cn(PARENT, i < nearest && "@max-3xl:hidden", "@max-md:hidden")}>
+                  <span className="truncate">{parent.label}</span>
+                </span>
+              ) : parent.onSelect ? (
+                // A parent that is a state of this screen, not another address (a document back to its board).
+                <button type="button" onClick={parent.onSelect} className={way}>{inside}</button>
+              ) : (
+                <Link href={parent.href} className={way}>{inside}</Link>
+              )}
+              <ChevronRight className={cn("size-3.5 shrink-0 text-muted-foreground", i < nearest ? "@max-3xl:hidden" : "@max-md:hidden")} aria-hidden />
+            </Fragment>
+            );
+          })}
+          {lead ? (
+            <>
+              <h1 className="sr-only">{title}</h1>
+              {lead}
+            </>
+          ) : (
+            <h1 className="min-w-0 truncate text-sm font-semibold">{title}</h1>
+          )}
+          {help ? (
+            <HelpTip ref={helpRef} className={cn("pointer-coarse:size-11", dots && "@max-md:hidden")}>{about}</HelpTip>
+          ) : (
+            // No "?" on this page: the line of state still has somewhere to be read when it is cut.
+            cut && (
+              <HelpTip ref={helpRef} icon={Info} label={t`About this page`} className={cn("pointer-coarse:size-11", dots && "@max-md:hidden")}>{status}</HelpTip>
+            )
+          )}
+        </div>
+        {status && (
+          // Whole, or out of the row. Out of it the line keeps its own width,
+          // to be measured, inside a box of no size that clips it: it takes
+          // none of the name's room and cannot widen the page.
+          <div className={cn("shrink-0", !fits && "invisible absolute left-0 top-0 size-0 overflow-hidden")}>
+            <div ref={stateRef} data-slot="page-status" data-fits={fits} className="w-max whitespace-nowrap text-sm text-muted-foreground">
+              {status}
+            </div>
+          </div>
+        )}
+      </BarLead>
+      <BarActions>
+        <BarOverflowProvider value={overflow.value}>
+          {actions}
+          <BarMore items={always} overflow={overflow.value} about={(status || help) ? about : null} aboutGone={() => Boolean(helpRef.current) && notDrawn(helpRef.current)} />
+        </BarOverflowProvider>
+      </BarActions>
+    </>
+  );
+}
+
+/** The line of state as the first line of the "?", only while the bar is not showing it. */
+function StateWhenCut({ of, children }) {
+  // Read as the list opens: this mounts with it.
+  const shown = of.current?.dataset.fits === "true";
+  return shown ? null : <p className="mb-2 font-medium text-foreground last:mb-0">{children}</p>;
 }
 
 /**
@@ -292,12 +363,13 @@ export function TileGrid({ size = "md", cols, className, children, ...props }) {
 }
 
 /** The "?" beside a title: the page's explanation, for whoever asks. */
-export function HelpTip({ label, children, className, defaultOpen = false }) {
+export function HelpTip({ label, children, className, defaultOpen = false, icon: Icon = CircleHelp, ref }) {
   const { t } = useLingui();
   return (
     <Popover defaultOpen={defaultOpen}>
       <PopoverTrigger asChild>
         <button
+          ref={ref}
           type="button"
           aria-label={label || t`What is this?`}
           className={cn(
@@ -305,10 +377,10 @@ export function HelpTip({ label, children, className, defaultOpen = false }) {
             className
           )}
         >
-          <CircleHelp className="size-4" aria-hidden />
+          <Icon className="size-4" aria-hidden />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-80 p-4 text-sm leading-relaxed text-popover-foreground">
+      <PopoverContent align="start" className="w-80 max-w-[calc(100vw-1rem)] p-4 text-sm leading-relaxed text-popover-foreground">
         {children}
       </PopoverContent>
     </Popover>

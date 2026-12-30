@@ -35,7 +35,12 @@ export default function DraftsQueue({
   skip = skipPost,
   onAnswered,
   aside = null,
+  // False where the count is already the screen's line of state (Content
+  // Studio's Posts tab says it in the top bar): the queue then has no title
+  // row, and says only that it is empty.
+  titled = true,
 }) {
+  const { t } = useLingui();
   const drafts = useMemo(
     () => [...(posts || [])].sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || ""))),
     [posts],
@@ -68,15 +73,21 @@ export default function DraftsQueue({
   }
 
   return (
-    <section className="space-y-4" aria-labelledby="drafts-queue-title">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="drafts-queue-title" className="text-sm font-semibold">
-          {drafts.length > 0
-            ? <Plural value={drafts.length} one="# draft waiting for you" other="# drafts waiting for you" />
-            : <Trans>Nothing is waiting on you.</Trans>}
-        </h2>
-        {aside}
-      </div>
+    <section className="space-y-4" aria-labelledby={titled ? "drafts-queue-title" : undefined} aria-label={titled ? undefined : t`Drafts waiting for you`}>
+      {titled ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="drafts-queue-title" className="text-sm font-semibold">
+            {drafts.length > 0
+              ? <Plural value={drafts.length} one="# draft waiting for you" other="# drafts waiting for you" />
+              : <Trans>Nothing is waiting on you.</Trans>}
+          </h2>
+          {aside}
+        </div>
+      ) : drafts.length === 0 && (
+        <p className="rounded-xl border border-dashed border-border/60 px-4 py-10 text-center text-sm text-muted-foreground">
+          <Trans>Nothing is waiting on you.</Trans>
+        </p>
+      )}
       {drafts.length > 0 && (
         <div className="grid grid-cols-1 gap-3 @2xl:grid-cols-2 @6xl:grid-cols-3">
           {drafts.map((post) => (

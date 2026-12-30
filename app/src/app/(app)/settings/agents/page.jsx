@@ -110,13 +110,18 @@ export default function AgentsSettingsPage() {
     <Page width="narrow">
       <PageHeader
         title={<Trans>Connect your AI agent</Trans>}
-        status={<Trans>Let the coding agent in your repo describe your product to Duct.</Trans>}
+        // What this is for is how the page works; the first card shows the same.
         help={
-          <Trans>
-            Add it once and it works in every repo. Your agent does the reading on its own subscription, so
-            Duct spends none of your model keys on it. What it reads only fills gaps; it changes what you set
-            only when you ask, and you can undo any edit from Activity.
-          </Trans>
+          <>
+            <p><Trans>Let the coding agent in your repo describe your product to Duct.</Trans></p>
+            <p>
+              <Trans>
+                Add it once and it works in every repo. Your agent does the reading on its own subscription, so
+                Duct spends none of your model keys on it. What it reads only fills gaps; it changes what you set
+                only when you ask, and you can undo any edit from Activity.
+              </Trans>
+            </p>
+          </>
         }
       />
       {!signedIn ? (

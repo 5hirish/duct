@@ -33,7 +33,7 @@ export const VARIANTS = [
 
 const framed = (route) => async ({ page, app }) => {
   await page.goto(`${app}${typeof route === "function" ? route() : route}`, { waitUntil: "domcontentloaded" });
-  await page.waitForSelector('[data-slot="page-header"] h1', { timeout: 20000 }).catch(() => {});
+  await page.waitForSelector('.app-header h1, [data-slot="page-header"] h1', { timeout: 20000 }).catch(() => {});
 };
 
 const project = (story, path = "") => `/project/${story.project.id}${path}`;

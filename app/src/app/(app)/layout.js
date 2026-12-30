@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import AppNav from "../../components/AppNav";
 import AppSidebar from "../../components/AppSidebar";
 import { AuthProvider, AuthGuard } from "../../lib/auth";
 import { hydrateProjectsFromBackend, migrateFromLegacyProfile } from "../../lib/projects";
@@ -11,7 +10,6 @@ import { startMemoryCatchUp } from "../../lib/memoryCatchUp";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppBar, AppBarProvider } from "@/components/ui/app-bar";
 import { cn } from "@/lib/utils";
-import { AuditNavProvider } from "../../lib/auditNavContext";
 import LocalBackendGate from "../../components/LocalBackendGate.jsx";
 import UpdateToast from "../../components/UpdateToast.jsx";
 import ReloadToast from "../../components/ReloadToast.jsx";
@@ -36,8 +34,8 @@ const FULL_BLEED_PREFIXES = [
 // Routes that use the full viewport width (fluid) but still scroll with padding
 const WIDE_PREFIXES = ["/content"];
 
-// One app on its own page: the top bar is its header (ui/app-bar.jsx) and the
-// app has the rest of the window, scrolling inside its frame (.app-main-fill).
+// One app on its own page: the app has the whole window under the top bar,
+// scrolling inside its frame (.app-main-fill).
 const FILLS = /^\/apps\/[^/]+/;
 
 // The gate must wrap the layout rather than sit inside it: this component's
@@ -104,7 +102,6 @@ function AppLayoutInner({ children }) {
   return (
     <AuthProvider>
       <AuthGuard>
-        <AuditNavProvider>
         {/* CommandProvider wraps the shell so any surface inside it can
             contribute commands with useRegisterCommands. */}
         <CommandProvider>
@@ -121,15 +118,11 @@ function AppLayoutInner({ children }) {
                 header into the bar from inside the page (ui/app-bar.jsx). */}
             <AppBarProvider>
             <AppBar
-              start={
-                <>
-                  <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground" />
-                  {/* AppNav draws its own divider: on a framed screen at rest it
-                      has nothing to say, and a rule beside the toggle then
-                      separates the toggle from nothing. */}
-                  <AppNav framed={!isFullBleed} />
-                </>
-              }
+              // The shell's own part is the toggle. Where you are, the name and
+              // the buttons are the screen's, drawn by its PageHeader, divider
+              // included: on a screen with a headline of its own (Home) a rule
+              // here would separate the toggle from nothing.
+              start={<SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground" />}
               end={<CommandPaletteTrigger className="ml-auto" />}
             />
 
@@ -159,7 +152,6 @@ function AppLayoutInner({ children }) {
           <DailyDraftsReminder />
         </SidebarProvider>
         </CommandProvider>
-        </AuditNavProvider>
       </AuthGuard>
     </AuthProvider>
   );

@@ -8,8 +8,8 @@
  * which is ~16rem narrower than the window whenever the sidebar is open.
  */
 
-/* The two things that narrow the page (which project, how far back), together
-   at the trailing edge and wrapping under each other on a phone. */
+/* Which project the figures are for, where there is more than one. How far
+   back is the screen's own switch, in the top bar. */
 .usage-head {
   display: flex;
   flex-wrap: wrap;

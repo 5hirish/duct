@@ -8,9 +8,12 @@
  * stops a hand-made <h1>; this stops a page from having no frame at all, which
  * is the other way to drift.
  *
- * A route is exempt only as a workspace: the full-bleed agent screens listed
- * in the (app) layout's FULL_BLEED_PREFIXES, read from that file so the two
- * lists cannot disagree, plus the bare redirects. A page that hands its whole
+ * A route is not read here only as a workspace: the full-bleed agent screens
+ * listed in the (app) layout's FULL_BLEED_PREFIXES, read from that file so the
+ * two lists cannot disagree, plus the bare redirects. A workspace has the same
+ * header (the top bar is every screen's, #992) but draws it from the component
+ * that knows what is open (a post's viewport, the audit's report), so its page
+ * file does not name PageHeader. A page that hands its whole
  * body to one component names it in DELEGATES, and that component must render
  * the header instead.
  *
@@ -29,6 +32,9 @@ const DELEGATES = {
     "components/insights/Desk.jsx",
     "components/insights/desk/DeskDayOne.jsx",
   ],
+  // Content Studio's header is drawn by the tab on screen, through one
+  // component: its line of state and its buttons are the tab's.
+  "content/page.jsx": ["components/content/StudioHeader.jsx"],
   // The Apps page is a view given its state, so /preview can draw it.
   "apps/page.jsx": ["components/apps/AppsView.jsx"],
   // Both memory routes are one page with a scope switch.

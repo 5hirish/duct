@@ -27,7 +27,9 @@ import {
 import { msg } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import EmptyState from "@/components/ui/empty-state";
+import { BarButton } from "@/components/ui/app-bar";
 import { Button } from "@/components/ui/button";
+import StudioHeader from "./StudioHeader";
 import Link from "next/link";
 import { getContentAnalytics, listLinkedAccounts, listPublishers } from "@/lib/contentApi";
 import ConnectorGate, { SchedulerGateAction } from "./ConnectorGate";
@@ -35,6 +37,9 @@ import { PlatformGlyph, platformMeta } from "./platformGlyphs";
 import { compactNumber, dayKey, formatDate, formatNumber, titleCase, toDate } from "@/lib/format";
 
 // Sort keys are API-ish identifiers; these are what the buttons say.
+// The refresh mark while the numbers are being read again.
+const Spinning = (props) => <RefreshCw className="animate-spin" {...props} />;
+
 const SORT_LABELS = {
   views: msg`Views`,
   likes: msg`Likes`,
@@ -171,24 +176,21 @@ export default function AnalyticsView({ projectId, onLinkAccounts, reads = API_R
   }, [rows, sortKey]);
 
   if (!loading && noScheduler) {
-    return <AnalyticsGate publishers={publishers} />;
+    return <><StudioHeader /><AnalyticsGate publishers={publishers} /></>;
   }
 
   return (
     <div className="max-w-6xl space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold tracking-tight"><Trans>Analytics</Trans></h2>
-          <p className="text-sm text-muted-foreground">
-            <Trans>Live performance from your schedulers, across your linked accounts.</Trans>
-          </p>
-        </div>
-        <Button variant="outline" size="sm" onClick={() => load(true)} disabled={refreshing || loading}>
-          <RefreshCw className={`size-3.5 ${refreshing ? "animate-spin" : ""}`} />
-          {refreshing ? <Trans>Syncing…</Trans> : <Trans>Refresh numbers</Trans>}
-        </Button>
-      </div>
+      {/* The tab says "Analytics" already: what it shows waits behind the
+          bar's "?", and its one button is the bar's. */}
+      <StudioHeader
+        help={<Trans>Live performance from your schedulers, across your linked accounts.</Trans>}
+        actions={
+          <BarButton icon={refreshing ? Spinning : RefreshCw} onClick={() => load(true)} disabled={refreshing || loading}>
+            {refreshing ? <Trans>Syncing…</Trans> : <Trans>Refresh numbers</Trans>}
+          </BarButton>
+        }
+      />
 
       {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
       {notices.map((n) => (

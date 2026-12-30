@@ -34,6 +34,7 @@ import { ArrowRight, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { BarButton } from "@/components/ui/app-bar";
 import { Page, PageHeader } from "@/components/ui/page";
 import AdsNextCard from "@/components/audit/AdsNextCard";
 import AuditSettingsFold from "@/components/audit/AuditSettingsFold";
@@ -372,13 +373,12 @@ function SeoAuditHub() {
     return (
       <Page width="focus">
         <PageHeader
-          title={<Trans>SEO Audit</Trans>}
-          status={<Trans>{host} · homepage, checked just now</Trans>}
-          actions={
-            <Button type="button" variant="ghost" onClick={reset}>
-              <RotateCcw aria-hidden /> <Trans>Check another site</Trans>
-            </Button>
-          }
+          // The site is what is open. "SEO Audit" is where it sits, said as a
+          // word: the way to another check is the button.
+          trail={[{ href: "/audit/seo", label: <Trans>SEO Audit</Trans>, disabled: true }]}
+          title={host}
+          status={<Trans>Homepage, checked just now</Trans>}
+          actions={<BarButton icon={RotateCcw} onClick={reset}><Trans>Check another site</Trans></BarButton>}
         />
         <div className="flex flex-col gap-3">
           <QuickCheckScore result={result} host={host} />

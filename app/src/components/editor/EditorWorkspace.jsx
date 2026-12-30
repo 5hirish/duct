@@ -12,7 +12,7 @@
 // file beside the recording.
 
 import { useEffect, useMemo, useState } from "react";
-import { Scissors } from "lucide-react";
+import { Check, Film, FolderOpen, Scissors } from "lucide-react";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { EditorPhase, TRANSCRIBE_STEP } from "@/hooks/useEditorVideo";
@@ -33,7 +33,7 @@ import { speechPlan } from "@/lib/editorSpeech";
 import { useSpeechSetup } from "@/hooks/useSpeechSetup";
 import { EditorJob, JobCode, helperHas } from "@/lib/editorShell";
 import { createPlayhead, cutSpans } from "@/lib/recordingPlayer";
-import { Button } from "@/components/ui/button";
+import { BarButton } from "@/components/ui/app-bar";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Page, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -213,18 +213,19 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
   }
 
   const change = applyChange(video.applied?.cut, cut);
-  let primary = !cut && onReveal && answer?.code !== JobCode.NOT_FOUND ? <Button variant="outline" onClick={onReveal}><Trans>Show in Finder</Trans></Button> : null;
+  // The video's one next step, in the top bar: this page's header (ui/app-bar.jsx).
+  let primary = !cut && onReveal && answer?.code !== JobCode.NOT_FOUND ? <BarButton icon={FolderOpen} onClick={onReveal}><Trans>Show in Finder</Trans></BarButton> : null;
   if (canEdit && cut && !applied && !cuts) {
-    primary = <Button onClick={renderAsItIs} disabled={busy}><Trans>Render the video</Trans></Button>;
+    primary = <BarButton icon={Film} primary onClick={renderAsItIs} disabled={busy}><Trans>Render the video</Trans></BarButton>;
   } else if (canEdit && cut && !applied) {
     primary = (
-      <Button onClick={actions.apply} disabled={busy}>
-        {/* Scissors are for cutting: a zoom or a look applied on its own cuts nothing. */}
-        {change === ApplyChange.CUTS && <Scissors aria-hidden="true" />} {i18n._(APPLY_SAYS[change])}
-      </Button>
+      // Scissors are for cutting: a zoom or a look applied on its own cuts nothing.
+      <BarButton icon={change === ApplyChange.CUTS ? Scissors : Check} primary onClick={actions.apply} disabled={busy}>
+        {i18n._(APPLY_SAYS[change])}
+      </BarButton>
     );
   } else if (canEdit && applied && !rendered) {
-    primary = <Button onClick={startRender} disabled={busy}><Trans>Render</Trans></Button>;
+    primary = <BarButton icon={Film} primary onClick={startRender} disabled={busy}><Trans>Render</Trans></BarButton>;
   }
 
   const retry = {

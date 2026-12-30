@@ -77,28 +77,44 @@ radii.
 | Part | What it decides | Use it for |
 |---|---|---|
 | `Page` (`ui/page`) | the vertical rhythm (40px between groups) and, for `width="narrow"` forms, a 42rem cap that stays left-aligned; `width="focus"` is the one centred column, for a page that opens on a single action (the SEO Audit's free check), and only there may `PageHeader align="center"` centre a hero title, which check:layout holds | the root of every routed screen |
-| `PageHeader` | the one `<h1>`: 24px semibold (36px display serif for `size="hero"`, the home screen only), one line of `status`, `actions` on the right, `help` behind a "?", `back` (the parent, drawn in the top bar) only for nested pages | every title. There is no description slot, on purpose |
+| `PageHeader` | the one `<h1>`, drawn in the top bar: the way back (`back`, or a workspace's `trail`), the name in 14px semibold, `help` behind a "?", one line of `status`, then `actions` (`BarButton`, `BarMenu`, `BarSwitch` from `ui/app-bar`, one `primary` at most) and `more` under three dots. `size="hero"` keeps a 36px display-serif headline in the page, for Home and the first site check only | every screen's header, a workspace's included. There is no description slot, on purpose |
 | `Section` | an `<h2>` at body size in semibold, a muted count, actions on the right, 16px to its content | each titled group on a page |
 | `Card` (`ui/card`) | radius, border, 24px padding (16 at `sm`), and a `CardFooter` pinned to the bottom so a row of cards shares a baseline. Variants carry weight: `default`, `interactive` (stretch the title with `cardLinkClass`), `hero` (the one brand-tinted card a screen may have), `quiet` | every bordered group; a list is rows inside one Card (`p-0`, `divide`) |
 | `TileGrid` | columns from the container (`size` sm/md/lg = 13/17/22rem minimum) or a fixed `cols` for a known set, so four starters land 2×2, never three plus an orphan | every grid of cards |
 
-**The page and the top bar take turns naming the page.** A framed screen's
-title is its `<h1>`; the top bar stays empty beside it, holds only the way
-back (`‹ Documents`) on a nested page, and takes the title over once it
-scrolls under the bar, the way a large title does on Apple's platforms. The
-sidebar already says which section you are in, so nothing says it a third
-time. A full-bleed workspace has no page title and keeps the bar's trail.
-`check:layout` fails a bar that repeats a visible title, or does not take it
-over once it has scrolled away.
+**The top bar is every screen's header, and under it is the screen's work**
+(#992). `PageHeader` draws into the bar (`ui/app-bar`): where you are, the
+real name of what is open (a post's hook, a site, a plan's week; never "New"
+or an id), its "?", one line of state, then the screen's buttons before
+Search. The name is said once. Every screen used to spend a band under a
+nearly empty bar on naming itself: 180px before a plain page's content, 300
+and more where tabs and a toolbar followed, and more again on a phone. Now a
+plain page's content starts at 72px (68 on a phone).
 
-**On a screen that is a window, the top bar is the header** (#992). An app on
-its own page gives all its height to the app, so `PageHeader bar` draws the
-way back, the name, the line of state and the screen's buttons in the bar
-(`ui/app-bar`), and the page starts with the app. As the bar narrows the line
-of state goes first (the Access list then opens on it), then the buttons'
-words, then the word on the way back; the name is last, and it truncates. A
-header band under a bar that holds nothing is two bands for one job: say how
-many px a screen spends before its own content when you show it.
+| As the bar narrows | What gives way |
+|---|---|
+| The line of state would be cut | it is not drawn: it is the first line behind the "?" (a small "i" on a page with no help). Never half a number |
+| Under 64rem of bar | Search's words |
+| Under 48rem | the buttons' words; each keeps its name for a screen reader. A trail's earlier parents |
+| Under 28rem (a phone) | every control but the main one folds under three dots, with what the "?" says; the way back is one chevron |
+| Last | the name, which truncates |
+
+**What stays in the page, as its first rows:** tabs, filters, search fields
+and a switch that belongs to a list (the calendar's Month and Week). **What
+has no place any more:** a title band, a second title repeating a tab's name
+(its sentence goes behind the "?", its buttons to the bar, so the bar's
+buttons change with the tab), a workspace's own header row, and a row holding
+one button. **Two screens keep a headline in the page**, because it is their
+content and not their name: Home's greeting and the first site check
+(`size="hero"`); on those the bar holds no name.
+
+One header draws at a time. Something opened over a screen (a frame in focus
+over its Canvas board) takes the bar with `PageHeader over` and gives it back
+when it closes; a conversation Canvas keeps mounted behind the one on screen
+draws nothing (`BarScreen`). `check:layout` fails a screen that names itself
+again in the page, starts lower than the bar plus its padding, or whose bar
+is not one row. When you show a screen, say how many px it spends before its
+own content.
 
 Forms use `Input`, `Textarea` (auto-growing, the field radius) and `Select`.
 A field is a rectangle; capsules are for badges and chips only. All three are
@@ -118,7 +134,7 @@ that space between groups must exceed space within):
 | Card to card in a grid | 12px (`gap-3`) |
 | Section heading to its content | 16px |
 | Section to section, header to content | 40px (`Page`) |
-| Page gutter | 16px on a phone growing to 32px, top 32px (`.app-main`) |
+| Page gutter | 16px on a phone growing to 32px; top 20px under the bar, 16px on a phone (`.app-main`) |
 
 **Three type sizes a screen** (NN/g): the title, body 14px with headings in
 its semibold (Apple's Headline is Body's size, heavier), and 12px for
@@ -129,9 +145,10 @@ metadata. Prose is capped at the measure (65–68ch). Left-aligned, always.
 `<textarea>`, a capsule field, and new hand-rolled cards (a burn-down budget
 that only goes down). `check-page-frame` fails a routed screen without
 `PageHeader`. `check:contrast` holds every token pair. `check:layout` renders
-every screen at 390, 1100 and 1440px and fails on a title out of line, a page
-wider than the window, a status that wraps, or a grid row whose card footers
-disagree; CI runs it as its own job. A screen that needs to break a rule
+every screen at 390, 1100 and 1440px and fails on a screen that names itself
+twice or starts under a band, a top bar that is not one row, a page wider
+than the window, or a grid row whose card footers disagree; CI runs it as its
+own job. A screen that needs to break a rule
 changes the primitive, with a sentence saying why, not the screen.
 
 ---
@@ -269,9 +286,10 @@ desktop shell — desktop is a first-class surface, not a port.
 **Type.** DM Sans (`--font-sans`, also `--font-heading`) + JetBrains Mono
 (`--font-mono`) via `next/font`, `display: swap`. Georgia (`--serif`, as
 `font-display`) is the wordmark's and the signed-out hero's, and inside the
-app it is the home screen's greeting only (`PageHeader size="hero"`). The
-ramp is **three sizes a screen**: the page title (`text-2xl font-semibold
-tracking-tight`, drawn by `PageHeader`; `text-4xl` display on the hero),
+app it is a headline in the page, on Home and the first site check only
+(`PageHeader size="hero"`). The ramp is **three sizes a screen**: the one
+headline where a screen has one (`text-4xl` display, the hero; every other
+screen's name is `text-sm font-semibold` in the top bar),
 `text-sm` body with section and card headings in its `font-semibold`, and
 `text-xs` for metadata. Do not invent intermediate sizes, and do not write
 `text-[11px]` arbitraries. Hierarchy comes from weight and color, not a
@@ -602,7 +620,7 @@ are the canonical choices; migrate the others when a change touches them.
 | Responsive layout | One layout that answers its container, judged at eight sizes: 390 (phone), 820 and 1180 (iPad either way up), 1100 (the desktop app), 1440 light and dark, 2560 (4K at 150%) and 3840 (4K at 100%). Below 48rem of window the sidebar is a drawer behind the top bar. Inside a page every grid and row switches at its own container's `@`-size, never the window's, so a list in a half-width column lays out as a phone list. An agent workspace splits chat and document at 36rem of its own width. Past the 81rem cap a framed page centres its column and a full-width tool surface (the plan board) keeps the window's edge. Past 3000px the root font grows ×1.25, past 3600px ×1.5, so a 4K screen at 100% reads as at 150% (`styles/base.css`). `check:layout` measures the widths, the first four in WebKit; the canvas shows every screen at all eight | viewport prefixes (`md:`, `lg:`) inside a page; hand-picked pixel breakpoints; a row that asks the page how wide it is (the desk's conversation rows crushed every title to two letters on an iPad, 2026-11-23); `zoom` on the root, which pushes `100dvh` layouts past the window |
 | Label in a narrow space | The shared primitives answer it: `ui/button`, `ui/badge`, `ui/tabs` and `ui/select` keep one line, and under 18rem of container (`@max-2xs:`; a small card, or a phone at 150% text) wrap, grow and never pass their container's edge | `white-space: normal` or `height: auto` on a button in one screen's stylesheet (three had it, 2026-12-23); a fixed `h-*` around text that can wrap |
 | One of a few, applied at once (a view, a period, a level) | `ui/segmented`'s `Segmented`: `value`, `onChange`, `options` and a name (`aria-label`). `size="sm"` inside a dense tool. It wraps by itself, answers the arrow keys and takes a finger. Two to five short choices; more is a `Select`, a choice that needs a sentence is a card, and moving between panels is `ui/tabs` | a hand-made track of buttons (there were twelve, in five looks, seven with no radio role and none with arrow keys, 2026-12-23), held by `check:design`'s `no-hand-rolled-segmented` |
-| Page frame | `ui/page`'s `Page` + `PageHeader` (title, one line of `status`, `actions`, `help` behind a "?") + `Section`. No paragraph under a title: the explanation goes in `help` | `.page-toolbar` rows, a `<p className="app-subtle">` under an `<h1>`, a back arrow on a top-level page |
+| Page frame | `ui/page`'s `Page` + `PageHeader` (the name, one line of `status`, `actions`, `help` behind a "?", all drawn in the top bar) + `Section`. The explanation goes in `help` | a title band under the bar, a second title repeating a tab, a row holding one button, `.page-toolbar` rows, a `<p className="app-subtle">` under an `<h1>`, a back arrow on a top-level page |
 | Card | `ui/card`'s `Card`: `rounded-xl border bg-card p-6`, `CardFooter` pinned with `mt-auto`, variants `default` / `interactive` (+ `cardLinkClass` on the title) / `hero` (one a screen) / `quiet`. Items of one kind are rows in one `Card className="gap-0 p-0"`, not a card each | hand-rolled `rounded-xl border bg-card` boxes (a burn-down budget in `check:design`); `.connection-card` CSS; `.conn-tile` |
 | Grid of cards | `ui/page`'s `TileGrid`: `size` sm/md/lg for open sets, `cols` 2/3/4 for a set of known size | per-page `grid-cols-*` ladders and `minmax()` widths (there were eight) |
 | A vendor's mark (a provider, a connector, an agent) | `LOGOS` and the `*Mark` components in `connections/logos.jsx`: the owner's own file in `public/icons/`, or its one-colour mark inline in the page's ink. Each is recorded in `brand-marks.json` with its owner and where it was fetched, and `check:brand` fails a mark with no record or one changed without it. A proposed board on the canvas takes its marks from the same files | a mark drawn by hand, recoloured, or copied from memory (fifteen were stand-ins on 2026-09-29; by 2026-12-24 Gemini's was a shape Google had replaced and Anthropic's wore Claude's orange); a one-colour mark left to inherit a tile's grey |
@@ -811,8 +829,8 @@ Users scan; they don't read — 79% scan any new page, and at most ~28% of
 the words get read (NN/g eyetracking). So:
 
 - **No paragraph under a title, ever.** `PageHeader` has no slot for one:
-  one line of `status` (what is true now) and a `help` "?" for how the page
-  works. Before 2026-11-02, eight of sixteen screens opened on an
+  one line of `status` (what is true now), in the top bar beside the name,
+  and a `help` "?" for how the page works. Before 2026-11-02, eight of sixteen screens opened on an
   explanation, and Connections made you read 53 words before its first tile.
 - **Never explain the UI to the user.** "Each item shows up in one card only,
   sorted by who's holding it" is a code comment that escaped. If a layout

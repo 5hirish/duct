@@ -33,6 +33,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Page, PageHeader, Section, TileGrid } from "@/components/ui/page";
+import { BarFrame } from "./shell";
 import { Textarea } from "@/components/ui/textarea";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -134,6 +135,7 @@ const EXAMPLES = {
   // The specimens render the primitives, never a copy of their markup: a
   // catalogue entry that hand-rolls the thing it documents is how forks start.
   "Page frame": () => (
+    <BarFrame page>
     <Page>
       <PageHeader title="Changes" status="1 change set waiting for you" help="Agents propose, you approve." />
       <Section title="All changes">
@@ -143,6 +145,7 @@ const EXAMPLES = {
         </Card>
       </Section>
     </Page>
+    </BarFrame>
   ),
 
   Card: () => (

@@ -201,7 +201,8 @@ export default function ProfilePage() {
     <Page width="narrow">
       <PageHeader
         title={<Trans>Profile</Trans>}
-        status={<Trans>Every agent reads this, on every project. Only you can see it.</Trans>}
+        status={<Trans>Only you can see it</Trans>}
+        help={<Trans>Every agent reads this, on every project. Only you can see it.</Trans>}
         actions={
           <span aria-live="polite" className={`mt-saved${saved ? " mt-saved--on" : ""}`}>
             {saved}

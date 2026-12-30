@@ -124,7 +124,7 @@ function ActivityFeed() {
   const filter = FILTERS.find((f) => f.category === category) || FILTERS[0];
 
   return (
-    <Page width="reading">
+    <Page width="reading" className="gap-6">
       <PageHeader
         title={<Trans>Activity</Trans>}
         status={
@@ -143,21 +143,21 @@ function ActivityFeed() {
             <Plural value={today.count} one="# thing today" other="# things today" />
           )
         }
-        actions={
-          <Tabs
-            value={filter.id}
-            onValueChange={(id) => setCategory((FILTERS.find((f) => f.id === id) || FILTERS[0]).category)}
-          >
-            <TabsList>
-              {FILTERS.map((f) => (
-                <TabsTrigger key={f.id} value={f.id}>
-                  {i18n._(FILTER_LABELS[f.id])}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-        }
       />
+
+      {/* A filter on the feed, so the feed's first row and not the bar's. */}
+      <Tabs
+        value={filter.id}
+        onValueChange={(id) => setCategory((FILTERS.find((f) => f.id === id) || FILTERS[0]).category)}
+      >
+        <TabsList>
+          {FILTERS.map((f) => (
+            <TabsTrigger key={f.id} value={f.id}>
+              {i18n._(FILTER_LABELS[f.id])}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
 
       {!conversationId && <WaitingChanges sets={waiting} />}
 

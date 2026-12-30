@@ -264,12 +264,6 @@ export default function BrandContextForm({ projectId, onSaved }) {
 
   return (
     <div className="max-w-4xl space-y-5 pb-24">
-      <div>
-        <h2 className="text-lg font-semibold tracking-tight"><Trans>Brand context</Trans></h2>
-        <p className="text-sm text-muted-foreground">
-          <Trans>The tone, messaging, pillars and visual identity the content agent works from.</Trans>
-        </p>
-      </div>
 
       {error && (
         <div className="rounded-xl border border-destructive/40 bg-destructive/8 p-3 text-sm text-destructive">

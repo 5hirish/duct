@@ -82,7 +82,6 @@ export default function AppPage() {
     // The top bar is this page's header, so under it the app starts at once; anything else gets a page's air.
     <Page className={cn(FILLS, !shown && "pt-8")}>
       <PageHeader
-        bar
         back={{ href: APPS_ROUTE, label: t`Apps` }}
         title={title}
         status={app && !missing ? <AppAccessLine app={app} members={members} className="text-sm" /> : null}

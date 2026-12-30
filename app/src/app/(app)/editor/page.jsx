@@ -30,7 +30,7 @@ import VideoCard from "@/components/editor/VideoCard";
 import VideoHero from "@/components/editor/VideoHero";
 import { HELPER_SAYS } from "@/components/editor/copy";
 import LoadError from "@/components/LoadError";
-import { Button } from "@/components/ui/button";
+import { BarButton } from "@/components/ui/app-bar";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Page, PageHeader, Section } from "@/components/ui/page";
 import { SkeletonList } from "@/components/ui/skeleton";
@@ -40,7 +40,6 @@ import { useFolderGrants } from "@/hooks/useFolderGrants";
 import { recordingsHome } from "@/lib/folders";
 import { glanceId, useRecordingGlances } from "@/hooks/useRecordingGlances";
 import { useRecorder } from "@/hooks/useRecorder";
-import { useVideoName } from "@/hooks/useVideoName";
 import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
 import { clock, newTake, notEditedYet, probeBody, titleFromPath, waitingVideo } from "@/lib/editor";
 import { addVideo, deleteVideo, listVideos } from "@/lib/editorApi";
@@ -121,9 +120,12 @@ function useNotEditedYet(rows, grants, enabled, tick = 0) {
   return found;
 }
 
+// The recorder's two marks, filled: a bar button draws its icon as given.
+const StopMark = (props) => <Square className="fill-current" {...props} />;
+const RecordMark = (props) => <Circle className="fill-current text-destructive" {...props} />;
+
 export default function EditorPage() {
   const { i18n, t } = useLingui();
-  const videoName = useVideoName();
   const router = useRouter();
   const folders = useFolderGrants();
   const { confirm, dialog } = useConfirm();
@@ -370,26 +372,24 @@ export default function EditorPage() {
   return (
     <Page>
       <PageHeader
-        title={waiting ? <Plural value={cuts} one="# cut is ready to review" other="# cuts are ready to review" /> : t`Editor Studio`}
-        status={rows === null || count === 0 ? undefined : waiting ? <>{videoName(waiting)} · {videos}</> : videos}
+        title={t`Editor Studio`}
+        // What waits leads the line of state; which video it is, the first card says.
+        status={rows === null || count === 0 ? undefined : waiting ? <><Plural value={cuts} one="# cut is ready to review" other="# cuts are ready to review" /> · {videos}</> : videos}
         help={t`Pick a recording on this computer and Duct proposes what to cut: fillers, retakes, long pauses. You review the list on the transcript and apply it, then the edit is rendered beside the original. The recording never leaves your computer; its audio goes to the speech model and its words to your own model, on your keys.`}
         actions={ready && (!first || recordingNow) && (
           <>
             {recorder && (recordingNow ? (
               // The shell's bar on top of the Mac stops it too; this is the same stop.
-              <Button variant="destructive" onClick={recording.stop} disabled={recording.phase === RecordPhase.SAVING}>
-                <Square className="fill-current" aria-hidden="true" /> <Trans>Stop</Trans>
-                <span className="tabular-nums">{clock(recording.seconds)}</span>
-              </Button>
+              <BarButton icon={StopMark} variant="destructive" keep onClick={recording.stop} disabled={recording.phase === RecordPhase.SAVING}>
+                <Trans>Stop</Trans> <span className="tabular-nums">{clock(recording.seconds)}</span>
+              </BarButton>
             ) : (
-              <Button variant="outline" onClick={openRecord} disabled={!projectId}>
-                <Circle className="fill-current text-destructive" aria-hidden="true" /> <Trans>Record</Trans>
-              </Button>
+              <BarButton icon={RecordMark} onClick={openRecord} disabled={!projectId}><Trans>Record</Trans></BarButton>
             ))}
             {/* The cuts that wait, or Stop, lead; New video steps back for them. */}
-            <Button variant={waiting || recordingNow ? "outline" : "default"} onClick={() => setAdding(true)} disabled={!projectId}>
-              <Plus aria-hidden="true" /> <Trans>New video</Trans>
-            </Button>
+            <BarButton icon={Plus} primary={!waiting && !recordingNow} keep onClick={() => setAdding(true)} disabled={!projectId}>
+              <Trans>New video</Trans>
+            </BarButton>
           </>
         )}
       />

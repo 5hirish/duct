@@ -9,7 +9,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { CalendarClock } from "lucide-react";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import LoadError from "@/components/LoadError";
 import ScheduleCard from "@/components/schedules/ScheduleCard";
 import { Button } from "@/components/ui/button";
@@ -109,7 +109,7 @@ export default function ScheduledPage() {
     <Page>
       <PageHeader
         title={t`Scheduled`}
-        status={rows === null ? undefined : waiting > 0 ? t`${waiting} need you` : count > 0 ? t`${count} scheduled` : undefined}
+        status={rows === null ? undefined : waiting > 0 ? <Plural value={waiting} one="# needs you" other="# need you" /> : count > 0 ? t`${count} scheduled` : undefined}
         help={t`A schedule runs an agent at a set time and leaves its result for you to accept. It runs on the backend that made it: Duct cloud, or this computer while the app is open. A laptop that was asleep catches up once when it wakes.`}
       />
       {dialog}

@@ -128,10 +128,19 @@ export function partAt(root, sheet, from, to) {
   };
 }
 
-export default function PinLayer({ children, threads = [], artifactId, title = "", onSend, onResolve, disabled = false, className, screen = "workspace" }) {
+export default function PinLayer({
+  children, threads = [], artifactId, title = "", onSend, onResolve, disabled = false, className, screen = "workspace",
+  // A screen whose header holds the Comment button (the audit's, in the top
+  // bar) owns whether a comment is being placed: `commenting` and
+  // `onCommenting(bool)`. The layer then draws no button of its own.
+  commenting: held, onCommenting,
+}) {
   const { t } = useLingui();
   const root = useRef(null);
-  const [commenting, setCommenting] = useState(false);
+  const [own, setOwn] = useState(false);
+  const owned = typeof onCommenting === "function";
+  const commenting = owned ? Boolean(held) : own;
+  const setCommenting = owned ? onCommenting : setOwn;
   const [draft, setDraft] = useState(null);
   const [openId, setOpenId] = useState(null);
   const [text, setText] = useState("");
@@ -277,21 +286,23 @@ export default function PinLayer({ children, threads = [], artifactId, title = "
 
   return (
     <div ref={root} data-pin-artifact={artifactId} data-pin-title={title} className={cn("relative", commenting && "cursor-crosshair", className)}>
-      <div data-pin-ui className="sticky top-2 z-20 flex justify-end px-4 pt-2 @md:px-6">
-        <Button
-          size="sm"
-          variant={commenting ? "default" : "outline"}
-          aria-pressed={commenting}
-          disabled={disabled}
-          onClick={() => {
-            close();
-            setCommenting((on) => !on);
-          }}
-        >
-          <MessageSquarePlus />
-          {commenting ? <Trans>Click a spot or drag over an area</Trans> : <Trans>Comment</Trans>}
-        </Button>
-      </div>
+      {!owned && (
+        <div data-pin-ui className="sticky top-2 z-20 flex justify-end px-4 pt-2 @md:px-6">
+          <Button
+            size="sm"
+            variant={commenting ? "default" : "outline"}
+            aria-pressed={commenting}
+            disabled={disabled}
+            onClick={() => {
+              close();
+              setCommenting(!commenting);
+            }}
+          >
+            <MessageSquarePlus />
+            {commenting ? <Trans>Click a spot or drag over an area</Trans> : <Trans>Comment</Trans>}
+          </Button>
+        </div>
+      )}
 
       {children}
 
