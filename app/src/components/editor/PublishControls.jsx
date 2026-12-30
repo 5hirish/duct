@@ -23,7 +23,7 @@ import { ExternalLink, TriangleAlert } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { EditorPhase } from "@/hooks/useEditorVideo";
 import { captionLanguages, languageName, rememberLanguage, startingLanguage } from "@/lib/captionLanguage";
-import { UNVERIFIED_SECONDS, VERIFIED_THUMBNAIL, clock, destinationProblem, publishCard, renderIsCurrent, thumbnailBody } from "@/lib/editor";
+import { UNVERIFIED_SECONDS, VERIFIED_THUMBNAIL, captionFileOn, clock, destinationProblem, publishCard, renderIsCurrent, thumbnailBody } from "@/lib/editor";
 import { PublishState } from "@/lib/editorEnums";
 import { relativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -256,7 +256,7 @@ export default function PublishControls({ video, outlets, stills = null, stillAt
   // Only an account whose scheduler sets a thumbnail is offered one; elsewhere the platform picks a frame.
   const offered = destination.thumbnail && stills?.length > 0 ? stills : null;
   // The caption file goes only where this render wrote one and the account's scheduler passes it on.
-  const captioned = Boolean(destination.captions && video.render?.srt);
+  const captioned = Boolean(destination.captions && captionFileOn(video.render));
   // Once this cut is on its way, this goes back to showing the record.
   const send = () => {
     setAgain(false);

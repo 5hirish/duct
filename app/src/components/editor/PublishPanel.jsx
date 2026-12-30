@@ -15,7 +15,7 @@
 import { useEffect, useState } from "react";
 import { Check, ChevronsUpDown, Copy, PenLine, RotateCw } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { cutTotals } from "@/lib/editor";
+import { captionFileOn, cutTotals } from "@/lib/editor";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -94,7 +94,7 @@ export function VideoFrame({ video, glance, current, canRender, disabled, onRend
   // Before a render the picture is the recording's, with the length the cut will have.
   const path = current ? out : video.path;
   const seconds = current ? video.render.seconds : video.applied?.compiled?.seconds?.cut;
-  const srt = current ? video.render.srt : null;
+  const srt = current ? captionFileOn(video.render) : null;
   const captionFile = srt?.split("/").pop();
   // A browser has neither the picture nor the render: a file name alone says nothing there.
   if (glance === null && !canRender) return null;

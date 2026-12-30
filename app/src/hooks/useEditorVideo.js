@@ -41,7 +41,7 @@ import {
   uploadTicket,
   writeKit as requestKit,
 } from "../lib/editorApi";
-import { CAPTION_FILE_MAX_BYTES, appliedIsCurrent, captionFileOf, captionsOf, compiledBody, cutRequest, editBody, publishCard, renderOut, renderRequest } from "../lib/editor";
+import { CAPTION_FILE_MAX_BYTES, appliedIsCurrent, captionFileOf, captionFileOn, captionsOf, compiledBody, cutRequest, editBody, publishCard, renderOut, renderRequest } from "../lib/editor";
 import { captionWords } from "../lib/editorCaptions";
 import { EditorRefusal, PublishState } from "../lib/editorEnums";
 import {
@@ -439,7 +439,9 @@ export function useEditorVideo(videoId, { notices } = {}) {
       const path = current.render.out;
       // Read before the long send, so the post is asked for with what was there when Publish was pressed.
       // A file that has gone since the render is no reason to stop: the video goes without it.
-      const said = captions && current.render.srt ? await readText(current.folder.grant_id, current.render.srt, { maxBytes: CAPTION_FILE_MAX_BYTES }) : null;
+      // Only the video's own caption file is read (`captionFileOn`), never another path a record names.
+      const srt = captions ? captionFileOn(current.render) : null;
+      const said = srt ? await readText(current.folder.grant_id, srt, { maxBytes: CAPTION_FILE_MAX_BYTES }) : null;
       const measured = await runJob({ job: EditorJob.PROBE, grantId: current.folder.grant_id, request: { path } }, { signal: leaving.current?.signal });
       const { ticket, video: held } = await uploadTicket(videoId, account, measured.bytes);
       keep(held);

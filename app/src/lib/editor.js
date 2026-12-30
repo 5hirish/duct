@@ -583,6 +583,23 @@ export function captionFileOf(result) {
   return typeof srt === "string" && srt ? srt : null;
 }
 
+/**
+ * The caption file on a render's record, when it is the one the helper writes for that video: the
+ * video's own name with `.srt` (`guardCaptionOutput` in the engine). Null for any other path. The
+ * record is written by any member of the project and read on the computer of whoever publishes, so
+ * a path it names is not a file to read and send out on that person's click. The backend holds new
+ * records to the same rule.
+ */
+export function captionFileOn(render) {
+  const { out, srt } = render || {};
+  if (typeof out !== "string" || typeof srt !== "string") return null;
+  const name = out.slice(out.lastIndexOf("/") + 1);
+  const dot = name.lastIndexOf(".");
+  // A name that only starts with a dot has no extension to lose.
+  const stem = dot > 0 ? out.slice(0, out.length - (name.length - dot)) : out;
+  return srt === `${stem}.srt` ? srt : null;
+}
+
 /** Whether the file on record was rendered from the list that is applied now. */
 export function renderIsCurrent(video) {
   return Boolean(video?.render?.out && video.applied && video.render.list_id === video.applied.list_id);

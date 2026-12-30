@@ -452,9 +452,17 @@ def test_a_render_says_where_its_caption_file_is_and_only_a_caption_file(db, pro
     assert video["render"]["srt"] == "ep5/out/episode-5.srt"
     assert "srt" not in _rendered(api, project)["render"], "a render that wrote none names none"
 
+    # Only the video's own name with .srt: whoever publishes reads this file off
+    # their own computer, so a record may not point that read at another file.
     base = f"/api/editor/videos/{video['id']}/render"
-    for elsewhere in ("ep5/out/episode-5.mp4", "/etc/episode-5.srt", "../episode-5.srt"):
+    for elsewhere in (
+        "ep5/out/episode-5.mp4", "/etc/episode-5.srt", "../episode-5.srt",
+        "ep5/out/episode-6.srt", "ep5/notes/episode-5.srt", "clients/acme/call.srt", "ep5/out/episode-5.mp4.srt",
+    ):
         assert api.post(base, json={**RENDER, "srt": elsewhere}).status_code == 422, elsewhere
+    # A name with two dots loses only its last, as the helper cuts it.
+    again = api.post(base, json={"out": "ep5/out/episode-5.edited.mov", "seconds": 540.2, "srt": "ep5/out/episode-5.edited.srt"})
+    assert again.status_code == 200 and again.json()["render"]["srt"] == "ep5/out/episode-5.edited.srt"
 
 
 def test_the_caption_file_goes_up_with_the_video_in_the_language_picked(db, project, api, zernio):

@@ -561,7 +561,9 @@ What each screen leads with:
   switch: YouTube writes automatic captions for a video without a track, and
   this one has the names spelled right. A file the scheduler will not take
   costs the captions, never the video, and the record says which language
-  went (`publish.captions`).
+  went (`publish.captions`). Only the video's own name with `.srt` is ever
+  read (`captionFileOn`, and the same rule on the API): any member writes a
+  render's record, and it is read on the computer of whoever publishes.
 - **Private is the default, and the choice sits above the button**
   (`VISIBILITIES`). A first upload that turns out wrong is then seen by
   nobody. The post is made now; scheduling it for later is not here yet.
