@@ -105,11 +105,14 @@ const WIDTHS = [
 const PX = 1; // sub-pixel rounding
 // The reader's text size, in percent, that every screen still fits a phone at.
 const LARGE_TEXT = 150;
-// The top bar's height, and how far under it a page may start: its own top
-// padding (1.25rem, 1rem on a phone) and a pixel of rounding. Anything more
-// is a band back between the bar and the work.
-const BAR_PX = 52;
-const PAGE_STARTS_BY = BAR_PX + 20 + PX;
+// The top bar's height, its name's size, and how far under the bar a page may
+// start: its own top padding (1.25rem, 1rem on a phone). Anything more is a
+// band back between the bar and the work. In rem, like the app: past 3000px
+// the root grows (styles/base.css), so at 3840 the same bar is 78px, and a
+// rule in pixels failed every screen there in CI (#1002).
+const BAR_REM = 3.25;
+const BAR_NAME_REM = 0.875;
+const PAGE_PAD_REM = 1.25;
 // What measure() answers for a name that is in the bar for a screen reader only.
 const READ_OUT = "(read out)";
 
@@ -156,7 +159,7 @@ try {
           const m = await page.evaluate(measure);
           if (m.h1Count !== 1) fail(where, `${m.h1Count} visible <h1>, expected 1`);
           // The bar is every screen's header: one row, nothing past its end.
-          if (m.bar.height !== BAR_PX) fail(where, `the top bar is ${m.bar.height}px tall, expected ${BAR_PX}`);
+          if (Math.abs(m.bar.height - BAR_REM * m.rem) > PX) fail(where, `the top bar is ${m.bar.height}px tall, expected ${BAR_REM}rem (${BAR_REM * m.rem}px)`);
           if (m.bar.overflow > PX) fail(where, `the top bar's contents run ${m.bar.overflow}px past its end`);
           for (const text of m.bar.outside) fail(where, `"${text}" is not on the top bar's one row`);
           if (m.bar.collide > PX) fail(where, `the top bar's name and its buttons overlap by ${m.bar.collide}px`);
@@ -167,8 +170,10 @@ try {
               continue;
             }
             // Canvas's name is its row of conversations, and its <h1> is read out only.
-            if (m.bar.title !== READ_OUT && m.bar.fontSize !== "14px") fail(where, `the bar's name is ${m.bar.fontSize}, expected 14px`);
-            if (m.page && m.page.top > PAGE_STARTS_BY) fail(where, `the page starts ${m.page.top}px down: a band between the top bar and the work`);
+            if (m.bar.title !== READ_OUT && Math.abs(parseFloat(m.bar.fontSize) - BAR_NAME_REM * m.rem) > PX / 2) {
+              fail(where, `the bar's name is ${m.bar.fontSize}, expected ${BAR_NAME_REM}rem (${BAR_NAME_REM * m.rem}px)`);
+            }
+            if (m.page && m.page.top > (BAR_REM + PAGE_PAD_REM) * m.rem + PX) fail(where, `the page starts ${m.page.top}px down: a band between the top bar and the work`);
             for (const text of m.repeats) fail(where, `"${text}" is said again in the page: the name is said once, in the top bar`);
           } else if (m.bar.title) {
             fail(where, `the top bar names the page ("${m.bar.title}") over a headline of its own`);
@@ -439,6 +444,8 @@ function measure() {
     .filter(visible)
     .map((el) => el.getBoundingClientRect().width / rem);
   return {
+    // The root's size in pixels: the bar's rules are in rem (BAR_REM above).
+    rem,
     widestLaneRem: laneWidths.length ? Math.max(...laneWidths) : 0,
     bar: {
       height: barBox ? Math.round(barBox.height) : 0,
