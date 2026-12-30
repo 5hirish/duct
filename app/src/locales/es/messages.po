@@ -18457,16 +18457,16 @@ msgid "The cut list changed since it was applied. What is here belongs to the li
 msgstr "La lista de cortes cambió desde que se aplicó. Lo que ves aquí corresponde a la lista aplicada antes; aplícala de nuevo para ponerlo al día."
 
 #: src/components/editor/PublishPanel.jsx
-msgid "The cut list changed since the last render."
-msgstr "La lista de cortes cambió desde el último renderizado."
+#~ msgid "The cut list changed since the last render."
+#~ msgstr "La lista de cortes cambió desde el último renderizado."
 
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "The cut list changed since the last render. Render again to get a file that matches it."
 #~ msgstr "La lista de cortes cambió desde el último renderizado. Renderiza de nuevo para obtener un archivo que coincida."
 
 #: src/components/editor/copy.js
-msgid "The cut list changed since this file was rendered. Render again, then publish."
-msgstr "La lista de cortes cambió desde que se renderizó este archivo. Renderiza de nuevo y luego publica."
+#~ msgid "The cut list changed since this file was rendered. Render again, then publish."
+#~ msgstr "La lista de cortes cambió desde que se renderizó este archivo. Renderiza de nuevo y luego publica."
 
 #: src/components/editor/copy.js
 msgid "The cut list changed while it was being applied. Review it and apply again."
@@ -18965,6 +18965,14 @@ msgstr "El turno que leyó el modelo se compuso de estos, además de tu mensaje,
 #: src/components/connections/ConnectorBrowser.jsx
 #~ msgid "The vendor's MCP server"
 #~ msgstr "El servidor MCP del proveedor"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "The video changed since the last render."
+msgstr "El vídeo cambió desde el último renderizado."
+
+#: src/components/editor/copy.js
+msgid "The video changed since this file was rendered. Render again, then publish."
+msgstr "El vídeo cambió desde que se renderizó este archivo. Renderiza de nuevo y luego publica."
 
 #: src/components/content/WordsOnScreen.jsx
 msgid "The video couldn't be saved. Try again."

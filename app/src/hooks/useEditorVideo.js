@@ -209,7 +209,10 @@ export function useEditorVideo(videoId, { notices } = {}) {
     saveTimer.current = setTimeout(flush, SAVE_AFTER_MS);
   }, [keep, flush]);
 
-  /** Spell words the way the person does. Saved at once; no cut and no render changes. */
+  /**
+   * Spell words the way the person does. Saved at once, and no cut moves. A word the finished video
+   * shows is another spelling there now, so the server's answer says that file is out of date (#999).
+   */
   const correct = useCallback(async (words) => {
     if (!words.length) return;
     try {

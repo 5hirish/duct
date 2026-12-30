@@ -194,18 +194,37 @@ def _respelled(value, renames: dict[str, str]):
     return value
 
 
+def _on_the_video(word: dict, compiled: dict) -> bool:
+    """Whether a word is in the video this cut makes: its middle falls in a
+    piece that stays, the helper's own rule for the captions it writes
+    (``retimeCaptions`` in engine/lib/timeline.mjs). The pieces are asked and
+    not the list, because the helper keeps some words a cut names."""
+    middle = (word["startMs"] + word["endMs"]) / 2000
+    return any(piece["start"] <= middle < piece["end"] for piece in compiled.get("ranges") or [])
+
+
 def correct_words(session: Session, video: EditorVideo, fixes: dict[int, str]) -> EditorVideo:
     """The person's spelling for words the speech model got wrong, by place.
 
-    A word keeps its time, so no cut moves: the list, what was applied, the
-    render and the post all stay what they were, under the list's new id (an id
-    is made from the words a cut removes). A spelling that is gone from the
-    transcript is also corrected in what was written from it, the chapters and
-    the publishing kit; one still said elsewhere is left there, because the
-    person fixed one word and not the other."""
+    A word keeps its time, so no cut moves: the list and what was applied
+    stay what they were, under the list's new id (an id is made from the words
+    a cut removes). A spelling that is gone from the transcript is also
+    corrected in what was written from it, the chapters and the publishing
+    kit; one still said elsewhere is left there, because the person fixed one
+    word and not the other.
+
+    The finished file is another matter. A word that was kept is drawn on the
+    video and written in the caption files beside it, so respelling one leaves
+    the render, and a post made from it, showing the old spelling: both stop
+    naming a list, which is how every reader of them already knows a file
+    that is out of date. A word inside a cut is in neither, and asks for
+    nothing."""
     words = words_of(video)
     if any(not 0 <= at < len(words) for at in fixes):
         raise ValueError("that word is not in the transcript")
+    outdated = bool(video.applied) and any(
+        text != words[at]["text"] and _on_the_video(words[at], video.applied["compiled"]) for at, text in fixes.items()
+    )
     fixed = [{**w, "text": fixes[n]} if n in fixes else w for n, w in enumerate(words)]
     said = {_core(w["text"]) for w in fixed}
     renames = {
@@ -236,8 +255,12 @@ def correct_words(session: Session, video: EditorVideo, fixes: dict[int, str]) -
         }
     for step in ("render", "publish"):
         held = getattr(video, step)
-        if held and held.get("list_id") in ids:
+        if held and outdated:
+            setattr(video, step, {**held, "list_id": None})
+        elif held and held.get("list_id") in ids:
             setattr(video, step, {**held, "list_id": ids[held["list_id"]]})
+    if outdated and video.status == EditorStatus.RENDERED.value:
+        video.status = EditorStatus.APPLIED.value
     if video.kit:
         video.kit = _respelled(video.kit, renames)
     return _save(session, video)

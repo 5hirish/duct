@@ -1,6 +1,6 @@
 # App routes: what each screen does and why it is shaped that way
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-29
+**Author:** Shirish Kadam · **Updated:** 2026-12-30
 
 Every route in `app/src/app/`, with the decisions a change to it must keep.
 The route table in [`app/AGENTS.md`](../../app/AGENTS.md) is the index; this is
@@ -351,10 +351,13 @@ What each screen leads with:
 - **The card says what the cut still needs before she presses**
   (`cuts_ready` on `GET /editor/speech`): a computer that makes its own
   transcripts needs no key, and marking the cuts still needs a model.
-- **A corrected word moves nothing** (`WordMenu`, `correct_words` in
-  `service/editor.py`): it keeps its place and its time, so what was applied
-  and rendered still stands. A spelling that is gone from the transcript is
-  also corrected in the chapters and the kit.
+- **A corrected word moves no cut, and a kept one asks for a new render**
+  (`WordMenu`, `correct_words` in `service/editor.py`): it keeps its place
+  and its time, so what was applied still stands. A word the video shows is
+  drawn on it and written in its caption files, so the render and a post made
+  from it stop being current and Render comes back (#999); a word inside a
+  cut asks for nothing. A spelling that is gone from the transcript is also
+  corrected in the chapters and the kit.
 - **With no cut on, the one button is Render the video**, which applies and
   renders: there is nothing to approve.
 - **A render leaves a caption file beside the video** (#965): the kept words

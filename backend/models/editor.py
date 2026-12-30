@@ -85,7 +85,8 @@ class EditorVideo(SQLModel, table=True):
     applied: dict | None = Field(default=None, sa_column=Column(json_column(), nullable=True))
     # {titles: [..], description, tags: [..]}: written after Apply, edited by hand.
     kit: dict | None = Field(default=None, sa_column=Column(json_column(), nullable=True))
-    # {out, seconds}: the finished file, relative to the folder.
+    # {out, seconds, list_id}: the finished file, relative to the folder, and
+    # the list it was rendered from. No list once a word it shows was respelled.
     render: dict | None = Field(default=None, sa_column=Column(json_column(), nullable=True))
     # Where the finished file went: {state, link_id, platform, username,
     # publisher, media: {id, mime_type}, bytes, list_id, post_id, url, reason,

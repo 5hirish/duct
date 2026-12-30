@@ -139,18 +139,20 @@ def _rendered(api, project, *, render=RENDER) -> dict:
     return done.json()
 
 
-def test_a_corrected_word_sends_nobody_back_to_render(db, project, owner, api):
+def test_a_corrected_word_inside_a_cut_sends_nobody_back_to_render(db, project, owner, api):
     """The speech model heard "hook" as "hulk". Fixing the spelling moves no
-    cut, so the render is still of the list on screen, under its new id, and
-    what was written from the wrong word is right too."""
+    cut, and a word that was cut is not in the finished file, so the render is
+    still of the list on screen, under its new id. What was written from the
+    wrong word is put right too."""
     video = api.post("/api/editor/videos", json={"project_id": str(project.id), **NEW_VIDEO}).json()
     base = f"/api/editor/videos/{video['id']}"
     said = "So um the hulk is what matters. Is it the Hulk, or the hulk."
     api.put(f"{base}/transcript", json={"model": "m", "seconds": 612.4, "captions": _words(said)})
-    # Words 2 to 6 go, the first "hulk" among them.
+    # Words 2 to 6 go, the first "hulk" among them, and the pieces that stay leave them out.
     video = api.put(f"{base}/cut", json={"level": "medium", "cuts": [{"words": [2, 6]}]}).json()
     assert video["cut"]["cuts"][0]["text"] == "the hulk is what matters."
-    api.post(f"{base}/apply", json={"list_id": video["list_id"], "compiled": {**COMPILED, "chapters": ["0:00 Why the hulk matters"]}})
+    compiled = {**COMPILED, "ranges": [{"start": 0.02, "end": 0.5}, {"start": 1.7, "end": 612.0}], "chapters": ["0:00 Why the hulk matters"]}
+    api.post(f"{base}/apply", json={"list_id": video["list_id"], "compiled": compiled})
     api.put(f"{base}/kit", json={"titles": ["The hulk"], "description": "It is the hulk, not hulkish.", "tags": ["hulk"]})
     before = api.post(f"{base}/render", json=RENDER).json()
 
@@ -169,10 +171,46 @@ def test_a_corrected_word_sends_nobody_back_to_render(db, project, owner, api):
     assert both["kit"] == {**one["kit"], "titles": ["The hook"], "description": "It is the hook, not hulkish.", "tags": ["hook"]}
     assert both["applied"]["compiled"]["chapters"] == ["0:00 Why the hook matters"]
     assert both["applied"]["compiled"]["ranges"] == before["applied"]["compiled"]["ranges"]
-    assert both["list_id"] == both["render"]["list_id"]
+    assert both["list_id"] == both["applied"]["list_id"], "no cut moved: nothing is applied again"
+    # That word was kept, so the file shows it as it was spelled: see the next test.
+    assert both["status"] == "applied"
 
     for wrong in ([{"at": 99, "text": "x"}], [{"at": 0, "text": "  "}], [{"at": 0, "text": "a\nb"}], []):
         assert api.patch(f"{base}/transcript", json={"words": wrong}).status_code == 422
+
+
+def test_a_corrected_word_the_video_shows_asks_for_a_new_render(db, project, api, zernio):
+    """A kept word is drawn on the video and written in the caption files
+    beside it (#965), so a spelling fixed after the render leaves that file,
+    and a file already sent from it, showing the old one (#999)."""
+    channel = _link(db, project, publisher=ZERNIO.id, account_id="acc_yt", platform="youtube")
+    video = _rendered(api, project)
+    base = f"/api/editor/videos/{video['id']}"
+    _ticket(api, video, channel)
+    row = db.execute(select(EditorVideo)).scalars().one()
+    fix = lambda at, text: api.patch(f"{base}/transcript", json={"words": [{"at": at, "text": text}]}).json()  # noqa: E731
+
+    # "hook" as it already reads, and "matters." in the gap between the pieces that stay: the file shows neither change.
+    for at, text in ((3, "hook"), (6, "matters!")):
+        same = fix(at, text)
+        assert same["status"] == "rendered" and same["render"]["list_id"] == same["applied"]["list_id"]
+    db.refresh(row)
+    assert row.publish["list_id"] == row.render["list_id"]
+
+    fixed = fix(3, "Hook")
+    assert fixed["status"] == "applied"
+    assert fixed["render"] == {**RENDER, "list_id": None}, "the file is still there, and is of no list"
+    assert fixed["applied"]["list_id"] == fixed["list_id"] == video["list_id"], "no cut moved: nothing is applied again"
+    db.refresh(row)
+    assert row.publish["list_id"] is None
+    # Neither the file in the folder nor the one already sent goes out with the old spelling.
+    assert _ticket(api, video, channel).json()["detail"]["reason"] == "not_rendered"
+    assert api.post(f"{base}/publish", json=CARD).json()["detail"]["reason"] == "not_rendered"
+
+    again = api.post(f"{base}/render", json=RENDER).json()
+    assert again["status"] == "rendered" and again["render"]["list_id"] == again["applied"]["list_id"]
+    assert api.post(f"{base}/publish", json=CARD).json()["detail"]["reason"] == "stale", "the file sent before the fix stays unsent"
+    assert [r for r in zernio.requests if r[1] == "/posts"] == []
 
 
 def _ticket(api, video, account, size=SIZE):

@@ -17094,16 +17094,16 @@ msgid "The cut list changed since it was applied. What is here belongs to the li
 msgstr "删减清单在应用后有改动。这里的内容对应之前应用的清单；重新应用即可更新。"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "The cut list changed since the last render."
-msgstr "上次渲染后剪辑列表发生了变化。"
+#~ msgid "The cut list changed since the last render."
+#~ msgstr "上次渲染后剪辑列表发生了变化。"
 
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "The cut list changed since the last render. Render again to get a file that matches it."
 #~ msgstr "删减清单在上次渲染后有改动。重新渲染即可得到与之一致的文件。"
 
 #: src/components/editor/copy.js
-msgid "The cut list changed since this file was rendered. Render again, then publish."
-msgstr "此文件渲染后剪辑列表发生了变化。请重新渲染，然后再发布。"
+#~ msgid "The cut list changed since this file was rendered. Render again, then publish."
+#~ msgstr "此文件渲染后剪辑列表发生了变化。请重新渲染，然后再发布。"
 
 #: src/components/editor/copy.js
 msgid "The cut list changed while it was being applied. Review it and apply again."
@@ -17590,6 +17590,14 @@ msgstr "模型读取的轮次是由这些内容在你消息的基础上组成的
 #: src/components/connections/ConnectorBrowser.jsx
 #~ msgid "The vendor's MCP server"
 #~ msgstr "供应商的 MCP 服务器"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "The video changed since the last render."
+msgstr "上次渲染后视频发生了变化。"
+
+#: src/components/editor/copy.js
+msgid "The video changed since this file was rendered. Render again, then publish."
+msgstr "此文件渲染后视频发生了变化。请重新渲染，然后再发布。"
 
 #: src/components/content/WordsOnScreen.jsx
 msgid "The video couldn't be saved. Try again."

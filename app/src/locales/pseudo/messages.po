@@ -18452,16 +18452,16 @@ msgid "The cut list changed since it was applied. What is here belongs to the li
 msgstr ""
 
 #: src/components/editor/PublishPanel.jsx
-msgid "The cut list changed since the last render."
-msgstr ""
+#~ msgid "The cut list changed since the last render."
+#~ msgstr ""
 
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "The cut list changed since the last render. Render again to get a file that matches it."
 #~ msgstr ""
 
 #: src/components/editor/copy.js
-msgid "The cut list changed since this file was rendered. Render again, then publish."
-msgstr ""
+#~ msgid "The cut list changed since this file was rendered. Render again, then publish."
+#~ msgstr ""
 
 #: src/components/editor/copy.js
 msgid "The cut list changed while it was being applied. Review it and apply again."
@@ -18960,6 +18960,14 @@ msgstr ""
 #: src/components/connections/ConnectorBrowser.jsx
 #~ msgid "The vendor's MCP server"
 #~ msgstr ""
+
+#: src/components/editor/PublishPanel.jsx
+msgid "The video changed since the last render."
+msgstr ""
+
+#: src/components/editor/copy.js
+msgid "The video changed since this file was rendered. Render again, then publish."
+msgstr ""
 
 #: src/components/content/WordsOnScreen.jsx
 msgid "The video couldn't be saved. Try again."

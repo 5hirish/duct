@@ -18458,16 +18458,16 @@ msgid "The cut list changed since it was applied. What is here belongs to the li
 msgstr "A lista de cortes mudou desde que foi aplicada. O que está aqui pertence à lista aplicada antes; aplique de novo para atualizar."
 
 #: src/components/editor/PublishPanel.jsx
-msgid "The cut list changed since the last render."
-msgstr "A lista de cortes mudou desde a última renderização."
+#~ msgid "The cut list changed since the last render."
+#~ msgstr "A lista de cortes mudou desde a última renderização."
 
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "The cut list changed since the last render. Render again to get a file that matches it."
 #~ msgstr "A lista de cortes mudou desde a última renderização. Renderize de novo para ter um arquivo que corresponda a ela."
 
 #: src/components/editor/copy.js
-msgid "The cut list changed since this file was rendered. Render again, then publish."
-msgstr "A lista de cortes mudou desde que este arquivo foi renderizado. Renderize de novo e depois publique."
+#~ msgid "The cut list changed since this file was rendered. Render again, then publish."
+#~ msgstr "A lista de cortes mudou desde que este arquivo foi renderizado. Renderize de novo e depois publique."
 
 #: src/components/editor/copy.js
 msgid "The cut list changed while it was being applied. Review it and apply again."
@@ -18966,6 +18966,14 @@ msgstr "A vez que o modelo leu foi composta a partir destes, além da sua mensag
 #: src/components/connections/ConnectorBrowser.jsx
 #~ msgid "The vendor's MCP server"
 #~ msgstr "O servidor MCP do fornecedor"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "The video changed since the last render."
+msgstr "O vídeo mudou desde a última renderização."
+
+#: src/components/editor/copy.js
+msgid "The video changed since this file was rendered. Render again, then publish."
+msgstr "O vídeo mudou desde que este arquivo foi renderizado. Renderize de novo e depois publique."
 
 #: src/components/content/WordsOnScreen.jsx
 msgid "The video couldn't be saved. Try again."
