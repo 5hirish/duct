@@ -18458,16 +18458,16 @@ msgid "The cut list changed since it was applied. What is here belongs to the li
 msgstr "カットリストは適用後に変更されています。ここにある内容は以前に適用したリストのものです。最新にするには、もう一度適用してください。"
 
 #: src/components/editor/PublishPanel.jsx
-msgid "The cut list changed since the last render."
-msgstr "前回のレンダリング後にカットリストが変更されました。"
+#~ msgid "The cut list changed since the last render."
+#~ msgstr "前回のレンダリング後にカットリストが変更されました。"
 
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "The cut list changed since the last render. Render again to get a file that matches it."
 #~ msgstr "カットリストは前回のレンダリング後に変更されています。リストに合ったファイルにするには、もう一度レンダリングしてください。"
 
 #: src/components/editor/copy.js
-msgid "The cut list changed since this file was rendered. Render again, then publish."
-msgstr "このファイルのレンダリング後にカットリストが変更されました。もう一度レンダリングしてから公開してください。"
+#~ msgid "The cut list changed since this file was rendered. Render again, then publish."
+#~ msgstr "このファイルのレンダリング後にカットリストが変更されました。もう一度レンダリングしてから公開してください。"
 
 #: src/components/editor/copy.js
 msgid "The cut list changed while it was being applied. Review it and apply again."
@@ -18966,6 +18966,14 @@ msgstr "モデルが読み込んだターンは、これらの情報とあなた
 #: src/components/connections/ConnectorBrowser.jsx
 #~ msgid "The vendor's MCP server"
 #~ msgstr "ベンダーのMCPサーバー"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "The video changed since the last render."
+msgstr "前回のレンダリング後に動画が変更されました。"
+
+#: src/components/editor/copy.js
+msgid "The video changed since this file was rendered. Render again, then publish."
+msgstr "このファイルのレンダリング後に動画が変更されました。もう一度レンダリングしてから公開してください。"
 
 #: src/components/content/WordsOnScreen.jsx
 msgid "The video couldn't be saved. Try again."

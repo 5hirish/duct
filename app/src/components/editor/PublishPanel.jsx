@@ -82,7 +82,7 @@ export function RenderSteps({ video }) {
  * @param video      The video, with a list applied.
  * @param glance     A frame from `glanceRecordings`: undefined while the helper
  *                   looks, null where it cannot (a browser), so no box is drawn.
- * @param current    Whether the rendered file matches the applied list.
+ * @param current    Whether the rendered file is of the applied list as it reads now (`renderIsCurrent`).
  * @param canRender  False where there is no editor.
  */
 export function VideoFrame({ video, glance, current, canRender, disabled, onRender }) {
@@ -99,7 +99,7 @@ export function VideoFrame({ video, glance, current, canRender, disabled, onRend
         {current ? (
           <span className="min-w-0 truncate font-mono" title={`${video.folder?.name}/${out}`}>{out.split("/").pop()}</span>
         ) : out ? (
-          <span><Trans>The cut list changed since the last render.</Trans></span>
+          <span><Trans>The video changed since the last render.</Trans></span>
         ) : (
           <span><Trans>Not rendered yet. The file is saved beside your recording.</Trans></span>
         )}

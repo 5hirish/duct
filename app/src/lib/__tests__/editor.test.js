@@ -406,6 +406,8 @@ describe("the helper's jobs", () => {
     expect(appliedIsCurrent({ list_id: "b".repeat(16) })).toBe(false);
     expect(renderIsCurrent({ applied, render: { out: "x.mp4", list_id: "a".repeat(16) } })).toBe(true);
     expect(renderIsCurrent({ applied, render: { out: "x.mp4", list_id: "c".repeat(16) } })).toBe(false);
+    // A word the file shows was respelled since: it is of no list (#999).
+    expect(renderIsCurrent({ applied, render: { out: "x.mp4", list_id: null } })).toBe(false);
     expect(renderIsCurrent({ applied })).toBe(false);
   });
 });

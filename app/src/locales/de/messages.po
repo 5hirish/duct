@@ -18457,16 +18457,16 @@ msgid "The cut list changed since it was applied. What is here belongs to the li
 msgstr "Die Schnittliste hat sich geändert, seit sie angewendet wurde. Was hier steht, gehört zur zuvor angewendeten Liste; wende sie erneut an, um es zu aktualisieren."
 
 #: src/components/editor/PublishPanel.jsx
-msgid "The cut list changed since the last render."
-msgstr "Die Schnittliste hat sich seit dem letzten Rendern geändert."
+#~ msgid "The cut list changed since the last render."
+#~ msgstr "Die Schnittliste hat sich seit dem letzten Rendern geändert."
 
 #: src/components/editor/PublishPanel.jsx
 #~ msgid "The cut list changed since the last render. Render again to get a file that matches it."
 #~ msgstr "Die Schnittliste hat sich seit dem letzten Rendern geändert. Rendere erneut, um eine passende Datei zu erhalten."
 
 #: src/components/editor/copy.js
-msgid "The cut list changed since this file was rendered. Render again, then publish."
-msgstr "Die Schnittliste hat sich geändert, seit diese Datei gerendert wurde. Rendere erneut und veröffentliche dann."
+#~ msgid "The cut list changed since this file was rendered. Render again, then publish."
+#~ msgstr "Die Schnittliste hat sich geändert, seit diese Datei gerendert wurde. Rendere erneut und veröffentliche dann."
 
 #: src/components/editor/copy.js
 msgid "The cut list changed while it was being applied. Review it and apply again."
@@ -18965,6 +18965,14 @@ msgstr "Die vom Modell gelesene Runde setzte sich aus diesen zusammen, zusätzli
 #: src/components/connections/ConnectorBrowser.jsx
 #~ msgid "The vendor's MCP server"
 #~ msgstr "Der MCP-Server des Anbieters"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "The video changed since the last render."
+msgstr "Das Video hat sich seit dem letzten Rendern geändert."
+
+#: src/components/editor/copy.js
+msgid "The video changed since this file was rendered. Render again, then publish."
+msgstr "Das Video hat sich geändert, seit diese Datei gerendert wurde. Rendere erneut und veröffentliche dann."
 
 #: src/components/content/WordsOnScreen.jsx
 msgid "The video couldn't be saved. Try again."

@@ -55,6 +55,11 @@ published without one. The same script, with no arguments, holds
 
 ### Fixed
 
+- **A spelling fixed after a render asks for a new render.** Fixing a word in
+  the transcript changed the caption in the player, while the finished video
+  and the caption files beside it kept the old spelling and nothing offered a
+  new render. Now a word the video shows brings Render back, and the old file
+  is not published. A word inside a cut still asks for nothing.
 - **Stop, then keep talking.** Stopping an answer used to break the chat: the
   next message said "That turn failed" until you reloaded. Stop now ends that
   answer and the chat carries on.

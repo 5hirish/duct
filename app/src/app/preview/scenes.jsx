@@ -5387,7 +5387,13 @@ function EditorScene({ live = true, video: initial, canEdit = true, tab, phase =
   const [video, setVideo] = useState(() => ({ ...initial, spec: specOf(initial.cut) }));
   // As the backend does: a list that says what the applied one says is the applied one, and any other is a new list.
   const listId = (v, cut) => (v.applied && sameList(v.applied.cut, cut) ? v.applied.list_id : EDITOR_EDITED_ID);
-  const correct = (fixes) => setVideo((v) => ({ ...v, transcript: { ...v.transcript, captions: v.transcript.captions.map((w, n) => ({ ...w, text: fixes.find((f) => f.at === n)?.text ?? w.text })) } }));
+  // As the backend does, nearly: a respelled word leaves the finished file of no list, so Render is offered again.
+  // The backend asks that only for a word the video shows (`correct_words` in backend/service/editor.py).
+  const correct = (fixes) => setVideo((v) => ({
+    ...v,
+    transcript: { ...v.transcript, captions: v.transcript.captions.map((w, n) => ({ ...w, text: fixes.find((f) => f.at === n)?.text ?? w.text })) },
+    ...(v.render && { render: { ...v.render, list_id: null } }),
+  }));
   const actions = { ...EDITOR_NOOP, correct, edit: (cut) => setVideo((v) => ({ ...v, cut, spec: specOf(cut), list_id: listId(v, cut) })), saveKit: (kit) => setVideo((v) => ({ ...v, kit })) };
   return (
     <div className="app-main w-full bg-background p-6">

@@ -109,7 +109,7 @@ export const PROBLEM_SAYS = {
   [EditorRefusal.NO_TRANSCRIPT]: msg`Transcribe the video first.`,
   [EditorRefusal.NO_CUT]: msg`There is no cut list to apply yet.`,
   [EditorRefusal.NOT_APPLIED]: msg`Apply a cut list first.`,
-  [EditorRefusal.NOT_RENDERED]: msg`The cut list changed since this file was rendered. Render again, then publish.`,
+  [EditorRefusal.NOT_RENDERED]: msg`The video changed since this file was rendered. Render again, then publish.`,
   [EditorRefusal.NO_DESTINATION]: msg`That account is no longer linked to this project. Pick another, or link it again.`,
   [EditorRefusal.TOO_LONG]: msg`This video is longer than that account's scheduler can carry.`,
   [EditorRefusal.TOO_LARGE]: msg`This file is larger than that account's scheduler can carry.`,
