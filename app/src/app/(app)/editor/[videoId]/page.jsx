@@ -55,7 +55,7 @@ export default function EditorVideoPage() {
   if (!video) {
     return (
       <Page>
-        <PageHeader title={t`Editor Studio`} back={{ href: "/editor", label: t`Editor Studio` }} />
+        <PageHeader title={t`Video`} back={{ href: "/editor", label: t`Editor Studio` }} />
         {loadError ? <LoadError what={t`this video`} detail={loadError} onRetry={editor.reload} /> : <SkeletonDocument />}
       </Page>
     );

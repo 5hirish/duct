@@ -20,7 +20,10 @@ import PlanKanban from "@/components/content/PlanKanban";
 import PlanList from "@/components/content/PlanList";
 import PlanCalendar from "@/components/content/PlanCalendar";
 import PlanStrategy from "@/components/content/PlanStrategy";
-import PlanProgress from "@/components/content/PlanProgress";
+import { PlanProgressLine } from "@/components/content/PlanProgress";
+import StudioHeader, { STUDIO_TRAIL } from "@/components/content/StudioHeader";
+import { BarButton, BarMenu, BarSwitch } from "@/components/ui/app-bar";
+import { PageHeader } from "@/components/ui/page";
 import PlanPicker from "@/components/content/PlanPicker";
 import { planDisplayName } from "@/lib/planStrategy";
 import PlanDayOne from "@/components/content/PlanDayOne";
@@ -257,21 +260,29 @@ export default function PlanBoard({ projectId, initialPlanId = "", onOpenTab, fi
     [plan, activeId, router]
   );
 
+  // Before there is a plan to name: the bar still says where this is.
+  const header = fill
+    ? <PageHeader trail={STUDIO_TRAIL} title={t`Plan`} />
+    : <StudioHeader />;
   if (error) {
     return (
+      <>
+      {header}
       <LoadError
         what={t`your content plan`}
         detail={error}
         onRetry={() => { setError(""); setReloadKey((k) => k + 1); }}
       />
+      </>
     );
   }
   if (loading) {
-    return <p className="text-sm text-muted-foreground"><Trans>Loading plan…</Trans></p>;
+    return <>{header}<p className="text-sm text-muted-foreground"><Trans>Loading plan…</Trans></p></>;
   }
   if (plans.length === 0) {
     return (
       <>
+      {header}
       {feedDialog}
       <PlanDayOne
         brand={sources.brand}
@@ -360,7 +371,17 @@ export function PlanBoardView({
   const selectedEnd = planEndOf(activeMeta);
   const periodLabel = formatDateRange(planStartOf(activeMeta), selectedEnd, { locale: i18n.locale });
   const scroll = fill ? "self" : "page";
-  const { total, posted, missed } = progress;
+  const { total, posted } = progress;
+  const planName = planDisplayName(activeMeta?.name) || t`Monthly plan`;
+  const picker = plans.length > 1 && (
+    <PlanPicker plans={plans} value={activeId} onChange={onSelectPlan} today={today} defaultOpen={pickerOpen} />
+  );
+  const periodLine = (o) => ({
+    key: `${o.length}-${o.start.getTime()}`,
+    label: <PeriodName option={o} />,
+    hint: formatDateRange(o.start, o.end, { locale: i18n.locale }),
+    onSelect: () => onStartPlan(o),
+  });
 
   return (
     <div
@@ -369,51 +390,61 @@ export function PlanBoardView({
         fill ? "h-full min-h-[28rem] overflow-hidden rounded-2xl border border-border" : "gap-5"
       )}
     >
-      <div className={cn("flex shrink-0 flex-wrap items-center justify-between gap-3", fill && "border-b border-border/60 px-4 py-2.5")}>
-        <div className="flex min-w-0 flex-col gap-0.5">
-          {plans.length > 1 ? (
-            // The plan's name is the board's title, and the way to every other plan.
-            <PlanPicker plans={plans} value={activeId} onChange={onSelectPlan} today={today} defaultOpen={pickerOpen} />
-          ) : (
-            <h2 className="truncate text-sm font-semibold">
-              {planDisplayName(activeMeta?.name) || <Trans>Monthly plan</Trans>}
-            </h2>
-          )}
-          {total > 0 && <PlanProgress period={periodLabel} progress={progress} ended={ended} />}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+      {/* The plan's header is the top bar (ui/app-bar.jsx): on its own page
+          the plan is what is open, so its name is the bar's; as Content
+          Studio's first tab it is the line of state. How it is shown and what
+          can be started are the bar's buttons, Revise plan the main one. */}
+      <PageHeader
+        trail={fill ? STUDIO_TRAIL : undefined}
+        title={fill ? planName : <Trans>Content Studio</Trans>}
+        // With several plans the name is also the way to the others.
+        lead={fill && plans.length > 1 ? picker : undefined}
+        status={<PlanProgressLine lead={fill ? periodLabel : [planName, periodLabel].filter(Boolean).join(" · ")} progress={progress} ended={ended} />}
+        actions={
+          <>
+            <ViewToggle view={view} onChange={onViewChange} />
+            {!ended && (
+              <>
+                {/* Nothing covers today while a later plan is open: the gap
+                    can still be planned. An ended plan offers it in its card. */}
+                <BarMenu
+                  icon={Plus}
+                  items={[
+                    newOptions.length > 0 && { heading: <Trans>How far ahead?</Trans> },
+                    ...newOptions.map(periodLine),
+                    aheadOptions.length > 0 && { heading: <Trans>Plan ahead</Trans> },
+                    ...aheadOptions.map(periodLine),
+                    onPlanFromWork && (newOptions.length > 0 || aheadOptions.length > 0) && { separator: true },
+                    onPlanFromWork && { icon: GitBranch, label: <Trans>From your work</Trans>, onSelect: onPlanFromWork },
+                  ]}
+                >
+                  <Trans>New plan</Trans>
+                </BarMenu>
+                <BarButton icon={PencilLine} primary onClick={onRevisePlan}><Trans>Revise plan</Trans></BarButton>
+              </>
+            )}
+          </>
+        }
+      />
+
+      {/* What narrows the board, as its first row: which plan (in the tab,
+          where the bar says Content Studio), which channel, and the
+          calendar's range. */}
+      {((!fill && plans.length > 1) || channels.length > 1 || view === PlanView.CALENDAR) && (
+        <div className={cn("flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2", fill && "border-b border-border/60 px-4 py-2.5")}>
+          {!fill && plans.length > 1 && picker}
           {channels.length > 1 && <ChannelFilter channels={channels} value={picked} onChange={setChannel} />}
           {view === PlanView.CALENDAR && (
             <Segmented
               aria-label={t`Calendar range`}
               value={calView}
               onChange={onCalViewChange}
+              className="ml-auto"
               options={[{ value: "month", label: t`Month` }, { value: "week", label: t`Week` }]}
             />
           )}
-          <ViewToggle view={view} onChange={onViewChange} />
-          {!ended && (
-            <>
-              {/* Nothing covers today while a later plan is open: the gap
-                  can still be planned. An ended plan offers it in its card. */}
-              <PlanPeriodMenu options={newOptions} onPick={onStartPlan} icon={Plus} variant="outline">
-                <Trans>New plan</Trans>
-              </PlanPeriodMenu>
-              <PlanPeriodMenu options={aheadOptions} onPick={onStartPlan} icon={CalendarPlus} variant="outline">
-                <Trans>Plan ahead</Trans>
-              </PlanPeriodMenu>
-              {onPlanFromWork && (
-                <Button size="sm" variant="outline" className="h-8" onClick={onPlanFromWork}>
-                  <GitBranch className="size-3.5" aria-hidden /> <Trans>From your work</Trans>
-                </Button>
-              )}
-              <Button size="sm" className="h-8" onClick={onRevisePlan}>
-                <PencilLine className="size-3.5" aria-hidden /> <Trans>Revise plan</Trans>
-              </Button>
-            </>
-          )}
         </div>
-      </div>
+      )}
 
       {ended && (
         <PlanEnded
@@ -538,7 +569,7 @@ function ChannelFilter({ channels, value, onChange }) {
 function ViewToggle({ view, onChange }) {
   const { t } = useLingui();
   return (
-    <Segmented
+    <BarSwitch
       aria-label={t`Plan view`}
       value={view}
       onChange={onChange}

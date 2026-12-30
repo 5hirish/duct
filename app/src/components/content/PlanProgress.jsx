@@ -3,6 +3,39 @@
 import { CalendarDays } from "lucide-react";
 import { Plural, useLingui } from "@lingui/react/macro";
 
+/** How far a plan has got, in words: "2 posted · 1 to go". */
+function useProgressWords({ total, posted, missed }, ended) {
+  const { t } = useLingui();
+  const left = Math.max(total - posted - missed, 0);
+  return ended
+    ? t`${posted} of ${total} posted`
+    : posted === 0 && missed === 0
+      ? t`${left} to go`
+      : t`${posted} posted · ${left} to go`;
+}
+
+/**
+ * The same facts as one line of words, for the top bar's line of state: the
+ * plan's name or dates first (`lead`), then posted, to go and missed. No bar:
+ * it would draw the numbers the words beside it already say.
+ */
+export function PlanProgressLine({ lead, progress, ended }) {
+  const label = useProgressWords(progress, ended);
+  return (
+    <span className="tabular-nums">
+      {lead}
+      {lead && progress.total > 0 && " · "}
+      {progress.total > 0 && label}
+      {progress.missed > 0 && (
+        <>
+          {" · "}
+          <span className="text-warning"><Plural value={progress.missed} one="# missed" other="# missed" /></span>
+        </>
+      )}
+    </span>
+  );
+}
+
 /**
  * The one line under the plan's name: when it runs, and how far it has got,
  * as a bar with its words. The bar is the comparison every count needs;
@@ -13,13 +46,8 @@ import { Plural, useLingui } from "@lingui/react/macro";
 export default function PlanProgress({ period, progress, ended }) {
   const { t } = useLingui();
   const { total, posted, missed, drafted } = progress;
-  const left = Math.max(total - posted - missed, 0);
   const pct = (n) => `${(n / total) * 100}%`;
-  const label = ended
-    ? t`${posted} of ${total} posted`
-    : posted === 0 && missed === 0
-      ? t`${left} to go`
-      : t`${posted} posted · ${left} to go`;
+  const label = useProgressWords(progress, ended);
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
       {period && (

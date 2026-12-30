@@ -18,6 +18,13 @@ system is `docs/engineering/2026-09-01-desktop-adaptive-ui-review.html`.
 
 ## Sizing and layout
 
+- **The top bar is every screen's header** (#992): `PageHeader` draws the
+  name, its state and the screen's buttons there (`ui/app-bar`: `BarButton`,
+  `BarMenu`, `BarSwitch`), and the page starts with its work. Never a title
+  band in the page, a second title repeating a tab, or a row holding one
+  button; a workspace has the same header, with `trail` and the real name of
+  what is open. What gives way as the bar narrows is in `app/DESIGN.md`
+  ("The page frame"), and `check:layout` holds it.
 - **Viewport variants (`sm:`/`md:`/…) only for genuine device concerns**:
   the sign-in page, the sidebar's mobile sheet, and `md:text-sm` on chat
   inputs (it stops iOS zooming a sub-16px field). `SplitWorkspace` splits at
@@ -62,8 +69,9 @@ system is `docs/engineering/2026-09-01-desktop-adaptive-ui-review.html`.
 - **The design checks**: `check:design`
   (`app/scripts/check-design-system.mjs`, a ratchet whose header explains
   its `allow` maps, and `app/scripts/check-page-frame.mjs`: every routed
-  screen under `app/(app)` renders `PageHeader`, except the full-bleed
-  workspaces in the layout's `FULL_BLEED_PREFIXES`),
+  screen under `app/(app)` renders `PageHeader`; a full-bleed workspace in
+  the layout's `FULL_BLEED_PREFIXES` renders it from its own component, which
+  that check does not read),
   `check:contrast` and `check:layout`. The first three run in
   `check:parity` in the `app-checks` job; `check:layout` is the `app-layout`
   job and needs the dev server. A worktree without `site/node_modules`

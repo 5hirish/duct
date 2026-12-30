@@ -3,25 +3,29 @@
  * The page frame, measured in a real browser.
  *
  * `check:design` and `check-page-frame` read the source. This one renders
- * every framed screen, signed in against the fixture backend, at a phone, the
+ * every framed screen and three workspaces, signed in against the fixture backend, at a phone, the
  * desktop app's default width and a laptop, and fails on what the 2026-11-02
  * UI audit found by looking:
  *
- *   - a page title that is not where every other page's title is, or not the
- *     same size (six left edges, three sizes and three weights, before);
+ *   - a screen that does not say its name once, in the top bar (#992): a
+ *     title band under the bar, a second heading repeating the name, or a
+ *     page that starts lower than the bar plus its own padding. Every screen
+ *     used to spend 180px and more on naming itself before its content;
+ *   - a top bar that is not one row: something in it wrapped, ran past its
+ *     end, or the name and the buttons ran into each other;
+ *   - a headline (Home, the first site check) that is not where the other is,
+ *     or not the same size (six left edges, three sizes, three weights, before);
  *   - a page wider than the window (Models was 56px wider than a phone);
  *   - a page wider than a phone when the reader's text is at 150% (the front
  *     door ran 67px off it, because a button's label could not wrap);
- *   - a header status that wraps (one line of state on a desktop, two on a
- *     phone; it is not a paragraph);
+ *   - a headline's status that wraps (one line of state on a desktop, two on
+ *     a phone; it is not a paragraph);
  *   - cards in one row of a grid whose footers do not share a baseline (the
  *     "Not connected" lines stepped 17px across the Connections grid);
  *   - a title truncated to a few letters because its row crushed it rather
  *     than wrapping (a change set's title read "Ac" on a phone);
  *   - a wide column centred inside a left-aligned page, so the content starts
  *     somewhere other than under its title;
- *   - the top bar naming the page while the page's own title is on screen,
- *     or not taking the title over once it has scrolled away;
  *   - on a dev server, the desk in every generated situation: more than one
  *     lead, a headline that wraps, a row or a lead title its clamp let go.
  *
@@ -81,6 +85,9 @@ const ROUTES = process.env.ROUTES
       "/memory", `/project/${P}/memory`,
       // Editor Studio as a browser draws it: the list, and one video read-only.
       "/editor", `/editor/${fixtures.SHOWCASE.editorVideoId}`,
+      // Workspaces have the same header (#992): the plan board, a post, and
+      // Canvas, whose name is its row of conversations.
+      "/content/plan", `/content/posts/${fixtures.SHOWCASE.postedPostId}`, "/canvas",
     ];
 // The design canvas's sizes (design/tools/screens.mjs VARIANTS). WebKit runs
 // where WebKit ships: the phone and the iPad (Safari) and the desktop app's
@@ -98,9 +105,13 @@ const WIDTHS = [
 const PX = 1; // sub-pixel rounding
 // The reader's text size, in percent, that every screen still fits a phone at.
 const LARGE_TEXT = 150;
-// How long the top bar gets to take a scrolled-away title over. It takes a
-// frame; the ceiling is for a runner's first page in a cold engine.
-const HANDOVER_MS = 3000;
+// The top bar's height, and how far under it a page may start: its own top
+// padding (1.25rem, 1rem on a phone) and a pixel of rounding. Anything more
+// is a band back between the bar and the work.
+const BAR_PX = 52;
+const PAGE_STARTS_BY = BAR_PX + 20 + PX;
+// What measure() answers for a name that is in the bar for a screen reader only.
+const READ_OUT = "(read out)";
 
 const build = mkdtempSync(join(tmpdir(), "duct-layout-"));
 writeFileSync(join(build, "insights-pause.json"), JSON.stringify(fixtures.insightsFrames()));
@@ -140,15 +151,31 @@ try {
           const where = `${route} @${viewport.width}${tag}`;
           await open(page, `${APP}${route}`);
           await page.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => {});
-          await page.waitForSelector('[data-slot="page-header"] h1', { timeout: 20000 }).catch(() => {});
+          await page.waitForSelector('.app-header h1, [data-slot="page-header"] h1', { timeout: 20000 }).catch(() => {});
           await page.waitForTimeout(400);
           const m = await page.evaluate(measure);
           if (m.h1Count !== 1) fail(where, `${m.h1Count} visible <h1>, expected 1`);
+          // The bar is every screen's header: one row, nothing past its end.
+          if (m.bar.height !== BAR_PX) fail(where, `the top bar is ${m.bar.height}px tall, expected ${BAR_PX}`);
+          if (m.bar.overflow > PX) fail(where, `the top bar's contents run ${m.bar.overflow}px past its end`);
+          for (const text of m.bar.outside) fail(where, `"${text}" is not on the top bar's one row`);
+          if (m.bar.collide > PX) fail(where, `the top bar's name and its buttons overlap by ${m.bar.collide}px`);
           if (!m.header) {
-            fail(where, "no PageHeader");
-            continue;
+            // Named in the bar, and the page starts with its work.
+            if (!m.bar.title) {
+              fail(where, "no PageHeader: the top bar does not say what this screen is");
+              continue;
+            }
+            // Canvas's name is its row of conversations, and its <h1> is read out only.
+            if (m.bar.title !== READ_OUT && m.bar.fontSize !== "14px") fail(where, `the bar's name is ${m.bar.fontSize}, expected 14px`);
+            if (m.page && m.page.top > PAGE_STARTS_BY) fail(where, `the page starts ${m.page.top}px down: a band between the top bar and the work`);
+            for (const text of m.repeats) fail(where, `"${text}" is said again in the page: the name is said once, in the top bar`);
+          } else if (m.bar.title) {
+            fail(where, `the top bar names the page ("${m.bar.title}") over a headline of its own`);
           }
-          if (m.header.centred) {
+          if (!m.header) {
+            // No headline to place.
+          } else if (m.header.centred) {
             // A single-action page centres its hero (Page width="focus" with
             // PageHeader align="center"), so it is held to the middle of its
             // page instead of the shared edge, and kept out of the edge set.
@@ -159,7 +186,7 @@ try {
           } else if (Math.abs(m.header.left - m.page.left) > PX) {
             fail(where, `title starts at ${m.header.left}px, its page at ${m.page.left}px`);
           }
-          if (!m.header.centred) titles.push({ route, ...m.header });
+          if (m.header && !m.header.centred) titles.push({ route, ...m.header });
           if (m.overflow > PX) fail(where, `page is ${m.overflow}px wider than the window`);
           if (viewport.width < 640) {
             const { past, culprits } = await pastTheSide(page, LARGE_TEXT);
@@ -176,35 +203,6 @@ try {
           }
           for (const text of m.squeezed) {
             fail(where, `"${text.text}" is cut to ${text.width}px — the layout should wrap, not crush it`);
-          }
-          // The top bar and the page take turns naming the page: never both at
-          // rest, and the bar takes over once the title scrolls under it.
-          if (m.barRepeatsTitle) fail(where, `the top bar repeats the page title "${m.titleText}" while it is on screen`);
-          if (m.scrollable) {
-            // The app scrolls smoothly (styles/theme.css), and one read 250ms
-            // after a smooth scroll lands inside the glide, just as the title
-            // goes under the bar and before its observer has told the bar. The
-            // first WebKit page failed that way on main and on two branches
-            // while the same commit passed beside it. So the scroll is instant,
-            // and the bar gets HANDOVER_MS to take the title, not one look.
-            await page.evaluate(() => {
-              const h1 = document.querySelector('[data-slot="page-header"] h1');
-              window.scrollTo({ top: h1.getBoundingClientRect().bottom + window.scrollY + 40, behavior: "instant" });
-            });
-            const read = () => page.evaluate(() => {
-              const h1 = document.querySelector('[data-slot="page-header"] h1');
-              const bar = document.querySelector(".app-header nav")?.textContent.trim() || "";
-              return { hidden: h1.getBoundingClientRect().bottom <= 60, bar, title: h1.textContent.trim() };
-            });
-            const waiting = (s) => s.hidden && !s.bar.includes(s.title);
-            let handover = await read();
-            for (const end = Date.now() + HANDOVER_MS; waiting(handover) && Date.now() < end; handover = await read()) {
-              await page.waitForTimeout(50);
-            }
-            if (waiting(handover)) {
-              fail(where, `scrolled past "${handover.title}", the top bar does not take the title over`);
-            }
-            await page.evaluate(() => window.scrollTo(0, 0));
           }
         }
 
@@ -291,7 +289,8 @@ if (failures.length) {
   for (const f of failures) console.error(`    ${f}`);
   console.error(
     "\n  Each one is a rule in app/DESIGN.md (\"The page frame\"). Fix the screen, not the check:" +
-      "\n  titles come from PageHeader, grids from TileGrid, cards from ui/card with a CardFooter."
+      "\n  the name, state and buttons come from PageHeader and are drawn in the top bar (ui/app-bar.jsx)," +
+      "\n  grids from TileGrid, cards from ui/card with a CardFooter."
   );
   process.exit(1);
 }
@@ -327,7 +326,10 @@ function measure() {
   // A heading inside an aria-hidden subtree is not in the page's outline: a
   // document thumbnail (ArtifactCards' DocumentThumbnail) draws the top of a
   // markdown document, its own "# Title" included, as a picture of it.
-  const h1s = [...main.querySelectorAll("h1")].filter((el) => visible(el) && !el.closest('[aria-hidden="true"]'));
+  // One on the whole screen, wherever it is drawn: in the top bar, or as the
+  // headline of the two pages that keep one. The bar's can be read-out only
+  // (Canvas, whose row of conversations is the name), which still counts.
+  const h1s = [...document.querySelectorAll("h1")].filter((el) => (visible(el) || el.matches(".sr-only")) && !el.closest('[aria-hidden="true"]') && !el.closest("[inert]"));
   const headerEl = main.querySelector('[data-slot="page-header"]');
   const pageEl = main.querySelector('[data-slot="page"]');
   let header = null;
@@ -404,24 +406,57 @@ function measure() {
         .slice(0, 3)
         .map((el) => Math.round(el.getBoundingClientRect().width))
     : [];
-  const titleText = headerEl?.querySelector("h1")?.textContent.trim() || "";
-  const barText = document.querySelector(".app-header nav")?.textContent.trim() || "";
+  // The top bar: one row of 52px, the name on the left and the buttons on
+  // the right, nothing past its end and nothing off its row.
+  const barEl = document.querySelector(".app-header");
+  const barRow = barEl?.firstElementChild;
+  const barBox = barEl?.getBoundingClientRect();
+  const lead = barEl?.querySelector('[data-slot="app-bar-lead"]');
+  const actions = barEl?.querySelector('[data-slot="app-bar-actions"]');
+  const barH1 = barEl?.querySelector("h1");
+  const barTitle = barH1?.textContent.trim() || "";
+  const inBar = barEl ? [...barEl.querySelectorAll("a, button, h1, [data-slot='page-status']")].filter((el) => visible(el) && !el.closest(".sr-only") && !el.matches(".sr-only")) : [];
+  const outside = inBar
+    .filter((el) => {
+      const r = el.getBoundingClientRect();
+      // A finger's target may be taller than the bar's row; its middle is still on it.
+      const mid = r.top + r.height / 2;
+      return mid < barBox.top || mid > barBox.bottom || r.right > barBox.right + 1 || r.left < barBox.left - 1;
+    })
+    .slice(0, 3)
+    .map((el) => (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 30));
+  const leadEnd = lead && visible(lead) ? Math.max(0, ...[...lead.querySelectorAll("*")].filter(visible).map((el) => el.getBoundingClientRect().right)) : 0;
+  const actionsStart = actions && visible(actions) ? Math.min(...[...actions.querySelectorAll("a, button")].filter(visible).map((el) => el.getBoundingClientRect().left), Infinity) : Infinity;
+  // The name said again under the bar: a heading in the page with the same words.
+  const repeats = barTitle
+    ? [...main.querySelectorAll("h1, h2")]
+        .filter((el) => visible(el) && !el.closest('[aria-hidden="true"]') && el.textContent.trim() === barTitle)
+        .slice(0, 2)
+        .map((el) => el.textContent.trim().slice(0, 30))
+    : [];
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const laneWidths = [...main.querySelectorAll("[data-plan-lane]")]
     .filter(visible)
     .map((el) => el.getBoundingClientRect().width / rem);
   return {
     widestLaneRem: laneWidths.length ? Math.max(...laneWidths) : 0,
-    titleText,
-    barRepeatsTitle: Boolean(titleText && barText.includes(titleText)),
-    // Enough page under the title to scroll it away and still fill the window.
-    scrollable: Boolean(titleText) && document.documentElement.scrollHeight > window.innerHeight + 240,
+    bar: {
+      height: barBox ? Math.round(barBox.height) : 0,
+      overflow: barRow ? barRow.scrollWidth - barRow.clientWidth : 0,
+      outside,
+      collide: Number.isFinite(actionsStart) && leadEnd ? Math.round(leadEnd - actionsStart) : 0,
+      // "(read out)" is READ_OUT above: this function runs in the page and cannot see it.
+      title: barH1 && !barH1.matches(".sr-only") ? barTitle : barTitle && "(read out)",
+      fontSize: barH1 ? getComputedStyle(barH1).fontSize : "",
+    },
+    repeats,
     centred,
     squeezed,
     h1Count: h1s.length,
     header,
     page: pageEl
       ? {
+          top: Math.round(pageEl.getBoundingClientRect().top + window.scrollY),
           left: Math.round(pageEl.getBoundingClientRect().left * 10) / 10,
           centre: Math.round((pageEl.getBoundingClientRect().left + pageEl.getBoundingClientRect().width / 2) * 10) / 10,
           focus: pageEl.dataset.width === "focus",

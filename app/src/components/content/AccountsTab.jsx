@@ -14,7 +14,9 @@ import {
 } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Spinner } from "@/components/ui/spinner";
+import { useAppBar } from "@/components/ui/app-bar";
 import { Button } from "@/components/ui/button";
+import StudioHeader from "./StudioHeader";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
@@ -88,6 +90,8 @@ export default function AccountsTab({
   defaultOpen = [],
   defaultGuideOpen = [],
 }) {
+  // Whether the top bar is there to hold this tab's line of state.
+  const bar = useAppBar();
   const { t } = useLingui();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -268,16 +272,19 @@ export default function AccountsTab({
   }
 
   if (loading) {
-    return <SkeletonList rows={5} label={t`Loading accounts`} className="max-w-4xl" />;
+    return <><StudioHeader /><SkeletonList rows={5} label={t`Loading accounts`} className="max-w-4xl" /></>;
   }
 
   if (loadError) {
     return (
+      <>
+      <StudioHeader />
       <LoadError
         what={t`your social accounts`}
         detail={loadError}
         onRetry={() => setReloadKey((k) => k + 1)}
       />
+      </>
     );
   }
 
@@ -286,9 +293,15 @@ export default function AccountsTab({
 
   return (
     <div className="max-w-4xl space-y-10">
+      {/* Which scheduler posts go out through is this tab's state, so it is
+          the top bar's line of state and the choice below needs no heading.
+          Where there is no bar (one tab drawn alone) the heading stays. */}
+      <StudioHeader
+        status={connected.length > 0 && (primary ? <Trans>Posts go out through {primaryLabel}</Trans> : <Trans>Pick the scheduler posts go out through</Trans>)}
+      />
       <section className="space-y-4">
         {/* The gate carries its own title, so the section heading would be a second one over it. */}
-        {connected.length > 0 && (
+        {connected.length > 0 && !bar && (
           <SectionHead title={<Trans>Scheduler</Trans>}>
             {primary ? <Trans>Posts go out through {primaryLabel}.</Trans> : <Trans>Pick the one posts go out through.</Trans>}
           </SectionHead>

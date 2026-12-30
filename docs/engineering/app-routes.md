@@ -1,6 +1,6 @@
 # App routes: what each screen does and why it is shaped that way
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-29
+**Author:** Shirish Kadam · **Updated:** 2026-12-30
 
 Every route in `app/src/app/`, with the decisions a change to it must keep.
 The route table in [`app/AGENTS.md`](../../app/AGENTS.md) is the index; this is
@@ -16,6 +16,9 @@ and not repeated.
 - Every routable segment renders `LocalBackendGate`; `check:gate` holds it.
 - Nothing onboarding drafts is written to a project until the person confirms
   which project it is.
+- In the `(app)` shell the top bar is every screen's header (#992): the name,
+  its state and its buttons are drawn there by `PageHeader`, and the page
+  starts with its work. `app/DESIGN.md`, "The page frame", has the rule.
 
 ## Onboarding is the audit (`(start)/start`)
 

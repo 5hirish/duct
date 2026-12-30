@@ -108,26 +108,23 @@ export default function ArtifactsPage() {
   };
 
   return (
-    <Page>
-      <PageHeader
-        title={<Trans>Documents</Trans>}
-        status={<Trans>Everything Duct made for {projectName}</Trans>}
-        actions={
-          filters.length > 1 && (
-            <Tabs value={type && counts[type] ? type : ""} onValueChange={setType}>
-              <TabsList>
-                <TabsTrigger value=""><Trans>All</Trans></TabsTrigger>
-                {filters.map((tab) => (
-                  <TabsTrigger key={tab.value} value={tab.value}>
-                    {i18n._(tab.label)}
-                    <span className="ml-1.5 tabular-nums text-muted-foreground">{counts[tab.value]}</span>
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-          )
-        }
-      />
+    <Page className="gap-6">
+      <PageHeader title={<Trans>Documents</Trans>} help={<Trans>Everything Duct made for {projectName}</Trans>} />
+
+      {/* A filter on the list, so the list's first row and not the bar's. */}
+      {filters.length > 1 && (
+        <Tabs value={type && counts[type] ? type : ""} onValueChange={setType}>
+          <TabsList>
+            <TabsTrigger value=""><Trans>All</Trans></TabsTrigger>
+            {filters.map((tab) => (
+              <TabsTrigger key={tab.value} value={tab.value}>
+                {i18n._(tab.label)}
+                <span className="ml-1.5 tabular-nums text-muted-foreground">{counts[tab.value]}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      )}
 
       {!signedIn && (
         <div>

@@ -5,7 +5,10 @@ import { Download, FileCode2, FileText, Printer, Table2 } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { ARTIFACTS } from "@/artifacts/index.gen";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { BAR_WORDS } from "@/components/ui/app-bar";
+import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 import { artboardOf } from "@/lib/artboards";
 import { ExportFormat, PRINTED, exportName, exportsFor, printable, sealedFile, tableCsv, tablesOf } from "@/lib/artifactExport";
 import { wholePage } from "@/lib/artifactPage";
@@ -96,7 +99,13 @@ function partsOf(brief) {
  * Printing what is on screen needs to know which part of the screen: the
  * `data-export-root` inside the nearest `data-export-scope` around this button.
  */
-export default function ExportMenu({ brief, className, loadBytes = loadAssetBytes }) {
+/**
+ * `bar` draws the button as the top bar's (ui/app-bar.jsx): Download, with its
+ * word where the bar has room. The bar is outside the document's pane, so the
+ * pane is handed in as `within` (the element marked `data-export-scope`) for
+ * what is printed from the page as drawn.
+ */
+export default function ExportMenu({ brief, className, loadBytes = loadAssetBytes, bar = false, within = null }) {
   const { t } = useLingui();
   const parts = useMemo(() => partsOf(brief), [brief]);
   const [busy, setBusy] = useState(false);
@@ -130,7 +139,8 @@ export default function ExportMenu({ brief, className, loadBytes = loadAssetByte
   };
   const saveTable = (table) => saveText(tableCsv(table), exportName(brief, "csv", parts.tables.length > 1 ? table.title : ""), "text/csv");
 
-  const [scope, setScope] = useState(null);
+  const [found, setScope] = useState(null);
+  const scope = within || found;
   return (
     <span className="flex items-center gap-1" ref={(el) => setScope(el?.closest("[data-export-scope]") || null)}>
       {failed && (
@@ -140,9 +150,16 @@ export default function ExportMenu({ brief, className, loadBytes = loadAssetByte
       )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button type="button" disabled={busy} title={t`Download this document`} aria-label={t`Download this document`} className={className}>
-            {busy ? <Spinner className="size-3.5" /> : <Download className="size-3.5" aria-hidden="true" />}
-          </button>
+          {bar ? (
+            <Button type="button" size="sm" variant="outline" disabled={busy} title={t`Download this document`} className={cn("pointer-coarse:h-11 pointer-coarse:min-w-11 @max-3xl:px-2", className)}>
+              {busy ? <Spinner className="size-4" /> : <Download aria-hidden="true" />}
+              <span className={BAR_WORDS}><Trans>Download</Trans></span>
+            </Button>
+          ) : (
+            <button type="button" disabled={busy} title={t`Download this document`} aria-label={t`Download this document`} className={className}>
+              {busy ? <Spinner className="size-3.5" /> : <Download className="size-3.5" aria-hidden="true" />}
+            </button>
+          )}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-64">
           {has(ExportFormat.SOURCE) && (

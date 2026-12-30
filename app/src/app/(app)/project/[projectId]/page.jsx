@@ -46,6 +46,7 @@ import {
 } from "../../../../lib/projectDraft";
 import { fetchProjectConfig, getFallbackProjectConfig } from "../../../../lib/projectConfig";
 import { Textarea } from "@/components/ui/textarea";
+import { BarButton } from "@/components/ui/app-bar";
 import { Page, PageHeader } from "@/components/ui/page";
 
 // `value` is what the profile stores and the prompts read, so it stays
@@ -481,18 +482,8 @@ export default function ProjectContextPage() {
         // here become project memory, so its timeline sits beside the form.
         actions={
           <>
-            <Button asChild variant="outline" size="sm">
-              <Link href={`/project/${projectMeta.id}/memory`}>
-                <Brain className="size-4" />
-                <Trans>Memory</Trans>
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link href={`/project/${projectMeta.id}/members`}>
-                <Users className="size-4" />
-                <Trans>Members</Trans>
-              </Link>
-            </Button>
+            <BarButton icon={Brain} href={`/project/${projectMeta.id}/memory`}><Trans>Memory</Trans></BarButton>
+            <BarButton icon={Users} href={`/project/${projectMeta.id}/members`}><Trans>Members</Trans></BarButton>
           </>
         }
       />

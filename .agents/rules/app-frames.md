@@ -39,8 +39,9 @@ the document itself. Everything a model wrote is untrusted: it runs in
   `OwnBlock`'s sandbox at the height the page reports.
 - **An app's own page is a window; everywhere else a frame is as tall as its
   content** (`fill`, from `apps/[appId]/page.jsx` down to `PageView`, and
-  `.app-main-fill`): the top bar is that page's header (`PageHeader bar`,
-  `ui/app-bar.jsx`, with the app's Access button drawn into it by `AppView`),
+  `.app-main-fill`): the top bar is that page's header as it is every screen's
+  (`PageHeader`, `ui/app-bar.jsx`, with the app's Access button drawn into it
+  by `AppView`),
   the frame takes the height under it and
   the app scrolls inside it, which is the only place something in an app can
   stay at the bottom of the screen (`sticky`). An app that pins something

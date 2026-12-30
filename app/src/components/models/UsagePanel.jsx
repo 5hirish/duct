@@ -53,7 +53,7 @@ import { msg, plural } from "@lingui/core/macro";
 import { hasAuthToken } from "@/lib/authFetch";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Segmented } from "@/components/ui/segmented";
+import { BarSwitch, BarTool } from "@/components/ui/app-bar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { fetchProjectsRemote } from "@/lib/projectsApi";
 import EmptyState from "@/components/ui/empty-state";
@@ -519,8 +519,17 @@ export default function UsagePanel({
 
   return (
     <>
-      <div className="usage-head">
-        {projects.length > 1 && (
+      {/* The window is the screen's, so it sits in the bar; which project is a filter on what is below. */}
+      <BarTool>
+        <BarSwitch
+          aria-label={t`Time window`}
+          value={windowDays}
+          onChange={setWindowDays}
+          options={WINDOWS.map((w) => ({ value: w.days, label: i18n._(w.label) }))}
+        />
+      </BarTool>
+      {projects.length > 1 && (
+        <div className="usage-head">
           <Select
             value={projectId || ALL_PROJECTS}
             onValueChange={(next) => setProjectId(next === ALL_PROJECTS ? "" : next)}
@@ -539,14 +548,8 @@ export default function UsagePanel({
               ))}
             </SelectContent>
           </Select>
-        )}
-        <Segmented
-          aria-label={t`Time window`}
-          value={windowDays}
-          onChange={setWindowDays}
-          options={WINDOWS.map((w) => ({ value: w.days, label: i18n._(w.label) }))}
-        />
-      </div>
+        </div>
+      )}
 
       {state === "signed-out" ? (
         <EmptyState

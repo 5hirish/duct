@@ -1,11 +1,10 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@/components/ui/button";
+import { BarButton } from "@/components/ui/app-bar";
 import ProjectMembers from "@/components/ProjectMembers";
 import { getProjectById, hydrateProjectsFromBackend } from "@/lib/projects";
 import { Page, PageHeader } from "@/components/ui/page";
@@ -32,16 +31,10 @@ export default function ProjectMembersPage({ params }) {
     <Page width="narrow">
       <PageHeader
         title={<Trans>Members</Trans>}
-        status={name ? <Trans>Everyone on {name} shares its reports, audits and content.</Trans> : null}
+        // Who is in is the list below; why they are is how the page works.
+        help={name ? <Trans>Everyone on {name} shares its reports, audits and content.</Trans> : null}
         back={{ href: "/projects", label: t`Projects` }}
-        actions={
-          <Button asChild variant="outline" size="sm">
-            <Link href={`/project/${encodeURIComponent(projectId)}`}>
-              <SlidersHorizontal className="size-4" />
-              <Trans>Project context</Trans>
-            </Link>
-          </Button>
-        }
+        actions={<BarButton icon={SlidersHorizontal} href={`/project/${encodeURIComponent(projectId)}`}><Trans>Project context</Trans></BarButton>}
       />
 
       <Card>

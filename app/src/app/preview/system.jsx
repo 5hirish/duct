@@ -20,12 +20,18 @@ import { useState } from "react";
 import {
   ChevronDown,
   Ellipsis,
+  History,
+  LayoutGrid,
+  List,
   Plus,
   Search,
+  Send,
   Settings,
   Trash2,
+  Users,
 } from "lucide-react";
 
+import { BarButton, BarMenu, BarSwitch } from "@/components/ui/app-bar";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
@@ -42,6 +48,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle, cardLinkClass } from "@/components/ui/card";
 import { Page, PageHeader, Section, TileGrid } from "@/components/ui/page";
 import { Label } from "@/components/ui/label";
+import { BarFrame } from "./shell";
 import { Lightbox } from "@/components/ui/lightbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Progress } from "@/components/ui/progress";
@@ -221,6 +228,64 @@ export const FOUNDATIONS = [
   },
 ];
 
+/** One bar a kind of screen: a framed page, a workspace with a trail and a full set of controls, a hero. */
+function AppBarSpecimens() {
+  const [view, setView] = useState("list");
+  const [history, setHistory] = useState(false);
+  return (
+    <div className="flex flex-col gap-6">
+      <BarFrame page className="pb-6">
+        <PageHeader
+          title="Memory"
+          status="Shared with everyone on Solo"
+          help="What Duct has learned about this project. Every member sees it."
+          back={{ href: "#", label: "Projects" }}
+          actions={
+            <>
+              <BarButton icon={Users} href="#">Members</BarButton>
+              <BarButton icon={Plus} primary>Remember</BarButton>
+            </>
+          }
+          more={[
+            { icon: History, label: "Show history", checked: history, onCheckedChange: setHistory },
+            { separator: true },
+            { icon: Trash2, label: "Delete everything", destructive: true, onSelect: () => {} },
+          ]}
+        />
+        <p className="text-sm text-muted-foreground">The page starts here: tabs, filters, then content.</p>
+      </BarFrame>
+      <BarFrame className="p-4">
+        <PageHeader
+          trail={[{ href: "#", label: "Content Studio" }, { href: "#", label: "Posts" }]}
+          title="What a freelancer’s September looks like"
+          status="Draft · Money habits · Carousel · Not scheduled"
+          actions={
+            <>
+              <BarSwitch
+                aria-label="View"
+                value={view}
+                onChange={setView}
+                options={[
+                  { value: "list", label: "List", icon: List },
+                  { value: "board", label: "Kanban", icon: LayoutGrid },
+                ]}
+              />
+              <BarMenu icon={History} items={[{ label: "Version 2", hint: "Duct, 2 h ago", current: true, onSelect: () => {} }, { label: "Version 1", hint: "By hand, yesterday", onSelect: () => {} }]}>v2</BarMenu>
+              <BarButton icon={Send} primary>Publish</BarButton>
+            </>
+          }
+        />
+        <p className="text-sm text-muted-foreground">A workspace: its parents, then the real name of what is open.</p>
+      </BarFrame>
+      <BarFrame page className="pb-6">
+        <Page>
+          <PageHeader size="hero" eyebrow="Good morning, Maya" title="2 things need you" status="Last checked 2 hours ago · 8 sources connected" />
+        </Page>
+      </BarFrame>
+    </div>
+  );
+}
+
 export const PRIMITIVES = [
   {
     id: "ui-button",
@@ -386,14 +451,15 @@ export const PRIMITIVES = [
     group: "Primitives",
     title: "Page frame",
     state: "header + section + grid",
-    note: "Every routed screen: one title, one line of state, actions on the right, how it works behind the \"?\". No paragraph under the title.",
+    note: "Every routed screen: its name, one line of state, how it works behind the \"?\" and its buttons are drawn in the top bar, and the page starts with its work. No title band, no paragraph under a title.",
     render: () => (
+      <BarFrame page>
       <Page>
         <PageHeader
           title="Toolbox"
           status="3 sources connected"
           help="Connect an account once and every project can use it."
-          actions={<Button size="sm">Add a source</Button>}
+          actions={<BarButton icon={Plus} primary>Add a source</BarButton>}
         />
         <Section title="Connected" count={3}>
           <TileGrid size="sm">
@@ -406,7 +472,16 @@ export const PRIMITIVES = [
           </TileGrid>
         </Section>
       </Page>
+      </BarFrame>
     ),
+  },
+  {
+    id: "ui-app-bar",
+    group: "Primitives",
+    title: "Top bar",
+    state: "a page · a workspace · a headline of its own",
+    note: "The header of every screen. Narrow the frame: a line of state that would be cut is not drawn (it is then the first line behind the \"?\"), then the buttons' words go, and on a phone every control but the main one folds under three dots and the way back is one chevron. The name is last and truncates. The third bar holds no name: Home and the first site check keep a headline in the page.",
+    render: () => <AppBarSpecimens />,
   },
   {
     id: "ui-select",

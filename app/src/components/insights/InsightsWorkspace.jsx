@@ -24,7 +24,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, ChevronDown, Database, FileText, History, LayoutGrid, Maximize2, Minimize2 } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Database, FileText, History, LayoutGrid, Maximize2, Minimize2, RotateCcw } from "lucide-react";
 import { msg } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { ActivityRow } from "@/components/workspace/ActivityRow";
@@ -33,7 +33,9 @@ import AgentChat from "@/components/workspace/AgentChat";
 import EmptyState from "@/components/ui/empty-state";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { BarButton, BarMenu, BarSwitch, useAppBar } from "@/components/ui/app-bar";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page";
 import { SkeletonDocument } from "@/components/ui/skeleton";
 import ComposerDials, { TierDial } from "@/components/workspace/ComposerDials";
 import { ShowFrameProvider } from "@/components/workspace/FrameLink";
@@ -103,8 +105,14 @@ export default function InsightsWorkspace({
   post = null,
   // And the stored document it was opened on, beside the chat from the start.
   documentId = "",
+  // What the top bar calls this conversation: on the canvas its tab's title.
+  // Elsewhere it is what was asked.
+  name = "",
 }) {
   const { t } = useLingui();
+  const bar = useAppBar();
+  // The pane, for what is printed from the page as drawn (ExportMenu's `within`).
+  const [paneEl, setPaneEl] = useState(null);
   // onEvent is created once, so it reads the mode from a ref.
   const boardRef = useRef(board);
   boardRef.current = board;
@@ -541,6 +549,8 @@ export default function InsightsWorkspace({
     : shown
       ? shown.title || t`Growth brief`
       : "";
+  // What the bar calls a conversation that is not on the canvas: what was asked.
+  const asked = useMemo(() => (board ? "" : asLine(initialPrompt) || firstAsk(agentMessages)), [board, initialPrompt, agentMessages]);
 
   // A connect asked for mid-run comes back to this thread, resumed — never to
   // the ?q= form of this page, which would ask the question again from scratch.
@@ -632,25 +642,34 @@ export default function InsightsWorkspace({
   );
 
   const inDocument = !onBoard && !gallery;
+  const paneHead = {
+    pane,
+    onPane: setPane,
+    dataCount: sources.reduce((n, g) => n + g.rows.length, 0),
+    title: onBoard ? "" : gallery ? t`All documents` : docTitle,
+    saving: inDocument && doc && !writing ? saving : SaveState.IDLE,
+    status: onBoard ? "" : writing ? t`being written` : gallery ? t`${docs.length} in this thread` : "",
+    docCount: gallery || onBoard ? 0 : docs.length,
+    onShowGallery: showGallery,
+    board,
+    exporting: !onBoard && !gallery && !writing ? shown : null,
+    onRestore: inDocument && !writing && shown?.id && versions.at(-1) !== shown ? restore : null,
+    onFocus: !onBoard && shown?.content ? () => setFocused(true) : null,
+    versions: gallery || onBoard ? [] : versions,
+    selected,
+    onSelect: setSelected,
+  };
   const viewport = (
-    <div className="flex h-full min-h-0 flex-col" data-export-scope="">
-      <ArtifactPaneHeader
-        pane={pane}
-        onPane={setPane}
-        dataCount={sources.reduce((n, g) => n + g.rows.length, 0)}
-        title={onBoard ? "" : gallery ? t`All documents` : docTitle}
-        saving={inDocument && doc && !writing ? saving : SaveState.IDLE}
-        status={onBoard ? "" : writing ? t`being written` : gallery ? t`${docs.length} in this thread` : ""}
-        docCount={gallery || onBoard ? 0 : docs.length}
-        onShowGallery={showGallery}
-        board={board}
-        exporting={!onBoard && !gallery && !writing ? shown : null}
-        onRestore={inDocument && !writing && shown?.id && versions.at(-1) !== shown ? restore : null}
-        onFocus={!onBoard && shown?.content ? () => setFocused(true) : null}
-        versions={gallery || onBoard ? [] : versions}
-        selected={selected}
-        onSelect={setSelected}
-      />
+    <div ref={setPaneEl} className="flex h-full min-h-0 flex-col" data-export-scope="">
+      {/* In the app the top bar is this screen's header (ui/app-bar.jsx): the
+          conversation is what is open, and the pane's switch and the
+          document's buttons are the bar's. The strip is for where there is no
+          bar (a /preview scene of the pane). */}
+      {bar ? (
+        <PaneBar {...paneHead} lead={banner} name={name || asked} within={paneEl} />
+      ) : (
+        <ArtifactPaneHeader {...paneHead} />
+      )}
 
       {/* Each pane scrolls itself, so a document can fill the height it is
           given instead of being capped at a guessed 74vh inside a scroller
@@ -715,11 +734,13 @@ export default function InsightsWorkspace({
     <SplitWorkspace
       left={chat}
       right={viewport}
-      banner={banner}
+      // The canvas's row of conversations is the bar's, where there is one.
+      banner={bar ? null : banner}
       bringRight={look.n}
       storageKey={board ? "canvas_split_w" : "insights_split_w"}
       leftLabel={t`Chat`}
-      rightLabel={board ? t`Canvas` : t`Artifact`}
+      // The words the top bar's switch uses for the same pane.
+      rightLabel={board ? t`Board` : t`Report`}
       rightStatus={writing || agent.isRunning || loadingBrief ? "busy" : hasBrief || (board && (docs.length > 0 || plan || posts.length > 0 || media.length > 0 || videos.length > 0)) ? "ready" : "idle"}
       // The pane is for documents. A pull alone used to open it on an empty
       // "Nothing written yet": a lookup answers in chat, and its rows are
@@ -733,6 +754,120 @@ export default function InsightsWorkspace({
     />
   );
   return board ? <ShowFrameProvider value={showFrame}>{workspace}</ShowFrameProvider> : workspace;
+}
+
+// How much of a question names its conversation in the bar; the bar truncates the rest by width.
+const ASKED_CHARS = 80;
+
+const asLine = (text) => {
+  const line = String(text || "").replace(/\s+/g, " ").trim();
+  return line.length > ASKED_CHARS ? `${line.slice(0, ASKED_CHARS - 1).trimEnd()}…` : line;
+};
+
+/** What the person first asked, as one line: the name of a conversation that has no title yet. */
+function firstAsk(messages) {
+  const content = messages.find((m) => m.role === Row.USER)?.content;
+  if (typeof content === "string") return asLine(content);
+  if (!Array.isArray(content)) return "";
+  return asLine(content.find((b) => b?.type === "text" && !/^<attachment /.test(b.text || ""))?.text);
+}
+
+/**
+ * The same header as `ArtifactPaneHeader`, drawn in the top bar (ui/app-bar.jsx).
+ *
+ * Three states:
+ *  - a conversation outside the canvas: Home, what was asked, the open
+ *    document as the line of state; Report | Data and the document's buttons;
+ *  - the canvas's board: the row of conversations (`lead`) is where you are,
+ *    and Board | Data is the one switch. The pane's own tab said "Canvas"
+ *    under a bar that said it already, so here it says Board;
+ *  - a document open over the board: the way back to the board, the
+ *    document's name, and its buttons. The other conversations are one press
+ *    away, behind Board.
+ */
+function PaneBar({ pane, onPane, dataCount = 0, title = "", status = "", docCount = 0, onShowGallery, exporting = null, onRestore = null, onFocus, saving = SaveState.IDLE, versions = [], selected = -1, onSelect, board = false, lead = null, name = "", within = null }) {
+  const { t, i18n } = useLingui();
+  const onBrief = pane === "brief";
+  const overBoard = board && onBrief && Boolean(title) && Boolean(onShowGallery);
+  const saved = { [SaveState.SAVING]: t`Saving…`, [SaveState.SAVED]: t`Saved` }[saving];
+  const on = selected < 0 ? versions.length - 1 : selected;
+  const version = versions[on]?.version;
+  const paneSwitch = (
+    <BarSwitch
+      aria-label={t`What the pane shows`}
+      value={onBrief ? "brief" : "data"}
+      onChange={onPane}
+      options={[
+        { value: "brief", label: board ? t`Board` : t`Report` },
+        { value: "data", label: dataCount ? t`Data · ${dataCount}` : t`Data` },
+      ]}
+    />
+  );
+  const docTools = onBrief && (
+    <>
+      <BarMenu
+        icon={History}
+        aria-label={t`Version ${version}, versions`}
+        contentClassName="max-h-80 w-64 overflow-y-auto"
+        items={versions.length > 1 ? versions.map((v, i) => ({ v, i })).reverse().map(({ v, i }) => {
+          const number = v.version;
+          const when = v.at ? relativeTime(v.at, { locale: i18n.locale }) : "";
+          const who = v.byPerson ? t`By hand` : t`Duct`;
+          return {
+            key: number,
+            icon: i === on ? Check : History,
+            current: i === on,
+            label: t`Version ${number}`,
+            hint: when ? `${who}, ${when}` : who,
+            onSelect: () => onSelect(i),
+          };
+        }) : []}
+      >
+        {t`v${version}`}
+      </BarMenu>
+      {onRestore && <BarButton icon={RotateCcw} keep onClick={onRestore}><Trans>Use this version</Trans></BarButton>}
+      {exporting && <ExportMenu bar brief={exporting} within={within} />}
+      {/* Reading, rather than working: the document over the whole window. */}
+      {onFocus && <BarButton icon={Maximize2} onClick={onFocus}><Trans>Full screen</Trans></BarButton>}
+    </>
+  );
+  if (overBoard) {
+    return (
+      <PageHeader
+        trail={[{ label: <Trans>Board</Trans>, onSelect: onShowGallery }]}
+        title={title}
+        status={saved || status || (version && versions.length <= 1 ? t`v${version}` : "")}
+        actions={docTools}
+      />
+    );
+  }
+  if (board) {
+    return (
+      <PageHeader
+        trail={[{ href: "/canvas", label: <Trans>Canvas</Trans>, disabled: true }]}
+        title={name || t`New session`}
+        lead={lead}
+        actions={paneSwitch}
+      />
+    );
+  }
+  return (
+    <PageHeader
+      trail={[{ href: "/insights/organic-growth", label: <Trans>Home</Trans> }]}
+      title={name || t`Conversation`}
+      status={onBrief && title ? [title, saved || status].filter(Boolean).join(" · ") : null}
+      actions={
+        <>
+          {paneSwitch}
+          {/* The shelf. A thread writes several documents and the pane shows one. */}
+          {onBrief && docCount > 0 && onShowGallery && (
+            <BarButton icon={LayoutGrid} onClick={onShowGallery}><Trans>All documents</Trans> <span className="tabular-nums">{docCount}</span></BarButton>
+          )}
+          {docTools}
+        </>
+      }
+    />
+  );
 }
 
 /** Whether this run got less freedom than the project is set to.

@@ -17,6 +17,7 @@ import {
   Send,
   TriangleAlert,
   Type,
+  Undo2,
   Video,
 } from "lucide-react";
 import { msg } from "@lingui/core/macro";
@@ -37,7 +38,10 @@ import CloneSourceNote from "./CloneSourceNote";
 import PublishReviewPanel from "./PublishReviewPanel";
 import { isScored } from "@/lib/contentReview";
 import { REVIEW_IDLE, START_WINDOW_MS, isReviewing, reviewAsked, reviewTick } from "@/lib/reviewRequest";
+import { BarButton } from "@/components/ui/app-bar";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page";
+import { POSTS_TRAIL } from "./StudioHeader";
 import EmptyState from "@/components/ui/empty-state";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { titleCase } from "@/lib/format";
@@ -98,7 +102,7 @@ function stripTransient(slides) {
   }));
 }
 
-export default function PostViewport({ payload, canPublish = false, onPublish, onRevise, onSendMessage, channel, idle = false, failed = false, asking = false, children }) {
+export default function PostViewport({ payload, canPublish = false, onPublish, onRevise, onSendMessage, channel, idle = false, failed = false, asking = false, bar = false, children }) {
   const { t, i18n } = useLingui();
   const [draft, setDraft] = useState(null);
   const [dirty, setDirty] = useState(false);
@@ -269,7 +273,13 @@ export default function PostViewport({ payload, canPublish = false, onPublish, o
   if (!post || (post.type && post.type !== "post" && !post.id)) {
     // A new post nobody named opens on a question, and nothing is drafted
     // until it is answered: a spinner there would say otherwise.
-    return asking ? <AwaitingAnswer /> : <DraftingPulse text={isTextChannel(channel)} />;
+    return (
+      <>
+        {/* Nothing to name yet: the bar still says where this is. */}
+        {bar && <PageHeader trail={POSTS_TRAIL} title={t`New post`} />}
+        {asking ? <AwaitingAnswer /> : <DraftingPulse text={isTextChannel(channel)} />}
+      </>
+    );
   }
 
   const slides = Array.isArray(post.slides) ? post.slides : [];
@@ -319,11 +329,69 @@ export default function PostViewport({ payload, canPublish = false, onPublish, o
     ? t`Scheduled ${scheduledOn}`
     : t`Not scheduled`;
 
+  const title = post.topic || post.post_dir_slug || t`Untitled post`;
+  const pending = post?.status === PostStatus.PENDING;
+  const channels = platforms.length > 0 && (
+    <span className="inline-flex items-center gap-1 align-middle">
+      {platforms.map((p) => {
+        const pm = platformMeta(p);
+        return (
+          <span key={p} title={pm.label} className="flex size-4 items-center justify-center rounded text-white" style={{ backgroundColor: pm.color }}>
+            <PlatformGlyph platform={p} className="size-2.5" />
+          </span>
+        );
+      })}
+    </span>
+  );
+  // On the post's own page (`bar`) the top bar is its header (ui/app-bar.jsx):
+  // the post's name once, what the chips said as one line of state, and one
+  // filled button, the next thing to do with it.
+  const main = pending ? "save" : dirty ? "commit" : onRevise ? "revise" : publish ? "publish" : "";
+  const barHeader = bar && (
+    <PageHeader
+      trail={POSTS_TRAIL}
+      title={title}
+      status={
+        <span className="inline-flex items-center gap-1.5">
+          <span className={`size-1.5 shrink-0 rounded-full ${meta.dotClass}`} aria-hidden="true" />
+          <span>
+            {/* The format names the kind of post where there is one ("Carousel"); the bare type would say it twice. */}
+            {(post.posted_at
+              ? [dateLabel, post.pillar && titleCase(post.pillar), post.format_name || typeLabel]
+              : [i18n._(meta.label), post.pillar && titleCase(post.pillar), post.format_name || typeLabel, dateLabel]
+            ).filter(Boolean).join(" · ")}
+          </span>
+          {channels}
+          {saveError ? <span className="text-destructive">· {saveError}</span> : !pending && !dirty && !onRevise && <span>· <Trans>Saved</Trans></span>}
+        </span>
+      }
+      actions={
+        <>
+          {dirty && <BarButton icon={Undo2} onClick={handleDiscard}><Trans>Discard</Trans></BarButton>}
+          {pending && (
+            <BarButton icon={Check} primary onClick={handleSave} disabled={saving} title={t`Keep this post — adds it to your board`}>
+              {saving ? <Trans>Saving…</Trans> : <Trans>Save</Trans>}
+            </BarButton>
+          )}
+          {!pending && dirty && (
+            <BarButton icon={Check} primary onClick={handleCommit} disabled={saving}>
+              {saving ? <Trans>Saving…</Trans> : <Trans>Commit edits</Trans>}
+            </BarButton>
+          )}
+          {publish && <BarButton icon={Send} primary={main === "publish"} keep onClick={publish}><Trans>Publish</Trans></BarButton>}
+          {onRevise && <BarButton icon={PenLine} primary={main === "revise"} keep onClick={onRevise}><Trans>Revise with Duct</Trans></BarButton>}
+        </>
+      }
+    />
+  );
+
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      {/* Unified header */}
+      {barHeader}
+      {/* As a frame on the canvas the post carries its own header: the bar there is the conversation's. */}
       {/* @container: the actions sit beside the title from @lg and under it
           below that. Beside it on a phone they cut the title to two words. */}
+      {!bar && (
       <header className="@container shrink-0 border-b border-border/60 px-5 py-3">
         <div className="flex flex-col gap-3 @lg:flex-row @lg:items-start @lg:justify-between @lg:gap-4">
           <div className="min-w-0">
@@ -398,6 +466,7 @@ export default function PostViewport({ payload, canPublish = false, onPublish, o
         </div>
         {saveError && <p className="mt-2 text-xs text-destructive">{saveError}</p>}
       </header>
+      )}
 
       {/* Two views of one post: what ships, and what the review made of it.
           The review sat under the caption, a long scroll away from the post

@@ -5,15 +5,13 @@
 // version, derived exports, and "Open chat" resume for audit-produced
 // artifacts. Sharing is deferred: everything here is private, authed API only.
 
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Ellipsis } from "lucide-react";
+import { Brain, Check, Download, FileDiff, FileOutput, History, MessageSquare, RotateCcw, Trash2 } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import ArtifactRenderer, { CONTENT_TYPES, MarkdownView, UnifiedDiffView } from "@/components/artifacts/ArtifactRenderer";
 import DocEditor from "@/components/docs/DocEditor";
-import { VersionMenu } from "@/components/insights/InsightsWorkspace";
-import { Button } from "@/components/ui/button";
+import { BarButton, BarMenu } from "@/components/ui/app-bar";
 import { SkeletonDocument } from "@/components/ui/skeleton";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
@@ -26,15 +24,14 @@ import {
   listArtifactVersions,
   restoreArtifactVersion,
 } from "../../../../lib/artifactsApi";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { SaveState } from "@/hooks/useAutosave";
 import { canvasHref } from "@/lib/canvasLinks";
 import { FILE_KIND } from "@/lib/filePreview";
+import { relativeTime } from "@/lib/format";
 import { startAuditResume } from "../../../../lib/auditResume";
 import { stripFrontMatter } from "@/lib/brief";
 import { createMemory } from "@/lib/memoryApi";
 import { Page, PageHeader } from "@/components/ui/page";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 function exportFormatsFor(artifact) {
   if (!artifact) return [];
@@ -84,15 +81,16 @@ function RememberFromArtifact({ artifact }) {
     error: t`Could not remember`,
   }[state];
 
+  // A bar button, never a line under the three dots: opening a menu can drop the selection it reads.
   return (
-    <Button size="sm" variant="ghost" onClick={save} disabled={state === "saving"}>
+    <BarButton icon={Brain} keep onClick={save} disabled={state === "saving"}>
       {label}
-    </Button>
+    </BarButton>
   );
 }
 
 export default function ArtifactViewerPage() {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const { artifactId } = useParams();
   const router = useRouter();
   const [artifact, setArtifact] = useState(null);
@@ -213,6 +211,15 @@ export default function ArtifactViewerPage() {
     setNote(ok ? t`Remembered` : t`Could not remember`);
   }
   const saved = { [SaveState.SAVING]: t`Saving…`, [SaveState.SAVED]: t`Saved` }[saving];
+  const version = artifact?.version;
+  const versionShort = (n) => t`v${n}`;
+  const versionName = (n) => t`Version ${n}`;
+  // Whose each version is, and when: what a version is picked by.
+  const versionHint = (v) => {
+    const when = v.created_at ? relativeTime(v.created_at, { locale: i18n.locale }) : "";
+    const who = v.meta?.by_person ? t`By hand` : t`Duct`;
+    return when ? `${who}, ${when}` : who;
+  };
 
   // Plain identifiers for the diff header: a member expression inside a
   // message becomes `{0}` in the catalogue, which a translator cannot read.
@@ -228,110 +235,68 @@ export default function ArtifactViewerPage() {
   return (
     <Page>
       {dialog}
+      {/* The top bar is the document's header (ui/app-bar.jsx): its name once,
+          what this version changed as the line of state, and what is done to
+          the file as the bar's buttons. What is rare or cannot be undone
+          (another format, Delete) is under the three dots. */}
       <PageHeader
         back={{ href: "/artifacts", label: t`Documents` }}
-        size={isDoc ? "document" : "default"}
-        title={
-          isDoc && versions.length > 1 ? (
-            <VersionMenu
-              title={artifact.title}
-              versions={ordered.map((v) => ({ version: v.version, byPerson: Boolean(v.meta?.by_person), at: v.created_at }))}
-              selected={ordered.findIndex((v) => v.id === artifact.id)}
-              onSelect={(i) => router.push(`/artifacts/${ordered[i].id}`)}
-              className="-ml-1.5 text-sm"
-            />
-          ) : artifact?.title || t`Document`
-        }
-        status={
-          isDoc ? note || saved || null : artifact?.slug
-            ? `${artifact.slug} · v${artifact.version}${artifact.meta?.label ? ` · ${artifact.meta.label}` : ""}`
-            : null
-        }
-        actions={isDoc ? (
+        title={artifact?.title || t`Document`}
+        status={(isDoc && (note || saved)) || artifact?.meta?.label || null}
+        actions={artifact && (
           <>
-            {!isHead && (
-              <Button size="sm" variant="outline" onClick={handleRestore} disabled={busy}><Trans>Use this version</Trans></Button>
-            )}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button size="icon-sm" variant="ghost" aria-label={t`More`} title={t`More`}><Ellipsis /></Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {versions.length > 1 && (
-                  <DropdownMenuItem onSelect={toggleChanges}>{showChanges ? <Trans>Hide changes</Trans> : <Trans>Show changes</Trans>}</DropdownMenuItem>
-                )}
-                <DropdownMenuItem onSelect={() => downloadArtifact(artifact).catch((e) => setError(e.message))}><Trans>Download</Trans></DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" disabled={busy} onSelect={handleDelete}><Trans>Delete</Trans></DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </>
-        ) : (
-        <>
-          {versions.length > 1 && (
-            <Select value={artifact?.id || ""} onValueChange={(id) => router.push(`/artifacts/${id}`)}>
-              <SelectTrigger size="sm" aria-label={t`Version`}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent position="popper" align="end">
-                {versions.map((v) => (
-                  <SelectItem key={v.id} value={v.id}>
-                    v{v.version} · {v.meta?.label || v.created_at.slice(0, 10)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-          {versions.length > 1 && (
-            <Button size="sm" variant={showChanges ? "default" : "ghost"} onClick={toggleChanges}>
-              {showChanges ? <Trans>Hide changes</Trans> : <Trans>Show changes</Trans>}
-            </Button>
-          )}
-          {!isHead && artifact && (
-            <Button size="sm" variant="secondary" onClick={handleRestore} disabled={busy}>
-              <Trans>Restore this version</Trans>
-            </Button>
-          )}
-          {artifact && <RememberFromArtifact artifact={artifact} />}
-          {artifact?.conversation_id && artifact?.agent_type === "audit_seo" && (
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() =>
-                startAuditResume(router, {
-                  conversationId: artifact.conversation_id,
-                  projectId: artifact.project_id,
-                  url: artifact.meta?.url || "",
-                  reportMode: artifact.meta?.report_mode || "",
-                })
-              }
+            <BarMenu
+              icon={History}
+              aria-label={t`Version ${version}, versions`}
+              contentClassName="max-h-80 w-64 overflow-y-auto"
+              items={versions.length > 1 ? [...ordered].reverse().map((v) => ({
+                key: v.id,
+                icon: v.id === artifact.id ? Check : History,
+                current: v.id === artifact.id,
+                label: versionName(v.version),
+                hint: versionHint(v),
+                onSelect: () => router.push(`/artifacts/${v.id}`),
+              })) : []}
             >
-              <Trans>Open chat</Trans>
-            </Button>
-          )}
-          {exportFormats.map((fmt) => {
-            const format = fmt.toUpperCase();
-            return (
-              <Button
-                key={fmt}
-                size="sm"
-                variant="secondary"
-                onClick={() => exportArtifact(artifact, fmt).catch((e) => setError(e.message))}
+              {versionShort(version)}
+            </BarMenu>
+            {!isHead && (
+              <BarButton icon={RotateCcw} keep onClick={handleRestore} disabled={busy}><Trans>Use this version</Trans></BarButton>
+            )}
+            {versions.length > 1 && (
+              <BarButton icon={FileDiff} variant={showChanges ? "secondary" : undefined} aria-pressed={showChanges} onClick={toggleChanges}>
+                {showChanges ? <Trans>Hide changes</Trans> : <Trans>Show changes</Trans>}
+              </BarButton>
+            )}
+            {!isDoc && <RememberFromArtifact artifact={artifact} />}
+            {!isDoc && artifact.conversation_id && artifact.agent_type === "audit_seo" && (
+              <BarButton
+                icon={MessageSquare}
+                onClick={() =>
+                  startAuditResume(router, {
+                    conversationId: artifact.conversation_id,
+                    projectId: artifact.project_id,
+                    url: artifact.meta?.url || "",
+                    reportMode: artifact.meta?.report_mode || "",
+                  })
+                }
               >
-                <Trans>Export {format}</Trans>
-              </Button>
-            );
-          })}
-          {artifact?.has_content && (
-            <Button size="sm" variant="secondary" onClick={() => downloadArtifact(artifact).catch((e) => setError(e.message))}>
-              <Trans>Download</Trans>
-            </Button>
-          )}
-          <Button size="sm" variant="destructive" onClick={handleDelete} disabled={busy || !artifact}>
-            <Trans>Delete</Trans>
-          </Button>
-        </>
+                <Trans>Open chat</Trans>
+              </BarButton>
+            )}
+            {(isDoc || artifact.has_content) && (
+              <BarButton icon={Download} onClick={() => downloadArtifact(artifact).catch((e) => setError(e.message))}><Trans>Download</Trans></BarButton>
+            )}
+          </>
         )}
+        more={artifact && [
+          ...(isDoc ? [] : exportFormats).map((fmt) => {
+            const format = fmt.toUpperCase();
+            return { key: fmt, icon: FileOutput, label: <Trans>Export {format}</Trans>, onSelect: () => exportArtifact(artifact, fmt).catch((e) => setError(e.message)) };
+          }),
+          !isDoc && exportFormats.length > 0 && { separator: true },
+          { icon: Trash2, label: <Trans>Delete</Trans>, destructive: true, disabled: busy, onSelect: handleDelete },
+        ]}
       />
 
       {error && (

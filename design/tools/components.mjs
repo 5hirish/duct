@@ -58,7 +58,7 @@ export const COMPONENTS = [
   </x-import>
   <x-import component-from-global-scope="Duct.TabsContent" value="plan"><p class="text-sm text-muted-foreground">This week&#39;s plan.</p></x-import>
 </x-import>`, },
-  { name: "Breadcrumb", group: "Navigation", scene: "ui-breadcrumb", source: ["app/src/components/ui/breadcrumb.tsx"], summary: "The top bar's trail on a full-bleed workspace and the way back on a nested page; never a third copy of the page's title.", example: `<x-import component-from-global-scope="Duct.Breadcrumb"><x-import component-from-global-scope="Duct.BreadcrumbList">
+  { name: "Breadcrumb", group: "Navigation", scene: "ui-breadcrumb", source: ["app/src/components/ui/breadcrumb.tsx"], summary: "A trail of links. The app's own top bar draws its way back through PageHeader (back, trail), so this is for a trail inside content.", example: `<x-import component-from-global-scope="Duct.Breadcrumb"><x-import component-from-global-scope="Duct.BreadcrumbList">
   <x-import component-from-global-scope="Duct.BreadcrumbItem"><x-import component-from-global-scope="Duct.BreadcrumbLink" href="#">Content Studio</x-import></x-import>
   <x-import component-from-global-scope="Duct.BreadcrumbSeparator"></x-import>
   <x-import component-from-global-scope="Duct.BreadcrumbItem"><x-import component-from-global-scope="Duct.BreadcrumbPage">Plan</x-import></x-import>
@@ -74,7 +74,7 @@ export const COMPONENTS = [
 </x-import>`, },
 
   // Layout
-  { name: "Page", group: "Layout", scene: "ui-page", canon: ["Page frame"], source: ["app/src/components/ui/page.jsx"], summary: "The page frame every routed screen is built from: Page, PageHeader (the one h1, one line of status, actions, help behind a \"?\") and Section.", parts: ["Page", "PageHeader", "Section", "HelpTip"], example: `<x-import component-from-global-scope="Duct.Page">
+  { name: "Page", group: "Layout", scene: "ui-page", canon: ["Page frame"], source: ["app/src/components/ui/page.jsx"], summary: "The page frame every routed screen is built from: Page, PageHeader (the one h1, one line of status, actions, help behind a \"?\"; in the app it is drawn in the top bar, so the page starts with its work) and Section.", parts: ["Page", "PageHeader", "Section", "HelpTip"], example: `<x-import component-from-global-scope="Duct.Page">
   <x-import component-from-global-scope="Duct.PageHeader" title="Projects" status="3 projects · 1 needs you">
     <div dc-slot="actions"><x-import component-from-global-scope="Duct.Button">New project</x-import></div>
   </x-import>

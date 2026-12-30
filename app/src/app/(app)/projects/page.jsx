@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Brain, FolderPlus, Trash2, Globe, Users } from "lucide-react";
+import { Brain, FolderPlus, Plus, Trash2, Globe, Users } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +21,7 @@ import { deleteProject, getProjects, resolveActiveProjectId, setActiveProjectId 
 import { faviconUrl, safeHostname } from "@/lib/favicon";
 import EmptyState from "@/components/ui/empty-state";
 import { Card, CardFooter, cardLinkClass } from "@/components/ui/card";
+import { BarButton } from "@/components/ui/app-bar";
 import { Page, PageHeader, TileGrid } from "@/components/ui/page";
 import { cn } from "@/lib/utils";
 
@@ -100,11 +101,7 @@ export default function ProjectsPage() {
     <Page>
       <PageHeader
         title={<Trans>Projects</Trans>}
-        actions={
-          <Button asChild>
-            <Link href="/start"><Trans>New project</Trans></Link>
-          </Button>
-        }
+        actions={<BarButton icon={Plus} primary href="/start"><Trans>New project</Trans></BarButton>}
       />
 
       {!hasProjects && (

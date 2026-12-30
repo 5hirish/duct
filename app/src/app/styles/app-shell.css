@@ -77,7 +77,10 @@
 .app-main-wide {
   container-type: inline-size;
   width: 100%;
-  padding: 2rem clamp(1rem, 3vw, 2rem) 5rem;
+  /* The top bar is the page's header (ui/app-bar.jsx), so the page starts
+     with its work: 1.25rem under the bar, 1rem on a phone. It was 2rem above
+     a title band of its own. */
+  padding: clamp(1rem, 3vw, 1.25rem) clamp(1rem, 3vw, 2rem) 5rem;
 }
 
 .app-main {

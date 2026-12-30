@@ -14,10 +14,9 @@
 // its API and its words.
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { Building2, Lock, Users } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@/components/ui/button";
+import { BarButton } from "@/components/ui/app-bar";
 import { Page, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import MemoryTimeline from "@/components/memory/MemoryTimeline";
@@ -103,32 +102,29 @@ export default function MemoryPage({ projectId = "", initialScope = SCOPE_PROJEC
 
   const onProject = scope === SCOPE_PROJECT && Boolean(projectId);
   const name = projectName || t`this project`;
+  // Who can see this memory is its state; why that matters waits behind the "?".
+  const header = ({ actions, more }) => (
+    <PageHeader
+      title={<Trans>Memory</Trans>}
+      status={onProject ? <Trans>Shared with everyone on {name}</Trans> : <Trans>Private to you</Trans>}
+      help={onProject ? null : <Trans>Private to you. Agents use it only when they work for you.</Trans>}
+      back={back}
+      actions={
+        <>
+          {onProject && <BarButton icon={Users} href={`/project/${projectId}/members`}><Trans>Members</Trans></BarButton>}
+          {actions}
+        </>
+      }
+      more={more}
+    />
+  );
 
   return (
-    <Page width="reading">
-      <PageHeader
-        title={<Trans>Memory</Trans>}
-        status={
-          onProject ? (
-            <Trans>Shared with everyone on {name}.</Trans>
-          ) : (
-            <Trans>Private to you. Agents use it only when they work for you.</Trans>
-          )
-        }
-        back={back}
-        actions={
-          onProject ? (
-            <Button asChild variant="outline" size="sm">
-              <Link href={`/project/${projectId}/members`}>
-                <Users className="size-4" /> <Trans>Members</Trans>
-              </Link>
-            </Button>
-          ) : null
-        }
-      />
-
+    <Page width="reading" className="gap-4">
+      {/* The header is drawn by the timeline on screen (it owns Remember and
+          the list's menu), with this page's name, state and way back. */}
       {projectId && (
-        <Tabs value={scope} onValueChange={choose} className="mb-4">
+        <Tabs value={scope} onValueChange={choose}>
           <TabsList>
             <TabsTrigger value={SCOPE_PROJECT}>
               <Building2 aria-hidden="true" />
@@ -144,6 +140,7 @@ export default function MemoryPage({ projectId = "", initialScope = SCOPE_PROJEC
       {onProject ? (
         <MemoryTimeline
           key={`project:${projectId}`}
+          header={header}
           api={projectApi}
           groups={PROJECT_KIND_GROUPS}
           signedIn={signedIn}
@@ -156,6 +153,7 @@ export default function MemoryPage({ projectId = "", initialScope = SCOPE_PROJEC
       ) : (
         <MemoryTimeline
           key="you"
+          header={header}
           api={userApi}
           groups={USER_KIND_GROUPS}
           binding={projectId ? { projectId, projectName: name } : null}

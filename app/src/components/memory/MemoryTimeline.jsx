@@ -49,6 +49,7 @@ import {
   User,
   X,
 } from "lucide-react";
+import { BarButton } from "@/components/ui/app-bar";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
@@ -493,6 +494,10 @@ export default function MemoryTimeline({
   resetPrompt,
   signedIn = true,
   focusId = "",
+  // The page's header, where there is one: `({ actions, more }) => <PageHeader … />`.
+  // Remember and the list's own menu are then the top bar's (ui/app-bar.jsx),
+  // and the search field has its row to itself. Alone (a scene) they sit beside it.
+  header = null,
 }) {
   const { t, i18n } = useLingui();
   const titleHint = addPlaceholder ?? t`One line, with its number or date if it has one.`;
@@ -625,8 +630,28 @@ export default function MemoryTimeline({
       : undefined,
   });
 
+  const toggleAdding = () => setAdding((v) => !v);
+  const setHistory = (v) => setShowHistory(Boolean(v));
+  const setPause = (next) => run(() => api.setPaused({ paused: Boolean(next) }), t`Could not change that.`);
+  // Radix closes the menu on select, so the confirm has to be asked on the
+  // next tick or the dialog opens into a closing popover and inherits its
+  // exit animation.
+  const askReset = () => setTimeout(() => setResetting(true), 0);
+
   return (
     <div className="space-y-4">
+      {header?.({
+        actions: <BarButton icon={Plus} primary onClick={toggleAdding} aria-expanded={adding}><Trans>Remember</Trans></BarButton>,
+        more: [
+          // "Superseded" said nothing to anyone. A current fact already says
+          // what it replaced; history brings back the old rows themselves,
+          // and anything dismissed.
+          { icon: History, label: <Trans>Show history</Trans>, checked: showHistory, onCheckedChange: setHistory },
+          api.setPaused && { icon: Pause, label: <Trans>Pause remembering</Trans>, checked: paused, disabled: busy, onCheckedChange: setPause },
+          api.reset && { separator: true },
+          api.reset && { icon: Trash2, label: <Trans>Delete everything</Trans>, destructive: true, disabled: busy, onSelect: askReset },
+        ],
+      })}
       {/* Search is the main control, so it gets the width. */}
       <form
         className="flex flex-wrap items-center gap-2"
@@ -649,50 +674,38 @@ export default function MemoryTimeline({
             className="pl-8"
           />
         </div>
-        <Button type="button" onClick={() => setAdding((v) => !v)} aria-expanded={adding}>
-          <Plus /> <Trans>Remember</Trans>
-        </Button>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button type="button" size="icon" variant="ghost" aria-label={t`More`}>
-              <Ellipsis />
+        {!header && (
+          <>
+            <Button type="button" onClick={toggleAdding} aria-expanded={adding}>
+              <Plus /> <Trans>Remember</Trans>
             </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {/* "Superseded" said nothing to anyone. A current fact already
-                says what it replaced; history brings back the old rows
-                themselves, and anything dismissed. */}
-            <DropdownMenuCheckboxItem checked={showHistory} onCheckedChange={(v) => setShowHistory(Boolean(v))}>
-              <History /> <Trans>Show history</Trans>
-            </DropdownMenuCheckboxItem>
-            {api.setPaused && (
-              <DropdownMenuCheckboxItem
-                checked={paused}
-                disabled={busy}
-                onCheckedChange={(next) =>
-                  run(() => api.setPaused({ paused: Boolean(next) }), t`Could not change that.`)
-                }
-              >
-                <Pause /> <Trans>Pause remembering</Trans>
-              </DropdownMenuCheckboxItem>
-            )}
-            {api.reset && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  variant="destructive"
-                  disabled={busy}
-                  // Radix closes the menu on select, so the confirm has to be
-                  // asked on the next tick or the dialog opens into a closing
-                  // popover and inherits its exit animation.
-                  onSelect={() => setTimeout(() => setResetting(true), 0)}
-                >
-                  <Trash2 /> <Trans>Delete everything</Trans>
-                </DropdownMenuItem>
-              </>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button type="button" size="icon" variant="ghost" aria-label={t`More`}>
+                  <Ellipsis />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuCheckboxItem checked={showHistory} onCheckedChange={setHistory}>
+                  <History /> <Trans>Show history</Trans>
+                </DropdownMenuCheckboxItem>
+                {api.setPaused && (
+                  <DropdownMenuCheckboxItem checked={paused} disabled={busy} onCheckedChange={setPause}>
+                    <Pause /> <Trans>Pause remembering</Trans>
+                  </DropdownMenuCheckboxItem>
+                )}
+                {api.reset && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem variant="destructive" disabled={busy} onSelect={askReset}>
+                      <Trash2 /> <Trans>Delete everything</Trans>
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
+        )}
       </form>
 
       {(presentGroups.length > 0 || items?.length > 0 || datePreset !== "any") && (
