@@ -85,15 +85,18 @@ class EditorVideo(SQLModel, table=True):
     applied: dict | None = Field(default=None, sa_column=Column(json_column(), nullable=True))
     # {titles: [..], description, tags: [..]}: written after Apply, edited by hand.
     kit: dict | None = Field(default=None, sa_column=Column(json_column(), nullable=True))
-    # {out, seconds, list_id}: the finished file, relative to the folder, and
-    # the list it was rendered from. No list once a word it shows was respelled.
+    # {out, seconds, list_id, srt}: the finished file, relative to the folder,
+    # and the list it was rendered from. No list once a word it shows was
+    # respelled. ``srt`` is the caption file that render wrote beside it,
+    # absent where it wrote none (a helper from before captions, no words).
     render: dict | None = Field(default=None, sa_column=Column(json_column(), nullable=True))
     # Where the finished file went: {state, link_id, platform, username,
     # publisher, media: {id, mime_type}, bytes, list_id, post_id, url, reason,
-    # title, visibility, at, views, views_read_at}. ``state`` is PublishState;
+    # title, visibility, captions, at, views, views_read_at}. ``state`` is PublishState;
     # ``media`` is the scheduler's name for the file the computer sent it,
-    # kept here so the page never names one; ``views`` is what the scheduler
-    # last reported, absent while unknown.
+    # kept here so the page never names one; ``captions`` is the language of
+    # the caption file that went with the post, "" when none did; ``views``
+    # is what the scheduler last reported, absent while unknown.
     publish: dict | None = Field(default=None, sa_column=Column(json_column(), nullable=True))
     created_at: datetime = Field(default_factory=utcnow, sa_column=Column(utc_datetime(), nullable=False))
     updated_at: datetime = Field(default_factory=utcnow, sa_column=Column(utc_datetime(), nullable=False))
