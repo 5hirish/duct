@@ -118,10 +118,14 @@ export function applyCut(id, listId, compiled) {
   });
 }
 
-/** This computer finished the file at `out`, a path inside the folder, `startedAt` (ms) being when it began. */
-export function recordRender(id, out, seconds, startedAt, captions = "off") {
+/**
+ * This computer finished the file at `out`, a path inside the folder, `startedAt` (ms) being when it began.
+ * `captions` says what became of the words, for the count (`captionsOf`); `srt` is the caption file the
+ * render wrote beside it (`captionFileOf`), kept on the record so the Publish tab can name it and send it.
+ */
+export function recordRender(id, out, seconds, startedAt, captions = "off", srt = null) {
   const took = Math.round((Date.now() - startedAt) / 1000);
-  const request = authedRequest(`${PATH}/${id}/render`, { method: "POST", body: { out, seconds } });
+  const request = authedRequest(`${PATH}/${id}/render`, { method: "POST", body: { out, seconds, ...(srt ? { srt } : {}) } });
   return counted(AnalyticsEvent.EditorVideoRendered, request, () => ({
     [AnalyticsParam.Duration]: Math.round(seconds),
     [AnalyticsParam.Took]: took,
@@ -151,10 +155,14 @@ export function uploadTicket(id, account, bytes) {
   return authedRequest(`${PATH}/${id}/publish/ticket`, { method: "POST", body: { account, bytes } });
 }
 
-/** The person pressed Publish: post the file this computer sent, with the words on the card. */
+/**
+ * The person pressed Publish: post the file this computer sent, with the words on the card. Counted
+ * with whether its caption file went too (`sent`), never the language or a word of it.
+ */
 export function publishVideo(id, card) {
   return counted(AnalyticsEvent.EditorPublished, authedRequest(`${PATH}/${id}/publish`, { method: "POST", body: card }), (video) => ({
     [AnalyticsParam.Destination]: video.publish?.platform,
     [AnalyticsParam.State]: video.publish?.state,
+    [AnalyticsParam.Captions]: video.publish?.captions ? "sent" : "off",
   }));
 }

@@ -35,6 +35,8 @@ import {
   renderIsCurrent,
   renderOut,
   renderRequest,
+  captionFileOf,
+  captionFileOn,
   captionsOf,
   sameDay,
   sameList,
@@ -352,6 +354,21 @@ describe("the helper's jobs", () => {
     expect(captionsOf({ out: "o.mp4", captions: { srt: "o.srt", vtt: "o.vtt", cues: 3 } })).toBe("file");
     expect(captionsOf({ out: "o.mp4", captions: { srt: "o.srt", vtt: "o.vtt", cues: 3, style: "band" } })).toBe("burned");
     for (const result of [{ out: "o.mp4" }, { out: "o.mp4", captions: null }, { out: "o.mp4", captions: { cues: 0 } }, undefined]) expect(captionsOf(result)).toBe("off");
+    // Where the caption file is, for the record: only one the helper said it wrote.
+    expect(captionFileOf({ out: "o.mp4", captions: { srt: "takes/o.srt", vtt: "takes/o.vtt", cues: 3 } })).toBe("takes/o.srt");
+    for (const result of [{ out: "o.mp4" }, { captions: { vtt: "o.vtt" } }, { captions: { srt: 3 } }, { captions: { style: "band" } }, undefined]) expect(captionFileOf(result)).toBe(null);
+  });
+
+  it("reads a render's caption file only under the video's own name", () => {
+    expect(captionFileOn({ out: "takes/demo.edited.mp4", srt: "takes/demo.edited.srt" })).toBe("takes/demo.edited.srt");
+    expect(captionFileOn({ out: "demo.mov", srt: "demo.srt" })).toBe("demo.srt");
+    expect(captionFileOn({ out: "takes/.hidden", srt: "takes/.hidden.srt" })).toBe("takes/.hidden.srt");
+    // Any member writes the record, and it is read on the computer of whoever publishes: no other file.
+    for (const srt of ["takes/other.srt", "clients/acme/call.srt", "takes/demo.edited.mp4.srt", "takes/demo.srt", "../demo.edited.srt", "", 7, undefined]) {
+      expect(captionFileOn({ out: "takes/demo.edited.mp4", srt })).toBe(null);
+    }
+    expect(captionFileOn({ srt: "demo.srt" })).toBe(null);
+    expect(captionFileOn(null)).toBe(null);
   });
 
   it("asks for the words on the video where the helper can draw them, unless the applied list has them off", () => {

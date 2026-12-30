@@ -116,7 +116,7 @@ export const EDITOR_RENDERED = Object.freeze({
   ...EDITOR_PROPOSED,
   status: "rendered",
   applied: { cut: CUT, list_id: LIST_ID, compiled: COMPILED },
-  render: { out: "takes/tax-pot-walkthrough.edited.mp4", seconds: KEPT_SECONDS, list_id: LIST_ID },
+  render: { out: "takes/tax-pot-walkthrough.edited.mp4", seconds: KEPT_SECONDS, list_id: LIST_ID, srt: "takes/tax-pot-walkthrough.edited.srt" },
   kit: {
     titles: [
       "Set tax aside automatically as a freelancer",
@@ -142,15 +142,17 @@ const CHANNEL = Object.freeze({
   publisher_label: "Relay",
 });
 export const EDITOR_OUTLETS = Object.freeze({
-  destinations: [{ ...CHANNEL, max_bytes: 5 * 1024 ** 3, max_seconds: 12 * 3600, thumbnail: true }],
+  destinations: [{ ...CHANNEL, max_bytes: 5 * 1024 ** 3, max_seconds: 12 * 3600, thumbnail: true, captions: true }],
   carriers: ["Relay"],
   connected: ["Relay"],
 });
 export const EDITOR_OUTLETS_TWO = Object.freeze({
   ...EDITOR_OUTLETS,
-  destinations: [...EDITOR_OUTLETS.destinations, { ...CHANNEL, link_id: "5d0c1c1e-0000-4000-8000-000000000002", username: "@solo-app-clips", max_bytes: 5 * 1024 ** 3, max_seconds: 12 * 3600, thumbnail: true }],
+  destinations: [...EDITOR_OUTLETS.destinations, { ...CHANNEL, link_id: "5d0c1c1e-0000-4000-8000-000000000002", username: "@solo-app-clips", max_bytes: 5 * 1024 ** 3, max_seconds: 12 * 3600, thumbnail: true, captions: true }],
 });
-export const EDITOR_OUTLETS_SHORT = Object.freeze({ ...EDITOR_OUTLETS, destinations: [{ ...CHANNEL, max_bytes: 500 * 1024 ** 2, max_seconds: 30, thumbnail: true }] });
+export const EDITOR_OUTLETS_SHORT = Object.freeze({ ...EDITOR_OUTLETS, destinations: [{ ...CHANNEL, max_bytes: 500 * 1024 ** 2, max_seconds: 30, thumbnail: true, captions: true }] });
+/** A scheduler that carries the video and has no place for its caption file. */
+export const EDITOR_OUTLETS_NO_CAPTIONS = Object.freeze({ ...EDITOR_OUTLETS, destinations: [{ ...EDITOR_OUTLETS.destinations[0], captions: false }] });
 export const EDITOR_NO_SCHEDULER = Object.freeze({ destinations: [], carriers: ["Relay"], connected: [] });
 export const EDITOR_NO_CHANNEL = Object.freeze({ destinations: [], carriers: ["Relay"], connected: ["Relay", "Postline"] });
 
@@ -162,6 +164,7 @@ const published = (state, extra = {}) => Object.freeze({
 export const EDITOR_GOING_UP = published("publishing");
 export const EDITOR_PUBLISHED = published("published", {
   url: "https://youtu.be/example",
+  captions: "en",
   views: 1284,
   views_read_at: new Date(Date.now() - 2 * 3600_000).toISOString(),
 });

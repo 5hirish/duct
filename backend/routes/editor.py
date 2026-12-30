@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import posixpath
 import re
 from typing import Annotated
 from uuid import UUID
@@ -333,11 +334,22 @@ class KitEdit(_Body):
 
 
 class Rendered(_Body):
-    """``srt`` is the caption file the render wrote beside ``out``, when it wrote one."""
+    """``srt`` is the caption file the render wrote beside ``out``, when it
+    wrote one. The helper names it after the video, and no other name is
+    kept: any member writes this record, and the page of whoever publishes
+    reads that file off their own computer and sends its words out. A record
+    that could name any file would make one member's click publish another
+    file from the folder."""
 
     out: RelativePath
     seconds: Seconds
     srt: SrtPath | None = None
+
+    @model_validator(mode="after")
+    def _the_videos_own(self) -> Rendered:
+        if self.srt is not None and self.srt != f"{posixpath.splitext(self.out)[0]}.srt":
+            raise ValueError("srt must be the video's own name with .srt")
+        return self
 
 
 class UploadAsk(_Body):

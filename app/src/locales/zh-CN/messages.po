@@ -4130,9 +4130,21 @@ msgstr "标题"
 msgid "Captions"
 msgstr "标题"
 
+#: src/components/editor/PublishControls.jsx
+msgid "Captions are in"
+msgstr "字幕语言"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "Captions file: <0>{captionFile}</0>"
+msgstr "字幕文件：<0>{captionFile}</0>"
+
 #: src/components/editor/CaptionsCard.jsx
 msgid "Captions on the video"
 msgstr "视频上的字幕"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Captions: {captions}"
+msgstr "字幕：{captions}"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Capture durable business context that applies across paid, organic, and product intelligence use cases."

@@ -4492,9 +4492,21 @@ msgstr "キャプション"
 msgid "Captions"
 msgstr "キャプション"
 
+#: src/components/editor/PublishControls.jsx
+msgid "Captions are in"
+msgstr "字幕の言語"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "Captions file: <0>{captionFile}</0>"
+msgstr "字幕ファイル: <0>{captionFile}</0>"
+
 #: src/components/editor/CaptionsCard.jsx
 msgid "Captions on the video"
 msgstr "動画に字幕を入れる"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Captions: {captions}"
+msgstr "字幕: {captions}"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Capture durable business context that applies across paid, organic, and product intelligence use cases."
