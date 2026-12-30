@@ -12,8 +12,9 @@ Duct, so it never does. Three steps, each asked for by the page:
    kept on the video row, never trusted back from the page.
 3. ``publish``: a member's click. The post is created with the title,
    description, tags, visibility and picture they saw, and the row records
-   it. The picture is a frame the computer took, a small JPEG, so it is the
-   one file that does pass through here, on its way to the scheduler.
+   it. The picture is a frame the computer took, a small JPEG, and the
+   caption file is the text the render wrote beside the video: the two files
+   that do pass through here, on their way to the scheduler.
 
 Nothing here runs without that click: no agent tool and no MCP tool reaches
 ``publish`` (backend/AGENTS.md, "Schedulers").
@@ -26,6 +27,7 @@ video is read, at most once per ``VIEWS_FRESH_FOR``, and kept on its
 from __future__ import annotations
 
 import asyncio
+import logging
 import posixpath
 from dataclasses import asdict, dataclass
 from datetime import timedelta
@@ -50,6 +52,7 @@ from service.publishers.base import (
     PublisherSpec,
     RemotePost,
     RemoteStatus,
+    Subtitles,
     Target,
     VideoDetails,
     VideoLimit,
@@ -58,6 +61,8 @@ from service.publishers.base import (
 from service.publishers.registry import all_specs, connected_specs, publisher_for, spec_for
 from service.vendor_keys import VendorNotConnected
 from utils.dates import parse_iso, utcnow
+
+logger = logging.getLogger(__name__)
 
 # Where a long, wide cut goes. Shorts, Reels and TikTok take a vertical clip,
 # which Editor Studio does not make yet (#599, phase 3); when it does, this is
@@ -71,6 +76,10 @@ _MIME = {".mp4": "video/mp4", ".mov": "video/quicktime"}
 THUMBNAIL_MIME = "image/jpeg"
 _THUMBNAIL_NAME = "thumbnail.jpg"
 
+# A video's caption file as the helper writes it beside a render: SubRip text.
+CAPTIONS_MIME = "application/x-subrip"
+_CAPTIONS_NAME = "captions.srt"
+
 # How long a video's view count is kept before its scheduler is asked again.
 # The scheduler that carries a video today refreshes its own posts' numbers
 # about hourly (its adapter's ``reported_posts``), so asking sooner reads the same.
@@ -83,7 +92,8 @@ VIEWS_WAIT_SECONDS = 5.0
 @dataclass(frozen=True)
 class Destination:
     """One linked account a finished video can go to, with the most its
-    scheduler carries there, and whether it sets the video's picture."""
+    scheduler carries there, and whether it sets the video's picture and
+    passes on its caption file."""
 
     link_id: str
     platform: str
@@ -94,6 +104,7 @@ class Destination:
     max_bytes: int
     max_seconds: int
     thumbnail: bool
+    captions: bool
 
 
 def _carries(spec: PublisherSpec) -> dict[str, VideoLimit]:
@@ -114,7 +125,7 @@ def _destination(link: ContentSocialLink, spec: PublisherSpec) -> Destination | 
     return Destination(
         link_id=str(link.id), platform=channel.id, platform_label=channel.label, username=link.username,
         publisher=spec.id, publisher_label=spec.label, max_bytes=limit.max_bytes, max_seconds=limit.max_seconds,
-        thumbnail=spec.takes_thumbnail(channel.id),
+        thumbnail=spec.takes_thumbnail(channel.id), captions=spec.takes_subtitles(channel.id),
     )
 
 
@@ -234,27 +245,66 @@ def state_of(remote: RemotePost) -> PublishState:
     return _STATE.get(remote.status, PublishState.PUBLISHING)
 
 
+@dataclass(frozen=True)
+class CaptionFile:
+    """The caption file beside a render, as the page read it off the person's
+    computer, and the language the person said is spoken in it."""
+
+    text: str
+    language: str
+
+
+async def _hand_over(pub: Publisher, captions: CaptionFile) -> Subtitles | None:
+    """Give the scheduler the caption file, for one post. None when it would
+    not take it: the video took minutes to send and still goes up, and the
+    file is beside it on the person's computer to add by hand."""
+    try:
+        ref = await pub.upload(captions.text.encode(), name=_CAPTIONS_NAME, mime_type=CAPTIONS_MIME)
+    except PublisherError as exc:
+        logger.warning("editor: the scheduler did not take a caption file (%s)", exc.code or exc.status_code)
+        return None
+    return Subtitles(ref=ref, language=captions.language)
+
+
 async def send(
     pub: Publisher, publish: dict, target: Target, *,
-    title: str, description: str, tags: list[str], visibility: Visibility, thumbnail: bytes | None = None,
-) -> RemotePost:
-    """Create the post for the file the computer sent. ``thumbnail`` is the
-    picture the person chose, a JPEG; it goes to the scheduler first, for
-    this post only, and is dropped where the scheduler cannot set one there.
-    A refusal raises ``PublisherError``; a post accepted and then failed
-    comes back FAILED."""
+    title: str, description: str, tags: list[str], visibility: Visibility,
+    thumbnail: bytes | None = None, captions: CaptionFile | None = None,
+) -> tuple[RemotePost, str]:
+    """Create the post for the file the computer sent: the post, and the
+    language of the captions that went with it ("" when none did).
+
+    ``thumbnail`` is the picture the person chose, a JPEG, and ``captions``
+    the caption file of the render. Each goes to the scheduler first, for
+    this post only, and is dropped where the scheduler has no place for it
+    there. The video outranks its captions: a post refused for its caption
+    file is asked for once more without one. Any other refusal raises
+    ``PublisherError``; a post accepted and then failed comes back FAILED."""
     media = publish["media"]
     spec = spec_for(publish.get("publisher"))
+
+    def post(cover: MediaRef | None, said: Subtitles | None) -> Outgoing:
+        return Outgoing(
+            caption=description,
+            targets=(target,),
+            media=(MediaRef(id=media["id"], mime_type=media["mime_type"]),),
+            video=VideoDetails(title=title, visibility=visibility, tags=tuple(tags), thumbnail=cover, subtitles=said),
+        )
+
     async with pub:
         cover = None
         if thumbnail and spec and spec.takes_thumbnail(target.platform):
             cover = await pub.upload(thumbnail, name=_THUMBNAIL_NAME, mime_type=THUMBNAIL_MIME)
-        return await pub.create_post(Outgoing(
-            caption=description,
-            targets=(target,),
-            media=(MediaRef(id=media["id"], mime_type=media["mime_type"]),),
-            video=VideoDetails(title=title, visibility=visibility, tags=tuple(tags), thumbnail=cover),
-        ))
+        said = None
+        if captions and spec and spec.takes_subtitles(target.platform):
+            said = await _hand_over(pub, captions)
+        try:
+            return await pub.create_post(post(cover, said)), said.language if said else ""
+        except PublisherError as exc:
+            if said is None or not exc.subtitles_refused:
+                raise
+            logger.warning("editor: the scheduler refused a caption file; the video goes up without it")
+        return await pub.create_post(post(cover, None)), ""
 
 
 async def ask_status(pub: Publisher, post_id: str) -> RemotePost | None:
@@ -268,12 +318,14 @@ async def ask_status(pub: Publisher, post_id: str) -> RemotePost | None:
 
 
 def record(
-    db: Session, video: EditorVideo, user: User, remote: RemotePost, *, title: str, visibility: Visibility,
+    db: Session, video: EditorVideo, user: User, remote: RemotePost, *,
+    title: str, visibility: Visibility, captions: str = "",
 ) -> EditorVideo:
+    """``captions`` is the language of the caption file that went with the post, "" when none did."""
     return videos.record_publish(
         db, video, user,
         state=state_of(remote), post_id=remote.id, url=remote.url, reason=remote.failure_reason,
-        title=title, visibility=visibility.value,
+        title=title, visibility=visibility.value, captions=captions,
     )
 
 

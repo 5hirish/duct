@@ -72,6 +72,17 @@ class PublisherError(Exception):
     def not_found(self) -> bool:
         return self.status_code == 404
 
+    @property
+    def subtitles_refused(self) -> bool:
+        """The scheduler would have taken the post, and refused it for its
+        subtitle file alone: the same post without one can go."""
+        return self.code == SUBTITLES_REFUSED
+
+
+# What an adapter sets as ``PublisherError.code`` when its vendor refuses a
+# post for its subtitle file, whatever the vendor calls that.
+SUBTITLES_REFUSED = "subtitles_refused"
+
 
 class PostAlreadyOut(Exception):
     """The scheduler has published the post, or is publishing it: nothing
@@ -129,17 +140,29 @@ class Visibility(StrEnum):
 
 
 @dataclass(frozen=True)
+class Subtitles:
+    """What is said in a video, as a file the scheduler already holds, for a
+    viewer to switch on and off. Named apart from a post's ``caption``, which
+    is its words. ``language`` is the one spoken, as a BCP-47 code with a
+    two-letter language ("en", "pt-BR"); the platform labels the track by it."""
+
+    ref: MediaRef
+    language: str
+
+
+@dataclass(frozen=True)
 class VideoDetails:
     """What a video post carries beside its description (the post's caption),
     for the platforms that have a place for it: a title, who may see it,
-    tags, and the picture shown before it plays (``thumbnail``, a file the
-    scheduler already holds). An adapter sends each where its vendor has a
-    field and drops the rest."""
+    tags, the picture shown before it plays (``thumbnail``, a file the
+    scheduler already holds) and what is said in it (``subtitles``). An
+    adapter sends each where its vendor has a field and drops the rest."""
 
     title: str = ""
     visibility: Visibility = Visibility.PRIVATE
     tags: tuple[str, ...] = ()
     thumbnail: MediaRef | None = None
+    subtitles: Subtitles | None = None
 
 
 @dataclass(frozen=True)
@@ -268,7 +291,10 @@ class PublisherSpec:
     the most it carries to each. A platform not listed is one it cannot take
     such a video for, so a scheduler with none is never offered one.
     ``thumbnails``: the platforms where it sets such a video's picture
-    (``VideoDetails.thumbnail``); anywhere else the platform picks a frame."""
+    (``VideoDetails.thumbnail``); anywhere else the platform picks a frame.
+    ``subtitles``: the platforms where it passes on such a video's subtitle
+    file (``VideoDetails.subtitles``); anywhere else that file stays on the
+    person's computer."""
 
     id: str
     label: str
@@ -286,12 +312,16 @@ class PublisherSpec:
     media_per_platform: bool = False
     video: Mapping[str, VideoLimit] = field(default_factory=dict)
     thumbnails: frozenset[str] = frozenset()
+    subtitles: frozenset[str] = frozenset()
 
     def video_limit(self, platform: str) -> VideoLimit | None:
         return self.video.get(platform)
 
     def takes_thumbnail(self, platform: str) -> bool:
         return platform in self.thumbnails
+
+    def takes_subtitles(self, platform: str) -> bool:
+        return platform in self.subtitles
 
     def replies_for(self, platform: str) -> int:
         return self.replies.get(platform, 0)
