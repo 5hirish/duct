@@ -318,12 +318,17 @@ def set_kit(session: Session, video: EditorVideo, kit: dict) -> EditorVideo:
     return _save(session, video)
 
 
-def record_render(session: Session, video: EditorVideo, user: User, *, out: str, seconds: float) -> EditorVideo:
+def record_render(
+    session: Session, video: EditorVideo, user: User, *, out: str, seconds: float, srt: str | None = None,
+) -> EditorVideo:
     """The person's computer finished the file. Only an applied list renders,
     and the record says which one, so a list edited while the render ran
-    still reads as not rendered."""
+    still reads as not rendered. ``srt`` is the caption file the same render
+    wrote beside it, where it wrote one."""
     applied_of(video)
-    video.render = {"out": out, "seconds": seconds, "list_id": video.applied.get("list_id")}
+    video.render = {
+        "out": out, "seconds": seconds, "list_id": video.applied.get("list_id"), **({"srt": srt} if srt else {}),
+    }
     if video.status == EditorStatus.APPLIED.value:
         video.status = EditorStatus.RENDERED.value
     video = _save(session, video)
@@ -367,15 +372,17 @@ def uploading_of(video: EditorVideo) -> dict:
 
 def record_publish(
     session: Session, video: EditorVideo, user: User, *,
-    state: PublishState, post_id: str, url: str, reason: str, title: str, visibility: str,
+    state: PublishState, post_id: str, url: str, reason: str, title: str, visibility: str, captions: str = "",
 ) -> EditorVideo:
     """The scheduler answered the post a member asked for. Publishing is
-    their click (``POST .../publish``), and this is the record of it."""
+    their click (``POST .../publish``), and this is the record of it.
+    ``captions`` is the language of the caption file sent with it, "" when
+    the post went without one."""
     publish = uploading_of(video)
     video.publish = {
         **publish,
         "state": state.value, "post_id": post_id, "url": url, "reason": reason,
-        "title": title, "visibility": visibility, "at": utcnow().isoformat(),
+        "title": title, "visibility": visibility, "captions": captions, "at": utcnow().isoformat(),
     }
     video = _save(session, video)
     if state != PublishState.FAILED:
