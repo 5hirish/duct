@@ -1,6 +1,6 @@
 # Models that run on this computer
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-28
+**Author:** Shirish Kadam · **Updated:** 2026-12-31
 
 The desktop app can turn a recording's voice into words on the person's own
 Mac: no key, no cost, and the recording never leaves the computer. This is
@@ -80,6 +80,16 @@ The 0.4 is a rule of thumb, not measured on a real voice.
 A word belongs to the 20-second window it starts in, so one before a long
 pause is kept once.
 
+## Exact word edges are built, not switched on
+
+The transcript's times are close, not exact: a cut on one can clip a
+syllable. A second model listens to the voice with the words in hand and
+puts each word where its sound is. The shell has that step
+(`local_models/align.rs`), ported from the edit engine's Python aligner and
+held to it by values that aligner printed (`align/golden.py` makes them).
+
+Nothing calls it yet, and no model for it is in the manifest (#966).
+
 ## Each model says how much memory it needs
 
 The download's size does not say: this model is 0.66 GB to fetch and 2.2 GB
@@ -114,3 +124,10 @@ On an M6 with 32 GB, a debug build, 2026-12-25:
 | Most memory: model loaded, then transcribing | 1.4 GB, then 2.2 GB |
 | "Um" and "uh" said by the system voice | 4 of 4 kept |
 | App binary | 15.7 MB, now 39.5 MB |
+
+The word-edge step against the Python aligner, a release build, 2026-12-30:
+
+| Recording | Words | On the same millisecond | Time | Most memory |
+|---|---|---|---|---|
+| 8 minutes | 1,242 | 1,242 | 20 s | 1.3 GB |
+| 27 minutes | 4,312 | 4,312 | 67 s | 1.5 GB |

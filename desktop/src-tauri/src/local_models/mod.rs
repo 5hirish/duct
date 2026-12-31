@@ -25,6 +25,7 @@
 //! Like the editor's commands, none of these returns an `Err`: every outcome
 //! is an answer the page has words for (`Code`).
 
+pub mod align;
 pub mod device;
 pub mod download;
 pub mod engine;
