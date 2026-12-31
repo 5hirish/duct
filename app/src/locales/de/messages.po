@@ -9504,8 +9504,12 @@ msgid "Images"
 msgstr "Bilder"
 
 #: src/lib/yourAi.js
-msgid "Images for your posts"
-msgstr "Bilder für deine Beiträge"
+msgid "Images for anything you make"
+msgstr "Bilder für alles, was du erstellst"
+
+#: src/lib/yourAi.js
+#~ msgid "Images for your posts"
+#~ msgstr "Bilder für deine Beiträge"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Impact × Effort"
@@ -17154,8 +17158,12 @@ msgstr "Wird mit Duct geliefert · Anpassen erstellt deine eigene Kopie"
 #~ msgstr "Shirish"
 
 #: src/lib/yourAi.js
-msgid "Short clips for your posts"
-msgstr "Kurze Clips für deine Beiträge"
+msgid "Short clips for anything you make"
+msgstr "Kurze Clips für alles, was du erstellst"
+
+#: src/lib/yourAi.js
+#~ msgid "Short clips for your posts"
+#~ msgstr "Kurze Clips für deine Beiträge"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Short description"

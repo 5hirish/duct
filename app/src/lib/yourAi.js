@@ -40,8 +40,8 @@ export function tabFor(requested) {
 export const JOBS = [
   { id: "thinking", label: msg`Thinking and writing`, sub: msg`Briefs, audits, answers and drafts`, opens: true },
   { id: "transcripts", label: msg`Transcripts`, sub: msg`The words in your recordings, for cuts and captions`, opens: true },
-  { id: "pictures", label: msg`Pictures`, sub: msg`Images for your posts`, opens: true },
-  { id: "video", label: msg`Video`, sub: msg`Short clips for your posts`, opens: true },
+  { id: "pictures", label: msg`Pictures`, sub: msg`Images for anything you make`, opens: true },
+  { id: "video", label: msg`Video`, sub: msg`Short clips for anything you make`, opens: true },
   { id: "scheduled", label: msg`Scheduled runs`, sub: msg`Your weekly brief, while Duct is closed`, opens: false },
 ];
 

@@ -9504,8 +9504,12 @@ msgid "Images"
 msgstr "画像"
 
 #: src/lib/yourAi.js
-msgid "Images for your posts"
-msgstr "投稿用画像"
+msgid "Images for anything you make"
+msgstr "作成するものすべての画像"
+
+#: src/lib/yourAi.js
+#~ msgid "Images for your posts"
+#~ msgstr "投稿用画像"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Impact × Effort"
@@ -17155,8 +17159,12 @@ msgstr "Ductに付属 · カスタマイズすると独自のコピーが作成�
 #~ msgstr "シリシュ"
 
 #: src/lib/yourAi.js
-msgid "Short clips for your posts"
-msgstr "投稿用のショートクリップ"
+msgid "Short clips for anything you make"
+msgstr "作成するものすべてのショートクリップ"
+
+#: src/lib/yourAi.js
+#~ msgid "Short clips for your posts"
+#~ msgstr "投稿用のショートクリップ"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Short description"
