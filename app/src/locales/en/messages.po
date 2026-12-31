@@ -2298,6 +2298,14 @@ msgstr "A connected account needs reconnecting before the agent can read it."
 msgid "A connection is needed before it can continue."
 msgstr "A connection is needed before it can continue."
 
+#: src/components/models/YourAiOverview.jsx
+msgid "A cut can clip a word."
+msgstr "A cut can clip a word."
+
+#: src/components/editor/CutItDown.jsx
+msgid "A cut can clip the start or end of a word."
+msgstr "A cut can clip the start or end of a word."
+
 #: src/components/workspace/AgentChat.jsx
 msgid "a fallback model"
 msgstr "a fallback model"
@@ -6132,6 +6140,10 @@ msgstr "Cuts applied"
 msgid "Cuts ready to review"
 msgstr "Cuts ready to review"
 
+#: src/components/editor/CutItDown.jsx
+msgid "Cuts you make after this finishes are cleaner."
+msgstr "Cuts you make after this finishes are cleaner."
+
 #: src/lib/skills.js
 msgid "Cuts your own videos: a short out of a long recording, a vertical version, clips joined with music, the ums taken out."
 msgstr "Cuts your own videos: a short out of a long recording, a vertical version, clips joined with music, the ums taken out."
@@ -8020,6 +8032,11 @@ msgid "Finding a source…"
 msgstr "Finding a source…"
 
 #: src/components/editor/FindingCuts.jsx
+#: src/components/editor/JobProgress.jsx
+msgid "Finding each word’s start and end"
+msgstr "Finding each word’s start and end"
+
+#: src/components/editor/FindingCuts.jsx
 msgid "Finding what to cut"
 msgstr "Finding what to cut"
 
@@ -8533,6 +8550,10 @@ msgstr "Get a key from {providerName} →"
 #: src/app/(public)/lead/seo-audit/page.jsx
 #~ msgid "Get a new free audit →"
 #~ msgstr "Get a new free audit →"
+
+#: src/components/models/LocalSetup.jsx
+msgid "Get cleaner cuts"
+msgstr "Get cleaner cuts"
 
 #: src/components/connections/ToolboxHero.jsx
 #: src/components/editor/EditorDesktopHero.jsx
@@ -12724,6 +12745,10 @@ msgstr "One model at {foundAt}"
 #: src/components/audit/AuditWorkspace.jsx
 #~ msgid "One moment — Duct has a quick question"
 #~ msgstr "One moment — Duct has a quick question"
+
+#: src/components/models/LocalSetup.jsx
+msgid "One more download, {total}"
+msgstr "One more download, {total}"
 
 #: src/components/share/ShareSheet.jsx
 msgid "One of your figures may still be in there:"
@@ -19325,6 +19350,10 @@ msgstr "This computer is not set up for transcripts yet. Set it up below, and th
 msgid "This computer is ready for transcripts"
 msgstr "This computer is ready for transcripts"
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "This computer is ready to make cleaner cuts"
+msgstr "This computer is ready to make cleaner cuts"
+
 #: src/components/editor/CutItDown.jsx
 msgid "This computer is ready."
 msgstr "This computer is ready."
@@ -19466,6 +19495,10 @@ msgstr "This Mac is out of space. Free some up, then record again."
 #: src/app/(app)/settings/models/page.jsx
 msgid "This Mac is ready for transcripts"
 msgstr "This Mac is ready for transcripts"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "This Mac is ready to make cleaner cuts"
+msgstr "This Mac is ready to make cleaner cuts"
 
 #: src/components/editor/CutItDown.jsx
 msgid "This Mac is ready."
@@ -20023,6 +20056,14 @@ msgstr "Transcripts will stop until you download it again or add a key."
 #: src/app/(app)/settings/models/page.jsx
 msgid "Transcripts will then use your online model, which sends the recording’s sound online."
 msgstr "Transcripts will then use your online model, which sends the recording’s sound online."
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts, and cuts that land between your words. A recording goes online only when this computer can’t finish it."
+msgstr "Transcripts, and cuts that land between your words. A recording goes online only when this computer can’t finish it."
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts, and cuts that land between your words. Your recordings never leave it."
+msgstr "Transcripts, and cuts that land between your words. Your recordings never leave it."
 
 #: src/components/models/YourAiOverview.jsx
 msgid "Transcripts. A recording goes online only when this computer can’t finish it."

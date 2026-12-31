@@ -67,8 +67,8 @@ export function speechPiece(mp3) {
 }
 
 /**
- * Save a recording's words. `made` is where they were made, for the count
- * alone (`{ here, fellBack }`); it is not sent to the server.
+ * Save a recording's words. `made` is where and how they were made, for the
+ * count alone (`{ here, fellBack, aligned }`); it is not sent to the server.
  */
 export function putTranscript(id, transcript, made = {}) {
   const request = authedRequest(`${PATH}/${id}/transcript`, { method: "PUT", body: transcript });
@@ -77,6 +77,7 @@ export function putTranscript(id, transcript, made = {}) {
     [AnalyticsParam.Duration]: Math.round(transcript.seconds),
     [AnalyticsParam.Place]: made.here ? "here" : "online",
     [AnalyticsParam.FellBack]: String(Boolean(made.fellBack)),
+    [AnalyticsParam.Aligned]: String(Boolean(made.aligned)),
   }));
 }
 

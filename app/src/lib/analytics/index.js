@@ -296,6 +296,7 @@ export const AnalyticsParam = {
   Words: "words",         // words in a transcript
   Place: "place",         // where a transcript was made: "here" (this computer) | "online"
   FellBack: "fell_back",  // "true" when a provider finished a transcript this computer started
+  Aligned: "aligned",      // "true" when the words were put on their real edges on this computer (#966)
   Model: "model",         // a model on this computer, by Duct's own id ("parakeet-v3"), never a provider's key or a path
   Level: "level",         // how hard a cut was asked for: light | medium | heavy
   Cuts: "cuts",           // cuts in a list: all of them on proposed, the ones left on when applied

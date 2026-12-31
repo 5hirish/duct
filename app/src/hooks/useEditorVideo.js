@@ -307,7 +307,8 @@ export function useEditorVideo(videoId, { notices } = {}) {
       setFellBack(fellBackTo(videoId) ?? "");
       step = "propose";
       setPhase(EditorPhase.PROPOSING);
-      setProgress(null);
+      // Whether the words were placed is kept, so the card that lists the steps keeps the one it showed.
+      setProgress((last) => (last?.edges ? { edges: true } : null));
       keep(await proposeCut(videoId, level, marks));
       idle();
     } catch (error) {

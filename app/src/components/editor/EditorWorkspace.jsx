@@ -292,7 +292,7 @@ export default function EditorWorkspace({ video, canEdit, phase, progress, start
           {player && watch}
           <div className={cn("min-w-0", !player && "max-w-2xl")}>
             {[EditorPhase.TRANSCRIBING, EditorPhase.PROPOSING].includes(phase) ? (
-              <FindingCuts phase={phase} progress={progress} onCancel={actions.cancel} />
+              <FindingCuts phase={phase} progress={progress} edges={Boolean(speech?.edges)} onCancel={actions.cancel} />
             ) : progressCard || (
               <CutItDown
                 transcribed={Boolean(words)}

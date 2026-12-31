@@ -45,7 +45,7 @@ export default function JobProgress({ phase, progress, startedAt, now = Date.now
   // A sentence, so it goes under the title: beside it, it would squeeze the title in a narrow column.
   let note = null;
   if (phase === EditorPhase.TRANSCRIBING) {
-    title = progress?.stage === "transcribe" ? t`Writing down what you say` : t`Getting the audio ready`;
+    title = progress?.stage === "edges" ? t`Finding each word’s start and end` : progress?.stage === "transcribe" ? t`Writing down what you say` : t`Getting the audio ready`;
     if (pieces > 1) detail = t`Part ${piece} of ${pieces}`;
   } else if (phase === EditorPhase.PROPOSING) {
     title = t`Reading the transcript for cuts`;

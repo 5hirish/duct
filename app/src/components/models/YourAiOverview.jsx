@@ -23,9 +23,9 @@ import { Card, CardFooter, cardLinkClass } from "@/components/ui/card";
 import { TileGrid } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
 import DeviceArt from "./DeviceArt";
-import LocalSetup from "./LocalSetup";
+import LocalSetup, { SetupKind } from "./LocalSetup";
 import SourceMark from "./SourceMark";
-import { LocalState } from "@/lib/localModels";
+import { LocalState, edgesToGet, readyEdgesModel, speechSetUp } from "@/lib/localModels";
 import { isMac } from "@/lib/shell";
 import { FIX_SIGN_IN, FIX_TURN_ON, sentenceList, sourceName } from "@/lib/yourAi";
 
@@ -81,7 +81,12 @@ export function Welcome() {
  * `model` is the shell's row for the transcript model (its name is not shown
  * here: the card is about the computer, and the model is one click in).
  */
-function ComputerCard({ device, model, lead, href, mayGoOnline = false, inUse = true, left = null, onSetUp, onStop }) {
+/**
+ * @param model   this computer's set-up for transcripts, as one row (`speechSetUp`).
+ * @param cleaner the model that finds word edges is here too, so her cuts land between words.
+ * @param edges   `{ model, left }` while that model is the one part still to get, else null.
+ */
+function ComputerCard({ device, model, cleaner = false, edges = null, lead, href, mayGoOnline = false, inUse = true, left = null, onSetUp, onStop }) {
   const { t } = useLingui();
   const mac = isMac();
   const ready = model.state === LocalState.READY;
@@ -106,7 +111,15 @@ function ComputerCard({ device, model, lead, href, mayGoOnline = false, inUse = 
           <Trans>Ready for transcripts. You’re using an online model instead.</Trans>
         ) : mayGoOnline ? (
           // She let transcripts go online when this computer cannot finish one, so "never" would be untrue.
-          ready ? <Trans>Transcripts. A recording goes online only when this computer can’t finish it.</Trans> : <Trans>Can make transcripts.</Trans>
+          !ready ? (
+            <Trans>Can make transcripts.</Trans>
+          ) : cleaner ? (
+            <Trans>Transcripts, and cuts that land between your words. A recording goes online only when this computer can’t finish it.</Trans>
+          ) : (
+            <Trans>Transcripts. A recording goes online only when this computer can’t finish it.</Trans>
+          )
+        ) : ready && cleaner ? (
+          <Trans>Transcripts, and cuts that land between your words. Your recordings never leave it.</Trans>
         ) : ready ? (
           <Trans>Transcripts. Your recordings never leave it.</Trans>
         ) : (
@@ -115,9 +128,15 @@ function ComputerCard({ device, model, lead, href, mayGoOnline = false, inUse = 
       </p>
       <CardFooter className="flex-wrap gap-x-3 gap-y-1">
         {ready ? (
-          <Link href={href} scroll={false} className={TEXT_LINK}>
-            <Trans>What runs here</Trans>
-          </Link>
+          <>
+            {/* Her transcripts work here; what would put her cuts between words is one more download, said with why. */}
+            {edges && (
+              <LocalSetup className="w-full" kind={SetupKind.EDGES} note={<Trans>A cut can clip a word.</Trans>} model={edges.model} left={edges.left} onSetUp={onSetUp} onStop={onStop} />
+            )}
+            <Link href={href} scroll={false} className={TEXT_LINK}>
+              <Trans>What runs here</Trans>
+            </Link>
+          </>
         ) : (
           <LocalSetup className="w-full" model={model} left={left} lead={lead} onSetUp={onSetUp} onStop={onStop} />
         )}
@@ -139,8 +158,9 @@ export function SourceCards({ sources, jobs = [], loading, accountsHref, account
   const jobLabel = (id) => i18n._(jobs.find((job) => job.id === id).label);
   // What a key would add: the jobs nothing runs yet.
   const missing = jobs.filter((job) => !job.pending && !job.ready).map((job) => i18n._(job.label));
-  const computer = local?.supported ? local.models?.find((model) => model.job === "transcripts") : null;
+  const computer = local?.supported ? speechSetUp(local) : null;
   const computerOn = computer?.state === LocalState.READY;
+  const more = computerOn ? edgesToGet(local) : null;
   // False once she chose an online model for transcripts: the card then makes
   // no promise about recordings she sends there.
   const transcripts = jobs.find((job) => job.id === "transcripts");
@@ -204,7 +224,19 @@ export function SourceCards({ sources, jobs = [], loading, accountsHref, account
           </Card>
         ))}
       {!loading && computer && (
-        <ComputerCard device={local.device} model={computer} lead={!first && !computerOn} href={jobHref?.("transcripts") || accountsHref} mayGoOnline={localMayGoOnline} inUse={transcriptsHere} left={leftOf(computer.id)} onSetUp={onSetUp} onStop={onStop} />
+        <ComputerCard
+          device={local.device}
+          model={computer}
+          cleaner={Boolean(readyEdgesModel(local))}
+          edges={more ? { model: more, left: leftOf(more.id) } : null}
+          lead={!first && !computerOn}
+          href={jobHref?.("transcripts") || accountsHref}
+          mayGoOnline={localMayGoOnline}
+          inUse={transcriptsHere}
+          left={leftOf(computer.id)}
+          onSetUp={onSetUp}
+          onStop={onStop}
+        />
       )}
       {!loading && (
         <Card className="border-dashed bg-transparent">
