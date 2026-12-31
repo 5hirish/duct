@@ -170,6 +170,12 @@ def _listed(
     return [(listings[row.group_id], row) for row in rows if artifact_type(row) == _APP]
 
 
+def listed_app(db: Session, project_id: UUID, app_id: UUID) -> tuple[AppListing, Artifact] | None:
+    """One app of the project's list beside its newest version, or None for an
+    id the project does not list or that is no longer an app."""
+    return next(iter(_listed(db, project_id, only=[app_id])), None)
+
+
 def _description(row: Artifact) -> str:
     """The one line under an app's name: what its manifest says it does."""
     manifest = (row.meta or {}).get("manifest")

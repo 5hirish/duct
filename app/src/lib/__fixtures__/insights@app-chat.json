@@ -1,0 +1,91 @@
+[
+  {
+    "event": "pipeline_started",
+    "status": "running",
+    "autonomy": "ask",
+    "autonomy_configured": "ask"
+  },
+  {
+    "event": "step_started",
+    "step_id": "read_post",
+    "label": "Read the post",
+    "status": "running"
+  },
+  {
+    "event": "step_finished",
+    "step_id": "read_post",
+    "label": "Read the post",
+    "status": "success"
+  },
+  {
+    "event": "post_draft_updated",
+    "post_id": "00000001-5a17-4000-8000-000000000001"
+  },
+  {
+    "event": "step_started",
+    "step_id": "rewrite_post",
+    "label": "Rewrote the words · 53 words to 38",
+    "status": "running"
+  },
+  {
+    "event": "step_finished",
+    "step_id": "rewrite_post",
+    "label": "Rewrote the words · 53 words to 38",
+    "status": "success"
+  },
+  {
+    "event": "agent_message_chunk",
+    "text": "Cut it from 53 words to 38, and the line about the full breakdown is gone.\n\nThe hashtags, the six slides and the time are as they were."
+  },
+  {
+    "event": "message_stop"
+  },
+  {
+    "event": "token_usage",
+    "input_tokens": 18400,
+    "output_tokens": 300,
+    "cache_read_tokens": 11040,
+    "cache_creation_tokens": 0,
+    "total_tokens": 18700,
+    "model": "claude-sonnet-5-5",
+    "context_window": 200000,
+    "scope": "thread"
+  },
+  {
+    "event": "pipeline_finished",
+    "status": "success"
+  },
+  {
+    "__send__": "Why post it at 9:00?"
+  },
+  {
+    "event": "step_started",
+    "step_id": "read_numbers",
+    "label": "Read your posts’ numbers · 9 Instagram posts",
+    "status": "running"
+  },
+  {
+    "event": "step_finished",
+    "step_id": "read_numbers",
+    "label": "Read your posts’ numbers · 9 Instagram posts",
+    "status": "success"
+  },
+  {
+    "event": "agent_message_chunk",
+    "text": "Your Instagram posts did best at 9:00 in the morning, from 9 posts with numbers. Wednesday is the day your plan has open for it."
+  },
+  {
+    "event": "message_stop"
+  },
+  {
+    "event": "token_usage",
+    "input_tokens": 19100,
+    "output_tokens": 120,
+    "cache_read_tokens": 11460,
+    "cache_creation_tokens": 0,
+    "total_tokens": 19220,
+    "model": "claude-sonnet-5-5",
+    "context_window": 200000,
+    "scope": "thread"
+  }
+]

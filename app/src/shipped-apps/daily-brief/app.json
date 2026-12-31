@@ -4,12 +4,18 @@
   "icon": "lightbulb",
   "manifest": {
     "description": "One thing worth posting today, from what happened in your business this week.",
-    "display": ["page"],
+    "display": [
+      "page"
+    ],
     "capabilities": {
-      "tools": ["ask_duct", "post_ideas", "storage"],
+      "tools": [
+        "ask_duct",
+        "post_ideas",
+        "storage"
+      ],
       "reasons": {
         "post_ideas": "Reads this week's work to find what is worth a post.",
-        "ask_duct": "Opens Canvas with the request for a draft typed in."
+        "ask_duct": "Types a request for a draft, for you to send."
       }
     }
   },

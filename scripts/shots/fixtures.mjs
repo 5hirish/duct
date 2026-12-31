@@ -89,6 +89,15 @@ export function insightsFrames() {
   ];
 }
 
+// The chat beside Post studio (#981): she asks for the top draft to be
+// shorter, Duct opens that draft, rewrites it and says what it changed and
+// what it left, then answers a question about the hour. It is a recording the
+// smoke test plays too (app/scripts/smoke-agent-workspaces.mjs); here the mock
+// streams it to a session whose caller names it (`x-duct-shot: app-chat`).
+export function appChatFrames() {
+  return recorded("insights@app-chat.json");
+}
+
 // A source with an entity is a pull the way the agent reports one now: a
 // tool_activity row, started then finished under one id, which the app draws
 // with the connector's logo. The older sessions' labelled steps stay steps.

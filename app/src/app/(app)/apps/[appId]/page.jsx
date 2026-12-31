@@ -12,14 +12,26 @@
 // project's list (unlisted since, another project's, a report's) gets the
 // same "not here" as one that never existed: the list is the page's answer
 // to "is this an app of yours".
+//
+// Duct's chat is beside the app, closed until Ask Duct is pressed (#981):
+// the Canvas agent, told which app this is (`AppChat`, in the split every
+// workspace uses, `AppBeside`). Whether it is open is remembered per app in
+// this browser. Nothing about it is asked of the server, and nothing runs,
+// until it is first opened; with it closed the page is what it was.
+// A request the app hands over (`ask_duct`) opens it and is typed there for
+// the person to send, and when Duct finishes a turn the app is told the
+// project changed and reads again (`AppPageContext`).
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LayoutGrid } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
+import AppBeside, { AskDuctButton } from "@/components/apps/AppBeside";
 import { AppAccessLine } from "@/components/apps/AppCard";
+import AppChat from "@/components/apps/AppChat";
 import PinToggle, { PinRefusalNote } from "@/components/apps/PinToggle";
+import { AppPageContext } from "@/components/artifacts/host/AppView";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import LoadError from "@/components/LoadError";
 import { Button } from "@/components/ui/button";
@@ -29,6 +41,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { SkeletonDocument } from "@/components/ui/skeleton";
 import { useLeaveOnProjectSwitch } from "@/hooks/useActiveProjectId";
 import { useApps } from "@/hooks/useApps";
+import { useChatBeside } from "@/hooks/useChatBeside";
 import { APPS_ROUTE, isPinned, pinCount } from "@/lib/appPins";
 import { getArtifact, resolveArtifact } from "@/lib/artifactsApi";
 import { isSessionExpired } from "@/lib/authFetch";
@@ -39,7 +52,6 @@ const HTTP_NOT_FOUND = 404;
 const APP_COLUMN = "max-w-6xl";
 // The page is a window (.app-main-fill): each box down to the app's frame passes on the height that is left.
 const FILLS = "min-h-0 flex-1";
-
 export default function AppPage() {
   const { t } = useLingui();
   const { appId } = useParams();
@@ -77,6 +89,7 @@ export default function AppPage() {
   const title = app?.title || row?.title || t`App`;
   const { full } = pinCount(pins, maxPins);
   const shown = !missing && !failed && Boolean(row);
+  const chat = useChatBeside(listedId, projectId);
 
   return (
     // The top bar is this page's header, so under it the app starts at once; anything else gets a page's air.
@@ -86,8 +99,14 @@ export default function AppPage() {
         title={title}
         status={app && !missing ? <AppAccessLine app={app} members={members} className="text-sm" /> : null}
         actions={app && !missing && (
-          <PinToggle compact title={title} pinned={isPinned(pins, app.app_id)} full={full} onToggle={() => togglePin(app.app_id)} />
+          <>
+            {/* The one way to Duct from here: kept on a phone, where the other controls fold. */}
+            {shown && <AskDuctButton open={chat.open} onToggle={chat.toggle} />}
+            <PinToggle compact title={title} pinned={isPinned(pins, app.app_id)} full={full} onToggle={() => togglePin(app.app_id)} />
+          </>
         )}
+        // The app's Access list opens on this line where the bar has no room for it (AppAccess).
+        stateListed={shown}
       />
 
       {missing && (
@@ -115,13 +134,36 @@ export default function AppPage() {
       {!missing && !failed && !row && <SkeletonDocument label={t`Loading the app`} />}
 
       {shown && (
-        <Reveal className={cn("flex flex-col gap-3", FILLS)}>
-          <PinRefusalNote refusal={refusal} max={maxPins} className="mt-3" />
-          {/* The cap is given here too: StoredArtifactRun centres its column
-              in whatever holds it, which on a wide screen moved the app's
-              left edge off its title's (check:layout, at 2560 and 3840). */}
-          <StoredArtifactRun artifact={row} className={APP_COLUMN} fill />
-        </Reveal>
+        <AppBeside
+          name={title}
+          open={chat.open}
+          bring={chat.bring}
+          working={chat.session.working}
+          chat={chat.opened && (
+            <AppChat
+              projectId={projectId}
+              app={app}
+              draft={chat.asked}
+              fresh={chat.fresh}
+              onExample={chat.type}
+              onNew={chat.startNew}
+              onCanvas={chat.onCanvas}
+              onTurnEnded={chat.turnEnded}
+              onSession={chat.setSession}
+              stopper={chat.stopper}
+            />
+          )}
+        >
+          <AppPageContext.Provider value={chat.forApp}>
+            <Reveal className={cn("flex flex-col gap-3", FILLS)}>
+              <PinRefusalNote refusal={refusal} max={maxPins} className="mt-3" />
+              {/* The cap is given here too: StoredArtifactRun centres its column
+                  in whatever holds it, which on a wide screen moved the app's
+                  left edge off its title's (check:layout, at 2560 and 3840). */}
+              <StoredArtifactRun artifact={row} className={APP_COLUMN} fill />
+            </Reveal>
+          </AppPageContext.Provider>
+        </AppBeside>
       )}
     </Page>
   );

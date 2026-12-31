@@ -1,5 +1,5 @@
-"""``read_posts``, ``skip_draft`` and ``take_back``: the project's posts as
-answers a person gives (#963).
+"""``read_posts``, ``skip_draft``, ``take_back`` and ``restore_words``: the
+project's posts as answers a person gives (#963, #981).
 
 The Post studio app opens on the draft that has waited longest for a yes. One
 ``read_posts`` answers everything it draws: the drafts with their words and
@@ -21,7 +21,16 @@ code Content Studio's own screens run (``agents/content/drafts.py``):
 * ``take_back`` cancels one scheduled post's booking and makes it a draft
   again. Nothing is deleted. All it can ask of a scheduler is to cancel.
 
-Neither runs until the member has said yes to that one for this app
+A third write puts something back. A waiting draft whose words Duct changed
+from a chat says so (``changed`` on the draft: who, when, and the reference
+``restore_words`` takes), for as long as nobody has edited the words since
+(``service/post_words.py``):
+
+* ``restore_words`` puts back the title, words, hashtags and replies the draft
+  had before that change. Only a waiting draft's: a scheduled post's words are
+  also the scheduler's, and changing those is the post's own screen's job.
+
+None of the three runs until the member has said yes to that one for this app
 (``catalogue.ACTS``, held in ``tools.run_call``).
 
 **Nothing here publishes.** Saying yes is ``publish_post``, which the page
@@ -71,9 +80,11 @@ from agents.content.schema import POST_TYPES, ContentStatus
 from models.content import ContentPlan, ContentPost, ContentSocialLink
 from service.analytics import capture_event
 from service.app_host.tools import (
-    EVENT_DRAFT_SKIPPED, EVENT_POST_TAKEN_BACK, EVENT_POSTS_SHOWN, AppCall, _limited, _Refused, app_name, local_day, ok, refused,
+    EVENT_DRAFT_SKIPPED, EVENT_POST_TAKEN_BACK, EVENT_POSTS_SHOWN, EVENT_WORDS_RESTORED, AppCall, _limited, _Refused,
+    app_name, local_day, ok, refused,
 )
 from service.content_metrics import metric_value
+from service.post_words import ChangedSince, last_changes, restore as restore_post_words
 from service.publishers import PublisherError
 from service.publishers.registry import spec_for
 from service.ratelimit import RateLimit
@@ -93,6 +104,9 @@ WENT_OUT_ALL = "all"
 _READS = RateLimit(limit=30, window_seconds=600.0)
 _SKIPS = RateLimit(limit=30, window_seconds=600.0)
 _TAKE_BACKS = RateLimit(limit=10, window_seconds=600.0)
+_RESTORES = RateLimit(limit=30, window_seconds=600.0)
+# Who changed a draft's words. One value today; a code, so a second is not a change to this one's meaning.
+CHANGED_BY_DUCT = "duct"
 
 # How long each string may be. The words are what the person says yes to, so
 # they are whole for every channel Duct writes for but a blog and Facebook,
@@ -241,8 +255,13 @@ def _row(post: Any, shown: PostPictures) -> dict[str, Any]:
     }
 
 
-def _full(post: Any, shown: PostPictures, *, accounts: dict, plan_day: date | None, slot: BestSlot | None, tz: ZoneInfo) -> dict[str, Any]:
-    """A post the person answers: everything they need to see before a yes."""
+def _full(
+    post: Any, shown: PostPictures, *, accounts: dict, plan_day: date | None, slot: BestSlot | None, tz: ZoneInfo,
+    change: Any = None,
+) -> dict[str, Any]:
+    """A post the person answers: everything they need to see before a yes.
+    ``change`` is the activity row of an agent's change to its words that can
+    still be undone, told as who, when and the reference for ``restore_words``."""
     video = post.video if shown.video and isinstance(post.video, dict) else None
     seconds = video.get("duration_seconds") if video else None
     return {
@@ -269,6 +288,7 @@ def _full(post: Any, shown: PostPictures, *, accounts: dict, plan_day: date | No
         "written": _when(post.created_at, tz)["day"],
         "plan_day": plan_day.isoformat() if plan_day else None,
         "suggested": {**_when(slot.at, tz), "reason": slot.reason, "posts": slot.posts} if slot else None,
+        "changed": {"by": CHANGED_BY_DUCT, "edit": str(change.id), **_when(change.created_at, tz)} if change is not None else None,
         **accounts,
     }
 
@@ -365,11 +385,17 @@ def read_posts(ctx: AppCall, arguments: dict) -> dict:
     slots = next_slots(session, project_id, {c[0] for p in to_answer if (c := known_channels(p.platforms))}, now=now, tz_name=tz.key)
     accounts = _Accounts(linked_accounts(session, project_id), project_publishing(session, project_id, ctx.project.user_id))
     reasons = failure_reasons(session, project_id, to_answer)
+    # Only a waiting draft's words can be put back here (``restore_words``),
+    # and only by the member whose chat changed them.
+    changes = last_changes(session, project_id, [posts[p.id] for p in waiting], ctx.user.id)
 
     def full(p: Any) -> dict[str, Any]:
         post = posts[p.id]
         slot = slots.get(next(iter(known_channels(post.platforms)), ""))
-        return _full(post, shown[post.id], accounts=accounts.of(post), plan_day=plan_days.get(post.id), slot=slot, tz=tz)
+        return _full(
+            post, shown[post.id], accounts=accounts.of(post), plan_day=plan_days.get(post.id), slot=slot, tz=tz,
+            change=changes.get(post.id),
+        )
 
     not_out, room = _that_fit(
         ({**full(p), **_when(p.scheduled_at, tz), "scheduler_said": clip(reasons.get(p.id), REASON_MAX_CHARS)} for p in refused_ones), _FULL_MAX_CHARS,
@@ -491,8 +517,33 @@ def take_back(ctx: AppCall, arguments: dict) -> dict:
     return _answered(ctx, post, "waiting", cancelled=booked)
 
 
+def restore_words(ctx: AppCall, arguments: dict) -> dict:
+    """One ``restore_words`` call: a waiting draft gets back the words it had
+    before Duct changed them from a chat, by the reference ``read_posts`` gave
+    as ``changed.edit``. Refused: ``bad_arguments``, ``not_found``,
+    ``not_waiting`` (it is no longer a waiting draft), ``changed_since`` (the
+    words were edited again, or already put back), ``rate_limited``."""
+    edit = _uuid(arguments.get("edit"))
+    if edit is None:
+        return refused("bad_arguments", "restore_words takes edit as the reference read_posts gave in changed.")
+    try:
+        post = _post_of(ctx, "restore_words", arguments.get("post"))
+    except _Refused as no:
+        return no.result
+    if post.status != ContentStatus.DRAFT:
+        return refused("not_waiting", "That post is not a waiting draft any more.")
+    if (limit := _limited(_RESTORES, str(ctx.user.id))) is not None:
+        return limit
+    try:
+        restore_post_words(ctx.session, post, edit, user_id=ctx.user.id)
+    except ChangedSince:
+        return refused("changed_since", "Those words were changed again since, so they stay as they are.")
+    capture_event(EVENT_WORDS_RESTORED, {"app": app_name(ctx)})
+    return _answered(ctx, post, "waiting", restored=True)
+
+
 __all__ = [
     "ACCOUNTS_LINKED", "ACCOUNTS_LISTED", "GOING_OUT_LISTED", "HANDLE_MAX_CHARS", "HASHTAGS_LISTED", "HASHTAG_MAX_CHARS", "NOT_OUT_LISTED", "REASON_MAX_CHARS",
     "SLIDES_LISTED", "SLIDE_MAX_CHARS", "STATUS_NO_POSTS", "STATUS_POSTS", "TITLE_MAX_CHARS", "WAITING_LISTED", "WENT_OUT_ALL", "WENT_OUT_LATEST",
-    "WENT_OUT_LISTED", "WORDS_MAX_CHARS", "read_posts", "skip_draft", "take_back",
+    "WENT_OUT_LISTED", "WORDS_MAX_CHARS", "read_posts", "restore_words", "skip_draft", "take_back",
 ]

@@ -2,24 +2,24 @@
 // the time it would go out and why that one, and the three answers. One that
 // did not go out leads the same way, with what the scheduler said.
 //
-// What was made for her leads and fits the width it is given: the slides are
-// a strip that scrolls sideways, a picture keeps its own shape, a clip sits on
-// a stage. The card has three layouts, by its own width. Under 34.75rem, where
-// the words no longer fit beside a slide, it is one column: the visual takes
-// the row, the words fold to two lines, and the answers are a bar that stays
-// at the bottom of the window for as long as the draft is on screen. From
-// there the words sit beside the visual with the answers under them, and from
-// 59rem the answers have a column of their own.
+// What was made for her leads and fits its width: slides are a strip that
+// scrolls sideways, a picture keeps its shape, a clip sits on a stage. The
+// card has three layouts, by its own width. Under 34.75rem, where the words
+// no longer fit beside a slide, it is one column: the visual takes the row,
+// the words fold to two lines, and the answers are a bar that stays at the
+// bottom of the window while the draft is on screen. From there the words sit
+// beside the visual with the answers under them, and from 59rem the answers
+// have a column of their own.
 //
 // The filled button opens Duct's own publish dialog, which the page that holds
-// this app draws and answers. Nothing here can publish.
+// this app draws. Nothing here can publish.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useAsset } from "duct/host";
 import { Card, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "duct/ui";
 import { AlertTriangle, ChevronDown, ChevronLeft, ChevronRight, Play, RotateCcw } from "lucide-react";
 import { REASONS } from "./posts";
-import { CalendarClock, FOCUS, Glyph, ICON, NOTE, Picture, Press, Said, WRAPS } from "./parts";
+import { CalendarClock, FOCUS, Glyph, ICON, NOTE, Picture, Press, Said, Small, WRAPS } from "./parts";
 
 // A mark over a picture is dark whatever the picture and the theme, so it reads on both.
 const OVER = "rounded-full bg-black/60 text-white";
@@ -28,9 +28,9 @@ const PILL = `${OVER} px-2 py-0.5 text-xs leading-4 whitespace-nowrap tabular-nu
 const CLEAR = `scroll-mb-36 ${FOCUS}`;
 const ARROW = `pointer-events-auto flex size-11 items-center justify-center rounded-lg ${CLEAR}`;
 const PARAS = "whitespace-pre-line";
-// The empty lines between paragraphs. Folded, the words keep their breaks and lose these: a fold that lands on one shows "…" on a line of its own.
+// The empty lines between paragraphs, lost while folded: a fold landing on one shows "…" on a line of its own.
 const GAPS = /\n\s*\n/g;
-// Beside a visual the words are two lines, run together. Where the answers have their own column there is room for six, as written.
+// Beside a visual the words are two lines; six where the answers have their own column.
 const FOLDED = "line-clamp-2 @min-[59rem]/lead:line-clamp-6 @min-[59rem]/lead:whitespace-pre-line";
 const BOX = "overflow-hidden rounded-xl bg-muted ring-1 ring-foreground/10";
 // How big a slide's own words are set, by how many there are.
@@ -80,7 +80,7 @@ function Slide({ slide }) {
   return <span className="absolute inset-0 grid grid-cols-2 gap-px">{files.map((file) => <span key={file} className="min-h-0 overflow-hidden bg-muted"><Picture file={file} className="size-full object-cover" /></span>)}</span>;
 }
 
-/** The slides, side by side in a strip as wide as it is given: one beside the words, as many as fit above them. */
+/** The slides, in a strip as wide as it is given: one beside the words, as many as fit above them. */
 function Slides({ slides, total }) {
   const strip = useRef(null);
   const [prev, next] = [useRef(null), useRef(null)];
@@ -128,7 +128,7 @@ function Slides({ slides, total }) {
   );
 }
 
-/** One picture, at its own shape: as wide as it is given, and never taller than the window is likely to be. */
+/** One picture, at its own shape, never taller than the window is likely to be. */
 function One({ lead }) {
   return (
     <div role="img" aria-label={lead.title} className={`flex min-h-40 shrink-0 justify-center ${BOX}`} style={fits(15)}>
@@ -146,7 +146,7 @@ function Clip({ file, name }) {
   return <span role="status" className="m-auto px-4 text-center text-sm text-muted-foreground">{loading ? "Getting the video…" : "The video didn’t load. Change it opens it on Canvas."}</span>;
 }
 
-/** A clip's still, upright: beside the words at its own width, and in the one column on a stage as wide as the row. */
+/** A clip's still, upright: beside the words at its own width, else on a stage as wide as the row. */
 function Movie({ lead }) {
   const [playing, setPlaying] = useState(false);
   const { video, length } = lead;
@@ -175,7 +175,7 @@ function Media({ lead }) {
   return lead.picture ? <One lead={lead} /> : null;
 }
 
-/** Where it goes, its title and its words. With a visual the words fold short, tags and all, so what was made is what she sees. */
+/** Where it goes, its title and its words. With a visual they fold short, tags and all. */
 function Words({ lead, visual }) {
   const [open, setOpen] = useState(false);
   const [long, setLong] = useState(false);
@@ -209,7 +209,7 @@ function Words({ lead, visual }) {
 function SkipMenu({ line, disabled, onSkip }) {
   return (
     <DropdownMenu modal={false}>
-      {/* The trigger itself, not a component inside it: the menu needs the element, and a function component has no ref to give. */}
+      {/* The trigger itself, not a component inside it: the menu needs the element. */}
       <DropdownMenuTrigger disabled={disabled} className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50 ${SIDE} ${FOCUS}`}>
         Skip<ChevronDown className={`${ICON} @max-[22.5rem]/lead:hidden`} aria-hidden="true" />
       </DropdownMenuTrigger>
@@ -222,12 +222,11 @@ function SkipMenu({ line, disabled, onSkip }) {
   );
 }
 
-// The answers. In the one column they are a bar across the card's foot that stays
-// at the bottom of the window while the draft is on screen, and rests where the card ends.
+// The answers. In the one column they are a bar that stays at the bottom of
+// the window while the draft is on screen, and rests where the card ends.
 const BAR = "flex flex-wrap items-center gap-2 border-border bg-card @max-[34.75rem]/lead:sticky @max-[34.75rem]/lead:bottom-0 @max-[34.75rem]/lead:z-10 @max-[34.75rem]/lead:order-last @max-[34.75rem]/lead:-mx-8 @max-[34.75rem]/lead:mt-2 @max-[34.75rem]/lead:-mb-8 @max-[34.75rem]/lead:border-t @max-[34.75rem]/lead:px-8 @max-[34.75rem]/lead:py-3 @max-[22rem]/app:-mx-4! @max-[22rem]/app:-mb-4! @max-[22rem]/app:px-4! @max-[22.5rem]/lead:gap-1";
-// The filled one has the row beside the words, and in the bar the room the other two leave.
-// Where all three cannot share the bar, it has a row again and the other two share the next.
-// On a phone the three are a squeeze: the two quiet ones give up their air and a size, the filled one keeps its own.
+// The filled one has its row beside the words, and in the bar the room the other two leave;
+// on a phone the two quiet ones give up their air and a size.
 const MAIN = "w-full @max-[34.75rem]/lead:w-auto @max-[34.75rem]/lead:grow @max-[22.5rem]/lead:px-2 @max-[18rem]/lead:w-full";
 const SIDE = "grow basis-28 @max-[34.75rem]/lead:grow-0 @max-[34.75rem]/lead:basis-auto @max-[22.5rem]/lead:px-1 @max-[22.5rem]/lead:text-xs @max-[18rem]/lead:grow";
 const QUIET = `@max-[22.5rem]/lead:border-transparent ${SIDE}`;
@@ -236,20 +235,24 @@ const QUIET = `@max-[22.5rem]/lead:border-transparent ${SIDE}`;
  * @param lead     `postsScreen(...).lead`.
  * @param busy     Whether an answer to this post is on its way: its buttons wait.
  * @param refused  `{ at, line }` for the last press that did nothing, or null.
- * @param on       What each press does: `publish()`, `change()`, `skip(reason)`.
+ * @param on       What each press does: `publish()`, `change()`, `skip(reason)`, `undo()`, `stop()`.
+ * @param held     Whether Duct is working on this draft now: it says so beside its answers, which wait.
  */
-export default function Lead({ lead, busy, refused, on }) {
+export default function Lead({ lead, busy, refused, on, held }) {
+  const waits = busy || held;
+  const mark = `flex flex-wrap items-center gap-x-2 ${NOTE}`;
   const visual = Boolean(lead.slides.length || lead.picture || lead.kindCode === "video");
   return (
-    // Clipped, never hidden: the card's corners cut the bar's, and a card that scrolled would hold the bar inside it.
+    // Clipped, never hidden: a card that scrolled would hold the bar inside it.
     <Card size="lg" role="article" aria-labelledby="lead" className="@container/lead @max-[22rem]/app:p-4! @max-[38.875rem]/app:overflow-clip">
       <div className="flex flex-wrap items-start gap-x-7 gap-y-5 @max-[34.75rem]/lead:flex-col @max-[34.75rem]/lead:items-stretch @max-[34.75rem]/lead:gap-3">
         <Media lead={lead} />
-        {/* In the one column these two hold nothing of their own: the bar stays in view for as long as the whole card does. */}
+        {/* In the one column these two hold nothing: the bar stays in view as long as the card does. */}
         <div className="flex min-w-0 flex-col gap-5 @min-[59rem]/lead:flex-row @min-[59rem]/lead:gap-8 @max-[34.75rem]/lead:contents" style={{ flex: "1 1 18rem" }}>
           <Words lead={lead} visual={visual} />
           <div className="flex max-w-xl min-w-0 flex-col gap-3 @min-[59rem]/lead:w-72 @min-[59rem]/lead:shrink-0 @max-[34.75rem]/lead:contents">
             <div className="flex flex-col gap-3 @max-[34.75rem]/lead:mt-3">
+              {!held && lead.edit && <p className={mark}>Changed by Duct, from your chat.<Small variant="ghost" disabled={busy} onClick={on.undo}>Undo</Small></p>}
               {lead.refused ? (
                 <>
                   {lead.was && <p className={NOTE}>It was set for {lead.was}.</p>}
@@ -266,10 +269,11 @@ export default function Lead({ lead, busy, refused, on }) {
               )}
             </div>
             <div className={BAR}>
-              {!lead.refused && lead.when && <p className="hidden basis-full text-sm font-semibold @max-[34.75rem]/lead:block">{lead.when}</p>}
-              <Press className={MAIN} disabled={busy} onClick={on.publish}>{lead.refused ? <><RotateCcw className={ICON} aria-hidden="true" />Try again</> : "Approve and schedule"}</Press>
-              <Press variant="outline" className={QUIET} onClick={on.change}>Change it</Press>
-              {!lead.refused && <SkipMenu line={lead.skip} disabled={busy} onSkip={on.skip} />}
+              {held ? <p role="status" className={`basis-full ${mark}`}>Duct is working on this draft.<Small variant="ghost" onClick={on.stop}>Stop</Small></p>
+                : !lead.refused && lead.when && <p className="hidden basis-full text-sm font-semibold @max-[34.75rem]/lead:block">{lead.when}</p>}
+              <Press className={MAIN} disabled={waits} onClick={on.publish}>{lead.refused ? <><RotateCcw className={ICON} aria-hidden="true" />Try again</> : "Approve and schedule"}</Press>
+              <Press variant="outline" className={QUIET} disabled={held} onClick={on.change}>Change it</Press>
+              {!lead.refused && <SkipMenu line={lead.skip} disabled={waits} onSkip={on.skip} />}
             </div>
             <Said at={lead.post} refused={refused} />
             <p className="text-xs text-muted-foreground">{lead.next}</p>

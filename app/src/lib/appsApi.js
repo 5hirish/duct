@@ -1,10 +1,11 @@
 "use client";
 
 /**
- * The Apps section's two calls (#915): what is listed under Apps in a
- * project with the caller's pins, and replacing those pins.
+ * The Apps section's calls: what is listed under Apps in a project with the
+ * caller's pins, replacing those pins (#915), and which conversation the
+ * caller carries on beside one app (#981).
  *
- * Both are the caller's own view of one project (`/api/user/apps`, backend
+ * All are the caller's own view of one project (`/api/user/apps`, backend
  * routes/apps.py; a non-member gets a 404). The app-host calls on the same
  * router (`/api/user/apps/{id}/call`) are `lib/appHost.js`'s.
  *
@@ -53,4 +54,20 @@ export async function setPinnedApps(projectId, appIds) {
   const out = await authedRequest(appsPath(projectId, "/pins"), { method: "PUT", body: { app_ids: appIds } });
   // A backend that answers without the list (the fixture one) kept what was sent.
   return Array.isArray(out?.pins) ? out.pins : appIds;
+}
+
+/**
+ * The conversation the caller carries on beside this app, or "" when they
+ * have not asked Duct anything there yet (also from a server from before
+ * #981, which has no such route: the chat then starts new each visit).
+ * Theirs alone; reading it starts nothing.
+ */
+export async function getAppChat(projectId, appId) {
+  try {
+    const out = await authedRequest(appsPath(projectId, `/${encodeURIComponent(appId)}/chat`));
+    return typeof out?.conversation_id === "string" ? out.conversation_id : "";
+  } catch (err) {
+    if (err?.status === 404) return "";
+    throw err;
+  }
 }

@@ -1,22 +1,18 @@
 // Post studio's rules and words, with nothing drawn: which screen it is on,
-// which post leads, what each list shows, when a post was written, goes out or
-// went out, what is said after a press, and the two requests a button types
-// into Canvas.
+// which post leads, what each list shows, what is said after a press, and the
+// two requests a button types for Duct.
 //
-// Kept apart from the components so each rule is one plain function: the
-// app's unit tests call them with the answers Duct can give and check what
-// follows.
+// Each rule is one plain function, which the app's unit tests call.
 //
 // What Duct answers is its own contract (the tool named read_posts):
 //   { status: "posts" | "no_posts", today, channel, counts, channels,
 //     waiting, not_out, going_out, went_out }
 // and a refusal carries a code. `today` is the day as Duct used it, and every
-// "Wednesday" here is counted from that one. `counts` are of every post there
-// is; a list shorter than its count was cut. Every field is read defensively.
+// "Wednesday" here is counted from it. `counts` are of every post there is; a
+// list shorter than its count was cut. Every field is read defensively.
 //
-// The words are the approved design's. Each line says who did it, so nothing
-// reads as posted without her, and nobody is blamed for a post that did not
-// go out.
+// Each line says who did it, so nothing reads as posted without her, and
+// nobody is blamed for a post that did not go out.
 
 /** What an answer says there is. */
 export const STATUS = { posts: "posts", none: "no_posts" };
@@ -24,7 +20,7 @@ export const STATUS = { posts: "posts", none: "no_posts" };
 /** The refusal codes the app words itself; any other is Duct's fault, said plainly. */
 export const CODE = {
   noHost: "no_host", turnedOff: "turned_off", rateLimited: "rate_limited", signedOut: "signed_out", timeout: "timeout", needsClick: "needs_click", busy: "busy",
-  needsConsent: "needs_consent", notFound: "not_found", notWaiting: "not_waiting", notScheduled: "not_scheduled", alreadyOut: "already_out", notConnected: "not_connected", schedulerFailed: "scheduler_failed",
+  needsConsent: "needs_consent", notFound: "not_found", notWaiting: "not_waiting", notScheduled: "not_scheduled", alreadyOut: "already_out", notConnected: "not_connected", schedulerFailed: "scheduler_failed", changedSince: "changed_since",
 };
 
 /** Every screen the app has. One is on at a time (`screenOf`). */
@@ -37,7 +33,7 @@ export const OPEN = { post: "post", toChange: "post_to_change", planner: "planne
 export const OUTCOME = { scheduled: "scheduled", posted: "posted", nothing: "nothing" };
 
 /** What a press was for, which decides what a refusal of it means. */
-export const ACT = { skip: "skip", take: "take", publish: "publish", canvas: "canvas", page: "page", planner: "planner" };
+export const ACT = { skip: "skip", take: "take", undo: "undo", stop: "stop", publish: "publish", canvas: "canvas", page: "page", planner: "planner" };
 
 /** How many posts "Went out" asks for: the last three, or as many as Duct will list. */
 export const WENT = { latest: "latest", all: "all" };
@@ -55,7 +51,7 @@ export const REASONS = [
 ];
 
 /** Said under a button that types a request. */
-export const ASK_NOTE = "It types the request into Canvas. You decide whether to send it.";
+export const ASK_NOTE = "It types the request for Duct. You decide whether to send it.";
 
 /** Rows each list opens on; the rest are behind "See all". */
 export const CUT = { also: 4, going: 4, went: 3 };
@@ -72,7 +68,7 @@ const many = (n, one, other) => `${n} ${n === 1 ? one : other}`;
 const own = (table, key) => (typeof key === "string" && Object.hasOwn(table, key) ? table[key] : "");
 const capital = (words) => words.charAt(0).toUpperCase() + words.slice(1);
 
-// --- days and hours ---------------------------------------------------------------------
+// --- days and hours ---
 // A day is "YYYY-MM-DD" and nothing else, counted in days since 1970 where it is compared.
 
 const DAY = /^\d{4}-(\d{2})-(\d{2})$/;
@@ -96,7 +92,7 @@ export function localDay(now = new Date()) {
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 }
 
-/** The reader's time zone, which decides every day and hour Duct answers with, the suggested one included. */
+/** The reader's time zone, which decides every day and hour Duct answers with. */
 export function localZone() {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || "";
@@ -143,7 +139,7 @@ export function writtenLine(post, today) {
   return `Written ${when}, for ${/\d$/.test(slot) ? `the ${slot}` : `${slot}’s`} slot in your plan`;
 }
 
-// --- names ------------------------------------------------------------------------------
+// --- names ---
 
 export const channelName = (code) => own(CHANNELS, code);
 const channelsOf = (post) => list(post?.channels).filter((code) => channelName(code));
@@ -163,7 +159,7 @@ export function lengthOf(video) {
 
 const KIND = { slideshow: "Carousel", video: "Short video", image: "Picture", text: "Text post" };
 
-/** "Carousel, 6 slides", "Short video, 0:24", "Text post": what she is about to approve, the replies that go with it included. */
+/** "Carousel, 6 slides", "Short video, 0:24", "Text post": what she is about to approve, replies included. */
 export function kindLine(post) {
   const name = own(KIND, post?.kind) || "Post";
   const slides = whole(post?.slides_total);
@@ -183,7 +179,7 @@ export function compact(value) {
   return String(n);
 }
 
-// --- requests -----------------------------------------------------------------------------
+// --- requests ---
 // The app's own words and a channel's name from the table above. Never a word
 // of a post: a title or a scheduler's sentence may be anybody's.
 
@@ -194,7 +190,7 @@ export function newPostRequest(channel) {
 }
 export const FIRST_POST_REQUEST = "Draft my first post.";
 
-// --- the lead -----------------------------------------------------------------------------
+// --- the lead ---
 
 /** Why the time beside a draft is that one. */
 export function whyLine(suggested, channel) {
@@ -230,21 +226,24 @@ const leadOf = (post, refused, today) => {
     written: writtenLine(post, today), when: whenLine(post.suggested), why: whenLine(post.suggested) ? whyLine(post.suggested, channel) : "",
     was: refused ? whenLine(post) : "", said: refused ? text(post.scheduler_said) : "",
     skip: skipLine(post, today), next: nextLine(post),
+    // The change of Duct's that Undo puts back, while nobody has edited the words since.
+    edit: text(post.changed?.edit),
   };
 };
 
-// --- the lists --------------------------------------------------------------------------------
+// --- the lists ---
 
 const rowOf = (post) => ({ post: post.post, title: titleOf(post), marks: channelsOf(post), where: whereLine(post), kind: post.kind, picture: post.picture || null });
 
 /** What is known about a post whose time passed with no word back (Duct's `awaiting_why`). */
+const NO_ANSWER = "Your scheduler did not answer. Duct asks it again when you open this.";
 const AWAITING = {
   still_queued: "Your scheduler has not sent it yet.",
-  timeout: "Your scheduler did not answer. Duct asks it again when you open this.", unreachable: "Your scheduler did not answer. Duct asks it again when you open this.", busy: "Your scheduler did not answer. Duct asks it again when you open this.",
+  timeout: NO_ANSWER, unreachable: NO_ANSWER, busy: NO_ANSWER,
   key: "Paste a fresh key in Toolbox.", not_connected: "Connect your scheduler again in Toolbox.", refused: "Your scheduler would not say.", not_booked: "No scheduler holds this one.",
 };
 
-/** A post going out: the channel and the time, never an account, because which ones it was booked for is not kept. */
+/** A post going out: the channel and the time, never an account: which it was booked for is not kept. */
 const goingRow = (post, just) => ({
   ...rowOf(post), at: post.awaiting_result ? "Should be out by now" : whenLine(post) || "No time set", late: Boolean(post.awaiting_result),
   sub: [whereLine(post), post.post === just && !post.awaiting_result ? "scheduled just now" : ""].filter(Boolean).join(" · "),
@@ -274,7 +273,7 @@ export function topLine(answer) {
 /** The chips, most posts first as Duct orders them; one channel has nothing to choose between. */
 export const chipsOf = (answer) => list(answer?.channels).map((one) => one.channel).filter((code) => channelName(code));
 
-/** Whether every list holds every post its count speaks of, so a channel can be picked with no asking. */
+/** Whether every list is whole, so a channel can be picked with no asking. */
 export function isWhole(answer) {
   const counts = countsOf(answer?.counts);
   return list(answer?.waiting).length >= counts.waiting && list(answer?.not_out).length >= counts.not_out && list(answer?.going_out).length >= counts.going_out && list(answer?.went_out).length >= counts.posted;
@@ -289,7 +288,7 @@ export function narrow(answer, channel) {
 }
 
 const LISTS = [["waiting", "waiting"], ["not_out", "not_out"], ["going_out", "going_out"], ["went_out", "posted"]];
-/** The answer without one post, which has just been answered: its row goes and its count is one less. */
+/** The answer without one post, just answered: its row goes and its count is one less. */
 export function without(answer, post) {
   const next = { ...answer, counts: countsOf(answer.counts) };
   for (const [key, count] of LISTS) {
@@ -328,7 +327,7 @@ export function postsScreen(answer, { lead = "", just = "" } = {}) {
   };
 }
 
-// --- what is said after a press ------------------------------------------------------------------
+// --- what is said after a press ---
 
 /** After a skip. The day is said only when the draft was in her plan. */
 export function skippedLine(answer, today) {
@@ -337,7 +336,7 @@ export function skippedLine(answer, today) {
   return `Skipped${reason ? ` as “${reason}”` : ""}.${day ? ` ${capital(day)} is marked skipped in your plan.` : ""}`;
 }
 export const takenLine = (title) => `“${title}” is a draft again. Nothing was deleted.`;
-/** After the publish dialog closed: the hour is the one Duct now holds, read again, never one the app worked out. */
+/** After the publish dialog closed: the hour is the one Duct holds, read again, never worked out here. */
 export function publishedLine(outcome, answer, post) {
   if (outcome === OUTCOME.posted) return "Posted. You’ll find it under Went out.";
   const row = list(answer?.going_out).find((one) => one.post === post);
@@ -345,14 +344,16 @@ export function publishedLine(outcome, answer, post) {
   return `Scheduled${where && when ? ` for ${where}, ${when}` : ""}. You can take it back under Going out.`;
 }
 
-const OFF = { [ACT.skip]: "Skipping a draft", [ACT.take]: "Taking a post back" };
+const OFF = { [ACT.skip]: "Skipping a draft", [ACT.take]: "Taking a post back", [ACT.undo]: "Putting words back" };
+const FAILED = "That didn’t go through. Try again in a moment.";
 const CLOSED = {
   [ACT.publish]: "The publish dialog didn’t open. Try again in a moment.",
-  [ACT.canvas]: "Canvas didn’t open. Open Canvas from the menu on the left and ask Duct for this there.",
+  [ACT.canvas]: "The chat didn’t open. Open Canvas from the menu on the left and ask Duct for this there.",
   [ACT.page]: "That page didn’t open. You’ll find it in Content Studio, in the menu on the left.",
   [ACT.planner]: "Planner didn’t open. You’ll find it under Apps, in the menu on the left.",
-  [ACT.skip]: "That didn’t go through. Try again in a moment.", [ACT.take]: "That didn’t go through. Try again in a moment.",
 };
+/** After Undo on a draft Duct changed. */
+export const UNDONE = "Your earlier words are back.";
 
 /**
  * What a refused press says, and whether the posts are read again because they
@@ -361,21 +362,22 @@ const CLOSED = {
  */
 export function refusedPress(act, refusal) {
   const { code, why } = refusal || {};
-  if (code === CODE.needsClick || code === CODE.busy) return { line: act === ACT.publish || own(OFF, act) ? "" : CLOSED[act], again: false };
+  if (code === CODE.needsClick || code === CODE.busy) return { line: act === ACT.publish || own(OFF, act) ? "" : (CLOSED[act] || FAILED), again: false };
   if (code === CODE.rateLimited) return { line: "Try again in a moment.", again: false };
-  if (act === ACT.canvas || act === ACT.page || act === ACT.planner) return { line: CLOSED[act], again: false };
-  // She said no when the page asked, or switched it off since. Either way it is off, and only she can turn it on.
+  if (act === ACT.canvas || act === ACT.page || act === ACT.planner) return { line: (CLOSED[act] || FAILED), again: false };
+  // She said no when the page asked, or switched it off since: only she can turn it on.
   if (own(OFF, act) && (code === CODE.needsConsent || code === CODE.turnedOff)) return { line: `${OFF[act]} is switched off for this app. Open Access, above this app, to switch it on.`, again: false };
   if (code === CODE.notWaiting) return { line: "That draft was already answered.", again: true };
+  if (code === CODE.changedSince) return { line: "Those words were changed again, so they stay.", again: true };
   if (code === CODE.alreadyOut) return { line: "It already went out, so it can’t be taken back.", again: true };
   if (code === CODE.notConnected) return { line: "Still scheduled. Connect your scheduler again in Toolbox to cancel it.", again: false };
   if (code === CODE.schedulerFailed) return { line: `Still scheduled. ${why === "key" ? "Paste a fresh key in Toolbox, then try again." : "Try again in a moment."}`, again: false };
   // Nobody knows yet whether it was done, so the posts say.
   if (code === CODE.notScheduled || code === CODE.notFound || code === CODE.timeout) return { line: "", again: true };
-  return { line: CLOSED[act] || "", again: false };
+  return { line: (CLOSED[act] || FAILED) || "", again: false };
 }
 
-// --- refusals and which screen is on ----------------------------------------------------------------
+// --- refusals and which screen is on ---
 
 /** The refusal in a thrown HostError: its code, and what else the answer held. */
 export function refusalOf(error) {
@@ -383,7 +385,7 @@ export function refusalOf(error) {
 }
 
 const SAFE = "Nothing is lost, and what is scheduled still goes out.";
-/** A reading that did not finish: whose side it was on, what is safe, and whether asking again can help. */
+/** A reading that did not finish: whose side, what is safe, and whether asking again can help. */
 export function failedWords(refusal) {
   if (refusal?.code === CODE.rateLimited) return { line: `Post studio asked a lot of times in a row. ${SAFE} Try again in a moment.`, retry: true };
   if (refusal?.code === CODE.signedOut) return { line: `You are signed out of Duct. ${SAFE} Sign in, then open Post studio again.`, retry: false };

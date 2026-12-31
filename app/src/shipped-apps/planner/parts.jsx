@@ -28,7 +28,7 @@ const MAX_ROWS = 14;
 /** A button of the app's: filled for the one thing to do next, at a finger's size. */
 export const Press = ({ className = "", ...props }) => <Button className={`${TARGET} ${props.variant ? "px-3" : "px-4"} ${className}`} {...props} />;
 
-// --- marks the kit has no icon for ---------------------------------------------------------
+// --- marks the kit has no icon for ---
 
 function Drawn({ d, className = ICON }) {
   return (
@@ -48,7 +48,7 @@ const KIND_PATHS = {
 };
 export const KindIcon = ({ kind, className }) => (KIND_PATHS[kind] ? <Drawn d={KIND_PATHS[kind]} className={className} /> : null);
 
-// --- channels ---------------------------------------------------------------------------------
+// --- channels ---
 
 // Each channel's own mark and colour, as the rest of Duct draws them (simple-icons, CC0).
 const MARKS = {
@@ -82,7 +82,7 @@ export function Tile({ channel, box = "size-6 rounded-md", mark = "size-3.5" }) 
   );
 }
 
-// --- where a post stands -------------------------------------------------------------------------
+// --- where a post stands ---
 
 const STATES = {
   [POST.posted]: { icon: Check, tone: "text-success", tint: "bg-success/15" },
@@ -98,7 +98,7 @@ export function StateIcon({ state, className = "size-3 shrink-0" }) {
   return <Icon className={`${className} ${tone}`} aria-hidden="true" />;
 }
 
-// --- a post, as a row ---------------------------------------------------------------------------------
+// --- a post, as a row ---
 
 export function DayMark({ day: { dow, date, isToday } }) {
   return (
@@ -155,7 +155,7 @@ export function Rows({ rows, plain = false, onAct }) {
   );
 }
 
-// --- the card, the fold and the lines -----------------------------------------------------------------------
+// --- the card, the fold and the lines ---
 
 // Ring geometry: a circle of this radius in a 120 box.
 const RING_RADIUS = 52;

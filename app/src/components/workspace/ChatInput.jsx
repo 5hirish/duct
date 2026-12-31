@@ -84,6 +84,11 @@ export default function ChatInput({
   // The chat's folders (`hooks/useChatFolders`), for an agent that works in
   // folders on the person's computer. Null keeps the plain paperclip.
   folders = null,
+  // False where a file has nowhere to go yet: the chat beside an app before
+  // its first message, which starts the conversation and is words alone
+  // (components/apps/AppChat.jsx). No paperclip, and a dropped or pasted
+  // file says why it was not taken.
+  attach = true,
 }) {
   const { t } = useLingui();
   const placeholderText = placeholder ?? t`Ask a follow-up question…`;
@@ -156,6 +161,10 @@ export default function ChatInput({
   }
 
   async function addFiles(files) {
+    if (!attach) {
+      if (files.length) setNotice(t`Send your first message, then add a file.`);
+      return;
+    }
     const added = [];
     for (const file of files) {
       const mediaType = mediaTypeFor(file.name, file.type);
@@ -284,7 +293,7 @@ export default function ChatInput({
 
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-2.5 pb-2.5">
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-            {folders?.supported ? (
+            {!attach ? null : folders?.supported ? (
               <AttachMenu folders={folders} onFiles={() => fileRef.current?.click()} disabled={disabled} />
             ) : (
               <Button

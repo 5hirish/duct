@@ -53,8 +53,8 @@ const ON_CHANNEL = { blog: "my blog" };
 const KINDS = { text: ["text post", "text posts"], slideshow: ["carousel", "carousels"], video: ["short video", "short videos"], image: ["picture", "pictures"] };
 
 /** Said under a button that types a request, and when Canvas or a page did not open. */
-export const ASK_NOTE = "It types the request into Canvas. You decide whether to send it.";
-export const CANVAS_CLOSED = "Canvas didn’t open. Open Canvas from the menu on the left and ask Duct for this there.";
+export const ASK_NOTE = "It types the request for Duct. You decide whether to send it.";
+export const CANVAS_CLOSED = "The chat didn’t open. Open Canvas from the menu on the left and ask Duct for this there.";
 export const PAGE_CLOSED = "That page didn’t open. You’ll find it in Content Studio, in the menu on the left.";
 
 /** Posts from earlier weeks shown above this week; the rest are counted and stay in the whole plan. */
@@ -77,7 +77,7 @@ const many = (n, one, other) => `${n} ${n === 1 ? one : other}`;
 const percent = (part, all) => (all > 0 ? Math.min(100, (100 * part) / all) : 0);
 const own = (table, key) => (typeof key === "string" && Object.hasOwn(table, key) ? table[key] : "");
 
-// --- days -------------------------------------------------------------------------------
+// --- days ---
 // A day is "YYYY-MM-DD" and nothing else, counted in days since 1970 where it is compared.
 
 const DAY = /^\d{4}-(\d{2})-(\d{2})$/;
@@ -127,7 +127,7 @@ export function period(plan) {
 /** "9:00" from "09:00". */
 const clock = (time) => (/^\d{2}:\d{2}$/.test(time || "") ? time.replace(/^0/, "") : "");
 
-// --- names ------------------------------------------------------------------------------
+// --- names ---
 
 export const channelName = (code) => own(CHANNELS, code);
 export const kindWord = (kind, n = 1) => own(KINDS, kind)[n === 1 ? 0 : 1] || "";
@@ -167,7 +167,7 @@ export function actionOf(row) {
   return row?.state === POST.notOut && row.not_out_because === "day_passed" && refitRequest(row) ? DO.fit : "";
 }
 
-// --- the plan, as the screen is drawn from it ----------------------------------------------
+// --- the plan, as the screen is drawn from it ---
 
 /** Every row, read once: its day as a number beside what the answer says. */
 function rowsOf(plan) {
@@ -343,7 +343,7 @@ export function planMenu(answer) {
   return { open: open?.id || "", lines, more: more > 0 ? `${many(more, "older plan is", "older plans are")} in Content Studio.` : "" };
 }
 
-// --- the whole plan ------------------------------------------------------------------------
+// --- the whole plan ---
 
 const chipOf = (row) => {
   const channels = channelsOf(row);
@@ -379,7 +379,7 @@ export function wholePlan(answer) {
   return { boxes, loose: rows.filter((row) => row.at_day === null || row.at_day >= to).map(chipOf), states };
 }
 
-// --- why this plan ---------------------------------------------------------------------------
+// --- why this plan ---
 
 const JUDGED_ON = { reach: "How many people each post reaches.", engagement: "Comments, shares and saves, not likes.", intent: "Saves and shares, not likes." };
 // Why a channel gets what it gets, where the plan kept no sentence for it.
@@ -413,7 +413,7 @@ export function whyOf(plan) {
   };
 }
 
-// --- no plan yet --------------------------------------------------------------------------------
+// --- no plan yet ---
 
 const extra = (count, listed) => (count > listed ? ` and ${count - listed} more` : "");
 
@@ -443,7 +443,7 @@ export const EXAMPLE_WEEK = [
   { dow: "Fri", channel: "tiktok", kind: "video", topic: "What you released, in 30 seconds" },
 ];
 
-// --- what a button types into Canvas ----------------------------------------------------------------
+// --- what a button types into Canvas ---
 //
 // One hard rule. A request holds the app's own fixed words, a day and a
 // channel's name from the table above, and nothing else. Never a plan's name,
@@ -479,7 +479,7 @@ export function newPlanRequest(from) {
   return shortDay(from) && `Plan my posts for the two weeks from ${shortDay(from)}.`;
 }
 
-// --- refusals and screens ------------------------------------------------------------------------------
+// --- refusals and screens ---
 
 /** What the kit's HostError says, as `{ code }`. */
 export const refusalOf = (error) => ({ code: text(error?.code) || "failed" });

@@ -16,7 +16,7 @@
       "reasons": {
         "site_check": "Reads your homepage, or a competitor's, the way a search engine does.",
         "audit_summary": "Reads the last full audit stored in your project, to lead with it.",
-        "ask_duct": "Opens Canvas with the request for an audit or a fix typed in."
+        "ask_duct": "Types a request for an audit or a fix, for you to send."
       }
     }
   },

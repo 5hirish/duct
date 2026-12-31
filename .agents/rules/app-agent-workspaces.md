@@ -25,6 +25,9 @@ session protocol: `app/src/lib/agentSession.js` (the pure reducer) and
 hook with `workspace/AgentChat` and `workspace/SplitWorkspace` and keeps only
 its right pane, its own events in `onEvent`, and its copy;
 `app/src/components/content/ContentWorkspace.jsx` is the reference. How the
+The chat beside an app (#981, `components/apps/AppChat.jsx`) is the same shell
+with the app as its right pane and no left pane until Ask Duct is pressed
+(`leftHidden`); its rules are in `lib/appChat.js`. How the
 transcript, composer, working line and document pane work, and why:
 [`docs/engineering/app-agent-workspace.md`](../../docs/engineering/app-agent-workspace.md).
 Read it before changing any of them.

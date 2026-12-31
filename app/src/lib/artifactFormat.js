@@ -562,6 +562,14 @@ export const PICK = "ai.getduct/notifications/pick";
 export const ASSETS_HYDRATE = "ai.getduct/assets/hydrate";
 export const ASSETS_REQUEST = "ai.getduct/assets/request";
 export const DIAGRAM_RENDER = "ai.getduct/diagrams/render";
+// The page that holds an app tells it the project changed under it (Duct
+// finished a job in the chat beside it, #981). It says that and nothing more:
+// the app reads again through its own tools, as it read the first time.
+export const PROJECT_CHANGED = "ai.getduct/notifications/project-changed";
+// And what Duct is doing there now: `{ working, post }`, the post being the
+// one it has open, by the reference the app already holds, or "". So the one
+// thing Duct is changing can say so and hold its buttons.
+export const DUCT_WORKING = "ai.getduct/notifications/duct-working";
 
 // A stage is the third. MCP keeps what its spec does not name under
 // `experimental` in the capabilities each side declares at `ui/initialize`,

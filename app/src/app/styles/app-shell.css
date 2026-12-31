@@ -80,7 +80,8 @@
   /* The top bar is the page's header (ui/app-bar.jsx), so the page starts
      with its work: 1.25rem under the bar, 1rem on a phone. It was 2rem above
      a title band of its own. */
-  padding: clamp(1rem, 3vw, 1.25rem) clamp(1rem, 3vw, 2rem) 5rem;
+  --page-gutter: clamp(1rem, 3vw, 2rem);
+  padding: clamp(1rem, 3vw, 1.25rem) var(--page-gutter) 5rem;
 }
 
 .app-main {
@@ -117,6 +118,25 @@
   min-height: min-content;
   padding-top: 0;
   padding-bottom: 0;
+}
+
+/* An app with Duct's chat beside it (components/apps/AppBeside.jsx, #981).
+   The split runs to the region's edges, so the chat meets the sidebar as it
+   does on Canvas, and the app keeps the page's gutter inside its own pane:
+   with the chat closed that is exactly where the app sat before. With it
+   open the page's width cap is lifted too, as a workspace has none: on a wide
+   screen a chat floating in a centred column had no left edge. */
+.app-beside {
+  margin-inline: calc(-1 * var(--page-gutter));
+}
+
+.app-beside-app {
+  padding-inline: var(--page-gutter);
+}
+
+.app-main-fill:has(> [data-slot="page"] > .app-beside[data-app-chat="open"]) {
+  max-width: 100%;
+  margin: 0;
 }
 
 .report-detail-title {

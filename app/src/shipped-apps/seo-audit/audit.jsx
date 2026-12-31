@@ -96,9 +96,9 @@ export const MAX_GROUP_CHECKS = 6;
 export const MAX_RUNS = 6;
 
 /** Said where a button's request did not reach Canvas. */
-export const CANVAS_CLOSED = "Canvas didn't open. Open Canvas from the menu on the left and ask Duct for this there.";
+export const CANVAS_CLOSED = "The chat didn't open. Open Canvas from the menu on the left and ask Duct for this there.";
 /** Said under the button that types a request, before it is pressed. */
-export const ASK_NOTE = "It types the request into Canvas. You decide whether to send it. About three minutes, on the AI you connected.";
+export const ASK_NOTE = "It types the request for Duct. You decide whether to send it. About three minutes, on the AI you connected.";
 
 // A warning is half a pass, as Duct scores it; a question at or above the
 // first share reads as passing, at or above the second as worth a look.
@@ -235,7 +235,7 @@ export function countLine(answer) {
   return parts.join(" ");
 }
 
-/** The colour of the ring: the share that passes of the checks that answered, so one still unread is not held against the site. */
+/** The colour of the ring: the share that passes of the checks that answered, so one unread is not held against the site. */
 export function ringTone(checks) {
   const { pass, total, unread } = tally(checks);
   return shareTone(total > unread ? pass / (total - unread) : null);
@@ -548,7 +548,7 @@ export function problemTitle(check) {
   }
 }
 
-// --- what a button types into Canvas -------------------------------------------------
+// --- what a button types into Canvas ---
 //
 // One hard rule. A request holds the app's own fixed words, her site's host,
 // a fix's number, a date and the audit's reference, and nothing else. Never
@@ -624,7 +624,7 @@ export async function withAudit(result, ask) {
   return { ...result, audit: stored?.audit && typeof stored.audit === "object" ? stored.audit : null };
 }
 
-// --- refusals and screens --------------------------------------------------------------
+// --- refusals and screens ---
 
 /** A refusal as the app keeps it: its code, and the reason or the wait Duct gave. */
 export function refusalOf(error) {

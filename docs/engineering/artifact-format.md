@@ -1,6 +1,6 @@
 # The artifact format: a folder that Duct can show, keep and refresh
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-28
+**Author:** Shirish Kadam · **Updated:** 2026-12-30
 
 An artifact is a small thing Duct shows a person and keeps for them: a report
 today, a widget or a small app later. It is one folder in an open shape, so
@@ -288,7 +288,8 @@ flowchart LR
 `CallToolResult` and says so at `ui/initialize` (`hostCapabilities.serverTools`).
 A refusal is a result with `isError` and a `code`, as an MCP tool's failure
 is. The agent writes none of this: the kit's `duct/host` has `callTool`,
-`useTool`, `useStored`, `storage` and `db`.
+`useTool`, `useStored`, `storage` and `db`, and two hooks for an app with
+Duct's chat beside it (below): `useProjectChange` and `useDuctWork`.
 
 **Declared at build, checked twice.** The manifest's `capabilities.tools`
 names each tool, `reasons` says in one sentence what the person gets from it, `entities` the FetchData ids `fetch_data` may read, and Duct
@@ -320,6 +321,7 @@ and for each of those two, and says which changes ask every time.
 | `read_posts` (`today`, `tz`, `channel`, `went_out`) | The project's posts by what a person does next: drafts waiting with their words and every slide, what is going out and to which accounts, what the scheduler refused, what went out with its numbers. It reads the project's posts, and asks the project's own scheduler what became of ones past their time (`agents/content/overdue.py`, on the owner's key; the post is updated with the answer). No model, every string cut to size | 30 answers in 10 minutes; the scheduler once a minute per project, ten posts, 8 seconds |
 | `skip_draft` (`post`, `reason`) | Turns down one waiting draft for one of five reasons and teaches project memory why, by the drafts queue's own code | Their yes per app; 30 in 10 minutes |
 | `take_back` (`post`) | Cancels one scheduled post at its scheduler and makes it a draft again; nothing is deleted. Refused once it is out | Their yes per app; 10 in 10 minutes |
+| `restore_words` (`post`, `edit`) | Puts a waiting draft's title, words, hashtags and replies back as they were before the agent's last change to them, which `read_posts` names (`changed.edit`). Refused once anybody changed the words again | Their yes per app; 30 in 10 minutes |
 | `propose_change` | A change set, `source="app"`, which policy never applies | 10 an hour |
 | `mcp/<server>/<tool>` | The viewer's own server, a trusted preset's read-only tool | Their yes per app and tool; 30 a minute |
 
@@ -347,9 +349,9 @@ pressed to open (`open_duct`, below), and Duct's own publish dialog, where the
 person decides (`publish_post`, below). A member's own MCP tools are the one thing not shared by membership:
 each member allows each app per server on a prompt the host draws outside
 the frame (revocable, an `activity_logs` row each way), such an app's storage
-is that member's own, and it may not declare the web, proposals, `skip_draft`
-or `take_back`, so what one person's tools returned can never reach another
-member.
+is that member's own, and it may not declare the web, proposals, `skip_draft`,
+`take_back` or `restore_words`, so what one person's tools returned can never
+reach another member.
 
 **What cannot be capped from outside a frame**: its JavaScript heap, and a
 loop while it runs. Chromium and WebKit run a sandboxed srcdoc frame on the
@@ -364,10 +366,21 @@ in its own process, MCP Apps' sandbox proxy, which is not built.
 **An app can type a request for the person; it cannot ask the agent.**
 `ask_duct` is a tool the browser host runs itself. Duct never runs it or
 sees the text, and is told only that it ran, so a press can be counted. It
-opens Canvas with the app's text in the composer, and only after the
-person has pressed something in the app. Nothing starts and nothing is
-sent: they read it, change it and send it, so it reaches the agent as a
-turn they chose to send.
+puts the app's text in a composer, and only after the person has pressed
+something in the app: the chat beside the app on the app's own page (#981),
+Canvas anywhere else. Nothing starts and nothing is sent: they read it,
+change it and send it, so it reaches the agent as a turn they chose to send.
+
+**An app hears that Duct finished, and never what was said.** On its own page
+an app has Duct's chat beside it. When a turn there ends the host tells the
+frame the project changed, with nothing else in the message: `useTool` reads
+again by itself, and `useProjectChange` is for an app that reads with
+`callTool`. While a turn runs the host says so, and which post Duct has open
+(`useDuctWork`), so that post can say it is being worked on. `stop_duct`,
+run by the browser host on a press, stops that turn and takes no arguments,
+so an app can stop only what the person can see being done. What Duct
+changed an app learns from the tools it was already allowed: `read_posts`
+marks a draft whose words the agent changed, until somebody edits them again.
 
 **An app can open one of Duct's pages; it cannot write an address.**
 `open_duct` is run by the browser host too, and only on a press. The app names
@@ -451,7 +464,8 @@ and so does a change to the artifact that breaks its own promise.
 - Refreshing a report on a schedule with what moved since last time (#631).
 - Skills from anyone but Duct, and skills that carry scripts.
 - An app asking Duct's agent to do something by itself (`ui/message`,
-  sampling). `ask_duct` only types a request for the person to send.
+  sampling). `ask_duct` only types a request for the person to send, and
+  `stop_duct` only stops a turn the person started.
 - Apps beyond the agent's own page report and React app: either on a `tile`
   or in a `window`, and a shipped static app with no stage. The manifest
   describes them; only a page or an app shown as a page runs.

@@ -140,8 +140,8 @@ export default function Idea({ idea, index, total, onDraft, onPass, draftRefused
         <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm text-muted-foreground">
           <p role="status" className="min-w-0">
             {draftRefused
-              ? "Canvas didn't open. Copy the line above and ask Duct for the draft there."
-              : "Draft this types the request into Canvas. You decide whether to send it."}
+              ? "The chat didn't open. Copy the line above and ask Duct for the draft on Canvas."
+              : "Draft this types the request for Duct. You decide whether to send it."}
           </p>
           <p aria-live="polite" className="shrink-0">{total > 1 ? `Idea ${index} of ${total}` : "Today's one idea"}</p>
         </div>

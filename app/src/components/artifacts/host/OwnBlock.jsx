@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { APPS_PROTOCOL, FAILURE, LOG, META_THEME, PICK, UI, clipLog } from "@/lib/artifactFormat";
+import { APPS_PROTOCOL, DUCT_WORKING, FAILURE, LOG, META_THEME, PICK, PROJECT_CHANGED, UI, clipLog } from "@/lib/artifactFormat";
 import { readHost } from "@/lib/artifactHost";
 import { HYDRATION_BOOT_SCRIPT, extractAssetIds, prepareHydratableHtml } from "@/lib/assetHydration";
 import { withFramePolicy } from "@/lib/framePolicy";
@@ -69,7 +69,7 @@ function fillVariables({ primary, onPrimary }) {
   return vars.length ? `<style>:root{${vars.map(([k, v]) => `${k}:${v}`).join(";")}}</style>` : "";
 }
 
-export default function OwnBlock({ page, input, label, theme, className, style, onPick, onFailure, onSize, onCall, watchdog = false }) {
+export default function OwnBlock({ page, input, label, theme, className, style, onPick, onFailure, onSize, onCall, watchdog = false, changed = 0, working = null }) {
   const frame = useRef(null);
   // Counts handshakes, not a flag: a frame that reloads shakes hands again.
   const [ready, setReady] = useState(0);
@@ -226,6 +226,27 @@ export default function OwnBlock({ page, input, label, theme, className, style, 
     const ids = [...new Set([...extractAssetIds(page), ...extractAssetIds(json)])];
     if (ids.length) hydrate(ids);
   }, [ready, json, page, themeTick, post, accents, hydrate]);
+
+  // `changed` counts up each time the project changed under the app (Duct
+  // finished a job in the chat beside it): the app is told, and reads again
+  // itself. Nothing rides on the message, and a frame not yet ready has
+  // nothing stale to refresh.
+  const told = useRef(changed);
+  useEffect(() => {
+    if (!ready || changed === told.current) return;
+    told.current = changed;
+    post({ method: PROJECT_CHANGED });
+  }, [ready, changed, post]);
+
+  // What Duct is doing in the chat beside the app, said when it changes and
+  // again to a frame that just became ready. Null where there is no such chat.
+  const beside = Boolean(working);
+  const busy = Boolean(working?.on);
+  const held = (busy && working?.post) || "";
+  useEffect(() => {
+    if (!ready || !beside) return;
+    post({ method: DUCT_WORKING, params: { working: busy, post: held } });
+  }, [ready, beside, busy, held, post]);
 
   const open = mounted && font !== undefined;
   useEffect(() => {

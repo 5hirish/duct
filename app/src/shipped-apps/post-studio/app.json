@@ -13,7 +13,9 @@
         "open_duct",
         "publish_post",
         "read_posts",
+        "restore_words",
         "skip_draft",
+        "stop_duct",
         "take_back"
       ],
       "reasons": {
@@ -22,7 +24,9 @@
         "take_back": "Cancels a scheduled post when you press, and keeps it as a draft.",
         "publish_post": "Opens Duct’s publish dialog, where you pick the accounts and the time.",
         "open_duct": "Opens a post on Canvas, or Planner, when you press.",
-        "ask_duct": "Opens Canvas with the request typed in, for you to send."
+        "ask_duct": "Types a request for Duct, for you to send.",
+        "restore_words": "Only when you press Undo, and only what Duct changed in your chat.",
+        "stop_duct": "Stops Duct when you press Stop on a draft it is working on."
       }
     }
   },

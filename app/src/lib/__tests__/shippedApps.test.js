@@ -216,7 +216,7 @@ describe("Post studio, as shipped", () => {
     expect(STUDIO).toMatchObject({ key: "post-studio", title: "Post studio", icon: "send" });
     expect(STUDIO.manifest.display).toEqual(["page"]);
     // Nothing that publishes: publish_post opens Duct's own dialog, which the app cannot answer.
-    const tools = ["ask_duct", "open_duct", "publish_post", "read_posts", "skip_draft", "take_back"];
+    const tools = ["ask_duct", "open_duct", "publish_post", "read_posts", "restore_words", "skip_draft", "stop_duct", "take_back"];
     expect(STUDIO.manifest.capabilities.tools).toEqual(tools);
     expect(Object.keys(STUDIO.manifest.capabilities.reasons).sort()).toEqual(tools);
     expect(STUDIO.run).toEqual({ title: "Post studio", verdict: "What is waiting for my yes, and what went out?" });
@@ -245,14 +245,15 @@ describe("Post studio, as shipped", () => {
     expect(every).not.toMatch(/dangerouslySetInnerHTML|innerHTML/);
   });
 
-  it("is on the Apps fixtures with one read to turn off, two answers that ask first, and three things only a press opens", () => {
+  it("is on the Apps fixtures with one read to turn off, three answers that ask first, and four things only a press does", () => {
     expect(row.meta.app).toEqual(STUDIO.app);
     const { reads, changes } = accessOf(row.meta.manifest);
     const { reasons } = STUDIO.manifest.capabilities;
     expect(reads.map((r) => [r.code, r.reason])).toEqual([["project", reasons.read_posts]]);
     expect(changes.map((r) => [r.code, r.reason, asksFirst(r)])).toEqual([
-      ["skip", reasons.skip_draft, true], ["unschedule", reasons.take_back, true],
+      ["skip", reasons.skip_draft, true], ["unschedule", reasons.take_back, true], ["restore", reasons.restore_words, true],
       ["ask", reasons.ask_duct, false], ["open", reasons.open_duct, false], ["publish", reasons.publish_post, false],
+      ["stop", reasons.stop_duct, false],
     ]);
   });
 });

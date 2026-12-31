@@ -7,6 +7,8 @@
 //   npm run dev                               # terminal 2, on :3003 (its backend calls are rerouted below)
 //   node scripts/smoke-agent-workspaces.mjs   # terminal 3; screenshots land in ./smoke-shots
 //
+// The last journey is an app's own page with Duct's chat beside it (#981).
+//
 // Playwright comes from site/ (the only workspace that installs it); the
 // browser needs `npx --prefix ../site playwright install chromium` once.
 //
@@ -16,9 +18,11 @@
 // reached the agent, both invisible to the reducer tests, which replay events
 // and so never see a reload that receives none. A flake here is a bug to fix
 // in the mock's timing, not a reason to take the journey out again.
-import { chromium } from "../../site/node_modules/playwright/index.mjs";
+import { chromium, webkit } from "../../site/node_modules/playwright/index.mjs";
 import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
+import { SOLO_APPS, SOLO_APP_ROWS, appsResponse } from "../src/lib/__fixtures__/apps.mjs";
+import { POST_STUDIO } from "../src/lib/__fixtures__/postStudio.mjs";
 
 const APP = process.env.APP || "http://localhost:3003";
 const MOCK = process.env.MOCK || "http://localhost:8012";
@@ -26,7 +30,9 @@ const OUT = process.env.OUT || "./smoke-shots";
 mkdirSync(OUT, { recursive: true });
 const errors = [];
 
-const browser = await chromium.launch({ headless: true });
+// Chromium, as CI runs it. ENGINE=webkit is the desktop app's engine, for a
+// machine that has only that one installed.
+const browser = await (process.env.ENGINE === "webkit" ? webkit : chromium).launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1360, height: 860 } });
 // Every call the app makes to its backend goes to the mock instead, so the
 // real backend on 8002 is never touched by a smoke run.
@@ -240,6 +246,112 @@ await page.getByLabel("Message the audit agent").fill("explain the title finding
 await page.keyboard.press("Enter");
 await page.getByText("truncated in results").waitFor({ timeout: 30000 });
 await shot("audit-3-recovered");
+
+// ---------------------------------------------------------------- an app, with Duct beside it (#981)
+// Post studio on its own page. The apps' routes are answered here, from the
+// fixtures the previews draw (the mock has no apps unless it is started with
+// a routes file); the chat's session is the mock's, playing this chat's
+// recording (`insights@app-chat.json`).
+const studio = SOLO_APPS.find((app) => app.shipped === "post-studio");
+const studioRow = { ...SOLO_APP_ROWS[studio.artifact_id], project_id: "p1" };
+const beside = { reads: 0, sessions: [], conversation: null, changed: false };
+await context.route(/^http:\/\/localhost:8002\/api\/(user\/(apps|artifacts)\b|agents\/insights\/sessions$|providers\/status$)/, (route) => {
+  const request = route.request();
+  const { pathname, searchParams } = new URL(request.url());
+  if (request.method() === "OPTIONS") return route.fallback();
+  const answer = (body) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
+  const called = (structuredContent) => answer({ content: [], structuredContent, isError: false });
+  if (pathname === "/api/agents/insights/sessions") {
+    const body = request.postDataJSON();
+    if (body?.app_id === undefined) return route.fallback();
+    beside.sessions.push(body);
+    return route.fallback({ headers: { ...request.headers(), "x-duct-shot": "app-chat" } });
+  }
+  // One AI account connected: with none the chat says so and its box waits.
+  if (pathname === "/api/providers/status") return answer({ providers: [{ id: "anthropic", label: "Anthropic", source: "user", reachable: true, stored: true, can: ["writing"] }] });
+  if (pathname === "/api/user/apps") return answer(appsResponse({ pinned: 3, members: 1 }));
+  if (pathname === `/api/user/apps/${studio.app_id}/chat`) return answer({ conversation_id: beside.conversation });
+  if (pathname === `/api/user/apps/${studioRow.id}/call`) {
+    if (request.postDataJSON()?.name !== "read_posts") return called({ recorded: true });
+    beside.reads += 1;
+    return called(beside.changed ? POST_STUDIO.changed : POST_STUDIO.waiting);
+  }
+  if (pathname === "/api/user/artifacts/resolve" && searchParams.get("ref") === studio.app_id) {
+    const { structured_json: _run, ...head } = studioRow;
+    return answer(head);
+  }
+  if (pathname === `/api/user/artifacts/${studioRow.id}`) return answer(studioRow);
+  return route.fallback();
+});
+const inApp = page.frameLocator(`iframe[title="${studio.title}"]`);
+const duct = page.getByLabel("Message Duct");
+const until = async (what, holds) => {
+  for (let i = 0; i < 100 && !(await holds()); i += 1) await page.waitForTimeout(100);
+  if (!(await holds())) throw new Error(what);
+};
+
+await page.setViewportSize({ width: 1360, height: 860 });
+await page.goto(`${APP}/apps/${studio.app_id}`);
+await inApp.getByText("3 drafts waiting").waitFor({ timeout: 60000 });
+if (await duct.count()) throw new Error("the chat was open before Ask Duct was pressed");
+
+// Opening the chat runs nothing: no session, no model.
+await page.getByRole("button", { name: "Ask Duct" }).click();
+await page.getByText("Ask Duct about your posts").waitFor({ timeout: 15000 });
+if (beside.sessions.length) throw new Error("opening the chat started a session");
+console.log("app chat: open, nothing started");
+await shot("app-chat-1-open");
+
+// A request the app hands over is typed for her, never sent.
+await inApp.getByRole("button", { name: /New post/ }).click();
+await inApp.locator('[role="menuitem"]').filter({ hasText: "LinkedIn" }).first().click();
+await until("the app's request was not typed into the chat", async () => (await duct.inputValue()) === "Draft a new LinkedIn post.");
+if (beside.sessions.length) throw new Error("a request an app handed over sent itself");
+console.log("app chat: the app's request is typed, not sent");
+await shot("app-chat-2-typed");
+
+// Her first message starts the conversation, told which app it sits beside.
+const readsBefore = beside.reads;
+await duct.fill("Make the top draft shorter");
+const [created] = await Promise.all([
+  page.waitForResponse((r) => r.url().endsWith("/api/agents/insights/sessions") && r.request().method() === "POST"),
+  page.keyboard.press("Enter"),
+]);
+beside.conversation = (await created.json()).conversation_id;
+beside.changed = true;
+const [first] = beside.sessions;
+if (first.app_id !== studio.app_id || first.screen !== "canvas" || first.prompt !== "Make the top draft shorter" || first.resume) {
+  throw new Error(`the chat opened with the wrong body: ${JSON.stringify(first).slice(0, 200)}`);
+}
+// The draft Duct has open says so, in the app, while the turn runs.
+await inApp.getByText("Duct is working on this draft.").waitFor({ timeout: 15000 });
+await shot("app-chat-3-working");
+await page.getByText("Cut it from 53 words to 38").waitFor({ timeout: 30000 });
+// When the turn ends the app reads again by itself, once, and shows what changed.
+await inApp.getByText("Changed by Duct, from your chat.").waitFor({ timeout: 15000 });
+if (beside.reads !== readsBefore + 1) throw new Error(`the app read its posts ${beside.reads - readsBefore} times after the turn, expected 1`);
+if (await inApp.getByText("Duct is working on this draft.").count()) throw new Error("the draft still says Duct is working on it");
+console.log("app chat: answered, and the app read again by itself");
+await shot("app-chat-4-changed");
+
+// Opened again, the chat is still open on the same conversation, drawn from
+// its stored rows, and reopening it asks the model nothing: no message, and
+// no session but one that resumes that conversation without a prompt.
+const sentBefore = (await (await fetch(`${MOCK}/__mock/messages`)).json()).length;
+await Promise.all([
+  page.waitForRequest((r) => r.url().endsWith(`/api/agents/insights/conversations/${beside.conversation}`)),
+  page.reload(),
+]);
+await duct.waitFor({ timeout: 30000 });
+await page.locator('[role="status"]', { hasText: "Ready" }).first().waitFor({ timeout: 15000 });
+if (await page.getByText("Ask Duct about your posts").count()) throw new Error("the reopened chat started empty");
+const reopened = beside.sessions.slice(1);
+if (!reopened.every((body) => body.conversation_id === beside.conversation && body.resume && !body.prompt)) {
+  throw new Error(`the reopened chat did not carry the conversation on: ${JSON.stringify(reopened).slice(0, 200)}`);
+}
+if ((await (await fetch(`${MOCK}/__mock/messages`)).json()).length !== sentBefore) throw new Error("reopening the chat sent a message");
+console.log("app chat: reopened on the same conversation, nothing sent");
+await shot("app-chat-5-reopened");
 
 } catch (err) {
   ok = false;

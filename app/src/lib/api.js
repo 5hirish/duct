@@ -292,9 +292,10 @@ export async function listAgents() {
 const SPEECH_STAYS_HERE = "speech_stays_here";
 
 // What a session's create body gained after the first backends shipped: the
-// composer's dials, the screen a session is on (the canvas agent), and where
-// her recordings' sound may go.
-const NEWER_FIELDS = ["user_preferences", "screen", SPEECH_STAYS_HERE];
+// composer's dials, the screen a session is on (the canvas agent), where her
+// recordings' sound may go, and the app a chat is open beside (#981: an older
+// server opens the same chat, not told which app).
+const NEWER_FIELDS = ["user_preferences", "screen", SPEECH_STAYS_HERE, "app_id"];
 
 /**
  * A create body with her choice on it. Only when the sound stays here: absent

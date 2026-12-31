@@ -50,7 +50,7 @@ function draft(n, channels, kind, title, words, { hour, written, day = null, sli
   const codes = [].concat(channels);
   return {
     ...row(n, codes, kind, title, video?.still || slides[0]?.pictures[0] || null),
-    words, words_cut: false, hashtags, replies: 0, slides, slides_total: slides.length, video, written, plan_day: day,
+    words, words_cut: false, hashtags, replies: 0, slides, slides_total: slides.length, video, written, plan_day: day, changed: null,
     suggested: { ...instant(hour[0], hour[1]), reason: hour[2] >= 5 ? "history" : "default", posts: hour[2] },
     accounts: accountsOf(codes), accounts_total: codes.length, scheduler: "PostBridge", ...more,
   };
@@ -142,6 +142,12 @@ function readPosts(posts, { channel = null, went_out = "latest" } = {}) {
 
 const usual = { waiting: [RULE, WHY_TWELVE, LATE_EMAIL], going_out: GOING, went_out: WENT };
 
+/** The lead draft as Duct left it when she asked, beside the app, for it to be shorter (#981): 38 words for 53, and the last line gone. */
+export const RULE_SHORTER = "Every payment that lands, move 12% out the same day.\n\n12% is not your tax rate. It is the amount you will not miss, so you keep moving it.\n\nSwipe for the one account that makes it stick.";
+/** The mark a changed draft carries: who, when, and the reference Undo hands back. */
+const changedBy = (n) => ({ by: "duct", edit: uuid(70000 + n), ...instant(TODAY, "08:05") });
+const RULE_CHANGED = { ...RULE, words: RULE_SHORTER, changed: changedBy(1) };
+
 // What a 2,000-character caption, five channels on one post, a word of 31
 // letters and numbers in the millions do to the screen.
 const LONG_TITLE = "Einkommensteuervorauszahlungen: the four dates, the three mistakes almost everybody makes in year one, and the one standing transfer that takes care of all of them before April";
@@ -200,6 +206,8 @@ const late = {
 export const POSTS = {
   waiting: usual, text: { ...usual, waiting: [WHY_TWELVE, RULE, LATE_EMAIL] }, video: { ...usual, waiting: [LATE_EMAIL, RULE, WHY_TWELVE] },
   clear: { ...usual, waiting: [] }, notOut: { ...usual, not_out: [EXPENSES] }, long, mixed, late, none: {},
+  // Duct changed the lead draft's words from the chat beside the app.
+  changed: { ...usual, waiting: [RULE_CHANGED, WHY_TWELVE, LATE_EMAIL] },
 };
 
 /** The first reading of each, as the app asks for it. */
@@ -220,6 +228,8 @@ export const POST_REFUSALS = {
   notConnected: { error: "PostBridge is not connected any more, so the booking could not be cancelled. The post is still scheduled.", code: "not_connected" },
   schedulerFailed: { error: "PostBridge did not cancel the booking. The post is still scheduled.", code: "scheduler_failed", why: "unreachable" },
   notFound: { error: "That post is not in this project any more.", code: "not_found" },
+  restoreConsent: { error: "This app asks to put back a draft's words from before Duct changed them. Allow it in Duct, beside the app.", code: "needs_consent", permission: "restore" },
+  changedSince: { error: "Those words were changed again since, so they stay as they are.", code: "changed_since" },
 };
 
 const bare = ({ post, channels, kind, title, picture: shown }) => ({ post, channels, kind, title, picture: shown });
@@ -227,9 +237,11 @@ const rowSet = (post, at) => ({ ...bare(post), ...at, accounts: post.accounts, a
 
 /**
  * A project whose posts change as the person answers them: what the tools do,
- * with no backend. `read(args)`, `skip({ post, reason })` and
- * `takeBack({ post })` answer as Duct does, or throw one of `POST_REFUSALS`;
- * `find(post)` and `publish(post, iso)` are the publish dialog's half.
+ * with no backend. `read(args)`, `skip({ post, reason })`,
+ * `takeBack({ post })` and `restore({ post, edit })` answer as Duct does, or
+ * throw one of `POST_REFUSALS`; `find(post)` and `publish(post, iso)` are the
+ * publish dialog's half. `change(post, words)` is Duct, in the chat beside the
+ * app, saving new words over a waiting draft's: it keeps the old ones for `restore`.
  */
 export function postsDesk(start) {
   const posts = Object.fromEntries(Object.entries(start).map(([key, list]) => [key, [...list]]));
@@ -240,9 +252,29 @@ export function postsDesk(start) {
   const find = (reference) => [...(posts.waiting || []), ...(posts.not_out || [])].find((post) => post.post === reference) || null;
   // What a post was before it was scheduled, so taking it back gives all of it again.
   const whole = new Map([[WEEK_OF_INCOME.post, draft(11, "tiktok", "video", WEEK_OF_INCOME.title, "Monday nothing. Tuesday nothing. Wednesday three invoices at once. This is why a freelancer budgets by the month, not the week.", { hour: ["2027-01-14", "18:00", 4], written: "2027-01-04", day: "2027-01-14", video: { file: `duct://assets/${uuid(90011)}`, still: WEEK_OF_INCOME.picture, seconds: 20, shape: "9:16" } })]]);
+  // The words a draft had before each change of Duct's, by the change's reference.
+  const earlier = new Map((posts.waiting || []).filter((post) => post.changed).map((post) => [post.changed.edit, RULE.words]));
+  let edits = 0;
+  const swap = (reference, to) => { posts.waiting = (posts.waiting || []).map((post) => (post.post === reference ? to(post) : post)); };
   return {
     find,
     read: (args = {}) => readPosts(posts, args),
+    change(reference, words) {
+      const was = (posts.waiting || []).find((post) => post.post === reference);
+      if (!was) return null;
+      const changed = changedBy(100 + ++edits);
+      earlier.set(changed.edit, was.words);
+      swap(reference, (post) => ({ ...post, words, changed }));
+      return changed;
+    },
+    restore({ post: reference, edit }) {
+      const now = (posts.waiting || []).find((post) => post.post === reference);
+      if (!now) throw POST_REFUSALS.notWaiting;
+      if (now.changed?.edit !== edit || !earlier.has(edit)) throw POST_REFUSALS.changedSince;
+      swap(reference, (post) => ({ ...post, words: earlier.get(edit), changed: null }));
+      earlier.delete(edit);
+      return { post: reference, state: "waiting", channels: now.channels, plan_day: now.plan_day, restored: true };
+    },
     skip({ post: reference, reason }) {
       const post = take("waiting", reference);
       if (!post) throw POST_REFUSALS.notWaiting;

@@ -450,6 +450,11 @@ export const SCREENS = [
     await app.getByText("Still scheduled.").waitFor({ timeout: 10000 });
   }),
   canvasState("post-studio-cover", "Post studio · no host"),
+  // Duct's chat beside an app, on the app's own page (#981).
+  canvasState("app-chat-open", "An app · Duct’s chat, before the first message"),
+  canvasState("app-chat-working", "An app · the draft Duct is working on"),
+  canvasState("app-chat-changed", "An app · what Duct changed, with Undo"),
+  canvasState("app-chat-no-ai", "An app · Duct’s chat with no AI connected"),
   // The screen the app took the place of. /audit/seo now sends a person on to
   // the app and keeps this screen for onboarding's arrival (`seoCheckPath`:
   // a crawl, a parked audit), so both are opened the way onboarding opens them.

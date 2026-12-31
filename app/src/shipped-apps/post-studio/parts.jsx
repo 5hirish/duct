@@ -1,9 +1,7 @@
 // What every screen of Post studio is made of: a channel's mark, a button at
 // a finger's size, a picture that falls back to words, the small square beside
-// a row, and the line said under what was pressed.
-//
-// Everything read from a post is drawn as text and wraps anywhere, because a
-// title or a scheduler's sentence may be one long word.
+// a row, and the line said under what was pressed. Everything read from a
+// post is drawn as text and wraps anywhere: a title may be one long word.
 
 import { useState } from "react";
 import { useAsset } from "duct/host";
@@ -13,7 +11,7 @@ import { FileText, Image, Play, Store, Video } from "lucide-react";
 export const WRAPS = "min-w-0 wrap-anywhere";
 export const NOTE = "text-sm text-muted-foreground";
 export const TITLE = `text-2xl leading-tight font-semibold text-balance ${WRAPS}`;
-// An icon beside a label is the label's size, said here: the frame draws an unsized one at its full 24px.
+// An icon beside a label is the label's size: the frame draws an unsized one at 24px.
 export const ICON = "size-4 shrink-0";
 export const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-ring";
 export const ROW = "flex items-center gap-3 px-4 py-1.5";
@@ -23,7 +21,7 @@ export const ROW_HEIGHT = { minHeight: "3.75rem" };
 /** The rows of one list, in one card with a line between. */
 export const Rows = ({ as: As = "ul", children, ...props }) => <Card className="gap-0 p-0" {...props}><As className="divide-y divide-border">{children}</As></Card>;
 
-/** A button of the app's: filled for the one thing to do next, and tall enough to wrap a label in large text. */
+/** A button of the app's: filled for the one thing to do next, tall enough to wrap a label. */
 export const Press = ({ className = "", ...props }) => <Button className={`h-auto min-h-11 max-w-full py-2 whitespace-normal ${props.variant ? "px-3" : "px-4"} ${className}`} {...props} />;
 
 const SMALL = {
@@ -51,7 +49,7 @@ export function CalendarClock({ className = ICON }) {
   );
 }
 
-// --- channels ---------------------------------------------------------------------------------
+// --- channels ---
 
 // Each channel's own mark, as the rest of Duct draws it (simple-icons, CC0). Google Business has none.
 const MARKS = {
@@ -76,7 +74,7 @@ export function Glyph({ channel, className = "size-3.5 shrink-0" }) {
   return <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true"><path d={glyph} /></svg>;
 }
 
-// --- pictures ---------------------------------------------------------------------------------
+// --- pictures ---
 
 /**
  * One of Duct's pictures, which the host hands over. `children` is drawn while
@@ -94,7 +92,7 @@ export function Picture({ file, alt = "", className, children = null }) {
 
 const KIND_ICON = { video: Video, image: Image, slideshow: Image };
 
-/** The small square beside a row: the post's picture, with a play mark on a clip's still, else what kind of post it is. */
+/** The small square beside a row: the post's picture, a play mark on a clip's still, else its kind. */
 export function Thumb({ row }) {
   const Icon = KIND_ICON[row.kind] || FileText;
   return (

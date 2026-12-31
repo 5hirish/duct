@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { transform } from "sucrase";
-import { accessOf, answered, ASK_MAX_CHARS, askDuctTool, asksFirst, CALL_LIMITS, capabilitiesOf, createAppCaller, createHostlessCaller, openDuctTool, OUTCOMES, pressInside, PUBLISHABLE, publishPostTool, REFUSAL, refusal, toolWords } from "../appHost.js";
+import { accessOf, answered, ASK_MAX_CHARS, askDuctTool, asksFirst, CALL_LIMITS, capabilitiesOf, createAppCaller, createHostlessCaller, openDuctTool, OUTCOMES, pressInside, PUBLISHABLE, publishPostTool, REFUSAL, stopDuctTool, refusal, toolWords } from "../appHost.js";
 import { checkBundle, validateManifest } from "../artifactFormat.js";
 import { PostStatus } from "../contentEnums.js";
 import { PLANS_HREF, postToChangeHref } from "../contentLinks.js";
@@ -374,6 +374,23 @@ describe("ask_duct, as the browser host answers it", () => {
   it("checks the request before the press, so an app learns what was wrong with it", async () => {
     const ask = askDuctTool({ open: () => {}, activation: () => ({ isActive: false }) });
     expect((await ask({ text: "" })).structuredContent.code).toBe(REFUSAL.badArguments);
+  });
+});
+
+describe("stop_duct, as the browser host answers it", () => {
+  it("stops the chat beside the app on a press, and says whether anything was running", async () => {
+    let running = true;
+    const stop = stopDuctTool({ stop: async () => { const was = running; running = false; return was; }, activation: () => ({ isActive: true }) });
+    expect(await stop()).toEqual(answered({ stopped: true }));
+    expect(await stop()).toEqual(answered({ stopped: false }));
+  });
+
+  it("stops nothing where there is no chat, or with no press", async () => {
+    expect(await stopDuctTool({ stop: null, activation: () => ({ isActive: true }) })()).toEqual(answered({ stopped: false }));
+    let stopped = 0;
+    const unpressed = stopDuctTool({ stop: () => { stopped += 1; return true; }, activation: () => ({ isActive: false }) });
+    expect((await unpressed()).structuredContent.code).toBe(REFUSAL.needsClick);
+    expect(stopped).toBe(0);
   });
 });
 

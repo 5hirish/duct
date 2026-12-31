@@ -331,12 +331,12 @@ describe("as drawn", () => {
       "Friday’s post didn’t go out, and Wednesday’s is next.", "4 of 9 are out, each one approved by you. 1 didn’t go out, 4 to go.",
       "LinkedIn", "2 of 4 posted", "Instagram", "1 of 3 posted, 1 didn’t go out", "TikTok", "1 of 2 posted",
       "Left from last week", "Fri", "Jan 8", "What a late invoice really costs", "carousel", "Didn’t go out", "Fit it back in",
-      "This week", "Duct writes each post on Canvas, on the AI you connected. A post goes out only after you approve it.",
+      "This week", "Duct writes each post on the AI you connected. A post goes out only after you approve it.",
       "Today", "Jan 11", "What I’d tell myself in year one", "text post", "Approved · goes out 9:00", "Open the post",
       "Tue", "Jan 12", "Your first freelance budget in 5 steps", "Changed Jan 9", "Drafted · waiting for your yes",
       "Wed", "Jan 13", "The email that got three late invoices paid", "To write", "Draft this post",
       "Jan 15", "Tax pots are here: set one up in a minute", "short video", "From what you released: tax pots",
-      "It types the request into Canvas. You decide whether to send it.",
+      "It types the request for Duct. You decide whether to send it.",
       "Next week", "The plan ends on Sunday, Jan 17.", "Nothing is planned after it.", "Plan the next two weeks",
       "Why this plan", "what it is built on, and when your posts did best", "The whole plan", "9 posts, Jan 4 to Jan 17",
       "Plan from what you released", "It opens in Content Studio.",
@@ -358,7 +358,7 @@ describe("as drawn", () => {
   });
 
   it("says it under the button when Canvas or a page did not open", () => {
-    expect(week(PLANNER.week, { refused: { at: "week", page: false } })).toContain("Canvas didn’t open.");
+    expect(week(PLANNER.week, { refused: { at: "week", page: false } })).toContain("The chat didn’t open.");
     expect(week(PLANNER.week, { refused: { at: "left", page: true } })).toContain("That page didn’t open.");
   });
 

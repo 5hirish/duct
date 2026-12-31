@@ -252,6 +252,34 @@ async def test_a_post_there_already_is_shown_and_read_not_written_again(world, e
     assert [e["post_id"] for e in emitted.events if e.get("event") == "post_draft_updated"] == [post_id]
 
 
+async def test_a_saved_posts_earlier_words_are_kept_when_the_chat_changes_them(world, emitted):
+    """What Undo in an app reads (service/post_words.py): a draft somebody
+    saved keeps its words from before the agent's write; one still being
+    written keeps nothing."""
+    from agents.content.schema import ContentStatus
+    from models.activity import ActivityLog
+    from service.post_words import ACTION_CHANGED
+
+    with Session(world["engine"]) as db:
+        row = ContentPost(project_id=world["project"], post_dir_slug="old", topic="Tax", pillar="tips",
+                          caption="Old words", platforms=["linkedin"], post_type="text", status=ContentStatus.DRAFT)
+        db.add(row)
+        db.commit()
+        post_id = str(uuid.UUID(str(row.id)))
+    await _run(
+        world, _chat(world), emitted, LOAD, _call("open_post", post_id=post_id),
+        _call("submit_post_draft", post=_post(world, "New words.", slug="old", platforms=["linkedin"])),
+        # The same words again change nothing, so nothing more is kept.
+        _call("submit_post_draft", post=_post(world, "New words.", slug="old", platforms=["linkedin"])),
+        # A post still being written is nobody's yet.
+        _call("open_post", channel="twitter", topic="b"), _call("submit_post_draft", post=_post(world, "One.", "s2")),
+        _call("submit_post_draft", post=_post(world, "One, shorter.", "s2")),
+    )
+    [kept] = [log for log in _rows(world, ActivityLog) if log.action == ACTION_CHANGED]
+    assert (kept.target_id, kept.user_id, kept.conversation_id) == (post_id, world["owner"].id, world["conversation"])
+    assert (kept.data["before"]["caption"], kept.data["after"]["caption"]) == ("Old words", "New words.")
+
+
 async def test_a_draft_is_checked_by_a_reader_who_did_not_write_it(world, emitted):
     scores = [{"id": m, "score": 80, "verdict": "v", "why": "w", "fix": "f"} for m in (
         "hook_strength", "narrative_momentum", "save_worthiness", "shareability_resonance", "visual_quality",

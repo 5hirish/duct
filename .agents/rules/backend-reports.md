@@ -108,17 +108,17 @@ the format is: `docs/engineering/artifact-format.md`.
   held to the week's items (`agents/content/post_ideas.py`). A day's answer is
   kept in the app's store (kind `ideas`); a quiet week and an empty project
   make no call, nor does a week the model passed on until something new is
-  read (`tests/test_post_ideas.py`). `ask_duct`, `open_duct` and
-  `publish_post` are `host_side`, run by the page that holds the frame: Canvas
-  with a request typed, a page by kind (`OPEN_KINDS`), the publish dialog.
-  The server reads only that kind.
+  read (`tests/test_post_ideas.py`). `ask_duct`, `stop_duct`, `open_duct` and
+  `publish_post` are `host_side`, run by the page holding the frame
+  (`.agents/rules/app-frames.md`). The server reads only `open_duct`'s kind.
 - **`read_plans` says what the plan board says** (`service/app_host/plans.py`,
   #962), by the board's rules in `agents/content/plan_board.py`: a copy of
   `app/src/lib/contentSchedule.js`, so change both (`tests/test_read_plans.py`).
 - **No app publishes** (`service/app_host/posts.py`, #963). `read_posts`
-  reads, and asks the scheduler about posts past their time. `skip_draft` and
-  `take_back` act at once, each after the member's yes (`ACTS`), by
-  `agents/content/drafts.py` (`tests/test_read_posts.py`).
+  reads, and asks the scheduler about posts past their time. `skip_draft`,
+  `take_back` (`agents/content/drafts.py`) and `restore_words`
+  (`service/post_words.py`) act at once, each after the member's yes (`ACTS`;
+  `tests/test_read_posts.py`).
 - **One tool opens a site, and it calls no model.** `site_check`
   (`service/app_host/site_check.py`, #950) answers the twelve free homepage
   checks for the project's own website or a site it names, by the audit's own

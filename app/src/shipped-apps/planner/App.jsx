@@ -1,13 +1,13 @@
 // Planner: what goes out this week, and what to write next.
 //
-// The third app that ships with Duct. It holds nothing of its own: on opening
-// it asks its host for the project's content plans and where each post stands
-// (the tool it declares as read_plans), which Duct works out from the plan
-// and the posts, so opening the app costs nothing and no AI is used. It
-// writes nothing either. A post is drafted, a plan revised or a new one made
-// on Canvas: a button types the request there and she decides whether to send
-// it. A post that has been drafted, and the page that plans from her own
-// work, are opened by the host (open_duct).
+// It holds nothing of its own: on opening it asks its host for the project's
+// content plans and where each post stands (read_plans), which Duct works out
+// from the plan and the posts, so opening the app costs nothing and no AI is
+// used. It writes nothing either. A post is drafted, a plan revised or a new
+// one made by Duct: a button types the request for her to send, beside the
+// app on its own page and on Canvas anywhere else. When Duct has done it the
+// plans are read again (useProjectChange). A drafted post, and the page that
+// plans from her own work, are opened by the host (open_duct).
 //
 // This file asks, keeps the plan last read and picks the one screen to draw;
 // the rules and the words are in plan.jsx, the plan's screen in Week.jsx, what
@@ -18,7 +18,7 @@
 // link) every call is refused, and the app shows its cover.
 
 import { useCallback, useEffect, useState } from "react";
-import { callTool } from "duct/host";
+import { callTool, useProjectChange } from "duct/host";
 import { CODE, DO, OPEN, STATUS, VIEW, draftRequest, localDay, localZone, newPlanRequest, refitRequest, refusalOf, reviseRequest, screenOf } from "./plan";
 import { Cover, Failed, NoPlan, Reading, TurnedOff } from "./States";
 import Week from "./Week";
@@ -57,6 +57,7 @@ function usePlans(day) {
     };
   }, [day, ask]);
   const read = useCallback((plan = "") => setAsk((was) => ({ plan, n: was.n + 1 })), []);
+  useProjectChange(() => setAsk((was) => ({ ...was, n: was.n + 1 })));
   return { ...state, read };
 }
 
