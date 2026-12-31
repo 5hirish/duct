@@ -144,12 +144,22 @@ export function helperCaptions() {
   return { captionStyles, captionLetters };
 }
 
+// What it said a word may carry beyond its text and its two times ("soundEndMs", issue #966). A word is
+// sent with such a key only to a helper that named it, for the reason the caption files are.
+let wordKeys = [];
+
+/** The keys of a word, beyond its text and times, that the helper here takes. None until a recording has been looked at. */
+export function helperWordKeys() {
+  return [...wordKeys];
+}
+
 /** Whether the helper is ready here: a `HelperState`. */
 export async function helperState({ invoke = tauri, supported = editorSupported } = {}) {
   helperJobs = [];
   captionFiles = [];
   captionStyles = [];
   captionLetters = [];
+  wordKeys = [];
   if (!(await supported())) return HelperState.NO_DESKTOP;
   try {
     const status = await invoke("editor_status");
@@ -337,7 +347,8 @@ export async function readText(grantId, path, { maxBytes, invoke = tauri } = {})
  * styles it can draw captions in on the video are kept too, and also come
  * back (`captionStyles`), because a screen shows the switch for them. So do
  * the letters its font can write (`captionLetters`, ranges of code points):
- * the switch is shown only for words inside them.
+ * the switch is shown only for words inside them. And what it takes of a
+ * word beyond its text and times (`helperWordKeys`, issue #966).
  */
 export async function offersFor(grantId, path, { signal, invoke = tauri, has = helperHas } = {}) {
   if (!has(EditorJob.PROBE)) return null;
@@ -345,6 +356,7 @@ export async function offersFor(grantId, path, { signal, invoke = tauri, has = h
   const strings = (list) => (Array.isArray(list) ? list.filter((item) => typeof item === "string") : []);
   captionFiles = strings(found?.captions);
   captionStyles = strings(found?.captionStyles);
+  wordKeys = strings(found?.wordKeys);
   // Pairs of whole numbers, first to last, and nothing else: a list this cannot read offers no captions.
   const range = (pair) => Array.isArray(pair) && pair.length === 2 && pair.every((code) => Number.isInteger(code) && code >= 0) && pair[0] <= pair[1];
   captionLetters = Array.isArray(found?.captionLetters) && found.captionLetters.every(range) ? found.captionLetters : [];

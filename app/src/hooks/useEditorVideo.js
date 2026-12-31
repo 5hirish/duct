@@ -51,6 +51,7 @@ import {
   cancelJob,
   forgetJob,
   helperCaptions,
+  helperWordKeys,
   helperWritesCaptions,
   readText,
   recallJob,
@@ -347,7 +348,7 @@ export function useEditorVideo(videoId, { notices } = {}) {
         idle();
         return false;
       }
-      await follow(await begin(EditorJob.CUT, cutRequest(current), { listId: current.list_id }));
+      await follow(await begin(EditorJob.CUT, cutRequest(current, { wordKeys: helperWordKeys() }), { listId: current.list_id }));
     } catch (error) {
       refuse(EditorJob.CUT, error);
     }
@@ -360,7 +361,7 @@ export function useEditorVideo(videoId, { notices } = {}) {
     if (!current?.applied || jobRef.current) return;
     for (let n = 1; n <= RENDER_NAMES; n += 1) {
       try {
-        const record = await begin(EditorJob.RENDER, renderRequest(current, renderOut(current.path, n), { captions: helperWritesCaptions(), draw: Boolean(captionWords(current.transcript?.captions, helperCaptions())) }));
+        const record = await begin(EditorJob.RENDER, renderRequest(current, renderOut(current.path, n), { wordKeys: helperWordKeys(), captions: helperWritesCaptions(), draw: Boolean(captionWords(current.transcript?.captions, helperCaptions())) }));
         const result = await watchJob(record.jobId, { onProgress: setProgress, signal: leaving.current?.signal });
         forgetJob(videoId);
         await finish(record, result);

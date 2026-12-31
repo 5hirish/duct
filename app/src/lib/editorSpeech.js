@@ -154,15 +154,21 @@ async function readFile(grantId, path, invoke) {
  * `placed` is the same words on their real edges, when this computer found
  * them. Which piece a word belongs to is still decided by where the
  * transcript heard it, so placing never changes which words are kept: only
- * the times that are saved.
+ * the times that are saved. A placed word may also say where its last sound
+ * was heard (`soundEnd`, from a shell that knows it), which is saved with it
+ * as `soundEndMs`: a cut's edge is placed by it.
  */
 export function ownedWords(piece, words, placed = words) {
   const owned = [];
+  const ms = (seconds) => Math.round((piece.start + seconds) * 1000);
   words.forEach((word, at) => {
     const heard = piece.start + word.start;
     if (heard < piece.ownStart || (heard >= piece.ownEnd && !piece.last)) return;
-    const { start, end } = placed[at];
-    owned.push({ text: word.text, startMs: Math.round((piece.start + start) * 1000), endMs: Math.round((piece.start + end) * 1000) });
+    const { start, end, soundEnd } = placed[at];
+    const timed = { text: word.text, startMs: ms(start), endMs: ms(end) };
+    // Held inside the word: the server and the helper both refuse one that is not.
+    if (Number.isFinite(soundEnd)) timed.soundEndMs = Math.min(timed.endMs, Math.max(timed.startMs, ms(soundEnd)));
+    owned.push(timed);
   });
   return owned;
 }

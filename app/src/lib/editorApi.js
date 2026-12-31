@@ -10,6 +10,7 @@
 
 import { AnalyticsEvent, AnalyticsParam, trackEvent } from "./analytics";
 import { authedFetch, authedRequest } from "./authFetch";
+import { wordsPlaced } from "./editor";
 import { lookOf } from "./editorLooks";
 import { providerKeyHeaders } from "./providerKeys";
 
@@ -95,6 +96,7 @@ export function proposeCut(id, level, marks = []) {
     [AnalyticsParam.Level]: level,
     [AnalyticsParam.Cuts]: video.cut.cuts.length,
     [AnalyticsParam.Marks]: marks.length,
+    [AnalyticsParam.Aligned]: String(wordsPlaced(video)),
   }));
 }
 
@@ -115,6 +117,8 @@ export function applyCut(id, listId, compiled) {
       [AnalyticsParam.Look]: lookOf(video.cut),
       [AnalyticsParam.DurationBefore]: Math.round(compiled.seconds.source),
       [AnalyticsParam.Duration]: Math.round(compiled.seconds.cut),
+      // Whether the cut was made on words this computer placed, so finished videos can be compared (#966).
+      [AnalyticsParam.Aligned]: String(wordsPlaced(video)),
     };
   });
 }
@@ -127,10 +131,12 @@ export function applyCut(id, listId, compiled) {
 export function recordRender(id, out, seconds, startedAt, captions = "off", srt = null) {
   const took = Math.round((Date.now() - startedAt) / 1000);
   const request = authedRequest(`${PATH}/${id}/render`, { method: "POST", body: { out, seconds, ...(srt ? { srt } : {}) } });
-  return counted(AnalyticsEvent.EditorVideoRendered, request, () => ({
+  return counted(AnalyticsEvent.EditorVideoRendered, request, (video) => ({
     [AnalyticsParam.Duration]: Math.round(seconds),
     [AnalyticsParam.Took]: took,
     [AnalyticsParam.Captions]: captions,
+    // Renders per video, placed against not, is the sign cleaner cuts worked: a bad join is fixed and rendered again.
+    [AnalyticsParam.Aligned]: String(wordsPlaced(video)),
   }));
 }
 

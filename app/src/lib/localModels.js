@@ -471,6 +471,30 @@ export function edgesToGet(local) {
   return edges;
 }
 
+// Set once the offer of cleaner cuts has been put in front of the person.
+const EDGES_OFFERED_KEY = "duct_edges_offered";
+
+/**
+ * Whether a recording just chosen should wait at its card, so the offer of
+ * cleaner cuts is seen before its words are written down: true once, on a
+ * computer whose transcripts work and that lacks the second download
+ * (`edgesToGet`). A recording chosen from the shelf is otherwise transcribed
+ * at once, which is before the card can offer anything, and a transcript made
+ * without the download is not placed again (found by hand on 31 Dec 2026).
+ * Once only: after that she has seen it, and her recordings start by
+ * themselves as they did. Never throws; false wherever nothing can be kept.
+ */
+export function offerEdgesFirst(local) {
+  if (typeof window === "undefined" || !edgesToGet(local)) return false;
+  try {
+    if (window.localStorage.getItem(EDGES_OFFERED_KEY)) return false;
+    window.localStorage.setItem(EDGES_OFFERED_KEY, "1");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * The words in one piece of a recording's voice, heard on this computer.
  * `{ grantId, path }` names the file the way every editor job does: a folder

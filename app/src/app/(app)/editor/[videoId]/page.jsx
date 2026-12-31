@@ -8,7 +8,9 @@
 // Arriving from New video carries `?start=<level>`: the person already said
 // "propose cuts" there, so the transcription starts without a second click.
 // The parameter is used once and taken off the address, so a reload never
-// starts a paid transcription on its own.
+// starts a paid transcription on its own. One recording does not start by
+// itself: the first one opened on a computer that could have cleaner cuts
+// and has not been offered them (`offerEdgesFirst`), which waits at its card.
 
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -20,6 +22,7 @@ import { SkeletonDocument } from "@/components/ui/skeleton";
 import { useEditorVideo } from "@/hooks/useEditorVideo";
 import { CutLevel, EditorStatus } from "@/lib/editorEnums";
 import { HelperState, helperState } from "@/lib/editorShell";
+import { offerEdgesFirst, readLocalModels } from "@/lib/localModels";
 import { recorderSupported, shellRecorder } from "@/lib/recorder";
 
 export default function EditorVideoPage() {
@@ -49,7 +52,11 @@ export default function EditorVideoPage() {
     if (!level) return;
     started.current = true;
     router.replace(`/editor/${videoId}`);
-    if (video.status === EditorStatus.NEW && !phase && Object.values(CutLevel).includes(level)) transcribe(level);
+    if (video.status !== EditorStatus.NEW || phase || !Object.values(CutLevel).includes(level)) return;
+    // What this computer has is asked first; where that cannot be read, the recording starts as it always did.
+    readLocalModels().catch(() => null).then((local) => {
+      if (!offerEdgesFirst(local)) transcribe(level);
+    });
   }, [video, helper, phase, transcribe, router, videoId]);
 
   if (!video) {

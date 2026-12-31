@@ -471,9 +471,36 @@ export function editBody(cut) {
 // What the helper is sent, and what of its answer is kept
 // ---------------------------------------------------------------------------
 
+// What every helper takes of a word. Anything more is sent only to a helper
+// that named it (`wordKeys`, from `helperWordKeys` in `lib/editorShell.js`):
+// one from before a key refuses the whole request for it.
+const WORD_BASICS = ["text", "startMs", "endMs"];
+
+/**
+ * A transcript's words as the helper on this computer takes them. A word
+ * this computer placed also says where its sound ends (`soundEndMs`, #966),
+ * which a helper that knows it places a cut's edge by.
+ */
+export function wordsFor(captions, wordKeys = []) {
+  const taken = [...WORD_BASICS, ...wordKeys];
+  const whole = (word) => Object.keys(word).every((key) => taken.includes(key));
+  // The stored list itself where nothing has to go, which is every transcript nobody placed.
+  if (captions.every(whole)) return captions;
+  return captions.map((word) => (whole(word) ? word : Object.fromEntries(Object.entries(word).filter(([key]) => taken.includes(key)))));
+}
+
+/**
+ * Whether this computer put the words on their real edges (#966): such a
+ * word says where its sound ends. For the count alone. Words placed by the
+ * one release before that key (desktop 0.13.0) read as not placed.
+ */
+export function wordsPlaced(video) {
+  return Boolean(video?.transcript?.captions?.some((word) => word.soundEndMs != null));
+}
+
 /** The helper's `cut` job for the list on screen: the words and the backend's `spec`. */
-export function cutRequest(video) {
-  return { path: video.path, captions: video.transcript.captions, spec: video.spec };
+export function cutRequest(video, { wordKeys = [] } = {}) {
+  return { path: video.path, captions: wordsFor(video.transcript.captions, wordKeys), spec: video.spec };
 }
 
 /** A kept range as the backend and the render take it: a wait the helper kept keeps its speed and its silence. */
@@ -552,7 +579,7 @@ export function renderOut(path, n = 1) {
  * `captionWords` over `helperCaptions` for drawing, which also needs a font
  * that writes these words): an older one refuses a key it does not know.
  */
-export function renderRequest(video, out, { captions = false, draw = false } = {}) {
+export function renderRequest(video, out, { captions = false, draw = false, wordKeys = [] } = {}) {
   const { compiled } = video.applied;
   const zooms = planZooms(video.applied.cut, { source: "a", width: video.probe?.width, height: video.probe?.height });
   const look = lookOf(video.applied.cut);
@@ -566,7 +593,7 @@ export function renderRequest(video, out, { captions = false, draw = false } = {
       ...(zooms.length ? { zooms } : {}),
     },
     out,
-    ...(words ? { captions: video.transcript.captions } : {}),
+    ...(words ? { captions: wordsFor(video.transcript.captions, wordKeys) } : {}),
     ...(words && draw && captionsOn(video.applied.cut) ? { captionStyle: CAPTION_BAND } : {}),
   };
 }

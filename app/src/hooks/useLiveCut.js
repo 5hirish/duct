@@ -15,11 +15,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { appliedIsCurrent, compiledBody, cutRequest, sameCuts } from "@/lib/editor";
-import { EditorJob, runQuietly } from "@/lib/editorShell";
+import { EditorJob, helperWordKeys, runQuietly } from "@/lib/editorShell";
 import { afterEdit, cutLength, keptByWords, layOut, specIsCurrent } from "@/lib/cutTimeline";
 
 const compileHere = async (video, signal) =>
-  compiledBody(await runQuietly({ job: EditorJob.CUT, grantId: video.folder.grant_id, request: cutRequest(video) }, { signal }));
+  compiledBody(await runQuietly({ job: EditorJob.CUT, grantId: video.folder.grant_id, request: cutRequest(video, { wordKeys: helperWordKeys() }) }, { signal }));
 
 /**
  * @param video    The full video, its `cut` as it is on screen.
