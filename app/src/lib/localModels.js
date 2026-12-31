@@ -269,7 +269,11 @@ export function setUpLocalModel(model, options) {
  */
 export async function stopLocalModel(model, options) {
   const parts = model.parts || [model];
-  const arriving = parts.filter((part) => part.state === LocalState.DOWNLOADING);
+  // The part that is arriving and every part after it: the shell starts the
+  // next by itself, and may have since the page last asked. Stopping a part
+  // that is not arriving does nothing.
+  const first = parts.findIndex((part) => part.state === LocalState.DOWNLOADING);
+  const arriving = first < 0 ? [] : parts.slice(first);
   let answer = { ok: true };
   for (const part of arriving.length ? arriving : [model]) {
     const stopped = await cancelLocalModel(part.id, options);

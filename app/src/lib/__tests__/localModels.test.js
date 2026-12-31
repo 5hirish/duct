@@ -294,6 +294,7 @@ describe("one set-up in two parts", () => {
     expect(asked).toEqual(["local_model_get parakeet-v3", "local_model_get wav2vec2-base-960h", "local_model_get wav2vec2-base-960h"]);
 
     // Stop during the first part: her choice of this computer goes with it.
+    // The second is stopped too, in case the shell began it since the page last asked.
     asked.length = 0;
     saveLocalUse("transcripts", "mac");
     await stopLocalModel(speechSetUp(local({ state: "downloading", doneBytes: 281 })), { invoke });
@@ -304,7 +305,7 @@ describe("one set-up in two parts", () => {
     expect(loadLocalPrefs().use.transcripts).toBe("mac");
     await stopLocalModel({ ...EDGES, state: "downloading" }, { invoke });
     expect(loadLocalPrefs().use.transcripts).toBe("mac");
-    expect(asked).toEqual(["local_model_cancel parakeet-v3", "local_model_cancel wav2vec2-base-960h", "local_model_cancel wav2vec2-base-960h"]);
+    expect(asked).toEqual(["local_model_cancel parakeet-v3", "local_model_cancel wav2vec2-base-960h", "local_model_cancel wav2vec2-base-960h", "local_model_cancel wav2vec2-base-960h"]);
   });
 
   it("is removed as one, and a ready second part is nobody's choice of a place", async () => {
