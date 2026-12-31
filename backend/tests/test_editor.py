@@ -719,6 +719,36 @@ def test_a_row_of_the_list_counts_the_cuts_that_are_on_without_their_words(db, p
     assert api.get(f"/api/editor/videos?project_id={project.id}").json()[0]["kept_seconds"] == 540.2
 
 
+def test_where_a_words_sound_ends_is_kept_with_it_and_only_where_one_was_heard(db, project, owner):
+    """A computer that listened for each word says where its sound ends
+    (#966). It is stored beside the word, comes back to the page, which hands
+    it to the helper, and a spelling fix leaves it alone. A word nobody
+    listened for has no such key, so a transcript from before reads as it did."""
+    api = client(db, owner)
+    video = _add(api, project)
+    heard = [
+        {"text": "Thanks", "startMs": 40, "endMs": 400, "soundEndMs": 310},
+        {"text": "for", "startMs": 400, "endMs": 600},
+        {"text": "watching.", "startMs": 600, "endMs": 1200, "soundEndMs": 1200},
+    ]
+    put = api.put(f"/api/editor/videos/{video['id']}/transcript", json={"model": "m", "seconds": 1.2, "captions": heard})
+    assert put.status_code == 200, put.text
+    assert put.json()["transcript"]["captions"] == heard
+
+    fixed = api.patch(f"/api/editor/videos/{video['id']}/transcript", json={"words": [{"at": 0, "text": "Thank"}]})
+    assert fixed.status_code == 200, fixed.text
+    assert fixed.json()["transcript"]["captions"][0] == {**heard[0], "text": "Thank"}
+
+
+@pytest.mark.parametrize("sound_end", [39, 401, -1])
+def test_a_sound_that_ends_outside_its_word_is_refused(db, project, owner, sound_end):
+    api = client(db, owner)
+    video = _add(api, project)
+    word = {"text": "Thanks", "startMs": 40, "endMs": 400, "soundEndMs": sound_end}
+    res = api.put(f"/api/editor/videos/{video['id']}/transcript", json={"model": "m", "seconds": 1.2, "captions": [word]})
+    assert res.status_code == 422
+
+
 def test_a_request_with_a_field_nobody_declared_is_refused(db, project, owner):
     res = client(db, owner).post("/api/editor/videos", json={"project_id": str(project.id), **NEW_VIDEO, "applied": {}})
     assert res.status_code == 422

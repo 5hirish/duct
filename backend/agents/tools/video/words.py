@@ -2,6 +2,8 @@
 
 A word is ``{"text", "startMs", "endMs"}`` and its index in the list is its
 name everywhere: in a cut, in a chapter, in what the render helper is sent.
+One a computer listened for also has ``"soundEndMs"`` (#966), which nothing
+here reads: it is for the helper, which places a cut's edge by it.
 The list keeps its length and its times once stored, so an index never goes
 stale; only a word's spelling can change, when the person corrects it.
 """

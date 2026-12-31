@@ -74,8 +74,9 @@ class EditorVideo(SQLModel, table=True):
     path: str = Field(default="", sa_column=Column(String, nullable=False, server_default=""))
     # What the helper's probe said: seconds, width, height, fps, audioStreams, bytes.
     probe: dict = Field(default_factory=dict, sa_column=Column(json_column(), nullable=False, server_default="{}"))
-    # {model, seconds, captions: [{text, startMs, endMs}]}. A word's index in
-    # captions is its name everywhere after this, so the list is never rewritten.
+    # {model, seconds, captions: [{text, startMs, endMs, soundEndMs?}]}. A word's
+    # index in captions is its name everywhere after this, so the list is never
+    # rewritten. soundEndMs is only on a word a computer listened for (#966).
     transcript: dict | None = Field(default=None, sa_column=Column(json_column(), nullable=True))
     # The cut list on screen: {level, cuts: [{words: [a, b], text, why, off}],
     # chapters: [{word, title}], notes}. `off` is a cut the person struck back in.
