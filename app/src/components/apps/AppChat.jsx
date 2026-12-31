@@ -49,6 +49,7 @@ import { fetchProviderStatus } from "@/lib/modelTiers";
 import { answerPieceLook } from "@/lib/pieceCamera";
 import { answerOpeningStills, answerSlideRender } from "@/lib/postStream";
 import { getProjectById } from "@/lib/projects";
+import { randomId } from "@/lib/randomId";
 import { AUTONOMY_ASK } from "@/lib/projectsApi";
 import { loadPreferences, preferencesForMessage } from "@/lib/userPreferences";
 import { cn } from "@/lib/utils";
@@ -200,7 +201,7 @@ function Thread({ projectId, app, conversationId, draft, ai, onExample, onNew, o
   const [start, setStart] = useState(() => (conversationId ? { first: "", preferences: preferencesForMessage() } : null));
   const live = Boolean(start);
   // A chat with no conversation yet has no handle of an earlier one to pick up.
-  const [nonce] = useState(() => Math.random().toString(36).slice(2));
+  const [nonce] = useState(randomId);
   // A chat begun here is opened by its first message. Once it is a conversation,
   // opening it again (Retry, after the link was lost for good) carries that
   // conversation on: the first message is never sent a second time.
