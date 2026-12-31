@@ -234,6 +234,7 @@ def build_artifact_tools_lc(
         def _query() -> dict | None:
             from db.session import get_session as db_session
             from models.artifact import Artifact
+            from service.app_versions import is_theirs
             from service.artifact_store import resolve_reference
 
             try:
@@ -245,8 +246,9 @@ def build_artifact_tools_lc(
                 # A frame's own id, which every version shares, or a slug.
                 if row is None:
                     row = resolve_reference(db, project_id, raw_id)
-                # Scope check: only artifacts of THIS session's project.
-                if row is None or row.project_id != project_id:
+                # Scope check: only artifacts of THIS session's project, and
+                # never another member's own version of an app (#982).
+                if row is None or row.project_id != project_id or not is_theirs(row, user_id):
                     return None
                 return readable_artifact(row, source=source)
 

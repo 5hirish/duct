@@ -108,9 +108,14 @@ class _World:
         listed = self.client.get(PREFIX, params={"project_id": str(self.project.id)}).json()
         return next(card for card in listed["apps"] if card["app_id"] == str(self.app_id))
 
-    def answer(self, who: User, action: str):
+    def answer(self, who: User, action: str, shown: str = ""):
+        """Her answer from the app's page. A yes names the version the page
+        showed (``shown``): the one waiting, unless a test says otherwise."""
+        body = {"action": action}
+        if action == "allow":
+            body["artifact_id"] = shown or self.card(who)["changed"]["artifact_id"]
         self.as_user = who
-        return self.client.put(f"{PREFIX}/{self.app_id}/version", params={"project_id": str(self.project.id)}, json={"action": action})
+        return self.client.put(f"{PREFIX}/{self.app_id}/version", params={"project_id": str(self.project.id)}, json=body)
 
     async def change(self, who: User, changes: AppChanges, ask: dict) -> dict | str:
         answer = await self.tool(who, changes).ainvoke(ask)
@@ -271,6 +276,12 @@ async def test_a_version_that_reaches_more_waits_for_her_yes(world):
     assert waiting["artifact_id"] == str(made.id), "she keeps the app as it was until she answers"
     assert (waiting["changed"]["state"], waiting["changed"]["needs"]) == (STATE_WAITING, ["memory"])
 
+    # A yes names the version she was shown: one that names another, or none, changes nothing.
+    assert world.answer(world.ana, "allow", shown=str(made.id)).status_code == 409
+    world.as_user = world.ana
+    unnamed = world.client.put(f"{PREFIX}/{app_id}/version", params={"project_id": str(world.project.id)}, json={"action": "allow"})
+    assert unnamed.status_code == 409 and world.card(world.ana)["changed"]["state"] == STATE_WAITING
+
     refused = world.answer(world.ana, "refuse").json()["app"]
     assert refused["artifact_id"] == str(made.id) and (refused["changed"]["state"], refused["changed"]["refused"]) == (STATE_OFF, True)
 
@@ -341,6 +352,63 @@ async def test_her_version_is_hers_alone_to_call_and_keeps_under_the_apps_name(w
 
     ctx = app_host._ctx(world.session, world.ana, hers.id)
     assert ctx.app_id == app_id and ctx.beyond_the_app == frozenset()
+
+
+async def test_her_version_is_no_artifact_of_anyone_elses(world):
+    """By id, in a list, to an agent or on a schedule: every way an artifact
+    is handed out answers her and nobody else."""
+    from fastapi import HTTPException
+
+    from agents.core.artifact_tools import build_artifact_tools_lc
+    from routes.artifacts import _get_readable, list_artifacts, resolve_artifact
+    from service.artifact_store import recent_artifact_summaries
+
+    app_id = await world.make_the_app()
+    [made] = world.versions(app_id)
+    await world.change(world.ana, _yes(world), {"report": str(made.id), "edits": VIEWS})
+    [hers] = world.versions(own_group_id(app_id, world.ana.id))
+
+    assert _get_readable(world.session, world.ana, hers.id).id == hers.id
+    for read in (
+        lambda: _get_readable(world.session, world.ben, hers.id),
+        lambda: resolve_artifact(world.project.id, str(hers.id), user=world.ben, session=world.session),
+    ):
+        with pytest.raises(HTTPException) as refused:
+            read()
+        assert refused.value.status_code == 404
+    listed = {who.email: {a["id"] for a in list_artifacts(world.project.id, user=who, session=world.session)}
+              for who in (world.ana, world.ben)}
+    assert str(hers.id) in listed[world.ana.email] and str(hers.id) not in listed[world.ben.email]
+    assert str(made.id) in listed[world.ben.email]
+    # What a chat is told of the project's recent work never holds it, and another member's agent cannot open it.
+    assert hers.id not in {row.id for row in recent_artifact_summaries(world.session, world.project.id, limit=50)}
+    get = {who.email: next(t for t in build_artifact_tools_lc(world.project.id, user_id=who.id) if t.name == "GetArtifact")
+           for who in (world.ana, world.ben)}
+    assert "No artifact" in await get[world.ben.email].ainvoke({"artifact_id": str(hers.id)})
+    assert str(hers.id) in await get[world.ana.email].ainvoke({"artifact_id": str(hers.id)})
+
+
+async def test_a_version_written_by_another_path_is_still_hers(world):
+    """Whose a group is never depends on who wrote its next version: one a
+    refresh stored, saying nothing, is marked hers like the one before it."""
+    from agents.artifacts.runtime import build_app_report
+    from service.artifact_store import store_designed_report
+
+    app_id = await world.make_the_app()
+    [made] = world.versions(app_id)
+    await world.change(world.ana, _yes(world), {"report": str(made.id), "edits": VIEWS})
+    [hers] = world.versions(own_group_id(app_id, world.ana.id))
+
+    built, problems = build_app_report(hers.title, hers.meta["app"], dict(hers.structured_json), schema=hers.meta["schema"])
+    assert built is not None, problems
+    built["manifest"] = hers.meta["manifest"]
+    again = store_designed_report(
+        world.session, project_id=world.project.id, user_id=world.ben.id, agent_type="insights", title=hers.title,
+        built=built, head=hers,
+    )
+    assert again.version == 2 and (app_of(again), owner_of(again)) == (app_id, world.ana.id)
+    world.as_user = world.ben
+    assert world.client.post(f"{PREFIX}/{again.id}/call", json={"name": "storage", "arguments": {}}).status_code == 404
 
 
 # -- the card, and the yes -----------------------------------------------------------------
@@ -415,3 +483,27 @@ async def test_she_is_told_once_when_the_app_itself_has_a_newer_version(world):
 
     kept = world.answer(world.ana, "keep").json()["app"]
     assert kept["changed"]["newer"] is False and kept["changed"]["state"] == STATE_ON
+
+
+async def test_her_version_has_room_the_app_did_not(world):
+    """The apps Duct ships are written up to the budget, so a version that
+    adds a column has room of its own, and that room has an end."""
+    from agents.artifacts.app import MAX_SOURCE_CHARS, OWN_ROOM_CHARS
+
+    app_id = await world.make_the_app()
+    [made] = world.versions(app_id)
+    size = len(made.meta["app"]["files"]["App.jsx"])
+
+    def grown_to(chars: int) -> dict:
+        note = "// " + "x" * (chars - size - len("Page 2 and on") - 4) + "\n"
+        return {"report": str(made.id), "edits": [{"file": "App.jsx", "find": "Page 2 and on", "replace": "Page 2 and on"},
+                                                  {"file": "App.jsx", "find": 'import { callTool }', "replace": note + 'import { callTool }'}]}
+
+    said = await world.change(world.ana, _yes(world), grown_to(MAX_SOURCE_CHARS + 500))
+    assert "nobody else" in said["for_this_person"]
+    over = await world.change(world.ana, _yes(world), grown_to(MAX_SOURCE_CHARS + OWN_ROOM_CHARS + 500))
+    assert f"at most {MAX_SOURCE_CHARS + OWN_ROOM_CHARS}" in json.dumps(over)
+    # An app nobody listed is held to the budget as it always was.
+    fresh = await world.tool(world.ana).ainvoke({"title": "Big", "run": RUN, "manifest": MANIFEST, "app": {
+        **MADE, "files": {**MADE["files"], "App.jsx": "// " + "x" * MAX_SOURCE_CHARS + "\n" + READS}}})
+    assert f"at most {MAX_SOURCE_CHARS}" in fresh

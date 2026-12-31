@@ -200,8 +200,10 @@ def build_change_app_tool_lc(
             "next": (
                 f"Read it with GetArtifact (artifact_id {facts['artifact_id']}, source: true), then send one BuildReport "
                 "call with that id in 'report' and 'edits' that change only what your lines said. Send no manifest "
-                "unless the change needs a tool the app lacks. It becomes this person's version alone. Afterwards say "
-                "what changed in two lines."
+                "unless the change needs a tool the app lacks. What the app keeps in its storage is shared with "
+                "everyone in the project, who still use the app as it was made: leave its keys and the shape of "
+                "what it stores as they are. It becomes this person's version alone. Afterwards say what changed "
+                "in two lines."
             ),
         })
 

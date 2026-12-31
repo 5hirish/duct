@@ -147,6 +147,13 @@ def owner_of(row: Artifact) -> UUID | None:
     return _uuid(mark.get("user_id")) if mark else None
 
 
+def is_theirs(row: Artifact, user_id: UUID | None) -> bool:
+    """Whether ``user_id`` may read or write this row as far as versions go:
+    anything that is not a member's own version, and their own. Every path
+    that hands out an artifact by id or in a list asks it."""
+    return owner_of(row) in (None, user_id)
+
+
 def uses_beyond_the_app(row: Artifact) -> frozenset[str]:
     """Permissions a member's version uses that the app it stands in for did
     not: each needs that member's yes before a call (``tools.run_call``)."""
@@ -411,7 +418,7 @@ __all__ = [
     "ACTION_BROUGHT_BACK", "ACTION_CHANGED", "ACTION_UNDONE", "EVENT_CHANGED", "EVENT_UNDONE", "OWN_META",
     "OWN_NAMESPACE", "STATE_OFF", "STATE_ON", "STATE_WAITING", "WHAT_MAX_CHARS", "WHAT_MAX_LINES", "Own",
     "adopt", "allowed_entities", "answer_access", "app_of", "bring_back", "changed_card", "duct_is_newer",
-    "entities_beyond_the_app", "keep_mine", "new_uses",
+    "entities_beyond_the_app", "is_theirs", "keep_mine", "new_uses",
     "own_group_id", "own_mark", "own_of", "owner_of", "owns_of", "shown_to", "tidy_what", "undo",
     "uses_beyond_the_app", "version_row",
 ]

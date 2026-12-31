@@ -110,10 +110,11 @@ export default function AppPage() {
   const [undone, setUndone] = useState(false);
   useEffect(() => setUndone(false), [listedId, projectId]);
   const line = shown ? changeLine(app, { making: chat.session.making, undone }) : "";
+  const shownVersion = app?.changed?.artifactId || "";
   const answerVersion = useCallback(async (action) => {
-    await answerOwnVersion(projectId, listedId, action);
+    await answerOwnVersion(projectId, listedId, action, shownVersion);
     setUndone(action === VersionAction.UNDO);
-  }, [projectId, listedId]);
+  }, [projectId, listedId, shownVersion]);
   // A turn ended, or a version was stored mid-turn: ask which version she is served now.
   const { turnEnded } = chat;
   const afterTurn = useCallback(() => {

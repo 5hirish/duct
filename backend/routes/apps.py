@@ -29,13 +29,13 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlmodel import Session
-from starlette.status import HTTP_422_UNPROCESSABLE_CONTENT
+from starlette.status import HTTP_409_CONFLICT, HTTP_422_UNPROCESSABLE_CONTENT
 
 from db.session import get_session
 from models.auth import User
 from service.app_chat import chat_beside
 from service.app_host.shipped import ensure_shipped_apps
-from service.app_versions import answer_access, keep_mine, undo
+from service.app_versions import answer_access, keep_mine, own_of, undo
 from service.apps import (
     MAX_PINNED_APPS, TOO_MANY_PINS, PinsRefused, app_card, is_listed, listed_app, listed_apps, pinned_apps,
     set_pinned_apps,
@@ -124,6 +124,9 @@ VERSION_ACTIONS = ("undo", "allow", "refuse", "keep")
 
 class VersionBody(BaseModel):
     action: str = Field(max_length=16)
+    #: The version the page showed when they answered. Required for "allow":
+    #: a yes is to what they were shown, never to one written since.
+    artifact_id: UUID | None = None
 
 
 @router.put("/{app_id}/version")
@@ -151,5 +154,8 @@ def answer_for_own_version(
     elif body.action == "keep":
         keep_mine(session, project.id, app_id, user.id, found[1].version)
     else:
+        own = own_of(session, project.id, app_id, user.id)
+        if body.action == "allow" and (own is None or body.artifact_id is None or str(body.artifact_id) != own.artifact_id):
+            raise HTTPException(status_code=HTTP_409_CONFLICT, detail="That version changed since you were asked. Look again.")
         answer_access(session, project.id, app_id, user.id, allowed=body.action == "allow")
     return {"app": app_card(session, project.id, app_id, user.id)}

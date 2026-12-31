@@ -56,7 +56,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from agents.artifacts.app import normalize_app
+from agents.artifacts.app import OWN_ROOM_CHARS, normalize_app
 from agents.artifacts.artboard import ARTBOARDS
 from agents.artifacts.look import Look
 from agents.artifacts.patch import apply_edits, merge_run
@@ -526,7 +526,10 @@ def build_report_tools_lc(
                 built, problems = None, ["artboard: a designed piece is a page or an app, not sections"]
             elif app:
                 usable = await _mcp_tools_for(user_id, manifest)
-                built, problems = build_app_report(title, app, named, manifest=manifest, story=True, mcp_tools=usable, artboard=artboard)
+                built, problems = build_app_report(
+                    title, app, named, manifest=manifest, story=True, mcp_tools=usable, artboard=artboard,
+                    room=OWN_ROOM_CHARS if own is not None else 0,
+                )
             elif page.strip():
                 built, problems = build_page_report(title, page, named, manifest=manifest, story=True, artboard=artboard)
             else:

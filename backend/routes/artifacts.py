@@ -18,6 +18,7 @@ from starlette.status import HTTP_404_NOT_FOUND
 from db.session import get_session
 from models.artifact import Artifact
 from models.auth import User
+from service.app_versions import is_theirs
 from service.artifact_store import artifact_type, board_links, delete_artifact_group, latest_versions
 from service.auth import get_current_user
 from service.membership import get_project_for_user
@@ -61,6 +62,9 @@ def _get_readable(session: Session, user: User, artifact_id: UUID) -> Artifact:
         raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail="Artifact not found")
     # Membership gate — raises 404 for non-members (no existence leak).
     get_project_for_user(row.project_id, user, session)
+    # A member's own version of an app (#982) is that member's alone.
+    if not is_theirs(row, user.id):
+        raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail="Artifact not found")
     return row
 
 
@@ -84,7 +88,7 @@ def list_artifacts(
         stmt = stmt.where(Artifact.agent_type == agent_type)
     if conversation_id is not None:
         stmt = stmt.where(Artifact.conversation_id == conversation_id)
-    rows = list(session.execute(stmt.order_by(Artifact.created_at.desc())).scalars())
+    rows = [row for row in session.execute(stmt.order_by(Artifact.created_at.desc())).scalars() if is_theirs(row, user.id)]
     counts: dict[UUID, int] = {}
     for row in rows:
         counts[row.group_id] = counts.get(row.group_id, 0) + 1
@@ -112,7 +116,7 @@ def resolve_artifact(
     from service.artifact_store import resolve_reference
 
     row = resolve_reference(session, project_id, ref)
-    if row is None:
+    if row is None or not is_theirs(row, user.id):
         raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail="Artifact not found")
     return _serialize(row)
 

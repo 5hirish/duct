@@ -76,6 +76,11 @@ MAX_FILES = 6
 #: All its files together. An app is written into its frame's document, with
 #: the runtime and the font, so this is a budget.
 MAX_SOURCE_CHARS = 80_000
+#: What a member's own version of an app may hold on top (#982). The apps
+#: Duct ships are written up to the budget, three of the four within a
+#: thousand characters of it, so without room of its own a version that adds
+#: a column could only be stored by deleting something nobody asked about.
+OWN_ROOM_CHARS = 20_000
 _FILE = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,40}\.(jsx|tsx|js|ts)$")
 #: An import statement's module, a dynamic import's or a require's. Anchored
 #: to the statement: a string that ends in "from " before a ternary's ' : '
@@ -302,8 +307,9 @@ def normalize_app(app: Any) -> Any:
     return {**app, "files": files, "entry": entry}
 
 
-def check_app(app: Any, run: Any) -> list[str]:
-    """Every way an app cannot be stored, as lines a model can act on."""
+def check_app(app: Any, run: Any, *, room: int = 0) -> list[str]:
+    """Every way an app cannot be stored, as lines a model can act on.
+    ``room`` is what this one may hold above the budget (``OWN_ROOM_CHARS``)."""
     if not isinstance(app, dict) or not isinstance(app.get("files"), dict) or not app["files"]:
         return ['app: {"entry": "App.jsx", "files": {"App.jsx": "<source>"}}, the entry exporting the component by default']
     files: dict = app["files"]
@@ -319,8 +325,8 @@ def check_app(app: Any, run: Any) -> list[str]:
     if entry not in files:
         problems.append(f"app/entry: one of the files ({', '.join(names)})")
     size = sum(len(t) for t in files.values())
-    if size > MAX_SOURCE_CHARS:
-        problems.append(f"app/files: {size} characters in all, at most {MAX_SOURCE_CHARS}")
+    if size > MAX_SOURCE_CHARS + room:
+        problems.append(f"app/files: {size} characters in all, at most {MAX_SOURCE_CHARS + room}")
     compiled, compile_problems = compile_app_files(files)
     problems += compile_problems
     figures = run_figures(run)
@@ -525,6 +531,6 @@ def source_labels(entities: list[str]) -> list[str]:
 
 
 __all__ = [
-    "DISPLAYS", "ENTRY", "MAX_FILES", "MAX_SOURCE_CHARS", "OPEN_ROWS", "RUNTIME", "SOURCE_DIR",
+    "DISPLAYS", "ENTRY", "MAX_FILES", "MAX_SOURCE_CHARS", "OPEN_ROWS", "OWN_ROOM_CHARS", "RUNTIME", "SOURCE_DIR",
     "build_manifest", "check_app", "check_capabilities", "check_manifest", "check_opening", "compile_app_files",
 ]

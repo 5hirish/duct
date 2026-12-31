@@ -420,13 +420,17 @@ def recent_artifact_summaries(
     db, project_id: UUID, *, agent_type: str | None = None, kind: str | None = None, limit: int = 5
 ) -> list[Artifact]:
     """Newest version per artifact group for a project, newest first."""
+    from service.app_versions import OWN_META
+
     stmt = select(Artifact).where(Artifact.project_id == project_id)
     if agent_type:
         stmt = stmt.where(Artifact.agent_type == agent_type)
     if kind:
         stmt = stmt.where(Artifact.kind == kind)
     rows = list(db.execute(stmt.order_by(Artifact.created_at.desc())).scalars())
-    return latest_versions(rows)[:limit]
+    # A member's own version of an app (#982) is not the project's work: it
+    # is reached through the app, by that member.
+    return [row for row in latest_versions(rows) if OWN_META not in (row.meta or {})][:limit]
 
 
 def artifacts_for_conversation(db, conversation_id: UUID) -> list[Artifact]:
@@ -765,6 +769,9 @@ def store_designed_report(
         raise ValueError("only a report Duct designed can be revised this way")
     version = current.version + 1 if current else 1
     slug = current.slug if current else ensure_unique_slug(db, project_id, title or "report")
+    # Whose a group is never depends on who wrote its next version: a refresh
+    # on a schedule says nothing, and the row must still be that member's.
+    own_version = own_version or ((current.meta or {}).get(OWN_META) if current is not None else None)
     run = built["run"]
     window = run.get("window") if isinstance(run.get("window"), dict) else {}
     return persist_artifact_version(
