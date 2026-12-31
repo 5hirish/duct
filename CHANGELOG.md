@@ -86,6 +86,20 @@ published without one. The same script, with no arguments, holds
   longer sees the address of an invitation, a shared audit or the website you
   check.
 
+## [0.13.1] — 2026-12-31
+
+### Changed
+
+- **A Heavy cut follows the sound** (#966). A word Duct placed on this Mac
+  now also knows where its last sound was heard, and a cut at the Heavy level,
+  where pauses are tightened, puts its join there. Before, it went by where
+  the word's time ran out, which is a little into the pause. Recordings
+  transcribed from this version on have it; nothing changes for the others.
+- **The offer of cleaner cuts is seen.** On a Mac set up before 0.13.0, a
+  recording you chose was transcribed at once, before its card could offer
+  the second download. The first one you open now waits at its card, once;
+  after that recordings start by themselves as they did.
+
 ## [0.13.0] — 2026-12-31
 
 Editor Studio finds where each word really starts and stops, on your own Mac,
