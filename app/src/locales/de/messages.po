@@ -4546,9 +4546,21 @@ msgstr "Bildunterschrift"
 msgid "Captions"
 msgstr "Bildunterschriften"
 
+#: src/components/editor/PublishControls.jsx
+msgid "Captions are in"
+msgstr "Untertitel sind auf"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "Captions file: <0>{captionFile}</0>"
+msgstr "Untertiteldatei: <0>{captionFile}</0>"
+
 #: src/components/editor/CaptionsCard.jsx
 msgid "Captions on the video"
 msgstr "Untertitel im Video"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Captions: {captions}"
+msgstr "Untertitel: {captions}"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Capture durable business context that applies across paid, organic, and product intelligence use cases."

@@ -5,8 +5,10 @@ Five things are pinned here.
 
 **The file never passes through Duct.** The scheduler is asked where the
 file goes and the answer is handed to the page; no test below sees the
-video uploaded from this process. The one upload here is the picture the
-person chose, a small JPEG, sent for that post only.
+video uploaded from this process. The uploads here are the picture the
+person chose, a small JPEG, and the render's caption file, a few kilobytes
+of text, each sent for that post only. A caption file the scheduler will
+not take costs the captions, never the video.
 
 **The page never names the file.** The scheduler's name for it is kept on the
 row at the ticket and read from there at the post, so a page cannot post
@@ -52,7 +54,7 @@ from models.project import Project
 from service import editor_publish as publishing
 from service.membership import ROLE_OWNER
 from service.post_bridge.publisher import POSTBRIDGE
-from service.publishers.base import PublisherSpec, VideoLimit
+from service.publishers.base import PublisherError, PublisherSpec, VideoLimit
 from service.zernio.publisher import ZERNIO
 from tests.conftest import make_sqlite_engine
 from tests.fakes import PostBridgeQueue, ZernioQueue, connect_scheduler
@@ -63,6 +65,9 @@ SPOKEN = "So um the hook is what matters. Thanks for watching."
 # The start of a JPEG and a little after it: the routes check the start, not the picture.
 FRAME = b"\xff\xd8\xff\xe0" + b"\x00" * 60 + b"\xff\xd9"
 RENDER = {"out": "ep5/out/episode-5.mp4", "seconds": 540.2}
+# What the helper writes beside a render: numbered captions on the cut's clock.
+SRT = "1\n00:00:00,020 --> 00:00:02,400\nThe hook is what matters.\n\n2\n00:00:02,400 --> 00:00:03,900\nThanks for watching.\n"
+CAPTIONS = {"text": SRT, "language": "en"}
 SIZE = 412_000_000
 CARD = {
     "title": "Why the hook decides the video",
@@ -245,7 +250,7 @@ def test_only_an_account_whose_scheduler_carries_a_long_video_is_offered(db, pro
     assert got["destinations"] == [{
         "link_id": channel, "platform": "youtube", "platform_label": "YouTube", "username": "shipwithai",
         "publisher": "zernio", "publisher_label": "Zernio",
-        "max_bytes": 5 * 1024**3, "max_seconds": 12 * 3600, "thumbnail": True,
+        "max_bytes": 5 * 1024**3, "max_seconds": 12 * 3600, "thumbnail": True, "captions": True,
     }]
 
 
@@ -327,6 +332,7 @@ def test_publish_posts_the_file_on_record_with_the_words_on_the_card(db, project
     shown = res.json()["publish"]
     assert shown["state"] == "publishing" and shown["post_id"] == zernio.POST_ID
     assert shown["title"] == CARD["title"] and shown["visibility"] == "unlisted"
+    assert shown["captions"] == "", "none was sent, and the record says so"
 
     (log,) = _activity(db)
     assert log.user_id == owner.id and log.category == "editor"
@@ -437,6 +443,99 @@ def test_a_picture_that_is_not_a_jpeg_youtube_takes_is_refused_and_nothing_goes(
 
 
 # ---------------------------------------------------------------------------
+# Its caption file
+# ---------------------------------------------------------------------------
+
+
+def test_a_render_says_where_its_caption_file_is_and_only_a_caption_file(db, project, api):
+    video = _rendered(api, project, render={**RENDER, "srt": "ep5/out/episode-5.srt"})
+    assert video["render"]["srt"] == "ep5/out/episode-5.srt"
+    assert "srt" not in _rendered(api, project)["render"], "a render that wrote none names none"
+
+    # Only the video's own name with .srt: whoever publishes reads this file off
+    # their own computer, so a record may not point that read at another file.
+    base = f"/api/editor/videos/{video['id']}/render"
+    for elsewhere in (
+        "ep5/out/episode-5.mp4", "/etc/episode-5.srt", "../episode-5.srt",
+        "ep5/out/episode-6.srt", "ep5/notes/episode-5.srt", "clients/acme/call.srt", "ep5/out/episode-5.mp4.srt",
+    ):
+        assert api.post(base, json={**RENDER, "srt": elsewhere}).status_code == 422, elsewhere
+    # A name with two dots loses only its last, as the helper cuts it.
+    again = api.post(base, json={"out": "ep5/out/episode-5.edited.mov", "seconds": 540.2, "srt": "ep5/out/episode-5.edited.srt"})
+    assert again.status_code == 200 and again.json()["render"]["srt"] == "ep5/out/episode-5.edited.srt"
+
+
+def test_the_caption_file_goes_up_with_the_video_in_the_language_picked(db, project, api, zernio):
+    """The page reads the file the render wrote and sends its text; Duct
+    gives it to the scheduler for this post, and the post names it on the
+    video with the language the person picked."""
+    channel = _link(db, project, publisher=ZERNIO.id, account_id="acc_yt", platform="youtube")
+    video = _rendered(api, project)
+    _ticket(api, video, channel)
+    zernio.create_status = "publishing"
+
+    res = api.post(f"/api/editor/videos/{video['id']}/publish", json={**CARD, "captions": {"text": SRT, "language": "pt-BR"}})
+    assert res.status_code == 200, res.text
+    assert ("POST", "/media/presign", {"filename": "captions.srt", "contentType": "application/x-subrip", "size": len(SRT.encode())}) in zernio.requests
+    (sent,) = zernio.uploads
+    assert sent["bytes"] == SRT.encode() and sent["content_type"] == "application/x-subrip"
+    assert zernio.created()["mediaItems"] == [{
+        "url": f"https://{zernio.MEDIA_HOST}/1-episode-5.mp4", "type": "video",
+        "subtitles": [{"url": f"https://{zernio.MEDIA_HOST}/1-captions.srt", "language": "pt-BR"}],
+    }]
+    assert res.json()["publish"]["captions"] == "pt-BR"
+
+
+def test_a_caption_file_the_scheduler_refuses_costs_the_captions_not_the_video(db, project, api, zernio):
+    """The video took minutes to send. A file the scheduler cannot read is
+    no reason to lose that: the post is asked for again without it."""
+    channel = _link(db, project, publisher=ZERNIO.id, account_id="acc_yt", platform="youtube")
+    video = _rendered(api, project)
+    _ticket(api, video, channel)
+    zernio.create_status = "publishing"
+    zernio.refuse_subtitles = True
+
+    res = api.post(f"/api/editor/videos/{video['id']}/publish", json={**CARD, "thumbnail": _b64(FRAME), "captions": CAPTIONS})
+    assert res.status_code == 200, res.text
+    first, second = [b for m, p, b in zernio.requests if m == "POST" and p == "/posts"]
+    assert "subtitles" in first["mediaItems"][0] and "subtitles" not in second["mediaItems"][0]
+    assert second["mediaItems"][0]["thumbnail"] == first["mediaItems"][0]["thumbnail"], "the picture still goes"
+    shown = res.json()["publish"]
+    assert shown["state"] == "publishing" and shown["captions"] == ""
+
+
+def test_a_post_refused_for_another_reason_is_not_tried_twice(db, project, api, zernio, monkeypatch):
+    channel = _link(db, project, publisher=ZERNIO.id, account_id="acc_yt", platform="youtube")
+    video = _rendered(api, project)
+    _ticket(api, video, channel)
+    asked = []
+
+    async def refuse(self, post):
+        asked.append(post)
+        raise PublisherError("The account needs reconnecting.", status_code=400, code="account_disconnected")
+
+    monkeypatch.setattr(type(zernio.publisher()), "create_post", refuse)
+    res = api.post(f"/api/editor/videos/{video['id']}/publish", json={**CARD, "captions": CAPTIONS})
+    assert res.status_code == 502 and len(asked) == 1
+
+
+@pytest.mark.parametrize("captions", [
+    {"text": "The hook is what matters.", "language": "en"},
+    {"text": SRT + "x" * 1024**2, "language": "en"},
+    {"text": SRT, "language": "English"},
+    {"text": SRT},
+])
+def test_a_caption_file_that_is_not_one_is_refused_and_nothing_goes(db, project, api, zernio, captions):
+    channel = _link(db, project, publisher=ZERNIO.id, account_id="acc_yt", platform="youtube")
+    video = _rendered(api, project)
+    _ticket(api, video, channel)
+
+    res = api.post(f"/api/editor/videos/{video['id']}/publish", json={**CARD, "captions": captions})
+    assert res.status_code == 422
+    assert zernio.uploads == [] and [r for r in zernio.requests if r[1] == "/posts"] == []
+
+
+# ---------------------------------------------------------------------------
 # Its views
 # ---------------------------------------------------------------------------
 
@@ -531,12 +630,13 @@ def test_a_scheduler_nobody_wrote_editor_code_for_is_offered_by_its_spec_alone(d
     video = _rendered(api, project)
     got = api.get(f"/api/editor/videos/{video['id']}/publish").json()
     assert got["carriers"] == ["Zernio", "Carrier"]
-    assert [(d["publisher_label"], d["max_seconds"], d["thumbnail"]) for d in got["destinations"]] == [("Carrier", 600, False)]
+    assert [(d["publisher_label"], d["max_seconds"], d["thumbnail"], d["captions"]) for d in got["destinations"]] == [("Carrier", 600, False, False)]
     assert _ticket(api, video, channel).status_code == 200
     assert [r[1] for r in q.requests] == ["/media/presign"] and zernio.requests == []
-    # Its spec sets a picture nowhere, so a frame the page sends goes no further.
-    assert api.post(f"/api/editor/videos/{video['id']}/publish", json={**CARD, "thumbnail": _b64(FRAME)}).status_code == 200
-    assert q.uploads == [] and "thumbnail" not in q.created()["mediaItems"][0]
+    # Its spec sets a picture nowhere and passes captions nowhere, so what the page sends of either goes no further.
+    sent = api.post(f"/api/editor/videos/{video['id']}/publish", json={**CARD, "thumbnail": _b64(FRAME), "captions": CAPTIONS})
+    assert sent.status_code == 200 and sent.json()["publish"]["captions"] == ""
+    assert q.uploads == [] and q.created()["mediaItems"] == [{"url": f"https://{q.MEDIA_HOST}/1-episode-5.mp4", "type": "video"}]
 
     # Its own limit, not anybody else's: 540 s fits 600, ten minutes and a second does not.
     long = _rendered(api, project, render={**RENDER, "seconds": 601})
@@ -565,6 +665,7 @@ def test_a_ticket_is_asked_of_either_scheduler_and_neither_is_sent_a_byte(zernio
 def test_a_scheduler_says_what_video_it_carries_on_its_spec():
     assert ZERNIO.video_limit("youtube") == VideoLimit(max_bytes=5 * 1024**3, max_seconds=12 * 3600)
     assert ZERNIO.video_limit("linkedin") is None
+    assert ZERNIO.takes_subtitles("youtube") and not ZERNIO.takes_subtitles("tiktok")
     # Five minutes and 500 MB is a Short, not an episode, so it lists none.
     assert POSTBRIDGE.video == {}
 

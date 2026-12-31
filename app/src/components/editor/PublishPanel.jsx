@@ -15,7 +15,7 @@
 import { useEffect, useState } from "react";
 import { Check, ChevronsUpDown, Copy, PenLine, RotateCw } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { cutTotals } from "@/lib/editor";
+import { captionFileOn, cutTotals } from "@/lib/editor";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -84,29 +84,42 @@ export function RenderSteps({ video }) {
  *                   looks, null where it cannot (a browser), so no box is drawn.
  * @param current    Whether the rendered file is of the applied list as it reads now (`renderIsCurrent`).
  * @param canRender  False where there is no editor.
+ *
+ * Under a current render sits the caption file that render wrote beside it, by name: it is the one
+ * thing in the folder the person did not ask for, and what they add by hand on a platform Duct
+ * cannot post to.
  */
 export function VideoFrame({ video, glance, current, canRender, disabled, onRender }) {
   const out = video.render?.out;
   // Before a render the picture is the recording's, with the length the cut will have.
   const path = current ? out : video.path;
   const seconds = current ? video.render.seconds : video.applied?.compiled?.seconds?.cut;
+  const srt = current ? captionFileOn(video.render) : null;
+  const captionFile = srt?.split("/").pop();
   // A browser has neither the picture nor the render: a file name alone says nothing there.
   if (glance === null && !canRender) return null;
   return (
     <figure className="flex flex-col gap-2">
       {glance !== null && <RecordingThumb path={path} glance={glance} seconds={seconds} className="rounded-xl" />}
-      <figcaption className="flex min-h-6 items-center justify-between gap-3 text-xs text-muted-foreground">
-        {current ? (
-          <span className="min-w-0 truncate font-mono" title={`${video.folder?.name}/${out}`}>{out.split("/").pop()}</span>
-        ) : out ? (
-          <span><Trans>The video changed since the last render.</Trans></span>
-        ) : (
-          <span><Trans>Not rendered yet. The file is saved beside your recording.</Trans></span>
-        )}
-        {canRender && current && (
-          <Button size="xs" variant="ghost" className="shrink-0" disabled={disabled} onClick={onRender}>
-            <RotateCw aria-hidden="true" /> <Trans>Render again</Trans>
-          </Button>
+      <figcaption className="flex flex-col gap-0.5 text-xs text-muted-foreground">
+        <div className="flex min-h-6 items-center justify-between gap-3">
+          {current ? (
+            <span className="min-w-0 truncate font-mono" title={`${video.folder?.name}/${out}`}>{out.split("/").pop()}</span>
+          ) : out ? (
+            <span><Trans>The video changed since the last render.</Trans></span>
+          ) : (
+            <span><Trans>Not rendered yet. The file is saved beside your recording.</Trans></span>
+          )}
+          {canRender && current && (
+            <Button size="xs" variant="ghost" className="shrink-0" disabled={disabled} onClick={onRender}>
+              <RotateCw aria-hidden="true" /> <Trans>Render again</Trans>
+            </Button>
+          )}
+        </div>
+        {srt && (
+          <p className="min-w-0 truncate" title={`${video.folder?.name}/${srt}`}>
+            <Trans>Captions file: <span className="font-mono">{captionFile}</span></Trans>
+          </p>
         )}
       </figcaption>
     </figure>

@@ -923,6 +923,8 @@ class ZernioQueue:
         self.uploads: list[dict] = []
         self.requests: list[tuple[str, str, dict | None]] = []
         self.create_status = "scheduled"
+        # Refuse a post whose media carries subtitles, the way Zernio does for a file it cannot read.
+        self.refuse_subtitles = False
 
     def __call__(self, req: httpx.Request) -> httpx.Response:
         if req.url.host == self.UPLOAD_HOST:
@@ -941,6 +943,10 @@ class ZernioQueue:
                 "key": key, "expiresIn": 3600,
             })
         if req.method == "POST" and path == "/posts":
+            if self.refuse_subtitles and any(m.get("subtitles") for m in body.get("mediaItems", [])):
+                return httpx.Response(400, json={
+                    "error": "Subtitle file is not valid SRT or WebVTT.", "type": "invalid_request_error", "code": "INVALID_SUBTITLES",
+                })
             post = {"_id": self.POST_ID, "content": body["content"], "status": self.create_status,
                     "scheduledFor": body.get("scheduledFor"), "mediaItems": body.get("mediaItems", []),
                     "platforms": [{**p, "status": "pending"} for p in body["platforms"]]}

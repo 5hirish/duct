@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import posixpath
 import re
 from typing import Annotated
 from uuid import UUID
@@ -93,6 +94,10 @@ MAX_UPLOAD_BYTES = 64 * 1024**3
 MAX_THUMBNAIL_BYTES = 2 * 1024**2
 _MAX_THUMBNAIL_CHARS = -(-MAX_THUMBNAIL_BYTES // 3) * 4
 _JPEG_START = b"\xff\xd8\xff"
+# The most a scheduler takes of a caption file. An hour of talk is about 100 KB.
+MAX_CAPTION_BYTES = 1024**2
+# One caption's times, as SubRip writes them: a file with none is not one.
+_SRT_TIMES = re.compile(r"^\d{2,}:\d{2}:\d{2},\d{3} --> \d{2,}:\d{2}:\d{2},\d{3}\s*$", re.MULTILINE)
 
 _DRIVE = re.compile(r"^[A-Za-z]:")
 
@@ -126,6 +131,28 @@ def _jpeg(value: object) -> bytes:
 
 
 Jpeg = Annotated[bytes, BeforeValidator(_jpeg)]
+
+
+def _srt_path(value: str) -> str:
+    if not value.lower().endswith(".srt"):
+        raise ValueError("must be a .srt file")
+    return value
+
+
+def _srt(value: str) -> str:
+    """A caption file as the helper writes it: SubRip text a scheduler will
+    take. Its words are the person's own and go to their own channel, so the
+    shape is checked and the words are not."""
+    if len(value.encode()) > MAX_CAPTION_BYTES or "\x00" in value or not _SRT_TIMES.search(value):
+        raise ValueError("must be a SubRip caption file of at most 1 MB")
+    return value
+
+
+SrtPath = Annotated[RelativePath, AfterValidator(_srt_path)]
+Srt = Annotated[str, AfterValidator(_srt)]
+# A language as a platform labels a caption track: two letters, then any
+# region or script ("en", "pt-BR", "zh-Hant").
+Language = Annotated[str, StringConstraints(pattern=r"^[a-z]{2}(-[A-Za-z0-9]{2,8}){0,2}$", max_length=20)]
 Line = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
 Seconds = Annotated[float, Field(ge=0, le=MAX_SECONDS)]
 
@@ -307,8 +334,22 @@ class KitEdit(_Body):
 
 
 class Rendered(_Body):
+    """``srt`` is the caption file the render wrote beside ``out``, when it
+    wrote one. The helper names it after the video, and no other name is
+    kept: any member writes this record, and the page of whoever publishes
+    reads that file off their own computer and sends its words out. A record
+    that could name any file would make one member's click publish another
+    file from the folder."""
+
     out: RelativePath
     seconds: Seconds
+    srt: SrtPath | None = None
+
+    @model_validator(mode="after")
+    def _the_videos_own(self) -> Rendered:
+        if self.srt is not None and self.srt != f"{posixpath.splitext(self.out)[0]}.srt":
+            raise ValueError("srt must be the video's own name with .srt")
+        return self
 
 
 class UploadAsk(_Body):
@@ -319,16 +360,26 @@ class UploadAsk(_Body):
     bytes: Annotated[int, Field(gt=0, le=MAX_UPLOAD_BYTES)]
 
 
+class CaptionsAsk(_Body):
+    """The render's caption file, read off the person's computer by the page,
+    and the language they said is spoken in it."""
+
+    text: Srt
+    language: Language
+
+
 class PublishAsk(_Body):
     """What the person saw on the card when they pressed Publish. ``thumbnail``
     is the frame they picked, taken on their computer; without one the
-    platform picks its own."""
+    platform picks its own. ``captions`` is the caption file of the render,
+    for a platform where viewers switch captions on themselves."""
 
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
     description: Annotated[str, StringConstraints(max_length=5000)] = ""
     tags: Annotated[list[Annotated[str, StringConstraints(max_length=100)]], Field(max_length=30)] = []
     visibility: Visibility = Visibility.PRIVATE
     thumbnail: Jpeg | None = None
+    captions: CaptionsAsk | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -749,7 +800,7 @@ def record_render(
     is inside their folder; the file itself stays there."""
     video = _video(session, user, video_id)
     try:
-        video = videos.record_render(session, video, user, out=body.out, seconds=body.seconds)
+        video = videos.record_render(session, video, user, out=body.out, seconds=body.seconds, srt=body.srt)
     except videos.EditorConflict as exc:
         raise _conflict(exc) from exc
     return _full(video)
@@ -905,8 +956,8 @@ async def publish_video(
     session: Session = Depends(get_session),
 ) -> dict:
     """The person pressed Publish on the card. The post is created for the
-    file their computer sent, with the words and the picture they saw, and
-    only by this route: no agent and no MCP tool publishes."""
+    file their computer sent, with the words, the picture and the caption
+    file they saw, and only by this route: no agent and no MCP tool publishes."""
     video = _video(session, user, video_id)
     try:
         held = videos.uploading_of(video)
@@ -915,17 +966,19 @@ async def publish_video(
     except videos.EditorConflict as exc:
         raise _conflict(exc) from exc
     _release(session)
+    captions = publishing.CaptionFile(body.captions.text, body.captions.language) if body.captions else None
     try:
-        remote = await publishing.send(
+        remote, said = await publishing.send(
             pub, held, target,
             title=body.title, description=body.description, tags=body.tags, visibility=body.visibility,
-            thumbnail=body.thumbnail,
+            thumbnail=body.thumbnail, captions=captions,
         )
     except PublisherError as exc:
         raise _refused(exc) from exc
     try:
         video = publishing.record(
-            session, _video(session, user, video_id), user, remote, title=body.title, visibility=body.visibility,
+            session, _video(session, user, video_id), user, remote,
+            title=body.title, visibility=body.visibility, captions=said,
         )
     except videos.EditorConflict as exc:
         raise _conflict(exc) from exc

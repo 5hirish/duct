@@ -26,6 +26,11 @@ published without one. The same script, with no arguments, holds
 
 ### Added
 
+- **Your captions go to YouTube with the video.** Publish from Editor Studio
+  and the caption file goes up too, so viewers can switch captions on and read
+  the names the way you spell them. Say which language you speak in once; Duct
+  remembers it. The Publish tab also names the caption file saved beside the
+  video, for the platforms you upload to by hand.
 - **Your canvas looks the same on every computer.** Where you put each frame is
   kept with the conversation, so opening it on another device shows the board
   as you arranged it. Zoom stays with each screen.

@@ -4,13 +4,18 @@ const server = vi.hoisted(() => ({
   answer: null,
   // What the last call on the person's own key was sent.
   sent: null,
+  // What the last plain call was sent.
+  asked: null,
   async reply() {
     if (server.answer instanceof Error) throw server.answer;
     return server.answer;
   },
 }));
 vi.mock("../authFetch", () => ({
-  authedRequest: server.reply,
+  authedRequest: async (_path, options) => {
+    server.asked = options?.body;
+    return server.reply();
+  },
   authedFetch: async (_path, options) => {
     server.sent = options?.body;
     return { json: server.reply };
@@ -83,12 +88,22 @@ describe("the editor's funnel", () => {
     vi.useRealTimers();
   });
 
+  it("tells the server where a render's caption file is, and nothing of one it did not write", async () => {
+    await recordRender("v", "a.edited.mp4", 80, 10_000, "file", "a.edited.srt");
+    expect(server.asked).toEqual({ out: "a.edited.mp4", seconds: 80, srt: "a.edited.srt" });
+    await recordRender("v", "a.edited.mp4", 80, 10_000);
+    expect(server.asked).toEqual({ out: "a.edited.mp4", seconds: 80 });
+  });
+
   it("counts a publish by where it went, under a name the computer's platform does not use", async () => {
     await sent({ id: "v" }, () => writeKit("v"));
     await sent({ publish: { platform: "youtube", state: "publishing", title: "Secret" } }, () => publishVideo("v", {}));
+    // Whether the caption file went with it, never the language it is in.
+    await sent({ publish: { platform: "youtube", state: "publishing", captions: "de" } }, () => publishVideo("v", {}));
     expect(trackEvent.mock.calls).toEqual([
       ["editor_kit_written", undefined],
-      ["editor_published", { destination: "youtube", state: "publishing" }],
+      ["editor_published", { destination: "youtube", state: "publishing", captions: "off" }],
+      ["editor_published", { destination: "youtube", state: "publishing", captions: "sent" }],
     ]);
   });
 

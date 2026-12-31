@@ -4540,8 +4540,20 @@ msgstr ""
 msgid "Captions"
 msgstr ""
 
+#: src/components/editor/PublishControls.jsx
+msgid "Captions are in"
+msgstr ""
+
+#: src/components/editor/PublishPanel.jsx
+msgid "Captions file: <0>{captionFile}</0>"
+msgstr ""
+
 #: src/components/editor/CaptionsCard.jsx
 msgid "Captions on the video"
+msgstr ""
+
+#: src/components/editor/PublishControls.jsx
+msgid "Captions: {captions}"
 msgstr ""
 
 #: src/app/(app)/project/[projectId]/page.jsx

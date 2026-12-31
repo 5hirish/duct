@@ -16,6 +16,7 @@ import {
   offersFor,
   helperCaptions,
   helperWritesCaptions,
+  readText,
   runJob,
   runQuietly,
   startJob,
@@ -171,6 +172,37 @@ describe("a recording's sound", () => {
     const invoke = shell();
     expect(await listenTo("g1", "a.mov", { invoke, has: () => false })).toBe(null);
     expect(invoke).not.toHaveBeenCalled();
+  });
+});
+
+describe("a small text file in the folder", () => {
+  const b64 = (text) => btoa(String.fromCharCode(...new TextEncoder().encode(text)));
+  // A shell holding one file, handing over at most `piece` bytes a call.
+  const holding = (text, piece = 1024) => vi.fn(async (_command, { request }) => {
+    const bytes = new TextEncoder().encode(text);
+    const part = bytes.slice(request.args.offset, request.args.offset + Math.min(piece, request.args.limit));
+    return { ok: true, data: btoa(String.fromCharCode(...part)), size: bytes.length };
+  });
+  const srt = "1\n00:00:00,020 --> 00:00:02,400\nCafé, naïve, 東京.\n";
+
+  it("is read whole, in the shell's pieces, as the text it is", async () => {
+    const invoke = holding(srt, 7);
+    expect(await readText("g1", "takes/a.srt", { maxBytes: 4096, invoke })).toBe(srt);
+    expect(invoke).toHaveBeenNthCalledWith(1, "device_call", { request: { op: "bytes", grant_id: "g1", path: "takes/a.srt", args: { offset: 0, limit: 512 * 1024 } } });
+    expect(invoke.mock.calls[1][1].request.args.offset).toBe(7);
+  });
+
+  it("is nothing where it is gone, empty, too large, not text, or changed while it was read", async () => {
+    const read = (invoke, maxBytes = 4096) => readText("g1", "a.srt", { maxBytes, invoke });
+    expect(await read(async () => ({ ok: false, code: "not_found" }))).toBe(null);
+    expect(await read(async () => ({ ok: true, data: "", size: 0 }))).toBe(null);
+    const big = holding(srt);
+    expect(await read(big, 10)).toBe(null);
+    expect(big).toHaveBeenCalledTimes(1);
+    expect(await read(async () => ({ ok: true, data: btoa("\xff\xfe\xfd"), size: 3 }))).toBe(null);
+    let calls = 0;
+    expect(await read(async () => ({ ok: true, data: b64("abc"), size: (calls += 1) === 1 ? 9 : 12 }))).toBe(null);
+    expect(await read(async () => { throw new Error("no shell"); })).toBe(null);
   });
 });
 

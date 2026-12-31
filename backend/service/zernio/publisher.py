@@ -24,6 +24,13 @@ Where Zernio differs from PostBridge, and why the spec says so:
   is small, so Duct uploads it itself (``upload``) and names it there.
   YouTube applies one only on a channel that has verified a phone number;
   elsewhere the video still goes up and only the picture is skipped.
+- **Its subtitles.** A video's media item takes ``subtitles``: files in SRT
+  or WebVTT, each with its language, of at most 1 MB (``MediaItem`` in
+  zernio.com/openapi.json, read 30 Dec 2026). Zernio fetches each file when
+  the post is created and gives YouTube every track. A file it will not
+  take refuses the whole post, with the code ``INVALID_SUBTITLES``; that is
+  raised as ``subtitles_refused``, so the caller can send the post without.
+  A file YouTube itself turns down later costs only the subtitles.
 """
 
 from __future__ import annotations
@@ -47,6 +54,7 @@ from service.publishers.base import (
     RemoteStatus,
     ReportedPost,
     SocialAccount,
+    SUBTITLES_REFUSED,
     Target,
     UploadTicket,
     VideoDetails,
@@ -89,10 +97,15 @@ ZERNIO = PublisherSpec(
     # own upload cap, 12 hours YouTube's for a verified channel.
     video={"youtube": VideoLimit(max_bytes=5 * 1024**3, max_seconds=12 * 3600)},
     thumbnails=frozenset({"youtube"}),
+    # It also passes them to Facebook, LinkedIn, X and Bluesky, each with a
+    # limit of its own. Listed here when Duct sends a video there.
+    subtitles=frozenset({"youtube"}),
 )
 
 # YouTube's own limit on a title; Zernio refuses a longer one.
 _YOUTUBE_TITLE = 100
+# Zernio's code for a post refused for its subtitle file.
+_INVALID_SUBTITLES = "invalid_subtitles"
 
 # Duct's channel ids that Zernio spells differently.
 _TO_ZERNIO = {"google_business": "googlebusiness"}
@@ -135,8 +148,10 @@ def _vendor() -> Iterator[None]:
     try:
         yield
     except ZernioAPIError as exc:
+        code = exc.error.code or exc.error.type
         raise PublisherError(
-            _words(exc), status_code=exc.status_code, code=exc.error.code or exc.error.type,
+            _words(exc), status_code=exc.status_code,
+            code=SUBTITLES_REFUSED if code.lower() == _INVALID_SUBTITLES else code,
         ) from exc
 
 
@@ -272,6 +287,10 @@ class ZernioPublisher:
         if post.video is not None and post.video.thumbnail is not None:
             # Zernio reads a video's picture off its media item, not its platform entry.
             media = [{**m, "thumbnail": post.video.thumbnail.id} if m["type"] == "video" else m for m in media]
+        if post.video is not None and post.video.subtitles is not None:
+            # One track, in the language spoken. Zernio skips it, with a warning, on a platform that takes none.
+            track = {"url": post.video.subtitles.ref.id, "language": post.video.subtitles.language}
+            media = [{**m, "subtitles": [track]} if m["type"] == "video" else m for m in media]
         # The same slides at another frame, for the platforms whose feed
         # shows a carousel at it (Instagram's 4:5).
         sized = {size: [_media_item(m) for m in refs] for size, refs in post.media_by_size}

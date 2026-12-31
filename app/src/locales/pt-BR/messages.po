@@ -4546,9 +4546,21 @@ msgstr "Legenda"
 msgid "Captions"
 msgstr "Legendas"
 
+#: src/components/editor/PublishControls.jsx
+msgid "Captions are in"
+msgstr "As legendas estão em"
+
+#: src/components/editor/PublishPanel.jsx
+msgid "Captions file: <0>{captionFile}</0>"
+msgstr "Arquivo de legendas: <0>{captionFile}</0>"
+
 #: src/components/editor/CaptionsCard.jsx
 msgid "Captions on the video"
 msgstr "Legendas no vídeo"
+
+#: src/components/editor/PublishControls.jsx
+msgid "Captions: {captions}"
+msgstr "Legendas: {captions}"
 
 #: src/app/(app)/project/[projectId]/page.jsx
 msgid "Capture durable business context that applies across paid, organic, and product intelligence use cases."
