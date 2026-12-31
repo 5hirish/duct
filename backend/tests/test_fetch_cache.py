@@ -81,6 +81,11 @@ def test_an_expired_grant_is_a_reauth_status_not_a_fetch_failure(monkeypatch, re
     result = fetchers.fetch_entity(spec.entity_id, user_id=uuid4(), project_id=None)
     assert result["status"] == "reauth_required"
     assert "reconnect" in result["message"]
+    # Refused until a new sign-in, not for the life of the chat: told "do not
+    # fetch from it again this session", the model refused seven questions
+    # after the person had signed in again (2026-12-31).
+    assert result["read_again"] == "after_sign_in"
+    assert "this session" not in result["message"]
     assert "invalid_grant" not in result["message"] and "plugin" not in result["message"]
     # What the row shows the person carries no instruction to the model.
     assert "RequestConnection" not in result["provider_said"]
