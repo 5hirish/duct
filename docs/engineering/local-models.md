@@ -99,7 +99,9 @@ computer's memory.
    size and SHA-256, and the memory it was measured to need. A model that
    comes with another names it in `brings`.
 2. Teach the engine file its engine, if new.
-3. Add what a person is told about it to the backend's local models.
+3. Add it to the backend's list (`backend/scripts/sync_local_facts.py`) and
+   run `make local-facts`, even for a model no page shows. A backend test
+   holds the two lists to the same files, and `main` is red without it.
 4. Bump the shell's version: a model arrives with a release.
 
 ## Not proven yet
