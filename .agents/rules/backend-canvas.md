@@ -87,6 +87,20 @@ the canvas draws (reports, apps, files on the board) is in
   frame: `[title](duct://frames/<group id>)` (`frame_link`), whose shape
   `<board>` and BuildReport's reply both give, so the prompt need not.
 
+- **Beside an app, the canvas agent is told which app, once** (#981,
+  `service/app_chat.py`): a session created with `app_id` gets
+  `<app_beside_the_chat>` in its opening turn, or ahead of the first message
+  of a reopened chat. It holds the app's name, its artifact id and version,
+  what it may use in Duct's words, and for an app Duct ships what its screen
+  shows; never the app's source or its manifest's own description, which a
+  stranger may have steered. A conversation has no owner, so "one chat per
+  person and app" is a mark in its `meta` (`mark_beside`, never overwritten),
+  and `GET /api/user/apps/{app_id}/chat` answers the caller's own or none
+  (`tests/test_app_chat.py`). The words of a saved post the agent rewrites are
+  kept in `activity_logs` (`service/post_words.py`), which is what an app's
+  Undo puts back. BuildReport refuses to revise an app that is under Apps
+  (`_kept_as_made`): a next version would replace it for every member.
+
 ## Helpers (Spawn) belong to the lead
 
 - **A helper reaches tools by capability name**, never by tool name, and only

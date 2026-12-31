@@ -122,7 +122,7 @@ export function TurnedOff({ onRetry }) {
   );
 }
 
-/** Any other refusal: what happened in one line, and the way to try again when trying can help. */
+/** Any other refusal: what happened in one line, and the way to try again when that can help. */
 export function Failed({ refusal, host, onRetry }) {
   return (
     <Resting alert title="Today's check didn't finish" action={canRetry(refusal) ? <TryAgain onRetry={onRetry} /> : null}>

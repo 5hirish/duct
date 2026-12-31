@@ -3,14 +3,14 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { transform } from "sucrase";
 import {
-  ACT, CHANNELS, CODE, FIRST_POST_REQUEST, KEPT_NOTE, OUTCOME, REASONS, VIEW,
+  ACT, CHANNELS, CODE, FIRST_POST_REQUEST, KEPT_NOTE, OUTCOME, REASONS, UNDONE, VIEW,
   chipsOf, clock, compact, failedWords, isWhole, kindLine, localDay, narrow, newPostRequest, planDay, postsScreen, publishedLine, refusalOf, refusedPress,
   screenOf, skipLine, skippedLine, takenLine, topLine, whenLine, whereLine, whyLine, without, writtenLine,
 } from "../../shipped-apps/post-studio/posts.jsx";
 import { ASK_MAX_CHARS } from "../appHost.js";
 import { compileApp, resolveFile } from "../reactApp.js";
 import { SHIPPED_APPS } from "../shippedApps.gen.js";
-import { POSTS, POST_REFUSALS, POST_STUDIO, postsDesk } from "../__fixtures__/postStudio.mjs";
+import { POSTS, POST_REFUSALS, POST_STUDIO, RULE_SHORTER, postsDesk } from "../__fixtures__/postStudio.mjs";
 
 const TODAY = POST_STUDIO.waiting.today;
 const see = (state) => screenOf({ loading: false, refusal: null, shown: null, ...state });
@@ -202,6 +202,39 @@ describe("what is said after a press", () => {
   });
 });
 
+describe("a draft Duct changed from the chat", () => {
+  it("carries the change Undo hands back, and none when nobody changed it", () => {
+    expect(postsScreen(POST_STUDIO.changed).lead).toMatchObject({ post: RULE.post, words: RULE_SHORTER, edit: POST_STUDIO.changed.waiting[0].changed.edit });
+    expect(postsScreen(POST_STUDIO.waiting).lead.edit).toBe("");
+  });
+
+  it("gets its earlier words back, once", () => {
+    const desk = postsDesk(POSTS.waiting);
+    const { edit } = desk.change(RULE.post, RULE_SHORTER);
+    expect(desk.read().waiting[0]).toMatchObject({ words: RULE_SHORTER, changed: { by: "duct", edit } });
+    expect(desk.restore({ post: RULE.post, edit })).toMatchObject({ post: RULE.post, state: "waiting", restored: true });
+    expect(desk.read().waiting[0]).toMatchObject({ words: RULE.words, changed: null });
+    expect(() => desk.restore({ post: RULE.post, edit })).toThrow(expect.objectContaining({ code: CODE.changedSince }));
+  });
+
+  it("keeps the newer words when Duct changed them again", () => {
+    const desk = postsDesk(POSTS.waiting);
+    const first = desk.change(RULE.post, RULE_SHORTER);
+    desk.change(RULE.post, "Move 12% the day you are paid.");
+    expect(() => desk.restore({ post: RULE.post, edit: first.edit })).toThrow(expect.objectContaining({ code: CODE.changedSince }));
+    expect(desk.read().waiting[0].words).toBe("Move 12% the day you are paid.");
+  });
+
+  it("says what Undo did, and what stopped it", () => {
+    expect(UNDONE).toBe("Your earlier words are back.");
+    expect(refusedPress(ACT.undo, POST_REFUSALS.changedSince)).toEqual({ line: "Those words were changed again, so they stay.", again: true });
+    expect(refusedPress(ACT.undo, POST_REFUSALS.restoreConsent)).toEqual({ line: "Putting words back is switched off for this app. Open Access, above this app, to switch it on.", again: false });
+    // Nobody pressed, or the question is already up: nothing to say.
+    expect(refusedPress(ACT.undo, { code: CODE.needsClick })).toEqual({ line: "", again: false });
+    expect(refusedPress(ACT.stop, { code: "a_code_from_later" }).line).toMatch(/^[A-Z].*\.$/);
+  });
+});
+
 describe("what a button types into Canvas", () => {
   it("asks for a new post by its channel, or for a first one", () => {
     expect(newPostRequest("linkedin")).toBe("Draft a new LinkedIn post.");
@@ -264,14 +297,14 @@ const textOf = (markup) => {
 };
 const noop = () => {};
 const LIST_ON = { lead: noop, open: noop, take: noop, publish: noop, went: noop };
-const LEAD_ON = { publish: noop, change: noop, skip: noop };
+const LEAD_ON = { publish: noop, change: noop, skip: noop, undo: noop, stop: noop };
 /** The posts' screen: the bar, the lead and the lists, as App.jsx puts them together. */
-const posts = (answer, { lead = "", just = "", refused = null, wentAll = false } = {}) => {
+const posts = (answer, { lead = "", just = "", refused = null, wentAll = false, held = false } = {}) => {
   const { default: Lists, TopBar } = load("Lists.jsx");
   const screen = postsScreen(answer, { lead, just });
   return html(h("div", null,
     h(TopBar, { screen, refused, onChannel: noop, onNew: noop }),
-    screen.lead ? h(load("Lead.jsx").default, { lead: screen.lead, busy: false, refused, on: LEAD_ON }) : h("h1", null, screen.clear),
+    screen.lead ? h(load("Lead.jsx").default, { lead: screen.lead, busy: false, held, refused, on: LEAD_ON }) : h("h1", null, screen.clear),
     h(Lists, { screen, busy: "", refused, wentAll, wentWaiting: false, on: LIST_ON }),
   ));
 };
@@ -296,7 +329,7 @@ describe("as drawn", () => {
       "Went out", "none went out without your yes", "Your January tax bill, in one screen", "Sun, Jan 10", "No numbers yet", "What a freelancer’s December looks like", "Instagram ·", "Fri, Jan 8",
       "18.4K", "views", "1.1K", "likes", "86", "comments", "240", "shares", "Stop saving “whatever is left”", "Wed, Jan 6", "6.2K", "412", "19", "57", "See all 14",
       "It leaves this list and Wednesday is marked skipped in your plan. Tell Duct why, and the next one is better.",
-      "Not true", "Gives too much away", "Not interesting", "Already said", "Not my voice", "It types the request into Canvas. You decide whether to send it.",
+      "Not true", "Gives too much away", "Not interesting", "Already said", "Not my voice", "It types the request for Duct. You decide whether to send it.",
     ]) expect(text).toContain(words);
     expect(text.join("\n")).not.toContain("@solo");
   });
@@ -347,6 +380,21 @@ describe("as drawn", () => {
     const bar = (answer) => posts(answer).match(/<div class="flex flex-wrap items-center gap-2 [^"]*sticky[^"]*">(.*?)<\/div>/s)[1];
     expect(textOf(bar(POST_STUDIO.waiting))).toEqual(["Wed, Jan 13, 9:00 AM", "Approve and schedule", "Change it", "Skip"]);
     expect(textOf(bar(POST_STUDIO.notOut))).toEqual(["Try again", "Change it"]);
+  });
+
+  it("says Duct changed a draft, with the way back, and nothing on one it did not", () => {
+    const text = textOf(posts(POST_STUDIO.changed));
+    expect(text).toEqual(expect.arrayContaining(["Changed by Duct, from your chat.", "Undo"]));
+    expect(textOf(posts(POST_STUDIO.waiting))).not.toContain("Undo");
+  });
+
+  it("says Duct is working on a draft, and holds its answers until it is done", () => {
+    const markup = posts(POST_STUDIO.changed, { held: true });
+    expect(textOf(markup)).toEqual(expect.arrayContaining(["Duct is working on this draft.", "Stop"]));
+    // One line at a time: what Duct is doing now, not what it did before.
+    expect(textOf(markup)).not.toContain("Undo");
+    for (const name of ["Approve and schedule", "Change it"]) expect(markup).toMatch(new RegExp(`<button[^>]*disabled=""[^>]*>${name}</button>`));
+    expect(markup).not.toMatch(/<button[^>]*disabled=""[^>]*>Stop<\/button>/);
   });
 
   it("says when words were cut, so nobody approves what she was not shown", () => {

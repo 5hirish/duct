@@ -162,7 +162,7 @@ import REPORT_DRAFT from "@/lib/__fixtures__/report-draft.json";
 import REPORT_DRAFT_STORED from "@/lib/__fixtures__/report-draft-stored.json";
 import REACT_APP from "@/lib/__fixtures__/react-app.json";
 import BUDGET_APP from "@/lib/__fixtures__/budget-app.json";
-import { AppHostContext } from "@/components/artifacts/host/AppView";
+import { AppHostContext, AppPageContext } from "@/components/artifacts/host/AppView";
 import StoredArtifactRun from "@/components/artifacts/StoredArtifactRun";
 import { photographPiece } from "@/lib/pieceCamera";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -243,12 +243,16 @@ import { AccountMenuItems, AppsNavRow, NavRow, NotificationRow } from "@/compone
 import AppCard, { AppAccessLine } from "@/components/apps/AppCard";
 import AppsView from "@/components/apps/AppsView";
 import PinToggle from "@/components/apps/PinToggle";
+import AppBeside, { AskDuctButton } from "@/components/apps/AppBeside";
+import { AppChatIntro } from "@/components/apps/AppChat";
+import { useChatBeside } from "@/hooks/useChatBeside";
+import { wordsOf } from "@/lib/appChat";
 import { openDuctTool } from "@/lib/appHost";
 import { PinRefusal, appsFrom, pinnedApps, togglePin } from "@/lib/appPins";
 import { FIXTURE_MAX_PINS, SOLO_APPS, SOLO_APP_ROWS, appsResponse } from "@/lib/__fixtures__/apps.mjs";
 import { DAILY_BRIEF, DAILY_BRIEF_REFUSALS } from "@/lib/__fixtures__/dailyBrief.mjs";
 import { PLANNER, PLANNER_REFUSALS } from "@/lib/__fixtures__/planner.mjs";
-import { POSTS, POST_ART, POST_REFUSALS, postsDesk } from "@/lib/__fixtures__/postStudio.mjs";
+import { POSTS, POST_ART, POST_REFUSALS, RULE_SHORTER, postsDesk } from "@/lib/__fixtures__/postStudio.mjs";
 import { SEO_AUDIT, SEO_AUDIT_REFUSALS } from "@/lib/__fixtures__/seoAudit.mjs";
 import { BarFrame } from "./shell";
 import { Page, PageHeader, TileGrid } from "@/components/ui/page";
@@ -878,10 +882,13 @@ function PlannerScene({ answer = PLANNER.week, picked = null, refusal = null, pi
       return later(refusal ? refused(refusal) : answered(other && picked ? picked : answer), 600);
     };
     const local = {
-      ask_duct: async ({ text }) => {
-        setDid({ what: "what Canvas would open with, typed and not sent", text });
-        return answered({ opened: true });
-      },
+      // With the chat beside it the host's own ask_duct runs, and types there.
+      ...(chat ? {} : {
+        ask_duct: async ({ text }) => {
+          setDid({ what: "what Canvas would open with, typed and not sent", text });
+          return answered({ opened: true });
+        },
+      }),
       open_duct: openDuctTool({ open: (href) => setDid({ what: "the page Duct would open", text: href }) }),
     };
     return Object.assign(host, { local });
@@ -929,6 +936,15 @@ function PlannerCoverScene() {
 // typed into Canvas, the page that would have opened, or what the scheduler
 // would have been handed. `refusal` refuses the reading, `later` every
 // reading but the first, `skips` and `takes` that one press; `never` never answers.
+//
+// With `chat` the scene is the app's page with Duct's chat beside it (#981),
+// held by the page's own `useChatBeside`, `AppBeside` and the host's own
+// `ask_duct` and `stop_duct`. Only the conversation is played
+// (`SceneAppChat`): a message sent there takes a few seconds, during which
+// the lead draft says Duct is working on it, and then its words are shorter
+// and the app reads again. `chat` is where it starts: "closed", "open" (an
+// empty chat), "no-ai", "working" (a job that never ends, to look at) or
+// "changed" (the job done).
 const POST_STUDIO_APP = SOLO_APP["Post studio"];
 const POST_STUDIO_ROW = SOLO_APP_ROWS[POST_STUDIO_APP.artifact_id];
 // Two accounts for each channel the scheduler has, one of them linked to the project.
@@ -984,8 +1000,82 @@ async function loadSoloAsset(id) {
   return { id, uri, mimeType: "video/mp4", buffer: clip, title: "Clip", animated: false };
 }
 
-function PostStudioScene({ posts = POSTS.waiting, refusal = null, later: laterRefusal = null, skips = null, takes = null, never = false, fill = false }) {
+const SCENE_CHAT = {
+  asked: { role: "user", text: "Make the top draft shorter" },
+  done: { role: "assistant", text: "Cut it from 53 words to 38, and the line about the full breakdown is gone.\n\nThe hashtags, the six slides and the time are as they were." },
+  stopped: { role: "assistant", text: "Stopped. The draft is as it was." },
+};
+// How long the played job takes: long enough to read the draft's line and press Stop.
+const SCENE_JOB_MS = 4000;
+
+/**
+ * Duct's chat beside an app with no session behind it. It reports to the page
+ * what `AppChat` reports (`onSession`, `onTurnEnded`, `stopper`), so the page,
+ * the split and the app behave as they do in Duct. `begin` is `chat` above;
+ * `lead` the draft the job is about; `change()` what the job does to the desk.
+ */
+function SceneAppChat({ app, begin, lead, change, draft, onExample, onSession, onTurnEnded, stopper }) {
+  const [rows, setRows] = useState(() => ({ working: [SCENE_CHAT.asked], changed: [SCENE_CHAT.asked, SCENE_CHAT.done] }[begin] || []));
+  const [working, setWorking] = useState(begin === "working");
+  const job = useRef(0);
+  useEffect(() => () => clearTimeout(job.current), []);
+  useEffect(() => {
+    onSession?.({ conversationId: rows.length ? "preview" : "", working, needsYou: false, post: working ? lead : "" });
+  }, [onSession, rows.length, working, lead]);
+  const end = (said) => {
+    clearTimeout(job.current);
+    setWorking(false);
+    setRows((was) => [...was, said]);
+    onTurnEnded?.();
+  };
+  const stop = () => end(SCENE_CHAT.stopped);
+  useEffect(() => {
+    if (!stopper) return undefined;
+    stopper.current = async () => {
+      if (!working) return false;
+      stop();
+      return true;
+    };
+    return () => { stopper.current = null; };
+  });
+  const send = (content) => {
+    setRows((was) => [...was, { role: "user", text: wordsOf(content) }]);
+    setWorking(true);
+    job.current = setTimeout(() => {
+      change();
+      end(SCENE_CHAT.done);
+    }, SCENE_JOB_MS);
+  };
+  return (
+    <AgentChat
+      title="Ask Duct"
+      draftKey={`preview_app_chat:${begin}`}
+      phase={working ? "chatting" : "ready"}
+      messages={rows}
+      draft={draft}
+      isAgentTyping={working}
+      onSendMessage={send}
+      onStop={stop}
+      inputDisabled={begin === "no-ai"}
+      inputAttach={rows.length > 0}
+      inputPlaceholder="Ask Duct…"
+      inputAriaLabel="Message Duct"
+      startingLabel={false}
+      readyHint={<AppChatIntro app={app} ai={{ connected: begin !== "no-ai", name: "Claude" }} onExample={onExample} />}
+    />
+  );
+}
+
+function PostStudioScene({ posts = POSTS.waiting, refusal = null, later: laterRefusal = null, skips = null, takes = null, never = false, fill = false, chat = "" }) {
   const [did, setDid] = useState(null);
+  // No app id: whether the chat is open is the scene's, and is kept nowhere.
+  const beside = useChatBeside("", POST_STUDIO_ROW.project_id);
+  const { toggle } = beside;
+  useEffect(() => {
+    if (chat && chat !== "closed") toggle();
+    // Once, as the scene opens: after that Ask Duct is hers to press.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const send = useMemo(() => {
     const desk = postsDesk(posts);
     const asked = new Set();
@@ -1005,7 +1095,8 @@ function PostStudioScene({ posts = POSTS.waiting, refusal = null, later: laterRe
     };
     const host = async (_artifact, { name, arguments: args }) => {
       // The page tells Duct a host tool ran, and does not wait to hear back.
-      if (name === "ask_duct" || name === "open_duct" || name === "publish_post") return answered({ recorded: true });
+      if (name === "ask_duct" || name === "open_duct" || name === "publish_post" || name === "stop_duct") return answered({ recorded: true });
+      if (name === "restore_words") return later(act(POST_REFUSALS.restoreConsent, null, () => desk.restore(args)), 400);
       if (name === "skip_draft") return later(act(POST_REFUSALS.skipConsent, skips, () => desk.skip(args)), 400);
       if (name === "take_back") return later(act(POST_REFUSALS.takeConsent, takes, () => desk.takeBack(args)), 400);
       if (name !== "read_posts") return refused({ code: "not_declared", error: "not in this scene" });
@@ -1052,27 +1143,62 @@ function PostStudioScene({ posts = POSTS.waiting, refusal = null, later: laterRe
         },
       },
     };
-    return Object.assign(host, { local, publish });
-  }, [posts, refusal, laterRefusal, skips, takes, never]);
+    return Object.assign(host, { local, publish, desk });
+  }, [posts, refusal, laterRefusal, skips, takes, never, chat]);
+  const lead = posts.waiting?.[0]?.post || "";
+  const windowed = fill || Boolean(chat);
+  const app = (
+    <>
+      <StoredArtifactRun artifact={POST_STUDIO_ROW} className="max-w-6xl" fill={windowed} />
+      {did && (
+        <div className="mt-6 flex flex-col gap-2 rounded-xl border border-dashed border-border p-4" data-preview-note="">
+          <p className="text-xs text-muted-foreground">Preview only: {did.what}</p>
+          <pre className="text-sm whitespace-pre-wrap">{did.text}</pre>
+        </div>
+      )}
+    </>
+  );
   return (
     <AssetBytesLoader.Provider value={loadSoloAsset}>
       <AppHostContext.Provider value={send}>
-        <AppsPageFrame fill={fill}>
+        <AppsPageFrame fill={windowed}>
           {/* As apps/[appId]/page.jsx draws it: with `fill` the page is a window and the app scrolls inside its frame. */}
-          <Page className={fill ? "min-h-0 flex-1" : undefined}>
+          <Page className={windowed ? "min-h-0 flex-1" : undefined}>
             <PageHeader
               back={{ href: "/apps", label: "Apps" }}
               title={POST_STUDIO_APP.title}
               status={<AppAccessLine app={POST_STUDIO_APP} members={1} className="text-sm" />}
-              actions={<PinToggle compact title={POST_STUDIO_APP.title} pinned onToggle={() => {}} />}
+              actions={
+                <>
+                  {chat && <AskDuctButton open={beside.open} onToggle={beside.toggle} />}
+                  <PinToggle compact title={POST_STUDIO_APP.title} pinned onToggle={() => {}} />
+                </>
+              }
+              stateListed={Boolean(chat)}
             />
-            <StoredArtifactRun artifact={POST_STUDIO_ROW} className="max-w-6xl" fill={fill} />
-            {did && (
-              <div className="mt-6 flex flex-col gap-2 rounded-xl border border-dashed border-border p-4" data-preview-note="">
-                <p className="text-xs text-muted-foreground">Preview only: {did.what}</p>
-                <pre className="text-sm whitespace-pre-wrap">{did.text}</pre>
-              </div>
-            )}
+            {chat ? (
+              <AppBeside
+                name={POST_STUDIO_APP.title}
+                open={beside.open}
+                bring={beside.bring}
+                working={beside.session.working}
+                chat={beside.opened && (
+                  <SceneAppChat
+                    app={POST_STUDIO_APP}
+                    begin={chat}
+                    lead={lead}
+                    change={() => send.desk.change(lead, RULE_SHORTER)}
+                    draft={beside.asked}
+                    onExample={beside.type}
+                    onSession={beside.setSession}
+                    onTurnEnded={beside.turnEnded}
+                    stopper={beside.stopper}
+                  />
+                )}
+              >
+                <AppPageContext.Provider value={beside.forApp}>{app}</AppPageContext.Provider>
+              </AppBeside>
+            ) : app}
           </Page>
         </AppsPageFrame>
       </AppHostContext.Provider>
@@ -8785,6 +8911,46 @@ export const SCENES = [
     title: "Post studio when a press did nothing",
     note: "Skip and Take it back are both refused here, one because she said no to it and one because the scheduler did not cancel. Each line appears where she pressed, says what is still true and what to do.",
     render: () => <PostStudioScene skips={POST_REFUSALS.turnedOff} takes={POST_REFUSALS.schedulerFailed} />,
+  },
+  {
+    id: "app-chat-closed",
+    state: "Ask Duct in the top bar, the chat closed",
+    group: "Apps",
+    title: "An app’s page, with Duct a press away",
+    note: "The page as it opens the first time: the app where it always was, and Ask Duct in the top bar. Press it and the chat opens on the left at half the width; press it again and the app has the page back, and nothing in the app was reloaded. The app’s own New post hands its request over: the chat opens with it typed, not sent. Narrow the frame under 36rem: Ask Duct stays an icon in the bar, and the chat and the app are one at a time, switched under the bar.",
+    render: () => <PostStudioScene chat="closed" />,
+  },
+  {
+    id: "app-chat-open",
+    state: "an empty chat: what Duct reads here, what a message costs, three things to ask",
+    group: "Apps",
+    title: "Duct’s chat beside an app, before the first message",
+    note: "Opening it ran nothing. The first lines say what Duct reads on this page, that each message runs on her own AI account and where its cost shows, then three requests. One pressed is typed into the box for her to send. Send one: the lead draft says Duct is working on it, with Stop, and a few seconds later its words are shorter, it says Changed by Duct with Undo, and the app has read again by itself. The conversation is played here; in Duct it is the Canvas agent.",
+    render: () => <PostStudioScene chat="open" />,
+  },
+  {
+    id: "app-chat-working",
+    state: "Duct is working on the lead draft",
+    group: "Apps",
+    title: "The draft Duct is working on says so",
+    note: "While a job runs in the chat, the draft it has open says so and its answers wait, so nobody approves words that are about to change. Stop there stops the job, the same as Stop in the chat. On a phone the split’s tab for the app carries the working dot while she reads the chat.",
+    render: () => <PostStudioScene chat="working" />,
+  },
+  {
+    id: "app-chat-changed",
+    state: "Duct changed the lead draft’s words from the chat",
+    group: "Apps",
+    title: "What Duct changed, with the way back",
+    note: "The draft carries one quiet line, Changed by Duct, from your chat, and Undo. Undo asks once for its own yes (Putting a draft’s words back), then the earlier words return and the line goes. If the words were changed again since, they stay and it says so.",
+    render: () => <PostStudioScene posts={POSTS.changed} chat="changed" />,
+  },
+  {
+    id: "app-chat-no-ai",
+    state: "no AI account connected",
+    group: "Apps",
+    title: "Duct’s chat with no AI to run on",
+    note: "The chat says what is missing and that the app works as before without it, with one button to connect an AI. The box waits.",
+    render: () => <PostStudioScene chat="no-ai" />,
   },
   {
     id: "post-studio-cover",

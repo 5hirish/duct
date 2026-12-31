@@ -283,6 +283,25 @@ def test_a_tool_the_page_ran_is_recorded_and_never_run_or_read_by_the_server(env
     assert len(env.session.execute(select(ActivityLog)).scalars().all()) == 1 and len(events) == 2
 
 
+def test_stopping_duct_from_an_app_is_recorded_and_stops_nothing_here(env, monkeypatch):
+    """The page stops its own chat's turn; the server only keeps that it was
+    pressed, as for every tool the page runs."""
+    from service.app_host.catalogue import USES_STOP, host_side, permission_of, uses_of
+
+    events: list[tuple] = []
+    monkeypatch.setattr("service.analytics.capture_event", lambda name, props=None: events.append((name, props)))
+    ana = env.user("ana@solo.example")
+    solo = env.project(ana)
+    app = env.app(solo, ["stop_duct"])
+    assert env.ok(ana, app, "stop_duct", {"conversation": str(uuid.uuid4())}) == {"recorded": True}
+    [row] = env.session.execute(select(ActivityLog)).scalars().all()
+    assert (row.action, row.source, row.user_id, row.target_id) == (host_tools.ACTION_STOPPED_DUCT, host_tools.APP_SOURCE, ana.id, str(app.id))
+    assert events == [(host_tools.EVENT_STOPPED_DUCT, {"app": host_tools.MADE_BY_A_MEMBER, "tool": "stop_duct"})]
+    # No switch to turn on, and an app that never declared it cannot say it pressed.
+    assert (uses_of("stop_duct"), permission_of("stop_duct"), host_side("stop_duct")) == (USES_STOP, "", True)
+    assert env.refused(ana, env.app(solo, ["storage"]), "stop_duct", {})["code"] == "not_declared"
+
+
 def test_a_page_opened_from_an_app_is_recorded_by_its_kind_and_never_by_which_post(env, monkeypatch):
     events: list[tuple] = []
     monkeypatch.setattr("service.analytics.capture_event", lambda name, props=None: events.append((name, props)))
@@ -351,7 +370,7 @@ def test_a_tool_the_page_runs_is_declared_with_a_reason_and_has_no_switch():
     assert host_tools.declared({"capabilities": {"tools": ["ask_duct"], "reasons": why}}) == (frozenset({"ask_duct"}), frozenset())
     # The person sends the request themselves, so there is nothing to turn off.
     assert (uses_of("ask_duct"), permission_of("ask_duct"), host_side("ask_duct")) == (USES_ASK, "", True)
-    assert [name for name, tool in CATALOGUE.items() if tool.host_side] == ["ask_duct", "open_duct", "publish_post"]
+    assert [name for name, tool in CATALOGUE.items() if tool.host_side] == ["ask_duct", "open_duct", "publish_post", "stop_duct"]
     assert not host_side("post_ideas") and not host_side("mcp/openseo/keyword_volume")
 
 

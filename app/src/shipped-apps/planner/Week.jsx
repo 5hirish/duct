@@ -159,7 +159,7 @@ export default function Week({ answer, channel, refused, canRevise, on }) {
         <section className="flex flex-col gap-3">
           <div className="mt-3 flex flex-col gap-1">
             <h2 className={SECTION}>{week.title}</h2>
-            <p className={`${NOTE} ${MEASURE}`}>Duct writes each post on Canvas, on the AI you connected. A post goes out only after you approve it.</p>
+            <p className={`${NOTE} ${MEASURE}`}>Duct writes each post on the AI you connected. A post goes out only after you approve it.</p>
           </div>
           {channel && (
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">

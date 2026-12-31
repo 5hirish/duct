@@ -505,6 +505,8 @@ async def create_session(
         if held is not None:
             _cancel_grace(held)
             held.speech_stays_here = speech_stays_here
+            # The same thread, now open beside an app (or beside another one).
+            await asyncio.to_thread(_sit_beside_app, held, body.get("app_id"))
             return {
                 "session_id": held.session_id,
                 "stream_url": f"/api/agents/{agent_type}/sessions/{held.session_id}/stream",
@@ -801,6 +803,7 @@ async def send_message(
     # transcript. Off the event loop: a large table is a second of work.
     content = await asyncio.to_thread(with_totals, msg.content)
     session.asked = (session.asked or Asked()).after(_message_text(msg.content), has_file=content is not msg.content)
+    _count_beside_app(session)
 
     # Ground each follow-up in the session's current artifact so edits act on the
     # persisted state, not just the SDK process's (prunable) memory.
@@ -823,6 +826,7 @@ async def send_message(
     content = _refresh_folders(session, content)
     content = await asyncio.to_thread(_refresh_edits, session, content)
     content = await asyncio.to_thread(_refresh_board, session, content)
+    content = _refresh_app(session, content)
     if memory:
         content = _prepend_context(content, memory)
     if decisions:
@@ -929,6 +933,62 @@ def _refresh_board(session: Any, content: str | list) -> str | list:
     if not block or block == getattr(session, "board_stated", ""):
         return content
     session.board_stated = block
+    return _prepend_context(content, block)
+
+
+def _sit_beside_app(session: Any, app_id: Any, *, user_id: UUID | None = None, new: bool = False) -> str:
+    """The chat is open beside an app on its own page (#981,
+    ``service/app_chat``): remember which on the session, and answer what a new
+    chat's opening turn is told about it.
+
+    Only for the canvas agent in a project the caller was proven to belong to,
+    and only for an app that project lists: anything else leaves an ordinary
+    chat. ``new`` is a conversation that starts here, which is marked as this
+    member's chat beside that app and reads the block in its opening turn. A
+    reopened one answers "": ``_refresh_app`` says it at the first message,
+    as the board is said."""
+    project_id = getattr(session, "artifact_project_id", None)
+    if session is None or project_id is None or not app_id or getattr(session, "screen", "") != SCREEN_CANVAS:
+        return ""
+    from service.app_chat import app_beside, beside_block, mark_beside
+
+    try:
+        with next(db_session()) as db:
+            app = app_beside(db, project_id, _as_uuid(app_id))
+            if app is None:
+                return ""
+            if new and getattr(session, "conversation_id", None) is not None:
+                mark_beside(db, session.conversation_id, app, user_id)
+    except Exception:  # noqa: BLE001 — the person's question still runs, in an ordinary chat
+        logger.warning("agents: chat not opened beside app %s", app_id, exc_info=True)
+        return ""
+    session.beside_app = app
+    if not new:
+        return ""
+    session.beside_app_stated = beside_block(app)
+    return session.beside_app_stated
+
+
+def _count_beside_app(session: Any) -> None:
+    """A message was sent in a chat that is open beside an app: count it."""
+    if (app := getattr(session, "beside_app", None)) is not None:
+        from service.app_chat import count_message
+
+        count_message(app)
+
+
+def _refresh_app(session: Any, content: str | list) -> str | list:
+    """Tell the agent which app this chat is beside when it has not heard it
+    this session, or the app has a newer version since (``_sit_beside_app``)."""
+    app = getattr(session, "beside_app", None)
+    if app is None:
+        return content
+    from service.app_chat import beside_block
+
+    block = beside_block(app)
+    if block == getattr(session, "beside_app_stated", ""):
+        return content
+    session.beside_app_stated = block
     return _prepend_context(content, block)
 
 
@@ -2446,6 +2506,9 @@ async def _start_insights(
             )
 
     is_resume = bool(req.resume and conv_id is not None)
+    about_app = await asyncio.to_thread(_sit_beside_app, session, req.app_id, user_id=owner_id, new=not is_resume)
+    if req.prompt:
+        _count_beside_app(session)
     # Read before the prompt is recorded, as send_message does: a chat reopened
     # with a question is that question's "next message", and once its row is
     # written the cursor has moved past every click made while it was closed.
@@ -2590,7 +2653,7 @@ async def _start_insights(
                 emit_fn,
                 session=session,
                 prompt=req.prompt,
-                about_post=about_post or about_document,
+                about_post="\n\n".join(part for part in (about_post or about_document, about_app) if part),
                 business_context=business_context,
                 # Who is being answered, and how they want it written. Resolved
                 # from the saved profile, which is why it is read here rather

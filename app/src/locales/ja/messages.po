@@ -1266,6 +1266,10 @@ msgstr "{name}は添付されませんでした — 画像、PDF、またはテ�
 msgid "{name} was not attached — the limit is {max} MB per file."
 msgstr "{name}は添付されませんでした — ファイルあたりの上限は{max}MBです。"
 
+#: src/components/apps/AppChat.jsx
+msgid "{name} works as before without one."
+msgstr "{name}はそれがなくても以前と同様に動作します。"
+
 #: src/components/artifacts/host/AppView.jsx
 #~ msgid "{named} (a tool you connected)"
 #~ msgstr "{named}（接続したツール）"
@@ -2471,8 +2475,12 @@ msgid "A report"
 msgstr "レポート"
 
 #: src/components/artifacts/host/AppAccess.jsx
-msgid "A request typed into Canvas"
-msgstr "Canvasに入力されたリクエスト"
+#~ msgid "A request typed into Canvas"
+#~ msgstr "Canvasに入力されたリクエスト"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "A request typed into the chat"
+msgstr "チャットに入力されたリクエスト"
 
 #: src/components/content/FormatLibrary.jsx
 #~ msgid "A reusable recipe — slide structure, caption styles, image prompt rules — that the drafting agent follows."
@@ -3701,22 +3709,64 @@ msgstr "質問する..."
 #~ msgid "Ask about “{topFinding}” — or anything else"
 #~ msgstr "{topFinding}について質問する — またはその他のこと"
 
+#: src/components/apps/AppChat.jsx
+msgid "Ask about the idea, or ask Duct to write the post."
+msgstr "アイデアについて質問するか、Ductに投稿の作成を依頼します。"
+
 #: src/components/ChatSidebar.jsx
 msgid "Ask about this insight"
 msgstr "このインサイトについて質問する"
+
+#: src/components/apps/AppChat.jsx
+msgid "Ask about what you see, or ask Duct to do a job for you."
+msgstr "表示されている内容について質問するか、Ductに作業を依頼します。"
 
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Ask about your growth data…"
 msgstr "成長データについて質問する…"
 
+#: src/components/apps/AppChat.jsx
+msgid "Ask about your plan, or ask Duct to change it."
+msgstr "計画について質問するか、Ductに変更を依頼します。"
+
+#: src/components/apps/AppChat.jsx
+msgid "Ask about your posts, or ask Duct to change one."
+msgstr "投稿について質問するか、Ductに変更を依頼します。"
+
+#: src/components/apps/AppChat.jsx
+msgid "Ask about your site’s checks, or ask Duct to draft a fix."
+msgstr "サイトのチェック結果について質問するか、Ductに修正案の下書きを依頼します。"
+
+#: src/components/apps/AppBeside.jsx
+#: src/components/apps/AppChat.jsx
 #: src/components/docs/DocTools.jsx
 #: src/components/insights/desk/DeskComposer.jsx
 msgid "Ask Duct"
 msgstr "Ductに質問"
 
+#: src/components/apps/AppChat.jsx
+msgid "Ask Duct about {name}"
+msgstr "{name}についてDuctに質問する"
+
+#: src/components/apps/AppChat.jsx
+msgid "Ask Duct about today’s idea"
+msgstr "今日のアイデアについてDuctに質問する"
+
 #: src/components/audit/AdsNextCard.jsx
 msgid "Ask Duct about your ads. The answer shows the numbers it used."
 msgstr "広告についてDuctに質問してください。回答には使用された数値が表示されます。"
+
+#: src/components/apps/AppChat.jsx
+msgid "Ask Duct about your plan"
+msgstr "計画についてDuctに質問する"
+
+#: src/components/apps/AppChat.jsx
+msgid "Ask Duct about your posts"
+msgstr "投稿についてDuctに質問する"
+
+#: src/components/apps/AppChat.jsx
+msgid "Ask Duct about your site"
+msgstr "サイトについてDuctに質問する"
 
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Ask Duct something"
@@ -3734,6 +3784,10 @@ msgstr "Ductに作成を依頼"
 #: src/components/content/ContentWorkspace.jsx
 msgid "Ask Duct to refine the plan or post…"
 msgstr "Ductに計画や投稿の改善を依頼する…"
+
+#: src/components/apps/AppChat.jsx
+msgid "Ask Duct…"
+msgstr "Ductに質問…"
 
 #: src/components/connections/McpConnectDialog.jsx
 msgid "Ask first again"
@@ -4665,6 +4719,7 @@ msgstr "過去 {windowDays} 日間にキーへ課金されました。Duct が�
 msgid "Charts"
 msgstr "チャート"
 
+#: src/components/apps/AppBeside.jsx
 #: src/components/canvas/CanvasWorkspace.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/components/workspace/SplitWorkspace.jsx
@@ -5412,6 +5467,10 @@ msgstr "キーなしで接続"
 #: src/components/content/VendorKeyForm.jsx
 msgid "Connect your {vendor} account"
 msgstr "{vendor}アカウントを接続"
+
+#: src/components/apps/AppChat.jsx
+msgid "Connect your AI"
+msgstr "AIを接続"
 
 #: src/app/(app)/settings/agents/page.jsx
 #: src/components/AppSidebar.jsx
@@ -6707,6 +6766,10 @@ msgstr "下書き"
 msgid "Draft a clone"
 msgstr "クローンを下書き"
 
+#: src/components/apps/AppChat.jsx
+msgid "Draft a new LinkedIn post"
+msgstr "新しいLinkedIn投稿の下書きを作成"
+
 #: src/components/settings/AgentAbilities.jsx
 msgid "Draft a project's description, audience and competitors"
 msgstr "プロジェクトの説明、ターゲット、競合の下書きを作成"
@@ -6714,6 +6777,10 @@ msgstr "プロジェクトの説明、ターゲット、競合の下書きを作
 #: src/components/content/PostMiniCard.jsx
 msgid "Draft post"
 msgstr "下書き投稿"
+
+#: src/components/apps/AppChat.jsx
+msgid "Draft the first fix for me"
+msgstr "最初の修正案の下書きを作成"
 
 #: src/components/artifacts/blocks/ActionCards.jsx
 msgid "Draft the fix"
@@ -6726,6 +6793,10 @@ msgstr "修正の下書きを作成（{rank}番）"
 #: src/components/content/PlanViewport.jsx
 msgid "Draft the next post"
 msgstr "次の投稿を下書きする"
+
+#: src/components/apps/AppChat.jsx
+msgid "Draft this as a LinkedIn post"
+msgstr "これをLinkedIn投稿として下書きを作成"
 
 #: src/components/workspace/ActivityRow.jsx
 msgid "Drafted a post"
@@ -6801,6 +6872,7 @@ msgid "Drop to attach"
 msgstr "ドロップして添付"
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/components/apps/AppChat.jsx
 #: src/components/artifacts/PinCard.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/components/memory/MemoryTimeline.jsx
@@ -7053,6 +7125,10 @@ msgstr "現在 Duct が応答していません。失われたものはなく、
 #~ msgid "Duct keeps what a reader would notice and asks which stories to tell. Your plan changes only when you accept."
 #~ msgstr "Duct は読者の目に留まるものだけを残し、どのストーリーを伝えるか尋ねます。承認するまでプランは変わりません。"
 
+#: src/components/apps/AppChat.jsx
+msgid "Duct knows which app this is and what it can use. Nothing goes out without your yes."
+msgstr "Ductはどのアプリで何が使用できるかを把握しています。あなたの承認なしに送信・外部公開されることはありません。"
+
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Duct last looked {lastChecked} and found nothing worth your time. Enjoy the quiet."
 #~ msgstr "Duct は {lastChecked} に最後に確認しましたが、あなたの時間を費やす価値のあるものを見つけませんでした。静かにお過ごしください。"
@@ -7237,6 +7313,10 @@ msgstr "Ductがレポート、ダッシュボード、ドキュメントを作�
 msgid "Duct won't save an X or LinkedIn draft that uses one, and says which."
 msgstr "Duct は、禁止ワードを使用している X または LinkedIn の下書きを保存せず、どのワードが使用されているかを伝えます。"
 
+#: src/components/apps/AppChat.jsx
+msgid "Duct works on an AI account you connect, and there isn’t one yet."
+msgstr "Ductは接続されたAIアカウントで動作しますが、まだアカウントがありません。"
+
 #: src/components/share/ShareSheet.jsx
 msgid "Duct writes the sample numbers with your own AI provider. Add a key in Settings, or share your real numbers."
 msgstr "Ductはお客様のAIプロバイダーを使用してサンプル数値を生成します。設定でキーを追加するか、実際の数字を共有してください。"
@@ -7380,6 +7460,14 @@ msgstr "各変更は、適用時に記録されたロールバックハンドル
 #: src/components/insights/Desk.jsx
 #~ msgid "Each item shows up in one card only — sorted by who’s holding it."
 #~ msgstr "各項目は1枚のカードにのみ表示され、担当者ごとにソートされます。"
+
+#: src/components/apps/AppChat.jsx
+msgid "Each message runs on the AI account you connected ({account}). The ring beside Send shows what it cost. Opening this is free."
+msgstr "各メッセージは接続されたAIアカウント（{account}）で実行されます。「送信」の横のリングに発生したコストが表示されます。これを開くのは無料です。"
+
+#: src/components/apps/AppChat.jsx
+msgid "Each message runs on the AI account you connected. The ring beside Send shows what it cost. Opening this is free."
+msgstr "各メッセージは接続されたAIアカウントで実行されます。「送信」の横のリングに発生したコストが表示されます。これを開くのは無料です。"
 
 #: src/components/editor/ZoomPanel.jsx
 msgid "Each one eases in just before you click, follows your clicks while you work and eases out after. Nothing zooms until you keep it."
@@ -8681,6 +8769,10 @@ msgstr "DuctにAIを設定する"
 #: src/lib/skills.js
 msgid "Give me a weekly view of sign-ups and ad spend."
 msgstr "サインアップ数と広告費の週次ビューを表示してください。"
+
+#: src/components/apps/AppChat.jsx
+msgid "Give me another angle"
+msgstr "別の切り口を提案"
 
 #: src/lib/skills.js
 msgid "Give me something to explore which search terms are worth a blog post."
@@ -10158,6 +10250,10 @@ msgid "Let the coding agent in your repo describe your product to Duct."
 msgstr "リポジトリのコーディングエージェントに、製品を Duct へ説明してもらいましょう。"
 
 #: src/components/artifacts/host/AppAccess.jsx
+msgid "Let this app put a draft’s words back as they were before Duct changed them?"
+msgstr "このアプリに、Ductが変更する前の下書きのテキストに戻すことを許可しますか？"
+
+#: src/components/artifacts/host/AppAccess.jsx
 msgid "Let this app read {what} in {server}?"
 msgstr "このアプリに {server} の {what} の読み取りを許可しますか？"
 
@@ -10696,6 +10792,10 @@ msgstr "最初の一行を短くして。"
 #~ msgid "Make the pictures for this post."
 #~ msgstr "この投稿の画像を作って。"
 
+#: src/components/apps/AppChat.jsx
+msgid "Make the top draft shorter"
+msgstr "一番上の下書きを短くする"
+
 #: src/lib/skills.js
 msgid "Make this report easier to read on my phone."
 msgstr "このレポートをスマートフォンで読みやすくしてください。"
@@ -10921,6 +11021,10 @@ msgstr "マージされたプルリクエスト、リリース、クローズさ
 msgid "Mermaid render failed."
 msgstr "Mermaidのレンダリングに失敗しました。"
 
+#: src/components/apps/AppChat.jsx
+msgid "Message Duct"
+msgstr "Ductにメッセージを送信"
+
 #: src/components/workspace/ChatInput.jsx
 msgid "Message the agent"
 msgstr "エージェントにメッセージを送る"
@@ -11105,6 +11209,10 @@ msgstr "{label}への投稿について"
 msgid "More for {title}"
 msgstr "{title} のその他の操作"
 
+#: src/components/apps/AppChat.jsx
+msgid "More for this chat"
+msgstr "このチャットのその他のオプション"
+
 #: src/components/editor/RecordSetup.jsx
 msgid "More shortcuts"
 msgstr "その他のショートカット"
@@ -11157,6 +11265,10 @@ msgstr "{serverName} の {toolName} をゴミ箱に移動しますか？"
 #: src/components/canvas/CanvasStart.jsx
 msgid "Move €300 to brand search?"
 msgstr "ブランド検索に€300を移しますか？"
+
+#: src/components/apps/AppChat.jsx
+msgid "Move Friday’s post to Saturday"
+msgstr "金曜日の投稿を土曜日に移動"
 
 #: src/components/insights/ToolApproval.jsx
 msgid "Move to Trash"
@@ -11328,6 +11440,10 @@ msgstr "新規アカウントは0ドルから始まります。請求ページ�
 #: src/components/content/CarouselLook.jsx
 msgid "New carousel posts take your primary color as the ground of text slides and your secondary behind pill captions. Posts already made keep their look."
 msgstr "新しいカルーセル投稿では、プライマリカラーがテキストスライドの背景に、セカンダリカラーがピル型キャプションの背景に使われます。作成済みの投稿の見た目は変わりません。"
+
+#: src/components/apps/AppChat.jsx
+msgid "New chat"
+msgstr "新しいチャット"
 
 #: src/components/content/FormatLibrary.jsx
 msgid "New format"
@@ -13025,6 +13141,10 @@ msgstr "オープンモデル"
 msgid "Open on {platform}"
 msgstr "{platform} で開く"
 
+#: src/components/apps/AppChat.jsx
+msgid "Open on Canvas"
+msgstr "Canvasで開く"
+
 #: src/app/(app)/content/page.jsx
 msgid "Open plan board →"
 msgstr "計画ボードを開く →"
@@ -13905,6 +14025,10 @@ msgstr "これから2週間の投稿を計画して。"
 msgid "Plan strategy"
 msgstr "プランの戦略"
 
+#: src/components/apps/AppChat.jsx
+msgid "Plan the next two weeks"
+msgstr "今後2週間を計画"
+
 #: src/components/content/PlanBoard.jsx
 msgid "Plan view"
 msgstr "プランの表示形式"
@@ -14546,6 +14670,10 @@ msgstr "Tag Manager バージョン {version} を再公開しました"
 msgid "Put the main text in the page itself, so crawlers see it without running scripts."
 msgstr "クローラーがスクリプトなしで読めるよう、本文をページ自体に含めましょう。"
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Putting a draft’s words back"
+msgstr "下書きのテキストを元に戻しています"
+
 #: src/components/workspace/AgentChat.jsx
 msgid "Putting it together"
 msgstr "まとめているところ"
@@ -14830,9 +14958,21 @@ msgstr "読み込んでプロフィールを下書き"
 msgid "Reads project memory and writes back what it learns."
 msgstr "プロジェクトのメモリを読み込み、学習した内容を書き戻します。"
 
+#: src/components/apps/AppChat.jsx
+msgid "Reads the plan on this page. Nothing goes out without your yes."
+msgstr "このページの計画を読み取ります。あなたの承認なしに送信・外部公開されることはありません。"
+
+#: src/components/apps/AppChat.jsx
+msgid "Reads the posts on this page. Nothing goes out without your yes."
+msgstr "このページの投稿を読み取ります。あなたの承認なしに送信・外部公開されることはありません。"
+
 #: src/lib/agentScopes.js
 msgid "Reads the tools you connected, with Duct's totals"
 msgstr "接続されたツールを読み取り、Ductの集計値を表示します"
+
+#: src/components/apps/AppChat.jsx
+msgid "Reads today’s idea on this page. Nothing goes out without your yes."
+msgstr "このページの今日のアイデアを読み取ります。あなたの承認なしに送信・外部公開されることはありません。"
 
 #: src/app/(start)/start/page.jsx
 #~ msgid "Reads what a search engine sees"
@@ -14841,6 +14981,10 @@ msgstr "接続されたツールを読み取り、Ductの集計値を表示し�
 #: src/components/onboarding/Threshold.jsx
 msgid "Reads your site the way Google does"
 msgstr "Googleと同じようにサイトを読み取ります"
+
+#: src/components/apps/AppChat.jsx
+msgid "Reads your site’s checks on this page. Your site is never changed for you."
+msgstr "このページのサイトチェック結果を読み取ります。サイトが勝手に変更されることはありません。"
 
 #: src/components/content/PlanDayOne.jsx
 #: src/components/workspace/AgentChat.jsx
@@ -15880,6 +16024,7 @@ msgstr "今すぐ実行"
 msgid "Run the audit"
 msgstr "監査を実行する"
 
+#: src/components/apps/AppChat.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "Run the full audit"
 msgstr "フル監査を実行"
@@ -16710,6 +16855,10 @@ msgstr "レポートを送信"
 #: src/components/artifacts/PinCard.jsx
 #~ msgid "Send to Duct"
 #~ msgstr "Duct に送信"
+
+#: src/components/workspace/ChatInput.jsx
+msgid "Send your first message, then add a file."
+msgstr "最初のメッセージを送信してから、ファイルを追加してください。"
 
 #: src/components/editor/PublishCard.jsx
 #~ msgid "Sending a video from Duct needs a newer version of the desktop app. Update Duct, or copy the kit into the platform yourself."
@@ -17803,6 +17952,7 @@ msgstr "Ductを起動しています…"
 msgid "Starting session…"
 msgstr "セッションを開始しています…"
 
+#: src/components/apps/AppChat.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "Starting…"
 msgstr "開始中…"
@@ -17911,6 +18061,10 @@ msgstr "ここで停止しました — ターンが中断されました。"
 #: src/lib/agentSession.js
 msgid "Stopped."
 msgstr "停止しました。"
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Stopping Duct"
+msgstr "Ductを停止中"
 
 #: src/lib/contentReview.js
 msgid "Stops"
@@ -21636,6 +21790,10 @@ msgstr "今月、検索クリック数が変動した理由は？"
 msgid "Why did signups drop last week?"
 msgstr "先週、サインアップが減少したのはなぜですか？"
 
+#: src/components/apps/AppChat.jsx
+msgid "Why does the title matter?"
+msgstr "なぜタイトルが重要ですか？"
+
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "Why Duct suggests it"
 msgstr "Duct が提案する理由"
@@ -21676,6 +21834,10 @@ msgstr "なぜ{leaned}を活用するのか"
 msgid "Why not? The next draft learns from it."
 msgstr "なぜしないのですか？次の下書きはそれから学びます。"
 
+#: src/components/apps/AppChat.jsx
+msgid "Why post it at that time?"
+msgstr "なぜその時間に投稿するのですか？"
+
 #: src/components/content/PlanStrategy.jsx
 #~ msgid "Why scale it"
 #~ msgstr "なぜスケールするのか"
@@ -21683,6 +21845,14 @@ msgstr "なぜしないのですか？次の下書きはそれから学びます
 #: src/components/content/PlanStrategy.jsx
 #~ msgid "Why test it"
 #~ msgstr "なぜテストするのか"
+
+#: src/components/apps/AppChat.jsx
+msgid "Why these days?"
+msgstr "なぜこれらの曜日なのですか？"
+
+#: src/components/apps/AppChat.jsx
+msgid "Why this idea today?"
+msgstr "なぜ今日このアイデアなのか？"
 
 #: src/components/content/PlanStrategy.jsx
 msgid "Why this plan"

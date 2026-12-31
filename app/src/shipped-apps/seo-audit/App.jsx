@@ -1,25 +1,25 @@
 // SEO audit: what is wrong with her site, and what to fix first.
 //
-// The second app that ships with Duct. It holds no result of its own: on
-// opening it asks its host for today's check of the project's homepage (the
-// tool it declares as site_check), which Duct runs once a day for each site
-// and keeps, so opening the app again costs nothing and no AI is used. For
-// her own site it then asks for the last full audit stored in the project,
-// in brief (audit_summary), and leads with that when there is one. They are
-// two tools because she allows them apart: one opens a public page, the
-// other reads a report her project holds. A full audit and every fix are asked for on Canvas: a button types
-// the request there and she decides whether to send it.
+// It holds no result of its own: on opening it asks its host for today's
+// check of the project's homepage (site_check), which Duct runs once a day
+// for each site and keeps, so opening the app again costs nothing and no AI
+// is used. For her own site it then asks for the last full audit stored in
+// the project, in brief (audit_summary), and leads with that when there is
+// one. They are two tools because she allows them apart: one opens a public
+// page, the other reads a report her project holds. A full audit and every
+// fix are asked of Duct: a button types the request for her to send, beside
+// the app on its own page and on Canvas anywhere else. When Duct has done it
+// the app reads again (useProjectChange).
 //
 // This file asks, keeps what was last answered and picks the one screen to
-// draw; the rules and the words are in audit.jsx, the two result screens in
-// Check.jsx and Audited.jsx, their shared parts in parts.jsx, every other
-// state in States.jsx.
+// draw. The rules and words are in audit.jsx, the two result screens in
+// Check.jsx and Audited.jsx, shared parts in parts.jsx, the rest in States.jsx.
 //
-// Drawn with no host (a card's look inside on the Apps page, a public share
-// link) every call is refused, and the app shows its cover.
+// With no host (a card's look inside, a share link) every call is refused,
+// and the app shows its cover.
 
 import { useCallback, useEffect, useId, useState } from "react";
-import { callTool } from "duct/host";
+import { callTool, useProjectChange } from "duct/host";
 import { Button, Card, Input, Label } from "duct/ui";
 import { STATUS, VIEW, againRequest, auditFixRequest, checkFixRequest, fullAuditRequest, localDay, refusalOf, screenOf, withAudit } from "./audit";
 import Audited from "./Audited";
@@ -52,6 +52,8 @@ function useCheck(day) {
     };
   }, [day, ask]);
   const check = useCallback((url = "", again = false) => setAsk((was) => ({ url, again, n: was.n + 1 })), []);
+  // What is kept is read again, never the site: only her press does that.
+  useProjectChange(() => setAsk((was) => ({ ...was, again: false, n: was.n + 1 })));
   return { ...state, ask, check };
 }
 

@@ -53,6 +53,11 @@ import { useLingui } from "@lingui/react/macro";
  *   - leftLabel?, rightLabel?: string — mobile toggle labels
  *   - rightStatus?: "idle" | "busy" | "ready" — badges the right tab when the
  *     user is on the left pane (a dot when the viewport has something to see)
+ *   - leftHidden?: boolean — the chat is closed and the right pane has the
+ *     whole shell: an app's own page until Ask Duct is pressed (#981). `right`
+ *     stays mounted where it is, so opening the chat never reloads a frame.
+ *   - bringLeft?: number — counts up each time something asks for the chat
+ *     (Ask Duct, a request an app typed): on a phone it is switched to.
  */
 
 const MIN_SPLIT = 20;
@@ -80,6 +85,10 @@ export default function SplitWorkspace({
   // Counts up each time something in the chat asks for the right pane (a
   // frame named in a reply): it is unfolded, and on a phone switched to.
   bringRight = 0,
+  // The chat is closed: no left pane, no divider, no narrow toggle.
+  leftHidden = false,
+  // Counts up each time the chat is asked for: narrow, it is switched to.
+  bringLeft = 0,
 }) {
   const { t } = useLingui();
   const leftText = leftLabel ?? t`Chat`;
@@ -136,6 +145,10 @@ export default function SplitWorkspace({
     setRightCollapsed(false);
     setMobilePane("right");
   }, [bringRight]);
+
+  useEffect(() => {
+    if (bringLeft) setMobilePane("left");
+  }, [bringLeft]);
 
   const toggleRight = useCallback(() => {
     setRightCollapsed((prev) => {
@@ -227,11 +240,11 @@ export default function SplitWorkspace({
     // in portrait, an iPhone in landscape once its notch insets are taken —
     // the right pane was clipped. Named, so a pane's own container cannot
     // answer for it.
-    <div className="@container/split flex h-full w-full flex-col overflow-hidden">
+    <div data-slot="split-workspace" className="@container/split flex h-full w-full flex-col overflow-hidden">
       {banner}
 
       {/* Pane toggle — shown until both panes fit side by side */}
-      <div className={`${rightEmpty ? "hidden" : "flex"} shrink-0 items-center gap-1 border-b border-border/60 bg-card p-1.5 @xl/split:hidden`}>
+      <div className={`${rightEmpty || leftHidden ? "hidden" : "flex"} shrink-0 items-center gap-1 border-b border-border/60 bg-card p-1.5 @xl/split:hidden`}>
         <PaneTab active={mobilePane === "left"} onClick={() => setMobilePane("left")} icon={MessageSquare} label={leftText} />
         <PaneTab active={mobilePane === "right"} onClick={() => setMobilePane("right")} icon={PanelRight} label={rightText} status={rightStatus} />
       </div>
@@ -244,7 +257,7 @@ export default function SplitWorkspace({
         {/* Left pane — toggled when narrow, split once both fit */}
         <div
           id={`${storageKey}-left`}
-          className={`@container ${mobilePane === "left" ? "flex" : "hidden"} w-full flex-col overflow-hidden border-r border-border/60 @xl/split:flex ${
+          className={`@container ${leftHidden ? "hidden" : `${mobilePane === "left" ? "flex" : "hidden"} @xl/split:flex`} w-full flex-col overflow-hidden border-r border-border/60 ${
             rightCollapsed || rightEmpty ? "@xl/split:w-full" : "@xl/split:w-[var(--split)] @xl/split:min-w-[17.5rem]"
           } ${settled && !dragging ? "transition-[width] duration-200 ease-out motion-reduce:transition-none" : ""}`}
         >
@@ -268,7 +281,7 @@ export default function SplitWorkspace({
           onKeyDown={onKeyDown}
           onDoubleClick={() => (rightCollapsed ? undefined : commit(initialSplit))}
           title={rightCollapsed ? "" : t`Drag to resize — double-click to reset, arrow keys to nudge`}
-          className={`group relative hidden w-3 shrink-0 touch-none select-none items-center justify-center focus-visible:outline-none ${rightEmpty ? "" : "@xl/split:flex"} ${
+          className={`group relative hidden w-3 shrink-0 touch-none select-none items-center justify-center focus-visible:outline-none ${rightEmpty || leftHidden ? "" : "@xl/split:flex"} ${
             rightCollapsed ? "cursor-default" : "cursor-col-resize"
           }`}
         >
@@ -315,11 +328,12 @@ export default function SplitWorkspace({
             The chat beside it eases to its new width (the left pane above). */}
         <div
           id={`${storageKey}-right`}
-          className={`@container ${mobilePane === "right" ? "flex" : "hidden"} min-w-0 flex-1 flex-col overflow-hidden animate-in fade-in-0 slide-in-from-right-4 duration-200 ease-out ${
+          className={`@container ${leftHidden || mobilePane === "right" ? "flex" : "hidden"} min-w-0 flex-1 flex-col overflow-hidden animate-in fade-in-0 slide-in-from-right-4 duration-200 ease-out ${
             // Collapsing is a desktop affordance only: on mobile the panes are
             // already one at a time, so hiding this one there would leave the
-            // segmented control pointing at nothing.
-            rightCollapsed || rightEmpty ? "@xl/split:hidden" : "@xl/split:flex @xl/split:min-w-[17.5rem]"
+            // segmented control pointing at nothing. With the chat closed this
+            // pane is all there is, so a fold stored earlier does not apply.
+            leftHidden ? "" : rightCollapsed || rightEmpty ? "@xl/split:hidden" : "@xl/split:flex @xl/split:min-w-[17.5rem]"
           }`}
         >
           {right}

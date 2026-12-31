@@ -16,7 +16,7 @@
       "reasons": {
         "read_plans": "Reads your content plans and where each post stands.",
         "open_duct": "Opens a post, or Plan from your work, when you press.",
-        "ask_duct": "Opens Canvas with the request typed in, for you to send."
+        "ask_duct": "Types a request for Duct, for you to send."
       }
     }
   },

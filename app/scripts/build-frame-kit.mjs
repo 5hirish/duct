@@ -215,7 +215,9 @@ async function reference(icons) {
   lines.push("", "## duct/host: what the app reaches through Duct", "");
   lines.push("Every call goes through Duct to a tool the manifest declares in `capabilities.tools`; a page drawn alone has no host and each call fails with code `no_host`, so draw the run first.");
   lines.push("- `callTool(name, args)`: a tool's structured result; throws `HostError` (`.message`, `.code`: `not_declared`, `rate_limited`, `too_large`, `no_host`, …; `.data`: the refusal's other fields, such as `retry_after`)");
-  lines.push("- `useTool(name, args)`: `{ data, error, loading, reload }`, called again when `args` change");
+  lines.push("- `useTool(name, args)`: `{ data, error, loading, reload }`, called again when `args` change, and when Duct changed the project from the chat beside the app");
+  lines.push("- `useDuctWork()`: `{ working, post }`: whether Duct is working in the chat beside the app, and the reference of the post it has open (as `read_posts` gave it) or \"\". Say so on that one thing and hold its buttons; `callTool(\"stop_duct\")` on a press stops it (needs `stop_duct`)");
+  lines.push("- `useProjectChange(again)`: for an app that reads with `callTool`: `again` runs when Duct changed the project from the chat beside it. Read again there, quietly, and keep what the person had open");
   lines.push("- `useStored(key, initial)`: `[value, setValue, { loaded, saving, error }]`, state kept between visits (needs `storage`)");
   lines.push("- `storage.get(key)`, `.set(key, value)`, `.delete(key)`, `.list(prefix)`: JSON values (needs `storage`)");
   lines.push("- `db.query(sql, params)` rows as objects, `db.exec(sql, params)`, `db.batch([{ sql, params }])` in one transaction: SQLite (needs `db`)");

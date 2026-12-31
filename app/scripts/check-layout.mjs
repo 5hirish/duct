@@ -58,6 +58,7 @@ const playwright = req(req.resolve("playwright", { paths: [process.env.PLAYWRIGH
 const ENGINES = (process.env.ENGINES || "chromium,webkit").split(",").map((e) => e.trim()).filter(Boolean);
 const fixtures = await import(join(REPO, "scripts/shots/fixtures.mjs"));
 const { STORY } = await import(join(REPO, "app/src/lib/__fixtures__/solo-story.mjs"));
+const { SOLO_APPS } = await import(join(REPO, "app/src/lib/__fixtures__/apps.mjs"));
 const { DESK_SCENARIOS } = await import(join(REPO, "app/src/lib/__fixtures__/deskScenarios.mjs"));
 const { KANBAN_SCENARIO_IDS, PLAN_SCENARIOS } = await import(join(REPO, "app/src/lib/__fixtures__/planScenarios.mjs"));
 // PlanKanban's `max-w-sm`. An ended plan once put thirty cards in one lane two
@@ -75,20 +76,34 @@ const MOCK_PORT = Number(process.env.MOCK_PORT || 8012);
 const MOCK = `http://localhost:${MOCK_PORT}`;
 const P = STORY.project.id;
 
+// An app Duct ships, on its own page (#915).
+const APP_PAGE = `/apps/${SOLO_APPS.find((app) => app.shipped === "post-studio").app_id}`;
+/** Opens Duct's chat beside the app (#981): the split takes the window's width, and a phone shows the chat. */
+async function askDuct(page) {
+  await page.getByRole("button", { name: "Ask Duct" }).click();
+  await page.getByLabel("Message Duct").waitFor({ timeout: 15000 });
+  await page.waitForTimeout(400);
+}
+
+// A screen is its address, or `{ route, name, then }` for a state reached by a press.
+const SCREENS = [
+  // The SEO hub as onboarding reaches it: without a parameter it sends a person on to the SEO audit app (#950).
+  "/insights/organic-growth", "/audit/seo?session=none", "/content", "/content?tab=brand", "/execute", "/connections",
+  "/apps", "/artifacts", "/activity", "/usage", "/projects", `/project/${P}`,
+  "/settings/models", "/settings/profile", "/settings/agents",
+  "/memory", `/project/${P}/memory`,
+  // Editor Studio as a browser draws it: the list, and one video read-only.
+  "/editor", `/editor/${fixtures.SHOWCASE.editorVideoId}`,
+  // Workspaces have the same header (#992): the plan board, a post, and
+  // Canvas, whose name is its row of conversations.
+  "/content/plan", `/content/posts/${fixtures.SHOWCASE.postedPostId}`, "/canvas",
+  APP_PAGE, { route: APP_PAGE, name: `${APP_PAGE}+chat`, then: askDuct },
+];
+const nameOf = (screen) => (typeof screen === "string" ? screen : screen.name);
+// ROUTES=/connections,/apps/<id>+chat checks those alone.
 const ROUTES = process.env.ROUTES
-  ? process.env.ROUTES.split(",")
-  : [
-      // The SEO hub as onboarding reaches it: without a parameter it sends a person on to the SEO audit app (#950).
-      "/insights/organic-growth", "/audit/seo?session=none", "/content", "/content?tab=brand", "/execute", "/connections",
-      "/apps", "/artifacts", "/activity", "/usage", "/projects", `/project/${P}`,
-      "/settings/models", "/settings/profile", "/settings/agents",
-      "/memory", `/project/${P}/memory`,
-      // Editor Studio as a browser draws it: the list, and one video read-only.
-      "/editor", `/editor/${fixtures.SHOWCASE.editorVideoId}`,
-      // Workspaces have the same header (#992): the plan board, a post, and
-      // Canvas, whose name is its row of conversations.
-      "/content/plan", `/content/posts/${fixtures.SHOWCASE.postedPostId}`, "/canvas",
-    ];
+  ? process.env.ROUTES.split(",").map((wanted) => SCREENS.find((screen) => nameOf(screen) === wanted) || wanted)
+  : SCREENS;
 // The design canvas's sizes (design/tools/screens.mjs VARIANTS). WebKit runs
 // where WebKit ships: the phone and the iPad (Safari) and the desktop app's
 // window (WKWebView). The wide screens are Chromium's alone, since nobody
@@ -150,11 +165,13 @@ try {
         await signIn(page);
 
         const titles = [];
-        for (const route of ROUTES) {
-          const where = `${route} @${viewport.width}${tag}`;
+        for (const screen of ROUTES) {
+          const { route, name = route, then } = typeof screen === "string" ? { route: screen } : screen;
+          const where = `${name} @${viewport.width}${tag}`;
           await open(page, `${APP}${route}`);
           await page.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => {});
           await page.waitForSelector('.app-header h1, [data-slot="page-header"] h1', { timeout: 20000 }).catch(() => {});
+          if (then) await then(page);
           await page.waitForTimeout(400);
           const m = await page.evaluate(measure);
           if (m.h1Count !== 1) fail(where, `${m.h1Count} visible <h1>, expected 1`);
@@ -403,6 +420,8 @@ function measure() {
           const r = parseFloat(cs.marginRight);
           const w = el.getBoundingClientRect().width;
           if (!(l > 24 && Math.abs(l - r) < 2 && w > 400 && w < pageBox.width - 48)) return false;
+          // A split's panes are regions of their own: a chat centres its measure in its pane, on Canvas and beside an app (#981).
+          if (el.closest('[data-slot="split-workspace"]')) return false;
           for (let a = el.parentElement; a && a !== pageEl; a = a.parentElement) {
             if (getComputedStyle(a).textAlign === "center") return false;
           }

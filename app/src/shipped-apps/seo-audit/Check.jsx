@@ -133,7 +133,7 @@ export default function Check({ answer, today, locale, notice, form, refusedAt, 
       <Notice>{notice}</Notice>
       {form}
       <ScoreCard
-        // The ring is a count, so it takes the colour of the count: the bars' own rule, not the band of a score this screen never shows.
+        // The ring is a count, so it takes the colour of the count: the bars' own rule, not a score's band.
         ring={{ value: passed, unit: `of ${of} pass`, share: of ? passed / of : 0, tone: ringTone(checks), label: `${passed} of ${of} checks pass` }}
         kinds={[{ text: "Homepage check" }, ...(own ? [] : [{ text: "A competitor" }])]}
         headline={headline(checks, site.host)}

@@ -1,8 +1,10 @@
-"""The Apps section: ``GET /api/user/apps`` and ``PUT /api/user/apps/pins`` (#915).
+"""The Apps section: ``GET /api/user/apps`` and ``PUT /api/user/apps/pins`` (#915),
+and ``GET /api/user/apps/{app_id}/chat`` (#981).
 
 What a project has under Apps and what the caller pinned there
-(``service/apps.py``). Both routes name their project in the query and are
-membership-checked through ``get_project_for_user``, so a non-member and a
+(``service/apps.py``), and which conversation the caller carries on beside one
+app (``service/app_chat.py``). Every route names its project in the query and
+is membership-checked through ``get_project_for_user``, so a non-member and a
 made-up project id read alike (404).
 
 Mounted at the same prefix as the app host (``routes/app_host.py``), ahead of
@@ -31,8 +33,11 @@ from starlette.status import HTTP_422_UNPROCESSABLE_CONTENT
 
 from db.session import get_session
 from models.auth import User
+from service.app_chat import chat_beside
 from service.app_host.shipped import ensure_shipped_apps
-from service.apps import MAX_PINNED_APPS, TOO_MANY_PINS, PinsRefused, listed_apps, pinned_apps, set_pinned_apps
+from service.apps import (
+    MAX_PINNED_APPS, TOO_MANY_PINS, PinsRefused, is_listed, listed_apps, pinned_apps, set_pinned_apps,
+)
 from service.auth import get_current_user
 from service.membership import get_project_for_user, member_count
 
@@ -88,3 +93,22 @@ def set_pins(
             detail["max_pins"] = MAX_PINNED_APPS
         raise HTTPException(status_code=HTTP_422_UNPROCESSABLE_CONTENT, detail=detail)
     return {"pins": _ids(pins)}
+
+
+@router.get("/{app_id}/chat")
+def chat_beside_app(
+    app_id: UUID,
+    project_id: UUID,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> dict:
+    """The conversation the caller carries on beside this app, or none yet.
+
+    Theirs alone: another member who opens the same app is answered with their
+    own, or with none. An app the project does not list is a 404, as its page
+    is. Reading this starts nothing and costs nothing."""
+    project = get_project_for_user(project_id, user, session)
+    if not is_listed(session, project.id, app_id):
+        raise HTTPException(status_code=404, detail="App not found")
+    found = chat_beside(session, project.id, app_id, user.id)
+    return {"conversation_id": str(found) if found else None}

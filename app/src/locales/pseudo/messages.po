@@ -1266,6 +1266,10 @@ msgstr ""
 msgid "{name} was not attached — the limit is {max} MB per file."
 msgstr ""
 
+#: src/components/apps/AppChat.jsx
+msgid "{name} works as before without one."
+msgstr ""
+
 #: src/components/artifacts/host/AppView.jsx
 #~ msgid "{named} (a tool you connected)"
 #~ msgstr ""
@@ -2465,7 +2469,11 @@ msgid "A report"
 msgstr ""
 
 #: src/components/artifacts/host/AppAccess.jsx
-msgid "A request typed into Canvas"
+#~ msgid "A request typed into Canvas"
+#~ msgstr ""
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "A request typed into the chat"
 msgstr ""
 
 #: src/components/content/FormatLibrary.jsx
@@ -3695,21 +3703,63 @@ msgstr ""
 #~ msgid "Ask about “{topFinding}” — or anything else"
 #~ msgstr ""
 
+#: src/components/apps/AppChat.jsx
+msgid "Ask about the idea, or ask Duct to write the post."
+msgstr ""
+
 #: src/components/ChatSidebar.jsx
 msgid "Ask about this insight"
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Ask about what you see, or ask Duct to do a job for you."
 msgstr ""
 
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Ask about your growth data…"
 msgstr ""
 
+#: src/components/apps/AppChat.jsx
+msgid "Ask about your plan, or ask Duct to change it."
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Ask about your posts, or ask Duct to change one."
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Ask about your site’s checks, or ask Duct to draft a fix."
+msgstr ""
+
+#: src/components/apps/AppBeside.jsx
+#: src/components/apps/AppChat.jsx
 #: src/components/docs/DocTools.jsx
 #: src/components/insights/desk/DeskComposer.jsx
 msgid "Ask Duct"
 msgstr ""
 
+#: src/components/apps/AppChat.jsx
+msgid "Ask Duct about {name}"
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Ask Duct about today’s idea"
+msgstr ""
+
 #: src/components/audit/AdsNextCard.jsx
 msgid "Ask Duct about your ads. The answer shows the numbers it used."
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Ask Duct about your plan"
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Ask Duct about your posts"
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Ask Duct about your site"
 msgstr ""
 
 #: src/components/insights/desk/DeskDayOne.jsx
@@ -3727,6 +3777,10 @@ msgstr ""
 
 #: src/components/content/ContentWorkspace.jsx
 msgid "Ask Duct to refine the plan or post…"
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Ask Duct…"
 msgstr ""
 
 #: src/components/connections/McpConnectDialog.jsx
@@ -4659,6 +4713,7 @@ msgstr ""
 msgid "Charts"
 msgstr ""
 
+#: src/components/apps/AppBeside.jsx
 #: src/components/canvas/CanvasWorkspace.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/components/workspace/SplitWorkspace.jsx
@@ -5405,6 +5460,10 @@ msgstr ""
 
 #: src/components/content/VendorKeyForm.jsx
 msgid "Connect your {vendor} account"
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Connect your AI"
 msgstr ""
 
 #: src/app/(app)/settings/agents/page.jsx
@@ -6701,12 +6760,20 @@ msgstr ""
 msgid "Draft a clone"
 msgstr ""
 
+#: src/components/apps/AppChat.jsx
+msgid "Draft a new LinkedIn post"
+msgstr ""
+
 #: src/components/settings/AgentAbilities.jsx
 msgid "Draft a project's description, audience and competitors"
 msgstr ""
 
 #: src/components/content/PostMiniCard.jsx
 msgid "Draft post"
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Draft the first fix for me"
 msgstr ""
 
 #: src/components/artifacts/blocks/ActionCards.jsx
@@ -6719,6 +6786,10 @@ msgstr ""
 
 #: src/components/content/PlanViewport.jsx
 msgid "Draft the next post"
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Draft this as a LinkedIn post"
 msgstr ""
 
 #: src/components/workspace/ActivityRow.jsx
@@ -6795,6 +6866,7 @@ msgid "Drop to attach"
 msgstr ""
 
 #: src/app/(app)/artifacts/[artifactId]/page.jsx
+#: src/components/apps/AppChat.jsx
 #: src/components/artifacts/PinCard.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 #: src/components/memory/MemoryTimeline.jsx
@@ -7047,6 +7119,10 @@ msgstr ""
 #~ msgid "Duct keeps what a reader would notice and asks which stories to tell. Your plan changes only when you accept."
 #~ msgstr ""
 
+#: src/components/apps/AppChat.jsx
+msgid "Duct knows which app this is and what it can use. Nothing goes out without your yes."
+msgstr ""
+
 #: src/components/insights/desk/DeskCards.jsx
 #~ msgid "Duct last looked {lastChecked} and found nothing worth your time. Enjoy the quiet."
 #~ msgstr ""
@@ -7231,6 +7307,10 @@ msgstr ""
 msgid "Duct won't save an X or LinkedIn draft that uses one, and says which."
 msgstr ""
 
+#: src/components/apps/AppChat.jsx
+msgid "Duct works on an AI account you connect, and there isn’t one yet."
+msgstr ""
+
 #: src/components/share/ShareSheet.jsx
 msgid "Duct writes the sample numbers with your own AI provider. Add a key in Settings, or share your real numbers."
 msgstr ""
@@ -7374,6 +7454,14 @@ msgstr ""
 #: src/components/insights/Desk.jsx
 #~ msgid "Each item shows up in one card only — sorted by who’s holding it."
 #~ msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Each message runs on the AI account you connected ({account}). The ring beside Send shows what it cost. Opening this is free."
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Each message runs on the AI account you connected. The ring beside Send shows what it cost. Opening this is free."
+msgstr ""
 
 #: src/components/editor/ZoomPanel.jsx
 msgid "Each one eases in just before you click, follows your clicks while you work and eases out after. Nothing zooms until you keep it."
@@ -8674,6 +8762,10 @@ msgstr ""
 
 #: src/lib/skills.js
 msgid "Give me a weekly view of sign-ups and ad spend."
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Give me another angle"
 msgstr ""
 
 #: src/lib/skills.js
@@ -10152,6 +10244,10 @@ msgid "Let the coding agent in your repo describe your product to Duct."
 msgstr ""
 
 #: src/components/artifacts/host/AppAccess.jsx
+msgid "Let this app put a draft’s words back as they were before Duct changed them?"
+msgstr ""
+
+#: src/components/artifacts/host/AppAccess.jsx
 msgid "Let this app read {what} in {server}?"
 msgstr ""
 
@@ -10690,6 +10786,10 @@ msgstr ""
 #~ msgid "Make the pictures for this post."
 #~ msgstr ""
 
+#: src/components/apps/AppChat.jsx
+msgid "Make the top draft shorter"
+msgstr ""
+
 #: src/lib/skills.js
 msgid "Make this report easier to read on my phone."
 msgstr ""
@@ -10915,6 +11015,10 @@ msgstr ""
 msgid "Mermaid render failed."
 msgstr ""
 
+#: src/components/apps/AppChat.jsx
+msgid "Message Duct"
+msgstr ""
+
 #: src/components/workspace/ChatInput.jsx
 msgid "Message the agent"
 msgstr ""
@@ -11099,6 +11203,10 @@ msgstr ""
 msgid "More for {title}"
 msgstr ""
 
+#: src/components/apps/AppChat.jsx
+msgid "More for this chat"
+msgstr ""
+
 #: src/components/editor/RecordSetup.jsx
 msgid "More shortcuts"
 msgstr ""
@@ -11150,6 +11258,10 @@ msgstr ""
 #: src/components/apps/AppsInvite.jsx
 #: src/components/canvas/CanvasStart.jsx
 msgid "Move €300 to brand search?"
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Move Friday’s post to Saturday"
 msgstr ""
 
 #: src/components/insights/ToolApproval.jsx
@@ -11321,6 +11433,10 @@ msgstr ""
 
 #: src/components/content/CarouselLook.jsx
 msgid "New carousel posts take your primary color as the ground of text slides and your secondary behind pill captions. Posts already made keep their look."
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "New chat"
 msgstr ""
 
 #: src/components/content/FormatLibrary.jsx
@@ -13019,6 +13135,10 @@ msgstr ""
 msgid "Open on {platform}"
 msgstr ""
 
+#: src/components/apps/AppChat.jsx
+msgid "Open on Canvas"
+msgstr ""
+
 #: src/app/(app)/content/page.jsx
 msgid "Open plan board →"
 msgstr ""
@@ -13899,6 +14019,10 @@ msgstr ""
 msgid "Plan strategy"
 msgstr ""
 
+#: src/components/apps/AppChat.jsx
+msgid "Plan the next two weeks"
+msgstr ""
+
 #: src/components/content/PlanBoard.jsx
 msgid "Plan view"
 msgstr ""
@@ -14540,6 +14664,10 @@ msgstr ""
 msgid "Put the main text in the page itself, so crawlers see it without running scripts."
 msgstr ""
 
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Putting a draft’s words back"
+msgstr ""
+
 #: src/components/workspace/AgentChat.jsx
 msgid "Putting it together"
 msgstr ""
@@ -14824,8 +14952,20 @@ msgstr ""
 msgid "Reads project memory and writes back what it learns."
 msgstr ""
 
+#: src/components/apps/AppChat.jsx
+msgid "Reads the plan on this page. Nothing goes out without your yes."
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Reads the posts on this page. Nothing goes out without your yes."
+msgstr ""
+
 #: src/lib/agentScopes.js
 msgid "Reads the tools you connected, with Duct's totals"
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Reads today’s idea on this page. Nothing goes out without your yes."
 msgstr ""
 
 #: src/app/(start)/start/page.jsx
@@ -14834,6 +14974,10 @@ msgstr ""
 
 #: src/components/onboarding/Threshold.jsx
 msgid "Reads your site the way Google does"
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Reads your site’s checks on this page. Your site is never changed for you."
 msgstr ""
 
 #: src/components/content/PlanDayOne.jsx
@@ -15874,6 +16018,7 @@ msgstr ""
 msgid "Run the audit"
 msgstr ""
 
+#: src/components/apps/AppChat.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "Run the full audit"
 msgstr ""
@@ -16704,6 +16849,10 @@ msgstr ""
 #: src/components/artifacts/PinCard.jsx
 #~ msgid "Send to Duct"
 #~ msgstr ""
+
+#: src/components/workspace/ChatInput.jsx
+msgid "Send your first message, then add a file."
+msgstr ""
 
 #: src/components/editor/PublishCard.jsx
 #~ msgid "Sending a video from Duct needs a newer version of the desktop app. Update Duct, or copy the kit into the platform yourself."
@@ -17797,6 +17946,7 @@ msgstr ""
 msgid "Starting session…"
 msgstr ""
 
+#: src/components/apps/AppChat.jsx
 #: src/components/audit/QuickCheck.jsx
 msgid "Starting…"
 msgstr ""
@@ -17904,6 +18054,10 @@ msgstr ""
 
 #: src/lib/agentSession.js
 msgid "Stopped."
+msgstr ""
+
+#: src/components/artifacts/host/AppAccess.jsx
+msgid "Stopping Duct"
 msgstr ""
 
 #: src/lib/contentReview.js
@@ -21630,6 +21784,10 @@ msgstr ""
 msgid "Why did signups drop last week?"
 msgstr ""
 
+#: src/components/apps/AppChat.jsx
+msgid "Why does the title matter?"
+msgstr ""
+
 #: src/components/execution/ChangeSetSheet.jsx
 msgid "Why Duct suggests it"
 msgstr ""
@@ -21670,6 +21828,10 @@ msgstr ""
 msgid "Why not? The next draft learns from it."
 msgstr ""
 
+#: src/components/apps/AppChat.jsx
+msgid "Why post it at that time?"
+msgstr ""
+
 #: src/components/content/PlanStrategy.jsx
 #~ msgid "Why scale it"
 #~ msgstr ""
@@ -21677,6 +21839,14 @@ msgstr ""
 #: src/components/content/PlanStrategy.jsx
 #~ msgid "Why test it"
 #~ msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Why these days?"
+msgstr ""
+
+#: src/components/apps/AppChat.jsx
+msgid "Why this idea today?"
+msgstr ""
 
 #: src/components/content/PlanStrategy.jsx
 msgid "Why this plan"

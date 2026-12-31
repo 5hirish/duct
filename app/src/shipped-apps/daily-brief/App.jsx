@@ -13,7 +13,7 @@
 // what it is for, with no error words.
 
 import { useCallback, useEffect, useState } from "react";
-import { callTool, useStored } from "duct/host";
+import { callTool, useProjectChange, useStored } from "duct/host";
 import { VIEW, draftRequest, localDay, passedKey, passedOf, sourcesOf, viewOf, windowWords } from "./brief";
 import Idea from "./Idea";
 import { Cover, Done, Empty, Failed, Loading, NoKey, Quiet, TurnedOff } from "./States";
@@ -41,6 +41,8 @@ function useBrief(day) {
     };
   }, [day, attempt]);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  // Duct finished a job in the chat beside the app: the day's answer is asked for again, and a kept one costs nothing.
+  useProjectChange(retry);
   return { ...state, retry };
 }
 

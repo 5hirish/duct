@@ -116,10 +116,12 @@ const DUCT_TOOLS = {
   read_posts: "project",
   skip_draft: "skip",
   take_back: "unschedule",
+  restore_words: "restore",
   propose_change: "changes",
   ask_duct: "ask",
   open_duct: "open",
   publish_post: "publish",
+  stop_duct: "stop",
   storage: "storage",
   db: "storage",
 };
@@ -127,15 +129,15 @@ const DUCT_TOOLS = {
 /** Groups Duct reads for an app, which a person can turn off (catalogue.py `READS`), in the order listed. */
 const READS = ["data", "project", "memory", "web"];
 /** What an app changes at once: off until the person says yes to it, each with a switch (catalogue.py `ACTS`). */
-const ACTS = ["skip", "unschedule"];
+const ACTS = ["skip", "unschedule", "restore"];
 // What an app does rather than reads. Past `ACTS` none has a switch: a change
 // waits for approval, a request typed into Canvas waits to be sent, a page or
 // Duct's dialog opens only on a press, and what is saved stays in Duct.
-const CHANGES = [...ACTS, "changes", "ask", "open", "publish", "storage"];
+const CHANGES = [...ACTS, "changes", "ask", "open", "publish", "stop", "storage"];
 const MAX_REASON = 120;
 
 /** Tools Duct is asked to run only when the person has just pressed something. The server cannot tell a press from code that runs on open. */
-const NEEDS_PRESS = new Set(["skip_draft", "take_back"]);
+const NEEDS_PRESS = new Set(["skip_draft", "take_back", "restore_words"]);
 
 /** What a stored manifest declares: `{ tools, entities, sources }`, lists of strings, and `reasons` by tool. */
 export function capabilitiesOf(manifest) {
@@ -240,6 +242,20 @@ export function askDuctTool({ open, activation = browserActivation }) {
     if (!isPressed(activation)) return refusal(REFUSAL.needsClick, "Ask when the person presses a button, not before.");
     open(text);
     return answered({ opened: true });
+  };
+}
+
+/**
+ * The host's own `stop_duct`: `() => CallToolResult`. `stop()` stops the turn
+ * running in the chat beside the app and answers whether one was; with no
+ * such chat (a board on Canvas, a share link) the host passes none and the
+ * answer is `{ stopped: false }`. It takes nothing from the app, so an app can
+ * stop only what the person can see being done, and only on their press.
+ */
+export function stopDuctTool({ stop, activation = browserActivation }) {
+  return async function stopDuct() {
+    if (!isPressed(activation)) return refusal(REFUSAL.needsClick, "Stop when the person presses a button, not before.");
+    return answered({ stopped: Boolean(stop && (await stop())) });
   };
 }
 

@@ -11,6 +11,14 @@
 // A page drawn alone (a check, an export) has no host: every call fails at
 // once with code "no_host", so an app that draws its run first and treats
 // what it fetches or kept as optional still opens.
+//
+// The host says two things unasked (lib/artifactFormat.js). The project
+// changed (PROJECT_CHANGED), when Duct finished a job in the chat beside the
+// app: `useTool` reads again by itself, and an app that reads with `callTool`
+// asks to be told (`useProjectChange`). That message carries nothing, so an
+// app learns what changed only from the tools it was already allowed. And
+// what Duct is doing in that chat now (DUCT_WORKING, `useDuctWork`): whether
+// it is working, and which post it has open, so that post can say so.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -35,6 +43,13 @@ export class HostError extends Error {
 let counter = 0;
 const waiting = new Map();
 let listening = false;
+// The same string as PROJECT_CHANGED in lib/artifactFormat.js: the kit is built alone and imports nothing of the app's.
+const PROJECT_CHANGED = "ai.getduct/notifications/project-changed";
+const DUCT_WORKING = "ai.getduct/notifications/duct-working";
+const onChange = new Set();
+const IDLE = { working: false, post: "" };
+let work = IDLE;
+const onWork = new Set();
 
 function listen() {
   if (listening) return;
@@ -42,6 +57,16 @@ function listen() {
   addEventListener("message", (event) => {
     if (event.source !== parent) return;
     const message = event.data || {};
+    if (message.method === PROJECT_CHANGED) {
+      for (const told of [...onChange]) told();
+      return;
+    }
+    if (message.method === DUCT_WORKING) {
+      const said = message.params || {};
+      work = said.working ? { working: true, post: typeof said.post === "string" ? said.post : "" } : IDLE;
+      for (const told of [...onWork]) told(work);
+      return;
+    }
     // A reply carries the id of a request this module sent, and no method.
     if (typeof message.id !== "string" || message.method || !waiting.has(message.id)) return;
     const { resolve, reject, timer } = waiting.get(message.id);
@@ -51,6 +76,11 @@ function listen() {
     else resolve(message.result);
   });
 }
+
+// Heard from the moment the kit loads, not from the first hook: the host says
+// what Duct is doing as soon as the frame is ready, which is before an app's
+// first effect has run, and a message nobody heard is not said again.
+if (typeof window !== "undefined" && parent !== window) listen();
 
 function request(method, params) {
   if (parent === window) return Promise.reject(new HostError("This app is not open in Duct", "no_host"));
@@ -151,25 +181,70 @@ export function useStored(key, initial) {
 }
 
 /**
- * A tool's answer, fetched when the app opens and again when `args` change:
+ * Call `again` when the project changed under the app: Duct finished a job
+ * in the chat beside it. For an app that reads with `callTool`; `useTool`
+ * does this itself. Never called for a page with no host.
+ */
+export function useProjectChange(again) {
+  const latest = useRef(again);
+  latest.current = again;
+  useEffect(() => {
+    if (parent === window) return undefined;
+    listen();
+    const told = () => latest.current?.();
+    onChange.add(told);
+    return () => onChange.delete(told);
+  }, []);
+}
+
+/**
+ * What Duct is doing in the chat beside the app: `{ working, post }`. `post`
+ * is the reference of the post it has open, as `read_posts` gave it, or "".
+ * `{ working: false }` everywhere there is no such chat. Stop it with
+ * `callTool("stop_duct")`, on a press.
+ */
+export function useDuctWork() {
+  const [now, setNow] = useState(work);
+  useEffect(() => {
+    if (parent === window) return undefined;
+    listen();
+    setNow(work);
+    onWork.add(setNow);
+    return () => onWork.delete(setNow);
+  }, []);
+  return now;
+}
+
+/**
+ * A tool's answer, fetched when the app opens, again when `args` change, and
+ * again when the project changed under it (quietly: what is on screen stays
+ * until the new answer is in, and `loading` is not raised):
  * `{ data, error, loading, reload }`. `error` is the call's own sentence.
  */
 export function useTool(name, args = {}) {
   const json = JSON.stringify(args);
   const [state, setState] = useState({ data: null, error: null, loading: true });
   const [tick, setTick] = useState(0);
+  const quiet = useRef(false);
   useEffect(() => {
     let live = true;
-    setState((s) => ({ ...s, loading: true }));
+    const silently = quiet.current;
+    quiet.current = false;
+    if (!silently) setState((s) => ({ ...s, loading: true }));
     callTool(name, JSON.parse(json)).then(
       (data) => live && setState({ data, error: null, loading: false }),
-      (error) => live && setState({ data: null, error: error.message, loading: false }),
+      // A quiet read that failed leaves what was there: the person asked for nothing.
+      (error) => live && !silently && setState({ data: null, error: error.message, loading: false }),
     );
     return () => {
       live = false;
     };
   }, [name, json, tick]);
   const reload = useCallback(() => setTick((n) => n + 1), []);
+  useProjectChange(() => {
+    quiet.current = true;
+    reload();
+  });
   return { ...state, reload };
 }
 

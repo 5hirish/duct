@@ -228,6 +228,30 @@ async def test_a_refused_app_sent_with_odd_file_names_is_patched_by_the_names_it
     assert json.loads(fixed)["stored"]["version"] == 1
 
 
+async def test_an_app_under_apps_is_not_rewritten_from_a_chat(engine, project):
+    """A listed app is the project's, and one Duct ships is every member's. A
+    chat that names it (the chat beside an app is told its id) stores no next
+    version, whole or as edits: that would replace it for everyone and, as
+    edits, drop what it may call (#981; #982 gives the asker their own)."""
+    from models.apps import SOURCE_DUCT
+    from service.apps import list_app
+
+    [tool] = build_report_tools_lc(project.id, user_id=project.user_id, conversation_id=uuid.uuid4())
+    stored = json.loads(await tool.ainvoke({"title": "t", "run": RUN, "app": APP, "manifest": MANIFEST}))["stored"]
+    with Session(engine) as db:
+        group = db.exec(select(Artifact)).one().group_id
+        list_app(db, project.id, group, source=SOURCE_DUCT)
+
+    for ask in (
+        {"report": stored["artifact_id"], "edits": [{"file": "App.jsx", "find": "Reading", "replace": "Views"}]},
+        {"report": str(group), "title": "t", "run": RUN, "app": APP, "manifest": MANIFEST},
+    ):
+        refused = await tool.ainvoke(ask)
+        assert "not stored" in refused and "under Apps" in refused
+    with Session(engine) as db:
+        assert [r.version for r in db.exec(select(Artifact)).all()] == [1]
+
+
 def test_an_app_may_import_the_frame_kit_and_the_app_agrees_on_what_it_is():
     from agents.artifacts.app import _PROVIDED
 

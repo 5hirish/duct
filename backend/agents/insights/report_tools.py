@@ -208,6 +208,29 @@ def _lines(problems: list[str]) -> str:
     return "\n".join(f"- {p}" for p in problems)
 
 
+#: Why a chat cannot rewrite an app that is under Apps (#981). It is the
+#: project's, and one Duct ships is every member's: the next version would
+#: replace it for all of them, stop Duct's releases reaching it
+#: (``service/app_host/shipped.py``) and, sent as edits, lose what it may call
+#: (``_stored_base`` keeps a manifest's words alone). #982 gives the person
+#: who asked a version of their own; until then the answer is no.
+_UNDER_APPS = (
+    "that is an app under Apps, and how it works cannot be changed from a chat yet. Say so in a line, "
+    "and do what was asked another way if there is one"
+)
+
+
+def _kept_as_made(project_id: UUID, report: str) -> str:
+    """Why ``report`` may not be revised here, or "" when it may."""
+    from db.session import get_session as db_session
+    from service.apps import is_listed
+    from service.artifact_store import resolve_reference
+
+    with next(db_session()) as db:
+        row = resolve_reference(db, project_id, report)
+        return _UNDER_APPS if row is not None and is_listed(db, project_id, row.group_id) else ""
+
+
 def _stored_base(project_id: UUID, report: str) -> tuple[dict | None, str]:
     """The latest stored version of ``report``, as a base for edits, or why
     it cannot be one."""
@@ -374,6 +397,8 @@ def build_report_tools_lc(
             artboard = (artboard or "").strip().lower()
             call_id = current_tool_call_id()
             origin, asked = None, (report or "").strip()
+            if asked and (why := await asyncio.to_thread(_kept_as_made, project_id, asked)):
+                return f"{_REFUSED}: {why}"
             if edits is not None:
                 if page.strip() or app or sections:
                     return f"{_REFUSED}: send edits or a whole page, app or sections, not both"

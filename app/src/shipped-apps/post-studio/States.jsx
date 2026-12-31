@@ -2,9 +2,8 @@
 // being read, the switch under Access turned off, a reading that did not
 // finish, and the cover the app shows where it has no host.
 //
-// Each is designed, none fallen into. No state links anywhere: an app opens
-// nothing by itself, so where to go is said in words, except for the pages of
-// Duct it may ask its host to open.
+// No state links anywhere: an app opens nothing by itself, so where to go is
+// said in words, except for the pages of Duct it may ask its host to open.
 
 import { Card } from "duct/ui";
 import { ArrowRight, RotateCcw, Send } from "lucide-react";
@@ -82,7 +81,7 @@ export function TurnedOff({ onRetry }) {
   return <Resting title="Post studio is switched off" onRetry={onRetry}>You turned off what this app reads, so there are no posts to show. What is scheduled still goes out. Open Access, above this app, and switch your project’s details back on.</Resting>;
 }
 
-/** Any other refusal: what is safe, whose side it was on, and the way to try again when trying can help. */
+/** Any other refusal: what is safe, whose side, and the way to try again when that can help. */
 export function Failed({ refusal, onRetry }) {
   const { line, retry } = failedWords(refusal);
   return <Resting alert title="Your posts couldn’t be read" onRetry={retry ? onRetry : undefined}>{line}</Resting>;

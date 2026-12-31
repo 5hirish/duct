@@ -95,7 +95,7 @@ function Opens({ row, named, onOpen }) {
   );
 }
 
-/** A list with its heading: it opens on its first rows, says how many there are, and what it cannot list. */
+/** A list with its heading: its first rows, how many there are, and what it cannot list. */
 function Section({ id, title, note = "", list, cut, all, onAll, waiting = false, children }) {
   const { rows, total, more } = list;
   if (!rows.length) return null;

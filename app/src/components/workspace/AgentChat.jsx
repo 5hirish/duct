@@ -685,6 +685,8 @@ export default function AgentChat({
   inputPlaceholder,
   inputAriaLabel,
   inputAccept,
+  // False while a file has nowhere to go (ChatInput's `attach`).
+  inputAttach = true,
   startingLabel,
   failedTitle,
   retryLabel,
@@ -951,6 +953,7 @@ export default function AgentChat({
         placeholder={placeholder}
         ariaLabel={inputAriaLabel}
         accept={inputAccept}
+        attach={inputAttach}
         tools={
           <>
             {composerTools}

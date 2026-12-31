@@ -218,6 +218,10 @@ class InsightsRequest(BaseModel):
     post_id: UUID | None = None
     # The same for a stored document, on "Ask Duct" in Documents.
     document_id: UUID | None = None
+    # The app the chat is open beside, on its own page (#981): its id under
+    # Apps. Read against the project's own list, on a new chat and on every
+    # reopening, because the page it is beside is where the chat is now.
+    app_id: UUID | None = None
 
 
 @dataclass(kw_only=True)
@@ -266,6 +270,12 @@ class InsightsSession(BaseAgentSession):
     # The canvas agent in a project: an analysis is a report there, so the
     # preference above is restated as being about briefs only. Set by the route.
     reports_first: bool = False
+
+    # The app this chat is open beside (service/app_chat.AppBeside), and what
+    # the thread was last told about it: `routes/agents.py` says it at the next
+    # message whenever they differ. "" means this session has said nothing yet.
+    beside_app: Any = None
+    beside_app_stated: str = ""
 
     # The frames GetArtifact returned since the last report was stored.
     frames_read: list[str] = field(default_factory=list)

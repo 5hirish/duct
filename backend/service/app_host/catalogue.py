@@ -45,6 +45,11 @@ USES_PUBLISH = "publish"
 USES_SKIP = "skip"
 #: Cancels a scheduled post's booking (``take_back``).
 USES_UNSCHEDULE = "unschedule"
+#: Stops Duct in the chat beside the app when they press (``stop_duct``), on
+#: the app's own page. Not a switch: it only ever ends work the person started.
+USES_STOP = "stop"
+#: Puts back the words a draft had before Duct changed them (``restore_words``).
+USES_RESTORE = "restore"
 
 #: What ``open_duct`` can open, and nothing else: the app names a kind, never
 #: an address, and the page that holds the frame knows where each one is
@@ -106,6 +111,10 @@ CATALOGUE: dict[str, AppTool] = {
         # things, so each waits for a yes of its own (``ACTS``).
         AppTool("skip_draft", USES_SKIP, writes=True),
         AppTool("take_back", USES_UNSCHEDULE, writes=True),
+        # The third: a draft's words as they were before Duct changed them
+        # from a chat (``posts.py``, ``service/post_words.py``). It writes a
+        # post everyone in the project sees, at once, so it too waits for a yes.
+        AppTool("restore_words", USES_RESTORE, writes=True),
         AppTool("propose_change", USES_CHANGES, writes=True),
         AppTool("storage", USES_STORAGE, writes=True),
         AppTool("db", USES_STORAGE, writes=True),
@@ -114,6 +123,10 @@ CATALOGUE: dict[str, AppTool] = {
         # Not a write of the app's: it opens the dialog, and the person's own
         # press in it is what publishes.
         AppTool("publish_post", USES_PUBLISH, host_side=True),
+        # Stop, on the thing Duct is working on in the chat beside the app
+        # (#981). The page stops its own chat's turn; the app is told only
+        # whether anything was running.
+        AppTool("stop_duct", USES_STOP, host_side=True),
     )
 }
 
@@ -123,11 +136,13 @@ CATALOGUE: dict[str, AppTool] = {
 #: Its storage is the member's own for the same reason (store.py).
 #: ``site_check`` is here on both counts: the site it names is an address the
 #: app chose (a host, which a name server on the other side reads), and what
-#: it finds is kept for the whole project, under that host. ``skip_draft``
-#: and ``take_back`` are here because they change the posts every member sees:
+#: it finds is kept for the whole project, under that host. ``skip_draft``,
+#: ``take_back`` and ``restore_words`` are here because they change the posts every member sees:
 #: which one, and the reason kept in project memory, would be chosen on what
 #: one member's own tools returned.
-NOT_WITH_PERSONAL = frozenset({"propose_change", "site_check", "skip_draft", "take_back", "web_fetch", "web_search"})
+NOT_WITH_PERSONAL = frozenset({
+    "propose_change", "restore_words", "site_check", "skip_draft", "take_back", "web_fetch", "web_search",
+})
 
 #: A tool on one of the person's MCP servers: `mcp/<server>/<tool>`.
 MCP_PREFIX = "mcp/"
@@ -163,7 +178,7 @@ READS = frozenset({USES_PROJECT, USES_DATA, USES_MEMORY, USES_WEB})
 #: runs until the member has said yes to it for this app, as with a tool on
 #: their own server: the app's code was written by a model, and a page's check
 #: that something was pressed must not be all that stands before a write.
-ACTS = frozenset({USES_SKIP, USES_UNSCHEDULE})
+ACTS = frozenset({USES_SKIP, USES_UNSCHEDULE, USES_RESTORE})
 
 
 def permission_of(name: str) -> str:
@@ -191,5 +206,5 @@ __all__ = [
     "CATALOGUE", "MAX_DECLARED", "MAX_ENTITIES", "MCP_NAME", "MCP_PREFIX", "NOT_WITH_PERSONAL", "OPEN_KINDS", "OPEN_PLANNER", "OPEN_PLAN_FROM_WORK", "OPEN_POST",
     "OPEN_POST_TO_CHANGE", "personal", "AppTool", "host_side", "mcp_parts", "permission_of", "uses_of",
     "USES_ASK", "USES_CHANGES", "USES_DATA", "USES_MCP", "USES_MEMORY", "USES_OPEN", "USES_PROJECT", "USES_PUBLISH",
-    "USES_SKIP", "USES_STORAGE", "USES_UNSCHEDULE", "USES_WEB",
+    "USES_RESTORE", "USES_SKIP", "USES_STOP", "USES_STORAGE", "USES_UNSCHEDULE", "USES_WEB",
 ]

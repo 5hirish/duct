@@ -39,11 +39,12 @@ from agents.brand.channels import Platform
 from agents.content.drafts import POST_FAILED, POST_TARGET, SkipReason
 from agents.content.publishing import SLIDE_RENDER, cover_urls
 from agents.content.schema import ContentStatus
+from agents.core.events import EventKind
 from db.session import get_session
 from models.activity import ActivityLog
 from models.artifact import Artifact
 from models.auth import User
-from models.content import ContentAsset, ContentPlan, ContentPost, ContentSocialLink
+from models.content import AgentConversation, AgentEvent, ContentAsset, ContentPlan, ContentPost, ContentSocialLink
 from models.membership import ROLE_COLLABORATOR, ProjectMember
 from models.memory import ProjectMemory
 from models.project import Project
@@ -51,16 +52,18 @@ from routes import app_host as routes
 from service import auth as auth_service
 from service.app_host import posts
 from service.app_host.catalogue import (
-    ACTS, CATALOGUE, NOT_WITH_PERSONAL, USES_PROJECT, USES_PUBLISH, USES_SKIP, USES_UNSCHEDULE, permission_of, uses_of,
+    ACTS, CATALOGUE, NOT_WITH_PERSONAL, USES_PROJECT, USES_PUBLISH, USES_RESTORE, USES_SKIP, USES_UNSCHEDULE,
+    permission_of, uses_of,
 )
 from service.app_host.store import store_for
 from service.membership import ensure_owner_membership
+from service.post_words import ACTION_CHANGED, ACTION_RESTORED, record_change, words_of
 from service.ratelimit import RateLimit
 from tests.conftest import make_sqlite_engine
 from tests.fakes import PostBridgeQueue, connect_scheduler
 
 NOW = datetime(2027, 1, 11, 8, 0, tzinfo=timezone.utc)
-TOOLS = ("read_posts", "skip_draft", "take_back", "publish_post", "ask_duct", "open_duct")
+TOOLS = ("read_posts", "skip_draft", "take_back", "restore_words", "publish_post", "ask_duct", "open_duct")
 PB_ID = PostBridgeQueue.POST_ID
 
 
@@ -91,7 +94,7 @@ class _Env:
         monkeypatch.setattr(posts, "capture_event", lambda name, props=None: self.events.append((name, props)))
         monkeypatch.setattr(overdue, "_settled_at", {})
         # A window left full by another test is not this one's.
-        for limit in ("_READS", "_SKIPS", "_TAKE_BACKS"):
+        for limit in ("_READS", "_SKIPS", "_TAKE_BACKS", "_RESTORES"):
             monkeypatch.setattr(posts, limit, RateLimit(limit=1000, window_seconds=600.0))
 
     def save(self, row):
@@ -908,18 +911,191 @@ def test_each_has_a_limit_of_its_own(env, ana, monkeypatch, tool, limit, status)
     assert post.status == status
 
 
+# -- words Duct changed, and getting them back (#981) ----------------------------------------------------
+
+OLD_WORDS = "Every guide says to put 30% aside. Solo starts you at 12%. The full breakdown is in Solo."
+NEW_WORDS = "Every guide says 30%. Solo starts you at 12%."
+
+
+def _duct_changes(env, post: ContentPost, *, by: User, conversation: uuid.UUID | None = None, **now) -> None:
+    """The post writer saving over a saved post, as ``submit_post_draft`` does, in ``by``'s chat."""
+    before = words_of(post)
+    for field, value in now.items():
+        setattr(post, field, value)
+    env.save(post)
+    record_change(env.session, post, before, user_id=by.id, conversation_id=conversation, agent_type="insights")
+
+
+def test_a_draft_duct_changed_says_so_and_gets_its_earlier_words_back(env, ana):
+    project = env.project(ana)
+    post = env.post(project, caption=OLD_WORDS, title="Why 12%", hashtags=["solo", "tax"])
+    untouched = env.post(project, topic="Another", created_at=at(9))
+    app = env.app(project, yes=(ana,))
+    assert [draft["changed"] for draft in env.ok(ana, app)["waiting"]] == [None, None]
+
+    _duct_changes(env, post, by=ana, caption=NEW_WORDS, hashtags=["solo"])
+
+    first, second = env.ok(ana, app)["waiting"]
+    assert first["words"] == NEW_WORDS and second["changed"] is None
+    # Who, the day in the reader's zone, and the reference the restore takes.
+    assert first["changed"]["by"] == "duct" and date.fromisoformat(first["changed"]["day"]) and uuid.UUID(first["changed"]["edit"])
+    told = env.ok(ana, app, "restore_words", post=str(post.id), edit=first["changed"]["edit"])
+
+    assert told == {"post": str(post.id), "state": "waiting", "channels": ["linkedin"], "plan_day": None, "restored": True}
+    env.session.refresh(post)
+    env.session.refresh(untouched)
+    assert (post.caption, post.title, post.hashtags, post.status) == (OLD_WORDS, "Why 12%", ["solo", "tax"], ContentStatus.DRAFT)
+    assert env.ok(ana, app)["waiting"][0]["changed"] is None
+    actions = [row.action for row in env.session.execute(select(ActivityLog).order_by(ActivityLog.created_at)).scalars()]
+    assert actions == [ACTION_CHANGED, ACTION_RESTORED]
+    assert (host_tools.EVENT_WORDS_RESTORED, {"app": host_tools.MADE_BY_A_MEMBER}) in env.events
+    # Undone once: the same reference is spent.
+    assert env.refused(ana, app, "restore_words", post=str(post.id), edit=first["changed"]["edit"])["code"] == "changed_since"
+
+
+def test_words_edited_again_since_are_the_newer_truth(env, ana):
+    project = env.project(ana)
+    post = env.post(project, caption=OLD_WORDS)
+    app = env.app(project, yes=(ana,))
+    _duct_changes(env, post, by=ana, caption=NEW_WORDS)
+    edit = env.ok(ana, app)["waiting"][0]["changed"]["edit"]
+
+    post.caption = "Her own third version."
+    env.save(post)
+
+    assert env.ok(ana, app)["waiting"][0]["changed"] is None
+    assert env.refused(ana, app, "restore_words", post=str(post.id), edit=edit)["code"] == "changed_since"
+    env.session.refresh(post)
+    assert post.caption == "Her own third version."
+
+
+def test_only_the_newest_change_can_be_undone(env, ana):
+    project = env.project(ana)
+    post = env.post(project, caption=OLD_WORDS)
+    app = env.app(project, yes=(ana,))
+    _duct_changes(env, post, by=ana, caption=NEW_WORDS)
+    older = env.ok(ana, app)["waiting"][0]["changed"]["edit"]
+    _duct_changes(env, post, by=ana, caption="Shorter still.")
+
+    newest = env.ok(ana, app)["waiting"][0]["changed"]["edit"]
+    assert newest != older
+    assert env.refused(ana, app, "restore_words", post=str(post.id), edit=older)["code"] == "changed_since"
+    env.ok(ana, app, "restore_words", post=str(post.id), edit=newest)
+    env.session.refresh(post)
+    assert post.caption == NEW_WORDS
+
+
+def test_one_request_is_one_change_however_many_times_the_writer_saved(env, ana):
+    """A draft, then the same draft tightened, while answering one message:
+    Undo gives back the words from before she asked, not the half-way ones."""
+    project = env.project(ana)
+    post = env.post(project, caption=OLD_WORDS)
+    app = env.app(project, yes=(ana,))
+    chat = env.save(AgentConversation(project_id=project.id, agent_type="insights", mode="chat"))
+
+    def says(seq: int) -> None:
+        env.save(AgentEvent(conversation_id=chat.id, seq=seq, kind=EventKind.USER, data={"content": "shorter"}))
+
+    says(1)
+    _duct_changes(env, post, by=ana, conversation=chat.id, caption=NEW_WORDS)
+    _duct_changes(env, post, by=ana, conversation=chat.id, caption="Shorter still.")
+    [row] = env.session.execute(select(ActivityLog)).scalars().all()
+    assert (row.data["before"]["caption"], row.data["after"]["caption"]) == (OLD_WORDS, "Shorter still.")
+
+    # She says something more: what Duct does next is a change of its own.
+    says(2)
+    _duct_changes(env, post, by=ana, conversation=chat.id, caption="With a hook. Shorter still.")
+    assert len(env.session.execute(select(ActivityLog)).scalars().all()) == 2
+    env.ok(ana, app, "restore_words", post=str(post.id), edit=env.ok(ana, app)["waiting"][0]["changed"]["edit"])
+    env.session.refresh(post)
+    assert post.caption == "Shorter still."
+
+
+def test_a_change_put_back_by_the_writer_itself_leaves_nothing_to_undo(env, ana):
+    project = env.project(ana)
+    post = env.post(project, caption=OLD_WORDS)
+    chat = env.save(AgentConversation(project_id=project.id, agent_type="insights", mode="chat"))
+    _duct_changes(env, post, by=ana, conversation=chat.id, caption=NEW_WORDS)
+    _duct_changes(env, post, by=ana, conversation=chat.id, caption=OLD_WORDS)
+    assert env.ok(ana, env.app(project))["waiting"][0]["changed"] is None
+
+
+def test_only_the_member_whose_chat_changed_the_words_can_put_them_back(env, ana):
+    ben = env.user("ben@solo.example")
+    project = env.project(ana, ben)
+    post = env.post(project, caption=OLD_WORDS)
+    app = env.app(project, yes=(ana, ben))
+    _duct_changes(env, post, by=ana, caption=NEW_WORDS)
+    edit = env.ok(ana, app)["waiting"][0]["changed"]["edit"]
+
+    # Ben reads the new words, with no mark and no way back: he did not ask for them.
+    theirs = env.ok(ben, app)["waiting"][0]
+    assert theirs["words"] == NEW_WORDS and theirs["changed"] is None
+    assert env.refused(ben, app, "restore_words", post=str(post.id), edit=edit)["code"] == "changed_since"
+    env.session.refresh(post)
+    assert post.caption == NEW_WORDS
+    env.ok(ana, app, "restore_words", post=str(post.id), edit=edit)
+
+
+def test_a_save_that_changed_no_word_and_an_unsaved_draft_leave_no_mark(env, ana):
+    project = env.project(ana)
+    post = env.post(project, caption=OLD_WORDS)
+    unsaved = env.post(project, status=ContentStatus.PENDING, caption=OLD_WORDS)
+    _duct_changes(env, post, by=ana, topic="Renamed, same words")
+    _duct_changes(env, unsaved, by=ana, caption=NEW_WORDS)
+    assert env.session.execute(select(ActivityLog)).scalars().all() == []
+    assert env.ok(ana, env.app(project))["waiting"][0]["changed"] is None
+
+
+def test_words_are_put_back_only_on_a_waiting_draft_of_this_project(env, ana):
+    project, other = env.project(ana), env.project(env.user("eve@else.example"))
+    queue = env.scheduler(ana)
+    booked = env.booked(project, queue)
+    theirs = env.post(other, caption=OLD_WORDS)
+    app = env.app(project, yes=(ana,))
+    _duct_changes(env, booked, by=ana, caption=NEW_WORDS)
+    _duct_changes(env, theirs, by=ana, caption=NEW_WORDS)
+    edits = {str(row.target_id): str(row.id) for row in env.session.execute(select(ActivityLog)).scalars()}
+
+    assert env.refused(ana, app, "restore_words", post=str(booked.id), edit=edits[str(booked.id)])["code"] == "not_waiting"
+    assert env.refused(ana, app, "restore_words", post=str(theirs.id), edit=edits[str(theirs.id)])["code"] == "not_found"
+    assert env.refused(ana, app, "restore_words", post=str(booked.id), edit="nope")["code"] == "bad_arguments"
+    # One post's change is no key to another's words.
+    mine = env.post(project, caption=OLD_WORDS, created_at=at(7))
+    assert env.refused(ana, app, "restore_words", post=str(mine.id), edit=edits[str(booked.id)])["code"] == "changed_since"
+    for post in (booked, theirs):
+        env.session.refresh(post)
+        assert post.caption == NEW_WORDS
+
+
+def test_putting_words_back_waits_for_a_yes_of_its_own(env, ana):
+    project = env.project(ana)
+    post = env.post(project, caption=OLD_WORDS)
+    app = env.app(project)
+    _duct_changes(env, post, by=ana, caption=NEW_WORDS)
+    edit = env.ok(ana, app)["waiting"][0]["changed"]["edit"]
+
+    asked = env.refused(ana, app, "restore_words", post=str(post.id), edit=edit)
+    assert (asked["code"], asked["permission"]) == ("needs_consent", USES_RESTORE)
+    assert "put back a draft's words" in asked["error"]
+    env.answer(ana, app, USES_SKIP, True)
+    assert env.refused(ana, app, "restore_words", post=str(post.id), edit=edit)["code"] == "needs_consent"
+    env.answer(ana, app, USES_RESTORE, True)
+    env.ok(ana, app, "restore_words", post=str(post.id), edit=edit)
+
+
 # -- nothing here publishes ---------------------------------------------------------------------------------
 
 
 def test_one_group_a_tool_and_a_write_says_it_is_one():
     assert (uses_of("read_posts"), CATALOGUE["read_posts"].writes, CATALOGUE["read_posts"].open_world) == (USES_PROJECT, False, True)
-    groups = {name: uses_of(name) for name in ("skip_draft", "take_back", "publish_post")}
-    assert groups == {"skip_draft": USES_SKIP, "take_back": USES_UNSCHEDULE, "publish_post": USES_PUBLISH}
+    groups = {name: uses_of(name) for name in ("skip_draft", "take_back", "restore_words", "publish_post")}
+    assert groups == {"skip_draft": USES_SKIP, "take_back": USES_UNSCHEDULE, "restore_words": USES_RESTORE, "publish_post": USES_PUBLISH}
     assert all([name for name, tool in CATALOGUE.items() if tool.uses == group] == [mine] for mine, group in groups.items())
-    assert ACTS == {USES_SKIP, USES_UNSCHEDULE}
-    assert CATALOGUE["skip_draft"].writes and CATALOGUE["take_back"].writes
-    assert [permission_of(name) for name in groups] == [USES_SKIP, USES_UNSCHEDULE, ""]
-    assert {"skip_draft", "take_back"} <= NOT_WITH_PERSONAL
+    assert ACTS == {USES_SKIP, USES_UNSCHEDULE, USES_RESTORE}
+    assert CATALOGUE["skip_draft"].writes and CATALOGUE["take_back"].writes and CATALOGUE["restore_words"].writes
+    assert [permission_of(name) for name in groups] == [USES_SKIP, USES_UNSCHEDULE, USES_RESTORE, ""]
+    assert {"skip_draft", "take_back", "restore_words"} <= NOT_WITH_PERSONAL
 
 
 def test_the_server_never_opens_a_dialog_or_publishes_for_an_app(env, ana, monkeypatch):

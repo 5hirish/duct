@@ -82,16 +82,20 @@ the document itself. Everything a model wrote is untrusted: it runs in
   through `duct/host` in the kit; `OwnBlock` hands each call to
   `lib/appHost.js`, whose header has the limits. `host/AppAccess.jsx`
   draws, outside the frame, the Access list and the question for what waits for
-  a stored yes: a tool on the person's own MCP server, and the two that change
-  a post at once (`ACTS`: `skip_draft`, `take_back`), which are also sent only
+  a stored yes: a tool on the person's own MCP server, and the three that change
+  a post at once (`ACTS`: `skip_draft`, `take_back`, `restore_words`), which are also sent only
   on a press in the app's own frame (`NEEDS_PRESS`, `pressInside`), one at a
   time and two a press at most: a browser keeps a press for seconds and cannot
   say which call it was for. `OwnBlock`'s watchdog closes an app that stops
   answering (`FAILURE.unresponsive`). `/preview`: `designed-report-app-host`.
 - **Some tools are the host's own, and Duct never runs them** (`local` on
   `createAppCaller`, supplied by `host/AppView.jsx`): held to the same
-  declaration and limits, run in this browser. `ask_duct` opens Canvas with the
-  app's request typed and sends nothing. `open_duct` opens a page of Duct by
+  declaration and limits, run in this browser. `ask_duct` types the app's
+  request for the person to send: into the chat beside the app on its own
+  page (`AppPageContext`, #981), into Canvas elsewhere. `stop_duct` stops that
+  chat's turn. The page tells the frame when a turn there ended and what Duct
+  has open (`PROJECT_CHANGED`, `DUCT_WORKING`; the kit's `useProjectChange`,
+  `useDuctWork`), and nothing of what was said. `open_duct` opens a page of Duct by
   its kind (`DUCT_PAGES`): the host writes the address, and an address in the
   arguments is never read. `publish_post` opens Duct's own `PublishModal`
   and answers only how it closed: **no app can publish**. Each

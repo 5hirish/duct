@@ -42,6 +42,8 @@ export function routes(story) {
     const { structured_json: _run, ...head } = row;
     out[`GET /api/user/artifacts/resolve?${query({ ref: app.app_id })}`] = head;
     out[`GET /api/user/artifacts/${row.id}`] = row;
+    // Nobody has talked to Duct beside an app yet: its chat opens empty, and asking costs nothing.
+    out[`GET /api/user/apps/${app.app_id}/chat?${query({})}`] = { conversation_id: null };
     if (Object.hasOwn(CALLS, app.shipped)) out[`POST /api/user/apps/${row.id}/call`] = { content: [], structuredContent: CALLS[app.shipped], isError: false };
   }
   return out;

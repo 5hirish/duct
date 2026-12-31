@@ -100,6 +100,9 @@ const PARENT = "inline-flex min-h-8 min-w-0 items-center gap-1 rounded-md text-m
  *                or a menu, the main one last, one `primary` at most.
  * @param more    What is always under the bar's three dots:
  *                `[{ icon?, label, onSelect | href, destructive?, disabled? }]`.
+ * @param stateListed  One of this screen's own controls lists the line of
+ *                state where the bar has no room for it (an app's Access list,
+ *                `BarAbout`), so the bar draws no "i" of its own for it.
  * @param help    What the page is for and how it works, behind a "?".
  * @param back    `{ href, label }`: the one parent of a page nested under
  *                another (a document under Documents).
@@ -130,6 +133,7 @@ export function PageHeader({
   trail,
   lead,
   over = false,
+  stateListed = false,
   size = "default",
   eyebrow,
   align = "start",
@@ -158,7 +162,7 @@ export function PageHeader({
   if (!onScreen) return null;
   if (inBar) {
     if (!mine) return null;
-    return <BarHeader title={title} status={status} actions={actions} more={more} help={help} parents={trail || (back ? [back] : [])} lead={lead} />;
+    return <BarHeader title={title} status={status} actions={actions} more={more} help={help} parents={trail || (back ? [back] : [])} lead={lead} stateListed={stateListed} />;
   }
 
   return (
@@ -205,7 +209,7 @@ export function PageHeader({
 }
 
 /** The header as the bar draws it: where you are, the name, its "?", one line of state; then the buttons. */
-function BarHeader({ title, status, actions, more, help, parents, lead }) {
+function BarHeader({ title, status, actions, more, help, parents, lead, stateListed = false }) {
   const { t } = useLingui();
   const nameRef = useRef(null);
   const stateRef = useRef(null);
@@ -269,7 +273,8 @@ function BarHeader({ title, status, actions, more, help, parents, lead }) {
             <HelpTip ref={helpRef} className={cn("pointer-coarse:size-11", dots && "@max-md:hidden")}>{about}</HelpTip>
           ) : (
             // No "?" on this page: the line of state still has somewhere to be read when it is cut.
-            cut && (
+            // Unless one of the screen's own controls lists it (`stateListed`): a second mark for the same line only takes the name's room.
+            cut && !stateListed && (
               <HelpTip ref={helpRef} icon={Info} label={t`About this page`} className={cn("pointer-coarse:size-11", dots && "@max-md:hidden")}>{status}</HelpTip>
             )
           )}

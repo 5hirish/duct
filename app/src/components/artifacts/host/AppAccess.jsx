@@ -26,7 +26,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, Brain, Database, Ellipsis, FolderOpen, Globe, KeyRound, MessageSquareText, PencilLine, Send, SkipForward, Undo2 } from "lucide-react";
+import { ArrowUpRight, Brain, CircleStop, Database, Ellipsis, FolderOpen, Globe, History, KeyRound, MessageSquareText, PencilLine, Send, SkipForward, Undo2 } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { BAR_WORDS, BarAbout } from "@/components/ui/app-bar";
 import EntityAvatar from "@/components/connections/EntityAvatar";
@@ -99,7 +99,7 @@ export function useAppAccess(artifact, injected) {
   return { ...access, allowed, servers, set, askConsent, answer, asking: answerable.find((row) => row.permission === asking[0]) || null };
 }
 
-const ICONS = { project: FolderOpen, memory: Brain, web: Globe, changes: PencilLine, ask: MessageSquareText, open: ArrowUpRight, publish: Send, skip: SkipForward, unschedule: Undo2, storage: Database };
+const ICONS = { project: FolderOpen, memory: Brain, web: Globe, changes: PencilLine, ask: MessageSquareText, open: ArrowUpRight, publish: Send, skip: SkipForward, unschedule: Undo2, restore: History, stop: CircleStop, storage: Database };
 
 /** The tool's own mark, at the size of the chat's card. */
 function Mark({ row, servers }) {
@@ -131,11 +131,13 @@ function useRowName(servers) {
     if (row.code === "memory") return t`What Duct remembers`;
     if (row.code === "web") return t`The web`;
     if (row.code === "storage") return t`What you save in it`;
-    if (row.code === "ask") return t`A request typed into Canvas`;
+    if (row.code === "ask") return t`A request typed into the chat`;
     if (row.code === "open") return t`A page it opens in Duct`;
     if (row.code === "publish") return t`Duct’s publish dialog`;
+    if (row.code === "stop") return t`Stopping Duct`;
     if (row.code === "skip") return t`Skipping a draft`;
     if (row.code === "unschedule") return t`Taking a scheduled post back`;
+    if (row.code === "restore") return t`Putting a draft’s words back`;
     return t`Changes it suggests`;
   };
 }
@@ -146,6 +148,7 @@ function useQuestion(servers) {
   return (row) => {
     if (row.code === "skip") return t`Let this app skip a draft for you?`;
     if (row.code === "unschedule") return t`Let this app take a scheduled post back to a draft?`;
+    if (row.code === "restore") return t`Let this app put a draft’s words back as they were before Duct changed them?`;
     const what = toolWords(row.tool);
     const server = servers[row.server]?.name || row.server;
     return t`Let this app read ${what} in ${server}?`;

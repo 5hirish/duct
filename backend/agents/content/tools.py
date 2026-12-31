@@ -157,6 +157,7 @@ from agents.content.video import MAX_STILL_B64, OPENING_SECONDS, VIDEO_POST_TYPE
 from agents.content.slide_versions import record_changes, restore as restore_slide_version
 from service import storage
 from service.content_metrics import metric_value
+from service.post_words import record_change as record_word_change, words_of
 from service.publishers import PublisherError, Target
 from service.publishers.registry import publisher_for, spec_for
 from service.vendor_keys import VendorNotConnected
@@ -1546,6 +1547,8 @@ def build_content_tools_lc(
                     queued = is_queued_at_publisher(existing)
                     before = (existing.caption, list(existing.replies or []))
                     before_slides = list(existing.slides or [])
+                    # Hers to get back: a saved post's words as they were (service/post_words.py).
+                    words_before = words_of(existing)
                     for k, v in values.items():
                         setattr(existing, k, v)
                     record_changes(existing, before_slides, by="agent")
@@ -1583,6 +1586,19 @@ def build_content_tools_lc(
                         db.add(plan_row)
                 db.commit()
                 db.refresh(row)
+                if existing is not None:
+                    # The post is saved: failing to keep its earlier words must not
+                    # tell the agent the save failed. A session a route did not
+                    # open (a test's, a script's) has no member on it.
+                    try:
+                        record_word_change(
+                            db, row, words_before, user_id=getattr(session, "user_id", None),
+                            conversation_id=getattr(session, "conversation_id", None),
+                            agent_type=getattr(session, "agent_type", "") or "",
+                        )
+                    except Exception:
+                        db.rollback()
+                        logger.exception("the earlier words of post %s were not kept", row.id)
                 # A chat the writer is a skill in holds more than one post, so
                 # it is no post's own chat (agents/content/v1/writer.py).
                 if session.post_id != row.id and session.conversation_id is not None and not session.as_skill:

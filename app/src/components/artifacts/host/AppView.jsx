@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useLingui } from "@lingui/react/macro";
 import { Skeleton } from "@/components/ui/skeleton";
-import { appCallPath, askDuctTool, capabilitiesOf, createAppCaller, createHostlessCaller, openDuctTool, pressInside, publishPostTool } from "@/lib/appHost";
+import { appCallPath, askDuctTool, capabilitiesOf, createAppCaller, createHostlessCaller, openDuctTool, pressInside, publishPostTool, stopDuctTool } from "@/lib/appHost";
 import { buildApp } from "@/lib/appPage";
 import { listApps } from "@/lib/appsApi";
 import { FAILURE } from "@/lib/artifactFormat";
@@ -32,6 +32,22 @@ const PublishModal = dynamic(() => import("@/components/content/PublishModal"), 
  * api }`, so a scene opens Duct's real dialog over a scheduler that is not there).
  */
 export const AppHostContext = createContext(null);
+
+/**
+ * The page an app is on, when that page has Duct's chat beside it (#981, an
+ * app's own page): `{ ask(text), changed, working, stop() }`.
+ *
+ * `ask` takes the request `ask_duct` hands over and types it into that chat,
+ * in place of opening Canvas; the person reads it and sends it, or does not.
+ * It is given the text and returns nothing, so no code of an app's reaches
+ * the chat or learns what was said there. `changed` counts the jobs Duct
+ * finished in that chat: the app is told the project changed and reads again.
+ * `working` is `{ on, post }`: whether Duct is working there now and the post
+ * it has open, which the app is told so that one thing can say so (`OwnBlock`).
+ * `stop()` is what `stop_duct` runs: it stops that turn and resolves to
+ * whether there was one. Null everywhere else, and an app then behaves as before.
+ */
+export const AppPageContext = createContext(null);
 
 /**
  * Duct's own publish dialog, opened for an app (`publish_post`) as the drafts
@@ -83,9 +99,11 @@ const askDuct = (artifact, body) => authedRequest(appCallPath(artifact.rowId), {
  * caller that refuses every call with `no_host`, so it can draw its resting
  * state, and no Access button, because there is nothing there to turn off.
  *
- * Three tools are this host's own, never Duct's. `ask_duct` opens Canvas with
- * the app's request typed, and the person sends it or does not
- * (lib/canvasLinks.js); `open_duct` opens a page of Duct by its name;
+ * Four tools are this host's own, never Duct's. `ask_duct` types the app's
+ * request into the chat beside it on the app's own page (`AppPageContext`),
+ * and anywhere else opens Canvas with it typed (lib/canvasLinks.js); either
+ * way the person sends it or does not. `stop_duct` stops Duct's turn in that
+ * chat, and does nothing where there is none. `open_duct` opens a page of Duct by its name;
  * `publish_post` opens Duct's publish dialog over the app (`usePublishDialog`).
  *
  * `fill`: the holder has a height to give (the app's own page), and the app's
@@ -97,6 +115,13 @@ export default function AppView({ artifact, run, label, theme, onFailure, fill =
   const { t } = useLingui();
   const router = useRouter();
   const injected = useContext(AppHostContext);
+  const page = useContext(AppPageContext);
+  // Read through a ref: the chat's state changes on every keystroke of a
+  // request, and a new caller would not reload the frame but need not be made.
+  const typeBeside = useRef(null);
+  typeBeside.current = page?.ask || null;
+  const stopBeside = useRef(null);
+  stopBeside.current = page?.stop || null;
   const box = useRef(null);
   const access = useAppAccess(artifact, injected);
   const { askConsent } = access;
@@ -111,7 +136,11 @@ export default function AppView({ artifact, run, label, theme, onFailure, fill =
     // A press counts only when it was made in this app's frame, not on the page around it.
     const activation = pressInside(() => box.current);
     const local = {
-      ask_duct: askDuctTool({ open: (ask) => router.push(canvasHref({ ask })), activation }),
+      ask_duct: askDuctTool({
+        open: (ask) => (typeBeside.current ? typeBeside.current(ask) : router.push(canvasHref({ ask }))),
+        activation,
+      }),
+      stop_duct: stopDuctTool({ stop: () => stopBeside.current?.(), activation }),
       open_duct: openDuctTool({ open: (href) => router.push(href), listApps: () => listApps(artifact.projectId), activation }),
       publish_post: publishPostTool({
         projectId: artifact.projectId,
@@ -151,7 +180,7 @@ export default function AppView({ artifact, run, label, theme, onFailure, fill =
     <div ref={box} className={cn("flex flex-col items-stretch gap-2", fill && "min-h-0 flex-1")}>
       {inBar ? <BarActions first>{hosted && <AccessButton access={access} bar />}</BarActions> : <div className="self-end empty:hidden">{hosted && <AccessButton access={access} />}</div>}
       <AccessPrompt access={access} anchor={box} />
-      <PageView page={built.page || ""} run={run} label={label} theme={theme} onFailure={onFailure} failed={Boolean(built.problem)} kind="app" onCall={onCall} fill={fill} />
+      <PageView page={built.page || ""} run={run} label={label} theme={theme} onFailure={onFailure} failed={Boolean(built.problem)} kind="app" onCall={onCall} fill={fill} changed={page?.changed || 0} working={page?.working || null} />
       {dialog}
     </div>
   );
