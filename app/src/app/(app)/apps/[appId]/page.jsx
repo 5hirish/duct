@@ -4,9 +4,10 @@
 // drawn whole, with its Pin beside its name.
 //
 // The address holds the app's group id, which every version shares, so a pin
-// and a bookmark both survive a new version of the app. The page asks which
-// version is newest each time (`resolveArtifact`) and then for that row
-// (`getArtifact`, which carries the source and the run the view needs).
+// and a bookmark both survive a new version of the app. The list says which
+// version this person is served (`artifact_id`: the newest, or their own
+// version of it, #982), and the page reads that row (`getArtifact`, which
+// carries the source and the run the view needs).
 //
 // Only what is listed under Apps opens here. An id that is not on the
 // project's list (unlisted since, another project's, a report's) gets the
@@ -21,14 +22,20 @@
 // A request the app hands over (`ask_duct`) opens it and is typed there for
 // the person to send, and when Duct finishes a turn the app is told the
 // project changed and reads again (`AppPageContext`).
+//
+// She can have the app itself changed from that chat (#982). Her version
+// takes the app's place for her alone, here, at this address: one line above
+// the app says so and holds Undo (`AppChangeLine`). While a new version is
+// read the one on screen stays, so the chat beside it is never torn down.
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LayoutGrid } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import AppBeside, { AskDuctButton } from "@/components/apps/AppBeside";
 import { AppAccessLine } from "@/components/apps/AppCard";
+import AppChangeLine from "@/components/apps/AppChangeLine";
 import AppChat from "@/components/apps/AppChat";
 import PinToggle, { PinRefusalNote } from "@/components/apps/PinToggle";
 import { AppPageContext } from "@/components/artifacts/host/AppView";
@@ -43,13 +50,17 @@ import { useLeaveOnProjectSwitch } from "@/hooks/useActiveProjectId";
 import { useApps } from "@/hooks/useApps";
 import { useChatBeside } from "@/hooks/useChatBeside";
 import { APPS_ROUTE, isPinned, pinCount } from "@/lib/appPins";
-import { getArtifact, resolveArtifact } from "@/lib/artifactsApi";
+import { answerOwnVersion, notifyAppsChanged } from "@/lib/appsApi";
+import { VersionAction, changeLine } from "@/lib/ownVersion";
+import { getArtifact } from "@/lib/artifactsApi";
 import { isSessionExpired } from "@/lib/authFetch";
 import { cn } from "@/lib/utils";
 
 const HTTP_NOT_FOUND = 404;
 // As wide as StoredArtifactRun lets a document be, and starting under the title.
 const APP_COLUMN = "max-w-6xl";
+// The line above the app: the app's column, less the rem an app pads its own content with.
+const LINE_COLUMN = "mx-4 mt-3 max-w-[70rem]";
 // The page is a window (.app-main-fill): each box down to the app's frame passes on the height that is left.
 const FILLS = "min-h-0 flex-1";
 export default function AppPage() {
@@ -65,16 +76,21 @@ export default function AppPage() {
 
   const app = apps.find((listed) => listed.app_id === appId) || null;
   const listedId = app?.app_id || "";
-  // Read again when the list names a newer version than the one on screen.
-  const newest = app?.artifact_id || "";
+  // Read again when the list names another version than the one on screen:
+  // a newer one, her own in its place, or the app as made after an Undo.
+  const served = app?.artifact_id || "";
+  const onScreen = useRef("");
 
   useEffect(() => {
-    if (!projectId || !listedId) return undefined;
+    if (!projectId || !listedId || !served) return undefined;
     let alive = true;
-    setRow(null);
+    // Another app, or another project's: nothing of the last one stays. A new
+    // version of the same app replaces the one on screen when it has arrived.
+    const sameApp = onScreen.current === `${projectId}:${listedId}`;
+    onScreen.current = `${projectId}:${listedId}`;
+    if (!sameApp) setRow(null);
     setProblem(null);
-    resolveArtifact(projectId, listedId)
-      .then((head) => getArtifact(head.id))
+    getArtifact(served)
       .then((stored) => { if (alive) setRow(stored); })
       .catch((err) => {
         // A retired session is already on its way to sign-in.
@@ -82,7 +98,7 @@ export default function AppPage() {
         setProblem({ missing: err?.status === HTTP_NOT_FOUND, detail: err?.message || "" });
       });
     return () => { alive = false; };
-  }, [projectId, listedId, newest, attempt]);
+  }, [projectId, listedId, served, attempt]);
 
   const missing = (!loading && !error && !app) || Boolean(problem?.missing);
   const failed = !missing && Boolean(error || problem);
@@ -90,6 +106,20 @@ export default function AppPage() {
   const { full } = pinCount(pins, maxPins);
   const shown = !missing && !failed && Boolean(row);
   const chat = useChatBeside(listedId, projectId);
+  // Her own version of this app (#982): which line stands above it, and her answers to it.
+  const [undone, setUndone] = useState(false);
+  useEffect(() => setUndone(false), [listedId, projectId]);
+  const line = shown ? changeLine(app, { making: chat.session.making, undone }) : "";
+  const answerVersion = useCallback(async (action) => {
+    await answerOwnVersion(projectId, listedId, action);
+    setUndone(action === VersionAction.UNDO);
+  }, [projectId, listedId]);
+  // A turn ended, or a version was stored mid-turn: ask which version she is served now.
+  const { turnEnded } = chat;
+  const afterTurn = useCallback(() => {
+    turnEnded();
+    notifyAppsChanged();
+  }, [turnEnded]);
 
   return (
     // The top bar is this page's header, so under it the app starts at once; anything else gets a page's air.
@@ -148,7 +178,8 @@ export default function AppPage() {
               onExample={chat.type}
               onNew={chat.startNew}
               onCanvas={chat.onCanvas}
-              onTurnEnded={chat.turnEnded}
+              onTurnEnded={afterTurn}
+              onAppChanged={notifyAppsChanged}
               onSession={chat.setSession}
               stopper={chat.stopper}
             />
@@ -157,6 +188,9 @@ export default function AppPage() {
           <AppPageContext.Provider value={chat.forApp}>
             <Reveal className={cn("flex flex-col gap-3", FILLS)}>
               <PinRefusalNote refusal={refusal} max={maxPins} className="mt-3" />
+              {/* On the column the app's own content keeps inside its frame (a rem in from each
+                  side of it), so it reads as a line about what is under it. */}
+              <AppChangeLine line={line} app={app} onAnswer={answerVersion} className={LINE_COLUMN} />
               {/* The cap is given here too: StoredArtifactRun centres its column
                   in whatever holds it, which on a wide screen moved the app's
                   left edge off its title's (check:layout, at 2560 and 3840). */}

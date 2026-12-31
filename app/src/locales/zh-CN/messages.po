@@ -1611,6 +1611,18 @@ msgstr "{thing} 已部分生效"
 #~ msgid "{tierName} jobs run on <0>{servesName}</0> until you add a key."
 #~ msgstr "{tierName} 任务在 <0>{servesName}</0> 上运行，直到你添加密钥。"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "{title} has a newer version since you changed it."
+msgstr "自你修改后，{title} 已有新版本。"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "{title} is back to how Duct made it."
+msgstr "{title} 已恢复为 Duct 原始版本。"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "{title} is back to how it was made."
+msgstr "{title} 已恢复为初始版本。"
+
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "{title}, versions"
 msgstr "{title}，版本"
@@ -1765,6 +1777,7 @@ msgstr "{waiting} 项等你处理"
 msgid "{warns, plural, one {One more is worth a look.} other {# more are worth a look.}}"
 msgstr "{warns, plural, one {另有 1 项值得看看。} other {另有 # 项值得看看。}}"
 
+#: src/components/apps/AppChangeLine.jsx
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "{what} in {server}"
 msgstr "{server} 中的 {what}"
@@ -2413,6 +2426,10 @@ msgstr "约 {0} 说话时长，外加长停顿"
 #~ msgid "About {0} of talking, plus the long pauses."
 #~ msgstr "约 {0} 的讲话，外加长停顿。"
 
+#: src/components/apps/AppChangeCard.jsx
+msgid "About {amount} on your AI account, worked out from your model’s price."
+msgstr "根据你的模型价格计算，你的 AI 账户约消耗 {amount}。"
+
 #: src/hooks/useExpectedCost.js
 msgid "About {price}"
 msgstr "约 {price}"
@@ -2933,6 +2950,7 @@ msgstr "你的所有项目"
 msgid "All, including ones you add later"
 msgstr "全部，包含你以后添加的项目"
 
+#: src/components/apps/AppChangeLine.jsx
 #: src/components/artifacts/host/AppAccess.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
@@ -4252,6 +4270,23 @@ msgstr "修改 {serverName} 中的 {toolName}？"
 msgid "Change discarded. Your plan stays as it was; tell Duct what to change instead."
 msgstr "已放弃变更。你的计划保持原样；告诉 Duct 改为修改什么。"
 
+#: src/components/apps/AppChangeCard.jsx
+msgid "Change how {title} works?"
+msgstr "修改 {title} 的工作方式？"
+
+#: src/components/apps/AppChangeCard.jsx
+#: src/components/workspace/PauseCard.jsx
+msgid "Change how this app works?"
+msgstr "修改此应用的工作方式？"
+
+#: src/components/apps/AppChat.jsx
+msgid "Change how this page works"
+msgstr "修改此页面的工作方式"
+
+#: src/lib/ownVersion.js
+msgid "Change how this page works: "
+msgstr "修改此页面的工作方式："
+
 #: src/components/share/ShareSheet.jsx
 msgid "Change it to “{suggestion}”"
 msgstr "更改为“{suggestion}”"
@@ -4268,13 +4303,29 @@ msgstr "修改 robots.txt，不要再屏蔽整个网站。"
 msgid "change set {id}"
 msgstr "变更集 {id}"
 
+#: src/components/apps/AppChangeCard.jsx
+msgid "Change the page"
+msgstr "修改页面"
+
 #: src/components/share/ShareSheet.jsx
 msgid "Change what is listed above, then publish. Nothing was published."
 msgstr "请修改上面列出的内容，然后再发布。未发布任何内容。"
 
+#: src/components/apps/AppCard.jsx
+msgid "changed for you"
+msgstr "已为你修改"
+
 #: src/lib/changeSets.js
 msgid "Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
 msgstr "在你批准后，账户中发生了更改，因此未应用。请请求新的提案。"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Changed when you asked, {when}:"
+msgstr "已按你的要求修改，{when}："
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Changed when you asked:"
+msgstr "已按你的要求修改："
 
 #: src/app/(app)/activity/page.jsx
 #: src/app/(app)/execute/page.jsx
@@ -6138,6 +6189,7 @@ msgstr "Google 看得懂吗？"
 msgid "Does it look good when shared?"
 msgstr "分享出去好看吗？"
 
+#: src/components/apps/AppChangeLine.jsx
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Don’t allow"
 msgstr "不允许"
@@ -6505,6 +6557,10 @@ msgstr "Duct 没有可读取的工作。这个项目连接了仓库吗？"
 msgid "Duct has a quick question"
 msgstr "Duct 有一个快速问题"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "Duct has improved {title} since you changed it."
+msgstr "自你修改后，Duct 改进了 {title}。"
+
 #: src/components/models/YourAiOverview.jsx
 msgid "Duct has no AI of its own. It works with one you already have."
 msgstr "Duct 没有自己的 AI。它配合你已有的 AI 使用。"
@@ -6520,6 +6576,10 @@ msgstr "Duct 已读取 {pages} 个页面。"
 #: src/components/AppSidebar.jsx
 msgid "duct home"
 msgstr "Duct 主页"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Duct is changing how this page works."
+msgstr "Duct 正在修改此页面的工作方式。"
 
 #: src/components/insights/Desk.jsx
 msgid "Duct is looking now."
@@ -9035,6 +9095,10 @@ msgstr "它会读取你的 README 和文档，向你展示将发送的内容，�
 msgid "It refused the saved API key. Reconnect with a new one to use it again."
 msgstr "它拒绝了保存的 API 密钥。请使用新密钥重新连接以再次使用它。"
 
+#: src/components/apps/AppChangeCard.jsx
+msgid "It runs on your AI account. Duct has no price for this model, so it can’t say how much."
+msgstr "它在你的 AI 账户上运行。Duct 没有该模型的价格信息，因此无法估计金额。"
+
 #. placeholder {0}: assessment.meant
 #: src/components/content/PublishReviewPanel.jsx
 msgid "It set out to say: {0}"
@@ -9047,6 +9111,10 @@ msgstr "它显示的是示例数字。即使你的报告发生变化，它也不
 #: src/components/share/ShareSheet.jsx
 msgid "It shows your real numbers. It won’t change if your report does."
 msgstr "它显示的是你的真实数字。即使你的报告发生变化，它也不会改变。"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "It still works as before until that is done."
+msgstr "在此之前，它仍像以前一样工作。"
 
 #: src/components/share/ShareSheet.jsx
 msgid "It stops opening straight away, and this address never works again. Sharing later makes a new one."
@@ -9148,6 +9216,14 @@ msgstr "评判依据"
 msgid "Just compacted — recounted on the next call"
 msgstr "刚刚压缩——下次调用时重新计数"
 
+#: src/components/apps/AppChangeCard.jsx
+msgid "Just for you. Everyone else keeps it as it was made."
+msgstr "仅针对你。其他所有人保留原始版本。"
+
+#: src/components/apps/AppChangeCard.jsx
+msgid "Just for you. Undo it any time, and it is back as Duct made it."
+msgstr "仅针对你。随时撤销，即可恢复为 Duct 原始制作的版本。"
+
 #: src/components/insights/desk/useRelativeTime.js
 msgid "just now"
 msgstr "刚才"
@@ -9200,6 +9276,7 @@ msgstr "保持独立——而是启动一个新项目"
 msgid "Keep me signed in for 30 days"
 msgstr "保持登录 30 天"
 
+#: src/components/apps/AppChangeLine.jsx
 #: src/components/docs/DocEditor.jsx
 msgid "Keep mine"
 msgstr "保留我的版本"
@@ -9892,6 +9969,10 @@ msgstr "由 {model} 制作"
 #: src/components/apps/AppCard.jsx
 msgid "made by Duct"
 msgstr "由 Duct 制作"
+
+#: src/components/apps/AppCard.jsx
+msgid "made by Duct, changed for you"
+msgstr "由 Duct 制作，已为你修改"
 
 #: src/components/editor/FirstVideo.jsx
 msgid "Made with any recorder, or your phone. The video stays on this computer."
@@ -10730,6 +10811,10 @@ msgstr "暂无标题。"
 msgid "No caption."
 msgstr "无文案。"
 
+#: src/components/apps/AppChangeCard.jsx
+msgid "No charge: it runs on this computer’s model."
+msgstr "免费：它运行在本机模型上。"
+
 #: src/components/content/PostVideo.jsx
 msgid "No clip yet"
 msgstr "暂无片段"
@@ -11241,6 +11326,7 @@ msgstr "不是我的网站"
 msgid "Not my voice"
 msgstr "不是我的风格"
 
+#: src/components/apps/AppChangeCard.jsx
 #: src/components/editor/NewTakeNotice.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
@@ -11971,6 +12057,10 @@ msgstr "仅限我选择的项目"
 #: src/app/(app)/execute/page.jsx
 msgid "Only the project owner can change autonomy."
 msgstr "只有项目所有者才能更改自主权。"
+
+#: src/components/apps/AppChangeCard.jsx
+msgid "Only this page changes. Nothing in your project is touched."
+msgstr "仅修改此页面。你的项目中的任何内容都不会被改动。"
 
 #: src/lib/contentFeedLabels.js
 msgid "Only what you published as a release."
@@ -13531,6 +13621,10 @@ msgstr "已重新上线 Tag Manager 版本 {version}"
 #: src/components/audit/QuickCheck.jsx
 msgid "Put the main text in the page itself, so crawlers see it without running scripts."
 msgstr "把正文直接放进页面里，爬虫无需运行脚本就能看到。"
+
+#: src/lib/ownVersion.js
+msgid "putting a draft’s words back"
+msgstr "还原草稿内容"
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Putting a draft’s words back"
@@ -15477,6 +15571,10 @@ msgstr "查看全部 {total}"
 msgid "See all {total} checks"
 msgstr "查看全部 {total} 项检查"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "See Duct’s"
+msgstr "查看 Duct 的"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "See how every post did"
 msgstr "查看每篇帖子表现如何"
@@ -15484,6 +15582,10 @@ msgstr "查看每篇帖子表现如何"
 #: src/components/content/TextPostEditor.jsx
 msgid "see more"
 msgstr "查看更多"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "See the new one"
+msgstr "查看新版本"
 
 #: src/components/share/ShareSheet.jsx
 msgid "See the page"
@@ -16274,6 +16376,10 @@ msgstr "已跳过 TikTok 搜索"
 msgid "Skipping a draft"
 msgstr "跳过草稿"
 
+#: src/lib/ownVersion.js
+msgid "skipping a draft for you"
+msgstr "为你跳过草稿"
+
 #: src/components/insights/ConnectionRequest.jsx
 msgid "Skipping is fine — Duct will say what it couldn’t check."
 msgstr "跳过没关系——Duct 会说明它无法检查的内容。"
@@ -16942,6 +17048,10 @@ msgstr "最多支持 {most} 张参考图"
 #: src/components/artifacts/blocks/ActionList.jsx
 msgid "Takes:"
 msgstr "耗时："
+
+#: src/lib/ownVersion.js
+msgid "taking a scheduled post back"
+msgstr "撤回定时帖子"
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Taking a scheduled post back"
@@ -17878,9 +17988,9 @@ msgstr "视频保留每个词。长停顿仍会缩短。"
 msgid "The video was not published. Check your connection, then publish again."
 msgstr "视频未发布。请检查网络连接，然后重新发布。"
 
-#: src/components/artifacts/host/AppView.jsx
-#~ msgid "the web"
-#~ msgstr "网络"
+#: src/lib/ownVersion.js
+msgid "the web"
+msgstr "网络"
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "The web"
@@ -18039,6 +18149,10 @@ msgstr "此应用"
 #: src/components/artifacts/host/PageView.jsx
 msgid "This app could not be drawn. Ask Duct to build it again."
 msgstr "无法渲染此应用。请让 Duct 重新构建。"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "This app did not before. Say no and it stays as it is."
+msgstr "此应用以前没有此功能。拒绝则保持原样。"
 
 #: src/components/artifacts/host/PageView.jsx
 msgid "This app stopped responding, so Duct closed it. Reload the page to open it again."
@@ -18933,6 +19047,10 @@ msgstr "已理解"
 msgid "Undo"
 msgstr "撤消"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "Undo the change"
+msgstr "撤销修改"
+
 #: src/components/activity/UndoEdit.jsx
 msgid "Undoing…"
 msgstr "正在撤消…"
@@ -19721,6 +19839,10 @@ msgstr "Duct 制作的和你添加的内容都会显示在这里。"
 #: src/components/content/PlanDayOne.jsx
 msgid "What Duct plans from"
 msgstr "Duct 计划来源"
+
+#: src/lib/ownVersion.js
+msgid "what Duct remembers"
+msgstr "Duct 记忆的内容"
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "What Duct remembers"
@@ -20653,6 +20775,10 @@ msgstr "你已批准此变更。尚未应用。"
 #~ msgid "You are here"
 #~ msgstr "你在此处"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "You are seeing yours."
+msgstr "你正在查看自己的版本。"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "You asked to roll back {thing}"
 msgstr "你请求回滚 {thing}"
@@ -20749,6 +20875,14 @@ msgstr "你已拒绝此项。未作任何变更。"
 #: src/components/activity/ActivityEntry.jsx
 msgid "You rolled back {thing}"
 msgstr "你回滚了 {thing}"
+
+#: src/components/apps/AppChangeCard.jsx
+msgid "You said not now"
+msgstr "你选择了暂不修改"
+
+#: src/components/apps/AppChangeCard.jsx
+msgid "You said yes to this change"
+msgstr "你已同意此修改"
 
 #: src/lib/skills.js
 #~ msgid "You see each picture before the next is made. They are paid for on your own image key."
@@ -20939,6 +21073,14 @@ msgstr "你的业务"
 msgid "Your canvases"
 msgstr "你的画布"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "Your change is kept: ask Duct to bring it back."
+msgstr "你的修改已保留：随时可让 Duct 恢复它。"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Your change is ready, and it wants to use {needs}."
+msgstr "你的修改已准备就绪，需要使用 {needs}。"
+
 #: src/components/insights/BriefEditor.jsx
 #~ msgid "Your changes to this document will be lost."
 #~ msgstr "你对此文档的更改将会丢失。"
@@ -20975,9 +21117,9 @@ msgstr "你的 Cloudflare 账户通过其 API：Workers、DNS、区域和分析�
 msgid "Your company"
 msgstr "你的公司"
 
-#: src/components/artifacts/host/AppView.jsx
-#~ msgid "your connected data"
-#~ msgstr "你已连接的数据"
+#: src/lib/ownVersion.js
+msgid "your connected data"
+msgstr "你已连接的数据"
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Your connected data"
@@ -21191,6 +21333,10 @@ msgstr "你的个人资料"
 #: src/components/artifacts/host/AppView.jsx
 #~ msgid "your project's details"
 #~ msgstr "你的项目详情"
+
+#: src/lib/ownVersion.js
+msgid "your project’s details"
+msgstr "你的项目详情"
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Your project’s details"

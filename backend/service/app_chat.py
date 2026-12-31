@@ -40,6 +40,7 @@ from service.app_host.catalogue import (
 from service.analytics import capture_event
 from service.app_host.shipped import shipped_key_of
 from service.app_host.tools import declared
+from service.app_versions import shown_to
 from service.apps import listed_app
 
 #: ``meta`` key of a conversation held beside an app: ``{"app_id", "user_id"}``.
@@ -116,13 +117,17 @@ class AppBeside:
         return self.shipped or "member"
 
 
-def app_beside(db: Session, project_id: UUID, app_id: UUID) -> AppBeside | None:
+def app_beside(db: Session, project_id: UUID, app_id: UUID, user_id: UUID | None = None) -> AppBeside | None:
     """The app a chat is opened beside, or None for one the project does not
-    list: unlisted since, another project's, a report's id."""
+    list: unlisted since, another project's, a report's id. As ``user_id``
+    is served it: their own version of it when they have one in its place
+    (``service/app_versions.py``), so the agent reads what they are looking at."""
     found = listed_app(db, project_id, app_id)
     if found is None:
         return None
     _, row = found
+    if user_id is not None:
+        row = shown_to(db, project_id, app_id, user_id) or row
     tools, _entities = declared((row.meta or {}).get("manifest"))
     groups = {uses_of(name) for name in tools}
     return AppBeside(
@@ -153,9 +158,10 @@ def beside_block(app: AppBeside) -> str:
         f"The app itself can: {can}.\n"
         "Do the job yourself, with your own tools, in the project: the app reads the project again when your turn "
         "ends and shows what you changed. Answer here, in a few lines, and say what you changed and what you left "
-        "as it was. Make a report or a board only when they ask for one. How the app itself works cannot be "
-        "changed from this chat yet: asked for that, say so in a line. Anything that publishes or changes an "
+        "as it was. Make a report or a board only when they ask for one. Anything that publishes or changes an "
         "account still waits for their yes.\n"
+        "Asked for the app itself to work, look or sort differently, call ChangeApp first: it shows them what will "
+        "change and waits. The change is theirs alone, in the app's place, and they can undo it.\n"
         "</app_beside_the_chat>"
     )
 

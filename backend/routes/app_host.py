@@ -43,6 +43,7 @@ from models.artifact import Artifact
 from models.auth import User
 from service.app_host.store import StorageRefused
 from service.app_host.tools import AppCall, access_of, answer_permission, declared, refused, run_call
+from service.app_versions import owner_of
 from service.auth import get_current_user, get_user_provider_keys
 from service.membership import get_project_for_user
 from service.ratelimit import RateLimit, client_address
@@ -75,6 +76,10 @@ def _app_for_member(session: Session, user: User, artifact_id: UUID) -> tuple[Ar
     meta = row.meta or {}
     manifest = meta.get("manifest")
     if not (isinstance(meta.get("app"), dict) and isinstance(manifest, dict) and (manifest.get("app") or {}).get("kind") == "react"):
+        raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail=NOT_FOUND)
+    # One member's own version of an app (#982) runs under the answers that
+    # member gave the app, so it is theirs alone to call.
+    if owner_of(row) not in (None, user.id):
         raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail=NOT_FOUND)
     return row, project
 

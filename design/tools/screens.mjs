@@ -455,6 +455,11 @@ export const SCREENS = [
   canvasState("app-chat-working", "An app · the draft Duct is working on"),
   canvasState("app-chat-changed", "An app · what Duct changed, with Undo"),
   canvasState("app-chat-no-ai", "An app · Duct’s chat with no AI connected"),
+  canvasState("app-change-card", "An app · Duct asks before it changes the app"),
+  canvasState("app-change-making", "An app · while Duct changes it"),
+  canvasState("app-change-done", "An app · changed for one person, with Undo"),
+  canvasState("app-change-waiting", "An app · a change that waits for her yes"),
+  canvasState("app-change-newer", "An app · Duct’s newer version, and hers"),
   // The screen the app took the place of. /audit/seo now sends a person on to
   // the app and keeps this screen for onboarding's arrival (`seoCheckPath`:
   // a crawl, a parked audit), so both are opened the way onboarding opens them.

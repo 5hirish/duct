@@ -729,6 +729,7 @@ def store_designed_report(
     opened_first: list[str] | None = None,
     group_id: UUID | None = None,
     shipped: bool = False,
+    own_version: dict | None = None,
 ) -> Artifact:
     """Store a report the agent designed (``agents/artifacts/runtime.py``):
     a new group at v1, or the next version of ``head``'s group.
@@ -747,8 +748,14 @@ def store_designed_report(
     nobody's agent and nobody's click, and project memory is not told. Two
     writers of the same new version meet at ``UNIQUE(group_id, version)``, and
     the second raises ``IntegrityError``.
+
+    ``own_version`` marks a member's own version of an app under Apps
+    (``service/app_versions.own_mark``, #982), stored in that member's group
+    (``group_id``). It is how one person has a page work, not something the
+    project did, so project memory is not told.
     """
     from agents.artifacts.runtime import RUNTIME_ARTIFACT_ID, RUNTIME_KIND, RUNTIME_VERSION
+    from service.app_versions import OWN_META
 
     replay = artifact_for_tool_call(db, conversation_id=conversation_id, tool_call_id=tool_call_id)
     if replay is not None:
@@ -790,11 +797,12 @@ def store_designed_report(
             # Says this version is Duct's own release. A version anyone else writes
             # lacks it, which is how a member's change to a shipped app is known.
             **({SHIPPED_META: True} if shipped else {}),
+            **({OWN_META: dict(own_version)} if own_version else {}),
         },
         slug=slug,
         tool_call_id=tool_call_id,
         activity_source=ACTIVITY_BY_DUCT if shipped else "agent",
-        remembered=not shipped,
+        remembered=not shipped and not own_version,
     )
 
 

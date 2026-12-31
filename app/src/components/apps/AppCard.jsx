@@ -31,6 +31,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { AppAccess, AppSource, appHref, appIcon, whoCanOpen } from "@/lib/appPins";
+import { isOwn } from "@/lib/ownVersion";
 import { getArtifact } from "@/lib/artifactsApi";
 import { cn } from "@/lib/utils";
 import PinToggle from "./PinToggle";
@@ -63,12 +64,16 @@ export function AppMark({ icon, className }) {
 }
 
 /**
- * Who can open an app, who made it when that was Duct, and its version, as
- * one line of small print. `members` is the project's head count.
+ * Who can open an app, who made it when that was Duct, whether what the
+ * person sees is their own version of it, and its version, as one line of
+ * small print. `members` is the project's head count.
  */
 export function AppAccessLine({ app, members, className }) {
   const { i18n } = useLingui();
-  const access = ACCESS[whoCanOpen(members)];
+  // Her own version in the app's place (#982): what she sees is hers alone,
+  // and the line says so wherever the app is named.
+  const own = isOwn(app);
+  const access = ACCESS[own ? AppAccess.ONLY_YOU : whoCanOpen(members)];
   const Icon = access.icon;
   // A version number reads the same in every language, as on a document's card.
   const version = app.version > 0 ? `v${app.version}` : "";
@@ -78,7 +83,8 @@ export function AppAccessLine({ app, members, className }) {
         <Icon className="size-3.5 shrink-0" aria-hidden="true" />
         {i18n._(access.label)}
       </span>
-      {app.source === AppSource.DUCT && <Detail><Trans>made by Duct</Trans></Detail>}
+      {app.source === AppSource.DUCT && <Detail>{own ? <Trans>made by Duct, changed for you</Trans> : <Trans>made by Duct</Trans>}</Detail>}
+      {app.source !== AppSource.DUCT && own && <Detail><Trans>changed for you</Trans></Detail>}
       {version && <Detail>{version}</Detail>}
     </span>
   );

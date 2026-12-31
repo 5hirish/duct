@@ -954,7 +954,7 @@ def _sit_beside_app(session: Any, app_id: Any, *, user_id: UUID | None = None, n
 
     try:
         with next(db_session()) as db:
-            app = app_beside(db, project_id, _as_uuid(app_id))
+            app = app_beside(db, project_id, _as_uuid(app_id), user_id or getattr(session, "user_id", None))
             if app is None:
                 return ""
             if new and getattr(session, "conversation_id", None) is not None:
@@ -970,7 +970,11 @@ def _sit_beside_app(session: Any, app_id: Any, *, user_id: UUID | None = None, n
 
 
 def _count_beside_app(session: Any) -> None:
-    """A message was sent in a chat that is open beside an app: count it."""
+    """A message was sent in a chat that is open beside an app: count it, and
+    start it from no yes. A yes to changing the app was for the message it was
+    given in, never for one sent later (``AppChanges``)."""
+    if (changes := getattr(session, "app_changes", None)) is not None:
+        changes.clear()
     if (app := getattr(session, "beside_app", None)) is not None:
         from service.app_chat import count_message
 

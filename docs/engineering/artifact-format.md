@@ -382,6 +382,16 @@ so an app can stop only what the person can see being done. What Duct
 changed an app learns from the tools it was already allowed: `read_posts`
 marks a draft whose words the agent changed, until somebody edits them again.
 
+**An app under Apps is changed for one person, never for the project.** In
+that chat the agent can rewrite the app itself, after the person's yes to a
+card that says what will change and what it costs. The result is stored as an
+app like any other, in a group that belongs to that person and that app, and
+is served to them in the app's place: same id, same pin, same kept data and
+the same Access answers. Everyone else is served the app as it was made, and
+Duct's releases keep reaching it. What the new version uses that the app did
+not waits for a yes of its own, and until then they keep the app as it was.
+Undo gives it back; the version is kept.
+
 **An app can open one of Duct's pages; it cannot write an address.**
 `open_duct` is run by the browser host too, and only on a press. The app names
 a kind from a closed list (`OPEN_KINDS` in `service/app_host/catalogue.py`):

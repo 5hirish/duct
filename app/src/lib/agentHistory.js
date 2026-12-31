@@ -13,6 +13,7 @@
 
 import { msg } from "@lingui/core/macro";
 import { AgentEvent, ErrorCode } from "./agentEvents";
+import { WHY_CHANGES_APP } from "./ownVersion";
 import { Notice, Row, TURN_FAILED, friendlyErrorMessage, planNotice } from "./agentSession";
 import { describeContent } from "./attachments";
 import { activityCallIndex, activityFromStored, contextActivity, placeStoredActivity } from "./toolActivity";
@@ -55,7 +56,13 @@ function changeSetFromStored(e) {
 const PAUSE_TOOLS = Object.freeze({
   RequestConnection: AgentEvent.CONNECTION_REQUIRED,
   SelectAccount: AgentEvent.ACCOUNT_SELECTION_REQUIRED,
+  // Changing how an app works (#982): the call holds the lines the card showed.
+  ChangeApp: AgentEvent.TOOL_APPROVAL_REQUIRED,
 });
+
+/** Whether a stored call to a pause tool showed a card at all: bringing a
+ *  change back (ChangeApp's other use) asks nothing. */
+const showedCard = (name, input) => name !== "ChangeApp" || (!input?.bring_back && Array.isArray(input?.what) && input.what.length > 0);
 
 /** The pause a parked call raised, as far as the stored rows can say: the
  *  connector and the agent's reason, and for an account pick the one account
@@ -64,6 +71,10 @@ const PAUSE_TOOLS = Object.freeze({
  *  (`CARD_FACTS` in backend/agents/core/persistence.py): whether a
  *  connection card asked to sign in again. */
 function pauseFromCall(call, answers, card = {}) {
+  if (call.event === AgentEvent.TOOL_APPROVAL_REQUIRED) {
+    // What Duct added to the card (the app's name, the cost) was not stored: the record is what was asked.
+    return { event: call.event, why: WHY_CHANGES_APP, lines: call.input.what.filter((line) => typeof line === "string"), title: "" };
+  }
   const connector_id = call.input?.connector_id || "";
   if (call.event === AgentEvent.CONNECTION_REQUIRED) {
     return { event: call.event, connector_id, reason: call.input?.reason || "", ...(card.reconnect ? { reconnect: true } : {}) };
@@ -163,7 +174,7 @@ export function mapEventsToMessages(events) {
         break;
       }
       case "tool_use":
-        if (PAUSE_TOOLS[e.data?.name]) {
+        if (PAUSE_TOOLS[e.data?.name] && showedCard(e.data.name, e.data.input)) {
           openCall = { id: e.data.tool_use_id || "", event: PAUSE_TOOLS[e.data.name], input: e.data.input };
         }
         break;

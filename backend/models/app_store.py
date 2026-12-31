@@ -26,6 +26,11 @@ member, and ``service/app_host/store.py`` writes here. One row is one value:
   (``service/app_host/site_check.py``). Duct's, never the app's to read or
   write; thirty days are kept.
 
+* ``kind = "own"``: which version of this app one member sees in its place
+  (``key = "<user_id>"``), as JSON: the version they had the agent write, and
+  whether it is on, undone or waiting for a yes
+  (``service/app_versions.py``, #982). The person's, never the app's.
+
 An app that calls a member's own MCP tools keeps its key-value pairs and its
 database per member (keys under ``~<user_id>/``): what one person's tools
 returned can never land where another member reads it.
@@ -58,7 +63,8 @@ KIND_WEB = "web"
 KIND_GRANT = "grant"
 KIND_IDEAS = "ideas"
 KIND_CHECK = "check"
-APP_STORE_KINDS = frozenset({KIND_KV, KIND_DB, KIND_WEB, KIND_GRANT, KIND_IDEAS, KIND_CHECK})
+KIND_OWN = "own"
+APP_STORE_KINDS = frozenset({KIND_KV, KIND_DB, KIND_WEB, KIND_GRANT, KIND_IDEAS, KIND_CHECK, KIND_OWN})
 
 
 class AppStoreEntry(SQLModel, table=True):

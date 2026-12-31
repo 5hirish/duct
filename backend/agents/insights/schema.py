@@ -276,6 +276,10 @@ class InsightsSession(BaseAgentSession):
     # message whenever they differ. "" means this session has said nothing yet.
     beside_app: Any = None
     beside_app_stated: str = ""
+    # What this chat may change about that app (#982): the person's yes to
+    # ChangeApp's card, for the message being answered
+    # (``agents/insights/app_change_tools.AppChanges``).
+    app_changes: Any = None
 
     # The frames GetArtifact returned since the last report was stored.
     frames_read: list[str] = field(default_factory=list)

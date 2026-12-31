@@ -17,6 +17,7 @@
 
 import { Trans, useLingui } from "@lingui/react/macro";
 import { AgentEvent } from "../../lib/agentEvents";
+import { WHY_CHANGES_APP } from "../../lib/ownVersion";
 import { connectorLabel } from "../connections/logos";
 import { PauseDecision, pauseFrame } from "./DecisionLine";
 import AccountSelect from "../insights/AccountSelect";
@@ -74,7 +75,7 @@ function PassedCard({ pause }) {
     [AgentEvent.QUESTIONS_REQUIRED]: pause.questions?.[0]?.question || t`Duct had a question`,
     [AgentEvent.CONNECTION_REQUIRED]: pause.reconnect ? t`Sign in to ${label} again?` : t`Connect ${label}?`,
     [AgentEvent.ACCOUNT_SELECTION_REQUIRED]: t`Which ${label} account?`,
-    [AgentEvent.TOOL_APPROVAL_REQUIRED]: pause.tool_title || pause.tool || t`Allow this step?`,
+    [AgentEvent.TOOL_APPROVAL_REQUIRED]: pause.why === WHY_CHANGES_APP ? t`Change how this app works?` : pause.tool_title || pause.tool || t`Allow this step?`,
   }[pause.event];
   return (
     <div className={`${pauseFrame("", true)} space-y-3`}>

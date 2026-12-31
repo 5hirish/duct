@@ -1734,6 +1734,18 @@ msgstr "{thing}の一部が適用されました"
 #~ msgid "{tierName} jobs run on <0>{servesName}</0> until you add a key."
 #~ msgstr "{tierName} のジョブは、キーを追加するまで <0>{servesName}</0> で実行されます。"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "{title} has a newer version since you changed it."
+msgstr "{title} には変更後に更新された新しいバージョンがあります。"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "{title} is back to how Duct made it."
+msgstr "{title} が Duct の作成時の状態に戻りました。"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "{title} is back to how it was made."
+msgstr "{title} が作成時の状態に戻りました。"
+
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "{title}, versions"
 msgstr "{title}、バージョン"
@@ -1896,6 +1908,7 @@ msgstr "{waiting} 件があなたを待っています"
 msgid "{warns, plural, one {One more is worth a look.} other {# more are worth a look.}}"
 msgstr "{warns, plural, one {ほかに確認したい項目が1件あります。} other {ほかに確認したい項目が#件あります。}}"
 
+#: src/components/apps/AppChangeLine.jsx
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "{what} in {server}"
 msgstr "{server} の {what}"
@@ -2621,6 +2634,10 @@ msgstr "約{0}の発話と、長い一時停止"
 #~ msgid "About {0} of talking, plus the long pauses."
 #~ msgstr "発話 約 {0} と、長い間（ま）。"
 
+#: src/components/apps/AppChangeCard.jsx
+msgid "About {amount} on your AI account, worked out from your model’s price."
+msgstr "使用モデルの価格に基づき、AI アカウントで約 {amount} です。"
+
 #: src/hooks/useExpectedCost.js
 msgid "About {price}"
 msgstr "約 {price}"
@@ -3198,6 +3215,7 @@ msgstr "すべてのプロジェクト"
 msgid "All, including ones you add later"
 msgstr "後から追加するものを含むすべて"
 
+#: src/components/apps/AppChangeLine.jsx
 #: src/components/artifacts/host/AppAccess.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
@@ -4618,6 +4636,23 @@ msgstr "{serverName} の {toolName} を変更しますか？"
 msgid "Change discarded. Your plan stays as it was; tell Duct what to change instead."
 msgstr "変更を破棄しました。プランは元のままです。代わりにDuctに変更内容を指示してください。"
 
+#: src/components/apps/AppChangeCard.jsx
+msgid "Change how {title} works?"
+msgstr "{title} の動作を変更しますか？"
+
+#: src/components/apps/AppChangeCard.jsx
+#: src/components/workspace/PauseCard.jsx
+msgid "Change how this app works?"
+msgstr "このアプリの動作を変更しますか？"
+
+#: src/components/apps/AppChat.jsx
+msgid "Change how this page works"
+msgstr "このページの動作を変更する"
+
+#: src/lib/ownVersion.js
+msgid "Change how this page works: "
+msgstr "このページの動作を変更: "
+
 #: src/components/share/ShareSheet.jsx
 msgid "Change it to “{suggestion}”"
 msgstr "「{suggestion}」に変更する"
@@ -4634,13 +4669,29 @@ msgstr "サイト全体をブロックしないよう、robots.txtを変更し�
 msgid "change set {id}"
 msgstr "変更セット {id}"
 
+#: src/components/apps/AppChangeCard.jsx
+msgid "Change the page"
+msgstr "ページを変更する"
+
 #: src/components/share/ShareSheet.jsx
 msgid "Change what is listed above, then publish. Nothing was published."
 msgstr "上記の内容を変更してから公開してください。何も公開されていません。"
 
+#: src/components/apps/AppCard.jsx
+msgid "changed for you"
+msgstr "あなた用に変更済み"
+
 #: src/lib/changeSets.js
 msgid "Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
 msgstr "承認後にアカウントで変更があったため、適用されませんでした。新しい提案を依頼してください。"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Changed when you asked, {when}:"
+msgstr "リクエストされた {when} に変更されました:"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Changed when you asked:"
+msgstr "リクエスト時に変更されました:"
 
 #: src/app/(app)/activity/page.jsx
 #: src/app/(app)/execute/page.jsx
@@ -6686,6 +6737,7 @@ msgstr "Googleは内容を理解していますか？"
 msgid "Does it look good when shared?"
 msgstr "共有したときの見た目は良いですか？"
 
+#: src/components/apps/AppChangeLine.jsx
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Don’t allow"
 msgstr "許可しない"
@@ -7069,6 +7121,10 @@ msgstr "Duct が読める作業がありませんでした。このプロジェ�
 msgid "Duct has a quick question"
 msgstr "Ductから簡単な質問があります"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "Duct has improved {title} since you changed it."
+msgstr "変更後に Duct が {title} を改善しました。"
+
 #: src/components/models/YourAiOverview.jsx
 msgid "Duct has no AI of its own. It works with one you already have."
 msgstr "Duct 自体には AI がありません。既存の AI を使用して動作します。"
@@ -7084,6 +7140,10 @@ msgstr "Ductは{pages}ページを読み取りました。"
 #: src/components/AppSidebar.jsx
 msgid "duct home"
 msgstr "Ductホーム"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Duct is changing how this page works."
+msgstr "Duct がこのページの動作を変更しています。"
 
 #: src/components/insights/Desk.jsx
 msgid "Duct is looking now."
@@ -9797,6 +9857,10 @@ msgstr "READMEとドキュメントを読み込み、送信する内容を表示
 msgid "It refused the saved API key. Reconnect with a new one to use it again."
 msgstr "保存されたAPIキーが拒否されました。新しいキーで再接続して、再度使用してください。"
 
+#: src/components/apps/AppChangeCard.jsx
+msgid "It runs on your AI account. Duct has no price for this model, so it can’t say how much."
+msgstr "お使いの AI アカウントで実行されます。Duct にはこのモデルの価格情報がないため、金額を表示できません。"
+
 #. placeholder {0}: assessment.meant
 #: src/components/content/PublishReviewPanel.jsx
 msgid "It set out to say: {0}"
@@ -9809,6 +9873,10 @@ msgstr "サンプル数値が表示されています。元のレポートが変
 #: src/components/share/ShareSheet.jsx
 msgid "It shows your real numbers. It won’t change if your report does."
 msgstr "実際の数値が表示されています。元のレポートが変更されても、この内容は変更されません。"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "It still works as before until that is done."
+msgstr "完了するまでは以前と同様に動作します。"
 
 #: src/components/share/ShareSheet.jsx
 msgid "It stops opening straight away, and this address never works again. Sharing later makes a new one."
@@ -9914,6 +9982,14 @@ msgstr "評価基準"
 msgid "Just compacted — recounted on the next call"
 msgstr "圧縮済み — 次回の呼び出し時に再計算されます"
 
+#: src/components/apps/AppChangeCard.jsx
+msgid "Just for you. Everyone else keeps it as it was made."
+msgstr "あなた専用です。他のユーザーには作成時の状態で表示されます。"
+
+#: src/components/apps/AppChangeCard.jsx
+msgid "Just for you. Undo it any time, and it is back as Duct made it."
+msgstr "あなた専用です。いつでも元に戻せ、Duct が作成した状態に戻ります。"
+
 #: src/components/insights/desk/useRelativeTime.js
 msgid "just now"
 msgstr "たった今"
@@ -9966,6 +10042,7 @@ msgstr "分離したままにする — 代わりに新しいプロジェクト�
 msgid "Keep me signed in for 30 days"
 msgstr "30日間サインインしたままにする"
 
+#: src/components/apps/AppChangeLine.jsx
 #: src/components/docs/DocEditor.jsx
 msgid "Keep mine"
 msgstr "自分の版を残す"
@@ -10718,6 +10795,10 @@ msgstr "作成元: {model}"
 #: src/components/apps/AppCard.jsx
 msgid "made by Duct"
 msgstr "Ductが作成"
+
+#: src/components/apps/AppCard.jsx
+msgid "made by Duct, changed for you"
+msgstr "Duct が作成、あなた用に変更済み"
 
 #: src/components/editor/FirstVideo.jsx
 msgid "Made with any recorder, or your phone. The video stays on this computer."
@@ -11622,6 +11703,10 @@ msgstr "まだキャプションはありません。"
 msgid "No caption."
 msgstr "キャプションなし。"
 
+#: src/components/apps/AppChangeCard.jsx
+msgid "No charge: it runs on this computer’s model."
+msgstr "無料: このコンピューターのモデルで実行されます。"
+
 #: src/components/content/PostVideo.jsx
 msgid "No clip yet"
 msgstr "まだクリップがありません"
@@ -12165,6 +12250,7 @@ msgstr "自分のサイトではない"
 msgid "Not my voice"
 msgstr "私の声ではない"
 
+#: src/components/apps/AppChangeCard.jsx
 #: src/components/editor/NewTakeNotice.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
@@ -12988,6 +13074,10 @@ msgstr "選択したもののみ"
 #: src/app/(app)/execute/page.jsx
 msgid "Only the project owner can change autonomy."
 msgstr "プロジェクトオーナーのみが自律性を変更できます。"
+
+#: src/components/apps/AppChangeCard.jsx
+msgid "Only this page changes. Nothing in your project is touched."
+msgstr "このページのみ変更されます。プロジェクト内の他の要素には影響しません。"
 
 #: src/lib/contentFeedLabels.js
 msgid "Only what you published as a release."
@@ -14644,6 +14734,10 @@ msgstr "Tag Manager バージョン {version} を再公開しました"
 #: src/components/audit/QuickCheck.jsx
 msgid "Put the main text in the page itself, so crawlers see it without running scripts."
 msgstr "クローラーがスクリプトなしで読めるよう、本文をページ自体に含めましょう。"
+
+#: src/lib/ownVersion.js
+msgid "putting a draft’s words back"
+msgstr "下書きの文章を元に戻す"
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Putting a draft’s words back"
@@ -16681,6 +16775,10 @@ msgstr "全 {total} 件を表示"
 msgid "See all {total} checks"
 msgstr "全{total}件のチェックを表示"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "See Duct’s"
+msgstr "Duct のバージョンを見る"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "See how every post did"
 msgstr "すべての投稿の成果を確認"
@@ -16688,6 +16786,10 @@ msgstr "すべての投稿の成果を確認"
 #: src/components/content/TextPostEditor.jsx
 msgid "see more"
 msgstr "もっと見る"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "See the new one"
+msgstr "新しいバージョンを見る"
 
 #: src/components/share/ShareSheet.jsx
 msgid "See the page"
@@ -17570,6 +17672,10 @@ msgstr "TikTok検索をスキップしました"
 msgid "Skipping a draft"
 msgstr "下書きのスキップ"
 
+#: src/lib/ownVersion.js
+msgid "skipping a draft for you"
+msgstr "下書きをスキップする"
+
 #: src/components/insights/ConnectionRequest.jsx
 msgid "Skipping is fine — Duct will say what it couldn’t check."
 msgstr "スキップしても問題ありません — Ductは確認できなかったことを伝えます。"
@@ -18286,6 +18392,10 @@ msgstr "最大{most}枚の参照画像を使用"
 #: src/components/artifacts/blocks/ActionList.jsx
 msgid "Takes:"
 msgstr "所要時間:"
+
+#: src/lib/ownVersion.js
+msgid "taking a scheduled post back"
+msgstr "予約投稿を取り消す"
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Taking a scheduled post back"
@@ -19254,9 +19364,9 @@ msgstr "すべての言葉を残します。長い間は短くなります。"
 msgid "The video was not published. Check your connection, then publish again."
 msgstr "動画は公開されませんでした。接続を確認して、もう一度公開してください。"
 
-#: src/components/artifacts/host/AppView.jsx
-#~ msgid "the web"
-#~ msgstr "ウェブ"
+#: src/lib/ownVersion.js
+msgid "the web"
+msgstr "ウェブ"
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "The web"
@@ -19427,6 +19537,10 @@ msgstr "このアプリ"
 #: src/components/artifacts/host/PageView.jsx
 msgid "This app could not be drawn. Ask Duct to build it again."
 msgstr "このアプリを描画できませんでした。Ductに再構築を依頼してください。"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "This app did not before. Say no and it stays as it is."
+msgstr "このアプリは以前はこれを行っていませんでした。「いいえ」を選択すると現在のままになります。"
 
 #: src/components/artifacts/host/PageView.jsx
 msgid "This app stopped responding, so Duct closed it. Reload the page to open it again."
@@ -20357,6 +20471,10 @@ msgstr "わかりました"
 msgid "Undo"
 msgstr "元に戻す"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "Undo the change"
+msgstr "変更を取り消す"
+
 #: src/components/activity/UndoEdit.jsx
 msgid "Undoing…"
 msgstr "元に戻しています…"
@@ -21205,6 +21323,10 @@ msgstr "Duct が作ったものと追加したものがここに表示されま�
 #: src/components/content/PlanDayOne.jsx
 msgid "What Duct plans from"
 msgstr "Ductが計画する元"
+
+#: src/lib/ownVersion.js
+msgid "what Duct remembers"
+msgstr "Duct のメモリ"
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "What Duct remembers"
@@ -22177,6 +22299,10 @@ msgstr "これを承認しました。まだ適用されていません。"
 #~ msgid "You are here"
 #~ msgstr "現在地"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "You are seeing yours."
+msgstr "あなたのバージョンを表示しています。"
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "You asked to roll back {thing}"
 msgstr "{thing} のロールバックを要求しました"
@@ -22281,6 +22407,14 @@ msgstr "拒否しました。変更はありません。"
 #: src/components/activity/ActivityEntry.jsx
 msgid "You rolled back {thing}"
 msgstr "{thing} をロールバックしました"
+
+#: src/components/apps/AppChangeCard.jsx
+msgid "You said not now"
+msgstr "「後で」を選択しました"
+
+#: src/components/apps/AppChangeCard.jsx
+msgid "You said yes to this change"
+msgstr "この変更を承認しました"
 
 #: src/lib/skills.js
 #~ msgid "You see each picture before the next is made. They are paid for on your own image key."
@@ -22491,6 +22625,14 @@ msgstr "あなたのビジネス"
 msgid "Your canvases"
 msgstr "あなたのキャンバス"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "Your change is kept: ask Duct to bring it back."
+msgstr "変更は保存されています。元に戻すには Duct に指示してください。"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Your change is ready, and it wants to use {needs}."
+msgstr "変更の準備が完了しました。{needs} の使用が必要です。"
+
 #: src/components/insights/BriefEditor.jsx
 #~ msgid "Your changes to this document will be lost."
 #~ msgstr "このドキュメントへの変更は失われます。"
@@ -22527,9 +22669,9 @@ msgstr "あなたのCloudflareアカウントをそのAPIを介して：Workers�
 msgid "Your company"
 msgstr "あなたの会社"
 
-#: src/components/artifacts/host/AppView.jsx
-#~ msgid "your connected data"
-#~ msgstr "接続データ"
+#: src/lib/ownVersion.js
+msgid "your connected data"
+msgstr "接続データ"
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Your connected data"
@@ -22751,6 +22893,10 @@ msgstr "あなたのプロフィール"
 #: src/components/artifacts/host/AppView.jsx
 #~ msgid "your project's details"
 #~ msgstr "プロジェクトの詳細"
+
+#: src/lib/ownVersion.js
+msgid "your project’s details"
+msgstr "プロジェクトの詳細"
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Your project’s details"

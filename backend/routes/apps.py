@@ -35,8 +35,10 @@ from db.session import get_session
 from models.auth import User
 from service.app_chat import chat_beside
 from service.app_host.shipped import ensure_shipped_apps
+from service.app_versions import answer_access, keep_mine, undo
 from service.apps import (
-    MAX_PINNED_APPS, TOO_MANY_PINS, PinsRefused, is_listed, listed_apps, pinned_apps, set_pinned_apps,
+    MAX_PINNED_APPS, TOO_MANY_PINS, PinsRefused, app_card, is_listed, listed_app, listed_apps, pinned_apps,
+    set_pinned_apps,
 )
 from service.auth import get_current_user
 from service.membership import get_project_for_user, member_count
@@ -69,7 +71,7 @@ def list_apps(
     project = get_project_for_user(project_id, user, session)
     ensure_shipped_apps(session, project)
     return {
-        "apps": listed_apps(session, project.id),
+        "apps": listed_apps(session, project.id, user.id),
         "pins": _ids(pinned_apps(session, project.id, user.id)),
         "max_pins": MAX_PINNED_APPS,
         "members": member_count(project.id, session),
@@ -112,3 +114,42 @@ def chat_beside_app(
         raise HTTPException(status_code=404, detail="App not found")
     found = chat_beside(session, project.id, app_id, user.id)
     return {"conversation_id": str(found) if found else None}
+
+
+#: What a person may do to their own version of an app, from the app's page.
+#: Bringing an undone change back is asked of Duct in the chat (ChangeApp),
+#: where they said what they wanted in the first place.
+VERSION_ACTIONS = ("undo", "allow", "refuse", "keep")
+
+
+class VersionBody(BaseModel):
+    action: str = Field(max_length=16)
+
+
+@router.put("/{app_id}/version")
+def answer_for_own_version(
+    app_id: UUID,
+    project_id: UUID,
+    body: VersionBody,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> dict:
+    """The caller's answer about their own version of this app (#982,
+    ``service/app_versions.py``): ``undo`` it, ``allow`` or ``refuse`` what a
+    waiting one uses on top of the app, or ``keep`` theirs once told the app
+    has a newer version. Theirs alone: nothing here touches the app as others
+    see it, or anything it reads. Answers the app as they are served it now.
+    """
+    project = get_project_for_user(project_id, user, session)
+    found = listed_app(session, project.id, app_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="App not found")
+    if body.action not in VERSION_ACTIONS:
+        raise HTTPException(status_code=HTTP_422_UNPROCESSABLE_CONTENT, detail=f"action is one of: {', '.join(VERSION_ACTIONS)}")
+    if body.action == "undo":
+        undo(session, project.id, app_id, user.id)
+    elif body.action == "keep":
+        keep_mine(session, project.id, app_id, user.id, found[1].version)
+    else:
+        answer_access(session, project.id, app_id, user.id, allowed=body.action == "allow")
+    return {"app": app_card(session, project.id, app_id, user.id)}

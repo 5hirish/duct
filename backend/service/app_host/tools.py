@@ -97,6 +97,7 @@ from service.app_host.catalogue import (
 from service.app_host.store import (
     DB_MAX_BYTES, KV_MAX_BYTES, StaleWrite, StorageRefused, store_for,
 )
+from service.app_versions import allowed_entities, app_of, entities_beyond_the_app, uses_beyond_the_app
 from service.mcp_server.protocol import Caller, ToolError, run_tool
 from service.ratelimit import RateLimit
 from utils.dates import utcnow
@@ -174,7 +175,15 @@ class AppCall:
 
     @property
     def app_id(self) -> UUID:
-        return self.app.group_id
+        """The app everything it keeps and was allowed is keyed by. A member's
+        own version of an app (``service/app_versions.py``) is that app here:
+        it reads what the app kept under the answers the member gave the app."""
+        return app_of(self.app)
+
+    @property
+    def beyond_the_app(self) -> frozenset[str]:
+        """What a member's own version uses that the app did not."""
+        return uses_beyond_the_app(self.app)
 
     @property
     def personal(self) -> bool:
@@ -311,6 +320,11 @@ def _duct_tool(ctx: AppCall, name: str, arguments: dict) -> dict:
         entity = str(args.get("entity_id") or "").strip()
         if entity not in ctx.entities:
             return refused("not_declared", f"This app did not declare the data {entity!r}; it may read {', '.join(sorted(ctx.entities)) or 'none'}.")
+        # Data a member's own version reads that the app did not: their yes
+        # was to named sources, so one they were never asked about is refused
+        # here whatever the blanket answer says (service/app_versions.py).
+        if entity in entities_beyond_the_app(ctx.app) and entity not in allowed_entities(ctx.session, ctx.project.id, ctx.app_id, ctx.user.id):
+            return refused("needs_consent", "This app asks to use more of your connected data. Allow it in Duct, beside the app.", permission=USES_DATA)
     return run_tool(tool, args, _app_caller(ctx))
 
 
@@ -568,9 +582,10 @@ def run_call(ctx: AppCall, name: Any, arguments: Any) -> dict[str, Any]:
         said = store_for(ctx.session, ctx.project.id, ctx.app_id).grant_of(ctx.user.id, permission)
         if said is False:
             return refused("turned_off", "You turned this off for this app. Turn it on under Access.")
-        if said is None and (parts or permission in ACTS):
-            # The member's own connection, or a change made at once: never by
-            # an app they have not allowed, for this very thing, themselves.
+        if said is None and (parts or permission in ACTS or permission in ctx.beyond_the_app):
+            # The member's own connection, a change made at once, or a read
+            # their own version added to the app: never by an app they have
+            # not allowed, for this very thing, themselves.
             asks = _named(permission) if permission in ACTS else f"use {_named(permission)}"
             return refused("needs_consent", f"This app asks to {asks}. Allow it in Duct, beside the app.", permission=permission)
     try:

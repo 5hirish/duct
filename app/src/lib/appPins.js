@@ -18,6 +18,7 @@
  * because a `t` handed to a plain helper is never extracted (app/AGENTS.md).
  */
 import { AppWindow, Calculator, CalendarDays, ChartColumn, ChartPie, Hash, Lightbulb, Search, Send } from "lucide-react";
+import { changedFrom } from "./ownVersion";
 
 export const APPS_ROUTE = "/apps";
 
@@ -108,6 +109,8 @@ export function appsFrom(body) {
       icon: text(app.icon),
       version: Number.isInteger(app.version) ? app.version : 0,
       updated_at: text(app.updated_at),
+      // Their own version of it, if they ever had one written (lib/ownVersion.js).
+      changed: changedFrom(app.changed),
     }));
   const listed = new Set(apps.map((app) => app.app_id));
   return {

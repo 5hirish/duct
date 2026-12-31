@@ -526,7 +526,22 @@ class AutonomousInsightsRunner:
                 on_a_board=self._canvas,
                 frames_read=getattr(session, "frames_read", None),
             )
-            report_tools = build_report_tools_lc(project_id, **report_args, look=self._looks(session, emit))
+            # Beside an app, the chat may change how that app works for the
+            # person asking, after their yes to ChangeApp's card (#982). The
+            # yes is the session's, so BuildReport reads the same one.
+            app_changes = None
+            if self._canvas and session is not None and user_id is not None and replay is None and getattr(session, "beside_app", None) is not None:
+                from agents.insights.app_change_tools import AppChanges, build_change_app_tool_lc
+
+                app_changes = getattr(session, "app_changes", None) or AppChanges()
+                session.app_changes = app_changes
+                tools.append(build_change_app_tool_lc(
+                    project_id, user_id=user_id, beside=lambda: getattr(session, "beside_app", None),
+                    changes=app_changes, pause=interrupt_pause, model=self.model,
+                ))
+            report_tools = build_report_tools_lc(
+                project_id, **report_args, look=self._looks(session, emit), app_changes=app_changes,
+            )
             tools += report_tools
         # The canvas draws a report while it is written (``ReportDrafts``);
         # read by the chat loop below, which streams nothing without it.
