@@ -3790,6 +3790,10 @@ msgstr "Ask Duct about your site"
 msgid "Ask Duct something"
 msgstr "Ask Duct something"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "Ask Duct to fix it"
+msgstr "Ask Duct to fix it"
+
 #: src/components/apps/AppsInvite.jsx
 #: src/components/apps/AppsView.jsx
 msgid "Ask Duct to make one"
@@ -9882,6 +9886,10 @@ msgstr "It reads your README and docs, shows you what it will send, then drafts 
 msgid "It refused the saved API key. Reconnect with a new one to use it again."
 msgstr "It refused the saved API key. Reconnect with a new one to use it again."
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "It reported: {said}"
+msgstr "It reported: {said}"
+
 #: src/components/apps/AppChangeCard.jsx
 msgid "It runs on your AI account. Duct has no price for this model, so it can’t say how much."
 msgstr "It runs on your AI account. Duct has no price for this model, so it can’t say how much."
@@ -10265,6 +10273,10 @@ msgstr "Learned"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Leave full screen"
 msgstr "Leave full screen"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Leave it"
+msgstr "Leave it"
 
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "Leave it empty if your server doesn’t ask for one."
@@ -10864,6 +10876,10 @@ msgstr "Make a pricing calculator my customers can use"
 #: src/lib/agentScopes.js
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
 msgstr "Make images with the AI keys you saved in Duct, which your provider charges you for"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Make that change again so it works."
+msgstr "Make that change again so it works."
 
 #: src/components/insights/ToolApproval.jsx
 msgid "Make the change"
@@ -12506,6 +12522,10 @@ msgstr "nothing in the window"
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Nothing in this list matches “{query}”."
 msgstr "Nothing in this list matches “{query}”."
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Nothing in your project was touched."
+msgstr "Nothing in your project was touched."
 
 #: src/components/insights/Desk.jsx
 msgid "Nothing is connected right now."
@@ -18839,6 +18859,14 @@ msgstr "The card quotes the sample, as the page does."
 msgid "The card quotes your real verdict."
 msgstr "The card quotes your real verdict."
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "The change you made to this page did not work when I opened it: {asked}"
+msgstr "The change you made to this page did not work when I opened it: {asked}"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "The change you made to this page did not work when I opened it."
+msgstr "The change you made to this page did not work when I opened it."
+
 #: src/components/onboarding/ProviderStep.jsx
 msgid "The ChatGPT sign-in has lapsed"
 msgstr "The ChatGPT sign-in has lapsed"
@@ -22673,6 +22701,10 @@ msgstr "Your business"
 #: src/components/canvas/CanvasStart.jsx
 msgid "Your canvases"
 msgstr "Your canvases"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Your change didn’t work, so {title} is as it was."
+msgstr "Your change didn’t work, so {title} is as it was."
 
 #: src/components/apps/AppChangeLine.jsx
 msgid "Your change is kept: ask Duct to bring it back."

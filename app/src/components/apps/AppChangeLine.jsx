@@ -11,6 +11,8 @@
 //  - Her change waits for a yes to something the app did not use before.
 //  - The app itself has a newer version since: see Duct's, or keep hers.
 //  - She undid it on this visit: it is back as it was made, and kept.
+//  - Her change failed as drawn, so the app is as it was made: ask Duct to
+//    make it again, or leave it.
 //
 // The words of what changed are the agent's, in her language, kept from the
 // card she said yes to. Everything else is Duct's.
@@ -48,9 +50,10 @@ function useNeeds(needs) {
  * @param line     Which line (`Line`), from `changeLine`.
  * @param app      The listed app, with `changed`.
  * @param onAnswer `(VersionAction) => Promise`: undo, allow, refuse, keep.
+ * @param onFix    `(text)`: types a request to make a failed change again into the chat beside the app. Nothing is sent.
  */
-export default function AppChangeLine({ line, app, onAnswer, className }) {
-  const { i18n } = useLingui();
+export default function AppChangeLine({ line, app, onAnswer, onFix, className }) {
+  const { t, i18n } = useLingui();
   const [busy, setBusy] = useState("");
   const changed = app.changed;
   const needs = useNeeds(changed?.needs || []);
@@ -112,6 +115,34 @@ export default function AppChangeLine({ line, app, onAnswer, className }) {
         <span className="flex flex-wrap gap-2">
           {button(VersionAction.UNDO, byDuct ? <Trans>See Duct’s</Trans> : <Trans>See the new one</Trans>)}
           {button(VersionAction.KEEP, <Trans>Keep mine</Trans>, "secondary")}
+        </span>
+      </div>
+    );
+  }
+
+  if (line === Line.BROKEN) {
+    // What the change that failed was to do; she may be back on an earlier one of hers, with words of its own.
+    const asked = (changed.failed.length ? changed.failed : changed.what).join(" ");
+    const said = changed.why;
+    // Her own request, typed for her to read and send: what she asked for, and what the page reported.
+    const request = [
+      asked ? t`The change you made to this page did not work when I opened it: ${asked}` : t`The change you made to this page did not work when I opened it.`,
+      said ? t`It reported: ${said}` : "",
+      t`Make that change again so it works.`,
+    ].filter(Boolean).join("\n");
+    return (
+      <div role="group" className={cn(ROW, ASKS, className)}>
+        <p className="min-w-0 flex-1 basis-56 text-pretty">
+          <span className="font-medium"><Trans>Your change didn’t work, so {title} is as it was.</Trans></span>{" "}
+          <span className="text-muted-foreground"><Trans>Nothing in your project was touched.</Trans></span>
+        </p>
+        <span className="flex flex-wrap gap-2">
+          {onFix && (
+            <Button size="sm" variant="outline" className={ACT} disabled={Boolean(busy)} onClick={() => onFix(request)}>
+              <Trans>Ask Duct to fix it</Trans>
+            </Button>
+          )}
+          {button(VersionAction.UNDO, <Trans>Leave it</Trans>, "secondary")}
         </span>
       </div>
     );

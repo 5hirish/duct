@@ -194,6 +194,28 @@ async def test_every_tool_the_board_block_names_is_one_the_canvas_agent_has(emit
     assert "GetArtifact" not in (await _sent(emitted, _runner()))["tools"]
 
 
+async def test_the_canvas_agent_reads_artifacts_as_the_member_it_works_for(emitted, monkeypatch):
+    """A member's own version of an app is theirs alone to read (#982), so the
+    read tool has to know whose chat it is in. Built without that, it answered
+    "No artifact" for the very version ChangeApp had just told it to open."""
+    import agents.insights.v1.runner as runner_module
+
+    asked: dict = {}
+    real = runner_module.build_artifact_tools_lc
+
+    def spy(project_id, **kw):
+        asked.update(kw)
+        return real(project_id, **kw)
+
+    monkeypatch.setattr(runner_module, "build_artifact_tools_lc", spy)
+    session, member = create_insights_session(str(uuid.uuid4())), uuid.uuid4()
+    _runner(canvas=True).build_agent(
+        llm=RecordingFake(responses=[]), project_id=uuid.uuid4(), user_id=member, remember=False,
+        session=session, session_id=session.session_id, emit=emitted,
+    )
+    assert asked["user_id"] == member
+
+
 async def test_the_report_tool_is_mounted_from_the_start_only_on_the_canvas(emitted):
     """A frame is where an analysis ends there, so building one is no rare turn."""
     on_canvas = await _sent(emitted, _runner(canvas=True))

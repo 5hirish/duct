@@ -553,8 +553,9 @@ class AutonomousInsightsRunner:
         # alone: what is on the board is written by BuildReport and the files.
         if chat and self._canvas and replay is None:
             read = getattr(session, "frames_read", None)
+            # With whose chat it is: their own version of an app (#982) is theirs to read, and nobody else's.
             tools += [t for t in build_artifact_tools_lc(
-                project_id, on_read=read.append if read is not None else None,
+                project_id, user_id=user_id, on_read=read.append if read is not None else None,
             ) if t.name == GET_ARTIFACT_TOOL]
 
         # Helpers the model describes itself (agents/insights/spawn.py): a

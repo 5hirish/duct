@@ -1016,14 +1016,15 @@ const SCENE_CHANGE_CARD = {
 const sceneAnswered = (approved) => ({ role: ChatRow.PAUSE_ANSWER, pause: SCENE_CHANGE_CARD, answers: { approved } });
 // Her own version of the app, as the list would say it (`changedFrom`).
 const sceneOwn = (state, extra = {}) => ({
-  state, artifactId: "own", what: ["Went out is sorted by views, most viewed first.", "Each post’s views stand beside it."],
-  at: new Date(Date.now() - 90_000).toISOString(), needs: [], refused: false, newer: false, ...extra,
+  state, shown: state === "on" ? "own" : "", artifactId: "own", what: ["Went out is sorted by views, most viewed first.", "Each post’s views stand beside it."],
+  at: new Date(Date.now() - 90_000).toISOString(), needs: [], refused: false, newer: false, broken: false, why: "", failed: [], ...extra,
 });
 const SCENE_OWN = {
   on: () => sceneOwn("on"),
   waiting: () => sceneOwn("waiting", { needs: ["data"] }),
   newer: () => sceneOwn("on", { newer: true }),
   back: () => sceneOwn("off"),
+  broken: () => sceneOwn("off", { broken: true, why: "views is not defined", failed: ["Went out is sorted by views, most viewed first."] }),
 };
 
 const SCENE_CHAT = {
@@ -1120,7 +1121,8 @@ function PostStudioScene({ posts = POSTS.waiting, refusal = null, later: laterRe
   const [own, setOwn] = useState(() => SCENE_OWN[ownAtFirst]?.() || null);
   const [undone, setUndone] = useState(ownAtFirst === "back");
   const answerOwn = async (action) => {
-    setUndone(action === VersionAction.UNDO);
+    // Leaving a change that did not work is not an Undo she will want back (apps/[appId]/page.jsx).
+    setUndone(action === VersionAction.UNDO && !own?.broken);
     setOwn(action === VersionAction.UNDO ? SCENE_OWN.back() : action === VersionAction.REFUSE ? sceneOwn("off", { refused: true }) : SCENE_OWN.on());
   };
   // No app id: whether the chat is open is the scene's, and is kept nowhere.
@@ -1205,7 +1207,7 @@ function PostStudioScene({ posts = POSTS.waiting, refusal = null, later: laterRe
   const listed = { ...POST_STUDIO_APP, changed: own };
   const app = (
     <>
-      <AppChangeLine line={changeLine(listed, { making: beside.session.making, undone })} app={listed} onAnswer={answerOwn} className="mx-4 mt-3 mb-3 max-w-[70rem]" />
+      <AppChangeLine line={changeLine(listed, { making: beside.session.making, undone })} app={listed} onAnswer={answerOwn} onFix={beside.type} className="mx-4 mt-3 mb-3 max-w-[70rem]" />
       <StoredArtifactRun artifact={POST_STUDIO_ROW} className="max-w-6xl" fill={windowed} />
       {did && (
         <div className="mt-6 flex flex-col gap-2 rounded-xl border border-dashed border-border p-4" data-preview-note="">
@@ -9049,6 +9051,14 @@ export const SCENES = [
     title: "Duct’s newer version, and hers",
     note: "She keeps seeing hers and is told once that Duct’s has moved on. See Duct’s gives her the app as Duct makes it now; Keep mine keeps hers and does not ask again until there is a newer one still.",
     render: () => <PostStudioScene chat="closed" own="newer" />,
+  },
+  {
+    id: "app-change-broken",
+    state: "Her change failed as drawn, and the app is back as it was",
+    group: "Apps",
+    title: "A change that didn’t work",
+    note: "Her version built, then failed when her page drew it. The page put the app as made in its place at once, made sure that one draws, and told Duct. Ask Duct to fix it types her own request into the chat, with what the page reported, for her to send. Leave it says nothing more.",
+    render: () => <PostStudioScene chat="closed" own="broken" />,
   },
   {
     id: "post-studio-cover",

@@ -79,9 +79,9 @@ export async function getAppChat(projectId, appId) {
  * Every copy of the list then reads again, so the sidebar, the Apps page and
  * the app's own page all name the version they are served now.
  */
-export async function answerOwnVersion(projectId, appId, action, artifactId = "") {
-  // A yes names the version the page showed: Duct refuses one given to a version written since.
-  const body = artifactId ? { action, artifact_id: artifactId } : { action };
+export async function answerOwnVersion(projectId, appId, action, artifactId = "", detail = "") {
+  // An answer about one version names the one the page held: Duct refuses one given to a version written since.
+  const body = { action, ...(artifactId ? { artifact_id: artifactId } : {}), ...(detail ? { detail: detail.slice(0, 300) } : {}) };
   const out = await authedRequest(appsPath(projectId, `/${encodeURIComponent(appId)}/version`), { method: "PUT", body });
   notifyAppsChanged();
   return out?.app ?? null;

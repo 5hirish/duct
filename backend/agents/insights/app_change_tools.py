@@ -142,6 +142,12 @@ def _bring_back(project_id: UUID, user_id: UUID, app_id: UUID) -> str:
         before = own_of(db, project_id, app_id, user_id)
         if before is None:
             return json.dumps({"status": "nothing_kept", "message": "They have no change to this app to bring back. Say so."})
+        if before.broken:
+            return json.dumps({
+                "status": "did_not_work",
+                "message": "Their last change failed when their page drew it, so there is nothing sound to bring back. "
+                           "Make the change again from what they see now: call ChangeApp with what should be different.",
+            })
         if before.state != STATE_OFF:
             return json.dumps({"status": "already_there", "message": "Their change is already in the app's place. Say so."})
         own = bring_back(db, project_id, app_id, user_id)

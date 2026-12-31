@@ -27,6 +27,13 @@
 // takes the app's place for her alone, here, at this address: one line above
 // the app says so and holds Undo (`AppChangeLine`). While a new version is
 // read the one on screen stays, so the chat beside it is never torn down.
+//
+// A version of hers that fails as drawn never stays in a working app's place
+// (`brokeAsDrawn`). Where something has drawn soundly on this visit, Duct is
+// told at once and she is given back what she had. On a page where nothing
+// has drawn yet, the app as made is put there first, and Duct is told when
+// that one has drawn for a few seconds (`TRY_MS`): if it fails too, the page
+// is what cannot draw, and her version goes back, unblamed.
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -51,8 +58,8 @@ import { useApps } from "@/hooks/useApps";
 import { useChatBeside } from "@/hooks/useChatBeside";
 import { APPS_ROUTE, isPinned, pinCount } from "@/lib/appPins";
 import { answerOwnVersion, notifyAppsChanged } from "@/lib/appsApi";
-import { VersionAction, changeLine } from "@/lib/ownVersion";
-import { getArtifact } from "@/lib/artifactsApi";
+import { Line, TRY_MS, VersionAction, brokeAsDrawn, changeLine, ownOnScreen } from "@/lib/ownVersion";
+import { getArtifact, resolveArtifact } from "@/lib/artifactsApi";
 import { isSessionExpired } from "@/lib/authFetch";
 import { cn } from "@/lib/utils";
 
@@ -91,7 +98,8 @@ export default function AppPage() {
     if (!sameApp) setRow(null);
     setProblem(null);
     getArtifact(served)
-      .then((stored) => { if (alive) setRow(stored); })
+      // The same version read again is the one on screen: its frame is not built twice.
+      .then((stored) => { if (alive) setRow((current) => (current?.id === stored.id ? current : stored)); })
       .catch((err) => {
         // A retired session is already on its way to sign-in.
         if (!alive || isSessionExpired(err)) return;
@@ -109,12 +117,76 @@ export default function AppPage() {
   // Her own version of this app (#982): which line stands above it, and her answers to it.
   const [undone, setUndone] = useState(false);
   useEffect(() => setUndone(false), [listedId, projectId]);
-  const line = shown ? changeLine(app, { making: chat.session.making, undone }) : "";
+  // Her version failed as drawn: `{ id, detail, row }` while the app as made stands in for it and is watched.
+  const [suspect, setSuspect] = useState(null);
+  const fetching = useRef(false);
+  // The version on screen and when it went there; whether anything has drawn
+  // soundly on this visit; and a version of hers the page could not tell from
+  // its own trouble, which is not tried again on this visit.
+  const drawn = useRef({ at: 0, failed: false });
+  const pageDraws = useRef(false);
+  const unblamed = useRef("");
+  useEffect(() => {
+    setSuspect(null);
+    pageDraws.current = false;
+    unblamed.current = "";
+  }, [listedId, projectId]);
+  const rowId = row?.id || "";
+  useEffect(() => {
+    if (!rowId) return undefined;
+    const mine = { at: Date.now(), failed: false };
+    drawn.current = mine;
+    const timer = setTimeout(() => { if (!mine.failed) pageDraws.current = true; }, TRY_MS);
+    return () => clearTimeout(timer);
+  }, [rowId]);
+  const hers = ownOnScreen(app, row);
+  // Refused when she has another version by now: then this one is nobody's problem.
+  const sayBroken = useCallback(
+    (broke) => answerOwnVersion(projectId, listedId, VersionAction.BROKEN, broke.id, broke.detail).catch(() => {}),
+    [projectId, listedId],
+  );
+  const failedAsDrawn = useCallback((code, detail) => {
+    const sinceDrawn = Date.now() - drawn.current.at;
+    drawn.current.failed = true;
+    if (suspect) {
+      // The app as made fails here too, in any way: this page cannot draw it,
+      // and her change is not why. It goes back as it was, with what it shows.
+      unblamed.current = suspect.id;
+      setSuspect(null);
+      return setRow(suspect.row);
+    }
+    if (!hers || unblamed.current === row.id || fetching.current) return undefined;
+    if (!brokeAsDrawn(code, detail, { sinceDrawn, hidden: document.visibilityState === "hidden" })) return undefined;
+    const broke = { id: row.id, detail: detail || "", row };
+    // Something drew soundly here a moment ago, so the page is not what failed.
+    if (pageDraws.current) return sayBroken(broke);
+    fetching.current = true;
+    return resolveArtifact(projectId, listedId)
+      .then((made) => getArtifact(made.id))
+      .then((made) => {
+        setSuspect(broke);
+        setRow(made);
+      })
+      // The app as made could not be read: her version stays, with the failure it shows.
+      .catch(() => {})
+      .finally(() => { fetching.current = false; });
+  }, [suspect, hers, row, projectId, listedId, sayBroken]);
+  useEffect(() => {
+    if (!suspect) return undefined;
+    const timer = setTimeout(() => {
+      setSuspect(null);
+      sayBroken(suspect);
+    }, TRY_MS);
+    return () => clearTimeout(timer);
+  }, [suspect, sayBroken]);
+
+  const line = shown ? changeLine(app, { making: chat.session.making, undone, checking: Boolean(suspect) }) : "";
   const shownVersion = app?.changed?.artifactId || "";
   const answerVersion = useCallback(async (action) => {
     await answerOwnVersion(projectId, listedId, action, shownVersion);
-    setUndone(action === VersionAction.UNDO);
-  }, [projectId, listedId, shownVersion]);
+    // Leaving a change that did not work is not an Undo she will want back.
+    setUndone(action === VersionAction.UNDO && line !== Line.BROKEN);
+  }, [projectId, listedId, shownVersion, line]);
   // A turn ended, or a version was stored mid-turn: ask which version she is served now.
   const { turnEnded } = chat;
   const afterTurn = useCallback(() => {
@@ -191,11 +263,12 @@ export default function AppPage() {
               <PinRefusalNote refusal={refusal} max={maxPins} className="mt-3" />
               {/* On the column the app's own content keeps inside its frame (a rem in from each
                   side of it), so it reads as a line about what is under it. */}
-              <AppChangeLine line={line} app={app} onAnswer={answerVersion} className={LINE_COLUMN} />
+              <AppChangeLine line={line} app={app} onAnswer={answerVersion} onFix={chat.type} className={LINE_COLUMN} />
               {/* The cap is given here too: StoredArtifactRun centres its column
                   in whatever holds it, which on a wide screen moved the app's
                   left edge off its title's (check:layout, at 2560 and 3840). */}
-              <StoredArtifactRun artifact={row} className={APP_COLUMN} fill />
+              {/* Keyed by version: one that failed leaves nothing of its failure on the next. */}
+              <StoredArtifactRun key={row.id} artifact={row} className={APP_COLUMN} fill onFailed={failedAsDrawn} />
             </Reveal>
           </AppPageContext.Provider>
         </AppBeside>

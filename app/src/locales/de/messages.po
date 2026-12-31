@@ -3790,6 +3790,10 @@ msgstr "Frage Duct zu deiner Website"
 msgid "Ask Duct something"
 msgstr "Frage Duct etwas"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "Ask Duct to fix it"
+msgstr "Duct bitten, das zu beheben"
+
 #: src/components/apps/AppsInvite.jsx
 #: src/components/apps/AppsView.jsx
 msgid "Ask Duct to make one"
@@ -9882,6 +9886,10 @@ msgstr "Er liest deine README und Docs, zeigt dir, was er senden wird, dann entw
 msgid "It refused the saved API key. Reconnect with a new one to use it again."
 msgstr "Es hat den gespeicherten API-Schlüssel abgelehnt. Verbinde dich mit einem neuen Schlüssel erneut, um es wieder zu nutzen."
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "It reported: {said}"
+msgstr "Es hat gemeldet: {said}"
+
 #: src/components/apps/AppChangeCard.jsx
 msgid "It runs on your AI account. Duct has no price for this model, so it can’t say how much."
 msgstr "Es läuft über dein AI-Konto. Duct kennt den Preis für dieses Modell nicht und kann die Kosten daher nicht angeben."
@@ -10265,6 +10273,10 @@ msgstr "Gelernt"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Leave full screen"
 msgstr "Vollbild verlassen"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Leave it"
+msgstr "So lassen"
 
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "Leave it empty if your server doesn’t ask for one."
@@ -10864,6 +10876,10 @@ msgstr "Erstelle einen Preisrechner, den meine Kunden nutzen können"
 #: src/lib/agentScopes.js
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
 msgstr "Bilder mit deinen in Duct gespeicherten KI-Schlüsseln erstellen, die dein Anbieter berechnet"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Make that change again so it works."
+msgstr "Führe die Änderung erneut durch, damit sie funktioniert."
 
 #: src/components/insights/ToolApproval.jsx
 msgid "Make the change"
@@ -12505,6 +12521,10 @@ msgstr "nichts im Fenster"
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Nothing in this list matches “{query}”."
 msgstr "Nichts in dieser Liste stimmt mit „{query}“ überein."
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Nothing in your project was touched."
+msgstr "In deinem Projekt wurde nichts verändert."
 
 #: src/components/insights/Desk.jsx
 msgid "Nothing is connected right now."
@@ -18838,6 +18858,14 @@ msgstr "Die Karte zitiert das Beispiel, genau wie die Seite."
 msgid "The card quotes your real verdict."
 msgstr "Die Karte zitiert dein echtes Urteil."
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "The change you made to this page did not work when I opened it: {asked}"
+msgstr "Die Änderung, die du an dieser Seite vorgenommen hast, hat beim Öffnen nicht funktioniert: {asked}"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "The change you made to this page did not work when I opened it."
+msgstr "Die Änderung, die du an dieser Seite vorgenommen hast, hat beim Öffnen nicht funktioniert."
+
 #: src/components/onboarding/ProviderStep.jsx
 msgid "The ChatGPT sign-in has lapsed"
 msgstr "Die ChatGPT-Anmeldung ist abgelaufen"
@@ -22672,6 +22700,10 @@ msgstr "Dein Unternehmen"
 #: src/components/canvas/CanvasStart.jsx
 msgid "Your canvases"
 msgstr "Deine Canvases"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Your change didn’t work, so {title} is as it was."
+msgstr "Deine Änderung hat nicht funktioniert, daher ist {title} wie zuvor."
 
 #: src/components/apps/AppChangeLine.jsx
 msgid "Your change is kept: ask Duct to bring it back."

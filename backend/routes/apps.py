@@ -35,7 +35,7 @@ from db.session import get_session
 from models.auth import User
 from service.app_chat import chat_beside
 from service.app_host.shipped import ensure_shipped_apps
-from service.app_versions import answer_access, keep_mine, own_of, undo
+from service.app_versions import answer_access, did_not_work, keep_mine, own_of, undo
 from service.apps import (
     MAX_PINNED_APPS, TOO_MANY_PINS, PinsRefused, app_card, is_listed, listed_app, listed_apps, pinned_apps,
     set_pinned_apps,
@@ -119,14 +119,19 @@ def chat_beside_app(
 #: What a person may do to their own version of an app, from the app's page.
 #: Bringing an undone change back is asked of Duct in the chat (ChangeApp),
 #: where they said what they wanted in the first place.
-VERSION_ACTIONS = ("undo", "allow", "refuse", "keep")
+VERSION_ACTIONS = ("undo", "allow", "refuse", "keep", "broken")
+#: The answers that are about one version, and so name the one the page held.
+_NAMES_A_VERSION = ("allow", "broken")
 
 
 class VersionBody(BaseModel):
     action: str = Field(max_length=16)
-    #: The version the page showed when they answered. Required for "allow":
-    #: a yes is to what they were shown, never to one written since.
+    #: The version the page showed when they answered. Required for "allow"
+    #: and "broken": an answer is to what they were shown, never to one
+    #: written since.
     artifact_id: UUID | None = None
+    #: With "broken": what the version reported as it failed.
+    detail: str = Field("", max_length=300)
 
 
 @router.put("/{app_id}/version")
@@ -139,9 +144,11 @@ def answer_for_own_version(
 ) -> dict:
     """The caller's answer about their own version of this app (#982,
     ``service/app_versions.py``): ``undo`` it, ``allow`` or ``refuse`` what a
-    waiting one uses on top of the app, or ``keep`` theirs once told the app
-    has a newer version. Theirs alone: nothing here touches the app as others
-    see it, or anything it reads. Answers the app as they are served it now.
+    waiting one uses on top of the app, ``keep`` theirs once told the app
+    has a newer version, or say it is ``broken``: their page drew it, it
+    failed, and the app as made drew in its place. Theirs alone: nothing here
+    touches the app as others see it, or anything it reads. Answers the app
+    as they are served it now.
     """
     project = get_project_for_user(project_id, user, session)
     found = listed_app(session, project.id, app_id)
@@ -155,7 +162,10 @@ def answer_for_own_version(
         keep_mine(session, project.id, app_id, user.id, found[1].version)
     else:
         own = own_of(session, project.id, app_id, user.id)
-        if body.action == "allow" and (own is None or body.artifact_id is None or str(body.artifact_id) != own.artifact_id):
+        if body.action in _NAMES_A_VERSION and (own is None or body.artifact_id is None or str(body.artifact_id) != own.artifact_id):
             raise HTTPException(status_code=HTTP_409_CONFLICT, detail="That version changed since you were asked. Look again.")
-        answer_access(session, project.id, app_id, user.id, allowed=body.action == "allow")
+        if body.action == "broken":
+            did_not_work(session, project.id, app_id, user.id, why=body.detail)
+        else:
+            answer_access(session, project.id, app_id, user.id, allowed=body.action == "allow")
     return {"app": app_card(session, project.id, app_id, user.id)}

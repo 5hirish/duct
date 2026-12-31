@@ -3784,6 +3784,10 @@ msgstr ""
 msgid "Ask Duct something"
 msgstr ""
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "Ask Duct to fix it"
+msgstr ""
+
 #: src/components/apps/AppsInvite.jsx
 #: src/components/apps/AppsView.jsx
 msgid "Ask Duct to make one"
@@ -9876,6 +9880,10 @@ msgstr ""
 msgid "It refused the saved API key. Reconnect with a new one to use it again."
 msgstr ""
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "It reported: {said}"
+msgstr ""
+
 #: src/components/apps/AppChangeCard.jsx
 msgid "It runs on your AI account. Duct has no price for this model, so it can’t say how much."
 msgstr ""
@@ -10258,6 +10266,10 @@ msgstr ""
 #: src/components/editor/PlayerFrame.jsx
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Leave full screen"
+msgstr ""
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Leave it"
 msgstr ""
 
 #: src/components/connections/EndpointProviderCard.jsx
@@ -10857,6 +10869,10 @@ msgstr ""
 
 #: src/lib/agentScopes.js
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
+msgstr ""
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Make that change again so it works."
 msgstr ""
 
 #: src/components/insights/ToolApproval.jsx
@@ -12499,6 +12515,10 @@ msgstr ""
 
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Nothing in this list matches “{query}”."
+msgstr ""
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Nothing in your project was touched."
 msgstr ""
 
 #: src/components/insights/Desk.jsx
@@ -18833,6 +18853,14 @@ msgstr ""
 msgid "The card quotes your real verdict."
 msgstr ""
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "The change you made to this page did not work when I opened it: {asked}"
+msgstr ""
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "The change you made to this page did not work when I opened it."
+msgstr ""
+
 #: src/components/onboarding/ProviderStep.jsx
 msgid "The ChatGPT sign-in has lapsed"
 msgstr ""
@@ -22666,6 +22694,10 @@ msgstr ""
 
 #: src/components/canvas/CanvasStart.jsx
 msgid "Your canvases"
+msgstr ""
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Your change didn’t work, so {title} is as it was."
 msgstr ""
 
 #: src/components/apps/AppChangeLine.jsx

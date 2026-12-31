@@ -18,10 +18,21 @@ Three facts, each in a store that already existed:
 * **Which one a member sees now** is one ``app_store_entries`` row
   (``kind = "own"``, ``key = <user id>``), beside the grants that member gave
   the same app: on, off (undone, and kept), or waiting for a yes to something
-  the new version uses that the app did not.
+  the new version uses that the app did not. It also holds the version of
+  theirs that came before (``Own.before``, one step and no further): that one
+  stays in the app's place while a newer one waits, and comes back when the
+  newer one is refused or fails as drawn. A second change never costs them
+  the first.
 * **That it happened** is an ``activity_logs`` row (``app.changed``,
-  ``app.change_undone``, ``app.change_brought_back``) and a product event
-  naming the app by its shipped key and carrying no words.
+  ``app.change_undone``, ``app.change_brought_back``,
+  ``app.change_did_not_work``) and a product event naming the app by its
+  shipped key and carrying no words.
+
+A version passes the checks every app passes before it is stored
+(``agents/artifacts/app.py``), so one that does not build never takes the
+app's place. One that builds and then fails as drawn is the page's to catch:
+it shows the app as made, makes sure that one draws, and says so here
+(``did_not_work``). The member gets the app back and a line that says why.
 
 What a member's version may reach is what the app it stands in for may reach,
 under the same answers: the host keys storage and grants by ``app_of`` (the
@@ -77,8 +88,15 @@ WHAT_MAX_CHARS = 160
 ACTION_CHANGED = "app.changed"
 ACTION_UNDONE = "app.change_undone"
 ACTION_BROUGHT_BACK = "app.change_brought_back"
+ACTION_DID_NOT_WORK = "app.change_did_not_work"
 EVENT_CHANGED = "app_changed"
 EVENT_UNDONE = "app_change_undone"
+#: How often a change that built still failed as drawn: the number the
+#: ten-change test (#982) measured once, kept counting.
+EVENT_DID_NOT_WORK = "app_change_did_not_work"
+#: As much of what a failed version reported as is kept, for the member to
+#: hand back to Duct. It is the version's own text: data, shown to them alone.
+WHY_MAX_CHARS = 200
 
 
 @dataclass(frozen=True)
@@ -102,6 +120,16 @@ class Own:
     #: The connected data beyond the app's own that the member said yes to,
     #: by entity. A later version that reads another one asks again.
     allowed: tuple[str, ...] = ()
+    #: Their newest change failed as drawn on their own page, with what it
+    #: reported (``why``) and what it was to do (``failed``). Not their choice,
+    #: so the page tells them. With a version of theirs before it they are
+    #: back on that one (``on``); with none, on the app as made (``off``).
+    broken: bool = False
+    why: str = ""
+    failed: tuple[str, ...] = ()
+    #: Their version that was in the app's place when this one was written,
+    #: as an ``Own``'s own fields. See the module's note.
+    before: dict | None = None
 
 
 def own_group_id(app_id: UUID, user_id: UUID) -> UUID:
@@ -209,8 +237,15 @@ def _read(value: bytes | None) -> Own | None:
         held = json.loads((value or b"").decode("utf-8"))
     except (ValueError, UnicodeDecodeError):
         return None
+    return _own(held)
+
+
+def _own(held: Any, *, inner: bool = False) -> Own | None:
+    """An ``Own`` from what a state row holds. ``inner`` is the one kept
+    under ``before``: it carries no ``before`` of its own."""
     if not isinstance(held, dict) or held.get("state") not in _STATES or _uuid(held.get("artifact_id")) is None:
         return None
+    before = None if inner else _own(held.get("before"), inner=True)
     return Own(
         artifact_id=str(held["artifact_id"]),
         state=held["state"],
@@ -221,7 +256,17 @@ def _read(value: bytes | None) -> Own | None:
         kept_at=int(held.get("kept_at") or 0),
         refused=bool(held.get("refused")),
         allowed=tuple(entity for entity in held.get("allowed") or [] if isinstance(entity, str)),
+        broken=bool(held.get("broken")),
+        why=str(held.get("why") or "")[:WHY_MAX_CHARS],
+        failed=tidy_what(held.get("failed")),
+        before=asdict(before) if before is not None else None,
     )
+
+
+def _step_back(own: Own) -> dict:
+    """``own`` as the one kept under a newer version's ``before``: in the
+    app's place, with nothing asked of it and nothing behind it."""
+    return asdict(replace(own, state=STATE_ON, needs=(), refused=False, broken=False, why="", failed=(), before=None))
 
 
 def _write(db: Session, project_id: UUID, app_id: UUID, user_id: UUID, own: Own) -> Own:
@@ -264,11 +309,22 @@ def version_row(db: Session, project_id: UUID, app_id: UUID, user_id: UUID, own:
     return row
 
 
+def served(db: Session, project_id: UUID, app_id: UUID, user_id: UUID, own: Own | None) -> Artifact | None:
+    """The version of theirs ``own`` puts in the app's place: itself when it
+    is on, the one before it while it waits for their yes, else none."""
+    if own is None:
+        return None
+    if own.state == STATE_ON:
+        return version_row(db, project_id, app_id, user_id, own)
+    if own.state == STATE_WAITING:
+        return version_row(db, project_id, app_id, user_id, _own(own.before, inner=True))
+    return None
+
+
 def shown_to(db: Session, project_id: UUID, app_id: UUID, user_id: UUID) -> Artifact | None:
     """The version this member is served in the app's place, or None when
     they see the app as everyone does."""
-    own = own_of(db, project_id, app_id, user_id)
-    return version_row(db, project_id, app_id, user_id, own) if own is not None and own.state == STATE_ON else None
+    return served(db, project_id, app_id, user_id, own_of(db, project_id, app_id, user_id))
 
 
 def duct_is_newer(own: Own, app_version: int) -> bool:
@@ -320,9 +376,17 @@ def adopt(db: Session, *, project_id: UUID, user_id: UUID, row: Artifact, what: 
     before = own_of(db, project_id, app_id, user_id)
     allowed = before.allowed if before is not None else ()
     needs = _needs(db, project_id, app_id, user_id, row, allowed)
+    # What they are looking at now stays theirs to fall back on: the version
+    # that is on, or the one still standing in for another that waits.
+    kept = None
+    if before is not None and before.artifact_id != str(row.id):
+        if before.state == STATE_ON and version_row(db, project_id, app_id, user_id, before) is not None:
+            kept = _step_back(before)
+        elif before.state == STATE_WAITING:
+            kept = before.before
     own = _write(db, project_id, app_id, user_id, Own(
         artifact_id=str(row.id), state=STATE_WAITING if needs else STATE_ON, what=tidy_what(what),
-        at=utcnow().isoformat(), from_version=int(mark.get("from_version") or 0), needs=needs, allowed=allowed,
+        at=utcnow().isoformat(), from_version=int(mark.get("from_version") or 0), needs=needs, allowed=allowed, before=kept,
     ))
     _record(db, project_id, row, user_id, ACTION_CHANGED, f"Changed how “{row.title}” works, for themselves", EVENT_CHANGED)
     db.commit()
@@ -340,10 +404,41 @@ def undo(db: Session, project_id: UUID, app_id: UUID, user_id: UUID) -> Own | No
     brought back; nothing the app reads or keeps is touched."""
     own = own_of(db, project_id, app_id, user_id)
     row = version_row(db, project_id, app_id, user_id, own)
-    if own is None or row is None or own.state == STATE_OFF:
+    if own is None or row is None:
+        return own
+    if own.broken:
+        # They read that their change did not work and left it: nothing more
+        # to tell them, and what they are on (an earlier version of theirs,
+        # or the app as made) stays as it is.
+        own = _write(db, project_id, app_id, user_id, replace(own, broken=False, why="", failed=()))
+        db.commit()
+        return own
+    if own.state == STATE_OFF:
         return own
     own = _write(db, project_id, app_id, user_id, replace(own, state=STATE_OFF, refused=False))
     _record(db, project_id, row, user_id, ACTION_UNDONE, f"Undid their change to “{row.title}”", EVENT_UNDONE)
+    db.commit()
+    return own
+
+
+def did_not_work(db: Session, project_id: UUID, app_id: UUID, user_id: UUID, *, why: str = "") -> Own | None:
+    """The member's page drew their version, it failed, and the app as made
+    drew in its place. They go back to what they had before that change: the
+    version of theirs before it, or the app as made. ``why`` is what the
+    version reported, kept with what the change was to do so Duct can be
+    asked to make it again."""
+    own = own_of(db, project_id, app_id, user_id)
+    row = version_row(db, project_id, app_id, user_id, own)
+    if own is None or row is None or own.state != STATE_ON:
+        return own
+    said = " ".join(str(why or "").split())[:WHY_MAX_CHARS]
+    earlier = _own(own.before, inner=True)
+    if earlier is not None and version_row(db, project_id, app_id, user_id, earlier) is not None:
+        told = replace(earlier, allowed=own.allowed, broken=True, why=said, failed=own.what)
+    else:
+        told = replace(own, state=STATE_OFF, refused=False, broken=True, why=said, failed=own.what, before=None)
+    own = _write(db, project_id, app_id, user_id, told)
+    _record(db, project_id, row, user_id, ACTION_DID_NOT_WORK, f"Their change to “{row.title}” did not work, so it was set aside", EVENT_DID_NOT_WORK)
     db.commit()
     return own
 
@@ -355,7 +450,9 @@ def bring_back(db: Session, project_id: UUID, app_id: UUID, user_id: UUID) -> Ow
     if own is None or row is None or own.state != STATE_OFF:
         return own
     needs = _needs(db, project_id, app_id, user_id, row, own.allowed)
-    own = _write(db, project_id, app_id, user_id, replace(own, state=STATE_WAITING if needs else STATE_ON, needs=needs, refused=False))
+    own = _write(db, project_id, app_id, user_id, replace(
+        own, state=STATE_WAITING if needs else STATE_ON, needs=needs, refused=False, broken=False, why="", failed=(),
+    ))
     _record(db, project_id, row, user_id, ACTION_BROUGHT_BACK, f"Brought back their change to “{row.title}”")
     db.commit()
     return own
@@ -385,7 +482,13 @@ def answer_access(db: Session, project_id: UUID, app_id: UUID, user_id: UUID, *,
         allowed = tuple(sorted(set(own.allowed) | entities_beyond_the_app(row)))
         own = _write(db, project_id, app_id, user_id, replace(own, state=STATE_ON, needs=(), allowed=allowed))
     else:
-        own = _write(db, project_id, app_id, user_id, replace(own, state=STATE_OFF, refused=True))
+        # "Say no and it stays as it is": the version of theirs it would have
+        # replaced stays in the app's place, and with none, the app as made.
+        earlier = _own(own.before, inner=True)
+        if earlier is not None and version_row(db, project_id, app_id, user_id, earlier) is not None:
+            own = _write(db, project_id, app_id, user_id, replace(earlier, allowed=own.allowed))
+        else:
+            own = _write(db, project_id, app_id, user_id, replace(own, state=STATE_OFF, refused=True, before=None))
     db.commit()
     return own
 
@@ -401,9 +504,12 @@ def keep_mine(db: Session, project_id: UUID, app_id: UUID, user_id: UUID, app_ve
     return own
 
 
-def changed_card(own: Own, app_version: int) -> dict:
-    """What the app's page is told about a member's version of it."""
+def changed_card(own: Own, app_version: int, shown: Artifact | None = None) -> dict:
+    """What the app's page is told about a member's version of it. ``shown``
+    is the version of theirs in the app's place now (``served``), which is
+    not ``artifact_id`` while that one waits for their yes."""
     return {
+        "shown": str(shown.id) if shown is not None else "",
         "state": own.state,
         "artifact_id": own.artifact_id,
         "what": list(own.what),
@@ -411,14 +517,18 @@ def changed_card(own: Own, app_version: int) -> dict:
         "needs": list(own.needs),
         "refused": own.refused,
         "newer": duct_is_newer(own, app_version),
+        "broken": own.broken,
+        "why": own.why,
+        "failed": list(own.failed),
     }
 
 
 __all__ = [
-    "ACTION_BROUGHT_BACK", "ACTION_CHANGED", "ACTION_UNDONE", "EVENT_CHANGED", "EVENT_UNDONE", "OWN_META",
+    "ACTION_BROUGHT_BACK", "ACTION_CHANGED", "ACTION_DID_NOT_WORK", "ACTION_UNDONE", "EVENT_CHANGED", "EVENT_DID_NOT_WORK",
+    "EVENT_UNDONE", "OWN_META",
     "OWN_NAMESPACE", "STATE_OFF", "STATE_ON", "STATE_WAITING", "WHAT_MAX_CHARS", "WHAT_MAX_LINES", "Own",
-    "adopt", "allowed_entities", "answer_access", "app_of", "bring_back", "changed_card", "duct_is_newer",
+    "adopt", "allowed_entities", "answer_access", "app_of", "bring_back", "changed_card", "did_not_work", "duct_is_newer",
     "entities_beyond_the_app", "is_theirs", "keep_mine", "new_uses",
-    "own_group_id", "own_mark", "own_of", "owner_of", "owns_of", "shown_to", "tidy_what", "undo",
+    "own_group_id", "own_mark", "own_of", "owner_of", "owns_of", "served", "shown_to", "tidy_what", "undo",
     "uses_beyond_the_app", "version_row",
 ]

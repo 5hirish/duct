@@ -36,7 +36,7 @@ from models.artifact import Artifact
 from models.membership import ProjectMember
 from models.project import Project
 from service.app_host.shipped import shipped_key_of
-from service.app_versions import STATE_ON, Own, changed_card, owns_of, version_row
+from service.app_versions import Own, changed_card, owns_of, served, version_row
 from service.artifact_store import ArtifactType, artifact_type
 
 #: How many apps one person pins on one project: each pin is a row of its own
@@ -205,7 +205,7 @@ def _card(listing: AppListing, row: Artifact, own: Own | None = None, mine: Arti
         "updated_at": drawn.created_at.isoformat(),
         # Their own version of it: on, undone or waiting for a yes. None for
         # an app they see as everyone does and always have.
-        "changed": changed_card(own, row.version) if own is not None else None,
+        "changed": changed_card(own, row.version, mine) if own is not None else None,
     }
 
 
@@ -214,10 +214,9 @@ def _cards(db: Session, project_id: UUID, user_id: UUID | None, only: Collection
     cards = []
     for listing, row in _listed(db, project_id, only=only):
         own = owns.get(listing.app_id)
-        mine = version_row(db, project_id, listing.app_id, user_id, own) if own is not None and user_id is not None else None
-        if own is not None and mine is None:
+        if own is not None and (user_id is None or version_row(db, project_id, listing.app_id, user_id, own) is None):
             own = None  # a state row that names no version of theirs says nothing
-        cards.append(_card(listing, row, own, mine if own is not None and own.state == STATE_ON else None))
+        cards.append(_card(listing, row, own, served(db, project_id, listing.app_id, user_id, own) if own is not None else None))
     return cards
 
 

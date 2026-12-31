@@ -633,6 +633,13 @@ export function clipLog(value, max = 200) {
 // --- Drawing a run ---------------------------------------------------------------------
 
 /**
+ * What an app's page reports when Duct's own kit never reached it: the
+ * network's doing or Duct's, never the app's (lib/reactApp.js says it,
+ * lib/ownVersion.js tells it from an app that broke).
+ */
+export const KIT_MISSING = "Duct's kit did not load";
+
+/**
  * Why an artifact could not be shown, as a code. The person gets a sentence
  * for it and an agent gets the code with its facts; nobody parses a message.
  */

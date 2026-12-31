@@ -3489,6 +3489,10 @@ msgstr "向 Duct 询问你的网站"
 msgid "Ask Duct something"
 msgstr "询问 Duct 一些事情"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "Ask Duct to fix it"
+msgstr "让 Duct 修复"
+
 #: src/components/apps/AppsInvite.jsx
 #: src/components/apps/AppsView.jsx
 msgid "Ask Duct to make one"
@@ -9120,6 +9124,10 @@ msgstr "它会读取你的 README 和文档，向你展示将发送的内容，�
 msgid "It refused the saved API key. Reconnect with a new one to use it again."
 msgstr "它拒绝了保存的 API 密钥。请使用新密钥重新连接以再次使用它。"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "It reported: {said}"
+msgstr "它报告：{said}"
+
 #: src/components/apps/AppChangeCard.jsx
 msgid "It runs on your AI account. Duct has no price for this model, so it can’t say how much."
 msgstr "它在你的 AI 账户上运行。Duct 没有该模型的价格信息，因此无法估计金额。"
@@ -9495,6 +9503,10 @@ msgstr "已学习"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Leave full screen"
 msgstr "退出全屏"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Leave it"
+msgstr "保持原样"
 
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "Leave it empty if your server doesn’t ask for one."
@@ -10038,6 +10050,10 @@ msgstr "制作一个供我的客户使用的价格计算器"
 #: src/lib/agentScopes.js
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
 msgstr "使用你在 Duct 中保存的 AI 密钥生成图片（提供商将据此向你收费）"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Make that change again so it works."
+msgstr "重新进行该修改以使其生效。"
 
 #: src/components/insights/ToolApproval.jsx
 msgid "Make the change"
@@ -11558,6 +11574,10 @@ msgstr "窗口中无内容"
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Nothing in this list matches “{query}”."
 msgstr "此列表中没有内容与“{query}”匹配。"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Nothing in your project was touched."
+msgstr "你的项目未作任何改动。"
 
 #: src/components/insights/Desk.jsx
 msgid "Nothing is connected right now."
@@ -17475,6 +17495,14 @@ msgstr "卡片与页面一样引用了示例。"
 msgid "The card quotes your real verdict."
 msgstr "卡片引用了你的真实结论。"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "The change you made to this page did not work when I opened it: {asked}"
+msgstr "我打开此页面时，你所作的修改未生效：{asked}"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "The change you made to this page did not work when I opened it."
+msgstr "我打开此页面时，你所作的修改未生效。"
+
 #: src/components/onboarding/ProviderStep.jsx
 msgid "The ChatGPT sign-in has lapsed"
 msgstr "ChatGPT 登录已过期"
@@ -21121,6 +21149,10 @@ msgstr "你的业务"
 #: src/components/canvas/CanvasStart.jsx
 msgid "Your canvases"
 msgstr "你的画布"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Your change didn’t work, so {title} is as it was."
+msgstr "你的修改未生效，因此 {title} 保持原样。"
 
 #: src/components/apps/AppChangeLine.jsx
 msgid "Your change is kept: ask Duct to bring it back."

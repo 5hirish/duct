@@ -7,7 +7,8 @@
 //   npm run dev                               # terminal 2, on :3003 (its backend calls are rerouted below)
 //   node scripts/smoke-agent-workspaces.mjs   # terminal 3; screenshots land in ./smoke-shots
 //
-// The last journey is an app's own page with Duct's chat beside it (#981).
+// The last journey is an app's own page with Duct's chat beside it (#981),
+// and then that app changed for the person looking at it (#982).
 //
 // Playwright comes from site/ (the only workspace that installs it); the
 // browser needs `npx --prefix ../site playwright install chromium` once.
@@ -29,6 +30,8 @@ const MOCK = process.env.MOCK || "http://localhost:8012";
 const OUT = process.env.OUT || "./smoke-shots";
 mkdirSync(OUT, { recursive: true });
 const errors = [];
+// What the journey's deliberately broken app throws: the one error a run is meant to hold.
+const PLANTED = "smoke: this changed app throws";
 
 // Chromium, as CI runs it. ENGINE=webkit is the desktop app's engine, for a
 // machine that has only that one installed.
@@ -41,8 +44,8 @@ await context.route(/^http:\/\/localhost:8002\//, (route) =>
 );
 const page = await context.newPage();
 page.setDefaultTimeout(90000);
-page.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 300)); });
-page.on("pageerror", (e) => errors.push("PAGEERROR " + String(e).slice(0, 300)));
+page.on("console", (m) => { if (m.type() === "error" && !m.text().includes(PLANTED)) errors.push(m.text().slice(0, 300)); });
+page.on("pageerror", (e) => { if (!String(e).includes(PLANTED)) errors.push("PAGEERROR " + String(e).slice(0, 300)); });
 page.on("response", (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.request().method()} ${r.url()}`); });
 
 async function shot(name) {
@@ -255,6 +258,26 @@ await shot("audit-3-recovered");
 const studio = SOLO_APPS.find((app) => app.shipped === "post-studio");
 const studioRow = { ...SOLO_APP_ROWS[studio.artifact_id], project_id: "p1" };
 const beside = { reads: 0, sessions: [], conversation: null, changed: false };
+// Her own versions of the app (#982), as Duct would have stored them: one that
+// renames a section, and one that builds and then throws as it is drawn.
+const withFile = (id, name, change) => ({
+  ...studioRow, id, meta: { ...studioRow.meta, app: { ...studioRow.meta.app, files: { ...studioRow.meta.app.files, [name]: change(studioRow.meta.app.files[name]) } } },
+});
+const hers = withFile("a9959000-0000-4000-8000-0000000000e1", "Lists.jsx", (source) => source.replace('title="Going out"', 'title="Scheduled"'));
+const broken = withFile("a9959000-0000-4000-8000-0000000000e2", studioRow.meta.app.entry, (source) => `throw new Error(${JSON.stringify(PLANTED)});\n${source}`);
+const versions = { [studioRow.id]: studioRow, [hers.id]: hers, [broken.id]: broken };
+// What the list says of her version, and every answer she gave about it.
+const own = { card: null, answers: [] };
+const ownCard = (row, state, more = {}) => ({
+  state, shown: state === "on" ? row.id : "", artifact_id: row.id, what: ["Going out is called Scheduled."], at: new Date().toISOString(),
+  needs: [], refused: false, newer: false, broken: false, why: "", failed: [], ...more,
+});
+const listedApps = () => appsResponse({
+  pinned: 3, members: 1,
+  apps: SOLO_APPS.map((app) => (app.app_id !== studio.app_id ? app : {
+    ...app, changed: own.card, artifact_id: own.card?.shown || studioRow.id,
+  })),
+});
 await context.route(/^http:\/\/localhost:8002\/api\/(user\/(apps|artifacts)\b|agents\/insights\/sessions$|providers\/status$)/, (route) => {
   const request = route.request();
   const { pathname, searchParams } = new URL(request.url());
@@ -269,9 +292,17 @@ await context.route(/^http:\/\/localhost:8002\/api\/(user\/(apps|artifacts)\b|ag
   }
   // One AI account connected: with none the chat says so and its box waits.
   if (pathname === "/api/providers/status") return answer({ providers: [{ id: "anthropic", label: "Anthropic", source: "user", reachable: true, stored: true, can: ["writing"] }] });
-  if (pathname === "/api/user/apps") return answer(appsResponse({ pinned: 3, members: 1 }));
+  if (pathname === "/api/user/apps") return answer(listedApps());
   if (pathname === `/api/user/apps/${studio.app_id}/chat`) return answer({ conversation_id: beside.conversation });
-  if (pathname === `/api/user/apps/${studioRow.id}/call`) {
+  if (pathname === `/api/user/apps/${studio.app_id}/version` && request.method() === "PUT") {
+    const said = request.postDataJSON();
+    own.answers.push(said);
+    // As service/app_versions.py answers them: leaving a failed change only clears its line.
+    if (said.action === "undo") own.card = own.card.broken ? { ...own.card, broken: false, why: "", failed: [] } : { ...own.card, state: "off", shown: "" };
+    if (said.action === "broken") own.card = { ...own.card, state: "off", shown: "", broken: true, why: said.detail || "", failed: own.card.what };
+    return answer({ app: listedApps().apps.find((app) => app.app_id === studio.app_id) });
+  }
+  if (Object.keys(versions).some((id) => pathname === `/api/user/apps/${id}/call`)) {
     if (request.postDataJSON()?.name !== "read_posts") return called({ recorded: true });
     beside.reads += 1;
     return called(beside.changed ? POST_STUDIO.changed : POST_STUDIO.waiting);
@@ -280,7 +311,8 @@ await context.route(/^http:\/\/localhost:8002\/api\/(user\/(apps|artifacts)\b|ag
     const { structured_json: _run, ...head } = studioRow;
     return answer(head);
   }
-  if (pathname === `/api/user/artifacts/${studioRow.id}`) return answer(studioRow);
+  const stored = versions[pathname.replace("/api/user/artifacts/", "")];
+  if (stored) return answer(stored);
   return route.fallback();
 });
 const inApp = page.frameLocator(`iframe[title="${studio.title}"]`);
@@ -352,6 +384,71 @@ if (!reopened.every((body) => body.conversation_id === beside.conversation && bo
 if ((await (await fetch(`${MOCK}/__mock/messages`)).json()).length !== sentBefore) throw new Error("reopening the chat sent a message");
 console.log("app chat: reopened on the same conversation, nothing sent");
 await shot("app-chat-5-reopened");
+
+// ---------------------------------------------------------------- the app changed for her (#982)
+// Her version takes the app's place, at the same address, with one line that says so and holds Undo.
+const line = (words) => page.getByText(words);
+own.card = ownCard(hers, "on");
+await page.reload();
+await inApp.getByRole("heading", { name: "Scheduled" }).waitFor({ timeout: 60000 });
+await line("Changed when you asked").waitFor({ timeout: 15000 });
+await line("Going out is called Scheduled.").waitFor();
+console.log("app change: her version is in the app's place");
+await shot("app-change-1-changed");
+
+// Undo gives the app back as it was made, without leaving the page.
+await page.getByRole("button", { name: "Undo the change" }).click();
+await inApp.getByRole("heading", { name: "Going out" }).waitFor({ timeout: 30000 });
+await line("is back to how Duct made it").waitFor({ timeout: 15000 });
+if (JSON.stringify(own.answers) !== JSON.stringify([{ action: "undo", artifact_id: hers.id }])) {
+  throw new Error(`Undo answered ${JSON.stringify(own.answers)}`);
+}
+console.log("app change: Undo gives the app back as it was made");
+await shot("app-change-2-undone");
+
+// A version that fails as drawn never stays in a working app's place: the app
+// as made is put there, and once that one has drawn Duct is told which broke.
+own.answers.length = 0;
+own.card = ownCard(broken, "on");
+await page.reload();
+await inApp.getByText("3 drafts waiting").waitFor({ timeout: 60000 });
+await line("Your change didn’t work, so Post studio is as it was.").waitFor({ timeout: 20000 });
+const [told] = own.answers;
+if (own.answers.length !== 1 || told.action !== "broken" || told.artifact_id !== broken.id || !String(told.detail).includes(PLANTED)) {
+  throw new Error(`the page told Duct ${JSON.stringify(own.answers).slice(0, 300)}`);
+}
+console.log("app change: a version that throws is set aside, and the app as made is shown");
+await shot("app-change-3-did-not-work");
+
+// Asking Duct to fix it types her request, with what the page reported, and sends nothing.
+const messagesBefore = (await (await fetch(`${MOCK}/__mock/messages`)).json()).length;
+await page.getByRole("button", { name: "Ask Duct to fix it" }).click();
+await until("the request to fix it was not typed into the chat", async () => {
+  const typed = await duct.inputValue().catch(() => "");
+  return typed.startsWith("The change you made to this page did not work when I opened it: Going out is called Scheduled.") && typed.includes(PLANTED) && typed.endsWith("Make that change again so it works.");
+});
+if ((await (await fetch(`${MOCK}/__mock/messages`)).json()).length !== messagesBefore) throw new Error("asking Duct to fix it sent a message");
+// Leaving it says nothing more: no line, and not the line of a change she undid.
+await page.getByRole("button", { name: "Leave it" }).click();
+await until("the line about the failed change stayed", async () => (await line("Your change didn’t work").count()) === 0);
+if (await line("is back to how").count()) throw new Error("leaving a failed change read as an Undo");
+console.log("app change: fixing it is typed for her, and leaving it says nothing more");
+await shot("app-change-4-typed");
+
+// A version that arrives while she is on the page, as one Duct has just written
+// does: the app has drawn here already, so the page is not what failed, and
+// Duct is told at once, in time to say so in the same answer.
+own.answers.length = 0;
+own.card = ownCard(broken, "on");
+const arrived = Date.now();
+await page.evaluate(() => window.dispatchEvent(new CustomEvent("duct:apps-changed")));
+await line("Your change didn’t work, so Post studio is as it was.").waitFor({ timeout: 20000 });
+await inApp.getByText("3 drafts waiting").waitFor({ timeout: 30000 });
+if (own.answers.length !== 1 || own.answers[0].action !== "broken" || own.answers[0].artifact_id !== broken.id) {
+  throw new Error(`the page told Duct ${JSON.stringify(own.answers).slice(0, 300)}`);
+}
+console.log(`app change: a version that arrives and throws is set aside in ${Date.now() - arrived} ms`);
+await shot("app-change-5-arrived");
 
 } catch (err) {
   ok = false;

@@ -3790,6 +3790,10 @@ msgstr "サイトについてDuctに質問する"
 msgid "Ask Duct something"
 msgstr "Duct に質問する"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "Ask Duct to fix it"
+msgstr "Ductに修正を依頼する"
+
 #: src/components/apps/AppsInvite.jsx
 #: src/components/apps/AppsView.jsx
 msgid "Ask Duct to make one"
@@ -9882,6 +9886,10 @@ msgstr "READMEとドキュメントを読み込み、送信する内容を表示
 msgid "It refused the saved API key. Reconnect with a new one to use it again."
 msgstr "保存されたAPIキーが拒否されました。新しいキーで再接続して、再度使用してください。"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "It reported: {said}"
+msgstr "報告内容: {said}"
+
 #: src/components/apps/AppChangeCard.jsx
 msgid "It runs on your AI account. Duct has no price for this model, so it can’t say how much."
 msgstr "お使いの AI アカウントで実行されます。Duct にはこのモデルの価格情報がないため、金額を表示できません。"
@@ -10265,6 +10273,10 @@ msgstr "学んだこと"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Leave full screen"
 msgstr "全画面表示を終了"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Leave it"
+msgstr "そのままにする"
 
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "Leave it empty if your server doesn’t ask for one."
@@ -10864,6 +10876,10 @@ msgstr "顧客が使用できる料金シミュレーターを作成して"
 #: src/lib/agentScopes.js
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
 msgstr "Ductに保存されたAIキーで画像を生成します（プロバイダーから課金されます）"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Make that change again so it works."
+msgstr "正常に機能するよう、もう一度その変更を行ってください。"
 
 #: src/components/insights/ToolApproval.jsx
 msgid "Make the change"
@@ -12506,6 +12522,10 @@ msgstr "ウィンドウに何もありません"
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Nothing in this list matches “{query}”."
 msgstr "このリストには「{query}」に一致するものがありません。"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Nothing in your project was touched."
+msgstr "プロジェクト内は何も変更されていません。"
 
 #: src/components/insights/Desk.jsx
 msgid "Nothing is connected right now."
@@ -18839,6 +18859,14 @@ msgstr "カードには、ページと同様にサンプルが表示されます
 msgid "The card quotes your real verdict."
 msgstr "カードには実際の評価が表示されます。"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "The change you made to this page did not work when I opened it: {asked}"
+msgstr "このページに加えた変更は、開いた際に機能しませんでした: {asked}"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "The change you made to this page did not work when I opened it."
+msgstr "このページに加えた変更は、開いた際に機能しませんでした。"
+
 #: src/components/onboarding/ProviderStep.jsx
 msgid "The ChatGPT sign-in has lapsed"
 msgstr "ChatGPTのサインインの有効期限が切れました"
@@ -22673,6 +22701,10 @@ msgstr "あなたのビジネス"
 #: src/components/canvas/CanvasStart.jsx
 msgid "Your canvases"
 msgstr "あなたのキャンバス"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Your change didn’t work, so {title} is as it was."
+msgstr "変更が機能しなかったため、{title} は元のままです。"
 
 #: src/components/apps/AppChangeLine.jsx
 msgid "Your change is kept: ask Duct to bring it back."
