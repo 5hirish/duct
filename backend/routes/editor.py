@@ -192,14 +192,23 @@ class Rename(_Body):
 
 
 class Word(_Body):
+    """One word and when it is said. ``endMs`` often runs into the pause
+    after the word: a speech model says a word ends where the next begins.
+    ``soundEndMs`` is where its last sound was heard, from a computer that
+    listened for it (#966); absent from every other transcript. The helper
+    places a cut's edge by it (``heardUntil`` in engine/lib/cut.mjs)."""
+
     text: Annotated[str, StringConstraints(min_length=1, max_length=200)]
     startMs: Annotated[float, Field(ge=0, le=1e9)]
     endMs: Annotated[float, Field(ge=0, le=1e9)]
+    soundEndMs: Annotated[float, Field(ge=0, le=1e9)] | None = None
 
     @model_validator(mode="after")
     def _ends_after_it_starts(self) -> Word:
         if self.endMs < self.startMs or not self.text.strip():
             raise ValueError("a word needs text and an end at or after its start")
+        if self.soundEndMs is not None and not self.startMs <= self.soundEndMs <= self.endMs:
+            raise ValueError("a word's sound ends between its start and its end")
         return self
 
 
@@ -681,7 +690,8 @@ def put_transcript(
     try:
         video = videos.set_transcript(
             session, video, model=body.model, seconds=body.seconds,
-            captions=[w.model_dump() for w in body.captions],
+            # A word nobody listened for has no sound end, and no key for one.
+            captions=[w.model_dump(exclude_none=True) for w in body.captions],
         )
     except videos.EditorConflict as exc:
         raise _conflict(exc) from exc
