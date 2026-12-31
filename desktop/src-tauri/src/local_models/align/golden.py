@@ -24,23 +24,23 @@ import align
 INDEX = {label: i for i, label in enumerate(align.LABELS)}
 SPOKEN = ["Alright,", "um", "it's", "(Duct).", "3rd", "10th", "7", "42", "2026", "day-to-day", "well--known", "café", "MCPs",
           "…", "$5", "東京", " Hello! ", "'tis", "a.b", "11th", "0"]
-# name, the words, frames, salt
+# name, the words, frames, shift
 PATHS = [("plain", ["so", "hello", "all"], 40, 0), ("tight", ["hello", "all"], 12, 5),
          ("numbers", ["take", "42", "$5", "day-to-day"], 60, 11), ("one", ["a"], 3, 2)]
 # Words with times, not all in order, one with no letters.
 CAPS = [{"text": "so", "startMs": 400, "endMs": 700}, {"text": "$5", "startMs": 700, "endMs": 900},
         {"text": "hello", "startMs": 2600, "endMs": 3000}, {"text": "all", "startMs": 2500, "endMs": 2900},
         {"text": "day-to-day", "startMs": 5200, "endMs": 6000}]
-# frames, seconds a frame, the band in seconds, the margin in frames, salt
+# frames, seconds a frame, the band in seconds, the margin in frames, shift
 BANDS = [(400, 0.02, 0.5, 6, 3), (400, 0.0200125, 1.0, 12, 7), (400, 0.02, 0.06, 1, 3)]
 LOUDNESS = [-60, -60, -20, -22, -60, -60, -18, -60, -60, -60, -60, -60, -60, -15, -15, -60, -19, -60]
 
 
-def heard(frames, salt):
+def heard(frames, shift):
     """Log-probabilities for `frames` frames of 29 classes: minus a number of quarters."""
     t = np.arange(frames)[:, None]
     c = np.arange(29)[None, :]
-    return -((t * 31 + c * 17 + t * c + salt) % 23).astype(np.float32) / 4.0
+    return -((t * 31 + c * 17 + t * c + shift) % 23).astype(np.float32) / 4.0
 
 
 def targets(words):
@@ -61,11 +61,11 @@ def targets(words):
 
 def paths():
     out = []
-    for name, words, frames, salt in PATHS:
+    for name, words, frames, shift in PATHS:
         tokens, owner = targets(words)
-        labels, scores, _ = align.forced_align(heard(frames, salt), np.array(tokens, dtype=np.int64))
+        labels, scores, _ = align.forced_align(heard(frames, shift), np.array(tokens, dtype=np.int64))
         spans = align.merge_tokens(labels, np.exp(scores))
-        out.append({"name": name, "words": words, "frames": frames, "salt": salt, "targets": tokens, "owner": owner,
+        out.append({"name": name, "words": words, "frames": frames, "shift": shift, "targets": tokens, "owner": owner,
                     "labels": labels.tolist(), "spans": [[s.start, s.end, round(s.score, 6)] for s in spans]})
     return out
 
@@ -73,10 +73,10 @@ def paths():
 def band():
     tokens, owner = targets([c["text"] for c in CAPS])
     cases = []
-    for frames, spf, seconds, margin, salt in BANDS:
+    for frames, spf, seconds, margin, shift in BANDS:
         first, last = align.band_limits(owner, CAPS, frames, spf, seconds)
-        labels, _, edge = align.forced_align(heard(frames, salt), np.array(tokens, dtype=np.int64), limits=(first, last), margin=margin)
-        cases.append({"frames": frames, "spf": spf, "band": seconds, "margin": margin, "salt": salt,
+        labels, _, edge = align.forced_align(heard(frames, shift), np.array(tokens, dtype=np.int64), limits=(first, last), margin=margin)
+        cases.append({"frames": frames, "spf": spf, "band": seconds, "margin": margin, "shift": shift,
                       "first": first.tolist(), "last": last.tolist(), "labels": labels.tolist(), "edge": bool(edge)})
     return {"caps": CAPS, "targets": tokens, "owner": owner, "cases": cases}
 

@@ -19,8 +19,8 @@ fn golden() -> Value {
 }
 
 /// What `golden.py`'s `emis` builds: every class of every frame, in quarters.
-fn formula(frames: usize, salt: usize, seconds_per_frame: f64) -> Emissions {
-    let logp = (0..frames).flat_map(|t| (0..CLASSES).map(move |c| -(((t * 31 + c * 17 + t * c + salt) % 23) as f32) / 4.0)).collect();
+fn formula(frames: usize, shift: usize, seconds_per_frame: f64) -> Emissions {
+    let logp = (0..frames).flat_map(|t| (0..CLASSES).map(move |c| -(((t * 31 + c * 17 + t * c + shift) % 23) as f32) / 4.0)).collect();
     Emissions { logp, seconds_per_frame }
 }
 
@@ -58,7 +58,7 @@ fn the_best_path_is_the_one_python_finds_tie_for_tie() {
         assert_eq!(sought, tokens_of(case), "{name}: the letters and whose they are");
 
         let frames = case["frames"].as_u64().unwrap() as usize;
-        let heard = formula(frames, case["salt"].as_u64().unwrap() as usize, 0.02);
+        let heard = formula(frames, case["shift"].as_u64().unwrap() as usize, 0.02);
         let found = best_path(&heard, &sought.tokens, &Band::whole(2 * sought.tokens.len() + 1, frames), 0, &GO).unwrap().unwrap();
         assert_eq!(found.labels.iter().map(|l| *l as usize).collect::<Vec<_>>(), numbers(&case["labels"]), "{name}: the class on every frame");
         assert!(!found.edge, "{name}: no band, so no edge to run into");
@@ -92,7 +92,7 @@ fn a_band_is_the_one_python_draws_and_the_path_inside_it_the_same() {
         assert_eq!(limits.first, numbers(&case["first"]), "first frames at ±{} s", case["band"]);
         assert_eq!(limits.last, numbers(&case["last"]), "last frames at ±{} s", case["band"]);
 
-        let heard = formula(frames, case["salt"].as_u64().unwrap() as usize, seconds_per_frame);
+        let heard = formula(frames, case["shift"].as_u64().unwrap() as usize, seconds_per_frame);
         let found = best_path(&heard, &sought.tokens, &limits, case["margin"].as_u64().unwrap() as usize, &GO).unwrap().unwrap();
         assert_eq!(found.labels.iter().map(|l| *l as usize).collect::<Vec<_>>(), numbers(&case["labels"]), "at ±{} s", case["band"]);
         assert_eq!(found.edge, case["edge"].as_bool().unwrap(), "at ±{} s", case["band"]);
