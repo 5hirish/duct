@@ -1551,6 +1551,7 @@ pub fn run() {
             local_models::local_model_cancel,
             local_models::local_model_remove,
             local_models::local_speech_start,
+            local_models::local_edges_start,
             local_models::local_speech_job,
             local_models::local_speech_cancel
         ])

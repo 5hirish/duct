@@ -169,7 +169,7 @@ fn the_noise_floor_is_judged_near_the_word_and_a_voice_that_ended_has_none() {
 /// What the model would hear if it were certain: one class a frame, at the
 /// probability given, written as "letter:frames" runs ("-" is the blank,
 /// "|" the gap). A frame is 20 ms.
-fn certain(runs: &[(char, usize, f32)]) -> Emissions {
+pub fn certain(runs: &[(char, usize, f32)]) -> Emissions {
     let mut logp = Vec::new();
     for (letter, frames, probability) in runs {
         let class = match letter {
@@ -186,7 +186,7 @@ fn certain(runs: &[(char, usize, f32)]) -> Emissions {
     Emissions { logp, seconds_per_frame: 0.02 }
 }
 
-fn silence(emissions: &Emissions) -> Vec<f32> {
+pub fn silence(emissions: &Emissions) -> Vec<f32> {
     vec![0.0; emissions.frames() * SAMPLE_RATE / 50]
 }
 
@@ -326,6 +326,75 @@ fn words_that_cannot_be_this_voices_are_refused_and_a_stop_is_heard() {
 // The listening's arithmetic
 // ---------------------------------------------------------------------------
 
+/// A model that hears what it is told to, whatever the voice: one stretch,
+/// and the stop it was handed is the only thing that ends it early.
+pub struct Says(pub Result<Emissions, Refusal>);
+
+impl Listen for Says {
+    fn hear(&mut self, _: &[f32], stop: &AtomicBool, told: &mut dyn FnMut(usize, usize)) -> Result<Emissions, Refusal> {
+        if stop.load(std::sync::atomic::Ordering::SeqCst) {
+            return Err(Refusal::Stopped);
+        }
+        told(1, 1);
+        self.0.clone()
+    }
+}
+
+/// "so um all" with every letter heard as surely as `so`, `um` and `all` say.
+pub fn so_um_all(so: f32, um: f32, all: f32) -> Emissions {
+    certain(&[('-', 5, 0.9), ('S', 2, so), ('O', 3, so), ('-', 10, 0.9), ('|', 1, 0.9), ('U', 2, um), ('M', 2, um), ('-', 10, 0.9), ('|', 2, 0.9), ('A', 2, all), ('L', 1, all), ('-', 1, 0.9), ('L', 2, all), ('-', 5, 0.9)])
+}
+
+#[test]
+fn no_word_is_moved_when_the_voice_was_only_half_recognised() {
+    let words = said(&[("so", 80, 180), ("um", 380, 500), ("all", 700, 900)]);
+    let placed = |so, um, all| {
+        let heard = so_um_all(so, um, all);
+        place(&words, &heard, &silence(&heard), &GO).unwrap()
+    };
+    // Every word sure, and one in three barely heard (an "um"): the middle word is sure.
+    assert!(clear(&placed(0.9, 0.9, 0.9)));
+    assert!(clear(&placed(0.9, 0.05, 0.9)));
+    // Most of them half heard: not this model's language, or not this voice's words.
+    assert!(!clear(&placed(0.6, 0.6, 0.9)));
+    assert!(!clear(&placed(0.05, 0.05, 0.9)));
+    assert!(!clear(&placed(0.05, 0.05, 0.05)));
+    // On the line is enough, and just under it is not.
+    assert!(clear(&placed(0.8, 0.8, 0.8)) && !clear(&placed(0.79, 0.79, 0.79)));
+    // Of two, the surer one is the middle; a word with no letters is not counted either way.
+    let four = said(&[("so", 80, 180), ("um", 380, 500), ("2026", 600, 650), ("all", 700, 900), ("…", 900, 910)]);
+    let heard = so_um_all(0.9, 0.05, 0.9);
+    let half: Vec<Placed> = place(&four, &heard, &silence(&heard), &GO).unwrap().into_iter().filter(|word| word.score != Some(0.9) || word.start_ms < 500).collect();
+    assert_eq!(half.iter().filter_map(|word| word.score).collect::<Vec<_>>(), [0.9, 0.05]);
+    assert!(clear(&half));
+    // Nothing with a letter in it: nothing was looked for.
+    assert!(!clear(&place(&said(&[("2026", 0, 100)]), &heard, &silence(&heard), &GO).unwrap()));
+    assert!(!clear(&[]));
+}
+
+#[test]
+fn a_voice_is_heard_then_placed_and_every_way_of_failing_has_its_word() {
+    let words = said(&[("so", 80, 180), ("um", 380, 500), ("all", 700, 900)]);
+    let heard = so_um_all(0.9, 0.8, 0.9);
+    let wave = silence(&heard);
+    let mut steps = Vec::new();
+    let placed = edges(&mut Says(Ok(heard.clone())), &words, &wave, &GO, &mut |done, of| steps.push((done, of))).unwrap();
+    assert_eq!(placed.iter().map(|word| word.start_ms).collect::<Vec<_>>(), [100, 420, 740]);
+    assert_eq!(steps, [(1, 1)]);
+
+    let mut quiet = |_: usize, _: usize| {};
+    // Barely any of it recognised: the words are not moved, and the page is told `unclear`.
+    assert_eq!(edges(&mut Says(Ok(so_um_all(0.05, 0.05, 0.9))), &words, &wave, &GO, &mut quiet), Err(Refusal::Unclear));
+    // What the model could not do, and what a stop did, come through as they are.
+    assert_eq!(edges(&mut Says(Err(Refusal::Broken)), &words, &wave, &GO, &mut quiet), Err(Refusal::Broken));
+    let stop = AtomicBool::new(true);
+    assert_eq!(edges(&mut Says(Ok(heard)), &words, &wave, &stop, &mut quiet), Err(Refusal::Stopped));
+
+    for (refusal, word) in [(Refusal::TooManyWords, "unclear"), (Refusal::NoPath, "unclear"), (Refusal::Unclear, "unclear"), (Refusal::Stopped, "cancelled"), (Refusal::Broken, "speech_failed")] {
+        assert_eq!(refusal.code().as_str(), word, "{refusal:?}");
+    }
+}
+
 #[test]
 fn a_windows_own_frames_are_kept_and_its_context_thrown_away() {
     let (window, context) = (WINDOW_SECONDS * SAMPLE_RATE, CONTEXT_SECONDS * SAMPLE_RATE);
@@ -426,7 +495,7 @@ fn the_real_aligner_puts_words_where_the_python_one_does() {
         None => {
             let mut listener = model::load(&file("DUCT_ALIGN_MODEL")).expect("the runtime loads the model");
             let loaded = began.elapsed();
-            (listener.hear(&wave, &GO).unwrap(), loaded)
+            (listener.hear(&wave, &GO, &mut |_, _| {}).unwrap(), loaded)
         }
     };
     let listened = began.elapsed() - loaded;
@@ -441,6 +510,13 @@ fn the_real_aligner_puts_words_where_the_python_one_does() {
         (whole - loaded - listened).as_millis(),
         wave.len() as f64 / SAMPLE_RATE as f64 / whole.as_secs_f64(),
     );
+
+    // What `clear` decides by, on a real voice in the model's own language.
+    let mut scores: Vec<f64> = placed.iter().filter_map(|word| word.score).collect();
+    scores.sort_by(f64::total_cmp);
+    let barely = scores.iter().filter(|score| **score < LOW_SCORE).count();
+    println!("recognised: the middle word's score is {}; {barely} of {} words barely (under {LOW_SCORE})", scores[scores.len() / 2], scores.len());
+    assert!(clear(&placed), "a real English take must be clear enough to place");
 
     let (mut same, mut near, mut worst) = (0, 0, (0i64, 0usize));
     // How many words the two are as sure of, to a hundredth.

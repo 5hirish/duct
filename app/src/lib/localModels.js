@@ -1,8 +1,12 @@
 /**
  * Models that run on this computer (issue #935).
  *
- * The desktop shell can download an open model and run it here: today one,
- * for transcripts. The shell decides what it downloads (its own pinned list,
+ * The desktop shell can download an open model and run it here: one for
+ * transcripts, and one that puts a transcript's words on their real edges so
+ * a cut lands between two words (issue #966). To a person the two are one
+ * set-up: one press brings both (`speechSetUp`), and only someone who set
+ * their computer up before the second existed is offered it by itself
+ * (`edgesToGet`). The shell decides what it downloads (its own pinned list,
  * never a URL from this page), keeps the files in its data folder, and
  * answers when asked: like the editor's jobs, nothing is pushed, so a
  * download's progress is this file asking again.
@@ -43,6 +47,9 @@ export const LocalCode = Object.freeze({
   // The file is not in a folder she attached (or is gone).
   OUTSIDE_GRANT: "outside_grant",
   SPEECH_FAILED: "speech_failed",
+  // The voice and the words did not match well enough to move any word
+  // (another language, say): they stay where the transcript had them.
+  UNCLEAR: "unclear",
   CANCELLED: "cancelled",
   FAILED: "failed",
 });
@@ -51,6 +58,10 @@ export const LocalCode = Object.freeze({
 // transcription is asked about as often as the editor's own jobs.
 const DOWNLOAD_POLL_MS = 1000;
 const SPEECH_POLL_MS = 700;
+
+/** The work a model does, as the shell's rows name it (`job`). */
+export const JOB_TRANSCRIPTS = "transcripts";
+export const JOB_EDGES = "word_edges";
 
 /** The two places a job can run, as the person's choice is stored. */
 export const PLACE_MAC = "mac";
@@ -243,14 +254,50 @@ export function fallbackAllowed(prefs, jobId) {
  * sent to a key she happens to have.
  */
 export function setUpLocalModel(model, options) {
-  saveLocalUse(model.job, PLACE_MAC);
-  return downloadLocalModel(model.id, options);
+  // Finding word edges is not a job she picks a place for: it follows the transcripts' set-up.
+  if (model.job !== JOB_EDGES) saveLocalUse(model.job, PLACE_MAC);
+  // A set-up in two parts goes on with the first that is not whole. The
+  // shell brings the second after the first by itself.
+  const next = model.parts?.find((part) => part.state !== LocalState.READY) || model;
+  return downloadLocalModel(next.id, options);
 }
 
-/** Stop a download. Stopping is also taking the choice back, so her jobs are not left waiting for it. */
+/**
+ * Stop a download. Stopping is also taking the choice back, so her jobs are
+ * not left waiting for it: unless what she chose is already whole, and only
+ * the part that follows it was still arriving.
+ */
 export async function stopLocalModel(model, options) {
-  const answer = await cancelLocalModel(model.id, options);
-  if (answer.ok && loadLocalPrefs().use[model.job] === PLACE_MAC) saveLocalUse(model.job, "");
+  const parts = model.parts || [model];
+  // The part that is arriving and every part after it: the shell starts the
+  // next by itself, and may have since the page last asked. Stopping a part
+  // that is not arriving does nothing.
+  const first = parts.findIndex((part) => part.state === LocalState.DOWNLOADING);
+  const arriving = first < 0 ? [] : parts.slice(first);
+  let answer = { ok: true };
+  for (const part of arriving.length ? arriving : [model]) {
+    const stopped = await cancelLocalModel(part.id, options);
+    if (!stopped.ok) answer = stopped;
+  }
+  const chosen = parts.find((part) => part.job !== JOB_EDGES);
+  // Only the second part of a set-up was still arriving: what she chose is here and stays chosen.
+  const whole = Boolean(model.parts) && chosen?.state === LocalState.READY;
+  if (answer.ok && chosen && !whole && loadLocalPrefs().use[chosen.job] === PLACE_MAC) saveLocalUse(chosen.job, "");
+  return answer;
+}
+
+/**
+ * Take a model off this computer. The transcript model takes the word-edges
+ * model with it: they arrived as one set-up, and one left behind is 0.4 GB
+ * she has no way to see. Answers for the model she named.
+ */
+export async function removeLocalSetUp(id, local, options) {
+  const answer = await removeLocalModel(id, options);
+  const edges = edgesModel(local);
+  const named = local?.models?.find((model) => model.id === id);
+  if (answer.ok && named?.job === JOB_TRANSCRIPTS && edges && (edges.state !== LocalState.ABSENT || edges.doneBytes > 0)) {
+    await removeLocalModel(edges.id, options);
+  }
   return answer;
 }
 
@@ -263,6 +310,8 @@ export async function stopLocalModel(model, options) {
 export function adoptReadyModels(local, prefs = loadLocalPrefs()) {
   let chosen = prefs;
   for (const model of local?.models ?? []) {
+    // Finding word edges has no place to choose: it runs here or not at all.
+    if (model.job === JOB_EDGES) continue;
     if (model.state !== LocalState.READY || chosen.use[model.job]) continue;
     saveLocalUse(model.job, PLACE_MAC);
     // The caller's own copy carries the choice too, whatever the browser kept.
@@ -354,12 +403,72 @@ export async function resolveSpeechStaysHere({ read = readLocalModels, prefs = l
 // Transcripts
 // ---------------------------------------------------------------------------
 
+function transcriptModel(local) {
+  return local?.models?.find((model) => model.job === JOB_TRANSCRIPTS) || null;
+}
+
+function edgesModel(local) {
+  return local?.models?.find((model) => model.job === JOB_EDGES) || null;
+}
+
+// The word-edges model arriving as the second half of one set-up: the shell
+// started it when the transcript model finished (`chained`), nobody pressed
+// for it. Until it is here the set-up she pressed for is not done.
+function stillBringing(local) {
+  const edges = edgesModel(local);
+  return Boolean(edges?.chained) && edges.state === LocalState.DOWNLOADING;
+}
+
 /**
  * The transcript model on this computer that is ready to use, or null.
- * `models` is a `local_models` answer's list.
+ * `local` is a `local_models` answer. Not while the set-up it came with is
+ * still arriving: one press, one download, one "ready".
  */
 export function readySpeechModel(local) {
-  return local?.models?.find((model) => model.job === "transcripts" && model.state === LocalState.READY) || null;
+  const model = transcriptModel(local);
+  return model?.state === LocalState.READY && !stillBringing(local) ? model : null;
+}
+
+/** The model that finds each word's edges, when it is ready to use; else null. */
+export function readyEdgesModel(local) {
+  const model = edgesModel(local);
+  return model?.state === LocalState.READY ? model : null;
+}
+
+/**
+ * Setting this computer up for transcripts, as the one thing it is to her: a
+ * row shaped like the shell's (`{ id, job, state, bytes, doneBytes, error }`),
+ * with the word-edges model counted in while the two arrive together. `parts`
+ * are the shell's own rows, for the presses (`setUpLocalModel`,
+ * `stopLocalModel`). Null where this computer has no transcript model.
+ *
+ * Once the transcript model is here and nothing is arriving after it, this is
+ * that model's own row: what is still missing is offered apart (`edgesToGet`).
+ */
+export function speechSetUp(local) {
+  const speech = transcriptModel(local);
+  if (!speech) return null;
+  const edges = edgesModel(local);
+  if (!edges || edges.state === LocalState.READY) return speech;
+  const parts = [speech, edges];
+  const both = { bytes: speech.bytes + edges.bytes, doneBytes: speech.doneBytes + edges.doneBytes, parts };
+  if (speech.state !== LocalState.READY) return { ...speech, ...both };
+  if (stillBringing(local)) return { ...speech, ...both, state: LocalState.DOWNLOADING };
+  return speech;
+}
+
+/**
+ * The word-edges model's row when it is the one thing this computer's set-up
+ * lacks: her transcripts work, and one more download would put her cuts
+ * between words. Null when there is nothing to offer: no such model in this
+ * shell, it is here, the transcript model is not, or it is arriving as part
+ * of the set-up she already pressed for.
+ */
+export function edgesToGet(local) {
+  const edges = edgesModel(local);
+  if (!edges || edges.state === LocalState.READY) return null;
+  if (transcriptModel(local)?.state !== LocalState.READY || stillBringing(local)) return null;
+  return edges;
 }
 
 /**
@@ -370,11 +479,29 @@ export function readySpeechModel(local) {
  * answer the backend gives for a piece sent to a provider. Throws
  * `{ code }` with a `LocalCode`.
  */
-export async function hearLocally({ grantId, path, model }, { invoke = tauri, pollMs = SPEECH_POLL_MS, onStart, cancelled = () => false } = {}) {
+export function hearLocally({ grantId, path, model }, options) {
+  return pieceJob("local_speech_start", { grantId, path, model }, options);
+}
+
+/**
+ * The words heard in one piece, put on their real edges on this computer:
+ * the same file `hearLocally` takes and the words heard in it, by whatever
+ * heard them. Resolves `{ model, words }`: the same words in the same order
+ * with new times. Throws `{ code }` with a `LocalCode`; `unclear` means the
+ * voice and the words did not match well enough, and the words are best
+ * left as they were.
+ */
+export function placeLocally({ grantId, path, model, words }, options) {
+  return pieceJob("local_edges_start", { grantId, path, model, words: words.map(({ text, start, end }) => ({ text, start, end })) }, options);
+}
+
+// One piece handed to a model on this computer: started, then asked about
+// until it is done. Both kinds of job are asked about and stopped the same way.
+async function pieceJob(command, args, { invoke = tauri, pollMs = SPEECH_POLL_MS, onStart, cancelled = () => false } = {}) {
   const refuse = (code) => Object.assign(new Error("local speech"), { code: codeOf(code) });
   let started;
   try {
-    started = await invoke("local_speech_start", { grantId, path, model });
+    started = await invoke(command, args);
   } catch (error) {
     throw refuse(error);
   }

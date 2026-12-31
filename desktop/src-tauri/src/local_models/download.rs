@@ -18,6 +18,11 @@
 //! server may send us.
 //!
 //! The page asks how far along it is (`status`); nothing is pushed to it.
+//!
+//! A model may bring another (`manifest::Model::brings`): to the person the
+//! two are one set-up, so when the first is whole the second starts by
+//! itself, and says it came that way (`chained`) so the page can show one
+//! download and not two.
 
 use std::collections::HashMap;
 use std::io::{Read, Write};
@@ -29,7 +34,7 @@ use std::time::Duration;
 use reqwest::StatusCode;
 use sha2::{Digest, Sha256};
 
-use super::manifest::{File, Model};
+use super::manifest::{self, File, Model};
 use super::{device, store, Code};
 
 /// Where a redirect may lead: these hosts and any name under them. Hugging
@@ -202,6 +207,8 @@ struct Active {
     task: tauri::async_runtime::JoinHandle<()>,
     /// Which start this is, so a download that was stopped cannot settle the one after it.
     serial: u64,
+    /// Started by the model before it, not by a press of its own.
+    chained: bool,
 }
 
 #[derive(Default)]
@@ -243,12 +250,32 @@ impl Downloads {
     }
 
     /// Start fetching a model, or go on with one that was stopped. Asking
-    /// again while it runs, or once it is here, changes nothing.
+    /// again while it runs, or once it is here, changes nothing. A model that
+    /// brings another starts that one when its own last file has matched.
     pub fn start(self: &Arc<Self>, root: &Path, model: &'static Model) -> Result<(), Code> {
-        let free = device::free_bytes(&store::folder(root, model));
-        self.start_with(root, model, client()?, |file| model.url(file), free, &RESUME_AFTER)
+        self.begin(root, model, false)
     }
 
+    fn begin(self: &Arc<Self>, root: &Path, model: &'static Model, chained: bool) -> Result<(), Code> {
+        let free = device::free_bytes(&store::folder(root, model));
+        let (this, root_then) = (self.clone(), root.to_path_buf());
+        let then = move || {
+            let Some(next) = model.brings.and_then(manifest::find) else { return };
+            // Nobody pressed anything for this one, so nobody is answered:
+            // why it could not start is kept for whoever asks next.
+            if let Err(code) = this.begin(&root_then, next, true) {
+                lock(&this.inner).failed.insert(next.id, code);
+            }
+        };
+        self.start_then(root, model, client()?, |file| model.url(file), free, &RESUME_AFTER, chained, then)
+    }
+
+    /// Whether this model is arriving because the one before it finished.
+    pub fn chained(&self, id: &str) -> bool {
+        lock(&self.inner).active.as_ref().is_some_and(|active| active.id == id && active.chained)
+    }
+
+    #[cfg(test)]
     fn start_with(
         self: &Arc<Self>,
         root: &Path,
@@ -257,6 +284,24 @@ impl Downloads {
         url: impl Fn(&File) -> String + Send + Sync + 'static,
         free: Option<u64>,
         resume_after: &'static [Duration],
+    ) -> Result<(), Code> {
+        self.start_then(root, model, client, url, free, resume_after, false, || {})
+    }
+
+    /// `then` runs once, after every file matched and this download has let
+    /// go of the folder: never after a stop or a failure, and never for a
+    /// model that was whole already.
+    #[allow(clippy::too_many_arguments)]
+    fn start_then(
+        self: &Arc<Self>,
+        root: &Path,
+        model: &'static Model,
+        client: reqwest::Client,
+        url: impl Fn(&File) -> String + Send + Sync + 'static,
+        free: Option<u64>,
+        resume_after: &'static [Duration],
+        chained: bool,
+        then: impl FnOnce() + Send + 'static,
     ) -> Result<(), Code> {
         let _one_at_a_time = lock(&self.starting);
         let mut inner = lock(&self.inner);
@@ -284,11 +329,16 @@ impl Downloads {
         let done = Arc::new(AtomicU64::new(here));
         let (this, root, counted) = (self.clone(), root.to_path_buf(), done.clone());
         let task = tauri::async_runtime::spawn(async move {
-            let _writing = writing;
             let outcome = fetch_all(&client, model, &url, &root, &counted, resume_after).await;
+            let whole = outcome.is_ok();
             this.settle(serial, model.id, outcome);
+            // Let go first: what `then` starts writes too.
+            drop(writing);
+            if whole {
+                then();
+            }
         });
-        inner.active = Some(Active { id: model.id, done, task, serial });
+        inner.active = Some(Active { id: model.id, done, task, serial, chained });
         Ok(())
     }
 
@@ -841,6 +891,63 @@ pub(super) mod tests {
         assert!(lock(&downloads.inner).active.is_none());
         // A new `Downloads` is the app started again: the disk is what says ready.
         assert_eq!(Downloads::default().status(&root, model).state, "ready");
+    }
+
+    #[test]
+    fn a_model_that_brings_another_starts_it_once_whole_and_only_then() {
+        let data = tempfile::tempdir().unwrap();
+        let root = store::root(data.path());
+        let first = model_of("tiny-first", "0000000000000000000000000000000000000001", &[("encoder.onnx", BODY)]);
+        let second = model_of("tiny-second", "0000000000000000000000000000000000000001", &[("model.onnx", b"edges")]);
+        let downloads = Arc::new(Downloads::default());
+        let brought = serve(b"edges", true, Then::Finish);
+
+        // What `begin` does for a model with `brings`, with the servers a test can stand up.
+        let bring = |from: &Server| {
+            let (this, root_then, address) = (downloads.clone(), root.clone(), brought.url.clone());
+            let then = move || {
+                // The first has let go by now, or this would be answered `busy`.
+                assert_eq!(this.start_then(&root_then, second, plain_client(), move |_| address.clone(), None, ONE_TRY, true, || {}), Ok(()));
+            };
+            let address = from.url.clone();
+            downloads.start_then(&root, first, plain_client(), move |_| address.clone(), None, ONE_TRY, false, then)
+        };
+
+        // The first does not finish: nothing is brought.
+        let dropping = serve(BODY, true, Then::Drop(12));
+        assert_eq!(bring(&dropping), Ok(()));
+        wait_until("the first to fail", || downloads.status(&root, first).state == "failed");
+        assert!(lock(&brought.asked).is_empty());
+        assert_eq!(downloads.status(&root, second).state, "absent");
+
+        // It finishes: the second starts by itself, and says it came that way while it runs.
+        let whole = serve(BODY, true, Then::Finish);
+        assert_eq!(bring(&whole), Ok(()));
+        assert!(!downloads.chained(first.id));
+        wait_until("both to be ready", || downloads.status(&root, second).state == "ready");
+        assert_eq!(downloads.status(&root, first).state, "ready");
+        assert_eq!(lock(&brought.asked).len(), 1);
+        // Done, it is a model like any other.
+        assert!(!downloads.chained(second.id));
+
+        // Asked for again when it is whole already: nothing is brought a second time.
+        assert_eq!(bring(&whole), Ok(()));
+        std::thread::sleep(Duration::from_millis(50));
+        assert_eq!(lock(&brought.asked).len(), 1);
+    }
+
+    #[test]
+    fn a_download_says_whether_a_press_or_the_model_before_it_started_it() {
+        let data = tempfile::tempdir().unwrap();
+        let root = store::root(data.path());
+        let model = model_of("tiny-chained", "0000000000000000000000000000000000000001", &[("model.onnx", BODY)]);
+        let downloads = Arc::new(Downloads::default());
+        let slow = serve(BODY, true, Then::Stall(8));
+        let address = slow.url.clone();
+        assert_eq!(downloads.start_then(&root, model, plain_client(), move |_| address.clone(), None, ONE_TRY, true, || {}), Ok(()));
+        assert!(downloads.chained(model.id) && !downloads.chained("another"));
+        assert!(downloads.cancel(model.id));
+        assert!(!downloads.chained(model.id));
     }
 
     #[test]

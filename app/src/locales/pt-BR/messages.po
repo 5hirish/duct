@@ -2298,6 +2298,14 @@ msgstr "Uma conta conectada precisa ser reconectada antes que o agente possa lê
 msgid "A connection is needed before it can continue."
 msgstr "Uma conexão é necessária antes que possa continuar."
 
+#: src/components/models/YourAiOverview.jsx
+msgid "A cut can clip a word."
+msgstr "Um corte pode comer parte de uma palavra."
+
+#: src/components/editor/CutItDown.jsx
+msgid "A cut can clip the start or end of a word."
+msgstr "Um corte pode comer o começo ou o fim de uma palavra."
+
 #: src/components/workspace/AgentChat.jsx
 msgid "a fallback model"
 msgstr "um modelo alternativo"
@@ -6132,6 +6140,10 @@ msgstr "Cortes aplicados"
 msgid "Cuts ready to review"
 msgstr "Cortes prontos para revisar"
 
+#: src/components/editor/CutItDown.jsx
+msgid "Cuts you make after this finishes are cleaner."
+msgstr "Os cortes que você fizer depois que terminar ficam mais limpos."
+
 #: src/lib/skills.js
 msgid "Cuts your own videos: a short out of a long recording, a vertical version, clips joined with music, the ums taken out."
 msgstr "Corta os seus próprios vídeos: um vídeo curto a partir de uma gravação longa, uma versão vertical, clipes unidos com música, as hesitações removidas."
@@ -8020,6 +8032,11 @@ msgid "Finding a source…"
 msgstr "Procurando uma fonte…"
 
 #: src/components/editor/FindingCuts.jsx
+#: src/components/editor/JobProgress.jsx
+msgid "Finding each word’s start and end"
+msgstr "Encontrando onde cada palavra começa e termina"
+
+#: src/components/editor/FindingCuts.jsx
 msgid "Finding what to cut"
 msgstr "Procurando o que cortar"
 
@@ -8533,6 +8550,10 @@ msgstr "Obter uma chave de {providerName} →"
 #: src/app/(public)/lead/seo-audit/page.jsx
 #~ msgid "Get a new free audit →"
 #~ msgstr "Obter uma nova auditoria gratuita →"
+
+#: src/components/models/LocalSetup.jsx
+msgid "Get cleaner cuts"
+msgstr "Obter cortes mais limpos"
 
 #: src/components/connections/ToolboxHero.jsx
 #: src/components/editor/EditorDesktopHero.jsx
@@ -12724,6 +12745,10 @@ msgstr "Um modelo em {foundAt}"
 #: src/components/audit/AuditWorkspace.jsx
 #~ msgid "One moment — Duct has a quick question"
 #~ msgstr "Só um momento — o Duct tem uma pergunta rápida"
+
+#: src/components/models/LocalSetup.jsx
+msgid "One more download, {total}"
+msgstr "Mais um download, {total}"
 
 #: src/components/share/ShareSheet.jsx
 msgid "One of your figures may still be in there:"
@@ -19325,6 +19350,10 @@ msgstr "Este computador ainda não está configurado para transcrições. Config
 msgid "This computer is ready for transcripts"
 msgstr "Este computador está pronto para transcrições"
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "This computer is ready to make cleaner cuts"
+msgstr "Este computador está pronto para fazer cortes mais limpos"
+
 #: src/components/editor/CutItDown.jsx
 msgid "This computer is ready."
 msgstr "Este computador está pronto."
@@ -19466,6 +19495,10 @@ msgstr "Este Mac está sem espaço. Libere um pouco e grave de novo."
 #: src/app/(app)/settings/models/page.jsx
 msgid "This Mac is ready for transcripts"
 msgstr "Este Mac está pronto para transcrições"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "This Mac is ready to make cleaner cuts"
+msgstr "Este Mac está pronto para fazer cortes mais limpos"
 
 #: src/components/editor/CutItDown.jsx
 msgid "This Mac is ready."
@@ -20023,6 +20056,14 @@ msgstr "As transcrições vão parar até você baixá-lo novamente ou adicionar
 #: src/app/(app)/settings/models/page.jsx
 msgid "Transcripts will then use your online model, which sends the recording’s sound online."
 msgstr "As transcrições usarão seu modelo online, que envia o áudio da gravação para a internet."
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts, and cuts that land between your words. A recording goes online only when this computer can’t finish it."
+msgstr "Transcrições, e cortes que caem entre as suas palavras. Uma gravação só fica online quando este computador não conseguir concluí-la."
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts, and cuts that land between your words. Your recordings never leave it."
+msgstr "Transcrições, e cortes que caem entre as suas palavras. Suas gravações nunca saem dele."
 
 #: src/components/models/YourAiOverview.jsx
 msgid "Transcripts. A recording goes online only when this computer can’t finish it."

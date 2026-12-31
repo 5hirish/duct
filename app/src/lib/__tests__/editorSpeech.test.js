@@ -95,6 +95,130 @@ describe("a recording's words", () => {
   });
 });
 
+describe("words put on their real edges", () => {
+  const EDGES = "wav2vec2-base-960h";
+  // What each piece's transcript says, and where this computer then finds those words.
+  const heardIn = { "000": [{ text: "so", start: 2, end: 2.5 }, { text: "edge", start: 299.9, end: 300.4 }], "001": [{ text: "edge", start: 1.4, end: 1.9 }, { text: "then", start: 4, end: 4.5 }] };
+  const ask = async (mp3) => ({ model: "online", words: heardIn[mp3.slice(1, 4)] });
+  const nudged = async ({ words }) => ({ model: "edges", words: words.map((word) => ({ ...word, start: word.start + 0.12, end: word.end + 0.2 })) });
+  const withEdges = async () => ({ provider: "google_genai", edges: EDGES });
+
+  it("listens to every piece again with its words in hand, and saves the times it found", async () => {
+    const place = vi.fn(nudged);
+    const seen = [];
+    const made = [];
+    const counted = async (id, transcript, where) => {
+      made.push(where);
+      return { id, transcript };
+    };
+    const video = await go("e1", { ask, place, save: counted, plan: withEdges, onProgress: (p) => seen.push(`${p.stage} ${p.done}/${p.total} ${p.edges}`) });
+    // The piece's own file and its own words, whoever heard them: a provider here.
+    expect(place.mock.calls.map(([piece]) => piece)).toEqual([
+      { grantId: "g1", path: ".duct/piece-000.mp3", model: EDGES, words: heardIn["000"] },
+      { grantId: "g1", path: ".duct/piece-001.mp3", model: EDGES, words: heardIn["001"] },
+    ]);
+    // "edge" starts at 299.9 s on the recording in both pieces' transcripts: the
+    // first piece keeps it, as it would have with no placing, and it is saved
+    // where that piece found it. No word is added, dropped or kept twice.
+    expect(video.transcript.captions).toEqual([
+      { text: "so", startMs: 2120, endMs: 2700 },
+      { text: "edge", startMs: 300_020, endMs: 300_600 },
+      { text: "then", startMs: 302_620, endMs: 303_200 },
+    ]);
+    expect(made).toEqual([{ here: false, fellBack: false, aligned: true }]);
+    // Every step says the words will be placed, from the first, and placing is a step of its own after the words.
+    expect(seen.every((step) => step.endsWith(" true"))).toBe(true);
+    expect(seen.slice(-3)).toEqual(["edges 0/2 true", "edges 1/2 true", "edges 2/2 true"]);
+    expect(seen.findIndex((step) => step.startsWith("edges"))).toBeGreaterThan(seen.findIndex((step) => step === "transcribe 2/2 true"));
+  });
+
+  it("is all or nothing: one piece that cannot be placed leaves every word where its transcript had it", async () => {
+    const made = [];
+    const counted = async (id, transcript, where) => {
+      made.push(where.aligned);
+      return { id, transcript };
+    };
+    const asHeard = [
+      { text: "so", startMs: 2000, endMs: 2500 },
+      { text: "edge", startMs: 299_900, endMs: 300_400 },
+      { text: "then", startMs: 302_500, endMs: 303_000 },
+    ];
+    // Another language, a computer that failed at it, a shell too old to know the command, an answer about other words.
+    const unclear = vi.fn(async ({ path, words }) => {
+      if (path.endsWith("001.mp3")) throw Object.assign(new Error("x"), { code: "unclear" });
+      return nudged({ words });
+    });
+    const broken = async () => { throw Object.assign(new Error("x"), { code: "speech_failed" }); };
+    const old = async () => { throw Object.assign(new Error("x"), { code: "failed" }); };
+    const short = async ({ words }) => ({ model: "edges", words: words.slice(1) });
+    for (const [id, place] of [["e2", unclear], ["e3", broken], ["e4", old], ["e5", short]]) {
+      const video = await go(id, { ask, place, save: counted, plan: withEdges });
+      expect(video.transcript.captions, id).toEqual(asHeard);
+    }
+    expect(made).toEqual([false, false, false, false]);
+    // It stopped at the first piece that failed.
+    expect(unclear).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not listen to a piece nothing was said in", async () => {
+    const quiet = async (mp3) => ({ model: "online", words: mp3.slice(1, 4) === "000" ? heardIn["000"] : [] });
+    const place = vi.fn(nudged);
+    const video = await go("e9", { ask: quiet, place, plan: withEdges });
+    expect(place).toHaveBeenCalledTimes(1);
+    expect(video.transcript.captions.map((word) => word.startMs)).toEqual([2120, 300_020]);
+  });
+
+  it("is not asked for where this computer has no such model, and stops with the run", async () => {
+    const place = vi.fn(nudged);
+    const video = await go("e6", { ask, place });
+    expect(place).not.toHaveBeenCalled();
+    expect(video.transcript.captions[0]).toEqual({ text: "so", startMs: 2000, endMs: 2500 });
+
+    // Stopped while it places: the run ends as cancelled and nothing is saved.
+    const saved = vi.fn(save);
+    const stopping = async () => { throw Object.assign(new Error("x"), { code: "cancelled" }); };
+    await expect(go("e7", { ask, place: stopping, save: saved, plan: withEdges })).rejects.toMatchObject({ code: JobCode.CANCELLED });
+    expect(saved).not.toHaveBeenCalled();
+
+    // Busy with another recording's piece: it waits its turn, as hearing does.
+    let calls = 0;
+    const busy = vi.fn(async (piece) => {
+      if (calls++ < 2) throw Object.assign(new Error("x"), { code: "busy" });
+      return nudged(piece);
+    });
+    const one = { audio: { state: "done", result: { seconds: 60, pieces: [{ ...PIECES[0], last: true }] } } };
+    const waited = await go("e8", { invoke: shell(one), ask, place: busy, busyMs: 0, plan: withEdges });
+    expect(busy).toHaveBeenCalledTimes(3);
+    expect(waited.transcript.captions[0].startMs).toBe(2120);
+  });
+
+  it("is in the plan when the model is ready, whoever writes the words", async () => {
+    const prefs = () => ({ use: {}, fallback: {} });
+    const server = async () => ({ provider: "xai", label: "xAI" });
+    const both = async () => ({ models: [{ id: "parakeet-v3", job: "transcripts", state: "ready" }, { id: EDGES, job: "word_edges", state: "ready" }] });
+    expect(await speechPlan({ ask: server, local: both, prefs })).toMatchObject({ here: "parakeet-v3", edges: EDGES });
+    // She chose an online model for the words: they are still placed here.
+    expect(await speechPlan({ ask: server, local: both, prefs: () => ({ use: { transcripts: "online" }, fallback: {} }) })).toMatchObject({ provider: "xai", edges: EDGES });
+    // Not here yet, or a shell that has never heard of it: the plan says so with nothing.
+    const without = async () => ({ models: [{ id: "parakeet-v3", job: "transcripts", state: "ready" }, { id: EDGES, job: "word_edges", state: "absent" }] });
+    expect((await speechPlan({ ask: server, local: without, prefs })).edges).toBe("");
+    expect((await speechPlan({ ask: server, local: async () => ({ models: [{ id: "parakeet-v3", job: "transcripts", state: "ready" }] }), prefs })).edges).toBe("");
+  });
+
+  it("does not call this computer ready while the second half of its set-up is still arriving", async () => {
+    const prefs = () => ({ use: { transcripts: "mac" }, fallback: {} });
+    const server = async () => ({ provider: null });
+    const arriving = async () => ({
+      models: [
+        { id: "parakeet-v3", job: "transcripts", state: "ready", bytes: 660, doneBytes: 660 },
+        { id: EDGES, job: "word_edges", state: "downloading", bytes: 378, doneBytes: 100, chained: true },
+      ],
+    });
+    // One press, one download, one "ready": the card goes on showing the one bar.
+    expect(await speechPlan({ ask: server, local: arriving, prefs })).toMatchObject({ blocked: true, why: "not_ready", local: { id: "parakeet-v3", state: "downloading", bytes: 1038, doneBytes: 760 } });
+  });
+});
+
 describe("words made on this computer", () => {
   const HERE = { models: [{ id: "parakeet-v3", job: "transcripts", state: "ready" }] };
   const prefs = (use = {}, fallback = {}) => () => ({ use, fallback });
@@ -199,14 +323,14 @@ describe("words made on this computer", () => {
       return { id, transcript };
     };
     await go("f1", { ask, hear: broken, save: counted, plan: async () => ({ here: "parakeet-v3", fallback: true, fallbackLabel: "Google Gemini" }) });
-    expect(made).toEqual([{ here: true, fellBack: true }]);
+    expect(made).toEqual([{ here: true, fellBack: true, aligned: false }]);
     expect(fellBackTo("f1")).toBe("Google Gemini");
     // Said once: the page has told her.
     expect(fellBackTo("f1")).toBeNull();
     // A run that stayed here has nothing to say.
     const fine = async ({ model }) => ({ model, words: [{ text: "hi", start: 2, end: 3 }] });
     await go("f2", { ask, hear: fine, save: counted, plan: async () => ({ here: "parakeet-v3", fallback: true, fallbackLabel: "Google Gemini" }) });
-    expect(made.at(-1)).toEqual({ here: true, fellBack: false });
+    expect(made.at(-1)).toEqual({ here: true, fellBack: false, aligned: false });
     expect(fellBackTo("f2")).toBeNull();
   });
 

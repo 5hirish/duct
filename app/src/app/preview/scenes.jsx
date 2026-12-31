@@ -141,6 +141,7 @@ import ContextRing from "@/components/workspace/ContextRing";
 import ModeList from "@/components/models/ModeList";
 import JobPlaces from "@/components/models/JobPlaces";
 import { useLocalModels } from "@/hooks/useLocalModels";
+import { readyEdgesModel, readySpeechModel, speechSetUp } from "@/lib/localModels";
 import { JobList, SourceCards, Welcome } from "@/components/models/YourAiOverview";
 import { jobStates, sources as yourAiSources } from "@/lib/yourAi";
 import AdvancedSettings from "@/components/models/AdvancedSettings";
@@ -4022,11 +4023,33 @@ JOB_STATUS.all = JOB_STATUS.gemini;
 // This computer, as the desktop shell answers `local_models`: an 8 GB laptop,
 // the size the fit bar has to be honest on.
 const GIB = 1024 ** 3;
-const computer = (state, doneBytes = 0, error = null) => ({
+const EDGES_BYTES = 377_887_594;
+// The model that finds each word's edges, as the shell lists it after the
+// transcript model. `edges` is its `{ state, doneBytes, error, chained }`;
+// left out, it is here when the transcript model is and absent when it is
+// not, which is how one set-up leaves a computer.
+const computer = (state, doneBytes = 0, error = null, edges = undefined) => ({
   supported: true,
   device: { name: "Maya’s MacBook Air", chip: "Apple M1", memoryBytes: 8 * GIB, freeBytes: 212 * GIB },
-  models: [{ id: "parakeet-v3", job: "transcripts", engine: "parakeet-onnx-int8", revision: "14bad59", bytes: 660_162_990, memoryBytes: 2_200_000_000, state, doneBytes, error }],
+  models: [
+    { id: "parakeet-v3", job: "transcripts", engine: "parakeet-onnx-int8", revision: "14bad59", bytes: 660_162_990, memoryBytes: 2_200_000_000, state, doneBytes, error, chained: false },
+    {
+      id: "wav2vec2-base-960h",
+      job: "word_edges",
+      engine: "wav2vec2-ctc-onnx",
+      revision: "a19f851",
+      bytes: EDGES_BYTES,
+      memoryBytes: 1_500_000_000,
+      state: state === "ready" ? "ready" : "absent",
+      doneBytes: state === "ready" ? EDGES_BYTES : 0,
+      error: null,
+      chained: false,
+      ...edges,
+    },
+  ],
 });
+// A computer set up before the second model existed: transcripts work, and the rest is one more download.
+const SET_UP_BEFORE = { state: "absent", doneBytes: 0 };
 
 // The shell's side of a model on this computer, played: a press starts a
 // download that arrives at `speed` bytes a second and ends ready, so a scene
@@ -4034,17 +4057,26 @@ const computer = (state, doneBytes = 0, error = null) => ({
 // what `speechPlan` would answer for the same computer (`key`: she also has a
 // key that can transcribe), so the editor's card follows the download.
 const FAKE_SPEED = 46_000_000;
-function fakeComputer({ state = "absent", doneBytes = 0, error = null, key = false, unsure = false, backup = false, reads = true, speed = FAKE_SPEED } = {}) {
-  let row = computer(state, doneBytes, error).models[0];
+function fakeComputer({ state = "absent", doneBytes = 0, error = null, edges = undefined, key = false, unsure = false, backup = false, reads = true, speed = FAKE_SPEED } = {}) {
+  // The two rows, as the shell holds them: the transcript model, then the one it brings.
+  let rows = computer(state, doneBytes, error, edges).models;
   let chose = state !== "absent";
   let timer = null;
   const hearers = new Set();
-  const answer = () => computer(row.state, row.doneBytes, row.error);
+  const answer = () => ({ ...computer(state), models: rows });
   const tell = () => hearers.forEach((hear) => hear(answer()));
+  const set = (at, change) => {
+    rows = rows.map((row, index) => (index === at ? { ...row, ...change } : row));
+  };
+  // As the shell does it: one download at a time, and the transcript model brings the other when it is whole.
   const arrive = () => {
-    const done = Math.min(row.bytes, row.doneBytes + speed);
-    row = { ...row, doneBytes: done, state: done >= row.bytes ? "ready" : "downloading" };
-    if (row.state === "ready") clearInterval(timer);
+    const at = rows.findIndex((row) => row.state === "downloading");
+    if (at < 0) return clearInterval(timer);
+    const done = Math.min(rows[at].bytes, rows[at].doneBytes + speed);
+    const whole = done >= rows[at].bytes;
+    set(at, { doneBytes: done, state: whole ? "ready" : "downloading", chained: whole ? false : rows[at].chained });
+    if (whole && at === 0 && rows[1].state !== "ready") set(1, { state: "downloading", error: null, chained: true });
+    else if (whole) clearInterval(timer);
     tell();
   };
   return {
@@ -4059,30 +4091,37 @@ function fakeComputer({ state = "absent", doneBytes = 0, error = null, key = fal
         },
       };
     },
-    start: async () => {
-      chose = true;
-      row = { ...row, state: "downloading", error: null };
+    // The presses as `setUpLocalModel` and `stopLocalModel` make them: the first part that is not here, whichever is arriving.
+    start: async (model) => {
+      const next = model?.parts?.find((part) => part.state !== "ready") || model || rows[0];
+      const at = Math.max(0, rows.findIndex((row) => row.id === next.id));
+      if (at === 0) chose = true;
+      set(at, { state: "downloading", error: null, chained: false });
       clearInterval(timer);
       timer = setInterval(arrive, 1000);
       tell();
       return { ok: true };
     },
     halt: async () => {
-      chose = false;
+      const at = rows.findIndex((row) => row.state === "downloading");
+      if (at === 0) chose = false;
       clearInterval(timer);
-      row = { ...row, state: "absent" };
+      if (at >= 0) set(at, { state: "absent", chained: false });
       tell();
       return { ok: true };
     },
     plan: async () => {
       // `reads`: something of hers can read the words and mark the cuts (a ChatGPT plan, a key).
       const server = { ...(await (key ? editorHasKey() : editorNoKey())), cuts_ready: reads };
-      if (unsure) return { ...server, provider: null, online: key, blocked: true, why: "unknown", canHere: true, local: row };
-      if (row.state === "ready") {
-        return { ...server, online: key, provider: "this-computer", here: row.id, local: row, fallback: backup && key, fallbackLabel: backup && key ? server.label : "", usd_per_minute: { ...server.usd_per_minute, transcribe: 0, cuts: reads ? 0.012 : null } };
+      // The same three questions `speechPlan` asks of the shell's answer.
+      const here = answer();
+      const [local, ready, placed] = [speechSetUp(here), readySpeechModel(here), readyEdgesModel(here)?.id || ""];
+      if (unsure) return { ...server, provider: null, online: key, blocked: true, why: "unknown", canHere: true, local };
+      if (ready) {
+        return { ...server, online: key, provider: "this-computer", here: ready.id, local, edges: placed, fallback: backup && key, fallbackLabel: backup && key ? server.label : "", usd_per_minute: { ...server.usd_per_minute, transcribe: 0, cuts: reads ? 0.012 : null } };
       }
-      if (chose) return { ...server, provider: null, online: key, blocked: true, why: "not_ready", canHere: true, local: row };
-      return { ...server, online: key, canHere: true, local: row };
+      if (chose) return { ...server, provider: null, online: key, blocked: true, why: "not_ready", canHere: true, local };
+      return { ...server, online: key, canHere: true, local, edges: placed };
     },
   };
 }
@@ -4093,7 +4132,7 @@ function useFakeComputer(options) {
 
 /** A job opened from Your AI, holding its own choices as the page does. */
 function JobPlacesScene({ jobId, keys = "gemini", local: start = null, pick = "", use = "" }) {
-  const fake = useFakeComputer(start ? { state: start.models[0].state, doneBytes: start.models[0].doneBytes, error: start.models[0].error } : {});
+  const fake = useFakeComputer(start ? { state: start.models[0].state, doneBytes: start.models[0].doneBytes, error: start.models[0].error, edges: start.models[1] } : {});
   const played = useLocalModels({ screen: "your-ai", enabled: Boolean(start), watch: fake.watch, start: fake.start, halt: fake.halt });
   const local = start ? played.local ?? start : null;
   const [picked, setPicked] = useState(pick);
@@ -4170,7 +4209,7 @@ const YOUR_AI_STATES = {
 };
 
 function YourAiScene({ state, local: start = null }) {
-  const fake = useFakeComputer(start ? { state: start.models[0].state, doneBytes: start.models[0].doneBytes, error: start.models[0].error } : {});
+  const fake = useFakeComputer(start ? { state: start.models[0].state, doneBytes: start.models[0].doneBytes, error: start.models[0].error, edges: start.models[1] } : {});
   const played = useLocalModels({ screen: "your-ai", enabled: Boolean(start), watch: fake.watch, start: fake.start, halt: fake.halt });
   const local = start ? played.local ?? start : null;
   const { rows, preview, status, canSignIn = false } = YOUR_AI_STATES[state];
@@ -9208,6 +9247,20 @@ export const SCENES = [
     ),
   },
   {
+    id: "your-ai-computer-cleaner",
+    state: "this computer set up before it could place words: offered · arriving · stopped",
+    group: "Your AI",
+    title: "This computer, with one more download to get",
+    note: "Marketer persona. She set this Mac up when it could only write transcripts. The card still says what it does and that her recordings stay on it; under that, one outline button gets the model that finds where each word starts and stops, with why in five words and the size. What to check: it is never the page's filled button, because nothing of hers is broken; pressing it shows the bar and Stop where the button was, and the Transcripts row stays set up throughout; once it is here the card says so in its one line and offers nothing.",
+    render: () => (
+      <div className="grid grid-cols-1 gap-12">
+        <YourAiScene state="plan" local={computer("ready", 660_162_990, null, SET_UP_BEFORE)} />
+        <YourAiScene state="plan" local={computer("ready", 660_162_990, null, { state: "downloading", doneBytes: 120_000_000 })} />
+        <YourAiScene state="plan" local={computer("ready", 660_162_990, null, { state: "failed", doneBytes: 120_000_000, error: "offline" })} />
+      </div>
+    ),
+  },
+  {
     id: "your-ai-first-computer",
     state: "nothing connected, on a computer that can run a model",
     group: "Your AI",
@@ -10121,6 +10174,36 @@ export const SCENES = [
         <EditorScene video={EDITOR_TAKE} computer={{ state: "ready", doneBytes: 660_162_990, key: true, backup: true }} />
         <EditorScene video={EDITOR_TAKE} computer={{ state: "ready", doneBytes: 660_162_990, key: true, backup: true }} fellBackTo="Google Gemini" />
         <EditorScene video={EDITOR_TAKE} computer={{ state: "ready", doneBytes: 660_162_990, reads: false }} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-cleaner-cuts",
+    state: "one set-up in two parts: its second half arriving · set up before, offered · arriving while she works · stopped · she has a key too",
+    group: "Editor Studio",
+    title: "Cleaner cuts come with the same set-up",
+    note: "Marketer persona. Setting this Mac up brings two downloads as one: the card shows one bar and one size until both are here, and only then says ready. Someone who set it up before the second existed keeps a card that works, and under its button one line says what is wrong today (a cut can clip a word) with one outline button and the size of one more download. What to check: the filled button is always the one that starts her cut; pressing the small one puts the bar and Stop in its place and the line says when it starts to count; a download that stops says why and offers Try again; with a key and no set-up at all, the quiet offer is still the whole set-up.",
+    render: () => (
+      <div className="grid grid-cols-1 gap-12">
+        <EditorScene video={EDITOR_TAKE} computer={{ state: "ready", doneBytes: 660_162_990, edges: { state: "downloading", doneBytes: 100_000_000, chained: true } }} />
+        <EditorScene video={EDITOR_TAKE} computer={{ state: "ready", doneBytes: 660_162_990, edges: SET_UP_BEFORE }} />
+        <EditorScene video={EDITOR_TAKE} computer={{ state: "ready", doneBytes: 660_162_990, edges: { state: "downloading", doneBytes: 120_000_000 } }} />
+        <EditorScene video={EDITOR_TAKE} computer={{ state: "ready", doneBytes: 660_162_990, edges: { state: "failed", doneBytes: 120_000_000, error: "offline" } }} />
+        <EditorScene video={EDITOR_TAKE} computer={{ key: true }} />
+      </div>
+    ),
+  },
+  {
+    id: "editor-start-waits-edges",
+    state: "on a computer that places the words: writing them down, finding where each starts and stops, reading them for cuts",
+    group: "Editor Studio",
+    title: "A video while Duct works on it, with the words placed",
+    note: "The same wait on a computer that has the second model: one more step, after the words and before the cuts, in the list from the start so the card never grows a row while she watches. What to check: the card is one row taller than without and keeps that height through all four steps; Cancel is offered until the last step.",
+    render: () => (
+      <div className="flex w-full flex-col gap-10">
+        <EditorScene video={EDITOR_TAKE} phase={EditorPhase.TRANSCRIBING} progress={{ stage: "transcribe", done: 3, total: 8, edges: true }} />
+        <EditorScene video={EDITOR_TAKE} phase={EditorPhase.TRANSCRIBING} progress={{ stage: "edges", done: 5, total: 8, edges: true }} />
+        <EditorScene video={EDITOR_TAKE} phase={EditorPhase.PROPOSING} progress={{ edges: true }} />
       </div>
     ),
   },
