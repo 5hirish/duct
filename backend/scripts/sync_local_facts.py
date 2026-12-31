@@ -140,6 +140,20 @@ LOCAL_MODELS: tuple[LocalModel, ...] = (
         files=("encoder-model.int8.onnx", "decoder_joint-model.int8.onnx", "nemo128.onnx", "vocab.txt"),
         engine="parakeet-onnx-int8",
     ),
+    # The model that places a transcript's words on where they are said
+    # (#966). It comes with the transcript model's set-up and is no choice of
+    # its own, so no page lists it by its job: its row is here for the same
+    # reason as any other, that what the desktop app downloads is held to a
+    # hash the weekly check verifies. Its one file sits in a folder of the
+    # build, so it is named with it, as Hugging Face lists it.
+    LocalModel(
+        id="wav2vec2-base-960h",
+        job="word_edges",
+        upstream="facebook/wav2vec2-base-960h",
+        build="Xenova/wav2vec2-base-960h",
+        files=("onnx/model.onnx",),
+        engine="wav2vec2-ctc-onnx",
+    ),
 )
 
 FILE_HEADER = '''"""Facts of the models that run on a person's computer, from Hugging Face. Generated: do not edit by hand.

@@ -19,6 +19,10 @@ on:
     paths:
       - 'backend/**'
       - '.github/workflows/backend.yml'
+      # A backend test reads this file and holds it to the backend's own facts
+      # (tests/test_local_manifest_parity.py). #1008 added a model to it alone,
+      # no backend check ran, and main went red at the merge.
+      - 'desktop/src-tauri/src/local_models/manifest.rs'
   push:
     branches:
       - main

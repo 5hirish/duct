@@ -36,12 +36,31 @@ VOCABULARY = "<blk> 0\n▁the 1\n"
 WEIGHTS_SHA = "a" * 64
 
 
+def _the_other_models() -> dict:
+    """Every other model the script names, as Hugging Face lists one whose
+    files all carry a hash. The rules below are read on Parakeet; a feed that
+    held it alone would have the sync report the others as gone."""
+    repos = {}
+    for model in sync.LOCAL_MODELS:
+        if model.id == PARAKEET.id:
+            continue
+        repos[model.upstream] = {"author": model.upstream.split("/")[0], "sha": "e" * 40, "cardData": {"license": "apache-2.0", "language": "en"}}
+        repos[model.build] = {
+            "author": "someone",
+            "sha": REVISION,
+            "cardData": {"base_model": model.upstream},
+            "siblings": [{"rfilename": name, "size": 1_000_000, "lfs": {"sha256": WEIGHTS_SHA}} for name in model.files],
+        }
+    return repos
+
+
 def _feeds(*, licence: str = "cc-by-4.0", language: object = ("en", "es"), base: object = None) -> dict:
     """Hugging Face's shape, cut down: the maker's card, the build's files
     (large ones with a hash, the vocabulary without), the maker's name."""
     weights = [name for name in PARAKEET.files if name != "vocab.txt"]
     return {
         "repos": {
+            **_the_other_models(),
             PARAKEET.upstream: {"author": "nvidia", "sha": "f" * 40, "cardData": {"license": licence, "language": language}},
             PARAKEET.build: {
                 "author": "someone",
@@ -133,13 +152,13 @@ def test_what_hugging_face_no_longer_lists_is_a_warning_never_a_guess():
     feeds = _feeds()
     feeds["repos"][PARAKEET.build]["siblings"] = feeds["repos"][PARAKEET.build]["siblings"][:-1]
     facts, unlisted = sync.facts_from(feeds)
-    assert facts == {} and unlisted == [f"{PARAKEET.id}: {PARAKEET.build} no longer holds vocab.txt"]
+    assert PARAKEET.id not in facts and unlisted == [f"{PARAKEET.id}: {PARAKEET.build} no longer holds vocab.txt"]
 
     # A repository gone.
     feeds = _feeds()
     del feeds["repos"][PARAKEET.upstream]
     facts, unlisted = sync.facts_from(feeds)
-    assert facts == {} and unlisted == [f"{PARAKEET.id}: Hugging Face does not list {PARAKEET.upstream}"]
+    assert PARAKEET.id not in facts and unlisted == [f"{PARAKEET.id}: Hugging Face does not list {PARAKEET.upstream}"]
 
     # A build that is not a conversion of the maker's model.
     _, unlisted = sync.facts_from(_feeds(base="someone-else/another-model"))
@@ -287,7 +306,7 @@ def test_the_weekly_check_breaks_without_an_issue_on_a_file_with_no_hash(monkeyp
 
 def test_a_new_commit_reaches_the_issue_with_both_revisions_and_the_command():
     now, _ = sync.facts_from(_feeds())
-    before = {PARAKEET.id: {**now[PARAKEET.id], "revision": "b" * 40}}
+    before = {**now, PARAKEET.id: {**now[PARAKEET.id], "revision": "b" * 40}}
 
     [change] = sync.shared.changes(before, now, sync.FEED)
     issue = sync.report([change], date(2027, 1, 4))

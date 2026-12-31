@@ -37,4 +37,22 @@ FACTS: dict[str, dict] = {
             {"name": "vocab.txt", "url": "https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx/resolve/14bad591109f9512ad41f964d38c55b3c5d4a67e/vocab.txt", "bytes": 93_939, "sha256": "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"},
         ),
     },
+    "wav2vec2-base-960h": {
+        "listed": "huggingface:facebook/wav2vec2-base-960h",
+        "job": "word_edges",
+        "name": "Wav2vec2",
+        "maker": "facebook",
+        "maker_name": "AI at Meta",
+        "licence": "apache-2.0",
+        "open": True,
+        "languages": ("en",),
+        "upstream": "facebook/wav2vec2-base-960h",
+        "build": "Xenova/wav2vec2-base-960h",
+        "engine": "wav2vec2-ctc-onnx",
+        "revision": "a19f851b3d42865797e410752b4c570c871e4825",
+        "bytes": 377_887_594,
+        "files": (
+            {"name": "onnx/model.onnx", "url": "https://huggingface.co/Xenova/wav2vec2-base-960h/resolve/a19f851b3d42865797e410752b4c570c871e4825/onnx/model.onnx", "bytes": 377_887_594, "sha256": "e46614273f03ff4b87923a965e417fa72004825522cb007c9c25633b8475490d"},
+        ),
+    },
 }
