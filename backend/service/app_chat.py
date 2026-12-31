@@ -153,7 +153,8 @@ def beside_block(app: AppBeside) -> str:
         f"The app itself can: {can}.\n"
         "Do the job yourself, with your own tools, in the project: the app reads the project again when your turn "
         "ends and shows what you changed. Answer here, in a few lines, and say what you changed and what you left "
-        "as it was. Make a report or a board only when they ask for one. Anything that publishes or changes an "
+        "as it was. Make a report or a board only when they ask for one. How the app itself works cannot be "
+        "changed from this chat yet: asked for that, say so in a line. Anything that publishes or changes an "
         "account still waits for their yes.\n"
         "</app_beside_the_chat>"
     )

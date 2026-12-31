@@ -98,7 +98,8 @@ the canvas draws (reports, apps, files on the board) is in
   and `GET /api/user/apps/{app_id}/chat` answers the caller's own or none
   (`tests/test_app_chat.py`). The words of a saved post the agent rewrites are
   kept in `activity_logs` (`service/post_words.py`), which is what an app's
-  Undo puts back.
+  Undo puts back. BuildReport refuses to revise an app that is under Apps
+  (`_kept_as_made`): a next version would replace it for every member.
 
 ## Helpers (Spawn) belong to the lead
 
