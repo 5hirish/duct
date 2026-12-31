@@ -228,6 +228,11 @@ test.skipIf(!ffmpeg)("a cut list that does not fit the transcript is refused who
   expect((await cut({ from: 0, to: 0, cuts: [{ words: [0, 0], text: "w0", why: "clarity" }] })).error).toMatchObject({ where: "spec" });
   expect((await cut({}, [{ text: "w0", startMs: 500, endMs: 100 }])).error).toMatchObject({ where: "captions[0].endMs" });
   expect((await cut({}, [{ text: "w0", startMs: 0, endMs: 100, path: "/etc/passwd" }])).error).toMatchObject({ where: "captions[0].path" });
+  // Where a word's sound ends is a key the helper knows, held inside the word.
+  expect((await cut({}, [{ text: "w0", startMs: 0, endMs: 100, soundEndMs: 140 }])).error).toMatchObject({ where: "captions[0].soundEndMs" });
+  expect((await cut({}, [{ text: "w0", startMs: 50, endMs: 100, soundEndMs: 40 }])).error).toMatchObject({ where: "captions[0].soundEndMs" });
+  expect((await cut({}, [{ text: "w0", startMs: 0, endMs: 100, soundEndMs: "90" }])).error).toMatchObject({ where: "captions[0].soundEndMs" });
+  expect((await cut({}, captions.map((word) => ({ ...word, soundEndMs: word.endMs - 100 })))).error).toBeNull();
   expect((await cut({}, [])).error).toMatchObject({ where: "captions" });
   expect((await job("cut", { path: "../talk.mp4", captions, spec: {} })).error).toMatchObject({ code: "outside_folder" });
 });
