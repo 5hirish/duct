@@ -2934,6 +2934,12 @@ msgstr "<0>添加 6 个否定关键词</0><1>影响 2 个广告系列。可回�
 
 #: integrations/google-ads.html
 msgid ""
+"<0>campaign</0><1>ad group</1><2>keyword</2><3>match type</3><4>status</4><5>clicks</5><6>impressions</6><7>spend</7><8>conversions</8><9>CTR</9><10>cost per conversion</10>"
+msgstr ""
+"<0>广告系列</0><1>广告组</1><2>关键字</2><3>匹配类型</3><4>状态</4><5>点击</5><6>展示</6><7>支出</7><8>转化</8><9>CTR</9><10>每次转化费用</10>"
+
+#: integrations/google-ads.html
+msgid ""
 "<0>campaign</0><1>ad group</1><2>spend</2><3>conversions</3><4>ROAS</4><5>cost per conversion</5>"
 msgstr "<0>广告系列</0><1>广告组</1><2>支出</2><3>转化</3><4>ROAS</4><5>每次转化费用</5>"
 
@@ -2949,9 +2955,9 @@ msgstr "<0>广告系列</0><1>设备</1><2>支出</2><3>转化</3><4>ROAS</4><5>
 
 #: integrations/google-ads.html
 msgid ""
-"<0>campaign</0><1>spend</1><2>clicks</2><3>impressions</3><4>conversions</4><5>conversion value</5><6>ROAS</6><7>cost per conversion</7><8>CTR</8><9>suggested action</9>"
+"<0>campaign</0><1>status</1><2>daily budget</2><3>spend</3><4>clicks</4><5>impressions</5><6>conversions</6><7>conversion value</7><8>ROAS</8><9>cost per conversion</9><10>CTR</10><11>suggested action</11>"
 msgstr ""
-"<0>广告系列</0><1>支出</1><2>点击</2><3>展示</3><4>转化</4><5>转化价值</5><6>ROAS</6><7>每次转化费用</7><8>CTR</8><9>建议操作</9>"
+"<0>广告系列</0><1>状态</1><2>每日预算</2><3>支出</3><4>点击</4><5>展示</5><6>转化</6><7>转化价值</7><8>ROAS</8><9>每次转化费用</9><10>CTR</10><11>建议操作</11>"
 
 #: integrations/google-ads.html
 msgid ""
@@ -3030,9 +3036,9 @@ msgstr ""
 msgid "Every platform claims the same sale."
 msgstr "每个平台都声称是同一个销售。"
 
-#: integrations/google-ads.html integrations/growthbook.html integrations/microsoft-clarity.html integrations/mixpanel.html
-msgid "Fields audited Nov 29, 2026"
-msgstr "字段审计日期：2026 年 11 月 29 日"
+#: integrations/google-ads.html
+msgid "Fields audited Dec 31, 2026"
+msgstr "字段审计日期：2026 年 12 月 31 日"
 
 #. meta twitter:description
 #: integrations/google-ads.html
@@ -3059,8 +3065,8 @@ msgid "Google Ads AI agent that waits for your Apply | Duct"
 msgstr "等待你应用的 Google Ads AI 智能体 | Duct"
 
 #: integrations/google-ads.html
-msgid "Google Ads API v26 · fields audited Nov 29, 2026 · <0>read the source</0>"
-msgstr "Google Ads API v26 · 字段审计日期：2026 年 11 月 29 日 · <0>阅读源代码</0>"
+msgid "Google Ads API v26 · fields audited Dec 31, 2026 · <0>read the source</0>"
+msgstr "Google Ads API v26 · 字段审计日期：2026 年 12 月 31 日 · <0>阅读源代码</0>"
 
 #: integrations/google-ads.html
 msgid ""
@@ -3116,6 +3122,10 @@ msgid "In Duct, open the Toolbox and choose Google Ads."
 msgstr "在 Duct 中，打开工具箱并选择 Google Ads。"
 
 #: integrations/google-ads.html
+msgid "Keyword performance"
+msgstr "关键字表现"
+
+#: integrations/google-ads.html
 msgid ""
 "Not by default. Every change is a proposal that shows what it touches, and it runs when you press Apply. If you switch a project to assisted mode, adding keywords and negative keywords can apply on their own; budgets, bids and statuses always wait for you."
 msgstr ""
@@ -3135,8 +3145,8 @@ msgid "Read the Google Ads notes Duct's agent works from <0/>"
 msgstr "阅读 Duct 智能体工作所依据的 Google Ads 笔记 <0/>"
 
 #: integrations/google-ads.html
-msgid "Reads five datasets"
-msgstr "读取五个数据集"
+msgid "Reads six datasets"
+msgstr "读取六个数据集"
 
 #: integrations/google-ads.html
 msgid "Removed is forever, so Duct pauses."
@@ -3792,6 +3802,10 @@ msgstr "Duct 没有 GrowthBook 更改操作，因此无法在 GrowthBook 中编�
 msgid ""
 "Duct reads GrowthBook experiments and results, flags tests that stopped bucketing or never reached their sample, and checks the outcome in Stripe. Read-only."
 msgstr "Duct 读取 GrowthBook 实验和结果，标记停止分桶或未达到样本的测试，并检查 Stripe 中的结果。只读。"
+
+#: integrations/growthbook.html integrations/microsoft-clarity.html integrations/mixpanel.html
+msgid "Fields audited Nov 29, 2026"
+msgstr "字段审计日期：2026 年 11 月 29 日"
 
 #: integrations/growthbook.html
 msgid ""
@@ -11137,6 +11151,17 @@ msgstr "← 返回"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 重新开始"
+
+#~ msgid "Google Ads API v26 · fields audited Nov 29, 2026 · <0>read the source</0>"
+#~ msgstr "Google Ads API v26 · 字段审计日期：2026 年 11 月 29 日 · <0>阅读源代码</0>"
+
+#~ msgid ""
+#~ "<0>campaign</0><1>spend</1><2>clicks</2><3>impressions</3><4>conversions</4><5>conversion value</5><6>ROAS</6><7>cost per conversion</7><8>CTR</8><9>suggested action</9>"
+#~ msgstr ""
+#~ "<0>广告系列</0><1>支出</1><2>点击</2><3>展示</3><4>转化</4><5>转化价值</5><6>ROAS</6><7>每次转化费用</7><8>CTR</8><9>建议操作</9>"
+
+#~ msgid "Reads five datasets"
+#~ msgstr "读取五个数据集"
 
 #~ msgid "Not ready to install? <0>Check your website free, in your browser →</0>"
 #~ msgstr "还没准备好安装？<0>在浏览器中免费检测你的网站 →</0>"

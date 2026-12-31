@@ -42,6 +42,8 @@ SELECT
   campaign.name,
   campaign.status,
   campaign.advertising_channel_type,
+  campaign_budget.amount_micros,
+  campaign_budget.explicitly_shared,
   metrics.clicks,
   metrics.impressions,
   metrics.cost_micros,
@@ -78,6 +80,8 @@ def _aggregate_rows(client: GoogleAdsClient, customer_id: str, date_from: str, d
             "campaign_name": "",
             "status": "",
             "channel_type": "",
+            "budget_micros": 0,
+            "budget_shared": False,
         }
     )
 
@@ -100,6 +104,9 @@ def _aggregate_rows(client: GoogleAdsClient, customer_id: str, date_from: str, d
                 bucket["campaign_name"] = row.campaign.name
                 bucket["status"] = _enum_name(row.campaign.status)
                 bucket["channel_type"] = _enum_name(row.campaign.advertising_channel_type)
+                # A setting, the same on every day's row: read once, never summed.
+                bucket["budget_micros"] = int(row.campaign_budget.amount_micros or 0)
+                bucket["budget_shared"] = bool(row.campaign_budget.explicitly_shared)
 
     return dict(agg)
 
@@ -120,6 +127,12 @@ def _bucket_to_row(cid: int, bucket: dict[str, Any], previous: dict[str, float])
         "campaign_id": str(cid),
         "channel_type": bucket["channel_type"] or None,
         "status": bucket["status"] or None,
+        # What the campaign may spend a day, as it is set now (not over the
+        # window). Without it "raise the budget by 1" had no number to add to,
+        # and the agent asked the person what their budget was (2026-12-31).
+        # None for a campaign with no daily amount (a total budget).
+        "daily_budget": _safe_micros(bucket.get("budget_micros", 0)) or None,
+        "budget_shared": bool(bucket.get("budget_shared")),
         "clicks": clicks,
         "impressions": impressions,
         "spend": spend,
@@ -551,5 +564,125 @@ def fetch_ad_group_performance(
         "report_type": "ad_group_performance",
         "date_range": f"{date_from} to {date_to}",
         "row_count": len(rows),
+        "rows": rows,
+    }
+
+
+# -- Keyword performance ----------------------------------------------
+
+# Every keyword that is not removed, with or without traffic in the window: a
+# paused keyword has none, and it is exactly what "enable it again" is about.
+# The date is filtered and not selected, so Google returns one row a keyword,
+# zero-metric rows included (selecting a segment would drop them).
+# Negatives are another list (`add_negative_keywords` writes them); `negative`
+# is filtered here so a positive and a negative of the same text never share
+# a table.
+_KEYWORD_GAQL = """
+SELECT
+  campaign.id,
+  campaign.name,
+  ad_group.id,
+  ad_group.name,
+  ad_group_criterion.criterion_id,
+  ad_group_criterion.keyword.text,
+  ad_group_criterion.keyword.match_type,
+  ad_group_criterion.status,
+  metrics.clicks,
+  metrics.impressions,
+  metrics.cost_micros,
+  metrics.conversions,
+  metrics.conversions_value
+FROM keyword_view
+WHERE segments.date BETWEEN '{date_from}' AND '{date_to}'
+  AND campaign.status != 'REMOVED'
+  AND ad_group.status != 'REMOVED'
+  AND ad_group_criterion.status != 'REMOVED'
+  AND ad_group_criterion.negative = FALSE
+ORDER BY metrics.cost_micros DESC
+LIMIT 500
+""".strip()
+
+# Rows handed back, busiest first. The query reads more than it returns so
+# the answer can say how many keywords it left out.
+KEYWORD_ROW_LIMIT = 100
+
+
+def fetch_keyword_performance(
+    customer_id: str,
+    date_from: str,
+    date_to: str,
+    *,
+    client_id: str,
+    client_secret: str,
+    refresh_token: str,
+    login_customer_id: str = "",
+) -> dict[str, Any]:
+    """Each keyword an ad group bids on: its text, match type, status and what
+    it did in the window.
+
+    The rows carry `ad_group_id` and `criterion_id`, which is what pausing or
+    enabling a keyword is addressed by. Before this report Duct could change a
+    keyword's status and had no way to find one: asked to pause the busiest
+    keyword, it answered with search terms and asked the person for an id
+    (2026-12-31).
+    """
+    client = _build_client(client_id, client_secret, refresh_token, login_customer_id)
+    query = _KEYWORD_GAQL.format(date_from=date_from, date_to=date_to)
+    raw = _run_query(client, customer_id, query)
+
+    # One keyword is one criterion in one ad group; a criterion id alone
+    # repeats across ad groups.
+    agg: defaultdict[tuple[int, int], dict[str, Any]] = defaultdict(
+        lambda: {"clicks": 0, "impressions": 0, "cost_micros": 0, "conversions": 0.0, "conversions_value": 0.0,
+                 "campaign_name": "", "campaign_id": 0, "ad_group_name": "", "keyword": "", "match_type": "",
+                 "status": ""}
+    )
+    for r in raw:
+        bucket = agg[(int(r.ad_group.id), int(r.ad_group_criterion.criterion_id))]
+        bucket["clicks"] += r.metrics.clicks
+        bucket["impressions"] += r.metrics.impressions
+        bucket["cost_micros"] += r.metrics.cost_micros
+        bucket["conversions"] += r.metrics.conversions
+        bucket["conversions_value"] += r.metrics.conversions_value
+        if not bucket["keyword"]:
+            bucket["campaign_name"] = r.campaign.name
+            bucket["campaign_id"] = int(r.campaign.id)
+            bucket["ad_group_name"] = r.ad_group.name
+            bucket["keyword"] = r.ad_group_criterion.keyword.text
+            bucket["match_type"] = _enum_name(r.ad_group_criterion.keyword.match_type)
+            bucket["status"] = _enum_name(r.ad_group_criterion.status)
+
+    ranked = sorted(agg.items(), key=lambda item: (item[1]["cost_micros"], item[1]["clicks"]), reverse=True)
+    rows: list[dict[str, Any]] = []
+    for (ad_group_id, criterion_id), bucket in ranked[:KEYWORD_ROW_LIMIT]:
+        spend = _safe_micros(bucket["cost_micros"])
+        clicks = int(bucket["clicks"])
+        impressions = int(bucket["impressions"])
+        conversions = float(bucket["conversions"])
+        conv_value = float(bucket["conversions_value"])
+        rows.append({
+            "campaign_name": bucket["campaign_name"],
+            "campaign_id": str(bucket["campaign_id"]),
+            "ad_group_name": bucket["ad_group_name"],
+            "ad_group_id": str(ad_group_id),
+            "keyword": bucket["keyword"],
+            "match_type": bucket["match_type"],
+            "criterion_id": str(criterion_id),
+            "status": bucket["status"],
+            "clicks": clicks,
+            "impressions": impressions,
+            "spend": spend,
+            "ctr": (clicks / impressions) if impressions else 0.0,
+            "average_cpc": (spend / clicks) if clicks else 0.0,
+            "conversions": conversions,
+            "cost_per_conversion": (spend / conversions) if conversions else 0.0,
+            "conversion_value": conv_value,
+        })
+    return {
+        "report_type": "keyword_performance",
+        "date_range": f"{date_from} to {date_to}",
+        "row_count": len(rows),
+        # More than `row_count` means the quietest keywords are not listed.
+        "keywords_read": len(agg),
         "rows": rows,
     }

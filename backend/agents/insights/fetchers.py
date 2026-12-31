@@ -227,6 +227,7 @@ def _build_specs() -> dict[str, FetchSpec]:
         fetch_ad_group_performance,
         fetch_device_performance,
         fetch_geo_performance,
+        fetch_keyword_performance,
         fetch_search_terms,
     )
     from service.google.ga4 import (
@@ -253,6 +254,7 @@ def _build_specs() -> dict[str, FetchSpec]:
         "fetch_device_performance": _google_ads(fetch_device_performance),
         "fetch_geo_performance": _google_ads(fetch_geo_performance),
         "fetch_ad_group_performance": _google_ads(fetch_ad_group_performance),
+        "fetch_keyword_performance": _google_ads(fetch_keyword_performance),
         "fetch_ga4_landing_pages": _google_oauth(fetch_ga4_landing_pages),
         "fetch_ga4_conversion_paths": _google_oauth(fetch_ga4_conversion_paths),
         "fetch_ga4_weekly_users": _google_oauth(fetch_ga4_weekly_users),

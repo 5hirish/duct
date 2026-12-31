@@ -2978,6 +2978,12 @@ msgstr "<0>除外キーワードを6つ追加</0><1>2つのキャンペーンに
 
 #: integrations/google-ads.html
 msgid ""
+"<0>campaign</0><1>ad group</1><2>keyword</2><3>match type</3><4>status</4><5>clicks</5><6>impressions</6><7>spend</7><8>conversions</8><9>CTR</9><10>cost per conversion</10>"
+msgstr ""
+"<0>キャンペーン</0><1>広告グループ</1><2>キーワード</2><3>マッチタイプ</3><4>ステータス</4><5>クリック数</5><6>インプレッション</6><7>費用</7><8>コンバージョン</8><9>CTR</9><10>コンバージョン単価</10>"
+
+#: integrations/google-ads.html
+msgid ""
 "<0>campaign</0><1>ad group</1><2>spend</2><3>conversions</3><4>ROAS</4><5>cost per conversion</5>"
 msgstr "<0>キャンペーン</0><1>広告グループ</1><2>費用</2><3>コンバージョン</3><4>ROAS</4><5>コンバージョン単価</5>"
 
@@ -2993,9 +2999,9 @@ msgstr "<0>キャンペーン</0><1>デバイス</1><2>費用</2><3>コンバー
 
 #: integrations/google-ads.html
 msgid ""
-"<0>campaign</0><1>spend</1><2>clicks</2><3>impressions</3><4>conversions</4><5>conversion value</5><6>ROAS</6><7>cost per conversion</7><8>CTR</8><9>suggested action</9>"
+"<0>campaign</0><1>status</1><2>daily budget</2><3>spend</3><4>clicks</4><5>impressions</5><6>conversions</6><7>conversion value</7><8>ROAS</8><9>cost per conversion</9><10>CTR</10><11>suggested action</11>"
 msgstr ""
-"<0>キャンペーン</0><1>費用</1><2>クリック数</2><3>インプレッション</3><4>コンバージョン</4><5>コンバージョン値</5><6>ROAS</6><7>コンバージョン単価</7><8>CTR</8><9>推奨アクション</9>"
+"<0>キャンペーン</0><1>ステータス</1><2>1日の予算</2><3>費用</3><4>クリック数</4><5>インプレッション</5><6>コンバージョン</6><7>コンバージョン値</7><8>ROAS</8><9>コンバージョン単価</9><10>CTR</10><11>推奨アクション</11>"
 
 #: integrations/google-ads.html
 msgid ""
@@ -3075,9 +3081,9 @@ msgstr ""
 msgid "Every platform claims the same sale."
 msgstr "すべてのプラットフォームが同じ売上を主張します。"
 
-#: integrations/google-ads.html integrations/growthbook.html integrations/microsoft-clarity.html integrations/mixpanel.html
-msgid "Fields audited Nov 29, 2026"
-msgstr "監査済みフィールド 2026年11月29日"
+#: integrations/google-ads.html
+msgid "Fields audited Dec 31, 2026"
+msgstr "監査済みフィールド 2026年12月31日"
 
 #. meta twitter:description
 #: integrations/google-ads.html
@@ -3104,8 +3110,8 @@ msgid "Google Ads AI agent that waits for your Apply | Duct"
 msgstr "お客様の適用を待つGoogle Ads AIエージェント | Duct"
 
 #: integrations/google-ads.html
-msgid "Google Ads API v26 · fields audited Nov 29, 2026 · <0>read the source</0>"
-msgstr "Google Ads API v26 · 監査済みフィールド 2026年11月29日 · <0>ソースを読む</0>"
+msgid "Google Ads API v26 · fields audited Dec 31, 2026 · <0>read the source</0>"
+msgstr "Google Ads API v26 · 監査済みフィールド 2026年12月31日 · <0>ソースを読む</0>"
 
 #: integrations/google-ads.html
 msgid ""
@@ -3164,6 +3170,10 @@ msgid "In Duct, open the Toolbox and choose Google Ads."
 msgstr "Ductでツールボックスを開き、Google Adsを選択します。"
 
 #: integrations/google-ads.html
+msgid "Keyword performance"
+msgstr "キーワードのパフォーマンス"
+
+#: integrations/google-ads.html
 msgid ""
 "Not by default. Every change is a proposal that shows what it touches, and it runs when you press Apply. If you switch a project to assisted mode, adding keywords and negative keywords can apply on their own; budgets, bids and statuses always wait for you."
 msgstr ""
@@ -3184,8 +3194,8 @@ msgid "Read the Google Ads notes Duct's agent works from <0/>"
 msgstr "Ductのエージェントが参照するGoogle Adsのメモを読む<0/>"
 
 #: integrations/google-ads.html
-msgid "Reads five datasets"
-msgstr "5つのデータセットを読み取ります"
+msgid "Reads six datasets"
+msgstr "6つのデータセットを読み取ります"
 
 #: integrations/google-ads.html
 msgid "Removed is forever, so Duct pauses."
@@ -3863,6 +3873,10 @@ msgid ""
 "Duct reads GrowthBook experiments and results, flags tests that stopped bucketing or never reached their sample, and checks the outcome in Stripe. Read-only."
 msgstr ""
 "DuctはGrowthBookの実験と結果を読み込み、バケット分けを停止した、またはサンプルに達しなかったテストにフラグを立て、Stripeで結果を確認します。読み取り専用です。"
+
+#: integrations/growthbook.html integrations/microsoft-clarity.html integrations/mixpanel.html
+msgid "Fields audited Nov 29, 2026"
+msgstr "監査済みフィールド 2026年11月29日"
 
 #: integrations/growthbook.html
 msgid ""
@@ -11349,6 +11363,17 @@ msgstr "← 戻る"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← 最初からやり直す"
+
+#~ msgid "Google Ads API v26 · fields audited Nov 29, 2026 · <0>read the source</0>"
+#~ msgstr "Google Ads API v26 · 監査済みフィールド 2026年11月29日 · <0>ソースを読む</0>"
+
+#~ msgid ""
+#~ "<0>campaign</0><1>spend</1><2>clicks</2><3>impressions</3><4>conversions</4><5>conversion value</5><6>ROAS</6><7>cost per conversion</7><8>CTR</8><9>suggested action</9>"
+#~ msgstr ""
+#~ "<0>キャンペーン</0><1>費用</1><2>クリック数</2><3>インプレッション</3><4>コンバージョン</4><5>コンバージョン値</5><6>ROAS</6><7>コンバージョン単価</7><8>CTR</8><9>推奨アクション</9>"
+
+#~ msgid "Reads five datasets"
+#~ msgstr "5つのデータセットを読み取ります"
 
 #~ msgid "Not ready to install? <0>Check your website free, in your browser →</0>"
 #~ msgstr "インストールの準備がまだですか？ <0>ブラウザでウェブサイトを無料でチェック →</0>"
