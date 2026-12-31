@@ -61,7 +61,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from agents.core.errors import ErrorCode, classify_error, safe_excerpt
+from agents.core.errors import AFTER_SIGN_IN, READ_AGAIN_AFTER_SIGN_IN, ErrorCode, classify_error, safe_excerpt
 from agents.core.events import AgentEvent
 from agents.core.session import WROTE_INSTEAD_NOTE, BaseAgentSession, PauseFn, make_future_pause, wrote_instead
 from agents.core.telemetry import tool_span
@@ -332,11 +332,12 @@ async def _run(fn: Callable, *args: Any, **kwargs: Any) -> Any:
             # a status it is an instruction.
             return {
                 "status": "reauth_required",
+                "read_again": AFTER_SIGN_IN,
                 "message": (
                     "The stored credential was rejected (expired or revoked). Nothing "
                     "from this source works until the user reconnects it in the "
                     "Toolbox — call RequestConnection if the analysis needs "
-                    "it, and do not retry this source again this session."
+                    f"it. {READ_AGAIN_AFTER_SIGN_IN}"
                 ),
             }
         return {"status": "error", "message": safe_excerpt(exc)}
@@ -732,6 +733,18 @@ _SWITCH_NOTE = (
     "with no account_id: it shows the person the list to switch."
 )
 
+# What a connected source says about a read refused earlier in the chat. The
+# flag behind `needs_reconnect` is cleared only by a new sign-in or by a read
+# the provider accepted, so "connected and not flagged" is the fact that the
+# refusal is over. Without it the model was told "already connected" a second
+# after the person signed in again, and went on saying it could not read
+# (2026-12-31, GA4): nothing had told it the earlier answer had changed.
+SIGN_IN_ACCEPTED = "accepted"
+_SIGN_IN_ACCEPTED_NOTE = (
+    "Its stored sign-in is not refused. If a read from it was refused earlier in "
+    "this conversation, the person has signed in again since: make that read again now."
+)
+
 
 async def _request_connection(
     connector_id: str,
@@ -761,10 +774,11 @@ async def _request_connection(
         return {
             "status": "already_connected",
             "connector_id": connector_id,
+            "sign_in": SIGN_IN_ACCEPTED,
             "account_id": source["account_id"],
             "account_name": source["account_name"],
             "message": (
-                f"{source['label']} is already connected. "
+                f"{source['label']} is already connected. {_SIGN_IN_ACCEPTED_NOTE} "
                 + ("Call SelectAccount to choose an account." if source["status"] == "available" else _SWITCH_NOTE.format(name=source["account_name"] or source["account_id"]))
             ),
         }
@@ -813,9 +827,10 @@ async def _request_connection(
     return {
         "status": "connected",
         "connector_id": connector_id,
+        "sign_in": SIGN_IN_ACCEPTED,
         "account_id": refreshed["account_id"],
         "account_name": refreshed["account_name"],
-        "next": (
+        "next": _SIGN_IN_ACCEPTED_NOTE + " " + (
             "Call SelectAccount to choose which account to use."
             if refreshed["status"] == "available"
             else _SWITCH_NOTE.format(name=refreshed["account_name"] or refreshed["account_id"])

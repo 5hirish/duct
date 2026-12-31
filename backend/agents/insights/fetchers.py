@@ -36,7 +36,7 @@ from typing import Any
 from uuid import UUID
 
 from agents.core.activity import SAID_TO_THE_PERSON
-from agents.core.errors import ErrorCode, classify_error, safe_excerpt
+from agents.core.errors import AFTER_SIGN_IN, READ_AGAIN_AFTER_SIGN_IN, ErrorCode, classify_error, safe_excerpt
 from agents.insights.catalog.base import _CATALOGS
 from agents.insights.catalog.publishers import PUBLISHERS_SOURCE
 from service.connector_health import is_refused_grant, record_read
@@ -473,17 +473,21 @@ def fetch_entity(
             # source that is gone until a human reconnects it. Said as such,
             # so the agent stops there instead of trying the next entity on
             # the same dead token and reporting "an API error".
+            # "Stops there" is for this turn only. It said "this session"
+            # until 2026-12-31, when a person signed in again mid-chat and the
+            # model, obeying, refused seven questions without one read.
             return {
                 "status": "reauth_required",
                 "entity_id": entity_id,
                 "connector_id": spec.connector_id,
                 "account_id": account_id,
+                "read_again": AFTER_SIGN_IN,
                 SAID_TO_THE_PERSON: "The stored sign-in was refused: it has expired or been revoked.",
                 "message": (
                     f"{spec.connector_id} rejected its stored credential (expired or "
                     "revoked). Nothing from this source can be fetched until the user "
                     "reconnects it in the Toolbox — call RequestConnection "
-                    "if the analysis needs it, and do not fetch from it again this session."
+                    f"if the analysis needs it. {READ_AGAIN_AFTER_SIGN_IN}"
                 ),
             }
         return {

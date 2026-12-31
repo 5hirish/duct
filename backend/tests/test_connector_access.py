@@ -699,6 +699,31 @@ async def test_a_refused_sign_in_gets_the_card_to_sign_in_again(db, user, projec
     assert result["status"] == "not_connected"
 
 
+async def test_a_sign_in_that_landed_says_the_refusal_is_over(db, user, project, cfg, bridge):
+    """A checkpointed card re-runs the tool from its start, so after "sign in
+    again" the model is answered by the first branch: "already connected". That
+    alone did not say the read it had been refused could now be made, and it
+    went on telling the person to reconnect (2026-12-31, GA4)."""
+    row = _bound(db, user, project, "ga4", "properties/1", {"refresh_token": "dead"}, account_name="getduct.ai")
+    _refused(db, row)
+    kwargs = _kwargs(bridge, user, project)
+
+    task = asyncio.create_task(_request_connection("ga4", "to read weekly users", **kwargs))
+    # The person signs in while the card waits, as they do in the app.
+    while bridge.session.answer_future is None:
+        await asyncio.sleep(0.01)
+    from service.connector_store import store_oauth_grant
+
+    store_oauth_grant(db, user_id=user.id, connector_type="ga4", refresh_token="new", granted_scopes="")
+    db.commit()
+    await bridge.answer({"connected": True})
+    landed = await task
+    asked_again = await _request_connection("ga4", "to read weekly users", **kwargs)
+
+    assert (landed["status"], asked_again["status"]) == ("connected", "already_connected")
+    assert landed["sign_in"] == asked_again["sign_in"] == "accepted"
+
+
 async def test_a_resumed_connection_card_then_asks_for_the_list(db, user, project, cfg, bridge, monkeypatch):
     """A checkpointed pause re-runs the tool from its start once the card is
     answered, and hands "I signed in" to the first pause it reaches: after a

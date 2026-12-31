@@ -140,6 +140,19 @@ _BY_CLASS_NAME: dict[str, ErrorCode] = {
 # why these and no others).
 REFUSED_GRANT_CODES = frozenset({"invalid_grant", "unauthorized_client"})
 
+# How long a refused sign-in stops the model reading that source: this turn,
+# so it does not try the next report on the same dead token, and no longer.
+# The refusal is about the token stored at that moment, and the person can
+# replace it mid-chat (the reconnect card) or between messages (the Toolbox).
+# Only a read shows which, so a later turn makes one before saying it cannot.
+# The same fact as a field: `"read_again": AFTER_SIGN_IN` on the refusal.
+AFTER_SIGN_IN = "after_sign_in"
+READ_AGAIN_AFTER_SIGN_IN = (
+    "Do not try other reads from this source in this turn. The refusal lasts only "
+    "until the person signs in again: once RequestConnection reports it connected, "
+    "or in a later turn, make the read again before saying it cannot be read."
+)
+
 # A gRPC client (the Analytics Data API, Google Ads) refreshes its token inside
 # the channel's auth plugin, on another thread, so google-auth's RefreshError
 # never reaches the caller. What does is a 503 with the refusal as text:
