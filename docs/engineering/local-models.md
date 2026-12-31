@@ -1,6 +1,6 @@
 # Models that run on this computer
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-28
+**Author:** Shirish Kadam · **Updated:** 2026-12-31
 
 The desktop app can turn a recording's voice into words on the person's own
 Mac: no key, no cost, and the recording never leaves the computer. This is
@@ -11,6 +11,7 @@ the shell's half of #935.
 | Download a model | The shell, from Hugging Face | A model id |
 | Cut the voice into pieces | The editor's helper | A folder grant and a path |
 | Turn one piece into words | The shell's own process | A grant, a path, a model id |
+| Put a piece's words on their edges | The shell's own process | The same, and the words |
 
 ## At a glance
 
@@ -33,7 +34,7 @@ the shell's half of #935.
   account like any other, so the screen promises only the recording.
 - **Five minutes of voice takes six seconds** on an M6, and 2.2 GB of memory.
 
-## Seven commands
+## Eight commands
 
 | Command | Does |
 |---|---|
@@ -42,8 +43,9 @@ the shell's half of #935.
 | `local_model_cancel` | Stops it and keeps what arrived |
 | `local_model_remove` | Deletes the model, unless it is transcribing |
 | `local_speech_start` | Transcribes one MP3 piece in a granted folder |
-| `local_speech_job` | Gives progress, then words with start and end times |
-| `local_speech_cancel` | Stops at once, also while the voice is decoded or the model loads |
+| `local_edges_start` | Puts that piece's words on their real edges |
+| `local_speech_job` | Gives either job's progress, then words with start and end times |
+| `local_speech_cancel` | Stops either at once, also while the voice is decoded or the model loads |
 
 Answers and error words: `desktop/src-tauri/src/local_models/`.
 
@@ -80,6 +82,11 @@ The 0.4 is a rule of thumb, not measured on a real voice.
 A word belongs to the 20-second window it starts in, so one before a long
 pause is kept once.
 
+## A second model puts each word on its real edges
+
+The transcript model brings a second one, as one set-up, so a cut lands
+between two words: [Where each word really starts and stops](word-edges.md).
+
 ## Each model says how much memory it needs
 
 The download's size does not say: this model is 0.66 GB to fetch and 2.2 GB
@@ -89,9 +96,12 @@ computer's memory.
 ## Adding a model
 
 1. Add it to the manifest: id, job, engine, the pinned commit, each file's
-   size and SHA-256, and the memory it was measured to need.
+   size and SHA-256, and the memory it was measured to need. A model that
+   comes with another names it in `brings`.
 2. Teach the engine file its engine, if new.
-3. Add what a person is told about it to the backend's local models.
+3. Add it to the backend's list (`backend/scripts/sync_local_facts.py`) and
+   run `make local-facts`, even for a model no page shows. A backend test
+   holds the two lists to the same files, and `main` is red without it.
 4. Bump the shell's version: a model arrives with a release.
 
 ## Not proven yet

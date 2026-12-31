@@ -27,7 +27,7 @@
  * nothing about what runs, so it is tested without a browser.
  */
 import { msg } from "@lingui/core/macro";
-import { PLACE_MAC, PLACE_ONLINE, placeFor } from "./localModels.js";
+import { JOB_TRANSCRIPTS, PLACE_MAC, PLACE_ONLINE, placeFor, speechSetUp } from "./localModels.js";
 
 export { PLACE_MAC, PLACE_ONLINE };
 
@@ -234,6 +234,8 @@ function localModel(fact, held, device, mayGoOnline) {
     state,
     doneBytes: held?.doneBytes || 0,
     error: held?.error || null,
+    // The shell's own rows when this is a set-up in two parts, for the presses that start and stop it.
+    parts: held?.parts,
     bytes,
     // Whose work it is and on what terms: an open licence asks that both be said.
     maker,
@@ -297,7 +299,11 @@ export function jobPlaces({ jobId, catalogue, providersById = {}, status, pick =
   // reach for first, so its button names the key worth adding.
   const onlineOffer = onlineInUse || online.find((model) => model.id === pick) || online.find((model) => model.isDefault) || online[0] || null;
 
-  const held = Object.fromEntries((local?.models ?? []).map((row) => [row.id, row]));
+  // The transcript model is held as its whole set-up (`speechSetUp`): while
+  // the model it brings is still arriving it is not ready here either, so
+  // this page cannot light a card the editor's run would not use.
+  const setUp = jobId === JOB_TRANSCRIPTS ? speechSetUp(local) : null;
+  const held = Object.fromEntries((local?.models ?? []).map((row) => [row.id, row.id === setUp?.id ? setUp : row]));
   const mac = local?.supported
     ? withLabels(
         (catalogue?.local_models ?? [])

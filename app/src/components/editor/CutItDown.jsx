@@ -13,7 +13,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useExpectedCost } from "@/hooks/useExpectedCost";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import LocalSetup from "@/components/models/LocalSetup";
+import LocalSetup, { SetupKind } from "@/components/models/LocalSetup";
 import { SETUP_REFUSED, sentenceFor } from "@/components/models/localCopy";
 import { LocalState } from "@/lib/localModels";
 import { isMac } from "@/lib/shell";
@@ -46,7 +46,8 @@ function waitFor({ needsKey, speech, setup }) {
  * @param canEdit      False in a browser: the card then only says where it stands.
  * @param needsKey     Whether nothing of this person's can transcribe yet.
  * @param speech       `speechPlan()`'s answer, or null until it is in. `here` set means this computer transcribes.
- * @param setup        This computer's transcript model and its presses (`useSpeechSetup`), or null where it has none.
+ * @param setup        This computer's set-up for transcripts and its presses (`useSpeechSetup`), or null where it has none.
+ *                     Its `edges` is the model that finds word edges while that is the one part still to get.
  * @param fellBackTo   The provider that finished the last transcript because this computer could not, or "".
  * @param onCheckAgain Asks the plan again.
  * @param seconds      The recording's length, for what it will cost.
@@ -62,6 +63,10 @@ export default function CutItDown({ transcribed, canEdit, needsKey, speech, setu
   // A key of hers can do it, and so could this computer, for free: offered
   // quietly under the button, open before closed.
   const offerHere = canEdit && !transcribed && !wait && !here && speech?.provider && setup && setup.model.state !== LocalState.READY;
+  // Her transcripts work on this computer and one more download would put her
+  // cuts between words (#966). Offered before the words are written down,
+  // which is when it can still change this recording's cuts.
+  const edges = canEdit && !transcribed && !wait ? setup?.edges : null;
 
   return (
     <Card size="sm">
@@ -167,6 +172,18 @@ export default function CutItDown({ transcribed, canEdit, needsKey, speech, setu
             <div className="flex flex-col gap-2 border-t pt-3">
               <p className="text-xs text-muted-foreground">{mac ? <Trans>Or free, on this Mac.</Trans> : <Trans>Or free, on this computer.</Trans>}</p>
               <LocalSetup model={setup.model} left={setup.left} size="sm" onSetUp={setup.onSetUp} onStop={setup.onStop} />
+            </div>
+          )}
+          {edges && (
+            <div className="flex flex-col gap-2 border-t pt-3">
+              {/* One line: what is wrong today, or, once she pressed, when it stops being so. A download that stopped says why itself. */}
+              {edges.model.state !== LocalState.FAILED && (
+                <p className="text-xs text-muted-foreground">
+                  {edges.model.state === LocalState.DOWNLOADING ? <Trans>Cuts you make after this finishes are cleaner.</Trans> : <Trans>A cut can clip the start or end of a word.</Trans>}
+                </p>
+              )}
+              <LocalSetup kind={SetupKind.EDGES} model={edges.model} left={edges.left} size="sm" onSetUp={setup.onSetUp} onStop={setup.onStop} />
+              {setup.refused && <p className="text-sm text-destructive" role="alert">{i18n._(sentenceFor(SETUP_REFUSED, setup.refused))}</p>}
             </div>
           )}
         </div>

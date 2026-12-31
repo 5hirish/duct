@@ -2,8 +2,10 @@
 //!
 //! The first is for transcripts: a recording's voice becomes words with times
 //! here, so it costs nothing and the recording stays on the computer. The
-//! page sees what this computer is, fetches a model, and hands over one piece
-//! of a voice at a time. Four things hold whatever the page sends:
+//! second places those words on their real edges (`align`, issue #966), so a
+//! cut lands between two words and not on one. The page sees what this
+//! computer is, fetches a model, and hands over one piece of a voice at a
+//! time. Four things hold whatever the page sends:
 //!
 //! - **The page names a model by id and nothing else.** What is fetched, from
 //!   where and what it must hash to are constants (`manifest`). A file is
@@ -25,6 +27,7 @@
 //! Like the editor's commands, none of these returns an `Err`: every outcome
 //! is an answer the page has words for (`Code`).
 
+pub mod align;
 pub mod device;
 pub mod download;
 pub mod engine;
@@ -66,6 +69,9 @@ pub enum Code {
     /// The grant is gone, or the path is not a file inside its folder.
     OutsideGrant,
     SpeechFailed,
+    /// The voice and the words did not match well enough to move any word:
+    /// they stay where the transcript had them (`align::Refusal`).
+    Unclear,
     Cancelled,
     /// Anything else: the word the page keeps for what has no word of its
     /// own, such as a models folder that cannot be written.
@@ -85,6 +91,7 @@ impl Code {
             Code::Busy => "busy",
             Code::OutsideGrant => "outside_grant",
             Code::SpeechFailed => "speech_failed",
+            Code::Unclear => "unclear",
             Code::Cancelled => "cancelled",
             Code::Failed => "failed",
         }
@@ -121,6 +128,10 @@ struct Row {
     /// or failed model is a download that will go on from there.
     done_bytes: u64,
     error: Option<&'static str>,
+    /// Arriving because the model before it finished, as the second half of
+    /// one set-up (`manifest::Model::brings`): a page shows the two as one
+    /// download. False once it is here, and for one a person asked for.
+    chained: bool,
 }
 
 fn row(downloads: &Downloads, root: &Path, model: &Model) -> Row {
@@ -135,6 +146,7 @@ fn row(downloads: &Downloads, root: &Path, model: &Model) -> Row {
         state: status.state,
         done_bytes: status.done_bytes,
         error: status.error.map(Code::as_str),
+        chained: downloads.chained(model.id),
     }
 }
 
@@ -207,11 +219,26 @@ fn granted_file(store: &grants::Store, grant_id: &str, path: &str) -> Result<Pat
     if file.is_file() { Ok(file) } else { Err(Code::OutsideGrant) }
 }
 
-fn start_speech(grant_id: &str, path: &str, model: &str) -> Result<String, Code> {
+/// The jobs a model can be asked to do, as `manifest::Model::job` names them.
+const JOB_TRANSCRIPTS: &str = "transcripts";
+const JOB_EDGES: &str = "word_edges";
+
+/// The most words a page may hand over to be placed, and the longest one. A
+/// piece is five minutes: nobody says three thousand words in it, and no word
+/// is two hundred bytes long. More is not a transcript of this piece.
+const MAX_WORDS: usize = 3000;
+const MAX_WORD_BYTES: usize = 200;
+
+/// What every job on a piece needs before it starts: a model for that job
+/// that is whole on this computer, the piece as a file the page may hand
+/// over, and the ffmpeg that decodes it.
+fn ready_for(job: &str, grant_id: &str, path: &str, model: &str) -> Result<(&'static Model, PathBuf, PathBuf, PathBuf), Code> {
     if !available() {
         return Err(Code::Unsupported);
     }
-    let model = manifest::find(model).ok_or(Code::UnknownModel)?;
+    // A model is asked only for the job it does: the page cannot have the
+    // wrong engine handed a model's files.
+    let model = manifest::find(model).filter(|model| model.job == job).ok_or(Code::UnknownModel)?;
     let data_dir = data_dir().ok_or(Code::Unsupported)?;
     let folder = store::folder(&store::root(&data_dir), model);
     if !store::is_ready(&folder, model) {
@@ -219,7 +246,25 @@ fn start_speech(grant_id: &str, path: &str, model: &str) -> Result<String, Code>
     }
     let file = granted_file(&grants::Store::in_dir(&data_dir), grant_id, path)?;
     let ffmpeg = crate::editor::helper::ffmpeg().ok_or(Code::SpeechFailed)?;
+    Ok((model, folder, file, ffmpeg))
+}
+
+fn start_speech(grant_id: &str, path: &str, model: &str) -> Result<String, Code> {
+    let (model, folder, file, ffmpeg) = ready_for(JOB_TRANSCRIPTS, grant_id, path, model)?;
     SPEECH.start(model.label, &folder, move |stop| speech::decode(&ffmpeg, &file, stop), |folder| engine::load(model.engine, folder))
+}
+
+/// Whether what a page sent could be the words of one piece.
+fn believable(words: &[speech::Word]) -> bool {
+    words.len() <= MAX_WORDS && words.iter().all(|word| word.text.len() <= MAX_WORD_BYTES)
+}
+
+fn start_edges(grant_id: &str, path: &str, model: &str, words: Vec<speech::Word>) -> Result<String, Code> {
+    if !believable(&words) {
+        return Err(Code::Failed);
+    }
+    let (model, folder, file, ffmpeg) = ready_for(JOB_EDGES, grant_id, path, model)?;
+    SPEECH.start_edges(model.label, &folder, words, move |stop| speech::decode(&ffmpeg, &file, stop), align::load)
 }
 
 /// What this computer is and which models it has.
@@ -260,7 +305,21 @@ pub fn local_speech_start(grant_id: String, path: String, model: String) -> Valu
     }
 }
 
-/// How a transcription is doing, and its words once it is done.
+/// Put the words heard in one piece on their real edges: the same MP3
+/// `local_speech_start` takes, and its words with their times in seconds from
+/// the piece's start, whoever heard them. Answers at once with a job id, and
+/// `local_speech_job` and `local_speech_cancel` ask about it and stop it like
+/// any other. Done, its `words` are the same words with new times; failed
+/// with `unclear`, they are best left as they were.
+#[tauri::command(async)]
+pub fn local_edges_start(grant_id: String, path: String, model: String, words: Vec<speech::Word>) -> Value {
+    match start_edges(&grant_id, &path, &model, words) {
+        Ok(job) => json!({ "ok": true, "code": null, "job": job }),
+        Err(code) => json!({ "ok": false, "code": code.as_str(), "job": null }),
+    }
+}
+
+/// How a transcription or a placing is doing, and its words once it is done.
 #[tauri::command(async)]
 pub fn local_speech_job(job: String) -> speech::JobView {
     SPEECH.view(&job)
@@ -290,6 +349,7 @@ mod tests {
             Code::Busy,
             Code::OutsideGrant,
             Code::SpeechFailed,
+            Code::Unclear,
             Code::Cancelled,
             Code::Failed,
         ];
@@ -316,6 +376,18 @@ mod tests {
                 "state": "absent",
                 "doneBytes": 0,
                 "error": null,
+                "chained": false,
+            }, {
+                "id": "wav2vec2-base-960h",
+                "job": "word_edges",
+                "engine": "wav2vec2-ctc-onnx",
+                "revision": "a19f851b3d42865797e410752b4c570c871e4825",
+                "bytes": 377_887_594u64,
+                "memoryBytes": 1_500_000_000u64,
+                "state": "absent",
+                "doneBytes": 0,
+                "error": null,
+                "chained": false,
             }])
         );
         // Nothing of where it is kept or where it comes from.
@@ -344,6 +416,23 @@ mod tests {
         assert_eq!(refusal(Code::UnknownModel), json!({ "ok": false, "code": "unknown_model", "model": null }));
         // An id is looked up, never used: nothing a page sends becomes a path.
         assert_eq!(act("../../etc", |_, _| Ok(()))["code"], if available() { "unknown_model" } else { "unsupported" });
+    }
+
+    #[test]
+    fn a_model_is_asked_only_for_the_job_it_does_and_only_for_words_that_could_be_a_pieces() {
+        // Whatever else is wrong, the wrong model for a job is not looked for on the disk.
+        let refused = if available() { Code::UnknownModel } else { Code::Unsupported };
+        assert_eq!(ready_for(JOB_EDGES, "grant", "piece.mp3", "parakeet-v3").unwrap_err(), refused);
+        assert_eq!(ready_for(JOB_TRANSCRIPTS, "grant", "piece.mp3", "wav2vec2-base-960h").unwrap_err(), refused);
+        assert_eq!(ready_for(JOB_EDGES, "grant", "piece.mp3", "made-up").unwrap_err(), refused);
+        assert_eq!(start_edges("grant", "piece.mp3", "parakeet-v3", Vec::new()).unwrap_err(), refused);
+
+        let word = |text: &str| speech::Word { text: text.into(), start: 0.0, end: 0.1 };
+        assert!(believable(&[]) && believable(&[word("so"), word(&"a".repeat(MAX_WORD_BYTES))]));
+        assert!(!believable(&[word(&"a".repeat(MAX_WORD_BYTES + 1))]));
+        assert!(believable(&vec![word("so"); MAX_WORDS]) && !believable(&vec![word("so"); MAX_WORDS + 1]));
+        // Refused before anything is looked up, whatever this computer can do.
+        assert_eq!(start_edges("grant", "piece.mp3", "wav2vec2-base-960h", vec![word("so"); MAX_WORDS + 1]).unwrap_err(), Code::Failed);
     }
 
     #[test]
@@ -508,18 +597,6 @@ mod tests {
             (view, seconds, took)
         };
         let plain = |word: &speech::Word| word.text.to_lowercase().trim_matches(|c: char| !c.is_alphanumeric()).to_string();
-        // The most memory this process has held so far, so each line below
-        // says what the step before it took it to.
-        let peak_bytes = || {
-            // SAFETY: `getrusage` fills the struct it is handed.
-            let usage = unsafe {
-                let mut usage: libc::rusage = std::mem::zeroed();
-                libc::getrusage(libc::RUSAGE_SELF, &mut usage);
-                usage
-            };
-            // Bytes on a Mac.
-            usage.ru_maxrss as u64
-        };
         // Megabytes as a disk's are counted, like the download's 0.66 GB.
         let peak_mb = || peak_bytes() as f64 / 1e6;
         let before = peak_mb();
@@ -566,5 +643,180 @@ mod tests {
         let peak = peak_bytes();
         println!("memory_bytes: this run peaked at {peak} bytes; the manifest says {}", model.memory_bytes);
         assert!(peak <= model.memory_bytes + model.memory_bytes / 10, "the model took {peak} bytes; the manifest promises a page {}", model.memory_bytes);
+    }
+
+    /// The most memory this process has held so far, so a line that prints it
+    /// says what the step before it took it to.
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    fn peak_bytes() -> u64 {
+        // SAFETY: `getrusage` fills the struct it is handed.
+        let usage = unsafe {
+            let mut usage: libc::rusage = std::mem::zeroed();
+            libc::getrusage(libc::RUSAGE_SELF, &mut usage);
+            usage
+        };
+        // Bytes on a Mac.
+        usage.ru_maxrss as u64
+    }
+
+    /// One press, as a person makes it: the transcript model arrives, brings
+    /// the one that finds each word's edges, and that one places a voice.
+    /// What `download`'s and `speech`'s tests show with stand-ins, with the
+    /// real files and the real engines:
+    ///
+    /// ```text
+    /// cargo test --lib -- --ignored the_real_set_up --nocapture
+    /// ```
+    ///
+    /// Both models go into a folder in the temp directory that the next run
+    /// finds again. Needs `say` (it writes a file; nothing is played) and an
+    /// ffmpeg that writes MP3. The placing runs first, before the transcript
+    /// model is ever loaded, so the memory it prints is the placing model's own.
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    #[test]
+    #[ignore = "downloads 1 GB and runs both real models"]
+    fn the_real_set_up_brings_the_model_that_places_words_and_it_leaves_another_language_alone() {
+        use std::process::Command;
+        use std::time::{Duration, Instant};
+
+        const A_LONG_PIECE_SECONDS: u32 = 300;
+        const SAID: &str = "Um, so today I want to show you, uh, how the new dashboard works. Um, first you connect your accounts, and, uh, then the numbers show up on their own.";
+        const DICHO: &str = "Hoy quiero enseñaros cómo funciona el nuevo panel. Primero conectáis vuestras cuentas, y después los números aparecen solos, sin tener que hacer nada más.";
+        const A_SPANISH_VOICE: &str = "Eddy (Spanish (Spain))";
+
+        let speech_model = manifest::find("parakeet-v3").unwrap();
+        let edges_model = manifest::find(speech_model.brings.unwrap()).unwrap();
+        let root = store::root(&std::env::temp_dir().join("duct-local-models-test"));
+        let (speech_folder, edges_folder) = (store::folder(&root, speech_model), store::folder(&root, edges_model));
+        let downloads = Arc::new(Downloads::default());
+
+        if store::is_ready(&speech_folder, speech_model) && store::is_ready(&edges_folder, edges_model) {
+            println!("download: both models are already here, nothing fetched");
+        } else {
+            let began = Instant::now();
+            // Pressed on the first: nobody asks for the second.
+            let pressed = if store::is_ready(&speech_folder, speech_model) { edges_model } else { speech_model };
+            assert_eq!(downloads.start(&root, pressed), Ok(()));
+            let mut came_by_itself = false;
+            loop {
+                let (first, second) = (downloads.status(&root, speech_model), downloads.status(&root, edges_model));
+                came_by_itself |= downloads.chained(edges_model.id);
+                assert!(first.state != "failed" && second.state != "failed", "{first:?} {second:?}");
+                if first.state == "ready" && second.state == "ready" {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(100));
+            }
+            assert_eq!(came_by_itself, pressed.id == speech_model.id);
+            println!("download: {} bytes in all, every file matched its SHA-256, after {:.1} s; the second came by itself: {came_by_itself}", speech_model.bytes() + edges_model.bytes(), began.elapsed().as_secs_f64());
+        }
+        println!("local_models() = {}", serde_json::to_string(&overview(&downloads, root.parent(), true)).unwrap());
+
+        let ffmpeg = crate::editor::helper::ffmpeg().expect("an ffmpeg to make and decode the voice");
+        let granted = tempfile::tempdir().unwrap();
+        let run = |program: &std::path::Path, args: &[&str]| {
+            let done = Command::new(program).args(args).current_dir(granted.path()).output().unwrap();
+            assert!(done.status.success(), "{program:?} {args:?}: {}", String::from_utf8_lossy(&done.stderr));
+        };
+        let say = std::path::Path::new("/usr/bin/say");
+        let mp3 = ["-ar", "16000", "-ac", "1", "-c:a", "libmp3lame", "-b:a", "48k"];
+        run(say, &["-o", "said.aiff", SAID]);
+        run(&ffmpeg, &[&["-v", "error", "-i", "said.aiff"], &mp3[..], &["piece-000.mp3"]].concat());
+        let long = A_LONG_PIECE_SECONDS.to_string();
+        run(&ffmpeg, &[&["-v", "error", "-stream_loop", "-1", "-i", "piece-000.mp3", "-t", &long], &mp3[..], &["piece-001.mp3"]].concat());
+        let spanish = Command::new(say).args(["-v", A_SPANISH_VOICE, "-o", "dicho.aiff", DICHO]).current_dir(granted.path()).output().is_ok_and(|done| done.status.success());
+        if spanish {
+            run(&ffmpeg, &[&["-v", "error", "-i", "dicho.aiff"], &mp3[..], &["piece-es.mp3"]].concat());
+        }
+
+        let registry = speech::Registry::for_tests();
+        let no_stop = std::sync::atomic::AtomicBool::new(false);
+        let seconds_of = |name: &str| speech::decode(&ffmpeg, &granted.path().join(name), &no_stop).unwrap().len() as f64 / speech::SAMPLE_RATE as f64;
+        // The words of `text`, spread evenly over `seconds` from `from`: all a
+        // page would know of a voice whose transcript came with no times worth the name.
+        let spread = |text: &str, from: f64, seconds: f64| -> Vec<speech::Word> {
+            let words: Vec<&str> = text.split_whitespace().collect();
+            let each = seconds / words.len() as f64;
+            words.iter().enumerate().map(|(at, word)| speech::Word { text: word.to_string(), start: from + at as f64 * each, end: from + (at + 1) as f64 * each }).collect()
+        };
+        let place = |name: &str, said: Vec<speech::Word>| {
+            let (ffmpeg, file) = (ffmpeg.clone(), granted.path().join(name));
+            let began = Instant::now();
+            let job = registry.start_edges(edges_model.label, &edges_folder, said, move |stop| speech::decode(&ffmpeg, &file, stop), align::load).unwrap();
+            (speech::tests::wait_for(&registry, &job), began.elapsed().as_secs_f64())
+        };
+        let peak_mb = || peak_bytes() as f64 / 1e6;
+
+        // The words of a short voice, known only roughly, are put where they are said.
+        let short_seconds = seconds_of("piece-000.mp3");
+        let before = peak_mb();
+        let (short, took) = place("piece-000.mp3", spread(SAID, 0.0, short_seconds));
+        assert_eq!((short.state, short.error), ("done", None));
+        let placed = short.words.unwrap();
+        println!("said:   {SAID}");
+        println!("placed: {}", serde_json::to_string(&placed).unwrap());
+        println!("short piece: {short_seconds:.1} s of voice placed in {took:.2} s, model load included; memory {before:.0} MB before, {:.0} MB at most", peak_mb());
+        assert_eq!(placed.iter().map(|word| word.text.as_str()).collect::<Vec<_>>(), SAID.split_whitespace().collect::<Vec<_>>());
+        assert!(placed.windows(2).all(|pair| pair[0].start <= pair[1].start && pair[0].end <= pair[1].start + 0.001), "a word out of order or over the next");
+        assert!(placed.iter().all(|word| word.start <= word.end && word.end <= short_seconds + 0.5));
+        // The voice pauses at each comma and full stop: a word before one ends well before the next begins.
+        let pause_after = |text: &str| placed.iter().position(|word| word.text == text).map(|at| placed[at + 1].start - placed[at].end).unwrap();
+        assert!(pause_after("works.") > 0.15, "no pause after the first sentence: {}", pause_after("works."));
+
+        // A whole piece of a recording, the model in memory: how long, and
+        // how much memory. Its transcript is the short piece's words said
+        // again and again, each time about where they were just found.
+        let long_seconds = seconds_of("piece-001.mp3");
+        let times = (long_seconds / short_seconds).floor() as usize;
+        let said: Vec<speech::Word> = (0..times)
+            .flat_map(|at| placed.iter().map(move |word| speech::Word { text: word.text.clone(), start: word.start + at as f64 * short_seconds, end: word.end + at as f64 * short_seconds }))
+            .collect();
+        let (long, took) = place("piece-001.mp3", said.clone());
+        assert_eq!((long.state, long.error), ("done", None));
+        let words = long.words.unwrap();
+        assert_eq!(words.len(), said.len());
+        assert!(words.windows(2).all(|pair| pair[0].start <= pair[1].start), "a word out of order in the long piece");
+        let peak = peak_bytes();
+        println!("long piece: {long_seconds:.1} s of voice, {} words, placed in {took:.2} s: {:.0}x real time", words.len(), long_seconds / took);
+        println!("memory_bytes: this run peaked at {peak} bytes; the manifest says {}", edges_model.memory_bytes);
+        assert!(peak <= edges_model.memory_bytes + edges_model.memory_bytes / 10, "placing took {peak} bytes; the manifest promises a page {}", edges_model.memory_bytes);
+
+        // The same again from the transcript model's own words, as the app does it.
+        let hear = |name: &str| {
+            let (ffmpeg, file) = (ffmpeg.clone(), granted.path().join(name));
+            let job = registry.start(speech_model.label, &speech_folder, move |stop| speech::decode(&ffmpeg, &file, stop), |folder| engine::load(speech_model.engine, folder)).unwrap();
+            let view = speech::tests::wait_for(&registry, &job);
+            assert_eq!((view.state, view.error), ("done", None), "{name}");
+            view.words.unwrap()
+        };
+        let middle_score = |name: &str, heard: &[speech::Word]| {
+            // What the job decides by: how sure the model was of the middle word.
+            let wave = speech::decode(&ffmpeg, &granted.path().join(name), &no_stop).unwrap();
+            let said: Vec<align::Said> = heard.iter().map(|word| align::Said { text: word.text.clone(), start_ms: (word.start * 1000.0) as i64, end_ms: (word.end * 1000.0) as i64 }).collect();
+            let mut listener = align::load(&edges_folder).unwrap();
+            let emissions = listener.hear(&wave, &no_stop, &mut |_, _| {}).unwrap();
+            let mut scores: Vec<f64> = align::place(&said, &emissions, &wave, &no_stop).unwrap().iter().filter_map(|word| word.score).collect();
+            scores.sort_by(f64::total_cmp);
+            scores[scores.len() / 2]
+        };
+        let heard = hear("piece-000.mp3");
+        let middle = middle_score("piece-000.mp3", &heard);
+        let (english, _) = place("piece-000.mp3", heard.clone());
+        println!("english: the middle word's score is {middle}; the job says {} ({:?})", english.state, english.error);
+        assert_eq!((english.state, english.error), ("done", None));
+        let moved: Vec<f64> = english.words.unwrap().iter().zip(&heard).map(|(now, was)| (now.start - was.start).abs()).collect();
+        println!("english: each word's start moved by at most {:.3} s from the transcript's", moved.iter().cloned().fold(0.0, f64::max));
+
+        if spanish {
+            let heard = hear("piece-es.mp3");
+            println!("dicho:  {DICHO}");
+            println!("heard:  {}", heard.iter().map(|word| word.text.as_str()).collect::<Vec<_>>().join(" "));
+            let middle = middle_score("piece-es.mp3", &heard);
+            let (other, _) = place("piece-es.mp3", heard);
+            println!("spanish: the middle word's score is {middle}; the job says {} ({:?})", other.state, other.error);
+            assert_eq!((other.state, other.words, other.error), ("failed", None, Some("unclear")));
+        } else {
+            println!("spanish: no voice named {A_SPANISH_VOICE:?} on this Mac, so not tried");
+        }
     }
 }

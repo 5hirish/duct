@@ -64,7 +64,7 @@ import {
 } from "@/lib/modelTiers";
 import { fetchModelSettings, saveModelSettings } from "@/lib/modelSettings";
 import { DEFAULT_ENGINE } from "@/lib/engines";
-import { LocalState, PLACE_MAC, fallbackAllowed, removeLocalModel, saveLocalFallback, saveLocalUse } from "@/lib/localModels";
+import { JOB_EDGES, LocalState, PLACE_MAC, fallbackAllowed, removeLocalSetUp, saveLocalFallback, saveLocalUse } from "@/lib/localModels";
 import { AnalyticsEvent, AnalyticsParam, trackEvent } from "@/lib/analytics";
 import { useLocalModels } from "@/hooks/useLocalModels";
 import { isMac } from "@/lib/shell";
@@ -334,8 +334,13 @@ function YourAi() {
   // This computer's models: what it holds, a download as it runs, and the
   // presses that start and stop one (`useLocalModels`, the editor's own too).
   const said = useRef({});
-  said.current = { flash, ready: isMac() ? t`This Mac is ready for transcripts` : t`This computer is ready for transcripts` };
-  const whenReady = useCallback(() => said.current.flash(said.current.ready), []);
+  said.current = {
+    flash,
+    ready: isMac() ? t`This Mac is ready for transcripts` : t`This computer is ready for transcripts`,
+    // The one part she fetched after the rest: what it is for, not what it is.
+    cleaner: isMac() ? t`This Mac is ready to make cleaner cuts` : t`This computer is ready to make cleaner cuts`,
+  };
+  const whenReady = useCallback((model) => said.current.flash(model?.job === JOB_EDGES ? said.current.cleaner : said.current.ready), []);
   const { local: localAnswer, prefs: localPrefs, leftOf, setUp, stop, refresh: refreshLocal } = useLocalModels({ screen: "your-ai", onReady: whenReady });
   const local = localAnswer ?? null;
 
@@ -370,7 +375,8 @@ function YourAi() {
       destructive: true,
     });
     if (!sure) return;
-    const answer = await saidIfRefused(removeLocalModel(id));
+    // The transcript model takes what finds word edges with it: one set-up, one removal.
+    const answer = await saidIfRefused(removeLocalSetUp(id, local));
     refreshLocal();
     if (!answer.ok) return;
     trackEvent(AnalyticsEvent.LocalModelRemoved, { [AnalyticsParam.Model]: id });

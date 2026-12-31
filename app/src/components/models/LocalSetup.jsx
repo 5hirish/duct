@@ -11,6 +11,11 @@
  *
  * It draws nothing once the model is ready: what "ready" means is the
  * screen's own sentence (a recording to cut, a card that is lit).
+ *
+ * `kind="edges"` is the one other thing a computer can be asked to fetch: the
+ * model that finds each word's edges, for someone whose transcripts already
+ * work here. It is named for what she gets and said to be one more download,
+ * so it is not read as the set-up she already did, done again.
  */
 
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
@@ -32,15 +37,20 @@ function TimeLeft({ seconds }) {
   return <Plural value={minutes} one="about # minute left" other="about # minutes left" />;
 }
 
+/** What the button fetches: the whole set-up, or only what finds word edges. */
+export const SetupKind = Object.freeze({ WHOLE: "whole", EDGES: "edges" });
+
 /**
  * @param model    the shell's row, or a model joined to it: `{ id, job, state, bytes, doneBytes, error }`.
+ * @param kind     a `SetupKind`.
+ * @param note     for `edges`: a sentence said before the size, where the screen has no line of its own for why.
  * @param left     seconds the download has left, or null.
  * @param lead     the button is the screen's one filled button.
  * @param size     the buttons' size (`ui/button`).
  * @param onSetUp  `(model)` start or resume.
  * @param onStop   `(model)` stop; omitted where stopping belongs to another control on the same screen.
  */
-export default function LocalSetup({ model, left = null, lead = false, size, onSetUp, onStop, className }) {
+export default function LocalSetup({ model, kind = SetupKind.WHOLE, note = null, left = null, lead = false, size, onSetUp, onStop, className }) {
   const { t, i18n } = useLingui();
   if (!model || model.state === LocalState.READY) return null;
   const total = formatBytes(model.bytes, { locale: i18n.locale });
@@ -73,6 +83,7 @@ export default function LocalSetup({ model, left = null, lead = false, size, onS
   }
 
   const failed = model.state === LocalState.FAILED;
+  const edges = kind === SetupKind.EDGES;
   const here = formatBytes(model.doneBytes, { locale: i18n.locale });
   return (
     <div className={cn("flex min-w-0 flex-col gap-2", className)}>
@@ -83,13 +94,16 @@ export default function LocalSetup({ model, left = null, lead = false, size, onS
       )}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Button type="button" variant={lead ? "default" : "outline"} size={size} onClick={() => onSetUp(model)}>
-          {failed ? <Trans>Try again</Trans> : model.doneBytes > 0 ? <Trans>Resume</Trans> : isMac() ? <Trans>Set up this Mac</Trans> : <Trans>Set up this computer</Trans>}
+          {failed ? <Trans>Try again</Trans> : model.doneBytes > 0 ? <Trans>Resume</Trans> : edges ? <Trans>Get cleaner cuts</Trans> : isMac() ? <Trans>Set up this Mac</Trans> : <Trans>Set up this computer</Trans>}
         </Button>
         <span className="text-xs text-muted-foreground">
+          {edges && note && !failed && <>{note} </>}
           {model.doneBytes > 0 ? (
             <Trans>
               {here} of {total} is here
             </Trans>
+          ) : edges ? (
+            <Trans>One more download, {total}</Trans>
           ) : (
             <Trans>A {total} download, once</Trans>
           )}

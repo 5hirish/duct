@@ -2315,6 +2315,14 @@ msgstr "エージェントが読み取る前に、接続済みアカウントの
 msgid "A connection is needed before it can continue."
 msgstr "続行するには接続が必要です。"
 
+#: src/components/models/YourAiOverview.jsx
+msgid "A cut can clip a word."
+msgstr "カットで言葉が欠けることがあります。"
+
+#: src/components/editor/CutItDown.jsx
+msgid "A cut can clip the start or end of a word."
+msgstr "カットで言葉の頭や終わりが欠けることがあります。"
+
 #: src/components/workspace/AgentChat.jsx
 msgid "a fallback model"
 msgstr "フォールバックモデル"
@@ -6242,6 +6250,10 @@ msgstr "カット適用済み"
 msgid "Cuts ready to review"
 msgstr "カットの確認待ち"
 
+#: src/components/editor/CutItDown.jsx
+msgid "Cuts you make after this finishes are cleaner."
+msgstr "完了後のカットから、よりきれいになります。"
+
 #: src/lib/skills.js
 msgid "Cuts your own videos: a short out of a long recording, a vertical version, clips joined with music, the ums taken out."
 msgstr "自分の動画をカット編集します：長い録画からのショート動画作成、縦型バージョン、音楽付きクリップの結合、言い淀みの除去。"
@@ -8168,6 +8180,11 @@ msgid "Finding a source…"
 msgstr "情報源を探しています…"
 
 #: src/components/editor/FindingCuts.jsx
+#: src/components/editor/JobProgress.jsx
+msgid "Finding each word’s start and end"
+msgstr "各単語の始まりと終わりを探しています"
+
+#: src/components/editor/FindingCuts.jsx
 msgid "Finding what to cut"
 msgstr "カットする箇所を探しています"
 
@@ -8681,6 +8698,10 @@ msgstr "{providerName}からキーを取得 →"
 #: src/app/(public)/lead/seo-audit/page.jsx
 #~ msgid "Get a new free audit →"
 #~ msgstr "新しい無料監査を取得 →"
+
+#: src/components/models/LocalSetup.jsx
+msgid "Get cleaner cuts"
+msgstr "カットをきれいにする"
 
 #: src/components/connections/ToolboxHero.jsx
 #: src/components/editor/EditorDesktopHero.jsx
@@ -9543,8 +9564,12 @@ msgid "Images"
 msgstr "画像"
 
 #: src/lib/yourAi.js
-msgid "Images for your posts"
-msgstr "投稿用画像"
+msgid "Images for anything you make"
+msgstr "作成するものすべての画像"
+
+#: src/lib/yourAi.js
+#~ msgid "Images for your posts"
+#~ msgstr "投稿用画像"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Impact × Effort"
@@ -12926,6 +12951,10 @@ msgstr "{foundAt} に 1 個のモデル"
 #: src/components/audit/AuditWorkspace.jsx
 #~ msgid "One moment — Duct has a quick question"
 #~ msgstr "少々お待ちください — Ductから質問があります"
+
+#: src/components/models/LocalSetup.jsx
+msgid "One more download, {total}"
+msgstr "追加のダウンロード、{total}"
 
 #: src/components/share/ShareSheet.jsx
 msgid "One of your figures may still be in there:"
@@ -17232,8 +17261,12 @@ msgstr "Ductに付属 · カスタマイズすると独自のコピーが作成�
 #~ msgstr "シリシュ"
 
 #: src/lib/yourAi.js
-msgid "Short clips for your posts"
-msgstr "投稿用のショートクリップ"
+msgid "Short clips for anything you make"
+msgstr "作成するものすべてのショートクリップ"
+
+#: src/lib/yourAi.js
+#~ msgid "Short clips for your posts"
+#~ msgstr "投稿用のショートクリップ"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Short description"
@@ -19593,6 +19626,10 @@ msgstr "このコンピュータはまだ文字起こしの設定がされてい
 msgid "This computer is ready for transcripts"
 msgstr "このコンピュータで文字起こしの準備ができました"
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "This computer is ready to make cleaner cuts"
+msgstr "このコンピュータで、よりきれいなカットの準備ができました"
+
 #: src/components/editor/CutItDown.jsx
 msgid "This computer is ready."
 msgstr "このコンピューターの準備が完了しました。"
@@ -19734,6 +19771,10 @@ msgstr "この Mac の空き容量がありません。空きを作ってから�
 #: src/app/(app)/settings/models/page.jsx
 msgid "This Mac is ready for transcripts"
 msgstr "このMacで文字起こしの準備ができました"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "This Mac is ready to make cleaner cuts"
+msgstr "このMacで、よりきれいなカットの準備ができました"
 
 #: src/components/editor/CutItDown.jsx
 msgid "This Mac is ready."
@@ -20291,6 +20332,14 @@ msgstr "再ダウンロードするかキーを追加するまで、文字起こ
 #: src/app/(app)/settings/models/page.jsx
 msgid "Transcripts will then use your online model, which sends the recording’s sound online."
 msgstr "その場合、文字起こしにはオンラインモデルが使用され、録音の音声がオンラインに送信されます。"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts, and cuts that land between your words. A recording goes online only when this computer can’t finish it."
+msgstr "文字起こしと、言葉の間に入るカット。このコンピューターで処理を完了できない場合にのみ、録音がオンラインに送信されます。"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts, and cuts that land between your words. Your recordings never leave it."
+msgstr "文字起こしと、言葉の間に入るカット。録音・録画データが外に出ることはありません。"
 
 #: src/components/models/YourAiOverview.jsx
 msgid "Transcripts. A recording goes online only when this computer can’t finish it."

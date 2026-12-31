@@ -13,6 +13,14 @@ download of one size while the shell fetched another, and the checksum the
 weekly facts check verifies would no longer be the one the shell enforces.
 The manifest is Rust constants, so it is read with a regex, the way
 ``test_editor_enum_parity.py`` reads the app's enums.
+
+A model whose files sit in a folder of its build names that folder once
+(``dir``) and its files without it; the facts name each file as Hugging Face
+lists it, folder included. They are compared as the facts spell them.
+
+A pull request that changes the manifest alone still runs this suite: the
+manifest is named in ``backend.yml``'s paths, since #1008 added a model to
+the shell only and ``main`` went red at the merge.
 """
 
 from __future__ import annotations
@@ -27,6 +35,7 @@ SOURCE = (Path(__file__).resolve().parents[2] / "desktop" / "src-tauri" / "src" 
 _MODEL = re.compile(r"const [A-Z0-9_]+: Model = Model \{(.*?)\n\};", re.S)
 _FIELD = r'{name}: "([^"]+)"'
 _FILE = re.compile(r'File \{ name: "([^"]+)", bytes: ([0-9_]+), sha256: "([0-9a-f]+)" \}')
+_DIR = re.compile(r'dir: "([^"]*)"')
 
 
 def _field(block: str, name: str) -> str:
@@ -38,12 +47,14 @@ def _field(block: str, name: str) -> str:
 def _manifest() -> dict[str, dict]:
     models = {}
     for block in _MODEL.findall(SOURCE):
+        folder = _DIR.search(block)
+        assert folder, "the manifest's model has no dir"
         models[_field(block, "id")] = {
             "job": _field(block, "job"),
             "engine": _field(block, "engine"),
             "build": _field(block, "repo"),
             "revision": _field(block, "revision"),
-            "files": {name: (int(size.replace("_", "")), sha) for name, size, sha in _FILE.findall(block)},
+            "files": {folder.group(1) + name: (int(size.replace("_", "")), sha) for name, size, sha in _FILE.findall(block)},
         }
     return models
 

@@ -20,7 +20,7 @@
  */
 import { msg } from "@lingui/core/macro";
 import { planLabel } from "./chatgpt.js";
-import { PLACE_MAC, PLACE_ONLINE, placeFor } from "./localModels.js";
+import { PLACE_MAC, PLACE_ONLINE, placeFor, speechSetUp } from "./localModels.js";
 
 /** The page's three tabs, and the names older links used for the first two. */
 export const TABS = ["where", "accounts", "usage"];
@@ -40,8 +40,8 @@ export function tabFor(requested) {
 export const JOBS = [
   { id: "thinking", label: msg`Thinking and writing`, sub: msg`Briefs, audits, answers and drafts`, opens: true },
   { id: "transcripts", label: msg`Transcripts`, sub: msg`The words in your recordings, for cuts and captions`, opens: true },
-  { id: "pictures", label: msg`Pictures`, sub: msg`Images for your posts`, opens: true },
-  { id: "video", label: msg`Video`, sub: msg`Short clips for your posts`, opens: true },
+  { id: "pictures", label: msg`Pictures`, sub: msg`Images for anything you make`, opens: true },
+  { id: "video", label: msg`Video`, sub: msg`Short clips for anything you make`, opens: true },
   { id: "scheduled", label: msg`Scheduled runs`, sub: msg`Your weekly brief, while Duct is closed`, opens: false },
 ];
 
@@ -178,7 +178,7 @@ export function jobStates({ preview, status, providerOfModel = () => "", canSign
     }
     if (job.id === "transcripts") {
       const online = { ...media(job, status?.speech), fix: FIX_ADD_KEY };
-      const mine = local?.supported ? local.models?.find((model) => model.job === "transcripts") : null;
+      const mine = local?.supported ? speechSetUp(local) : null;
       if (!mine) return online;
       // The server cannot know what is on this computer, so this one row is
       // joined here, by the rule the editor's run follows (`placeFor`).

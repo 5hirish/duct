@@ -13,6 +13,13 @@
  * free. `speechPlan` is the one place that decides which, so the page that
  * shows the price and the run that spends it cannot disagree.
  *
+ * Where the computer also has the model that finds each word's edges (issue
+ * #966), every piece is listened to once more with its words in hand, and the
+ * words are saved with those times: a cut then lands between two words. It
+ * works on any transcript, heard here or by a provider, and it is all or
+ * nothing: if one piece cannot be placed, every word keeps the time its
+ * transcript gave it.
+ *
  * A run belongs to the tab, not to the page that started it: a person who
  * opens another screen and comes back finds it further along, or done. Closing
  * Duct ends it, and starting again costs the pieces already done (cents).
@@ -20,7 +27,21 @@
 
 import { putTranscript, speechPiece, speechReady } from "./editorApi.js";
 import { EditorJob, JobCode, JobError, cancelJob, runJob } from "./editorShell.js";
-import { LocalCode, PLACE_MAC, adoptReadyModels, fallbackAllowed, hearLocally, loadLocalPrefs, placeFor, readLocalModels, readySpeechModel } from "./localModels.js";
+import {
+  JOB_TRANSCRIPTS,
+  LocalCode,
+  PLACE_MAC,
+  adoptReadyModels,
+  fallbackAllowed,
+  hearLocally,
+  loadLocalPrefs,
+  placeFor,
+  placeLocally,
+  readLocalModels,
+  readyEdgesModel,
+  readySpeechModel,
+  speechSetUp,
+} from "./localModels.js";
 
 // The shell answers with at most 512 KB of a file at a time. A little under,
 // and divisible by three, so the pieces' base64 joins into the file's own.
@@ -32,7 +53,7 @@ const AT_ONCE = 3;
 // The model on this computer is one program holding most of a gigabyte: one
 // piece at a time.
 const AT_ONCE_HERE = 1;
-const JOB = "transcripts";
+const JOB = JOB_TRANSCRIPTS;
 // The model here hears one piece at a time, for every recording in every
 // window. "Busy" is another piece being heard, so the run waits its turn:
 // it is not a failure, and never a reason to send the piece to a provider.
@@ -51,9 +72,12 @@ const runs = new Map();
  * answer, with this computer put first when it has a model ready. `here` is
  * that model's id (absent when a provider does the work), `fallback` says a
  * provider may finish the job if the computer cannot, and `canHere` that the
- * computer could do it after a download. `local` is the shell's row for the
- * transcript model (its state and how much has arrived), so the card that
- * offers the set-up can run it in place.
+ * computer could do it after a download. `local` is this computer's set-up
+ * for transcripts as one row (`speechSetUp`: its state and how much has
+ * arrived), so the card that offers the set-up can run it in place. `edges`
+ * is the id of the model that will put the words on their real edges, or ""
+ * when this computer has none ready: the run then saves the transcript's own
+ * times, as it always did.
  *
  * Which place it is follows `placeFor`, the rule Your AI's rows and cards
  * read too. Never throws; null is "unknown", which the editor takes as "try".
@@ -67,8 +91,9 @@ const runs = new Map();
 export async function speechPlan({ ask = speechReady, local = readLocalModels, prefs = loadLocalPrefs } = {}) {
   const [server, shell] = await Promise.all([ask().catch(() => null), local().then((value) => ({ value }), () => ({ unknown: true }))]);
   const here = shell.value || null;
-  const mine = here?.models?.find((entry) => entry.job === JOB) || null;
+  const mine = speechSetUp(here);
   const model = readySpeechModel(here);
+  const edges = readyEdgesModel(here)?.id || "";
   const online = Boolean(server?.provider);
   // A ready model nobody chose is her choice from here on (`adoptReadyModels`).
   const chosen = here ? adoptReadyModels(here, prefs()) : prefs();
@@ -80,7 +105,7 @@ export async function speechPlan({ ask = speechReady, local = readLocalModels, p
   if (place !== PLACE_MAC) {
     // The computer could do it once its model is downloaded: the editor
     // offers that, in place, beside "Add a key" (`canHere`).
-    return server && mine ? { ...server, online, canHere: true, local: mine } : server;
+    return server && mine ? { ...server, online, canHere: true, local: mine, edges } : server;
   }
   return {
     ...server,
@@ -88,6 +113,7 @@ export async function speechPlan({ ask = speechReady, local = readLocalModels, p
     provider: "this-computer",
     here: model.id,
     local: mine,
+    edges,
     fallback: online && mayFallBack,
     // Who would finish the job, so the page can say so before a run.
     fallbackLabel: online && mayFallBack ? server.label || "" : "",
@@ -124,15 +150,20 @@ async function readFile(grantId, path, invoke) {
  * belongs to the piece it starts in. By its start, never its middle: a speech
  * model may run a word's end on into the pause after it, and a middle pulled
  * into the next piece's range is the same word kept twice.
+ *
+ * `placed` is the same words on their real edges, when this computer found
+ * them. Which piece a word belongs to is still decided by where the
+ * transcript heard it, so placing never changes which words are kept: only
+ * the times that are saved.
  */
-export function ownedWords(piece, words) {
+export function ownedWords(piece, words, placed = words) {
   const owned = [];
-  for (const word of words) {
-    const start = piece.start + word.start;
-    const end = piece.start + word.end;
-    if (start < piece.ownStart || (start >= piece.ownEnd && !piece.last)) continue;
-    owned.push({ text: word.text, startMs: Math.round(start * 1000), endMs: Math.round(end * 1000) });
-  }
+  words.forEach((word, at) => {
+    const heard = piece.start + word.start;
+    if (heard < piece.ownStart || (heard >= piece.ownEnd && !piece.last)) return;
+    const { start, end } = placed[at];
+    owned.push({ text: word.text, startMs: Math.round((piece.start + start) * 1000), endMs: Math.round((piece.start + end) * 1000) });
+  });
   return owned;
 }
 
@@ -156,7 +187,37 @@ async function heardHere(hearPiece, { stopped, againMs = BUSY_AGAIN_MS }) {
   }
 }
 
-async function transcribe(videoId, { grantId, path }, run, { invoke, ask, save, pollMs, busyMs, plan, hear }) {
+/**
+ * Every piece's words on their real edges, or null when any piece could not
+ * be placed: the model did not recognise enough of it (another language), the
+ * computer failed at it, or the shell is too old to know how. Null is never a
+ * failed run: the transcript is as good as it was before this existed.
+ */
+async function placedWords(pieces, heard, { grantId, model, place, invoke, pollMs, busyMs, run, stopped, tell }) {
+  const placed = [];
+  for (let at = 0; at < pieces.length; at++) {
+    stopped();
+    // Nothing was said in this piece: there is nothing to listen for.
+    if (!heard[at].length) {
+      placed.push([]);
+      tell({ stage: "edges", done: at + 1, total: pieces.length });
+      continue;
+    }
+    try {
+      const answer = await heardHere(() => place({ grantId, path: pieces[at].file, model, words: heard[at] }, { invoke, pollMs, cancelled: () => run.cancelled }), { stopped, againMs: busyMs });
+      // The same words back, or it is not an answer about these words.
+      if (answer.words?.length !== heard[at].length) return null;
+      placed.push(answer.words);
+    } catch (error) {
+      if (error instanceof JobError || error?.code === LocalCode.CANCELLED) throw hereError(error);
+      return null;
+    }
+    tell({ stage: "edges", done: at + 1, total: pieces.length });
+  }
+  return placed;
+}
+
+async function transcribe(videoId, { grantId, path }, run, { invoke, ask, save, pollMs, busyMs, plan, hear, place }) {
   const stopped = () => {
     if (run.cancelled) throw new JobError(JobCode.CANCELLED);
   };
@@ -166,9 +227,13 @@ async function transcribe(videoId, { grantId, path }, run, { invoke, ask, save, 
   finishedOnline.delete(videoId);
   // On this computer until it fails; from then on a provider, if she allowed it.
   let here = where?.here || "";
+  const edges = where?.edges || "";
+  // Every step says whether the words will be placed after they are heard,
+  // so the card that shows the steps has one more from the start.
+  const tell = (progress) => run.tell({ ...progress, edges: Boolean(edges) });
   const voice = await runJob(
     { job: EditorJob.AUDIO, grantId, request: { path } },
-    { invoke, pollMs, onStart: (id) => { run.jobId = id; if (run.cancelled) cancelJob(id, { invoke }); }, onProgress: run.tell },
+    { invoke, pollMs, onStart: (id) => { run.jobId = id; if (run.cancelled) cancelJob(id, { invoke }); }, onProgress: tell },
   );
   run.jobId = null;
   const pieces = voice.pieces || [];
@@ -176,7 +241,7 @@ async function transcribe(videoId, { grantId, path }, run, { invoke, ask, save, 
   let model = "";
   let next = 0;
   let done = 0;
-  run.tell({ stage: "transcribe", done: 0, total: pieces.length });
+  tell({ stage: "transcribe", done: 0, total: pieces.length });
   const worker = async () => {
     while (next < pieces.length) {
       const at = next++;
@@ -198,18 +263,26 @@ async function transcribe(videoId, { grantId, path }, run, { invoke, ask, save, 
         answer = await ask(mp3);
       }
       model = answer.model;
-      heard[at] = ownedWords(pieces[at], answer.words || []);
-      run.tell({ stage: "transcribe", done: ++done, total: pieces.length });
+      heard[at] = answer.words || [];
+      tell({ stage: "transcribe", done: ++done, total: pieces.length });
     }
   };
   await Promise.all(Array.from({ length: Math.min(here ? AT_ONCE_HERE : AT_ONCE, pieces.length) }, worker));
   stopped();
-  const captions = heard.flat();
+  if (!heard.some((words) => words.length)) throw new JobError(JobCode.NO_SPEECH);
+  let placed = null;
+  if (edges) {
+    tell({ stage: "edges", done: 0, total: pieces.length });
+    placed = await placedWords(pieces, heard, { grantId, model: edges, place, invoke, pollMs, busyMs, run, stopped, tell });
+    stopped();
+  }
+  const captions = pieces.flatMap((piece, at) => ownedWords(piece, heard[at], placed?.[at]));
   if (!captions.length) throw new JobError(JobCode.NO_SPEECH);
   if (run.fellBack) finishedOnline.set(videoId, where.fallbackLabel || where.label || "");
-  // Where the words were made is counted, never the words: `here` and
-  // `fellBack` are for the count alone and are not part of what is saved.
-  return save(videoId, { model, seconds: voice.seconds, captions }, { here: Boolean(where?.here), fellBack: Boolean(run.fellBack) });
+  // Where and how the words were made is counted, never the words: `here`,
+  // `fellBack` and `aligned` are for the count alone and are not part of
+  // what is saved.
+  return save(videoId, { model, seconds: voice.seconds, captions }, { here: Boolean(where?.here), fellBack: Boolean(run.fellBack), aligned: Boolean(placed) });
 }
 
 /**
@@ -233,11 +306,12 @@ export function transcribing(videoId) {
  * is already doing so. `recording` is `{ grantId, path, ... }`. Resolves the
  * saved video; throws a `JobError`.
  * `plan` says where the words are made (`speechPlan`), `hear` makes them on
- * this computer; both are injectable, like `ask` and `save`.
+ * this computer and `place` puts them on their real edges; all three are
+ * injectable, like `ask` and `save`.
  * `onProgress` gets `{ stage, done, total }` and is let go when `signal`
  * aborts, which ends the call as `detached` and not the run.
  */
-export function transcribeRecording(videoId, recording, { onProgress, signal, invoke = tauri, ask = speechPiece, save = putTranscript, pollMs, busyMs, plan = speechPlan, hear = hearLocally } = {}) {
+export function transcribeRecording(videoId, recording, { onProgress, signal, invoke = tauri, ask = speechPiece, save = putTranscript, pollMs, busyMs, plan = speechPlan, hear = hearLocally, place = placeLocally } = {}) {
   let run = runs.get(videoId);
   if (!run) {
     run = { recording, progress: null, listeners: new Set(), cancelled: false, jobId: null };
@@ -249,7 +323,7 @@ export function transcribeRecording(videoId, recording, { onProgress, signal, in
       run.cancelled = true;
       if (run.jobId) cancelJob(run.jobId, { invoke });
     };
-    run.done = transcribe(videoId, recording, run, { invoke, ask, save, pollMs, busyMs, plan, hear })
+    run.done = transcribe(videoId, recording, run, { invoke, ask, save, pollMs, busyMs, plan, hear, place })
       .catch((error) => {
         // The other workers stop at their next step rather than spend on a run that has failed.
         run.cancelled = true;

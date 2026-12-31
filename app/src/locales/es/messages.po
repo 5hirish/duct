@@ -2315,6 +2315,14 @@ msgstr "Una cuenta conectada necesita ser reconectada antes de que el agente pue
 msgid "A connection is needed before it can continue."
 msgstr "Se necesita una conexión antes de que pueda continuar."
 
+#: src/components/models/YourAiOverview.jsx
+msgid "A cut can clip a word."
+msgstr "Un corte puede comerse parte de una palabra."
+
+#: src/components/editor/CutItDown.jsx
+msgid "A cut can clip the start or end of a word."
+msgstr "Un corte puede comerse el principio o el final de una palabra."
+
 #: src/components/workspace/AgentChat.jsx
 msgid "a fallback model"
 msgstr "un modelo de respaldo"
@@ -6242,6 +6250,10 @@ msgstr "Cortes aplicados"
 msgid "Cuts ready to review"
 msgstr "Cortes listos para revisar"
 
+#: src/components/editor/CutItDown.jsx
+msgid "Cuts you make after this finishes are cleaner."
+msgstr "Los cortes que hagas cuando termine serán más limpios."
+
 #: src/lib/skills.js
 msgid "Cuts your own videos: a short out of a long recording, a vertical version, clips joined with music, the ums taken out."
 msgstr "Corta tus propios videos: un short de una grabación larga, una versión vertical, clips unidos con música, eliminación de muletillas."
@@ -8168,6 +8180,11 @@ msgid "Finding a source…"
 msgstr "Buscando una fuente…"
 
 #: src/components/editor/FindingCuts.jsx
+#: src/components/editor/JobProgress.jsx
+msgid "Finding each word’s start and end"
+msgstr "Buscando dónde empieza y termina cada palabra"
+
+#: src/components/editor/FindingCuts.jsx
 msgid "Finding what to cut"
 msgstr "Buscando qué cortar"
 
@@ -8681,6 +8698,10 @@ msgstr "Obtener una clave de {providerName} →"
 #: src/app/(public)/lead/seo-audit/page.jsx
 #~ msgid "Get a new free audit →"
 #~ msgstr "Obtén una nueva auditoría gratuita →"
+
+#: src/components/models/LocalSetup.jsx
+msgid "Get cleaner cuts"
+msgstr "Obtener cortes más limpios"
 
 #: src/components/connections/ToolboxHero.jsx
 #: src/components/editor/EditorDesktopHero.jsx
@@ -9543,8 +9564,12 @@ msgid "Images"
 msgstr "Imágenes"
 
 #: src/lib/yourAi.js
-msgid "Images for your posts"
-msgstr "Imágenes para tus publicaciones"
+msgid "Images for anything you make"
+msgstr "Imágenes para todo lo que hagas"
+
+#: src/lib/yourAi.js
+#~ msgid "Images for your posts"
+#~ msgstr "Imágenes para tus publicaciones"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Impact × Effort"
@@ -12925,6 +12950,10 @@ msgstr "Un modelo en {foundAt}"
 #: src/components/audit/AuditWorkspace.jsx
 #~ msgid "One moment — Duct has a quick question"
 #~ msgstr "Un momento — Duct tiene una pregunta rápida"
+
+#: src/components/models/LocalSetup.jsx
+msgid "One more download, {total}"
+msgstr "Una descarga más, {total}"
 
 #: src/components/share/ShareSheet.jsx
 msgid "One of your figures may still be in there:"
@@ -17231,8 +17260,12 @@ msgstr "Se incluye con Duct · personalizar crea tu propia copia"
 #~ msgstr "Shirish"
 
 #: src/lib/yourAi.js
-msgid "Short clips for your posts"
-msgstr "Clips cortos para tus publicaciones"
+msgid "Short clips for anything you make"
+msgstr "Clips cortos para todo lo que hagas"
+
+#: src/lib/yourAi.js
+#~ msgid "Short clips for your posts"
+#~ msgstr "Clips cortos para tus publicaciones"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Short description"
@@ -19592,6 +19625,10 @@ msgstr "Esta computadora aún no está configurada para transcripciones. Config�
 msgid "This computer is ready for transcripts"
 msgstr "Esta computadora está lista para transcripciones"
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "This computer is ready to make cleaner cuts"
+msgstr "Esta computadora está lista para hacer cortes más limpios"
+
 #: src/components/editor/CutItDown.jsx
 msgid "This computer is ready."
 msgstr "Este equipo está listo."
@@ -19733,6 +19770,10 @@ msgstr "Este Mac se quedó sin espacio. Libera un poco y vuelve a grabar."
 #: src/app/(app)/settings/models/page.jsx
 msgid "This Mac is ready for transcripts"
 msgstr "Este Mac está listo para transcripciones"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "This Mac is ready to make cleaner cuts"
+msgstr "Este Mac está listo para hacer cortes más limpios"
 
 #: src/components/editor/CutItDown.jsx
 msgid "This Mac is ready."
@@ -20290,6 +20331,14 @@ msgstr "Las transcripciones se detendrán hasta que lo vuelvas a descargar o añ
 #: src/app/(app)/settings/models/page.jsx
 msgid "Transcripts will then use your online model, which sends the recording’s sound online."
 msgstr "Las transcripciones pasarán a usar tu modelo en línea, que envía el sonido de la grabación a internet."
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts, and cuts that land between your words. A recording goes online only when this computer can’t finish it."
+msgstr "Transcripciones, y cortes que caen entre tus palabras. Una grabación solo se sube a internet si este equipo no puede completarla."
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts, and cuts that land between your words. Your recordings never leave it."
+msgstr "Transcripciones, y cortes que caen entre tus palabras. Tus grabaciones nunca salen de él."
 
 #: src/components/models/YourAiOverview.jsx
 msgid "Transcripts. A recording goes online only when this computer can’t finish it."

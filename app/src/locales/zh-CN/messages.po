@@ -2127,6 +2127,14 @@ msgstr "一个已连接的账户需要重新连接，智能体才能读取它。
 msgid "A connection is needed before it can continue."
 msgstr "需要一个连接才能继续。"
 
+#: src/components/models/YourAiOverview.jsx
+msgid "A cut can clip a word."
+msgstr "剪切可能会切掉字词的一部分。"
+
+#: src/components/editor/CutItDown.jsx
+msgid "A cut can clip the start or end of a word."
+msgstr "剪切可能会切掉一个词的开头或结尾。"
+
 #: src/components/workspace/AgentChat.jsx
 msgid "a fallback model"
 msgstr "一个备用模型"
@@ -5746,6 +5754,10 @@ msgstr "已应用删减"
 msgid "Cuts ready to review"
 msgstr "删减待审阅"
 
+#: src/components/editor/CutItDown.jsx
+msgid "Cuts you make after this finishes are cleaner."
+msgstr "下载完成后再做的剪切会更干净。"
+
 #: src/lib/skills.js
 msgid "Cuts your own videos: a short out of a long recording, a vertical version, clips joined with music, the ums taken out."
 msgstr "剪辑你自己的视频：从长录像中截取短视频、竖屏版本、配乐拼接片段、去除口误杂音。"
@@ -7511,6 +7523,11 @@ msgid "Finding a source…"
 msgstr "正在查找来源…"
 
 #: src/components/editor/FindingCuts.jsx
+#: src/components/editor/JobProgress.jsx
+msgid "Finding each word’s start and end"
+msgstr "正在查找每个词的起止位置"
+
+#: src/components/editor/FindingCuts.jsx
 msgid "Finding what to cut"
 msgstr "正在查找可剪内容"
 
@@ -7991,6 +8008,10 @@ msgstr "从 {providerName} 获取密钥 →"
 #: src/app/(public)/lead/seo-audit/page.jsx
 #~ msgid "Get a new free audit →"
 #~ msgstr "获取新的免费审计 →"
+
+#: src/components/models/LocalSetup.jsx
+msgid "Get cleaner cuts"
+msgstr "获取更干净的剪切"
 
 #: src/components/connections/ToolboxHero.jsx
 #: src/components/editor/EditorDesktopHero.jsx
@@ -8793,8 +8814,12 @@ msgid "Images"
 msgstr "图片"
 
 #: src/lib/yourAi.js
-msgid "Images for your posts"
-msgstr "用于帖子的图片"
+msgid "Images for anything you make"
+msgstr "为你制作的任何内容生成图片"
+
+#: src/lib/yourAi.js
+#~ msgid "Images for your posts"
+#~ msgstr "用于帖子的图片"
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Impact × Effort"
@@ -11921,6 +11946,10 @@ msgstr "一句难忘的话。"
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "One model at {foundAt}"
 msgstr "一个模型位于 {foundAt}"
+
+#: src/components/models/LocalSetup.jsx
+msgid "One more download, {total}"
+msgstr "还需下载一次，{total}"
 
 #: src/components/share/ShareSheet.jsx
 msgid "One of your figures may still be in there:"
@@ -15980,8 +16009,12 @@ msgid "Ships with Duct · customising makes your own copy"
 msgstr "Duct 内置 · 自定义可创建你自己的副本"
 
 #: src/lib/yourAi.js
-msgid "Short clips for your posts"
-msgstr "用于帖子的短剪辑"
+msgid "Short clips for anything you make"
+msgstr "为你制作的任何内容生成短视频"
+
+#: src/lib/yourAi.js
+#~ msgid "Short clips for your posts"
+#~ msgstr "用于帖子的短剪辑"
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Short description"
@@ -18205,6 +18238,10 @@ msgstr "此电脑尚未配置转录功能。请在下方配置，录音将保存
 msgid "This computer is ready for transcripts"
 msgstr "此电脑已准备好进行转录"
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "This computer is ready to make cleaner cuts"
+msgstr "此电脑已准备好进行更干净的剪切"
+
 #: src/components/editor/CutItDown.jsx
 msgid "This computer is ready."
 msgstr "这台电脑已就绪。"
@@ -18342,6 +18379,10 @@ msgstr "这台 Mac 的存储空间不足。请释放一些空间后重新录制�
 #: src/app/(app)/settings/models/page.jsx
 msgid "This Mac is ready for transcripts"
 msgstr "此 Mac 已准备好进行转录"
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "This Mac is ready to make cleaner cuts"
+msgstr "此 Mac 已准备好进行更干净的剪切"
 
 #: src/components/editor/CutItDown.jsx
 msgid "This Mac is ready."
@@ -18883,6 +18924,14 @@ msgstr "转录将停止，直到你重新下载或添加密钥。"
 #: src/app/(app)/settings/models/page.jsx
 msgid "Transcripts will then use your online model, which sends the recording’s sound online."
 msgstr "转录随后将使用你的在线模型，这会将录音音频发送至线上。"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts, and cuts that land between your words. A recording goes online only when this computer can’t finish it."
+msgstr "逐字稿，以及落在词与词之间的剪切。仅当这台电脑无法完成时，录音才会在线处理。"
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts, and cuts that land between your words. Your recordings never leave it."
+msgstr "转录文本，以及落在词与词之间的剪切。你的录音绝不离开此电脑。"
 
 #: src/components/models/YourAiOverview.jsx
 msgid "Transcripts. A recording goes online only when this computer can’t finish it."

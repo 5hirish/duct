@@ -79,6 +79,7 @@ fn main() {
             "local_model_cancel",
             "local_model_remove",
             "local_speech_start",
+            "local_edges_start",
             "local_speech_job",
             "local_speech_cancel",
         ])),

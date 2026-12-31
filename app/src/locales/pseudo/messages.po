@@ -2309,6 +2309,14 @@ msgstr ""
 msgid "A connection is needed before it can continue."
 msgstr ""
 
+#: src/components/models/YourAiOverview.jsx
+msgid "A cut can clip a word."
+msgstr ""
+
+#: src/components/editor/CutItDown.jsx
+msgid "A cut can clip the start or end of a word."
+msgstr ""
+
 #: src/components/workspace/AgentChat.jsx
 msgid "a fallback model"
 msgstr ""
@@ -6236,6 +6244,10 @@ msgstr ""
 msgid "Cuts ready to review"
 msgstr ""
 
+#: src/components/editor/CutItDown.jsx
+msgid "Cuts you make after this finishes are cleaner."
+msgstr ""
+
 #: src/lib/skills.js
 msgid "Cuts your own videos: a short out of a long recording, a vertical version, clips joined with music, the ums taken out."
 msgstr ""
@@ -8162,6 +8174,11 @@ msgid "Finding a source…"
 msgstr ""
 
 #: src/components/editor/FindingCuts.jsx
+#: src/components/editor/JobProgress.jsx
+msgid "Finding each word’s start and end"
+msgstr ""
+
+#: src/components/editor/FindingCuts.jsx
 msgid "Finding what to cut"
 msgstr ""
 
@@ -8675,6 +8692,10 @@ msgstr ""
 #: src/app/(public)/lead/seo-audit/page.jsx
 #~ msgid "Get a new free audit →"
 #~ msgstr ""
+
+#: src/components/models/LocalSetup.jsx
+msgid "Get cleaner cuts"
+msgstr ""
 
 #: src/components/connections/ToolboxHero.jsx
 #: src/components/editor/EditorDesktopHero.jsx
@@ -9537,8 +9558,12 @@ msgid "Images"
 msgstr ""
 
 #: src/lib/yourAi.js
-msgid "Images for your posts"
+msgid "Images for anything you make"
 msgstr ""
+
+#: src/lib/yourAi.js
+#~ msgid "Images for your posts"
+#~ msgstr ""
 
 #: src/components/audit/AuditReportV1.jsx
 #~ msgid "Impact × Effort"
@@ -12920,6 +12945,10 @@ msgstr ""
 #: src/components/audit/AuditWorkspace.jsx
 #~ msgid "One moment — Duct has a quick question"
 #~ msgstr ""
+
+#: src/components/models/LocalSetup.jsx
+msgid "One more download, {total}"
+msgstr ""
 
 #: src/components/share/ShareSheet.jsx
 msgid "One of your figures may still be in there:"
@@ -17226,8 +17255,12 @@ msgstr ""
 #~ msgstr ""
 
 #: src/lib/yourAi.js
-msgid "Short clips for your posts"
+msgid "Short clips for anything you make"
 msgstr ""
+
+#: src/lib/yourAi.js
+#~ msgid "Short clips for your posts"
+#~ msgstr ""
 
 #: src/components/content/BrandContextForm.jsx
 msgid "Short description"
@@ -19587,6 +19620,10 @@ msgstr ""
 msgid "This computer is ready for transcripts"
 msgstr ""
 
+#: src/app/(app)/settings/models/page.jsx
+msgid "This computer is ready to make cleaner cuts"
+msgstr ""
+
 #: src/components/editor/CutItDown.jsx
 msgid "This computer is ready."
 msgstr ""
@@ -19727,6 +19764,10 @@ msgstr ""
 
 #: src/app/(app)/settings/models/page.jsx
 msgid "This Mac is ready for transcripts"
+msgstr ""
+
+#: src/app/(app)/settings/models/page.jsx
+msgid "This Mac is ready to make cleaner cuts"
 msgstr ""
 
 #: src/components/editor/CutItDown.jsx
@@ -20284,6 +20325,14 @@ msgstr ""
 
 #: src/app/(app)/settings/models/page.jsx
 msgid "Transcripts will then use your online model, which sends the recording’s sound online."
+msgstr ""
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts, and cuts that land between your words. A recording goes online only when this computer can’t finish it."
+msgstr ""
+
+#: src/components/models/YourAiOverview.jsx
+msgid "Transcripts, and cuts that land between your words. Your recordings never leave it."
 msgstr ""
 
 #: src/components/models/YourAiOverview.jsx

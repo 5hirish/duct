@@ -12,9 +12,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { speechPlan } from "@/lib/editorSpeech";
+import { edgesToGet, speechSetUp } from "@/lib/localModels";
 import { useLocalModels } from "./useLocalModels";
-
-const JOB = "transcripts";
 
 /**
  * @param enabled     false while there is nothing to ask (a browser, a recording already cut).
@@ -22,7 +21,9 @@ const JOB = "transcripts";
  * @param localWith   `{ watch, start, halt }` in place of the shell's (`useLocalModels`), for `/preview`.
  * @returns `{ speech, setup, checkAgain }`. `speech` is the plan, null until
  *          it is in. `setup` is null where this computer has no transcript
- *          model to offer, else `{ model, left, justReady, refused, onSetUp, onStop }`.
+ *          model to offer, else `{ model, left, justReady, refused, onSetUp, onStop, edges }`.
+ *          `model` is the set-up as one row (`speechSetUp`). `edges` is `{ model, left }` when
+ *          her transcripts work here and the model that finds word edges is still to get, else null.
  */
 export function useSpeechSetup({ enabled = true, askSpeech = speechPlan, localWith = {}, screen = "editor" } = {}) {
   const [speech, setSpeech] = useState(null);
@@ -59,8 +60,9 @@ export function useSpeechSetup({ enabled = true, askSpeech = speechPlan, localWi
     };
   }, [enabled, checkAgain]);
 
-  // The row as the shell says it now; the plan's copy of it until the watcher's first answer.
-  const model = local?.models?.find((entry) => entry.job === JOB) || (local === undefined ? speech?.local : null) || null;
+  // The set-up as the shell says it now; the plan's copy of it until the watcher's first answer.
+  const model = speechSetUp(local) || (local === undefined ? speech?.local : null) || null;
+  const more = edgesToGet(local);
   const onSetUp = useCallback(async (target) => {
     setRefused("");
     setJustReady(false);
@@ -77,7 +79,7 @@ export function useSpeechSetup({ enabled = true, askSpeech = speechPlan, localWi
   return {
     speech,
     checkAgain,
-    setup: model ? { model, left: leftOf(model.id), justReady, refused, onSetUp, onStop } : null,
+    setup: model ? { model, left: leftOf(model.id), justReady, refused, onSetUp, onStop, edges: more ? { model: more, left: leftOf(more.id) } : null } : null,
   };
 }
 
