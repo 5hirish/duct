@@ -11,6 +11,7 @@ the shell's half of #935.
 | Download a model | The shell, from Hugging Face | A model id |
 | Cut the voice into pieces | The editor's helper | A folder grant and a path |
 | Turn one piece into words | The shell's own process | A grant, a path, a model id |
+| Put a piece's words on their edges | The shell's own process | The same, and the words |
 
 ## At a glance
 
@@ -33,7 +34,7 @@ the shell's half of #935.
   account like any other, so the screen promises only the recording.
 - **Five minutes of voice takes six seconds** on an M6, and 2.2 GB of memory.
 
-## Seven commands
+## Eight commands
 
 | Command | Does |
 |---|---|
@@ -42,8 +43,9 @@ the shell's half of #935.
 | `local_model_cancel` | Stops it and keeps what arrived |
 | `local_model_remove` | Deletes the model, unless it is transcribing |
 | `local_speech_start` | Transcribes one MP3 piece in a granted folder |
-| `local_speech_job` | Gives progress, then words with start and end times |
-| `local_speech_cancel` | Stops at once, also while the voice is decoded or the model loads |
+| `local_edges_start` | Puts that piece's words on their real edges |
+| `local_speech_job` | Gives either job's progress, then words with start and end times |
+| `local_speech_cancel` | Stops either at once, also while the voice is decoded or the model loads |
 
 Answers and error words: `desktop/src-tauri/src/local_models/`.
 
@@ -80,15 +82,10 @@ The 0.4 is a rule of thumb, not measured on a real voice.
 A word belongs to the 20-second window it starts in, so one before a long
 pause is kept once.
 
-## Exact word edges are built, not switched on
+## A second model puts each word on its real edges
 
-The transcript's times are close, not exact: a cut on one can clip a
-syllable. A second model listens to the voice with the words in hand and
-puts each word where its sound is. The shell has that step
-(`local_models/align.rs`), ported from the edit engine's Python aligner and
-held to it by values that aligner printed (`align/golden.py` makes them).
-
-Nothing calls it yet, and no model for it is in the manifest (#966).
+The transcript model brings a second one, as one set-up, so a cut lands
+between two words: [Where each word really starts and stops](word-edges.md).
 
 ## Each model says how much memory it needs
 
@@ -99,7 +96,8 @@ computer's memory.
 ## Adding a model
 
 1. Add it to the manifest: id, job, engine, the pinned commit, each file's
-   size and SHA-256, and the memory it was measured to need.
+   size and SHA-256, and the memory it was measured to need. A model that
+   comes with another names it in `brings`.
 2. Teach the engine file its engine, if new.
 3. Add what a person is told about it to the backend's local models.
 4. Bump the shell's version: a model arrives with a release.
@@ -124,10 +122,3 @@ On an M6 with 32 GB, a debug build, 2026-12-25:
 | Most memory: model loaded, then transcribing | 1.4 GB, then 2.2 GB |
 | "Um" and "uh" said by the system voice | 4 of 4 kept |
 | App binary | 15.7 MB, now 39.5 MB |
-
-The word-edge step against the Python aligner, a release build, 2026-12-30:
-
-| Recording | Words | On the same millisecond | Time | Most memory |
-|---|---|---|---|---|
-| 8 minutes | 1,242 | 1,242 | 20 s | 1.3 GB |
-| 27 minutes | 4,312 | 4,312 | 67 s | 1.5 GB |

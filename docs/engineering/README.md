@@ -37,6 +37,7 @@ Start with [the doctrine](doctrine.md): the seven positions the project is built
 | Click through the real desktop window by script, and check that switching model mid-chat works | [Testing the desktop window](desktop-e2e.md) |
 | Debug the desktop shell: crash reports, E0463, the sidecar build | [Desktop debugging](desktop-debugging.md) |
 | Change how the desktop app downloads and runs a model on the person's computer | [Models that run on this computer](local-models.md) |
+| Change how a recording's words are put on their real start and end | [Where each word really starts and stops](word-edges.md) |
 | Change an app route: what each one does and why | [App routes](app-routes.md) |
 | Change an agent workspace in the app: protocol, composer, document pane, transcript | [App agent workspace](app-agent-workspace.md) |
 | Add a row or a card to a chat: the layout rules, the parts, how tool calls fold | [The chat transcript](app-chat-transcript.md) |

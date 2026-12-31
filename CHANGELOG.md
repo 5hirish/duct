@@ -86,6 +86,37 @@ published without one. The same script, with no arguments, holds
   longer sees the address of an invitation, a shared audit or the website you
   check.
 
+## [0.13.0] — 2026-12-31
+
+Editor Studio finds where each word really starts and stops, on your own Mac,
+so a cut lands between two words and not on one.
+
+### Added
+
+- **Cleaner cuts** (#966). After a recording's words are written down, Duct
+  listens to it once more with those words in hand and puts each one on its
+  real start and end. A cut that used to clip a syllable, or keep the tail of
+  a word you removed, now falls in the quiet between words. Only the times
+  change: no word is added, removed, reordered or respelled. It works on any
+  transcript, made on your Mac or by an online model, and nothing of the
+  recording leaves the computer.
+- **It comes with "Set up this Mac".** One press now brings both downloads,
+  about 1 GB in all, with one progress bar. If you set your Mac up before, the
+  card beside a recording and the card on Your AI offer the rest as one more
+  download of 378 MB. Your cuts work either way.
+- The wait before a cut list gains one step, "Finding each word’s start and
+  end": about a minute for a 25-minute recording on a recent Mac.
+
+### Changed
+
+- **English only for now.** The model that places words was taught English.
+  In another language Duct can tell it only half recognised the voice, and
+  leaves every word where its transcript had it, so cuts work as they did.
+- Removing the transcript model from a Mac removes the second download with
+  it: they arrive as one set-up and leave as one.
+- Apple silicon Macs on macOS 13.4 or later, like transcripts on the Mac.
+  Everywhere else Editor Studio works as before.
+
 ## [0.12.3] — 2026-12-29
 
 Editor Studio draws your words on the finished video, so it can be watched

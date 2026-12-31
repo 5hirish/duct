@@ -6,8 +6,15 @@
     <atom:link href="https://getduct.ai/changelog/feed.xml" rel="self" type="application/rss+xml"/>
     <description>What shipped in Duct — new connectors, agent and model upgrades, execution controls, and desktop builds.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 29 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 09:00:00 GMT</lastBuildDate>
 
+    <item>
+      <title>Cuts that land between words</title>
+      <link>https://getduct.ai/changelog/#2026-12-31</link>
+      <guid isPermaLink="false">duct-changelog-2026-12-31</guid>
+      <pubDate>Thu, 31 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Desktop 0.13.0 makes the cuts in Editor Studio cleaner. After your words are written down, Duct listens to the recording once more on your own Mac and puts each word on its real start and end, so a cut that used to clip a syllable falls in the quiet between two words. No word is added, removed or respelled. It comes with Set up this Mac: one press, about 1 GB in all; if you set your Mac up before, it is one more download of 378 MB. Nothing leaves your computer and it costs nothing per video. English for now: in another language every word stays where its transcript had it.</description>
+    </item>
     <item>
       <title>Captions on your video</title>
       <link>https://getduct.ai/changelog/#2026-12-29</link>

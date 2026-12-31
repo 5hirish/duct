@@ -207,7 +207,8 @@ repoints its API base (`app/src/lib/localBackend.js`), gated on `localSidecar`.
     `.agents/rules/desktop-recorder.md`, and for what a take writes
     (`mac.rs`, `join.rs`, `camera.rs`) `.agents/rules/desktop-recorder-files.md`.
   - Models that run on this computer (`src-tauri/src/local_models/`, #935):
-    `docs/engineering/local-models.md`. The page names a model by id, never
+    `docs/engineering/local-models.md`, and for the one that places words
+    (#966) `word-edges.md` beside it. The page names a model by id, never
     an address or a hash; Apple silicon only until CI builds the other targets.
 - **A capability grants the shell's own `allow-*` commands and the three
   `notification:*` entries, nothing else.** `core:default` and
