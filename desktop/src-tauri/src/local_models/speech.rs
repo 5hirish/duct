@@ -19,6 +19,9 @@
 //! - **One piece at a time.** The model uses every core; a second would only
 //!   make both slower. The loaded model is kept for a while after a piece, so
 //!   the next piece of the same recording does not load it again.
+//! - **The same jobs place a piece's words on their real edges**
+//!   (`Registry::start_edges`, `align`): another model, the same one-at-a-time
+//!   and the same watch, and whichever model worked last is the one in memory.
 //! - **Nothing is waited on for ever.** Decoding, loading and each stretch
 //!   have a time they may take (`Limits`), and a job is stopped or given up
 //!   on from outside the work (`watch`), so a program or a library that never
@@ -33,8 +36,9 @@ use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
+use super::align::{self, Listen};
 use super::engine::{Engine, Heard};
 use super::Code;
 
@@ -103,8 +107,9 @@ const LIMITS: Limits = Limits { keep_loaded: KEEP_LOADED, decode: DECODE_DEADLIN
 /// Finished jobs kept so a page that asks late still gets its words.
 const MAX_FINISHED: usize = 8;
 
-/// A word and when it is said, in seconds from the start of the piece.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+/// A word and when it is said, in seconds from the start of the piece. A page
+/// hands these back to have them placed (`Registry::start_edges`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Word {
     pub text: String,
     pub start: f64,
@@ -371,10 +376,17 @@ pub struct JobView {
     pub error: Option<&'static str>,
 }
 
-/// The model in memory, between pieces.
+/// A model in memory: one that writes the words, or one that places them.
+enum Loaded {
+    Speech(Box<dyn Engine>),
+    Edges(Box<dyn Listen>),
+}
+
+/// The model in memory, between pieces. One, whichever kind worked last: a
+/// job that needs the other lets this one go before it loads its own.
 #[derive(Default)]
 struct Kept {
-    engine: Option<(PathBuf, Box<dyn Engine>)>,
+    engine: Option<(PathBuf, Loaded)>,
     /// Counts every time one is put back, so only the last wait lets it go.
     uses: u64,
 }
@@ -424,6 +436,29 @@ impl Registry {
         voice: impl FnOnce(&AtomicBool) -> Result<Vec<f32>, Code> + Send + 'static,
         load: impl FnOnce(&Path) -> Result<Box<dyn Engine>, Code> + Send + 'static,
     ) -> Result<String, Code> {
+        let folder = folder.to_path_buf();
+        self.begin(label, move |shared, job| hear(shared, job, &folder, voice, load))
+    }
+
+    /// Put the words heard in one piece on their real edges, on a thread of
+    /// its own: `said` comes back with the same words in the same order and
+    /// new times, or the job fails with why they stay as they were
+    /// (`align::Refusal::code`). `voice` and `load` are as for `start`.
+    pub fn start_edges(
+        &self,
+        label: &'static str,
+        folder: &Path,
+        said: Vec<Word>,
+        voice: impl FnOnce(&AtomicBool) -> Result<Vec<f32>, Code> + Send + 'static,
+        load: impl FnOnce(&Path) -> Result<Box<dyn Listen>, Code> + Send + 'static,
+    ) -> Result<String, Code> {
+        let folder = folder.to_path_buf();
+        self.begin(label, move |shared, job| place(shared, job, &folder, said, voice, load))
+    }
+
+    /// A job of either kind: `busy` while another runs, else its id, with the
+    /// work on its way.
+    fn begin(&self, label: &'static str, work: impl FnOnce(&Arc<Shared>, &Job) -> Result<Vec<Word>, Code> + Send + 'static) -> Result<String, Code> {
         let id = new_id()?;
         let job = {
             let mut jobs = lock(&self.0.jobs);
@@ -440,8 +475,8 @@ impl Registry {
             forget_old(&mut jobs);
             job
         };
-        let (shared, folder) = (self.0.clone(), folder.to_path_buf());
-        std::thread::spawn(move || watch(shared, job, folder, voice, load));
+        let shared = self.0.clone();
+        std::thread::spawn(move || watch(shared, job, work));
         Ok(id)
     }
 
@@ -505,20 +540,14 @@ impl Registry {
 /// when the person stopped the job or a stage ran out of time. The job is
 /// settled then, so the next piece is not answered `busy` for as long as the
 /// app stays open; the work is told (`cancelled`) and ends when it next looks.
-fn watch(
-    shared: Arc<Shared>,
-    job: Arc<Job>,
-    folder: PathBuf,
-    voice: impl FnOnce(&AtomicBool) -> Result<Vec<f32>, Code> + Send + 'static,
-    load: impl FnOnce(&Path) -> Result<Box<dyn Engine>, Code> + Send + 'static,
-) {
+fn watch(shared: Arc<Shared>, job: Arc<Job>, work: impl FnOnce(&Arc<Shared>, &Job) -> Result<Vec<Word>, Code> + Send + 'static) {
     let (answer, answered) = mpsc::channel();
     let limits = shared.limits;
-    let work = job.clone();
+    let worker = job.clone();
     std::thread::spawn(move || {
         // A panic inside the model is an answer like any other. Not even
         // that one arriving (`Disconnected` below) is read the same way.
-        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| hear(&shared, &work, &folder, voice, load))).unwrap_or(Err(Code::SpeechFailed));
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(&shared, &worker))).unwrap_or(Err(Code::SpeechFailed));
         let _ = answer.send(outcome);
     });
     let outcome = loop {
@@ -558,10 +587,12 @@ fn hear(
     // The wait may have been for a job that was stopped while it loaded, and
     // this one stopped since: it loads nothing.
     stopped()?;
-    let in_memory = lock(&shared.kept).engine.take().filter(|(kept, _)| kept == folder).map(|(_, engine)| engine);
+    // Taken out whatever it is: a model of the other kind is let go here,
+    // before this one loads, so the two are never in memory together.
+    let in_memory = lock(&shared.kept).engine.take();
     let mut engine = match in_memory {
-        Some(engine) => engine,
-        None => load(folder)?,
+        Some((kept, Loaded::Speech(engine))) if kept == folder => engine,
+        _ => load(folder)?,
     };
     let mut words = Vec::new();
     let mut heard = || -> Result<(), Code> {
@@ -576,12 +607,71 @@ fn hear(
     let outcome = heard();
     // Whatever became of the job, the model is loaded and the next piece can
     // use it: a stop never costs a load.
-    keep(shared, folder, engine);
+    keep(shared, folder, Loaded::Speech(engine));
     outcome.map(|()| words)
 }
 
+/// A time a page sent, in seconds, as milliseconds inside the piece. A page
+/// is not trusted to send a number that is one.
+fn piece_ms(seconds: f64, piece_ms: i64) -> i64 {
+    if seconds.is_finite() { ((seconds * 1000.0).round() as i64).clamp(0, piece_ms) } else { 0 }
+}
+
+/// The whole of one edges job's work, on its own thread: the same steps as
+/// `hear`, with the other model.
+fn place(
+    shared: &Arc<Shared>,
+    job: &Job,
+    folder: &Path,
+    said: Vec<Word>,
+    voice: impl FnOnce(&AtomicBool) -> Result<Vec<f32>, Code>,
+    load: impl FnOnce(&Path) -> Result<Box<dyn Listen>, Code>,
+) -> Result<Vec<Word>, Code> {
+    let stopped = || job.cancelled.load(Ordering::SeqCst).then_some(Code::Cancelled).map_or(Ok(()), Err);
+    let samples = voice(&job.cancelled)?;
+    stopped()?;
+    // No words or no voice: nothing to place, and no reason to load 0.4 GB.
+    if said.is_empty() || samples.is_empty() {
+        return Ok(said);
+    }
+    let length_ms = (samples.len() * 1000 / SAMPLE_RATE) as i64;
+    let words: Vec<align::Said> =
+        said.iter().map(|word| align::Said { text: word.text.clone(), start_ms: piece_ms(word.start, length_ms), end_ms: piece_ms(word.end, length_ms) }).collect();
+
+    job.enter(Stage::Loading);
+    let _one_model = lock(&shared.model);
+    stopped()?;
+    let in_memory = lock(&shared.kept).engine.take();
+    let mut listener = match in_memory {
+        Some((kept, Loaded::Edges(listener))) if kept == folder => listener,
+        _ => load(folder)?,
+    };
+    job.enter(Stage::Hearing);
+    // Each stretch heard is a window like any other to the watcher; the
+    // search through them that follows is the last one's.
+    let mut told = |done: usize, of: usize| {
+        job.enter(Stage::Hearing);
+        let mut progress = lock(&job.progress);
+        (progress.done, progress.total) = (done, of);
+    };
+    let outcome = align::edges(listener.as_mut(), &words, &samples, &job.cancelled, &mut told);
+    keep(shared, folder, Loaded::Edges(listener));
+    let placed = outcome.map_err(align::Refusal::code)?;
+    // A word the model barely recognised keeps the time the page sent for it
+    // (`align::How::Kept`), which can be before the word placed ahead of it,
+    // or an end before its start if that is what was sent. What goes back
+    // never runs backwards: the editor reads these as a transcript.
+    let mut not_before = 0;
+    let in_order = said.into_iter().zip(placed).map(|(word, at)| {
+        let start = at.start_ms.max(not_before);
+        not_before = start;
+        Word { text: word.text, start: start as f64 / 1000.0, end: at.end_ms.max(start) as f64 / 1000.0 }
+    });
+    Ok(in_order.collect())
+}
+
 /// Put the model back for the next piece, and let it go if none comes.
-fn keep(shared: &Arc<Shared>, folder: &Path, engine: Box<dyn Engine>) {
+fn keep(shared: &Arc<Shared>, folder: &Path, engine: Loaded) {
     let uses = {
         let mut kept = lock(&shared.kept);
         kept.engine = Some((folder.to_path_buf(), engine));
@@ -892,6 +982,112 @@ pub(super) mod tests {
 
         assert_eq!(registry.view("never-started").state, "unknown");
         assert!(!registry.cancel("never-started"));
+    }
+
+    use crate::local_models::align::tests::{silence, so_um_all, Says};
+
+    fn so_um_all_said() -> Vec<Word> {
+        vec![word("So,", 0.08, 0.18), word("um", 0.38, 0.5), word("all.", 0.7, 0.9)]
+    }
+
+    /// A model that places words, hearing what `so_um_all` says. `loads` counts how often one is loaded.
+    fn listener(loads: &Arc<AtomicU64>, so: f32) -> impl FnOnce(&Path) -> Result<Box<dyn Listen>, Code> + Send + 'static {
+        let loads = loads.clone();
+        move |_| {
+            loads.fetch_add(1, Ordering::SeqCst);
+            Ok(Box::new(Says(Ok(so_um_all(so, so, 0.9)))) as Box<dyn Listen>)
+        }
+    }
+
+    fn the_voice_of_so_um_all(_: &AtomicBool) -> Result<Vec<f32>, Code> {
+        Ok(silence(&so_um_all(0.9, 0.9, 0.9)))
+    }
+
+    #[test]
+    fn a_pieces_words_come_back_the_same_words_on_their_real_edges() {
+        let registry = Registry::for_tests();
+        let loads = Arc::new(AtomicU64::new(0));
+        let job = registry.start_edges("edges (tests)", Path::new("/models/edges"), so_um_all_said(), the_voice_of_so_um_all, listener(&loads, 0.9)).unwrap();
+        let view = wait_for(&registry, &job);
+        assert_eq!((view.state, view.error, view.model), ("done", None, Some("edges (tests)")));
+        assert_eq!((view.done, view.total), (1, 1));
+        // The words as they were written, each where its letters were heard
+        // ("so" on frames 5 to 10, "um" from 21, "all" from 37, at 20 ms a
+        // frame). An end is stretched to the next word when that is within a
+        // quarter of a second of the last letter.
+        assert_eq!(view.words.unwrap(), [word("So,", 0.1, 0.42), word("um", 0.42, 0.74), word("all.", 0.74, 0.86)]);
+
+        // The next piece finds the model in memory.
+        let again = registry.start_edges("edges (tests)", Path::new("/models/edges"), so_um_all_said(), the_voice_of_so_um_all, listener(&loads, 0.9)).unwrap();
+        assert_eq!(wait_for(&registry, &again).state, "done");
+        assert_eq!(loads.load(Ordering::SeqCst), 1);
+
+        // No words, or no voice: they come back as they went, and nothing is loaded for it.
+        let fresh = Arc::new(AtomicU64::new(0));
+        let none = registry.start_edges("edges (tests)", Path::new("/models/other"), Vec::new(), the_voice_of_so_um_all, listener(&fresh, 0.9)).unwrap();
+        assert_eq!(wait_for(&registry, &none).words, Some(Vec::new()));
+        let silent = registry.start_edges("edges (tests)", Path::new("/models/other"), so_um_all_said(), |_| Ok(Vec::new()), listener(&fresh, 0.9)).unwrap();
+        assert_eq!(wait_for(&registry, &silent).words, Some(so_um_all_said()));
+        assert_eq!(fresh.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn what_comes_back_never_runs_backwards() {
+        // The page says "um" was at the very start and over before it began.
+        // The model barely hears it, half a second from there, so it keeps
+        // those times, which are before "so".
+        let registry = Registry::for_tests();
+        let loads = Arc::new(AtomicU64::new(0));
+        let said = vec![word("So,", 0.08, 0.18), word("um", 0.01, 0.0), word("all.", 0.7, 0.9)];
+        let barely_um = move |_: &Path| {
+            loads.fetch_add(1, Ordering::SeqCst);
+            Ok(Box::new(Says(Ok(so_um_all(0.9, 0.05, 0.9)))) as Box<dyn Listen>)
+        };
+        let job = registry.start_edges("edges (tests)", Path::new("/models/edges"), said, the_voice_of_so_um_all, barely_um).unwrap();
+        let words = wait_for(&registry, &job).words.unwrap();
+        assert_eq!(words.iter().map(|word| word.text.as_str()).collect::<Vec<_>>(), ["So,", "um", "all."]);
+        // "um" would start at 0.01, before "so" at 0.1: it starts with it.
+        assert_eq!((words[0].start, words[1].start, words[1].end, words[2].start), (0.1, 0.1, 0.25, 0.74));
+        assert!(words.iter().all(|word| word.start <= word.end));
+    }
+
+    #[test]
+    fn words_that_were_barely_recognised_fail_as_unclear_and_the_next_job_runs() {
+        let registry = Registry::for_tests();
+        let loads = Arc::new(AtomicU64::new(0));
+        let job = registry.start_edges("edges (tests)", Path::new("/models/edges"), so_um_all_said(), the_voice_of_so_um_all, listener(&loads, 0.05)).unwrap();
+        let view = wait_for(&registry, &job);
+        assert_eq!((view.state, view.words, view.error), ("failed", None, Some("unclear")));
+        // One at a time, as with a transcript: a second while one runs is `busy`.
+        let (go, gate) = mpsc::channel::<()>();
+        let waits = registry.start_edges("edges (tests)", Path::new("/models/edges"), so_um_all_said(), move |_| { let _ = gate.recv(); Ok(Vec::new()) }, listener(&loads, 0.9)).unwrap();
+        assert_eq!(registry.start_edges("edges (tests)", Path::new("/models/edges"), so_um_all_said(), the_voice_of_so_um_all, listener(&loads, 0.9)), Err(Code::Busy));
+        assert_eq!(registry.start("tiny (tests)", Path::new("/models/tiny"), a_second_of_voice, clock(&loads)), Err(Code::Busy));
+        go.send(()).unwrap();
+        assert_eq!(wait_for(&registry, &waits).state, "done");
+    }
+
+    #[test]
+    fn the_model_that_writes_and_the_model_that_places_are_never_in_memory_together() {
+        let registry = Registry::for_tests();
+        let (speech, edges) = (Arc::new(AtomicU64::new(0)), Arc::new(AtomicU64::new(0)));
+        let hear = |registry: &Registry| wait_for(registry, &registry.start("tiny (tests)", Path::new("/models/tiny"), a_second_of_voice, clock(&speech)).unwrap()).state;
+        let place = |registry: &Registry| wait_for(registry, &registry.start_edges("edges (tests)", Path::new("/models/edges"), so_um_all_said(), the_voice_of_so_um_all, listener(&edges, 0.9)).unwrap()).state;
+        assert_eq!((hear(&registry), hear(&registry)), ("done", "done"));
+        assert_eq!((speech.load(Ordering::SeqCst), edges.load(Ordering::SeqCst)), (1, 0));
+        // The other kind lets the first go, so going back loads it again.
+        assert_eq!((place(&registry), place(&registry)), ("done", "done"));
+        assert_eq!((speech.load(Ordering::SeqCst), edges.load(Ordering::SeqCst)), (1, 1));
+        assert_eq!(hear(&registry), "done");
+        assert_eq!((speech.load(Ordering::SeqCst), edges.load(Ordering::SeqCst)), (2, 1));
+        assert!(registry.loaded());
+    }
+
+    #[test]
+    fn a_time_a_page_sent_is_made_a_moment_inside_the_piece() {
+        assert_eq!([piece_ms(0.0, 5000), piece_ms(1.2344, 5000), piece_ms(1.2346, 5000)], [0, 1234, 1235]);
+        // Before the piece, after it, or not a number at all.
+        assert_eq!([piece_ms(-3.0, 5000), piece_ms(9.0, 5000), piece_ms(f64::NAN, 5000), piece_ms(f64::INFINITY, 5000)], [0, 5000, 0, 0]);
     }
 
     #[test]

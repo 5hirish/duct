@@ -57,6 +57,7 @@
     "allow-local-model-cancel",
     "allow-local-model-remove",
     "allow-local-speech-start",
+    "allow-local-edges-start",
     "allow-local-speech-job",
     "allow-local-speech-cancel"
   ]

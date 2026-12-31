@@ -33,6 +33,10 @@ pub struct Model {
     /// Written beside what it made, so a transcript says what heard it.
     pub label: &'static str,
     repo: &'static str,
+    /// The folder of the repository its files are in, ending in a slash, or
+    /// nothing. Only where they come from: on this computer every file sits
+    /// in the model's own folder under its plain name.
+    dir: &'static str,
     /// A commit, never a branch: the hashes below are of these exact files.
     pub revision: &'static str,
     /// The most memory the app held while this model worked, measured, not
@@ -41,6 +45,9 @@ pub struct Model {
     /// computer's memory to say whether the model will run well here. Each
     /// model's row says what was measured, when and on what.
     pub memory_bytes: u64,
+    /// The model that is fetched after this one, by its id: the two are one
+    /// set-up to the person, so one press brings both (`Downloads::start`).
+    pub brings: Option<&'static str>,
     pub files: &'static [File],
 }
 
@@ -50,7 +57,7 @@ impl Model {
     }
 
     pub fn url(&self, file: &File) -> String {
-        format!("{HOST}/{}/resolve/{}/{}", self.repo, self.revision, file.name)
+        format!("{HOST}/{}/resolve/{}/{}{}", self.repo, self.revision, self.dir, file.name)
     }
 }
 
@@ -62,6 +69,7 @@ const PARAKEET_V3: Model = Model {
     engine: "parakeet-onnx-int8",
     label: "parakeet-tdt-0.6b-v3 (this computer)",
     repo: "istupakov/parakeet-tdt-0.6b-v3-onnx",
+    dir: "",
     revision: "14bad591109f9512ad41f964d38c55b3c5d4a67e",
     // The most memory the test process held while this model transcribed a
     // five-minute piece in windows of 20 s (`speech::WINDOW_SECONDS`): 2.16 to
@@ -70,6 +78,7 @@ const PARAKEET_V3: Model = Model {
     // it is the model once loaded. That test fails when a run goes well past
     // this, which is when to measure and pin again.
     memory_bytes: 2_200_000_000,
+    brings: Some("wav2vec2-base-960h"),
     // Smallest first, so a download that cannot finish fails before the large one starts.
     files: &[
         File { name: "vocab.txt", bytes: 93_939, sha256: "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d" },
@@ -79,13 +88,37 @@ const PARAKEET_V3: Model = Model {
     ],
 };
 
-pub const MODELS: &[Model] = &[PARAKEET_V3];
+/// Facebook's wav2vec 2.0 base, trained on 960 hours of read English, as
+/// Xenova exported it to ONNX at full precision. Apache-2.0. It does not write
+/// a transcript: given one, it says where each word's sound is (`align`). It
+/// knows A to Z and the apostrophe, so it places English and nothing else.
+const WAV2VEC2_BASE: Model = Model {
+    id: "wav2vec2-base-960h",
+    job: "word_edges",
+    engine: "wav2vec2-ctc-onnx",
+    label: "wav2vec2-base-960h (this computer)",
+    repo: "Xenova/wav2vec2-base-960h",
+    dir: "onnx/",
+    revision: "a19f851b3d42865797e410752b4c570c871e4825",
+    // The most memory the test process held while this model placed the 870
+    // words of a five-minute piece, the longest it is handed: 1.42 GB
+    // (`the_real_set_up_brings_...`, an Apple M6 with 32 GB, 2026-12-31),
+    // rounded up to the next 100 MB. 0.6 GB of it is the model once loaded;
+    // the rest is the table of moves, which grows with the piece. That test
+    // fails when a run goes well past this: measure and pin again.
+    memory_bytes: 1_500_000_000,
+    brings: None,
+    files: &[File { name: "model.onnx", bytes: 377_887_594, sha256: "e46614273f03ff4b87923a965e417fa72004825522cb007c9c25633b8475490d" }],
+};
+
+/// The order a page is told them in.
+pub const MODELS: &[Model] = &[PARAKEET_V3, WAV2VEC2_BASE];
 
 #[cfg(test)]
 impl Model {
     /// A model no release lists, small enough for a test to write and serve.
     pub const fn for_tests(id: &'static str, revision: &'static str, files: &'static [File]) -> Model {
-        Model { id, job: "tests", engine: "none", label: "tiny (tests)", repo: "tests/tiny", revision, memory_bytes: 1 << 20, files }
+        Model { id, job: "tests", engine: "none", label: "tiny (tests)", repo: "tests/tiny", dir: "", revision, memory_bytes: 1 << 20, brings: None, files }
     }
 }
 
@@ -111,6 +144,12 @@ mod tests {
             // Measured, so never zero, and a model in memory is never smaller than its files.
             assert!(model.memory_bytes > model.bytes(), "{} needs a measured memory figure", model.id);
             assert!(!model.files.is_empty());
+            // What it brings is a model here, another one, that brings nothing: one press, two downloads, no more.
+            if let Some(next) = model.brings {
+                let next = find(next).unwrap_or_else(|| panic!("{} brings a model that is not listed", model.id));
+                assert!(next.id != model.id && next.brings.is_none(), "{}", model.id);
+            }
+            assert!(model.dir.is_empty() || (model.dir.ends_with('/') && !model.dir.starts_with('/') && !model.dir.contains("..")), "{}", model.dir);
             let mut names = std::collections::BTreeSet::new();
             for file in model.files {
                 assert!(names.insert(file.name), "{} is listed twice", file.name);
@@ -133,5 +172,17 @@ mod tests {
         assert_eq!((model.bytes(), model.memory_bytes), (660_162_990, 2_200_000_000));
         assert_eq!(model.url(&model.files[0]), "https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx/resolve/14bad591109f9512ad41f964d38c55b3c5d4a67e/vocab.txt");
         assert!(find("parakeet-v2").is_none());
+    }
+
+    #[test]
+    fn setting_up_transcripts_brings_the_model_that_finds_each_words_edges() {
+        let speech = find("parakeet-v3").unwrap();
+        let edges = find(speech.brings.unwrap()).unwrap();
+        assert_eq!((edges.id, edges.job, edges.engine), ("wav2vec2-base-960h", "word_edges", "wav2vec2-ctc-onnx"));
+        // 1 GB in all: what the one button says before it is pressed.
+        assert_eq!((edges.bytes(), speech.bytes() + edges.bytes()), (377_887_594, 1_038_050_584));
+        // In the repository it is under `onnx/`; here it is a plain file in the model's folder.
+        assert_eq!(edges.url(&edges.files[0]), "https://huggingface.co/Xenova/wav2vec2-base-960h/resolve/a19f851b3d42865797e410752b4c570c871e4825/onnx/model.onnx");
+        assert_eq!(edges.files[0].name, "model.onnx");
     }
 }

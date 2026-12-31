@@ -30,16 +30,19 @@
 //!
 //! English only: the model knows the letters A to Z and the apostrophe. A
 //! word with none of those (a number, a symbol, a word in another script) is
-//! not searched for; it is put between its neighbours.
-
-// Nothing in the app calls this yet: the model's row in the manifest, the job
-// that runs it and the page that asks for it are the next step of #966. Until
-// then only the tests use it.
-#![allow(dead_code)]
+//! not searched for; it is put between its neighbours. Nobody tells this
+//! file which language a voice is in, so it judges by what it heard: when
+//! the words were only half recognised it moves none of them (`clear`,
+//! `edges`).
+//!
+//! A page hands over one piece of a voice and the words heard in it
+//! (`local_edges_start`); the job runs where the transcripts' jobs do
+//! (`speech::Registry::start_edges`), one model in memory at a time.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use super::speech::SAMPLE_RATE;
+use super::Code;
 
 /// What the model can say of one frame: nothing (the CTC blank), a gap
 /// between words, or one of 27 letters.
@@ -61,6 +64,7 @@ const FIRST_KEPT_OUTPUT: usize = 4;
 const WINDOW_SECONDS: usize = 30;
 /// Sound either side of a window that the model hears and whose frames are
 /// thrown away, so a word at a window's edge is heard whole.
+#[cfg_attr(not(all(target_os = "macos", target_arch = "aarch64")), allow(dead_code))]
 const CONTEXT_SECONDS: usize = 2;
 /// How far from where the speech model put a word it is looked for at first.
 /// Those times are rarely two seconds out.
@@ -87,6 +91,17 @@ const SOUND_MARGIN_MS: i64 = 20;
 /// The model hears a word's last letter as a short spike, before the sound
 /// stops. A word's end is stretched towards the next word by at most this.
 const TAIL_MS: i64 = 250;
+/// The model's one file, as the manifest names it.
+#[cfg_attr(not(all(target_os = "macos", target_arch = "aarch64")), allow(dead_code))]
+const MODEL_FILE: &str = "model.onnx";
+/// How sure the model must be of the middle word of a voice (the median of
+/// the words' scores) for any word to be moved (`clear`). Measured: two real
+/// English takes of eight and 27 minutes give 0.97 and 0.97 and the system
+/// voice reading English 0.99; the system voice reading Spanish, which the
+/// model was never taught, gives 0.58 (Apple M6, 2026-12-31). The line is
+/// drawn between, nearer the Spanish: an accent or a poor microphone should
+/// still be placed, and no real voice of either kind has been tried near it.
+const CLEAR_MIDDLE_SCORE: f64 = 0.8;
 
 /// One word of a transcript, with the times the speech model gave it.
 #[derive(Debug, Clone, PartialEq)]
@@ -132,6 +147,24 @@ pub enum Refusal {
     NoPath,
     /// Somebody stopped it.
     Stopped,
+    /// Too few of the words were recognised to trust where any was put:
+    /// another language, or not this voice's transcript.
+    Unclear,
+    /// The model could not be run. Only a build with a model in it says so.
+    #[cfg_attr(not(all(target_os = "macos", target_arch = "aarch64")), allow(dead_code))]
+    Broken,
+}
+
+impl Refusal {
+    /// The word the page has for it. Three of these say the same thing to a
+    /// person: the words stay where the transcript had them.
+    pub fn code(self) -> Code {
+        match self {
+            Refusal::TooManyWords | Refusal::NoPath | Refusal::Unclear => Code::Unclear,
+            Refusal::Stopped => Code::Cancelled,
+            Refusal::Broken => Code::SpeechFailed,
+        }
+    }
 }
 
 /// What the model heard: for every frame, how likely each class is (natural
@@ -573,14 +606,55 @@ pub fn place(words: &[Said], emissions: &Emissions, wave: &[f32], stop: &AtomicB
     Ok(placed)
 }
 
+/// Whether the voice was recognised well enough to move its words: how sure
+/// the model was of the middle one. In its own language it is all but
+/// certain of most words. In another it can still spell a path through the
+/// letters, and puts words where it half-heard them: better left where the
+/// transcript had them (`CLEAR_MIDDLE_SCORE` says what was measured).
+pub fn clear(placed: &[Placed]) -> bool {
+    let mut scores: Vec<f64> = placed.iter().filter_map(|word| word.score).collect();
+    scores.sort_by(f64::total_cmp);
+    // No word with a letter the model knows (another script, or only
+    // numbers): nothing was looked for, and nothing is moved.
+    scores.get(scores.len() / 2).is_some_and(|middle| *middle >= CLEAR_MIDDLE_SCORE)
+}
+
 // ---------------------------------------------------------------------------
 // The listening
 // ---------------------------------------------------------------------------
+
+/// A loaded model that listens. A trait, so the job that runs it is held to
+/// account on computers with no model: a test hands over what one would have
+/// heard.
+pub trait Listen: Send {
+    /// What is heard in `wave`. `told(done, of)` after each stretch of it.
+    fn hear(&mut self, wave: &[f32], stop: &AtomicBool, told: &mut dyn FnMut(usize, usize)) -> Result<Emissions, Refusal>;
+}
+
+/// The words of one voice on their real edges, or the reason they stay where
+/// they were. Same order and count as `words`.
+pub fn edges(listener: &mut dyn Listen, words: &[Said], wave: &[f32], stop: &AtomicBool, told: &mut dyn FnMut(usize, usize)) -> Result<Vec<Placed>, Refusal> {
+    let heard = listener.hear(wave, stop, told)?;
+    let placed = place(words, &heard, wave, stop)?;
+    if clear(&placed) { Ok(placed) } else { Err(Refusal::Unclear) }
+}
+
+/// Load the model in `folder` (`manifest`'s `wav2vec2-ctc-onnx`).
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+pub fn load(folder: &std::path::Path) -> Result<Box<dyn Listen>, Code> {
+    model::load(&folder.join(MODEL_FILE)).map(|listener| Box::new(listener) as Box<dyn Listen>).ok_or(Code::SpeechFailed)
+}
+
+#[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]
+pub fn load(_folder: &std::path::Path) -> Result<Box<dyn Listen>, Code> {
+    Err(Code::Unsupported)
+}
 
 /// The frames of one window that are kept: the window's own, without the
 /// context heard either side. `from` and `until` are the samples the model
 /// was given, `start` where the window itself begins, `len` the voice's
 /// length, `hop` the samples per frame.
+#[cfg_attr(not(all(target_os = "macos", target_arch = "aarch64")), allow(dead_code))]
 fn kept_frames(from: usize, start: usize, len: usize, hop: f64, frames: usize) -> std::ops::Range<usize> {
     let window = WINDOW_SECONDS * SAMPLE_RATE;
     let first = round((start - from) as f64 / hop).max(0) as usize;
@@ -609,7 +683,7 @@ pub mod model {
     use ort::session::Session;
     use ort::value::Tensor;
 
-    use super::{kept_frames, log_softmax, Emissions, Refusal, CONTEXT_SECONDS, MODEL_OUTPUTS, WINDOW_SECONDS};
+    use super::{kept_frames, log_softmax, Emissions, Listen, Refusal, CONTEXT_SECONDS, MODEL_OUTPUTS, WINDOW_SECONDS};
     use crate::local_models::speech::SAMPLE_RATE;
 
     /// As many threads as the transcripts' engine takes: enough to be quick,
@@ -639,12 +713,13 @@ pub mod model {
         Some(Listener { session, input })
     }
 
-    impl Listener {
+    impl Listen for Listener {
         /// What the model hears in `wave`, a window at a time. The sound goes
         /// in as it is: the model was not trained on normalised sound, and
         /// normalising moves what it hears.
-        pub fn hear(&mut self, wave: &[f32], stop: &AtomicBool) -> Result<Emissions, Refusal> {
+        fn hear(&mut self, wave: &[f32], stop: &AtomicBool, told: &mut dyn FnMut(usize, usize)) -> Result<Emissions, Refusal> {
             let (window, context) = (WINDOW_SECONDS * SAMPLE_RATE, CONTEXT_SECONDS * SAMPLE_RATE);
+            let windows = wave.len().div_ceil(window);
             let mut logp = Vec::new();
             let mut hop = None;
             let mut start = 0;
@@ -653,24 +728,25 @@ pub mod model {
                     return Err(Refusal::Stopped);
                 }
                 let (from, until) = (start.saturating_sub(context), wave.len().min(start + window + context));
-                let sound = Tensor::from_array((vec![1i64, (until - from) as i64], wave[from..until].to_vec().into_boxed_slice())).map_err(|_| Refusal::NoPath)?;
-                let outputs = self.session.run(ort::inputs![self.input.as_str() => sound]).map_err(|_| Refusal::NoPath)?;
-                let (shape, logits) = outputs[0].try_extract_tensor::<f32>().map_err(|_| Refusal::NoPath)?;
+                let sound = Tensor::from_array((vec![1i64, (until - from) as i64], wave[from..until].to_vec().into_boxed_slice())).map_err(|_| Refusal::Broken)?;
+                let outputs = self.session.run(ort::inputs![self.input.as_str() => sound]).map_err(|_| Refusal::Broken)?;
+                let (shape, logits) = outputs[0].try_extract_tensor::<f32>().map_err(|_| Refusal::Broken)?;
                 let frames = shape.get(1).copied().unwrap_or(0) as usize;
                 if frames == 0 || shape.get(2).copied() != Some(MODEL_OUTPUTS as i64) {
-                    return Err(Refusal::NoPath);
+                    return Err(Refusal::Broken);
                 }
                 let hop = *hop.get_or_insert((until - from) as f64 / frames as f64);
                 for frame in kept_frames(from, start, wave.len(), hop, frames) {
                     log_softmax(&logits[frame * MODEL_OUTPUTS..(frame + 1) * MODEL_OUTPUTS], &mut logp);
                 }
                 start += window;
+                told(start / window, windows);
             }
-            let hop = hop.ok_or(Refusal::NoPath)?;
+            let hop = hop.ok_or(Refusal::Broken)?;
             Ok(Emissions { logp, seconds_per_frame: hop / SAMPLE_RATE as f64 })
         }
     }
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;
