@@ -114,6 +114,11 @@ pub struct Word {
     pub text: String,
     pub start: f64,
     pub end: f64,
+    /// Where the word's last sound was heard, on a word that was placed
+    /// (`place`): `end` runs a little into the pause after it. None on a word
+    /// a speech model timed, and on one a page hands back.
+    #[serde(rename = "soundEnd", default, skip_serializing_if = "Option::is_none")]
+    pub sound_end: Option<f64>,
 }
 
 /// One stretch of the voice, in samples: what is handed to the model
@@ -172,7 +177,7 @@ pub fn owned(window: &Window, heard: Vec<Heard>) -> Vec<Word> {
             let sound_ends = (on_the_piece(word.last_start) + PIECE_SECONDS).min(ends);
             let end = starts.get(at + 1).map_or(sound_ends, |next| sound_ends.min(*next)).max(start);
             let kept = start >= own_start && (start < own_end || window.last);
-            kept.then(|| Word { text: word.text, start: to_millisecond(start), end: to_millisecond(end) })
+            kept.then(|| Word { text: word.text, start: to_millisecond(start), end: to_millisecond(end), sound_end: None })
         })
         .collect()
 }
@@ -665,7 +670,11 @@ fn place(
     let in_order = said.into_iter().zip(placed).map(|(word, at)| {
         let start = at.start_ms.max(not_before);
         not_before = start;
-        Word { text: word.text, start: start as f64 / 1000.0, end: at.end_ms.max(start) as f64 / 1000.0 }
+        let end = at.end_ms.max(start);
+        // Where its sound ends goes back inside the word, whatever moved above:
+        // the editor's helper refuses one that is not.
+        let sound_end = at.sound_end_ms.map(|heard| heard.clamp(start, end) as f64 / 1000.0);
+        Word { text: word.text, start: start as f64 / 1000.0, end: end as f64 / 1000.0, sound_end }
     });
     Ok(in_order.collect())
 }
@@ -720,7 +729,7 @@ pub(super) mod tests {
     }
 
     fn word(text: &str, start: f64, end: f64) -> Word {
-        Word { text: text.into(), start, end }
+        Word { text: text.into(), start, end, sound_end: None }
     }
 
     /// An engine that says one word a second, in two pieces a quarter of a
@@ -1014,8 +1023,14 @@ pub(super) mod tests {
         // The words as they were written, each where its letters were heard
         // ("so" on frames 5 to 10, "um" from 21, "all" from 37, at 20 ms a
         // frame). An end is stretched to the next word when that is within a
-        // quarter of a second of the last letter.
-        assert_eq!(view.words.unwrap(), [word("So,", 0.1, 0.42), word("um", 0.42, 0.74), word("all.", 0.74, 0.86)]);
+        // quarter of a second of the last letter, and where that letter was
+        // heard goes back beside it. The last word's end is its sound's.
+        let heard = |text: &str, start: f64, end: f64, sound_end: f64| Word { sound_end: Some(sound_end), ..word(text, start, end) };
+        let placed = view.words.unwrap();
+        assert_eq!(placed, [heard("So,", 0.1, 0.42, 0.2), heard("um", 0.42, 0.74, 0.5), word("all.", 0.74, 0.86)]);
+        // As a page reads them: `soundEnd` on a word that has one, and no key on one that has not.
+        assert_eq!(serde_json::to_value(&placed[0]).unwrap(), serde_json::json!({ "text": "So,", "start": 0.1, "end": 0.42, "soundEnd": 0.2 }));
+        assert_eq!(serde_json::to_value(&placed[2]).unwrap(), serde_json::json!({ "text": "all.", "start": 0.74, "end": 0.86 }));
 
         // The next piece finds the model in memory.
         let again = registry.start_edges("edges (tests)", Path::new("/models/edges"), so_um_all_said(), the_voice_of_so_um_all, listener(&loads, 0.9)).unwrap();
@@ -1049,6 +1064,8 @@ pub(super) mod tests {
         // "um" would start at 0.01, before "so" at 0.1: it starts with it.
         assert_eq!((words[0].start, words[1].start, words[1].end, words[2].start), (0.1, 0.1, 0.25, 0.74));
         assert!(words.iter().all(|word| word.start <= word.end));
+        // And a sound never ends outside its word, however the word was moved.
+        assert!(words.iter().all(|word| word.sound_end.is_none_or(|heard| word.start <= heard && heard <= word.end)));
     }
 
     #[test]
