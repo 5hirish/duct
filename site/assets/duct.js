@@ -14,6 +14,24 @@ var ductLangPath = window.ductLangPath || function (path) {
 window.ductT = ductT;
 window.ductLangPath = ductLangPath;
 
+// ─── Changelog: an old entry link finds its year ────────────────────────────
+// An entry is shared as /changelog/#YYYY-MM-DD: in the feed, in every GitHub
+// announcement, in whatever linked to it. In January a year's entries move to
+// /changelog/YYYY, and a fragment never reaches the server, so no rule in
+// _redirects can follow them. Without this the link opens the top of a page
+// that no longer holds the entry, and nothing says so.
+//
+// The year strip is the list of archives, so a year with a chip there has a
+// page and nothing is kept in step here. It runs before consent and PostHog,
+// so the page that is counted is the one the reader ends up on.
+(function () {
+  if (!/^\/changelog\/?$/.test(location.pathname)) return;
+  var dated = /^#(\d{4})-\d{2}-\d{2}$/.exec(location.hash);
+  if (!dated || document.getElementById(location.hash.slice(1))) return;
+  var archive = '/changelog/' + dated[1];
+  if (document.querySelector('.cl-year[href="' + archive + '"]')) location.replace(archive + location.hash);
+})();
+
 // ─── Consent, then PostHog ──────────────────────────────────────────────────
 // PostHog sets ph_<token>_posthog, which is not exempt under ePrivacy Art 5(3),
 // or Spain's LSSI Art 22.2. The loader this replaces deferred the tag until

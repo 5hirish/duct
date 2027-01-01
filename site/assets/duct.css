@@ -693,6 +693,12 @@ details[open] > .faq-q::after { transform: rotate(45deg); }
 .cl-release { display: grid; grid-template-columns: 190px 1fr; gap: 48px; padding: 56px 0; border-bottom: 1px solid var(--border); }
 .cl-release:last-child { border-bottom: none; }
 
+/* The way to last year's page, under this year's entries. In January the index
+   holds one entry, and a reader who scrolls past it must not meet a dead end. */
+.cl-earlier { padding-top: 40px; text-align: center; text-wrap: balance; font-size: 14px; font-weight: 300; color: var(--navy-3); line-height: 1.7; }
+.cl-earlier a { color: var(--orange-ink); font-weight: 500; text-decoration: none; border-bottom: 1px solid rgba(255, 92, 0, .3); }
+.cl-earlier a:hover { border-bottom-color: var(--orange); }
+
 .cl-rail { position: sticky; top: 92px; align-self: start; }
 .cl-date { display: block; font-size: 14px; font-weight: 500; color: var(--navy); margin-bottom: 8px; }
 .cl-version { display: inline-flex; align-items: center; font-family: ui-monospace, monospace; font-size: 12px; font-weight: 500; color: var(--orange-ink); background: rgba(255, 92, 0, .07); border: 1px solid rgba(255, 92, 0, .22); border-radius: var(--pill); padding: 3px 10px; text-decoration: none; }
