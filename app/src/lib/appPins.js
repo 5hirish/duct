@@ -18,7 +18,6 @@
  * because a `t` handed to a plain helper is never extracted (app/AGENTS.md).
  */
 import { AppWindow, Calculator, CalendarDays, ChartColumn, ChartPie, Hash, Lightbulb, Search, Send } from "lucide-react";
-import { changedFrom } from "./ownVersion";
 
 export const APPS_ROUTE = "/apps";
 
@@ -87,6 +86,38 @@ export function appIcon(name) {
 }
 
 const text = (value) => (typeof value === "string" ? value : "");
+const texts = (list) => (Array.isArray(list) ? list.filter((item) => typeof item === "string" && item) : []);
+
+/**
+ * Where a person's own version of an app stands (#982; lib/ownVersion.js
+ * says what each means and holds everything a screen does with it).
+ *
+ * It is read here, and not there, because this module is loaded by plain
+ * Node too (scripts/check-frame.mjs, through lib/appHost.js), and that one
+ * holds copy: a Lingui macro has nothing to run it outside the build. An
+ * import of it from here stopped the check that draws a stored app from
+ * loading, and the canvas eval read a check that cannot start as "nothing to
+ * measure". `npm run check:parity` now loads what the scripts load.
+ */
+export const OwnState = Object.freeze({ ON: "on", OFF: "off", WAITING: "waiting" });
+
+/** `changed` of one listed app as the screens hold it, or null for an app seen as everyone sees it. */
+export function changedFrom(body) {
+  if (!body || typeof body !== "object" || !Object.values(OwnState).includes(body.state)) return null;
+  return {
+    state: body.state,
+    shown: text(body.shown),
+    artifactId: text(body.artifact_id),
+    what: texts(body.what),
+    at: text(body.at),
+    needs: texts(body.needs),
+    refused: body.refused === true,
+    newer: body.newer === true,
+    broken: body.broken === true,
+    why: text(body.why),
+    failed: texts(body.failed),
+  };
+}
 
 /**
  * The response of `GET /api/user/apps`, as what the screens hold. Anything
