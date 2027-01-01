@@ -244,3 +244,44 @@ test("changelog lists releases with permanent anchors", async ({ page }) => {
   const feed = await page.request.get("/changelog/feed.xml");
   expect(feed.ok()).toBeTruthy();
 });
+
+// In January a year's entries move to /changelog/<year>. These hold the three
+// things that move breaks without anyone seeing: the way from this year's page
+// to last year's, the links already published, and the feed.
+test("a year's archive is reachable from the changelog, and back", async ({ page }) => {
+  await page.goto("/changelog/");
+  const archives = page.locator('.cl-years a.cl-year[href^="/changelog/2"]');
+  expect(await archives.count()).toBeGreaterThan(0);
+  const href = await archives.first().getAttribute("href");
+
+  await page.goto(href);
+  expect(await page.locator("article.cl-release").count()).toBeGreaterThan(0);
+  await expect(page.locator(".cl-years a[aria-current='page']")).toHaveAttribute("href", href);
+  await expect(page.locator('.cl-years a.cl-year[href="/changelog/"]')).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://getduct.ai${href}`);
+});
+
+test("a changelog entry link published before its year was archived still opens the entry", async ({ page }) => {
+  // Every feed item, announcement and post written in 2026 says /changelog/#2026-….
+  await page.goto("/changelog/#2026-12-29");
+  await expect(page).toHaveURL(/\/changelog\/2026#2026-12-29$/);
+  await expect(page.locator('article[id="2026-12-29"] h2.cl-title')).toBeVisible();
+
+  // A date no page holds stays where it is: no loop, no redirect to a 404.
+  await page.goto("/changelog/#1999-01-01");
+  await expect(page).toHaveURL(/\/changelog\/#1999-01-01$/);
+});
+
+test("every changelog feed link opens the entry it names", async ({ page }) => {
+  const feed = await (await page.request.get("/changelog/feed.xml")).text();
+  const links = [...feed.matchAll(/<link>https:\/\/getduct\.ai(\/changelog\/[^<#]*)#(\d{4}-\d{2}-\d{2})<\/link>/g)];
+  expect(links.length).toBeGreaterThan(0);
+  const ids = {};
+  for (const [, path, id] of links) {
+    if (!ids[path]) {
+      await page.goto(path);
+      ids[path] = await page.locator("article.cl-release").evaluateAll((all) => all.map((a) => a.id));
+    }
+    expect(ids[path], `${path}#${id}`).toContain(id);
+  }
+});

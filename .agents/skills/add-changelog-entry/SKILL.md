@@ -273,29 +273,38 @@ on `announce`, naming its guid.
 ## Year rollover (the older-releases archive)
 
 In January, last year's entries move off the index so it stays about the current
-year:
+year. **Do it in the same change as the year's first entry**: an index with no
+entry fails `check_changelog_sync.py` (no badge) and the smoke test (no
+release), and is a page that proves nothing moved.
 
 1. Copy `site/changelog/index.html` to `site/changelog/<lastyear>.html`.
-2. In the archive copy: keep only that year's `<article>` blocks; set
-   `<title>` and `<h1>` to name the year (`Duct changelog — 2026`); set the
-   canonical and `og:url` to `https://getduct.ai/changelog/2026`; mark that
-   year's chip `aria-current="page"` and drop `aria-current` from the index
-   chip; rebuild the `ItemList` from the entries that remain on that page.
-3. Remove those `<article>` blocks from `index.html` and add
-   `<a class="cl-year" href="/changelog/2026">2026</a>` to the year strip on
-   **both** pages, newest year first.
-4. Add the archive URL to `site/sitemap.xml` (`priority` 0.5, `changefreq`
+2. In the archive copy: keep only that year's `<article>` blocks; set `<title>`
+   and `<h1>` to name the year; set the canonical and `og:url` to
+   `https://getduct.ai/changelog/2026`; mark that year's chip
+   `aria-current="page"`; rebuild the `ItemList` from its entries, each `url` on
+   the archive (`…/changelog/2026#YYYY-MM-DD`); add the year as a third
+   `BreadcrumbList` item; drop `about.softwareVersion`, which the index states.
+3. Remove those `<article>` blocks from `index.html`. On **every** changelog
+   page, the year strip lists each year, newest first: the current year links
+   `/changelog/`, an archived one `/changelog/2026`.
+4. Under the index's last entry, point `<p class="cl-earlier">` at the newest
+   archive, so a reader who scrolls past a short January is not at a dead end.
+5. Add the archive URL to `site/sitemap.xml` (`priority` 0.5, `changefreq`
    yearly) and to the `## Core pages` list in `site/llms.txt`.
-5. Leave the feed alone — it carries recent items, not history.
+6. In `feed.xml`, point each moved item's `<link>` at the archive
+   (`…/changelog/2026#YYYY-MM-DD`). Leave every `<guid>` as it is: the guid is
+   what marks an entry as announced, and a changed one is announced again.
 
 **Done when:** `<lastyear>.html` holds only that year's entries, with its own
-`<title>`, `<h1>`, canonical, `og:url`, current chip and `ItemList`;
-`index.html` holds none of them; both year strips list the year, newest first;
-the archive URL is in `site/sitemap.xml` and `site/llms.txt`; and `feed.xml` is
-unchanged.
+`<title>`, `<h1>`, canonical, `og:url`, current chip, breadcrumb and `ItemList`;
+`index.html` holds none of them and at least one of this year's; every year
+strip lists every year; and `npm --prefix site run test:e2e -- -g changelog`
+passes (the archive opens both ways, an old entry link lands on its entry, and
+every feed link opens the entry it names).
 
-Every entry keeps its `#YYYY-MM-DD` anchor, so an old link still resolves once
-the reader lands on the archive page.
+Links published before the move say `/changelog/#YYYY-MM-DD`, and a fragment
+never reaches the server. `duct.js` sends such a link to its year's page, reading
+the year strip for which years have one, so step 3 is the only list to keep.
 
 If a single year ever grows past ~40 releases and the page starts to feel like a
 scroll test, split it in half (`/changelog/2027-h1`) and add the half to the
