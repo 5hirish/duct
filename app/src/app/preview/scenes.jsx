@@ -870,7 +870,7 @@ function SeoAuditCoverScene() {
 const PLANNER_APP = SOLO_APP.Planner;
 const PLANNER_ROW = SOLO_APP_ROWS[PLANNER_APP.artifact_id];
 
-function PlannerScene({ answer = PLANNER.week, picked = null, refusal = null, pickRefusal = null, never = false }) {
+function PlannerScene({ answer = PLANNER.week, picked = null, refusal = null, pickRefusal = null, never = false, chat = "" }) {
   const [did, setDid] = useState(null);
   const send = useMemo(() => {
     const host = async (_artifact, { name, arguments: args }) => {
@@ -894,7 +894,7 @@ function PlannerScene({ answer = PLANNER.week, picked = null, refusal = null, pi
       open_duct: openDuctTool({ open: (href) => setDid({ what: "the page Duct would open", text: href }) }),
     };
     return Object.assign(host, { local });
-  }, [answer, picked, refusal, pickRefusal, never]);
+  }, [answer, picked, refusal, pickRefusal, never, chat]);
   return (
     <AppHostContext.Provider value={send}>
       <AppsPageFrame>
