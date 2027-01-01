@@ -20,7 +20,8 @@
 //   listen  { path }                 everything heard in a recording as plain samples, for a page that plays the edit live
 //   transcribe { path, stream?, key }   every word with its times, from the speech model on the person's own key
 //   cut     { path, stream?, captions, spec }   a cut list to the ranges that are kept, placed on the real audio;
-//                                    a long wait is kept too, played fast and muted
+//                                    a long wait is kept too, played fast and muted. A word that says where
+//                                    its sound ends (`soundEndMs`) has a paced cut's edge placed by it
 //   render  { edit, out, encoder? }  the edit plan to a video file, a fast-forward mark on each wait, in the look it names
 //   upload  { path, url, headers? }  a finished video, sent to the address a scheduler gave for it
 //
@@ -46,7 +47,7 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, utimesSync, writeFileSync, writeSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { ENCODERS, PlanError, VIDEO_EXT, AUDIO_EXT, existingFile, guardApiKey, guardCaptions, guardCaptionOutput, guardCutSpec, guardEdit, guardOutput, resolveRoot, workDir } from "./lib/guard.mjs";
+import { ENCODERS, PlanError, VIDEO_EXT, AUDIO_EXT, WORD_KEYS, existingFile, guardApiKey, guardCaptions, guardCaptionOutput, guardCutSpec, guardEdit, guardOutput, resolveRoot, workDir } from "./lib/guard.mjs";
 import { WAITS, chapterLines, clippingHabits, habitWords, keptIntervals, loudness, removedWords, shortPieces, shortenGaps, subtractTrims, trimSounds } from "./lib/cut.mjs";
 import { cutIntervals, gapPolicy, pacingFor } from "./lib/pacing.mjs";
 import { speechMap } from "./lib/speech.mjs";
@@ -110,6 +111,9 @@ function probeJob(req, { root }) {
   // The caption files `render` writes beside a video when it is sent the words. A page sends them only
   // to a helper that says so here, because an older one refuses a key it does not know.
   answer.captions = CAPTION_FORMATS;
+  // What a word may carry beyond its text and its times (lib/guard.mjs). A page sends such a key only to a
+  // helper that names it here, for the same reason.
+  answer.wordKeys = WORD_KEYS;
   // The styles it can draw those words in on the video itself: none where this ffmpeg was built without
   // the library that draws text, so a page offers captions on the video only where they will be there.
   // With them, the characters its font can write, as ranges of code points: a page offers captions on

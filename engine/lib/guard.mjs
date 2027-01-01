@@ -113,15 +113,25 @@ const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !=
 
 // --- a transcript and its cut list ---------------------------------------------------------------
 
-/** A transcript's words, as { text, startMs, endMs }, in order. The index of a word is its name everywhere. */
+/**
+ * What a word may say of itself beyond its text and its two times. `probe` lists these, and a page sends
+ * one only to a helper that listed it: a helper from before it refuses a key it does not know.
+ * `soundEndMs` is where the word's last sound was heard, from an aligner; `endMs` often runs into the
+ * pause after it, and a paced cut places its edge by the sound (`heardUntil` in lib/cut.mjs).
+ */
+export const WORD_KEYS = ["soundEndMs"];
+
+/** A transcript's words, as { text, startMs, endMs, soundEndMs? }, in order. The index of a word is its name everywhere. */
 export function guardCaptions(raw, where = "captions") {
   const words = list(raw, where, LIMITS.words, (w, at) => {
-    obj(w, at, ["text", "startMs", "endMs"]);
+    obj(w, at, ["text", "startMs", "endMs", ...WORD_KEYS]);
     const word = text(w.text, `${at}.text`);
     if (!word.trim()) throw new PlanError(`${at}.text`, "is empty");
     const startMs = num(w.startMs, `${at}.startMs`, { min: 0, max: 1e9 });
     const endMs = num(w.endMs, `${at}.endMs`, { min: startMs, max: 1e9 });
-    return { text: word, startMs, endMs };
+    // A sound cannot end outside its word: one that says so was not measured on this word.
+    const soundEndMs = w.soundEndMs === undefined ? undefined : num(w.soundEndMs, `${at}.soundEndMs`, { min: startMs, max: endMs });
+    return clean({ text: word, startMs, endMs, soundEndMs });
   });
   if (!words.length) throw new PlanError(where, "has no words");
   return words;

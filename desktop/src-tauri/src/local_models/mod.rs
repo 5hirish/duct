@@ -427,7 +427,7 @@ mod tests {
         assert_eq!(ready_for(JOB_EDGES, "grant", "piece.mp3", "made-up").unwrap_err(), refused);
         assert_eq!(start_edges("grant", "piece.mp3", "parakeet-v3", Vec::new()).unwrap_err(), refused);
 
-        let word = |text: &str| speech::Word { text: text.into(), start: 0.0, end: 0.1 };
+        let word = |text: &str| speech::Word { text: text.into(), start: 0.0, end: 0.1, sound_end: None };
         assert!(believable(&[]) && believable(&[word("so"), word(&"a".repeat(MAX_WORD_BYTES))]));
         assert!(!believable(&[word(&"a".repeat(MAX_WORD_BYTES + 1))]));
         assert!(believable(&vec![word("so"); MAX_WORDS]) && !believable(&vec![word("so"); MAX_WORDS + 1]));
@@ -737,7 +737,7 @@ mod tests {
         let spread = |text: &str, from: f64, seconds: f64| -> Vec<speech::Word> {
             let words: Vec<&str> = text.split_whitespace().collect();
             let each = seconds / words.len() as f64;
-            words.iter().enumerate().map(|(at, word)| speech::Word { text: word.to_string(), start: from + at as f64 * each, end: from + (at + 1) as f64 * each }).collect()
+            words.iter().enumerate().map(|(at, word)| speech::Word { text: word.to_string(), start: from + at as f64 * each, end: from + (at + 1) as f64 * each, sound_end: None }).collect()
         };
         let place = |name: &str, said: Vec<speech::Word>| {
             let (ffmpeg, file) = (ffmpeg.clone(), granted.path().join(name));
@@ -759,6 +759,12 @@ mod tests {
         assert_eq!(placed.iter().map(|word| word.text.as_str()).collect::<Vec<_>>(), SAID.split_whitespace().collect::<Vec<_>>());
         assert!(placed.windows(2).all(|pair| pair[0].start <= pair[1].start && pair[0].end <= pair[1].start + 0.001), "a word out of order or over the next");
         assert!(placed.iter().all(|word| word.start <= word.end && word.end <= short_seconds + 0.5));
+        // Each word but the last says where its sound ends, inside the word; the last ends with its sound.
+        let heard = placed.iter().filter(|word| word.sound_end.is_some()).count();
+        let tails: Vec<f64> = placed.iter().filter_map(|word| word.sound_end.map(|at| word.end - at)).collect();
+        println!("sound ends: {heard} of {} words; a word's end runs {:.3} s past its sound at most", placed.len(), tails.iter().cloned().fold(0.0, f64::max));
+        assert_eq!(heard, placed.len() - 1);
+        assert!(placed.iter().all(|word| word.sound_end.is_none_or(|at| word.start <= at && at <= word.end)));
         // The voice pauses at each comma and full stop: a word before one ends well before the next begins.
         let pause_after = |text: &str| placed.iter().position(|word| word.text == text).map(|at| placed[at + 1].start - placed[at].end).unwrap();
         assert!(pause_after("works.") > 0.15, "no pause after the first sentence: {}", pause_after("works."));
@@ -769,7 +775,7 @@ mod tests {
         let long_seconds = seconds_of("piece-001.mp3");
         let times = (long_seconds / short_seconds).floor() as usize;
         let said: Vec<speech::Word> = (0..times)
-            .flat_map(|at| placed.iter().map(move |word| speech::Word { text: word.text.clone(), start: word.start + at as f64 * short_seconds, end: word.end + at as f64 * short_seconds }))
+            .flat_map(|at| placed.iter().map(move |word| speech::Word { text: word.text.clone(), start: word.start + at as f64 * short_seconds, end: word.end + at as f64 * short_seconds, sound_end: None }))
             .collect();
         let (long, took) = place("piece-001.mp3", said.clone());
         assert_eq!((long.state, long.error), ("done", None));

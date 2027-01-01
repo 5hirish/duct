@@ -405,6 +405,8 @@ test.skipIf(!ffmpeg)(
       { text: "again.", startMs: 3400, endMs: 3800 },
     ];
     expect((await job("probe", { path: "raw/screen.mp4" })).result.captions).toEqual(["srt", "vtt"]);
+    // And what a word may carry beyond its text and times, for the same reason.
+    expect((await job("probe", { path: "raw/screen.mp4" })).result.wordKeys).toEqual(["soundEndMs"]);
     const { code, result } = await job("render", { edit: edit(), out: "renders/said.mp4", encoder: "draft", captions: words });
     expect(code).toBe(0);
     expect(result.captions).toEqual({ srt: "renders/said.srt", vtt: "renders/said.vtt", cues: 1 });

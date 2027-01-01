@@ -56,8 +56,23 @@ describe("the editor's funnel", () => {
     await sent({ cut }, () => proposeCut("v", "medium"));
     await sent({ cut }, () => applyCut("v", "list", { seconds: { source: 100.2, cut: 80.1 } }));
     expect(trackEvent.mock.calls).toEqual([
-      ["editor_cut_proposed", { level: "medium", cuts: 3, marks: 0 }],
-      ["editor_cut_applied", { level: "medium", cuts: 2, switched_off: 1, look: "plain", duration_before: 100, duration: 80 }],
+      ["editor_cut_proposed", { level: "medium", cuts: 3, marks: 0, aligned: "false" }],
+      ["editor_cut_applied", { level: "medium", cuts: 2, switched_off: 1, look: "plain", duration_before: 100, duration: 80, aligned: "false" }],
+    ]);
+  });
+
+  it("says whether a cut and its render were made on words this computer placed, so the two kinds can be compared", async () => {
+    // A placed word says where its sound ends; that is all the count reads of the words.
+    const placed = { cut, transcript: { captions: [{ text: "Hi.", startMs: 0, endMs: 400, soundEndMs: 310 }, { text: "there.", startMs: 400, endMs: 900 }] } };
+    await sent(placed, () => proposeCut("v", "medium"));
+    await sent(placed, () => applyCut("v", "list", { seconds: { source: 100.2, cut: 80.1 } }));
+    await sent(placed, () => recordRender("v", "o.mp4", 80.1, Date.now()));
+    await sent({ cut, transcript: { captions: [{ text: "Hi.", startMs: 0, endMs: 400 }] } }, () => recordRender("v", "o.mp4", 80.1, Date.now()));
+    expect(trackEvent.mock.calls.map(([event, params]) => [event, params.aligned])).toEqual([
+      ["editor_cut_proposed", "true"],
+      ["editor_cut_applied", "true"],
+      ["editor_video_rendered", "true"],
+      ["editor_video_rendered", "false"],
     ]);
   });
 
@@ -68,7 +83,7 @@ describe("the editor's funnel", () => {
       bodies.push(server.sent);
       return [...calls];
     };
-    expect(await asked([1500, 42000])).toEqual([["editor_cut_proposed", { level: "light", cuts: 3, marks: 2 }]]);
+    expect(await asked([1500, 42000])).toEqual([["editor_cut_proposed", { level: "light", cuts: 3, marks: 2, aligned: "false" }]]);
     await asked([]);
     await asked();
     expect(trackEvent.mock.calls.map((call) => call[1].marks)).toEqual([2, 0, 0]);
@@ -82,9 +97,9 @@ describe("the editor's funnel", () => {
 
   it("counts how long the person waited for a render", async () => {
     vi.useFakeTimers({ now: 100_000 });
-    expect(await sent({ id: "v" }, () => recordRender("v", "a.edited.mp4", 80, 10_000))).toEqual([["editor_video_rendered", { duration: 80, took: 90, captions: "off" }]]);
+    expect(await sent({ id: "v" }, () => recordRender("v", "a.edited.mp4", 80, 10_000))).toEqual([["editor_video_rendered", { duration: 80, took: 90, captions: "off", aligned: "false" }]]);
     // A caption file written beside the video is counted with it.
-    expect((await sent({ id: "v" }, () => recordRender("v", "a.edited.mp4", 80, 10_000, "file"))).at(-1)).toEqual(["editor_video_rendered", { duration: 80, took: 90, captions: "file" }]);
+    expect((await sent({ id: "v" }, () => recordRender("v", "a.edited.mp4", 80, 10_000, "file"))).at(-1)).toEqual(["editor_video_rendered", { duration: 80, took: 90, captions: "file", aligned: "false" }]);
     vi.useRealTimers();
   });
 

@@ -59,6 +59,21 @@ test("captions are retimed onto the cut; words whose midpoint was cut are droppe
   ]);
 });
 
+test("where a word's sound ends moves onto the cut with it, and stays inside the word", () => {
+  const laid = layoutRanges([{ source: "a", start: 1, end: 2 }, { source: "a", start: 3, end: 4 }], 30);
+  const caps = [
+    { text: "keep", startMs: 1100, endMs: 1400, soundEndMs: 1300 },
+    { text: "late", startMs: 3500, endMs: 3900 },
+    // Its sound was heard past the piece that stays: on the cut it ends where the word does.
+    { text: "edge", startMs: 3900, endMs: 4000, soundEndMs: 4000 },
+  ];
+  expect(retimeCaptions(caps, laid, 30, "a").map((c) => [c.text, c.startMs, c.endMs, c.soundEndMs])).toEqual([
+    ["keep", 100, 400, 300],
+    ["late", 1500, 1900, undefined],
+    ["edge", 1900, 2000, 2000],
+  ]);
+});
+
 test("crops are narrowed to the canvas aspect instead of stretched", () => {
   expect(fitCrop([640, 400, 0, 0], [320, 200])).toEqual([640, 400, 0, 0]);
   expect(fitCrop([640, 400, 0, 0], [640, 360])).toEqual([640, 360, 0, 20]);

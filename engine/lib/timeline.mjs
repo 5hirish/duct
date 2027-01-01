@@ -115,7 +115,10 @@ export function retimeCaptions(captions, laid, fps, source) {
       const map = (sec) => (r.outStart + (Math.min(Math.max(sec, a), b) - a) * (fps / r.speed)) / fps;
       const startMs = Math.round(map(c.startMs / 1000) * 1000);
       const endMs = Math.round(map(c.endMs / 1000) * 1000);
-      out.push({ ...c, startMs, endMs, timestampMs: c.timestampMs == null ? null : Math.round((startMs + endMs) / 2) });
+      // Where its sound ends moves with it: left as it was, it would be a time on the recording's clock
+      // beside two on the cut's.
+      const heard = c.soundEndMs == null ? {} : { soundEndMs: Math.min(endMs, Math.max(startMs, Math.round(map(c.soundEndMs / 1000) * 1000))) };
+      out.push({ ...c, startMs, endMs, ...heard, timestampMs: c.timestampMs == null ? null : Math.round((startMs + endMs) / 2) });
     }
   }
   return out.sort((x, y) => x.startMs - y.startMs);

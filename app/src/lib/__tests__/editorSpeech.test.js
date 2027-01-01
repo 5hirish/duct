@@ -132,6 +132,23 @@ describe("words put on their real edges", () => {
     expect(seen.findIndex((step) => step.startsWith("edges"))).toBeGreaterThan(seen.findIndex((step) => step === "transcribe 2/2 true"));
   });
 
+  it("saves where each placed word's sound ends, on the recording's clock and inside the word", async () => {
+    // A shell that knows it says where a word's last sound was heard, in the piece's seconds.
+    const heard = async ({ words }) => ({ model: "edges", words: words.map((word) => ({ ...word, end: word.end + 0.2, soundEnd: word.end - 0.1 })) });
+    const video = await go("e-sound", { ask, place: heard, plan: withEdges });
+    expect(video.transcript.captions).toEqual([
+      { text: "so", startMs: 2000, endMs: 2700, soundEndMs: 2400 },
+      { text: "edge", startMs: 299_900, endMs: 300_600, soundEndMs: 300_300 },
+      // "edge" is the first piece's word, so it is the first piece's sound end that is saved with it.
+      { text: "then", startMs: 302_500, endMs: 303_200, soundEndMs: 302_900 },
+    ]);
+    const first = { start: 0, ownStart: 0, ownEnd: 300 };
+    // Never outside the word, and never a key for a number that is not one.
+    expect(ownedWords(first, [{ text: "a", start: 1, end: 2 }], [{ start: 1, end: 2, soundEnd: 2.4 }])).toEqual([{ text: "a", startMs: 1000, endMs: 2000, soundEndMs: 2000 }]);
+    expect(ownedWords(first, [{ text: "a", start: 1, end: 2 }], [{ start: 1, end: 2, soundEnd: 0.5 }])).toEqual([{ text: "a", startMs: 1000, endMs: 2000, soundEndMs: 1000 }]);
+    expect(ownedWords(first, [{ text: "a", start: 1, end: 2 }], [{ start: 1, end: 2, soundEnd: "1.5" }])).toEqual([{ text: "a", startMs: 1000, endMs: 2000 }]);
+  });
+
   it("is all or nothing: one piece that cannot be placed leaves every word where its transcript had it", async () => {
     const made = [];
     const counted = async (id, transcript, where) => {

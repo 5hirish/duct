@@ -17,6 +17,7 @@ import {
   chaptersOf,
   clock,
   compiledBody,
+  cutRequest,
   heldCuts,
   cutTotals,
   destinationProblem,
@@ -35,6 +36,8 @@ import {
   renderIsCurrent,
   renderOut,
   renderRequest,
+  wordsFor,
+  wordsPlaced,
   captionFileOf,
   captionFileOn,
   captionsOf,
@@ -341,6 +344,21 @@ describe("the helper's jobs", () => {
       },
       out: "takes/demo.edited.mp4",
     });
+  });
+
+  it("sends where a word's sound ends only to a helper that takes it, and counts a transcript that has any as placed", () => {
+    const heard = { text: "Hi.", startMs: 0, endMs: 400, soundEndMs: 310 };
+    const plain = { text: "there.", startMs: 400, endMs: 900 };
+    const video = { path: "takes/demo.mov", spec: { cuts: [] }, transcript: { captions: [heard, plain] }, applied: { list_id: "a".repeat(16), compiled } };
+    // A helper from before the key refuses the whole request for it: it gets the words as they always were.
+    expect(cutRequest(video).captions).toEqual([{ text: "Hi.", startMs: 0, endMs: 400 }, plain]);
+    expect(renderRequest(video, "o.mp4", { captions: true }).captions).toEqual([{ text: "Hi.", startMs: 0, endMs: 400 }, plain]);
+    // One that named the key gets the words as they are stored.
+    expect(cutRequest(video, { wordKeys: ["soundEndMs"] })).toEqual({ path: "takes/demo.mov", captions: [heard, plain], spec: { cuts: [] } });
+    expect(renderRequest(video, "o.mp4", { captions: true, wordKeys: ["soundEndMs"] }).captions).toEqual([heard, plain]);
+    // A key nobody knows yet is never sent, whatever the helper says it takes.
+    expect(wordsFor([{ ...plain, later: 1 }], ["soundEndMs"])).toEqual([plain]);
+    expect([wordsPlaced(video), wordsPlaced({ transcript: { captions: [plain] } }), wordsPlaced({}), wordsPlaced(null)]).toEqual([true, false, false, false]);
   });
 
   it("sends the words with a render only where the helper writes captions, and says what became of them", () => {

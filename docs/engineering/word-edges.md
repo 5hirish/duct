@@ -27,6 +27,24 @@ a run  ──▶ words for every piece ──▶ each piece placed ──▶ sav
   transcript's own times, so placing never adds, drops or doubles a word.
 - **One model in memory.** Loading either lets the other go.
 
+## A placed word also says where its sound ends
+
+A word's end runs a little into the pause after it. From 0.13.1 the shell
+also hands back where the word's last sound was heard, and it is saved with
+the word as `soundEndMs`.
+
+```
+shell: soundEnd ──▶ page: soundEndMs ──▶ saved with the transcript ──▶ helper's cut
+```
+
+- **Who reads it.** Only the helper, and only for a cut at Heavy, where
+  pauses are tightened: the join is placed by the sound, not by the end.
+- **Only to a helper that takes it.** The helper lists what a word may carry
+  (`wordKeys` in its probe answer). An older helper refuses a key it does
+  not know, so it is sent the three it always took.
+- **It is also the mark of a placed transcript.** `aligned` on the cut and
+  render events is true when any word has one.
+
 ## Another language is left alone
 
 The model was taught English and nobody tells the shell which language a
@@ -51,6 +69,8 @@ microphone may land closer than these did.
 | Placing words, and the rule for another language | `align.rs` |
 | The job that runs it, one model in memory | `speech.rs` |
 | The page's run and its second pass | `app/src/lib/editorSpeech.js` |
+| What of a word the helper is sent, and whether a transcript was placed | `wordsFor`, `wordsPlaced` in `app/src/lib/editor.js` |
+| The helper's check on a word, and the keys it lists | `engine/lib/guard.mjs` |
 | The set-up as one row, and the offer of the missing part | `app/src/lib/localModels.js` |
 
 `align.rs` is the edit engine's Python aligner in Rust. Its tests hold it to
@@ -58,13 +78,16 @@ values that script printed (`align/golden.py` makes them).
 
 ## Not proven yet
 
-- **In a real window.** The shell's job and the page's run are each tested.
-  Nobody has pressed the button in the app yet.
+- **A transcript made before the second download** is not placed again. So
+  on a Mac set up before 0.13.0 the first recording chosen waits at its card,
+  once, where the download is offered; after that recordings start by
+  themselves as they did.
 - **A voice that is not ours.** Other microphones, accents and unscripted
   speech.
 - **Languages other than English and Spanish.**
-- **Whether fewer cuts are heard.** `aligned` on the transcript event counts
-  how often words were placed. It does not say the cuts sound better.
+- **Whether fewer cuts are heard.** `aligned` on the transcript, cut and
+  render events says which videos had their words placed. It does not say
+  the cuts sound better: that takes a count by ear on a take that is not ours.
 
 ## Measured
 

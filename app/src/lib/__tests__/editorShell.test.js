@@ -15,6 +15,7 @@ import {
   listenTo,
   offersFor,
   helperCaptions,
+  helperWordKeys,
   helperWritesCaptions,
   readText,
   runJob,
@@ -228,6 +229,20 @@ describe("what the helper offers for a recording", () => {
   it("has the moments marked while recording, earliest first, and none from a helper that says nothing of them", async () => {
     expect((await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, marks: [42, 7.5, 42, "9", null, -1] }), has })).moments).toEqual([7.5, 42]);
     for (const marks of [undefined, null, "42", {}]) expect((await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, marks }), has })).moments).toEqual([]);
+  });
+
+  it("remembers what the helper takes of a word beyond its text and times, until the helper is asked about again", async () => {
+    await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60 }), has });
+    expect(helperWordKeys()).toEqual([]);
+    await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, wordKeys: ["soundEndMs", 7, null] }), has });
+    expect(helperWordKeys()).toEqual(["soundEndMs"]);
+    for (const wordKeys of ["soundEndMs", {}, null]) {
+      await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, wordKeys }), has });
+      expect(helperWordKeys()).toEqual([]);
+    }
+    await offersFor("g1", "a.mp4", { invoke: shell({ seconds: 60, wordKeys: ["soundEndMs"] }), has });
+    await helperState({ supported: async () => false });
+    expect(helperWordKeys()).toEqual([]);
   });
 
   it("remembers whether the helper writes caption files, until the helper is asked about again", async () => {

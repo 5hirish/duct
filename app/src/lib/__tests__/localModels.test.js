@@ -4,6 +4,7 @@ import {
   cancelLocalModel,
   downloadLocalModel,
   edgesToGet,
+  offerEdgesFirst,
   fallbackAllowed,
   fetchLocalModels,
   hearLocally,
@@ -232,6 +233,24 @@ describe("one set-up in two parts", () => {
 
   const stored = aBrowser();
   const forget = () => delete stored.duct_local_models;
+
+  it("holds one recording at its card, once, on a computer that could have cleaner cuts", () => {
+    // Her transcripts work here and the second download is not here: the first recording waits, so the offer is seen.
+    expect(offerEdgesFirst(local(ready))).toBe(true);
+    // Once. The next recording starts by itself, as every one did before.
+    expect(offerEdgesFirst(local(ready))).toBe(false);
+    delete stored.duct_edges_offered;
+    // Nothing to offer: both here, no transcripts here yet, the second already on its way with the set-up,
+    // a shell from before it, no desktop app. None of these uses up the one time.
+    for (const none of [local(ready, ready), local(), local(ready, { state: "downloading", chained: true }), local(ready, null), null]) expect(offerEdgesFirst(none)).toBe(false);
+    expect(stored.duct_edges_offered).toBeUndefined();
+    // A download she stopped or that failed is still an offer.
+    expect(offerEdgesFirst(local(ready, { state: "failed", doneBytes: 40, error: "offline" }))).toBe(true);
+    // Where nothing can be kept, a recording is never held: it would be held every time.
+    delete stored.duct_edges_offered;
+    window.localStorage.setItem = () => { throw new Error("full"); };
+    expect(offerEdgesFirst(local(ready))).toBe(false);
+  });
 
   it("is one row to download: both parts' size until both are here", () => {
     // Nothing here yet: one button, one size.
