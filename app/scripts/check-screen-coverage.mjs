@@ -30,8 +30,8 @@ const SCREEN_IDS = new Set(SCREENS.map((s) => s.id));
 
 // Pages that draw nothing of their own, so there is nothing to design.
 const ROUTE_EXEMPT = {
-  "/generate": "a redirect to /insights/session",
-  "/insights/organic-growth/generate": "a redirect to /insights/session",
+  "/generate": "a redirect to /canvas",
+  "/insights/organic-growth/generate": "a redirect to /canvas",
   "/insights/organic-growth/[slug]": "legacy: reads reports from the backend's disk, nothing links to it",
   "/open/audit/[conversationId]": "a share link that parks the destination and redirects",
 };

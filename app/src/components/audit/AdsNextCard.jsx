@@ -14,13 +14,14 @@
 // they sign in (backend/service/user_store.py, absorb_guest).
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { LOGOS } from "@/components/connections/logos";
+import { sendToCanvas } from "@/lib/canvasLinks";
 import { CONNECTOR_CONNECTED_EVENT, consumeConnectorConnected, startConnectorOAuth } from "@/lib/connectorAuth";
 import { listAccountDataSources, listProjectDataSources } from "@/lib/connectorsApi";
 import { isConnected } from "@/lib/dataSources";
@@ -38,10 +39,14 @@ async function readAdsConnected(projectId) {
  * `returnTo` is this page's own address, crawl included, so the score is
  * still here after Google. `hasModel` decides the last step: with an AI set
  * up the question can be asked, without one the card says what is missing.
+ * Asking is a press on a button that reads the question, so it is the
+ * person's own send: the canvas opens already working on it, as it does for
+ * a question from Home (lib/canvasLinks.js).
  * `loadConnected` and `defaultJustConnected` are for the preview.
  */
 export default function AdsNextCard({ projectId = "", hasModel, returnTo = "", loadConnected = readAdsConnected, defaultJustConnected = false }) {
   const { t } = useLingui();
+  const router = useRouter();
   const [offer, setOffer] = useState(false);
   const [justConnected, setJustConnected] = useState(defaultJustConnected);
   // "" | "starting" | "browser": the desktop app waits on the system browser.
@@ -106,10 +111,8 @@ export default function AdsNextCard({ projectId = "", hasModel, returnTo = "", l
             {phase === "browser" ? <Trans>Waiting for your browser…</Trans> : <Trans>Connect Google Ads</Trans>}
           </Button>
         ) : hasModel ? (
-          <Button asChild variant="outline" className="shrink-0 self-start @xl:self-center">
-            <Link href={`/insights/session?q=${encodeURIComponent(question)}`}>
-              {question} <ArrowRight aria-hidden />
-            </Link>
+          <Button type="button" variant="outline" className="shrink-0 self-start @xl:self-center" onClick={() => router.push(sendToCanvas(question))}>
+            {question} <ArrowRight aria-hidden />
           </Button>
         ) : null}
       </div>

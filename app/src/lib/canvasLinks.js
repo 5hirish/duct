@@ -9,7 +9,8 @@
  *
  * A question they sent themselves is the exception (`sendToCanvas`): Home's
  * box and its ask buttons have always started a run, and sending there was
- * their Start. Home is a door onto the canvas and has no chat of its own:
+ * their Start. So has the ads question under the free website check, a
+ * button that reads the question it asks. Home is a door onto the canvas and has no chat of its own:
  * until 2026-12-31 its box opened the older insights session, which ran other
  * instructions and could never make a board. The question crosses in this
  * browser tab's own storage, never in the address, so no link can start a run.
