@@ -36,6 +36,7 @@ from models.artifact import Artifact
 from models.membership import ProjectMember
 from models.project import Project
 from service.app_host.shipped import shipped_key_of
+from service.app_versions import Own, changed_card, owns_of, served, version_row
 from service.artifact_store import ArtifactType, artifact_type
 
 #: How many apps one person pins on one project: each pin is a row of its own
@@ -183,10 +184,15 @@ def _description(row: Artifact) -> str:
     return description if isinstance(description, str) else ""
 
 
-def _card(listing: AppListing, row: Artifact) -> dict:
+def _card(listing: AppListing, row: Artifact, own: Own | None = None, mine: Artifact | None = None) -> dict:
+    """One app as the person asking is served it. ``own`` is their version of
+    it, if they ever had one written (``service/app_versions.py``), and
+    ``mine`` that version's row while it is in the app's place: the card then
+    names it, under the app's own id, name and place."""
+    drawn = mine or row
     return {
         "app_id": str(listing.app_id),
-        "artifact_id": str(row.id),
+        "artifact_id": str(drawn.id),
         "title": row.title,
         "description": _description(row),
         "source": listing.source,
@@ -196,16 +202,37 @@ def _card(listing: AppListing, row: Artifact) -> dict:
         "version": row.version,
         # A version is never rewritten, so the newest one's birth is when the
         # app last changed.
-        "updated_at": row.created_at.isoformat(),
+        "updated_at": drawn.created_at.isoformat(),
+        # Their own version of it: on, undone or waiting for a yes. None for
+        # an app they see as everyone does and always have.
+        "changed": changed_card(own, row.version, mine) if own is not None else None,
     }
 
 
-def listed_apps(db: Session, project_id: UUID) -> list[dict]:
-    """The project's apps as the Apps page draws them: the ones Duct ships
-    first, then by name (and by id under one name, so two apps called the
-    same never trade places between two loads)."""
-    cards = [_card(listing, row) for listing, row in _listed(db, project_id)]
+def _cards(db: Session, project_id: UUID, user_id: UUID | None, only: Collection[UUID] | None = None) -> list[dict]:
+    owns = owns_of(db, project_id, user_id) if user_id is not None else {}
+    cards = []
+    for listing, row in _listed(db, project_id, only=only):
+        own = owns.get(listing.app_id)
+        if own is not None and (user_id is None or version_row(db, project_id, listing.app_id, user_id, own) is None):
+            own = None  # a state row that names no version of theirs says nothing
+        cards.append(_card(listing, row, own, served(db, project_id, listing.app_id, user_id, own) if own is not None else None))
+    return cards
+
+
+def listed_apps(db: Session, project_id: UUID, user_id: UUID | None = None) -> list[dict]:
+    """The project's apps as the Apps page draws them for ``user_id``: the
+    ones Duct ships first, then by name (and by id under one name, so two apps
+    called the same never trade places between two loads). An app that person
+    changed for themselves is listed once, in its place, as theirs."""
+    cards = _cards(db, project_id, user_id)
     return sorted(cards, key=lambda card: (card["source"] != SOURCE_DUCT, card["title"].casefold(), card["app_id"]))
+
+
+def app_card(db: Session, project_id: UUID, app_id: UUID, user_id: UUID) -> dict | None:
+    """One listed app as ``user_id`` is served it, or None for one the
+    project does not list."""
+    return next(iter(_cards(db, project_id, user_id, only=[app_id])), None)
 
 
 def pinned_apps(db: Session, project_id: UUID, user_id: UUID) -> list[UUID]:

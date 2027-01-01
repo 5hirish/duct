@@ -1734,6 +1734,18 @@ msgstr "{thing} foi concluído em parte"
 #~ msgid "{tierName} jobs run on <0>{servesName}</0> until you add a key."
 #~ msgstr "Os trabalhos de {tierName} são executados em <0>{servesName}</0> até você adicionar uma chave."
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "{title} has a newer version since you changed it."
+msgstr "{title} tem uma versão mais recente desde que você a alterou."
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "{title} is back to how Duct made it."
+msgstr "{title} voltou a ser como o Duct fez."
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "{title} is back to how it was made."
+msgstr "{title} voltou a ser como foi feito."
+
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "{title}, versions"
 msgstr "{title}, versões"
@@ -1896,6 +1908,7 @@ msgstr "{waiting} esperando por você"
 msgid "{warns, plural, one {One more is worth a look.} other {# more are worth a look.}}"
 msgstr "{warns, plural, one {Mais uma vale uma olhada.} other {Mais # valem uma olhada.}}"
 
+#: src/components/apps/AppChangeLine.jsx
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "{what} in {server}"
 msgstr "{what} no {server}"
@@ -2629,6 +2642,10 @@ msgstr "Cerca de {0} de fala, além das pausas longas"
 #~ msgid "About {0} of talking, plus the long pauses."
 #~ msgstr "Cerca de {0} de fala, mais as pausas longas."
 
+#: src/components/apps/AppChangeCard.jsx
+msgid "About {amount} on your AI account, worked out from your model’s price."
+msgstr "Cerca de {amount} na sua conta de IA, calculado a partir do preço do seu modelo."
+
 #: src/hooks/useExpectedCost.js
 msgid "About {price}"
 msgstr "Cerca de {price}"
@@ -3206,6 +3223,7 @@ msgstr "Todos os seus projetos"
 msgid "All, including ones you add later"
 msgstr "Todos, incluindo os que você adicionar depois"
 
+#: src/components/apps/AppChangeLine.jsx
 #: src/components/artifacts/host/AppAccess.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
@@ -3771,6 +3789,10 @@ msgstr "Pergunte ao Duct sobre o seu site"
 #: src/components/insights/desk/DeskDayOne.jsx
 msgid "Ask Duct something"
 msgstr "Pergunte algo ao Duct"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Ask Duct to fix it"
+msgstr "Peça ao Duct para corrigir"
 
 #: src/components/apps/AppsInvite.jsx
 #: src/components/apps/AppsView.jsx
@@ -4626,6 +4648,23 @@ msgstr "Alterar {toolName} em {serverName}?"
 msgid "Change discarded. Your plan stays as it was; tell Duct what to change instead."
 msgstr "Alteração descartada. Seu plano permanece como estava; diga ao Duct o que mudar em vez disso."
 
+#: src/components/apps/AppChangeCard.jsx
+msgid "Change how {title} works?"
+msgstr "Alterar como {title} funciona?"
+
+#: src/components/apps/AppChangeCard.jsx
+#: src/components/workspace/PauseCard.jsx
+msgid "Change how this app works?"
+msgstr "Alterar como este app funciona?"
+
+#: src/components/apps/AppChat.jsx
+msgid "Change how this page works"
+msgstr "Alterar como esta página funciona"
+
+#: src/lib/ownVersion.js
+msgid "Change how this page works: "
+msgstr "Alterar como esta página funciona: "
+
 #: src/components/share/ShareSheet.jsx
 msgid "Change it to “{suggestion}”"
 msgstr "Alterar para “{suggestion}”"
@@ -4642,13 +4681,29 @@ msgstr "Altere o robots.txt para que ele pare de bloquear o site inteiro."
 msgid "change set {id}"
 msgstr "conjunto de alterações {id}"
 
+#: src/components/apps/AppChangeCard.jsx
+msgid "Change the page"
+msgstr "Alterar a página"
+
 #: src/components/share/ShareSheet.jsx
 msgid "Change what is listed above, then publish. Nothing was published."
 msgstr "Altere o que está listado acima e publique. Nada foi publicado."
 
+#: src/components/apps/AppCard.jsx
+msgid "changed for you"
+msgstr "alterado para você"
+
 #: src/lib/changeSets.js
 msgid "Changed in the account after you approved it, so it was not applied. Ask for a fresh proposal."
 msgstr "Alterado na conta depois que você o aprovou, então não foi aplicado. Peça uma nova proposta."
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Changed when you asked, {when}:"
+msgstr "Alterado quando você pediu, {when}:"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Changed when you asked:"
+msgstr "Alterado quando você pediu:"
 
 #: src/app/(app)/activity/page.jsx
 #: src/app/(app)/execute/page.jsx
@@ -6698,6 +6753,7 @@ msgstr "O Google entende?"
 msgid "Does it look good when shared?"
 msgstr "Fica bom quando compartilhado?"
 
+#: src/components/apps/AppChangeLine.jsx
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Don’t allow"
 msgstr "Não permitir"
@@ -7081,6 +7137,10 @@ msgstr "O Duct não tinha trabalho para ler. Há um repositório conectado a est
 msgid "Duct has a quick question"
 msgstr "Duct tem uma pergunta rápida"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "Duct has improved {title} since you changed it."
+msgstr "O Duct melhorou {title} desde que você a alterou."
+
 #: src/components/models/YourAiOverview.jsx
 msgid "Duct has no AI of its own. It works with one you already have."
 msgstr "O Duct não tem IA própria. Ele funciona com uma que você já tem."
@@ -7096,6 +7156,10 @@ msgstr "O Duct leu {pages} páginas."
 #: src/components/AppSidebar.jsx
 msgid "duct home"
 msgstr "início do duct"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Duct is changing how this page works."
+msgstr "O Duct está alterando como esta página funciona."
 
 #: src/components/insights/Desk.jsx
 msgid "Duct is looking now."
@@ -9822,6 +9886,14 @@ msgstr "Ele lê seu README e documentos, mostra o que vai enviar, depois rascunh
 msgid "It refused the saved API key. Reconnect with a new one to use it again."
 msgstr "Ele recusou a chave de API salva. Reconecte com uma nova para usá-la novamente."
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "It reported: {said}"
+msgstr "Relatou: {said}"
+
+#: src/components/apps/AppChangeCard.jsx
+msgid "It runs on your AI account. Duct has no price for this model, so it can’t say how much."
+msgstr "Roda na sua conta de IA. O Duct não tem preço para este modelo, então não pode dizer quanto."
+
 #. placeholder {0}: assessment.meant
 #: src/components/content/PublishReviewPanel.jsx
 msgid "It set out to say: {0}"
@@ -9834,6 +9906,10 @@ msgstr "Mostra números de exemplo. Não mudará se o seu relatório mudar."
 #: src/components/share/ShareSheet.jsx
 msgid "It shows your real numbers. It won’t change if your report does."
 msgstr "Mostra seus números reais. Não mudará se o seu relatório mudar."
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "It still works as before until that is done."
+msgstr "Continua funcionando como antes até que isso seja feito."
 
 #: src/components/share/ShareSheet.jsx
 msgid "It stops opening straight away, and this address never works again. Sharing later makes a new one."
@@ -9939,6 +10015,14 @@ msgstr "Avaliado por"
 msgid "Just compacted — recounted on the next call"
 msgstr "Acabou de compactar — recontado na próxima chamada"
 
+#: src/components/apps/AppChangeCard.jsx
+msgid "Just for you. Everyone else keeps it as it was made."
+msgstr "Apenas para você. Para todos os outros, continua como foi feito."
+
+#: src/components/apps/AppChangeCard.jsx
+msgid "Just for you. Undo it any time, and it is back as Duct made it."
+msgstr "Apenas para você. Desfaça a qualquer momento e ele volta a ser como o Duct fez."
+
 #: src/components/insights/desk/useRelativeTime.js
 msgid "just now"
 msgstr "agora mesmo"
@@ -9991,6 +10075,7 @@ msgstr "Mantenha-o separado — comece um novo projeto em vez disso"
 msgid "Keep me signed in for 30 days"
 msgstr "Mantenha-me conectado por 30 dias"
 
+#: src/components/apps/AppChangeLine.jsx
 #: src/components/docs/DocEditor.jsx
 msgid "Keep mine"
 msgstr "Manter a minha"
@@ -10188,6 +10273,10 @@ msgstr "Aprendido"
 #: src/components/insights/InsightsWorkspace.jsx
 msgid "Leave full screen"
 msgstr "Sair da tela cheia"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Leave it"
+msgstr "Deixar assim"
 
 #: src/components/connections/EndpointProviderCard.jsx
 msgid "Leave it empty if your server doesn’t ask for one."
@@ -10744,6 +10833,10 @@ msgstr "Criado por {model}"
 msgid "made by Duct"
 msgstr "criado pelo Duct"
 
+#: src/components/apps/AppCard.jsx
+msgid "made by Duct, changed for you"
+msgstr "feito pelo Duct, alterado para você"
+
 #: src/components/editor/FirstVideo.jsx
 msgid "Made with any recorder, or your phone. The video stays on this computer."
 msgstr "Feitas com qualquer gravador ou com seu celular. O vídeo fica neste computador."
@@ -10783,6 +10876,10 @@ msgstr "Crie uma calculadora de preços que meus clientes possam usar"
 #: src/lib/agentScopes.js
 msgid "Make images with the AI keys you saved in Duct, which your provider charges you for"
 msgstr "Criar imagens com as chaves de IA salvas no Duct, cobradas pelo seu provedor"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Make that change again so it works."
+msgstr "Faça essa alteração novamente para que funcione."
 
 #: src/components/insights/ToolApproval.jsx
 msgid "Make the change"
@@ -11647,6 +11744,10 @@ msgstr "Nenhuma legenda ainda."
 msgid "No caption."
 msgstr "Sem legenda."
 
+#: src/components/apps/AppChangeCard.jsx
+msgid "No charge: it runs on this computer’s model."
+msgstr "Sem cobrança: roda no modelo deste computador."
+
 #: src/components/content/PostVideo.jsx
 msgid "No clip yet"
 msgstr "Nenhum clipe ainda"
@@ -12190,6 +12291,7 @@ msgstr "Não é meu site"
 msgid "Not my voice"
 msgstr "Não é minha voz"
 
+#: src/components/apps/AppChangeCard.jsx
 #: src/components/editor/NewTakeNotice.jsx
 #: src/components/settings/AgentAccess.jsx
 #: src/components/settings/AgentConsent.jsx
@@ -12420,6 +12522,10 @@ msgstr "nada na janela"
 #: src/components/connections/ConnectorBrowser.jsx
 msgid "Nothing in this list matches “{query}”."
 msgstr "Nada nesta lista corresponde a “{query}”."
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Nothing in your project was touched."
+msgstr "Nada no seu projeto foi alterado."
 
 #: src/components/insights/Desk.jsx
 msgid "Nothing is connected right now."
@@ -13017,6 +13123,10 @@ msgstr "Apenas os que eu escolher"
 #: src/app/(app)/execute/page.jsx
 msgid "Only the project owner can change autonomy."
 msgstr "Apenas o proprietário do projeto pode alterar a autonomia."
+
+#: src/components/apps/AppChangeCard.jsx
+msgid "Only this page changes. Nothing in your project is touched."
+msgstr "Apenas esta página muda. Nada no seu projeto é alterado."
 
 #: src/lib/contentFeedLabels.js
 msgid "Only what you published as a release."
@@ -14673,6 +14783,10 @@ msgstr "Colocou a versão {version} do Tag Manager no ar novamente"
 #: src/components/audit/QuickCheck.jsx
 msgid "Put the main text in the page itself, so crawlers see it without running scripts."
 msgstr "Coloque o texto principal na própria página, para os rastreadores o verem sem rodar scripts."
+
+#: src/lib/ownVersion.js
+msgid "putting a draft’s words back"
+msgstr "recolocando as palavras de um rascunho"
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Putting a draft’s words back"
@@ -16710,6 +16824,10 @@ msgstr "Ver todos os {total}"
 msgid "See all {total} checks"
 msgstr "Ver todas as {total} verificações"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "See Duct’s"
+msgstr "Ver a do Duct"
+
 #: src/components/content/AnalyticsView.jsx
 msgid "See how every post did"
 msgstr "Veja como cada post se saiu"
@@ -16717,6 +16835,10 @@ msgstr "Veja como cada post se saiu"
 #: src/components/content/TextPostEditor.jsx
 msgid "see more"
 msgstr "ver mais"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "See the new one"
+msgstr "Ver a nova versão"
 
 #: src/components/share/ShareSheet.jsx
 msgid "See the page"
@@ -17603,6 +17725,10 @@ msgstr "Pulou a busca no TikTok"
 msgid "Skipping a draft"
 msgstr "Pular um rascunho"
 
+#: src/lib/ownVersion.js
+msgid "skipping a draft for you"
+msgstr "ignorando um rascunho para você"
+
 #: src/components/insights/ConnectionRequest.jsx
 msgid "Skipping is fine — Duct will say what it couldn’t check."
 msgstr "Pular não tem problema — Duct dirá o que não conseguiu verificar."
@@ -18320,6 +18446,10 @@ msgstr "Aceita até {most} imagens de referência"
 msgid "Takes:"
 msgstr "Leva:"
 
+#: src/lib/ownVersion.js
+msgid "taking a scheduled post back"
+msgstr "retirando um post agendado"
+
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Taking a scheduled post back"
 msgstr "Voltar um post agendado para rascunho"
@@ -18728,6 +18858,14 @@ msgstr "O cartão cita a amostra, assim como a página."
 #: src/components/share/ShareSheet.jsx
 msgid "The card quotes your real verdict."
 msgstr "O cartão cita seu veredito real."
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "The change you made to this page did not work when I opened it: {asked}"
+msgstr "A alteração que você fez nesta página não funcionou quando a abri: {asked}"
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "The change you made to this page did not work when I opened it."
+msgstr "A alteração que você fez nesta página não funcionou quando a abri."
 
 #: src/components/onboarding/ProviderStep.jsx
 msgid "The ChatGPT sign-in has lapsed"
@@ -19287,9 +19425,9 @@ msgstr "O vídeo mantém cada palavra. As pausas longas ainda ficam mais curtas.
 msgid "The video was not published. Check your connection, then publish again."
 msgstr "O vídeo não foi publicado. Verifique sua conexão e publique de novo."
 
-#: src/components/artifacts/host/AppView.jsx
-#~ msgid "the web"
-#~ msgstr "a web"
+#: src/lib/ownVersion.js
+msgid "the web"
+msgstr "a web"
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "The web"
@@ -19460,6 +19598,10 @@ msgstr "este app"
 #: src/components/artifacts/host/PageView.jsx
 msgid "This app could not be drawn. Ask Duct to build it again."
 msgstr "Não foi possível renderizar este app. Peça ao Duct para criá-lo novamente."
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "This app did not before. Say no and it stays as it is."
+msgstr "Este app não fazia isso antes. Diga não e ele continua como está."
 
 #: src/components/artifacts/host/PageView.jsx
 msgid "This app stopped responding, so Duct closed it. Reload the page to open it again."
@@ -20406,6 +20548,10 @@ msgstr "Entendi"
 msgid "Undo"
 msgstr "Desfazer"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "Undo the change"
+msgstr "Desfazer a alteração"
+
 #: src/components/activity/UndoEdit.jsx
 msgid "Undoing…"
 msgstr "Desfazendo…"
@@ -21254,6 +21400,10 @@ msgstr "O que o Duct faz e o que você adiciona aparece aqui."
 #: src/components/content/PlanDayOne.jsx
 msgid "What Duct plans from"
 msgstr "Do que o Duct planeja"
+
+#: src/lib/ownVersion.js
+msgid "what Duct remembers"
+msgstr "o que o Duct lembra"
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "What Duct remembers"
@@ -22226,6 +22376,10 @@ msgstr "Você aprovou isso. Ainda não foi aplicado."
 #~ msgid "You are here"
 #~ msgstr "Você está aqui"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "You are seeing yours."
+msgstr "Você está vendo a sua."
+
 #: src/components/activity/ActivityEntry.jsx
 msgid "You asked to roll back {thing}"
 msgstr "Você pediu para reverter {thing}"
@@ -22330,6 +22484,14 @@ msgstr "Você rejeitou isso. Nada foi alterado."
 #: src/components/activity/ActivityEntry.jsx
 msgid "You rolled back {thing}"
 msgstr "Você reverteu {thing}"
+
+#: src/components/apps/AppChangeCard.jsx
+msgid "You said not now"
+msgstr "Você disse agora não"
+
+#: src/components/apps/AppChangeCard.jsx
+msgid "You said yes to this change"
+msgstr "Você disse sim para esta alteração"
 
 #: src/lib/skills.js
 #~ msgid "You see each picture before the next is made. They are paid for on your own image key."
@@ -22540,6 +22702,18 @@ msgstr "Seu negócio"
 msgid "Your canvases"
 msgstr "Seus canvas"
 
+#: src/components/apps/AppChangeLine.jsx
+msgid "Your change didn’t work, so {title} is as it was."
+msgstr "Sua alteração não funcionou, então {title} continua como estava."
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Your change is kept: ask Duct to bring it back."
+msgstr "Sua alteração foi mantida: peça ao Duct para trazê-la de volta."
+
+#: src/components/apps/AppChangeLine.jsx
+msgid "Your change is ready, and it wants to use {needs}."
+msgstr "Sua alteração está pronta e quer usar {needs}."
+
 #: src/components/insights/BriefEditor.jsx
 #~ msgid "Your changes to this document will be lost."
 #~ msgstr "Suas alterações neste documento serão perdidas."
@@ -22576,9 +22750,9 @@ msgstr "Sua conta Cloudflare através da API dela: Workers, DNS, zonas e anális
 msgid "Your company"
 msgstr "Sua empresa"
 
-#: src/components/artifacts/host/AppView.jsx
-#~ msgid "your connected data"
-#~ msgstr "seus dados conectados"
+#: src/lib/ownVersion.js
+msgid "your connected data"
+msgstr "seus dados conectados"
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Your connected data"
@@ -22800,6 +22974,10 @@ msgstr "seu perfil"
 #: src/components/artifacts/host/AppView.jsx
 #~ msgid "your project's details"
 #~ msgstr "detalhes do seu projeto"
+
+#: src/lib/ownVersion.js
+msgid "your project’s details"
+msgstr "detalhes do seu projeto"
 
 #: src/components/artifacts/host/AppAccess.jsx
 msgid "Your project’s details"

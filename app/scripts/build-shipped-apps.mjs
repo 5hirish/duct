@@ -39,7 +39,8 @@ function readApp(key) {
   return { ...described, app: { entry: SHIPPED_ENTRY, files } };
 }
 
-const keys = readdirSync(SOURCE).filter((name) => statSync(join(SOURCE, name)).isDirectory()).sort();
+// A folder a tool left beside the apps (an editor's or an agent's dot-folder) is not an app, as a dot-file in one is not its source.
+const keys = readdirSync(SOURCE).filter((name) => !name.startsWith(".") && statSync(join(SOURCE, name)).isDirectory()).sort();
 const apps = keys.map(readApp);
 
 const problems = apps.flatMap((app, i) => [

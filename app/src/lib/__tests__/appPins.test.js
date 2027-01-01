@@ -43,7 +43,7 @@ describe("appsFrom", () => {
   it("fills what a row leaves out, and drops a row with no id", () => {
     const out = appsFrom({ apps: [{ app_id: "a" }, { title: "no id" }, null] });
     expect(out.apps).toEqual([
-      { app_id: "a", artifact_id: "", title: "", description: "", source: AppSource.MEMBER, shipped: "", icon: "", version: 0, updated_at: "" },
+      { app_id: "a", artifact_id: "", title: "", description: "", source: AppSource.MEMBER, shipped: "", icon: "", version: 0, updated_at: "", changed: null },
     ]);
   });
 

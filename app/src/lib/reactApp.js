@@ -37,6 +37,7 @@
 // Plain module: `npm test` exercises it under Node, with the compiler handed
 // in; its one import is the kit's generated manifest, which is data.
 
+import { KIT_MISSING } from "./artifactFormat.js";
 import { CHART_MODULES, FRAME_KIT, KIT_MODULES } from "./frameKit.gen.js";
 
 /** What a manifest's `runtime` says an app is written against: React's API
@@ -155,7 +156,7 @@ var failed = false;
 var fail = function (e) { if (failed) return; failed = true; send({ method: "notifications/message", params: { level: "error", data: String((e && e.message) || e).slice(0, 300) } }); };
 addEventListener("error", function (e) { fail(e.error || e.message); });
 addEventListener("unhandledrejection", function (e) { fail(e.reason); });
-if (!K) fail(new Error("Duct's kit did not load"));
+if (!K) fail(new Error(${JSON.stringify(KIT_MISSING)}));
 var R = K && K.react, D = K && K["react-dom/client"], Run = K && K["duct/blocks"].RunProvider;
 var cache = {};
 var load = function (name) {
@@ -171,7 +172,7 @@ var load = function (name) {
 };
 var App = null;
 try {
-  if (!K) throw new Error("Duct's kit did not load");
+  if (!K) throw new Error(${JSON.stringify(KIT_MISSING)});
   var m = load(ENTRY);
   App = typeof m.default === "function" ? m.default : m;
   if (typeof App !== "function") throw new Error("the entry has no default export");

@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readOpen, typed, writeOpen } from "@/lib/appChat";
 
 // The chat with nothing running in it.
-const RESTING = { conversationId: "", working: false, needsYou: false, post: "" };
+const RESTING = { conversationId: "", working: false, needsYou: false, post: "", making: false };
 
 /**
  * The chat beside the app, as the page holds it: whether it is open, what an

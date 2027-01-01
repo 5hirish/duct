@@ -420,13 +420,17 @@ def recent_artifact_summaries(
     db, project_id: UUID, *, agent_type: str | None = None, kind: str | None = None, limit: int = 5
 ) -> list[Artifact]:
     """Newest version per artifact group for a project, newest first."""
+    from service.app_versions import OWN_META
+
     stmt = select(Artifact).where(Artifact.project_id == project_id)
     if agent_type:
         stmt = stmt.where(Artifact.agent_type == agent_type)
     if kind:
         stmt = stmt.where(Artifact.kind == kind)
     rows = list(db.execute(stmt.order_by(Artifact.created_at.desc())).scalars())
-    return latest_versions(rows)[:limit]
+    # A member's own version of an app (#982) is not the project's work: it
+    # is reached through the app, by that member.
+    return [row for row in latest_versions(rows) if OWN_META not in (row.meta or {})][:limit]
 
 
 def artifacts_for_conversation(db, conversation_id: UUID) -> list[Artifact]:
@@ -729,6 +733,7 @@ def store_designed_report(
     opened_first: list[str] | None = None,
     group_id: UUID | None = None,
     shipped: bool = False,
+    own_version: dict | None = None,
 ) -> Artifact:
     """Store a report the agent designed (``agents/artifacts/runtime.py``):
     a new group at v1, or the next version of ``head``'s group.
@@ -747,8 +752,14 @@ def store_designed_report(
     nobody's agent and nobody's click, and project memory is not told. Two
     writers of the same new version meet at ``UNIQUE(group_id, version)``, and
     the second raises ``IntegrityError``.
+
+    ``own_version`` marks a member's own version of an app under Apps
+    (``service/app_versions.own_mark``, #982), stored in that member's group
+    (``group_id``). It is how one person has a page work, not something the
+    project did, so project memory is not told.
     """
     from agents.artifacts.runtime import RUNTIME_ARTIFACT_ID, RUNTIME_KIND, RUNTIME_VERSION
+    from service.app_versions import OWN_META
 
     replay = artifact_for_tool_call(db, conversation_id=conversation_id, tool_call_id=tool_call_id)
     if replay is not None:
@@ -758,6 +769,9 @@ def store_designed_report(
         raise ValueError("only a report Duct designed can be revised this way")
     version = current.version + 1 if current else 1
     slug = current.slug if current else ensure_unique_slug(db, project_id, title or "report")
+    # Whose a group is never depends on who wrote its next version: a refresh
+    # on a schedule says nothing, and the row must still be that member's.
+    own_version = own_version or ((current.meta or {}).get(OWN_META) if current is not None else None)
     run = built["run"]
     window = run.get("window") if isinstance(run.get("window"), dict) else {}
     return persist_artifact_version(
@@ -790,11 +804,12 @@ def store_designed_report(
             # Says this version is Duct's own release. A version anyone else writes
             # lacks it, which is how a member's change to a shipped app is known.
             **({SHIPPED_META: True} if shipped else {}),
+            **({OWN_META: dict(own_version)} if own_version else {}),
         },
         slug=slug,
         tool_call_id=tool_call_id,
         activity_source=ACTIVITY_BY_DUCT if shipped else "agent",
-        remembered=not shipped,
+        remembered=not shipped and not own_version,
     )
 
 

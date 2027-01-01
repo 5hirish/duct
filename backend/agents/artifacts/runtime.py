@@ -920,10 +920,11 @@ def build_page_report(
 
 def build_app_report(
     title: str, app: Any, run: Any, *, manifest: Any = None, schema: dict | None = None, story: bool = False,
-    mcp_tools: frozenset[str] = frozenset(), artboard: str = "",
+    mcp_tools: frozenset[str] = frozenset(), artboard: str = "", room: int = 0,
 ) -> tuple[dict | None, list[str]]:
     """The stored shape of an app the agent built (``agents/artifacts/app.py``),
-    or the problems that stop it.
+    or the problems that stop it. ``room`` is what its source may hold above
+    the budget: a member's own version of an app under Apps has some.
 
     The same envelope and schema as a page report (``build_page_report``): a
     new app has its schema read off its run; a refresh passes the stored
@@ -954,7 +955,7 @@ def build_app_report(
             heights = [p for name, text in app["files"].items() if isinstance(text, str) for p in check_height(text, f"app/files/{name}")]
             if heights:
                 return None, heights[:12]
-    problems = (check_manifest(manifest) + check_app(app, data)) if fresh else []
+    problems = (check_manifest(manifest) + check_app(app, data, room=room)) if fresh else []
     if fresh:
         problems += check_capabilities(manifest, (app or {}).get("files") if isinstance(app, dict) else None, mcp_tools=mcp_tools)
         bad_ids = [k for k in data if k not in RESERVED and not _ID.match(k)]

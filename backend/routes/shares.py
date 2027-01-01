@@ -40,6 +40,7 @@ from models.artifact import Artifact
 from models.auth import User
 from models.share import MODE_REAL, MODE_SAMPLE, ArtifactShare
 from service import analytics, shares
+from service.app_versions import is_theirs
 from service.auth import get_current_user, get_user_provider_keys
 from service.membership import get_project_row_for_user
 from service.model_settings import get_model_settings
@@ -67,6 +68,15 @@ _REPORTS_BY_ADDRESS = RateLimit(limit=5, window_seconds=3600.0)
 _BUSY = "Too many requests. Try again in a minute."
 
 _GONE = "This report isn't here any more."
+
+
+def _row(session: Session, user: User, artifact_id: UUID) -> Artifact:
+    """The artifact a member asks about: one of a project of theirs, and
+    never another member's own version of an app, which is not here for them."""
+    row = get_project_row_for_user(session, user, Artifact, artifact_id, label="Artifact")
+    if not is_theirs(row, user.id):
+        raise HTTPException(HTTP_404_NOT_FOUND, detail="Artifact not found")
+    return row
 
 
 def _available() -> None:
@@ -173,7 +183,7 @@ def get_share(
     session: Session = Depends(get_session),
 ) -> dict:
     """The link this report has now, if any, and whether it can have one."""
-    row = get_project_row_for_user(session, user, Artifact, artifact_id, label="Artifact")
+    row = _row(session, user, artifact_id)
     if not shares.available() or not shares.shareable(row):
         return {"available": False, "share": None}
     share = shares.current(session, row.group_id)
@@ -190,7 +200,7 @@ async def preview_share(
     """A draft of the link: the exact copy it would show, and what is still
     real in it. Nothing is public yet."""
     _available()
-    row = get_project_row_for_user(session, user, Artifact, body.artifact_id, label="Artifact")
+    row = _row(session, user, body.artifact_id)
     if not shares.shareable(row):
         raise HTTPException(HTTP_422_UNPROCESSABLE_CONTENT, detail="Only a report or an app Duct made can be shared.")
     if body.mode == MODE_REAL:
@@ -214,7 +224,7 @@ async def preview_share(
         made, swaps = await write_sample(resolve_chat_model(run.provider, run.model, run.api_key, temperature=0), row, own)
     if made is None:
         raise HTTPException(HTTP_502_BAD_GATEWAY, detail={"reason": "sample_failed", "message": "The sample could not be written. Try again."})
-    row = get_project_row_for_user(session, user, Artifact, body.artifact_id, label="Artifact")
+    row = _row(session, user, body.artifact_id)
     # The names the model changed in the data are changed in the page's own
     # words too; what a script holds is left for the check to find.
     snapshot = sample.swap_names(shares.snapshot_of(row, made), swaps)

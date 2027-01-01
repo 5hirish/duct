@@ -91,8 +91,14 @@ def available() -> bool:
 
 def shareable(row: Artifact) -> bool:
     """A report, page or app the agent designed. A file, a brief or an audit
-    is not: nothing draws one without a member's session behind it."""
+    is not: nothing draws one without a member's session behind it. Nor is
+    one member's own version of an app (#982): it is how a page works for
+    them, and sending a change to other people is not built (#916)."""
+    from service.app_versions import OWN_META
+
     meta = row.meta or {}
+    if OWN_META in meta:
+        return False
     return row.kind == RUNTIME_KIND and isinstance(meta.get("schema"), dict) and isinstance(row.structured_json, dict)
 
 

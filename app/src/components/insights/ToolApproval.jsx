@@ -25,6 +25,9 @@
 // is what was shown. Skip is a real button: the agent is told, carries on
 // without the call and says what it could not do.
 //
+// One more decision parks here and is drawn by a card of its own: changing
+// how an app works, asked beside that app (#982, apps/AppChangeCard.jsx).
+//
 // With `answer` it is the card after the yes or the skip: the question and
 // what would have been sent still readable, no buttons, and a line saying
 // which it was.
@@ -36,7 +39,9 @@ import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 import { ASK_TINT, AskHeading } from "../workspace/AskCard";
 import { PauseDecision, pauseFrame } from "../workspace/DecisionLine";
+import AppChangeCard from "@/components/apps/AppChangeCard";
 import EntityAvatar from "@/components/connections/EntityAvatar";
+import { WHY_CHANGES_APP } from "@/lib/ownVersion";
 import { serverSite } from "@/lib/mcpServers";
 
 const EMPTY_ARGUMENTS = new Set(["", "{}"]);
@@ -51,7 +56,13 @@ const WHY_PUBLISHES = "publishes";
 const WHY_TRASHES = "trashes_file";
 const WHY_EDITS = "edits_their_file";
 
-export default function ToolApproval({ request, onAnswer, disabled, answer = null }) {
+export default function ToolApproval(props) {
+  // Its own card: what will change and what it costs are the decision, not a server and a tool.
+  if (props.request.why === WHY_CHANGES_APP) return <AppChangeCard {...props} />;
+  return <ToolCard {...props} />;
+}
+
+function ToolCard({ request, onAnswer, disabled, answer = null }) {
   const answered = answer != null;
   // A publish opens with what goes out showing: where and when are the
   // decision, not a detail behind a click. So does an edit to someone's

@@ -18,18 +18,22 @@
  *  - While Duct works the page knows it, and which post Duct has open
  *    (`onSession`), so that post can say so in the app; `stopper` is handed the
  *    way to stop the turn, which is all the app's Stop can do.
+ *  - She can have the app itself changed (#982). Duct asks first on a card
+ *    (`AppChangeCard`); her yes is what `making` reports to the page, and a
+ *    version stored in the chat tells the page to ask which one she is served
+ *    now (`onAppChanged`).
  *
  * `fresh` counts New chat: each is a chat with no conversation yet. The old
  * one is kept and is in the person's chats on Canvas.
  *
  * It has no header: the top bar is the page's header, and Ask Duct there is
- * what opens and closes this. The chat's own two commands (New chat, Open on
- * Canvas) are a small menu in the composer, beside the dials, where the built
+ * what opens and closes this. The chat's own commands (New chat, Change how
+ * this page works, Open on Canvas) are a small menu in the composer, beside the dials, where the built
  * chat keeps Start fresh: on a phone the bar already has the app's three dots.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { MoreHorizontal, PanelsTopLeft, SquarePen } from "lucide-react";
+import { MoreHorizontal, PanelsTopLeft, SlidersHorizontal, SquarePen } from "lucide-react";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import AgentChat from "@/components/workspace/AgentChat";
@@ -43,6 +47,7 @@ import { AgentEvent } from "@/lib/agentEvents";
 import { Phase } from "@/lib/agentPhase";
 import { postPieceLook } from "@/lib/api";
 import { APP_CHAT_AGENT, APP_CHAT_PLACE, chatBody, turnEnded, wordsOf } from "@/lib/appChat";
+import { CHANGE_STARTER, WHY_CHANGES_APP } from "@/lib/ownVersion";
 import { getAppChat } from "@/lib/appsApi";
 import { getArtifact } from "@/lib/artifactsApi";
 import { fetchProviderStatus } from "@/lib/modelTiers";
@@ -167,8 +172,12 @@ export function AppChatIntro({ app, ai, onExample }) {
   );
 }
 
-/** The chat's own commands, once there is a conversation to start over or to open elsewhere. */
-function ChatMenu({ onNew, onCanvas, working }) {
+/**
+ * The chat's own commands. Changing how the page works is there from the
+ * start (#982): it types the opening of the request and she says the rest.
+ * Starting over and opening elsewhere need a conversation to exist.
+ */
+function ChatMenu({ onNew, onCanvas, onChange, working }) {
   const { t } = useLingui();
   return (
     <DropdownMenu>
@@ -179,23 +188,31 @@ function ChatMenu({ onNew, onCanvas, working }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top">
         {/* A turn in flight belongs to this chat: a new one would leave it running where nobody can see or stop it. */}
-        <DropdownMenuItem onSelect={onNew} disabled={working}>
-          <SquarePen aria-hidden />
-          <Trans>New chat</Trans>
+        {onCanvas && (
+          <DropdownMenuItem onSelect={onNew} disabled={working}>
+            <SquarePen aria-hidden />
+            <Trans>New chat</Trans>
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem onSelect={onChange}>
+          <SlidersHorizontal aria-hidden />
+          <Trans>Change how this page works</Trans>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link href={onCanvas}>
-            <PanelsTopLeft aria-hidden />
-            <Trans>Open on Canvas</Trans>
-          </Link>
-        </DropdownMenuItem>
+        {onCanvas && (
+          <DropdownMenuItem asChild>
+            <Link href={onCanvas}>
+              <PanelsTopLeft aria-hidden />
+              <Trans>Open on Canvas</Trans>
+            </Link>
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
-function Thread({ projectId, app, conversationId, draft, ai, onExample, onNew, onCanvas, onTurnEnded, onSession, stopper }) {
-  const { t } = useLingui();
+function Thread({ projectId, app, conversationId, draft, ai, onExample, onNew, onCanvas, onTurnEnded, onAppChanged, onSession, stopper }) {
+  const { t, i18n } = useLingui();
   // What the first message was, and the dials as they stood when it was sent:
   // both are read once, because a body that changes under a session restarts it.
   const [start, setStart] = useState(() => (conversationId ? { first: "", preferences: preferencesForMessage() } : null));
@@ -215,9 +232,15 @@ function Thread({ projectId, app, conversationId, draft, ai, onExample, onNew, o
 
   // The post Duct has open this turn, by the reference the app holds too.
   const [held, setHeld] = useState("");
+  // She said yes to changing the app and Duct is at it (#982): the page says so until the turn ends.
+  const [making, setMaking] = useState(false);
+  // A version of the app was just stored: the page asks which one she is served now.
+  const appChanged = useRef(onAppChanged);
+  appChanged.current = onAppChanged;
   // What the agent waits on this browser for, wherever its chat is open.
   const onEvent = useCallback((event, { sessionId } = {}) => {
     if (event.event === AgentEvent.POST_DRAFT_UPDATED && !event.replay && typeof event.post_id === "string") setHeld(event.post_id);
+    else if (event.event === AgentEvent.ARTIFACT_UPDATED && !event.replay) appChanged.current?.();
     else if (event.event === AgentEvent.SLIDE_RENDER_REQUESTED) answerSlideRender(event, sessionId);
     else if (event.event === AgentEvent.OPENING_STILLS_REQUESTED) answerOpeningStills(event, sessionId);
     else if (event.event === AgentEvent.PIECE_LOOK_REQUESTED) answerPieceLook(event, { agentType: APP_CHAT_AGENT, sessionId, load: getArtifact, post: postPieceLook });
@@ -246,7 +269,10 @@ function Thread({ projectId, app, conversationId, draft, ai, onExample, onNew, o
   const ended = useRef(onTurnEnded);
   ended.current = onTurnEnded;
   useEffect(() => {
-    if (live && turnEnded(before.current, phase)) ended.current?.();
+    if (live && turnEnded(before.current, phase)) {
+      setMaking(false);
+      ended.current?.();
+    }
     before.current = phase;
   }, [live, phase]);
 
@@ -256,13 +282,19 @@ function Thread({ projectId, app, conversationId, draft, ai, onExample, onNew, o
   const working = live && (agent.isRunning || agent.isAgentTyping);
   const needsYou = live && (Boolean(agent.pending) || Boolean(agent.error));
   const post = working ? held : "";
+  const changing = working && making;
   useEffect(() => {
-    heard.current?.({ conversationId: shownConversation || "", working, needsYou, post });
-  }, [shownConversation, working, needsYou, post]);
+    heard.current?.({ conversationId: shownConversation || "", working, needsYou, post, making: changing });
+  }, [shownConversation, working, needsYou, post, changing]);
   // A turn that ended any way at all, a failure included, has no post open.
   useEffect(() => {
     if (!working) setHeld("");
   }, [working]);
+  // A yes to the card that asks before the app is changed starts the change.
+  const answer = (said) => {
+    if (agent.pending?.why === WHY_CHANGES_APP && said?.approved) setMaking(true);
+    return agent.answer(said);
+  };
   const retry = () => {
     if (agent.conversationId) setBegun(agent.conversationId);
     agent.retry();
@@ -316,7 +348,7 @@ function Thread({ projectId, app, conversationId, draft, ai, onExample, onNew, o
       reconnecting={agent.reconnecting}
       inputDisabled={live ? agent.inputDisabled : noAi}
       answerDisabled={!agent.attached}
-      onAnswer={agent.answer}
+      onAnswer={answer}
       onSendMessage={send}
       onRetrySend={agent.send}
       onRetry={retry}
@@ -326,7 +358,7 @@ function Thread({ projectId, app, conversationId, draft, ai, onExample, onNew, o
       composerTools={
         <>
           <ComposerDials projectId={projectId} autonomy={autonomy} onAutonomyChange={setAutonomy} deferred={live} />
-          {onCanvas && <ChatMenu onNew={onNew} onCanvas={onCanvas} working={working} />}
+          <ChatMenu onNew={onNew} onCanvas={onCanvas} onChange={() => onExample(i18n._(CHANGE_STARTER))} working={working} />
         </>
       }
       composerAside={<TierDial deferred={live} />}
@@ -342,7 +374,7 @@ function Thread({ projectId, app, conversationId, draft, ai, onExample, onNew, o
   );
 }
 
-export default function AppChat({ projectId, app, draft = null, fresh = 0, onExample, onNew, onCanvas = "", onTurnEnded, onSession, stopper = null }) {
+export default function AppChat({ projectId, app, draft = null, fresh = 0, onExample, onNew, onCanvas = "", onTurnEnded, onAppChanged, onSession, stopper = null }) {
   // Which conversation this person carries on here: undefined while asked, "" for none yet.
   const [found, setFound] = useState(undefined);
   const ai = useConnectedAi();
@@ -370,6 +402,7 @@ export default function AppChat({ projectId, app, draft = null, fresh = 0, onExa
       onNew={onNew}
       onCanvas={onCanvas}
       onTurnEnded={onTurnEnded}
+      onAppChanged={onAppChanged}
       onSession={onSession}
       stopper={stopper}
     />

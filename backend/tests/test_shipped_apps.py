@@ -158,7 +158,7 @@ def test_a_project_gets_the_app_once_listed_as_ducts_and_pinned_for_every_member
     assert page["apps"] == [{
         "app_id": str(shipped_app_id(solo.id, "daily-brief")), "artifact_id": str(row.id), "title": "Daily brief",
         "description": BRIEF["manifest"]["description"], "source": SOURCE_DUCT, "shipped": "daily-brief",
-        "icon": "lightbulb", "version": 1, "updated_at": page["apps"][0]["updated_at"],
+        "icon": "lightbulb", "version": 1, "updated_at": page["apps"][0]["updated_at"], "changed": None,
     }]
     assert page["pins"] == [page["apps"][0]["app_id"]]
     assert env.listed(ben, solo)["pins"] == page["pins"], "pinned for a member who has not opened Apps yet too"
@@ -195,7 +195,7 @@ def test_a_changed_source_is_the_next_version_and_the_listing_pins_and_data_stay
     assert page["apps"][0] | {"updated_at": ""} == {
         "app_id": str(app_id), "artifact_id": str(v2.id), "title": "Daily brief",
         "description": BRIEF["manifest"]["description"], "source": SOURCE_DUCT, "shipped": "daily-brief",
-        "icon": "lightbulb", "version": 2, "updated_at": "",
+        "icon": "lightbulb", "version": 2, "updated_at": "", "changed": None,
     }
     assert page["pins"] == [str(app_id)] and pinned_apps(env.session, solo.id, ben.id) == [], "an unpin is kept"
     assert store_for(env.session, solo.id, app_id).kv_get("dismissed") == ["a1b2c3d4"]

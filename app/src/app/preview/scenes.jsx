@@ -244,9 +244,11 @@ import AppCard, { AppAccessLine } from "@/components/apps/AppCard";
 import AppsView from "@/components/apps/AppsView";
 import PinToggle from "@/components/apps/PinToggle";
 import AppBeside, { AskDuctButton } from "@/components/apps/AppBeside";
+import AppChangeLine from "@/components/apps/AppChangeLine";
 import { AppChatIntro } from "@/components/apps/AppChat";
 import { useChatBeside } from "@/hooks/useChatBeside";
 import { wordsOf } from "@/lib/appChat";
+import { VersionAction, WHY_CHANGES_APP, changeLine } from "@/lib/ownVersion";
 import { openDuctTool } from "@/lib/appHost";
 import { PinRefusal, appsFrom, pinnedApps, togglePin } from "@/lib/appPins";
 import { FIXTURE_MAX_PINS, SOLO_APPS, SOLO_APP_ROWS, appsResponse } from "@/lib/__fixtures__/apps.mjs";
@@ -1000,6 +1002,31 @@ async function loadSoloAsset(id) {
   return { id, uri, mimeType: "video/mp4", buffer: clip, title: "Clip", animated: false };
 }
 
+// A change to the app itself (#982): what she asked, the card Duct answers with, and what it says afterwards.
+const SCENE_CHANGE = {
+  asked: { role: "user", text: "Show views next to every post that went out, most viewed first." },
+  what: ["The Went out list will be sorted by views, most viewed first.", "Each post’s views will stand beside it, ahead of its other numbers."],
+  done: { role: "assistant", text: "Done. Went out now starts with your most viewed post, and each one shows its views first.\n\nIt is changed for you only. Undo the change, above the app, puts it back how it was." },
+  kept: { role: "assistant", text: "Left as it is." },
+};
+const SCENE_CHANGE_CARD = {
+  event: AgentEvent.TOOL_APPROVAL_REQUIRED, interrupt_id: "preview-change", why: WHY_CHANGES_APP, tool: "ChangeApp",
+  title: "Post studio", made_by_duct: true, estimate_usd: 0.3, lines: SCENE_CHANGE.what,
+};
+const sceneAnswered = (approved) => ({ role: ChatRow.PAUSE_ANSWER, pause: SCENE_CHANGE_CARD, answers: { approved } });
+// Her own version of the app, as the list would say it (`changedFrom`).
+const sceneOwn = (state, extra = {}) => ({
+  state, shown: state === "on" ? "own" : "", artifactId: "own", what: ["Went out is sorted by views, most viewed first.", "Each post’s views stand beside it."],
+  at: new Date(Date.now() - 90_000).toISOString(), needs: [], refused: false, newer: false, broken: false, why: "", failed: [], ...extra,
+});
+const SCENE_OWN = {
+  on: () => sceneOwn("on"),
+  waiting: () => sceneOwn("waiting", { needs: ["data"] }),
+  newer: () => sceneOwn("on", { newer: true }),
+  back: () => sceneOwn("off"),
+  broken: () => sceneOwn("off", { broken: true, why: "views is not defined", failed: ["Went out is sorted by views, most viewed first."] }),
+};
+
 const SCENE_CHAT = {
   asked: { role: "user", text: "Make the top draft shorter" },
   done: { role: "assistant", text: "Cut it from 53 words to 38, and the line about the full breakdown is gone.\n\nThe hashtags, the six slides and the time are as they were." },
@@ -1014,14 +1041,34 @@ const SCENE_JOB_MS = 4000;
  * the split and the app behave as they do in Duct. `begin` is `chat` above;
  * `lead` the draft the job is about; `change()` what the job does to the desk.
  */
-function SceneAppChat({ app, begin, lead, change, draft, onExample, onSession, onTurnEnded, stopper }) {
-  const [rows, setRows] = useState(() => ({ working: [SCENE_CHAT.asked], changed: [SCENE_CHAT.asked, SCENE_CHAT.done] }[begin] || []));
-  const [working, setWorking] = useState(begin === "working");
+function SceneAppChat({ app, begin, lead, change, draft, onExample, onSession, onTurnEnded, onOwn, stopper }) {
+  const [rows, setRows] = useState(() => ({
+    working: [SCENE_CHAT.asked], changed: [SCENE_CHAT.asked, SCENE_CHAT.done],
+    "change-card": [SCENE_CHANGE.asked], "change-making": [SCENE_CHANGE.asked, sceneAnswered(true)],
+    "change-done": [SCENE_CHANGE.asked, sceneAnswered(true), SCENE_CHANGE.done],
+  }[begin] || []));
+  const [working, setWorking] = useState(begin === "working" || begin === "change-making");
+  // The card that asks before the app is changed, and whether she said yes to it.
+  const [card, setCard] = useState(begin === "change-card" ? SCENE_CHANGE_CARD : null);
+  const [making, setMaking] = useState(begin === "change-making");
   const job = useRef(0);
   useEffect(() => () => clearTimeout(job.current), []);
   useEffect(() => {
-    onSession?.({ conversationId: rows.length ? "preview" : "", working, needsYou: false, post: working ? lead : "" });
-  }, [onSession, rows.length, working, lead]);
+    onSession?.({ conversationId: rows.length ? "preview" : "", working, needsYou: Boolean(card), post: working && !making ? lead : "", making: working && making });
+  }, [onSession, rows.length, working, lead, card, making]);
+  const answerCard = ({ approved }) => {
+    setCard(null);
+    setRows((was) => [...was, sceneAnswered(approved)]);
+    if (!approved) return setRows((was) => [...was, SCENE_CHANGE.kept]);
+    setWorking(true);
+    setMaking(true);
+    job.current = setTimeout(() => {
+      onOwn?.();
+      setMaking(false);
+      end(SCENE_CHANGE.done);
+    }, SCENE_JOB_MS);
+    return undefined;
+  };
   const end = (said) => {
     clearTimeout(job.current);
     setWorking(false);
@@ -1050,8 +1097,10 @@ function SceneAppChat({ app, begin, lead, change, draft, onExample, onSession, o
     <AgentChat
       title="Ask Duct"
       draftKey={`preview_app_chat:${begin}`}
-      phase={working ? "chatting" : "ready"}
+      phase={card ? "questions" : working ? "chatting" : "ready"}
       messages={rows}
+      pending={card}
+      onAnswer={answerCard}
       draft={draft}
       isAgentTyping={working}
       onSendMessage={send}
@@ -1066,8 +1115,16 @@ function SceneAppChat({ app, begin, lead, change, draft, onExample, onSession, o
   );
 }
 
-function PostStudioScene({ posts = POSTS.waiting, refusal = null, later: laterRefusal = null, skips = null, takes = null, never = false, fill = false, chat = "" }) {
+function PostStudioScene({ posts = POSTS.waiting, refusal = null, later: laterRefusal = null, skips = null, takes = null, never = false, fill = false, chat = "", own: ownAtFirst = "" }) {
   const [did, setDid] = useState(null);
+  // Her own version of the app (#982), as apps/[appId]/page.jsx holds it: `own` is how the scene opens.
+  const [own, setOwn] = useState(() => SCENE_OWN[ownAtFirst]?.() || null);
+  const [undone, setUndone] = useState(ownAtFirst === "back");
+  const answerOwn = async (action) => {
+    // Leaving a change that did not work is not an Undo she will want back (apps/[appId]/page.jsx).
+    setUndone(action === VersionAction.UNDO && !own?.broken);
+    setOwn(action === VersionAction.UNDO ? SCENE_OWN.back() : action === VersionAction.REFUSE ? sceneOwn("off", { refused: true }) : SCENE_OWN.on());
+  };
   // No app id: whether the chat is open is the scene's, and is kept nowhere.
   const beside = useChatBeside("", POST_STUDIO_ROW.project_id);
   const { toggle } = beside;
@@ -1147,8 +1204,10 @@ function PostStudioScene({ posts = POSTS.waiting, refusal = null, later: laterRe
   }, [posts, refusal, laterRefusal, skips, takes, never, chat]);
   const lead = posts.waiting?.[0]?.post || "";
   const windowed = fill || Boolean(chat);
+  const listed = { ...POST_STUDIO_APP, changed: own };
   const app = (
     <>
+      <AppChangeLine line={changeLine(listed, { making: beside.session.making, undone })} app={listed} onAnswer={answerOwn} onFix={beside.type} className="mx-4 mt-3 mb-3 max-w-[70rem]" />
       <StoredArtifactRun artifact={POST_STUDIO_ROW} className="max-w-6xl" fill={windowed} />
       {did && (
         <div className="mt-6 flex flex-col gap-2 rounded-xl border border-dashed border-border p-4" data-preview-note="">
@@ -1167,7 +1226,7 @@ function PostStudioScene({ posts = POSTS.waiting, refusal = null, later: laterRe
             <PageHeader
               back={{ href: "/apps", label: "Apps" }}
               title={POST_STUDIO_APP.title}
-              status={<AppAccessLine app={POST_STUDIO_APP} members={1} className="text-sm" />}
+              status={<AppAccessLine app={listed} members={1} className="text-sm" />}
               actions={
                 <>
                   {chat && <AskDuctButton open={beside.open} onToggle={beside.toggle} />}
@@ -1192,6 +1251,7 @@ function PostStudioScene({ posts = POSTS.waiting, refusal = null, later: laterRe
                     onExample={beside.type}
                     onSession={beside.setSession}
                     onTurnEnded={beside.turnEnded}
+                    onOwn={() => setOwn(SCENE_OWN.on())}
                     stopper={beside.stopper}
                   />
                 )}
@@ -8951,6 +9011,54 @@ export const SCENES = [
     title: "Duct’s chat with no AI to run on",
     note: "The chat says what is missing and that the app works as before without it, with one button to connect an AI. The box waits.",
     render: () => <PostStudioScene chat="no-ai" />,
+  },
+  {
+    id: "app-change-card",
+    state: "she asked for the page to work differently: the card, before anything changes",
+    group: "Apps",
+    title: "Duct asks before it changes an app",
+    note: "What will change is in two lines of the agent’s own. Under them, in Duct’s words: only this page changes, it is for her alone, and what it costs, worked out from the app’s size and her model’s price. Change the page starts it; Not now leaves the app as it is. Nothing is rewritten without the yes.",
+    render: () => <PostStudioScene chat="change-card" />,
+  },
+  {
+    id: "app-change-making",
+    state: "Duct is rewriting the app; the page still works as before",
+    group: "Apps",
+    title: "An app while Duct changes it",
+    note: "One line above the app says Duct is changing how the page works and that it works as before until that is done. Every button in the app still does what it did. When Duct finishes, the line becomes what changed, with Undo.",
+    render: () => <PostStudioScene chat="change-making" />,
+  },
+  {
+    id: "app-change-done",
+    state: "changed for her alone, in the same place, with Undo",
+    group: "Apps",
+    title: "An app changed for one person",
+    note: "The line says when she asked and what changed, in the words of the card she said yes to, with Undo the change. The top bar says Only you and changed for you. Undo gives the app back as Duct made it, and says her change is kept.",
+    render: () => <PostStudioScene chat="change-done" own="on" />,
+  },
+  {
+    id: "app-change-waiting",
+    state: "her change uses something the app did not: it waits for her yes",
+    group: "Apps",
+    title: "A changed app that wants to use more",
+    note: "She still sees the app as it was. The line says what the new version would use and holds Allow and Don’t allow. No is a full answer: the app stays as it is.",
+    render: () => <PostStudioScene chat="closed" own="waiting" />,
+  },
+  {
+    id: "app-change-newer",
+    state: "Duct improved the app after she changed it",
+    group: "Apps",
+    title: "Duct’s newer version, and hers",
+    note: "She keeps seeing hers and is told once that Duct’s has moved on. See Duct’s gives her the app as Duct makes it now; Keep mine keeps hers and does not ask again until there is a newer one still.",
+    render: () => <PostStudioScene chat="closed" own="newer" />,
+  },
+  {
+    id: "app-change-broken",
+    state: "Her change failed as drawn, and the app is back as it was",
+    group: "Apps",
+    title: "A change that didn’t work",
+    note: "Her version built, then failed when her page drew it. The page put the app as made in its place at once, made sure that one draws, and told Duct. Ask Duct to fix it types her own request into the chat, with what the page reported, for her to send. Leave it says nothing more.",
+    render: () => <PostStudioScene chat="closed" own="broken" />,
   },
   {
     id: "post-studio-cover",

@@ -38,8 +38,11 @@ const FILLS = "flex min-h-0 flex-1 flex-col";
  * `fill` is for a holder that has a height to give (an app's own page): an
  * app then takes all of it and scrolls inside its frame (`AppView`).
  * Everything else is as tall as it is, as without it.
+ *
+ * `onFailed(code, detail)` is told when what is drawn fails (`FAILURE`), for
+ * a holder that can put something else in its place.
  */
-export default function StoredArtifactRun({ artifact, legacy = false, className, pinnable = false, fill = false }) {
+export default function StoredArtifactRun({ artifact, legacy = false, className, pinnable = false, fill = false, onFailed }) {
   const fromLegacy = useMemo(
     () => (legacy ? runFromLegacyReport(artifact?.structured_json, artifact?.meta?.template) : null),
     [legacy, artifact],
@@ -48,7 +51,11 @@ export default function StoredArtifactRun({ artifact, legacy = false, className,
   const run = legacy ? fromLegacy?.run : artifact?.structured_json || {};
   const designed = useMemo(() => (id === RUNTIME_ARTIFACT_ID ? designedArtifact(artifact) : null), [id, artifact]);
   const known = designed || ARTIFACTS[id];
-  const onFailure = useCallback((code) => trackEvent("artifact_failed", { artifact: id.split("/").pop(), code }), [id]);
+  const onFailure = useCallback((code, detail) => {
+    trackEvent("artifact_failed", { artifact: id.split("/").pop(), code });
+    // A holder that can do something about it (an app's own page, #982) is told too.
+    onFailed?.(code, detail);
+  }, [id, onFailed]);
 
   if (legacy && !fromLegacy) {
     const verdict = artifact?.structured_json?.verdict;

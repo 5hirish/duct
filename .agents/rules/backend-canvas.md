@@ -98,8 +98,18 @@ the canvas draws (reports, apps, files on the board) is in
   and `GET /api/user/apps/{app_id}/chat` answers the caller's own or none
   (`tests/test_app_chat.py`). The words of a saved post the agent rewrites are
   kept in `activity_logs` (`service/post_words.py`), which is what an app's
-  Undo puts back. BuildReport refuses to revise an app that is under Apps
-  (`_kept_as_made`): a next version would replace it for every member.
+  Undo puts back.
+- **An app under Apps is changed for one person, after their yes** (#982,
+  `service/app_versions.py`, `agents/insights/app_change_tools.py`). Beside an
+  app the agent has `ChangeApp`: its card says what will change in the agent's
+  lines and what it costs, which Duct works out from the source's size and the
+  model's price. Only a yes there, for the message being answered, lets
+  BuildReport revise the app, and then as that member's own version in a group
+  of their own, never the app's: a next version there would replace it for
+  every member and stop Duct's releases (`_app_target`). The list serves it to
+  them under the app's id. Storage and Access answers stay keyed by the app
+  (`app_of`), a version is its member's alone to call, and what it uses on top
+  of the app waits for their yes (`tests/test_app_versions.py`).
 
 ## Helpers (Spawn) belong to the lead
 

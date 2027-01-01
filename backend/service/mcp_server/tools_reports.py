@@ -27,6 +27,7 @@ from sqlalchemy import select
 from agents.insights.brief import ARTIFACT_KIND, CONTENT_TYPE, sniff_format
 from agents.registry import AgentType
 from models.artifact import Artifact
+from service.app_versions import is_theirs
 from service.mcp_server import scopes as mcp_scopes
 from service.mcp_server.common import app_link, member_project, record_write
 from service.mcp_server.playbook import AGENTS, build_playbook
@@ -94,7 +95,8 @@ def list_artifacts(args: ListArtifactsArgs, caller: Caller) -> dict[str, Any]:
     stmt = select(Artifact).where(Artifact.project_id == project.id)
     if args.kind.strip():
         stmt = stmt.where(Artifact.kind == args.kind.strip())
-    rows = list(caller.session.execute(stmt.order_by(Artifact.created_at.desc())).scalars())
+    rows = [row for row in caller.session.execute(stmt.order_by(Artifact.created_at.desc())).scalars()
+            if is_theirs(row, caller.user.id)]
     counts: dict[UUID, int] = {}
     for row in rows:
         counts[row.group_id] = counts.get(row.group_id, 0) + 1
@@ -120,6 +122,9 @@ def _readable(artifact_id: UUID, caller: Caller) -> Artifact:
     try:
         member_project(row.project_id, caller)
     except ToolError:
+        raise ToolError(NOT_FOUND_ARTIFACT, code="not_found")
+    # A member's own version of an app (#982) is that member's alone.
+    if not is_theirs(row, caller.user.id):
         raise ToolError(NOT_FOUND_ARTIFACT, code="not_found")
     return row
 
