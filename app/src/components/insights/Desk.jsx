@@ -28,6 +28,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { DESK_STATE, STALE_AFTER_DAYS, ageDays, arrangeDesk, elapsed } from "@/lib/desk";
+import { sendToCanvas } from "@/lib/canvasLinks";
 import { buildHomeReport, loadDesk, loadHomeReports, pinArtifact, pinConversation } from "@/lib/deskApi";
 import { GOALS, auditSummary, pickTemplates } from "@/lib/homeReports";
 import { fetchProjectConfig, getFallbackProjectConfig } from "@/lib/projectConfig";
@@ -262,10 +263,11 @@ export default function Desk({
     desk.waiting === 0 &&
     desk.filed.length === 0;
 
+  // Home has no chat of its own: a question asked here is a session on the
+  // canvas, already sent. The one agent there decides whether it is an answer
+  // in chat or a job for the board.
   function ask(question) {
-    const params = new URLSearchParams({ q: question });
-    if (projectId) params.set("project", projectId);
-    router.push(`/insights/session?${params}`);
+    router.push(sendToCanvas(question));
   }
 
   function pickGoal(value) {

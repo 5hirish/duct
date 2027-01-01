@@ -17,6 +17,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Section } from "@/components/ui/page";
+import { canvasThreadHref } from "@/lib/canvasLinks";
 import { artifactLook, pinnedFirst } from "@/lib/desk";
 import { capitalize } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -170,7 +171,7 @@ export default function DeskLists({ conversations, artifacts, onPinThread, onPin
               return (
                 <Row
                   key={conv.id}
-                  onClick={() => router.push(`/insights/session?conversation=${conv.id}`)}
+                  onClick={() => router.push(canvasThreadHref(conv.id))}
                 >
                   <PinButton
                     pinned={Boolean(conv.pinned)}
@@ -207,11 +208,11 @@ export default function DeskLists({ conversations, artifacts, onPinThread, onPin
             {(allDocs ? docs : docs.slice(0, RECENT_LIMIT)).map((doc) => {
               const look = artifactLook(doc);
               const { Icon, className } = LOOKS[look.tone] || LOOKS.data;
-              // Opening a document opens the thread that wrote it, with the
-              // document already on screen — a brief you cannot question is
-              // just a PDF.
+              // Opening a document opens the thread that wrote it on the
+              // canvas, with the document already on screen — a brief you
+              // cannot question is just a PDF.
               const href = doc.conversation_id
-                ? `/insights/session?conversation=${doc.conversation_id}&artifact=${doc.id}`
+                ? canvasThreadHref(doc.conversation_id, doc.id)
                 : `/artifacts/${doc.id}`;
               const title = doc.title || doc.filename || t`Untitled`;
               const version = doc.version;

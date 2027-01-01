@@ -3,7 +3,8 @@
 // The canvas: one session's whole job on one page, several sessions in tabs.
 // The route holds nothing: which sessions are open is the browser's
 // (lib/canvasTabs.js), and each one is an insights conversation. A link from
-// another screen opens a tab with its request typed (lib/canvasLinks.js).
+// another screen opens a tab with its request typed, and a thread's row on
+// Home opens its tab (lib/canvasLinks.js).
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -29,7 +30,7 @@ function Canvas() {
   // Keyed by project: another project's tabs are another set.
   return (
     <div className="h-full">
-      <CanvasWorkspace key={projectId} projectId={projectId} request={request} thread={params.get("c") || ""} />
+      <CanvasWorkspace key={projectId} projectId={projectId} request={request} thread={params.get("c") || ""} artifact={params.get("a") || ""} />
     </div>
   );
 }

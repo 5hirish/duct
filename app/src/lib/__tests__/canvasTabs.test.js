@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   MAX_TABS,
   TabStatus,
@@ -16,7 +16,7 @@ import {
   tabSession,
   tabStatus,
   tabTitle, landOn, activeTab, isBlank } from "../canvasTabs";
-import { canvasHref, fromCanvasHref } from "../canvasLinks";
+import { canvasHref, canvasThreadHref, fromCanvasHref, sendToCanvas, takeSent } from "../canvasLinks";
 import { FrameFormat, frameFormat, liveCovered } from "../canvasFrames";
 
 const started = (state, prompt) => startTab(state, state.active, prompt);
@@ -151,6 +151,63 @@ describe("a tab opened from another screen", () => {
     expect(read(canvasHref({ ask: "Write a LinkedIn post about ", postId: "p1" }))).toEqual({ ask: "Write a LinkedIn post about ", postId: "p1", docId: "" });
     expect(read(canvasHref({ docId: "d1" }))).toEqual({ ask: "", postId: "", docId: "d1" });
     expect(read(canvasHref())).toBe(null);
+  });
+
+  describe("a question sent on Home", () => {
+    const real = globalThis.sessionStorage;
+    afterEach(() => { globalThis.sessionStorage = real; });
+    const stubStorage = () => {
+      const kept = new Map();
+      globalThis.sessionStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) };
+    };
+
+    it("crosses outside the address, and is taken once", () => {
+      stubStorage();
+      // Nothing in the address says "start": no link somebody pastes can run one.
+      expect(sendToCanvas("  What did we spend in May?  ")).toBe("/canvas");
+      expect(takeSent()).toBe("What did we spend in May?");
+      // A reload, or the way back, finds nothing to ask again.
+      expect(takeSent()).toBe("");
+      expect(sendToCanvas("   ")).toBe("/canvas");
+      expect(takeSent()).toBe("");
+    });
+
+    it("arrives typed, to send, where the browser keeps nothing", () => {
+      globalThis.sessionStorage = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); }, removeItem: () => {} };
+      expect(read(sendToCanvas("What did we spend in May?"))).toEqual({ ask: "What did we spend in May?", postId: "", docId: "" });
+      expect(takeSent()).toBe("");
+    });
+  });
+
+  it("runs a question sent on Home at once, and the same one again as a second run", () => {
+    const ask = "What did we spend in May?";
+    let state = openRequest(initialTabs(), { ask, start: true });
+    // The blank tab becomes the session: nothing waits to be pressed.
+    expect(state.tabs).toHaveLength(1);
+    expect(isBlank(activeTab(state))).toBe(false);
+    expect(tabSession(activeTab(state))).toEqual({ conversationId: "", initialPrompt: ask });
+    const first = state.active;
+    // Home's box used to reopen the earlier chat for the same words.
+    state = openRequest(state, { ask, start: true });
+    expect(state.tabs).toHaveLength(2);
+    expect(state.active).not.toBe(first);
+    // The same words typed for them by a button still wait in a tab of their own.
+    state = openRequest(state, { ask });
+    expect(state.tabs).toHaveLength(3);
+    expect(isBlank(activeTab(state))).toBe(true);
+  });
+
+  it("makes room for a sent question when the row is full", () => {
+    let state = initialTabs();
+    for (let i = 0; i < MAX_TABS; i += 1) state = openConversation(state, `c-${i}`);
+    const next = openRequest(state, { ask: "What did we spend in May?", start: true });
+    expect(next.tabs).toHaveLength(MAX_TABS);
+    expect(activeTab(next).prompt).toBe("What did we spend in May?");
+  });
+
+  it("opens a thread from Home in its tab, with the document that was pressed", () => {
+    expect(canvasThreadHref("c-1")).toBe("/canvas?c=c-1");
+    expect(canvasThreadHref("c-1", "a-9")).toBe("/canvas?c=c-1&a=a-9");
   });
 
   it("waits with the words typed, and has asked nothing", () => {

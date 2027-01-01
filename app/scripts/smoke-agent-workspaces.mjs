@@ -178,6 +178,47 @@ await page.reload();
 await page.getByRole("tab", { name: /CPA/, selected: true }).waitFor({ timeout: 30000 });
 console.log("canvas: still on the session after a refresh and a reload;", new URL(page.url()).search);
 
+// ---------------------------------------------------------------- home
+// Home has no chat of its own. A question sent from its box is a session on
+// the canvas, already running as the canvas agent, and the same words sent
+// again are a second run: the older page it used to open ran other
+// instructions, and reopened the first chat for a question asked twice.
+const HOME_ASK = "how much did we spend on ads last month?";
+// One AI account connected: with none, Home's box keeps the question and says so.
+await context.route(/^http:\/\/localhost:8002\/api\/providers\/status$/, (route) =>
+  route.request().method() === "OPTIONS"
+    ? route.fallback()
+    : route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ providers: [{ id: "anthropic", label: "Anthropic", source: "user", reachable: true, stored: true, can: ["writing"] }] }) }),
+);
+const askFromHome = async () => {
+  await page.goto(`${APP}/insights/organic-growth`);
+  await page.getByLabel("Ask Duct").fill(HOME_ASK);
+  const [made] = await Promise.all([
+    page.waitForRequest((r) => r.method() === "POST" && r.url().endsWith("/api/agents/insights/sessions") && r.postDataJSON()?.prompt === HOME_ASK),
+    page.keyboard.press("Enter"),
+  ]);
+  await page.getByRole("tab", { name: /Needs you/ }).first().waitFor({ timeout: 30000 });
+  const body = made.postDataJSON();
+  if (new URL(page.url()).pathname !== "/canvas" || body.screen !== "canvas" || body.resume || body.conversation_id) {
+    throw new Error(`Home's question did not start a canvas session: ${page.url()} ${JSON.stringify(body).slice(0, 200)}`);
+  }
+};
+await askFromHome();
+// A question answered in chat reads its figure and builds nothing. With
+// nothing on the board the chat keeps the page: one pull used to open an
+// empty board beside the answer. The rows it read are behind Data.
+await fetch(`${MOCK}/__mock/emit`, { method: "POST", body: JSON.stringify({ event: "tool_activity", kind: "data", activity_id: "home-pull-1", tool: "FetchData", status: "success", title: "Campaign performance", source: "Google Ads", meta: { date_from: "2026-11-01", date_to: "2026-11-30" } }) });
+await page.getByText("Campaign performance").first().waitFor({ timeout: 15000 });
+if (await page.getByText("Nothing on this desk yet").isVisible()) throw new Error("a question from Home opened an empty board");
+await page.getByRole("radio", { name: /^Data/ }).click();
+await page.locator("#canvas_split_w-right").waitFor({ state: "visible", timeout: 10000 });
+await page.getByRole("radio", { name: "Board", exact: true }).click();
+await shot("home-1-asked-on-canvas");
+const tabsAfterOne = await page.getByRole("tab").count();
+await askFromHome();
+if ((await page.getByRole("tab").count()) !== tabsAfterOne + 1) throw new Error("the same question from Home did not open a second session");
+console.log("home: a question runs on the canvas, and the same one again is a second run");
+
 // ---------------------------------------------------------------- content
 // A plan from goals opens on the canvas now (lib/canvasLinks.js); a plan from
 // shipped work is still Content's own agent, so that is the run driven here.
