@@ -4,5 +4,5 @@
 import { redirect } from "next/navigation";
 
 export default function OrganicGrowthGenerateRedirect() {
-  redirect("/insights/session");
+  redirect("/canvas");
 }

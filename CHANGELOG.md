@@ -88,7 +88,8 @@ published without one. The same script, with no arguments, holds
 - **A question asked on Home gets the same Duct as the canvas.** Ask on Home
   and the canvas opens already working on it: a quick question is answered in
   chat, and a job that needs a board gets one. Asking the same thing again
-  starts a fresh answer instead of reopening the old one.
+  starts a fresh answer instead of reopening the old one. The ads question
+  under your free website check opens there too.
 
 ## [0.13.1] — 2027-01-01
 

@@ -219,6 +219,43 @@ await askFromHome();
 if ((await page.getByRole("tab").count()) !== tabsAfterOne + 1) throw new Error("the same question from Home did not open a second session");
 console.log("home: a question runs on the canvas, and the same one again is a second run");
 
+// The other two doors that opened the older page. The ads question under the
+// free score is a button that reads the question, so pressing it sends it;
+// the retired wizard's address is only an address, so it starts nothing.
+// The card is reached through /preview, which only a dev server has: under
+// `next start` (CI) the press is skipped and said so, as check-layout does
+// for its scenes. Reaching it on the real score page needs a crawl, a
+// connect and an AI, which is the first-run journey's ground.
+const ADS_ASK = "Which ad is wasting my money?";
+const hasPreview = await fetch(`${APP}/preview`).then((r) => r.ok).catch(() => false);
+if (hasPreview) {
+  await page.goto(`${APP}/preview/frame?scene=ads-next-connected`);
+  const [adsMade] = await Promise.all([
+    page.waitForRequest((r) => r.method() === "POST" && r.url().endsWith("/api/agents/insights/sessions") && r.postDataJSON()?.prompt === ADS_ASK),
+    page.getByRole("button", { name: ADS_ASK }).click(),
+  ]);
+  await page.getByRole("tab", { name: /Needs you/ }).first().waitFor({ timeout: 30000 });
+  if (new URL(page.url()).pathname !== "/canvas" || adsMade.postDataJSON().screen !== "canvas") {
+    throw new Error(`the ads question did not start a canvas session: ${page.url()} ${JSON.stringify(adsMade.postDataJSON()).slice(0, 200)}`);
+  }
+  await shot("doors-1-ads-question-on-canvas");
+  console.log("doors: the ads question runs on the canvas");
+} else {
+  console.log("doors: the ads question's press skipped: /preview is dev-only");
+}
+let startedByAddress = 0;
+const countStart = (r) => { if (r.method() === "POST" && r.url().endsWith("/api/agents/insights/sessions")) startedByAddress += 1; };
+page.on("request", countStart);
+for (const old of ["/generate", "/insights/organic-growth/generate"]) {
+  await page.goto(`${APP}${old}`);
+  await page.waitForURL((url) => url.pathname === "/canvas", { timeout: 30000 });
+  await page.getByRole("tab").first().waitFor({ timeout: 30000 });
+}
+await page.waitForTimeout(1500);
+page.off("request", countStart);
+if (startedByAddress) throw new Error(`the retired wizard's address started ${startedByAddress} session(s)`);
+console.log("doors: the retired wizard's address lands on the canvas and starts nothing");
+
 // ---------------------------------------------------------------- content
 // A plan from goals opens on the canvas now (lib/canvasLinks.js); a plan from
 // shipped work is still Content's own agent, so that is the run driven here.
