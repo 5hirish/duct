@@ -75,6 +75,25 @@ def test_campaigns_queries_both_windows_and_aggregates_date_segments(ads):
     assert payload["source_metadata"]["account_id"] == "123-456-7890"
 
 
+def test_campaigns_carry_the_budget_they_are_set_to(ads):
+    """Asked to raise a budget by 1, the agent had no budget to add to and
+    asked the person what theirs was (2026-12-31). A setting, so the same on
+    every row of a campaign and never summed."""
+    budget = {"campaign_budget.amount_micros": 15_000_000}
+    ads.rows = [
+        _campaign_row(ads, **budget),
+        _campaign_row(ads, **budget),
+        _campaign_row(ads, **{"campaign.id": 12, "campaign.name": "Total budget"}),
+    ]
+
+    payload = fetch.fetch_campaigns("1234567890", "cid", "sec", "rt", "2026-09-01", "2026-09-14")
+
+    assert "campaign_budget.amount_micros" in ads.queries[0].query
+    by_id = {row["campaign_id"]: row for row in payload["rows"]}
+    assert (by_id["11"]["daily_budget"], by_id["11"]["budget_shared"]) == (15.0, False)
+    assert by_id["12"]["daily_budget"] is None
+
+
 def test_campaigns_omits_the_mcc_when_none_is_given(ads):
     fetch.fetch_campaigns("1234567890", "cid", "sec", "rt", "2026-09-01", "2026-09-14")
     assert "login_customer_id" not in ads.loaded[0]
@@ -143,6 +162,63 @@ def test_ad_group_performance_aggregates_per_ad_group(ads):
     exact, broad = result["rows"]
     assert (exact["ad_group_id"], exact["conversions"], exact["spend"]) == ("7", 3.0, 10.0)
     assert (broad["ad_group_id"], broad["status"], broad["cost_per_conversion"]) == ("8", "PAUSED", 0.0)
+
+
+def _keyword_row(client, **overrides):
+    fields = {
+        "ad_group.id": 7, "ad_group.name": "Exact",
+        "ad_group_criterion.criterion_id": 501, "ad_group_criterion.keyword.text": "reporting tool",
+        "ad_group_criterion.keyword.match_type": "EXACT", "ad_group_criterion.status": "ENABLED",
+    }
+    fields.update(overrides)
+    return _campaign_row(client, **fields)
+
+
+def test_keyword_performance_lists_each_keyword_with_what_it_is_changed_by(ads):
+    """Duct could pause a keyword and could not find one: the change is
+    addressed by ad group and criterion id, and no report carried them."""
+    ads.rows = [
+        _keyword_row(ads, **{"metrics.cost_micros": 1_000_000, "metrics.clicks": 2}),
+        _keyword_row(ads, **{
+            "ad_group_criterion.criterion_id": 502, "ad_group_criterion.keyword.text": "saas metrics",
+            "ad_group_criterion.keyword.match_type": "PHRASE", "metrics.cost_micros": 9_000_000,
+        }),
+        # The same criterion id in another ad group is another keyword.
+        _keyword_row(ads, **{"ad_group.id": 8, "ad_group.name": "Broad", "ad_group_criterion.status": "PAUSED",
+                             "metrics.cost_micros": 0, "metrics.clicks": 0, "metrics.impressions": 0,
+                             "metrics.conversions": 0.0}),
+    ]
+
+    result = fetch.fetch_keyword_performance("123-456-7890", "2026-09-01", "2026-09-14", **_CREDS)
+
+    (sent,) = ads.queries
+    assert sent.customer_id == "1234567890"
+    assert "FROM keyword_view" in sent.query
+    assert "BETWEEN '2026-09-01' AND '2026-09-14'" in sent.query
+    assert "ad_group_criterion.status != 'REMOVED'" in sent.query
+    assert "ad_group_criterion.negative = FALSE" in sent.query
+    # Filtered by date, never segmented by it: a keyword with no traffic stays.
+    assert "segments.date" not in sent.query.split("FROM")[0]
+
+    busiest, second, paused = result["rows"]
+    assert (busiest["keyword"], busiest["match_type"], busiest["spend"]) == ("saas metrics", "PHRASE", 9.0)
+    assert (second["ad_group_id"], second["criterion_id"], second["clicks"]) == ("7", "501", 2)
+    assert (paused["ad_group_id"], paused["criterion_id"], paused["status"]) == ("8", "501", "PAUSED")
+    assert (paused["ctr"], paused["cost_per_conversion"]) == (0.0, 0.0)
+    assert (result["row_count"], result["keywords_read"]) == (3, 3)
+
+
+def test_keyword_performance_returns_the_busiest_and_says_how_many_it_read(ads, monkeypatch):
+    monkeypatch.setattr(fetch, "KEYWORD_ROW_LIMIT", 2)
+    ads.rows = [
+        _keyword_row(ads, **{"ad_group_criterion.criterion_id": 500 + n, "metrics.cost_micros": n * 1_000_000})
+        for n in range(1, 5)
+    ]
+
+    result = fetch.fetch_keyword_performance("1234567890", "2026-09-01", "2026-09-14", **_CREDS)
+
+    assert [row["criterion_id"] for row in result["rows"]] == ["504", "503"]
+    assert (result["row_count"], result["keywords_read"]) == (2, 4)
 
 
 def test_an_api_failure_surfaces_the_provider_message(ads, monkeypatch):

@@ -5,7 +5,7 @@ from __future__ import annotations
 ENTITY_CATALOG = {
     "connector_id": "google_ads",
     "schema_version": "1.0.0",
-    "last_audited": "2026-11-29",
+    "last_audited": "2026-12-31",
     "api_version": "v26",
     "audit_notes": (
         "Fields verified against the dicts service/google/fetch.py returns. "
@@ -19,10 +19,13 @@ ENTITY_CATALOG = {
             "fetch_fn": "fetch_campaign_performance",
             "description": (
                 "Per-campaign spend, clicks, impressions, conversions, conversion value, "
-                "ROAS, CPA, and period comparison."
+                "ROAS, CPA, and period comparison, with each campaign's status and the "
+                "daily budget it is set to now."
             ),
             "fields": {
                 "campaign_name": {"type": "dimension", "label": "Campaign"},
+                "status": {"type": "dimension"},
+                "daily_budget": {"type": "dimension", "label": "Daily budget"},
                 "spend": {"type": "metric", "unit": "currency", "agg": "sum"},
                 "clicks": {"type": "metric", "unit": "count", "agg": "sum"},
                 "impressions": {"type": "metric", "unit": "count", "agg": "sum"},
@@ -99,6 +102,32 @@ ENTITY_CATALOG = {
                 "roas": {"type": "metric", "unit": "ratio", "agg": "avg", "ratio": ["conversion_value", "spend"]},
                 "cost_per_conversion": {"type": "metric", "unit": "currency", "agg": "avg", "ratio": ["spend", "conversions"]},
             },
+        },
+        {
+            "entity_id": "keyword_performance",
+            "label": "Keyword Performance",
+            "fetch_fn": "fetch_keyword_performance",
+            "description": (
+                "Each keyword an ad group bids on (not what people searched: that is "
+                "search_terms): text, match type, status, clicks, spend and conversions, "
+                "busiest first, paused keywords included. Each row carries the "
+                "ad_group_id and criterion_id a keyword is paused or enabled by."
+            ),
+            "fields": {
+                "campaign_name": {"type": "dimension"},
+                "ad_group_name": {"type": "dimension"},
+                "keyword": {"type": "dimension"},
+                "match_type": {"type": "dimension"},
+                "status": {"type": "dimension"},
+                "clicks": {"type": "metric", "unit": "count", "agg": "sum"},
+                "impressions": {"type": "metric", "unit": "count", "agg": "sum"},
+                "spend": {"type": "metric", "unit": "currency", "agg": "sum"},
+                "conversions": {"type": "metric", "unit": "count", "agg": "sum"},
+                "ctr": {"type": "metric", "unit": "percent", "agg": "avg", "ratio": ["clicks", "impressions"]},
+                "cost_per_conversion": {"type": "metric", "unit": "currency", "agg": "avg", "ratio": ["spend", "conversions"]},
+            },
+            "sortable_by": ["spend", "clicks", "conversions"],
+            "typical_row_count": "up to 100 keywords",
         },
     ],
 }

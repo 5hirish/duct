@@ -501,6 +501,13 @@ class SoloWorld:
                 "ad_group_performance", (("Core", 0.6), ("Competitor", 0.4)),
                 lambda c, p: {"ad_group_name": f"{c.name.split(' · ')[-1]} · {p[0]}",
                               "ad_group_id": f"{c.cid}{len(p[0])}", "status": "ENABLED"}),
+            # The keywords bid on are the terms they match, all in the "Core" ad
+            # group above, so the three reports add up to the same campaign.
+            "keyword_performance": self._split(
+                "keyword_performance", tuple((t, m, n, s) for n, (t, m, s) in enumerate(_TERMS, start=1)),
+                lambda c, p: {"keyword": p[0], "match_type": p[1], "criterion_id": f"{c.cid}0{p[2]}",
+                              "ad_group_name": f"{c.name.split(' · ')[-1]} · Core",
+                              "ad_group_id": f"{c.cid}4", "status": "ENABLED"}),
             "search_terms": self._wasteful_terms if self.tells(WASTED_TERMS) else self._split(
                 "search_terms", tuple((t, m, s) for t, m, s in _TERMS),
                 lambda c, p: {"search_term": p[0], "match_type": p[1]}),

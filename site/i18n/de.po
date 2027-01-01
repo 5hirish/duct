@@ -3070,6 +3070,12 @@ msgstr ""
 
 #: integrations/google-ads.html
 msgid ""
+"<0>campaign</0><1>ad group</1><2>keyword</2><3>match type</3><4>status</4><5>clicks</5><6>impressions</6><7>spend</7><8>conversions</8><9>CTR</9><10>cost per conversion</10>"
+msgstr ""
+"<0>Kampagne</0><1>Anzeigengruppe</1><2>Keyword</2><3>Übereinstimmungstyp</3><4>Status</4><5>Klicks</5><6>Impressionen</6><7>Ausgaben</7><8>Conversions</8><9>CTR</9><10>Kosten pro Conversion</10>"
+
+#: integrations/google-ads.html
+msgid ""
 "<0>campaign</0><1>ad group</1><2>spend</2><3>conversions</3><4>ROAS</4><5>cost per conversion</5>"
 msgstr ""
 "<0>Kampagne</0><1>Anzeigengruppe</1><2>Ausgaben</2><3>Conversions</3><4>ROAS</4><5>Kosten pro Conversion</5>"
@@ -3088,9 +3094,9 @@ msgstr ""
 
 #: integrations/google-ads.html
 msgid ""
-"<0>campaign</0><1>spend</1><2>clicks</2><3>impressions</3><4>conversions</4><5>conversion value</5><6>ROAS</6><7>cost per conversion</7><8>CTR</8><9>suggested action</9>"
+"<0>campaign</0><1>status</1><2>daily budget</2><3>spend</3><4>clicks</4><5>impressions</5><6>conversions</6><7>conversion value</7><8>ROAS</8><9>cost per conversion</9><10>CTR</10><11>suggested action</11>"
 msgstr ""
-"<0>Kampagne</0><1>Ausgaben</1><2>Klicks</2><3>Impressionen</3><4>Conversions</4><5>Conversion-Wert</5><6>ROAS</6><7>Kosten pro Conversion</7><8>CTR</8><9>Vorgeschlagene Aktion</9>"
+"<0>Kampagne</0><1>Status</1><2>Tagesbudget</2><3>Ausgaben</3><4>Klicks</4><5>Impressionen</5><6>Conversions</6><7>Conversion-Wert</7><8>ROAS</8><9>Kosten pro Conversion</9><10>CTR</10><11>Vorgeschlagene Aktion</11>"
 
 #: integrations/google-ads.html
 msgid ""
@@ -3172,9 +3178,9 @@ msgstr ""
 msgid "Every platform claims the same sale."
 msgstr "Jede Plattform beansprucht denselben Verkauf."
 
-#: integrations/google-ads.html integrations/growthbook.html integrations/microsoft-clarity.html integrations/mixpanel.html
-msgid "Fields audited Nov 29, 2026"
-msgstr "Geprüfte Felder 29. Nov. 2026"
+#: integrations/google-ads.html
+msgid "Fields audited Dec 31, 2026"
+msgstr "Geprüfte Felder 31. Dez. 2026"
 
 #. meta twitter:description
 #: integrations/google-ads.html
@@ -3202,8 +3208,8 @@ msgid "Google Ads AI agent that waits for your Apply | Duct"
 msgstr "Google Ads KI-Agent, der auf dein Anwenden wartet | Duct"
 
 #: integrations/google-ads.html
-msgid "Google Ads API v26 · fields audited Nov 29, 2026 · <0>read the source</0>"
-msgstr "Google Ads API v26 · geprüfte Felder 29. Nov. 2026 · <0>Quellcode lesen</0>"
+msgid "Google Ads API v26 · fields audited Dec 31, 2026 · <0>read the source</0>"
+msgstr "Google Ads API v26 · geprüfte Felder 31. Dez. 2026 · <0>Quellcode lesen</0>"
 
 #: integrations/google-ads.html
 msgid ""
@@ -3263,6 +3269,10 @@ msgid "In Duct, open the Toolbox and choose Google Ads."
 msgstr "Öffne in Duct den Werkzeugkasten und wähle Google Ads."
 
 #: integrations/google-ads.html
+msgid "Keyword performance"
+msgstr "Keyword-Performance"
+
+#: integrations/google-ads.html
 msgid ""
 "Not by default. Every change is a proposal that shows what it touches, and it runs when you press Apply. If you switch a project to assisted mode, adding keywords and negative keywords can apply on their own; budgets, bids and statuses always wait for you."
 msgstr ""
@@ -3283,8 +3293,8 @@ msgid "Read the Google Ads notes Duct's agent works from <0/>"
 msgstr "Lies die Google Ads-Notizen, aus denen Ducts Agent arbeitet <0/>"
 
 #: integrations/google-ads.html
-msgid "Reads five datasets"
-msgstr "Liest fünf Datensätze"
+msgid "Reads six datasets"
+msgstr "Liest sechs Datensätze"
 
 #: integrations/google-ads.html
 msgid "Removed is forever, so Duct pauses."
@@ -3987,6 +3997,10 @@ msgid ""
 "Duct reads GrowthBook experiments and results, flags tests that stopped bucketing or never reached their sample, and checks the outcome in Stripe. Read-only."
 msgstr ""
 "Duct liest GrowthBook-Experimente und -Ergebnisse, kennzeichnet Tests, die die Zuweisung eingestellt oder ihre Stichprobe nie erreicht haben, und prüft das Ergebnis in Stripe. Nur-Lesezugriff."
+
+#: integrations/growthbook.html integrations/microsoft-clarity.html integrations/mixpanel.html
+msgid "Fields audited Nov 29, 2026"
+msgstr "Geprüfte Felder 29. Nov. 2026"
 
 #: integrations/growthbook.html
 msgid ""
@@ -11818,6 +11832,17 @@ msgstr "← Zurück"
 #: tools/weekly-brief-template.html
 msgid "← Start over"
 msgstr "← Neu beginnen"
+
+#~ msgid "Google Ads API v26 · fields audited Nov 29, 2026 · <0>read the source</0>"
+#~ msgstr "Google Ads API v26 · geprüfte Felder 29. Nov. 2026 · <0>Quellcode lesen</0>"
+
+#~ msgid ""
+#~ "<0>campaign</0><1>spend</1><2>clicks</2><3>impressions</3><4>conversions</4><5>conversion value</5><6>ROAS</6><7>cost per conversion</7><8>CTR</8><9>suggested action</9>"
+#~ msgstr ""
+#~ "<0>Kampagne</0><1>Ausgaben</1><2>Klicks</2><3>Impressionen</3><4>Conversions</4><5>Conversion-Wert</5><6>ROAS</6><7>Kosten pro Conversion</7><8>CTR</8><9>Vorgeschlagene Aktion</9>"
+
+#~ msgid "Reads five datasets"
+#~ msgstr "Liest fünf Datensätze"
 
 #~ msgid "Not ready to install? <0>Check your website free, in your browser →</0>"
 #~ msgstr ""

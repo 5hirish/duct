@@ -1514,7 +1514,7 @@ Fix each point now, with your tools where you need them. Then write the person a
 </duct_check>
 ```
 
-### System prompt, an unattended brief · ~9,228 tokens
+### System prompt, an unattended brief · ~9,473 tokens
 
 The scheduled brief. Against the chat's: no "Size the work to the question" and none of the sentences reworded for it, the unattended "What you can reach", every connector's entity catalog, and the change tools mounted with their section in place of the index.
 
@@ -1598,10 +1598,10 @@ Read each entity's description before you use it. If its scope is narrower than 
   description="What the project's repository shipped in the window, one row per event: releases, merged pull requests, closed issues, changed docs, then commits. Line a metric change up against merged_at and release times, not commit times, and a merge is not a deploy. File stats cover the newest commits only (all of them in a window of two days or less); the summary says how many."
   fields: kind (dimension, values=['commit', 'pull_request', 'issue', 'release', 'docs_change']), at (dimension), ref (dimension), title (dimension), body (dimension), author (dimension), url (dimension), state (dimension), trailers (dimension), files_changed (metric, unit=count, agg=sum), additions (metric, unit=count, agg=sum), deletions (metric, unit=count, agg=sum)
   sortable_by: at, additions, deletions
-## Connector "google_ads" (schema=1.0.0, api=v26, last_audited=2026-11-29)
+## Connector "google_ads" (schema=1.0.0, api=v26, last_audited=2026-12-31)
 - entity_id="campaign_performance" label="Campaign Performance"
-  description="Per-campaign spend, clicks, impressions, conversions, conversion value, ROAS, CPA, and period comparison."
-  fields: campaign_name (dimension), spend (metric, unit=currency, agg=sum), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), conversions (metric, unit=count, agg=sum), conversion_value (metric, unit=currency, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg), ctr (metric, unit=percent, agg=avg), action (classification, values=['scale', 'pause', 'monitor', 'refine', 'refresh', 'investigate'])
+  description="Per-campaign spend, clicks, impressions, conversions, conversion value, ROAS, CPA, and period comparison, with each campaign's status and the daily budget it is set to now."
+  fields: campaign_name (dimension), status (dimension), daily_budget (dimension), spend (metric, unit=currency, agg=sum), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), conversions (metric, unit=count, agg=sum), conversion_value (metric, unit=currency, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg), ctr (metric, unit=percent, agg=avg), action (classification, values=['scale', 'pause', 'monitor', 'refine', 'refresh', 'investigate'])
   sortable_by: spend, roas, cost_per_conversion, conversions
 - entity_id="search_terms" label="Search Terms"
   description="Top search terms by spend with match type and efficiency metrics."
@@ -1616,6 +1616,10 @@ Read each entity's description before you use it. If its scope is narrower than 
 - entity_id="ad_group_performance" label="Ad Group Performance"
   description="Ad group level performance for deeper optimization within campaigns."
   fields: campaign_name (dimension), ad_group_name (dimension), spend (metric, unit=currency, agg=sum), conversions (metric, unit=count, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg)
+- entity_id="keyword_performance" label="Keyword Performance"
+  description="Each keyword an ad group bids on (not what people searched: that is search_terms): text, match type, status, clicks, spend and conversions, busiest first, paused keywords included. Each row carries the ad_group_id and criterion_id a keyword is paused or enabled by."
+  fields: campaign_name (dimension), ad_group_name (dimension), keyword (dimension), match_type (dimension), status (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), spend (metric, unit=currency, agg=sum), conversions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg)
+  sortable_by: spend, clicks, conversions
 ## Connector "growthbook" (schema=1.0.0, api=growthbook-v1, last_audited=2026-11-29)
 - entity_id="growthbook_experiments" label="GrowthBook Experiments"
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
@@ -1977,7 +1981,7 @@ What you may do: pull numbers from the person's connected tools; revise the one 
 The one report you may revise is r-1. Revise it with BuildReport, by edits when only parts change; it is stored as that report's next version, and only that report.
 ```
 
-### Opening user turn, a chat · ~1,766 tokens
+### Opening user turn, a chat · ~2,011 tokens
 
 ```text
 <business_context>
@@ -2033,10 +2037,10 @@ What FetchData can read from them:
   description="Source/channel path context for assisted-conversion analysis."
   fields: session_source_medium (dimension), session_default_channel_group (dimension), conversions (metric, unit=count, agg=sum), total_revenue (metric, unit=currency, agg=sum), sessions (metric, unit=count, agg=sum)
   sortable_by: conversions, total_revenue, sessions
-## Connector "google_ads" (schema=1.0.0, api=v26, last_audited=2026-11-29)
+## Connector "google_ads" (schema=1.0.0, api=v26, last_audited=2026-12-31)
 - entity_id="campaign_performance" label="Campaign Performance"
-  description="Per-campaign spend, clicks, impressions, conversions, conversion value, ROAS, CPA, and period comparison."
-  fields: campaign_name (dimension), spend (metric, unit=currency, agg=sum), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), conversions (metric, unit=count, agg=sum), conversion_value (metric, unit=currency, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg), ctr (metric, unit=percent, agg=avg), action (classification, values=['scale', 'pause', 'monitor', 'refine', 'refresh', 'investigate'])
+  description="Per-campaign spend, clicks, impressions, conversions, conversion value, ROAS, CPA, and period comparison, with each campaign's status and the daily budget it is set to now."
+  fields: campaign_name (dimension), status (dimension), daily_budget (dimension), spend (metric, unit=currency, agg=sum), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), conversions (metric, unit=count, agg=sum), conversion_value (metric, unit=currency, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg), ctr (metric, unit=percent, agg=avg), action (classification, values=['scale', 'pause', 'monitor', 'refine', 'refresh', 'investigate'])
   sortable_by: spend, roas, cost_per_conversion, conversions
 - entity_id="search_terms" label="Search Terms"
   description="Top search terms by spend with match type and efficiency metrics."
@@ -2051,6 +2055,10 @@ What FetchData can read from them:
 - entity_id="ad_group_performance" label="Ad Group Performance"
   description="Ad group level performance for deeper optimization within campaigns."
   fields: campaign_name (dimension), ad_group_name (dimension), spend (metric, unit=currency, agg=sum), conversions (metric, unit=count, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg)
+- entity_id="keyword_performance" label="Keyword Performance"
+  description="Each keyword an ad group bids on (not what people searched: that is search_terms): text, match type, status, clicks, spend and conversions, busiest first, paused keywords included. Each row carries the ad_group_id and criterion_id a keyword is paused or enabled by."
+  fields: campaign_name (dimension), ad_group_name (dimension), keyword (dimension), match_type (dimension), status (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), spend (metric, unit=currency, agg=sum), conversions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg)
+  sortable_by: spend, clicks, conversions
 </entity_catalogs>
 </data_sources>
 
@@ -2338,7 +2346,7 @@ from it.
 
 ## Content Studio (`tiktok_studio`)
 
-### System prompt · mode=plan_month · ~16,448 tokens
+### System prompt · mode=plan_month · ~16,693 tokens
 
 ```text
 You are Duct's in-house short-form content strategist — a world-class TikTok,
@@ -2919,10 +2927,10 @@ every number you take from it.
   description="What the project's repository shipped in the window, one row per event: releases, merged pull requests, closed issues, changed docs, then commits. Line a metric change up against merged_at and release times, not commit times, and a merge is not a deploy. File stats cover the newest commits only (all of them in a window of two days or less); the summary says how many."
   fields: kind (dimension, values=['commit', 'pull_request', 'issue', 'release', 'docs_change']), at (dimension), ref (dimension), title (dimension), body (dimension), author (dimension), url (dimension), state (dimension), trailers (dimension), files_changed (metric, unit=count, agg=sum), additions (metric, unit=count, agg=sum), deletions (metric, unit=count, agg=sum)
   sortable_by: at, additions, deletions
-## Connector "google_ads" (schema=1.0.0, api=v26, last_audited=2026-11-29)
+## Connector "google_ads" (schema=1.0.0, api=v26, last_audited=2026-12-31)
 - entity_id="campaign_performance" label="Campaign Performance"
-  description="Per-campaign spend, clicks, impressions, conversions, conversion value, ROAS, CPA, and period comparison."
-  fields: campaign_name (dimension), spend (metric, unit=currency, agg=sum), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), conversions (metric, unit=count, agg=sum), conversion_value (metric, unit=currency, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg), ctr (metric, unit=percent, agg=avg), action (classification, values=['scale', 'pause', 'monitor', 'refine', 'refresh', 'investigate'])
+  description="Per-campaign spend, clicks, impressions, conversions, conversion value, ROAS, CPA, and period comparison, with each campaign's status and the daily budget it is set to now."
+  fields: campaign_name (dimension), status (dimension), daily_budget (dimension), spend (metric, unit=currency, agg=sum), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), conversions (metric, unit=count, agg=sum), conversion_value (metric, unit=currency, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg), ctr (metric, unit=percent, agg=avg), action (classification, values=['scale', 'pause', 'monitor', 'refine', 'refresh', 'investigate'])
   sortable_by: spend, roas, cost_per_conversion, conversions
 - entity_id="search_terms" label="Search Terms"
   description="Top search terms by spend with match type and efficiency metrics."
@@ -2937,6 +2945,10 @@ every number you take from it.
 - entity_id="ad_group_performance" label="Ad Group Performance"
   description="Ad group level performance for deeper optimization within campaigns."
   fields: campaign_name (dimension), ad_group_name (dimension), spend (metric, unit=currency, agg=sum), conversions (metric, unit=count, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg)
+- entity_id="keyword_performance" label="Keyword Performance"
+  description="Each keyword an ad group bids on (not what people searched: that is search_terms): text, match type, status, clicks, spend and conversions, busiest first, paused keywords included. Each row carries the ad_group_id and criterion_id a keyword is paused or enabled by."
+  fields: campaign_name (dimension), ad_group_name (dimension), keyword (dimension), match_type (dimension), status (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), spend (metric, unit=currency, agg=sum), conversions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg)
+  sortable_by: spend, clicks, conversions
 ## Connector "growthbook" (schema=1.0.0, api=growthbook-v1, last_audited=2026-11-29)
 - entity_id="growthbook_experiments" label="GrowthBook Experiments"
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
@@ -3158,7 +3170,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt, a chat · mode=plan_month · ~14,576 tokens
+### System prompt, a chat · mode=plan_month · ~14,821 tokens
 
 What a live chat reads instead. A line taken out for a tool set comes back, word for word, when the agent loads the set.
 
@@ -3395,7 +3407,7 @@ What a live chat reads instead. A line taken out for a tool set comes back, word
  
 ```
 
-### System prompt · mode=draft_post · ~17,521 tokens
+### System prompt · mode=draft_post · ~17,766 tokens
 
 ```text
 You are Duct's in-house short-form content strategist — a world-class TikTok,
@@ -3976,10 +3988,10 @@ every number you take from it.
   description="What the project's repository shipped in the window, one row per event: releases, merged pull requests, closed issues, changed docs, then commits. Line a metric change up against merged_at and release times, not commit times, and a merge is not a deploy. File stats cover the newest commits only (all of them in a window of two days or less); the summary says how many."
   fields: kind (dimension, values=['commit', 'pull_request', 'issue', 'release', 'docs_change']), at (dimension), ref (dimension), title (dimension), body (dimension), author (dimension), url (dimension), state (dimension), trailers (dimension), files_changed (metric, unit=count, agg=sum), additions (metric, unit=count, agg=sum), deletions (metric, unit=count, agg=sum)
   sortable_by: at, additions, deletions
-## Connector "google_ads" (schema=1.0.0, api=v26, last_audited=2026-11-29)
+## Connector "google_ads" (schema=1.0.0, api=v26, last_audited=2026-12-31)
 - entity_id="campaign_performance" label="Campaign Performance"
-  description="Per-campaign spend, clicks, impressions, conversions, conversion value, ROAS, CPA, and period comparison."
-  fields: campaign_name (dimension), spend (metric, unit=currency, agg=sum), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), conversions (metric, unit=count, agg=sum), conversion_value (metric, unit=currency, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg), ctr (metric, unit=percent, agg=avg), action (classification, values=['scale', 'pause', 'monitor', 'refine', 'refresh', 'investigate'])
+  description="Per-campaign spend, clicks, impressions, conversions, conversion value, ROAS, CPA, and period comparison, with each campaign's status and the daily budget it is set to now."
+  fields: campaign_name (dimension), status (dimension), daily_budget (dimension), spend (metric, unit=currency, agg=sum), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), conversions (metric, unit=count, agg=sum), conversion_value (metric, unit=currency, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg), ctr (metric, unit=percent, agg=avg), action (classification, values=['scale', 'pause', 'monitor', 'refine', 'refresh', 'investigate'])
   sortable_by: spend, roas, cost_per_conversion, conversions
 - entity_id="search_terms" label="Search Terms"
   description="Top search terms by spend with match type and efficiency metrics."
@@ -3994,6 +4006,10 @@ every number you take from it.
 - entity_id="ad_group_performance" label="Ad Group Performance"
   description="Ad group level performance for deeper optimization within campaigns."
   fields: campaign_name (dimension), ad_group_name (dimension), spend (metric, unit=currency, agg=sum), conversions (metric, unit=count, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg)
+- entity_id="keyword_performance" label="Keyword Performance"
+  description="Each keyword an ad group bids on (not what people searched: that is search_terms): text, match type, status, clicks, spend and conversions, busiest first, paused keywords included. Each row carries the ad_group_id and criterion_id a keyword is paused or enabled by."
+  fields: campaign_name (dimension), ad_group_name (dimension), keyword (dimension), match_type (dimension), status (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), spend (metric, unit=currency, agg=sum), conversions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg)
+  sortable_by: spend, clicks, conversions
 ## Connector "growthbook" (schema=1.0.0, api=growthbook-v1, last_audited=2026-11-29)
 - entity_id="growthbook_experiments" label="GrowthBook Experiments"
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
@@ -4302,7 +4318,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt, a chat · mode=draft_post · ~16,436 tokens
+### System prompt, a chat · mode=draft_post · ~16,681 tokens
 
 What a live chat reads instead. A line taken out for a tool set comes back, word for word, when the agent loads the set.
 
@@ -4495,7 +4511,7 @@ What a live chat reads instead. A line taken out for a tool set comes back, word
  
 ```
 
-### System prompt · mode=draft_post · channel=linkedin · ~9,589 tokens
+### System prompt · mode=draft_post · channel=linkedin · ~9,834 tokens
 
 ```text
 You are Duct's writer for text-first social channels: X and LinkedIn. You write
@@ -4839,10 +4855,10 @@ every number you take from it.
   description="What the project's repository shipped in the window, one row per event: releases, merged pull requests, closed issues, changed docs, then commits. Line a metric change up against merged_at and release times, not commit times, and a merge is not a deploy. File stats cover the newest commits only (all of them in a window of two days or less); the summary says how many."
   fields: kind (dimension, values=['commit', 'pull_request', 'issue', 'release', 'docs_change']), at (dimension), ref (dimension), title (dimension), body (dimension), author (dimension), url (dimension), state (dimension), trailers (dimension), files_changed (metric, unit=count, agg=sum), additions (metric, unit=count, agg=sum), deletions (metric, unit=count, agg=sum)
   sortable_by: at, additions, deletions
-## Connector "google_ads" (schema=1.0.0, api=v26, last_audited=2026-11-29)
+## Connector "google_ads" (schema=1.0.0, api=v26, last_audited=2026-12-31)
 - entity_id="campaign_performance" label="Campaign Performance"
-  description="Per-campaign spend, clicks, impressions, conversions, conversion value, ROAS, CPA, and period comparison."
-  fields: campaign_name (dimension), spend (metric, unit=currency, agg=sum), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), conversions (metric, unit=count, agg=sum), conversion_value (metric, unit=currency, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg), ctr (metric, unit=percent, agg=avg), action (classification, values=['scale', 'pause', 'monitor', 'refine', 'refresh', 'investigate'])
+  description="Per-campaign spend, clicks, impressions, conversions, conversion value, ROAS, CPA, and period comparison, with each campaign's status and the daily budget it is set to now."
+  fields: campaign_name (dimension), status (dimension), daily_budget (dimension), spend (metric, unit=currency, agg=sum), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), conversions (metric, unit=count, agg=sum), conversion_value (metric, unit=currency, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg), ctr (metric, unit=percent, agg=avg), action (classification, values=['scale', 'pause', 'monitor', 'refine', 'refresh', 'investigate'])
   sortable_by: spend, roas, cost_per_conversion, conversions
 - entity_id="search_terms" label="Search Terms"
   description="Top search terms by spend with match type and efficiency metrics."
@@ -4857,6 +4873,10 @@ every number you take from it.
 - entity_id="ad_group_performance" label="Ad Group Performance"
   description="Ad group level performance for deeper optimization within campaigns."
   fields: campaign_name (dimension), ad_group_name (dimension), spend (metric, unit=currency, agg=sum), conversions (metric, unit=count, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg)
+- entity_id="keyword_performance" label="Keyword Performance"
+  description="Each keyword an ad group bids on (not what people searched: that is search_terms): text, match type, status, clicks, spend and conversions, busiest first, paused keywords included. Each row carries the ad_group_id and criterion_id a keyword is paused or enabled by."
+  fields: campaign_name (dimension), ad_group_name (dimension), keyword (dimension), match_type (dimension), status (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), spend (metric, unit=currency, agg=sum), conversions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg)
+  sortable_by: spend, clicks, conversions
 ## Connector "growthbook" (schema=1.0.0, api=growthbook-v1, last_audited=2026-11-29)
 - entity_id="growthbook_experiments" label="GrowthBook Experiments"
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
@@ -4967,7 +4987,7 @@ Handle the common cases in character:
 
 ```
 
-### System prompt · mode=draft_post · channel=twitter · ~9,565 tokens
+### System prompt · mode=draft_post · channel=twitter · ~9,810 tokens
 
 ```text
 You are Duct's writer for text-first social channels: X and LinkedIn. You write
@@ -5309,10 +5329,10 @@ every number you take from it.
   description="What the project's repository shipped in the window, one row per event: releases, merged pull requests, closed issues, changed docs, then commits. Line a metric change up against merged_at and release times, not commit times, and a merge is not a deploy. File stats cover the newest commits only (all of them in a window of two days or less); the summary says how many."
   fields: kind (dimension, values=['commit', 'pull_request', 'issue', 'release', 'docs_change']), at (dimension), ref (dimension), title (dimension), body (dimension), author (dimension), url (dimension), state (dimension), trailers (dimension), files_changed (metric, unit=count, agg=sum), additions (metric, unit=count, agg=sum), deletions (metric, unit=count, agg=sum)
   sortable_by: at, additions, deletions
-## Connector "google_ads" (schema=1.0.0, api=v26, last_audited=2026-11-29)
+## Connector "google_ads" (schema=1.0.0, api=v26, last_audited=2026-12-31)
 - entity_id="campaign_performance" label="Campaign Performance"
-  description="Per-campaign spend, clicks, impressions, conversions, conversion value, ROAS, CPA, and period comparison."
-  fields: campaign_name (dimension), spend (metric, unit=currency, agg=sum), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), conversions (metric, unit=count, agg=sum), conversion_value (metric, unit=currency, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg), ctr (metric, unit=percent, agg=avg), action (classification, values=['scale', 'pause', 'monitor', 'refine', 'refresh', 'investigate'])
+  description="Per-campaign spend, clicks, impressions, conversions, conversion value, ROAS, CPA, and period comparison, with each campaign's status and the daily budget it is set to now."
+  fields: campaign_name (dimension), status (dimension), daily_budget (dimension), spend (metric, unit=currency, agg=sum), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), conversions (metric, unit=count, agg=sum), conversion_value (metric, unit=currency, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg), ctr (metric, unit=percent, agg=avg), action (classification, values=['scale', 'pause', 'monitor', 'refine', 'refresh', 'investigate'])
   sortable_by: spend, roas, cost_per_conversion, conversions
 - entity_id="search_terms" label="Search Terms"
   description="Top search terms by spend with match type and efficiency metrics."
@@ -5327,6 +5347,10 @@ every number you take from it.
 - entity_id="ad_group_performance" label="Ad Group Performance"
   description="Ad group level performance for deeper optimization within campaigns."
   fields: campaign_name (dimension), ad_group_name (dimension), spend (metric, unit=currency, agg=sum), conversions (metric, unit=count, agg=sum), roas (metric, unit=ratio, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg)
+- entity_id="keyword_performance" label="Keyword Performance"
+  description="Each keyword an ad group bids on (not what people searched: that is search_terms): text, match type, status, clicks, spend and conversions, busiest first, paused keywords included. Each row carries the ad_group_id and criterion_id a keyword is paused or enabled by."
+  fields: campaign_name (dimension), ad_group_name (dimension), keyword (dimension), match_type (dimension), status (dimension), clicks (metric, unit=count, agg=sum), impressions (metric, unit=count, agg=sum), spend (metric, unit=currency, agg=sum), conversions (metric, unit=count, agg=sum), ctr (metric, unit=percent, agg=avg), cost_per_conversion (metric, unit=currency, agg=avg)
+  sortable_by: spend, clicks, conversions
 ## Connector "growthbook" (schema=1.0.0, api=growthbook-v1, last_audited=2026-11-29)
 - entity_id="growthbook_experiments" label="GrowthBook Experiments"
   description="Experiments with status, phases, variations, and per-metric results for running ones. `stale_running` flags experiments still marked running whose exposures may have stopped — verify before citing."
