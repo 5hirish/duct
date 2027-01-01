@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardFooter } from "@/components/ui/card";
 import { Section } from "@/components/ui/page";
 import { LOGOS } from "@/components/connections/logos";
+import { canvasHref, canvasThreadHref } from "@/lib/canvasLinks";
 import { moreTarget } from "@/lib/desk";
 import { formatDelta, formatMeasure } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -61,14 +62,17 @@ const UNTITLED = {
   untitled_change_set: msg`Untitled change set`,
 };
 
-/** Where an item goes when you click it. Each type knows its own home. */
+/** Where an item goes when you click it. Each type knows its own home; a
+ *  thread's, and a question's, is the canvas (lib/canvasLinks.js). */
 export function itemHref(item) {
   if (item.type === "change_set") return "/execute";
-  if (item.conversationId) return `/insights/session?conversation=${item.conversationId}`;
+  if (item.conversationId) return canvasThreadHref(item.conversationId);
   // A finding written by an unattended run has provenance but no thread. The
-  // useful thing to do with it is ask about it, so that is where clicking goes.
-  if (item.type === "memory") return `/insights/session?q=${encodeURIComponent(item.title)}`;
-  return "/insights/session";
+  // useful thing to do with it is ask about it, so that is where clicking
+  // goes: its title typed on the canvas, for them to send. The title is a
+  // model's words, and a row pressed is not a question sent.
+  if (item.type === "memory") return canvasHref({ ask: item.title });
+  return canvasHref();
 }
 
 function useTitle() {

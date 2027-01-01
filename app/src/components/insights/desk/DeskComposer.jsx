@@ -11,6 +11,9 @@
 // text on the right — and they are the same controls the session composer
 // shows once the conversation is open (ComposerDials, TierDial), so what was
 // chosen here is still visible and changeable there.
+//
+// Sending opens the canvas with the question already sent (lib/canvasLinks.js):
+// Home is a door onto it and keeps no chat of its own.
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -20,13 +23,15 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { faviconUrl } from "@/lib/favicon";
+import { sendToCanvas } from "@/lib/canvasLinks";
 import { fetchProviderStatus } from "@/lib/modelTiers";
 import { clearDraft, readDraft, writeDraft } from "@/lib/composerDraft";
 import { isComposing } from "@/lib/shortcuts";
 import ComposerDials, { TierDial } from "../../workspace/ComposerDials";
 import ContextRing from "../../workspace/ContextRing";
 
-const SESSION_ROUTE = "/insights/session";
+// Where a sent question opens (lib/canvasLinks.js), warmed on mount.
+const CANVAS_ROUTE = "/canvas";
 
 // Nothing has been sent yet, so this is worth a network round trip up front
 // rather than folding into the reactive 402 the session route already
@@ -77,7 +82,7 @@ export default function DeskComposer({ project, autonomy, onAutonomyChange, plac
     // Warms the route so Send doesn't wait on a chunk fetch on top of the
     // session round trip — the actual network work still happens on the
     // destination page, this just removes the blank beat before it.
-    router.prefetch(SESSION_ROUTE);
+    router.prefetch(CANVAS_ROUTE);
     return () => {
       alive = false;
     };
@@ -118,9 +123,7 @@ export default function DeskComposer({ project, autonomy, onAutonomyChange, plac
 
     setNeedsProvider(false);
     setSending(true);
-    const params = new URLSearchParams({ q });
-    if (project?.id) params.set("project", project.id);
-    router.push(`${SESSION_ROUTE}?${params}`);
+    router.push(sendToCanvas(q));
   }
 
   return (

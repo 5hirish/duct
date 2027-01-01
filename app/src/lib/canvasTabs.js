@@ -134,16 +134,23 @@ export function openConversation(state, conversationId) {
  * new one. At the cap the oldest tab in the background makes room, because
  * the person just pressed a button and nothing happening is not an answer;
  * closing a tab never stops its run and the session stays in the list.
+ * With `start` the request was sent where it was typed, so its tab is a
+ * session from the first render: the blank tab, or a new one.
  */
-export function openRequest(state, { ask = "", postId = "", docId = "" }) {
+export function openRequest(state, { ask = "", postId = "", docId = "", start = false }) {
+  // Sent on the screen it came from (`sendToCanvas` in lib/canvasLinks.js):
+  // the tab opens running, and the same words sent again are a second run.
+  // Home's box used to reopen the earlier chat for a question asked twice.
+  const sent = start ? ask.trim() : "";
+  const request = sent ? { prompt: sent, postId, docId } : { ask, postId, docId };
   // A post has one chat; a document is asked about afresh each time.
-  const open = state.tabs.find((t) => (postId ? t.postId === postId : isBlank(t) && !t.postId && t.docId === docId && t.ask === ask));
+  const open = sent ? null : state.tabs.find((t) => (postId ? t.postId === postId : isBlank(t) && !t.postId && t.docId === docId && t.ask === ask));
   if (open) return { ...state, active: open.key };
   const spare = state.tabs.find(isSpare);
   if (spare) {
-    return { tabs: state.tabs.map((t) => (t.key === spare.key ? { ...t, ask, postId, docId } : t)), active: spare.key };
+    return { tabs: state.tabs.map((t) => (t.key === spare.key ? { ...t, ...request } : t)), active: spare.key };
   }
-  const tab = { ...blank(), ask, postId, docId };
+  const tab = { ...blank(), ...request };
   const oldest = state.tabs.find((t) => t.key !== state.active);
   const kept = canOpenMore(state) ? state.tabs : state.tabs.filter((t) => t !== oldest);
   return { tabs: [...kept, tab], active: tab.key };

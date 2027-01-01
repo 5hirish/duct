@@ -11,7 +11,8 @@
  *    same chat, the same events, no second agent and no second lifecycle;
  *  - a start screen on a blank tab (CanvasStart), so a tab costs nothing
  *    until a message is sent. One opened from another screen has the request
- *    typed, and the post it is about beside it.
+ *    typed, and the post it is about beside it; a question sent on Home is
+ *    already running (`sendToCanvas` in lib/canvasLinks.js).
  *
  * The last few sessions shown stay mounted, hidden under the one on screen
  * (KEEP_MOUNTED), so switching between them is instant: no transcript
@@ -34,6 +35,7 @@ import SplitWorkspace from "@/components/workspace/SplitWorkspace";
 import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
 import { listAgentConversations } from "@/lib/api";
 import { getArtifact, getArtifactContent, listArtifacts } from "@/lib/artifactsApi";
+import { takeSent } from "@/lib/canvasLinks";
 import { artByConversation } from "@/lib/canvasPast";
 import {
   activeTab,
@@ -92,6 +94,9 @@ export default function CanvasWorkspace({
   request = null,
   // The conversation the address names (`?c=`), or "" for the canvas home.
   thread = "",
+  // One of that conversation's documents (`?a=`, a document's row on Home):
+  // open over its board when the thread opens.
+  artifact = "",
 }) {
   const { t } = useLingui();
   const bar = useAppBar();
@@ -104,9 +109,13 @@ export default function CanvasWorkspace({
   const [refresh, setRefresh] = useState(0);
 
   const asked = useRef(request);
+  // A question sent on Home, taken once and kept for this mount's second run.
+  const sent = useRef("");
   useEffect(() => {
     const stored = readTabs(projectId);
-    setState(asked.current ? openRequest(stored, asked.current) : landOn(stored, thread));
+    sent.current ||= takeSent();
+    const wanted = sent.current ? { ask: sent.current, start: true } : asked.current;
+    setState(wanted ? openRequest(stored, wanted) : landOn(stored, thread));
     // Not cleared after: development runs this twice, and a page is one project's.
     // The address is read once here; later changes come through the effect below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -144,6 +153,8 @@ export default function CanvasWorkspace({
     if ((url.searchParams.get("c") || "") === shown) return;
     if (shown) url.searchParams.set("c", shown);
     else url.searchParams.delete("c");
+    // The document named with the thread the address had is not this one's.
+    url.searchParams.delete("a");
     wrote.current.push(shown);
     clearTimeout(forget.current);
     forget.current = setTimeout(() => { wrote.current = []; }, ECHO_MS);
@@ -228,6 +239,9 @@ export default function CanvasWorkspace({
   // conversation id as a prop would change its create body and restart it.
   // One mounted again reads its tab afresh, by then with its id.
   const held = useRef(new Map());
+  // The document to open with the address's thread, taken by that thread's
+  // tab the first time it mounts: coming back to the tab later is the board.
+  const named = useRef(artifact);
 
   const onSession = useCallback((key, info) => {
     // Still opening: the stored run status speaks for the tab (tabStatus).
@@ -254,10 +268,22 @@ export default function CanvasWorkspace({
   const open = new Set(state.tabs.filter((each) => !isBlank(each)).map((each) => each.key));
   for (const key of [...kept.keys()]) if (!open.has(key)) kept.delete(key);
   if (!blank) {
-    const session = kept.get(tab.key) || { ...tabSession(tab), docId: tab.docId, postId: tab.postId, post: post.id === tab.postId ? post.row : null };
+    let session = kept.get(tab.key);
+    if (!session) {
+      session = { ...tabSession(tab), docId: tab.docId, postId: tab.postId, post: post.id === tab.postId ? post.row : null, artifactId: "" };
+      if (named.current && thread && tab.conversationId === thread) {
+        session.artifactId = named.current;
+        named.current = "";
+      }
+    }
     kept.delete(tab.key);
     kept.set(tab.key, session);
     while (kept.size > KEEP_MOUNTED) kept.delete(kept.keys().next().value);
+  }
+  // The named document is for the arrival. A tab left and come back to is on
+  // its board, also when its workspace mounts again.
+  for (const [key, session] of kept) {
+    if (session.artifactId && (blank || key !== tab.key)) session.artifactId = "";
   }
 
   // A mark from a session no longer mounted would outlive what it says.
@@ -301,6 +327,7 @@ export default function CanvasWorkspace({
             projectId={projectId}
             initialPrompt={session.initialPrompt}
             conversationId={session.conversationId}
+            artifactId={session.artifactId}
             sessionKey={each.key}
             documentId={session.conversationId ? "" : session.docId}
             postId={session.postId}

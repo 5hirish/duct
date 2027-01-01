@@ -85,6 +85,10 @@ published without one. The same script, with no arguments, holds
 - **An invitation's address stays between you and Duct.** Google Analytics no
   longer sees the address of an invitation, a shared audit or the website you
   check.
+- **A question asked on Home gets the same Duct as the canvas.** Ask on Home
+  and the canvas opens already working on it: a quick question is answered in
+  chat, and a job that needs a board gets one. Asking the same thing again
+  starts a fresh answer instead of reopening the old one.
 
 ## [0.13.1] — 2027-01-01
 

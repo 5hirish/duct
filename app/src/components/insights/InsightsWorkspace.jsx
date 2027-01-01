@@ -745,10 +745,13 @@ export default function InsightsWorkspace({
       // The pane is for documents. A pull alone used to open it on an empty
       // "Nothing written yet": a lookup answers in chat, and its rows are
       // already there. The canvas keeps its board as long as there is
-      // anything to put on it.
+      // anything to put on it, and the same holds there: a question answered
+      // in chat has no board, and the rows it read open from the bar's Data.
+      // Until 2026-12-31 one pull opened "Nothing on this desk yet" beside
+      // the answer.
       rightEmpty={
         board
-          ? !hasBrief && !loadingBrief && !plan && !drafting && posts.length === 0 && media.length === 0 && videos.length === 0 && docs.length === 0 && sources.length === 0
+          ? pane === "brief" && !hasBrief && !loadingBrief && !plan && !drafting && posts.length === 0 && media.length === 0 && videos.length === 0 && docs.length === 0
           : !hasBrief && !opening && !artifactId && docs.length === 0
       }
     />
