@@ -22,9 +22,11 @@
  * ever one: the page never stacks a notice on a notice.
  */
 import { msg } from "@lingui/core/macro";
+import { OwnState } from "./appPins.js";
 import { FAILURE, KIT_MISSING } from "./artifactFormat.js";
 
-export const OwnState = Object.freeze({ ON: "on", OFF: "off", WAITING: "waiting" });
+// The states and the list's parser live with the list (lib/appPins.js says why).
+export { OwnState, changedFrom } from "./appPins.js";
 
 /** What the person may answer about their own version (backend routes/apps.py `VERSION_ACTIONS`). */
 export const VersionAction = Object.freeze({ UNDO: "undo", ALLOW: "allow", REFUSE: "refuse", KEEP: "keep", BROKEN: "broken" });
@@ -64,27 +66,6 @@ export const WHY_CHANGES_APP = "changes_app";
 
 /** What the chat's menu types for "Change how this page works": she finishes the sentence. */
 export const CHANGE_STARTER = msg`Change how this page works: `;
-
-const text = (value) => (typeof value === "string" ? value : "");
-const texts = (list) => (Array.isArray(list) ? list.filter((item) => typeof item === "string" && item) : []);
-
-/** `changed` of one listed app as the screens hold it, or null for an app seen as everyone sees it. */
-export function changedFrom(body) {
-  if (!body || typeof body !== "object" || !Object.values(OwnState).includes(body.state)) return null;
-  return {
-    state: body.state,
-    shown: text(body.shown),
-    artifactId: text(body.artifact_id),
-    what: texts(body.what),
-    at: text(body.at),
-    needs: texts(body.needs),
-    refused: body.refused === true,
-    newer: body.newer === true,
-    broken: body.broken === true,
-    why: text(body.why),
-    failed: texts(body.failed),
-  };
-}
 
 /** Whether what this person sees in the app's place is a version of their own. */
 export const isOwn = (app) => Boolean(app?.changed?.shown);
