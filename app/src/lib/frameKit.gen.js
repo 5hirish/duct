@@ -15,9 +15,9 @@ export const FRAME_KIT = {
     "bytes": 698562
   },
   "css": {
-    "path": "/frame-kit/kit-8413ff70a973.css",
-    "integrity": "sha384-/ugDGCiq2FwIuM2fgMcv/NRz944wH4uTiQ6quqz5+7yyyRJbffhzTdE6VcRWcYQa",
-    "bytes": 94748
+    "path": "/frame-kit/kit-8005fada33f1.css",
+    "integrity": "sha384-1bkpkDTYC4IAsgfjUDs4SyeTf+D4Rxl/xnuI55SfGbhPIpulaLPMeKrzQCKxL7WB",
+    "bytes": 101001
   },
   "tailwind": {
     "path": "/frame-kit/tailwind-95e462e9a31e.json",

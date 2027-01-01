@@ -53,7 +53,9 @@ the document itself. Everything a model wrote is untrusted: it runs in
   later (`watching` in `shipped-apps/post-studio/Lead.jsx`).
 - **An app**: a `react` manifest and its source in `meta.app`, which
   `host/AppView.jsx` builds at draw time (`lib/appPage.js`, `lib/reactApp.js`: Sucrase,
-  Tailwind for the app's own classes (`lib/frameStyles.js`), then one page
+  Tailwind for the app's own classes (`lib/frameStyles.js`, which reads a
+  class with a square bracket whole: its commas and parentheses are the
+  class, not the code around it), then one page
   that links the kit and carries Duct's glue), holds to `checkBundle` with
   the kit's addresses as its only way out, and hands to `PageView`.
 - **A designed piece** is a page or an app whose row names an artboard

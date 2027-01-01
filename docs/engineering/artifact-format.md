@@ -1,6 +1,6 @@
 # The artifact format: a folder that Duct can show, keep and refresh
 
-**Author:** Shirish Kadam · **Updated:** 2026-12-31
+**Author:** Shirish Kadam · **Updated:** 2027-01-01
 
 An artifact is a small thing Duct shows a person and keeps for them: a report
 today, a widget or a small app later. It is one folder in an open shape, so
@@ -242,7 +242,10 @@ so the agent writes only what is unique to the question:
 An app styles its own parts with Tailwind classes. The host compiles the
 classes its source uses, about 13 ms an app, against the frame's theme, which
 maps shadcn's colour names onto the host's variables. The frame runs no
-compiler.
+compiler. A class with a value in square brackets is kept whole, so
+`grid-cols-[minmax(0,1fr)_17rem]` and `w-[calc(100%-2rem)]` work; until #986
+they were cut at the comma or the parenthesis and dropped without a word, in
+the kit's own stylesheet too.
 
 **Loaded once, a sandbox each.** `app/scripts/build-frame-kit.mjs` builds the
 kit into files on the app's own origin, each named by its hash. A page links

@@ -161,6 +161,31 @@ describe("the frame kit's rules", () => {
     expect(candidatesOf('cn("a b", c ? "d" : "e")')).toEqual(expect.arrayContaining(["a", "b", "d", "e"]));
   });
 
+  // #986: these were cut at the bracket's commas and parentheses, so the rule
+  // was missing and nobody was told. They are the classes a layout that
+  // adapts is written in.
+  it("keeps a class whose square bracket holds a comma, a parenthesis or a quote", async () => {
+    const theme = readFileSync("node_modules/tailwindcss/theme.css", "utf8");
+    const tailwind = { input: '@import "tailwindcss/theme.css" layer(theme);\n@tailwind utilities;', sheets: { "tailwindcss/theme.css": theme } };
+    const source = [
+      '<div className="grid grid-cols-[minmax(0,1fr)_17rem] w-[calc(100%-2rem)] [grid-template-columns:repeat(3,minmax(0,1fr))]">',
+      "<p>Don't</p><i className={wide ? \"@min-[30rem]:max-w-[min(100%,40rem)]\" : `after:content-['*']`}>it's</i>",
+      'const sizes = ["h-4","h-[calc(1rem+2px)]"];',
+    ].join("\n");
+    const css = await appStyles([source], { compile, tailwind });
+    for (const rule of [
+      "grid-template-columns: minmax(0,1fr) 17rem",
+      "width: calc(100% - 2rem)",
+      "grid-template-columns: repeat(3,minmax(0,1fr))",
+      "max-width: min(100%, 40rem)",
+      "content: '*'",
+      "height: calc(1rem + 2px)",
+      ".h-4",
+    ]) expect(css.replace(/\s+/g, " ")).toContain(rule);
+    // A bracket that never closes before a space is code, not a class.
+    expect(candidatesOf('const a = [ "flex", "gap-2" ]')).toEqual(expect.arrayContaining(["flex", "gap-2"]));
+  });
+
   it("compiles an app importing Combobox from duct/ui alongside CategoryBar, Tracker, and Diagram from duct/blocks plus useAsset from duct/host", () => {
     const app = {
       entry: "App.jsx",
